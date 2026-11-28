@@ -134,28 +134,39 @@ async function captureSide(browser, side, baseline) {
 
         // Perfil já foi carregado no localStorage antes do boot. Congelar o tempo agora
         // mantém água/aurora no mesmo instante sem impedir a troca de perfil entre páginas.
-        const frozenTime = await page.evaluate(s => {
+        const frozenState = await page.evaluate(async s => {
           try {
             const fixed = 60000;
             Object.defineProperty(performance, 'now', { configurable: true, value: () => fixed });
             window.__a4FrozenTimeMs = fixed;
-            // Reaplica a hora após congelar o relógio de animação: o frame anterior pode ter avançado gameClock.
-            window.SevenSinsDebug3D.setHour(s.hour);
-            return fixed;
+            const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+            // Drena o RAF que já estava enfileirado antes de reaplicar a hora.
+            await nextFrame();
+            await nextFrame();
+            const d = window.SevenSinsDebug3D;
+            d.setHour(s.hour);
+            // Deixa o update visual consumir a hora fixa antes de ler os uniforms.
+            await nextFrame();
+            const state = d.state?.() || {};
+            return {
+              frozenTime: fixed,
+              hour: state.dim?.hour ?? null,
+              night: state.night ?? null,
+              aurora: window.__aurora327U?.uAurK?.value ?? null
+            };
           } catch (error) {
-            return String(error?.message || error);
+            return { error: String(error?.message || error) };
           }
         }, scene);
-        if (frozenTime !== 60000) report.errors.push(side + '/' + profile + '/' + scene.name + ': não foi possível congelar o relógio A/B: ' + frozenTime);
+        if (frozenState?.frozenTime !== 60000)
+          report.errors.push(side + '/' + profile + '/' + scene.name + ': não foi possível congelar o relógio A/B: ' + JSON.stringify(frozenState));
         const expectedNightFactor = scene.hour >= 18 || scene.hour < 6 ? 1 : 0;
-        await page.waitForFunction(s => {
-          const d = window.SevenSinsDebug3D, state = d?.state?.() || {};
-          const hour = state.dim?.hour, night = state.night, aurora = window.__aurora327U?.uAurK?.value;
-          const expectedNight = s.hour >= 18 || s.hour < 6 ? 1 : 0;
-          return Number.isFinite(hour) && Math.abs(hour - s.hour) <= .05
-            && Number.isFinite(night) && Math.abs(night - expectedNight) <= .01
-            && Number.isFinite(aurora) && (expectedNight ? aurora >= .5 : aurora <= .05);
-        }, scene, { timeout: 8000, polling: 100 });
+        if (!Number.isFinite(frozenState?.hour) || Math.abs(frozenState.hour - scene.hour) > .05)
+          report.errors.push(side + '/' + profile + '/' + scene.name + ': gameClock.hour não estabilizou após drenar RAF; esperado=' + scene.hour + ' real=' + frozenState?.hour);
+        if (!Number.isFinite(frozenState?.night) || Math.abs(frozenState.night - expectedNightFactor) > .01)
+          report.errors.push(side + '/' + profile + '/' + scene.name + ': fase dia/noite não estabilizou; esperado=' + expectedNightFactor + ' real=' + frozenState?.night);
+        if (!Number.isFinite(frozenState?.aurora) || (expectedNightFactor ? frozenState.aurora < .5 : frozenState.aurora > .05))
+          report.errors.push(side + '/' + profile + '/' + scene.name + ': intensidade da aurora não estabilizou; uAurK=' + frozenState?.aurora);
         await wait(120);
         const diagnostic = await page.evaluate(async s => {
           const d = window.SevenSinsDebug3D;
