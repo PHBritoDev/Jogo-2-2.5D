@@ -45,7 +45,7 @@ export function swordJudgmentCue(e){
  * Bounded pools: 3 ribbons, 16 cuts, 192 instanced shards, 3 hero echoes.
  */
 /** Compact profile for the 16 individual Passagem blade marks. */
-export const JUDGMENT_SLASH_PROFILE=Object.freeze({length:.44,endWidth:.008,maxWidth:.076,curve:.035,tilt:.022,bow:.018});
+export const JUDGMENT_SLASH_PROFILE=Object.freeze({length:.44,endWidth:.012,maxWidth:.11,curve:.035,tilt:.022,bow:.018});
 /** Keep early marks visible until the final cut, then fade the whole pattern together. */
 export const JUDGMENT_SLASH_TIMING=Object.freeze({life:1.85,finalLife:2.05});
 /** Per-rite blade trails: Passagem gets a shorter, softer, 30Hz ribbon. */
@@ -98,7 +98,7 @@ export function createSwordRitesVFX(T,scene){
  judgmentSlash.setAttribute('position',new T.Float32BufferAttribute(jpos,3));judgmentSlash.setAttribute('uv',new T.Float32BufferAttribute(juv,2));judgmentSlash.setAttribute('birth',new T.Float32BufferAttribute(jbirth,1));judgmentSlash.setIndex(jidx);judgmentSlash.computeVertexNormals();
  // birth is shared as zero for cuts; clock is their local age.
  const cuts=Array.from({length:16},()=>{const g=new T.Group(),mat=makeMaterial(),glow=makeMaterial('prota',1),m=new T.Mesh(crescent,mat),h=new T.Mesh(crescent,glow);h.scale.set(1.02,1.12,1.1);g.add(m,h);root.add(g);g.visible=false;return{g,mat,glow,age:10,life:.5,wave:null};});
- function cut(p,sword,scale=1.6,roll=0,yaw=0,life=.4,geometry=crescent){const c=cuts[cutCursor++%cuts.length],overlay=geometry===judgmentSlash;c.g.visible=true;c.age=0;c.life=life;c.wave=null;c.g.position.set(p.x,p.y,p.z);c.g.rotation.set(0,yaw,0);c.g.children.forEach(m=>{m.geometry=geometry;m.rotation.z=roll;m.material.depthTest=true;m.material.depthWrite=false;m.renderOrder=overlay?8:0;});const glowMesh=c.g.children[1];if(overlay){glowMesh.scale.set(1.14,1.3,1.12);}else{glowMesh.scale.set(1.02,1.12,1.1);}c.g.scale.setScalar(scale);for(const m of [c.mat,c.glow]){tint(m,sword);m.uniforms.life.value=life;m.uniforms.opacity.value=1;}c.glow.uniforms.opacity.value=overlay?1.25:1;return c;}
+ function cut(p,sword,scale=1.6,roll=0,yaw=0,life=.4,geometry=crescent){const c=cuts[cutCursor++%cuts.length],overlay=geometry===judgmentSlash;c.g.visible=true;c.age=0;c.life=life;c.wave=null;c.g.position.set(p.x,p.y,p.z);c.g.rotation.set(0,yaw,0);c.g.children.forEach(m=>{m.geometry=geometry;m.rotation.z=roll;m.material.depthTest=!overlay;m.material.depthWrite=false;m.renderOrder=overlay?8:0;});const glowMesh=c.g.children[1];if(overlay){glowMesh.scale.set(1.14,1.3,1.12);}else{glowMesh.scale.set(1.02,1.12,1.1);}c.g.scale.setScalar(scale);for(const m of [c.mat,c.glow]){tint(m,sword);m.uniforms.life.value=life;m.uniforms.opacity.value=1;}c.glow.uniforms.opacity.value=overlay?1.45:1;return c;}
  const shardGeo=new T.TetrahedronGeometry(1,0),shardMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthWrite:false,toneMapped:false}),shards=new T.InstancedMesh(shardGeo,shardMat,192);shards.frustumCulled=false;shards.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(shards);const dummy=new T.Object3D(),color=new T.Color();
  const particles=Array.from({length:192},()=>({life:0,age:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,size:0}));
  const activeIndices=new Uint16Array(particles.length),activePositions=new Int16Array(particles.length),changedMatrixIndices=new Uint16Array(particles.length),changedColorIndices=new Uint16Array(particles.length),rangeFlags=new Uint8Array(particles.length);
