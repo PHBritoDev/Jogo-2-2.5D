@@ -1,26 +1,25 @@
 /**
- * MOD 375 — fluxo de entrada do jogo em ETAPAS EXPLÍCITAS (sem temporizadores):
+ * MOD 377 — fluxo de entrada em ETAPAS EXPLÍCITAS, na ordem pedida pelo criador (sem temporizadores):
  *
- *   boot ──(mundo monta a tela dos planetas)──▶ planets ──(jogador entra)──▶ cinematic ──(READY + toque)──▶ world
+ *   boot ──▶ planets ──(ENTRAR/portão)──▶ world ──(o jogador conclui o diálogo com DEUS)──▶ cinematic ──(READY + toque)──▶ world
  *
  * • boot: #loading mostra o progresso REAL do grafo de módulos (mod181-loader.js). Nenhuma cinemática aqui.
- * • planets: a tela dos planetas/galáxias (ou o portão do primeiro acesso) já existente fica visível. A abertura é
- *   pré-carregada em segundo plano, sem competir com o grafo de módulos.
- * • cinematic: ao entrar a partir da tela dos planetas, a abertura ("A Marcha dos Pecados" + o Campo da Última Guerra)
- *   ocupa #cine. A barra continua mostrando o que falta do mundo (texturas enviadas à GPU e shaders, medidos de verdade).
- *   Quando o mundo confirma prontidão, surge o convite; só um toque/clique/Enter/espaço entra, uma única vez.
- * • world: a continuação original da tela dos planetas roda (destrava áudio, prólogo, despertar…).
- *
- * Para inserir uma etapa futura (ex.: tela inicial/login) antes dos planetas, basta acrescentá-la em STEPS e chamar
- * advance() a partir dela; a cinemática continua presa à transição planets → world.
+ * • planets: a tela original dos planetas/galáxias (ou o portão do primeiro acesso). A abertura é pré-carregada em segundo
+ *   plano, sem competir com o grafo de módulos.
+ * • world: ENTRAR segue direto para o jogo. Se o que a continuação precisa (o mundo, ou os modelos do céu no portão) ainda
+ *   não estiver pronto, o boot volta a mostrar o progresso real até ficar — nada de abertura neste ponto.
+ * • cinematic: SÓ depois do diálogo com Deus concluído (estado narrativo real informado pelo mundo via opening()), a
+ *   abertura ("A Marcha dos Pecados" + o Campo da Última Guerra) ocupa #cine enquanto o jogo termina de preparar o mundo.
+ *   Uma única vez por aparelho (OPENING_STORE): não se repete a cada inicialização. READY + toque/clique/Enter/espaço segue.
  *
  * Automação (navigator.webdriver) não é jogador: o fluxo fica inativo e o mundo mantém o comportamento clássico, a menos
  * que a URL peça ?loadingcine=1 (testa a cinemática) — ?loadinggate=1 também impede a entrada automática.
  */
-export const STEPS = Object.freeze(['boot', 'planets', 'cinematic', 'world']);
+export const STEPS = Object.freeze(['boot', 'planets', 'world', 'cinematic']);
 export const MODULES_SHARE = 90; // o grafo de módulos vale até 90%; o resto é a preparação real do mundo
+export const OPENING_STORE = 'seven-sins-3d-abertura-vista';
 
-export function createGameFlow({ doc = globalThis.document, params = new URLSearchParams(globalThis.location ? location.search : ''), webdriver = !!(globalThis.navigator && navigator.webdriver), loadCinematic = null, build = '' } = {}) {
+export function createGameFlow({ storage = (() => { try { return globalThis.localStorage || null; } catch (_) { return null; } })(), doc = globalThis.document, params = new URLSearchParams(globalThis.location ? location.search : ''), webdriver = !!(globalThis.navigator && navigator.webdriver), loadCinematic = null, build = '' } = {}) {
   const $ = id => doc && doc.getElementById(id);
   const active = !params.has('noloadingcine') && (!webdriver || params.has('loadingcine'));
   const autoEnter = webdriver && !params.has('loadinggate');
@@ -42,20 +41,37 @@ export function createGameFlow({ doc = globalThis.document, params = new URLSear
       this.preload(); return true;
     },
     preload() { if (!this.cine && loadCinematic) this.cine = loadCinematic().catch(e => { this.log.push('cine indisponível: ' + (e && e.message)); return null; }); return this.cine; },
-    /** Entrada a partir da tela dos planetas. `cont` é a continuação ORIGINAL; `extra` (Promise opcional) também precisa resolver. */
-    enter(cont, extra) {
+    /** Já viu a abertura neste aparelho? (o diálogo com Deus só acontece uma vez por save; a abertura, uma vez por aparelho) */
+    get openingSeen() { try { return !!(storage && storage.getItem(OPENING_STORE)); } catch (_) { return false; } },
+    /** Entrada a partir da tela dos planetas: segue para o JOGO (sem abertura). `cont` é a continuação ORIGINAL; ela roda
+        quando `extra` (Promise opcional) e, se needWorld, o mundo estiverem prontos — até lá o boot mostra o progresso real. */
+    enter(cont, extra, { needWorld = true } = {}) {
       if (!active || this.step !== 'planets') { cont && cont(); return false; }
-      this.step = 'cinematic'; this.cont = cont; this.log.push('cinematic');
-      if (extra && typeof extra.then === 'function') { this.extraReady = false; extra.then(() => { this.extraReady = true; this.check(); }, () => { this.extraReady = true; this.check(); }); }
-      const C = $('cine'); if (C) { C.hidden = false; C.dataset.state = 'loading'; }
+      this.step = 'world'; this.cont = cont; this.needWorld = needWorld; this.log.push('world');
+      if (extra && typeof extra.then === 'function') { this.extraReady = false; extra.then(() => { this.extraReady = true; this.release(); }, () => { this.extraReady = true; this.release(); }); }
+      if (!this.release()) { const L = $('loading'); if (L) { L.classList.remove('boot-done'); L.removeAttribute && L.removeAttribute('aria-hidden'); } this.setProgress(this.progress, 'MONTANDO O MUNDO'); }
+      return true;
+    },
+    /** Continuação da entrada assim que o necessário está pronto (sem toque extra: o gesto da entrada já destravou o áudio). */
+    release() {
+      if (this.step !== 'world' || !this.cont || !this.extraReady || (this.needWorld && !this.worldIsReady)) return false;
+      const L = $('loading'); if (L) { L.classList.add('boot-done'); L.setAttribute('aria-hidden', 'true'); }
+      const cont = this.cont; this.cont = null; this.log.push('play'); cont(); return true;
+    },
+    /** O mundo informa: o diálogo com DEUS foi concluído. Só então (e uma única vez) a abertura cobre a preparação restante. */
+    opening(cont) {
+      if (!active || this.openingSeen || this.step === 'cinematic') { cont && cont(); return false; }
+      this.step = 'cinematic'; this.entered = false; this.cont = cont; this.log.push('cinematic');
+      try { storage && storage.setItem(OPENING_STORE, '1'); } catch (_) {}
+      const C = $('cine'); if (C) { C.hidden = false; C.dataset.state = 'loading'; C.classList.remove('cine-leaving'); }
       this.setProgress(this.progress, this.worldIsReady ? 'O MUNDO ESTÁ PRONTO' : 'MONTANDO O MUNDO');
       Promise.resolve(this.preload()).then(m => { if (m && this.step === 'cinematic' && C && !this.player) this.player = m.startLoadingCinematic({ host: C, build }); });
       this.check(); return true;
     },
     /** O mundo confirmou prontidão real (texturas enviadas e shaders preparados). */
-    worldReady() { if (this.worldIsReady) return; this.worldIsReady = true; this.log.push('worldReady'); this.setProgress(100, this.step === 'boot' ? 'PRONTO' : 'O MUNDO ESTÁ PRONTO'); this.check(); },
+    worldReady() { if (this.worldIsReady) return; this.worldIsReady = true; this.log.push('worldReady'); this.setProgress(100, this.step === 'boot' ? 'PRONTO' : 'O MUNDO ESTÁ PRONTO'); this.release(); this.check(); },
     check() {
-      if (this.step !== 'cinematic' || !this.worldIsReady || !this.extraReady) return false;
+      if (this.step !== 'cinematic' || !this.worldIsReady) return false;
       const C = $('cine'); if (!C || C.dataset.state === 'ready' || C.dataset.state === 'entering') return false;
       C.dataset.state = 'ready'; const b = $('cine-enter'); if (b) { b.hidden = false; try { b.focus({ preventScroll: true }); } catch (_) {} }
       const lb = $('cine-progress-label'); if (lb) lb.textContent = 'PRONTO';

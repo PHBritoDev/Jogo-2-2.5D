@@ -33,7 +33,7 @@ test('fluxo: a etapa planets começa só quando o menu original está pronto; o 
   assert.match(world, /return showGalaxyScreen\(/); assert.match(world, /setProgress\(window\.__sinsFlow\.progress,'ABRINDO AS GALÁXIAS'\)/);
   // a abertura nunca é iniciada no boot: só game-flow.enter (planets → cinematic) cria o player
   assert.ok(!/startLoadingCinematic/.test(world)); assert.ok(!/startLoadingCinematic\(/.test(html.replace(/loadCinematic:\(\)=>import\([^)]*\)/, '')));
-  assert.match(rd('game-flow.js'), /enter\(cont, extra\) \{\s*if \(!active \|\| this\.step !== 'planets'\)/);
+  assert.match(rd('game-flow.js'), /enter\(cont, extra, \{ needWorld = true \} = \{\}\) \{\s*if \(!active \|\| this\.step !== 'planets'\)/); assert.match(rd('game-flow.js'), /opening\(cont\) \{/, 'Mod 377: a abertura só depois do diálogo com Deus');
 });
 
 test('boot visível: título, arte pré-carregada por trás e aviso à casca; nada de tela preta', () => {

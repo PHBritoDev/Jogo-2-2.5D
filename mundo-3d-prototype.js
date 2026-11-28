@@ -3727,7 +3727,10 @@ const GALAXY_STORE='seven-sins-galaxies';
 function openGalaxyScreen(){
  let save={};try{save=JSON.parse(localStorage.getItem(GALAXY_STORE)||'{}');}catch(_){}
  menuGate=true;closeWorldMap();closeShop();setPaused(false);
- return showGalaxyScreen({progress:{questStep,bishopsDefeated},save,coins,onSettings:()=>{const gb=document.getElementById('graphics-toggle-3d');if(gb)gb.click();},onCelebrated:()=>{try{delete save.celebrate;localStorage.setItem(GALAXY_STORE,JSON.stringify(save));}catch(_){}},isReady:()=>(window.__sinsFlow&&window.__sinsFlow.active&&window.__sinsFlow.step==='planets')||((!loading||loading.classList.contains('hidden')||loading.style.display==='none')&&worldCompiled),onEnter:()=>{const go=()=>{menuGate=false;worldAudio.unlock();if(pendingAwakening){pendingAwakening=false;startAwakeningCine();}};const flow=window.__sinsFlow;if(flow&&flow.enter)flow.enter(go);else go();}});
+ return showGalaxyScreen({progress:{questStep,bishopsDefeated},save,coins,onSettings:()=>{const gb=document.getElementById('graphics-toggle-3d');if(gb)gb.click();},onCelebrated:()=>{try{delete save.celebrate;localStorage.setItem(GALAXY_STORE,JSON.stringify(save));}catch(_){}},isReady:()=>(window.__sinsFlow&&window.__sinsFlow.active&&window.__sinsFlow.step==='planets')||((!loading||loading.classList.contains('hidden')||loading.style.display==='none')&&worldCompiled),onEnter:()=>{const go=()=>{menuGate=false;worldAudio.unlock();if(pendingAwakening){pendingAwakening=false;startAwakeningCine();}};const flow=window.__sinsFlow;worldAudio.unlock();
+  /* MOD 377: ENTRAR segue para o jogo. A abertura só existe depois do diálogo com Deus: um save que já passou pelo céu e ainda não
+     a viu neste aparelho a vê UMA vez aqui (depois do mundo pronto); nunca no boot e nunca de novo. */
+  if(flow&&flow.enter){const after=(heavenSeen&&flow.active&&!flow.openingSeen)?()=>flow.opening(go):go;flow.enter(after);}else go();}});
 }
 /* MOD 203 — Marco 1 (roteiro em docs/roteiro/M1-PROLOGO.md): Reino Celestial → tela das galáxias → despertar no
    Mundo da Ganância. As cenas são dados (prologue-flow.js); aqui ficam câmera, animações, efeitos e telas.
@@ -3846,7 +3849,9 @@ function startHeavenCine(){
 function endHeavenCine(skipped){
  heavenSeen=true;try{localStorage.setItem(HEAVEN_STORE,'1');}catch(_){}
  setCineFade(1,skipped?.35:.01,true);
- setTimeout(()=>openGalaxyAfterHeaven(false),skipped?380:60);
+ /* MOD 377: o diálogo com Deus terminou (estado narrativo real) → só agora a abertura, uma única vez, enquanto o mundo termina */
+ const flow=window.__sinsFlow,next=()=>openGalaxyAfterHeaven(false);
+ setTimeout(()=>{if(flow&&flow.opening)flow.opening(next);else next();},skipped?380:60);
 }
 function openGalaxyAfterHeaven(failed){
  if(failed)console.warn('Prólogo do céu indisponível (modelos não carregaram); seguindo para as galáxias.');
@@ -4018,7 +4023,7 @@ function openStartGate(){
  let ready=false;const enable=()=>{if(ready)return;ready=true;go.disabled=false;go.textContent='TOQUE PARA COMEÇAR';};
  const heaven=prepareHeaven().then(enable,err=>{console.error(err);enable();});if(staged)enable(); // MOD 375: a abertura segura a entrada até o céu e o mundo ficarem prontos
  const begin=()=>{gate.hidden=true;worldAudio.unlock();menuGate=false;clock.getDelta();startHeavenCine();};
- bindInstantTap(go,()=>{if(!ready||gate.hidden)return;if(flow&&flow.enter&&flow.step==='planets')flow.enter(begin,heaven);else begin();});
+ bindInstantTap(go,()=>{if(!ready||gate.hidden)return;worldAudio.unlock();/* MOD 377: o gesto destrava o áudio já */if(flow&&flow.enter&&flow.step==='planets')flow.enter(begin,heaven,{needWorld:false});/* MOD 377: o portão segue direto para o céu (Deus); a abertura vem DEPOIS do diálogo */else begin();});
 }
 if(menuGate){pendingAwakening=awakeningActive;awakeningActive=false;const skip=document.getElementById('skip-awakening');if(skip)skip.classList.add('hidden');const toPlanets=()=>{if(window.__sinsFlow&&window.__sinsFlow.planets)window.__sinsFlow.planets();};
  /* MOD 376: a etapa 'planets' só começa com a tela ORIGINAL realmente pronta (arte de 17/11 decodificada). Até lá o boot

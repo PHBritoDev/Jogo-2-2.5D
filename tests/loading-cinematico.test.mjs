@@ -20,8 +20,8 @@ function fakeDoc() {
 }
 const ev = (type, key) => ({ type, key, preventDefault() {} });
 
-test('etapas explícitas: boot → planets → cinematic → world (inserir login no futuro = nova etapa antes dos planetas)', () => {
-  assert.deepEqual([...STEPS], ['boot', 'planets', 'cinematic', 'world']);
+test('etapas explícitas (Mod 377): boot → planets → world → (diálogo com Deus) → cinematic', () => {
+  assert.deepEqual([...STEPS], ['boot', 'planets', 'world', 'cinematic']);
   assert.ok(!/setTimeout|setInterval/.test(flowSrc), 'o fluxo não adivinha tempo');
 });
 
@@ -42,28 +42,35 @@ test('boot discreto e #cine com HUD próprio, convite oculto até o READY', () =
   assert.match(html, /#cine\.cine-leaving\{opacity:0;visibility:hidden/);
 });
 
-test('fluxo (comportamento): toque antes do READY não entra; o gesto que abriu a etapa não entra; READY + toque entra UMA vez', () => {
-  const doc = fakeDoc(); let loads = 0, starts = 0, cont = 0;
-  const flow = createGameFlow({ doc, params: new URLSearchParams(''), webdriver: false, loadCinematic: () => { loads++; return Promise.resolve({ startLoadingCinematic: () => { starts++; return {}; } }); } });
+function memStore() { const m = new Map(); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), m }; }
+test('fluxo (comportamento, Mod 377): ENTRAR vai ao jogo; a abertura só após o diálogo com Deus, uma única vez; READY + toque segue', () => {
+  const doc = fakeDoc(), storage = memStore(); let loads = 0, starts = 0, cont = 0, after = 0;
+  const flow = createGameFlow({ doc, storage, params: new URLSearchParams(''), webdriver: false, loadCinematic: () => { loads++; return Promise.resolve({ startLoadingCinematic: () => { starts++; return {}; } }); } });
   assert.equal(flow.active, true); assert.equal(flow.step, 'boot');
   assert.equal(flow.enter(() => cont++), false); assert.equal(cont, 1, 'antes dos planetas, a continuação original roda direto'); cont = 0;
   assert.equal(flow.planets(), true); assert.equal(flow.step, 'planets'); assert.ok(doc.els.loading.classes.has('boot-done')); assert.equal(loads, 1, 'pré-carrega a abertura nos planetas');
   flow.setProgress(40, 'X'); flow.setProgress(20); assert.equal(flow.progress, 40, 'progresso nunca regride');
-  assert.equal(flow.enter(() => cont++), true); assert.equal(flow.step, 'cinematic'); assert.equal(doc.els.cine.hidden, false);
-  assert.equal(flow.go(ev('pointerup')), false, 'pointerup do mesmo gesto (sem arm) não entra'); assert.equal(flow.go(ev('keydown', 'Enter')), false, 'antes do READY nada entra');
-  flow.worldReady(); assert.equal(doc.els.cine.dataset.state, 'ready'); assert.equal(doc.els['cine-enter'].hidden, false); assert.equal(flow.progress, 100);
-  assert.equal(flow.go(ev('keydown', 'a')), false, 'tecla qualquer não entra');
-  assert.equal(flow.go(ev('pointerup')), false, 'sem pointerdown na abertura pronta');
-  flow.arm(ev('pointerdown')); assert.equal(flow.go(ev('pointerup')), true); assert.equal(cont, 1); assert.equal(flow.step, 'world'); assert.ok(doc.els.cine.classes.has('cine-leaving'));
-  assert.equal(flow.go(ev('keydown', 'Enter')), false); assert.equal(cont, 1, 'entrada única');
+  // ENTRAR: segue para o JOGO — sem abertura; enquanto o mundo não está pronto, o boot mostra o progresso real
+  assert.equal(flow.enter(() => cont++), true); assert.equal(flow.step, 'world'); assert.equal(doc.getElementById('cine').hidden, true, 'nada de abertura ao entrar'); assert.equal(cont, 0); assert.ok(!doc.els.loading.classes.has('boot-done'), 'boot volta a mostrar o progresso');
+  flow.worldReady(); assert.equal(cont, 1, 'mundo pronto: o jogo começa (sem toque extra)'); assert.ok(doc.els.loading.classes.has('boot-done'));
+  // o jogador conclui o diálogo com Deus → abertura (uma vez)
+  assert.equal(flow.opening(() => after++), true); assert.equal(flow.step, 'cinematic'); assert.equal(doc.els.cine.hidden, false); assert.equal(storage.getItem('seven-sins-3d-abertura-vista'), '1');
+  assert.equal(doc.els.cine.dataset.state, 'ready', 'mundo já pronto: o convite aparece'); assert.equal(flow.go(ev('keydown', 'a')), false); assert.equal(flow.go(ev('pointerup')), false, 'sem pointerdown na abertura pronta');
+  flow.arm(ev('pointerdown')); assert.equal(flow.go(ev('pointerup')), true); assert.equal(after, 1); assert.equal(flow.step, 'world'); assert.ok(doc.els.cine.classes.has('cine-leaving'));
+  assert.equal(flow.go(ev('keydown', 'Enter')), false); assert.equal(after, 1, 'entrada única');
+  assert.equal(flow.opening(() => after++), false, 'nunca de novo'); assert.equal(after, 2, 'quem já viu segue direto');
+  // portão do primeiro acesso: segue ao céu quando os modelos do céu ficam prontos, sem esperar o mundo
+  const f2 = createGameFlow({ doc: fakeDoc(), storage: memStore(), params: new URLSearchParams(''), webdriver: false, loadCinematic: () => Promise.resolve(null) }); f2.planets(); let heaven = 0, res;
+  f2.enter(() => heaven++, new Promise(r => (res = r)), { needWorld: false }); assert.equal(heaven, 0); res(); return Promise.resolve().then(() => Promise.resolve()).then(() => assert.equal(heaven, 1, 'céu (Deus) começa sem a abertura'));
 });
 
-test('fluxo: prontidão extra (céu do prólogo) também precisa resolver; automação entra sozinha só sem ?loadinggate', async () => {
-  const doc = fakeDoc(); let res, cont = 0; const extra = new Promise(r => (res = r));
-  const f = createGameFlow({ doc, params: new URLSearchParams('loadingcine=1'), webdriver: true }); f.planets(); f.enter(() => cont++, extra); f.worldReady();
-  assert.notEqual(doc.els.cine.dataset.state, 'ready', 'espera o extra'); res(); await extra; await null; assert.equal(cont, 1, 'automação: auto-entrada após READY real');
+test('fluxo: prontidão extra (céu do prólogo) precisa resolver; automação entra sozinha na abertura só sem ?loadinggate', async () => {
+  const doc = fakeDoc(); let res, cont = 0, after = 0; const extra = new Promise(r => (res = r));
+  const f = createGameFlow({ doc, storage: memStore(), params: new URLSearchParams('loadingcine=1'), webdriver: true }); f.planets(); f.enter(() => cont++, extra); f.worldReady();
+  assert.equal(cont, 0, 'espera o extra'); res(); await extra; await null; assert.equal(cont, 1, 'extra + mundo prontos: segue');
+  f.opening(() => after++); assert.equal(after, 1, 'automação: auto-entrada após o READY real da abertura');
   const g = createGameFlow({ doc: fakeDoc(), params: new URLSearchParams(''), webdriver: true }); assert.equal(g.active, false, 'automação sem ?loadingcine mantém o fluxo clássico');
-  const h = createGameFlow({ doc: fakeDoc(), params: new URLSearchParams('loadingcine=1&loadinggate=1'), webdriver: true }); h.planets(); let c2 = 0; h.enter(() => c2++); h.worldReady(); assert.equal(c2, 0, '?loadinggate: só entra com toque');
+  const h = createGameFlow({ doc: fakeDoc(), storage: memStore(), params: new URLSearchParams('loadingcine=1&loadinggate=1'), webdriver: true }); h.planets(); h.enter(() => {}); h.worldReady(); let c2 = 0; h.opening(() => c2++); assert.equal(c2, 0, '?loadinggate: só entra com toque');
 });
 
 test('prontidão real do mundo: texturas enviadas em fatias, shaders compilados e aquecimento fatiado ANTES do READY', () => {
