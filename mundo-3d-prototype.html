@@ -379,7 +379,7 @@ const ver=document.getElementById('loading-version');if(ver)ver.textContent='MOD
 // (falha de rede), o mundo mantém o comportamento clássico.
 const cineVer=document.getElementById('cine-version');if(cineVer)cineVer.textContent='MOD '+meta.MOD;
 try{const gf=await import('./game-flow.js?v='+encodeURIComponent(meta.BUILD));
- const flow=gf.createGameFlow({build:meta.BUILD,loadCinematic:()=>import('./loading-cinematic3d.js?v='+encodeURIComponent(meta.BUILD))});window.__sinsFlow=flow;
+ const flow=gf.createGameFlow({build:meta.BUILD,loadCinematic:()=>import('./loading-cinematic3d.js?v='+encodeURIComponent(meta.BUILD))});window.__sinsFlow=flow;import('./loading-perf3d.js?v='+encodeURIComponent(meta.BUILD)).then(m=>{const perf=m.createLoadPerf();perf.start();window.__sinsPerf=perf;flow.perf=perf;perf.progress(flow.progress);}).catch(()=>{});/* MOD 377: frame time e long tasks por faixa de progresso */
  const cine=document.getElementById('cine');if(cine){cine.addEventListener('pointerdown',e=>flow.arm(e));cine.addEventListener('pointerup',e=>flow.go(e));addEventListener('keydown',e=>flow.go(e));}
 }catch(e){console.warn('[fluxo] etapas indisponíveis; mantendo o carregamento clássico:',e&&e.message);}
 await import('./mod181-loader.js?v='+encodeURIComponent(meta.BUILD));

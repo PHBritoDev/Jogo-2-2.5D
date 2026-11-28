@@ -62,14 +62,14 @@ void main(){ float h=vD.y; vec3 top=vec3(.006,.003,.006); vec3 c=mix(uSky,top,sm
  float band=exp(-max(h,0.)*9.)*(.55+.45*fbm(vec2(az*6.,uT*.08))); c+=uGlow*band*.42;
  c+=uGlow*uFlash*exp(-max(h,0.)*3.)*.45; gl_FragColor=vec4(c,1.); }`;
 const GROUND_V = `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
-const GROUND_F = `${NOISE} uniform float uScroll,uT,uRoad; uniform vec3 uGlow; varying vec3 vW;
+const GROUND_F = `${NOISE} uniform float uScroll,uT,uRoad,uLift; uniform vec3 uGlow; varying vec3 vW;
 vec3 vor(vec2 p){ vec2 i=floor(p),f=fract(p); float d1=8.,d2=8.; vec2 id=vec2(0.); for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y); vec2 o=vec2(h1(i+g),h1(i+g+17.))*.85; vec2 r=g+o-f; float d=dot(r,r); if(d<d1){d2=d1;d1=d;id=i+g;}else if(d<d2)d2=d; } return vec3(sqrt(d2)-sqrt(d1),h1(id),h1(id+5.)); }
 void main(){ vec2 p=vec2(vW.x,vW.z+uScroll); vec3 v=vor(p*vec2(1.7,1.35)); float joint=smoothstep(.02,.14,v.x);
  float stone=.03+.03*v.y+.018*fbm(p*3.)-.012*smoothstep(.6,1.,v.z);
  float road=smoothstep(4.6,3.2,abs(vW.x))*uRoad; vec3 c=mix(vec3(.018,.012,.01),vec3(stone*1.1,stone*.9,stone*.8),road)*mix(.45,1.,mix(1.,joint,uRoad));
  float mud=fbm(p*.35); c=mix(c,vec3(.028,.014,.011)*(.6+mud),(1.-uRoad)*(.7+.3*fbm(p*2.1))); // campo: terra escura irregular
  float fc=fbm(p*.55+3.); float crack=smoothstep(.012,0.,abs(fc-.56))*(1.-joint*.4*uRoad); float emb=crack*(.55+.45*sin(uT*2.+p.y*1.3))*step(.6,h1(floor(p*.25)));
- c+=uGlow*emb*(.35*road+.12*(1.-uRoad)); float dist=smoothstep(-10.,-55.,vW.z); c=mix(c,c*.4,dist*uRoad);
+ c+=uGlow*emb*(.35*road+.12*(1.-uRoad)); c+=vec3(.13,.075,.06)*uLift*(.75+.5*fbm(p*.6)); // MOD 377: campo de batalha LEGÍVEL (chão em meio-tom, as figuras recortam) float dist=smoothstep(-10.,-55.,vW.z); c=mix(c,c*.4,dist*uRoad);
  gl_FragColor=vec4(c,1.); }`;
 const FLAME_F = `${NOISE} uniform float uT,uSeed,uI; varying vec2 vUv;
 void main(){ vec2 p=vUv; float y=p.y; float n=fbm(vec2(p.x*4.+uSeed,y*3.-uT*2.8)), m=fbm(vec2(p.x*9.-uSeed,y*6.-uT*4.6));
@@ -129,7 +129,7 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
   const sky = new T.Mesh(keep(new T.SphereGeometry(300, 32, 16)), keep(new T.ShaderMaterial({ uniforms: skyU, vertexShader: SKY_V, fragmentShader: SKY_F, side: T.BackSide, depthWrite: false, fog: false })));
   sky.renderOrder = -10; scene.add(sky);
   /* chão: estrada de pedra queimada (marcha, corre como esteira) ou terra escura do campo (batalha, parado) */
-  const groundU = { uScroll: { value: 0 }, uT: { value: 0 }, uGlow: skyU.uGlow, uRoad: { value: 1 } };
+  const groundU = { uScroll: { value: 0 }, uT: { value: 0 }, uGlow: skyU.uGlow, uRoad: { value: 1 }, uLift: { value: 0 } };
   const ground = new T.Mesh(keep(new T.PlaneGeometry(160, 180).rotateX(-Math.PI / 2)), keep(new T.ShaderMaterial({ uniforms: groundU, vertexShader: GROUND_V, fragmentShader: GROUND_F })));
   ground.position.z = -60; scene.add(ground);
 

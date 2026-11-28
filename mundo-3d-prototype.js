@@ -1694,14 +1694,14 @@ function finishWorldPrep(){
  if(worldPrepStarted)return;worldPrepStarted=true;const flow=window.__sinsFlow,t0=performance.now();
  /* sem o fluxo em etapas (automação/?noloadingcine): mantém o tempo clássico do #loading; a preparação segue fatiada por trás */
  if(!(flow&&flow.active))loading.classList.add('hidden');
- const prog=(p,l)=>{if(flow&&flow.setProgress)flow.setProgress(p,l||'MONTANDO O MUNDO');};
+ const prog=(p,l)=>{if(flow&&flow.setProgress)flow.setProgress(p,l||'MONTANDO O MUNDO');};const perf=window.__sinsPerf,mk=(a,n)=>{try{perf&&perf[a](n);}catch(_){}};mk('begin','texturas'); /* MOD 377: marcas das etapas pesadas (≥ 90 %) */
  const list=renderer.initTexture?worldTextures():[],total=list.length;let i=0;const P=window.__worldPrep={textures:total,uploaded:0,t0,uploadMs:0,compileMs:0,warmMs:0,doneAt:0};
  /* cede a vez entre fatias (tarefas curtas): sem depender de ociosidade, que quase não existe com outras telas animando */
  const yieldNext=f=>{if(window.scheduler&&scheduler.postTask)scheduler.postTask(f,{priority:'user-visible'});else setTimeout(f,0);};
- const finish=()=>{P.doneAt=performance.now();loading.classList.add('hidden');if(flow&&flow.worldReady)flow.worldReady();};
- const afterCompile=()=>{P.compileMs=Math.round(performance.now()-t0-P.uploadMs);prog(96);const w0=performance.now();window.__warmProgress=k=>prog(96+Math.floor(3*k));
+ const finish=()=>{mk('end','aquecimento');P.doneAt=performance.now();loading.classList.add('hidden');if(flow&&flow.worldReady)flow.worldReady();};
+ const afterCompile=()=>{mk('end','shaders');mk('begin','aquecimento');P.compileMs=Math.round(performance.now()-t0-P.uploadMs);prog(96);const w0=performance.now();window.__warmProgress=k=>prog(96+Math.floor(3*k));
   Promise.resolve(warmJourneyPrograms()).then(()=>{P.warmMs=Math.round(performance.now()-w0);finish();},finish);};
- const compile=()=>{P.uploadMs=Math.round(performance.now()-t0);prog(95);precompileWorld();const wait=()=>{if(worldCompiled)afterCompile();else setTimeout(wait,50);};wait();};
+ const compile=()=>{mk('end','texturas');mk('begin','shaders');P.uploadMs=Math.round(performance.now()-t0);prog(95);precompileWorld();const wait=()=>{if(worldCompiled)afterCompile();else setTimeout(wait,50);};wait();};
  /* GLBs que terminam de chegar durante o envio trazem texturas novas: ao fim de cada passagem a cena é varrida de novo e
     só o que ainda não está na GPU (versão diferente da enviada) entra na fila — até 6 passagens */
  const pending=t=>{try{return renderer.properties.get(t).__version!==t.version;}catch(_){return false;}};let pass=1;
@@ -4445,6 +4445,7 @@ if(new URLSearchParams(location.search).get('adm')==='1'){
    },
    onUltimate:()=>admCastNearbyBossUltimate(),
    onPhase:()=>greedAdmNextPhase(),
+   onTech:key=>{const s=squadSq(),a=s&&s.actors.find(x=>x.alive&&x.kind==='greedB'),t=s&&s.targets.find(x=>x.alive);if(!a||!t)return 'A Ganância (fase II/III) precisa estar em combate.';return gkForceTech(s,a,t,key)?(key==='ruptura'?'Mergulho Balístico: ela busca um apoio válido.':'Técnica iniciada.'):'Indisponível agora (transição, voo ou fase).';}, // MOD 377
    onKill:()=>{
     const count=window.SevenSinsDebug3D?.killNearby?.(12)??0;
     return count?'Foram atingidos '+count+' adversário(s).':'Nenhum adversário próximo.';

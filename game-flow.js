@@ -27,7 +27,7 @@ export function createGameFlow({ storage = (() => { try { return globalThis.loca
     STEPS, active, step: 'boot', progress: 0, label: '', worldIsReady: false, extraReady: true, entered: false, armed: false, cine: null, cont: null, log: [],
     /** Progresso honesto e monotônico (nunca regride), espelhado na barra do boot e na da cinemática. */
     setProgress(p, label) {
-      const v = Math.max(this.progress, Math.min(100, Math.round(Number(p) || 0))); this.progress = v; if (label) this.label = label;
+      const v = Math.max(this.progress, Math.min(100, Math.round(Number(p) || 0))); this.progress = v; if (label) this.label = label; if (this.perf) this.perf.progress(v); // MOD 377: travadas medidas por faixa
       for (const pre of ['loading', 'cine']) {
         const f = $(pre + '-progress-fill'), pc = $(pre + '-percent'), pb = $(pre + '-progress'), st = $(pre + '-state');
         if (f) f.style.width = v + '%'; if (pc) pc.textContent = v + '%'; if (pb) pb.setAttribute('aria-valuenow', String(v)); if (st && label) st.textContent = label;

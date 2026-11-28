@@ -16,8 +16,8 @@ test('painel ADM é condicional, único e separado do HUD principal',()=>{
  assert.match(ui,/\.adm-scroll\{[^}]*overflow-y:auto/);
 });
 test('organização PC e celular com três categorias e toque real',()=>{
- for(const key of ['ganancia','dimensoes','viagem'])assert.ok(ui.includes(key));
- assert.match(ui,/aria-selected/);
+ for(const key of ['ganancia','combate','cinematicas','ondas','diagnostico','dimensoes','viagem'])assert.ok(ui.includes("'"+key+"'"),key);
+ assert.match(ui,/adm-group-head/,'grupos recolhíveis por domínio');assert.match(ui,/confirm:true/,'ações destrutivas pedem confirmação');assert.match(ui,/@media\(min-width:1100px\)/,'colunas no PC');
  assert.match(ui,/aria-expanded/);
  assert.match(ui,/min-height:45px/);
  assert.match(ui,/touch-action:manipulation/);
@@ -30,7 +30,7 @@ test('organização PC e celular com três categorias e toque real',()=>{
  assert.match(ui,/PAUSAR INIMIGOS/);
  assert.match(ui,/RETOMAR INIMIGOS/);
  assert.match(ui,/onPause/);
- assert.match(ui,/createAdmPanel\(\{onTeleport,onDimension,onUltimate,onPhase,onKill,onPause,getState\}\)/);
+ assert.match(ui,/createAdmPanel\(\{onTeleport,onDimension,onUltimate,onPhase,onKill,onPause,getState,onTech\}\)/);
  assert.match(world,/admFreezeNearby\?0:dt/);
  assert.match(world,/paused:paused\|\|squadQAPause\|\|admFreezeNearby/);
  assert.match(world,/if\(!admFreezeNearby\)updateEnemyAI\(dt\)/);

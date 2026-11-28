@@ -62,20 +62,21 @@ export async function createBattle(ctx) {
   const mound = new T.Mesh(keep(new T.IcosahedronGeometry(1, 2).scale(9, 2.2, 6)), envMat); mound.position.set(-9, -.6, -78); field.add(mound);
   /* armas fincadas, escudos partidos, elmos, ossos discretos e montes: InstancedMesh (geometria estática compartilhada) */
   function scatter(geo, n, place) { const im = new T.InstancedMesh(keep(geo), envMat, n); im.frustumCulled = false; const o = new T.Object3D(); for (let i = 0; i < n; i++) { place(o, i); o.updateMatrix(); im.setMatrixAt(i, o.matrix); } field.add(im); return im; }
-  const clearOf = (x, z) => [C1, C2, C3, C4, C5, [0, 3]].every(([cx, cz]) => Math.hypot(x - cx, z - cz) > 4.2);
-  const spot = (i, rMin, rMax, seed) => { for (let k = 0; k < 12; k++) { const a = hash(i * 7.1 + seed + k) * 6.283, r = rMin + hash(i * 3.3 + seed * 2 + k) * (rMax - rMin), x = Math.cos(a) * r * 1.4, z = -14 + Math.sin(a) * r; if (clearOf(x, z)) return [x, z]; } return [rMax * 1.4, -14 - rMax]; };
+  const clearOf = (x, z, r = 4.2) => [C1, C2, C3, C4, C5, [0, 3]].every(([cx, cz]) => Math.hypot(x - cx, z - cz) > r);
+  const ORBIT = 16; // MOD 377: a câmera da luta orbita até ~15 m — árvores e montes ficam fora desse raio (nada atravessa a lente)
+  const spot = (i, rMin, rMax, seed, clr = 4.2) => { for (let k = 0; k < 40; k++) { const a = hash(i * 7.1 + seed + k) * 6.283, r = rMin + hash(i * 3.3 + seed * 2 + k) * (rMax - rMin), x = Math.cos(a) * r * 1.4, z = -14 + Math.sin(a) * r; if (clearOf(x, z, clr)) return [x, z]; } return [rMax * 1.6 + 20, -14 - rMax - 20]; };
   const swordGeo = (() => { const bl = new T.BoxGeometry(.11, 1.25, .025, 1, 4, 1), p = bl.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) + .625; p.setX(i, p.getX(i) * (1 - Math.pow(y / 1.25, 3) * .9)); } bl.translate(0, .625, 0);
     const gd = new T.BoxGeometry(.46, .05, .07).translate(0, 1.27, 0), gr = new T.CylinderGeometry(.022, .026, .3, 6).translate(0, 1.45, 0); const g = mergeGeometries([bl.toNonIndexed(), gd.toNonIndexed(), gr.toNonIndexed()]); [bl, gd, gr].forEach(x => x.dispose()); g.rotateX(Math.PI); g.translate(0, 1.6, 0); return g; })();
   scatter(swordGeo, low ? 22 : 36, (o, i) => { const [x, z] = spot(i, 3, 24, 1); o.position.set(x, -.25 - hash(i) * .35, z); o.rotation.set((hash(i + 3) - .5) * .5, hash(i + 5) * 6.28, (hash(i + 9) - .5) * .5); o.scale.setScalar(.85 + hash(i + 11) * .5); });
   scatter(new T.CylinderGeometry(.42, .42, .06, 14, 1, false, 0, Math.PI * 1.3), low ? 8 : 14, (o, i) => { const [x, z] = spot(i, 2.5, 22, 2); o.position.set(x, .08, z); o.rotation.set((hash(i + 1) - .5) * 1.1 + .2, hash(i + 2) * 6.28, (hash(i + 4) - .5) * .9); o.scale.setScalar(.8 + hash(i + 6) * .5); });
   scatter(new T.SphereGeometry(.19, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), low ? 6 : 10, (o, i) => { const [x, z] = spot(i, 2.5, 20, 3); o.position.set(x, .02, z); o.rotation.set(hash(i + 7) * 2.6, hash(i + 8) * 6.28, hash(i + 2) * 1.2); });
   scatter(new T.CapsuleGeometry(.025, .42, 2, 5), low ? 5 : 8, (o, i) => { const [x, z] = spot(i, 3, 18, 4); o.position.set(x, .03, z); o.rotation.set(Math.PI / 2, 0, hash(i + 3) * 6.28); });
-  scatter(new T.IcosahedronGeometry(1, 1), 12, (o, i) => { const [x, z] = spot(i, 9, 34, 5); o.position.set(x, -.35, z - 6); o.scale.set(2 + hash(i) * 3, .35 + hash(i + 1) * .7, 1.5 + hash(i + 2) * 2.5); o.rotation.y = hash(i + 4) * 6.28; });
+  scatter(new T.IcosahedronGeometry(1, 1), 12, (o, i) => { const [x, z] = spot(i, 9, 40, 5, ORBIT + 5); o.position.set(x, -.35, z - 6); o.scale.set(2 + hash(i) * 3, .35 + hash(i + 1) * .7, 1.5 + hash(i + 2) * 2.5); o.rotation.y = hash(i + 4) * 6.28; });
   /* árvores mortas: uma geometria de galhos recursiva, instanciada */
   const treeGeo = (() => { const parts = []; const rec = (p, dir, len, r, depth) => { const c = new T.CylinderGeometry(r * .62, r, len, 5, 1); c.translate(0, len / 2, 0); _q.setFromUnitVectors(_v.set(0, 1, 0), dir); c.applyQuaternion(_q); c.translate(p.x, p.y, p.z); parts.push(c.toNonIndexed()); c.dispose();
       if (depth <= 0) return; const end = p.clone().addScaledVector(dir, len); const n = depth > 2 ? 2 : 3; for (let i = 0; i < n; i++) { const d = dir.clone().applyAxisAngle(_v2.set(1, 0, 0), (hash(depth * 9 + i) - .5) * 1.5).applyAxisAngle(_v3.set(0, 1, 0), i * 2.4 + depth).normalize(); d.y = Math.max(.15, d.y); d.normalize(); rec(end, d, len * (.62 + hash(i + depth) * .15), r * .6, depth - 1); } };
     rec(new T.Vector3(), new T.Vector3(.05, 1, 0).normalize(), 2.6, .2, 4); const g = mergeGeometries(parts); parts.forEach(x => x.dispose()); return g; })();
-  scatter(treeGeo, 6, (o, i) => { const [x, z] = spot(i, 10, 30, 6); o.position.set(x, 0, z - 4); o.rotation.set((hash(i) - .5) * .2, hash(i + 1) * 6.28, (hash(i + 2) - .5) * .25); o.scale.setScalar(1.1 + hash(i + 3) * .9); });
+  scatter(treeGeo, 6, (o, i) => { const [x, z] = spot(i, 10, 40, 6, ORBIT + 4); o.position.set(x, 0, z - 4); o.rotation.set((hash(i) - .5) * .2, hash(i + 1) * 6.28, (hash(i + 2) - .5) * .25); o.scale.setScalar(1.1 + hash(i + 3) * .9); });
   /* bandeiras rasgadas: mastro + pano com onda no vértice (instanciado) */
   const FLAG_V = `attribute float aSeed; uniform float uT; varying vec2 vUv; varying float vS; void main(){ vUv=uv; vS=aSeed; vec3 p=position; float k=uv.x;
     p.z+=sin(k*5.-uT*2.2+aSeed*9.)*.22*k+sin(k*11.-uT*3.7+aSeed*4.)*.06*k; p.y-=k*k*.35+sin(uT*1.3+aSeed*7.)*.08*k; gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(p,1.); }`;
@@ -106,6 +107,7 @@ export async function createBattle(ctx) {
     const first = await loadActor({ id: 'npc0', file: npcFile, h: 1.84, rim: AURAS[0], rimK: .3, rimDir: [1, .4] }, { npc: true, dissolve: true }); if (!first) return;
     for (let i = 0; i < NPC_BUDGET; i++) {
       const leader = i % 5 === 4, def = { id: 'npc' + i, file: npcFile, h: leader ? 2.08 : 1.66 + hash(i * 3.7) * .26, rim: AURAS[i % 3], rimK: leader ? .42 : .26 + hash(i) * .1, rimDir: [i % 2 ? 1 : -1, .4] };
+      if (i && i % 2 === 0) await new Promise(r => (globalThis.requestAnimationFrame || setTimeout)(r)); // MOD 377: lotes de 2 clones por quadro — a marcha segue fluida
       const a = i === 0 ? first : await loadActor(def, { npc: true, dissolve: true, src: first.gltf, clone: true, mill: false }); if (!a) return; if (i === 0) { a.mat.userData.rim.value.setHex(def.rim); }
       a.holder.visible = false; a.mode = 'battle';
       const hand = a.bones.RightHand, kind = leader ? 'spear' : i % 3 === 1 ? 'none' : 'sword';
@@ -176,6 +178,18 @@ export async function createBattle(ctx) {
   function wings(a, dt, mode) { const f = mode === 'flap' ? 2.1 : mode === 'hover' ? 2.7 : .6, amp = mode === 'flap' ? .55 : mode === 'hover' ? .42 : .05; a.flapPh += dt * f * Math.PI * 2;
     const beat = Math.sin(a.flapPh) * amp, spread = mode === 'fold' ? .2 : .1; for (const w of a.wings) w.bn.quaternion.copy(w.q0).multiply(_q.setFromAxisAngle(w.ax, w.s * (beat + spread * .6 + .35))).multiply(_q2.setFromAxisAngle(w.up, -w.s * (spread * .5 + Math.cos(a.flapPh) * amp * .25))); }
   const _q2 = new T.Quaternion();
+
+  /* ================= legibilidade (MOD 377): a luta precisa ser VISTA ================= */
+  // luz-chave quente pela frente/alto + céu/chão claros só no campo; corpos em cinza-escuro (não preto) para a luz revelar
+  // volume e pose; recorte mais forte; névoa rala. A marcha continua em silhueta pura — aqui é combate e precisa leitura.
+  const keyL = new T.DirectionalLight(0xffe2cc, 1.25); keyL.position.set(6, 14, 16); const skyL = new T.HemisphereLight(0xd08a78, 0x3a2420, .95); field.add(keyL, skyL);
+  const lifted = new Map();
+  function readable(on) { const mats = new Set(); for (const id of ['ganancia', 'bispo1', 'bispo2', 'bispo3', 'bispo4']) { const a = byId[id]; if (a) { mats.add(a.mat); for (const w of a.weapons) if (w.mat) mats.add(w.mat); } }
+    if (B.g2) mats.add(B.g2.mat); for (const n of B.npcs) mats.add(n.a.mat);
+    const fam = new Map(B.npcs.map(n => [n.a.mat, [0x40302c, 0x2c3440, 0x40382a][n.i % 3]])); // NPCs: três famílias com tom próprio (couro, aço, bronze)
+    for (const m of mats) { if (!m || !m.color) continue; if (on) { if (!lifted.has(m)) lifted.set(m, [m.color.getHex(), m.userData.rimK ? m.userData.rimK.value : 0]); m.color.setHex(fam.get(m) ?? 0x4a3c40); if (m.userData.rimK) m.userData.rimK.value = Math.max(.6, lifted.get(m)[1] * 2.2); }
+      else if (lifted.has(m)) { const [c, k] = lifted.get(m); m.color.setHex(c); if (m.userData.rimK) m.userData.rimK.value = k; } }
+    if (!on) lifted.clear(); groundU.uLift.value = on ? 1 : 0; renderer.toneMappingExposure = on ? 1.3 : 1.08; }
 
   /* ================= controle dos antagonistas ================= */
   const ids = ['ganancia', 'bispo1', 'bispo2', 'bispo3', 'bispo4'];
@@ -250,7 +264,7 @@ export async function createBattle(ctx) {
   function fightCam(dt) { const F = fight.B; dir.t += dt; dir.ang += dt * .1;
     if (dir.until && fight.F.t > dir.until) { dir.until = 0; dir.mode = 'geo'; dir.t = 0; dir.snap = true; }
     if (!dir.until && dir.t > 3.4) { dir.t = 0; dir.mode = { geo: 'mid', mid: 'low', low: 'geo' }[dir.mode] || 'geo'; dir.snap = true; dir.ang += 1.1; }
-    const md = dir.mode, R = { geo: F_(10, 12.5), mid: F_(6, 7.6), low: F_(4.4, 5.8), close: F_(3.3, 4.4), air: F_(7, 8.6), wide: F_(12, 14) }[md], h = { geo: 3.4, mid: 1.8, low: .55, close: 1.3, air: .7, wide: 4.2 }[md];
+    const md = dir.mode, R = { geo: F_(11, 13.5), mid: F_(8, 9.6), low: F_(7.2, 8.6), close: F_(5.6, 6.8), air: F_(8.4, 10), wide: F_(13, 15) }[md], h = { geo: 4.2, mid: 2.6, low: 1.1, close: 2.6, air: 1.2, wide: 5.2 }[md]; // MOD 377: sempre FORA do anel de NPCs (sem corpos tapando a lente)
     const ang = dir.ang + (md === 'close' ? F.yaw + 1.1 : md === 'low' ? -.6 : 0);
     _v.set(F.x + Math.sin(ang) * R, h + (md === 'air' ? F.y * .35 : 0), F.z + Math.cos(ang) * R); _v2.set(F.x, 1.25 + F.y * (md === 'air' ? .85 : .5), F.z);
     if (dir.snap) { cam.pos.copy(_v); cam.look.copy(_v2); dir.snap = false; } else { cam.pos.lerp(_v, Math.min(1, dt * 2.4)); cam.look.lerp(_v2, Math.min(1, dt * 4)); }
@@ -268,7 +282,7 @@ export async function createBattle(ctx) {
   /* ================= linha do tempo ================= */
   function begin() {
     B.t = 0; B.fired.clear(); B.trauma = 0; field.visible = true; groundU.uRoad.value = 0; groundU.uScroll.value = 0; skyU.uCloud.value = 1; stopFight(); slash.clear && slash.clear();
-    skyU.uSky.value.set(.36, .035, .025); skyU.uGlow.value.set(1, .2, .07); scene.fog.color.setHex(0x1a0504); scene.fog.density = .011; if (ctx.lights) ctx.lights('battle');
+    skyU.uSky.value.set(.5, .07, .045); skyU.uGlow.value.set(1, .3, .12); scene.fog.color.setHex(0x3a120c); scene.fog.density = .0055; if (ctx.lights) ctx.lights('battle'); readable(true);
     for (const n of B.npcs) { n.on = false; n.a.holder.visible = false; } if (B.g2) B.g2.holder.visible = false;
     // revelação: os cinco de costas, encarando o campo; a horda parada lá longe
     const xs = F([0, -2.3, -4.5, 2.3, 4.5], [0, -1.5, -2.9, 1.5, 2.9]); ids.forEach((id, i) => stage(id, xs[i], 4.2 + Math.abs(xs[i]) * .18, Math.PI, id === 'bispo4' ? 'Idle_14' : 'Walking', { loop: true, speed: 0, from: .2 + i * .1 }));
@@ -276,7 +290,7 @@ export async function createBattle(ctx) {
     cosmic = null; seals = null; corS.phase = 'idle'; judgeActor.act = null; judge.update(judgeActor); cosmicVfx.clear(); sealsVfx.clear(); corona.update(corS, 0, corAnchor);
     if (B.titles) for (const k in B.titles) { B.titles[k].object.visible = false; B.titles[k].set(0, 0, 0); } if (B.titles) B.title = B.portrait ? B.titles.P : B.titles.L;
   }
-  function end() { field.visible = false; stopFight(); for (const n of B.npcs) { n.on = false; n.a.holder.visible = false; } if (B.g2) B.g2.holder.visible = false; cosmicVfx.clear(); sealsVfx.clear(); corS.phase = 'idle'; corona.update(corS, 0, corAnchor); judgeActor.act = null; judge.update(judgeActor); if (B.titles) for (const k in B.titles) B.titles[k].object.visible = false;
+  function end() { field.visible = false; stopFight(); readable(false); for (const n of B.npcs) { n.on = false; n.a.holder.visible = false; } if (B.g2) B.g2.holder.visible = false; cosmicVfx.clear(); sealsVfx.clear(); corS.phase = 'idle'; corona.update(corS, 0, corAnchor); judgeActor.act = null; judge.update(judgeActor); if (B.titles) for (const k in B.titles) B.titles[k].object.visible = false;
     const G = byId.ganancia; if (G) for (const w of G.weapons) w.hand = G.bones[w.side + 'Hand']; for (const id of ids) { const a = byId[id]; if (a) { a.holder.visible = true; a.holder.position.y = 0; a.model.rotation.x = 0; for (const w of a.weapons) w.root.visible = true; } } }
   const segOf = id => SEGMENTS.find(s => s.id === id);
   /** Abre o confronto: esconde o anterior, monta a arena da onda. */
