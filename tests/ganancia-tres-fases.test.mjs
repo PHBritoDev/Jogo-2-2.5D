@@ -41,7 +41,7 @@ test('fluxo: fase I → queda → fase II → ressurreição → fase III; vitó
   const b = S.boss(); assert.equal(b.kind, 'greedB'); assert.equal(b.gk.phase, 2);
   assert.deepEqual(S.of('gkPhase').map(e => e.phase).slice(0, 2), ['fall', 'arise']);
   S.sq.damageActor(b, 99999, { x: 0, z: 0, by: 'hero' }); assert.ok(b.alive, 'fase II não morre: ressuscita');
-  S.run(8); assert.equal(b.gk.phase, 3); assert.ok(b.hp > 0);
+  S.run(16.5); assert.equal(b.gk.phase, 3); assert.ok(b.hp > 0); // Mod 377: diretor II→III com o Rito do Olho (~15,5 s até o fim da revelação)
   assert.deepEqual(S.of('gkPhase').map(e => e.phase).slice(2, 6), ['die', 'hold', 'rise', 'burst']);
     assert.deepEqual(b.gk.ents.map(e => e.key).sort(), ['A', 'B', 'C', 'D']);
   S.sq.damageActor(b, 99999, { x: 0, z: 0, by: 'hero' }); S.run(4); assert.equal(S.sq.actors.some(x => x.alive), false, 'só agora a vitória');
@@ -97,7 +97,7 @@ test('voo: pendura no teto só com teto real; sem teto aborta para mergulho', ()
 
 test('fase III: esfera do abismo — primeira em 30–40 s, depois 20–25 s com vida baixa', () => {
   const S = sim({ kind: 'greedB' }); S.run(1); const b = S.boss();
-  S.sq.damageActor(b, 99999, { x: 0, z: 0, by: 'hero' }); S.run(7); assert.equal(b.gk.phase, 3);
+  S.sq.damageActor(b, 99999, { x: 0, z: 0, by: 'hero' }); S.run(15); assert.equal(b.gk.phase, 3);
   const t0 = S.sq.time; S.run(42); const f = S.of('gkAbyss', 'fire');
   assert.ok(f.length >= 1); const first = f[0].t - t0; assert.ok(first >= 28 && first <= 42, 'primeira ' + first.toFixed(1));
   b.hp = b.maxHp * .2; S.run(30); const f2 = S.of('gkAbyss', 'fire'); assert.ok(f2.length >= 2);
@@ -112,7 +112,7 @@ test('revisão: choque só de frente (yaw real), graça pós-acerto vai ao resol
   assert.ok(clashWith(true).n >= 1, 'de frente repele'); assert.equal(clashWith(false).behind, 0, 'arma às costas nunca é rebatida');
   const grace = evading => { const S = sim(); S.h.iframes = true; S.h.evading = evading; S.run(1); force(S, 'foices'); S.run(8); return S.dmg.filter(d => d.kind === 'gkBlade').length; };
   assert.ok(grace(false) >= 1, 'graça pós-acerto: o jogo decide (fontes independentes)'); assert.equal(grace(true), 0, 'esquiva real anula');
-  const S = sim({ kind: 'greedB' }); S.run(1); S.sq.damageActor(S.boss(), 99999, { x: 0, z: 0, by: 'hero' }); S.run(7); assert.equal(S.boss().gk.phase, 3);
+  const S = sim({ kind: 'greedB' }); S.run(1); S.sq.damageActor(S.boss(), 99999, { x: 0, z: 0, by: 'hero' }); S.run(15); assert.equal(S.boss().gk.phase, 3);
   assert.ok(force(S, 'lanca'), 'lança em órbita pode ser arremessada'); S.run(4); assert.ok(S.of('gkSpear', 'launch').length >= 1);
   const N = sim({ kind: 'greedB', seed: 7 }); N.run(1); N.sq.damageActor(N.boss(), 99999, { x: 0, z: 0, by: 'hero' }); N.run(90, t => { N.h.x = Math.sin(t * .4) * 9; N.h.z = Math.cos(t * .3) * 9; });
   assert.ok(N.of('gkSpear', 'launch').length >= 1, 'a IA da fase III escolhe a lança sozinha');

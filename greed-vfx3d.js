@@ -32,7 +32,8 @@ const ABY_BOOM_F = ABY_F.replace('gl_FragColor=vec4(c*uK,1.);', 'c+=vec3(1.,.62,
 const PILLAR_F = `uniform float uK,uT;varying vec2 vUv;${NOISE}void main(){float x=abs(vUv.x-.5)*2.;float n=vn(vec3(vUv.x*8.,vUv.y*3.-uT*2.5,uT));float a=(1.-x*x)*smoothstep(1.,.0,vUv.y)*(.5+.5*n)*uK;if(a<.01)discard;gl_FragColor=vec4(mix(vec3(.9,.05,.1),vec3(1.,.45,.6),n)*a*1.5,a);}`;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, out3 = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
 
-export function createGreedVFX(T, scene) {
+export function createGreedVFX(T, scene, opt = {}) {
+  const RITE = !!opt.rite; // MOD 377: com o Rito do Olho, carga/pilar/jaula/estouro genéricos (núcleo de fumaça violeta) não são desenhados
   const root = new T.Group(); root.name = 'GananciaVFX'; scene.add(root); let time = 0, low = false; const mats = [], geos = [];
   const keep = m => (mats.push(m), m), keepG = g => (geos.push(g), g);
   const sm = (F, U, add = true, V = SV) => keep(new T.ShaderMaterial({ uniforms: U, vertexShader: V, fragmentShader: F, transparent: add, depthWrite: !add, blending: add ? T.AdditiveBlending : T.NormalBlending, toneMapped: false }));
@@ -115,11 +116,11 @@ export function createGreedVFX(T, scene) {
         if (d.stage === 'fall') { for (let i = 0; i < 24; i++) { _v.set(Math.random() - .5, Math.random() * .7, Math.random() - .5).normalize().multiplyScalar(2 + Math.random() * 3); emit(_s.set(a.x, cy, a.z), _v, 1, .05, [.9, .05, .1], -3, 1, 1.5); } }
         if (d.stage === 'arise') { abyssBoom(a.x, cy, a.z, a.y, .7); for (let i = 0; i < 10; i++) this.feather(_s.set(a.x + (Math.random() - .5), cy + Math.random(), a.z + (Math.random() - .5)), 2); }
         if (d.stage === 'die') { rev = { a, t: 0, stage: 'die' }; halo.visible = true; halo.position.set(a.x, a.y + .05, a.z); }
-        if (d.stage === 'rise' && rev) { rev.stage = 'rise'; rev.t = 0; pillar.visible = true; pillar.position.set(a.x, a.y, a.z); cage.visible = true; }
-        if (d.stage === 'burst') { abyssBoom(a.x, cy, a.z, a.y, .75); cage.visible = false; for (let i = 0; i < (low ? 18 : 40); i++) { _v.set(Math.random() - .5, Math.random() - .35, Math.random() - .5).normalize().multiplyScalar(5 + Math.random() * 7); shard(_s.set(a.x, cy + .6, a.z), _v, .9 + Math.random() * .6, .16 + Math.random() * .2, null); } if (rev) { rev.stage = 'burst'; rev.t = 0; } }
+        if (d.stage === 'rise' && rev && !RITE) { rev.stage = 'rise'; rev.t = 0; pillar.visible = true; pillar.position.set(a.x, a.y, a.z); cage.visible = true; }
+        if (d.stage === 'burst' && !RITE) { abyssBoom(a.x, cy, a.z, a.y, .75); cage.visible = false; for (let i = 0; i < (low ? 18 : 40); i++) { _v.set(Math.random() - .5, Math.random() - .35, Math.random() - .5).normalize().multiplyScalar(5 + Math.random() * 7); shard(_s.set(a.x, cy + .6, a.z), _v, .9 + Math.random() * .6, .16 + Math.random() * .2, null); } if (rev) { rev.stage = 'burst'; rev.t = 0; } }
         if (d.stage === 'done' && rev) rev.stage = 'end'; }
       // 22/11 — diretor II→III: CARGA (fonte → compressão sobre o corpo caído) e REVELAÇÃO (estilhaços remanescentes)
-      if (type === 'gkCine') { const a = d.actor; if (d.stage === 'charge') { if (!rev) rev = { a, t: 0, stage: 'charge' }; rev.stage = 'charge'; rev.t = 0; cage.visible = true; halo.visible = true; }
+      if (type === 'gkCine') { const a = d.actor; if (d.stage === 'charge') { if (!rev) rev = { a, t: 0, stage: 'charge' }; rev.stage = RITE ? 'end' : 'charge'; rev.t = 0; cage.visible = !RITE; halo.visible = true; }
         if (d.stage === 'reveal' && rev) { rev.stage = 'reveal'; rev.t = 0; } }
       if (type === 'gkBlade') { const e = d.ent; if (d.phase === 'clash') for (let i = 0; i < (low ? 10 : 20); i++) { _v.set(Math.random() - .5, Math.random() - .3, Math.random() - .5).normalize().multiplyScalar(4 + Math.random() * 4); emit(_s.set(d.x, d.y, d.z), _v, .3, .035, i % 2 ? [1, .9, .6] : TINT[e.key][0], -4, 1.5, 3); }
         if (d.phase === 'hit') for (let i = 0; i < 8; i++) { _v.set(Math.random() - .5, Math.random() * .6, Math.random() - .5).normalize().multiplyScalar(3); emit(_s.set(d.x, e.y, d.z), _v, .3, .03, TINT[e.key][0], -3, 1.5, 2.5); }

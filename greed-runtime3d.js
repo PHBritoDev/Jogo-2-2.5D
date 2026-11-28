@@ -9,6 +9,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildGreedArsenal } from './greed-weapons3d.js?v=mod342';
 import { GK_BONES, GK_WINGS } from './greed-boss3d.js?v=mod342';
 import { createGreedVFX } from './greed-vfx3d.js?v=mod342';
+import { EYE_SOCKETS, attachEyeGlow } from './eye-sockets3d.js?v=mod377';
+import { createEyeRite } from './greed-eye-rite3d.js?v=mod377';
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const EYE_F = `uniform float uTime,uK;varying vec2 vUv;void main(){vec2 p=vUv*2.-1.;float r=length(p),a=atan(p.y,p.x);float sw=sin(4.*a+14.*r-uTime*2.2);
@@ -20,7 +22,9 @@ export function gkHornGeometry(T, sd = 1) { const pts = [[0, 0, 0], [.07, .08, -
   for (let i = 0; i <= seg; i++) { const c = curve.getPointAt(i / seg), k = Math.pow(1 - i / seg, .8) * .94 + .06; for (let j = 0; j <= rs; j++) { const n = i * (rs + 1) + j; P.setXYZ(n, c.x + (P.getX(n) - c.x) * k, c.y + (P.getY(n) - c.y) * k, c.z + (P.getZ(n) - c.z) * k); } }
   geo.computeVertexNormals(); return geo; }
 export function createGreedRuntime(T, scene, ctx = {}) {
-  const vfx = createGreedVFX(T, scene), _v = new T.Vector3(), _v2 = new T.Vector3(), _v3 = new T.Vector3(), _q = new T.Quaternion(), _q2 = new T.Quaternion(), _m = new T.Matrix4(), _x = new T.Vector3(), _y = new T.Vector3(), _z = new T.Vector3();
+  /* MOD 377: o Rito do Olho (greed-eye-rite3d.js) substitui a carga/pilar/estouro genéricos da transição II → III */
+  const vfx = createGreedVFX(T, scene, { rite: true }), rite = createEyeRite(T, scene, { low: !!ctx.low }); let riteActor = null, lastCam = null; const _rv = new T.Vector3();
+  const _v = new T.Vector3(), _v2 = new T.Vector3(), _v3 = new T.Vector3(), _q = new T.Quaternion(), _q2 = new T.Quaternion(), _m = new T.Matrix4(), _x = new T.Vector3(), _y = new T.Vector3(), _z = new T.Vector3();
   let wingsSrc = null, wingsLoading = false, time = 0; const grip = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0, 1, 0), new T.Vector3(0, 0, 1), new T.Vector3(1, 0, 0)));
   const eyeGeo = new T.CircleGeometry(.016, 16), clawGeo = (() => { const g = new T.ConeGeometry(.018, 1, 5, 4); g.translate(0, .5, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setZ(i, p.getZ(i) + .35 * y * y); } g.computeVertexNormals(); return g; })();
   const clawMat = new T.MeshStandardMaterial({ color: 0x140808, metalness: .8, roughness: .3, emissive: 0x5a0808, emissiveIntensity: .8 });
@@ -44,8 +48,10 @@ export function createGreedRuntime(T, scene, ctx = {}) {
       // olhos: dois discos de vórtice presos ao osso da cabeça, à frente do rosto (medido a partir de headfront)
       const head = bones.Head, hf = bones.headfront; if (head && hf) { b.model.updateMatrixWorld(true); head.getWorldPosition(_v); hf.getWorldPosition(_v2); const fwd = _v3.subVectors(_v2, _v).setY(0).normalize(), right = _x.set(fwd.z, 0, -fwd.x);
         for (const s of [-1, 1]) { const mat = new T.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uK: { value: 1 } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: EYE_F, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false });
-          const e = new T.Mesh(eyeGeo, mat); const wp = _y.copy(_v2).addScaledVector(right, s * .033 * (phase2 ? 1 : 1.05)).addScaledVector(fwd, .028).add(_z.set(0, phase2 ? .07 : .045, 0));
-          head.worldToLocal(e.position.copy(wp)); e.scale.setScalar(1 / S); head.add(e); e.lookAt(_y.copy(wp).addScaledVector(fwd, 1)); e.renderOrder = 12; G.eyes.push(e); } G.mouth = { head, fwd: fwd.clone(), right: right.clone(), at: _v2.clone().addScaledVector(fwd, .03).add(_z.set(0, -.035, 0)) }; head.worldToLocal(G.mouth.at); }
+          /* MOD 377: o vórtice nasce no SOQUETE medido do olho pintado (eye-sockets3d.js), filho do osso Head, na pele e com
+             teste de profundidade — antes ficava ~3 cm à frente do rosto (headfront + frente), flutuando em close-up */
+          const key = phase2 ? 'NewGanancia2' : 'NewGanancia1', e = attachEyeGlow(T, { head, headfront: hf, key, side: s, geometry: eyeGeo, material: mat });
+          if (e) { e.scale.setScalar(EYE_SOCKETS[key].size * 1.15 / .032); G.eyes.push(e); } } G.mouth = { head, fwd: fwd.clone(), right: right.clone(), at: _v2.clone().addScaledVector(fwd, .03).add(_z.set(0, -.035, 0)) }; head.worldToLocal(G.mouth.at); }
       // 22/11 (Etapa 8): os chifres do GLB não têm osso próprio (pesam na cabeça) — escalar Bone_043/045 não mudava nada. Fase III ganha
       // CHIFRES NOVOS (~2× os originais) presos ao osso da cabeça, curvando para fora e para cima, que crescem na transformação.
       if (phase2 && head && hf) { b.model.updateMatrixWorld(true); head.getWorldPosition(_v); hf.getWorldPosition(_v2); const fwd = _v3.subVectors(_v2, _v).setY(0).normalize(), right = new T.Vector3(fwd.z, 0, -fwd.x), up = new T.Vector3(0, 1, 0), hs = head.getWorldScale(new T.Vector3()).x;
@@ -102,11 +108,19 @@ export function createGreedRuntime(T, scene, ctx = {}) {
       if (b.modelY0 === undefined) b.modelY0 = b.model.position.y; const flip = ease(a.gkFlip || 0); let off = 0;
       if (flip > 0 && a.gkCeil !== undefined && G.bones.LeftFoot) { G.bones.LeftFoot.getWorldPosition(_v); G.bones.RightFoot?.getWorldPosition(_v2); const feet = Math.max(_v.y, _v2.y || -1e9); G.hangOff = (G.hangOff || 0) + (a.gkCeil - .05 - feet) * Math.min(1, dt * 8); off = G.hangOff * flip; } else G.hangOff = 0;
       b.model.position.y = b.modelY0 + off;
+      // MOD 377: nas batidas do olho/coroa o quadro é o rito (como na referência) — o corpo caído fica oculto e volta no pilar
+      const hide = rite.hideBody && riteActor === a.id; if (hide !== !!G.riteHid) { G.riteHid = hide; b.model.visible = !hide; }
     },
-    event(type, d, bodies) { vfx.event(type, d, bodies); if (type === 'gkPhase' && d.stage === 'burst') { const B = bodies.get(d.actor.id); if (B && B.gk) B.gk.p3 = .001; } },
-    update(dt, quality, camera) { time += dt; vfx.update(dt, quality, camera); },
-    detach(b) { const G = b.gk; if (!G) return; for (const k of 'ABCD') { scene.remove(G.roots[k]); G.W[k].userData.dispose(); } for (const e of G.eyes) e.material.dispose(); b.gk = null; },
-    clear() { vfx.clear(); },
+    event(type, d, bodies) { vfx.event(type, d, bodies); if (type === 'gkPhase' && d.stage === 'burst') { const B = bodies.get(d.actor.id); if (B && B.gk) B.gk.p3 = .001; }
+      // Rito do Olho: começa na CARGA (câmera do lado onde o jogo está olhando) e segue os estágios do diretor
+      if (type === 'gkCine' && d.stage === 'charge') { const a = d.actor; riteActor = a.id; const side = lastCam ? _rv.set(lastCam.position.x - a.x, 0, lastCam.position.z - a.z) : null; rite.start({ x: a.x, y: a.y || 0, z: a.z, yaw: a.yaw }, side && side.lengthSq() > .01 ? side : null, { calm: !!ctx.calm?.() }); }
+      if (type === 'gkCine' && d.stage === 'reveal') rite.stage('reveal');
+      if (type === 'gkPhase' && riteActor === d.actor?.id && (d.stage === 'rise' || d.stage === 'burst' || d.stage === 'done')) { rite.stage(d.stage); if (d.stage === 'done') riteActor = null; } },
+    update(dt, quality, camera) { time += dt; vfx.update(dt, quality, camera); if (camera) lastCam = camera; if (rite.active) { const B = riteActor != null && [...(ctx.actors?.() || [])].find(x => x.id === riteActor); if (ctx.actors && (!B || !B.alive)) { rite.stop(); riteActor = null; } else rite.update(dt, camera); } },
+    /** Rito do Olho (transição II → III): câmera autoral por batida enquanto ativo. */
+    rite,
+    detach(b) { const G = b.gk; if (!G) return; if (G.riteHid) { b.model.visible = true; G.riteHid = false; } for (const k of 'ABCD') { scene.remove(G.roots[k]); G.W[k].userData.dispose(); } for (const e of G.eyes) e.material.dispose(); b.gk = null; },
+    clear() { vfx.clear(); rite.stop(); riteActor = null; },
     stats() { return vfx.stats(); }
   };
 }

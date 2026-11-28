@@ -1,0 +1,61 @@
+{
+ "renderer": "Chromium + SwiftShader (emulado; não é Android físico)",
+ "criterio": "skinGap = distância (m) do brilho à primeira superfície da malha atrás dele ao longo da normal do olho; >0 à frente da pele, <0 atrás de cabelo/pálpebra. Antes do Mod 377 o vórtice ficava ~0,028 m à frente do headfront.",
+ "fases": [
+  {
+   "fase": "I",
+   "kind": "greedA",
+   "olhos": [
+    {
+     "olho": "eye-glow-NewGanancia1-L",
+     "pai": "Head",
+     "skinGap_m": 0.0019,
+     "malha": "output_unwrapped"
+    },
+    {
+     "olho": "eye-glow-NewGanancia1-R",
+     "pai": "Head",
+     "skinGap_m": 0.0043,
+     "malha": "output_unwrapped"
+    }
+   ]
+  },
+  {
+   "fase": "II",
+   "kind": "greedB",
+   "olhos": [
+    {
+     "olho": "eye-glow-NewGanancia2-L",
+     "pai": "Head",
+     "skinGap_m": 0.0019,
+     "malha": "output_unwrapped"
+    },
+    {
+     "olho": "eye-glow-NewGanancia2-R",
+     "pai": "Head",
+     "skinGap_m": 0.002,
+     "malha": "output_unwrapped"
+    }
+   ]
+  },
+  {
+   "fase": "III",
+   "kind": "greedB",
+   "olhos": [
+    {
+     "olho": "eye-glow-NewGanancia2-L",
+     "pai": "Head",
+     "skinGap_m": 0.0019,
+     "malha": "output_unwrapped"
+    },
+    {
+     "olho": "eye-glow-NewGanancia2-R",
+     "pai": "Head",
+     "skinGap_m": 0.002,
+     "malha": "output_unwrapped"
+    }
+   ]
+  }
+ ],
+ "erros": []
+}

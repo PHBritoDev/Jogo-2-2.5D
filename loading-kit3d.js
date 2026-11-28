@@ -8,6 +8,7 @@
  *  • IK de dois ossos (braço/antebraço/mão) para as poses de CARREGAR as armas fictícias de cada antagonista.
  * Todos os objetos criados aqui são registrados em `keep` para o descarte da cena.
  */
+import { EYE_SOCKETS, socketKey, attachEyeGlow } from './eye-sockets3d.js';
 export const NOISE = `float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n2(p);p*=2.03;a*=.5;}return s;}`;
@@ -85,18 +86,16 @@ export const FACE = {
   bispo2: { sep: .017, up: .008, fwd: .012, size: .03 }, bispo3: { sep: .015, up: .012, fwd: .022, size: .03 }, bispo4: { sep: .016, up: .014, fwd: .016, size: .034 }
 };
 export function dressEyes(T, a, keep, geo) {
-  const F = FACE[a.def.id], sig = EYES[a.def.id], head = a.bones.Head, hf = a.bones.headfront; a.eyes = []; if (!F || !sig || !head) return;
-  a.model.updateMatrixWorld(true); const hp = head.getWorldPosition(new T.Vector3()), fp = (hf || head).getWorldPosition(new T.Vector3());
-  const fwd = new T.Vector3().subVectors(fp, hp).setY(0); if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, 1); fwd.normalize();
-  const right = new T.Vector3(fwd.z, 0, -fwd.x), up = new T.Vector3(0, 1, 0), H = a.H, hs = head.getWorldScale(new T.Vector3()).x;
+  // MOD 377: cada brilho nasce no SOQUETE medido do olho pintado (eye-sockets3d.js), filho do osso Head, na pele e com
+  // teste de profundidade — não mais um ponto à frente do rosto calculado a partir do headfront.
+  const sig = EYES[a.def.id], head = a.bones.Head, key = socketKey(a.def.file); a.eyes = []; if (!sig || !head || !EYE_SOCKETS[key]) return;
+  const S = EYE_SOCKETS[key];
   for (const e of sig) {
-    const wp = fp.clone().addScaledVector(right, e.side * F.sep * H).addScaledVector(up, (F.up + (e.dy || 0)) * H).addScaledVector(fwd, F.fwd * H);
-    const m = keep(new T.ShaderMaterial({ uniforms: { uShape: { value: e.shape }, uT: { value: 0 }, uSeed: { value: e.side * 1.7 + a.def.x }, uI: { value: e.i }, uPulse: { value: e.pulse || 0 }, uCurve: { value: e.curve || 0 } },
+    const m = keep(new T.ShaderMaterial({ uniforms: { uShape: { value: e.shape }, uT: { value: 0 }, uSeed: { value: e.side * 1.7 + (a.def.x || 0) }, uI: { value: e.i }, uPulse: { value: e.pulse || 0 }, uCurve: { value: e.curve || 0 } },
       vertexShader: PLANE_V, fragmentShader: EYE_F, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
-    const o = new T.Mesh(geo, m); o.renderOrder = 12; head.worldToLocal(o.position.copy(wp));
-    const hq = head.getWorldQuaternion(new T.Quaternion()).invert(), look = new T.Matrix4().lookAt(wp.clone().add(fwd), wp, up);
-    o.quaternion.copy(hq).multiply(new T.Quaternion().setFromRotationMatrix(look)).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), (e.tilt || 0) * e.side));
-    o.scale.set(F.size * H * e.w / hs, F.size * H * e.h / hs, 1); head.add(o); a.eyes.push(o);
+    const side = S.C && !S.L ? 0 : e.side;
+    const o = attachEyeGlow(T, { head, headfront: a.bones.headfront, key, side, geometry: geo, material: m }); if (!o) continue;
+    o.scale.set(S.size * e.w * 1.2, S.size * e.h * 1.2, 1); if (e.tilt) o.rotateZ(e.tilt * (side || 1)); a.eyes.push(o);
   }
 }
 

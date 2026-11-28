@@ -18,6 +18,7 @@ import { registerKind, E1 } from './enemy1-squad3d.js';
 import { BOSS_MOVES } from './boss-choreography3d.js';
 import { bladeContact } from './sword-rites3d.js';
 import { vxAim } from './veraxion-squad3d.js';
+import { RITE } from './greed-eye-rite3d.js?v=mod377'; // MOD 377: durações do Rito do Olho (transição II → III)
 
 export const GREED_BOSS_BUILD = '342-ganancia-tres-fases';
 export const GK_FILE1 = './NewGanancia1.glb?v=mod342', GK_FILE2 = './NewGanancia2.glb?v=mod342', GK_WINGS = './GananciaAsas2.glb?v=mod342';
@@ -91,7 +92,7 @@ export const GK = Object.freeze({
   suns: { n: 4, form: .55, hold: .35, gap: .42, speed: 13, radius: 1.7, boom: 4.6, direct: 14, area: 8, cd: 30 }, // 22/11 (Etapa 5): sóis ~4× maiores (raio 1,7 m) e área proporcional
   abyss: { first: [32, 38], slow: 25, fast: 20, charge: 4.2, speed: 24, radius: 2.6, boom: 6.5, direct: 24, area: 12 }, // 22/11 (Etapa 6): carga gradual dentro da garganta, ~2,5× mais rápida, ~3× maior
   tele: { duel: [6, 8], orbitR: 1.7 },
-  phase: { fall: 2.6, arise: 1.9, revive: { die: 2.2, hold: .8, charge: 1.4, rise: 1.83, burst: .35, reveal: 1.1 } } // 22/11: diretor II→III (~7,7 s)
+  phase: { fall: 2.6, arise: 1.9, revive: { die: 2.2, hold: .8, charge: RITE.charge, rise: RITE.rise, burst: RITE.burst, reveal: RITE.reveal } } // MOD 377: diretor II→III com o Rito do Olho (~15,5 s; HP/fases/hitboxes inalterados, i-frames em todo o rito)
 });
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = x => Math.atan2(Math.sin(x), Math.cos(x)), ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const SETS = { scythes: { R: 'B', L: 'A' }, spearblade: { R: 'C', L: 'D' } };
