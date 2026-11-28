@@ -1,6 +1,6 @@
 /** Painel ADM da Mod 350: apenas para ?adm=1. Não é sistema de autenticação.
  * UI responsiva, isolada do HUD, e um único painel também no laboratório de dimensões. */
-export function createAdmPanel({onTeleport,onDimension,onUltimate,onPhase,onKill,onPause,getState}){
+export function createAdmPanel({onTeleport,onDimension,onUltimate,onPhase,onKill,onPause,getState,onTech}){
  if(document.getElementById('adm-panel'))return null;
  const style=document.createElement('style');style.id='adm-panel-styles';style.textContent=`
  #adm-panel{position:fixed;right:max(8px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 105px);z-index:82;display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:min(420px,calc(100vw - 16px));max-width:calc(100vw - 16px);font:500 12px/1.4 system-ui,sans-serif;pointer-events:none}
@@ -14,10 +14,17 @@ export function createAdmPanel({onTeleport,onDimension,onUltimate,onPhase,onKill
  .adm-heading{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;gap:10px}
  .adm-heading strong{font-size:15px;color:#ffda99;letter-spacing:.02em}
  .adm-heading small{display:block;font-size:10px;color:#d5bbab;font-weight:500}
- .adm-close{border:1px solid #66515b;border-radius:8px;background:#2a202c;min-width:33px;min-height:33px}
- .adm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px 12px 10px}
- .adm-tab{min-height:36px;border:1px solid #554358;border-radius:9px;background:#2b2230;text-align:center;font-weight:750!important}
- .adm-tab[aria-selected="true"]{background:#734a36;border-color:#e1b474;color:white}
+ .adm-close{border:1px solid #66515b;border-radius:8px;background:#2a202c;min-width:44px;min-height:44px}
+ .adm-groups{display:grid;grid-template-columns:1fr;gap:8px}
+ .adm-group{border:1px solid #4d3a47;border-radius:11px;background:#1e1720;overflow:hidden}
+ .adm-group-head{display:grid;grid-template-columns:18px 1fr;align-items:center;gap:2px 6px;width:100%;min-height:44px;padding:8px 10px;border:0;background:#2b2230;text-align:left}
+ .adm-group-head i{font-style:normal;color:#e9ba7b;grid-row:span 2}
+ .adm-group-head span{font-weight:800;color:#ffda99;font-size:13px}
+ .adm-group-head small{font-size:10px;color:#cdb3a4}
+ .adm-group-head[aria-expanded="true"]{background:#3a2a34}
+ .adm-page{padding:8px}
+ .adm-action.danger{border-color:#b8574d}
+ @media(min-width:1100px) and (min-height:600px){#adm-content{width:min(760px,calc(100vw - 40px))}.adm-groups{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
  .adm-scroll{padding:4px 12px 12px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
  .adm-page[hidden]{display:none!important}
  .adm-caption{font-size:11px;font-weight:650;color:#e9ba7b;margin:4px 0 9px}
@@ -37,42 +44,54 @@ export function createAdmPanel({onTeleport,onDimension,onUltimate,onPhase,onKill
  const box=document.createElement('section');box.id='adm-content';box.hidden=true;box.setAttribute('aria-label','Painel de testes');
  const header=document.createElement('div');header.className='adm-heading';header.innerHTML='<div><strong>⚔ Painel ADM</strong><small>Ferramentas de teste · celular e PC</small></div>';
  const close=document.createElement('button');close.className='adm-close';close.type='button';close.textContent='✕';close.setAttribute('aria-label','Fechar painel');header.append(close);
- const tabs=document.createElement('nav');tabs.className='adm-tabs';tabs.setAttribute('aria-label','Categorias ADM');
- const scroll=document.createElement('div');scroll.className='adm-scroll';
+ // MOD 377: grupos por DOMÍNIO, recolhíveis (cabeçalho com aria-expanded), uma coluna no celular e colunas no PC.
+ const groups=document.createElement('div');groups.className='adm-groups';
+ const scroll=document.createElement('div');scroll.className='adm-scroll';scroll.append(groups);
  const status=document.createElement('div');status.className='adm-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent='Escolha uma ferramenta. Os testes de dimensão não alteram o progresso salvo.';
- const defs=[['ganancia','⚔ Ganância'],['dimensoes','Dimensões'],['viagem','Viagem']];
- const pages=new Map(),tabButtons=new Map();let current='ganancia',pauseButton=null;
+ const defs=[['ganancia','⚔ Ganância e fases','Ultimate, fases e ataques — combate real'],['combate','🛡 Combate','Inimigos próximos (ações protegidas)'],['cinematicas','🎬 Cinemáticas','Abertura, execução e rito do olho'],['ondas','👥 NPCs e ondas','Batalha em ondas do Campo da Última Guerra'],['diagnostico','📊 Diagnóstico','Carregamento e travadas (p50/p95/p99)'],['dimensoes','🌀 Dimensões','Testes isolados · não salvam o progresso'],['viagem','🧭 Viagem','Teleportes seguros fora de combate']];
+ const pages=new Map(),heads=new Map();let pauseButton=null;let STORE={};try{STORE=JSON.parse(localStorage.getItem('adm-groups')||'{}');}catch(_){}
  const message=text=>{status.textContent=String(text||'Ação enviada ao jogo.');};
  function open(yes){box.hidden=!yes;toggle.setAttribute('aria-expanded',String(yes));toggle.textContent=yes?'⚙ ADM ▴':'⚙ ADM';if(yes)refresh();}
- function select(id){current=id;for(const [key,p] of pages)p.hidden=key!==id;for(const [key,b] of tabButtons)b.setAttribute('aria-selected',String(id===key));scroll.scrollTop=0;refresh();}
- function action(page,title,callback,{primary=false,wide=false}={}){
-  const b=document.createElement('button');b.className='adm-action'+(primary?' primary':'')+(wide?' wide':'');b.type='button';b.textContent=title;
-  b.addEventListener('click',e=>{e.stopPropagation();try{const result=callback();message(typeof result==='string'?result:result===false?'Ação indisponível neste momento.':'Ação executada.');refresh();}catch(err){message('Erro ao executar ação: '+err.message);}});
+ function fold(id,yes){const g=pages.get(id),h=heads.get(id);if(!g)return;g.hidden=!yes;h.setAttribute('aria-expanded',String(yes));h.querySelector('i').textContent=yes?'▾':'▸';STORE[id]=yes;try{localStorage.setItem('adm-groups',JSON.stringify(STORE));}catch(_){}}
+ function select(id){fold(id,true);heads.get(id)?.scrollIntoView?.({block:'nearest'});refresh();}
+ function action(page,title,callback,{primary=false,wide=false,confirm=false}={}){
+  const b=document.createElement('button');b.className='adm-action'+(primary?' primary':'')+(wide?' wide':'')+(confirm?' danger':'');b.type='button';b.textContent=title;let armed=0;
+  b.addEventListener('click',e=>{e.stopPropagation();if(confirm&&performance.now()-armed>2500){armed=performance.now();message('⚠ Toque de novo em “'+title+'” para confirmar.');return;}armed=0;
+   try{const result=callback();message(typeof result==='string'?result:result===false?'Ação indisponível neste momento.':'Ação executada.');refresh();}catch(err){message('Erro ao executar ação: '+err.message);}});
   pages.get(page).querySelector('.adm-grid').append(b);return b;
  }
- for(const [id,label] of defs){
-  const b=document.createElement('button');b.className='adm-tab';b.textContent=label;b.type='button';b.setAttribute('aria-selected',String(id===current));b.addEventListener('click',()=>select(id));tabs.append(b);tabButtons.set(id,b);
-  const page=document.createElement('div');page.className='adm-page';page.hidden=id!==current;const caption=document.createElement('div');caption.className='adm-caption';caption.textContent=id==='ganancia'?'Ultimate e fases — combate real':id==='dimensoes'?'Testes isolados · não salvam o progresso':'Teleportes seguros fora de combate';const grid=document.createElement('div');grid.className='adm-grid';page.append(caption,grid);scroll.append(page);pages.set(id,page);
+ for(const [id,label,caption] of defs){
+  const sec=document.createElement('section');sec.className='adm-group';
+  const h=document.createElement('button');h.type='button';h.className='adm-group-head';h.innerHTML='<i>▾</i><span></span><small></small>';h.querySelector('span').textContent=label;h.querySelector('small').textContent=caption;h.setAttribute('aria-controls','adm-g-'+id);
+  const page=document.createElement('div');page.className='adm-page';page.id='adm-g-'+id;const grid=document.createElement('div');grid.className='adm-grid';page.append(grid);
+  h.addEventListener('click',e=>{e.stopPropagation();fold(id,page.hidden);});sec.append(h,page);groups.append(sec);pages.set(id,page);heads.set(id,h);
  }
  const ultimateButton=action('ganancia','💥 ULTIMATE · CHEFES PRÓXIMOS',onUltimate,{primary:true,wide:true});
- action('ganancia','⏭ Próxima fase da Ganância',onPhase,{wide:true});
- action('ganancia','🎮 Abrir teste da Ganância',()=>onDimension('greed'),{wide:true});
- pauseButton=action('ganancia','⏸ PAUSAR INIMIGOS',()=>onPause?.(),{wide:true});
- action('ganancia','☠ Eliminar inimigos próximos',onKill,{wide:true});
+ action('ganancia','⏭ Próxima fase da Ganância',onPhase);
+ action('ganancia','☄ Mergulho Balístico',()=>onTech?onTech('ruptura'):false);
+ action('ganancia','☀ Quatro sóis (apoio)',()=>onTech?onTech('sois'):false);
+ action('ganancia','🎮 Abrir teste da Ganância',()=>onDimension('greed'));
+ pauseButton=action('combate','⏸ PAUSAR INIMIGOS',()=>onPause?.(),{wide:true});
+ action('combate','☠ Eliminar inimigos próximos',onKill,{wide:true,confirm:true});
+ action('cinematicas','▶ Abertura (marcha + batalha)',()=>{location.href='tools/visual-lab/loading-cinematic-qa.html';return 'Abrindo a abertura.';});
+ action('cinematicas','↺ Rever abertura após Deus',()=>{try{localStorage.removeItem('seven-sins-3d-abertura-vista');}catch(_){}return 'A abertura volta a tocar depois do próximo diálogo com Deus.';});
+ action('cinematicas','👁 Rito do Olho (fase III)',()=>{location.href='tools/visual-lab/ganancia-olho-rito-qa.html?play=1';return 'Abrindo o Rito do Olho.';},{wide:true});
+ action('ondas','⚔ Batalha em ondas (do início)',()=>{location.href='tools/visual-lab/loading-cinematic-qa.html?b=0';return 'Abrindo o Campo da Última Guerra.';},{wide:true});
+ action('diagnostico','📊 Relatório de carregamento',()=>{const r=window.__sinsPerf?.report?.();if(!r)return 'Sem medição nesta sessão (abra pelo jogo, sem automação).';const a=r.pre90,b=r.post90;return `< 90 %: p50 ${a.p50} · p95 ${a.p95} · p99 ${a.p99} ms (${a.over50} > 50 ms) | ≥ 90 %: p50 ${b.p50} · p95 ${b.p95} · p99 ${b.p99} ms (${b.over50} > 50 ms, maior tarefa ${b.longestTask} ms)${r.heapMB?' · heap '+r.heapMB+' MB':''}`;},{wide:true});
  action('dimensoes','I · VHAZRAEL',()=>onDimension('bishop1'));
  action('dimensoes','II · VORGAZHEK',()=>onDimension('bishop2'));
  action('dimensoes',"III · ZAR’KHAEL",()=>onDimension('bishop3'));
  action('dimensoes','IV · VÉRAXION',()=>onDimension('bishop4'));
- action('dimensoes','V · GANÂNCIA',()=>onDimension('greed'),{primary:true});
- // Eliminar inimigos foi agrupado com os controles de combate na aba Ganância.
- action('viagem','🏘 Cidade 1 · Eldória',()=>onTeleport('eldoria'));
- action('viagem','🌄 Vale do Entardecer',()=>onTeleport('vale'));
- action('viagem','🌋 Cidade 2 · Cinzária',()=>onTeleport('cinzaria'));
- action('viagem','🌿 Começar jornada',()=>{location.href='mundo-3d-prototype.html?adm=1&debug3d=1&jornadaInicio=1';return 'Abrindo jornada.'},{wide:true});
+ action('dimensoes','V · GANÂNCIA',()=>onDimension('greed'),{primary:true,wide:true});
+ action('viagem','🏘 Cidade 1 · Eldória',()=>onTeleport('eldoria'),{confirm:true});
+ action('viagem','🌄 Vale do Entardecer',()=>onTeleport('vale'),{confirm:true});
+ action('viagem','🌋 Cidade 2 · Cinzária',()=>onTeleport('cinzaria'),{confirm:true});
+ action('viagem','🌿 Começar jornada',()=>{location.href='mundo-3d-prototype.html?adm=1&debug3d=1&jornadaInicio=1';return 'Abrindo jornada.'});
  action('viagem','↩ Laboratório de inimigos',()=>{location.href='laboratorio-inimigos.html';return 'Abrindo laboratório.'},{wide:true});
+ const small=()=>globalThis.innerWidth<700;for(const [id] of defs)fold(id,id in STORE?!!STORE[id]:(id==='ganancia'||(!small()&&id!=='diagnostico')));
  function refresh(){const s=getState?.()||{};ultimateButton.title='Ativa a Ultimate original de cada chefe ativo a até 20 metros. Chefes fora do alcance são ignorados.';ultimateButton.disabled=!!s.ultimateBusy;if(pauseButton){pauseButton.textContent=s.paused?'▶ RETOMAR INIMIGOS':'⏸ PAUSAR INIMIGOS';pauseButton.setAttribute('aria-pressed',String(!!s.paused));pauseButton.title=s.paused?'Retomar movimento dos inimigos e chefes':'Congelar inimigos e chefes do encontro';}}
  toggle.addEventListener('click',e=>{e.stopPropagation();open(box.hidden);});close.addEventListener('click',()=>open(false));
- panel.append(toggle,box);box.append(header,tabs,scroll,status);document.body.append(panel);
+ panel.append(toggle,box);box.append(header,scroll,status);document.body.append(panel);
  panel.addEventListener('pointerdown',e=>e.stopPropagation());
  panel.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)open(false);});

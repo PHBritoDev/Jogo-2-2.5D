@@ -1,0 +1,81 @@
+{
+ "ambiente": "Chromium + SwiftShader (CPU, emulado) 412×915 móvel; NÃO é Android físico — valores relativos",
+ "cenario": "save existente, ENTRAR assim que a tela dos planetas libera (progresso real = 90 %), medindo até o mundo pronto + 1,5 s",
+ "antes_main_mod376": {
+  "pre90": {
+   "frames": 37,
+   "p50": 16.7,
+   "p95": 33.3,
+   "p99": 66.8,
+   "over50": 1,
+   "worst": 66.8,
+   "longTasks": 1,
+   "longest": 74
+  },
+  "post90": {
+   "frames": 162,
+   "p50": 183.3,
+   "p95": 783.3,
+   "p99": 1533.4,
+   "over50": 121,
+   "worst": 3499.9,
+   "longTasks": 129,
+   "longest": 3450
+  },
+  "readyMs": 40944,
+  "cineShown": true,
+  "heapMB": 246
+ },
+ "depois_mod377": {
+  "pre90": {
+   "frames": 37,
+   "p50": 16.7,
+   "p95": 16.8,
+   "p99": 50,
+   "over50": 1,
+   "worst": 50,
+   "longTasks": 1,
+   "longest": 54
+  },
+  "post90": {
+   "frames": 167,
+   "p50": 33.2,
+   "p95": 783.3,
+   "p99": 2233.2,
+   "over50": 58,
+   "worst": 6349.8,
+   "longTasks": 61,
+   "longest": 6301
+  },
+  "readyMs": 28204,
+  "cineShown": false,
+  "heapMB": 235
+ },
+ "etapas_antes": {
+  "textures": 113,
+  "uploaded": 113,
+  "t0": 6993,
+  "uploadMs": 18136,
+  "compileMs": 1414,
+  "warmMs": 14414,
+  "doneAt": 40957,
+  "passes": 2,
+  "warmObjects": 2757,
+  "warmDrawables": 1045,
+  "warmChunks": 44
+ },
+ "etapas_depois": {
+  "textures": 63,
+  "uploaded": 63,
+  "t0": 6299.699999999953,
+  "uploadMs": 2880,
+  "compileMs": 336,
+  "warmMs": 18694,
+  "doneAt": 28210.399999999907,
+  "passes": 2,
+  "warmObjects": 2039,
+  "warmDrawables": 983,
+  "warmChunks": 41
+ },
+ "leitura": "Acima de 90 % a abertura não roda mais junto da preparação do mundo (ela vem depois do diálogo com Deus): p50 183→33 ms, quadros >50 ms 121→58, long tasks 129→61, mundo pronto 40,9→28,2 s. A maior tarefa restante é a ligação síncrona de UM programa de shader no SwiftShader (sem compilação paralela); não é divisível em JS e, em GPU com KHR_parallel_shader_compile, o compileAsync que precede o aquecimento a absorve. Pendente: medir no aparelho físico."
+}

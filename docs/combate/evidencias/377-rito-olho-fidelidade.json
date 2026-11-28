@@ -1,0 +1,118 @@
+{
+ "referencia": "olho.mp4 do criador (23,9 s, 1180×576, viewport recortado y 88–576)",
+ "prévia": "tools/visual-lab/ganancia-olho-rito-qa.html (corpo real NewGanancia2.glb, Chromium + SwiftShader)",
+ "metodo": "Para cada uma das 12 batidas: quadros da referência dentro da janela da batida (4 fps; coroa a 15 fps por ser um lampejo de ~0,4 s) × 3 amostras do rito; vale o melhor par. img = 0,5·paleta (interseção de histogramas HSV: 12 matizes × 2 valores + 5 cinzas) + 0,25·layout (correlação de luminância 24×10 desfocada, negativos = 0) + 0,25·luminância média. Checklist estrutural: 12/12 batidas presentes e na mesma ordem.",
+ "batidas": [
+  {
+   "batida": "fenda",
+   "ref_s": 0.25,
+   "rito_s": 0.3,
+   "paleta": 0.906,
+   "layout": 0.79,
+   "luminancia": 0.995,
+   "img": 0.899
+  },
+  {
+   "batida": "sigilo",
+   "ref_s": 1.75,
+   "rito_s": 1.3,
+   "paleta": 0.85,
+   "layout": 0.93,
+   "luminancia": 0.998,
+   "img": 0.907
+  },
+  {
+   "batida": "pontos",
+   "ref_s": 3.5,
+   "rito_s": 2.5,
+   "paleta": 0.862,
+   "layout": 0.88,
+   "luminancia": 0.991,
+   "img": 0.898
+  },
+  {
+   "batida": "jaula",
+   "ref_s": 4.25,
+   "rito_s": 3.7,
+   "paleta": 0.832,
+   "layout": 0.601,
+   "luminancia": 0.996,
+   "img": 0.815
+  },
+  {
+   "batida": "manga",
+   "ref_s": 5.25,
+   "rito_s": 4.65,
+   "paleta": 0.767,
+   "layout": 0.585,
+   "luminancia": 0.923,
+   "img": 0.76
+  },
+  {
+   "batida": "neon",
+   "ref_s": 6.25,
+   "rito_s": 5.8,
+   "paleta": 0.673,
+   "layout": 0.694,
+   "luminancia": 0.989,
+   "img": 0.757
+  },
+  {
+   "batida": "lasers",
+   "ref_s": 8.0,
+   "rito_s": 6.1,
+   "paleta": 0.783,
+   "layout": 0.451,
+   "luminancia": 0.909,
+   "img": 0.732
+  },
+  {
+   "batida": "tunel",
+   "ref_s": 9.25,
+   "rito_s": 7.6,
+   "paleta": 0.795,
+   "layout": 0.239,
+   "luminancia": 0.985,
+   "img": 0.703
+  },
+  {
+   "batida": "coroa",
+   "ref_s": 13.467,
+   "rito_s": 8.4,
+   "paleta": 0.82,
+   "layout": 0.706,
+   "luminancia": 0.917,
+   "img": 0.816
+  },
+  {
+   "batida": "pilar",
+   "ref_s": 15.533,
+   "rito_s": 10.2,
+   "paleta": 0.942,
+   "layout": 0.794,
+   "luminancia": 0.945,
+   "img": 0.906
+  },
+  {
+   "batida": "erupcao",
+   "ref_s": 16.75,
+   "rito_s": 10.6,
+   "paleta": 0.827,
+   "layout": 0.735,
+   "luminancia": 0.945,
+   "img": 0.834
+  },
+  {
+   "batida": "feixe",
+   "ref_s": 21.75,
+   "rito_s": 12.3,
+   "paleta": 0.867,
+   "layout": 0.656,
+   "luminancia": 0.991,
+   "img": 0.845
+  }
+ ],
+ "media_img": 0.823,
+ "checklist_batidas": "12/12",
+ "min_img": 0.703
+}

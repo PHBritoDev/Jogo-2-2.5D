@@ -123,6 +123,7 @@ import { VX_FILE, VX_ROLES, VX_IN_PLACE, VX_TIME, vxSynthClips, vxStartThrow, vx
 import {createGreedCampaignUltimate} from './greed-ultimate-campaign3d.js';
 import {createAdmPanel} from './adm-panel3d.js';
 import { GK_FILE1, GK_FILE2, GK_ROLES_A, GK_ROLES_B, GK_IN_PLACE, GK_TIME, gkSynthA, gkSynthB, gkPrepareB, gkForceTech, gkStateOf } from './greed-boss3d.js?v=mod342'; // 21/11: Ganância em três fases (NewGanancia1/2.glb)
+import { RITE as GK_RITE } from './greed-eye-rite3d.js?v=mod377'; // MOD 377: Rito do Olho (duração da carga trava as ações do herói)
 import { vxComboFollowupAllowed, seqFollowupAllowed } from './veraxion-combo-damage3d.js'; // missão 20/11: VÉRAXION com NewBispo4.glb e duas espadas // missão 20/11: ZAR'KHAEL com NewBispo3.glb e foice
 import { createTornadoRitual, createTornadoVFX, VORGAZHEK_TORNADO_BUILD } from './vorgazhek-tornado3d.js';
 import { createPortalSwords, createPortalSwordsVFX, PORTAL_SWORDS_BUILD } from './vorgazhek-portal-swords3d.js';
@@ -1693,14 +1694,14 @@ function finishWorldPrep(){
  if(worldPrepStarted)return;worldPrepStarted=true;const flow=window.__sinsFlow,t0=performance.now();
  /* sem o fluxo em etapas (automação/?noloadingcine): mantém o tempo clássico do #loading; a preparação segue fatiada por trás */
  if(!(flow&&flow.active))loading.classList.add('hidden');
- const prog=(p,l)=>{if(flow&&flow.setProgress)flow.setProgress(p,l||'MONTANDO O MUNDO');};
+ const prog=(p,l)=>{if(flow&&flow.setProgress)flow.setProgress(p,l||'MONTANDO O MUNDO');};const perf=window.__sinsPerf,mk=(a,n)=>{try{perf&&perf[a](n);}catch(_){}};mk('begin','texturas'); /* MOD 377: marcas das etapas pesadas (≥ 90 %) */
  const list=renderer.initTexture?worldTextures():[],total=list.length;let i=0;const P=window.__worldPrep={textures:total,uploaded:0,t0,uploadMs:0,compileMs:0,warmMs:0,doneAt:0};
  /* cede a vez entre fatias (tarefas curtas): sem depender de ociosidade, que quase não existe com outras telas animando */
  const yieldNext=f=>{if(window.scheduler&&scheduler.postTask)scheduler.postTask(f,{priority:'user-visible'});else setTimeout(f,0);};
- const finish=()=>{P.doneAt=performance.now();loading.classList.add('hidden');if(flow&&flow.worldReady)flow.worldReady();};
- const afterCompile=()=>{P.compileMs=Math.round(performance.now()-t0-P.uploadMs);prog(96);const w0=performance.now();window.__warmProgress=k=>prog(96+Math.floor(3*k));
+ const finish=()=>{mk('end','aquecimento');P.doneAt=performance.now();loading.classList.add('hidden');if(flow&&flow.worldReady)flow.worldReady();};
+ const afterCompile=()=>{mk('end','shaders');mk('begin','aquecimento');P.compileMs=Math.round(performance.now()-t0-P.uploadMs);prog(96);const w0=performance.now();window.__warmProgress=k=>prog(96+Math.floor(3*k));
   Promise.resolve(warmJourneyPrograms()).then(()=>{P.warmMs=Math.round(performance.now()-w0);finish();},finish);};
- const compile=()=>{P.uploadMs=Math.round(performance.now()-t0);prog(95);precompileWorld();const wait=()=>{if(worldCompiled)afterCompile();else setTimeout(wait,50);};wait();};
+ const compile=()=>{mk('end','texturas');mk('begin','shaders');P.uploadMs=Math.round(performance.now()-t0);prog(95);precompileWorld();const wait=()=>{if(worldCompiled)afterCompile();else setTimeout(wait,50);};wait();};
  /* GLBs que terminam de chegar durante o envio trazem texturas novas: ao fim de cada passagem a cena é varrida de novo e
     só o que ainda não está na GPU (versão diferente da enviada) entra na fila — até 6 passagens */
  const pending=t=>{try{return renderer.properties.get(t).__version!==t.version;}catch(_){return false;}};let pass=1;
@@ -2164,7 +2165,7 @@ function tickWhiteHole(dt){if(!whiteLease.locked)return;try{whiteLease.run(()=>{
  if(rig){(rig.upper||rig.chest).getWorldPosition(whiteHero.pos);rig.lh.getWorldPosition(whiteHero.hand);}
  else{whiteHero.pos.set(o.x,o.y+height+1.3,o.z);whiteHero.hand.copy(whiteHero.pos).addScaledVector(whiteDir.set(fx,.25,fz),.6);}
  whiteHero.hand.y+=.11;whiteHero.hand.x+=fx*.08;whiteHero.hand.z+=fz*.08;
- whiteHero.back=rig?.upper||rig?.chest;whiteHero.yaw=player.rotation.y;whiteHero.pos.x-=Math.sin(playerYaw)*.16;whiteHero.pos.z-=Math.cos(playerYaw)*.16;whiteHero.scale=.52*playerReferenceHeight/1.75;
+ whiteHero.back=rig?.upper||rig?.chest;whiteHero.yaw=player.rotation.y;{const dep=.11*playerReferenceHeight/1.75;/* MOD 377: superfície das costas (meia profundidade do tórax), não 16 cm fixos */whiteHero.pos.x-=Math.sin(playerYaw)*dep;whiteHero.pos.z-=Math.cos(playerYaw)*dep;}whiteHero.scale=.52*playerReferenceHeight/1.75;
  const close=step(t,2,3.6)*(1-step(t,9.5,11)),flight=step(t,11,12.55),wide=step(t,8.4,11);
  whiteLook.copy(whiteHero.pos);whiteLook.y+=.24;whiteLook.lerp(whiteHero.hand,.55*close);
  if(whiteHole.shot)whiteLook.lerp(whitePoint.set(whiteHole.shot.x,whiteHole.shot.y+.4,whiteHole.shot.z),flight);
@@ -3278,9 +3279,16 @@ function greedCeilingAt(x,z){const arena=dimKey==='greed'?dimArenas.greed:null;i
 /** 22/11 (Etapa 4) — pontos REAIS para a Ganância pendurar: varredura única (raycast para cima) do anel 30–46 m da arena, guardando
  *  superfícies com 7–22 m de vão (arcada/beirais da garganta; o teto central fica a ~80 m). Sem cenário novo nem piso falso. */
 let greedHangCache=null;
-function greedHangSpot(a,t){const arena=dimKey==='greed'?dimArenas.greed:null;if(!arena)return null;
+/** MOD 377 — segmento livre na geometria REAL da arena da Ganância (raio central + 4 deslocados pelo raio do corpo). */
+const _gkSegA=new THREE.Vector3(),_gkSegD=new THREE.Vector3(),_gkSegU=new THREE.Vector3(),_gkSegR=new THREE.Vector3(),_gkSegO=new THREE.Vector3();
+function greedSegClear(ax,ay,az,bx,by,bz,r=0){const arena=dimKey==='greed'?dimArenas.greed:null;if(!arena)return true;_gkSegD.set(bx-ax,by-ay,bz-az);const L=_gkSegD.length();if(L<1e-3)return true;_gkSegD.multiplyScalar(1/L);
+ _gkSegU.set(0,1,0);if(Math.abs(_gkSegD.y)>.9)_gkSegU.set(1,0,0);_gkSegR.crossVectors(_gkSegD,_gkSegU).normalize();_gkSegU.crossVectors(_gkSegR,_gkSegD).normalize();
+ const offs=r>0?[[0,0],[r,0],[-r,0],[0,r],[0,-r]]:[[0,0]];for(const [u,v] of offs){_gkSegO.set(ax,ay,az).addScaledVector(_gkSegR,u).addScaledVector(_gkSegU,v);_gkRay.set(_gkSegO,_gkSegD);_gkRay.near=0;_gkRay.far=L;_gkRay.camera=camera;
+  let hits=[];try{hits=_gkRay.intersectObject(arena.group,true);}catch(e){continue;}for(const h of hits)if(h.object.isMesh&&!h.object.isInstancedMesh&&h.object.visible&&h.face)return false;}_gkRay.far=Infinity;return true;}
+function greedHangSpot(a,t,ok){const arena=dimKey==='greed'?dimArenas.greed:null;if(!arena)return null;
  if(!greedHangCache||greedHangCache.key!==voidSpec.x+':'+voidSpec.z){const list=[];for(let r=31;r<=46;r+=3)for(let k=0,n=Math.round(r*2*Math.PI/3);k<n;k++){const an=k/n*Math.PI*2,x=voidSpec.x+Math.sin(an)*r,z=voidSpec.z+Math.cos(an)*r,c=greedCeilingAt(x,z);if(c==null)continue;const h=c-fxGy(x,z);if(h>=7&&h<=22)list.push({x,y:c,z,h});}greedHangCache={key:voidSpec.x+':'+voidSpec.z,list};}
- let best=null,bs=1e9;for(const p of greedHangCache.list){const db=Math.hypot(p.x-a.x,p.z-a.z),dh=t?Math.hypot(p.x-t.x,p.z-t.z):0;if(dh>34)continue;const sc=db+dh*.6+Math.abs(p.h-13)*.5;if(sc<bs){bs=sc;best=p;}}return best&&{x:best.x,y:best.y,z:best.z};}
+ const ranked=[];for(const p of greedHangCache.list){const db=Math.hypot(p.x-a.x,p.z-a.z),dh=t?Math.hypot(p.x-t.x,p.z-t.z):0;if(dh>34)continue;ranked.push([db+dh*.6+Math.abs(p.h-13)*.5,p]);}ranked.sort((x,y)=>x[0]-y[0]);
+ /* MOD 377: o primeiro ponto com corpo E trajetória livres (validador da lógica); no máximo 8 testes por decisão */for(let i=0;i<ranked.length&&i<8;i++){const p=ranked[i][1],c={x:p.x,y:p.y,z:p.z};if(!ok||ok(c))return c;}return null;}
 /** Ponto da boca colossal (módulo do Codex, sem editá-lo): mesma origem/raio da arena usada por createGreedAbyss. */
 function greedAbyssAnchor(){const arena=dimKey==='greed'?dimArenas.greed:null;if(!arena)return null;arena.group.updateMatrixWorld(true);
  /* 22/11 (Etapa 6): CENTRO ANATÔMICO da garganta — o crânio do colosso (greed-abyss3d.js, do Codex, só lido) termina a coluna no
@@ -3299,7 +3307,7 @@ function greedPhaseEvent(d){const a=d.actor,b=dimBattle,story=b&&!b.test&&questS
   if(story){enemy.position.set(a.x,a.y,a.z);playStory('ganancia-1',greedPhase2Scene().filter(s=>s.id!=='transformar'),{focus:'enemy'});}}
  /* 22/11 — diretor II→III (sem cena de história: combate e ressurreição seguem no mesmo relógio). Câmera autoral por estágio:
     morte vista do alto → carga em ângulo baixo → levante com tilt-up → estouro recua → revelação da silhueta III → devolve o jogo. */
- if(d.stage==='die'||d.stage==='hold'||d.stage==='charge'||d.stage==='rise'||d.stage==='burst'||d.stage==='reveal'){enemy.position.set(a.x,a.y,a.z);greedCineCam(a,d.stage);greedCineLock=combatClock+(d.stage==='reveal'?1.1:2.6);}
+ if(d.stage==='die'||d.stage==='hold'||d.stage==='charge'||d.stage==='rise'||d.stage==='burst'||d.stage==='reveal'){enemy.position.set(a.x,a.y,a.z);greedCineCam(a,d.stage);greedCineLock=combatClock+(d.stage==='reveal'?1.1:d.stage==='charge'?GK_RITE.charge+.2:2.6);}
  if(d.stage==='die'){showCombatCallout('A GANÂNCIA NÃO MORRE…');slowMo(700,.45);}
  if(d.stage==='charge'){worldAudio.corrupt&&worldAudio.corrupt();if(!userSettings.reduceShake)cameraShake(.08);}
  if(d.stage==='done'){ultCam.want=0;greedCineLock=0;}
@@ -3719,7 +3727,10 @@ const GALAXY_STORE='seven-sins-galaxies';
 function openGalaxyScreen(){
  let save={};try{save=JSON.parse(localStorage.getItem(GALAXY_STORE)||'{}');}catch(_){}
  menuGate=true;closeWorldMap();closeShop();setPaused(false);
- return showGalaxyScreen({progress:{questStep,bishopsDefeated},save,coins,onSettings:()=>{const gb=document.getElementById('graphics-toggle-3d');if(gb)gb.click();},onCelebrated:()=>{try{delete save.celebrate;localStorage.setItem(GALAXY_STORE,JSON.stringify(save));}catch(_){}},isReady:()=>(window.__sinsFlow&&window.__sinsFlow.active&&window.__sinsFlow.step==='planets')||((!loading||loading.classList.contains('hidden')||loading.style.display==='none')&&worldCompiled),onEnter:()=>{const go=()=>{menuGate=false;worldAudio.unlock();if(pendingAwakening){pendingAwakening=false;startAwakeningCine();}};const flow=window.__sinsFlow;if(flow&&flow.enter)flow.enter(go);else go();}});
+ return showGalaxyScreen({progress:{questStep,bishopsDefeated},save,coins,onSettings:()=>{const gb=document.getElementById('graphics-toggle-3d');if(gb)gb.click();},onCelebrated:()=>{try{delete save.celebrate;localStorage.setItem(GALAXY_STORE,JSON.stringify(save));}catch(_){}},isReady:()=>(window.__sinsFlow&&window.__sinsFlow.active&&window.__sinsFlow.step==='planets')||((!loading||loading.classList.contains('hidden')||loading.style.display==='none')&&worldCompiled),onEnter:()=>{const go=()=>{menuGate=false;worldAudio.unlock();if(pendingAwakening){pendingAwakening=false;startAwakeningCine();}};const flow=window.__sinsFlow;worldAudio.unlock();
+  /* MOD 377: ENTRAR segue para o jogo. A abertura só existe depois do diálogo com Deus: um save que já passou pelo céu e ainda não
+     a viu neste aparelho a vê UMA vez aqui (depois do mundo pronto); nunca no boot e nunca de novo. */
+  if(flow&&flow.enter){const after=(heavenSeen&&flow.active&&!flow.openingSeen)?()=>flow.opening(go):go;flow.enter(after);}else go();}});
 }
 /* MOD 203 — Marco 1 (roteiro em docs/roteiro/M1-PROLOGO.md): Reino Celestial → tela das galáxias → despertar no
    Mundo da Ganância. As cenas são dados (prologue-flow.js); aqui ficam câmera, animações, efeitos e telas.
@@ -3838,7 +3849,9 @@ function startHeavenCine(){
 function endHeavenCine(skipped){
  heavenSeen=true;try{localStorage.setItem(HEAVEN_STORE,'1');}catch(_){}
  setCineFade(1,skipped?.35:.01,true);
- setTimeout(()=>openGalaxyAfterHeaven(false),skipped?380:60);
+ /* MOD 377: o diálogo com Deus terminou (estado narrativo real) → só agora a abertura, uma única vez, enquanto o mundo termina */
+ const flow=window.__sinsFlow,next=()=>openGalaxyAfterHeaven(false);
+ setTimeout(()=>{if(flow&&flow.opening)flow.opening(next);else next();},skipped?380:60);
 }
 function openGalaxyAfterHeaven(failed){
  if(failed)console.warn('Prólogo do céu indisponível (modelos não carregaram); seguindo para as galáxias.');
@@ -4010,7 +4023,7 @@ function openStartGate(){
  let ready=false;const enable=()=>{if(ready)return;ready=true;go.disabled=false;go.textContent='TOQUE PARA COMEÇAR';};
  const heaven=prepareHeaven().then(enable,err=>{console.error(err);enable();});if(staged)enable(); // MOD 375: a abertura segura a entrada até o céu e o mundo ficarem prontos
  const begin=()=>{gate.hidden=true;worldAudio.unlock();menuGate=false;clock.getDelta();startHeavenCine();};
- bindInstantTap(go,()=>{if(!ready||gate.hidden)return;if(flow&&flow.enter&&flow.step==='planets')flow.enter(begin,heaven);else begin();});
+ bindInstantTap(go,()=>{if(!ready||gate.hidden)return;worldAudio.unlock();/* MOD 377: o gesto destrava o áudio já */if(flow&&flow.enter&&flow.step==='planets')flow.enter(begin,heaven,{needWorld:false});/* MOD 377: o portão segue direto para o céu (Deus); a abertura vem DEPOIS do diálogo */else begin();});
 }
 if(menuGate){pendingAwakening=awakeningActive;awakeningActive=false;const skip=document.getElementById('skip-awakening');if(skip)skip.classList.add('hidden');const toPlanets=()=>{if(window.__sinsFlow&&window.__sinsFlow.planets)window.__sinsFlow.planets();};
  /* MOD 376: a etapa 'planets' só começa com a tela ORIGINAL realmente pronta (arte de 17/11 decodificada). Até lá o boot
@@ -4432,6 +4445,7 @@ if(new URLSearchParams(location.search).get('adm')==='1'){
    },
    onUltimate:()=>admCastNearbyBossUltimate(),
    onPhase:()=>greedAdmNextPhase(),
+   onTech:key=>{const s=squadSq(),a=s&&s.actors.find(x=>x.alive&&x.kind==='greedB'),t=s&&s.targets.find(x=>x.alive);if(!a||!t)return 'A Ganância (fase II/III) precisa estar em combate.';return gkForceTech(s,a,t,key)?(key==='ruptura'?'Mergulho Balístico: ela busca um apoio válido.':'Técnica iniciada.'):'Indisponível agora (transição, voo ou fase).';}, // MOD 377
    onKill:()=>{
     const count=window.SevenSinsDebug3D?.killNearby?.(12)??0;
     return count?'Foram atingidos '+count+' adversário(s).':'Nenhum adversário próximo.';
@@ -4667,7 +4681,7 @@ const squadEdge={atk:0,dash:false,def:false,mana:0,castUntil:0},squadBlockCache=
 function squadBlocked(x,z){const k=Math.round(x*4)+':'+Math.round(z*4);let v=squadBlockCache.get(k);if(v===undefined){v=blockedAt(x,z)||(questStep>=2&&!childrenFreed&&CAGE_SPOTS.some(c=>Math.abs(x-c.x)<.72&&Math.abs(z-c.z)<.72));if(squadBlockCache.size>60000)squadBlockCache.clear();squadBlockCache.set(k,v);}return v;}
 function squadRuntime(){
  if(squadRT)return squadRT;
- squadRT=createEnemy1SquadRuntime({T:THREE,scene,ash:ashFx,ground:terrainHeightAt,ceilingAt:greedCeilingAt,hangSpot:greedHangSpot,abyssAnchor:greedAbyssAnchor,blocked:squadBlocked,los:(ax,az,bx,bz)=>{const n=Math.min(10,Math.ceil(Math.hypot(bx-ax,bz-az)/1.5));for(let i=1;i<n;i++){const k=i/n;if(squadBlocked(ax+(bx-ax)*k,az+(bz-az)*k))return false;}return true;},
+ squadRT=createEnemy1SquadRuntime({T:THREE,scene,ash:ashFx,ground:terrainHeightAt,ceilingAt:greedCeilingAt,hangSpot:greedHangSpot,segClear:greedSegClear,abyssAnchor:greedAbyssAnchor,blocked:squadBlocked,los:(ax,az,bx,bz)=>{const n=Math.min(10,Math.ceil(Math.hypot(bx-ax,bz-az)/1.5));for(let i=1;i<n;i++){const k=i/n;if(squadBlocked(ax+(bx-ax)*k,az+(bz-az)*k))return false;}return true;},
   source:k=>rigSource(k==='bandit'?'bandit':k==='e2'||k==='e2boss'?'enemy2':k==='e3'||k==='e3boss'?'enemy3':k==='e4'||k==='e4boss'?'enemy4':k==='vhazrael'?'bishop1':k==='vorgazhek'?'bishop2n':k==='zarkhael'?'bishop3n':k==='veraxion'?'bishop4n':k==='greedA'?'greed1n':k==='greedB'?'greed2n':'enemy1'),clone:cloneSkinned,measure:measureModelBounds,heroHeight:()=>playerReferenceHeight,damageTarget:squadDamageTarget,event:squadEvent,slash:slashVFX,shields:shieldVFX,pose:(root,kind,dur,yawFn)=>playPose(root,kind,dur,yawFn)});
  return squadRT;
 }
@@ -7695,7 +7709,9 @@ function autoRecenterCamera(dt,now){
  if(now-lastLookInputAt<1600)return;const sp=Math.hypot(moveVX,moveVZ);if(sp<1.2)return;
  const want=Math.atan2(-moveVX,-moveVZ),d=Math.atan2(Math.sin(want-cameraYaw),Math.cos(want-cameraYaw));cameraYaw+=d*Math.min(1,dt*1.1);
 }
+let riteCamFov=0;
 function updateFovKick(dt){
+ if(riteCamFov)return; /* MOD 377: o Rito do Olho dita o FOV */
  if(ultCam.usuraFov!=null && ultCam.want>.01)return;
  const fp=cameraDistance<1.05&&!riteCinematicView,base=fp?FP_FOV:56,want=dashRemaining>0?7:(isSprinting()&&Math.hypot(moveVX,moveVZ)>5.2?4:0);fovKick+=(want-fovKick)*Math.min(1,dt*(want?14:5));
  prota302.punch*=Math.exp(-7*dt);const fov=base+fovKick+(fp?0:vzFovAdd+hydraFovAdd+vxFovAdd+cyFovAdd+prota302.punch);if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
@@ -7768,6 +7784,8 @@ function updateBlackHole(dt,now){
 let slowMoUntil=0,slowMoK=1;function slowMo(ms,k){slowMoUntil=performance.now()+ms;slowMoK=k;}
 const ultCam={w:0,want:0,height:5,dist:13,look:new THREE.Vector3()};
 function applyUltCam(dt,target){
+ /* MOD 377: Rito do Olho (transição II → III da Ganância) — câmera autoral por batida tem prioridade enquanto o rito corre */
+ const rc=squadRT&&squadRT.greedRT&&squadRT.greedRT.rite&&squadRT.greedRT.rite.cam;if(rc){camera.position.copy(rc.from);camera.lookAt(rc.to);riteCamFov=rc.fov;if(Math.abs(camera.fov-rc.fov)>.05){camera.fov=rc.fov;camera.updateProjectionMatrix();}return;}riteCamFov=0;
  if(ultCam.usuraFov!=null && ultCam.want>.01){camera.fov+=(ultCam.usuraFov-camera.fov)*Math.min(1,dt*6);camera.updateProjectionMatrix();}
  if(ultCam.until&&combatClock>ultCam.until){ultCam.until=0;ultCam.want=0;} /* 22/11: nenhuma câmera autoral fica presa (saída da dimensão, morte, aborto) */
  ultCam.w+=(ultCam.want-ultCam.w)*Math.min(1,dt*(ultCam.want>ultCam.w?3:1.5));if(ultCam.w<.003)return;
@@ -9037,7 +9055,7 @@ if(new URLSearchParams(location.search).has('debug3d'))window.SevenSinsDebug3D={
  combatQA(on=true,hp=0){debugCombat=!!on;if(hp>0){enemyHP=enemyMaxHP=hp;}return debugCombat;},
  protaReport(){const a=rites.active;return{move:a?{id:a.def?.id||a.clip,name:a.def?.name||null,t:+a.t.toFixed(3),phase:a.phase,hit:!!a.hit,by:a.hitBy||null,lock:a.lockId??null,closest:a.closest!=null&&isFinite(a.closest)?+a.closest.toFixed(2):null}:null,energies:rites.energies.map(e=>({kind:e.kind,r:+(e.radius||0).toFixed(2),travel:+(e.travel||0).toFixed(2),age:+e.age.toFixed(2)})),grip:+swordGrip.k.toFixed(2),hidden:prota302.hidden,vfx:protaVFX.stats(),hp:enemyHP,visible:!!model?.visible};},
  projectBoss(){/* missão combate (QA): ponto do alvo na tela, para tocar nele */const c=protaCandidates().find(x=>x.alive);if(!c)return null;const r=renderer.domElement.getBoundingClientRect();_tapV.set(c.x,c.y+(c.height||1.7)*.1,c.z).project(camera);return[r.left+(_tapV.x+1)/2*r.width,r.top+(1-_tapV.y)/2*r.height];},
- camFix(from,to){/* missão combate (QA): câmera fixa de observação (null solta) */if(!from){debugCameraOverride=null;return null;}debugCameraOverride={from:new THREE.Vector3(...from),to:new THREE.Vector3(...to)};camera.position.copy(debugCameraOverride.from);camera.lookAt(debugCameraOverride.to);return true;},
+ gkRite(){/* MOD 377 (QA): estado do Rito do Olho */const r=squadRT&&squadRT.greedRT&&squadRT.greedRT.rite;return r?{active:r.active,stats:r.stats(),cam:r.cam?{beat:r.cam.beat,from:r.cam.from.toArray().map(v=>+v.toFixed(2)),fov:r.cam.fov}:null,camPos:camera.position.toArray().map(v=>+v.toFixed(2)),fov:+camera.fov.toFixed(1),lock:+(greedCineLock-combatClock).toFixed(2)}:null;},gkFace(){/* MOD 377 (QA): cabeça, frente e olhos da Ganância em espaço de mundo — prova de que o brilho está no soquete do rosto */const s=squadSq(),a=s&&s.actors.find(x=>x.alive&&(x.kind==='greedA'||x.kind==='greedB')),b=a&&squadRT.body(a.id);if(!b||!b.gk)return null;const G=b.gk,h=G.bones.Head,f=G.bones.headfront,V=()=>new THREE.Vector3(),hp=h.getWorldPosition(V()),fp=(f||h).getWorldPosition(V()),r=v=>v.toArray().map(x=>+x.toFixed(4));return{kind:a.kind,phase:G.phase2?(a.gk&&a.gk.phase)||2:1,head:r(hp),front:r(fp),scale:+h.getWorldScale(V()).x.toFixed(5),eyes:G.eyes.map(e=>{const ep=e.getWorldPosition(V()),n=V().set(0,0,1).applyQuaternion(e.getWorldQuaternion(new THREE.Quaternion())),o=ep.clone().addScaledVector(n,.5),rc=new THREE.Raycaster(o,n.clone().negate(),0,1);const hit=rc.intersectObject(b.model,true).find(x=>x.object.isMesh&&!String(x.object.name).startsWith('eye-glow'));/* skinGap>0: o brilho está À FRENTE da pele (flutuando); ≈0: na pele; <0: atrás de cabelo/pálpebra (ocluído) */return{name:e.name,p:r(ep),vis:e.visible,parent:e.parent&&e.parent.name,skinGap:hit?+(hit.distance-.5).toFixed(4):null,hit:hit&&hit.object.name};})};},camFix(from,to){/* missão combate (QA): câmera fixa de observação (null solta) */if(!from){debugCameraOverride=null;return null;}debugCameraOverride={from:new THREE.Vector3(...from),to:new THREE.Vector3(...to)};camera.position.copy(debugCameraOverride.from);camera.lookAt(debugCameraOverride.to);return true;},
 vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou 'up' */const s=squadSq(),a=s&&s.actors.find(x=>x.alive&&x.kind==='veraxion'),t=s&&s.targets.find(x=>x.alive);if(!a||!t||a.act)return false;if(n==='throw')vxStartThrow(s,a,t);else vxStartUpslash(s,a,t);return true;},
  atomicInput(x,z){joyX=x*Math.cos(cameraYaw)-z*Math.sin(cameraYaw);joyY=x*Math.sin(cameraYaw)+z*Math.cos(cameraYaw);},
  atomicPose(x,z){const a=squadSq()?.actors.find(v=>v.alive&&v.kind==='greedB');if(!a||greedAtomic?.active||Math.hypot(x,z)>voidSpec.radius-1)return false;a.x=voidSpec.x+x;a.z=voidSpec.z+z;a.y=fxGy(a.x,a.z);return true;},

@@ -1,0 +1,27 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QA · Rito do Olho (Ganância II → III)</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block}#hud{position:fixed;left:8px;top:6px;color:#f88;font:12px monospace;text-shadow:0 0 3px #000}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body><div id="hud"></div>
+<script type="module">
+// Mod 377 — prévia isolada do Rito do Olho com o corpo real da Ganância (NewGanancia2.glb): Dead → Arise, arena escura.
+// ?t=segundos congela num instante; ?play=1 toca em tempo real; window.__rite.seek(t) para captura quadro a quadro.
+import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { createEyeRite, RITE_LENGTH, RITE_STAGE_AT, riteBeat } from '../../greed-eye-rite3d.js';
+const q = new URLSearchParams(location.search), low = q.get('low') === '1';
+const r = new T.WebGLRenderer({ antialias: !low }); r.setPixelRatio(1); r.setSize(innerWidth, innerHeight); r.outputColorSpace = T.SRGBColorSpace; r.toneMapping = T.ACESFilmicToneMapping; document.body.appendChild(r.domElement);
+const sc = new T.Scene(); sc.background = new T.Color(0x07050a); sc.fog = new T.Fog(0x07050a, 14, 40);
+sc.add(new T.HemisphereLight(0x9a8f9f, 0x1a1014, 1.1)); const dl = new T.DirectionalLight(0xffe8e8, 1.4); dl.position.set(3, 6, 4); sc.add(dl);
+const floor = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshStandardMaterial({ color: 0x2a2629, roughness: .95 })); floor.rotation.x = -Math.PI / 2; sc.add(floor);
+for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, m = new T.Mesh(new T.ConeGeometry(.6 + (i % 3) * .3, 3 + (i % 4), 5), new T.MeshStandardMaterial({ color: 0x1b1719, roughness: 1 })); m.position.set(Math.cos(a) * 16, 1.5, Math.sin(a) * 16); sc.add(m); }
+const cam = new T.PerspectiveCamera(45, innerWidth / innerHeight, .05, 200);
+const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder); const g = await L.loadAsync('../../NewGanancia2.glb'); const m = g.scene; m.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+const box = new T.Box3().setFromObject(m), H = box.max.y - box.min.y; m.scale.setScalar(2.3 / H); sc.add(m);
+const mx = new T.AnimationMixer(m), clip = n => g.animations.find(c => c.name === n), dead = mx.clipAction(clip('Dead')), arise = mx.clipAction(clip('Arise'));
+dead.setLoop(T.LoopOnce); dead.clampWhenFinished = true; arise.setLoop(T.LoopOnce); arise.clampWhenFinished = true;
+const rite = createEyeRite(T, sc, { low }); const hero = { x: 0, z: 9 };
+function pose(t) { const tr = RITE_STAGE_AT.rise; mx.stopAllAction(); if (t < tr) { dead.play(); mx.setTime(dead.getClip().duration); } else { arise.play(); mx.setTime(Math.min(arise.getClip().duration, (t - tr) * (arise.getClip().duration / 1.83))); } }
+function seek(t) { rite.stop(); rite.start({ x: 0, y: 0, z: 0, yaw: 0 }, hero, { calm: q.get('calm') === '1' }); let s = 0; const dt = 1 / 30; while (s + dt < t) { rite.update(dt, cam); s += dt; } const c = rite.update(Math.max(1e-4, t - s), cam); pose(t); m.visible = !rite.hideBody;
+  if (c) { cam.position.copy(c.from); cam.lookAt(c.to); cam.fov = c.fov; cam.updateProjectionMatrix(); rite.update(1e-4, cam); } r.render(sc, cam); document.getElementById('hud').textContent = `t=${t.toFixed(2)} ${riteBeat(t).name}`; return rite.stats(); }
+window.__rite = { seek, length: RITE_LENGTH, beat: riteBeat, ready: true };
+if (q.get('play') === '1') { let t0 = performance.now(); const loop = () => { const t = ((performance.now() - t0) / 1000) % RITE_LENGTH; seek(t); requestAnimationFrame(loop); }; loop(); } else seek(+(q.get('t') || 3));
+addEventListener('resize', () => { r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
+</script></body></html>

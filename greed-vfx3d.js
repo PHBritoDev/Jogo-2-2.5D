@@ -32,8 +32,20 @@ const ABY_BOOM_F = ABY_F.replace('gl_FragColor=vec4(c*uK,1.);', 'c+=vec3(1.,.62,
 const PILLAR_F = `uniform float uK,uT;varying vec2 vUv;${NOISE}void main(){float x=abs(vUv.x-.5)*2.;float n=vn(vec3(vUv.x*8.,vUv.y*3.-uT*2.5,uT));float a=(1.-x*x)*smoothstep(1.,.0,vUv.y)*(.5+.5*n)*uK;if(a<.01)discard;gl_FragColor=vec4(mix(vec3(.9,.05,.1),vec3(1.,.45,.6),n)*a*1.5,a);}`;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, out3 = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
 
-export function createGreedVFX(T, scene) {
+export function createGreedVFX(T, scene, opt = {}) {
+  const RITE = !!opt.rite; // MOD 377: com o Rito do Olho, carga/pilar/jaula/estouro genéricos (núcleo de fumaça violeta) não são desenhados
   const root = new T.Group(); root.name = 'GananciaVFX'; scene.add(root); let time = 0, low = false; const mats = [], geos = [];
+  /* MOD 377 — Mergulho Balístico de Ruptura: fratura na superfície de apoio (rachaduras radiais que crescem) + linha de mira curta */
+  const CRACK_F = `uniform float uK,uT;varying vec2 vUv;float h(float n){return fract(sin(n*91.3)*43758.5);}void main(){vec2 p=vUv*2.-1.;float r=length(p),a=atan(p.y,p.x);
+   float c=0.;for(int i=0;i<9;i++){float fi=float(i),aa=fi/9.*6.2832+h(fi)*.5+sin(r*9.+fi)*.12;float d=abs(sin(a-aa))*r;c=max(c,smoothstep(.035,.0,d)*step(r,uK*(.55+.45*h(fi+3.))));}
+   float ring=smoothstep(.06,.0,abs(r-uK*.35))*.6;float a2=(c+ring)*(1.-smoothstep(.8,1.,r));if(a2<.02)discard;gl_FragColor=vec4(mix(vec3(1.,.15,.2),vec3(1.,.85,.7),c*.5)*a2*1.6,a2);}`;
+  // MOD 377: criados só no primeiro mergulho (fora do aquecimento global de shaders do mundo)
+  const crackU = { uK: { value: 0 }, uT: { value: 0 } }, _q0 = new T.Quaternion(); let crack = null, aim = null, rup = null;
+  function ensureRup() { if (crack) return;
+    crack = new T.Mesh(new T.PlaneGeometry(4.2, 4.2), new T.ShaderMaterial({ uniforms: crackU, fragmentShader: CRACK_F, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    crack.visible = false; crack.renderOrder = 6; root.add(crack); geos.push(crack.geometry); mats.push(crack.material);
+    aim = new T.Mesh(new T.CylinderGeometry(.035, .035, 1, 6, 1, true).translate(0, .5, 0), new T.MeshBasicMaterial({ color: 0xff2a3a, transparent: true, opacity: .0, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    aim.visible = false; aim.frustumCulled = false; root.add(aim); geos.push(aim.geometry); mats.push(aim.material); }
   const keep = m => (mats.push(m), m), keepG = g => (geos.push(g), g);
   const sm = (F, U, add = true, V = SV) => keep(new T.ShaderMaterial({ uniforms: U, vertexShader: V, fragmentShader: F, transparent: add, depthWrite: !add, blending: add ? T.AdditiveBlending : T.NormalBlending, toneMapped: false }));
   const sph = keepG(new T.IcosahedronGeometry(1, 4)), sphLo = keepG(new T.IcosahedronGeometry(1, 2)), plane = keepG(new T.PlaneGeometry(2, 2)); plane.rotateX(-Math.PI / 2);
@@ -108,6 +120,14 @@ export function createGreedVFX(T, scene) {
     blood(p, gy) { const d = D[dc]; dc = (dc + 1) % BN; d.on = true; d.p.copy(p); d.vy = 0; d.gy = gy ?? (p.y - 1.6); d.splat = -1; d.s = .7 + Math.random() * .5; },
     burstAt(p, what) { for (let i = 0; i < 14; i++) { _v.set(Math.random() - .5, Math.random() * .5, Math.random() - .5).normalize().multiplyScalar(3); emit(p, _v, .6, .04, [1, .1, .2], 0, 2, 2); } },
     event(type, d, bodies) {
+      if (type === 'gkRupture') { const a = d.actor;
+        if (d.phase === 'brace') { ensureRup(); rup = { a, t: 0, surface: d.surface, target: d.target, stage: 'brace' }; crack.visible = true; crack.position.set(d.surface.x, d.surface.y - .03, d.surface.z); crack.rotation.set(Math.PI / 2, 0, 0); crackU.uK.value = 0; aim.visible = true;
+          for (let i = 0; i < (low ? 4 : 8); i++) shard(_s.set(d.surface.x + (Math.random() - .5) * 1.6, d.surface.y - .1, d.surface.z + (Math.random() - .5) * 1.6), _v.set((Math.random() - .5) * .6, -1.5 - Math.random(), (Math.random() - .5) * .6), 1 + Math.random() * .5, .06 + Math.random() * .06); }
+        if (d.phase === 'launch' && d.surface && crack) { crackU.uK.value = 1; aim.visible = false; if (rup) rup.stage = 'dive'; for (let i = 0; i < (low ? 8 : 16); i++) { _v.set(Math.random() - .5, -Math.random() * .8, Math.random() - .5).normalize().multiplyScalar(3 + Math.random() * 4); shard(_s.set(d.surface.x, d.surface.y - .25, d.surface.z), _v, .9 + Math.random() * .5, .1 + Math.random() * .12); } }
+        if (d.phase === 'impact') { solarBoom(d.x, d.y + .35, d.z, d.y, .5); for (let i = 0; i < (low ? 6 : 12); i++) { _v.set(Math.random() - .5, .4 + Math.random() * .7, Math.random() - .5).normalize().multiplyScalar(4 + Math.random() * 3); emit(_s.set(d.x, d.y + .2, d.z), _v, .35, .035, [1, .35 + Math.random() * .3, .2], -9, 1.4, 2.6); }
+          for (let i = 0; i < (low ? 3 : 6); i++) { _v.set(Math.random() - .5, .5 + Math.random() * .5, Math.random() - .5).normalize().multiplyScalar(3.5); shard(_s.set(d.x, d.y + .15, d.z), _v, .7 + Math.random() * .4, .08 + Math.random() * .07); } if (rup) rup.stage = 'fade'; }
+        if ((d.phase === 'cancel' || d.phase === 'recovered') && aim) { aim.visible = false; if (rup) rup.stage = 'fade'; } }
+      if (type === 'gkSuns' && d.phase === 'fizzle') { const S = suns.find(x => x.ref === d.sun); if (S) { S.ref = null; S.g.visible = false; } for (let i = 0; i < 8; i++) { _v.set(Math.random() - .5, Math.random() - .3, Math.random() - .5).normalize().multiplyScalar(2); emit(_s.set(d.sun.x, d.sun.y, d.sun.z), _v, .4, .03, [1, .6, .2], 0, 2, 1.5); } }
       if (type === 'gkSuns') { if (d.phase === 'summon') for (const s of d.suns) { const S = suns.find(x => !x.ref) || suns[0]; S.ref = s; S.g.visible = true; }
         if (d.phase === 'boom') { const S = suns.find(x => x.ref === d.sun); if (S) { S.ref = null; S.g.visible = false; } solarBoom(d.sun.x, d.sun.y, d.sun.z, d.gy ?? d.sun.y - .3, 1.9); } }
       if (type === 'gkAbyss') { if (d.phase === 'charge') { abyRef = d.sphere; aby.visible = true; } if (d.phase === 'boom') { aby.visible = false; const gy = d.gy ?? d.sphere.y - .5; abyssBoom(d.sphere.x, d.sphere.y, d.sphere.z, gy, 2.2 + (d.sphere.power || 0) * .6); solarBoom(d.sphere.x, d.sphere.y, d.sphere.z, gy, .9); /* ref.: miolo laranja/branco dentro do estouro magenta */ abyRef = null; } }
@@ -115,11 +135,11 @@ export function createGreedVFX(T, scene) {
         if (d.stage === 'fall') { for (let i = 0; i < 24; i++) { _v.set(Math.random() - .5, Math.random() * .7, Math.random() - .5).normalize().multiplyScalar(2 + Math.random() * 3); emit(_s.set(a.x, cy, a.z), _v, 1, .05, [.9, .05, .1], -3, 1, 1.5); } }
         if (d.stage === 'arise') { abyssBoom(a.x, cy, a.z, a.y, .7); for (let i = 0; i < 10; i++) this.feather(_s.set(a.x + (Math.random() - .5), cy + Math.random(), a.z + (Math.random() - .5)), 2); }
         if (d.stage === 'die') { rev = { a, t: 0, stage: 'die' }; halo.visible = true; halo.position.set(a.x, a.y + .05, a.z); }
-        if (d.stage === 'rise' && rev) { rev.stage = 'rise'; rev.t = 0; pillar.visible = true; pillar.position.set(a.x, a.y, a.z); cage.visible = true; }
-        if (d.stage === 'burst') { abyssBoom(a.x, cy, a.z, a.y, .75); cage.visible = false; for (let i = 0; i < (low ? 18 : 40); i++) { _v.set(Math.random() - .5, Math.random() - .35, Math.random() - .5).normalize().multiplyScalar(5 + Math.random() * 7); shard(_s.set(a.x, cy + .6, a.z), _v, .9 + Math.random() * .6, .16 + Math.random() * .2, null); } if (rev) { rev.stage = 'burst'; rev.t = 0; } }
+        if (d.stage === 'rise' && rev && !RITE) { rev.stage = 'rise'; rev.t = 0; pillar.visible = true; pillar.position.set(a.x, a.y, a.z); cage.visible = true; }
+        if (d.stage === 'burst' && !RITE) { abyssBoom(a.x, cy, a.z, a.y, .75); cage.visible = false; for (let i = 0; i < (low ? 18 : 40); i++) { _v.set(Math.random() - .5, Math.random() - .35, Math.random() - .5).normalize().multiplyScalar(5 + Math.random() * 7); shard(_s.set(a.x, cy + .6, a.z), _v, .9 + Math.random() * .6, .16 + Math.random() * .2, null); } if (rev) { rev.stage = 'burst'; rev.t = 0; } }
         if (d.stage === 'done' && rev) rev.stage = 'end'; }
       // 22/11 — diretor II→III: CARGA (fonte → compressão sobre o corpo caído) e REVELAÇÃO (estilhaços remanescentes)
-      if (type === 'gkCine') { const a = d.actor; if (d.stage === 'charge') { if (!rev) rev = { a, t: 0, stage: 'charge' }; rev.stage = 'charge'; rev.t = 0; cage.visible = true; halo.visible = true; }
+      if (type === 'gkCine') { const a = d.actor; if (d.stage === 'charge') { if (!rev) rev = { a, t: 0, stage: 'charge' }; rev.stage = RITE ? 'end' : 'charge'; rev.t = 0; cage.visible = !RITE; halo.visible = true; }
         if (d.stage === 'reveal' && rev) { rev.stage = 'reveal'; rev.t = 0; } }
       if (type === 'gkBlade') { const e = d.ent; if (d.phase === 'clash') for (let i = 0; i < (low ? 10 : 20); i++) { _v.set(Math.random() - .5, Math.random() - .3, Math.random() - .5).normalize().multiplyScalar(4 + Math.random() * 4); emit(_s.set(d.x, d.y, d.z), _v, .3, .035, i % 2 ? [1, .9, .6] : TINT[e.key][0], -4, 1.5, 3); }
         if (d.phase === 'hit') for (let i = 0; i < 8; i++) { _v.set(Math.random() - .5, Math.random() * .6, Math.random() - .5).normalize().multiplyScalar(3); emit(_s.set(d.x, e.y, d.z), _v, .3, .03, TINT[e.key][0], -3, 1.5, 2.5); }
@@ -128,6 +148,10 @@ export function createGreedVFX(T, scene) {
       if (type === 'gkFly' && d.phase === 'impact') { const a = d.actor; for (let i = 0; i < 16; i++) { _v.set(Math.random() - .5, .2 + Math.random() * .5, Math.random() - .5).normalize().multiplyScalar(4); emit(_s.set(a.x, a.y + .2, a.z), _v, .5, .05, [.35, .3, .32], -8, 1.2, 1.2); } }
     },
     update(dt, quality = 1, camera) { time += dt; low = quality === 0;
+      if (rup) { rup.t += dt; const a = rup.a; crackU.uT.value = time;
+        if (rup.stage === 'brace') { crackU.uK.value = Math.min(.85, rup.t / .6 * .85); const aimP = (a.act && a.act.aim) || rup.target || a, tx = aimP.x, tz = aimP.z; // a mira segue a posição REAL do herói até travar no impulso
+          _s.set(a.x, a.y - .4, a.z); _v.set(tx, (aimP.y ?? (a.y - (a.airY || 0))) + .1, tz).sub(_s); const L = _v.length(); aim.position.copy(_s); aim.quaternion.setFromUnitVectors(_q0.set(0, 1, 0), _v.normalize()); aim.scale.set(1, L, 1); aim.material.opacity = .25 + .45 * (Math.sin(time * 40) * .5 + .5) * Math.min(1, rup.t / .2); }
+        if (rup.stage === 'fade') { crack.material.uniforms.uK.value = 1; crack.material.opacity = 1; if (rup.t > 2.5) { crack.visible = false; rup = null; } } }
       for (const S of suns) { if (!S.ref) continue; const s = S.ref; if (s.state === 'done' || (s.owner && !s.owner.alive)) { S.ref = null; S.g.visible = false; continue; } /* 22/11: sol cancelado (troca de fase/morte/reset) some — nada de bola parada no ar */ S.g.position.set(s.x, s.y, s.z); const r = (s.state === 'forming' ? out3(s.r) : 1) * 1.7; /* 22/11: raio visual = raio de acerto (1,7 m) */ S.g.scale.setScalar(Math.max(.001, r)); S.U.uT.value = time + s.i; S.U.uK.value = s.state === 'forming' ? .6 + .4 * s.r : 1 + .15 * Math.sin(time * 9 + s.i);
         S.arcs[0].rotation.set(time * 2.1 + s.i, time * 1.3, 0); S.arcs[1].rotation.set(-time * 1.7, s.i + time * .9, time); }
       for (const B of booms) { if (!B.g.visible) continue; B.t += dt; const t = B.t, p = B.p || 1; B.US.uT.value = time; B.UC.uT.value = time;

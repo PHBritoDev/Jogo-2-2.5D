@@ -20,8 +20,8 @@ function fakeDoc() {
 }
 const ev = (type, key) => ({ type, key, preventDefault() {} });
 
-test('etapas explícitas: boot → planets → cinematic → world (inserir login no futuro = nova etapa antes dos planetas)', () => {
-  assert.deepEqual([...STEPS], ['boot', 'planets', 'cinematic', 'world']);
+test('etapas explícitas (Mod 377): boot → planets → world → (diálogo com Deus) → cinematic', () => {
+  assert.deepEqual([...STEPS], ['boot', 'planets', 'world', 'cinematic']);
   assert.ok(!/setTimeout|setInterval/.test(flowSrc), 'o fluxo não adivinha tempo');
 });
 
@@ -42,28 +42,35 @@ test('boot discreto e #cine com HUD próprio, convite oculto até o READY', () =
   assert.match(html, /#cine\.cine-leaving\{opacity:0;visibility:hidden/);
 });
 
-test('fluxo (comportamento): toque antes do READY não entra; o gesto que abriu a etapa não entra; READY + toque entra UMA vez', () => {
-  const doc = fakeDoc(); let loads = 0, starts = 0, cont = 0;
-  const flow = createGameFlow({ doc, params: new URLSearchParams(''), webdriver: false, loadCinematic: () => { loads++; return Promise.resolve({ startLoadingCinematic: () => { starts++; return {}; } }); } });
+function memStore() { const m = new Map(); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), m }; }
+test('fluxo (comportamento, Mod 377): ENTRAR vai ao jogo; a abertura só após o diálogo com Deus, uma única vez; READY + toque segue', () => {
+  const doc = fakeDoc(), storage = memStore(); let loads = 0, starts = 0, cont = 0, after = 0;
+  const flow = createGameFlow({ doc, storage, params: new URLSearchParams(''), webdriver: false, loadCinematic: () => { loads++; return Promise.resolve({ startLoadingCinematic: () => { starts++; return {}; } }); } });
   assert.equal(flow.active, true); assert.equal(flow.step, 'boot');
   assert.equal(flow.enter(() => cont++), false); assert.equal(cont, 1, 'antes dos planetas, a continuação original roda direto'); cont = 0;
   assert.equal(flow.planets(), true); assert.equal(flow.step, 'planets'); assert.ok(doc.els.loading.classes.has('boot-done')); assert.equal(loads, 1, 'pré-carrega a abertura nos planetas');
   flow.setProgress(40, 'X'); flow.setProgress(20); assert.equal(flow.progress, 40, 'progresso nunca regride');
-  assert.equal(flow.enter(() => cont++), true); assert.equal(flow.step, 'cinematic'); assert.equal(doc.els.cine.hidden, false);
-  assert.equal(flow.go(ev('pointerup')), false, 'pointerup do mesmo gesto (sem arm) não entra'); assert.equal(flow.go(ev('keydown', 'Enter')), false, 'antes do READY nada entra');
-  flow.worldReady(); assert.equal(doc.els.cine.dataset.state, 'ready'); assert.equal(doc.els['cine-enter'].hidden, false); assert.equal(flow.progress, 100);
-  assert.equal(flow.go(ev('keydown', 'a')), false, 'tecla qualquer não entra');
-  assert.equal(flow.go(ev('pointerup')), false, 'sem pointerdown na abertura pronta');
-  flow.arm(ev('pointerdown')); assert.equal(flow.go(ev('pointerup')), true); assert.equal(cont, 1); assert.equal(flow.step, 'world'); assert.ok(doc.els.cine.classes.has('cine-leaving'));
-  assert.equal(flow.go(ev('keydown', 'Enter')), false); assert.equal(cont, 1, 'entrada única');
+  // ENTRAR: segue para o JOGO — sem abertura; enquanto o mundo não está pronto, o boot mostra o progresso real
+  assert.equal(flow.enter(() => cont++), true); assert.equal(flow.step, 'world'); assert.equal(doc.getElementById('cine').hidden, true, 'nada de abertura ao entrar'); assert.equal(cont, 0); assert.ok(!doc.els.loading.classes.has('boot-done'), 'boot volta a mostrar o progresso');
+  flow.worldReady(); assert.equal(cont, 1, 'mundo pronto: o jogo começa (sem toque extra)'); assert.ok(doc.els.loading.classes.has('boot-done'));
+  // o jogador conclui o diálogo com Deus → abertura (uma vez)
+  assert.equal(flow.opening(() => after++), true); assert.equal(flow.step, 'cinematic'); assert.equal(doc.els.cine.hidden, false); assert.equal(storage.getItem('seven-sins-3d-abertura-vista'), '1');
+  assert.equal(doc.els.cine.dataset.state, 'ready', 'mundo já pronto: o convite aparece'); assert.equal(flow.go(ev('keydown', 'a')), false); assert.equal(flow.go(ev('pointerup')), false, 'sem pointerdown na abertura pronta');
+  flow.arm(ev('pointerdown')); assert.equal(flow.go(ev('pointerup')), true); assert.equal(after, 1); assert.equal(flow.step, 'world'); assert.ok(doc.els.cine.classes.has('cine-leaving'));
+  assert.equal(flow.go(ev('keydown', 'Enter')), false); assert.equal(after, 1, 'entrada única');
+  assert.equal(flow.opening(() => after++), false, 'nunca de novo'); assert.equal(after, 2, 'quem já viu segue direto');
+  // portão do primeiro acesso: segue ao céu quando os modelos do céu ficam prontos, sem esperar o mundo
+  const f2 = createGameFlow({ doc: fakeDoc(), storage: memStore(), params: new URLSearchParams(''), webdriver: false, loadCinematic: () => Promise.resolve(null) }); f2.planets(); let heaven = 0, res;
+  f2.enter(() => heaven++, new Promise(r => (res = r)), { needWorld: false }); assert.equal(heaven, 0); res(); return Promise.resolve().then(() => Promise.resolve()).then(() => assert.equal(heaven, 1, 'céu (Deus) começa sem a abertura'));
 });
 
-test('fluxo: prontidão extra (céu do prólogo) também precisa resolver; automação entra sozinha só sem ?loadinggate', async () => {
-  const doc = fakeDoc(); let res, cont = 0; const extra = new Promise(r => (res = r));
-  const f = createGameFlow({ doc, params: new URLSearchParams('loadingcine=1'), webdriver: true }); f.planets(); f.enter(() => cont++, extra); f.worldReady();
-  assert.notEqual(doc.els.cine.dataset.state, 'ready', 'espera o extra'); res(); await extra; await null; assert.equal(cont, 1, 'automação: auto-entrada após READY real');
+test('fluxo: prontidão extra (céu do prólogo) precisa resolver; automação entra sozinha na abertura só sem ?loadinggate', async () => {
+  const doc = fakeDoc(); let res, cont = 0, after = 0; const extra = new Promise(r => (res = r));
+  const f = createGameFlow({ doc, storage: memStore(), params: new URLSearchParams('loadingcine=1'), webdriver: true }); f.planets(); f.enter(() => cont++, extra); f.worldReady();
+  assert.equal(cont, 0, 'espera o extra'); res(); await extra; await null; assert.equal(cont, 1, 'extra + mundo prontos: segue');
+  f.opening(() => after++); assert.equal(after, 1, 'automação: auto-entrada após o READY real da abertura');
   const g = createGameFlow({ doc: fakeDoc(), params: new URLSearchParams(''), webdriver: true }); assert.equal(g.active, false, 'automação sem ?loadingcine mantém o fluxo clássico');
-  const h = createGameFlow({ doc: fakeDoc(), params: new URLSearchParams('loadingcine=1&loadinggate=1'), webdriver: true }); h.planets(); let c2 = 0; h.enter(() => c2++); h.worldReady(); assert.equal(c2, 0, '?loadinggate: só entra com toque');
+  const h = createGameFlow({ doc: fakeDoc(), storage: memStore(), params: new URLSearchParams('loadingcine=1&loadinggate=1'), webdriver: true }); h.planets(); h.enter(() => {}); h.worldReady(); let c2 = 0; h.opening(() => c2++); assert.equal(c2, 0, '?loadinggate: só entra com toque');
 });
 
 test('prontidão real do mundo: texturas enviadas em fatias, shaders compilados e aquecimento fatiado ANTES do READY', () => {
@@ -122,28 +129,35 @@ test('marcha lenta e pesada: chão, cenários e passada pelo mesmo fator (sem mo
   for (const [id, x] of xs) if (id !== 'ganancia') assert.ok(Math.abs(x) >= 1.9, id + ' afastado');
 });
 
-test('ameaça implícita: a formação para, o instante fica oculto (fumaça/contraluz) e o vulto cai inteiro', () => {
-  assert.match(cine, /export const VIGNETTE = \{ id: 'ameaca-implicita', who: 'ganancia'/);
-  assert.match(cine, /function marchFactor\(mt\)/); assert.match(cine, /play\(n, 'Arise'/); assert.match(cine, /play\(n, 'falling_down'/);
-  assert.match(cine, /curtains\.forEach/); assert.match(cine, /flare\.visible = fl > \.01/);
+test('Mod 377 — execução: arrasto ATRÁS, antecipação, um corte, cabeça em arco físico, a Ganância segue andando, sem fumaça nem sangue', () => {
+  assert.match(cine, /export const VIGNETTE = \{ id: 'execucao', who: 'ganancia', at: 7\.6, approach: 2\.3, windup: 2\.35, cut: 3\.2, cutDur: \.16, resume: 3\.55, fall: 3\.62, end: 7\.4 \}/);
+  assert.match(cine, /function marchFactor\(mt\)/); assert.match(cine, /play\(n, 'Alert'/, 'o adulto está vivo e alerta'); assert.match(cine, /play\(n, 'falling_down'/);
+  assert.match(cine, /const hor = cHor\.copy\(B\.F\)\.multiplyScalar\(-1\)\.addScaledVector\(B\.Lt, \.3\)/, 'foice arrastada atrás (não de lado)');
+  assert.match(cine, /function swingPose\(a, w, B, yG\)/); assert.match(cine, /function detachHead\(n, cutDir\)/); assert.match(cine, /o\.getVertexPosition\(i, hv\)/, 'a cabeça é a malha real do adulto');
+  assert.match(cine, /function stepHead\(dt, scroll\)/); assert.match(cine, /HEAD\.v\.y -= 9\.8 \* dt/); assert.match(cine, /VG\.hs = \.08/, 'hit-stop seletivo no contato');
+  assert.match(cine, /for \(const c of curtains\) c\.visible = false; flare\.visible = false;/, 'sem fumaça escondendo a ação');
+  assert.match(cine, /!\(a\.exec && a\.exec\.x > \.05\)/, 'centelhas só enquanto a lâmina raspa o chão');
 });
 
-test('Campo da Última Guerra: ≥ 35 s, três solos de Bispos + Ganância + final com os quatro; VFX ORIGINAIS reaproveitados', () => {
-  const len = +battle.match(/export const BATTLE_LEN = (\d+)/)[1]; assert.ok(len >= 35 && len <= 60, 'duração ' + len);
-  const ids = [...battle.matchAll(/\{ id: '(\w+)', from: ([\d.]+), to: ([\w.]+) \}/g)].map(m => m[1]);
-  assert.deepEqual(ids, ['revelacao', 'vhazrael', 'vorgazhek', 'zarkhael', 'ganancia', 'final'], 'só B1–B3 lutam sozinhos; B4 só no grupo final');
-  for (const f of ['vhazrael-judgment-vfx3d.js', 'vorgazhek-ultimate3d.js', 'vorgazhek-cosmic-sword3d.js', 'zarkhael-six-seals-ultimate3d.js', 'zarkhael-six-seals-vfx3d.js', 'greed-ultimate-corona3d.js']) assert.ok(battle.includes(`imp('./${f}')`), f);
+test('Campo da Última Guerra (Mod 377): cinco confrontos em ondas + final; ultimates ORIGINAIS na duração nativa; VFX do jogo real', () => {
+  const len = +battle.match(/export const BATTLE_LEN = ([\d.]+)/)[1]; assert.ok(len >= 90 && len <= 130, 'duração ' + len);
+  const ids = [...battle.matchAll(/\{ id: '(\w+)', from: ([\d.]+), to: ([\w.]+)/g)].map(m => m[1]);
+  assert.deepEqual(ids, ['revelacao', 'vhazrael', 'vorgazhek', 'zarkhael', 'veraxion', 'ganancia', 'final'], 'os quatro Bispos e a Ganância lutam contra ondas');
+  for (const f of ['vhazrael-judgment-vfx3d.js', 'vorgazhek-ultimate3d.js', 'vorgazhek-cosmic-sword3d.js', 'zarkhael-six-seals-ultimate3d.js', 'zarkhael-six-seals-vfx3d.js', 'greed-ultimate-corona3d.js', 'loading-waves3d.js', 'slash-vfx3d.js']) assert.ok(battle.includes(`imp('./${f}')`), f);
   assert.match(battle, /makeJudgmentSeal\(/); assert.match(battle, /createCosmicUlt\(\{ U: COSMIC_U/); assert.match(battle, /createZarkhaelSixSeals\(\{ U: SEALS_U \}\)/); assert.match(battle, /createCorona\(T, field/);
-  assert.match(battle, /whiteAt: 99/, 'sem branco de tela cheia'); assert.match(battle, /slow = \.2/, 'câmera lenta de um tempo só');
+  assert.match(battle, /const COSMIC_U = \{ \.\.\.cosmicM\.COSMIC_ULT, whiteAt: 99 \}/, 'Espada Cósmica nativa, sem branco de tela cheia');
+  assert.match(battle, /const SEALS_U = sealsM\.ZARK_ULT;/, 'Seis Selos nativos (sem compressão)');
+  assert.doesNotMatch(battle, /smears\.fire|explosions\.burst/, 'sem os arcos/explosões genéricos da cinemática na batalha');
+  assert.match(battle, /slash\.sample\(key, _v, _v2, \{ style, gain/, 'rastro do golpe real (base/ponta da arma)'); assert.match(battle, /const NPC_STYLE = \{ sword: 'greedHybrid', spear: 'dash', none: 'demon' \}/);
   assert.match(battle, /export const TITLE = 'A Batalha Contra\\nos 7 Pecados Capitais'/); assert.match(fx, /export function createTitle/);
   assert.match(cine, /import\('\.\/loading-battle3d\.js' \+ VQ\)/, 'batalha carregada depois do elenco');
 });
 
-test('NPCs: pool fixo ≤ 10, variações e no máximo 3 famílias de aura; derrota por dissolve (sem sangue nem desmembramento)', () => {
-  assert.match(battle, /export const NPC_BUDGET = 10/); assert.equal((battle.match(/const AURAS = \[([^\]]+)\]/)[1].split(',')).length, 3);
+test('NPCs: pool fixo (maior teto + margem), 3 famílias de aura; derrota com colapso e poeira escura (sem sangue nem corpos)', () => {
+  assert.match(battle, /export const NPC_BUDGET = 28/); assert.equal((battle.match(/const AURAS = \[([^\]]+)\]/)[1].split(',')).length, 3);
   assert.match(battle, /\{ npc: true, dissolve: true, src: first\.gltf, clone: true, mill: false \}/, 'clones da mesma silhueta');
-  assert.match(kit, /if\(dn3<th\) discard;/, 'o corpo se desfaz em brasas pela borda'); assert.match(battle, /play\(n\.a, 'falling_down'/);
-  assert.match(battle, /npcsActive: B\.active/, 'telemetria de NPCs ativos');
+  assert.match(kit, /if\(dn3<th\) discard;/, 'o corpo se desfaz pela borda'); assert.match(battle, /defeated: 'falling_down'/);
+  assert.match(battle, /npcsActive: B\.active/, 'telemetria de NPCs ativos'); assert.match(battle, /poeira ESCURA/);
 });
 
 test('explosões em camadas e pools fixos (núcleo curto, massas turbulentas, filamentos, fumaça, brasas; flash reduzível)', () => {

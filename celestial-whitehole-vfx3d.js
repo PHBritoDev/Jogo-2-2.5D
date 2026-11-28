@@ -100,6 +100,11 @@ export function createWhiteHoleVFX(T,scene,{ground=()=>0}={}){
    gl_FragColor=vec4(color,fade*(.36+core*.6+fine*.3));}`}));
  pole.frustumCulled=false;root.add(pole);
  const shockDisc=new T.Mesh(gas.geometry,gas.material.clone());root.add(shockDisc);
+ // MOD 377: cúpula de choque volumétrica (casca com núcleo escuro → borda incandescente) — o impacto ganha VOLUME e escala
+ const domeU={k:{value:0},age:{value:0}},dome=new T.Mesh(new T.SphereGeometry(1,40,24),new T.ShaderMaterial({uniforms:domeU,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,fog:false,
+  vertexShader:'varying vec3 n,v;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'varying vec3 n,v;uniform float k,age;void main(){float f=1.-abs(dot(n,v));float rim=pow(f,2.6),band=.5+.5*sin(f*22.-age*9.);vec3 c=mix(vec3(.85,.08,.02),vec3(1.,.72,.32),pow(f,5.));gl_FragColor=vec4(c*(rim*(.7+.3*band))*k,1.);}'}));
+ dome.frustumCulled=false;dome.visible=false;root.add(dome);
  const debris=new T.InstancedMesh(new T.TetrahedronGeometry(.11),new T.MeshStandardMaterial({color:0x59414a,roughness:.85}),36);debris.frustumCulled=false;root.add(debris);
  const pose=new T.Object3D(),start=new T.Vector3(),aim=new T.Vector3(),p=new T.Vector3(),q=new T.Vector3(),rot=new T.Quaternion(),roll=new T.Quaternion(),axis=new T.Vector3(0,0,1);
  const normal=[0,1,0],ember=[1,.17,.025,.8],gold=[1,.78,.33,.9],dim=[.65,.82,1,.55],clear=[1,.06,.015,0];
@@ -121,6 +126,12 @@ export function createWhiteHoleVFX(T,scene,{ground=()=>0}={}){
     transformed.x=side*(span*cos(bend)+position.z*sin(bend));
     transformed.z=position.z*cos(bend)-span*sin(bend);`);
   };
+  // MOD 377: a origem da malha fica na BASE das asas (y≈0); a junção das duas asas está a y≈0,33 e, com a escala de abertura
+  // (×4,3), o par flutuava longe das costas. Mede a junção na própria geometria (vértices do miolo |x| < 6 % da envergadura) e
+  // desloca o modelo para o CENTRO da junção ficar no ponto de ancoragem das costas (a espessura das penas entra no tronco, sem vão).
+  {const P=fullWing.attributes.position,n=P.count;let mn=1e9,mx=-1e9;for(let i=0;i<n;i++){const x=P.getX(i);if(x<mn)mn=x;if(x>mx)mx=x;}const lim=(mx-mn)/2*.06;let cx=0,cy=0,cz=0,k=0;
+   for(let i=0;i<n;i++){if(Math.abs(P.getX(i))<lim){cx+=P.getX(i);cy+=P.getY(i);cz+=P.getZ(i);k++;}}
+   if(k){obj.updateMatrixWorld(true);const j=new T.Vector3(cx/k,cy/k,cz/k).applyMatrix4(wingMesh.matrixWorld);obj.position.sub(j);wings.userData.junction=j.toArray();}}
   wings.add(obj);wings.name='AsasAnjo_leve';wings.userData.asset='AsasAnjo_leve.glb';
  }
  function update(s,camera,quality=1,hero=null){
@@ -155,7 +166,7 @@ export function createWhiteHoleVFX(T,scene,{ground=()=>0}={}){
   const radius=(.024+.085*smooth((t-3)/1.05)+grow*.22+flight*.65)*(1-collapse);
   portal.visible=t>=3&&collapse<1;portal.scale.setScalar(radius);
   rot.copy(camera.quaternion);roll.setFromAxisAngle(axis,-.11+.53*smooth((t-10.4)/1.4));rot.multiply(roll);portal.quaternion.copy(camera.quaternion).slerp(rot,.9);
-  disc.rotation.x=1.27-.20*Math.sin(t*.62)-.28*flight;gas.material.uniforms.time.value=t;portal.updateMatrixWorld(true);
+  disc.rotation.x=1.25-.22*flight;gas.material.uniforms.time.value=t;portal.updateMatrixWorld(true); // MOD 377: inclinação ESTÁVEL do disco (a oscilação senoidal lia como rotação errática); o giro vem do gás diferencial
   if(portal.visible){for(let i=0;i<(low?16:40);i++){
    const speed=.5+hash(i)*.9,a=i*2.4+t*speed,r=1.05+hash(i*5)*1.9;
    p.set(r*Math.cos(a),r*Math.sin(a),.03);q.set(r*Math.cos(a+.035*speed),r*Math.sin(a+.035*speed),.03);
@@ -169,19 +180,20 @@ export function createWhiteHoleVFX(T,scene,{ground=()=>0}={}){
   const age=s.contact?t-s.contact.time-.20:-1,gy=ground(g.x,g.z),n=groundNormal(ground,g.x,g.z,normal),R=WHITE_HOLE.radius;
   if(t>=10&&age<0)marks.add(g.x,gy,g.z,R/.86,1,.31,.08,.3+.14*Math.sin(t*6),0,.2,8,n);
   pole.visible=age>=0&&age<1.48;
-  shockDisc.visible=pole.visible;
+  shockDisc.visible=pole.visible;if(!pole.visible)dome.visible=false;
   if(pole.visible){
    const bloom=easeOut(Math.min(1,(age+.025)/.46)),fade=1-smooth((age-.65)/.83);
-   pole.position.copy(aim);pole.scale.set(1.75*bloom*fade,12*bloom,1.75*bloom*fade);
+   pole.position.copy(aim);pole.scale.set(3.1*bloom*fade,22*bloom,3.1*bloom*fade); // MOD 377: coluna colossal (escala, não tela branca)
    pole.material.uniforms.age.value=age;
    shockDisc.position.copy(aim);shockDisc.position.y+=.22;
    shockDisc.rotation.set(-1.28,.16,age*.74);
-   shockDisc.scale.setScalar((.18+1.7*bloom)*Math.max(.015,fade));
+   shockDisc.scale.setScalar((.18+3.6*bloom)*Math.max(.015,fade));
    shockDisc.material.uniforms.time.value=18+age*4.;
+   dome.visible=true;dome.position.copy(aim);dome.scale.set(9.5*bloom,6.5*bloom,9.5*bloom);domeU.k.value=1.15*fade;domeU.age.value=age;
   }
   for(let j=0;j<ruptures.length;j++){
    const band=ruptures[j],k=(age-j*.09)/1.5;band.visible=k>=0&&k<1;
-   if(band.visible){const r=.12+(8+j*2)*easeOut(k);band.position.copy(aim);band.position.y+=k*k*(3+j);
+   if(band.visible){const r=.12+(14+j*4)*easeOut(k);band.position.copy(aim);band.position.y+=k*k*(5+j*1.5);
     band.rotation.set(-1.13+j*.5,.32*j,.5*j+k*.65);band.scale.set(r*(1+.45*k),r*(1-.45*k),r);
     band.material.opacity=.53*(1-k)**1.4;}
   }
@@ -191,7 +203,7 @@ export function createWhiteHoleVFX(T,scene,{ground=()=>0}={}){
    for(let i=0;i<jets.count;i++){
     const a=i*2.39996,el=.06+hash(i+9)*1.38;
     p.set(Math.cos(a)*Math.cos(el),Math.sin(el),Math.sin(a)*Math.cos(el));
-    const reach=(3+hash(i+2)*8)*easeOut(Math.min(1,k*2.1)),width=(.035+.09*hash(i+7))*(1-k);
+    const reach=(6+hash(i+2)*14)*easeOut(Math.min(1,k*2.1)),width=(.06+.14*hash(i+7))*(1-k);
     pose.position.copy(aim).addScaledVector(p,reach*(.5+k*.42));pose.quaternion.setFromUnitVectors(up,p);
     pose.scale.set(width,reach*(1-k),width*.62);pose.updateMatrix();jets.setMatrixAt(i,pose.matrix);
    }
@@ -203,7 +215,7 @@ export function createWhiteHoleVFX(T,scene,{ground=()=>0}={}){
    for(let j=0;j<(low?7:14);j++){
     const a0=j*2.39996,r=(.45+3.8*Math.sin(Math.PI*k))*(.62+.38*hash(j+2));
     const polar=(u,out)=>{const a=a0+u*(3.8-2*k)+k*3,rr=r*(1-u*.65);
-     out.set(aim.x+Math.cos(a)*rr,aim.y+u*(2+12*easeOut(k))*(.7+.3*hash(j)),aim.z+Math.sin(a)*rr);};
+     out.set(aim.x+Math.cos(a)*rr*1.6,aim.y+u*(4+22*easeOut(k))*(.7+.3*hash(j)),aim.z+Math.sin(a)*rr*1.6);};
     for(let i=0;i<8;i++){polar(i/8,p);polar((i+1)/8,q);
      threads.seg(p.x,p.y,p.z,q.x,q.y,q.z,.095*(1-k),.035*(1-k),j%3?ember:gold,ember);}
    }
@@ -218,5 +230,5 @@ export function createWhiteHoleVFX(T,scene,{ground=()=>0}={}){
   }
   threads.end();marks.end(t);feathers.end();
  }
- return {root,update,setWings,get ready(){return !!wingMesh;},setWingLOD(obj){obj.traverse(m=>{if(m.isMesh)lowWing=m.geometry;});},audit(){return {asset:wings.userData.asset,lodReady:!!lowWing,attached:!!wings.parent?.isBone,visible:wings.visible,triangles:wingMesh?.geometry.index.count/3,orb:portal.position.toArray()};},clear(){root.visible=false;wings.visible=false;root.attach(wings);},dispose(){scene.remove(root);threads.dispose();feathers.dispose();marks.dispose();debris.dispose();jets.dispose();for(const m of [jets,pole,stream,gas,lens,photon,horizon,...ruptures,debris,veil]){m.geometry.dispose();m.material.dispose();}shockDisc.material.dispose();lowWing?.dispose();wings.removeFromParent();wings.traverse(o=>{if(o.isMesh)o.material.dispose();});}};
+ return {root,update,setWings,get ready(){return !!wingMesh;},setWingLOD(obj){obj.traverse(m=>{if(m.isMesh)lowWing=m.geometry;});},audit(){const jw=wings.parent?wings.localToWorld(new T.Vector3()):null,bw=wings.parent?.isBone?wings.parent.getWorldPosition(new T.Vector3()):null;return {junction:wings.userData.junction||null,junctionWorld:jw&&jw.toArray().map(v=>+v.toFixed(3)),backBone:bw&&bw.toArray().map(v=>+v.toFixed(3)),asset:wings.userData.asset,lodReady:!!lowWing,attached:!!wings.parent?.isBone,visible:wings.visible,triangles:wingMesh?.geometry.index.count/3,orb:portal.position.toArray()};},clear(){root.visible=false;wings.visible=false;root.attach(wings);},dispose(){scene.remove(root);threads.dispose();feathers.dispose();marks.dispose();debris.dispose();jets.dispose();for(const m of [jets,pole,stream,gas,lens,photon,horizon,...ruptures,debris,veil]){m.geometry.dispose();m.material.dispose();}shockDisc.material.dispose();lowWing?.dispose();wings.removeFromParent();wings.traverse(o=>{if(o.isMesh)o.material.dispose();});}};
 }
