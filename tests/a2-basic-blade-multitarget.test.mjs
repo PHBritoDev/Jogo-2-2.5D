@@ -932,18 +932,20 @@ test('Passagem blade trail is a short, soft accent capped at 30 Hz without chang
  assert.ok(source.includes('dx*profile.base')&&source.includes('dx*profile.tip'),'production trail geometry uses the profile endpoints without per-frame point objects');
 });
 
-test('Passagem judgment events carry a stable attacker origin for VFX placement',()=>{
- const from={x:0,y:0,z:0},focus=enemy('judgment-origin-focus',0,5),events=[];
- const rites=new SwordRites({
-  blocked:()=>false,move:p=>Object.assign(from,p),hit:()=>true,
-  event:(type,data)=>{if(type==='judgment')events.push({origin:data.from,at:{...from}});}
- });
- assert.deepEqual(rites.cast('prota',{mana:100,from,target:focus}),{ok:true,cost:28});
- const ctx={from,target:focus,sword:'prota',grounded:true};
- for(const dt of [.25,.25,.2])rites.update(dt,ctx);
- assert.ok(events.length>0,'at least one judgment cut must be emitted');
- assert.deepEqual(events[0].origin,events[0].at,'event must snapshot the hero position at the hit');
- assert.notEqual(events[0].origin,from,'event origin must not alias the live movement object');
+test('Passagem cuts keep one stable cast origin while the hero crosses the target',()=>{
+  const from={x:0,y:0,z:0},initial={...from},focus=enemy('judgment-origin-focus',0,5),events=[];
+  const rites=new SwordRites({
+   blocked:()=>false,move:p=>Object.assign(from,p),hit:()=>true,
+   event:(type,data)=>{if(type==='judgment')events.push({origin:data.origin,attacker:data.from,at:{...from}});}
+  });
+  assert.deepEqual(rites.cast('prota',{mana:100,from,target:focus}),{ok:true,cost:28});
+  const ctx={from,target:focus,sword:'prota',grounded:true};
+  for(const dt of [.25,.25,.2,.2,.2,.2])rites.update(dt,ctx);
+  assert.ok(events.length>1,'multiple judgment cuts must be emitted');
+  assert.deepEqual(events[0].origin,initial,'the first cut uses the cast origin');
+  assert.ok(events.every(e=>JSON.stringify(e.origin)===JSON.stringify(initial)),'all cuts stay on the same target-facing hemisphere');
+  assert.ok(events.some(e=>JSON.stringify(e.attacker)!==JSON.stringify(initial)),'the hero must have moved while cuts kept their origin');
+  assert.notEqual(events[0].origin,from,'the saved cast origin must not alias the live movement object');
 });
 
 test('production blade impacts forward their yaw and both impact cuts use the resolved heading',async()=>{
