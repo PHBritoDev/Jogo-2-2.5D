@@ -26,7 +26,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 // mesmos tokens de versão do módulo pai (?v=BUILD): os submódulos nunca vêm de um cache antigo
 const VQ = (() => { try { const v = new URL(import.meta.url).searchParams.get('v'); return v ? '?v=' + encodeURIComponent(v) : ''; } catch (_) { return ''; } })();
-const kit = await import('./loading-kit3d.js' + VQ), FX = await import('./loading-fx3d.js' + VQ);
+const kit = await import('./loading-kit3d.js' + VQ), FX = await import('./loading-fx3d.js' + VQ), SL = await import('./slash-vfx3d.js' + VQ); // MOD 377: rastro ORIGINAL do jogo
 const { NOISE, PLANE_V, clamp, lerp, smooth, hash, silhouetteMaterial, treadmill, strideSpeed, dressEyes, twoBoneIK, bodyFrame, weaponQuat, weaponBuilders, grips, silhouetteWeapon } = kit;
 
 export const LOADING_CINE_BUILD = '375-campo-da-ultima-guerra';
@@ -148,6 +148,7 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
   const explosions = FX.createExplosions(T, scene, { pool: low ? 4 : 6, low, reduceFlash: reduced, keep });
   const smears = FX.createSmears(T, scene, { pool: 10, keep });
   const scrape = FX.createScrape(T, scene, { pool: low ? 60 : 90, keep });
+  const slashX = SL.createSlashVFX(T, scene, { slashes: 3, sparks: low ? 80 : 140, stars: 3, waves: 1 }); // a foice sanguínea da Ganância (greedBlood) no corte da execução
   const bbGeo = keep(new T.PlaneGeometry(1, 1)), flameGeo = keep(new T.PlaneGeometry(1, 1).translate(0, .5, 0));
   const mkBB = (frag, uniforms, additive, geo = bbGeo) => { const m = keep(new T.ShaderMaterial({ uniforms, vertexShader: BB_V, fragmentShader: frag, transparent: true, depthWrite: false, blending: additive ? T.AdditiveBlending : T.NormalBlending })); const o = new T.Mesh(geo, m); o.frustumCulled = false; return o; };
   /* estilhaços escuros (um InstancedMesh) */
@@ -465,12 +466,12 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
     else if (lt < V.cut + V.cutDur) { const k = ease3((lt - V.cut) / V.cutDur); E.x = 1; E.phi = lerp(Math.PI * 1.02, -Math.PI * .16, k); E.reach = n.bones.Neck ? Math.hypot(n.bones.Neck.getWorldPosition(_v2).x - GB.LS.x, _v2.z - GB.LS.z) : 1; E.tipY = neckY; E.tilt = .05; VG.coil = 1 - k; }
     else { const k = smooth((lt - V.cut - V.cutDur) / .6), back = smooth((lt - V.resume - .15) / .7); E.phi = lerp(-Math.PI * .16, -Math.PI * .24, k); E.tipY = lerp(neckY, .5, k); E.reach = 0; E.x = 1 - back; VG.coil = -.6 * (1 - back); }
     // contato: a ponta cruza a direção do pescoço → separa a cabeça (uma vez), arco de foice e hit-stop
-    // o arco da lâmina nasce com o golpe (não depois): crescente vermelho/branco largo como na referência do criador
-    if (lt >= V.cut && !VG.smear) { VG.smear = true; smears.fire(_v.set(GB.LS.x, neckY - .04, GB.LS.z), _v2.set(0, 1, 0), Math.PI * 1.02, -Math.PI * 1.18, Math.max(1, (E.reach || 1.2) + .1), 0xd01830, .62, .46, E.F || GB.F); }
-    if (lt < V.cut) VG.smear = false;
+    // o rastro nasce NA LÂMINA durante o golpe: VFX original da foice sanguínea (núcleo claro, corpo carmesim), base→ponta reais
+    if (drag && drag.w && lt >= V.cut - .02 && lt <= V.cut + V.cutDur + .08) { drag.w.updateWorldMatrix(true, true); drag.w.localToWorld(_v.copy(drag.tip)); drag.w.localToWorld(_v2.copy(drag.tip).multiplyScalar(.35)); slashX.sample('exec' + VG.rev, _v2, _v, { style: 'greedBlood', gain: 1.25, extend: .9 }); }
+    if (lt < V.cut - .05) VG.rev = (VG.rev || 0) + (VG.armed ? 0 : 1), VG.armed = true; else VG.armed = false;
     if (!VG.cut && lt >= V.cut && E.tipW && n.bones.Neck) { const nk = n.bones.Neck.getWorldPosition(_v2), d = Math.hypot(E.tipW.x - nk.x, E.tipW.z - nk.z);
       if (d < .42 || lt > V.cut + V.cutDur * .8) { VG.cut = true; VG.hs = .08; const cutDir = _s.copy(E.F || GB.F).multiplyScalar(.9).addScaledVector(E.Lt || GB.Lt, .08); // a cabeça segue o sentido do corte (de trás para a frente), no corredor livre da formação
-        detachHead(n, cutDir); state.flash = Math.max(state.flash, .6); // contraluz vermelho no contato (silhuetas legíveis) VG.cutAt = lt; } }
+        detachHead(n, cutDir); slashX.impact(_v.set(nk.x, nk.y + .05, nk.z), _v2.copy(E.F || GB.F), { style: 'greedBlood', power: .7 }); state.flash = Math.max(state.flash, .6); VG.cutAt = lt; } } // contraluz vermelho no contato (silhuetas legíveis)
     if (n.headGone && n.bones.Head) n.bones.Head.scale.setScalar(1e-4);
     // o corpo sente o golpe, perde sustentação e cai com peso
     if (VG.cut && lt >= V.fall && !n.fell) { n.fell = true; n.model.rotation.set(0, 0, 0); const f = play(n, 'falling_down', { fade: .12, from: .55 }); if (f) f.timeScale = 1.05; }
@@ -521,7 +522,7 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
       else if (mt >= MARCH - .5 && !battle) prepareBattle();
       updateMarch(mt, dt);
     } else if (battle) { const r = battle.update(state.segT, gdt, dt) || {}; state.slow = r.slow || 1; if (r.done && state.wipe < 0) startWipe('march'); }
-    explosions.update(gdt, camera, state.seg === 'march' ? state.V * gdt : 0); smears.update(gdt, state.seg === 'march' ? state.V * gdt : 0); scrape.update(gdt, state.seg === 'march' ? state.V * gdt : 0);
+    slashX.update(gdt, camera, low ? 'low' : 'high'); explosions.update(gdt, camera, state.seg === 'march' ? state.V * gdt : 0); smears.update(gdt, state.seg === 'march' ? state.V * gdt : 0); scrape.update(gdt, state.seg === 'march' ? state.V * gdt : 0);
     for (let i = 0; i < SH; i++) { const s = shardS[i]; if (s.on) { s.v.y -= 15 * gdt; s.p.addScaledVector(s.v, gdt); if (state.seg === 'march') s.p.z -= state.V * gdt; s.r.x += s.w.x * gdt; s.r.y += s.w.y * gdt; if (s.p.y < 0) { s.p.y = 0; s.v.multiplyScalar(.3); s.v.y = Math.abs(s.v.y) * .2; s.w.multiplyScalar(.4); }
         if (s.p.z < -70 || s.p.z > 40) s.on = false; } _m.compose(s.on ? s.p : _v.set(0, -99, 0), _q.setFromEuler(s.r), _s.setScalar(s.on ? s.s : 0)); shards.setMatrixAt(i, _m); }
     shards.instanceMatrix.needsUpdate = true;
@@ -552,7 +553,7 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
       // passada = chão ÷ velocidade do pé apoiado (medida): pés sem patinar; a cadência difere naturalmente pela passada de cada um
       if (a.walk && !a.paused) a.walk.timeScale = clamp(MARCH_SPEED / Math.max(.2, a.natural), .3, 1.5) * state.vk;
       a.holder.position.z = a.def.z;
-      a.holder.position.x += (a.home + (a.vigOff || 0) - a.holder.position.x) * Math.min(1, dt * 2); // MOD 377: abre espaço ao corpo/cabeça na execução if (!a.turning) a.holder.rotation.y *= 1 - Math.min(1, dt * 3);
+      a.holder.position.x += (a.home + (a.vigOff || 0) - a.holder.position.x) * Math.min(1, dt * 2); if (!a.turning) a.holder.rotation.y *= 1 - Math.min(1, dt * 3); // MOD 377: abre espaço ao corpo/cabeça na execução
       a.mixer.update(a.vig && VG.ldt != null ? VG.ldt : dt); twist(a); a.model.updateMatrixWorld(true);
       for (const e of a.eyes) e.material.uniforms.uT.value = state.real;
       updateWeapons(a, dt);
@@ -568,7 +569,9 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
       const gz = g.holder.position.z, gx = g.holder.position.x, P = state.portrait, nx = kneeler.holder.position.x, nz = kneeler.holder.position.z, mx = (gx + nx) / 2, mz = (gz + nz) / 2;
       if (lt < V.windup) { // C1: rente ao chão, 3/4 frontal — a foice arrastada atrás risca o chão; o vivo à esquerda do caminho
         const k = smooth(lt / V.windup); camera.position.set(gx + (P ? 2.2 : 2.9) + k * .3, .5 + k * .12, gz + (P ? 4.2 : 3.4) - k * .5); camera.lookAt(gx + .55, .95, gz - .3); camera.fov = P ? 52 : 40;
-      } else if (lt < V.cut + V.cutDur + .05) { // C2/C3: perfil dos dois na altura do pescoço; aproxima na antecipação, segura no contato
+      } else if (lt >= V.cut - .12 && lt < V.cut + V.cutDur + .1) { // C3: contato — do lado do vivo, na altura do pescoço: a lâmina atravessa o quadro
+        const nk = kneeler.bones.Neck ? kneeler.bones.Neck.getWorldPosition(_v2) : _v2.set(nx, 1.5, nz), shk = VG.hs > 0 ? .02 : 0; camera.position.set(nx + (P ? 1.35 : 1.7) + Math.sin(state.real * 70) * shk, nk.y + .05, nz + (P ? 2.3 : 1.9)); camera.lookAt(lerp(nk.x, gx, .3), nk.y - .05, lerp(nk.z, gz, .3)); camera.fov = P ? 50 : 40;
+      } else if (lt < V.cut + V.cutDur + .05) { // C2: perfil dos dois na altura do pescoço; aproxima na antecipação
         const k = smooth((lt - V.windup) / (V.cut - V.windup)), shk = VG.hs > 0 ? .025 : 0; camera.position.set(mx + Math.sin(state.real * 70) * shk, 1.32, mz + (P ? 4.6 : 3.7) - k * .7); camera.lookAt(mx, 1.3, mz - .2); camera.fov = P ? 50 : 36;
       } else if (!HEAD.rest || lt < V.cut + 1.35) { // C4: a câmera acompanha o arco da cabeça; a Ganância já anda sem olhar para trás
         const h = HEAD.p; _v.set(h.x + (P ? 1.9 : 2.5), Math.max(.55, h.y * .55 + .45), h.z + (P ? 2.6 : 2.1)); camera.position.lerp(_v, Math.min(1, dt * 6)); camera.lookAt(lerp(h.x, gx, .22), lerp(h.y, 1.1, .2), lerp(h.z, gz, .22)); camera.fov = P ? 50 : 38;

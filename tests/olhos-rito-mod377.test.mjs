@@ -75,3 +75,11 @@ test('fidelidade registrada do rito contra olho.mp4: média ≥ 0,80, nenhuma ba
   assert.equal(f.batidas.length, 12); assert.ok(f.media_img >= .8, 'média ' + f.media_img); assert.ok(f.min_img >= .7, 'mínimo ' + f.min_img); assert.equal(f.checklist_batidas, '12/12');
   const g = JSON.parse(rd('docs/combate/evidencias/377-rito-olho-in-game.json')); assert.equal(g.batidas_vistas.length, 12); assert.deepEqual(g.erros, []); assert.equal(g.fim.phase, 3);
 });
+
+test('sintaxe ESM real dos módulos do Mod 377 (o carregador do navegador aceita cada arquivo)', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const files = ['eye-sockets3d.js', 'greed-eye-rite3d.js', 'loading-kit3d.js', 'loading-cinematic3d.js', 'loading-battle3d.js', 'loading-waves3d.js', 'loading-fx3d.js', 'greed-boss3d.js', 'greed-vfx3d.js', 'greed-runtime3d.js', 'enemy1-squad-runtime3d.js', 'mundo-3d-prototype.js'];
+  const code = `const vm=require('vm'),fs=require('fs');let bad=[];for(const f of ${JSON.stringify(files)}){try{new vm.SourceTextModule(fs.readFileSync(f,'utf8'))}catch(e){bad.push(f+': '+e.message)}}console.log(JSON.stringify(bad))`;
+  const r = spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', '-e', code], { cwd: new URL('../', import.meta.url).pathname, encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(r.stdout.trim() || '["sem saída: ' + r.stderr.replace(/"/g, "'") + '"]'), []);
+});

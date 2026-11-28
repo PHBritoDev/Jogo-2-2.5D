@@ -2165,7 +2165,7 @@ function tickWhiteHole(dt){if(!whiteLease.locked)return;try{whiteLease.run(()=>{
  if(rig){(rig.upper||rig.chest).getWorldPosition(whiteHero.pos);rig.lh.getWorldPosition(whiteHero.hand);}
  else{whiteHero.pos.set(o.x,o.y+height+1.3,o.z);whiteHero.hand.copy(whiteHero.pos).addScaledVector(whiteDir.set(fx,.25,fz),.6);}
  whiteHero.hand.y+=.11;whiteHero.hand.x+=fx*.08;whiteHero.hand.z+=fz*.08;
- whiteHero.back=rig?.upper||rig?.chest;whiteHero.yaw=player.rotation.y;whiteHero.pos.x-=Math.sin(playerYaw)*.16;whiteHero.pos.z-=Math.cos(playerYaw)*.16;whiteHero.scale=.52*playerReferenceHeight/1.75;
+ whiteHero.back=rig?.upper||rig?.chest;whiteHero.yaw=player.rotation.y;{const dep=.11*playerReferenceHeight/1.75;/* MOD 377: superfície das costas (meia profundidade do tórax), não 16 cm fixos */whiteHero.pos.x-=Math.sin(playerYaw)*dep;whiteHero.pos.z-=Math.cos(playerYaw)*dep;}whiteHero.scale=.52*playerReferenceHeight/1.75;
  const close=step(t,2,3.6)*(1-step(t,9.5,11)),flight=step(t,11,12.55),wide=step(t,8.4,11);
  whiteLook.copy(whiteHero.pos);whiteLook.y+=.24;whiteLook.lerp(whiteHero.hand,.55*close);
  if(whiteHole.shot)whiteLook.lerp(whitePoint.set(whiteHole.shot.x,whiteHole.shot.y+.4,whiteHole.shot.z),flight);
