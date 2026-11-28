@@ -76,6 +76,27 @@ Também pesquisar referências adicionais confiáveis de sound design de jogos d
 
 **Proibição:** não copiar, extrair ou imitar exatamente faixas, samples, gravações, melodias, personagens sonoros ou arquivos de Shadow Fight ou de qualquer outra obra. Usar somente princípios de composição, mixagem, dinâmica, ritmo, camadas, contraste e legibilidade. Toda composição e todo efeito final devem ser originais ou devidamente licenciados.
 
+
+## 3.1 REFERÊNCIA MUSICAL EXTRA OBRIGATÓRIA — SHADOW FIGHT 2
+
+O criador considera as músicas de **Shadow Fight 2** uma das principais referências de qualidade para esta missão. Portanto, além de estudar Shadow Fight 3, faça uma análise musical específica e cuidadosa da trilha sonora de **Shadow Fight 2**, especialmente as músicas de combate e de chefes.
+
+Não basta citar o jogo ou ouvir uma faixa superficialmente. Ouça as faixas disponíveis em fontes legítimas e analise:
+- como cada música cria identidade própria para cenário e chefe;
+- melodias memoráveis, nostálgicas e emocionais, sem depender apenas de grandiosidade;
+- uso de instrumentos tradicionais/étnicos, percussão, cordas, drones, texturas e silêncio;
+- construção de tensão, expectativa, perigo e sensação de confronto;
+- como o ritmo e a densidade crescem sem transformar tudo em barulho ou acelerar artificialmente;
+- contraste entre trechos calmos, ameaçadores e épicos;
+- frases musicais, motivos recorrentes, transições e finais/loops;
+- equilíbrio entre música e efeitos de combate.
+
+Compare também o que Shadow Fight 2 faz de diferente de Shadow Fight 3. Extraia princípios concretos para orientar as cinco trilhas desta missão e registre uma pequena matriz: princípio observado → efeito emocional → como traduzir para uma composição ORIGINAL do nosso jogo.
+
+**Atenção:** Shadow Fight 2 é referência de direção artística e musical, não um molde para copiar. É proibido copiar melodias, arranjos reconhecíveis, gravações, stems, samples ou reconstruir faixas existentes. Não peça à IA “faça uma música igual a Shadow Fight 2” nem use nomes de faixas/personagens como atalho de imitação. Descreva os atributos musicais abstratos que foram estudados e crie composições originais, com identidade própria para VHAZRAEL, VORGAZHEK, ZAR'KHAEL, VÉRAXION e Ganância.
+
+Esta análise deve acontecer **antes dos protótipos e antes de qualquer gasto de créditos**. A direção musical final precisa combinar o que foi aprendido com Shadow Fight 2 e 3 com a lore, os cenários e a personalidade dos chefes do nosso RPG — sem virar uma cópia de nenhum dos dois.
+
 ## 4. AUDITORIA DO PROJETO ANTES DE GERAR
 
 Ler integralmente:
