@@ -125,7 +125,7 @@ test('rejeita coordenadas não finitas', () => {
 
 test('desvio permanece no braço da câmera e não altera o referencial do joystick', () => {
   const world = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
-  assert.ok(world.includes("import {chooseShelterCameraShoulder} from './follow-camera-clearance3d.js';"));
+  assert.match(world, /import\s*\{\s*chooseShelterCameraShoulder\s*,\s*SHELTER_CAMERA_PREFERRED_DISTANCE\s*\}\s*from\s*['"]\.\/follow-camera-clearance3d\.js['"];/);
   assert.ok(world.includes('shelterCameraYawOffset=0'));
   assert.ok(world.includes('const orbitYaw=cameraYaw+shelterCameraYawOffset+'));
   assert.ok(world.includes('const nearbyTrees=treeObstacles.filter'));
