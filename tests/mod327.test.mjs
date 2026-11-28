@@ -302,7 +302,7 @@ test('A4 A/B: água e aurora do céu, perfis isolados e iluminação sincronizad
   assert.ok(/for \(const profile of profiles\) \{\s*const context = await browser\.newContext/.test(qa), 'cada perfil recebe uma página limpa');
   assert.ok(/context\.addInitScript\([\s\S]*localStorage\.setItem\('seven-sins-3d-graphics', selectedProfile\)/.test(qa), 'preferência é aplicada antes do boot da aurora');
   assert.ok(/d\.snapCam\(\)/.test(qa), 'a câmera é assentada pelo helper real antes da comparação');
-  assert.ok(/Object\.defineProperty\(performance, 'now'/.test(qa) && /d\.setHour\(s\.hour\)/.test(qa), 'hora é reaplicada após congelar o relógio de animação');
+  assert.ok(/Object\.defineProperty\(performance, 'now'/.test(qa) && /const frozenState = await page\.evaluate\(async s/.test(qa) && /await nextFrame\(\);\s*await nextFrame\(\);\s*const d = window\.SevenSinsDebug3D;\s*d\.setHour\(s\.hour\);\s*await nextFrame\(\)/.test(qa) && /frozenState\.hour/.test(qa), 'drena RAF pendente, reaplica a hora e valida o relógio congelado');
   assert.ok(/name: 'lago-aurora', hour: 22, x: -27, z: -96/.test(qa), 'a captura noturna permanece no mesmo lago');
   assert.ok(/waterRoi: \{ left: 320, top: 105, width: 140, height: 60 \}/.test(qa) && /waterRoi: \{ left: 270, top: 250, width: 120, height: 18 \}/.test(qa), 'mede o miolo da lâmina diurna e a água/reflexo noturno, fora do jogador');
   assert.ok(/async function waterCoverage/.test(qa) && /waterCoverageBaseline < \.6/.test(qa) && /waterCoverageCandidate < \.6/.test(qa), 'rejeita ROI que não contém água suficiente antes de comparar pixels');
