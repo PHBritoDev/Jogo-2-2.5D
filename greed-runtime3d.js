@@ -108,6 +108,9 @@ export function createGreedRuntime(T, scene, ctx = {}) {
       if (b.modelY0 === undefined) b.modelY0 = b.model.position.y; const flip = ease(a.gkFlip || 0); let off = 0;
       if (flip > 0 && a.gkCeil !== undefined && G.bones.LeftFoot) { G.bones.LeftFoot.getWorldPosition(_v); G.bones.RightFoot?.getWorldPosition(_v2); const feet = Math.max(_v.y, _v2.y || -1e9); G.hangOff = (G.hangOff || 0) + (a.gkCeil - .05 - feet) * Math.min(1, dt * 8); off = G.hangOff * flip; } else G.hangOff = 0;
       b.model.position.y = b.modelY0 + off;
+      // MOD 377 — Mergulho Balístico de Ruptura: o corpo alinha CABEÇA À FRENTE na trajetória (sem torto) e volta ereto no pouso
+      { const dv = a.gkDive, want = dv ? Math.PI / 2 + Math.atan2(-dv.dy, Math.hypot(dv.dx, dv.dz) || 1e-3) * .85 : 0; G.tilt = (G.tilt || 0) + (want - (G.tilt || 0)) * Math.min(1, dt * (dv ? 16 : 6));
+        if (Math.abs(G.tilt) > 1e-3 || G.tiltOn) { G.tiltOn = Math.abs(G.tilt) > 1e-3; b.model.rotation.x = G.tilt; } }
       // MOD 377: nas batidas do olho/coroa o quadro é o rito (como na referência) — o corpo caído fica oculto e volta no pilar
       const hide = rite.hideBody && riteActor === a.id; if (hide !== !!G.riteHid) { G.riteHid = hide; b.model.visible = !hide; }
     },

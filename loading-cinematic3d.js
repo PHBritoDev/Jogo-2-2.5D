@@ -46,7 +46,11 @@ export const CAST = [
   { id: 'bispo4', name: 'VÉRAXION', file: 'bispo4-silhueta.glb', x: 3.6, z: -1.9, h: 2.05, rim: 0x5e7ec8, rimK: .3, rimDir: [1, .2], weapons: [], phase: .47 }
 ];
 /** Ameaça implícita (tempo da marcha, s): corte → aproximação → pausa → momento oculto → queda → a formação segue. */
-export const VIGNETTE = { id: 'ameaca-implicita', who: 'ganancia', at: 7.6, approach: 2.3, hidden: [3.05, 3.95], fall: 3.7, resume: 4.6, end: 6.4 };
+/** MOD 377 — EXECUÇÃO (tempo da marcha, s): aproximação arrastando a foice ATRÁS (gume para baixo, contato contínuo) →
+ *  antecipação (pés, peso, ombro, foice recolhida) → UM corte no pescoço → a cabeça sai em arco físico (a câmera segue) →
+ *  a Ganância volta a andar sem olhar para trás → o corpo cai com peso → a cabeça quica e rola → pausa dramática.
+ *  Sem sangue: a força vem da coreografia, da silhueta, do tempo e da câmera. */
+export const VIGNETTE = { id: 'execucao', who: 'ganancia', at: 7.6, approach: 2.3, windup: 2.35, cut: 3.2, cutDur: .16, resume: 3.55, fall: 3.62, end: 7.4 };
 
 /* ---------------- céu, chão, partículas, fumaça, pano na lente ---------------- */
 const SKY_V = `varying vec3 vD; void main(){ vD=normalize(position); vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position=p.xyww; }`;
@@ -308,17 +312,32 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
     twoBoneIK(T, u, l, h, cG2, pole, orient ? cHQ : null, weight);
   }
   const tipY = (w, G, Q, yG) => cTip.copy(w.tip).sub(cW.set(0, yG, 0)).multiplyScalar(w.s).applyQuaternion(Q).add(G).y;
+  /** MOD 377: pose do golpe da foice (mão esquerda). φ = ângulo em volta do eixo vertical do corpo (0 = frente, +90° = esquerda,
+      ±180° = atrás); a lâmina percorre um arco horizontal na altura do pescoço do alvo, com o gume à frente do movimento. Mistura
+      com a pose de arrasto já calculada em cG/cQ pelo peso a.exec.x. O raio da pega é corrigido para a PONTA passar no pescoço. */
+  const sG = new T.Vector3(), sQ = new T.Quaternion(), sD = new T.Vector3(), sTan = new T.Vector3(), sTip = new T.Vector3();
+  function swingPose(a, w, B, yG) {
+    const E = a.exec, H = a.H, ph = E.phi, F = E.F || B.F, Lt = E.Lt || B.Lt, d = sD.copy(F).multiplyScalar(Math.cos(ph)).addScaledVector(Lt, Math.sin(ph)), dir = E.dir || -1; // referencial do golpe: o alvo fica em φ = 90°
+    sTan.copy(F).multiplyScalar(-Math.sin(ph)).addScaledVector(Lt, Math.cos(ph)).multiplyScalar(dir); // direção do movimento
+    cH.copy(d).addScaledVector(B.U, E.tilt || .08).normalize(); cB.copy(sTan).addScaledVector(B.U, -.25).normalize(); weaponQuat(T, cH, cB, sQ, cTx, cTz, cM);
+    let rho = E.rho || .2 * H, y = E.y; for (let i = 0; i < 6; i++) { sG.copy(B.LS).setY(0).addScaledVector(d, rho); sG.y = y;
+      sTip.copy(w.tip).sub(cW.set(0, yG, 0)).multiplyScalar(w.s).applyQuaternion(sQ).add(sG); const hr = Math.hypot(sTip.x - B.LS.x, sTip.z - B.LS.z);
+      if (E.reach) rho = clamp(rho + (E.reach - hr), .08 * H, .32 * H); if (E.tipY != null) y += (E.tipY - sTip.y); }
+    E.y = y;
+    E.rho = rho; E.tipW = (E.tipW || new T.Vector3()).copy(sTip); const x = E.x; cG.lerp(sG, x); cQ.slerp(sQ, x);
+  }
   function carry(a, w, dt) {
     const k = 1 - w.bone; // 1 = pose de carregar; 0 = a arma segue o osso da mão (golpes)
     if (k > .001 && w.pose !== 'bone') {
       const B = bodyFrame(T, a, BF), H = a.H;
       if (w.pose === 'drag') { // foice sanguínea arrastada: mão esquerda ao lado do quadril, ponta tocando o chão atrás e por fora
         const yG = -.55; cG.copy(B.P).addScaledVector(B.Lt, .22 * H).addScaledVector(B.U, .02 * H).addScaledVector(B.F, -.03 * H);
-        cB.set(0, -1, 0).addScaledVector(B.Lt, .28).addScaledVector(B.F, -.12).normalize(); const hor = cHor.copy(B.F).multiplyScalar(-1).addScaledVector(B.Lt, 1.05).normalize();
+        cB.set(0, -1, 0).addScaledVector(B.Lt, .12).addScaledVector(B.F, -.08).normalize(); const hor = cHor.copy(B.F).multiplyScalar(-1).addScaledVector(B.Lt, .3).normalize(); // MOD 377: ATRÁS (não de lado), gume para baixo
         // inclinação do cabo resolvida por bisseção: a PONTA da lâmina fica rente ao chão (nem afunda, nem flutua), com o corpo balançando
         let lo = .05, hi = 1.45; for (let i = 0; i < 12; i++) { const th = (lo + hi) / 2; cH.copy(hor).multiplyScalar(Math.cos(th)).addScaledVector(B.U, -Math.sin(th)).normalize(); weaponQuat(T, cH, cB, cQ, cTx, cTz, cM);
           if (tipY(w, cG, cQ, yG) > .012) lo = th; else hi = th; }
         const th = (lo + hi) / 2; cH.copy(hor).multiplyScalar(Math.cos(th)).addScaledVector(B.U, -Math.sin(th)).normalize(); weaponQuat(T, cH, cB, cQ, cTx, cTz, cM);
+        if (a.exec && a.exec.x > .001) swingPose(a, w, B, yG); // MOD 377: antecipação → corte → recuperação (mistura com o arrasto)
         handTo(a, w, 'Left', cG, cQ, cPole.copy(B.F).multiplyScalar(-1).addScaledVector(B.Lt, .5).normalize(), k); placeWeapon(w, cG, cQ, yG); w.yG = yG;
         w.tipWorld = w.tipWorld || new T.Vector3(); w.tipWorld.copy(cTip.copy(w.tip).sub(cW.set(0, yG, 0)).multiplyScalar(w.s).applyQuaternion(cQ).add(cG));
       } else if (w.pose === 'yoke') { // foice cósmica atrás do pescoço, sobre os ombros; mão direita perto do ombro; lâmina para cima sobre o ombro oposto
@@ -385,34 +404,90 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
     camera.updateProjectionMatrix(); laneLayout(); if (battle && battle.layout) battle.layout(state.portrait);
   }
 
-  /* ---------- ameaça implícita ---------- */
+  /* ---------- execução (MOD 377) ---------- */
   const VG = { t: -1, phase: 'off' };
   /** Fator de marcha (0..1): a FORMAÇÃO INTEIRA desacelera e para junto da Ganância; chão, cenários e passadas seguem o
-      mesmo fator (sem patinar). Depois retoma sem ninguém olhar para trás. */
+      mesmo fator (sem patinar). Depois do corte retoma — a Ganância não olha para trás. */
   function marchFactor(mt) { const V = VIGNETTE, lt = mt - V.at; if (lt < 0 || lt > V.end) return 1;
     return lt < V.resume ? 1 - smooth((lt - (V.approach - .8)) / .8) : smooth((lt - V.resume) / 1.1); }
+  const ease3 = x => { x = clamp(x, 0, 1); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const HEAD = { mesh: null, p: new T.Vector3(), v: new T.Vector3(), w: new T.Vector3(), r: new T.Euler(), on: false, rest: false, bounces: 0, t: 0 };
+  /** Separa a cabeça de verdade: triângulos da malha dominados pelos ossos Head/HeadEnd, na pose do instante do corte. */
+  function detachHead(n, cutDir) {
+    const tris = [], hv = new T.Vector3(), c = new T.Vector3(); let cnt = 0;
+    n.model.updateMatrixWorld(true);
+    n.model.traverse(o => { if (!o.isSkinnedMesh) return; const sk = o.skeleton, hi = new Set([sk.bones.indexOf(n.bones.Head), sk.bones.indexOf(n.bones.HeadEnd)].filter(i => i >= 0));
+      const g = o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, idx = g.index, N = idx ? idx.count : g.attributes.position.count;
+      const hw = i => { let s = 0; for (let k = 0; k < 4; k++) if (hi.has(si.getComponent(i, k))) s += sw.getComponent(i, k); return s; };
+      for (let t = 0; t < N; t += 3) { const ia = idx ? idx.getX(t) : t, ib = idx ? idx.getX(t + 1) : t + 1, ic = idx ? idx.getX(t + 2) : t + 2; if (hw(ia) < .5 || hw(ib) < .5 || hw(ic) < .5) continue;
+        for (const i of [ia, ib, ic]) { o.getVertexPosition(i, hv); hv.applyMatrix4(o.matrixWorld); tris.push(hv.x, hv.y, hv.z); c.add(hv); cnt++; } } });
+    if (!cnt) return false; c.multiplyScalar(1 / cnt); for (let i = 0; i < tris.length; i += 3) { tris[i] -= c.x; tris[i + 1] -= c.y; tris[i + 2] -= c.z; }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(tris, 3)); geo.computeVertexNormals(); trash.add(geo);
+    if (!HEAD.mesh) { HEAD.mesh = new T.Mesh(geo, n.mat); HEAD.mesh.frustumCulled = false; scene.add(HEAD.mesh); } else { HEAD.mesh.geometry = geo; }
+    HEAD.mesh.visible = true; HEAD.p.copy(c); HEAD.mesh.position.copy(c); HEAD.mesh.rotation.set(0, 0, 0); HEAD.r.set(0, 0, 0);
+    HEAD.v.copy(cutDir).setY(0).normalize().multiplyScalar(1.9).add(_v.set(0, 2.7, 0)); HEAD.w.set(7.5, 2.2, -4.5); HEAD.on = true; HEAD.rest = false; HEAD.rolling = false; HEAD.bounces = 0; HEAD.t = 0;
+    n.headGone = true; n.headR = HEAD.radius = Math.max(.06, .5 * Math.cbrt(Math.abs(new T.Box3().setFromBufferAttribute(geo.attributes.position).getSize(_v).x * _v.y * _v.z))); return true;
+  }
+  function stepHead(dt, scroll) { if (!HEAD.on) return; HEAD.t += dt; HEAD.p.z -= scroll; const r = HEAD.radius || .1;
+    if (!HEAD.rest && !HEAD.rolling) { HEAD.v.y -= 9.8 * dt; HEAD.p.addScaledVector(HEAD.v, dt); HEAD.r.x += HEAD.w.x * dt; HEAD.r.y += HEAD.w.y * dt; HEAD.r.z += HEAD.w.z * dt;
+      if (HEAD.p.y < r) { HEAD.p.y = r; HEAD.bounces++; if (HEAD.bounces > 2 || Math.abs(HEAD.v.y) < .9) { HEAD.v.y = 0; HEAD.rolling = true; } else HEAD.v.y = -HEAD.v.y * .32; HEAD.v.x *= .7; HEAD.v.z *= .7; HEAD.w.multiplyScalar(.6); }
+    }
+    if (!HEAD.rest && HEAD.rolling) { HEAD.p.x += HEAD.v.x * dt; HEAD.p.z += HEAD.v.z * dt; { const sp = Math.hypot(HEAD.v.x, HEAD.v.z), nsp = Math.max(0, sp - 2.4 * dt); if (sp > 1e-4) { HEAD.v.x *= nsp / sp; HEAD.v.z *= nsp / sp; }
+        HEAD.r.x += (HEAD.v.z / r) * dt; HEAD.r.z -= (HEAD.v.x / r) * dt; HEAD.p.y = r; if (nsp <= 0) HEAD.rest = true; } }
+    HEAD.mesh.position.copy(HEAD.p); HEAD.mesh.rotation.copy(HEAD.r); }
+  const BFx = { LS: new T.Vector3(), RS: new T.Vector3(), Rt: new T.Vector3(), Lt: new T.Vector3(), F: new T.Vector3(), U: new T.Vector3(), N: new T.Vector3(), C: new T.Vector3(), P: new T.Vector3() };
   function vignette(mt, dt) {
     const V = VIGNETTE, g = byId[V.who], n = kneeler, lt = mt - V.at; if (!g || !n) return;
-    if (lt < 0 || lt > V.end) { if (VG.phase !== 'off') { VG.phase = 'off'; n.holder.visible = false; g.vig = false; if (g.paused) { g.paused = false; play(g, 'Walking', { fade: .4, loop: true }); g.act = null; } for (const c of curtains) c.visible = false; flare.visible = false; } return; }
-    if (VG.phase === 'off') { // começa num corte: o adulto já está ajoelhado na estrada, ao lado do caminho da Ganância
-      VG.phase = 'approach'; g.vig = true; n.holder.visible = true; n.mixer.stopAllAction(); n.act = null; const ar = play(n, 'Arise', { fade: 0, from: .62 }); if (ar) ar.timeScale = 0;
-      n.holder.position.set(g.home - .95, 0, g.def.z + 1.2 + MARCH_SPEED * (V.approach - .4)); n.holder.rotation.y = Math.PI * .9; n.fell = false; n.model.rotation.set(0, 0, 0); }
-    n.holder.position.z -= state.V * dt; // o chão o traz (e para quando a formação para)
-    if (lt >= V.approach - .5 && !g.paused && lt < V.resume) { g.paused = true; play(g, 'Idle_14', { fade: .6, loop: true, from: 1.2 }); }
-    if (!n.fell) { n.model.rotation.z = Math.sin(state.real * 23) * .012 + Math.sin(state.real * 7.1) * .01; n.model.rotation.x = Math.sin(state.real * 17.3) * .008; } // tremor contido
-    // momento oculto: fumaça baixa entre a câmera e os dois + contraluz quente + acento carmesim breve (os olhos acendem um instante)
-    const [h0, h1] = V.hidden, occ = smooth((lt - h0 + .35) / .35) * (1 - smooth((lt - h1) / .55));
-    curtains.forEach((c, i) => { c.visible = occ > .01; if (!c.visible) return; const gz = g.holder.position.z; c.position.set(g.holder.position.x - .2 - (lt - h0) * (1.3 + i * .35) + (i - 1) * 1.1 + 1.2, .55 + i * .38, gz + 1.5 + i * .5);
-      c.scale.set(2.8 + i * .6, 1.5 + i * .35, 1); c.material.uniforms.uA.value = occ * (.8 - i * .14); c.material.uniforms.uT.value = state.real; c.material.uniforms.uLit.value = 1; });
-    const fl = smooth((lt - h0 + .5) / .5) * (1 - smooth((lt - h1) / .7)); flare.visible = fl > .01; if (flare.visible) { flare.position.set(g.holder.position.x - .3, 1.7, g.holder.position.z - 5.5); flare.scale.set(7.5, 5.5, 1); flare.material.uniforms.uA.value = fl * (reduced ? .5 : .95); }
-    if (lt >= h0 + .28 && !VG.accent) { VG.accent = true; const np = n.holder.position; smears.fire(_v2.set(np.x + .2, 1.2, np.z - .2), _s.set(.3, .2, 1), 2.4, -1.5, .8, 0xb01020, .16, .24); boom(g.holder.position.x + 3.5, 3.2, g.holder.position.z - 18, 1.4); state.flash = Math.max(state.flash, .4); }
-    if (lt < h0) VG.accent = false;
-    for (const e of g.eyes) e.material.uniforms.uI.value = (e.userData.i0 = e.userData.i0 ?? e.material.uniforms.uI.value) * (1 + 1.3 * (lt > h0 && lt < h1 ? smooth((lt - h0) / .2) * (1 - smooth((lt - h1 + .3) / .3)) : 0));
-    if (lt >= V.fall && !n.fell) { n.fell = true; n.model.rotation.set(0, 0, 0); const f = play(n, 'falling_down', { fade: .2, from: .75 }); if (f) f.timeScale = .9; }
-    if (n.fell && n.act && n.act.time > n.act.getClip().duration * .9) n.act.paused = true;
-    if (lt >= V.resume && g.paused) { g.paused = false; play(g, 'Walking', { fade: .6, loop: true }); g.act = null; }
-    n.mixer.update(dt);
+    for (const c of curtains) c.visible = false; flare.visible = false; // MOD 377: sem fumaça/contraluz escondendo a ação
+    if (byId.bispo3) byId.bispo3.vigOff = lt >= 0 && lt <= V.end ? .75 * smooth(lt / 1.5) * (1 - smooth((lt - V.end + 1.2) / 1.2)) * (state.spread || 1) : 0;
+    if (lt < 0 || lt > V.end) { if (VG.phase !== 'off') { VG.phase = 'off'; n.holder.visible = false; g.vig = false; g.exec = null; if (HEAD.mesh) HEAD.mesh.visible = false; HEAD.on = false; if (n.bones.Head) n.bones.Head.scale.setScalar(1); n.headGone = false;
+        if (g.paused) { g.paused = false; play(g, 'Walking', { fade: .4, loop: true }); g.act = null; } } return; }
+    const scroll = state.V * dt, drag = g.weapons.find(w => w.pose === 'drag');
+    if (VG.phase === 'off') { // corte: o adulto está de pé à ESQUERDA do caminho, vivo e alerta; a Ganância vem arrastando a foice
+      VG.phase = 'approach'; VG.cut = false; VG.hs = 0; g.vig = true; n.holder.visible = true; n.mixer.stopAllAction(); n.act = null; play(n, 'Alert', { fade: 0, loop: true, from: .3 });
+      n.holder.position.set(g.home + .95 * (state.spread || 1), 0, g.def.z + 1.0 + MARCH_SPEED * (V.approach - .4)); n.holder.rotation.y = -Math.PI * .5; n.fell = false; n.model.rotation.set(0, 0, 0); n.headGone = false; if (n.bones.Head) n.bones.Head.scale.setScalar(1);
+      g.exec = { x: 0, phi: Math.PI * .95, y: 1.0, tilt: .08, dir: -1, reach: 0, tipY: null }; }
+    // hit-stop seletivo: só a Ganância, o alvo e a cabeça congelam ~80 ms no contato (a câmera e o resto seguem)
+    let ldt = dt; if (VG.hs > 0) { VG.hs -= dt; ldt = dt * .08; }
+    const E = g.exec, gp = g.holder.position, np = n.holder.position, GB = bodyFrame(T, g, BFx), neckY = (n.bones.Neck ? n.bones.Neck.getWorldPosition(_v).y : 1.5) + .02;
+    if (lt < V.approach - .4) n.holder.position.z = g.def.z + .15 + MARCH_SPEED * (V.approach - .4 - lt); else n.holder.position.z -= scroll; // o chão o traz até ficar AO LADO dela quando a formação para
+    // o vivo reage: vira para a Ganância, recua meio passo quando ela para, treme
+    // referencial do golpe: Lt' = ombro esquerdo → pescoço do alvo (horizontal); F' = Lt' × cima. A Ganância gira o corpo para pôr o alvo à esquerda.
+    if (n.bones.Neck) { n.bones.Neck.getWorldPosition(_v2); E.Lt = (E.Lt || new T.Vector3()).set(_v2.x - GB.LS.x, 0, _v2.z - GB.LS.z).normalize(); E.F = (E.F || new T.Vector3()).crossVectors(E.Lt, _s.set(0, 1, 0)).normalize(); }
+    if (lt > V.approach - .6 && lt < V.cut + V.cutDur && E.Lt) { const c = GB.Lt.x * E.Lt.z - GB.Lt.z * E.Lt.x, d0 = GB.Lt.x * E.Lt.x + GB.Lt.z * E.Lt.z; g.holder.rotation.y -= Math.atan2(c, d0) * Math.min(1, dt * 4); g.turning = true; } else g.turning = false;
+    const face = Math.atan2(gp.x - np.x, gp.z - np.z); n.holder.rotation.y += (face - n.holder.rotation.y) * Math.min(1, dt * 3);
+    if (!VG.cut && lt > V.approach - .4) { np.x += Math.min(.35, .3 * dt) * Math.sign(np.x - gp.x) * (lt < V.windup + .4 ? 1 : 0); n.model.rotation.z = Math.sin(state.real * 21) * .014; }
+    if (lt >= V.approach - .5 && !g.paused && lt < V.resume) { g.paused = true; play(g, 'Idle_14', { fade: .5, loop: true, from: 1.2 }); }
+    // coreografia da foice
+    const toN = Math.atan2(np.x - gp.x, np.z - gp.z); // direção do alvo no plano
+    if (lt < V.windup) { E.x = 0; }
+    else if (lt < V.cut) { const k = smooth((lt - V.windup) / (V.cut - V.windup)); E.x = smooth(k / .35); E.phi = Math.PI * (.95 + .07 * k); E.reach = 0; E.tipY = lerp(.15, neckY + .25, k); E.tilt = .08 + .2 * k; VG.coil = k; }
+    else if (lt < V.cut + V.cutDur) { const k = ease3((lt - V.cut) / V.cutDur); E.x = 1; E.phi = lerp(Math.PI * 1.02, -Math.PI * .16, k); E.reach = n.bones.Neck ? Math.hypot(n.bones.Neck.getWorldPosition(_v2).x - GB.LS.x, _v2.z - GB.LS.z) : 1; E.tipY = neckY; E.tilt = .05; VG.coil = 1 - k; }
+    else { const k = smooth((lt - V.cut - V.cutDur) / .6), back = smooth((lt - V.resume - .15) / .7); E.phi = lerp(-Math.PI * .16, -Math.PI * .24, k); E.tipY = lerp(neckY, .5, k); E.reach = 0; E.x = 1 - back; VG.coil = -.6 * (1 - back); }
+    // contato: a ponta cruza a direção do pescoço → separa a cabeça (uma vez), arco de foice e hit-stop
+    // o arco da lâmina nasce com o golpe (não depois): crescente vermelho/branco largo como na referência do criador
+    if (lt >= V.cut && !VG.smear) { VG.smear = true; smears.fire(_v.set(GB.LS.x, neckY - .04, GB.LS.z), _v2.set(0, 1, 0), Math.PI * 1.02, -Math.PI * 1.18, Math.max(1, (E.reach || 1.2) + .1), 0xd01830, .62, .46, E.F || GB.F); }
+    if (lt < V.cut) VG.smear = false;
+    if (!VG.cut && lt >= V.cut && E.tipW && n.bones.Neck) { const nk = n.bones.Neck.getWorldPosition(_v2), d = Math.hypot(E.tipW.x - nk.x, E.tipW.z - nk.z);
+      if (d < .42 || lt > V.cut + V.cutDur * .8) { VG.cut = true; VG.hs = .08; const cutDir = _s.copy(E.F || GB.F).multiplyScalar(.9).addScaledVector(E.Lt || GB.Lt, .08); // a cabeça segue o sentido do corte (de trás para a frente), no corredor livre da formação
+        detachHead(n, cutDir); state.flash = Math.max(state.flash, .6); // contraluz vermelho no contato (silhuetas legíveis) VG.cutAt = lt; } }
+    if (n.headGone && n.bones.Head) n.bones.Head.scale.setScalar(1e-4);
+    // o corpo sente o golpe, perde sustentação e cai com peso
+    if (VG.cut && lt >= V.fall && !n.fell) { n.fell = true; n.model.rotation.set(0, 0, 0); const f = play(n, 'falling_down', { fade: .12, from: .55 }); if (f) f.timeScale = 1.05; }
+    if (n.fell && n.act && n.act.time > n.act.getClip().duration * .92) n.act.paused = true;
+    if (lt >= V.resume && g.paused) { g.paused = false; play(g, 'Walking', { fade: .45, loop: true }); g.act = null; }
+    // os olhos acendem no instante do corte (sem sorriso, sem sangue)
+    for (const e of g.eyes) e.material.uniforms.uI.value = (e.userData.i0 = e.userData.i0 ?? e.material.uniforms.uI.value) * (1 + 1.1 * (lt > V.cut - .3 && lt < V.cut + .6 ? 1 - smooth((lt - V.cut) / .6) : 0));
+    n.mixer.update(ldt); if (n.headGone && n.bones.Head) { n.bones.Head.scale.setScalar(1e-4); n.model.updateMatrixWorld(true); }
+    stepHead(ldt, scroll); VG.ldt = ldt;
   }
+  /** Torção do tronco (eixo vertical do mundo): carrega para trás na antecipação, solta no corte — o corpo conduz a lâmina. */
+  const twQ = new T.Quaternion(), twP = new T.Quaternion(), twA = new T.Vector3(0, 1, 0);
+  function twist(a) { if (!a.exec || !a.vig) return; const sp = a.bones.Spine, ch = a.bones.Chest || a.bones.UpperChest, ang = (VG.coil || 0) * .5; if (!sp || Math.abs(ang) < 1e-3) return;
+    for (const [b, f] of [[sp, .45], [ch, .55]]) { if (!b || !b.parent) continue; b.parent.getWorldQuaternion(twP); twQ.setFromAxisAngle(twA, ang * f); b.quaternion.premultiply(twP.clone().invert().multiply(twQ).multiply(twP)); } }
+  /** Estado da execução (QA/testes). */
+  function execState() { const V = VIGNETTE; return { phase: VG.phase, cut: !!VG.cut, cutAt: VG.cutAt ?? null, head: HEAD.on ? { p: HEAD.p.toArray().map(v => +v.toFixed(3)), rest: HEAD.rest, bounces: HEAD.bounces, t: +HEAD.t.toFixed(2) } : null,
+    fell: !!(kneeler && kneeler.fell), gPaused: !!(byId[V.who] && byId[V.who].paused), swing: byId[V.who] && byId[V.who].exec ? { x: +byId[V.who].exec.x.toFixed(2), phi: +byId[V.who].exec.phi.toFixed(2), tip: byId[V.who].exec.tipW ? byId[V.who].exec.tipW.toArray().map(v => +v.toFixed(3)) : null } : null }; }
 
   /* ---------- batalha (carregada sem pressa durante a marcha) ---------- */
   let battle = null, battleLoading = null;
@@ -477,27 +552,30 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
       // passada = chão ÷ velocidade do pé apoiado (medida): pés sem patinar; a cadência difere naturalmente pela passada de cada um
       if (a.walk && !a.paused) a.walk.timeScale = clamp(MARCH_SPEED / Math.max(.2, a.natural), .3, 1.5) * state.vk;
       a.holder.position.z = a.def.z;
-      a.holder.position.x += (a.home - a.holder.position.x) * Math.min(1, dt * 2); a.holder.rotation.y *= 1 - Math.min(1, dt * 3);
-      a.mixer.update(dt); a.model.updateMatrixWorld(true);
+      a.holder.position.x += (a.home + (a.vigOff || 0) - a.holder.position.x) * Math.min(1, dt * 2); // MOD 377: abre espaço ao corpo/cabeça na execução if (!a.turning) a.holder.rotation.y *= 1 - Math.min(1, dt * 3);
+      a.mixer.update(a.vig && VG.ldt != null ? VG.ldt : dt); twist(a); a.model.updateMatrixWorld(true);
       for (const e of a.eyes) e.material.uniforms.uT.value = state.real;
       updateWeapons(a, dt);
       // contato da lâmina arrastada: sulco + centelhas só enquanto o corpo anda sobre o chão
-      if (!a.paused) for (const w of a.weapons) if (w.pose === 'drag' && w.tipWorld && w.bone < .2) scrape.add(w.tipWorld, 1, _v2.set(0, 0, -1));
+      if (!a.paused && !(a.exec && a.exec.x > .05)) for (const w of a.weapons) if (w.pose === 'drag' && w.tipWorld && w.bone < .2) scrape.add(w.tipWorld, 1, _v2.set(0, 0, -1));
     }
     // câmera
     const sway = Math.sin(state.real * .17) * .2, bob = Math.sin(state.real * .31) * .05, push = Math.sin(mt / MARCH * Math.PI * 2) * .45;
     const V = VIGNETTE, lt = mt - V.at, g = byId.ganancia;
     if (state.qaCam) { camera.position.set(...state.qaCam[0]); camera.lookAt(...state.qaCam[1]); camera.fov = state.qaCam[2] || camera.fov; camera.updateProjectionMatrix(); }
     else if (state.qa) { const a = byId[state.qa] || (kneeler && kneeler.holder.visible ? kneeler : null); if (a && a.head) { a.head.getWorldPosition(_v); const fy = a.holder.rotation.y; camera.position.set(_v.x + Math.sin(fy) * a.H * .45, _v.y + .02, _v.z + Math.cos(fy) * a.H * .45); camera.lookAt(_v.x, _v.y - .03 * a.H, _v.z); } }
-    else if (g && kneeler && lt >= 0 && lt < V.resume + .3) {
-      const gz = g.holder.position.z, gx = g.holder.position.x, P = state.portrait;
-      const nx = kneeler.holder.position.x, nz = kneeler.holder.position.z;
-      if (lt < V.approach + .25) { // V1: lateral baixa 3/4 — a Ganância vem; o ajoelhado ao lado do caminho
-        const k = smooth(lt / (V.approach + .25)); camera.position.set(gx + (P ? 3.2 : 4.4) - k * .5, .72, gz + (P ? 5.2 : 4.0) + k * .2); camera.lookAt((gx + nx) / 2, 1.15, (gz + nz) / 2);
-      } else { // V2: atrás do ajoelhado, contra a luz: o rosto nunca aparece; a fumaça cobre o instante
-        const k = smooth((lt - V.approach) / 2); camera.position.set(nx + .85 + k * .15, .95, nz + (P ? 5.6 : 4.4) - k * .35); camera.lookAt(gx - .25, 1.45, gz);
+    else if (g && kneeler && kneeler.holder.visible && lt >= 0 && lt < V.end) { // MOD 377: planos da execução — geografia → antecipação → contato → a cabeça → pausa
+      const gz = g.holder.position.z, gx = g.holder.position.x, P = state.portrait, nx = kneeler.holder.position.x, nz = kneeler.holder.position.z, mx = (gx + nx) / 2, mz = (gz + nz) / 2;
+      if (lt < V.windup) { // C1: rente ao chão, 3/4 frontal — a foice arrastada atrás risca o chão; o vivo à esquerda do caminho
+        const k = smooth(lt / V.windup); camera.position.set(gx + (P ? 2.2 : 2.9) + k * .3, .5 + k * .12, gz + (P ? 4.2 : 3.4) - k * .5); camera.lookAt(gx + .55, .95, gz - .3); camera.fov = P ? 52 : 40;
+      } else if (lt < V.cut + V.cutDur + .05) { // C2/C3: perfil dos dois na altura do pescoço; aproxima na antecipação, segura no contato
+        const k = smooth((lt - V.windup) / (V.cut - V.windup)), shk = VG.hs > 0 ? .025 : 0; camera.position.set(mx + Math.sin(state.real * 70) * shk, 1.32, mz + (P ? 4.6 : 3.7) - k * .7); camera.lookAt(mx, 1.3, mz - .2); camera.fov = P ? 50 : 36;
+      } else if (!HEAD.rest || lt < V.cut + 1.35) { // C4: a câmera acompanha o arco da cabeça; a Ganância já anda sem olhar para trás
+        const h = HEAD.p; _v.set(h.x + (P ? 1.9 : 2.5), Math.max(.55, h.y * .55 + .45), h.z + (P ? 2.6 : 2.1)); camera.position.lerp(_v, Math.min(1, dt * 6)); camera.lookAt(lerp(h.x, gx, .22), lerp(h.y, 1.1, .2), lerp(h.z, gz, .22)); camera.fov = P ? 50 : 38;
+      } else { // C5: pausa dramática — rente ao chão, a cabeça em primeiro plano, o corpo caído e a Ganância seguindo a marcha
+        const h = HEAD.p; _v.set(h.x + (P ? .5 : .8), .34, h.z + (P ? 2.0 : 1.7)); camera.position.lerp(_v, Math.min(1, dt * 2.5)); camera.lookAt(lerp(h.x, gx, .55), .78, lerp(h.z, gz, .55)); camera.fov = P ? 50 : 38;
       }
-      camera.fov = P ? 50 : 34; camera.updateProjectionMatrix();
+      camera.updateProjectionMatrix();
     } else { camera.position.set(camBase.x + sway, camBase.y + bob, camBase.z + push); camera.lookAt(camLook.x + sway * .35, camLook.y, camLook.z); camera.fov = state.fov; camera.updateProjectionMatrix(); }
   }
   const _c = new T.Color();
@@ -518,7 +596,7 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
     renderer.dispose(); try { renderer.forceContextLoss(); } catch (_) {} canvas.remove(); state.log.push('descartado'); if (window.__loadingCine === api) window.__loadingCine = null;
   }
 
-  const api = { state, scene, camera, renderer, actors, byId, sets, dispose, leave, get battle() { return battle; }, get kneeler() { return kneeler; }, prepareBattle,
+  const api = { state, scene, camera, renderer, actors, byId, sets, dispose, leave, get battle() { return battle; }, get kneeler() { return kneeler; }, prepareBattle, exec: () => execState(),
     /** QA: avança o relógio (s, absoluto desde o início) em passos de 1/sub s e desenha. */
     seek(t, sub = 12) { const d = t - state.t; if (d > 0) { const n = Math.max(1, Math.ceil(d * sub)); for (let i = 0; i < n; i++) update(d / n); } renderer.render(scene, camera); return state.t; },
     /** QA: pula direto para a batalha (com o pano na lente). */

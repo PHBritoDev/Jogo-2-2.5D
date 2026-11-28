@@ -89,7 +89,10 @@ export const GK = Object.freeze({
   spear: { speed: 18, turn: 1.7, life: 5, radius: .55, dmg: 22, gap: [3.5, 16], cd: 9, release: 1.15 },
   throw: { release: 1.15, gap: [2, 12], cd: 8, phase2Release: .7, p1Dur: 1.6, p1Speed: 1.45 }, // 22/11: arremesso da fase I 45% mais rápido (o vídeo de 9 s mostrava ritmo lento)
   fly: { alt: 4.4, ceilMargin: 2.2, rise: 6, cruise: [1.4, 2.4], radius: 7, speed: 6.5, diveSpeed: 15, hang: 3.6, cd: 18, minCeil: 7.5, maxCeil: 22, spotSpeed: 11 },
-  suns: { n: 4, form: .55, hold: .35, gap: .42, speed: 13, radius: 1.7, boom: 4.6, direct: 14, area: 8, cd: 30 }, // 22/11 (Etapa 5): sóis ~4× maiores (raio 1,7 m) e área proporcional
+  suns: { n: 4, form: .55, hold: .35, gap: .42, speed: 13, radius: 1.7, boom: 4.6, direct: 14, area: 8, cd: 30 },
+  // MOD 377 — MERGULHO BALÍSTICO DE RUPTURA: do ponto de apoio válido, telegraph curto (fratura + linha de mira), impulso
+  // de projétil rumo à posição REAL do herói (travada no fim da preparação), impacto concentrado e recuperação no chão.
+  rupture: { chance: .5, cd: 24, brace: .62, speed: 34, radius: 1.35, dmg: 26, recover: 1.25, minDist: 5, maxDist: 34 }, // 22/11 (Etapa 5): sóis ~4× maiores (raio 1,7 m) e área proporcional
   abyss: { first: [32, 38], slow: 25, fast: 20, charge: 4.2, speed: 24, radius: 2.6, boom: 6.5, direct: 24, area: 12 }, // 22/11 (Etapa 6): carga gradual dentro da garganta, ~2,5× mais rápida, ~3× maior
   tele: { duel: [6, 8], orbitR: 1.7 },
   phase: { fall: 2.6, arise: 1.9, revive: { die: 2.2, hold: .8, charge: RITE.charge, rise: RITE.rise, burst: RITE.burst, reveal: RITE.reveal } } // MOD 377: diretor II→III com o Rito do Olho (~15,5 s; HP/fases/hitboxes inalterados, i-frames em todo o rito)
@@ -153,6 +156,16 @@ function launchBlade(sq, a, key, t, side, mode = 'outbound') {
 /** Segmento do gume no mundo a partir da pose da arma (centro W, eixo da haste e alcance). */
 /** esquiva real (dash/esquiva perfeita) anula; a graça pós-acerto (iframes sem `evading`) vai ao resolvedor do jogo, que libera fontes independentes */
 const evades = tg => !!tg.iframes && tg.evading !== false;
+/** MOD 377: segmento livre na geometria REAL da dimensão (raios no mundo, com raio de corpo); sem o gancho, aceita. */
+const clear3 = (sq, ax, ay, az, bx, by, bz, r = 0) => !sq.segClear || sq.segClear(ax, ay, az, bx, by, bz, r);
+/** Ponto de apoio válido: volume do corpo pendurado livre (corpo + asas recolhidas) e trajetória da posição atual até ele livre. */
+function perchOk(sq, a, p) { const by = p.y - 1.25, gy = sq.ground(p.x, p.z); if (by - gy < 3) return false;
+  if (!clear3(sq, p.x, p.y - .25, p.z, p.x, by - 1.2, p.z, .85)) return false; // corpo sob a superfície
+  const ay = (a.y || 0) + Math.max(a.airY || 0, 2.6); return clear3(sq, a.x, ay, a.z, p.x, by, p.z, .8); }
+/** Origem dos projéteis: soquete REAL (mão) quando o runtime informa; senão o peito pela pose (pendurada: abaixo). */
+/** Mergulho só com o alvo a distância útil e a trajetória inteira livre (corpo como cápsula de raio ~0,9). */
+function ruptureOk(sq, a, t) { const U = GK.rupture, gy = sq.ground(t.x, t.z), d = Math.hypot(t.x - a.x, gy - a.y, t.z - a.z); return d >= U.minDist && d <= U.maxDist && clear3(sq, a.x, a.y - .4, a.z, t.x, gy + .9, t.z, .9); }
+function socketOf(sq, a, name = 'RightHand') { const s = sq.socketOf && sq.socketOf(a, name); if (s) return s; const hang = (a.gkFlip || 0) > .5; return { x: a.x + Math.sin(a.yaw) * .35, y: a.y + (hang ? -.9 : 1.3), z: a.z + Math.cos(a.yaw) * .35 }; }
 function stepBlades(sq, a, dt, t) {
   const g = a.gk, S = GK.scythe; if (!g.ents.length) return;
   for (const e of g.ents) { if (e.mode === 'gone') continue; e.t += dt; e.clashCd = Math.max(0, e.clashCd - dt);
@@ -252,24 +265,32 @@ function stepSpear(sq, a, dt, t) {
 function startSuns(sq, a, t) {
   const g = a.gk, U = GK.suns, fx = Math.sin(a.yaw), fz = Math.cos(a.yaw), rx = fz, rz = -fx; g.stats.suns++; g.sunWave = (g.sunWave || 0) + 1;
   const hang = (a.gkFlip || 0) > .5; // pendurada: os sóis nascem ABAIXO dela (a cabeça aponta para o chão), afastados do teto
-  for (let i = 0; i < U.n; i++) { const off = (i - 1.5) * 3.4, up = hang ? -(3.4 + (i % 2) * 1.3) : 1.6 + (i % 2) * 1.2 + Math.abs(off) * .1;
-    g.suns.push({ id: g.nextId++, owner: a, wave: g.sunWave, i, state: 'forming', t: -i * U.form, x: a.x + fx * 2.6 + rx * off, y: a.y + up + (a.airY ? 0 : .5), z: a.z + fz * 2.6 + rz * off, ox: fx * 2.6 + rx * off, oy: up, oz: fz * 2.6 + rz * off,
+  // MOD 377: nascem no SOQUETE real (mão) e vão até a formação; a formação abre na direção do alvo e cada ponto é validado na
+  // geometria (encolhe em direção à mão se a parede/arcada estiver no caminho) — nada nasce dentro da parede em que ela se apoia
+  const o = socketOf(sq, a), ax = t ? t.x - a.x : fx, az = t ? t.z - a.z : fz, al = Math.hypot(ax, az) || 1, dx0 = ax / al, dz0 = az / al, lx = dz0, lz = -dx0;
+  for (let i = 0; i < U.n; i++) { let off = (i - 1.5) * 2.6, fwd = 2.2, up = hang ? -(2.2 + (i % 2) * 1.1) : 1.2 + (i % 2) * 1.1 + Math.abs(off) * .1, ok = false;
+    for (let k = 0; k < 4 && !ok; k++) { const px = o.x + dx0 * fwd + lx * off, py = o.y + up, pz = o.z + dz0 * fwd + lz * off; ok = clear3(sq, o.x, o.y, o.z, px, py, pz, U.radius * .6) && !(sq.segClear ? false : sq.blocked(px, pz)); if (!ok) { off *= .5; fwd *= .6; up *= .7; } }
+    if (!ok) continue; const ox = o.x - a.x + dx0 * fwd + lx * off, oz = o.z - a.z + dz0 * fwd + lz * off, oy = o.y - a.y + up;
+    g.suns.push({ id: g.nextId++, owner: a, wave: g.sunWave, i, state: 'forming', t: -i * U.form, x: o.x, y: o.y, z: o.z, sx: o.x - a.x, sy: o.y - a.y, sz: o.z - a.z, ox, oy, oz,
       launchAt: U.n * U.form + U.hold + i * U.gap + sq.rand() * .12, vx: 0, vy: 0, vz: 0, hit: new Set(), r: 0 }); }
   sq.event('gkSuns', { actor: a, phase: 'summon', suns: g.suns });
 }
 function stepSuns(sq, a, dt, t) {
   const g = a.gk, U = GK.suns; if (!g.suns.length) return; const tgt = t && t.alive !== false ? t : null;
   for (const s of g.suns) { if (s.state === 'done') continue; s.t += dt;
-    if (s.state === 'forming') { s.r = clamp(s.t / U.form, 0, 1); s.x = a.x + s.ox; s.y = a.y + s.oy + (a.airY || 0) * 0 + .4; s.z = a.z + s.oz; if (s.t >= U.form) { s.state = 'hold'; sq.event('gkSuns', { actor: a, phase: 'formed', sun: s }); } continue; }
-    if (s.state === 'hold') { s.x = a.x + s.ox; s.z = a.z + s.oz; s.y = a.y + s.oy + .4 + Math.sin(sq.time * 3 + s.i) * .06; const since = s.t + s.i * U.form;
+    if (s.state === 'forming') { s.r = clamp(s.t / U.form, 0, 1); const k = s.t <= 0 ? 0 : ease(s.r); s.x = a.x + (s.sx ?? s.ox) + (s.ox - (s.sx ?? s.ox)) * k; s.y = a.y + (s.sy ?? s.oy) + (s.oy - (s.sy ?? s.oy)) * k; s.z = a.z + (s.sz ?? s.oz) + (s.oz - (s.sz ?? s.oz)) * k; if (s.t >= U.form) { s.state = 'hold'; sq.event('gkSuns', { actor: a, phase: 'formed', sun: s }); } continue; }
+    if (s.state === 'hold') { s.x = a.x + s.ox; s.z = a.z + s.oz; s.y = a.y + s.oy + Math.sin(sq.time * 3 + s.i) * .06; const since = s.t + s.i * U.form;
       if (since >= s.launchAt && tgt) { // predição moderada + separação: cada sol mira um ponto próprio ao redor do herói
         const lead = .45 + s.i * .08, px = tgt.x + (tgt.vx || 0) * lead, pz = tgt.z + (tgt.vz || 0) * lead, ang = s.i * Math.PI / 2 + sq.rand() * .6, spread = s.i === 0 ? 0 : .9 + sq.rand() * .7;
-        const gx = px + Math.sin(ang) * spread, gz = pz + Math.cos(ang) * spread, gy = sq.ground(gx, gz) + .35, dx = gx - s.x, dy = gy - s.y, dz = gz - s.z, d = Math.hypot(dx, dy, dz) || 1;
+        let gx = px + Math.sin(ang) * spread, gz = pz + Math.cos(ang) * spread; if (!clear3(sq, s.x, s.y, s.z, gx, sq.ground(gx, gz) + .9, gz, .4)) { gx = tgt.x; gz = tgt.z; } // linha de visada: sem ela, mira o herói direto
+        if (!clear3(sq, s.x, s.y, s.z, gx, sq.ground(gx, gz) + .9, gz, .4)) { s.blockT = (s.blockT || 0) + dt; if (s.blockT > 1.2) { s.state = 'done'; sq.event('gkSuns', { actor: a, phase: 'fizzle', sun: s }); } continue; } // bloqueado: segura e se desfaz (não explode na parede)
+        const gy = sq.ground(gx, gz) + .35, dx = gx - s.x, dy = gy - s.y, dz = gz - s.z, d = Math.hypot(dx, dy, dz) || 1;
         s.vx = dx / d * U.speed; s.vy = dy / d * U.speed; s.vz = dz / d * U.speed; s.state = 'fly'; s.ft = 0; sq.event('gkSuns', { actor: a, phase: 'launch', sun: s }); }
       continue; }
     if (s.state === 'fly') { s.ft += dt; const steps = Math.max(1, Math.ceil(U.speed * dt / .3)); let boom = null;
-      for (let k = 0; k < steps && !boom; k++) { s.x += s.vx * dt / steps; s.y += s.vy * dt / steps; s.z += s.vz * dt / steps;
-        if (sq.blocked(s.x, s.z) || s.y <= sq.ground(s.x, s.z) + .3) { boom = 'ground'; break; }
+      for (let k = 0; k < steps && !boom; k++) { const qx = s.x, qy = s.y, qz = s.z; s.x += s.vx * dt / steps; s.y += s.vy * dt / steps; s.z += s.vz * dt / steps;
+        // MOD 377: parede = geometria 3D real no trecho percorrido (o mapa 2D de bloqueio marcava a própria parede de apoio)
+        const wall = sq.segClear ? !clear3(sq, qx, qy, qz, s.x, s.y, s.z, 0) : sq.blocked(s.x, s.z); if (wall && s.ft > .05) { boom = 'wall'; break; } if (s.y <= sq.ground(s.x, s.z) + .3) { boom = 'ground'; break; }
         for (const tg of sq.enemyTargets()) { if (!tg.alive) continue; const cy = (tg.y || 0) + (tg.height || 1.8) * .5, dd = Math.hypot(tg.x - s.x, (cy - s.y) * .6, tg.z - s.z);
           if (dd > U.radius + (tg.radius || .4)) continue; if (evades(tg)) { sq.event('evaded', { spell: { type: 'gkSun' }, target: tg.id }); continue; }
           s.hit.add(tg.id); const r = sq.damageTarget(tg.id, U.direct, { kind: 'gkSun', actor: a.id, x: s.x, z: s.z, knock: .7, combo: 1, gkSrc: 'sun' + s.id }); if (r === 'hit') g.stats.sunHit++; boom = 'hero'; break; } }
@@ -305,8 +326,8 @@ function stepAbyss(sq, a, dt, t) {
 /* ---------------- voo (fases II–III) ---------------- */
 /** 22/11 (Etapa 4): ponto de pendurar = superfície REAL do cenário (teto/arcada da garganta) a 7–22 m do chão, achada por raycast no
  *  mundo (sq.hangSpot). Sem esse gancho, usa o teto logo acima (sq.ceilingAt). Sem superfície válida → o plano vira mergulho. */
-function findHang(sq, a, t) { const F = GK.fly; if (sq.hangSpot) { const sp = sq.hangSpot(a, t); if (sp) return sp; }
-  if (sq.ceilingAt) { const c = sq.ceilingAt(a.x, a.z), gr = sq.ground(a.x, a.z); if (c && c - gr >= F.minCeil && c - gr <= F.maxCeil) return { x: a.x, z: a.z, y: c, local: true }; } return null; }
+function findHang(sq, a, t) { const F = GK.fly; if (sq.hangSpot) { const sp = sq.hangSpot(a, t, p => perchOk(sq, a, p)); if (sp && perchOk(sq, a, sp)) return sp; }
+  if (sq.ceilingAt) { const c = sq.ceilingAt(a.x, a.z), gr = sq.ground(a.x, a.z); if (c && c - gr >= F.minCeil && c - gr <= F.maxCeil) { const sp = { x: a.x, z: a.z, y: c, local: true }; if (perchOk(sq, a, sp)) return sp; } } return null; } // MOD 377: só superfície com corpo e trajetória livres
 function startFlight(sq, a, t, plan) {
   const g = a.gk, F = GK.fly; let spot = null; if (plan === 'hang' || plan === 'suns') { spot = findHang(sq, a, t); plan = spot ? 'hang' : 'dive'; } // sóis SÓ pendurado
   const ceil = sq.ceilingAt ? sq.ceilingAt(a.x, a.z) : null, alt = Math.min(F.alt, ceil ? ceil - (a.y) - F.ceilMargin : F.alt);
@@ -324,19 +345,42 @@ function stepFlight(sq, a, dt, t) {
   if (act.stage === 'cruise') { air(act.alt + Math.sin(sq.time * 2.2) * .25); act.face = false;
     if (tgt) { const ang = Math.atan2(a.x - tgt.x, a.z - tgt.z) + act.orbitDir * F.speed / F.radius * dt; glide(tgt.x + Math.sin(ang) * F.radius, tgt.z + Math.cos(ang) * F.radius, F.speed); a.yaw = wrap(a.yaw + clamp(wrap(Math.atan2(tgt.x - a.x, tgt.z - a.z) - a.yaw), -5 * dt, 5 * dt)); }
     if (act.st >= act.cruise) { act.st = 0;
+      if (act.plan === 'hang' && act.spot && !perchOk(sq, a, act.spot)) { const sp = findHang(sq, a, tgt); if (sp) act.spot = sp; else { act.plan = 'dive'; sq.event('gkFly', { actor: a, phase: 'perchAbort', why: 'trajetória' }); } } // MOD 377: revalida do ponto atual
       if (act.plan === 'hang' && act.spot) { act.stage = 'toCeil'; act.ceil = act.spot.y; act.from = { x: a.x, z: a.z, h: a.airY }; act.home = { x: a.x, z: a.z }; sq.event('gkFly', { actor: a, phase: 'toCeil', ceil: act.ceil, spot: act.spot }); return; }
       act.stage = 'dive'; act.lock = tgt ? { x: tgt.x + (tgt.vx || 0) * .3, z: tgt.z + (tgt.vz || 0) * .3 } : { x: a.x, z: a.z }; act.from = { x: a.x, z: a.z, h: a.airY }; act.hitDone = false; flyAnim(sq, a, 'gk_dive'); g.stats.dives++; sq.event('gkFly', { actor: a, phase: 'dive', lock: act.lock }); }
     return; }
   if (act.stage === 'toCeil') { // voo visível até a superfície: avança no ar (sem colisão de chão) subindo até 1,25 m abaixo dela
-    const sp = act.spot, dx = sp.x - a.x, dz = sp.z - a.z, dh = Math.hypot(dx, dz); if (dh > .05) { const stp = Math.min(dh, F.spotSpeed * dt); a.x += dx / dh * stp; a.z += dz / dh * stp; a.yaw = wrap(a.yaw + clamp(wrap(Math.atan2(dx, dz) - a.yaw), -5 * dt, 5 * dt)); }
+    const sp = act.spot, dx = sp.x - a.x, dz = sp.z - a.z, dh = Math.hypot(dx, dz); if (dh > .05) { const stp = Math.min(dh, F.spotSpeed * dt), nx = a.x + dx / dh * stp, nz = a.z + dz / dh * stp, cy = a.y + .9;
+      if (!clear3(sq, a.x, cy, a.z, nx, cy + F.rise * dt, nz, .7)) { act.stage = 'cruise'; act.st = 0; act.plan = 'dive'; act.cruise = .5; sq.event('gkFly', { actor: a, phase: 'perchAbort', why: 'colisão' }); return; } // nunca atravessa a geometria
+      a.x = nx; a.z = nz; a.yaw = wrap(a.yaw + clamp(wrap(Math.atan2(dx, dz) - a.yaw), -5 * dt, 5 * dt)); }
     const want = act.ceil - sq.ground(a.x, a.z) - 1.25; a.gkCeil = act.ceil; a.airY += clamp(want - a.airY, -F.rise * dt, F.rise * dt); air(a.airY); if (dh < .3 && Math.abs(want - a.airY) < .05) { act.stage = 'hang'; act.st = 0; act.flip = 0; flyAnim(sq, a, 'gk_hang'); g.stats.hangs++; sq.event('gkFly', { actor: a, phase: 'hang', ceil: act.ceil }); } return; }
   if (act.stage === 'hang') { g.wing = { mode: 'fold', k: 1 }; air(act.ceil - sq.ground(a.x, a.z) - 1.25); /* preso à superfície (sem gravidade) */ a.gkFlip = clamp(act.st / .45, 0, 1); if (tgt) a.yaw = wrap(a.yaw + clamp(wrap(Math.atan2(tgt.x - a.x, tgt.z - a.z) - a.yaw), -3 * dt, 3 * dt));
-    if (!act.sunsCast && act.st > .6) { act.sunsCast = true; startSuns(sq, a, tgt); }
+    if (!act.sunsCast && act.st > .6) { act.sunsCast = true; const o = socketOf(sq, a); // MOD 377: daqui há linha de visada? senão desce e conjura no ar, em ponto livre
+      if (!tgt || clear3(sq, o.x, o.y, o.z, tgt.x, (tgt.y || 0) + .9, tgt.z, .5)) startSuns(sq, a, tgt); else { act.stage = 'drop'; act.st = 0; act.castAfter = true; flyAnim(sq, a, 'gk_fly'); sq.event('gkFly', { actor: a, phase: 'drop', why: 'sem visada' }); return; } }
+    if (act.st >= F.hang && !g.suns.some(q => q.state === 'forming' || q.state === 'hold') && tgt && !a.cds.gkRupture && (act.forceRupture || sq.rand() < GK.rupture.chance) && ruptureOk(sq, a, tgt)) { act.stage = 'rupBrace'; act.st = 0; act.forceRupture = false; act.surface = { x: a.x, y: act.ceil, z: a.z }; sq.event('gkRupture', { actor: a, phase: 'brace', surface: act.surface, target: { x: tgt.x, z: tgt.z } }); return; }
     if (act.st >= F.hang && !g.suns.some(q => q.state === 'forming' || q.state === 'hold')) { act.stage = 'drop'; /* solta assim que os 4 sóis partiram */ act.st = 0; flyAnim(sq, a, 'gk_fly'); sq.event('gkFly', { actor: a, phase: 'drop' }); } return; }
   if (act.stage === 'drop') { a.gkFlip = 1 - clamp(act.st / .4, 0, 1); if (act.st > .35 && act.home) { const dx = act.home.x - a.x, dz = act.home.z - a.z, dh = Math.hypot(dx, dz); if (dh > .1) { const stp = Math.min(dh, F.spotSpeed * 1.5 * dt); a.x += dx / dh * stp; a.z += dz / dh * stp; } }
-    a.airY = Math.max(act.alt, a.airY - 6 * dt); air(a.airY); if (act.st > .5 && (!act.home || Math.hypot(act.home.x - a.x, act.home.z - a.z) < .4)) { act.stage = 'cruise'; act.st = 0; act.plan = 'dive'; act.cruise = .6; act.home = null; } return; }
+    a.airY = Math.max(act.alt, a.airY - 6 * dt); air(a.airY); if (act.st > .5 && (!act.home || Math.hypot(act.home.x - a.x, act.home.z - a.z) < .4)) { if (act.castAfter) { act.stage = 'cast'; act.st = 0; act.castAfter = false; act.castSuns = true; act.home = null; return; } act.stage = 'cruise'; act.st = 0; act.plan = 'dive'; act.cruise = .6; act.home = null; } return; }
   if (act.stage === 'cast') { air(act.alt + Math.sin(sq.time * 2.2) * .15); g.wing = { mode: 'hover', k: 1 }; if (tgt) a.yaw = wrap(a.yaw + clamp(wrap(Math.atan2(tgt.x - a.x, tgt.z - a.z) - a.yaw), -4 * dt, 4 * dt));
+    if (act.castSuns && act.st > .4) { act.castSuns = false; const o = socketOf(sq, a); if (tgt && clear3(sq, o.x, o.y, o.z, tgt.x, (tgt.y || 0) + .9, tgt.z, .5)) startSuns(sq, a, tgt); } // ponto de disparo válido no ar
     if (act.st > 1.2 && !g.suns.length) { act.stage = 'land'; act.st = 0; flyAnim(sq, a, 'gk_land'); } return; }
+  // MOD 377 — MERGULHO BALÍSTICO DE RUPTURA
+  if (act.stage === 'rupBrace') { const U = GK.rupture; air(act.ceil - sq.ground(a.x, a.z) - 1.25); a.gkFlip = 1; g.wing = { mode: 'fold', k: 1 }; act.face = false;
+    if (tgt) { a.yaw = wrap(a.yaw + clamp(wrap(Math.atan2(tgt.x - a.x, tgt.z - a.z) - a.yaw), -6 * dt, 6 * dt)); act.aim = { x: tgt.x, y: sq.ground(tgt.x, tgt.z), z: tgt.z }; }
+    if (act.st >= U.brace) { if (!tgt || !ruptureOk(sq, a, tgt)) { act.stage = 'drop'; act.st = 0; flyAnim(sq, a, 'gk_fly'); sq.event('gkRupture', { actor: a, phase: 'cancel' }); return; }
+      const lock = { x: tgt.x, y: sq.ground(tgt.x, tgt.z), z: tgt.z }; act.rfrom = { x: a.x, y: a.y, z: a.z }; act.rlock = lock; act.rlen = Math.hypot(lock.x - a.x, lock.y - a.y, lock.z - a.z); act.stage = 'rupDive'; act.st = 0; act.rhit = false;
+      a.cds.gkRupture = U.cd * a.cdMul; g.stats.ruptures = (g.stats.ruptures || 0) + 1; flyAnim(sq, a, 'gk_dive'); sq.event('gkRupture', { actor: a, phase: 'launch', from: act.rfrom, to: lock, surface: act.surface }); }
+    return; }
+  if (act.stage === 'rupDive') { const U = GK.rupture, F0 = act.rfrom, L = act.rlock, u0 = clamp((act.st - dt) * U.speed / act.rlen, 0, 1), u = clamp(act.st * U.speed / act.rlen, 0, 1);
+    const px = F0.x + (L.x - F0.x) * u0, py = F0.y + (L.y - F0.y) * u0, pz = F0.z + (L.z - F0.z) * u0; let nx = F0.x + (L.x - F0.x) * u, ny = F0.y + (L.y - F0.y) * u, nz = F0.z + (L.z - F0.z) * u, wall = false;
+    if (u0 > .06 && !clear3(sq, px, py + .6, pz, nx, ny + .6, nz, .5)) { wall = true; nx = px; ny = py; nz = pz; } // nunca atravessa: para no obstáculo
+    a.x = nx; a.z = nz; a.y = ny; a.airY = Math.max(0, ny - sq.ground(nx, nz)); a.gkFlip = Math.max(0, 1 - act.st / .12); a.gkDive = { dx: L.x - F0.x, dy: L.y - F0.y, dz: L.z - F0.z }; g.wing = { mode: 'dive', k: 1 };
+    if (tgt && !act.rhit) { const cy = (tgt.y || 0) + (tgt.height || 1.8) * .5, cap = { ...tgt, y: cy - .9 }; // contato real: segmento do corpo deste quadro contra a cápsula do herói
+      if (bladeContact({ x: px, y: py + .3, z: pz }, { x: px, y: py + 1.5, z: pz }, { x: nx, y: ny + .3, z: nz }, { x: nx, y: ny + 1.5, z: nz }, cap, (tgt.radius || .4) + U.radius * .5)) { act.rhit = true;
+        if (evades(tgt)) sq.event('evaded', { spell: { type: 'gkRupture' }, target: tgt.id }); else { const r = sq.damageTarget(tgt.id, U.dmg, { kind: 'melee', actor: a.id, x: a.x, z: a.z, knock: 1.6, combo: 1, gkSrc: 'ruptura' + g.stats.ruptures }); sq.event('meleeHit', { actor: a, target: tgt.id, result: r, n: 1, move: 'ruptura' }); } } }
+    if (u >= 1 || wall) { a.y = sq.ground(a.x, a.z); a.airY = 0; a.gkFlip = 0; a.gkDive = null; sq.event('gkRupture', { actor: a, phase: 'impact', x: a.x, y: a.y, z: a.z, wall, hit: act.rhit }); act.stage = 'rupRecover'; act.st = 0; flyAnim(sq, a, 'gk_land'); }
+    return; }
+  if (act.stage === 'rupRecover') { air(0); g.wing = { mode: 'fold', k: 0 }; if (act.st >= GK.rupture.recover) { act.t = act.dur; sq.event('gkRupture', { actor: a, phase: 'recovered' }); } return; } // vulnerável: sem i-frames, sem encadear
   if (act.stage === 'dive') { // mergulho: trajetória reta até o ponto travado, corte na chegada, recua
     const u = clamp(act.st / .62, 0, 1), k = ease(u); a.x = act.from.x + (act.lock.x - act.from.x) * k * .92; a.z = act.from.z + (act.lock.z - act.from.z) * k * .92; if (sq.blocked(a.x, a.z)) { a.x = act.from.x; a.z = act.from.z; act.st = .62; }
     air(act.from.h * (1 - k * k)); g.wing = { mode: 'dive', k: 1 };
@@ -454,6 +498,7 @@ export function gkForceTech(sq, a, t, name) {
   if (name === 'lanca') { if (g.spear || (g.away.C && !(g.phase >= 3 && g.ents.some(e => e.key === 'C' && e.mode === 'orbit')))) return false; if (g.phase < 3) setHands(a, 'spearblade'); else { const e = g.ents.find(x => x.key === 'C'); if (e) e.mode = 'gone'; } sq.begin(a, { type: 'gkThrow', dur: g.phase >= 2 ? 1.25 : GK.throw.p1Dur, animSpeed: g.phase >= 2 ? 1 : GK.throw.p1Speed, anim: 'gk_pitch', token: 'melee', tid: t.id, face: true, what: 'spear', release: g.phase >= 2 ? GK.throw.phase2Release : GK.spear.release }); return true; }
   if (name.startsWith('voo')) return g.phase >= 2 && startFlight(sq, a, t, name.split('-')[1] || 'dive');
   if (name === 'sois') { if (g.phase < 2 || g.suns.length) return false; return startFlight(sq, a, t, 'hang'); }
+  if (name === 'ruptura') { if (g.phase < 2) return false; delete a.cds.gkRupture; const ok = startFlight(sq, a, t, 'hang'); if (ok && a.act) a.act.forceRupture = true; return ok; } // QA/ADM: Mergulho Balístico de Ruptura
   if (name === 'telecinese') { if (g.phase < 3) return false; const orb = g.ents.filter(e => e.mode === 'orbit'); orb.forEach((e, i) => { e.mode = 'outbound'; e.t = 0; e.life = 7; e.wx = e.x; e.wz = e.z; e.side = i % 2 ? -1 : 1; e.vx = 0; e.vz = 0; }); return orb.length > 0; }
   if (name === 'abismo') { g.abyssT = 0; return g.phase >= 3; }
   return false;

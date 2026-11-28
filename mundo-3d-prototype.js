@@ -3279,9 +3279,16 @@ function greedCeilingAt(x,z){const arena=dimKey==='greed'?dimArenas.greed:null;i
 /** 22/11 (Etapa 4) — pontos REAIS para a Ganância pendurar: varredura única (raycast para cima) do anel 30–46 m da arena, guardando
  *  superfícies com 7–22 m de vão (arcada/beirais da garganta; o teto central fica a ~80 m). Sem cenário novo nem piso falso. */
 let greedHangCache=null;
-function greedHangSpot(a,t){const arena=dimKey==='greed'?dimArenas.greed:null;if(!arena)return null;
+/** MOD 377 — segmento livre na geometria REAL da arena da Ganância (raio central + 4 deslocados pelo raio do corpo). */
+const _gkSegA=new THREE.Vector3(),_gkSegD=new THREE.Vector3(),_gkSegU=new THREE.Vector3(),_gkSegR=new THREE.Vector3(),_gkSegO=new THREE.Vector3();
+function greedSegClear(ax,ay,az,bx,by,bz,r=0){const arena=dimKey==='greed'?dimArenas.greed:null;if(!arena)return true;_gkSegD.set(bx-ax,by-ay,bz-az);const L=_gkSegD.length();if(L<1e-3)return true;_gkSegD.multiplyScalar(1/L);
+ _gkSegU.set(0,1,0);if(Math.abs(_gkSegD.y)>.9)_gkSegU.set(1,0,0);_gkSegR.crossVectors(_gkSegD,_gkSegU).normalize();_gkSegU.crossVectors(_gkSegR,_gkSegD).normalize();
+ const offs=r>0?[[0,0],[r,0],[-r,0],[0,r],[0,-r]]:[[0,0]];for(const [u,v] of offs){_gkSegO.set(ax,ay,az).addScaledVector(_gkSegR,u).addScaledVector(_gkSegU,v);_gkRay.set(_gkSegO,_gkSegD);_gkRay.near=0;_gkRay.far=L;_gkRay.camera=camera;
+  let hits=[];try{hits=_gkRay.intersectObject(arena.group,true);}catch(e){continue;}for(const h of hits)if(h.object.isMesh&&!h.object.isInstancedMesh&&h.object.visible&&h.face)return false;}_gkRay.far=Infinity;return true;}
+function greedHangSpot(a,t,ok){const arena=dimKey==='greed'?dimArenas.greed:null;if(!arena)return null;
  if(!greedHangCache||greedHangCache.key!==voidSpec.x+':'+voidSpec.z){const list=[];for(let r=31;r<=46;r+=3)for(let k=0,n=Math.round(r*2*Math.PI/3);k<n;k++){const an=k/n*Math.PI*2,x=voidSpec.x+Math.sin(an)*r,z=voidSpec.z+Math.cos(an)*r,c=greedCeilingAt(x,z);if(c==null)continue;const h=c-fxGy(x,z);if(h>=7&&h<=22)list.push({x,y:c,z,h});}greedHangCache={key:voidSpec.x+':'+voidSpec.z,list};}
- let best=null,bs=1e9;for(const p of greedHangCache.list){const db=Math.hypot(p.x-a.x,p.z-a.z),dh=t?Math.hypot(p.x-t.x,p.z-t.z):0;if(dh>34)continue;const sc=db+dh*.6+Math.abs(p.h-13)*.5;if(sc<bs){bs=sc;best=p;}}return best&&{x:best.x,y:best.y,z:best.z};}
+ const ranked=[];for(const p of greedHangCache.list){const db=Math.hypot(p.x-a.x,p.z-a.z),dh=t?Math.hypot(p.x-t.x,p.z-t.z):0;if(dh>34)continue;ranked.push([db+dh*.6+Math.abs(p.h-13)*.5,p]);}ranked.sort((x,y)=>x[0]-y[0]);
+ /* MOD 377: o primeiro ponto com corpo E trajetória livres (validador da lógica); no máximo 8 testes por decisão */for(let i=0;i<ranked.length&&i<8;i++){const p=ranked[i][1],c={x:p.x,y:p.y,z:p.z};if(!ok||ok(c))return c;}return null;}
 /** Ponto da boca colossal (módulo do Codex, sem editá-lo): mesma origem/raio da arena usada por createGreedAbyss. */
 function greedAbyssAnchor(){const arena=dimKey==='greed'?dimArenas.greed:null;if(!arena)return null;arena.group.updateMatrixWorld(true);
  /* 22/11 (Etapa 6): CENTRO ANATÔMICO da garganta — o crânio do colosso (greed-abyss3d.js, do Codex, só lido) termina a coluna no
@@ -4668,7 +4675,7 @@ const squadEdge={atk:0,dash:false,def:false,mana:0,castUntil:0},squadBlockCache=
 function squadBlocked(x,z){const k=Math.round(x*4)+':'+Math.round(z*4);let v=squadBlockCache.get(k);if(v===undefined){v=blockedAt(x,z)||(questStep>=2&&!childrenFreed&&CAGE_SPOTS.some(c=>Math.abs(x-c.x)<.72&&Math.abs(z-c.z)<.72));if(squadBlockCache.size>60000)squadBlockCache.clear();squadBlockCache.set(k,v);}return v;}
 function squadRuntime(){
  if(squadRT)return squadRT;
- squadRT=createEnemy1SquadRuntime({T:THREE,scene,ash:ashFx,ground:terrainHeightAt,ceilingAt:greedCeilingAt,hangSpot:greedHangSpot,abyssAnchor:greedAbyssAnchor,blocked:squadBlocked,los:(ax,az,bx,bz)=>{const n=Math.min(10,Math.ceil(Math.hypot(bx-ax,bz-az)/1.5));for(let i=1;i<n;i++){const k=i/n;if(squadBlocked(ax+(bx-ax)*k,az+(bz-az)*k))return false;}return true;},
+ squadRT=createEnemy1SquadRuntime({T:THREE,scene,ash:ashFx,ground:terrainHeightAt,ceilingAt:greedCeilingAt,hangSpot:greedHangSpot,segClear:greedSegClear,abyssAnchor:greedAbyssAnchor,blocked:squadBlocked,los:(ax,az,bx,bz)=>{const n=Math.min(10,Math.ceil(Math.hypot(bx-ax,bz-az)/1.5));for(let i=1;i<n;i++){const k=i/n;if(squadBlocked(ax+(bx-ax)*k,az+(bz-az)*k))return false;}return true;},
   source:k=>rigSource(k==='bandit'?'bandit':k==='e2'||k==='e2boss'?'enemy2':k==='e3'||k==='e3boss'?'enemy3':k==='e4'||k==='e4boss'?'enemy4':k==='vhazrael'?'bishop1':k==='vorgazhek'?'bishop2n':k==='zarkhael'?'bishop3n':k==='veraxion'?'bishop4n':k==='greedA'?'greed1n':k==='greedB'?'greed2n':'enemy1'),clone:cloneSkinned,measure:measureModelBounds,heroHeight:()=>playerReferenceHeight,damageTarget:squadDamageTarget,event:squadEvent,slash:slashVFX,shields:shieldVFX,pose:(root,kind,dur,yawFn)=>playPose(root,kind,dur,yawFn)});
  return squadRT;
 }
