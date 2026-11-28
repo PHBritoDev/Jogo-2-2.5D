@@ -93,7 +93,7 @@ export const UNDERGROWTH_CAMERA_FADE_METERS = 5.6;
 export function applyUndergrowthCameraFade(material, fadeSpanMeters = UNDERGROWTH_CAMERA_FADE_METERS) {
   if (!material || typeof material !== 'object') return material;
   const fadeSpan = Number.isFinite(fadeSpanMeters) ? Math.max(.61, fadeSpanMeters) : UNDERGROWTH_CAMERA_FADE_METERS;
-  const marker = 'a3-undergrowth-focus-fade-' + fadeSpan.toFixed(2) + '-world-bayer8-32';
+  const marker = 'a3-undergrowth-focus-fade-' + fadeSpan.toFixed(2) + '-world-bayer8-32-focus30x50-y15';
   material.userData ||= {};
   if (material.userData[marker]) return material;
   const previous = material.onBeforeCompile, previousKey = material.customProgramCacheKey;
@@ -114,7 +114,7 @@ export function applyUndergrowthCameraFade(material, fadeSpanMeters = UNDERGROWT
       worldPositionChunk + '\nvec4 a3UndergrowthWorldPosition = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\na3UndergrowthWorldPosition = instanceMatrix * a3UndergrowthWorldPosition;\n#endif\na3UndergrowthWorldPosition = modelMatrix * a3UndergrowthWorldPosition;\nvA3UndergrowthWorldPosition = a3UndergrowthWorldPosition.xyz;'
     );
     shader.fragmentShader = shader.fragmentShader.replace(common, common + '\nvarying vec3 vA3UndergrowthWorldPosition;');
-    const fade = '\n{float a3UnderDepth=max(-vViewPosition.z,0.001);vec2 a3UnderViewAngle=vec2(vViewPosition.x/a3UnderDepth,vViewPosition.y/a3UnderDepth+0.10);float a3UnderFocusRadius=length(a3UnderViewAngle/vec2(0.30,0.38));float a3UnderFocus=1.0-smoothstep(0.72,1.05,a3UnderFocusRadius);float a3UnderFade=clamp((length(vViewPosition)-0.6)/'
+    const fade = '\n{float a3UnderDepth=max(-vViewPosition.z,0.001);vec2 a3UnderViewAngle=vec2(vViewPosition.x/a3UnderDepth,vViewPosition.y/a3UnderDepth+0.15);float a3UnderFocusRadius=length(a3UnderViewAngle/vec2(0.30,0.50));float a3UnderFocus=1.0-smoothstep(0.72,1.05,a3UnderFocusRadius);float a3UnderFade=clamp((length(vViewPosition)-0.6)/'
       + fadeSpan.toFixed(2)
       + ',0.0,1.0);a3UnderFade=mix(1.0,a3UnderFade,a3UnderFocus);vec2 a3UnderCell=mod(floor(vA3UndergrowthWorldPosition.xz*32.0),8.0);float a3UnderX0=mod(a3UnderCell.x,2.0);float a3UnderY0=mod(a3UnderCell.y,2.0);float a3UnderX1=mod(floor(a3UnderCell.x*0.5),2.0);float a3UnderY1=mod(floor(a3UnderCell.y*0.5),2.0);float a3UnderX2=floor(a3UnderCell.x*0.25);float a3UnderY2=floor(a3UnderCell.y*0.25);float a3UnderBayer4=4.0*mod(2.0*a3UnderX0+3.0*a3UnderY0,4.0)+mod(2.0*a3UnderX1+3.0*a3UnderY1,4.0);float a3UnderBayer8=4.0*a3UnderBayer4+mod(2.0*a3UnderX2+3.0*a3UnderY2,4.0);float a3UnderDither=(a3UnderBayer8+0.5)/64.0;if(a3UnderDither>a3UnderFade)discard;}';
     shader.fragmentShader = shader.fragmentShader.replace(clippingChunk, clippingChunk + fade);
