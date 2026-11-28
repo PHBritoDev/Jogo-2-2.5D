@@ -257,20 +257,25 @@ Trabalhar por etapas:
 - Criar testes para o roteamento de eventos, exclusividade das músicas por dimensão, fallback, variações, anti-repetição, limites de vozes, volume/mute/pause e transições.
 - Fazer QA real de reprodução. Testes estáticos não provam que o som é bom.
 
-## 11. CRITÉRIOS DE ACEITAÇÃO — NÃO MERGEAR AINDA
+## 11. CRITÉRIOS DE ACEITAÇÃO E AUTORIZAÇÃO CONDICIONAL DE MERGE
+
+O criador autorizou Claude a fazer o merge **sem pedir uma segunda autorização** quando a missão estiver realmente concluída e todos os critérios abaixo forem verificados. Essa autorização é condicional: não significa fazer merge do briefing, de protótipos incompletos ou de um trabalho apenas parcialmente testado.
 
 A missão só pode ser considerada pronta quando:
-1. Os cinco ambientes de batalha têm identidade musical distinta e apropriada.
-2. A trilha cresce em tensão/energia de modo musical e perceptível, com transições corretas; ou a limitação e alternativa aprovada estão documentadas.
-3. Os sons de arma e dash dos seis combatentes são distintos, coerentes com seus modelos/armas e não genéricos.
-4. Swing, impacto e dash têm funções sonoras separadas.
+1. Os cinco ambientes de batalha têm identidades musicais distintas, memoráveis e apropriadas.
+2. A trilha cresce em tensão/energia de modo musical e perceptível, com transições corretas; ou a limitação técnica e a alternativa implementada estão claramente documentadas.
+3. Os sons de arma e dash dos seis combatentes são distintos, coerentes com modelos/armas/animações e não soam genéricos.
+4. Swing, impacto e dash têm funções sonoras separadas e estão ligados aos eventos reais corretos.
 5. Variações/cooldowns impedem repetição irritante em combate prolongado.
-6. Mixagem equilibrada, sem clipping, volume excessivo ou mascaramento.
-7. Manifesto e custos reais estão completos; nenhum segredo foi exposto.
-8. Todos os testes e verificações in-game aplicáveis passaram, com limitações honestamente declaradas.
-9. O criador ouviu e aprovou os protótipos e o resultado final.
+6. Mixagem equilibrada, sem clipping, volume excessivo, agudos dolorosos ou mascaramento.
+7. Manifesto, origem/licenças, prompts, modelos e custos reais estão completos; nenhum segredo foi exposto.
+8. Testes automatizados, verificações de integração e QA in-game aplicáveis passaram, com limitações honestamente declaradas.
+9. Claude ouviu de fato os arquivos finais em contexto e avaliou criticamente a qualidade subjetiva. Se não puder reproduzir/ouvir os arquivos, não pode afirmar que estão bons nem usar a autorização de merge.
+10. Não há áudio placeholder, genérico, repetido entre personagens/eventos sem justificativa, assets quebrados, erros de console ou regressões fora do escopo.
 
-**Não fazer merge automático.** Abrir PR Draft com prévias de audição e evidências. A qualidade sonora é subjetiva; aguardar aprovação expressa do criador antes de merge/publicação final. Não excluir os arquivos antigos antes dessa aprovação.
+**Regra de decisão:** se todos os critérios forem atendidos, os checks relevantes estiverem verdes, o PR contiver evidências suficientes e Claude confirmar que ouviu e que o resultado não está genérico, ele deve concluir o PR e fazer merge em `main`, sem esperar aprovação adicional do criador. Se qualquer critério falhar ou não puder ser verificado, não fazer merge: corrigir o problema ou deixar o PR aberto com uma única nota curta e objetiva explicando o bloqueio.
+
+Não fazer merge de documentação isolada como se fosse a implementação da Mod 378. Não excluir os arquivos antigos antes de confirmar que os substitutos estão integrados e funcionando.
 
 ## 12. ECONOMIA DE TOKENS — REGRA ABSOLUTA PARA CLAUDE
 
