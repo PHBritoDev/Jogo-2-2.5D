@@ -25,7 +25,7 @@ export function swordImpactYaw(e){
 }
 /** Place 16 short Passagem cuts in a staggered 4×4 grid over the enemy's front hemisphere. */
 export function swordJudgmentCue(e){
- const t=e?.target,from=e?.from;
+ const t=e?.target,from=e?.origin||e?.from;
  if(!t||![t.x,t.y,t.z].every(Number.isFinite))return null;
  const hasFrom=from&&Number.isFinite(from.x)&&Number.isFinite(from.z);
  const dx=hasFrom?t.x-from.x:0,dz=hasFrom?t.z-from.z:1,len=Math.hypot(dx,dz);
