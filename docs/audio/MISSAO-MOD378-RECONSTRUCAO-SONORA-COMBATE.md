@@ -131,6 +131,31 @@ A chave ElevenLabs deve permanecer em Secrets/ambiente seguro do servidor. **Nun
 
 Se o Audio Forge continuar inacessível, verificar se existe integração segura autorizada no ambiente. Se não houver, parar antes de gastar e registrar exatamente a ação manual mínima necessária. Não fingir que gerou áudio.
 
+
+## 5.1 LIBERDADE DE FERRAMENTAS E FLUXO MULTIMODELO — NÃO LIMITAR A CRIATIVIDADE
+
+O criador autoriza Claude a usar **o melhor conjunto de ferramentas disponível**, não apenas ElevenLabs. ElevenLabs é uma ferramenta importante e o RPG Audio Forge é o fluxo preferencial para SFX unitários quando funcionar, mas nenhum deles é uma obrigação exclusiva nem um teto de qualidade.
+
+Claude pode pesquisar, comparar, combinar e encadear, conforme disponibilidade e benefício real:
+- ElevenLabs Music e Sound Effects;
+- outros geradores profissionais de música e efeitos sonoros (por exemplo, modelos/serviços equivalentes a Stable Audio, Suno ou Udio, se estiverem acessíveis e seus termos permitirem o uso pretendido);
+- bibliotecas de áudio comerciais ou gratuitas com licença compatível;
+- ferramentas de edição, síntese, restauração, separação de stems, equalização, dinâmica, espacialização e masterização;
+- DAWs e ferramentas técnicas como Reaper, Audacity, Ardour, FMOD ou Wwise, quando disponíveis e adequadas;
+- scripts e ferramentas locais/open-source para análise, conversão, edição, normalização técnica e testes.
+
+Não se limitar aos exemplos acima. Pesquisar opções atuais e escolher com critério. Pode usar uma ferramenta para gerar a composição, outra para criar camadas/foley e outra para edição/mixagem, desde que o resultado final seja coeso, original, tecnicamente correto e legalmente utilizável no jogo.
+
+**Autonomia para decidir:** Claude pode escolher modelos, serviços, pipelines, técnicas, formatos, ferramentas e combinações melhores sem pedir autorização a cada escolha técnica. Não deve ficar preso ao fluxo ElevenLabs se outra solução entregar qualidade claramente superior. Se uma ferramenta estiver indisponível, procurar alternativa em vez de desistir imediatamente.
+
+**Limites que continuam obrigatórios:** não expor credenciais; não violar licenças/termos; não copiar músicas protegidas; não ultrapassar o saldo/orçamento confirmado; não fazer compras, assinar serviços ou criar custos externos sem autorização explícita; não publicar nem substituir assets finais antes da aprovação prevista nesta missão. A autorização para usar ferramentas não é autorização para assumir cobranças ilimitadas.
+
+Antes de adotar uma ferramenta alternativa, verificar qualidade, direitos de uso comercial, atribuição exigida, restrições de distribuição, formato/exportação, custo real e possibilidade de manter os arquivos no repositório. Registrar a origem/licença de cada asset final. Se a licença for incerta, não usar no jogo.
+
+**Combinação criativa é bem-vinda:** não tratar cada áudio como uma geração indivisível. Pode construir uma identidade sonora em camadas — gravação/foley original, síntese, textura, impacto, cauda, ambiência e processamento — ou combinar stems de fontes diferentes. Porém, não empilhar camadas só para parecer complexo; cada camada precisa ter função audível e melhorar o resultado.
+
+**Sem travas artificiais de execução:** Claude pode paralelizar pesquisa, análise de assets, testes e tarefas independentes, e pode usar múltiplas ferramentas no mesmo pipeline. Para geração paga, planejar lotes pequenos e controlados, confirmar custos antes, acompanhar o consumo e interromper se o saldo/retorno ficar anormal. A exigência de avaliação e aprovação dos protótipos permanece para evitar gastar grande parte dos créditos na direção errada.
+
 ### Regras de custo
 - Consultar o saldo atual e a modalidade/plano antes da primeira geração, usando endpoint oficial e credencial segura, se disponível.
 - O histórico do manifesto registrou custos antigos muito baixos por SFX e 6.274 créditos gastos no total; **não usar tarifas antigas como orçamento atual**.
@@ -138,7 +163,7 @@ Se o Audio Forge continuar inacessível, verificar se existe integração segura
   https://elevenlabs.io/docs/overview/capabilities/sound-effects  
   https://elevenlabs.io/docs/api-reference/text-to-sound-effects/convert
 - Para Music, consultar a documentação atual e medir o saldo antes/depois de cada faixa ou lote autorizado. O modelo `music_v1` está em descontinuação; avaliar `music_v2_5` como candidato atual. A criação de plano de composição tem endpoint próprio; confirmar na documentação o que é cobrado.
-- **Uma geração por vez.** Sem paralelismo, fan-out, lote cego ou gerar quatro versões quando uma foi solicitada.
+- Não existe proibição artificial de paralelismo ou de combinar ferramentas. Claude pode executar pequenos lotes ou fluxos paralelos quando isso acelerar a produção sem prejudicar a avaliação e quando o custo total estiver calculado e dentro do orçamento verificado. Nunca fazer lote cego, fan-out indiscriminado ou gerar variações inúteis.
 - Antes de cada chamada, registrar: objetivo, prompt, modelo, duração planejada/automática, custo estimado com base na tarifa atual e saldo consultado.
 - Depois de cada chamada, registrar custo real do header/resposta, duração, identificador da geração e saldo se disponível.
 - Não fixar duração longa por hábito. Para SFX, preferir duração automática quando adequada; se precisar duração explícita, justificar e estimar custo. Para música, definir comprimento suficiente para uma luta real, sem criar minutos inúteis.
@@ -202,11 +227,11 @@ Trabalhar por etapas:
 
 **A. Pesquisa e auditoria** — sem geração: mapear eventos, identidades, assets atuais, sistema, referências, custo atual e estratégia adaptativa.
 
-**B. Protótipos controlados** — gerar poucos exemplos representativos, um por chamada, começando por um exemplo musical e um conjunto pequeno de SFX que cubra estilos contrastantes. Ouvir de verdade cada arquivo; comparar com o áudio atual e verificar identidade, qualidade, repetição e mixagem. Não afirmar escuta se só houve análise de waveform.
+**B. Protótipos controlados** — gerar poucos exemplos representativos, começando por um exemplo musical e um conjunto pequeno de SFX que cubra estilos contrastantes. O fluxo de RPG Audio Forge deve continuar gerando um efeito por solicitação para evitar as quatro variações indesejadas; isso não impede usar outros serviços, ferramentas ou pequenos lotes em outros fluxos quando houver justificativa técnica e orçamento. Ouvir de verdade cada arquivo; comparar com o áudio atual e verificar identidade, qualidade, repetição e mixagem. Não afirmar escuta se só houve análise de waveform.
 
 **C. Aprovação do padrão** — disponibilizar os protótipos em um local acessível no PR/preview, com nomes, contexto e custo. O criador precisa poder ouvir e aprovar a direção antes de gastar a maior parte dos créditos e antes de substituir assets em produção. Se o ambiente não permitir ouvir/validar, marcar como pendente e pedir a ação mínima; não inventar aprovação.
 
-**D. Produção final** — depois da aprovação da direção, gerar os demais assets, um por vez, e integrar apenas os aprovados. O criador autorizou gasto com qualidade, mas não autorizou gasto sem controle.
+**D. Produção final** — depois da aprovação da direção, gerar os demais assets usando o fluxo mais eficiente e de maior qualidade. Pode combinar ferramentas e processar pequenos lotes quando fizer sentido, sempre registrando custos e validando cada asset antes de integrá-lo. O criador autorizou gasto com qualidade, mas não autorizou gasto sem controle.
 
 **E. QA in-game** — testar cada dimensão isoladamente, depois combate com música + SFX simultâneos. Verificar:
 - só a faixa da dimensão atual toca;
