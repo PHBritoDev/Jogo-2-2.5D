@@ -37,7 +37,7 @@ export function swordJudgmentCue(e){
  const surfaceYaw=heading+(col-1.5)*.72,nx=Math.sin(surfaceYaw),nz=Math.cos(surfaceYaw);
  // riteTarget() supplies the centered combat proxy: y = actor ground + height * 0.5.
  const vertical=((row+.5)/4-.5)*height+Math.sin(n*2.399)*.018;
- const roll=(row%2?1:-1)*(.46+(col-1.5)*.08)+Math.sin(n*2.399)*.045;
+ const roll=(row%2?1:-1)*(.58+(col-1.5)*.12)+Math.sin(n*2.399)*.045;
  // Keep marks just beyond the combat capsule; normal depth testing prevents them drawing over the hero or scenery.
  return{p:{x:t.x-nx*surfaceRadius,y:t.y+vertical,z:t.z-nz*surfaceRadius},yaw:surfaceYaw,roll,row,col};
 }
@@ -45,7 +45,7 @@ export function swordJudgmentCue(e){
  * Bounded pools: 3 ribbons, 16 cuts, 192 instanced shards, 3 hero echoes.
  */
 /** Compact profile for the 16 individual Passagem blade marks. */
-export const JUDGMENT_SLASH_PROFILE=Object.freeze({length:.44,endWidth:.006,maxWidth:.054,curve:.035,tilt:.022,bow:.018});
+export const JUDGMENT_SLASH_PROFILE=Object.freeze({length:.44,endWidth:.008,maxWidth:.076,curve:.035,tilt:.022,bow:.018});
 /** Keep early marks visible until the final cut, then fade the whole pattern together. */
 export const JUDGMENT_SLASH_TIMING=Object.freeze({life:1.85,finalLife:2.05});
 /** Per-rite blade trails: Passagem gets a shorter, softer, 30Hz ribbon. */
