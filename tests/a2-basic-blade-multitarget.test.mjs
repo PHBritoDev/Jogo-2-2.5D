@@ -851,11 +851,14 @@ test('impact cut follows the connected blade or energy heading, not the global c
 
 test('Passagem places each cut on the attacker-facing capsule surface',()=>{
  const squad=new Enemy1Squad({ground:()=>0}),actor=squad.spawn([{x:0,z:5}])[0];
- const target={...actor,radius:actor.T.radius,height:actor.T.height}; // Real production actor: y is its ground/base height.
- assert.equal(target.y,0);
+ const height=actor.T.height||1.7;
+ // Production riteTarget() converts the squad's ground pivot into a centered combat-target proxy.
+ const target={...actor,y:actor.y+height*.5,radius:actor.T.radius,height};
+ assert.equal(actor.y,0);
+ assert.equal(target.y,height*.5);
  const front=swordJudgmentCue({target,from:{x:0,y:0,z:0},n:5});
  assert.ok(front);
- assert.ok(front.p.y>0&&front.p.y<target.height,'surface mark is placed above the ground-origin actor pivot');
+ assert.ok(front.p.y>actor.y+.08&&front.p.y<actor.y+height-.08,'surface mark stays inside the full body height from the ground pivot');
  const frontRadius=Math.hypot(front.p.x-target.x,front.p.z-target.z);
  assert.ok(frontRadius>target.radius+.08&&frontRadius<target.radius+.12);
  assert.ok(front.p.z<target.z&&front.p.x>0,'the cue must occupy the front-right surface seen by the attacker');
@@ -868,13 +871,13 @@ test('Passagem places each cut on the attacker-facing capsule surface',()=>{
 });
 
 test('Passagem distributes 16 short cuts in a separated 4×4 body pattern',async()=>{
- const target={x:0,y:0,z:5,radius:.5,height:1.8},from={x:0,y:0,z:0};
+ const target={x:0,y:.9,z:5,radius:.5,height:1.8},from={x:0,y:0,z:0},groundY=target.y-target.height*.5;
  const cues=Array.from({length:16},(_,n)=>swordJudgmentCue({target,from,n}));
  const positions=new Set(cues.map(c=>[c.p.x,c.p.y,c.p.z].map(v=>v.toFixed(3)).join(',')));
  assert.equal(positions.size,16,'all 16 cuts must occupy distinct points');
  const heights=cues.map(c=>c.p.y),yaws=cues.map(c=>c.yaw),rolls=cues.map(c=>c.roll);
- assert.ok(Math.min(...heights)>.1,'no cut is placed below the enemy ground plane');
- assert.ok(Math.max(...heights)<target.height,'all cuts remain within the enemy body height');
+ assert.ok(Math.min(...heights)>groundY+.1,'no cut is placed below the enemy ground plane');
+ assert.ok(Math.max(...heights)<groundY+target.height,'all cuts remain within the enemy body height');
  assert.ok(Math.max(...heights)-Math.min(...heights)>1.2,'cuts span most of the enemy body');
  assert.ok(Math.max(...yaws)-Math.min(...yaws)>2.0,'four columns wrap around the visible front hemisphere');
  assert.ok(new Set(rolls.map(v=>v.toFixed(3))).size>=12,'cuts use varied slash angles rather than one parallel slab');
