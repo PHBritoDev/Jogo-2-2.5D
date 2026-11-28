@@ -892,7 +892,8 @@ test('Passagem distributes 16 short cuts in a separated 4×4 body pattern',async
  }
  assert.ok(minSpacing>.34,'short marks keep visible gaps instead of merging into a single sheet');
  const source=await readFile(new URL('../sword-rites-vfx3d.js',import.meta.url),'utf8');
- assert.ok(source.includes('m.material.depthTest=true'),'surface cuts render above the enemy mesh without moving far off the capsule');
+ assert.ok(source.includes('m.material.depthTest=!overlay'),'only Passagem marks bypass target self-occlusion; ordinary impacts remain depth-tested');
+  assert.ok(source.includes('m.renderOrder=overlay?8:0'),'Passagem marks render above the target without changing ordinary impact order');
  assert.ok(source.includes("cut(p,'prota',e.final?1.18:1.08,roll,yaw,e.final?JUDGMENT_SLASH_TIMING.finalLife:JUDGMENT_SLASH_TIMING.life,judgmentSlash)"));
  assert.ok(!source.includes("if(e.final)cut(p,'prota',.82"),'finalizer must not add a crossed second slab');
 });
@@ -909,7 +910,8 @@ test('Passagem uses a compact tapered ribbon instead of the shared broad crescen
  const vfx=await readFile(new URL('../sword-rites-vfx3d.js',import.meta.url),'utf8');
  assert.ok(vfx.includes("geometry=crescent"),'ordinary impacts retain the original crescent geometry by default');
  assert.ok(vfx.includes("m.geometry=geometry"),'the pooled cut meshes accept a dedicated judgment geometry');
- assert.ok(vfx.includes("m.material.depthTest=true"),'judgment strokes respect scene depth instead of overlaying the hero');
+ assert.ok(vfx.includes("m.material.depthTest=!overlay"),'only the dedicated Passagem ribbons bypass target self-occlusion');
+ assert.ok(vfx.includes("c.glow.uniforms.opacity.value=overlay?1.45:1"),'Passagem ribbons keep their stronger dedicated edge light');
  assert.ok(vfx.includes("glowMesh.scale.set(1.14,1.3,1.12)"),'judgment strokes receive a restrained, dedicated glow edge');
  assert.ok(vfx.includes("judgmentSlash.dispose()"),'the dedicated geometry is disposed with the VFX pool');
 });
