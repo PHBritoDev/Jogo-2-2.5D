@@ -2547,7 +2547,7 @@ if(firstPerson){
      const anchorY=player.position.y+height;let blocked=false;
      for(let i=1;i<20;i++){
       const t=i/20,x=visibleCamera.x+(player.position.x-visibleCamera.x)*t,y=visibleCamera.y+(anchorY-visibleCamera.y)*t,z=visibleCamera.z+(player.position.z-visibleCamera.z)*t;
-      if(blockedAt(x,y,z,cameraPoint,.12)){blocked=true;break;}
+      if(blockedAt(x,y,z,visibleCamera,.12)){blocked=true;break;}
      }
      if(!blocked)visible++;
     }

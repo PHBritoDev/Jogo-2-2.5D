@@ -187,6 +187,13 @@ test('não aplica shoulder se nenhum candidato mantém o protagonista visível',
   assert.equal(result.visibilityFailed, true);
 });
 
+test('raycast de visibilidade usa a posição efetiva da câmera após a redução de distância', () => {
+  const world = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
+  assert.ok(world.includes('const visibleCamera={'));
+  assert.ok(world.includes('blockedAt(x,y,z,visibleCamera,.12)'));
+  assert.ok(!world.includes('blockedAt(x,y,z,cameraPoint,.12)'));
+});
+
 test('distância preferida da câmera do abrigo preserva enquadramento legível', () => {
   assert.equal(SHELTER_CAMERA_PREFERRED_DISTANCE, 4.0);
 });
