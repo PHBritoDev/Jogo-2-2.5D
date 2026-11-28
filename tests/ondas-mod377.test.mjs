@@ -1,6 +1,7 @@
 // Mod 377 — batalha em ondas do Campo da Última Guerra (loading-waves3d.js): tetos simultâneos, reposição, IA por estados.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createWaveFight, WAVE_CAPS, NPC_STATES, BOSS_STATES, STYLES, NPC_HP } from '../loading-waves3d.js';
 
 const run = (f, sec, cb) => { const all = []; for (let i = 0; i < Math.round(sec * 60); i++) { const e = f.step(1 / 60); all.push(...e); if (cb) cb(f, e); } return all; };
@@ -44,4 +45,12 @@ test('chefes: combos variados, dash, contra-ataque, salto; estilos distintos; se
 test('determinístico por semente e sem crescimento do pool (reuso)', () => {
   const a = createWaveFight({ boss: 'bispo2', seed: 42 }), b = createWaveFight({ boss: 'bispo2', seed: 42 }); run(a, 10); run(b, 10); assert.deepEqual(a.stats(), b.stats());
   const f = createWaveFight({ boss: 'ganancia', seed: 2 }); run(f, 60); assert.equal(f.N.length, 28); assert.ok(f.stats().spawned > 28, 'NPCs reciclados');
+});
+
+test('evidências in-game registradas: tetos na abertura real e ordem da execução (corte → cabeça no ar enquanto ela anda → corpo cai → cabeça para)', () => {
+  const rd = f => JSON.parse(fs.readFileSync(new URL('../docs/combate/evidencias/' + f, import.meta.url), 'utf8'));
+  const b = rd('377-batalha-ondas.json'); for (const [seg, cap] of Object.entries(b.tetos)) { const s = b.amostras.filter(x => x.segmento === seg); assert.ok(s.length, seg); assert.equal(Math.max(...s.map(x => x.max_no_segmento)), cap, seg); assert.ok(s.every(x => x.npcs_vivos <= cap)); }
+  const o = rd('377-execucao-ordem.json').ordem.map(x => x.estado), i = s => o.findIndex(x => x.includes(s));
+  assert.ok(i('cortou · cabeça no ar · Ganância anda') > i('cortou · cabeça no ar · Ganância parada'), 'volta a andar com a cabeça no ar');
+  assert.ok(i('corpo caído') > i('cortou') && i('cabeça parada') > i('corpo caído'), 'corpo cai, depois a cabeça para');
 });

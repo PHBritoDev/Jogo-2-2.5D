@@ -83,3 +83,9 @@ test('sintaxe ESM real dos módulos do Mod 377 (o carregador do navegador aceita
   const r = spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', '-e', code], { cwd: new URL('../', import.meta.url).pathname, encoding: 'utf8' });
   assert.deepEqual(JSON.parse(r.stdout.trim() || '["sem saída: ' + r.stderr.replace(/"/g, "'") + '"]'), []);
 });
+
+test('nenhum comentário do Mod 377 engole código na mesma linha', () => {
+  const files = ['eye-sockets3d.js', 'greed-eye-rite3d.js', 'loading-kit3d.js', 'loading-cinematic3d.js', 'loading-battle3d.js', 'loading-waves3d.js', 'greed-boss3d.js', 'greed-vfx3d.js', 'greed-runtime3d.js', 'enemy1-squad-runtime3d.js', 'mundo-3d-prototype.js', 'celestial-whitehole-vfx3d.js', 'adm-panel3d.js', 'game-flow.js'];
+  const bad = []; for (const f of files) rd(f).split('\n').forEach((l, i) => { const k = l.indexOf('// MOD 377'); if (k < 0) return; const tail = l.slice(k); if (/\b\w+\.\w+\([^)]*\)\s*;|\b(const|let|if|return)\s|\w+\s*=\s*[\w.]+\s*;|\}\s*\}/.test(tail)) bad.push(f + ':' + (i + 1)); });
+  assert.deepEqual(bad, []);
+});

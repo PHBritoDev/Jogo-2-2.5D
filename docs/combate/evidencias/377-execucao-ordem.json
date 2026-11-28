@@ -1,0 +1,29 @@
+{
+ "ambiente": "Chromium + SwiftShader (emulado), loading-cinematic-qa.html, 15 qps",
+ "ordem": [
+  {
+   "t": 8,
+   "estado": "antes do corte · Ganância anda"
+  },
+  {
+   "t": 9.4,
+   "estado": "antes do corte · Ganância parada"
+  },
+  {
+   "t": 10.933,
+   "estado": "cortou · cabeça no ar · Ganância parada"
+  },
+  {
+   "t": 11.2,
+   "estado": "cortou · cabeça no ar · Ganância anda"
+  },
+  {
+   "t": 11.267,
+   "estado": "cortou · cabeça no ar · corpo caído · Ganância anda"
+  },
+  {
+   "t": 12.6,
+   "estado": "cortou · cabeça parada · corpo caído · Ganância anda"
+  }
+ ]
+}

@@ -1,0 +1,168 @@
+[
+ {
+  "tag": "360x800@100",
+  "vw": 360,
+  "vh": 800,
+  "hscroll": false,
+  "box": [
+   7,
+   110,
+   353,
+   638
+  ],
+  "inView": true,
+  "bad": [],
+  "groups": 7,
+  "actions": 22,
+  "navs": 5,
+  "dead": [],
+  "errs": [
+   "Failed to fetch dynamically imported module: http://lab.local/loading-cinematic3d.js?v=qa"
+  ]
+ },
+ {
+  "tag": "360x800@125",
+  "vw": 288,
+  "vh": 640,
+  "hscroll": false,
+  "box": [
+   7,
+   110,
+   281,
+   532
+  ],
+  "inView": true,
+  "bad": [],
+  "groups": 7,
+  "actions": 22,
+  "navs": 5,
+  "dead": [],
+  "errs": [
+   "Failed to fetch dynamically imported module: http://lab.local/loading-cinematic3d.js?v=qa"
+  ]
+ },
+ {
+  "tag": "393x852@100",
+  "vw": 393,
+  "vh": 852,
+  "hscroll": false,
+  "box": [
+   7,
+   110,
+   386,
+   670
+  ],
+  "inView": true,
+  "bad": [],
+  "groups": 7,
+  "actions": 22,
+  "navs": 5,
+  "dead": [],
+  "errs": []
+ },
+ {
+  "tag": "393x852@125",
+  "vw": 314,
+  "vh": 682,
+  "hscroll": false,
+  "box": [
+   7,
+   110,
+   307,
+   560
+  ],
+  "inView": true,
+  "bad": [],
+  "groups": 7,
+  "actions": 22,
+  "navs": 5,
+  "dead": [],
+  "errs": [
+   "Failed to fetch dynamically imported module: http://lab.local/loading-cinematic3d.js?v=qa"
+  ]
+ },
+ {
+  "tag": "852x393@100",
+  "vw": 852,
+  "vh": 393,
+  "hscroll": false,
+  "box": [
+   7,
+   109,
+   843,
+   358
+  ],
+  "inView": true,
+  "bad": [],
+  "groups": 7,
+  "actions": 22,
+  "navs": 5,
+  "dead": [],
+  "errs": [
+   "Failed to fetch dynamically imported module: http://lab.local/loading-cinematic3d.js?v=qa",
+   "Failed to fetch dynamically imported module: http://lab.local/loading-cinematic3d.js?v=qa"
+  ]
+ },
+ {
+  "tag": "852x393@125",
+  "vw": 682,
+  "vh": 314,
+  "hscroll": false,
+  "box": [
+   7,
+   109,
+   673,
+   279
+  ],
+  "inView": true,
+  "bad": [],
+  "groups": 7,
+  "actions": 22,
+  "navs": 5,
+  "dead": [],
+  "errs": [
+   "Failed to fetch dynamically imported module: http://lab.local/loading-cinematic3d.js?v=qa",
+   "Failed to fetch dynamically imported module: http://lab.local/loading-cinematic3d.js?v=qa"
+  ]
+ },
+ {
+  "tag": "1440x900@100",
+  "vw": 1440,
+  "vh": 900,
+  "hscroll": false,
+  "box": [
+   672,
+   150,
+   1432,
+   670
+  ],
+  "inView": true,
+  "bad": [],
+  "groups": 7,
+  "actions": 22,
+  "navs": 5,
+  "dead": [],
+  "errs": [
+   "Failed to fetch dynamically imported module: http://lab.local/loading-cinematic3d.js?v=qa"
+  ]
+ },
+ {
+  "tag": "1440x900@125",
+  "vw": 1152,
+  "vh": 720,
+  "hscroll": false,
+  "box": [
+   384,
+   150,
+   1144,
+   654
+  ],
+  "inView": true,
+  "bad": [],
+  "groups": 7,
+  "actions": 22,
+  "navs": 5,
+  "dead": [],
+  "errs": []
+ }
+]

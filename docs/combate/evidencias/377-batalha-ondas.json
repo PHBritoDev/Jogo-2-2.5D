@@ -1,0 +1,151 @@
+{
+ "ambiente": "Chromium + SwiftShader (emulado), tools/visual-lab/loading-cinematic-qa.html?b=0",
+ "amostras": [
+  {
+   "t": 9,
+   "segmento": "vhazrael",
+   "npcs_vivos": 10,
+   "max_no_segmento": 10
+  },
+  {
+   "t": 13,
+   "segmento": "vhazrael",
+   "npcs_vivos": 10,
+   "max_no_segmento": 10
+  },
+  {
+   "t": 16.6,
+   "segmento": "vhazrael",
+   "npcs_vivos": 8,
+   "max_no_segmento": 10
+  },
+  {
+   "t": 22,
+   "segmento": "vorgazhek",
+   "npcs_vivos": 13,
+   "max_no_segmento": 13
+  },
+  {
+   "t": 25,
+   "segmento": "vorgazhek",
+   "npcs_vivos": 13,
+   "max_no_segmento": 13
+  },
+  {
+   "t": 30,
+   "segmento": "vorgazhek",
+   "npcs_vivos": 13,
+   "max_no_segmento": 13
+  },
+  {
+   "t": 38,
+   "segmento": "vorgazhek",
+   "npcs_vivos": 13,
+   "max_no_segmento": 13
+  },
+  {
+   "t": 42,
+   "segmento": "vorgazhek",
+   "npcs_vivos": 0,
+   "max_no_segmento": 13
+  },
+  {
+   "t": 48,
+   "segmento": "zarkhael",
+   "npcs_vivos": 15,
+   "max_no_segmento": 15
+  },
+  {
+   "t": 52,
+   "segmento": "zarkhael",
+   "npcs_vivos": 15,
+   "max_no_segmento": 15
+  },
+  {
+   "t": 58,
+   "segmento": "zarkhael",
+   "npcs_vivos": 15,
+   "max_no_segmento": 15
+  },
+  {
+   "t": 66,
+   "segmento": "zarkhael",
+   "npcs_vivos": 0,
+   "max_no_segmento": 15
+  },
+  {
+   "t": 72,
+   "segmento": "veraxion",
+   "npcs_vivos": 16,
+   "max_no_segmento": 16
+  },
+  {
+   "t": 76,
+   "segmento": "veraxion",
+   "npcs_vivos": 17,
+   "max_no_segmento": 17
+  },
+  {
+   "t": 80,
+   "segmento": "veraxion",
+   "npcs_vivos": 17,
+   "max_no_segmento": 17
+  },
+  {
+   "t": 83,
+   "segmento": "veraxion",
+   "npcs_vivos": 17,
+   "max_no_segmento": 17
+  },
+  {
+   "t": 88,
+   "segmento": "ganancia",
+   "npcs_vivos": 20,
+   "max_no_segmento": 20
+  },
+  {
+   "t": 92,
+   "segmento": "ganancia",
+   "npcs_vivos": 20,
+   "max_no_segmento": 20
+  },
+  {
+   "t": 96,
+   "segmento": "ganancia",
+   "npcs_vivos": 20,
+   "max_no_segmento": 20
+  },
+  {
+   "t": 99,
+   "segmento": "ganancia",
+   "npcs_vivos": 20,
+   "max_no_segmento": 20
+  },
+  {
+   "t": 101,
+   "segmento": "ganancia",
+   "npcs_vivos": 0,
+   "max_no_segmento": 20
+  },
+  {
+   "t": 104,
+   "segmento": "ganancia",
+   "npcs_vivos": 0,
+   "max_no_segmento": 20
+  },
+  {
+   "t": 108,
+   "segmento": "final",
+   "npcs_vivos": 0,
+   "max_no_segmento": 20
+  }
+ ],
+ "tetos": {
+  "vhazrael": 10,
+  "vorgazhek": 13,
+  "zarkhael": 15,
+  "veraxion": 17,
+  "ganancia": 20
+ },
+ "erros": []
+}

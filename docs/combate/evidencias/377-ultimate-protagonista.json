@@ -1,0 +1,127 @@
+{
+ "ambiente": "Chromium + SwiftShader (emulado), tools/qa/juizo-meshy.cjs adaptado",
+ "asas": [
+  {
+   "t": 1.2,
+   "fase": "ascent",
+   "presa_ao_osso": true,
+   "junção_menos_peito_m": [
+    -0.057,
+    0.0,
+    0.105
+   ]
+  },
+  {
+   "t": 2.6,
+   "fase": "ascent",
+   "presa_ao_osso": true,
+   "junção_menos_peito_m": [
+    0.0,
+    -0.006,
+    0.119
+   ]
+  },
+  {
+   "t": 3.4,
+   "fase": "sword",
+   "presa_ao_osso": true,
+   "junção_menos_peito_m": [
+    0.0,
+    0.004,
+    0.119
+   ]
+  },
+  {
+   "t": 5,
+   "fase": "rift",
+   "presa_ao_osso": true,
+   "junção_menos_peito_m": [
+    0.0,
+    -0.006,
+    0.119
+   ]
+  },
+  {
+   "t": 7.5,
+   "fase": "growth",
+   "presa_ao_osso": true,
+   "junção_menos_peito_m": [
+    0.0,
+    0.007,
+    0.119
+   ]
+  },
+  {
+   "t": 10.2,
+   "fase": "silence",
+   "presa_ao_osso": true,
+   "junção_menos_peito_m": [
+    0.0,
+    -0.009,
+    0.12
+   ]
+  },
+  {
+   "t": 11.6,
+   "fase": "launch",
+   "presa_ao_osso": true,
+   "junção_menos_peito_m": [
+    0.0,
+    0.029,
+    0.116
+   ]
+  },
+  {
+   "t": 12.8,
+   "fase": "impact",
+   "presa_ao_osso": true,
+   "junção_menos_peito_m": [
+    0.0,
+    0.008,
+    0.119
+   ]
+  },
+  {
+   "t": 13.2,
+   "fase": "impact",
+   "presa_ao_osso": true,
+   "junção_menos_peito_m": [
+    0.0,
+    0.009,
+    0.12
+   ]
+  },
+  {
+   "t": 13.5,
+   "fase": "impact",
+   "presa_ao_osso": true,
+   "junção_menos_peito_m": [
+    0.0,
+    0.009,
+    0.12
+   ]
+  },
+  {
+   "t": 13.9,
+   "fase": "impact",
+   "presa_ao_osso": true,
+   "junção_menos_peito_m": [
+    0.0,
+    0.005,
+    0.119
+   ]
+  },
+  {
+   "t": 15,
+   "fase": "return",
+   "presa_ao_osso": true,
+   "junção_menos_peito_m": [
+    -0.059,
+    -0.007,
+    0.103
+   ]
+  }
+ ],
+ "erros": [],
+ "leitura": "a junção das asas fica ~0,12 m atrás do osso do peito (superfície das costas) e na mesma altura em todas as fases — sem vão"
+}

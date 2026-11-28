@@ -6,8 +6,8 @@
   "sigilo",
   "pontos",
   "jaula",
-  "neon",
   "manga",
+  "neon",
   "lasers",
   "tunel",
   "coroa",
@@ -15,21 +15,21 @@
   "erupcao",
   "feixe"
  ],
- "amostras": 140,
+ "amostras": 134,
  "erros": [],
  "fim": {
-  "ms": 76748,
+  "ms": 63211,
   "r": {
    "active": false,
    "stats": null,
    "cam": null,
    "camPos": [
-    -5.29,
-    -1997.1,
-    -0.14
+    -4.91,
+    -1997.29,
+    0.57
    ],
    "fov": 56,
-   "lock": -0.02
+   "lock": -19.81
   },
   "act": null,
   "phase": 3

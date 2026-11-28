@@ -14,7 +14,7 @@ export function createAdmPanel({onTeleport,onDimension,onUltimate,onPhase,onKill
  .adm-heading{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;gap:10px}
  .adm-heading strong{font-size:15px;color:#ffda99;letter-spacing:.02em}
  .adm-heading small{display:block;font-size:10px;color:#d5bbab;font-weight:500}
- .adm-close{border:1px solid #66515b;border-radius:8px;background:#2a202c;min-width:33px;min-height:33px}
+ .adm-close{border:1px solid #66515b;border-radius:8px;background:#2a202c;min-width:44px;min-height:44px}
  .adm-groups{display:grid;grid-template-columns:1fr;gap:8px}
  .adm-group{border:1px solid #4d3a47;border-radius:11px;background:#1e1720;overflow:hidden}
  .adm-group-head{display:grid;grid-template-columns:18px 1fr;align-items:center;gap:2px 6px;width:100%;min-height:44px;padding:8px 10px;border:0;background:#2b2230;text-align:left}

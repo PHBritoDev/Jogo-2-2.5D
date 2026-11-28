@@ -166,7 +166,7 @@ export function createWhiteHoleVFX(T,scene,{ground=()=>0}={}){
   const radius=(.024+.085*smooth((t-3)/1.05)+grow*.22+flight*.65)*(1-collapse);
   portal.visible=t>=3&&collapse<1;portal.scale.setScalar(radius);
   rot.copy(camera.quaternion);roll.setFromAxisAngle(axis,-.11+.53*smooth((t-10.4)/1.4));rot.multiply(roll);portal.quaternion.copy(camera.quaternion).slerp(rot,.9);
-  disc.rotation.x=1.25-.22*flight; // MOD 377: inclinação ESTÁVEL do disco (a oscilação senoidal lia como rotação errática); o giro vem do gás diferencialgas.material.uniforms.time.value=t;portal.updateMatrixWorld(true);
+  disc.rotation.x=1.25-.22*flight;gas.material.uniforms.time.value=t;portal.updateMatrixWorld(true); // MOD 377: inclinação ESTÁVEL do disco (a oscilação senoidal lia como rotação errática); o giro vem do gás diferencial
   if(portal.visible){for(let i=0;i<(low?16:40);i++){
    const speed=.5+hash(i)*.9,a=i*2.4+t*speed,r=1.05+hash(i*5)*1.9;
    p.set(r*Math.cos(a),r*Math.sin(a),.03);q.set(r*Math.cos(a+.035*speed),r*Math.sin(a+.035*speed),.03);
