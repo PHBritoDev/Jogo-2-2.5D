@@ -207,8 +207,10 @@ test('fade focal usa cone da câmera e Bayer 8x8 ancorado no mundo sem clareira 
     'não depende da variável opcional declarada apenas em alguns materiais Three.js');
   assert.ok(shader.fragmentShader.includes('a3UnderFade=clamp((length(vViewPosition)-0.6)/5.60'),
     'a distância de fade mantém o alcance validado');
-  assert.ok(shader.fragmentShader.includes('a3UnderFocusRadius=length(a3UnderViewAngle/vec2(0.30,0.38))'),
+  assert.ok(shader.fragmentShader.includes('a3UnderFocusRadius=length(a3UnderViewAngle/vec2(0.30,0.50))'),
     'o fade fica limitado a um cone elíptico próximo do centro da câmera');
+  assert.ok(shader.fragmentShader.includes('vViewPosition.y/a3UnderDepth+0.15'),
+    'o cone desloca-se levemente para cobrir a vegetação diante das pernas sem abrir clareira lateral');
   assert.ok(shader.fragmentShader.includes('a3UnderFade=mix(1.0,a3UnderFade,a3UnderFocus)'),
     'fora do cone, a vegetação mantém opacidade total');
   assert.ok(shader.fragmentShader.includes('floor(vA3UndergrowthWorldPosition.xz*32.0)'),
@@ -218,7 +220,7 @@ test('fade focal usa cone da câmera e Bayer 8x8 ancorado no mundo sem clareira 
   assert.ok(!shader.fragmentShader.includes('gl_FragCoord'), 'o dither não depende da grade de pixels da tela');
   assert.ok(shader.fragmentShader.includes('if(a3UnderDither>a3UnderFade)discard'));
   assert.ok(shader.fragmentShader.includes('vento preservado'));
-  const cacheTag = '|a3-undergrowth-focus-fade-5.60-world-bayer8-32';
+  const cacheTag = '|a3-undergrowth-focus-fade-5.60-world-bayer8-32-focus30x50-y15';
   assert.equal(material.customProgramCacheKey(), 'mod291-fern-wind-1' + cacheTag);
   windVersion = 2;
   assert.equal(material.customProgramCacheKey(), 'mod291-fern-wind-2' + cacheTag,
