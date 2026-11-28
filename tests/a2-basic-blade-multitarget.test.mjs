@@ -900,7 +900,8 @@ test('Passagem distributes 16 short cuts in a separated 4×4 body pattern',async
 test('Passagem uses a compact tapered ribbon instead of the shared broad crescent',async()=>{
  const profile=JUDGMENT_SLASH_PROFILE;
  assert.ok(profile.length>.42&&profile.length<.5,'individual cuts remain compact but long enough to read as blade strokes');
- assert.ok(profile.maxWidth>.05&&profile.maxWidth<.06,'individual cuts have enough width to remain legible at mobile distance');
+ assert.ok(profile.maxWidth>.07&&profile.maxWidth<.08,'individual cuts are broad enough to remain distinct at mobile distance');
+ assert.ok(profile.endWidth>=.007&&profile.endWidth<.01,'tapered tips stay visible without turning the cut into a solid bar');
  const endWidth=Math.abs(swordJudgmentSlashPoint(0,1).y-swordJudgmentSlashPoint(0,0).y);
  const middleWidth=Math.abs(swordJudgmentSlashPoint(.5,1).y-swordJudgmentSlashPoint(.5,0).y);
  assert.ok(middleWidth>endWidth*4,'the ribbon tapers sharply at both ends');
