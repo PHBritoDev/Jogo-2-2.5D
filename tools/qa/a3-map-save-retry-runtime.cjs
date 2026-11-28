@@ -328,6 +328,9 @@ async function main() {
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2) + '\n');
     console.log('A3 map save runtime: ' + report.status + ' · events=' +
       (report.firstPage?.events?.length || 0) + ' · artifact=' + out);
+    // diagnóstico no próprio log do CI (o artefato nem sempre é acessível): motivo e erros coletados
+    if (report.status !== 'PASS') console.log('A3 map save diagnóstico: ' + JSON.stringify({ fatal: String(report.fatal || '').slice(0, 1200),
+      pageErrors: report.pageErrors.slice(0, 5), consoleErrors: report.consoleErrors.slice(0, 8), requestFailures: report.requestFailures.slice(0, 8) }));
   }
   if (fatal) process.exitCode = 1;
 })();
