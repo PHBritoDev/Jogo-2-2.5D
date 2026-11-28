@@ -1,0 +1,37 @@
+{
+ "renderer": "Chromium + SwiftShader (emulado)",
+ "fluxo": "testeDimensao=greed → fase I → kill → fase II → kill → rito → fase III",
+ "batidas_vistas": [
+  "fenda",
+  "sigilo",
+  "pontos",
+  "jaula",
+  "neon",
+  "manga",
+  "lasers",
+  "tunel",
+  "coroa",
+  "pilar",
+  "erupcao",
+  "feixe"
+ ],
+ "amostras": 140,
+ "erros": [],
+ "fim": {
+  "ms": 76748,
+  "r": {
+   "active": false,
+   "stats": null,
+   "cam": null,
+   "camPos": [
+    -5.29,
+    -1997.1,
+    -0.14
+   ],
+   "fov": 56,
+   "lock": -0.02
+  },
+  "act": null,
+  "phase": 3
+ }
+}

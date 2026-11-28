@@ -1,12 +1,12 @@
 /**
  * MOD 377 — RITO DO OLHO: transição II → III da Ganância no estilo do vídeo de referência do criador (olho.mp4, 23,9 s,
  * decomposto quadro a quadro em docs/combate/MOD377-OLHOS-E-COMBATE.md). Mesma ordem de batidas da referência:
- *   1 fenda    — um risco vermelho fino e incandescente se abre no escuro
+ *   1 fenda    — um risco vermelho fino e incandescente se abre no escuro (com o lampejo invertido de mangá da referência)
  *   2 sigilo   — o olho-sigilo (íris carmesim, pupila em fenda, espinhos negros) com halo vermelho
  *   3 pontos   — pontos de luz vermelha desenham um cubo em perspectiva em volta do olho
  *   4 jaula    — a jaula poliédrica branca (barras grossas com traço duplo "desenhado") se forma
- *   5 neon     — a jaula fica vermelha, barras de neon multicoloridas piscam (glitch cromático), fundo vermelho/azul
- *   6 mangá    — quadro invertido: jaula e olho em nanquim sobre branco, linhas de velocidade
+ *   5 mangá    — quadro invertido: jaula e olho em nanquim sobre branco, linhas de velocidade
+ *   6 neon     — a jaula fica vermelha, barras de neon multicoloridas piscam (glitch cromático), fundo vermelho/azul
  *   7 lasers   — jaula branca + raios vermelhos radiais e círculos finos
  *   8 túnel    — pentágonos vermelhos/brancos em espiral; a câmera atravessa o túnel até o olho
  *   9 coroa    — quadro de mangá: a coroa negra de espinhos nasce em volta do corpo caído
@@ -24,7 +24,7 @@ export const RITE = Object.freeze({ charge: 8.6, rise: 1.83, burst: 1.0, reveal:
 const T_RISE = RITE.charge, T_BURST = T_RISE + RITE.rise, T_REVEAL = T_BURST + RITE.burst, T_END = T_REVEAL + RITE.reveal;
 /** Batidas [nome, início, fim] em segundos desde o início da carga — espelham a ordem da referência. */
 export const RITE_BEATS = Object.freeze([
-  ['fenda', 0, .9], ['sigilo', .9, 2.3], ['pontos', 2.3, 3.3], ['jaula', 3.3, 4.3], ['neon', 4.3, 5.5], ['manga', 5.5, 5.95],
+  ['fenda', 0, .9], ['sigilo', .9, 2.3], ['pontos', 2.3, 3.3], ['jaula', 3.3, 4.3], ['manga', 4.3, 4.75], ['neon', 4.75, 5.95],
   ['lasers', 5.95, 6.9], ['tunel', 6.9, 8.1], ['coroa', 8.1, T_RISE], ['pilar', T_RISE, T_BURST], ['erupcao', T_BURST, T_REVEAL], ['feixe', T_REVEAL, T_END]
 ]);
 export const RITE_LENGTH = T_END;
@@ -41,7 +41,7 @@ void main(){vec2 p=vec2(vP.x*uAsp,vP.y);float r=length(p),a=atan(p.y,p.x);
  c=mix(c,vec3(0.),uBlack);al=max(al,uBlack);
  vec3 rg=mix(vec3(.42,.0,.03),vec3(.03,.04,.16),smoothstep(.25,1.5,abs(p.x)))*(1.-.35*smoothstep(.2,1.,vP.y));c=mix(c,rg,uRed);al=max(al,uRed);
  c=mix(c,vec3(1.),uWhite);al=max(al,uWhite);
- c=mix(c,vec3(0.),sl*uInk);
+ c=mix(c,vec3(.3),sl*uInk);
  c=mix(c,vec3(1.,.86,.9),sl*uLines);al=max(al,sl*uLines);
  float hz=0.;for(int i=0;i<4;i++){float fi=float(i);float y=-.42+.27*fi+.04*sin(uT*1.7+fi*2.);hz+=smoothstep(.007,.0,abs(vP.y-y-vP.x*.06*(fi-1.5)))*(.5+.5*h(fi+3.));}
  c+=vec3(1.,.08,.16)*hz*uHz;al=max(al,hz*uHz);
@@ -95,7 +95,7 @@ export function createEyeRite(T, scene, opts = {}) {
   const eyeG = new T.Group(); root.add(eyeG);
   const EU = { uT: { value: 0 }, uOpen: { value: 0 }, uK: { value: 0 }, uInk: { value: 0 }, uSpike: { value: 0 } };
   const eye = new T.Mesh(plane, sh(EYE_F, EU, { ...add, side: T.DoubleSide })); eye.scale.set(2.6, 1.3, 1); eye.renderOrder = 8; eyeG.add(eye);
-  const HU = { uK: { value: 0 }, uT: { value: 0 } }, halo = new T.Mesh(plane, sh(HALO_F, HU, ADD)); halo.scale.setScalar(7); halo.position.z = -.05; halo.renderOrder = 6; eyeG.add(halo);
+  const HU = { uK: { value: 0 }, uT: { value: 0 } }, halo = new T.Mesh(plane, sh(HALO_F, HU, ADD)); halo.scale.setScalar(4.2); halo.position.z = -.05; halo.renderOrder = 6; eyeG.add(halo);
   const RU = { uK: { value: 0 }, uT: { value: 0 } }, rays = new T.Mesh(plane, sh(RAYS_F, RU, ADD)); rays.scale.setScalar(15); rays.position.z = -.3; rays.renderOrder = 5; eyeG.add(rays);
   // pontos que desenham o cubo
   const cubePts = []; { const s = 1.3, C = []; for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) C.push([x * s, y * s, z * s]); for (const c of C) cubePts.push(c);
@@ -141,7 +141,7 @@ export function createEyeRite(T, scene, opts = {}) {
 
   let st = null; // { t, B (chão), E (olho), u (lado da câmera), s (lateral), shake, fired }
   const camOut = { from: new T.Vector3(), to: new T.Vector3(), fov: 45, beat: '', k: 0 };
-  function placeBars(k, lenK) { for (let i = 0; i < EDGES.length; i++) { const [a, b, outer] = EDGES[i], g = clamp(lenK * 1.6 - (i % 10) * .06 - outer * .25, 0, 1); _v.subVectors(b, a); const L = _v.length() * g; _q.setFromUnitVectors(UP, _u.copy(_v).normalize());
+  function placeBars(k, lenK) { for (let i = 0; i < EDGES.length; i++) { const [a, b, outer] = EDGES[i], g = clamp(lenK * 2.3 - (i % 10) * .06 - outer * .25, 0, 1); _v.subVectors(b, a); const L = _v.length() * g; _q.setFromUnitVectors(UP, _u.copy(_v).normalize());
       _w.copy(a).addScaledVector(_u, L / 2); const th = (outer ? .055 : .085) * k; _m.compose(_w, _q, _s.set(th, Math.max(1e-4, L), th)); bars.setMatrixAt(i, _m);
       const [ja, jb] = jit[i]; _v.subVectors(_w.copy(b).add(jb), _s.copy(a).add(ja)); const L2 = _v.length() * g; _q.setFromUnitVectors(UP, _u.copy(_v).normalize()); _w.copy(a).add(ja).addScaledVector(_u, L2 / 2); _m.compose(_w, _q, _s.set(th * .45, Math.max(1e-4, L2), th * .45)); sketch.setMatrixAt(i, _m); }
     bars.instanceMatrix.needsUpdate = sketch.instanceMatrix.needsUpdate = true; }
@@ -156,14 +156,14 @@ export function createEyeRite(T, scene, opts = {}) {
     let from, to = E.clone(), fov = 40; const Bh = (y) => B.clone().add(_s.set(0, y, 0));
     switch (b.name) {
       case 'fenda': from = P(E, 3.4 - .4 * k, 0, 0); fov = 38; break;
-      case 'sigilo': from = P(E, 2.9 - .5 * ease(k), .05 * k, .05); fov = 36; break;
-      case 'pontos': from = P(E, 3.7, .1 + .35 * k, .25); fov = 42; break;
+      case 'sigilo': from = P(E, 4.4 - .6 * ease(k), .05 * k, .05); fov = 36; break;
+      case 'pontos': from = P(E, 5.2, .1 + .35 * k, .25); fov = 42; break;
       case 'jaula': from = P(E, 4.9 - .3 * k, .45 - .6 * k, .5 - .4 * k); fov = 46; break;
       case 'neon': from = P(E, 5.1, -.15 - .3 * k, -.55); fov = 48; break;
       case 'manga': from = P(E, 4.5, .6, .25); fov = 44; break;
       case 'lasers': from = P(E, 3.6 - .4 * k, -.3 + .2 * k, 0); fov = 52; break;
-      case 'tunel': from = P(E, 6.6 - 5 * ease(k), .05 * Math.sin(k * 6), 0); fov = 50 + 10 * k; break;
-      case 'coroa': from = P(B, 6.6, .15, 2.1); to = Bh(1.0); fov = 40; break;
+      case 'tunel': from = P(E, 8.2 - 6.4 * ease(k), .05 * Math.sin(k * 6), .15 * (1 - k)); fov = 46 + 12 * k; break;
+      case 'coroa': from = P(B, 8.6, .15, 2.4); to = Bh(1.25); fov = 40; break;
       case 'pilar': from = P(B, 7.8, .3, .7); to = Bh(2.4 + 2.2 * ease(k)); fov = 50; break;
       case 'erupcao': from = P(B, 11 + 2 * out3(k), .15, 1.6); to = Bh(2.4); fov = 54; break;
       default: from = P(B, 7.6 - k, .05, 1.6); to = Bh(2.6); fov = 48;
@@ -196,19 +196,20 @@ export function createEyeRite(T, scene, opts = {}) {
       // olho
       eyeG.position.copy(st.E); eyeG.quaternion.copy(camera ? camera.quaternion : eyeG.quaternion); EU.uT.value = HU.uT.value = RU.uT.value = time;
       EU.uInk.value = 0; RU.uK.value = 0; let eyeOn = b.i <= 7;
-      if (n === 'fenda') { VU.uBlack.value = .93 * ease(k / .25); EU.uOpen.value = 0; EU.uK.value = ease(k / .35); EU.uSpike.value = 0; HU.uK.value = .35 * ease(k / .5); eye.scale.set(2.6 * (.4 + .6 * out3(k / .6)), 1.3, 1); }
+      if (n === 'fenda') { const inv = k > .62 && k < .8 ? 1 : 0; VU.uBlack.value = .93 * ease(k / .25) * (1 - inv); VU.uWhite.value = inv; VU.uInk.value = inv; EU.uInk.value = inv; EU.uOpen.value = 0; EU.uK.value = ease(k / .35); EU.uSpike.value = 0; HU.uK.value = .35 * ease(k / .5) * (1 - inv); eye.scale.set(2.6 * (.4 + .6 * out3(k / .6)), 1.3, 1); }
       else { eye.scale.set(2.6, 1.3, 1); EU.uK.value = 1; }
       if (n === 'sigilo') { VU.uBlack.value = .93; EU.uOpen.value = out3(k / .45); EU.uSpike.value = ease((k - .3) / .5); HU.uK.value = .55 + .25 * ease(k); }
       if (n === 'pontos') { VU.uBlack.value = .93 - .2 * k; EU.uOpen.value = 1; EU.uSpike.value = 1; HU.uK.value = .8; cubeG.visible = true; }
       if (n === 'jaula') { VU.uBlack.value = .7; VU.uRed.value = .25 * k; EU.uOpen.value = 1; EU.uSpike.value = 1; HU.uK.value = .7; cageG.visible = true; cageMat.color.setRGB(1, 1, 1); sketchMat.color.setRGB(1, .9, .92); placeBars(1, k); placeNeon(0, time); }
       if (n === 'neon') { VU.uRed.value = .92; EU.uOpen.value = 1; EU.uSpike.value = 1; HU.uK.value = .95; RU.uK.value = .25; cageG.visible = true; cageMat.color.setRGB(.95, .03, .08); sketchMat.color.setRGB(.25, 0, .02); placeBars(1.25, 1); placeNeon(1, time); }
-      if (n === 'manga') { VU.uWhite.value = 1; VU.uInk.value = 1; EU.uOpen.value = 1; EU.uSpike.value = 1; EU.uInk.value = 1; HU.uK.value = 0; cageG.visible = true; cageMat.color.setRGB(.02, .02, .02); sketchMat.color.setRGB(.15, .15, .15); placeBars(1.35, 1); placeNeon(0, time); }
-      if (n === 'lasers') { VU.uBlack.value = .9; VU.uRed.value = .35; EU.uOpen.value = 1; EU.uSpike.value = 1; HU.uK.value = 1; RU.uK.value = .6 + .5 * Math.sin(k * Math.PI); cageG.visible = true; cageMat.color.setRGB(1, .96, .97); sketchMat.color.setRGB(1, .2, .3); placeBars(1.2, 1); placeNeon(0, time); }
-      if (n === 'tunel') { VU.uBlack.value = .88; VU.uRed.value = .2; EU.uOpen.value = 1; EU.uSpike.value = 1; HU.uK.value = .9; tunnel.visible = true; const dir = st.u; tunnel.position.copy(st.E); tunnel.quaternion.setFromUnitVectors(_v.set(0, 0, 1), dir);
-        for (let i = 0; i < RINGS; i++) { const r = rings[i], z = ((i / RINGS + k * .55) % 1) * 6.4, sc = .7 + z * .42; r.position.set(0, 0, z); r.scale.setScalar(sc); r.rotation.z = time * (i % 2 ? 1.6 : -1.1) + i * .7 + z * .35; r.material.opacity = clamp(z / .6, 0, 1); } }
+      if (n === 'manga') { VU.uWhite.value = 1; VU.uInk.value = 1; EU.uOpen.value = 1; EU.uSpike.value = 1; EU.uInk.value = 1; HU.uK.value = 0; cageG.visible = true; cageMat.color.setRGB(.02, .02, .02); sketchMat.color.setRGB(.15, .15, .15); placeBars(1.15, 1); placeNeon(0, time); cageG.scale.setScalar(.78); }
+      if (n === 'lasers') { VU.uBlack.value = .9; VU.uRed.value = .35; EU.uOpen.value = 1; EU.uSpike.value = 1; HU.uK.value = 1; RU.uK.value = .9 + .6 * Math.sin(k * Math.PI); cageG.visible = true; cageMat.color.setRGB(1, .96, .97); sketchMat.color.setRGB(1, .2, .3); placeBars(1.2, 1); placeNeon(0, time); }
+      if (n === 'tunel') { const fl = k > .38 && k < .46 ? 1 : 0; VU.uBlack.value = .88 * (1 - fl); VU.uRed.value = .2; VU.uWhite.value = .7 * fl; EU.uOpen.value = 1; EU.uSpike.value = 1; HU.uK.value = .9; tunnel.visible = true; const dir = st.u; tunnel.position.copy(st.E); tunnel.quaternion.setFromUnitVectors(_v.set(0, 0, 1), dir);
+        for (let i = 0; i < RINGS; i++) { const r = rings[i], z = ((i / RINGS + k * .55) % 1) * 6.4, sc = .3 + z * .17; r.position.set(0, 0, z); r.scale.setScalar(sc); r.rotation.z = time * (i % 2 ? 1.6 : -1.1) + i * .7 + z * .35; r.material.opacity = clamp(z / .6, 0, 1); } }
       eyeG.visible = eyeOn;
       if (cubeG.visible) { cubeG.position.copy(st.E); cubeG.rotation.set(.45 + time * .25, time * .5 + .6, .15); for (let i = 0; i < cubePts.length; i++) { const on = clamp(k * 1.35 * cubePts.length - i, 0, 1), dr = 1 + .08 * Math.sin(time * 3 + i);
           _m.compose(_v.fromArray(cubePts[i]).multiplyScalar(dr), _q.identity(), _s.setScalar(Math.max(1e-4, on))); dots.setMatrixAt(i, _m); dotGlow.setMatrixAt(i, _m); } dots.instanceMatrix.needsUpdate = dotGlow.instanceMatrix.needsUpdate = true; }
+      if (n !== 'manga') cageG.scale.setScalar(1);
       if (cageG.visible) { cageG.position.copy(st.E); cageG.rotation.set(.35 + time * .32, time * .45, .2 + time * .12); }
       // coroa
       if (n === 'coroa') { VU.uWhite.value = 1; VU.uInk.value = 1; crownG.visible = true; crownG.position.copy(st.B); for (let i = 0; i < SP; i++) { const c = crownSpec[i], g = out3((k - c.d) / .5);

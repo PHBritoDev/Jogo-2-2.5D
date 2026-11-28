@@ -45,7 +45,7 @@ test('integração: abertura e Ganância in-game usam os soquetes (sem o vórtic
 });
 
 test('Rito do Olho: as 12 batidas da referência, em ordem, contíguas e ligadas aos estágios do diretor', () => {
-  assert.deepEqual(RITE_BEATS.map(b => b[0]), ['fenda', 'sigilo', 'pontos', 'jaula', 'neon', 'manga', 'lasers', 'tunel', 'coroa', 'pilar', 'erupcao', 'feixe']);
+  assert.deepEqual(RITE_BEATS.map(b => b[0]), ['fenda', 'sigilo', 'pontos', 'jaula', 'manga', 'neon', 'lasers', 'tunel', 'coroa', 'pilar', 'erupcao', 'feixe']);
   for (let i = 1; i < RITE_BEATS.length; i++) assert.equal(RITE_BEATS[i][1], RITE_BEATS[i - 1][2], 'contíguas');
   assert.equal(RITE_BEATS[0][1], 0); assert.ok(Math.abs(RITE_LENGTH - (RITE.charge + RITE.rise + RITE.burst + RITE.reveal)) < 1e-9);
   assert.equal(riteBeat(RITE_STAGE_AT.rise + .01).name, 'pilar'); assert.equal(riteBeat(RITE_STAGE_AT.burst + .01).name, 'erupcao'); assert.equal(riteBeat(RITE_STAGE_AT.reveal + .01).name, 'feixe');
@@ -68,4 +68,10 @@ test('Rito do Olho roda sem GPU: estado por batida, câmera autoral, corpo ocult
   assert.equal(seen.size, 12, [...seen].join()); assert.ok(hid > 0 && shown > 0); assert.equal(r.active, false, 'termina sozinho'); assert.equal(r.cam, null);
   r.start({ x: 0, y: 0, z: 0 }, null); r.stage('burst'); assert.equal(riteBeat(r.t).name, 'erupcao'); r.stage('rise'); assert.equal(riteBeat(r.t).name, 'erupcao', 'nunca volta no tempo'); r.stage('done'); assert.equal(r.active, false);
   r.dispose(); assert.equal(scene.children.length, 0);
+});
+
+test('fidelidade registrada do rito contra olho.mp4: média ≥ 0,80, nenhuma batida < 0,70, 12/12 batidas; rito visto in-game', () => {
+  const f = JSON.parse(rd('docs/combate/evidencias/377-rito-olho-fidelidade.json'));
+  assert.equal(f.batidas.length, 12); assert.ok(f.media_img >= .8, 'média ' + f.media_img); assert.ok(f.min_img >= .7, 'mínimo ' + f.min_img); assert.equal(f.checklist_batidas, '12/12');
+  const g = JSON.parse(rd('docs/combate/evidencias/377-rito-olho-in-game.json')); assert.equal(g.batidas_vistas.length, 12); assert.deepEqual(g.erros, []); assert.equal(g.fim.phase, 3);
 });
