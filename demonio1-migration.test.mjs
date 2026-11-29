@@ -7,7 +7,7 @@ function glb(file) { const b = fs.readFileSync(new URL('./' + file, import.meta.
 const src = fs.readFileSync(new URL('./mundo-3d-prototype.js', import.meta.url), 'utf8');
 
 test('Demonio1 — modelo único do Enemy1, sem Enemy1.glb/Enemy1-lod.glb no jogo nem no disco', () => {
-  assert.ok(src.includes("const ENEMY1_MODEL_URL='./Demonio1.glb?v=mod379-modelos';") && src.includes('new GLTFLoader().load(ENEMY1_MODEL_URL,'));
+  assert.ok(src.includes("const ENEMY1_MODEL_URL='./Demonio1.glb?v=mod290-demonio1';") && src.includes('new GLTFLoader().load(ENEMY1_MODEL_URL,'));
   for (const f of fs.readdirSync(new URL('./', import.meta.url)).filter(n => /\.(js|mjs|html)$/.test(n) && n !== 'demonio1-migration.test.mjs'))
     assert.ok(!/\.\/Enemy1(-lod)?\.glb/.test(fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8')), f + ' não carrega o modelo antigo');
   assert.ok(!fs.existsSync(new URL('./Enemy1.glb', import.meta.url)) && !fs.existsSync(new URL('./Enemy1-lod.glb', import.meta.url)), 'GLBs antigos removidos');

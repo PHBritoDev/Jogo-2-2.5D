@@ -28,7 +28,7 @@ Nenhum dos nove tem morph targets nem ossos de olho/pálpebra/mandíbula: **pisc
 Causa do facetado: as malhas de IA chegam cortadas pelas costuras de UV (~2 vértices por triângulo) e ~50 % dos cantos usam a normal da própria face.
 
 ## O que a Mod 379 mudou
-- Normais suavizadas a 35° (média ponderada por área entre vértices na mesma posição) em 9 modelos; cantos chapados caem de ~50 % para ~23 % (só quinas reais). 60° deixava as penas "borradas"; 35° foi escolhido por render comparativo.
+- Normais suavizadas a 35° (média ponderada por área entre vértices na mesma posição) em 6 modelos (Bispos 1–4, Ganância I/II). Demonio1/Enemy3/Enemy4 ficaram de fora: estão fixados por hash no guarda `glb-lossless-2026-11-12/audit.json`; alterá-los exige decisão explícita sobre esse guarda; cantos chapados caem de ~50 % para ~23 % (só quinas reais). 60° deixava as penas "borradas"; 35° foi escolhido por render comparativo.
 - `NewGanancia2.glb`: 2.814 vértices de asa perderam a influência de dedos/cabeça/chifres (peso renormalizado). Medição no Blender com o mesmo reparentamento do runtime (`gkPrepareB`): girar só a mão esquerda arrastava **1.071 vértices de asa até 26,8 cm**; girar a cabeça, 287 vértices até 10 cm → depois: **0 vértices**. Espessura local das penas reduzida de ~3 cm para ~2,3 cm, raiz presa às costas.
 - `?v=` dos GLBs trocado para `mod379-modelos`; teste `tests/modelos-personagens-mod379.test.mjs`.
 - Validador Khronos: mesmos avisos/erros dos arquivos originais (alinhamento de accessors de animação pré-existente), nenhum novo.

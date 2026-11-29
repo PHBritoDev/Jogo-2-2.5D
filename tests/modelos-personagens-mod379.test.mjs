@@ -43,7 +43,7 @@ test('asas da Ganância II não seguem dedos, cabeça nem chifres', () => {
   assert.equal(ruins, 0, `${ruins} vértices de asa ainda presos a dedo/cabeça/chifre`);
 });
 
-for (const f of ['VHAZRAEL.glb', 'NewBispo2_Otimizado.glb', 'NewBispo3.glb', 'NewBispo4.glb', 'NewGanancia1.glb', 'NewGanancia2.glb', 'Demonio1.glb', 'Enemy3.glb', 'Enemy4.glb']) {
+for (const f of ['VHAZRAEL.glb', 'NewBispo2_Otimizado.glb', 'NewBispo3.glb', 'NewBispo4.glb', 'NewGanancia1.glb', 'NewGanancia2.glb']) {
   test(`${f}: normais suaves (sem visual facetado)`, () => {
     const { j, acc } = glb(f);
     const p = j.meshes[0].primitives[0], P = acc(p.attributes.POSITION), N = acc(p.attributes.NORMAL), I = acc(p.indices);

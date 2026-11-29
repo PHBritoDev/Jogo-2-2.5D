@@ -1150,7 +1150,7 @@ function setEnemyHitFlash(active){
  }
 }
 /* MOD 289 — o Enemy1 usa Demonio1.glb (16 clipes reais conferidos por introspecção do GLB). Papéis abaixo; sem fallback para o modelo antigo. */
-const ENEMY1_MODEL_URL='./Demonio1.glb?v=mod379-modelos';
+const ENEMY1_MODEL_URL='./Demonio1.glb?v=mod290-demonio1';
 /* a respiração do Demonio1 dura ~5 s (o idle antigo tinha 2,5 s e rodava a .38); hit de 2,5 s acelerado para a reação curta do combate atual */
 const ENEMY1_TIME_SCALES={idle:.85,run:1.08,hit:1.6,dash:1.25,jump:1.15,block:1,cast:1.1,attack:1,attack2:1.15};
 const DEMONIO1_CLIP_TABLE={'_01a1b3e4_6f0c_705b_82f5_e9447d85cbef':'idle','_01a1b3e6_e46e_7367_9007_2e104dc2e6b7':'hit','Walking':'walk','Running':'run','Left_Hook_from_Guard':'attack','Roundhouse_Kick':'attack2','mage_soell_cast_8':'cast','Alert':'block','Roll_Dodge':'dash','Run_Jump_and_Roll':'jump','Dead':'death','Arise':'arise','Knock_Down':'knockdown','Sweep_Kick':'sweep','Sweeping_Kick':'sweep2','Weapon_Combo_2':'combo'};
@@ -4488,8 +4488,8 @@ const RIG_DEFS={
  bishop2:{file:'./Bispo2-lod.glb?v=mod196',height:1.45,roles:{idle:'Swim Idle',walk:'Walk',attack:'Sword Heavy Combo',cast:'Culturalibre Wizard With Sceptre 2',hit:'Hit Shoulder Right',death:'Hit Knockback'},inPlace:['attack','death']},
  bishop3:{file:'./Bispo3-lod.glb?v=mod196',height:1.5,roles:{idle:'Swim Idle',walk:'Walk Backward',attack:'Sword Light Combo',cast:'Sword Regular Combo',hit:'Lift Air Hit Left',death:'Lift Air Fall Root Motion'},inPlace:['attack','cast','death','walk'],timeScales:{walk:-1}},
  bishop4:{file:'./Bispo4-lod.glb?v=mod196',height:1.5,roles:{idle:'Idle Torch',walk:'Walk',attack:'Sword Aerial Combo',cast:'Sword Light Combo',hit:'Hit Chest',death:'Lift Air Fall Root Motion'},inPlace:['attack','cast','death']},
- enemy3:{file:'./Enemy3.glb?v=mod379-modelos',height:1.08,roles:{idle:'_01a15ab5_eeba_71ae_a438_b85a938940fc',walk:'Walking',run:'Running',attack:'Attack',cast:'Skill_03',dash:'_01a15ab0_deed_76a9_818c_47f5fc81ba40',death:'Dead'},inPlace:['attack','dash','death']},
- enemy4:{file:'./Enemy4.glb?v=mod379-modelos',height:1.12,roles:{idle:'_01a15ace_9e83_7761_a901_661f649d465a',walk:'Walking',run:'Running',attack:'Triple_Combo_Attack',cast:'Skill_03',dash:'_01a15ad2_c637_77d6_b5f4_1b96b9e71d4b',death:'Dead'},inPlace:['attack','dash','death']}
+ enemy3:{file:'./Enemy3.glb?v=mod196',height:1.08,roles:{idle:'_01a15ab5_eeba_71ae_a438_b85a938940fc',walk:'Walking',run:'Running',attack:'Attack',cast:'Skill_03',dash:'_01a15ab0_deed_76a9_818c_47f5fc81ba40',death:'Dead'},inPlace:['attack','dash','death']},
+ enemy4:{file:'./Enemy4.glb?v=mod196',height:1.12,roles:{idle:'_01a15ace_9e83_7761_a901_661f649d465a',walk:'Walking',run:'Running',attack:'Triple_Combo_Attack',cast:'Skill_03',dash:'_01a15ad2_c637_77d6_b5f4_1b96b9e71d4b',death:'Dead'},inPlace:['attack','dash','death']}
 };
 const rigs={},rigLoads={};let enemy1Rig=null,activeRig='enemy1';
 /** MOD 210 — pista discreta de quem é a pessoa misteriosa (documento mestre): mechas vermelhas escapam do capuz.
