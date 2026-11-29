@@ -430,3 +430,25 @@ test('two-shot aceita mira baixa para manter os atores acima do painel cinematog
   assert.equal(framing.target.y, 0.3);
   assert.equal(framing.complete, true);
 });
+
+
+test('two-shot prefere a solução completa mais compacta, mesmo quando exige elevar a câmera', () => {
+  const a = { x: 0, y: 0, z: 0 }, b = { x: 0, y: 0, z: 2 };
+  const framing = chooseStoryTwoShotFrame({
+    a, b, preferredSide: -1, distance: 4.8, targetHeight: 0.3,
+    cameraHeights: [3.5, 4.5],
+    alongOffsets: [0.6, -4.8],
+    blockedAt: () => false,
+    // O toldo bloqueia a solução baixa e próxima; a câmera mais alta libera
+    // os dois atores sem o grande deslocamento longitudinal do fallback.
+    visibleAt: camera => camera.y >= 4.5 || camera.z < 0
+  });
+
+  assert.equal(framing.complete, true);
+  assert.equal(framing.cameraHeight, 4.5);
+  assert.equal(framing.alongOffset, 0.6);
+  assert.deepEqual(framing.visibleActors, [true, true]);
+  assert.equal(framing.attempts.some(a => a.cameraHeight === 3.5 && a.alongOffset === -4.8 && a.complete), true);
+  assert.ok(framing.cameraDistance < Math.hypot(4.8, 5.3, 3.2),
+    'a câmera deve ficar mais próxima que o enquadramento baixo e longitudinalmente deslocado');
+});
