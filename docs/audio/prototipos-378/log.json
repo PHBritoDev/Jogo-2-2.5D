@@ -1,0 +1,260 @@
+[
+ {
+  "id": "proto_mus_ganancia",
+  "objetivo": "Protótipo musical da dimensão da Ganância (não existe faixa hoje): 4 seções de compassos inteiros a 120 BPM para troca horizontal por intensidade.",
+  "hipotese": "Com o plano em chunks de 8/16 compassos (2 s/compasso), as fronteiras caem exatamente em 16/48/80 s, permitindo resequenciar no compasso; ostinato desde o 1º compasso evita intro vazia; graves contidos para celular.",
+  "endpoint": "/v1/music?output_format=mp3_44100_128",
+  "modelo": "music_v2_5",
+  "corpo": {
+   "model_id": "music_v2_5",
+   "composition_plan": {
+    "chunks": [
+     {
+      "text": "[Entrada]",
+      "duration_ms": 16000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "original instrumental dark fantasy boss battle music",
+       "120 BPM, strict tempo, 4/4",
+       "D minor with a raised fourth, hungry and menacing",
+       "hammered santur ostinato in eighth notes from the very first bar",
+       "low frame drums and muted taiko pulse",
+       "a short haunting four-note motif on a breathy wooden reed flute",
+       "glass harmonica and small gold bells glitter",
+       "tight controlled low end, warm mix, no sub boom"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble"
+      ]
+     },
+     {
+      "text": "[Duelo]",
+      "duration_ms": 32000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "same tempo 120 BPM and key",
+       "taiko and frame drums enter in a driving pattern",
+       "cello and contrabass spiccato pulse",
+       "the reed flute motif answered by bowed strings",
+       "tense, dangerous, nostalgic"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "tempo change",
+       "silence"
+      ]
+     },
+     {
+      "text": "[Escalada]",
+      "duration_ms": 32000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "same tempo 120 BPM, energy rises through arrangement not speed",
+       "violins in sixteenth-note ostinato",
+       "tom fills every four bars",
+       "harmony climbs step by step",
+       "low brass swells, gold bells and santur doubling the motif"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "tempo change",
+       "silence"
+      ]
+     },
+     {
+      "text": "[Climax]",
+      "duration_ms": 32000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "same tempo 120 BPM, full ensemble climax",
+       "the motif in octaves on horns, strings and reed flute, heroic and tragic",
+       "massive but clean taiko, controlled low end",
+       "final two bars thin back down to drums and santur ostinato so the music can loop to the duel section"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "ending fade out",
+       "silence",
+       "tempo change"
+      ]
+     }
+    ]
+   }
+  },
+  "estimativa": "desconhecido para music_v2_5: medir pelo saldo (referência antiga v1: 12,5 créditos/s → ~1.400 para 112 s)",
+  "saldo_antes": 7583,
+  "saldo_depois": 7583,
+  "character_cost": null,
+  "song_id": "maqhUh1nSr8UOc2R1SXe",
+  "request_id": null,
+  "arquivo": "docs/audio/prototipos-378/proto_mus_ganancia.mp3",
+  "bytes": 1792670,
+  "sha256": "4488cdd897195b6124cc6234fea8ae5fb497c7e8b204a06509439f069ee396db",
+  "segundos_api": 10.9,
+  "em": "2026-11-29T01:04:10Z",
+  "custo_real": 1400,
+  "custo_fonte": "saldo /v1/user/subscription (7583→8983; atualização atrasada, lida antes do 1º SFX)"
+ },
+ {
+  "id": "proto_prota_corte",
+  "objetivo": "Corte leve do protagonista (espada fina, identidade misteriosa)",
+  "hipotese": "Lâmina fina e rápida com cauda escura curta distingue o herói dos chefes e de um impacto",
+  "endpoint": "/v1/sound-generation?output_format=mp3_44100_128",
+  "modelo": "eleven_text_to_sound_v3",
+  "corpo": {
+   "text": "Single fast slash of a slender steel sword cutting through the air, close and dry, a thin bright edge whistle followed by a faint dark shadowy shimmer tail, one-shot game sound effect, no impact, no hit, no voice",
+   "model_id": "eleven_text_to_sound_v3",
+   "prompt_influence": 0.45
+  },
+  "estimativa": "duração automática; tarifa v3 a medir no cabeçalho character-cost",
+  "saldo_antes": 8983,
+  "saldo_depois": 8983,
+  "character_cost": "50",
+  "song_id": null,
+  "request_id": null,
+  "arquivo": "docs/audio/prototipos-378/proto_prota_corte.mp3",
+  "bytes": 33061,
+  "sha256": "35073089d0e6491f08e9c9e774c4f3afeda3f0c5a86c36824823c78d1d419f05",
+  "segundos_api": 3.0,
+  "em": "2026-11-29T01:05:16Z",
+  "custo_real": 50,
+  "custo_fonte": "cabeçalho character-cost"
+ },
+ {
+  "id": "proto_vorgazhek_corte_pesado",
+  "objetivo": "Corte pesado de VORGAZHEK (machado de duas lâminas com haste)",
+  "hipotese": "Massa grande: ar deslocado grave e lento + rangido de ferro; sem impacto",
+  "endpoint": "/v1/sound-generation?output_format=mp3_44100_128",
+  "modelo": "eleven_text_to_sound_v3",
+  "corpo": {
+   "text": "One heavy double-bladed iron battle axe swung in a wide slow arc, deep thick air displacement, the long wooden haft creaking and iron rings rattling, menacing weight, one-shot game sound effect, no impact, no voice",
+   "model_id": "eleven_text_to_sound_v3",
+   "prompt_influence": 0.45
+  },
+  "estimativa": "duração automática; tarifa v3 a medir no cabeçalho character-cost",
+  "saldo_antes": 8983,
+  "saldo_depois": 8983,
+  "character_cost": "50",
+  "song_id": null,
+  "request_id": null,
+  "arquivo": "docs/audio/prototipos-378/proto_vorgazhek_corte_pesado.mp3",
+  "bytes": 65244,
+  "sha256": "5baaa244635227500cbcc488fcee56bc50d85ae5e426d563e107d63e4c311bfa",
+  "segundos_api": 2.9,
+  "em": "2026-11-29T01:05:27Z",
+  "custo_real": 50,
+  "custo_fonte": "cabeçalho character-cost"
+ },
+ {
+  "id": "proto_veraxion_corte_duplo",
+  "objetivo": "Corte de VÉRAXION (duas espadas)",
+  "hipotese": "Duas lâminas em sucessão rápida = assinatura dupla inconfundível",
+  "endpoint": "/v1/sound-generation?output_format=mp3_44100_128",
+  "modelo": "eleven_text_to_sound_v3",
+  "corpo": {
+   "text": "Two elegant curved swords slashing the air one right after the other, a quick double whoosh with a crisp high metallic ring between them, aristocratic and precise, one-shot game sound effect, no impact, no voice",
+   "model_id": "eleven_text_to_sound_v3",
+   "prompt_influence": 0.45
+  },
+  "estimativa": "duração automática; tarifa v3 a medir no cabeçalho character-cost",
+  "saldo_antes": 8983,
+  "saldo_depois": 8983,
+  "character_cost": "50",
+  "song_id": null,
+  "request_id": null,
+  "arquivo": "docs/audio/prototipos-378/proto_veraxion_corte_duplo.mp3",
+  "bytes": 48944,
+  "sha256": "9094d5704acfb0ffbb8bd67fe80ce6db6427c71727dc837aa54d6f848f9c2590",
+  "segundos_api": 3.9,
+  "em": "2026-11-29T01:05:32Z",
+  "custo_real": 50,
+  "custo_fonte": "cabeçalho character-cost"
+ },
+ {
+  "id": "proto_ganancia_impacto",
+  "objetivo": "Contato da foice da Ganância",
+  "hipotese": "Mordida metálica curta + brilho de moedas de ouro = assinatura da Ganância; diferente do corte",
+  "endpoint": "/v1/sound-generation?output_format=mp3_44100_128",
+  "modelo": "eleven_text_to_sound_v3",
+  "corpo": {
+   "text": "A curved crimson scythe blade biting hard into a steel shield, short sharp metallic crunch, then a brief shimmer of scattering gold coins, dark and greedy, one-shot game sound effect, no voice",
+   "model_id": "eleven_text_to_sound_v3",
+   "prompt_influence": 0.45
+  },
+  "estimativa": "duração automática; tarifa v3 a medir no cabeçalho character-cost",
+  "saldo_antes": 8983,
+  "saldo_depois": 8983,
+  "character_cost": "50",
+  "song_id": null,
+  "request_id": null,
+  "arquivo": "docs/audio/prototipos-378/proto_ganancia_impacto.mp3",
+  "bytes": 48944,
+  "sha256": "89229ec907f67a330eb065f52c417f322aa78ab260b4a5519450d64da03e83be",
+  "segundos_api": 3.1,
+  "em": "2026-11-29T01:05:37Z",
+  "custo_real": 50,
+  "custo_fonte": "cabeçalho character-cost"
+ },
+ {
+  "id": "proto_prota_dash",
+  "objetivo": "Dash do protagonista (sombra)",
+  "hipotese": "Tecido + rasgo de ar suave + fumaça, curto; não é teleporte nem explosão",
+  "endpoint": "/v1/sound-generation?output_format=mp3_44100_128",
+  "modelo": "eleven_text_to_sound_v3",
+  "corpo": {
+   "text": "A short elegant shadow dash: a cloak snapping, a quick soft tear of air and a puff of dark smoke passing by, light and fast, one-shot game sound effect, no impact, no explosion, no voice",
+   "model_id": "eleven_text_to_sound_v3",
+   "prompt_influence": 0.45
+  },
+  "estimativa": "duração automática; tarifa v3 a medir no cabeçalho character-cost",
+  "saldo_antes": 8983,
+  "saldo_depois": 9233,
+  "character_cost": "50",
+  "song_id": null,
+  "request_id": null,
+  "arquivo": "docs/audio/prototipos-378/proto_prota_dash.mp3",
+  "bytes": 33061,
+  "sha256": "339a45f9a67e25f2be34a3225429fd36505154b647a671e6211d6a4fd353e51b",
+  "segundos_api": 3.2,
+  "em": "2026-11-29T01:05:41Z",
+  "custo_real": 50,
+  "custo_fonte": "cabeçalho character-cost"
+ },
+ {
+  "id": "proto_zarkhael_dash",
+  "objetivo": "Dash de ZAR'KHAEL (foice, floresta de cogumelos com olhos)",
+  "hipotese": "Deslize orgânico: folhas/esporos + arrasto de foice; identidade diferente do herói",
+  "endpoint": "/v1/sound-generation?output_format=mp3_44100_128",
+  "modelo": "eleven_text_to_sound_v3",
+  "corpo": {
+   "text": "A fast low gliding dash of a cloaked figure dragging a large scythe, rustling dry spores and leaves, a hollow wooden rattle, eerie forest feeling, short one-shot game sound effect, no impact, no voice",
+   "model_id": "eleven_text_to_sound_v3",
+   "prompt_influence": 0.45
+  },
+  "estimativa": "duração automática; tarifa v3 a medir no cabeçalho character-cost",
+  "saldo_antes": 9233,
+  "saldo_depois": 9233,
+  "character_cost": "50",
+  "song_id": null,
+  "request_id": null,
+  "arquivo": "docs/audio/prototipos-378/proto_zarkhael_dash.mp3",
+  "bytes": 48944,
+  "sha256": "02ec5b6551f4c9e5a11694056336b5ac984b42e7d5e47506ad1c2ff747bea415",
+  "segundos_api": 4.2,
+  "em": "2026-11-29T01:05:46Z",
+  "custo_real": 50,
+  "custo_fonte": "cabeçalho character-cost"
+ }
+]

@@ -297,6 +297,7 @@ export class Enemy1Squad {
   begin(a, act) {
     if (a.act && a.act.type === 'block') a.guard = false;
     a.act = { t: 0, ...act }; a.guard = !!act.guard; a.anim = { role: act.anim || 'idle', once: true, speed: act.animSpeed || 1, from: act.animFrom || 0, rev: a.anim.rev + 1 };
+    if (act.type === 'dodge' && act.anim === 'dash' && a.T.boss) this.event('dashStart', { actor: a }); // Mod 378: todo dash de chefe tem evento real (vários caminhos de dash eram mudos)
     if (act.token === 'melee' || act.token === 'spell') this.lastAttackAt = this.time;
   }
   startMelee(a, t, forcedMove) {

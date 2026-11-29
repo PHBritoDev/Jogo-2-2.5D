@@ -1,0 +1,550 @@
+[
+ {
+  "id": "mus_vhazrael",
+  "objetivo": "Trilha de batalha definitiva da dimensão de VHAZRAEL (128 BPM, 4 seções em compassos inteiros para resequenciamento horizontal por intensidade)",
+  "hipotese": "identidade própria por paleta/lore; entrada curta já com pulso; escalada por arranjo (não por andamento); fim do clímax volta à textura do duelo",
+  "endpoint": "/v1/music?output_format=mp3_44100_128",
+  "modelo": "music_v2_5",
+  "corpo": {
+   "model_id": "music_v2_5",
+   "composition_plan": {
+    "chunks": [
+     {
+      "text": "[Entrada]",
+      "duration_ms": 15000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "original instrumental dark fantasy boss battle music",
+       "128 BPM, strict tempo, 4/4",
+       "E phrygian, noble and cursed",
+       "fallen paladin in a golden throne hall",
+       "martial snare and deep war drums",
+       "tarnished heraldic horns and trombones",
+       "tolling cathedral tubular bells",
+       "low cello and contrabass ostinato",
+       "harp glissandi like gold dust",
+       "the main motif stated at once by a solemn solo horn",
+       "pulse established from the very first bar",
+       "tight controlled low end, warm clear mix, no sub boom"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change"
+      ]
+     },
+     {
+      "text": "[Duelo]",
+      "duration_ms": 30000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "same tempo 128 BPM and key",
+       "percussion enters in a driving pattern",
+       "low strings pulse in eighth notes",
+       "the motif on a solemn solo horn answered by bowed strings",
+       "tense, dangerous, nostalgic"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change"
+      ]
+     },
+     {
+      "text": "[Escalada]",
+      "duration_ms": 30000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "same tempo 128 BPM, energy rises through arrangement not speed",
+       "sixteenth-note string ostinato",
+       "drum fills every four bars",
+       "harmony climbs step by step",
+       "brass swells under the motif"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change"
+      ]
+     },
+     {
+      "text": "[Climax]",
+      "duration_ms": 30000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "same tempo 128 BPM, full ensemble climax",
+       "the motif in octaves, heroic and tragic",
+       "massive but clean drums, controlled low end",
+       "final two bars thin back down to the duel texture so the music can loop"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change",
+       "ending fade out"
+      ]
+     }
+    ]
+   }
+  },
+  "estimativa": "~12,5 créditos/s medido no protótipo → ~1312",
+  "saldo_antes": 9283,
+  "saldo_depois": 9283,
+  "custo_saldo": 0,
+  "character_cost": null,
+  "song_id": "v56LyiwWy6kGPfqFI31a",
+  "request_id": null,
+  "arquivo": "docs/audio/producao-378/bruto/mus_vhazrael.mp3",
+  "bytes": 1680657,
+  "sha256": "92e048550457a3f4091e3df048be170c228b2c6812da300cf5854fdbf90ee7c5",
+  "segundos_api": 10.1,
+  "em": "2026-11-29T02:12:32Z"
+ },
+ {
+  "id": "mus_vorgazhek",
+  "objetivo": "Trilha de batalha definitiva da dimensão de VORGAZHEK (96 BPM, 4 seções em compassos inteiros para resequenciamento horizontal por intensidade)",
+  "hipotese": "identidade própria por paleta/lore; entrada curta já com pulso; escalada por arranjo (não por andamento); fim do clímax volta à textura do duelo",
+  "endpoint": "/v1/music?output_format=mp3_44100_128",
+  "modelo": "music_v2_5",
+  "corpo": {
+   "model_id": "music_v2_5",
+   "composition_plan": {
+    "chunks": [
+     {
+      "text": "[Entrada]",
+      "duration_ms": 20000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "original instrumental dark fantasy boss battle music",
+       "96 BPM, strict tempo, 4/4",
+       "B minor with a sinister tritone",
+       "a void of red eyes under a grinning moon",
+       "a slightly detuned music box lullaby motif, eerie and childlike",
+       "heavy half-time tom drums and frame drums",
+       "bowed double bass and metallic scrapes",
+       "prepared piano low clusters",
+       "sparse creepy toy piano answers",
+       "the main motif stated at once by a detuned music box",
+       "pulse established from the very first bar",
+       "tight controlled low end, warm clear mix, no sub boom"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change"
+      ]
+     },
+     {
+      "text": "[Duelo]",
+      "duration_ms": 30000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "same tempo 96 BPM and key",
+       "percussion enters in a driving pattern",
+       "low strings pulse in eighth notes",
+       "the motif on a detuned music box answered by bowed strings",
+       "tense, dangerous, nostalgic"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change"
+      ]
+     },
+     {
+      "text": "[Escalada]",
+      "duration_ms": 30000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "same tempo 96 BPM, energy rises through arrangement not speed",
+       "sixteenth-note string ostinato",
+       "drum fills every four bars",
+       "harmony climbs step by step",
+       "brass swells under the motif"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change"
+      ]
+     },
+     {
+      "text": "[Climax]",
+      "duration_ms": 30000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "same tempo 96 BPM, full ensemble climax",
+       "the motif in octaves, heroic and tragic",
+       "massive but clean drums, controlled low end",
+       "final two bars thin back down to the duel texture so the music can loop"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change",
+       "ending fade out"
+      ]
+     }
+    ]
+   }
+  },
+  "estimativa": "~12,5 créditos/s medido no protótipo → ~1375",
+  "saldo_antes": 13250,
+  "saldo_depois": 13250,
+  "custo_saldo": 0,
+  "character_cost": null,
+  "song_id": "BWn3DzFZbUhAOmIe5eqg",
+  "request_id": null,
+  "arquivo": "docs/audio/producao-378/bruto/mus_vorgazhek.mp3",
+  "bytes": 1760488,
+  "sha256": "51e7566fd5c3c9e2e1b2a071250f0531eac11e2a98e89a4a7c48bbb2b0543a21",
+  "segundos_api": 10.8,
+  "em": "2026-11-29T02:14:46Z"
+ },
+ {
+  "id": "mus_zarkhael",
+  "objetivo": "Trilha de batalha definitiva da dimensão de ZARKHAEL (100 BPM, 4 seções em compassos inteiros para resequenciamento horizontal por intensidade)",
+  "hipotese": "identidade própria por paleta/lore; entrada curta já com pulso; escalada por arranjo (não por andamento); fim do clímax volta à textura do duelo",
+  "endpoint": "/v1/music?output_format=mp3_44100_128",
+  "modelo": "music_v2_5",
+  "corpo": {
+   "model_id": "music_v2_5",
+   "composition_plan": {
+    "chunks": [
+     {
+      "text": "[Entrada]",
+      "duration_ms": 19200,
+      "context_adherence": "high",
+      "positive_styles": [
+       "original instrumental dark fantasy boss battle music",
+       "100 BPM, strict tempo, 4/4",
+       "A dorian, ancient and hypnotic",
+       "a living mushroom forest full of watching eyes",
+       "wooden marimba and kalimba ostinato",
+       "tribal hand drums, djembe and bone rattles",
+       "breathy overtone bamboo flute",
+       "shimmering celestial glass bells",
+       "low droning bowed strings",
+       "the main motif stated at once by a breathy bamboo flute",
+       "pulse established from the very first bar",
+       "tight controlled low end, warm clear mix, no sub boom"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change"
+      ]
+     },
+     {
+      "text": "[Duelo]",
+      "duration_ms": 28800,
+      "context_adherence": "high",
+      "positive_styles": [
+       "same tempo 100 BPM and key",
+       "percussion enters in a driving pattern",
+       "low strings pulse in eighth notes",
+       "the motif on a breathy bamboo flute answered by bowed strings",
+       "tense, dangerous, nostalgic"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change"
+      ]
+     },
+     {
+      "text": "[Escalada]",
+      "duration_ms": 28800,
+      "context_adherence": "high",
+      "positive_styles": [
+       "same tempo 100 BPM, energy rises through arrangement not speed",
+       "sixteenth-note string ostinato",
+       "drum fills every four bars",
+       "harmony climbs step by step",
+       "brass swells under the motif"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change"
+      ]
+     },
+     {
+      "text": "[Climax]",
+      "duration_ms": 28800,
+      "context_adherence": "high",
+      "positive_styles": [
+       "same tempo 100 BPM, full ensemble climax",
+       "the motif in octaves, heroic and tragic",
+       "massive but clean drums, controlled low end",
+       "final two bars thin back down to the duel texture so the music can loop"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change",
+       "ending fade out"
+      ]
+     }
+    ]
+   }
+  },
+  "estimativa": "~12,5 créditos/s medido no protótipo → ~1320",
+  "saldo_antes": 13250,
+  "saldo_depois": 13250,
+  "custo_saldo": 0,
+  "character_cost": null,
+  "song_id": "qyZoun06Q58XK1l4bDHH",
+  "request_id": null,
+  "arquivo": "docs/audio/producao-378/bruto/mus_zarkhael.mp3",
+  "bytes": 1690270,
+  "sha256": "8ec848a3c982a145748a15822bfea38d05fc2ba94099f271ca830b257e0ea695",
+  "segundos_api": 9.9,
+  "em": "2026-11-29T02:14:58Z"
+ },
+ {
+  "id": "mus_veraxion",
+  "objetivo": "Trilha de batalha definitiva da dimensão de VERAXION (135 BPM, 4 seções em compassos inteiros para resequenciamento horizontal por intensidade)",
+  "hipotese": "identidade própria por paleta/lore; entrada curta já com pulso; escalada por arranjo (não por andamento); fim do clímax volta à textura do duelo",
+  "endpoint": "/v1/music?output_format=mp3_44100_128",
+  "modelo": "music_v2_5",
+  "corpo": {
+   "model_id": "music_v2_5",
+   "composition_plan": {
+    "chunks": [
+     {
+      "text": "[Entrada]",
+      "duration_ms": 16000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "original instrumental dark fantasy boss battle music",
+       "135 BPM, strict tempo, 4/4",
+       "D minor, aristocratic and tragic",
+       "a twisted marble hall of a duelist noble",
+       "driving baroque harpsichord ostinato",
+       "grand pipe organ chords",
+       "string quartet growing into full strings",
+       "timpani and orchestral snare",
+       "fencing-like staccato violins",
+       "the main motif stated at once by solo violin and harpsichord",
+       "pulse established from the very first bar",
+       "tight controlled low end, warm clear mix, no sub boom"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change"
+      ]
+     },
+     {
+      "text": "[Duelo]",
+      "duration_ms": 32000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "same tempo 135 BPM and key",
+       "percussion enters in a driving pattern",
+       "low strings pulse in eighth notes",
+       "the motif on solo violin and harpsichord answered by bowed strings",
+       "tense, dangerous, nostalgic"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change"
+      ]
+     },
+     {
+      "text": "[Escalada]",
+      "duration_ms": 32000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "same tempo 135 BPM, energy rises through arrangement not speed",
+       "sixteenth-note string ostinato",
+       "drum fills every four bars",
+       "harmony climbs step by step",
+       "brass swells under the motif"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change"
+      ]
+     },
+     {
+      "text": "[Climax]",
+      "duration_ms": 32000,
+      "context_adherence": "high",
+      "positive_styles": [
+       "same tempo 135 BPM, full ensemble climax",
+       "the motif in octaves, heroic and tragic",
+       "massive but clean drums, controlled low end",
+       "final two bars thin back down to the duel texture so the music can loop"
+      ],
+      "negative_styles": [
+       "vocals",
+       "choir",
+       "lyrics",
+       "spoken words",
+       "long ambient intro",
+       "silence",
+       "trailer braam",
+       "dubstep",
+       "EDM drop",
+       "electric guitar",
+       "sub bass rumble",
+       "tempo change",
+       "ending fade out"
+      ]
+     }
+    ]
+   }
+  },
+  "estimativa": "~12,5 créditos/s medido no protótipo → ~1400",
+  "saldo_antes": 13250,
+  "saldo_depois": 13250,
+  "custo_saldo": 0,
+  "character_cost": null,
+  "song_id": "NU79b3VyzH2bFrPHUsLp",
+  "request_id": null,
+  "arquivo": "docs/audio/producao-378/bruto/mus_veraxion.mp3",
+  "bytes": 1792670,
+  "sha256": "41ecd064b84e89786618782c04d6e78f2e9c14dcf45e0617a8b91ecb58c1c854",
+  "segundos_api": 11.2,
+  "em": "2026-11-29T02:15:11Z"
+ }
+]

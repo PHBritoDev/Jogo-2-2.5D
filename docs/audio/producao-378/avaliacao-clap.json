@@ -1,0 +1,3998 @@
+{
+ "ferramenta": "CLAP (LAION clap-htsat-unfused, ONNX via @huggingface/transformers 3, local, offline)",
+ "o_que_mede": "similaridade áudio↔texto aprendida (classificação zero-shot do SOM, não de metadados)",
+ "limites": "não é audição humana nem juízo estético; tende a rotular sopros graves largos como \"explosion\"; rótulos limitados à lista dada",
+ "rotulos_sfx": [
+  "a sword whooshing through the air",
+  "a heavy weapon swinging through the air",
+  "a metal blade hitting armor",
+  "a heavy axe chopping impact",
+  "an explosion",
+  "a person dashing with cloth rustling",
+  "footsteps",
+  "coins jingling",
+  "a human voice",
+  "music"
+ ],
+ "sfx_brutos": {
+  "greed_dash_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.845
+     ],
+     [
+      "an explosion",
+      0.072
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.07
+     ]
+    ]
+   }
+  ],
+  "greed_dash_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.644
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.31
+     ],
+     [
+      "an explosion",
+      0.019
+     ]
+    ]
+   }
+  ],
+  "greed_dash_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.688
+     ],
+     [
+      "an explosion",
+      0.16
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.137
+     ]
+    ]
+   }
+  ],
+  "greed_hit_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.576
+     ],
+     [
+      "an explosion",
+      0.303
+     ],
+     [
+      "a metal blade hitting armor",
+      0.07
+     ]
+    ]
+   }
+  ],
+  "greed_hit_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.423
+     ],
+     [
+      "an explosion",
+      0.415
+     ],
+     [
+      "a sword whooshing through the air",
+      0.064
+     ]
+    ]
+   }
+  ],
+  "greed_swing_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.56
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.165
+     ],
+     [
+      "a sword whooshing through the air",
+      0.088
+     ]
+    ]
+   }
+  ],
+  "greed_swing_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.482
+     ],
+     [
+      "a sword whooshing through the air",
+      0.234
+     ],
+     [
+      "an explosion",
+      0.196
+     ]
+    ]
+   }
+  ],
+  "greed_swing_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.905
+     ],
+     [
+      "a sword whooshing through the air",
+      0.041
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.013
+     ]
+    ]
+   }
+  ],
+  "prota_dash_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a heavy weapon swinging through the air",
+      0.47
+     ],
+     [
+      "a sword whooshing through the air",
+      0.236
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.195
+     ]
+    ]
+   }
+  ],
+  "prota_dash_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.439
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.405
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.126
+     ]
+    ]
+   }
+  ],
+  "prota_heavy_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.368
+     ],
+     [
+      "an explosion",
+      0.324
+     ],
+     [
+      "a sword whooshing through the air",
+      0.184
+     ]
+    ]
+   }
+  ],
+  "prota_heavy_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.63
+     ],
+     [
+      "a sword whooshing through the air",
+      0.294
+     ],
+     [
+      "a metal blade hitting armor",
+      0.044
+     ]
+    ]
+   }
+  ],
+  "prota_hit_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.861
+     ],
+     [
+      "a sword whooshing through the air",
+      0.076
+     ],
+     [
+      "a metal blade hitting armor",
+      0.051
+     ]
+    ]
+   }
+  ],
+  "prota_hit_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.896
+     ],
+     [
+      "a sword whooshing through the air",
+      0.038
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.034
+     ]
+    ]
+   }
+  ],
+  "prota_hit_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.994
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.003
+     ],
+     [
+      "a metal blade hitting armor",
+      0.002
+     ]
+    ]
+   }
+  ],
+  "prota_swing_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.828
+     ],
+     [
+      "a metal blade hitting armor",
+      0.12
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.03
+     ]
+    ]
+   }
+  ],
+  "prota_swing_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.923
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.036
+     ],
+     [
+      "a metal blade hitting armor",
+      0.034
+     ]
+    ]
+   }
+  ],
+  "prota_swing_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.744
+     ],
+     [
+      "a metal blade hitting armor",
+      0.172
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.049
+     ]
+    ]
+   }
+  ],
+  "prota_swing_4.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.48
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.69
+     ],
+     [
+      "a metal blade hitting armor",
+      0.257
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.04
+     ]
+    ]
+   }
+  ],
+  "veraxion_dash_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.957
+     ],
+     [
+      "footsteps",
+      0.019
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.016
+     ]
+    ]
+   }
+  ],
+  "veraxion_dash_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.922
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.052
+     ],
+     [
+      "a sword whooshing through the air",
+      0.011
+     ]
+    ]
+   }
+  ],
+  "veraxion_dash_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.914
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.073
+     ],
+     [
+      "footsteps",
+      0.006
+     ]
+    ]
+   }
+  ],
+  "veraxion_hit_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.769
+     ],
+     [
+      "an explosion",
+      0.106
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.085
+     ]
+    ]
+   }
+  ],
+  "veraxion_hit_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.705
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.183
+     ],
+     [
+      "an explosion",
+      0.054
+     ]
+    ]
+   }
+  ],
+  "veraxion_hit_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.833
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.084
+     ],
+     [
+      "an explosion",
+      0.053
+     ]
+    ]
+   }
+  ],
+  "veraxion_swing_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.541
+     ],
+     [
+      "a sword whooshing through the air",
+      0.421
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.017
+     ]
+    ]
+   }
+  ],
+  "veraxion_swing_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.841
+     ],
+     [
+      "a metal blade hitting armor",
+      0.069
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.058
+     ]
+    ]
+   }
+  ],
+  "vhazrael_dash_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.427
+     ],
+     [
+      "a sword whooshing through the air",
+      0.274
+     ],
+     [
+      "an explosion",
+      0.13
+     ]
+    ]
+   }
+  ],
+  "vhazrael_dash_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.598
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.288
+     ],
+     [
+      "an explosion",
+      0.073
+     ]
+    ]
+   }
+  ],
+  "vhazrael_dash_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.568
+     ],
+     [
+      "a sword whooshing through the air",
+      0.273
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.079
+     ]
+    ]
+   }
+  ],
+  "vhazrael_heavy_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.759
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.12
+     ],
+     [
+      "a metal blade hitting armor",
+      0.084
+     ]
+    ]
+   }
+  ],
+  "vhazrael_heavy_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.685
+     ],
+     [
+      "a metal blade hitting armor",
+      0.204
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.048
+     ]
+    ]
+   }
+  ],
+  "vhazrael_hit_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.664
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.229
+     ],
+     [
+      "an explosion",
+      0.09
+     ]
+    ]
+   }
+  ],
+  "vhazrael_hit_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.672
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.153
+     ],
+     [
+      "an explosion",
+      0.143
+     ]
+    ]
+   }
+  ],
+  "vhazrael_hit_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.823
+     ],
+     [
+      "a sword whooshing through the air",
+      0.063
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.056
+     ]
+    ]
+   }
+  ],
+  "vhazrael_swing_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.467
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.389
+     ],
+     [
+      "a metal blade hitting armor",
+      0.065
+     ]
+    ]
+   }
+  ],
+  "vhazrael_swing_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.594
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.282
+     ],
+     [
+      "a metal blade hitting armor",
+      0.058
+     ]
+    ]
+   }
+  ],
+  "vhazrael_swing_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.638
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.207
+     ],
+     [
+      "a metal blade hitting armor",
+      0.077
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_dash_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.873
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.097
+     ],
+     [
+      "a human voice",
+      0.008
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_dash_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.84
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.109
+     ],
+     [
+      "a sword whooshing through the air",
+      0.023
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_dash_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     4
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.929
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.058
+     ],
+     [
+      "a human voice",
+      0.007
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_hit_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.976
+     ],
+     [
+      "an explosion",
+      0.022
+     ],
+     [
+      "a metal blade hitting armor",
+      0.001
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_hit_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.613
+     ],
+     [
+      "an explosion",
+      0.385
+     ],
+     [
+      "a metal blade hitting armor",
+      0.001
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_hit_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.95
+     ],
+     [
+      "an explosion",
+      0.042
+     ],
+     [
+      "a metal blade hitting armor",
+      0.005
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_swing_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.91
+     ],
+     [
+      "a metal blade hitting armor",
+      0.036
+     ],
+     [
+      "an explosion",
+      0.029
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_swing_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.938
+     ],
+     [
+      "a metal blade hitting armor",
+      0.031
+     ],
+     [
+      "an explosion",
+      0.022
+     ]
+    ]
+   }
+  ],
+  "zarkhael_dash_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.927
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.034
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.025
+     ]
+    ]
+   }
+  ],
+  "zarkhael_dash_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.709
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.257
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.019
+     ]
+    ]
+   }
+  ],
+  "zarkhael_hit_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.728
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.124
+     ],
+     [
+      "a metal blade hitting armor",
+      0.095
+     ]
+    ]
+   }
+  ],
+  "zarkhael_hit_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.489
+     ],
+     [
+      "a sword whooshing through the air",
+      0.417
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.064
+     ]
+    ]
+   }
+  ],
+  "zarkhael_hit_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.746
+     ],
+     [
+      "a sword whooshing through the air",
+      0.091
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.053
+     ]
+    ]
+   }
+  ],
+  "zarkhael_swing_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a heavy weapon swinging through the air",
+      0.412
+     ],
+     [
+      "a sword whooshing through the air",
+      0.279
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.226
+     ]
+    ]
+   }
+  ],
+  "zarkhael_swing_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.512
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.303
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.134
+     ]
+    ]
+   }
+  ],
+  "zarkhael_swing_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.407
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.336
+     ],
+     [
+      "an explosion",
+      0.189
+     ]
+    ]
+   }
+  ],
+  "prota_corte_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.56325
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.542
+     ],
+     [
+      "a sword whooshing through the air",
+      0.202
+     ],
+     [
+      "an explosion",
+      0.104
+     ]
+    ]
+   }
+  ],
+  "prota_corte_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.6803125
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.503
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.453
+     ],
+     [
+      "a sword whooshing through the air",
+      0.026
+     ]
+    ]
+   }
+  ],
+  "prota_corte_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.54075
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.588
+     ],
+     [
+      "a metal blade hitting armor",
+      0.177
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.105
+     ]
+    ]
+   }
+  ],
+  "impacto_lamina_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.6000625
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.554
+     ],
+     [
+      "a metal blade hitting armor",
+      0.368
+     ],
+     [
+      "an explosion",
+      0.059
+     ]
+    ]
+   }
+  ],
+  "impacto_lamina_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.5621875
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.814
+     ],
+     [
+      "a metal blade hitting armor",
+      0.16
+     ],
+     [
+      "a sword whooshing through the air",
+      0.011
+     ]
+    ]
+   }
+  ],
+  "vz_corte_leve.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.8000625
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.363
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.29
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.177
+     ]
+    ]
+   }
+  ],
+  "vz_corte_pesado.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.0800625
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.976
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.014
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.005
+     ]
+    ]
+   }
+  ],
+  "vz_impacto.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.8000625
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.586
+     ],
+     [
+      "an explosion",
+      0.338
+     ],
+     [
+      "a metal blade hitting armor",
+      0.064
+     ]
+    ]
+   }
+  ],
+  "dash_sombra.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.6000625
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.562
+     ],
+     [
+      "an explosion",
+      0.425
+     ],
+     [
+      "a metal blade hitting armor",
+      0.01
+     ]
+    ]
+   }
+  ]
+ },
+ "sfx_pos_producao": {
+  "greed_dash_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.8597083333333333
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.876
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.102
+     ],
+     [
+      "an explosion",
+      0.01
+     ]
+    ]
+   }
+  ],
+  "greed_dash_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.9558541666666667
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.761
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.211
+     ],
+     [
+      "a sword whooshing through the air",
+      0.012
+     ]
+    ]
+   }
+  ],
+  "greed_dash_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.0666458333333333
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.733
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.129
+     ],
+     [
+      "an explosion",
+      0.125
+     ]
+    ]
+   }
+  ],
+  "greed_hit_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.32375
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.723
+     ],
+     [
+      "an explosion",
+      0.144
+     ],
+     [
+      "a metal blade hitting armor",
+      0.115
+     ]
+    ]
+   }
+  ],
+  "greed_hit_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.7368541666666667
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.573
+     ],
+     [
+      "an explosion",
+      0.363
+     ],
+     [
+      "a sword whooshing through the air",
+      0.026
+     ]
+    ]
+   }
+  ],
+  "greed_swing_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.6770416666666668
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.355
+     ],
+     [
+      "a sword whooshing through the air",
+      0.276
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.102
+     ]
+    ]
+   }
+  ],
+  "greed_swing_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.9260833333333334
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.474
+     ],
+     [
+      "an explosion",
+      0.29
+     ],
+     [
+      "a sword whooshing through the air",
+      0.134
+     ]
+    ]
+   }
+  ],
+  "greed_swing_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.733375
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.996
+     ],
+     [
+      "a sword whooshing through the air",
+      0.001
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.001
+     ]
+    ]
+   }
+  ],
+  "prota_dash_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.2554791666666667
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.63
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.155
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.127
+     ]
+    ]
+   }
+  ],
+  "prota_dash_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.4061875
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.626
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.196
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.129
+     ]
+    ]
+   }
+  ],
+  "prota_heavy_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.840625
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.498
+     ],
+     [
+      "a sword whooshing through the air",
+      0.204
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.192
+     ]
+    ]
+   }
+  ],
+  "prota_heavy_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.0172291666666666
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.539
+     ],
+     [
+      "a sword whooshing through the air",
+      0.339
+     ],
+     [
+      "a metal blade hitting armor",
+      0.056
+     ]
+    ]
+   }
+  ],
+  "prota_hit_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.5003541666666667
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.797
+     ],
+     [
+      "a sword whooshing through the air",
+      0.137
+     ],
+     [
+      "a metal blade hitting armor",
+      0.05
+     ]
+    ]
+   }
+  ],
+  "prota_hit_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.738
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.93
+     ],
+     [
+      "a sword whooshing through the air",
+      0.039
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.017
+     ]
+    ]
+   }
+  ],
+  "prota_hit_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.7376666666666667
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.997
+     ],
+     [
+      "a metal blade hitting armor",
+      0.001
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.001
+     ]
+    ]
+   }
+  ],
+  "prota_swing_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.1321666666666668
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.689
+     ],
+     [
+      "a metal blade hitting armor",
+      0.243
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.048
+     ]
+    ]
+   }
+  ],
+  "prota_swing_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.8861875
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.837
+     ],
+     [
+      "a metal blade hitting armor",
+      0.086
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.045
+     ]
+    ]
+   }
+  ],
+  "prota_swing_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.9361458333333333
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.69
+     ],
+     [
+      "a metal blade hitting armor",
+      0.176
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.092
+     ]
+    ]
+   }
+  ],
+  "prota_swing_4.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.7904791666666666
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.755
+     ],
+     [
+      "a metal blade hitting armor",
+      0.164
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.068
+     ]
+    ]
+   }
+  ],
+  "veraxion_dash_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.3361041666666666
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.805
+     ],
+     [
+      "an explosion",
+      0.145
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.015
+     ]
+    ]
+   }
+  ],
+  "veraxion_dash_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.5777291666666666
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.6
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.338
+     ],
+     [
+      "a sword whooshing through the air",
+      0.023
+     ]
+    ]
+   }
+  ],
+  "veraxion_dash_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.527625
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.983
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.009
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.005
+     ]
+    ]
+   }
+  ],
+  "veraxion_hit_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.80625
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.763
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.146
+     ],
+     [
+      "an explosion",
+      0.056
+     ]
+    ]
+   }
+  ],
+  "veraxion_hit_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.8673541666666666
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.67
+     ],
+     [
+      "a sword whooshing through the air",
+      0.151
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.126
+     ]
+    ]
+   }
+  ],
+  "veraxion_hit_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.853
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.724
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.211
+     ],
+     [
+      "an explosion",
+      0.034
+     ]
+    ]
+   }
+  ],
+  "veraxion_swing_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.8788541666666667
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.793
+     ],
+     [
+      "a metal blade hitting armor",
+      0.174
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.011
+     ]
+    ]
+   }
+  ],
+  "veraxion_swing_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.2549583333333334
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.813
+     ],
+     [
+      "a metal blade hitting armor",
+      0.093
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.056
+     ]
+    ]
+   }
+  ],
+  "vhazrael_dash_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.25775
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.36
+     ],
+     [
+      "an explosion",
+      0.332
+     ],
+     [
+      "a sword whooshing through the air",
+      0.18
+     ]
+    ]
+   }
+  ],
+  "vhazrael_dash_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.87625
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.824
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.105
+     ],
+     [
+      "a metal blade hitting armor",
+      0.066
+     ]
+    ]
+   }
+  ],
+  "vhazrael_dash_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.0702916666666666
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.379
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.374
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.109
+     ]
+    ]
+   }
+  ],
+  "vhazrael_heavy_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.025625
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.761
+     ],
+     [
+      "a metal blade hitting armor",
+      0.103
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.073
+     ]
+    ]
+   }
+  ],
+  "vhazrael_heavy_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.1467916666666667
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.766
+     ],
+     [
+      "a metal blade hitting armor",
+      0.13
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.039
+     ]
+    ]
+   }
+  ],
+  "vhazrael_hit_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.4120208333333333
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.776
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.134
+     ],
+     [
+      "an explosion",
+      0.049
+     ]
+    ]
+   }
+  ],
+  "vhazrael_hit_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.695708333333333
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.763
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.093
+     ],
+     [
+      "an explosion",
+      0.077
+     ]
+    ]
+   }
+  ],
+  "vhazrael_hit_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.3105416666666667
+    ],
+    "top3": [
+     [
+      "a metal blade hitting armor",
+      0.842
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.083
+     ],
+     [
+      "a sword whooshing through the air",
+      0.035
+     ]
+    ]
+   }
+  ],
+  "vhazrael_swing_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.3446041666666666
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.492
+     ],
+     [
+      "a sword whooshing through the air",
+      0.279
+     ],
+     [
+      "an explosion",
+      0.127
+     ]
+    ]
+   }
+  ],
+  "vhazrael_swing_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.5584583333333333
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.697
+     ],
+     [
+      "a metal blade hitting armor",
+      0.13
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.105
+     ]
+    ]
+   }
+  ],
+  "vhazrael_swing_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.2524166666666665
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.729
+     ],
+     [
+      "a metal blade hitting armor",
+      0.118
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.089
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_dash_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.289229166666667
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.934
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.026
+     ],
+     [
+      "music",
+      0.016
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_dash_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.2821458333333333
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.986
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.007
+     ],
+     [
+      "a human voice",
+      0.003
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_dash_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3.2243541666666666
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.966
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.027
+     ],
+     [
+      "a human voice",
+      0.003
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_hit_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.37675
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.968
+     ],
+     [
+      "an explosion",
+      0.029
+     ],
+     [
+      "a metal blade hitting armor",
+      0.001
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_hit_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.3400625
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.771
+     ],
+     [
+      "an explosion",
+      0.224
+     ],
+     [
+      "a metal blade hitting armor",
+      0.003
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_hit_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.2292291666666666
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.916
+     ],
+     [
+      "an explosion",
+      0.051
+     ],
+     [
+      "a metal blade hitting armor",
+      0.02
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_swing_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.284666666666667
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.554
+     ],
+     [
+      "an explosion",
+      0.391
+     ],
+     [
+      "a metal blade hitting armor",
+      0.049
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_swing_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.3768541666666665
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.608
+     ],
+     [
+      "an explosion",
+      0.337
+     ],
+     [
+      "a metal blade hitting armor",
+      0.037
+     ]
+    ]
+   }
+  ],
+  "zarkhael_dash_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.132979166666667
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.971
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.02
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.004
+     ]
+    ]
+   }
+  ],
+  "zarkhael_dash_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.1769166666666666
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.992
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.003
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.003
+     ]
+    ]
+   }
+  ],
+  "zarkhael_hit_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.6992916666666666
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.792
+     ],
+     [
+      "a metal blade hitting armor",
+      0.104
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.058
+     ]
+    ]
+   }
+  ],
+  "zarkhael_hit_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.9153541666666667
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.521
+     ],
+     [
+      "a metal blade hitting armor",
+      0.407
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.045
+     ]
+    ]
+   }
+  ],
+  "zarkhael_hit_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.8445
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.391
+     ],
+     [
+      "a metal blade hitting armor",
+      0.218
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.205
+     ]
+    ]
+   }
+  ],
+  "zarkhael_swing_1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.020125
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.881
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.057
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.032
+     ]
+    ]
+   }
+  ],
+  "zarkhael_swing_2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.1001666666666665
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.495
+     ],
+     [
+      "an explosion",
+      0.437
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.044
+     ]
+    ]
+   }
+  ],
+  "zarkhael_swing_3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.7800833333333332
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.879
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.078
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.032
+     ]
+    ]
+   }
+  ]
+ },
+ "sfx_refeitos": {
+  "greed_swing_r1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.2987916666666666
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.542
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.228
+     ],
+     [
+      "an explosion",
+      0.14
+     ]
+    ]
+   }
+  ],
+  "greed_swing_r2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.2013541666666667
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.976
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.016
+     ],
+     [
+      "a sword whooshing through the air",
+      0.004
+     ]
+    ]
+   }
+  ],
+  "greed_swing_r3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.7788958333333333
+    ],
+    "top3": [
+     [
+      "a heavy weapon swinging through the air",
+      0.453
+     ],
+     [
+      "a sword whooshing through the air",
+      0.358
+     ],
+     [
+      "an explosion",
+      0.116
+     ]
+    ]
+   }
+  ],
+  "prota_dash_r1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.2765625
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.88
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.113
+     ],
+     [
+      "a metal blade hitting armor",
+      0.004
+     ]
+    ]
+   }
+  ],
+  "prota_heavy_r1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.1396666666666666
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.654
+     ],
+     [
+      "a metal blade hitting armor",
+      0.161
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.129
+     ]
+    ]
+   }
+  ],
+  "prota_heavy_r2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.8697291666666667
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.673
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.209
+     ],
+     [
+      "a metal blade hitting armor",
+      0.088
+     ]
+    ]
+   }
+  ],
+  "veraxion_dash_r1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.2523333333333333
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.758
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.121
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.046
+     ]
+    ]
+   }
+  ],
+  "veraxion_dash_r2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.0983125
+    ],
+    "top3": [
+     [
+      "a heavy weapon swinging through the air",
+      0.471
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.469
+     ],
+     [
+      "an explosion",
+      0.027
+     ]
+    ]
+   }
+  ],
+  "vhazrael_dash_r1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.643625
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.438
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.218
+     ],
+     [
+      "a sword whooshing through the air",
+      0.169
+     ]
+    ]
+   }
+  ],
+  "vhazrael_dash_r2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.1569166666666666
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.509
+     ],
+     [
+      "an explosion",
+      0.264
+     ],
+     [
+      "a sword whooshing through the air",
+      0.083
+     ]
+    ]
+   }
+  ],
+  "vhazrael_swing_r1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.4568958333333333
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.526
+     ],
+     [
+      "an explosion",
+      0.254
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.136
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_dash_r1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.8310833333333334
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.642
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.217
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.105
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_dash_r2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.1180625
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.888
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.066
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.035
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_dash_r3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.3468125
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.396
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.377
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.184
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_swing_r1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.2665
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.47
+     ],
+     [
+      "a metal blade hitting armor",
+      0.439
+     ],
+     [
+      "an explosion",
+      0.054
+     ]
+    ]
+   }
+  ],
+  "vorgazhek_swing_r2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.4885
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.762
+     ],
+     [
+      "a metal blade hitting armor",
+      0.199
+     ],
+     [
+      "a sword whooshing through the air",
+      0.033
+     ]
+    ]
+   }
+  ],
+  "zarkhael_dash_r1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.7246458333333333
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.72
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.268
+     ],
+     [
+      "a sword whooshing through the air",
+      0.007
+     ]
+    ]
+   }
+  ],
+  "zarkhael_dash_r2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.1619583333333334
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.836
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.144
+     ],
+     [
+      "an explosion",
+      0.009
+     ]
+    ]
+   }
+  ],
+  "zarkhael_dash_r3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.1419791666666668
+    ],
+    "top3": [
+     [
+      "a person dashing with cloth rustling",
+      0.864
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.085
+     ],
+     [
+      "an explosion",
+      0.036
+     ]
+    ]
+   }
+  ],
+  "zarkhael_hit_r1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.3630208333333333
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.494
+     ],
+     [
+      "a metal blade hitting armor",
+      0.266
+     ],
+     [
+      "a sword whooshing through the air",
+      0.181
+     ]
+    ]
+   }
+  ],
+  "zarkhael_hit_r2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.3467291666666668
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.486
+     ],
+     [
+      "a sword whooshing through the air",
+      0.245
+     ],
+     [
+      "a metal blade hitting armor",
+      0.233
+     ]
+    ]
+   }
+  ],
+  "zarkhael_hit_r3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.1010208333333333
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.33
+     ],
+     [
+      "a metal blade hitting armor",
+      0.305
+     ],
+     [
+      "a sword whooshing through the air",
+      0.3
+     ]
+    ]
+   }
+  ],
+  "zarkhael_swing_r1.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.1879166666666667
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.943
+     ],
+     [
+      "a human voice",
+      0.016
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.014
+     ]
+    ]
+   }
+  ],
+  "zarkhael_swing_r2.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.4465
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.774
+     ],
+     [
+      "a sword whooshing through the air",
+      0.12
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.08
+     ]
+    ]
+   }
+  ],
+  "zarkhael_swing_r3.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.5596041666666667
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.98
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.009
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.003
+     ]
+    ]
+   }
+  ],
+  "p378_ganancia_impacto.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.47075
+    ],
+    "top3": [
+     [
+      "a heavy axe chopping impact",
+      0.383
+     ],
+     [
+      "coins jingling",
+      0.26
+     ],
+     [
+      "a metal blade hitting armor",
+      0.239
+     ]
+    ]
+   }
+  ],
+  "p378_prota_corte.mp3": [
+   {
+    "trecho_s": [
+     0,
+     0.7674166666666666
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.607
+     ],
+     [
+      "a metal blade hitting armor",
+      0.237
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.093
+     ]
+    ]
+   }
+  ],
+  "p378_prota_dash.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.12175
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.881
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.118
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0
+     ]
+    ]
+   }
+  ],
+  "p378_veraxion_corte_duplo.mp3": [
+   {
+    "trecho_s": [
+     0,
+     1.718
+    ],
+    "top3": [
+     [
+      "a sword whooshing through the air",
+      0.899
+     ],
+     [
+      "a metal blade hitting armor",
+      0.082
+     ],
+     [
+      "a heavy weapon swinging through the air",
+      0.011
+     ]
+    ]
+   }
+  ],
+  "p378_vorgazhek_corte_pesado.mp3": [
+   {
+    "trecho_s": [
+     0,
+     3.438833333333333
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.817
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.175
+     ],
+     [
+      "a metal blade hitting armor",
+      0.005
+     ]
+    ]
+   }
+  ],
+  "p378_zarkhael_dash.mp3": [
+   {
+    "trecho_s": [
+     0,
+     2.304854166666667
+    ],
+    "top3": [
+     [
+      "an explosion",
+      0.996
+     ],
+     [
+      "a heavy axe chopping impact",
+      0.003
+     ],
+     [
+      "a person dashing with cloth rustling",
+      0.001
+     ]
+    ]
+   }
+  ]
+ },
+ "musica_por_secao": {
+  "cb_mus_vhazrael.mp3": [
+   {
+    "trecho_s": [
+     3,
+     13
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.544
+     ],
+     [
+      "war drums and heroic brass",
+      0.338
+     ],
+     [
+      "epic intense orchestral climax",
+      0.116
+     ]
+    ]
+   },
+   {
+    "trecho_s": [
+     25,
+     35
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.613
+     ],
+     [
+      "epic intense orchestral climax",
+      0.231
+     ],
+     [
+      "war drums and heroic brass",
+      0.154
+     ]
+    ]
+   },
+   {
+    "trecho_s": [
+     55,
+     65
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.485
+     ],
+     [
+      "epic intense orchestral climax",
+      0.364
+     ],
+     [
+      "war drums and heroic brass",
+      0.15
+     ]
+    ]
+   },
+   {
+    "trecho_s": [
+     90,
+     100
+    ],
+    "top3": [
+     [
+      "epic intense orchestral climax",
+      0.455
+     ],
+     [
+      "tense battle music",
+      0.401
+     ],
+     [
+      "war drums and heroic brass",
+      0.142
+     ]
+    ]
+   }
+  ],
+  "cb_mus_vorgazhek.mp3": [
+   {
+    "trecho_s": [
+     5,
+     15
+    ],
+    "top3": [
+     [
+      "creepy music box lullaby",
+      0.766
+     ],
+     [
+      "baroque harpsichord and pipe organ",
+      0.172
+     ],
+     [
+      "middle eastern dulcimer and reed flute",
+      0.027
+     ]
+    ]
+   },
+   {
+    "trecho_s": [
+     30,
+     40
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.377
+     ],
+     [
+      "war drums and heroic brass",
+      0.339
+     ],
+     [
+      "epic intense orchestral climax",
+      0.277
+     ]
+    ]
+   },
+   {
+    "trecho_s": [
+     62,
+     72
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.576
+     ],
+     [
+      "epic intense orchestral climax",
+      0.228
+     ],
+     [
+      "war drums and heroic brass",
+      0.192
+     ]
+    ]
+   },
+   {
+    "trecho_s": [
+     90,
+     100
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.455
+     ],
+     [
+      "epic intense orchestral climax",
+      0.305
+     ],
+     [
+      "war drums and heroic brass",
+      0.239
+     ]
+    ]
+   }
+  ],
+  "cb_mus_zarkhael.mp3": [
+   {
+    "trecho_s": [
+     5,
+     15
+    ],
+    "top3": [
+     [
+      "tribal hand drums and wooden marimba",
+      0.838
+     ],
+     [
+      "baroque harpsichord and pipe organ",
+      0.063
+     ],
+     [
+      "tense battle music",
+      0.027
+     ]
+    ]
+   },
+   {
+    "trecho_s": [
+     28,
+     38
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.494
+     ],
+     [
+      "war drums and heroic brass",
+      0.201
+     ],
+     [
+      "middle eastern dulcimer and reed flute",
+      0.166
+     ]
+    ]
+   },
+   {
+    "trecho_s": [
+     58,
+     68
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.608
+     ],
+     [
+      "epic intense orchestral climax",
+      0.235
+     ],
+     [
+      "war drums and heroic brass",
+      0.152
+     ]
+    ]
+   },
+   {
+    "trecho_s": [
+     88,
+     98
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.615
+     ],
+     [
+      "epic intense orchestral climax",
+      0.225
+     ],
+     [
+      "war drums and heroic brass",
+      0.157
+     ]
+    ]
+   }
+  ],
+  "cb_mus_veraxion.mp3": [
+   {
+    "trecho_s": [
+     3,
+     13
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.631
+     ],
+     [
+      "epic intense orchestral climax",
+      0.176
+     ],
+     [
+      "baroque harpsichord and pipe organ",
+      0.156
+     ]
+    ]
+   },
+   {
+    "trecho_s": [
+     28,
+     38
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.643
+     ],
+     [
+      "epic intense orchestral climax",
+      0.212
+     ],
+     [
+      "war drums and heroic brass",
+      0.13
+     ]
+    ]
+   },
+   {
+    "trecho_s": [
+     60,
+     70
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.614
+     ],
+     [
+      "epic intense orchestral climax",
+      0.223
+     ],
+     [
+      "war drums and heroic brass",
+      0.16
+     ]
+    ]
+   },
+   {
+    "trecho_s": [
+     95,
+     105
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.555
+     ],
+     [
+      "epic intense orchestral climax",
+      0.268
+     ],
+     [
+      "war drums and heroic brass",
+      0.174
+     ]
+    ]
+   }
+  ],
+  "cb_mus_greed.mp3": [
+   {
+    "trecho_s": [
+     3,
+     13
+    ],
+    "top3": [
+     [
+      "war drums and heroic brass",
+      0.611
+     ],
+     [
+      "tense battle music",
+      0.34
+     ],
+     [
+      "epic intense orchestral climax",
+      0.031
+     ]
+    ]
+   },
+   {
+    "trecho_s": [
+     28,
+     38
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.517
+     ],
+     [
+      "war drums and heroic brass",
+      0.319
+     ],
+     [
+      "epic intense orchestral climax",
+      0.162
+     ]
+    ]
+   },
+   {
+    "trecho_s": [
+     60,
+     70
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.619
+     ],
+     [
+      "epic intense orchestral climax",
+      0.225
+     ],
+     [
+      "war drums and heroic brass",
+      0.153
+     ]
+    ]
+   },
+   {
+    "trecho_s": [
+     95,
+     105
+    ],
+    "top3": [
+     [
+      "tense battle music",
+      0.65
+     ],
+     [
+      "epic intense orchestral climax",
+      0.175
+     ],
+     [
+      "war drums and heroic brass",
+      0.174
+     ]
+    ]
+   }
+  ]
+ },
+ "selecao_final": {
+  "greed:dash": [
+   {
+    "arquivo": "greed_dash_2.mp3",
+    "familia": 0.98,
+    "explosao": 0.01
+   },
+   {
+    "arquivo": "greed_dash_1.mp3",
+    "familia": 0.98,
+    "explosao": 0.01
+   },
+   {
+    "arquivo": "greed_dash_3.mp3",
+    "familia": 0.87,
+    "explosao": 0.12
+   }
+  ],
+  "greed:hit": [
+   {
+    "arquivo": "greed_hit_1.mp3",
+    "familia": 0.84,
+    "explosao": 0.14
+   },
+   {
+    "arquivo": "p378_ganancia_impacto.mp3",
+    "familia": 0.62,
+    "explosao": 0.02
+   },
+   {
+    "arquivo": "greed_hit_2.mp3",
+    "familia": 0.6,
+    "explosao": 0.36
+   }
+  ],
+  "greed:swing": [
+   {
+    "arquivo": "greed_swing_r3.mp3",
+    "familia": 0.81,
+    "explosao": 0.12
+   },
+   {
+    "arquivo": "greed_swing_r1.mp3",
+    "familia": 0.61,
+    "explosao": 0.14
+   }
+  ],
+  "prota:dash": [
+   {
+    "arquivo": "prota_dash_2.mp3",
+    "familia": 0.76,
+    "explosao": 0.02
+   },
+   {
+    "arquivo": "prota_dash_1.mp3",
+    "familia": 0.23,
+    "explosao": 0.63
+   }
+  ],
+  "prota:heavy": [
+   {
+    "arquivo": "prota_heavy_r2.mp3",
+    "familia": 0.7,
+    "explosao": 0.01
+   },
+   {
+    "arquivo": "prota_heavy_r1.mp3",
+    "familia": 0.7,
+    "explosao": 0.01
+   }
+  ],
+  "prota:hit": [
+   {
+    "arquivo": "prota_hit_3.mp3",
+    "familia": 1.0,
+    "explosao": 0
+   },
+   {
+    "arquivo": "prota_hit_2.mp3",
+    "familia": 0.94,
+    "explosao": 0.0
+   },
+   {
+    "arquivo": "prota_hit_1.mp3",
+    "familia": 0.85,
+    "explosao": 0.0
+   }
+  ],
+  "prota:swing": [
+   {
+    "arquivo": "prota_swing_2.mp3",
+    "familia": 0.88,
+    "explosao": 0.01
+   },
+   {
+    "arquivo": "prota_swing_4.mp3",
+    "familia": 0.77,
+    "explosao": 0.0
+   },
+   {
+    "arquivo": "prota_swing_3.mp3",
+    "familia": 0.72,
+    "explosao": 0.01
+   },
+   {
+    "arquivo": "prota_swing_1.mp3",
+    "familia": 0.71,
+    "explosao": 0.0
+   }
+  ],
+  "veraxion:dash": [
+   {
+    "arquivo": "veraxion_dash_r2.mp3",
+    "familia": 0.95,
+    "explosao": 0.03
+   },
+   {
+    "arquivo": "veraxion_dash_r1.mp3",
+    "familia": 0.89,
+    "explosao": 0.04
+   },
+   {
+    "arquivo": "veraxion_dash_1.mp3",
+    "familia": 0.83,
+    "explosao": 0.14
+   }
+  ],
+  "veraxion:hit": [
+   {
+    "arquivo": "veraxion_hit_3.mp3",
+    "familia": 0.93,
+    "explosao": 0.03
+   },
+   {
+    "arquivo": "veraxion_hit_1.mp3",
+    "familia": 0.91,
+    "explosao": 0.06
+   },
+   {
+    "arquivo": "veraxion_hit_2.mp3",
+    "familia": 0.8,
+    "explosao": 0.04
+   }
+  ],
+  "veraxion:swing": [
+   {
+    "arquivo": "p378_veraxion_corte_duplo.mp3",
+    "familia": 0.91,
+    "explosao": 0
+   },
+   {
+    "arquivo": "veraxion_swing_2.mp3",
+    "familia": 0.84,
+    "explosao": 0.01
+   },
+   {
+    "arquivo": "veraxion_swing_1.mp3",
+    "familia": 0.8,
+    "explosao": 0.0
+   }
+  ],
+  "vhazrael:dash": [
+   {
+    "arquivo": "vhazrael_dash_3.mp3",
+    "familia": 0.49,
+    "explosao": 0.11
+   },
+   {
+    "arquivo": "vhazrael_dash_r1.mp3",
+    "familia": 0.4,
+    "explosao": 0.04
+   }
+  ],
+  "vhazrael:heavy": [
+   {
+    "arquivo": "vhazrael_heavy_2.mp3",
+    "familia": 0.79,
+    "explosao": 0.03
+   },
+   {
+    "arquivo": "vhazrael_heavy_1.mp3",
+    "familia": 0.79,
+    "explosao": 0.03
+   }
+  ],
+  "vhazrael:hit": [
+   {
+    "arquivo": "vhazrael_hit_3.mp3",
+    "familia": 0.92,
+    "explosao": 0.03
+   },
+   {
+    "arquivo": "vhazrael_hit_1.mp3",
+    "familia": 0.91,
+    "explosao": 0.05
+   },
+   {
+    "arquivo": "vhazrael_hit_2.mp3",
+    "familia": 0.86,
+    "explosao": 0.08
+   }
+  ],
+  "vhazrael:swing": [
+   {
+    "arquivo": "vhazrael_swing_3.mp3",
+    "familia": 0.76,
+    "explosao": 0.03
+   },
+   {
+    "arquivo": "vhazrael_swing_2.mp3",
+    "familia": 0.71,
+    "explosao": 0.05
+   },
+   {
+    "arquivo": "vhazrael_swing_r1.mp3",
+    "familia": 0.57,
+    "explosao": 0.25
+   }
+  ],
+  "vorgazhek:dash": [
+   {
+    "arquivo": "vorgazhek_dash_r3.mp3",
+    "familia": 0.57,
+    "explosao": 0.4
+   },
+   {
+    "arquivo": "vorgazhek_dash_r1.mp3",
+    "familia": 0.34,
+    "explosao": 0.64
+   }
+  ],
+  "vorgazhek:hit": [
+   {
+    "arquivo": "vorgazhek_hit_1.mp3",
+    "familia": 0.97,
+    "explosao": 0.03
+   },
+   {
+    "arquivo": "vorgazhek_hit_3.mp3",
+    "familia": 0.94,
+    "explosao": 0.05
+   },
+   {
+    "arquivo": "vorgazhek_hit_2.mp3",
+    "familia": 0.77,
+    "explosao": 0.22
+   }
+  ],
+  "vorgazhek:swing": [
+   {
+    "arquivo": "vorgazhek_swing_r1.mp3",
+    "familia": 0.04,
+    "explosao": 0.05
+   },
+   {
+    "arquivo": "vorgazhek_swing_r2.mp3",
+    "familia": 0.04,
+    "explosao": 0.0
+   }
+  ],
+  "zarkhael:dash": [
+   {
+    "arquivo": "zarkhael_dash_r2.mp3",
+    "familia": 0.99,
+    "explosao": 0.01
+   },
+   {
+    "arquivo": "zarkhael_dash_r1.mp3",
+    "familia": 0.99,
+    "explosao": 0.0
+   },
+   {
+    "arquivo": "zarkhael_dash_r3.mp3",
+    "familia": 0.95,
+    "explosao": 0.04
+   }
+  ],
+  "zarkhael:hit": [
+   {
+    "arquivo": "zarkhael_hit_r1.mp3",
+    "familia": 0.76,
+    "explosao": 0.04
+   },
+   {
+    "arquivo": "zarkhael_hit_r2.mp3",
+    "familia": 0.72,
+    "explosao": 0.01
+   },
+   {
+    "arquivo": "zarkhael_hit_r3.mp3",
+    "familia": 0.64,
+    "explosao": 0.03
+   }
+  ],
+  "zarkhael:swing": [
+   {
+    "arquivo": "zarkhael_swing_r2.mp3",
+    "familia": 0.2,
+    "explosao": 0.77
+   },
+   {
+    "arquivo": "zarkhael_swing_2.mp3",
+    "familia": 0.06,
+    "explosao": 0.44
+   }
+  ]
+ }
+}
