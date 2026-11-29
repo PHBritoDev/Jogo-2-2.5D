@@ -1,0 +1,127 @@
+{
+ "ambiente": "Chromium headless + SwiftShader (emulado) — não é Android físico; nenhuma escuta",
+ "roteiro": "?adm=1&debug3d=1&testeDimensao=<dim>; gesto real desbloqueia o áudio; ENTRAR NA LUTA; 50 s de J (golpe) e F (dash) pelo teclado; cue() e whoosh()/hit() antigos registrados",
+ "resultado": [
+  {
+   "dim": "greed",
+   "state": "running",
+   "audiveis": [
+    "mus:greed"
+   ],
+   "secoes": {
+    "mus:greed": "duelo"
+   },
+   "decod": 82,
+   "summary": {
+    "cue:dash:prota:true": 3,
+    "cue:swing:greed:true": 1,
+    "cue:hit:greed:true": 1,
+    "cue:hit:prota:true": 2,
+    "cue:dash:greed:true": 1
+   },
+   "cbReq": 60,
+   "musReq": [
+    "/audio/musica/cb_mus_greed.mp3"
+   ],
+   "errs": []
+  },
+  {
+   "dim": "bishop1",
+   "state": "running",
+   "audiveis": [
+    "mus:bishop1",
+    "amb:dim:bishop1"
+   ],
+   "secoes": {
+    "mus:bishop1": "duelo"
+   },
+   "decod": 83,
+   "summary": {
+    "cue:dash:prota:true": 2,
+    "cue:dash:vhazrael:true": 2,
+    "cue:swing:vhazrael:true": 1
+   },
+   "cbReq": 60,
+   "musReq": [
+    "/audio/musica/cb_mus_vhazrael.mp3"
+   ],
+   "errs": []
+  },
+  {
+   "dim": "bishop2",
+   "state": "running",
+   "audiveis": [
+    "mus:bishop2"
+   ],
+   "secoes": {
+    "mus:bishop2": "duelo"
+   },
+   "decod": 82,
+   "summary": {
+    "cue:hit:prota:true": 2,
+    "cue:dash:prota:true": 10,
+    "cue:swing:vorgazhek:true": 3,
+    "cue:hit:vorgazhek:true": 2
+   },
+   "cbReq": 60,
+   "musReq": [
+    "/audio/musica/cb_mus_vorgazhek.mp3"
+   ],
+   "errs": []
+  },
+  {
+   "dim": "bishop3",
+   "state": "running",
+   "audiveis": [
+    "mus:bishop3"
+   ],
+   "secoes": {
+    "mus:bishop3": "duelo"
+   },
+   "decod": 82,
+   "summary": {
+    "cue:dash:prota:true": 10,
+    "cue:swing:zarkhael:true": 4,
+    "cue:dash:zarkhael:true": 2
+   },
+   "cbReq": 60,
+   "musReq": [
+    "/audio/musica/cb_mus_zarkhael.mp3"
+   ],
+   "errs": []
+  },
+  {
+   "dim": "bishop4",
+   "state": "running",
+   "audiveis": [
+    "mus:bishop4"
+   ],
+   "secoes": {
+    "mus:bishop4": "duelo"
+   },
+   "decod": 82,
+   "summary": {
+    "cue:swing:veraxion:true": 5,
+    "cue:dash:prota:true": 10,
+    "cue:dash:veraxion:true": 1,
+    "cue:hit:veraxion:true": 2
+   },
+   "cbReq": 60,
+   "musReq": [
+    "/audio/musica/cb_mus_veraxion.mp3"
+   ],
+   "errs": []
+  }
+ ],
+ "conclusoes": [
+  "só a faixa da dimensão atual é baixada e fica audível (seção duelo no início da luta)",
+  "eventos do chefe da dimensão disparam os sons próprios (corte/contato/dash); legacy whoosh/hit: 0 disparos nesses eventos",
+  "0 erros de página/console",
+  "SFX de combate baixados só após entrar na luta"
+ ],
+ "nao_coberto": [
+  "escalada da música por HP no navegador (coberta por teste unitário com AudioContext simulado)",
+  "escuta humana",
+  "Android físico"
+ ]
+}
