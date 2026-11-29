@@ -74,7 +74,9 @@ async function captureMap(label) {
   await canvas.waitFor({ state: 'visible' });
   const dimensions = await canvas.evaluate(element => ({ width: element.width, height: element.height }));
   assert.ok(dimensions.width > 0 && dimensions.height > 0, 'o canvas do mapa precisa ter dimensões reais');
-  await page.screenshot({ path: path.join(out, `map-${label}.png`), fullPage: true });
+  // A evidência é o PAINEL do mapa: capturar só ele (não a página com o WebGL inteiro atrás). No SwiftShader do runner um
+  // quadro completo do mundo passa de 30 s logo após recarregar (screenshot estourava sem erro de página); folga de 90 s.
+  await panel.screenshot({ path: path.join(out, `map-${label}.png`), timeout: 90000, animations: 'disabled' });
   await page.locator('#world-map-close').tap();
   await panel.waitFor({ state: 'hidden' });
   return dimensions;
