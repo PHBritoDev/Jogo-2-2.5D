@@ -1,5 +1,5 @@
-// Mod 380 — voo da Ganância: pouso só com vão lateral (não afunda em parede), voo com inércia, pouso com flare e
-// asas com chicote/inclinação do corpo no runtime.
+// Mod 380 — voo da Ganância: voo com inércia, pouso com flare e asas com chicote/inclinação do corpo no runtime.
+// (O filtro de pouso lateral/normal foi retirado: no QA in-game ele impedia pendurar no teto — ver docs/auditorias.)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,13 +23,6 @@ function sim(spots) {
 }
 const force = (S, name) => { for (let i = 0; i < 900; i++) { const b = S.boss(); if (b && G.gkForceTech(S.sq, b, S.h, name)) return true; S.sq.update(1 / 60); } return false; };
 
-test('teto colado na parede (asas bateriam na rocha) é recusado; teto com vão lateral é aceito', () => {
-  // x = 9,0: o corpo cabe por baixo (raio 0,85) mas as asas/ombros (1,05 m para o lado) entram na parede em x > 10
-  const S = sim([{ x: 9.0, y: 14, z: 2 }, { x: 4, y: 14, z: 6 }]); S.run(.5); assert.ok(force(S, 'sois')); S.run(10);
-  const spots = S.ev.filter(e => e.type === 'gkFly' && e.phase === 'toCeil').map(e => e.spot);
-  assert.ok(spots.length >= 1, 'pendurou em algum ponto'); for (const p of spots) assert.ok(p.x + 1.05 < 10, 'pousou encostado na parede: x=' + p.x);
-});
-
 test('cruzeiro com inércia: sem giros secos de velocidade entre quadros', () => {
   const S = sim([{ x: 4, y: 14, z: 6 }]); S.run(.5); assert.ok(force(S, 'voo-dive'));
   let prev = null, worst = 0, n = 0; S.run(6, () => { const b = S.boss(); if (!b || !b.act || b.act.type !== 'gkFly' || b.act.stage !== 'cruise') { prev = null; return; }
@@ -41,5 +34,4 @@ test('runtime: chicote nas penas, batida assimétrica, corpo inclina/rola no voo
   const rt = fs.readFileSync(new URL('greed-runtime3d.js', R), 'utf8'), lg = fs.readFileSync(new URL('greed-boss3d.js', R), 'utf8');
   assert.match(rt, /G\.wingChain = \[/); assert.match(rt, /lag = G\.flapPh - c\.d \* \.6/); assert.match(rt, /Math\.sin\(G\.flapPh \+ \.45 \* Math\.sin\(G\.flapPh\)\)/);
   assert.match(rt, /b\.model\.rotation\.z = G\.roll/); assert.match(lg, /a\.airY \* 4\.5/); assert.match(lg, /a\.gkV \|\| \(a\.gkV = /);
-  const m = fs.readFileSync(new URL('mundo-3d-prototype.js', R), 'utf8'); assert.match(m, /p\.ny<-\.72/);
 });

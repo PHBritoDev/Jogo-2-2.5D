@@ -3275,8 +3275,7 @@ function greedSquadDone(){const b=dimBattle;if(!b||b.key!=='greed')return;const 
 const _gkRay=new THREE.Raycaster(),_gkV=new THREE.Vector3(),_gkUp=new THREE.Vector3(0,1,0);
 /** Teto REAL da caverna da Ganância sobre (x,z) — raio para cima contra a malha da arena (só na decisão de voo/pouso). */
 function greedCeilingAt(x,z){const arena=dimKey==='greed'?dimArenas.greed:null;if(!arena)return null;const gy=fxGy(x,z);/* chão da dimensão (terrainHeightAt é o mundo) */_gkRay.set(_gkV.set(x,gy+2,z),_gkUp);_gkRay.far=45;_gkRay.camera=camera;/* Sprite.raycast exige câmera */
- let hits=[];try{hits=_gkRay.intersectObject(arena.group,true);}catch(e){return null;}for(const h of hits)if(h.object.isMesh&&!h.object.isInstancedMesh&&h.object.visible&&h.face){greedCeilingAt.ny=_gkN.copy(h.face.normal).transformDirection(h.object.matrixWorld).y;return h.point.y;}return null;}
-const _gkN=new THREE.Vector3();
+ let hits=[];try{hits=_gkRay.intersectObject(arena.group,true);}catch(e){return null;}for(const h of hits)if(h.object.isMesh&&!h.object.isInstancedMesh&&h.object.visible&&h.face)return h.point.y;return null;}
 /** 22/11 (Etapa 4) — pontos REAIS para a Ganância pendurar: varredura única (raycast para cima) do anel 30–46 m da arena, guardando
  *  superfícies com 7–22 m de vão (arcada/beirais da garganta; o teto central fica a ~80 m). Sem cenário novo nem piso falso. */
 let greedHangCache=null;
@@ -3287,9 +3286,7 @@ function greedSegClear(ax,ay,az,bx,by,bz,r=0){const arena=dimKey==='greed'?dimAr
  const offs=r>0?[[0,0],[r,0],[-r,0],[0,r],[0,-r]]:[[0,0]];for(const [u,v] of offs){_gkSegO.set(ax,ay,az).addScaledVector(_gkSegR,u).addScaledVector(_gkSegU,v);_gkRay.set(_gkSegO,_gkSegD);_gkRay.near=0;_gkRay.far=L;_gkRay.camera=camera;
   let hits=[];try{hits=_gkRay.intersectObject(arena.group,true);}catch(e){continue;}for(const h of hits)if(h.object.isMesh&&!h.object.isInstancedMesh&&h.object.visible&&h.face)return false;}_gkRay.far=Infinity;return true;}
 function greedHangSpot(a,t,ok){const arena=dimKey==='greed'?dimArenas.greed:null;if(!arena)return null;
- if(!greedHangCache||greedHangCache.key!==voidSpec.x+':'+voidSpec.z){const list=[];for(let r=31;r<=46;r+=3)for(let k=0,n=Math.round(r*2*Math.PI/3);k<n;k++){const an=k/n*Math.PI*2,x=voidSpec.x+Math.sin(an)*r,z=voidSpec.z+Math.cos(an)*r,c=greedCeilingAt(x,z);if(c==null)continue;const h=c-fxGy(x,z);if(h>=7&&h<=22)list.push({x,y:c,z,h,ny:greedCeilingAt.ny});}
-  /* Mod 380: prefere TETO de verdade (face virada para baixo); parede/arco inclinado afundava o corpo. Sem teto plano na arena, mantém os demais (o vão lateral do perchOk ainda filtra) para não perder os sóis */
-  const flat=list.filter(p=>p.ny<-.72);greedHangCache={key:voidSpec.x+':'+voidSpec.z,list:flat.length>=4?flat:list};}
+ if(!greedHangCache||greedHangCache.key!==voidSpec.x+':'+voidSpec.z){const list=[];for(let r=31;r<=46;r+=3)for(let k=0,n=Math.round(r*2*Math.PI/3);k<n;k++){const an=k/n*Math.PI*2,x=voidSpec.x+Math.sin(an)*r,z=voidSpec.z+Math.cos(an)*r,c=greedCeilingAt(x,z);if(c==null)continue;const h=c-fxGy(x,z);if(h>=7&&h<=22)list.push({x,y:c,z,h});}greedHangCache={key:voidSpec.x+':'+voidSpec.z,list};}
  const ranked=[];for(const p of greedHangCache.list){const db=Math.hypot(p.x-a.x,p.z-a.z),dh=t?Math.hypot(p.x-t.x,p.z-t.z):0;if(dh>34)continue;ranked.push([db+dh*.6+Math.abs(p.h-13)*.5,p]);}ranked.sort((x,y)=>x[0]-y[0]);
  /* MOD 377: o primeiro ponto com corpo E trajetória livres (validador da lógica); no máximo 8 testes por decisão */for(let i=0;i<ranked.length&&i<8;i++){const p=ranked[i][1],c={x:p.x,y:p.y,z:p.z};if(!ok||ok(c))return c;}return null;}
 /** Ponto da boca colossal (módulo do Codex, sem editá-lo): mesma origem/raio da arena usada por createGreedAbyss. */

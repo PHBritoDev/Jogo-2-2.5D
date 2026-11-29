@@ -161,9 +161,6 @@ const clear3 = (sq, ax, ay, az, bx, by, bz, r = 0) => !sq.segClear || sq.segClea
 /** Ponto de apoio válido: volume do corpo pendurado livre (corpo + asas recolhidas) e trajetória da posição atual até ele livre. */
 function perchOk(sq, a, p) { const by = p.y - 1.25, gy = sq.ground(p.x, p.z); if (by - gy < 3) return false;
   if (!clear3(sq, p.x, p.y - .25, p.z, p.x, by - 1.2, p.z, .85)) return false; // corpo sob a superfície
-  /* Mod 380: asas recolhidas + ombros precisam de vão LATERAL — superfície encostada em parede/arco inclinado afundava o corpo na rocha */
-  /* (QA in-game 29/11: o teste rente à superfície recusava TODA arcada curva — sem pendurar não há sóis; fica só o vão na altura do corpo) */
-  for (const [ux, uz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!clear3(sq, p.x, by - .5, p.z, p.x + ux * 1.05, by - .5, p.z + uz * 1.05, 0)) return false;
   const ay = (a.y || 0) + Math.max(a.airY || 0, 2.6); return clear3(sq, a.x, ay, a.z, p.x, by, p.z, .8); }
 /** Origem dos projéteis: soquete REAL (mão) quando o runtime informa; senão o peito pela pose (pendurada: abaixo). */
 /** Mergulho só com o alvo a distância útil e a trajetória inteira livre (corpo como cápsula de raio ~0,9). */
