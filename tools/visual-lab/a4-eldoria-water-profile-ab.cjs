@@ -385,7 +385,6 @@ async function captureAuroraMotion(browser, side, baseline) {
     // Não fazer screenshots durante a gravação: readback do canvas bloqueava o RAF e congelava o WebM.
     await page.waitForTimeout(8500);
     const videoPath = path.join(motionDir, side + '-low-aurora-ceu.webm');
-    const downloadPromise = page.waitForEvent('download', { timeout: 30000 });
     const videoMeta = await page.evaluate(async () => {
       const state = window.__a4MotionRecording;
       if (!state?.recorder || state.recorder.state === 'inactive')
@@ -402,18 +401,26 @@ async function captureAuroraMotion(browser, side, baseline) {
       if (window.__a4MotionRecordError) throw new Error('MediaRecorder: ' + window.__a4MotionRecordError);
       const blob = new Blob(state.chunks, { type: state.recorder.mimeType || state.mimeType });
       if (blob.size < 50000) throw new Error('vídeo temporal vazio ou incompleto: ' + blob.size + ' bytes');
-      const objectUrl = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = objectUrl;
-      anchor.download = 'aurora-motion.webm';
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      return { recordingElapsedMs, bytes: blob.size, mimeType: blob.type, objectUrl, samples };
+      // Transferir o WebM pelo resultado de evaluate evita depender de um evento download
+      // que pode fechar a página no Chromium headless com blob: URL.
+      const videoBase64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const comma = dataUrl.indexOf(',');
+          if (comma < 0) reject(new Error('FileReader não produziu Data URL para o WebM'));
+          else resolve(dataUrl.slice(comma + 1));
+        };
+        reader.onerror = () => reject(reader.error || new Error('Falha ao ler WebM gravado'));
+        reader.readAsDataURL(blob);
+      });
+      return { recordingElapsedMs, bytes: blob.size, mimeType: blob.type, samples, videoBase64 };
     });
-    const download = await downloadPromise;
-    await download.saveAs(videoPath);
-    await page.evaluate(url => URL.revokeObjectURL(url), videoMeta.objectUrl);
+    const videoBytes = Buffer.from(videoMeta.videoBase64, 'base64');
+    if (videoBytes.byteLength !== videoMeta.bytes)
+      throw new Error('WebM transferido incompleto: ' + videoBytes.byteLength + '/' + videoMeta.bytes + ' bytes');
+    fs.writeFileSync(videoPath, videoBytes);
+    delete videoMeta.videoBase64;
     await context.close();
     contextClosed = true;
 
