@@ -18,7 +18,7 @@ import { vgAnchorRoot, vgAim } from './vorgazhek3d.js';
 import { zkBeastSpawn, zkBeastStep } from './zarkhael-beast3d.js';
 
 export const ZARKHAEL_SQUAD_BUILD = '332-carrasco-foice';
-export const ZK_FILE = './NewBispo3.glb?v=mod332';
+export const ZK_FILE = './NewBispo3.glb?v=mod379-modelos';
 export const ZK_ROLES = Object.freeze({
   idle: 'ZK_idle', walk: 'Walking', run: 'Running', dash: 'Unarmed_Vault', attack: 'Double_Combo_Attack', attack2: 'Weapon_Combo',
   block: 'ZK_guard', hit: 'ZK_hit', cast: 'ZK_guard', death: 'Dead',

@@ -21,7 +21,7 @@
  * Os picos foram medidos pela velocidade da mão direita (a espada fica presa a ela): o dano do golpe nasce no arco
  * VISÍVEL. O traço da lâmina usado no contato é amostrado deste mesmo clipe com a mesma empunhadura do desenho.
  */
-export const VZ_FILE = './VHAZRAEL.glb?v=mod320';
+export const VZ_FILE = './VHAZRAEL.glb?v=mod379-modelos';
 export const VZ_ROLES = Object.freeze({
   idle: '_01a1b3e4_6f0c_705b_82f5_e9447d85cbef', look: 'Axe_Breathe_and_Look_Around', walk: 'Walking', stride: 'Casual_Walk', run: 'Running',
   dash: 'Jump_Over_Obstacle_2', jump: 'Basic_Jump', attack: 'Double_Combo_Attack', attack2: 'Weapon_Combo', cast: 'mage_soell_cast_7',

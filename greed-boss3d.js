@@ -21,7 +21,7 @@ import { vxAim } from './veraxion-squad3d.js';
 import { RITE } from './greed-eye-rite3d.js?v=mod377'; // MOD 377: durações do Rito do Olho (transição II → III)
 
 export const GREED_BOSS_BUILD = '342-ganancia-tres-fases';
-export const GK_FILE1 = './NewGanancia1.glb?v=mod342', GK_FILE2 = './NewGanancia2.glb?v=mod342', GK_WINGS = './GananciaAsas2.glb?v=mod342';
+export const GK_FILE1 = './NewGanancia1.glb?v=mod379-modelos', GK_FILE2 = './NewGanancia2.glb?v=mod379-modelos', GK_WINGS = './GananciaAsas2.glb?v=mod342';
 const COMMON_ROLES = { walk: 'Walking', run: 'Running', dash: 'Unarmed_Vault', attack: 'Double_Combo_Attack', attack2: 'Left_Slash', block: 'GK_guard', hit: 'GK_hit', cast: 'GK_cast', death: 'Dead', arise: 'Arise',
   gk_double: 'Double_Combo_Attack', gk_left: 'Left_Slash', gk_triple: 'Triple_Combo_Attack', gk_wc: 'Weapon_Combo', gk_wc1: 'Weapon_Combo_1' };
 export const GK_ROLES_A = Object.freeze({ ...COMMON_ROLES, idle: 'GK_idle', gk_pitch: 'baseball_pitching' });
