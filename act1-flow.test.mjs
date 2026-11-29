@@ -448,7 +448,7 @@ test('two-shot prefere a solução completa mais compacta, mesmo quando exige el
   assert.equal(framing.cameraHeight, 4.5);
   assert.equal(framing.alongOffset, 0.6);
   assert.deepEqual(framing.visibleActors, [true, true]);
-  assert.equal(framing.attempts.some(a => a.cameraHeight === 3.5 && a.alongOffset === -4.8 && a.complete), true);
+  assert.equal(framing.attempts.some(a => a.cameraHeight === 3.5 && a.alongOffset === 0.6 && !a.complete), true, 'a solução baixa e próxima deve ser rejeitada antes de buscar a câmera elevada');
   assert.ok(framing.cameraDistance < Math.hypot(4.8, 5.3, 3.2),
     'a câmera deve ficar mais próxima que o enquadramento baixo e longitudinalmente deslocado');
 });
