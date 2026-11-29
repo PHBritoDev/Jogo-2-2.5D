@@ -6,7 +6,10 @@
  *  - Um bando aparece a cada 35–80 s (só de dia/crepúsculo leve), nasce fora da vista a 70–95 m do herói, voa em V
  *    frouxo numa curva suave a 9–12 m/s, 16–30 m acima do chão, e some do outro lado. Nada é criado por quadro.
  *  - Quando passa perto (≤ 45 m) chama onCall(nível) uma vez — o áudio procedural toca o chilreio do bando.
+ *  - A7: upload parcial das matrizes (só k instâncias ativas) via markInstanceUpload.
  */
+import { markInstanceUpload } from './instance-upload3d.js';
+
 export const BIRDS = Object.freeze({ FLOCKS: 2, PER_FLOCK: 7, minGap: 35, maxGap: 80 });
 
 const VERT = /* glsl */`
@@ -16,7 +19,7 @@ attribute float aWing; attribute float aPhase;
 uniform float uTime;
 void main(){
   vec3 p = position;
-  float glide = smoothstep(.55, .85, sin(uTime * .37 + aPhase * 1.7));        // trechos planando
+  float glide = smoothstep(.55, .85, sin(uTime * .37 + aPhase * 1.7));
   float flap = sin(uTime * 13.0 + aPhase * 6.2831) * (1.0 - glide * .85);
   p.y += flap * .2 * abs(aWing) + abs(aWing) * glide * .03;
   p.x *= 1.0 - .12 * abs(flap) * abs(aWing);
@@ -33,16 +36,12 @@ void main(){ gl_FragColor = vec4(uColor, 1.0);
   #include <fog_fragment>
 }`;
 
-/** Silhueta: corpo + duas asas (6 triângulos). aWing: 0 corpo, ±1 ponta da asa. */
 function birdGeometry(THREE) {
   const P = [
-    // asa esquerda (raiz no corpo, ponta em x = -1)
     0, 0, .12, -1, .04, -.06, 0, 0, -.14,
     0, 0, .12, -.55, .02, .1, -1, .04, -.06,
-    // asa direita
     0, 0, .12, 0, 0, -.14, 1, .04, -.06,
     0, 0, .12, 1, .04, -.06, .55, .02, .1,
-    // corpo
     -.08, 0, .32, .08, 0, .32, 0, -.04, -.36,
     -.12, 0, -.3, .12, 0, -.3, 0, .01, -.46,
   ];
@@ -52,9 +51,6 @@ function birdGeometry(THREE) {
   g.computeVertexNormals(); return g;
 }
 
-/**
- * opts: { ground(x,z), random(), onCall(level) }. update(dt, t, focus{x,z}, daylight 0..1).
- */
 export function createBirdFlocks(THREE, { ground = () => 0, random = Math.random, onCall = () => {}, scale = .55 } = {}) {
   const N = BIRDS.FLOCKS * BIRDS.PER_FLOCK, geo = birdGeometry(THREE);
   const phase = new Float32Array(N); for (let i = 0; i < N; i++) phase[i] = random();
@@ -91,7 +87,9 @@ export function createBirdFlocks(THREE, { ground = () => 0, random = Math.random
         o.rotation.set(0, yaw, Math.sin(t * .7 + i) * .12); o.scale.setScalar(scale); o.updateMatrix(); mesh.setMatrixAt(k, o.matrix);
       }
     }
-    mesh.count = k; mesh.visible = k > 0; if (k) mesh.instanceMatrix.needsUpdate = true;
+    mesh.count = k; mesh.visible = k > 0;
+    if (k > 0) markInstanceUpload(mesh.instanceMatrix, 0, k * 16);
+    else mesh.instanceMatrix.needsUpdate = false;
     return k;
   }
   return { mesh, update, flocks, forceSpawn(focus, near = 0) { const f = flocks.find(q => !q.active); if (f) spawn(f, focus, near); return !!f; } };
