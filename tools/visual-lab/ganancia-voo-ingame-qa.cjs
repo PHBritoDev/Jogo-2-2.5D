@@ -30,7 +30,13 @@ const W = 852, H = 393;
   });
   await page.goto(new URL('mundo-3d-prototype.html?adm=1&debug3d=1&testeDimensao=greed', base).href);
   const D = (fn, arg) => page.evaluate(fn, arg);
-  await page.waitForFunction(() => window.SevenSinsDebug3D && window.SevenSinsDebug3D.gk && window.SevenSinsDebug3D.gk(), null, { timeout: 600000 });
+  await page.addInitScript(() => { try { localStorage.setItem('seven-sins-3d-graphics', 'low'); } catch (_) {} });
+  await page.reload();
+  // a dimensão abre no cartão VS: só começa ao confirmar (mesmo caminho do jogador)
+  await page.waitForFunction(() => { const d = window.SevenSinsDebug3D, s = d && d.dimState && d.dimState(), go = document.querySelector('#vs-go'); return !!(s && s.battle && s.battle.key === 'greed' && s.vs && go && !go.disabled); }, null, { timeout: 900000, polling: 500 });
+  await page.evaluate(() => window.SevenSinsDebug3D.vsGo());
+  await page.waitForFunction(() => { const d = window.SevenSinsDebug3D, s = d.dimState(); return !!(s && s.battle && s.battle.active && !s.vs && d.gk()); }, null, { timeout: 900000, polling: 500 });
+  await page.evaluate(() => { const d = window.SevenSinsDebug3D; d.god && d.god(); });
   const step = s => D(s => window.SevenSinsDebug3D.combatStep(s, { fps: 30, draw: false }), s);
   const state = () => D(() => { const G = window.SevenSinsDebug3D, g = G.gk(), b = G.bossActor(), h = G.heroState(); return { kind: g && g.kind, phase: g && g.phase, act: g && g.act, airY: g && g.airY, boss: b && [b.x, b.z], hero: h && h.p }; });
   // fase I → II (morte real da fase I; o jogo troca o corpo pelo alado)
