@@ -7,11 +7,23 @@ import {createUsuraScore} from './greed-ultimate-audio3d.js';
  */
 import { createSampleBank } from './audio-banco3d.js';
 const STORE_KEY = 'seven-sins-3d-audio';
+/* Mod 378 — modo de TESTE dos protótipos sonoros (reversível): ?som378=1 liga, ?som378=0 desliga (fica salvo no aparelho);
+   também pelo ADM › Som. Desligado = sons atuais intactos. Os protótipos só cobrem eventos reais de combate dos 6 combatentes. */
+export const PROTO378_KEY = 'seven-sins-3d-som378';
+export const PROTO378_GAIN = Object.freeze({ 'swing:prota': .8, 'swing:vorgazhek': .95, 'swing:veraxion': .75, 'hit:greed': .9, 'dash:prota': .9, 'dash:zarkhael': .85 });
+export const PROTO378_COOLDOWN = .09; // s por evento e combatente: nunca "metralha" o mesmo som
+export function readProto378(search = '', store = null) {
+  try { const q = new URLSearchParams(search).get('som378'); if (q === '1' || q === '0') { store?.setItem(PROTO378_KEY, q); return q === '1'; } return store?.getItem(PROTO378_KEY) === '1'; } catch (_) { return false; }
+}
+/** Quem: kind do ator → chave do combatente (greedA/greedB = Ganância). */
+export function combatantKey(kind) { return kind === 'greedA' || kind === 'greedB' ? 'greed' : kind || ''; }
 
 export function createWorldAudio() {
   let ctx = null, master = null, ambBus = null, sfxBus = null, musicBus = null, music = null, noiseBuf = null, ready = false;
   let cinematicGain=1,usuraScore=null;
   let pausedByGame=false;
+  let proto378 = false; try { proto378 = readProto378(location.search, localStorage); } catch (_) {}
+  const cueAt = new Map();
   const settings = { ambient: .7, sfx: .8, music: .55, muted: false };
   try { Object.assign(settings, JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); } catch (_) {}
   const layers = {};
@@ -168,8 +180,17 @@ export function createWorldAudio() {
     } else stepDistance = .5;
   }
 
+  /** Mod 378: toca o protótipo do evento real de um combatente (swing/hit/dash). false = o chamador mantém o som atual. */
+  function cue(kind, who, { when = 0 } = {}) {
+    if (!proto378 || !ready || !bank) return false; const ev = kind + ':' + who; if (!(ev in PROTO378_GAIN) || !bank.has('p378:' + ev)) return false;
+    const now = ctx.currentTime + when, last = cueAt.get(ev); if (last !== undefined && Math.abs(now - last) < PROTO378_COOLDOWN) return true;
+    if (!bank.play('p378:' + ev, sfxBus, { gain: PROTO378_GAIN[ev], when })) return false; cueAt.set(ev, now); return true;
+  }
   return {
     unlock,
+    cue,
+    get proto378() { return proto378; },
+    setProto378(on) { proto378 = !!on; try { localStorage.setItem(PROTO378_KEY, proto378 ? '1' : '0'); } catch (_) {} return proto378; },
     usura(phase){if(ready){usuraScore??=createUsuraScore(ctx,sfxBus);usuraScore.beat(phase);}},
     setCinematicGain(value){cinematicGain=Math.max(0,Math.min(1,value));applyVolumes();},
     get settings() { return { ...settings }; },
@@ -182,6 +203,8 @@ export function createWorldAudio() {
       // missão áudio: trilha REAL de batalha por dimensão de Bispo (audio/musica); onde existe, a música sintética se cala
       let realMusic = false;
       if (bank && bank.ready) for (const k of ['bishop1', 'bishop2', 'bishop3', 'bishop4']) { const on = s.dimension === k; if (bank.has('mus:' + k) && bank.loop('mus:' + k, musicBus, on ? .9 : 0, { release: true }) && on) realMusic = true; }
+      // Mod 378 (teste): faixa-protótipo da Ganância — só no modo de teste e só dentro da dimensão dela
+      if (bank && bank.ready && bank.has('p378:mus:greed')) { const on = proto378 && s.dimension === 'greed'; if (bank.loop('p378:mus:greed', musicBus, on ? .9 : 0, { release: true }) && on) realMusic = true; }
       if (music) { music.set(realMusic ? 'silent' : (s.music || 'explore'), night); music.tick(dt, night); }
       gustTimer -= dt; if (gustTimer <= 0) { gustTimer = 3 + Math.random() * 6; layers.wind.f.frequency.setTargetAtTime(180 + Math.random() * 140, t, 1.4); }
       const height = Math.max(0, s.altitude || 0);
@@ -229,7 +252,7 @@ export function createWorldAudio() {
       else { birdTimer -= dt; if (birdTimer <= 0) { birdTimer = (2.5 + Math.random() * 7) * (1 - .35 * forest); bird(1 - night); } }
       stepsOnly(dt, s);
     },
-    swing(step=0, sword='') { if (!ready) return; if (bank && bank.play('swing:' + (Math.abs(step) % 3), sfxBus, { gain: .85, rate: sword === 'aurora' ? .9 : 1 })) return; const n=Math.abs(step)%3, dark=sword==='aurora'?.82:1; burst('bandpass', [700,920,540][n]*dark, 1.4, [.16,.13,.20][n], .2, sfxBus, [2600,3100,2100][n]*dark); },
+    swing(step=0, sword='') { if (!ready) return; if (sword !== 'aurora' && cue('swing', 'prota')) return; if (bank && bank.play('swing:' + (Math.abs(step) % 3), sfxBus, { gain: .85, rate: sword === 'aurora' ? .9 : 1 })) return; const n=Math.abs(step)%3, dark=sword==='aurora'?.82:1; burst('bandpass', [700,920,540][n]*dark, 1.4, [.16,.13,.20][n], .2, sfxBus, [2600,3100,2100][n]*dark); },
     /** Mod 316 — bando de pássaros passando (chamado pelo sistema de pássaros quando um bando cruza perto). */
     flock(level = 1) { if (!ready) return; const f = 2600 + Math.random() * 900; for (let i = 0; i < 5; i++) tone('sine', f * (1 + Math.random() * .2), f * (1.3 + Math.random() * .3), .016 * level, .07, ambBus, i * .09 + Math.random() * .05); burst('bandpass', 1800, 1.2, .025 * level, .35, ambBus); },
     hit() { if (!ready) return; if (bank && bank.play('hit', sfxBus)) return; tone('sine', 150, 48, .38, .18); burst('lowpass', 1800, .7, .22, .08); },

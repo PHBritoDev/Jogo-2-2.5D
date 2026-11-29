@@ -77,7 +77,8 @@ test('P6: manifesto rastreável — arquivo existe, hash confere, custo e origem
   }
   for (const ev of ['swing:0', 'swing:1', 'swing:2', 'hit', 'block', 'parry', 'hurt', 'vz:light', 'vz:heavy', 'vz:hit', 'whoosh', 'jump', 'land', 'step:grass', 'step:path', 'step:water', 'step:ash', 'thunder', 'amb:forestDay', 'amb:forestNight', 'amb:rain', 'amb:river', 'amb:falls', 'amb:cave', 'amb:dim:bishop1', 'mus:bishop1', 'mus:bishop2', 'mus:bishop3', 'mus:bishop4'])
     assert.ok(indexManifest(man).has(ev), 'evento coberto: ' + ev);
-  assert.ok(!man.assets.some(a => /ganancia|greed|buraco negro|black hole/i.test(a.assetId + a.prompt)), 'sem sons da Ganância nem dos poderes futuros do protagonista');
+  assert.ok(!man.assets.some(a => /buraco negro|black hole/i.test(a.assetId + a.prompt)), 'sem sons dos poderes futuros do protagonista');
+  assert.ok(!man.assets.some(a => !a.evento.startsWith('p378:') && /ganancia|greed/i.test(a.assetId + a.prompt)), 'Ganância só como protótipo da Mod 378 (escopo da missão)');
 });
 test('P6: banco — variação sem repetir, carregamento preguiçoso com fallback, limite de vozes', async () => {
   const idx = indexManifest(man), list = idx.get('swing:0').concat(idx.get('swing:1')); let last = null;
@@ -97,7 +98,7 @@ test('P6: banco — variação sem repetir, carregamento preguiçoso com fallbac
   mus.loop('mus:bishop2', {}, 0, { release: true }); assert.equal(mus.stats().decodificados, 0, 'depois do fade-out a faixa sai da memória'); assert.equal(mus.stats().loops, 0);
 });
 test('P6: trilhas originais por dimensão dos 4 Bispos, custo medido, sem pré-carregar música no celular', () => {
-  const mus = man.assets.filter(a => a.categoria === 'musica'); assert.equal(mus.length, 4);
+  const mus = man.assets.filter(a => a.categoria === 'musica' && !a.evento.startsWith('p378:')); assert.equal(mus.length, 4);
   assert.deepEqual(mus.map(a => a.evento).sort(), ['mus:bishop1', 'mus:bishop2', 'mus:bishop3', 'mus:bishop4']);
   for (const a of mus) { assert.ok(/no vocals, no lyrics/i.test(a.prompt) && /^Original instrumental/.test(a.prompt), a.assetId); assert.ok(!/shadow fight|anime|naruto|zelda|dark souls/i.test(a.prompt), a.assetId + ': sem pedir imitação'); }
   assert.ok(mus.filter(a => a.custo_creditos_confirmado > 0).length >= 3);

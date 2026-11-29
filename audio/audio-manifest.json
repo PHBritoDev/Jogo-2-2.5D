@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "gasto_total_creditos": 6274,
+ "gasto_total_creditos": 7974,
  "observacao": "inclui 2 chamadas de teste (whoosh 1 s = 10, loop 6 s = 60) e 1 refeita (floresta noturna v1 = 120); música: 1 trilha (VHAZRAEL) com custo não informado pela API",
  "assets": [
   {
@@ -781,6 +781,159 @@
    "gerado_em": "2026-11-18T11:05:00Z",
    "licenca": "Gerado na conta do criador (ElevenLabs Music, plano Starter); composição original, sem referência a obras existentes",
    "aprovacao": "auditoria objetiva (90 s gerados, silêncio final cortado em 88.3 s, loop com fade, média ≈ −16,5 dB); escuta no aparelho pendente"
+  },
+  {
+   "assetId": "p378_prota_corte",
+   "arquivo": "audio/sfx/p378_prota_corte.mp3",
+   "evento": "p378:swing:prota",
+   "categoria": "prototipo378",
+   "loop": false,
+   "prompt": "Single fast slash of a slender steel sword cutting through the air, close and dry, a thin bright edge whistle followed by a faint dark shadowy shimmer tail, one-shot game sound effect, no impact, no hit, no voice",
+   "duracao_s": 0.81,
+   "pico_dbfs": -3.0,
+   "media_db": -21.8,
+   "bytes": 10076,
+   "sha256": "fbb08d75f65be117545c10d739bf3b3facc6582d0713c2e743218b85c4e94d60",
+   "origem": "ElevenLabs Sound Effects API /v1/sound-generation (eleven_text_to_sound_v3, 1 resultado por chamada); pós-produção ffmpeg: corte de silêncio, filtro de graves/agudos, pico −1,6 dBFS",
+   "custo_creditos_confirmado": 50,
+   "custo_observacao": "cabeçalho character-cost",
+   "gerado_em": "2026-11-29T01:05:16Z",
+   "licenca": "ElevenLabs plano Starter — uso comercial permitido em Indie Game (Music Terms, Exhibit A); composição/efeito original",
+   "aprovacao": "PROTÓTIPO Mod 378 — só toca no modo de teste (?som378=1 ou ADM › Som); escuta do criador pendente; não é asset final"
+  },
+  {
+   "assetId": "p378_vorgazhek_corte_pesado",
+   "arquivo": "audio/sfx/p378_vorgazhek_corte_pesado.mp3",
+   "evento": "p378:swing:vorgazhek",
+   "categoria": "prototipo378",
+   "loop": false,
+   "prompt": "One heavy double-bladed iron battle axe swung in a wide slow arc, deep thick air displacement, the long wooden haft creaking and iron rings rattling, menacing weight, one-shot game sound effect, no impact, no voice",
+   "duracao_s": 3.47,
+   "pico_dbfs": -1.0,
+   "media_db": -21.9,
+   "bytes": 42049,
+   "sha256": "816bfad36b33214f5dc1adf74c7f72c637a1d076d4d3603fc711ae614a9ff9b4",
+   "origem": "ElevenLabs Sound Effects API /v1/sound-generation (eleven_text_to_sound_v3, 1 resultado por chamada); pós-produção ffmpeg: corte de silêncio, filtro de graves/agudos, pico −1,6 dBFS",
+   "custo_creditos_confirmado": 50,
+   "custo_observacao": "cabeçalho character-cost",
+   "gerado_em": "2026-11-29T01:05:27Z",
+   "licenca": "ElevenLabs plano Starter — uso comercial permitido em Indie Game (Music Terms, Exhibit A); composição/efeito original",
+   "aprovacao": "PROTÓTIPO Mod 378 — só toca no modo de teste (?som378=1 ou ADM › Som); escuta do criador pendente; não é asset final"
+  },
+  {
+   "assetId": "p378_veraxion_corte_duplo",
+   "arquivo": "audio/sfx/p378_veraxion_corte_duplo.mp3",
+   "evento": "p378:swing:veraxion",
+   "categoria": "prototipo378",
+   "loop": false,
+   "prompt": "Two elegant curved swords slashing the air one right after the other, a quick double whoosh with a crisp high metallic ring between them, aristocratic and precise, one-shot game sound effect, no impact, no voice",
+   "duracao_s": 1.75,
+   "pico_dbfs": -2.0,
+   "media_db": -22.6,
+   "bytes": 21360,
+   "sha256": "56bc274c243fe6ddd783b1612fa439147b2faa6c0d38282ca39dc111f605d1cb",
+   "origem": "ElevenLabs Sound Effects API /v1/sound-generation (eleven_text_to_sound_v3, 1 resultado por chamada); pós-produção ffmpeg: corte de silêncio, filtro de graves/agudos, pico −1,6 dBFS",
+   "custo_creditos_confirmado": 50,
+   "custo_observacao": "cabeçalho character-cost",
+   "gerado_em": "2026-11-29T01:05:32Z",
+   "licenca": "ElevenLabs plano Starter — uso comercial permitido em Indie Game (Music Terms, Exhibit A); composição/efeito original",
+   "aprovacao": "PROTÓTIPO Mod 378 — só toca no modo de teste (?som378=1 ou ADM › Som); escuta do criador pendente; não é asset final"
+  },
+  {
+   "assetId": "p378_ganancia_impacto",
+   "arquivo": "audio/sfx/p378_ganancia_impacto.mp3",
+   "evento": "p378:hit:greed",
+   "categoria": "prototipo378",
+   "loop": false,
+   "prompt": "A curved crimson scythe blade biting hard into a steel shield, short sharp metallic crunch, then a brief shimmer of scattering gold coins, dark and greedy, one-shot game sound effect, no voice",
+   "duracao_s": 2.51,
+   "pico_dbfs": -1.6,
+   "media_db": -22.5,
+   "bytes": 30451,
+   "sha256": "64225028c05ab75d27292802449c7f70f1584e12946ca4298beea7663578688a",
+   "origem": "ElevenLabs Sound Effects API /v1/sound-generation (eleven_text_to_sound_v3, 1 resultado por chamada); pós-produção ffmpeg: corte de silêncio, filtro de graves/agudos, pico −1,6 dBFS",
+   "custo_creditos_confirmado": 50,
+   "custo_observacao": "cabeçalho character-cost",
+   "gerado_em": "2026-11-29T01:05:37Z",
+   "licenca": "ElevenLabs plano Starter — uso comercial permitido em Indie Game (Music Terms, Exhibit A); composição/efeito original",
+   "aprovacao": "PROTÓTIPO Mod 378 — só toca no modo de teste (?som378=1 ou ADM › Som); escuta do criador pendente; não é asset final"
+  },
+  {
+   "assetId": "p378_prota_dash",
+   "arquivo": "audio/sfx/p378_prota_dash.mp3",
+   "evento": "p378:dash:prota",
+   "categoria": "prototipo378",
+   "loop": false,
+   "prompt": "A short elegant shadow dash: a cloak snapping, a quick soft tear of air and a puff of dark smoke passing by, light and fast, one-shot game sound effect, no impact, no explosion, no voice",
+   "duracao_s": 1.15,
+   "pico_dbfs": -2.0,
+   "media_db": -23.5,
+   "bytes": 14151,
+   "sha256": "71937ac2d00579f33c71a36e4e498092f7b482dbc33d2ddd1297197b0b32434b",
+   "origem": "ElevenLabs Sound Effects API /v1/sound-generation (eleven_text_to_sound_v3, 1 resultado por chamada); pós-produção ffmpeg: corte de silêncio, filtro de graves/agudos, pico −1,6 dBFS",
+   "custo_creditos_confirmado": 50,
+   "custo_observacao": "cabeçalho character-cost",
+   "gerado_em": "2026-11-29T01:05:41Z",
+   "licenca": "ElevenLabs plano Starter — uso comercial permitido em Indie Game (Music Terms, Exhibit A); composição/efeito original",
+   "aprovacao": "PROTÓTIPO Mod 378 — só toca no modo de teste (?som378=1 ou ADM › Som); escuta do criador pendente; não é asset final"
+  },
+  {
+   "assetId": "p378_zarkhael_dash",
+   "arquivo": "audio/sfx/p378_zarkhael_dash.mp3",
+   "evento": "p378:dash:zarkhael",
+   "categoria": "prototipo378",
+   "loop": false,
+   "prompt": "A fast low gliding dash of a cloaked figure dragging a large scythe, rustling dry spores and leaves, a hollow wooden rattle, eerie forest feeling, short one-shot game sound effect, no impact, no voice",
+   "duracao_s": 2.35,
+   "pico_dbfs": -2.1,
+   "media_db": -21.2,
+   "bytes": 28570,
+   "sha256": "7abdd5fd7851f360b60e37601a4df309485bc4c0b10ddb07b60618e07774d87b",
+   "origem": "ElevenLabs Sound Effects API /v1/sound-generation (eleven_text_to_sound_v3, 1 resultado por chamada); pós-produção ffmpeg: corte de silêncio, filtro de graves/agudos, pico −1,6 dBFS",
+   "custo_creditos_confirmado": 50,
+   "custo_observacao": "cabeçalho character-cost",
+   "gerado_em": "2026-11-29T01:05:46Z",
+   "licenca": "ElevenLabs plano Starter — uso comercial permitido em Indie Game (Music Terms, Exhibit A); composição/efeito original",
+   "aprovacao": "PROTÓTIPO Mod 378 — só toca no modo de teste (?som378=1 ou ADM › Som); escuta do criador pendente; não é asset final"
+  },
+  {
+   "assetId": "p378_mus_ganancia",
+   "arquivo": "audio/musica/p378_mus_ganancia.mp3",
+   "evento": "p378:mus:greed",
+   "categoria": "musica",
+   "loop": true,
+   "prompt": "Original instrumental (music_v2_5 composition_plan, 4 chunks, no vocals, no lyrics): [Entrada] original instrumental dark fantasy boss battle music; 120 BPM, strict tempo, 4/4; D minor with a raised fourth, hungry and menacing; hammered santur ostinato in eighth notes from the very first bar; low frame drums and muted taiko pulse; a short haunting four-note motif on a breathy wooden reed flute; glass harmonica and small gold bells glitter; tight controlled low end, warm mix, no sub boom | [Duelo] same tempo 120 BPM and key; taiko and frame drums enter in a driving pattern; cello and contrabass spiccato pulse; the reed flute motif answered by bowed strings; tense, dangerous, nostalgic | [Escalada] same tempo 120 BPM, energy rises through arrangement not speed; violins in sixteenth-note ostinato; tom fills every four bars; harmony climbs step by step; low brass swells, gold bells and santur doubling the motif | [Climax] same tempo 120 BPM, full ensemble climax; the motif in octaves on horns, strings and reed flute, heroic and tragic; massive but clean taiko, controlled low end; final two bars thin back down to drums and santur ostinato so the music can loop to the duel section",
+   "duracao_s": 112.07,
+   "pico_dbfs": -3.0,
+   "media_db": -19.3,
+   "bytes": 1569324,
+   "sha256": "8694b7f2deb6f02c9605a46773996dba2056f1752bcbf8bc7c40e454766f628c",
+   "origem": "ElevenLabs Music API /v1/music (music_v2_5, 1 resultado por chamada; Song-Id maqhUh1nSr8UOc2R1SXe); pós-produção ffmpeg: corte de silêncio, filtro de graves/agudos, pico −1,6 dBFS",
+   "custo_creditos_confirmado": 1400,
+   "custo_observacao": "saldo /v1/user/subscription (7583→8983; atualização atrasada, lida antes do 1º SFX)",
+   "gerado_em": "2026-11-29T01:04:10Z",
+   "licenca": "ElevenLabs plano Starter — uso comercial permitido em Indie Game (Music Terms, Exhibit A); composição/efeito original",
+   "aprovacao": "PROTÓTIPO Mod 378 — só toca no modo de teste (?som378=1 ou ADM › Som); escuta do criador pendente; não é asset final",
+   "loop_inicio_s": 16.0,
+   "secoes_s": {
+    "entrada": [
+     0,
+     16
+    ],
+    "duelo": [
+     16,
+     48
+    ],
+    "escalada": [
+     48,
+     80
+    ],
+    "climax": [
+     80,
+     112
+    ]
+   },
+   "bpm": 120
   }
  ],
  "saldo_conta": {
@@ -788,5 +941,6 @@
   "limite": 40000,
   "consultado_em": "2026-11-18",
   "extensao_paga_permitida": false
- }
+ },
+ "observacao_mod378": "Mod 378: +1.700 créditos (1 faixa + 6 SFX de protótipo), registro em docs/audio/prototipos-378/log.json"
 }

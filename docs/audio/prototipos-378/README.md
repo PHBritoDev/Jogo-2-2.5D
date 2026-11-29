@@ -1,5 +1,21 @@
 # Protótipos Mod 378 — aguardando aprovação do criador (etapa C)
 
+## Testar no jogo (modo reversível)
+- Abra o jogo com `?som378=1` no fim do endereço (fica salvo no aparelho). `?som378=0` desliga.
+- Também dá pelo ADM (`?adm=1`): **🔊 Som · Mod 378 › Sons Mod 378**.
+- Quando o modo está desligado, todos os sons atuais ficam intactos.
+
+| ligado → toca | evento real |
+|---|---|
+| corte do herói | frame ativo do golpe (antes tocava no início do gesto) |
+| dash do herói | início do dash |
+| corte do VORGAZHEK e do VÉRAXION | agendado no 1º frame de dano do golpe |
+| dash do ZAR'KHAEL | evento `dashStart` (novo): todo dash de chefe agora tem evento real, e o dash da Ganância era mudo |
+| impacto da Ganância | contato que acertou (`meleeHit`) |
+| música da Ganância | só dentro da dimensão; volta ao duelo (16 s, fronteira de compasso) |
+
+Sem protótipo para o evento (VHAZRAEL, impactos dos Bispos etc.), o som atual continua tocando.
+
 Ouça os arquivos `pos_*`, que são a versão pós-produzida. O arquivo `proto_*` é a geração bruta. Toque no link e depois em **View raw** / **Download**.
 Custo: **1.700 créditos** (1.400 da música e 6 SFX × 50). Saldo livre: 30.717. Prompts, modelos, IDs e custos estão em `log.json`.
 O Claude não tem audição: a avaliação abaixo é só objetiva. A aprovação é sua.

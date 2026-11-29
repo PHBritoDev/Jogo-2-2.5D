@@ -54,7 +54,10 @@ export function createSampleBank(ctx, { base = './', manifestUrl = './audio/audi
       if (!ready) return false; let L = loops.get(ev);
       if (L && release && level <= .001 && L.g.gain.value < .002) { try { L.src.stop(); } catch (_) {} loops.delete(ev); for (const a of byEvent.get(ev) || []) buffers.delete(a.assetId); return false; }
       if (!L) { const list = byEvent.get(ev); if (!list) return false; const a = list[0]; if (!buffers.has(a.assetId)) { if (level > .001) load(a); return false; }
-        const src = ctx.createBufferSource(); src.buffer = buffers.get(a.assetId); src.loop = true; const g = ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(out); src.start(0, Math.random() * src.buffer.duration); L = { src, g }; loops.set(ev, L); }
+        const src = ctx.createBufferSource(); src.buffer = buffers.get(a.assetId); src.loop = true; const g = ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(out);
+        // Mod 378: faixa com seções em compassos inteiros — começa na entrada e o loop volta ao início do duelo (fronteira de compasso)
+        if (a.loop_inicio_s > 0 && a.loop_inicio_s < src.buffer.duration) { src.loopStart = a.loop_inicio_s; src.loopEnd = src.buffer.duration; src.start(0, 0); } else src.start(0, Math.random() * src.buffer.duration);
+        L = { src, g }; loops.set(ev, L); }
       L.g.gain.setTargetAtTime(Math.max(0, level), ctx.currentTime, .9); return level > .001 || L.g.gain.value > .01;
     },
     stats() { return { ready, eventos: byEvent.size, decodificados: buffers.size, vozes: voices.length, loops: loops.size, audiveis: [...loops].filter(([, L]) => L.g.gain.value > .05).map(([k]) => k) }; }
