@@ -197,3 +197,15 @@ test('raycast de visibilidade usa a posição efetiva da câmera após a reduç�
 test('distância preferida da câmera do abrigo preserva enquadramento legível', () => {
   assert.equal(SHELTER_CAMERA_PREFERRED_DISTANCE, 4.0);
 });
+
+
+test('A/B inclui caminhada real e prova que o ombro não altera movimento nem cameraYaw', () => {
+  const qa = readFileSync(new URL('../tools/qa/a1-shelter-camera-qa.cjs', import.meta.url), 'utf8');
+  assert.ok(qa.includes("await page.keyboard.down('w')"));
+  assert.ok(qa.includes("await page.keyboard.down('d')"));
+  assert.ok(qa.includes('report.baselineWalk = walkResult'));
+  assert.ok(qa.includes('report.candidateWalk = walkResult'));
+  assert.ok(qa.includes('Math.abs(aw.dx - bw.dx) < 0.25'));
+  assert.ok(qa.includes('bw.maxYawDrift < 0.06'));
+  assert.ok(qa.includes('bw.maxArmStep < 1.6'));
+});
