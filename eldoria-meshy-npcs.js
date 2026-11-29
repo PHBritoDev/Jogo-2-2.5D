@@ -263,6 +263,14 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
   // corpo − 15 cm e preso ao corpo → cabelo longo "em pé" acima da cabeça e cabelo parado quando a cabeça girava.
   const female=sex==='woman'||sex==='girl',style=look.hair||(female?'long':'short');
   let headFrame=null;
+  /* Mod 380 — o encaixe (cabelo, couro cabeludo e barba) é medido com a cabeça EM PÉ: na pose do clipe (sentado, de
+     cabeça baixa) o crânio fica inclinado e o cabelo era posto "acima" no eixo do mundo, solto da cabeça. Mede na pose de
+     ligação do esqueleto e com o corpo sem inclinação, prende ao osso Head (attach preserva) e só então volta à pose. */
+  /* a pose do clipe é guardada osso a osso e devolvida direto (o mixer só reaplica valores que MUDARAM e não veria o reset) */
+  const bodyRot=body.rotation.clone(),saved=[];
+  const neutral=()=>{src.traverse(o=>{if(o.isBone)saved.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]);});body.rotation.set(0,0,0);src.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.pose();});holder.updateMatrixWorld(true);};
+  const restorePose=()=>{body.rotation.copy(bodyRot);for(const [b,p,q,sc] of saved){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(sc);}holder.updateMatrixWorld(true);};
+  if(role!=='down'&&hair)neutral();
   if(hair&&role!=='down'&&(style==='short'||style==='long')){
    const hairFile=style==='long'?ELDORIA_NPC_MODELS.femaleHair:ELDORIA_NPC_MODELS.maleHair;
    try{
@@ -292,6 +300,7 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
   if(look.beard&&look.beard!=='none'&&sex==='man'&&role!=='down'){
    try{holder.updateMatrixWorld(true);const F=headFrame||meshyHeadFrame(THREE,src,meshyHeadVertices(THREE,src));makeMeshyBeard(THREE,src,F,look.beard,look.beardColor||look.hairColor||'castanho');}catch(e){console.warn('Barba não aplicada',e);}
   }
+  if(role!=='down'&&hair)restorePose();
   // O corpo já foi normalizado antes do cabelo. Nunca redimensionar o CORPO
   // para compensar a altura de um acessório: foi a causa da regressão anterior.
   holder.updateMatrixWorld(true);

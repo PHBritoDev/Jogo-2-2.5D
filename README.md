@@ -2,7 +2,14 @@
 
 RPG de ação **3D para navegador**, desenvolvido com Three.js, com foco em Android. A Galáxia 1 inclui campanha, combate, dimensões de chefes, poderes e cenas cinematográficas.
 
-**[Abrir o jogo](https://phbritodev.github.io/Jogo-2-2.5D/)** · [Dimensões de teste](https://phbritodev.github.io/Jogo-2-2.5D/laboratorio-inimigos.html)
+## Links oficiais (só estes dois)
+
+| | Link |
+| --- | --- |
+| 🎮 **Jogo** | https://phbritodev.github.io/Jogo-2-2.5D/ |
+| 🛠️ **Modo ADM** (teleporte, dimensões, testes) | https://phbritodev.github.io/Jogo-2-2.5D/?adm=1 |
+
+Os dois sempre abrem a versão mais recente publicada (a página lê `build-info.js` sem cache; não use mais links com `?v=modXXX`). Prévias e páginas de QA (`*-preview.html`, `vfx-*-qa.html`) são ferramentas internas de desenvolvimento, não versões do jogo.
 
 ## Para desenvolver — humanos e IAs
 

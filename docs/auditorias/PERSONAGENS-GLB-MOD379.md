@@ -41,3 +41,10 @@ Causa do facetado: as malhas de IA chegam cortadas pelas costuras de UV (~2 vér
 1. Rig facial: piscar (pálpebras/olhos emissivos via `eye-sockets3d.js`) e mandíbula para fala, por personagem.
 2. Asas da Ganância: nova malha de asa (mais fina, penas em leque) com ossos próprios e batida de voo animada.
 3. Enemy3/Enemy4: substituir por modelos novos (malha >25 k tris, texturas 2K).
+
+## Mod 380 (29/11/2026) — NPCs, voo da Ganância e links
+- **Cabelo dos moradores (Eldória e Cinzária, mesma fábrica `eldoria-meshy-npcs.js`)**: o encaixe era medido na pose do clipe assumindo cabeça em pé; no morador sentado (cabeça baixa) o cabelo ficava solto acima do crânio. Agora o encaixe (cabelo, couro cabeludo e barba) é medido na pose de ligação com o corpo sem inclinação, preso ao osso `Head` e a pose do papel é devolvida osso a osso. Verificado no Chromium (SwiftShader) com `npc-visual-qa.html`: sentado/vendedor/vendedora de 4 ângulos.
+- **Olhar (`eldoria-npc-life.js`)**: quando o morador olha o herói a menos de 7 m, o corpo gira junto (até ±1,1 rad do posto); vigiar a estrada deixou de usar a pose de luta `Alert`.
+- **Ganância**: pouso exige vão lateral de 1,15 m (asas/ombros) e prefere teto real (normal para baixo); cruzeiro com inércia; pouso com flare; no runtime, penas com atraso (chicote), batida assimétrica, corpo sobe na descida da asa, inclina para a frente com a velocidade e rola nas curvas. Testes em `tests/ganancia-voo-mod380.test.mjs` (simulação lógica); **o visual do voo não foi gravado em vídeo**.
+- **Links**: README com só dois links (jogo e `?adm=1`).
+- **Abertura (Marcha + Campo da Última Guerra)**: capturada no Chromium; achados sem correção ainda — câmera muito perto/dentro de efeitos na ultimate do VORGAZHEK (espada cruza a lente) e no selo do VHAZRAEL; plano da consequência do selo quase vazio. Falta o criador apontar qual "bug" vê no celular.
