@@ -49,10 +49,10 @@ const W = 852, H = 393;
     const s = await state(); const [bx, bz] = s.boss || [0, 0], [hx, hy, hz] = s.hero || [0, 0, 0];
     // câmera de inspeção (fly): de lado na linha herói→chefe, a 9 m do chefe, mirando o corpo na altura real do voo
     const dx = bx - hx, dz = bz - hz, L = Math.hypot(dx, dz) || 1, px = -dz / L, pz = dx / L, by = hy + (s.airY || 0) + 1.1;
-    const from = [bx + px * 8 - dx / L * 3, by + 2.2, bz + pz * 8 - dz / L * 3], to = [bx, by, bz];
-    await D(([from, to]) => { const G = window.SevenSinsDebug3D; G.combatStep(1 / 30, { fps: 30, draw: false }); G.fly(from, to); G.render(); }, [from, to]);
+    const from = [bx + px * 5.2 - dx / L * 2, by + 1.3, bz + pz * 5.2 - dz / L * 2], to = [bx, by, bz];
+    const scr = await D(([from, to]) => { const G = window.SevenSinsDebug3D; G.combatStep(1 / 30, { fps: 30, draw: false }); G.fly(from, to); G.render(); return G.projectBoss && G.projectBoss(); }, [from, to]);
     const f = path.join(out, String(frames.length).padStart(4, '0') + '.png'); await page.screenshot({ path: f });
-    frames.push({ f: path.basename(f), tag, ...s });
+    frames.push({ f: path.basename(f), tag, ...s, scr });
   };
   const run = async (tag, secs, every = .2) => { for (let t = 0; t < secs; t += every) { await step(every); await shot(tag); } };
   await shot('chao');
