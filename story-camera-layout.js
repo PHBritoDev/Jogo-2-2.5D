@@ -145,29 +145,88 @@ export function chooseStoryTwoShotFrame({
   const offsets = [...new Set((Array.isArray(alongOffsets) ? alongOffsets : [0.6])
     .filter(value => Number.isFinite(value) && Math.abs(value) <= 8))];
   if (!offsets.length) offsets.push(0.6);
-  let best = null, bestScore = -Infinity;
+
+  const a = options.a, b = options.b;
+  const span = a && b && [a.x, a.z, b.x, b.z].every(Number.isFinite)
+    ? Math.hypot(b.x - a.x, b.z - a.z)
+    : NaN;
+  const collapsed = Number.isFinite(span) && span < 0.001;
+  const look = Math.max(.2, Number.isFinite(options.targetHeight) ? options.targetHeight : 1.45);
+  const arm = Math.max(0, Number.isFinite(options.distance) ? options.distance : 4);
+  const searchOffsets = collapsed ? [offsets[0]] : offsets;
+
+  // Ordena pelo limite inferior da distância câmera→alvo. Assim, uma solução
+  // completa mais alta, porém mais próxima, pode vencer uma solução baixa e
+  // muito deslocada para trás da barraca — sem testar combinações obviamente piores.
+  const combinations = heights.flatMap(cameraHeight => searchOffsets.map(alongOffset => {
+    const lift = Math.max(1.6, cameraHeight);
+    const lowerBound = collapsed
+      ? Math.abs(lift - look)
+      : Math.hypot(arm, alongOffset - 0.5, lift - look);
+    return { cameraHeight, alongOffset, lowerBound };
+  })).sort((left, right) =>
+    left.lowerBound - right.lowerBound ||
+    Math.abs(left.alongOffset - 0.6) - Math.abs(right.alongOffset - 0.6) ||
+    left.cameraHeight - right.cameraHeight
+  );
+
+  let bestComplete = null, bestCompleteDistance = Infinity;
+  let bestPartial = null, bestPartialScore = -Infinity;
   const attempts = [];
-  for (const cameraHeight of heights) {
-    for (const alongOffset of offsets) {
-      const candidate = chooseStoryTwoShotSide({ ...options, cameraHeight, alongOffsets: [alongOffset] });
-      const visibleCount = candidate.visibleActors.filter(Boolean).length;
-      attempts.push({
-        side: candidate.side, alongOffset: candidate.alongOffset, cameraHeight: candidate.cameraHeight,
-        visibleActors: candidate.visibleActors, visibilitySamples: candidate.actorVisibilitySamples,
-        clearSamples: candidate.clearSamples, blockedSample: candidate.blockedSample
-      });
-      const score = visibleCount * 1000 +
-        (candidate.visibilityClearSamples || 0) * 10 +
-        (candidate.clearSamples || 0) -
-        Math.abs(alongOffset - 0.6) * 0.05 -
-        (cameraHeight - Math.min(...heights)) * 0.02;
-      if (score > bestScore) { best = candidate; bestScore = score; }
-      if (visibleCount === 2 && candidate.blockedSample === null) {
-        return { ...candidate, complete: true, attempts };
+
+  for (let i = 0; i < combinations.length; i++) {
+    const { cameraHeight, alongOffset, lowerBound } = combinations[i];
+    const candidate = chooseStoryTwoShotSide({
+      ...options,
+      cameraHeight,
+      alongOffsets: [alongOffset]
+    });
+    const cameraDistance = Math.hypot(
+      candidate.camera.x - candidate.target.x,
+      candidate.camera.y - candidate.target.y,
+      candidate.camera.z - candidate.target.z
+    );
+    const visibleCount = candidate.visibleActors.filter(Boolean).length;
+    const complete = visibleCount === 2 && candidate.blockedSample === null;
+
+    attempts.push({
+      side: candidate.side,
+      alongOffset: candidate.alongOffset,
+      cameraHeight: candidate.cameraHeight,
+      visibleActors: candidate.visibleActors,
+      visibilitySamples: candidate.actorVisibilitySamples,
+      clearSamples: candidate.clearSamples,
+      blockedSample: candidate.blockedSample,
+      cameraDistance,
+      lowerBound,
+      complete
+    });
+
+    if (complete) {
+      if (cameraDistance < bestCompleteDistance - 1e-6) {
+        bestComplete = { ...candidate, cameraDistance };
+        bestCompleteDistance = cameraDistance;
+      }
+    } else if (!bestComplete) {
+      const partialScore = visibleCount * 10000 +
+        (candidate.visibilityClearSamples || 0) * 100 +
+        (candidate.blockedSample === null ? 1000 : 0) +
+        (candidate.clearSamples || 0) * 10 -
+        cameraDistance;
+      if (partialScore > bestPartialScore) {
+        bestPartial = { ...candidate, cameraDistance };
+        bestPartialScore = partialScore;
       }
     }
+
+    const nextLowerBound = combinations[i + 1]?.lowerBound ?? Infinity;
+    if (bestComplete && bestCompleteDistance <= nextLowerBound + 1e-6) {
+      return { ...bestComplete, complete: true, attempts };
+    }
   }
-  return best ? { ...best, complete: false, attempts } : {
-    ...chooseStoryTwoShotSide(options), complete: false, attempts
-  };
+
+  if (bestComplete) return { ...bestComplete, complete: true, attempts };
+  return bestPartial
+    ? { ...bestPartial, complete: false, attempts }
+    : { ...chooseStoryTwoShotSide(options), complete: false, attempts };
 }
