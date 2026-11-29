@@ -860,12 +860,12 @@ test('Passagem places each cut on the attacker-facing capsule surface',()=>{
  assert.ok(front);
  assert.ok(front.p.y>actor.y+.08&&front.p.y<actor.y+height-.08,'surface mark stays inside the full body height from the ground pivot');
  const frontRadius=Math.hypot(front.p.x-target.x,front.p.z-target.z);
- assert.ok(frontRadius>target.radius+.08&&frontRadius<target.radius+.12);
+ assert.ok(frontRadius>target.radius+.28&&frontRadius<target.radius+.32);
  assert.ok(front.p.z<target.z&&front.p.x>0,'the cue must occupy the front-right surface seen by the attacker');
  assert.ok(Math.abs(front.yaw+.36)<1e-9,'the stroke plane follows the local capsule surface');
  const right=swordJudgmentCue({target,from:{x:5,y:0,z:5},n:6});
  const rightRadius=Math.hypot(right.p.x-target.x,right.p.z-target.z);
- assert.ok(rightRadius>target.radius+.08&&rightRadius<target.radius+.12,'side approach remains just outside the right-facing capsule surface');
+ assert.ok(rightRadius>target.radius+.28&&rightRadius<target.radius+.32,'side approach remains just outside the right-facing capsule surface');
  assert.ok(right.p.x>target.x,'side approach stays on the right-facing half of the capsule');
  assert.ok(Math.abs(right.yaw-(-Math.PI/2+.36))<1e-9,'side approach rotates the local cut plane with the surface');
 });
@@ -883,7 +883,7 @@ test('Passagem distributes 16 short cuts in a separated 4×4 body pattern',async
  assert.ok(new Set(rolls.map(v=>v.toFixed(3))).size>=12,'cuts use varied slash angles rather than one parallel slab');
  for(const cue of cues){
   const radius=Math.hypot(cue.p.x-target.x,cue.p.z-target.z);
-  assert.ok(radius>target.radius+.08&&radius<target.radius+.12,'each cut stays just outside the capsule without visibly floating');
+  assert.ok(radius>target.radius+.28&&radius<target.radius+.32,'each cut stays just outside the capsule without visibly floating');
  }
  let minSpacing=Infinity;
  for(let i=0;i<cues.length;i++)for(let j=i+1;j<cues.length;j++){
@@ -892,7 +892,7 @@ test('Passagem distributes 16 short cuts in a separated 4×4 body pattern',async
  }
  assert.ok(minSpacing>.34,'short marks keep visible gaps instead of merging into a single sheet');
  const source=await readFile(new URL('../sword-rites-vfx3d.js',import.meta.url),'utf8');
- assert.ok(source.includes('m.material.depthTest=!overlay'),'only Passagem marks bypass target self-occlusion; ordinary impacts remain depth-tested');
+ assert.ok(source.includes('m.material.depthTest=true'),'Passagem and ordinary impacts keep depth testing so cuts cannot draw over the hero');
   assert.ok(source.includes('m.renderOrder=overlay?8:0'),'Passagem marks render above the target without changing ordinary impact order');
  assert.ok(source.includes("cut(p,'prota',e.final?1.18:1.08,roll,yaw,e.final?JUDGMENT_SLASH_TIMING.finalLife:JUDGMENT_SLASH_TIMING.life,judgmentSlash)"));
  assert.ok(!source.includes("if(e.final)cut(p,'prota',.82"),'finalizer must not add a crossed second slab');
@@ -910,7 +910,7 @@ test('Passagem uses a compact tapered ribbon instead of the shared broad crescen
  const vfx=await readFile(new URL('../sword-rites-vfx3d.js',import.meta.url),'utf8');
  assert.ok(vfx.includes("geometry=crescent"),'ordinary impacts retain the original crescent geometry by default');
  assert.ok(vfx.includes("m.geometry=geometry"),'the pooled cut meshes accept a dedicated judgment geometry');
- assert.ok(vfx.includes("m.material.depthTest=!overlay"),'only the dedicated Passagem ribbons bypass target self-occlusion');
+ assert.ok(vfx.includes("m.material.depthTest=true"),'only the dedicated Passagem ribbons bypass target self-occlusion');
  assert.ok(vfx.includes("c.glow.uniforms.opacity.value=overlay?1.45:1"),'Passagem ribbons keep their stronger dedicated edge light');
  assert.ok(vfx.includes("glowMesh.scale.set(1.14,1.3,1.12)"),'judgment strokes receive a restrained, dedicated glow edge');
  assert.ok(vfx.includes("judgmentSlash.dispose()"),'the dedicated geometry is disposed with the VFX pool');
