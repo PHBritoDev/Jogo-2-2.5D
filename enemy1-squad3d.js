@@ -277,6 +277,8 @@ export class Enemy1Squad {
       opts.push(['mv:' + m.id, (m.score || .9) + (recovering ? .3 : 0) + (justDashed ? .2 : 0) - (t.blocking ? .2 : 0) + r()]);
     // espécies que interrompem conjuração: avançam com dash e emendam o golpe (sinal visível: o alvo está conjurando)
     if (T.interrupt && t.casting && gap > T.melee.reach && gap < 8 && !a.cds.lunge && this.canAttack(a, 'melee', t.id)) opts.push(['lunge', 1 + r()]);
+    if (T.tactics && t) { const vx = t.vx || 0, vz = t.vz || 0, closing = d > 1e-3 ? -((t.x - a.x) * vx + (t.z - a.z) * vz) / d : 0; // >0 alvo vindo; <0 fugindo
+      for (const o of T.tactics({ gap, closing, blocking: !!t.blocking, see, reach: T.melee.reach, cds: a.cds, recovering })) opts.push([o[0], o[1] + r()]); }
     const [lo, hi] = a.T.pref || PREF[R];
     let move = gap > hi + .4 ? (R === 'flanker' && gap < 9 ? 'flank' : 'approach') : gap < lo - .5 && (R === 'controller' || R === 'ranged') ? 'retreat' : 'strafe';
     if (a.hp < a.maxHp * .25 && !a.T.boss && this.alive.length > 1 && gap < 3.5) move = 'retreat';
@@ -287,6 +289,13 @@ export class Enemy1Squad {
     if (pick === 'melee' && a.T.feint && !a.cds[a.T.feint] && this.rand() < .12) { this.begin(a, { type: 'feint', dur: .62, anim: 'attack', token: 'melee', tid: t.id }); return; }
     if (pick === 'lunge') { const l = d || 1; a.cds.lunge = 4; this.begin(a, { type: 'dodge', dur: a.T.dash.time * 1.3, anim: 'dash', dx: (t.x - a.x) / l, dz: (t.z - a.z) / l, face: true, chain: 'melee', token: 'melee', tid: t.id }); this.event('lunge', { actor: a, target: t.id }); return; }
     if (pick.startsWith('mv:')) { const id = pick.slice(3), m = BM.find(x => x.id === id); this.startMelee(a, t, id); a.cds['mv_' + id] = (m.cd || 6) * a.cdMul; return; }
+    if (pick === 'dashPursue' || pick === 'dashFlank') { const key = pick === 'dashPursue' ? 'pursue' : 'flank', P = T.dashTactics[key]; let tx = t.x, tz = t.z;
+      if (key === 'pursue') { tx += (t.vx || 0) * P.lead; tz += (t.vz || 0) * P.lead; } // mira onde o alvo VAI estar (curto: sem rastreio injusto)
+      let dx = tx - a.x, dz = tz - a.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+      if (key === 'flank') { const sd = this.rand() < .5 ? 1 : -1, c = Math.cos(P.angle * sd), s2 = Math.sin(P.angle * sd); [dx, dz] = [dx * c - dz * s2, dx * s2 + dz * c]; }
+      a.cds[key] = P.cd * a.cdMul; a.lastDash = this.time;
+      this.begin(a, { type: 'dodge', dur: P.time, anim: 'dash', dx, dz, speed: P.speed, face: key === 'flank', chain: 'native', token: 'melee', tid: t.id, tactic: key });
+      this.event('dashStart', { actor: a, tactic: key }); return; }
     if (pick === 'leap') { this.startLeap(a, t); return; }
     if (pick === 'melee') this.startMelee(a, t);
     else if (pick === 'claws') this.startCast(a, t, 'claws');
@@ -320,10 +329,12 @@ export class Enemy1Squad {
     return { list, i: 0 };
   }
   startNative(a, t, forced) {
-    if (!a.combo || a.combo.i >= a.combo.list.length || forced) a.combo = forced && a.T.native[forced] ? { list: [forced], i: 0 } : this.pickCombo(a, t);
+    if (!a.combo || a.combo.i >= a.combo.list.length || forced) { a.combo = forced && a.T.native[forced] ? { list: [forced], i: 0 } : (a.T.pickCombo ? a.T.pickCombo(this, a, t) : this.pickCombo(a, t)); a.combo.key = a.T.seqCombo ? 'nc' + a.id + ':' + (a.comboSerial = (a.comboSerial || 0) + 1) : null; a.combo.hits = 0; }
     const m = a.T.native[a.combo.list[a.combo.i++]] || a.T.native.gancho;
-    this.begin(a, { type: 'melee', nm: m, dur: m.dur, hits: m.hits.map(h => h.t), done: 0, anim: m.role, animSpeed: m.speed, animFrom: m.from, token: 'melee', tid: t.id, landed: false, lunged: 0 });
-    a.vx = a.vz = 0; a.cds.melee = (m.dur + .35) * a.cdMul;
+    this.begin(a, { type: 'melee', nm: m, dur: m.dur, hits: m.hits.map(h => h.t), done: 0, anim: m.role, animSpeed: m.speed, animFrom: m.from, token: 'melee', tid: t.id, landed: false, lunged: 0, seqKey: a.combo.key || undefined, seqBase: a.combo.hits || 0 });
+    a.combo.hits = (a.combo.hits || 0) + m.hits.length;
+    const more = a.combo.i < a.combo.list.length; // Demonio3: a cadeia emenda sem pausa artificial; fechar a cadeia dá a janela do herói
+    a.vx = a.vz = 0; a.cds.melee = (m.dur + (a.T.chainGap !== undefined ? (more ? a.T.chainGap : a.T.comboGap) : .35)) * a.cdMul;
     this.event('windup', { actor: a, kind: m.id, at: m.hits[0].t, label: m.label, move: m });
   }
   /** Salto predatório: chão → 2º salto → dash aéreo para onde o alvo ESTÁ → garra descendente no pouso. */
@@ -364,7 +375,7 @@ export class Enemy1Squad {
     const act = a.act, previous=act.t;
     if (a.kind==='vhazrael' && act.move) act.fromPose={x:a.x,y:a.y,z:a.z,yaw:a.yaw};
     act.t += dt * (act.move?.rate || 1); // CLAUDE (P3): golpe de chefe com cadência própria — tudo (janelas, traço, avanço, clipe) anda no tempo do clipe
-    if (act.type === 'dodge') { const s = a.T.dash.speed * (1 - act.t / act.dur * .4); if (a.kind==='vhazrael') {
+    if (act.type === 'dodge') { const s = (act.speed || a.T.dash.speed) * (1 - act.t / act.dur * .4); if (a.kind==='vhazrael') {
       const distance=Math.max(0,s)*dt, steps=Math.max(1,Math.ceil(distance/.15));
       for (let i=0;i<steps;i++) {
         const dx=act.dx*distance/steps,dz=act.dz*distance/steps;
@@ -405,7 +416,7 @@ export class Enemy1Squad {
       while (act.done < m.hits.length && act.t >= m.hits[act.done].t) {
         const h = m.hits[act.done++]; if (!t) continue;
         if (clawReaches(a, t, h, m.reach) && this.los(a.x, a.z, t.x, t.z)) {
-          const res = this.damageTarget(t.id, h.dmg, { kind: 'melee', actor: a.id, x: a.x, z: a.z, knock: act.done < m.hits.length ? a.T.melee.knock * COMBO_MID_KNOCK : a.T.melee.knock, combo: act.done, attackToken: act });
+          const res = this.damageTarget(t.id, h.dmg, { kind: 'melee', actor: a.id, x: a.x, z: a.z, knock: act.done < m.hits.length ? a.T.melee.knock * COMBO_MID_KNOCK : a.T.melee.knock * (m.finisher || !act.seqKey ? 1 : COMBO_MID_KNOCK), combo: act.done, attackToken: act, seqKey: act.seqKey, seqN: act.seqKey ? (act.seqBase || 0) + act.done : undefined, heavy: !!h.heavy, launch: !!h.launch }); // cadeia: só o finalizador empurra forte (o empurrão do 1º golpe tirava o herói do alcance dos seguintes)
           if (res === 'hit') act.landed = true; this.event('meleeHit', { actor: a, target: t.id, result: res, n: act.done, move: m.id });
         } else this.event('meleeMiss', { actor: a, n: act.done, move: m.id });
         if (h.wave && !act.landed) this.spawnClawWave(a, h.wave);
@@ -441,12 +452,14 @@ export class Enemy1Squad {
       if (act.type === 'melee' || act.type === 'cast') a.recover = act.move ? .45 : act.nm ? .22 : .35;
       if (act.nm && t) { // Mod 315: continua o combo se o alvo segue ao alcance; senão recua e conjura (avanço→garras→recuo→magia)
         const gap = Math.hypot(t.x - a.x, t.z - a.z) - t.radius - a.T.radius;
-        if (a.combo && a.combo.i < a.combo.list.length && gap <= a.T.melee.reach && this.canAttack(a, 'melee', t.id)) { a.cds.melee = 0; this.lastAttackAt = -9; this.startNative(a, t); return; }
+        const nextM = a.combo && a.T.seqCombo && a.T.native[a.combo.list[a.combo.i]], chainReach = a.T.melee.reach + (nextM ? nextM.lunge * .7 : 0); // Demonio3: o próximo golpe da cadeia tem avanço próprio
+        if (a.combo && a.combo.i < a.combo.list.length && gap <= chainReach && this.canAttack(a, 'melee', t.id)) { a.cds.melee = 0; this.lastAttackAt = -9; this.startNative(a, t); return; }
         a.combo = null;
-        if (!a.cds.dodge && !a.cds.spiral && this.time - a.lastDash > 1.5 && this.rand() < (a.role === 'aggressor' ? .35 : .6)) { const away = Math.atan2(a.x - t.x, a.z - t.z) + (this.rand() - .5) * .8; a.cds.dodge = a.T.dodge.cd; a.lastDash = this.time; this.begin(a, { type: 'dodge', dur: a.T.dash.time, anim: 'dash', dx: Math.sin(away), dz: Math.cos(away), iframes: true, face: false, then: 'spiral' }); this.event('dodge', { actor: a, retreat: true }); return; }
+        if (!a.T.seqCombo && !a.cds.dodge && !a.cds.spiral && this.time - a.lastDash > 1.5 && this.rand() < (a.role === 'aggressor' ? .35 : .6)) { const away = Math.atan2(a.x - t.x, a.z - t.z) + (this.rand() - .5) * .8; a.cds.dodge = a.T.dodge.cd; a.lastDash = this.time; this.begin(a, { type: 'dodge', dur: a.T.dash.time, anim: 'dash', dx: Math.sin(away), dz: Math.cos(away), iframes: true, face: false, then: 'spiral' }); this.event('dodge', { actor: a, retreat: true }); return; }
       }
       if (then && t && !a.cds[then] && a.T[then]) this.startCast(a, t, then);
       else if (act.chain === 'melee' && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach) { a.cds.melee = 0; this.startMelee(a, t); }
+      else if (act.chain === 'native' && act.tactic && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach + .5 && this.canAttack(a, 'melee', t.id)) { a.cds.melee = 0; this.startNative(a, t); } // Demonio3: o dash tático emenda numa cadeia escolhida pelo contexto
       else if (act.chain === 'native' && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach + .6 && !a.cds.counterHit) { a.cds.counterHit = 2.5; a.cds.melee = 0; this.lastAttackAt = -9; this.startNative(a, t, 'gancho'); this.event('counterAttack', { actor: a }); }
     }
   }

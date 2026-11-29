@@ -4488,7 +4488,7 @@ const RIG_DEFS={
  bishop2:{file:'./Bispo2-lod.glb?v=mod196',height:1.45,roles:{idle:'Swim Idle',walk:'Walk',attack:'Sword Heavy Combo',cast:'Culturalibre Wizard With Sceptre 2',hit:'Hit Shoulder Right',death:'Hit Knockback'},inPlace:['attack','death']},
  bishop3:{file:'./Bispo3-lod.glb?v=mod196',height:1.5,roles:{idle:'Swim Idle',walk:'Walk Backward',attack:'Sword Light Combo',cast:'Sword Regular Combo',hit:'Lift Air Hit Left',death:'Lift Air Fall Root Motion'},inPlace:['attack','cast','death','walk'],timeScales:{walk:-1}},
  bishop4:{file:'./Bispo4-lod.glb?v=mod196',height:1.5,roles:{idle:'Idle Torch',walk:'Walk',attack:'Sword Aerial Combo',cast:'Sword Light Combo',hit:'Hit Chest',death:'Lift Air Fall Root Motion'},inPlace:['attack','cast','death']},
- enemy3:{file:'./Enemy3.glb?v=mod196',height:1.08,roles:{idle:'_01a15ab5_eeba_71ae_a438_b85a938940fc',walk:'Walking',run:'Running',attack:'Attack',cast:'Skill_03',dash:'_01a15ab0_deed_76a9_818c_47f5fc81ba40',death:'Dead'},inPlace:['attack','dash','death']},
+ demonio3:{file:'./Demonio3.glb?v=d3-garras',height:1.1,roles:{idle:'D3_guarda',walk:'Walking',run:'Running',attack:'Right_Hand_Sword_Slash',cast:'Skill_01',dash:'Running',death:'Dead',jump:'Jump_Over_Obstacle_2_inplace',gancho:'Left_Hook_from_Guard',corte:'Right_Hand_Sword_Slash',rasgo:'Skill_01',duplo:'Double_Combo_Attack',triplo:'Triple_Combo_Attack',ascendente:'Charged_Upward_Slash',queda:'Attack',furia:'Weapon_Combo_2'},inPlace:['attack','cast','dash','death','jump','gancho','corte','rasgo','duplo','triplo','ascendente','queda','furia'],timeScales:{dash:1.7},synth:(T,clips)=>{/* Demonio3: sem respiração — a guarda parada é o 1º quadro do gancho (postura de garras erguidas) */const g=clips.find(c=>c.name==='Left_Hook_from_Guard');return g?[T.AnimationUtils.subclip(g,'D3_guarda',0,2,24)]:[];}},
  enemy4:{file:'./Enemy4.glb?v=mod196',height:1.12,roles:{idle:'_01a15ace_9e83_7761_a901_661f649d465a',walk:'Walking',run:'Running',attack:'Triple_Combo_Attack',cast:'Skill_03',dash:'_01a15ad2_c637_77d6_b5f4_1b96b9e71d4b',death:'Dead'},inPlace:['attack','dash','death']}
 };
 const rigs={},rigLoads={};let enemy1Rig=null,activeRig='enemy1';
@@ -4682,7 +4682,7 @@ function squadBlocked(x,z){const k=Math.round(x*4)+':'+Math.round(z*4);let v=squ
 function squadRuntime(){
  if(squadRT)return squadRT;
  squadRT=createEnemy1SquadRuntime({T:THREE,scene,ash:ashFx,ground:terrainHeightAt,ceilingAt:greedCeilingAt,hangSpot:greedHangSpot,segClear:greedSegClear,abyssAnchor:greedAbyssAnchor,blocked:squadBlocked,los:(ax,az,bx,bz)=>{const n=Math.min(10,Math.ceil(Math.hypot(bx-ax,bz-az)/1.5));for(let i=1;i<n;i++){const k=i/n;if(squadBlocked(ax+(bx-ax)*k,az+(bz-az)*k))return false;}return true;},
-  source:k=>rigSource(k==='bandit'?'bandit':k==='e2'||k==='e2boss'?'enemy2':k==='e3'||k==='e3boss'?'enemy3':k==='e4'||k==='e4boss'?'enemy4':k==='vhazrael'?'bishop1':k==='vorgazhek'?'bishop2n':k==='zarkhael'?'bishop3n':k==='veraxion'?'bishop4n':k==='greedA'?'greed1n':k==='greedB'?'greed2n':'enemy1'),clone:cloneSkinned,measure:measureModelBounds,heroHeight:()=>playerReferenceHeight,damageTarget:squadDamageTarget,event:squadEvent,slash:slashVFX,shields:shieldVFX,pose:(root,kind,dur,yawFn)=>playPose(root,kind,dur,yawFn)});
+  source:k=>rigSource(k==='bandit'?'bandit':k==='e2'||k==='e2boss'?'enemy2':k==='e3'||k==='e3boss'?'demonio3':k==='e4'||k==='e4boss'?'enemy4':k==='vhazrael'?'bishop1':k==='vorgazhek'?'bishop2n':k==='zarkhael'?'bishop3n':k==='veraxion'?'bishop4n':k==='greedA'?'greed1n':k==='greedB'?'greed2n':'enemy1'),clone:cloneSkinned,measure:measureModelBounds,heroHeight:()=>playerReferenceHeight,damageTarget:squadDamageTarget,event:squadEvent,slash:slashVFX,shields:shieldVFX,pose:(root,kind,dur,yawFn)=>playPose(root,kind,dur,yawFn)});
  return squadRT;
 }
 const squadSq=()=>squadRT&&squadRT.squad;
@@ -4787,17 +4787,17 @@ const squadAlive=()=>{const s=squadSq();return s?s.actors.filter(a=>a.alive):[];
 /** Vida por encontro: Enemy1 comum bem mais resistente (100→180 no Ato I), Guardião ~1,6×; grupos grandes um pouco menos. */
 /** Enemy2: 150→240 no Ato II (grupos de 3+ ×0,85); mini-chefe 480→650. Mais esperto, não esponja de dano. */
 /** Enemy3 (Ato III): 170→~250 (grupos de 3+ ×0,9); mini-chefe 520→~700. */
-function e3SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='enemy3'&&(profile==='demon3'||profile==='miniboss3');}
+function e3SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='demonio3'&&(profile==='demon3'||profile==='miniboss3');}
 /** Mod 246: Enemy4 (demon4) e mini-chefe Enemy4 (miniboss4) no MESMO Enemy4.glb; o líder (leader4) segue no pacote antigo. */
 function e4SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='enemy4'&&(profile==='demon4'||profile==='miniboss4');}
 /** Mod 317: os bandidos da estrada lutam como esquadra simultânea (espécie 'bandit', só espada). */
 function banditSquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='bandit'&&profile==='bandit1';}
-function squadRig(P){return P.rig==='enemy2'||P.rig==='enemy3'||P.rig==='enemy4'||P.rig==='bishop1'||P.rig==='bishop2n'||P.rig==='bishop3n'||P.rig==='bishop4n'||P.rig==='greed1n'||P.rig==='bandit'?P.rig:'enemy1';}
+function squadRig(P){return P.rig==='enemy2'||P.rig==='demonio3'||P.rig==='enemy4'||P.rig==='bishop1'||P.rig==='bishop2n'||P.rig==='bishop3n'||P.rig==='bishop4n'||P.rig==='greed1n'||P.rig==='bandit'?P.rig:'enemy1';}
 function squadHp(P,kind,n){if(kind==='vorgazhek')return Math.round((P.hp||560)*3.6);if(kind==='zarkhael')return Math.round((P.hp||600)*3.6);if(kind==='veraxion')return Math.round((P.hp||640)*3.6);if(kind==='greedA')return Math.round((P.hp||520)*3.4);if(kind==='bandit')return Math.round((P.hp||70)*1.25);if(kind==='vhazrael')return Math.round((P.hp||260)*2.5);if(kind==='e4boss')return Math.round((P.hp||560)*1.36);if(kind==='e4')return Math.round((P.hp||190)*1.4*(n>=3?.9:1));if(kind==='e3boss')return Math.round((P.hp||520)*1.35);if(kind==='e3')return Math.round((P.hp||170)*1.48*(n>=3?.9:1));return kind==='warden'?Math.round((P.hp||300)*1.6):kind==='e2boss'?Math.round((P.hp||480)*1.35):kind==='e2'?Math.round((P.hp||150)*1.6*(n>=3?.85:1)):Math.round((P.hp||100)*1.8*(n>=3?.88:1));}
 function startSquadPack(){
  const P=pack;if(!P)return;const rigN=squadRig(P),src=rigSource(rigN);if(!src||!src.model){P.waitRig=true;if(rigN==='enemy1')loadEnemyModel();else loadRig(rigN).catch(()=>{});return;}// espera o rig carregar
  P.waitRig=false;
- const kind=P.rig==='bishop1'?'vhazrael':P.rig==='bishop2n'?'vorgazhek':P.rig==='bishop3n'?'zarkhael':P.rig==='bishop4n'?'veraxion':P.rig==='greed1n'?'greedA':P.rig==='enemy2'?(P.profile==='miniboss2'?'e2boss':'e2'):P.rig==='enemy4'?(P.profile==='miniboss4'?'e4boss':'e4'):P.rig==='enemy3'?(P.profile==='miniboss3'?'e3boss':'e3'):P.profile==='warden'?'warden':P.rig==='bandit'?'bandit':'common',n=P.spots.length,rt=squadRuntime();
+ const kind=P.rig==='bishop1'?'vhazrael':P.rig==='bishop2n'?'vorgazhek':P.rig==='bishop3n'?'zarkhael':P.rig==='bishop4n'?'veraxion':P.rig==='greed1n'?'greedA':P.rig==='enemy2'?(P.profile==='miniboss2'?'e2boss':'e2'):P.rig==='enemy4'?(P.profile==='miniboss4'?'e4boss':'e4'):P.rig==='demonio3'?(P.profile==='miniboss3'?'e3boss':'e3'):P.profile==='warden'?'warden':P.rig==='bandit'?'bandit':'common',n=P.spots.length,rt=squadRuntime();
  const spots=P.spots.map((s,i)=>{const c=P.clones[i],x=c?c.holder.position.x:s.x,z=c?c.holder.position.z:s.z;return{x,z,yaw:Math.atan2(player.position.x-x,player.position.z-z),kind,hp:squadHp(P,kind,n)};});
  for(let i=0;i<P.clones.length;i++)if(P.clones[i]){disposeClone(P.clones[i]);P.clones[i]=null;}
  squadBlockCache.clear();squadStopAt=0;rt.start(spots,{seed:(questStep*131+act1Sub*17+n*7+1)|0});
@@ -4805,7 +4805,7 @@ function startSquadPack(){
  enemy.visible=false;useRig(rigN);revealEncounter(P.profile,spots[0],spots[0].hp,P.intro||'');
  if(inSewer){const cp=sewerLocal(sewerCheckpoint(questStep,act1Sub));checkpointX=cp.x;checkpointZ=cp.z;}
  P.active=true;P.index=0;squadLabelN=0;pickSquadFocus(true);writeSquadProxy();syncEnemyLabel();
- if(n>1&&!P.lab&&!P.dim)showCombatCallout(n+(rigN==='bandit'?' BANDIDOS FAMINTOS':rigN==='enemy2'?' DEMÔNIOS':rigN==='enemy3'?' ABISSAIS':rigN==='enemy4'?' DEMÔNIOS DA TORRE':' SEGUIDORES')+' ATACAM JUNTOS');
+ if(n>1&&!P.lab&&!P.dim)showCombatCallout(n+(rigN==='bandit'?' BANDIDOS FAMINTOS':rigN==='enemy2'?' DEMÔNIOS':rigN==='demonio3'?' DEMÔNIOS ABISSAIS':rigN==='enemy4'?' DEMÔNIOS DA TORRE':' SEGUIDORES')+' ATACAM JUNTOS');
 }
 function squadAbort(){greedAtomicEnd();if(!squadRT)return;squadOn=false;squadFocus=null;squadRT.stop();for(const al of squadAllies.splice(0))disposeClone(al.c);enemyModelRoot.visible=true;enemyGroundShadow.visible=true;}
 function hideSquadProxy(){enemyModelRoot.visible=false;enemySprite.visible=false;enemyGroundShadow.visible=false;wardenRing.visible=false;}
@@ -5135,7 +5135,7 @@ function updateSquadCombat(dt,now){
  if(ENEMY1_LAB&&!squadLab&&model&&mixer&&player.userData.ready){if(rigSource('enemy1'))startEnemy1Lab('2');else loadEnemyModel();}
  if(VHAZRAEL_LAB&&!squadLab&&model&&mixer&&player.userData.ready){if(rigs.bishop1)startEnemy1Lab('vz');else if(!squadLabLoading){squadLabLoading=true;loadRig('bishop1').catch(()=>{}).finally(()=>{squadLabLoading=false;});}}
  if(ENEMY4_LAB&&!squadLab&&model&&mixer&&player.userData.ready){if(rigs.enemy4)startEnemy1Lab('y3');else if(!squadLabLoading){squadLabLoading=true;loadRig('enemy4').catch(()=>{}).finally(()=>{squadLabLoading=false;});}}
- if(ENEMY3_LAB&&!squadLab&&model&&mixer&&player.userData.ready){if(rigs.enemy3)startEnemy1Lab('x3');else if(!squadLabLoading){squadLabLoading=true;Promise.all([loadRig('enemy3')]).catch(()=>{}).finally(()=>{squadLabLoading=false;});}}
+ if(ENEMY3_LAB&&!squadLab&&model&&mixer&&player.userData.ready){if(rigs.demonio3)startEnemy1Lab('x3');else if(!squadLabLoading){squadLabLoading=true;Promise.all([loadRig('demonio3')]).catch(()=>{}).finally(()=>{squadLabLoading=false;});}}
  if(ENEMY2_LAB&&!squadLab&&model&&mixer&&player.userData.ready){if(rigs.enemy2)startEnemy1Lab('e3');else if(!squadLabLoading){squadLabLoading=true;loadRig('enemy2').catch(()=>{}).finally(()=>{squadLabLoading=false;});}}
  if(!admFreezeNearby&&squadStopAt&&now>=squadStopAt&&!squadOn){squadStopAt=0;squadRT&&squadRT.stop();}
  if(!squadOn&&pack&&pack.squad&&pack.waitRig&&rigSource(squadRig(pack)))startSquadPack();
@@ -5219,9 +5219,9 @@ function startEnemy1Lab(mode){
  if(first){questStep=2;act1Sub=0;for(const id of ['magic','magic2','magic3','ultimate'])ownedItems.add(id);refreshSkillUnlocks();{const open=combatLabRequested||ENEMY3_LAB||ENEMY4_LAB||VHAZRAEL_LAB;player.position.set(open?-5:40,terrainHeightAt(open?-5:40,open?16:22),open?16:22);}playerYaw=Math.PI;player.rotation.y=playerYaw;cameraYaw=0;cameraPitch=.22;cameraDistance=6;if(!combatLabRequested)labPanel();}
  playerHP=playerMaxHP;playerMana=100;playerRespawnAt=0;playerInvulnerableUntil=0;updatePlayerHud();
  const px=player.position.x,pz=player.position.z,ring=(n,r,a0=0)=>Array.from({length:n},(_,i)=>{const a=a0+(i-(n-1)/2)*.75;return{x:px+Math.sin(a)*r,z:pz+Math.cos(a)*r};});
- const cfg={'1':{n:1,prof:'captor'},'2':{n:2,prof:'captor'},'4':{n:4,prof:'captor'},warden:{n:1,prof:'warden'},clash:{n:1,prof:'captor'},e1:{n:1,prof:'demon2',rig:'enemy2'},e3:{n:3,prof:'demon2',rig:'enemy2'},e5:{n:5,prof:'demon2',rig:'enemy2'},e2boss:{n:1,prof:'miniboss2',rig:'enemy2'},e2clash:{n:1,prof:'demon2',rig:'enemy2'},x1:{n:1,prof:'demon3',rig:'enemy3'},x3:{n:3,prof:'demon3',rig:'enemy3'},x3boss:{n:1,prof:'miniboss3',rig:'enemy3'},y1:{n:1,prof:'demon4',rig:'enemy4'},y3:{n:3,prof:'demon4',rig:'enemy4'},y4boss:{n:1,prof:'miniboss4',rig:'enemy4'},vz:{n:1,prof:'vhazrael',rig:'bishop1'},x3duo:{n:2,prof:'demon3',rig:'enemy3'}}[mode]||{n:2,prof:'captor'};
+ const cfg={'1':{n:1,prof:'captor'},'2':{n:2,prof:'captor'},'4':{n:4,prof:'captor'},warden:{n:1,prof:'warden'},clash:{n:1,prof:'captor'},e1:{n:1,prof:'demon2',rig:'enemy2'},e3:{n:3,prof:'demon2',rig:'enemy2'},e5:{n:5,prof:'demon2',rig:'enemy2'},e2boss:{n:1,prof:'miniboss2',rig:'enemy2'},e2clash:{n:1,prof:'demon2',rig:'enemy2'},x1:{n:1,prof:'demon3',rig:'demonio3'},x3:{n:3,prof:'demon3',rig:'demonio3'},x3boss:{n:1,prof:'miniboss3',rig:'demonio3'},y1:{n:1,prof:'demon4',rig:'enemy4'},y3:{n:3,prof:'demon4',rig:'enemy4'},y4boss:{n:1,prof:'miniboss4',rig:'enemy4'},vz:{n:1,prof:'vhazrael',rig:'bishop1'},x3duo:{n:2,prof:'demon3',rig:'demonio3'}}[mode]||{n:2,prof:'captor'};
  const rigN=cfg.rig||'enemy1';squadLab.species=rigN;
- pack={lab:true,squad:true,rig:rigN,profile:cfg.prof,hp:cfg.prof==='warden'?ACT1.wardenHp:cfg.prof==='miniboss2'?ACT2.minibossHp:cfg.prof==='vhazrael'?260:cfg.prof==='miniboss4'?ACT4N.minibossHp:rigN==='enemy4'?ACT4N.enemy4Hp:cfg.prof==='miniboss3'?ACT3N.minibossHp:rigN==='enemy3'?ACT3N.enemy3Hp:rigN==='enemy2'?ACT2.enemy2Hp:110,spots:ring(cfg.n,/clash/.test(mode)?8.5:cfg.n>=5?11:9,playerYaw),clones:[],index:0,active:false,intro:rigN==='enemy2'?'Laboratório Enemy2':rigN==='bishop1'?'Laboratório VHAZRAEL':rigN==='enemy4'?'Laboratório Enemy4':rigN==='enemy3'?'Laboratório Enemy3':'Laboratório Enemy1'};
+ pack={lab:true,squad:true,rig:rigN,profile:cfg.prof,hp:cfg.prof==='warden'?ACT1.wardenHp:cfg.prof==='miniboss2'?ACT2.minibossHp:cfg.prof==='vhazrael'?260:cfg.prof==='miniboss4'?ACT4N.minibossHp:rigN==='enemy4'?ACT4N.enemy4Hp:cfg.prof==='miniboss3'?ACT3N.minibossHp:rigN==='demonio3'?ACT3N.enemy3Hp:rigN==='enemy2'?ACT2.enemy2Hp:110,spots:ring(cfg.n,/clash/.test(mode)?8.5:cfg.n>=5?11:9,playerYaw),clones:[],index:0,active:false,intro:rigN==='enemy2'?'Laboratório Enemy2':rigN==='bishop1'?'Laboratório VHAZRAEL':rigN==='enemy4'?'Laboratório Enemy4':rigN==='demonio3'?'Laboratório Demonio3':'Laboratório Enemy1'};
  startSquadPack();
  if(mode==='clash'||mode==='e2clash'){const s=squadSq();if(!s)return;s.forceCounter=true;for(const a of s.actors){a.T={...a.T,kit:[],claws:{...a.T.claws,cd:999},spiral:{...a.T.spiral,cd:999},judgment:{...a.T.judgment,cd:999}};a.intent.mode='hold';a.alert=1e9;}squadLab.clashT=1.2;squadLab.clashN=0;}
  labHud();
@@ -5252,7 +5252,7 @@ function labPanel(){
  B('⚡ CONJURAR',()=>labForceSkill(select.value));el.lastElementChild.id='lab-skill-cast';
  const hud=document.createElement('div');hud.id='enemy1-lab-hud';hud.style.cssText='width:100%;text-align:left;color:#e9dcff;text-shadow:0 1px 2px #000;font:600 11px system-ui;white-space:pre;pointer-events:none';el.appendChild(hud);document.body.appendChild(el);
 }
-function labHud(){const el=document.getElementById('enemy1-lab-hud');if(!el||!squadLab)return;const s=squadSq();const lines=(s?s.actors:[]).map((a,i)=>(a.kind==='warden'?'GUARDIÃO':a.kind==='e2boss'||a.kind==='e3boss'||a.kind==='e4boss'?'MINI-CHEFE':a.kind==='vhazrael'?'VHAZRAEL':a.kind==='e4'?'ENEMY4 #'+(i+1):a.kind==='e2'?'ENEMY2 #'+(i+1):a.kind==='e3'?'ENEMY3 #'+(i+1):'ENEMY1 #'+(i+1))+(a===squadFocus?' ◆ ':' · ')+(a.alive?a.hp+'/'+a.maxHp:'caído')+(squadLab.log&&a.alive?' · '+(a.act?(a.act.skill||a.act.type):a.intent.mode)+' · '+a.role:''));for(const al of squadAllies)lines.push('ALIADO · '+(al.hp>0?al.hp+'/'+al.max:'caído'));el.textContent=lines.join('\n');}
+function labHud(){const el=document.getElementById('enemy1-lab-hud');if(!el||!squadLab)return;const s=squadSq();const lines=(s?s.actors:[]).map((a,i)=>(a.kind==='warden'?'GUARDIÃO':a.kind==='e2boss'||a.kind==='e3boss'||a.kind==='e4boss'?'MINI-CHEFE':a.kind==='vhazrael'?'VHAZRAEL':a.kind==='e4'?'ENEMY4 #'+(i+1):a.kind==='e2'?'ENEMY2 #'+(i+1):a.kind==='e3'?'DEMÔNIO 3 #'+(i+1):'ENEMY1 #'+(i+1))+(a===squadFocus?' ◆ ':' · ')+(a.alive?a.hp+'/'+a.maxHp:'caído')+(squadLab.log&&a.alive?' · '+(a.act?(a.act.skill||a.act.type):a.intent.mode)+' · '+a.role:''));for(const al of squadAllies)lines.push('ALIADO · '+(al.hp>0?al.hp+'/'+al.max:'caído'));el.textContent=lines.join('\n');}
 function updateEnemy1Lab(dt){
  if(!squadLab)return;if((squadLab.hudT=(squadLab.hudT||0)-dt)<=0){squadLab.hudT=.25;labHud();labSkillSelector();}
  if(squadLab.mode==='clash'&&squadOn&&squadFocus){squadLab.clashT-=dt;if(squadLab.clashT<=0){squadLab.clashT=2.8;faceTo(player,squadFocus);spawnHolyProjectile(squadLab.clashN++%2?'sun':'arc');status.textContent='CLASH: o inimigo responde à sua magia com o Contra-selo.';}}
@@ -6500,7 +6500,7 @@ function updateAct3(dt,now){updateCaveWalk(dt);
  if(guideRun)stepGuideRun(dt);
  if(questStep<ACT3N.road||questStep>ACT3N.boss)return;
  if(questStep===ACT3N.boss&&!rigLoads.bishop3)loadRig('bishop3').catch(()=>{});
- if((questStep===ACT3N.trap||questStep===ACT3N.cave)&&!rigLoads.enemy3)loadRig('enemy3').catch(()=>{});
+ if((questStep===ACT3N.trap||questStep===ACT3N.cave)&&!rigLoads.demonio3)loadRig('demonio3').catch(()=>{});
  const px=player.position.x,pz=player.position.z,near=(p,r)=>Math.hypot(p.x-px,p.z-pz)<r,mark=p=>{questMarker.visible=true;questMarker.position.set(p.x,terrainHeightAt(p.x,p.z)+.06,p.z);};
  storyAnchors.snowcity={x:SC.plaza.x,z:SC.plaza.z,yaw:0};
  if(act3Void==='estalagem'){const a=dimArenas.estalagem,dr=a&&a.refs&&a.refs.roomDoor;if(dr){const dp=act3Local('estalagem',INN.roomDoor),open=Math.hypot(px-dp.x,pz-dp.z)<2.6?1:0;dr.rotation.y+=(open*1.75-dr.rotation.y)*Math.min(1,dt*5);if(open&&!dr.userData.creak){dr.userData.creak=true;worldAudio.whoosh();}if(!open)dr.userData.creak=false;}}
@@ -6547,7 +6547,7 @@ function updateAct3(dt,now){updateCaveWalk(dt);
    return;
   }
   if(s===1){mark(SC.inn.door);return;}
-  if(s===2){if(!act3Raid&&!act1Busy()&&!pack){act3Raid=true;act1Lock=true;startPack({rig:'enemy3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:SC.raid,hold:true,onDone:raidCleared});playStory('ataque',raidScene(),{focus:'enemy',done:()=>{act1Lock=false;releasePack();}});}return;}
+  if(s===2){if(!act3Raid&&!act1Busy()&&!pack){act3Raid=true;act1Lock=true;startPack({rig:'demonio3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:SC.raid,hold:true,onDone:raidCleared});playStory('ataque',raidScene(),{focus:'enemy',done:()=>{act1Lock=false;releasePack();}});}return;}
   if(s===3){mark(SC.cave);return;}
   return;
  }
@@ -6641,18 +6641,18 @@ function startCellar(){
  // O herói acorda acorrentado no porão; o estalajadeiro e os 3 Enemy3 já estão lá (também ao continuar um jogo salvo).
  if(act3Void!=='estalagem')enterAct3Void('estalagem',INN.spawn.cellar);
  const c=act3Local('estalagem',INN.chains);player.position.set(c.x,voidSpec.y,c.z+.4);playerYaw=0;player.rotation.y=0;cameraYaw=Math.PI;checkpointX=c.x;checkpointZ=c.z+1;act1Advance(ACT3N.trap,0);setGameHour(23);act1Lock=true;
- startPack({rig:'enemy3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:INN.cellarFoes.map(p=>act3Local('estalagem',p)),hold:true,onDone:cellarCleared});
+ startPack({rig:'demonio3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:INN.cellarFoes.map(p=>act3Local('estalagem',p)),hold:true,onDone:cellarCleared});
  spawnKeeperCellar();playStory('porao',cellarScene(),{focus:'enemy',done:()=>{act1Lock=false;releasePack();}});
 }
 function spawnKeeperCellar(){npcBase().then(b=>{const p=act3Local('estalagem',INN.keeperCellar),v=makeTownsfolk(b,0x8a6a4a,'Alert');v.holder.position.set(p.x,voidSpec.y,p.z);v.holder.rotation.y=Math.atan2(INN.cellarFoes[2].x-INN.keeperCellar.x,INN.cellarFoes[2].z-INN.keeperCellar.z);act3Npcs.keeper=v;storyAnchors.keeper={x:p.x,z:p.z,y:voidSpec.y,yaw:v.holder.rotation.y};});}
 function cellarCleared(){
- const p=act3Local('estalagem',INN.cellarFoes[2]),c=makeFoeClone('enemy3',p,{role:'idle'});if(c){c.holder.position.y=voidSpec.y;c.holder.scale.y=.82;act3Clones.push(c);storyAnchors.enemy={x:p.x,z:p.z,y:voidSpec.y,yaw:Math.atan2(player.position.x-p.x,player.position.z-p.z)};}
+ const p=act3Local('estalagem',INN.cellarFoes[2]),c=makeFoeClone('demonio3',p,{role:'idle'});if(c){c.holder.position.y=voidSpec.y;c.holder.scale.y=.82;act3Clones.push(c);storyAnchors.enemy={x:p.x,z:p.z,y:voidSpec.y,yaw:Math.atan2(player.position.x-p.x,player.position.z-p.z)};}
  act1Lock=true;act3World.dying=c;playStory('porao-cai',cellarDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;act1Advance(ACT3N.trap,1);status.textContent='Suba a escada e saia da estalagem.';}});
 }
 function raidCleared(){act1Lock=true;playStory('guilhotina',guillotineScene(),{focus:'hero',done:()=>{act1Lock=false;act1Advance(ACT3N.trap,3);syncAct3World();
  const P=player.position;guide.position.set(P.x+1.6,terrainHeightAt(P.x+1.6,P.z),P.z+1);guideRun={path:SC.anjoPath.map(([x,z])=>({x,z})),i:0,speed:3.6,wait:true};status.textContent='Siga o Anjo.';}});}
 function distortedCleared(){
- const p=act3Local('distorcida',DISTORTED.miniboss),x=enemy.position.x||p.x,z=enemy.position.z||p.z,c=makeFoeClone('enemy3',{x,z},{role:'idle',scale:1.6});
+ const p=act3Local('distorcida',DISTORTED.miniboss),x=enemy.position.x||p.x,z=enemy.position.z||p.z,c=makeFoeClone('demonio3',{x,z},{role:'idle',scale:1.6});
  if(c){c.holder.position.y=voidSpec.y;c.holder.scale.set(1.6,1.6*.85,1.6);act3Clones.push(c);storyAnchors.enemy={x,z,y:voidSpec.y,yaw:Math.atan2(player.position.x-x,player.position.z-z)};}
  act1Lock=true;act3World.dying=c;playStory('distorcida-cai',distortedDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;act1Advance(ACT3N.cave,3);status.textContent="Atravesse o portal de ZAR'KHAEL.";}});
 }
@@ -6707,15 +6707,15 @@ function storyDo3(id,args){
   case 'cidade-em-chamas':syncAct3World();worldAudio.corrupt();return true;
   case 'surgir-quatro':storyFlash('#300000',400);worldAudio.corrupt();return true;
   // MOD 217 — captura encenada: os quatro cercam o herói, atacam juntos e só então ele apaga (antes era um corte seco).
-  case 'cercar-heroi':{const P0=player.position;act3World.captors=[];act3World.rescued=false;if(cineSkipping)return true;loadRig('enemy3').then(()=>{if(act3World.rescued)return;for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.4,c=makeFoeClone('enemy3',{x:P0.x+Math.sin(a)*5.5,z:P0.z+Math.cos(a)*5.5},{role:'walk',approach:1.5});if(c){hordeClones.push(c);act3World.captors.push(c);}}},()=>{});worldAudio.corrupt();return true;}
-  case 'capturar':{const cs=act3World.captors||[],src=rigSource('enemy3'),atk=src&&src.actions&&src.actions.attack;
+  case 'cercar-heroi':{const P0=player.position;act3World.captors=[];act3World.rescued=false;if(cineSkipping)return true;loadRig('demonio3').then(()=>{if(act3World.rescued)return;for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.4,c=makeFoeClone('demonio3',{x:P0.x+Math.sin(a)*5.5,z:P0.z+Math.cos(a)*5.5},{role:'walk',approach:1.5});if(c){hordeClones.push(c);act3World.captors.push(c);}}},()=>{});worldAudio.corrupt();return true;}
+  case 'capturar':{const cs=act3World.captors||[],src=rigSource('demonio3'),atk=src&&src.actions&&src.actions.attack;
    cs.forEach((c,i)=>setTimeout(()=>{if(!atk||!c.holder.parent)return;c.mixer.stopAllAction();const a=c.mixer.clipAction(atk.getClip());a.reset();a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.play();},i*180));
    setTimeout(()=>{worldAudio.hit();cameraShake(.4);if(actions.hit)playOnce('hit',.05);},520);setTimeout(()=>{worldAudio.hit();cameraShake(.3);},900);return true;}
   case 'golpe-por-tras':worldAudio.hit();cameraShake(.5);vibrate(120);setCineFade(1,.15,true);return true;
   case 'na-guilhotina':{const G=SC.guillotine,gx=G.x,gz=G.z+.2;player.position.set(gx,terrainHeightAt(gx,gz)+.9,gz-.5);playerYaw=Math.PI;player.rotation.y=playerYaw;
    if(actions.ajoelhar)playOnce('ajoelhar',0);else if(actions.kipUp){playOnce('kipUp',0);actions.kipUp.paused=true;actions.kipUp.time=.5;}
-   loadRig('enemy3').then(()=>{if(act3World.rescued)return;const c=makeFoeClone('enemy3',{x:gx+1.3,z:gz+.6},{role:'idle'});if(c){c.holder.position.y=terrainHeightAt(gx,gz)+.9;act3Clones.push(c);act3World.executioner=c;storyAnchors.enemy={x:gx+1.3,z:gz+.6,y:c.holder.position.y,yaw:-Math.PI/2};}},()=>{});
-   for(const [i,c] of (act3World.captors||[]).entries()){const a=-1+i*.7,x=gx+Math.sin(a)*3.4,z=gz-2.6+Math.cos(a)*1.2;c.approach=0;c.holder.position.set(x,terrainHeightAt(x,z),z);c.lookAt=player.position;const src=rigSource('enemy3'),idle=src&&src.actions&&src.actions.idle;if(idle){c.mixer.stopAllAction();c.mixer.clipAction(idle.getClip()).play();}}
+   loadRig('demonio3').then(()=>{if(act3World.rescued)return;const c=makeFoeClone('demonio3',{x:gx+1.3,z:gz+.6},{role:'idle'});if(c){c.holder.position.y=terrainHeightAt(gx,gz)+.9;act3Clones.push(c);act3World.executioner=c;storyAnchors.enemy={x:gx+1.3,z:gz+.6,y:c.holder.position.y,yaw:-Math.PI/2};}},()=>{});
+   for(const [i,c] of (act3World.captors||[]).entries()){const a=-1+i*.7,x=gx+Math.sin(a)*3.4,z=gz-2.6+Math.cos(a)*1.2;c.approach=0;c.holder.position.set(x,terrainHeightAt(x,z),z);c.lookAt=player.position;const src=rigSource('demonio3'),idle=src&&src.actions&&src.actions.idle;if(idle){c.mixer.stopAllAction();c.mixer.clipAction(idle.getClip()).play();}}
    storyAnchors.enemy={x:gx+1.3,z:gz+.6,y:terrainHeightAt(gx,gz)+.9,yaw:-Math.PI/2};return true;}
   case 'ato3-piscar':{let n=0;const blink=()=>{setCineFade(n%2?.0:1,.22,true);n++;if(n<4)setTimeout(blink,330);else setCineFade(0,.8,true);};blink();return true;}
   // MOD 217 — o Anjo aparece e ataca de verdade: raios de luz em cada demônio, o carrasco é arremessado e todos caem.
@@ -6729,11 +6729,11 @@ function storyDo3(id,args){
   case 'anjo-some':storyFx.push({t:0,tick(t){guide.scale.setScalar(Math.max(.01,1-t));if(t>1){guide.visible=false;guide.scale.setScalar(1);return false;}},finish(){guide.visible=false;guide.scale.setScalar(1);}});worldAudio.whoosh();return true;
   case 'ato3-surgir-guardiao':{distortControls(true);
    // O guardião vem com 2 Enemy3: primeiro os dois, depois ele (o motor luta um por vez; todos aparecem juntos).
-   const mb=act3Local('distorcida',DISTORTED.miniboss);loadRig('enemy3').then(()=>{const c=makeFoeClone('enemy3',mb,{role:'idle',scale:1.6});if(c){c.holder.position.y=voidSpec.y;act3Clones.push(c);act3World.miniboss=c;}},()=>{});
+   const mb=act3Local('distorcida',DISTORTED.miniboss);loadRig('demonio3').then(()=>{const c=makeFoeClone('demonio3',mb,{role:'idle',scale:1.6});if(c){c.holder.position.y=voidSpec.y;act3Clones.push(c);act3World.miniboss=c;}},()=>{});
    storyAnchors.enemy={...mb,y:voidSpec.y,yaw:0};
-   startPack({rig:'enemy3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:DISTORTED.foes.map(p=>act3Local('distorcida',p)),hold:true,onDone:()=>{
+   startPack({rig:'demonio3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:DISTORTED.foes.map(p=>act3Local('distorcida',p)),hold:true,onDone:()=>{
     const c=act3World.miniboss;if(c){disposeClone(c);const i=act3Clones.indexOf(c);if(i>=0)act3Clones.splice(i,1);act3World.miniboss=null;}
-    startPack({rig:'enemy3',profile:'miniboss3',hp:ACT3N.minibossHp,spots:[mb],scale:1.6,onDone:distortedCleared});}});
+    startPack({rig:'demonio3',profile:'miniboss3',hp:ACT3N.minibossHp,spots:[mb],scale:1.6,onDone:distortedCleared});}});
    worldAudio.corrupt();return true;}
   case 'queimar':{const c=act3World&&act3World.dying;worldAudio.magic('magic3');if(c){const fire=glowSprite(0xff5a10,.95,4);fire.position.copy(c.holder.position);fire.position.y+=2;scene.add(fire);
    c.holder.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.emissive=new THREE.Color(0xff3000);o.material.emissiveIntensity=1.5;}});

@@ -26,7 +26,7 @@ export const ACT3 = {
     { step: 15, type: 'reach', at: { x: 140, z: -38 }, radius: 18, title: 'ATO III · A ROTA DO INCENSO', objective: 'Siga a leste pela Passagem do Incenso', toast: 'VALE DO ALTAR' },
     { step: 16, type: 'talk', who: 'npc', npc: 'resistente', at: { x: 132, z: -22 }, label: 'FALAR · IRMÃ CELESTE', title: 'ATO III · OS QUE RESISTEM', objective: 'Encontre quem ainda não se ajoelhou',
       lines: name => [say('Irmã Celeste', 'Você não se curvou na entrada. Faz tempo que ninguém atravessa aquele portão de pé.'), say('Irmã Celeste', 'Três zelotes guardam os ídolos. Enquanto as estátuas de pé, as pessoas acham que o Bispo as vê. Derrube-as — e veja quem paga o incenso.'), say(name || 'Protagonista', 'Fique perto das casas. Ninguém precisa assistir.')] },
-    { step: 17, type: 'fight', rig: 'enemy3', profile: 'zealot', name: 'ZELOTE DO ALTAR', hp: 160, spots: [{ x: 162, z: -18 }, { x: 176, z: -48 }, { x: 140, z: -64 }], title: 'ATO III · OS ZELOTES', objective: 'Vença os três zelotes que guardam os ídolos',
+    { step: 17, type: 'fight', rig: 'demonio3', profile: 'zealot', name: 'ZELOTE DO ALTAR', hp: 160, spots: [{ x: 162, z: -18 }, { x: 176, z: -48 }, { x: 140, z: -64 }], title: 'ATO III · OS ZELOTES', objective: 'Vença os três zelotes que guardam os ídolos',
       taunt: 'ZELOTE: “Ajoelha-te, e talvez ele te esqueça. De pé, tu és só mais uma oferta.”' },
     { step: 18, type: 'collect', kind: 'idol', label: 'DERRUBAR', items: [{ x: 164, z: -21 }, { x: 179, z: -51 }, { x: 137, z: -66 }], title: 'ATO III · OS ÍDOLOS', objective: 'Derrube os três ídolos do Bispo',
       lines: [say('Anjo-Guia', 'Ouro sobre barro. Ninguém olhou por baixo.'), say('Anjo-Guia', 'Esta tem um brasão de família gravado na base: Ourives.'), say('Anjo-Guia', 'Os Ourives pagam o incenso — e cobram ingresso para rezar. O altar fica no centro do vale.')] },
@@ -87,7 +87,7 @@ export function bossRewardOnce(claimed, def) {
 /** Coliseu do vale (opcional, a partir do Ato III): dez lutas com recompensa crescente e teto diário. */
 export const COLISEUM = {
   unlockStep: 20, rounds: 10, spot: { x: 168, z: -52 },
-  enemyFor(round) { return round < 5 ? 'enemy3' : 'enemy4'; },
+  enemyFor(round) { return round < 5 ? 'demonio3' : 'enemy4'; },
   hpFor(round) { return 100 + round * 22; },
   rewardFor(round) { return 6 + round * 3; },
   dailyCap: 120

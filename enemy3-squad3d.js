@@ -1,6 +1,7 @@
 import { TEMP_MELEE_ONLY_TEST, BISHOP_DUEL_ONLY } from './combat-melee-test-mode.js?v=mod329-export-bishop-duel';
 import { registerKind, registerSkill, E1, SKILLS } from './enemy1-squad3d.js';
 import { BOSS_MOVES } from './boss-choreography3d.js';
+import { DEMON3_MOVES, DEMON3_COMBOS, DEMON3_TACTICS, pickDemon3Combo, demon3Tactics } from './demonio3-combat3d.js';
 /**
  * MOD 245 — Enemy3 ("Abissal") e Mini-chefe do Ato III (perfil miniboss3, rig Enemy4): espécie própria sobre a esquadra
  * da Mod 237 (mesmo diretor, fichas, estudo do alvo e passo fixo de 120 Hz). Lógica pura, sem Three.js.
@@ -35,25 +36,37 @@ export const SINGULARITY = { min: 4, max: 19, cast: 2.25, release: .12, cd: 16, 
   speed: 11.5, turn: .95, lead: .3, life: 2.8, r: .5, power: 22, R: 3.2, implode: .09, grow: .5, hold: .35, erode: .75, dmgCore: 24, dmg: 16, edge: 8, knock: 1.6, pull: 0, pullR: 0 };
 export const RIFT = { len: 6, speed: 13, w: .75, dmg: 12, fade: .9 };
 
+/* Demonio3 (substitui o Enemy3): luta de GARRAS em cadeias contínuas sobre os clipes reais do Demonio3.glb, perseguição e
+   flanco por dash com critério (demonio3-combat3d.js). Sem magias de conjurador: a identidade é a pressão corpo a corpo. */
+const pickD3 = (sq, a, t) => {
+  const st = sq.study(t.id), rates = st.rates, gap = Math.hypot(t.x - a.x, t.z - a.z) - t.radius - a.T.radius;
+  const vx = t.vx || 0, vz = t.vz || 0, d = Math.hypot(t.x - a.x, t.z - a.z) || 1, closing = -((t.x - a.x) * vx + (t.z - a.z) * vz) / d;
+  const id = pickDemon3Combo({ gap, recovering: !t.attacking && sq.time - st.lastAttack < .9, blocking: !!t.blocking, blockRate: rates.block, fleeing: closing < -1.2, low: a.hp < a.maxHp * .45 }, a.d3hist || [], () => sq.rand());
+  (a.d3hist ||= []).push(id); if (a.d3hist.length > 4) a.d3hist.shift();
+  return { list: DEMON3_COMBOS[id].slice(), i: 0, id };
+};
 const COMMON3 = {
-  ...E1.common, hp: 250, radius: .45, height: 1.95, poise: 20, flinch: 10, sight: 30, leash: 40,
-  /* CLAUDE: andar 30 % mais ágil */ speed: { walk: 2.27, run: 3.7, strafe: 1.55, back: 2.1, turn: 8.5 },
-  // Enemy3.glb 'Attack' (2,8 s): o corte do braço acontece ~1,26 s no clipe → acelerado para casar com a janela.
-  melee: { max: 2.5, reach: 2.45, arc: .32, windup: .5, hits: [.58], dur: 1.2, dmg: 10, cd: 1.9, knock: .6, animSpeed: 2.15 },
-  dash: { speed: 8.8, time: .32, cd: 3 },
-  block: { chance: .22, dur: .8, cd: 2.6, cost: 22, reduce: .7 },
-  dodge: { chance: .3, cd: 3 },
+  ...E1.common, hp: 250, radius: .45, height: 1.95, poise: 22, flinch: 10, sight: 30, leash: 40,
+  speed: { walk: 2.4, run: 4.3, strafe: 1.8, back: 2.2, turn: 10 },
+  melee: { max: 2.4, reach: 2.4, arc: .3, windup: .2, hits: [.21], dur: .6, dmg: 9, cd: .5, knock: .55 },
+  native: DEMON3_MOVES, combos: undefined, leap: null, shield: null, pickCombo: pickD3, seqCombo: true, chainGap: DEMON3_TACTICS.chainGap, comboGap: DEMON3_TACTICS.comboGap,
+  tactics: c => demon3Tactics(c), dashTactics: DEMON3_TACTICS,
+  dash: { speed: 10.5, time: .28, cd: 2.4 },
+  block: { chance: .12, dur: .6, cd: 3, cost: 22, reduce: .7 },
+  dodge: { chance: .34, cd: 2.6 },
   counter: { ...E1.common.counter, chance: 0, cd: 99 },
-  decide: [.28, .42], gap: .85, spellGap: 3.6, maxBig: 2, kit: TEMP_MELEE_ONLY_TEST ? [] : ['nadir', 'barrage', 'singularity'], interrupt: false,
+  decide: [.18, .28], gap: .5, spellGap: 3.6, maxBig: 2, kit: [], interrupt: true, pref: [.6, 1.6],
   nadir: NADIR, barrage: BARRAGE, singularity: SINGULARITY
 };
 const BOSS3 = {
-  ...COMMON3, hp: 700, radius: .6, height: 2.45, poise: 44, flinch: 99, boss: true, pref: [1.9, 2.6], phase2: .4, furyCd: .72, leash: 46,
+  ...COMMON3, native: undefined, pickCombo: undefined, seqCombo: false, chainGap: undefined, comboGap: undefined, tactics: undefined, dashTactics: undefined, interrupt: false, pref: undefined,
+  melee: COMMON3.melee, decide: [.28, .42], gap: .85, block: { chance: .22, dur: .8, cd: 2.6, cost: 22, reduce: .7 }, dash: { speed: 8.8, time: .32, cd: 3 },
+  hp: 700, radius: .6, height: 2.45, poise: 44, flinch: 99, boss: true, pref: [1.9, 2.6], phase2: .4, furyCd: .72, leash: 46,
   speed: { walk: 2.54, run: 4.2, strafe: 1.8, back: 2.4, turn: 8 },
   melee: { max: 2.55, reach: 2.7, arc: -.1, windup: .5, hits: [.5], dur: 1.3, dmg: 13, cd: 2.1, knock: 1 },
   block: { chance: .34, dur: .85, cd: 2.2, cost: 14, reduce: .78 },
   dodge: { chance: .36, cd: 2.5 },
-  gap: .6, spellGap: 2.9, kit: (TEMP_MELEE_ONLY_TEST || BISHOP_DUEL_ONLY) ? [] : COMMON3.kit,
+  gap: .6, spellGap: 2.9, kit: (TEMP_MELEE_ONLY_TEST || BISHOP_DUEL_ONLY) ? [] : ['nadir', 'barrage', 'singularity'],
   nadir: { ...NADIR, rate: 3, warn: .56, storm: 6.6, maxLive: 4, sep: 2.5, heavyEvery: 2.2, cd: 21 },
   barrage: { ...BARRAGE, n: 16, cast: 4.9, volley: 3.5, gap: .15, maxFly: 6, dmg: 9, speed: 23, finale: 5, cd: 17 },
   singularity: { ...SINGULARITY, form: 1, raise: .8, cast: 2.5, r: .7, power: 30, R: 4.4, speed: 12.5, dmgCore: 28, dmg: 20, edge: 10, pull: 1.15, pullR: 7, cd: 14 }

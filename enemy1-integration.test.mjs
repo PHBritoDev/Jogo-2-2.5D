@@ -12,7 +12,7 @@ test('encontros Enemy1 viram esquadra simultânea; outros tipos seguem o pacote 
   assert.match(src, /if\(pack\.squad\)return true;/, 'packHandleDefeat não fecha o encontro por inimigo');
   assert.match(src, /function finishSquad\(\)[\s\S]{0,900}const done=P&&P\.onDone;pack=null;packFinishing=true;/, 'onDone só depois de todos caírem');
   assert.match(src, /P\.index\+\+;if\(P\.onEach\)P\.onEach\(P\.index\)/, 'onEach por inimigo derrotado');
-  for (const rig of ['enemy3', 'enemy4', 'rival', 'anjo']) assert.match(src, new RegExp(`startPack\\(\\{rig:'${rig}'`));
+  for (const rig of ['demonio3', 'enemy4', 'rival', 'anjo']) assert.match(src, new RegExp(`startPack\\(\\{rig:'${rig}'`));
 });
 
 test('o inimigo legado vira procurador do foco: IA e kit antigos desligados, dano repassado', () => {
@@ -53,7 +53,7 @@ test('Mod visível e cache atualizado: marcador, loader, BUILD e index na mesma 
 
 test('Mod 238: Enemy2 do Ato II em esquadra, mini-chefe com foice, ultimate genérico desligado na esquadra', () => {
   assert.match(src, /P\.rig==='enemy2'\?\(P\.profile==='miniboss2'\?'e2boss':'e2'\)/);
-  assert.match(src, /source:k=>rigSource\((?:k==='bandit'\?'bandit':)?k==='e2'\|\|k==='e2boss'\?'enemy2':k==='e3'\|\|k==='e3boss'\?'enemy3':k==='e4'\|\|k==='e4boss'\?'enemy4':k==='vhazrael'\?'bishop1':(?:k==='vorgazhek'\?'bishop2n':)?(?:k==='zarkhael'\?'bishop3n':)?(?:k==='veraxion'\?'bishop4n':)?(?:k==='greedA'\?'greed1n':k==='greedB'\?'greed2n':)?'enemy1'\)/);
+  assert.match(src, /source:k=>rigSource\((?:k==='bandit'\?'bandit':)?k==='e2'\|\|k==='e2boss'\?'enemy2':k==='e3'\|\|k==='e3boss'\?'demonio3':k==='e4'\|\|k==='e4boss'\?'enemy4':k==='vhazrael'\?'bishop1':(?:k==='vorgazhek'\?'bishop2n':)?(?:k==='zarkhael'\?'bishop3n':)?(?:k==='veraxion'\?'bishop4n':)?(?:k==='greedA'\?'greed1n':k==='greedB'\?'greed2n':)?'enemy1'\)/);
   const ultStart=src.indexOf('function updateBossUltimates(dt,now){');
   const ultEnd=src.indexOf('\n}',ultStart);
   const ult=src.slice(ultStart,ultEnd);
@@ -74,12 +74,12 @@ test('Guardião é bem mais resistente que o comum, sem virar esponja; comum na 
   assert.ok(w.T.counter.chance > c.T.counter.chance, 'contra-magia mais competente no mini-chefe');
 });
 
-test('Mod 245/246: mini-chefe 3 no Enemy3.glb e Enemy4/mini-chefe 4 no Enemy4.glb, em esquadra; líder do Ato IV no pacote antigo', () => {
-  assert.ok(src.includes("function e3SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='enemy3'&&(profile==='demon3'||profile==='miniboss3');}"));
+test('Mod 245/246: mini-chefe 3 no Demonio3.glb (substituiu o Enemy3) e Enemy4/mini-chefe 4 no Enemy4.glb, em esquadra; líder do Ato IV no pacote antigo', () => {
+  assert.ok(src.includes("function e3SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='demonio3'&&(profile==='demon3'||profile==='miniboss3');}"));
   assert.ok(src.includes("function e4SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='enemy4'&&(profile==='demon4'||profile==='miniboss4');}"));
-  assert.ok(/const kind=P\.rig==='bishop1'\?'vhazrael':(?:P\.rig==='bishop2n'\?'vorgazhek':)?(?:P\.rig==='bishop3n'\?'zarkhael':)?(?:P\.rig==='bishop4n'\?'veraxion':)?(?:P\.rig==='greed1n'\?'greedA':)?P\.rig==='enemy2'\?/.test(src) && src.includes("P.rig==='enemy4'?(P.profile==='miniboss4'?'e4boss':'e4'):P.rig==='enemy3'?(P.profile==='miniboss3'?'e3boss':'e3')"));
-  for (const k of ["startPack({rig:'enemy3',profile:'miniboss3'", "startPack({rig:'enemy3',profile:'demon3'", "startPack({rig:'enemy4',profile:'miniboss4'", "startPack({rig:'enemy4',profile:'demon4'", "startPack({rig:'enemy4',profile:'leader4'"]) assert.ok(src.includes(k), k);
-  assert.ok(!src.includes("startPack({rig:'enemy4',profile:'miniboss3'") && !src.includes("startPack({rig:'enemy3',profile:'miniboss4'"), 'mini-chefe usa o mesmo GLB do comum');
+  assert.ok(/const kind=P\.rig==='bishop1'\?'vhazrael':(?:P\.rig==='bishop2n'\?'vorgazhek':)?(?:P\.rig==='bishop3n'\?'zarkhael':)?(?:P\.rig==='bishop4n'\?'veraxion':)?(?:P\.rig==='greed1n'\?'greedA':)?P\.rig==='enemy2'\?/.test(src) && src.includes("P.rig==='enemy4'?(P.profile==='miniboss4'?'e4boss':'e4'):P.rig==='demonio3'?(P.profile==='miniboss3'?'e3boss':'e3')"));
+  for (const k of ["startPack({rig:'demonio3',profile:'miniboss3'", "startPack({rig:'demonio3',profile:'demon3'", "startPack({rig:'enemy4',profile:'miniboss4'", "startPack({rig:'enemy4',profile:'demon4'", "startPack({rig:'enemy4',profile:'leader4'"]) assert.ok(src.includes(k), k);
+  assert.ok(!src.includes("startPack({rig:'enemy4',profile:'miniboss3'") && !src.includes("startPack({rig:'demonio3',profile:'miniboss4'"), 'mini-chefe usa o mesmo GLB do comum');
   assert.ok(src.includes("updateDayNight(dt);applySquadDim();"));
   assert.ok(src.includes("ENEMY4_LAB=new URLSearchParams(location.search).has('testeEnemy4')"));
   const rt = fs.readFileSync(new URL('./enemy1-squad-runtime3d.js', import.meta.url), 'utf8');

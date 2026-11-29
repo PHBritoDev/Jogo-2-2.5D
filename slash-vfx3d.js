@@ -30,6 +30,9 @@ const STYLES = {
   greedSolar: { core: 0xffffff, body: 0xffc23a, rim: 0xff7a10, accent: 0xfff0a8, dark: 0x2a1200, blend: 'add', rakes: 1, width: .7, ext: 1.1, inner: .08, life: .26, sparks: 0xffe08a, spark2: 0xff8a20, star: 0xffffff },
   greedHybrid: { core: 0xfff0d0, body: 0x3a1018, rim: 0xd8a040, accent: 0xb04aff, dark: 0x0a0204, blend: 'normal', rakes: 4, width: .85, ext: .9, inner: .14, life: .28, sparks: 0xffc860, spark2: 0x8a2aff, star: 0xfff0c0 },
   zarkhael: { core: 0xffe1fb, body: 0x7a16e8, rim: 0xff4a1e, accent: 0xff4fb4, dark: 0x0c0210, blend: 'add', rakes: 1, width: 1.05, ext: 1, inner: .12, life: .34, sparks: 0xff6a3a, spark2: 0xb44dff, star: 0xffd6f6 }, // missão 20/11: foice do Carrasco (violeta com borda rubra)
+  // Demonio3: rasgo carmesim fino (3 garras) e crescente do finalizador — ver demonio3-vfx3d.js
+  demonio3: { core: 0xfff1ee, body: 0xe0122b, rim: 0x2a0006, accent: 0xff5a3c, dark: 0x050002, blend: 'normal', rakes: 3, width: .62, ext: 1.05, inner: .06, life: .2, sparks: 0xff3a2a, spark2: 0x140003, star: 0xffd8d0 },
+  demonio3F: { core: 0xffffff, body: 0xff1f3a, rim: 0x3a0008, accent: 0xffe2dc, dark: 0x060002, blend: 'add', rakes: 1, width: 1.05, ext: 1.15, inner: .08, life: .3, sparks: 0xff6a4a, spark2: 0x3a0006, star: 0xffffff },
   demon: { core: 0xf3d9ff, body: 0x8b2cff, rim: 0x4a0f8f, accent: 0x1a0626, dark: 0x07010d, blend: 'add', rakes: 3, width: .55, ext: .9, inner: .1, life: .22, sparks: 0xc57cff, spark2: 0x2b0a40, star: 0xe7c2ff },
 };
 const byStyle = f => Object.fromEntries(Object.keys(STYLES).map(k => [k, f(STYLES[k])]));

@@ -17,7 +17,7 @@ for(let i=0;i<26;i++){const a=i/26*6.283,r=24+(i%3)*5,tr=new T.Mesh(new T.ConeGe
 const ground=()=>0;const heroM=new T.Mesh(new T.CapsuleGeometry(.32,1.1,6,12),new T.MeshStandardMaterial({color:0xe8e2d0}));heroM.position.y=.87;scene.add(heroM);
 const hero={id:'hero',team:'hero',x:0,y:0,z:0,vx:0,vz:0,radius:.42,height:1.8,alive:true,priority:1,iframes:false,air:0};
 const loader=new GLTFLoader(),rigs={};
-const DEF={e3:{file:'./Enemy3.glb',roles:{idle:'_01a15ab5_eeba_71ae_a438_b85a938940fc',walk:'Walking',run:'Running',attack:'Attack',cast:'Skill_03',dash:'_01a15ab0_deed_76a9_818c_47f5fc81ba40',death:'Dead'}},
+const DEF={e3:{file:'./Demonio3.glb',roles:{idle:'Left_Hook_from_Guard',walk:'Walking',run:'Running',attack:'Triple_Combo_Attack',cast:'Charged_Upward_Slash',dash:'Running',death:'Dead'}},
  e4:{file:'./Enemy4.glb',roles:{idle:'_01a15ace_9e83_7761_a901_661f649d465a',walk:'Walking',run:'Running',attack:'Triple_Combo_Attack',cast:'Skill_03',dash:'_01a15ad2_c637_77d6_b5f4_1b96b9e71d4b',death:'Dead'}}};
 const sp=qs.get('sp')==='4'?4:3,KB=()=>sp===4?(boss?'e4boss':'e4'):(boss?'e3boss':'e3');
 async function load(k){if(rigs[k])return rigs[k];const g=await loader.loadAsync(DEF[k].file);const model=g.scene,mixer=new T.AnimationMixer(model),actions={};for(const [role,name] of Object.entries(DEF[k].roles)){const c=g.animations.find(a=>a.name===name);if(c)actions[role]=mixer.clipAction(c);}return rigs[k]={model,actions};}

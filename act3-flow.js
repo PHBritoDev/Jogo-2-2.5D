@@ -6,8 +6,8 @@
  * Etapas (questStep) e sub-etapas (salvas em act1Sub):
  *  15 a estrada até a cidade de neve (o vendedor de casacos no caminho)
  *  16 a cidade: 0 o pescador · 1 o morador (anoitece) · 2 a estalagem · 3 o estalajadeiro · 4 o quarto
- *  17 a armadilha: 0 o porão (3 Enemy3) · 1 subir a escada · 2 a cidade em chamas (4 Enemy3) · 3 seguir o Anjo
- *  18 a caverna de gelo: 0 entrar · 1 o fundo (o portal) · 2 a dimensão distorcida (mini-chefe + 2 Enemy3) · 3 o portal de ZAR'KHAEL
+ *  17 a armadilha: 0 o porão (3 Demonio3) · 1 subir a escada · 2 a cidade em chamas (4 Demonio3) · 3 seguir o Anjo
+ *  18 a caverna de gelo: 0 entrar · 1 o fundo (o portal) · 2 a dimensão distorcida (mini-chefe + 2 Demonio3) · 3 o portal de ZAR'KHAEL
  *  19 ZAR'KHAEL: 0 a luta · 1 de volta à cidade (o Anjo)
  * Depois da Ganância levar o Anjo, o jogo segue para o Ato IV (passo 21).
  */

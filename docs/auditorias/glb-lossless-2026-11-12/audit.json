@@ -2153,7 +2153,8 @@
       "enemy3-runtime3d.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Demonio3 (missão Demonio2/3): Enemy3 substituído por Demonio3.glb"
   },
   {
     "file": "Enemy4.glb",
