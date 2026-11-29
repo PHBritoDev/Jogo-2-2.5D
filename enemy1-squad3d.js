@@ -453,7 +453,9 @@ export class Enemy1Squad {
       if (act.nm && t) { // Mod 315: continua o combo se o alvo segue ao alcance; senão recua e conjura (avanço→garras→recuo→magia)
         const gap = Math.hypot(t.x - a.x, t.z - a.z) - t.radius - a.T.radius;
         const nextM = a.combo && a.T.seqCombo && a.T.native[a.combo.list[a.combo.i]], chainReach = a.T.melee.reach + (nextM ? nextM.lunge * .7 : 0); // Demonio3: o próximo golpe da cadeia tem avanço próprio
+        const keepGap = this.lastAttackAt; if (a.T.seqCombo) this.lastAttackAt = -9; // a própria cadeia não espera o intervalo global entre ataques (só as fichas por alvo valem)
         if (a.combo && a.combo.i < a.combo.list.length && gap <= chainReach && this.canAttack(a, 'melee', t.id)) { a.cds.melee = 0; this.lastAttackAt = -9; this.startNative(a, t); return; }
+        this.lastAttackAt = keepGap;
         a.combo = null;
         if (!a.T.seqCombo && !a.cds.dodge && !a.cds.spiral && this.time - a.lastDash > 1.5 && this.rand() < (a.role === 'aggressor' ? .35 : .6)) { const away = Math.atan2(a.x - t.x, a.z - t.z) + (this.rand() - .5) * .8; a.cds.dodge = a.T.dodge.cd; a.lastDash = this.time; this.begin(a, { type: 'dodge', dur: a.T.dash.time, anim: 'dash', dx: Math.sin(away), dz: Math.cos(away), iframes: true, face: false, then: 'spiral' }); this.event('dodge', { actor: a, retreat: true }); return; }
       }

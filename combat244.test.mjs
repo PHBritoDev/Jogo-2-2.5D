@@ -44,7 +44,8 @@ test('miniboss wall and missing trace never resolve fake cone damage',()=>{
 });
 test('miniboss recovery is punishable; normal enemies keep legacy attacks',()=>{
  const w=bossWorld('e2boss','Executor_Sweep');w.a.act.t=1.1;w.a.act.phase='recovery';assert.equal(w.sq.damageActor(w.a,20,{kind:'melee'}),23);
- for(const kind of ['common','e2']){const w=bossWorld(kind);assert.equal(w.a.act.move,undefined);assert.equal(w.a.anim.role,'attack');}
+ {const w=bossWorld('common');assert.equal(w.a.act.move,undefined);assert.equal(w.a.anim.role,'attack');}
+ {const w=bossWorld('e2');assert.equal(w.a.act.move,undefined);assert.ok(w.a.act.nm&&w.a.anim.role===w.a.act.nm.role,'Demonio2 (ex-Enemy2): golpe nativo da dança de redemoinho, não os golpes do mini-chefe');}
 });
 
 test('AI approaches into the measured claw/scythe range instead of repeating out-of-range cones',()=>{

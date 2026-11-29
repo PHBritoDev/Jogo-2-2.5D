@@ -28,6 +28,7 @@ import { createZarkhaelBeastVFX } from './zarkhael-beast-vfx3d.js?v=mod336'; // 
 import { createVorgazhekVFX } from './vorgazhek-vfx3d.js?v=mod331';
 import { attachAfterimages, tickAfterimages, clearAfterimages, disposeAfterimages, afterimageStats } from './vhazrael-afterimage3d.js';
 import { clawMask, clawHeatMaterial, clawHeat } from './demonio3-vfx3d.js';
+import { spinAngle } from './demonio2-combat3d.js';
 import { attachKatana, poseKatana, poseCaster, poseCarry, katanaPose, KATANA_SCALE, JAW_SCALE } from './enemy3-runtime3d.js';
 /**
  * MOD 237 — corpo visual da esquadra Enemy1: um clone do Enemy1 por ator, com mixer, materiais (lampejo de dano
@@ -88,6 +89,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     model.traverse(o => { if (!b.hand && /^(mixamorig)?RightHand$/i.test(o.name)) b.hand = o; if (!b.lhand && /^(mixamorig)?LeftHand$/i.test(o.name)) b.lhand = o; if (!b.head && /^(mixamorig)?Head$/i.test(o.name)) b.head = o; });
     if(a.kind==='common')attachDemonClaws(b);
     if(a.kind==='e3')attachD3(b); // Demonio3: brasa nas pontas das garras + pontos reais do rastro
+    if(a.kind==='e2')attachD2(b); // Demonio2: pontos reais das mãos para as faixas de caos
     if(a.kind==='e2boss')attachScythe(b,a.kind);
     if(a.kind==='e3boss'||a.kind==='e4boss'||a.kind==='vhazrael'||a.kind==='vorgazhek'||a.kind==='zarkhael'||a.kind==='veraxion')attachKatana(T,scene,b,a.kind);
     if(BOSS_MOVES[a.kind]){
@@ -188,6 +190,23 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
       if (h.hand === 'F') { const f = b.rfoot, l = b.rleg; if (f && l) { f.getWorldPosition(_ct); l.getWorldPosition(_cb); ctx.slash.sample(key + 'f', _cb, _ct, { style: 'demon', gain: .8, extend: .45, inner: .2 }); } continue; }
       for (const c of b.dclaws) { if (h.hand !== 'B' && h.hand !== c.side) continue; c.tip.getWorldPosition(_ct); c.base.getWorldPosition(_cb); ctx.slash.sample(key + c.side, _cb, _ct, { style: 'demon', gain: .9, extend: .55, inner: 0 }); } }
   }
+  /** Demonio2: base/ponta presas às mãos (dedos médios quando existem) para as faixas de caos. */
+  function attachD2(b) {
+    b.d2pts = []; b.model.updateMatrixWorld(true);
+    for (const [side, hand] of [['R', b.hand], ['L', b.lhand]]) { if (!hand) continue; let tipBone = null; hand.traverse(o => { if (!tipBone && /MiddleDistal$/.test(o.name)) tipBone = o; });
+      const base = new T.Object3D(), tip = new T.Object3D(), ws = hand.getWorldScale(new T.Vector3()).x || 1; hand.add(base);
+      if (tipBone) { const ts = tipBone.getWorldScale(new T.Vector3()).x || 1; tipBone.add(tip); tip.position.set(0, .14 / ts, 0); } else { hand.add(tip); tip.position.set(0, .32 / ws, 0); }
+      b.d2pts.push({ side, base, tip }); }
+  }
+  /** Faixas das mãos nas janelas de dano; durante o giro a faixa vira o arco largo (lê o alcance de 360°). */
+  function d2Slashes(b, a) {
+    const act = a.act, m = act && act.nm; b.model.rotation.y = m && m.spin && a.alive ? spinAngle(m, act.t) : 0; // giro procedural sobre o clipe
+    if (!ctx.slash || !m || !b.d2pts) return;
+    for (let n = 0; n < m.hits.length; n++) { const h = m.hits[n], dtw = act.t - h.t; if (dtw < -.13 || dtw > .08) continue;
+      const spinning = !!m.spin && act.t >= m.spin.from && act.t <= m.spin.to, heavy = !!h.heavy, key = 'd2:' + a.id + ':' + a.anim.rev + ':' + n;
+      for (const p of b.d2pts) { if (h.hand !== 'B' && h.hand !== p.side) continue; p.tip.getWorldPosition(_ct); p.base.getWorldPosition(_cb);
+        ctx.slash.sample(key + p.side, _cb, _ct, { style: spinning || heavy ? 'demonio2G' : 'demonio2', gain: heavy ? 1.1 : .9, extend: spinning ? .8 : .6, inner: 0 }); } }
+  }
   /** Demonio3: máscara das garras (sem mover vértices) e pontos de base/ponta presos às mãos para o rastro. */
   function attachD3(b) {
     b.d3heat = { value: 0 }; b.model.updateMatrixWorld(true);
@@ -268,6 +287,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     if (type === 'biteSnap') { const s = d.spell; sak.emit({ id: 'e4b' + s.id, time, point: { x: s.bx, y: s.by + .4, z: s.bz }, size: s.T.biteR * .8, palette: 'crimson', rocks: 12, furrow: 2 }); }
     if (type === 'rift') { const s = d.spell, a = d.actor; abyss.dragon(s.x0 - s.dx * .6, s.y + .2, s.z0 - s.dz * .6, a.yaw, true); sak.emit({ id: 'e3r' + s.id, time, point: { x: s.x0, y: s.y + .3, z: s.z0 }, dir: { x: s.dx, z: s.dz }, size: 1.6, palette: 'crimson', rocks: 10, furrow: 5 }); }
     if (ctx.slash) { // Mod 315: impactos e ondas de garra do Demônio1
+      if (type === 'meleeHit' && d.result !== 'evaded' && d.actor.kind === 'e2') { const tg = squad && squad.targets.find(t => t.id === d.target), mv = d.actor.act && d.actor.act.nm, big = mv && (mv.finisher || mv.spin); if (tg) ctx.slash.impact({ x: tg.x, y: (tg.y || 0) + (tg.height || 1.8) * .55, z: tg.z }, { x: Math.sin(d.actor.yaw), y: .15, z: Math.cos(d.actor.yaw) }, { style: big ? 'demonio2G' : 'demonio2', power: big ? .7 : .4 }); }
       if (type === 'meleeHit' && d.result !== 'evaded' && d.actor.kind === 'e3') { const tg = squad && squad.targets.find(t => t.id === d.target), mv = d.actor.act && d.actor.act.nm, fin = mv && mv.finisher && d.n === mv.hits.length; if (tg) ctx.slash.impact({ x: tg.x, y: (tg.y || 0) + (tg.height || 1.8) * .55, z: tg.z }, { x: Math.sin(d.actor.yaw), y: .1, z: Math.cos(d.actor.yaw) }, { style: fin ? 'demonio3F' : 'demonio3', power: fin ? .8 : .38 }); }
       if (type === 'meleeHit' && d.result !== 'evaded' && d.actor.kind === 'common') { const tg = squad && squad.targets.find(t => t.id === d.target); if (tg) ctx.slash.impact({ x: tg.x, y: (tg.y || 0) + (tg.height || 1.8) * .55, z: tg.z }, { x: Math.sin(d.actor.yaw), y: .1, z: Math.cos(d.actor.yaw) }, { style: 'demon', power: d.move === 'salto' ? .85 : .45 }); }
       if (type === 'clawWave') ctx.slash.wave(d.spell, { style: 'demon', gain: .95 });
@@ -359,7 +379,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
         if (a.kind === 'vorgazhek' && b.weapon) { const W = b.weapon.userData, ac = a.act; // missão 20/11: carga do núcleo (Maré Abissal) e rastro longo da lâmina de energia no corte descendente
           if ((b.vgCharge || 0) > .05) { b.weapon.updateWorldMatrix(true, false); vgfx.charge(_v.copy(W.core).applyMatrix4(b.weapon.matrixWorld), b.vgCharge); }
           if (ac && ac.rise && typeof ac.cut === 'number' && ac.cut < .3 && ctx.slash) { ac.vzKey = ac.vzKey || ++vzSlashSerial; b.weapon.updateWorldMatrix(true, false); ctx.slash.sample('vgr' + ac.vzKey, _v.copy(W.tipB).applyMatrix4(b.weapon.matrixWorld), W.energyTip(_v2).applyMatrix4(b.weapon.matrixWorld), { style: 'vorgazhek', gain: 1.35, extend: 1, inner: .05 }); } }
-        demonSlashes(b, a); if (a.kind === 'e3') d3Slashes(b, a); if (a.shield && ctx.shields) ctx.shields.sync(a.id, a.shield, a, b.height, squad.time, a.shield.spec?.skin || 'abismo', dt);
+        demonSlashes(b, a); if (a.kind === 'e3') d3Slashes(b, a); if (a.kind === 'e2') d2Slashes(b, a); if (a.shield && ctx.shields) ctx.shields.sync(a.id, a.shield, a, b.height, squad.time, a.shield.spec?.skin || 'abismo', dt);
         b.seal?.update(a);
         poseClaws(b);if(b.tell){b.tell.visible=!!a.act?.move&&a.act.phase==='windup';b.tell.position.y=.05-(a.y-ctx.ground(a.x,a.z));b.tell.material.opacity=.12+.18*(a.act?.t/(a.act?.move?.open||1));}
         const act = a.act;

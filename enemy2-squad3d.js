@@ -1,5 +1,6 @@
 import { TEMP_MELEE_ONLY_TEST, BISHOP_DUEL_ONLY } from './combat-melee-test-mode.js?v=mod329-export-bishop-duel';
 import { registerKind, registerSkill, E1, SKILLS } from './enemy1-squad3d.js';
+import { DEMON2_MOVES, DEMON2_COMBOS, DEMON2_TACTICS, pickDemon2Combo } from './demonio2-combat3d.js';
 /**
  * MOD 238 — Enemy2 ("Trindade"): espécie própria sobre a esquadra da Mod 237 (mesmo diretor, mesmas fichas e estudo
  * do alvo), com kit, ritmo e leitura de jogo diferentes do Enemy1. Lógica pura, 120 Hz, sem Three.js.
@@ -23,8 +24,15 @@ const smooth = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const VORTEX = { min: 4, max: 18, cast: 1.15, release: .95, cd: 13, anim: 'attack', pose: 'channel', portal: 1.5, lift: 1.7, lunges: 3, aim: .42, speed: 15, turn: 1.5, lungeMax: 1.25, r: .7, dmg: 13, burst: .38, retract: .75, power: 18, lead: .35 };
 const TRINITY = { min: 3.5, max: 15, cast: .95, release: .72, cd: 15, anim: 'attack', pose: 'slam', n: 3, rise: 1.3, hunt: 4.2, fade: .8, speeds: [3, 3.6, 3.6], core: .85, pullR: 3.6, pull: 1.1, dmg: 6, tick: .8, flank: 3.8, sep: 3.1 };
 const COLLAPSE = { min: 3, max: 16, cast: 1, release: .62, cd: 12, anim: 'attack', pose: 'slam', r: 3.2, fissure: 1.5, gather: 1, erupt: .6, implode: .25, wave: .7, waveH: .45, waveW: .55, core: 14, waveDmg: 15, fade: 1.3, pull: .9, lead: .7 };
+/* Demonio2 (substitui o Enemy2): dança de redemoinho em cadeias (demonio2-combat3d.js) + poderes de tempestade. */
+const pickD2 = (sq, a, t) => {
+  const st = sq.study(t.id), gap = Math.hypot(t.x - a.x, t.z - a.z) - t.radius - a.T.radius;
+  const id = pickDemon2Combo({ gap, recovering: !t.attacking && sq.time - st.lastAttack < .9, blocking: !!t.blocking, blockRate: st.rates.block, far: gap > a.T.melee.reach - .2 }, a.d2hist || [], () => sq.rand());
+  (a.d2hist ||= []).push(id); if (a.d2hist.length > 4) a.d2hist.shift();
+  return { list: DEMON2_COMBOS[id].slice(), i: 0, id };
+};
 const COMMON2 = {
-  ...E1.common, hp: 230, radius: .45, height: 1.9, poise: 18, flinch: 10, sight: 28, leash: 38,
+  ...E1.common, native: DEMON2_MOVES, pickCombo: pickD2, seqCombo: true, chainGap: DEMON2_TACTICS.chainGap, comboGap: DEMON2_TACTICS.comboGap, hp: 230, radius: .45, height: 1.9, poise: 18, flinch: 10, sight: 28, leash: 38,
   /* CLAUDE: andar 30 % mais ágil */ speed: { walk: 2.34, run: 3.8, strafe: 1.5, back: 2.2, turn: 9 },
   melee: { max: 2.6, reach: 2.5, arc: .3, windup: .38, hits: [.38, .72, 1.05], dur: 1.35, dmg: 8, cd: 2, knock: .5 },
   dash: { speed: 9, time: .3, cd: 2.8 },
@@ -35,7 +43,7 @@ const COMMON2 = {
   vortex: VORTEX, trinity: TRINITY, collapse: COLLAPSE
 };
 const BOSS2 = {
-  ...COMMON2, hp: 620, radius: .6, height: 2.5, poise: 40, flinch: 99, boss: true, pref: [1.6, 2.35], phase2: .5, furyCd: .7, leash: 44,
+  ...COMMON2, native: undefined, pickCombo: undefined, seqCombo: false, chainGap: undefined, comboGap: undefined, hp: 620, radius: .6, height: 2.5, poise: 40, flinch: 99, boss: true, pref: [1.6, 2.35], phase2: .5, furyCd: .7, leash: 44,
   speed: { walk: 2.47, run: 4, strafe: 1.6, back: 2.3, turn: 8 },
   melee: { max: 2.45, reach: 2.65, arc: -.1, windup: .48, hits: [.46, .86, 1.24], dur: 1.75, dmg: 14, cd: 2.2, knock: 1.1 },
   block: { chance: .34, dur: .85, cd: 2.2, cost: 14, reduce: .78 },
@@ -58,7 +66,8 @@ registerSkill('vortex', {
   clash: true,
   score(sq, a, t, c) {
     if (anyActive(sq, 'vortex') || !c.see) return null;
-    return .5 + (c.R === 'flanker' || c.R === 'ranged' ? .35 : 0) + (c.st.dist > 6 ? .2 : 0) + (Math.hypot(t.vx || 0, t.vz || 0) > 3 ? .15 : 0) + (t.casting && c.d > 6 ? .3 : 0) + (a.phase2 ? .2 : 0);
+    // Demonio2: o Vórtice é a resposta à DISTÂNCIA (quem foge ou se mantém longe das cadeias de redemoinho); colado, a dança tem prioridade
+    return .5 + (c.R === 'flanker' || c.R === 'ranged' ? .35 : 0) + (c.st.dist > 6 ? .2 : 0) + (c.gap > 4.5 ? .3 : c.gap < 2 ? -.25 : 0) + (Math.hypot(t.vx || 0, t.vz || 0) > 3 ? .15 : 0) + (t.casting && c.d > 6 ? .3 : 0) + (a.phase2 ? .2 : 0);
   },
   spawn(sq, a, t) {
     const T = a.T.vortex, py = a.y + a.T.height + T.lift;

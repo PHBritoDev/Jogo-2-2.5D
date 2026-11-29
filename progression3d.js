@@ -139,7 +139,7 @@ export function achievementState(a, stats = {}, claimed = new Set()) {
 export const BESTIARY = [
   { id: 'captor', act: 1, name: 'Seguidor da Ganância', cls: 'Servo · Enemy1', img: 'Enemy1-ui.webp', discoveryReward: 3,
     lore: 'Vendeu a voz para cobrar a de outros. Ataca com garras e recua quando ferido.' },
-  { id: 'demon2', act: 1, name: 'Demônio da Ganância', cls: 'Servo · Enemy2', img: 'Enemy2-ui.webp', discoveryReward: 4,
+  { id: 'demon2', act: 1, name: 'Demônio da Ganância', cls: 'Servo · Demônio 2', img: 'Demonio2-ui.webp', discoveryReward: 4,
     lore: 'Anda em bando pelas trilhas e cobra em sangue o que os vivos não pagam em ouro.' },
   { id: 'warden', act: 1, name: 'Guardião do Portal', cls: 'Mini-chefe · Enemy1', img: 'Enemy1-ui.webp', discoveryReward: 6,
     lore: 'Guarda a dimensão de VHAZRAEL no fundo do esgoto. Mais pesado, golpe largo e mais resistente. Implora quando perde.' },

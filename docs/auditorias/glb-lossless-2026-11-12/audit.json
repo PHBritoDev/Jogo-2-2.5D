@@ -2024,7 +2024,8 @@
       "mundo-3d-prototype.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Demonio2 (missão Demonio2/3): Enemy2-rig.glb renomeado para Demonio2.glb (mesmo conteúdo)"
   },
   {
     "file": "Enemy2.glb",
@@ -2070,7 +2071,8 @@
     "estimatedRGBA8TextureBytesWithMips": 16777215,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Demonio2 (missão Demonio2/3): fonte sem rig não usada pelo jogo (Demonio2.glb é o asset)"
   },
   {
     "file": "Enemy3.glb",
