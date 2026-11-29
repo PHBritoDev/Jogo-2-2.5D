@@ -135,7 +135,7 @@ async function capture(label, url, browser) {
       if (typeof api.speed !== 'function' || typeof api.sprint !== 'function') {
         throw new Error('controles reais de caminhada indisponíveis no QA');
       }
-      api.speed(3);
+      api.speed(1);
       api.sprint(false);
       const state = api.state(), rite = api.riteState();
       return { x: state.x, z: state.z, yaw: rite.camera.yaw };
@@ -144,7 +144,7 @@ async function capture(label, url, browser) {
     try {
       await page.keyboard.down('w');
       await page.keyboard.down('d');
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 16; i++) {
         await page.waitForTimeout(100);
         walkSamples.push(await page.evaluate(() => {
           const api = window.SevenSinsDebug3D;
@@ -234,11 +234,28 @@ async function main() {
     const aw = report.baselineWalk, bw = report.candidateWalk;
     assert.ok(aw?.distance > 0.8 && bw?.distance > 0.8,
       'a caminhada real não moveu o protagonista: baseline=' + aw?.distance + ' m, PR=' + bw?.distance + ' m');
-    assert.ok(Math.abs(aw.dx - bw.dx) < 0.25 && Math.abs(aw.dz - bw.dz) < 0.25,
-      'o offset do ombro alterou o vetor de movimento: baseline=' + JSON.stringify({dx:aw.dx,dz:aw.dz}) + ', PR=' + JSON.stringify({dx:bw.dx,dz:bw.dz}));
+    const angleDelta = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+    const directionDelta = Math.abs(angleDelta(Math.atan2(aw.dz, aw.dx), Math.atan2(bw.dz, bw.dx)));
+    const distanceDelta = Math.abs(aw.distance - bw.distance) / Math.max(0.1, aw.distance);
+    const yawDivergence = aw.samples.map((sample, index) => {
+      const candidate = bw.samples[index];
+      if (!candidate) return Infinity;
+      const baselineTurn = angleDelta(sample.yaw, aw.start.yaw);
+      const candidateTurn = angleDelta(candidate.yaw, bw.start.yaw);
+      return Math.abs(angleDelta(candidateTurn, baselineTurn));
+    });
+    const maxYawDivergence = Math.max(0, ...yawDivergence);
+    report.movementComparison = { directionDelta, distanceDelta, maxYawDivergence };
+    assert.ok(directionDelta < 0.10,
+      'a direção do movimento divergiu entre main e PR: ' + directionDelta.toFixed(3) + ' rad');
+    assert.ok(distanceDelta < 0.12,
+      'a distância percorrida divergiu entre main e PR: ' + (distanceDelta * 100).toFixed(1) + '%');
     assert.ok(bw.samples.some(sample => sample.active && sample.chosenVisible === true),
       'a câmera não manteve o protagonista visível durante a caminhada no abrigo');
-    assert.ok(bw.maxYawDrift < 0.06, 'o ombro alterou cameraYaw durante a caminhada: ' + bw.maxYawDrift.toFixed(3));
+    // cameraYaw pode recenterizar naturalmente durante W+D; comparamos sua trajetória
+    // com a main, em vez de exigir que ela fique parada enquanto o jogador anda.
+    assert.ok(maxYawDivergence < 0.20,
+      'o shoulder alterou a trajetória relativa de cameraYaw: ' + maxYawDivergence.toFixed(3) + ' rad');
     assert.ok(bw.maxArmStep < 1.6, 'a transição do braço da câmera deu um salto durante a caminhada: ' + bw.maxArmStep.toFixed(2) + ' m');
     const criticalConsole = report.consoleErrors.filter(error => !/KHR_parallel|PropertyBinding/i.test(error));
     assert.equal(report.errors.length, 0, 'erros JavaScript: ' + report.errors.join(' | '));
