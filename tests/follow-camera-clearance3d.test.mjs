@@ -205,7 +205,11 @@ test('A/B inclui caminhada real e prova que o ombro não altera movimento nem ca
   assert.ok(qa.includes("await page.keyboard.down('d')"));
   assert.ok(qa.includes('report.baselineWalk = walkResult'));
   assert.ok(qa.includes('report.candidateWalk = walkResult'));
-  assert.ok(qa.includes('Math.abs(aw.dx - bw.dx) < 0.25'));
-  assert.ok(qa.includes('bw.maxYawDrift < 0.06'));
+  assert.ok(qa.includes('api.speed(1)'));
+  assert.ok(qa.includes('i < 16'));
+  assert.ok(qa.includes('directionDelta < 0.10'));
+  assert.ok(qa.includes('distanceDelta < 0.12'));
+  assert.ok(qa.includes('maxYawDivergence < 0.20'));
+  assert.ok(!qa.includes('bw.maxYawDrift < 0.06'));
   assert.ok(qa.includes('bw.maxArmStep < 1.6'));
 });
