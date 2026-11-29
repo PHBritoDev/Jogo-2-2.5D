@@ -25,7 +25,7 @@ export function pickVariant(list, last, rnd = Math.random) {
   const pool = list.filter(a => !avoid.has(a.assetId)); return pool[Math.floor(rnd() * pool.length) % pool.length];
 }
 
-export function createSampleBank(ctx, { base = './', manifestUrl = './audio/audio-manifest.json', fetchFn = (u) => fetch(u) } = {}) {
+export function createSampleBank(ctx, { base = './', manifestUrl = './audio/audio-manifest.json', fetchFn = (u) => fetch(u), preloadGapMs = 45 } = {}) {
   let byEvent = new Map(), ready = false;
   const buffers = new Map(), loading = new Map(), lastPick = new Map(), voices = [], loops = new Map();
   const init = fetchFn(manifestUrl).then(r => r.ok ? r.json() : null).then(m => { byEvent = indexManifest(m); ready = true; }).catch(() => { ready = false; });
@@ -36,7 +36,19 @@ export function createSampleBank(ctx, { base = './', manifestUrl = './audio/audi
       .then(buf => { buffers.set(asset.assetId, buf); loading.delete(asset.assetId); return buf; }).catch(() => { loading.delete(asset.assetId); return null; });
     loading.set(asset.assetId, p); return p;
   }
-  function preload(filter) { if (!ready) return init.then(() => preload(filter)); const jobs = []; for (const [ev, list] of byEvent) if (filter(ev, list[0])) for (const a of list) jobs.push(load(a)); return Promise.all(jobs); }
+  // Mod 378: pré-carga ESCALONADA — um arquivo por vez com folga entre eles, para a decodificação não competir com o render
+  // (picos de CPU ao decodificar dezenas de MP3 juntos travavam quadros no carregamento/recarga em aparelhos fracos).
+  const queue = [], waiters = []; let pumping = false;
+  function pump() {
+    if (pumping) return; const a = queue.shift();
+    if (!a) { while (waiters.length) waiters.shift()(); return; }
+    pumping = true; load(a).finally(() => { pumping = false; setTimeout(pump, preloadGapMs); });
+  }
+  function preload(filter) {
+    if (!ready) return init.then(() => preload(filter));
+    for (const [ev, list] of byEvent) if (filter(ev, list[0])) for (const a of list) if (!buffers.has(a.assetId) && !queue.includes(a)) queue.push(a);
+    const done = new Promise(r => waiters.push(r)); pump(); return done;
+  }
   return {
     init, get ready() { return ready; }, has(ev) { return byEvent.has(ev); }, preload,
     /** Toca um evento. Retorna true se a amostra tocou; false = o chamador usa o som antigo (ainda carregando/sem arquivo). */

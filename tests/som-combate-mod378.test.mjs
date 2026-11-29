@@ -84,7 +84,7 @@ test('runtime: cue toca a amostra certa, respeita cooldown, pan/ganho; a janela 
   globalThis.window = { AudioContext: AC }; const urls = []; globalThis.fetch = async u => { urls.push(u); return u.endsWith('.json') ? { ok: true, json: async () => man } : { arrayBuffer: async () => new ArrayBuffer(8) }; };
   const A = createWorldAudio(); A.unlock(); await new Promise(r => setTimeout(r, 30));
   assert.ok(!urls.some(u => /cb_/.test(u)), 'combate não baixa no carregamento do mundo');
-  A.update(.016, { music: 'combat' }); await new Promise(r => setTimeout(r, 30)); assert.ok(urls.filter(u => /cb_/.test(u)).length === CB.length, 'combate pré-carregado quando a luta começa');
+  A.update(.016, { music: 'combat' }); await new Promise(r => setTimeout(r, 4500)); assert.ok(urls.filter(u => /cb_/.test(u)).length === CB.length, 'combate pré-carregado quando a luta começa');
   const n0 = plays.length; assert.equal(A.cue('dash', 'greed'), true); assert.equal(plays.length, n0 + 1);
   assert.equal(A.cue('dash', 'greed'), true); assert.equal(plays.length, n0 + 1, 'cooldown'); now += .2; assert.equal(A.cue('dash', 'greed'), true); assert.equal(plays.length, n0 + 2);
   assert.equal(A.cue('heavy', 'vorgazhek'), false, 'sem variante pesada → o chamador cai no corte comum');
