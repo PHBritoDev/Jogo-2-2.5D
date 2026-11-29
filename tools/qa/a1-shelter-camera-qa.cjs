@@ -18,7 +18,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const report = {
   status: 'incomplete',
   scenario: 'A/B do braço da câmera no abrigo da Mata',
-  method: 'mesma posição/yaw/pitch/distância em main e PR; pose fixo somente via API debug; captura curta, sem caminhada ou teleporte de gameplay',
+  method: 'pose inicial idêntico por API debug; depois caminhada real com teclado W+D em main e PR, sem teleporte durante o trecho móvel',
   platform: 'Chromium SwiftShader · 852×393 · viewport móvel simulado · não certifica Android físico',
   baseSha: process.env.A1_BASE_SHA || 'unknown',
   candidateSha: process.env.A1_CANDIDATE_SHA || process.env.GITHUB_SHA || 'unknown',
@@ -26,6 +26,8 @@ const report = {
   startedAt: new Date().toISOString(),
   baseline: null,
   candidate: null,
+  baselineWalk: null,
+  candidateWalk: null,
   errors: [],
   consoleErrors: [],
   httpErrors: []
@@ -124,7 +126,67 @@ async function capture(label, url, browser) {
       };
     });
     await page.screenshot({ path: path.join(OUT, label + '.png'), timeout: 120000 });
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(500);
+
+    // A/B dinâmico: a partir do mesmo pose, o jogador caminha com input real.
+    // O ombro da câmera não pode alterar cameraYaw nem o vetor de movimento.
+    const walkStart = await page.evaluate(() => {
+      const api = window.SevenSinsDebug3D;
+      if (typeof api.speed !== 'function' || typeof api.sprint !== 'function') {
+        throw new Error('controles reais de caminhada indisponíveis no QA');
+      }
+      api.speed(3);
+      api.sprint(false);
+      const state = api.state(), rite = api.riteState();
+      return { x: state.x, z: state.z, yaw: rite.camera.yaw };
+    });
+    const walkSamples = [];
+    try {
+      await page.keyboard.down('w');
+      await page.keyboard.down('d');
+      for (let i = 0; i < 10; i++) {
+        await page.waitForTimeout(100);
+        walkSamples.push(await page.evaluate(() => {
+          const api = window.SevenSinsDebug3D;
+          const state = api.state(), rite = api.riteState();
+          const diagnostics = typeof api.shelterCameraState === 'function' ? api.shelterCameraState() : null;
+          return {
+            x: state.x, z: state.z, yaw: rite.camera.yaw,
+            active: !!diagnostics?.active,
+            chosenVisible: diagnostics?.chosenVisible ?? null,
+            shoulder: diagnostics?.shoulderYawOffset ?? null,
+            arm: diagnostics?.actualDistance ?? null
+          };
+        }));
+      }
+    } finally {
+      await page.keyboard.up('d').catch(() => {});
+      await page.keyboard.up('w').catch(() => {});
+      await page.evaluate(() => {
+        const api = window.SevenSinsDebug3D;
+        api.sprint(false);
+        api.speed(1);
+      }).catch(() => {});
+    }
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: path.join(OUT, label + '-walk-end.png'), timeout: 120000 });
+    const walkEnd = walkSamples.at(-1) || walkStart;
+    const armSteps = walkSamples.slice(1).map((sample, i) => {
+      const previous = walkSamples[i];
+      return sample.arm != null && previous.arm != null ? Math.abs(sample.arm - previous.arm) : null;
+    }).filter(value => value != null);
+    const walkResult = {
+      start: walkStart, end: walkEnd,
+      dx: walkEnd.x - walkStart.x, dz: walkEnd.z - walkStart.z,
+      distance: Math.hypot(walkEnd.x - walkStart.x, walkEnd.z - walkStart.z),
+      maxYawDrift: Math.max(0, ...walkSamples.map(sample => Math.abs(Math.atan2(
+        Math.sin(sample.yaw - walkStart.yaw), Math.cos(sample.yaw - walkStart.yaw)
+      )))),
+      maxArmStep: Math.max(0, ...armSteps),
+      samples: walkSamples
+    };
+    if (label === 'baseline-main') report.baselineWalk = walkResult;
+    else report.candidateWalk = walkResult;
   } finally {
     await page.close().catch(() => {});
     await context.close().catch(() => {});
@@ -169,6 +231,15 @@ async function main() {
       'o candidato selecionado não atingiu a folga mínima');
     assert.equal(b.diagnostics.chosenVisible, true, 'o protagonista continua encoberto por pilar/vegetação');
     assert.equal(b.diagnostics.visibilityFailed, false, 'nenhum corredor manteve a linha de visão do protagonista');
+    const aw = report.baselineWalk, bw = report.candidateWalk;
+    assert.ok(aw?.distance > 0.8 && bw?.distance > 0.8,
+      'a caminhada real não moveu o protagonista: baseline=' + aw?.distance + ' m, PR=' + bw?.distance + ' m');
+    assert.ok(Math.abs(aw.dx - bw.dx) < 0.25 && Math.abs(aw.dz - bw.dz) < 0.25,
+      'o offset do ombro alterou o vetor de movimento: baseline=' + JSON.stringify({dx:aw.dx,dz:aw.dz}) + ', PR=' + JSON.stringify({dx:bw.dx,dz:bw.dz}));
+    assert.ok(bw.samples.some(sample => sample.active && sample.chosenVisible === true),
+      'a câmera não manteve o protagonista visível durante a caminhada no abrigo');
+    assert.ok(bw.maxYawDrift < 0.06, 'o ombro alterou cameraYaw durante a caminhada: ' + bw.maxYawDrift.toFixed(3));
+    assert.ok(bw.maxArmStep < 1.6, 'a transição do braço da câmera deu um salto durante a caminhada: ' + bw.maxArmStep.toFixed(2) + ' m');
     const criticalConsole = report.consoleErrors.filter(error => !/KHR_parallel|PropertyBinding/i.test(error));
     assert.equal(report.errors.length, 0, 'erros JavaScript: ' + report.errors.join(' | '));
     assert.equal(report.httpErrors.length, 0, 'falhas de assets: ' + report.httpErrors.join(' | '));
