@@ -353,3 +353,24 @@ Foram relidos `MARCO-0`, as transcrições/revisões M1–M7, M8, M13 e M14, al�
 - Manter os quatro documentos do candidato 0.2 como **NÃO CANÔNICOS**.
 - Submeter ao autor as decisões de taxonomia dos mundos 3 e 5–7, destino narrativo da rota Cinzária, elenco/givers de Eldória, referente do pingente e explicação da cela no Ato VI.
 - Depois da aprovação, produzir roteiros por capítulo e um plano de migração de cenas/flags/saves. Até lá, não criar nomes, diálogos, givers, flags ou destinos no jogo.
+
+
+## 18. Revalidação do two-shot de Téo e compactação segura — 29/11/2026
+
+### Evidência de origem
+
+- O artifact [#15118498797](https://github.com/PHBritoDev/Jogo-2-2.5D/actions/runs/45815031332/artifacts/15118498797), do SHA A5 `d5133dc6776708fec77adc8c99d58b91aebb9672`, foi aberto novamente. A captura `00-vendor-dialogue-teo.png` (852×393) mostra herói e Téo visíveis, mas pequenos; a barraca ocupa a maior parte do quadro.
+- O report registra `twoShot.complete=true`, ambos os atores com 4/4 amostras visíveis, lado `-1`, deslocamento longitudinal `-4.8`, altura de câmera `3.5` e alvo `0.3`. As tentativas próximas (`0.6`, `-2.4`, `2.4`) não liberaram o corpo do vendedor sob o toldo.
+- A limitação não era ausência de visibilidade: o algoritmo encerrava na primeira solução completa, sem comparar uma alternativa mais alta que pudesse manter o enquadramento mais próximo.
+
+### Alteração técnica candidata
+
+- Na branch A5, `chooseStoryTwoShotFrame` agora ordena as combinações por limite inferior da distância câmera→alvo e só encerra quando nenhuma combinação restante pode produzir uma solução mais compacta. A busca mantém o fallback longitudinal quando ele é realmente necessário.
+- O teste novo em `act1-flow.test.mjs` reproduz duas soluções completas: a câmera mais alta com offset curto deve vencer a câmera baixa com grande deslocamento longitudinal.
+- Nenhuma fala, nome, acontecimento, giver, flag, save ou decisão de cânone foi alterada. Os quatro documentos de narrativa continuam **CANDIDATO 0.2 — NÃO CANÔNICO**; a issue #671 segue aberta sem aprovação.
+
+### QA e integração
+
+- QA do novo SHA `7a094a2928509c2bf681ffe87e26eec8a6a4cd8b`: [run #46320920780](https://github.com/PHBritoDev/Jogo-2-2.5D/actions/runs/46320920780), ainda em execução neste checkpoint. Não há nova evidência visual; o artifact anterior não aprova o patch novo.
+- A branch A5 ainda está 75 commits à frente / 62 atrás da main Mod 378. O único caminho da A5 que divergiu na main desde a base é `mundo-3d-prototype.js`; esse arquivo também está em trabalho concorrente de A1 (#714) e Codex (#665). Não o editei nem sincronizei a branch nesta rodada. `act1-flow.js` também está reservado por #665 e não recebeu novo patch.
+- Próximo passo: concluir o teste unitário; depois inspecionar a nova captura do two-shot e só então coordenar a reconciliação do arquivo compartilhado. O QA antigo não é transferido para o novo SHA.
