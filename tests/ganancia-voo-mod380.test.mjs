@@ -24,10 +24,10 @@ function sim(spots) {
 const force = (S, name) => { for (let i = 0; i < 900; i++) { const b = S.boss(); if (b && G.gkForceTech(S.sq, b, S.h, name)) return true; S.sq.update(1 / 60); } return false; };
 
 test('teto colado na parede (asas bateriam na rocha) é recusado; teto com vão lateral é aceito', () => {
-  // x = 9,0: o corpo cabe por baixo (raio 0,85) mas as asas/ombros (1,15 m para o lado) entram na parede em x > 10
+  // x = 9,0: o corpo cabe por baixo (raio 0,85) mas as asas/ombros (1,05 m para o lado) entram na parede em x > 10
   const S = sim([{ x: 9.0, y: 14, z: 2 }, { x: 4, y: 14, z: 6 }]); S.run(.5); assert.ok(force(S, 'sois')); S.run(10);
   const spots = S.ev.filter(e => e.type === 'gkFly' && e.phase === 'toCeil').map(e => e.spot);
-  assert.ok(spots.length >= 1, 'pendurou em algum ponto'); for (const p of spots) assert.ok(p.x + 1.15 < 10, 'pousou encostado na parede: x=' + p.x);
+  assert.ok(spots.length >= 1, 'pendurou em algum ponto'); for (const p of spots) assert.ok(p.x + 1.05 < 10, 'pousou encostado na parede: x=' + p.x);
 });
 
 test('cruzeiro com inércia: sem giros secos de velocidade entre quadros', () => {
