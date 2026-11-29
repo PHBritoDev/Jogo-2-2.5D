@@ -63,5 +63,37 @@ Faça uma investigação inicial completa: estrutura do personagem Enemy3, carre
 - Ao finalizar, se todas as validações essenciais estiverem verdes, PR sem conflitos, revisão técnica concluída, evidência real anexada e nenhum problema conhecido relevante, faça merge. Se algum critério não estiver atendido, **não faça merge**; deixe o PR aberto com o bloqueio objetivo.
 - Não declare sucesso sem evidência verificável. Faça merge somente de alterações desta missão e não inclua mudanças não relacionadas.
 
+## 7. Segunda frente — Enemy2 → Demonio2 (mesma missão)
+
+Além do Demonio3, reformule também o antigo Enemy2 para se tornar **Demonio2**. Esta frente faz parte da mesma missão e deve ser implementada com cuidado, sem misturar a identidade dos dois demônios.
+
+### Auditoria e identidade
+- Antes de alterar, estude o Enemy2 atual por completo: modelo, animações disponíveis, código de combate, poderes, VFX, IA, hitboxes, dano, cooldowns, áudio, spawn e referências.
+- Renomeie o personagem e o asset para **Demonio2**, substituindo o Enemy2 no jogo. Atualize referências, registries, spawns, configurações, admin/debug, testes, manifestos e documentação. Remova o Enemy2 antigo e referências órfãs quando a substituição estiver validada; não apague sistemas compartilhados.
+- Preserve o visual e a identidade reconhecível do Enemy2. Corrija defeitos visuais reais sem redesign genérico ou mudanças arbitrárias.
+
+### Poderes e VFX
+- Analise individualmente todos os poderes atuais do Enemy2 e seus efeitos. Não mantenha um poder só porque já existe: avalie se é genérico, repetitivo, sem identidade, visualmente fraco, exagerado ou mecanicamente pouco interessante.
+- Melhore os poderes existentes, preservando o que já funciona e reconstruindo o que estiver abaixo do padrão. Cada poder precisa ter função de combate clara, leitura visual, timing, impacto, telegraph justo, hitbox/dano confiáveis e coerência com a personalidade e identidade do Demonio2.
+- Faça auditoria específica de efeitos de fumaça: identifique fumaça genérica, sem núcleo/forma focal reconhecível, sem origem ou propósito visual, excessiva, opaca, sem composição ou que apenas esconda o golpe. Não basta adicionar mais partículas. Dê aos efeitos uma estrutura visual intencional, com foco/núcleo quando fizer sentido para a identidade do poder, trajetória, contraste, impacto e dissipação controlada. Se fumaça não contribuir, substitua-a por uma solução visual melhor.
+- Eleve a qualidade dos VFX: composição, silhueta, timing, camadas, contraste, materiais, iluminação, partículas e feedback de impacto. Cada poder deve ser visualmente distinto e reconhecível; não copie Demonio3 nem outros inimigos/bispos. Evite excesso de brilho, fumaça, transparências, ruído e poluição visual.
+- Preserve desempenho mobile/PC: pooling, limites de partículas, cleanup, controle de overdraw e fallback de qualidade. Teste vários usos consecutivos e todos os níveis gráficos relevantes.
+
+### Combate próprio e novas animações
+- Desenvolva um estilo de combate **exclusivo do Demonio2**, diferente do Demonio3 e dos demais personagens. Não reutilize combos ou padrões de ataque de outros inimigos apenas para preencher conteúdo.
+- O Enemy2 possui poucas animações; portanto, não dependa apenas do material atual. Faça uma análise do que existe e crie as animações que forem necessárias para um moveset completo e convincente.
+- Priorize animações novas por código ou proceduralmente somente quando o resultado tiver qualidade profissional, boa biomecânica, timing, antecipação, impacto, recuperação e transições naturais. Use Blender ou outra ferramenta apropriada quando isso produzir resultado melhor. Não entregue movimentos robóticos, repetitivos, quebrados ou com aparência de placeholder.
+- Reaproveite as animações existentes que forem úteis e preserve-as. Crie variedade real de ataques, combos, transições, deslocamentos, esquivas e finalizadores de acordo com a arma, corpo, poderes e personalidade do Demonio2. Não invente arma ou estilo que contradiga seu design atual.
+- O combate deve ser responsivo e ter ritmo consistente, com encadeamento natural e variedade contextual; evite pausas artificiais, ataques repetidos e intervalos que façam o inimigo parecer inativo. Ajuste hitboxes, janelas de dano, cooldowns e estados sem permitir hits duplicados ou dano injusto.
+- Se a IA atual estiver limitada, melhore-a para escolher ataques e poderes com lógica contextual, manter pressão quando apropriado, reposicionar-se e reagir ao jogador sem spam aleatório, loops ou trapaças.
+
+### QA específico do Demonio2
+- Confirmar que o personagem aparece como Demonio2 e que Enemy2 foi substituído sem referências quebradas.
+- Testar cada poder individualmente: ativação, telegraph, alcance, hitbox, dano, cooldown, VFX, áudio e recuperação.
+- Testar combos e animações novas em sequência, transições, poses extremas, colisões e sincronização entre animação e dano.
+- Verificar que cada VFX tem identidade própria, que fumaça não encobre o combate e que não há efeitos genéricos ou sem foco visual.
+- Comparar desempenho antes/depois, incluindo uso repetido de poderes e combate prolongado em PC e mobile/fallback.
+- Fazer teste de regressão para confirmar que Demonio2 e Demonio3 mantêm identidades, códigos e VFX independentes, sem interferência entre eles.
+
 ## Critério final
-Demonio3 precisa ter um GLB enxuto sem perda perceptível, visual preservado e refinado, garras aprimoradas, animações originais aproveitadas, combate rápido em combos contínuos, hit registration corrigido, IA adaptativa com dash/perseguição inteligente e VFX exclusivos de qualidade. O resultado deve parecer um inimigo desenvolvido profissionalmente, não um protótipo genérico.
+Demonio2 e Demonio3 precisam manter identidades próprias e independentes. Demonio2 deve ter poderes e VFX reconstruídos com qualidade, fumaça intencional e combate exclusivo com animações novas bem executadas; Demonio3 precisa ter um GLB enxuto sem perda perceptível, visual preservado e refinado, garras aprimoradas, animações originais aproveitadas, combate rápido em combos contínuos, hit registration corrigido, IA adaptativa com dash/perseguição inteligente e VFX exclusivos de qualidade. O resultado deve parecer um inimigo desenvolvido profissionalmente, não um protótipo genérico.
