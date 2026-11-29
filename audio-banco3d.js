@@ -17,10 +17,12 @@ export function indexManifest(manifest) {
   for (const a of manifest?.assets || []) { if (!byEvent.has(a.evento)) byEvent.set(a.evento, []); byEvent.get(a.evento).push(a); }
   return byEvent;
 }
-/** Sorteio sem repetir o último (determinístico com rnd injetado). */
+/** Sorteio sem repetir as últimas (Mod 378: evita as 2 últimas quando há ≥ 3 variações; determinístico com rnd injetado).
+ *  `last` pode ser o id da última ou a lista das recentes (mais nova no fim). */
 export function pickVariant(list, last, rnd = Math.random) {
   if (!list.length) return null; if (list.length === 1) return list[0];
-  const pool = list.filter(a => a.assetId !== last); return pool[Math.floor(rnd() * pool.length) % pool.length];
+  const recent = Array.isArray(last) ? last : last == null ? [] : [last], avoid = new Set(recent.slice(-Math.min(2, list.length - 1)));
+  const pool = list.filter(a => !avoid.has(a.assetId)); return pool[Math.floor(rnd() * pool.length) % pool.length];
 }
 
 export function createSampleBank(ctx, { base = './', manifestUrl = './audio/audio-manifest.json', fetchFn = (u) => fetch(u) } = {}) {
@@ -41,7 +43,7 @@ export function createSampleBank(ctx, { base = './', manifestUrl = './audio/audi
     play(ev, out, { gain = 1, rate = 1, when = 0, pan = 0 } = {}) {
       if (!ready || !ctx || ctx.state === 'closed') return false; const list = byEvent.get(ev); if (!list) return false;
       const ready_ = list.filter(a => buffers.has(a.assetId)); if (!ready_.length) { for (const a of list) load(a); return false; }
-      const a = pickVariant(ready_, lastPick.get(ev)); lastPick.set(ev, a.assetId);
+      const hist = lastPick.get(ev) || [], a = pickVariant(ready_, hist); hist.push(a.assetId); if (hist.length > 3) hist.shift(); lastPick.set(ev, hist);
       while (voices.length >= BANK_LIMITS.voices) { const v = voices.shift(); try { v.stop(); } catch (_) {} }
       const src = ctx.createBufferSource(); src.buffer = buffers.get(a.assetId); src.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * BANK_LIMITS.pitchJitter);
       const g = ctx.createGain(); g.gain.value = gain; let node = g;
@@ -50,16 +52,20 @@ export function createSampleBank(ctx, { base = './', manifestUrl = './audio/audi
       return true;
     },
     /** Loop de ambiente: cria uma vez e ajusta o nível; retorna true se a amostra está ativa (para calar o procedural). */
-    loop(ev, out, level, { release = false } = {}) {
+    loop(ev, out, level, { release = false, window = null } = {}) {
       if (!ready) return false; let L = loops.get(ev);
       if (L && release && level <= .001 && L.g.gain.value < .002) { try { L.src.stop(); } catch (_) {} loops.delete(ev); for (const a of byEvent.get(ev) || []) buffers.delete(a.assetId); return false; }
       if (!L) { const list = byEvent.get(ev); if (!list) return false; const a = list[0]; if (!buffers.has(a.assetId)) { if (level > .001) load(a); return false; }
         const src = ctx.createBufferSource(); src.buffer = buffers.get(a.assetId); src.loop = true; const g = ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(out);
-        // Mod 378: faixa com seções em compassos inteiros — começa na entrada e o loop volta ao início do duelo (fronteira de compasso)
-        if (a.loop_inicio_s > 0 && a.loop_inicio_s < src.buffer.duration) { src.loopStart = a.loop_inicio_s; src.loopEnd = src.buffer.duration; src.start(0, 0); } else src.start(0, Math.random() * src.buffer.duration);
-        L = { src, g }; loops.set(ev, L); }
+        // Mod 378: faixa de batalha em seções de compassos inteiros — começa na entrada; o loop fica na seção da intensidade atual
+        const w0 = window && window(a); if (w0 && w0.end <= src.buffer.duration + .05) { src.loopStart = w0.start; src.loopEnd = Math.min(w0.end, src.buffer.duration); src.start(0, 0); }
+        else if (a.loop_inicio_s > 0 && a.loop_inicio_s < src.buffer.duration) { src.loopStart = a.loop_inicio_s; src.loopEnd = src.buffer.duration; src.start(0, 0); } else src.start(0, Math.random() * src.buffer.duration);
+        L = { src, g, a, secao: w0 ? w0.secao : null }; loops.set(ev, L); }
+      // Mod 378 (resequenciamento horizontal): intensidade subiu → a janela de loop avança para a próxima seção. A música segue
+      // tocando até o fim da seção atual (fronteira de compasso) e entra na nova sem corte; nunca volta para trás no mesmo combate.
+      else if (window && L.a) { const w = window(L.a); if (w && w.start >= L.src.loopEnd - .01 && w.end <= L.src.buffer.duration + .05) { L.src.loopEnd = Math.min(w.end, L.src.buffer.duration); L.src.loopStart = w.start; L.secao = w.secao; } }
       L.g.gain.setTargetAtTime(Math.max(0, level), ctx.currentTime, .9); return level > .001 || L.g.gain.value > .01;
     },
-    stats() { return { ready, eventos: byEvent.size, decodificados: buffers.size, vozes: voices.length, loops: loops.size, audiveis: [...loops].filter(([, L]) => L.g.gain.value > .05).map(([k]) => k) }; }
+    stats() { return { ready, eventos: byEvent.size, decodificados: buffers.size, vozes: voices.length, loops: loops.size, audiveis: [...loops].filter(([, L]) => L.g.gain.value > .05).map(([k]) => k), secoes: Object.fromEntries([...loops].filter(([, L]) => L.secao).map(([k, L]) => [k, L.secao])) }; }
   };
 }

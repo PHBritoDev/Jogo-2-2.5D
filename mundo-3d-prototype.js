@@ -3097,7 +3097,7 @@ function updateWorldAudio(dt){
  const x=player.position.x,z=player.position.z;
  const route=voidMode?null:sampleRoad(x,z),onPath=route&&regionWeight(x,z,route)>.2&&route.d<4||Math.hypot(x-VILLAGE_CENTER.x,z-VILLAGE_CENTER.z)<13||trailRoutes.some(route=>closeToPolyline(x,z,route.points,route.width*.5));
  const surface=terrain3D.waterDepth(x,z)>-.05?'water':onPath?'path':'grass';
- worldAudio.update(dt,{biome:audioBiome(),dimension:voidMode?(dimKey||'void'):null,insects:faunaInsects,night:dayNightState.t,grounded,speed:dashRemaining>0?6:Math.hypot(moveVX,moveVZ),surface,altitude:player.position.y,pondDistance:Math.hypot(x-FOREST_POND.x,z-FOREST_POND.z)-FOREST_POND.r,...riverAudioAt(x,z),...waterfallAudioAt(x,z),forest:regionWeights.forest,portalDistance:Math.hypot(x-PORTAL.x,z-PORTAL.z),portalReady:questStep>=6,cave:ascKey==='cave'&&ascZones.cave&&ascZones.cave.audioAt?ascZones.cave.audioAt(x-ASC_ZONES.cave.x,z-ASC_ZONES.cave.z):null/* Caverna C4: eco, gotas e corrente de ar por câmara */,music:combatStepNow()&&enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-x,enemy.position.z-z)<16?'combat':(dialogueOpen&&prologueActive)?'silent':'explore'});
+ worldAudio.update(dt,{biome:audioBiome(),dimension:voidMode?(dimKey||'void'):null,musicLevel:musicLevel(),insects:faunaInsects,night:dayNightState.t,grounded,speed:dashRemaining>0?6:Math.hypot(moveVX,moveVZ),surface,altitude:player.position.y,pondDistance:Math.hypot(x-FOREST_POND.x,z-FOREST_POND.z)-FOREST_POND.r,...riverAudioAt(x,z),...waterfallAudioAt(x,z),forest:regionWeights.forest,portalDistance:Math.hypot(x-PORTAL.x,z-PORTAL.z),portalReady:questStep>=6,cave:ascKey==='cave'&&ascZones.cave&&ascZones.cave.audioAt?ascZones.cave.audioAt(x-ASC_ZONES.cave.x,z-ASC_ZONES.cave.z):null/* Caverna C4: eco, gotas e corrente de ar por câmara */,music:combatStepNow()&&enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-x,enemy.position.z-z)<16?'combat':(dialogueOpen&&prologueActive)?'silent':'explore'});
 }
 /* MOD 186 — mapa com névoa de guerra e abrigos de viagem rápida. O mapa só mostra o que já foi visto;
    cada abrigo precisa ser encontrado e registrado antes de aparecer na lista de viagem. */
@@ -4435,7 +4435,7 @@ if(new URLSearchParams(location.search).get('adm')==='1'){
   createAdmPanel({
    getState:()=>{
     const a=squadSq()?.actors.find(x=>x.alive&&(x.kind==='greedA'||x.kind==='greedB'));
-    return{inGreed:!!dimBattle?.active&&dimBattle.key==='greed',phase:a?.gk?.phase||0,paused:admFreezeNearby,som378:worldAudio.proto378};
+    return{inGreed:!!dimBattle?.active&&dimBattle.key==='greed',phase:a?.gk?.phase||0,paused:admFreezeNearby};
    },
    onTeleport:key=>journeyTeleport(key)?'Teleporte realizado.':'Teleporte indisponível neste local ou durante combate.',
    onDimension:key=>{
@@ -4444,7 +4444,6 @@ if(new URLSearchParams(location.search).get('adm')==='1'){
     return 'Abrindo teste isolado da dimensão.';
    },
    onUltimate:()=>admCastNearbyBossUltimate(),
-   onSound378:()=>worldAudio.setProto378(!worldAudio.proto378)?'Protótipos Mod 378 LIGADOS: corte/dash do herói, corte do VORGAZHEK e do VÉRAXION, dash do ZAR’KHAEL, impacto e música da Ganância.':'Protótipos desligados: sons atuais restaurados.',
    onPhase:()=>greedAdmNextPhase(),
    onTech:key=>{const s=squadSq(),a=s&&s.actors.find(x=>x.alive&&x.kind==='greedB'),t=s&&s.targets.find(x=>x.alive);if(!a||!t)return 'A Ganância (fase II/III) precisa estar em combate.';return gkForceTech(s,a,t,key)?(key==='ruptura'?'Mergulho Balístico: ela busca um apoio válido.':'Técnica iniciada.'):'Indisponível agora (transição, voo ou fase).';}, // MOD 377
    onKill:()=>{
@@ -4940,11 +4939,17 @@ function vzAuditTick(dt){if(!vzA.on||!squadOn)return;vzA.t+=dt;for(const a of sq
   vzA.idleRun=0;if(vzA.log.length<400)vzA.log.push([+vzA.t.toFixed(2),k,+d.toFixed(1)]);}
  if(!a.act){vzA.passive+=dt;vzA.idleRun=(vzA.idleRun||0)+dt;vzA.passiveMax=Math.max(vzA.passiveMax,vzA.idleRun);}}}
 function vzAuditEvent(type,d){if(!vzA.on)return;if(d?.actor&&d.actor.kind!=='vhazrael'&&d.actor.kind!=='vorgazhek'&&d.actor.kind!=='zarkhael'&&d.actor.kind!=='veraxion')return;vzA.events[type]=(vzA.events[type]||0)+1;if(type==='vzRead'){const k='read:'+d.answer;vzA.events[k]=(vzA.events[k]||0)+1;}if(type==='vzTactic'){const k='tactic:'+d.goal;vzA.events[k]=(vzA.events[k]||0)+1;}if(type==='vzSawCast'){const k='sawCast:'+d.busy;vzA.events[k]=(vzA.events[k]||0)+1;}}
+/** Mod 378: som de combate do chefe com distância (ganho) e lado (pan) em relação à câmera; pesado cai no corte comum se não houver. */
+const combatPanV=new THREE.Vector3();
+function combatPan(x,z){combatPanV.setFromMatrixColumn(camera.matrixWorld,0);const dx=x-camera.position.x,dz=z-camera.position.z,l=Math.hypot(dx,dz)||1;return Math.max(-.6,Math.min(.6,(dx*combatPanV.x+dz*combatPanV.z)/l*.6));}
+function combatCue(kind,a,o={}){const who=combatantKey(a?.kind),opt={...o,gain:(o.gain??1)*squadGain(a.x,a.z),pan:combatPan(a.x,a.z)};return worldAudio.cue(kind,who,opt)||(kind==='heavy'&&worldAudio.cue('swing',who,opt));}
+/** Mod 378: intensidade da luta para a música (0 fora de combate; 1 duelo; 2 escalada; 3 clímax) — HP do chefe ou fase da Ganância. */
+function musicLevel(){if(!(dimBattle&&dimBattle.active)||!squadOn)return 0;const b=squadSq()?.actors.find(x=>x.alive&&x.T?.boss);if(!b)return 0;if(b.gk?.phase)return Math.min(3,b.gk.phase);const f=b.hp/(b.maxHp||1);return f>.66?1:f>.33?2:3;}
 function dashSoundJust(a){return !!a&&performance.now()-(a.dashSndAt||-1e9)<60;} // Mod 378: o mesmo dash não soa duas vezes (dashStart + evento antigo)
 function squadEvent(type,d){
  const a=d&&d.actor,s=d&&d.spell;vzAuditEvent(type,d);
  switch(type){
-  case 'windup':if(a?.kind==='vhazrael'){const m=a.act?.move,r=m?.rate||1;if(d.label)status.textContent=d.label;setTimeout(()=>worldAudio.bossSwing&&worldAudio.bossSwing(!!m?.heavy),Math.max(0,(d.at||0)/r*1000-60));} /* áudio: o "vush" da espada cai no corte, não no início do gesto */else if(a?.T.boss){if(d.label)status.textContent=d.label;const r=a.act?.move?.rate||1; /* Mod 378 (teste): corte próprio do combatente agendado para o 1º frame de dano; sem protótipo → som atual */if(!worldAudio.cue?.('swing',combatantKey(a.kind),{when:Math.max(0,(d.at||0)/r-.06)})&&d.label)worldAudio.whoosh();}break;
+  case 'windup':if(a?.T.boss){const m=a.act?.move,r=m?.rate||1;if(d.label)status.textContent=d.label; /* Mod 378: corte do PRÓPRIO combatente (arma real) agendado para o 1º frame de dano do golpe; golpe pesado tem som próprio onde existe */if(!combatCue(m?.heavy?'heavy':'swing',a,{when:Math.max(0,(d.at||0)/r-.06)})&&d.label)worldAudio.whoosh();}break;
   case 'vzLink':
    if(vzA.on && a?.kind==='vhazrael'){const k='combo:'+d.links;vzA.events[k]=(vzA.events[k]||0)+1;}
    break;
@@ -4954,7 +4959,7 @@ function squadEvent(type,d){
     if(distance<8)cameraShake(.09*(1-distance/8));
    }
    break;
-  case 'meleeHit':if(d.result==='hit'){if(a?.kind==='vhazrael'&&worldAudio.bossHit)worldAudio.bossHit();else if(!worldAudio.cue?.('hit',combatantKey(a?.kind)))worldAudio.hit();if(d.target==='hero')hitStop(a?.kind==='e2boss'?45:25);}break;
+  case 'meleeHit':if(d.result==='hit'){if(!(a?.T?.boss&&combatCue('hit',a)))worldAudio.hit();if(d.target==='hero')hitStop(a?.kind==='e2boss'?45:25);}break;
   case 'cast':if(worldAudio.abyss3&&/^(nadir|barrage|singularity|sanctum|constellation|drill|cage)$/.test(d.skill))worldAudio.abyss3(d.skill==='singularity'||d.skill==='constellation'?'gravity':d.skill==='nadir'||d.skill==='sanctum'?'storm':'tear',squadGain(a.x,a.z));else worldAudio.dark&&worldAudio.dark(d.skill);if(a.T.boss||squadAlive().length<=2||d.skill==='judgment'||d.skill==='vortex'||d.skill==='nadir'||d.skill==='cage')showCombatCallout(SQUAD_NAMES[d.skill]);break;
   case 'thornWave':squadSfx('warn',0,0,150);break;
   case 'thornRise':squadSfx('stick',d.spike.x,d.spike.z,70);break;
@@ -5038,7 +5043,7 @@ function squadEvent(type,d){
   case 'blocked':worldAudio.block();if(a&&a.T?.boss&&newHero){const dx=player.position.x-a.x,dz=player.position.z-a.z,l=Math.hypot(dx,dz)||1,p={x:a.x+dx/l*.9,y:a.y+1.45,z:a.z+dz/l*.9};slashVFX.impact(p,{x:dx/l,y:.3,z:dz/l},{style:'vhazrael',power:.6});for(let i=0;i<10;i++){const ang=Math.random()*Math.PI*2,v=4+Math.random()*5;slashVFX.spark(p,{x:Math.cos(ang)*v,y:1+Math.random()*3,z:Math.sin(ang)*v},'vhazrael',.3,1.2);}hitStop(45);}/* referência 25b05adf: aparar = faíscas douradas no cruzamento */break;
   case 'guardBreak':showCombatCallout('GUARDA DO INIMIGO QUEBRADA');worldAudio.parry();break;
   case 'dodge':if(!dashSoundJust(a))worldAudio.whoosh();break;
-  case 'dashStart':if(a){a.dashSndAt=performance.now();if(!worldAudio.cue?.('dash',combatantKey(a.kind)))worldAudio.whoosh();}break; // Mod 378: dash de chefe (Ganância/Bispos) sempre audível, protótipo no modo de teste
+  case 'dashStart':if(a){a.dashSndAt=performance.now();if(!combatCue('dash',a))worldAudio.whoosh();}break; // Mod 378: dash de chefe (Ganância/Bispos) com som próprio, inclusive os caminhos de dash que eram mudos
   case 'reap':showCombatCallout('CEIFA DO ABISMO');break;
   case 'phase2':if(a&&a.kind==='vhazrael'){showCombatCallout('VHAZRAEL NÃO RECUA');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='VHAZRAEL ergue a aura carmesim: mais rápido, mais lacaios, mais pressão.';break;}if(a&&a.kind==='e4boss'){showCombatCallout('A MANDÍBULA DESPERTA');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='O mini-chefe da torre entra em fúria: a espada-mandíbula pulsa e os poderes voltam mais rápido.';break;}if(a&&a.kind==='e3boss'){showCombatCallout('FÚRIA DO DRAGÃO CARMIM');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='O Guardião da Distorção entra em fúria: a katana arde, os poderes voltam mais rápido.';break;}showCombatCallout('O GUARDIÃO DESPERTA');worldAudio.roar();cameraShake(.3);status.textContent='O Guardião do Portal desperta a fúria: mais rápido e com garras maiores.';break;
   case 'gkPhase':greedPhaseEvent(d);break;
@@ -8844,7 +8849,7 @@ const rites=new SwordRites({
   if(type==='blade'&&e.a.kind==='basic'&&e.a.sword==='prota'&&e.a.def?.drive)tryBladeClash(e.a,e.blade);
   if(type==='blade'&&e.a.kind==='basic'&&e.a.sword==='prota'){const d=e.a.def||{},gain=d.finisher?1.2:e.a.mode==='air'||e.a.mode==='plunge'?1:d.launcher?1.05:.92;slashVFX.sample(e.a.serial,e.blade.base,e.blade.tip,{style:'prota',gain,extend:d.finisher?1.65:d.launcher||e.a.mode==='plunge'?1.4:1.2});}
   else if(type==='energy'&&e.sword==='prota'&&!(e.kind==='sector'&&e.span>6)){slashVFX.wave(e,{style:'prota',gain:e.owner?.def?.finisher?1.1:.85});worldAudio.whoosh();e.vfx314=true;}
-  if(type==='active'&&e.kind==='basic')worldAudio.swing(e.step,e.sword); // Mod 378: corte do protagonista sincronizado ao frame ativo
+  if(type==='active'&&e.kind==='basic')worldAudio.swing(e.step,e.sword,!!(e.def?.finisher||e.def?.launcher||e.mode==='plunge')); // Mod 378: corte do protagonista no frame ativo; finalizador/launcher/descida = corte pesado
   if(type==='start'){
    riteCinematicView=e.kind==='prota'&&cameraDistance<1.05;
    e.layered=e.kind==='basic'&&!e.def?.drive&&grounded&&(Math.hypot(moveVX,moveVZ)>.12&&e.mode!=='dash');if(e.def?.drive){moveVX=moveVZ=0;prota302.landT=prota302.arriveT=0;if(e.mode==='air')prota302.airAttacks++;if(e.lockId===undefined){const pk=protaPick();e.lockId=pk.target?pk.target.id:null;if(pk.target)e.yaw=pk.yaw;}}const clip=e.layered&&riteLayers?riteLayers.upper[e.clip]:riteClips[e.clip];if(!clip)return;riteContext=siegeContext();pendingEnemyHitAt=0;if(e.kind!=='basic'){moveVX=moveVZ=0;dashRemaining=0;}setDefending(false);
@@ -8859,7 +8864,7 @@ const rites=new SwordRites({
   else if(type==='energy'){if(!e.vfx314){protaVFX.energy(e);worldAudio.whoosh();}}
   else if(type==='impact'&&e.hitstop!==undefined){// MOD 302: impacto do repertório do protagonista — micro hitstop, clarão no ponto real do contato, tremor só nos golpes grandes
    if(e.pattern==='rise'&&squadFocus&&!squadFocus.T.boss){squadFocus.airV=6;squadFocus.airY=.01;squadSq()?.stagger(squadFocus,.72,false);}
-   worldAudio.hit();enemyHitFlash=.07;hitStop(Math.round(e.hitstop*1000));if(e.sword==='prota'){const p=e.p||e.target,fx=Math.sin(playerYaw),fz=Math.cos(playerYaw);slashVFX.impact(p,{x:fx,y:.2,z:fz},{style:'prota',power:e.final?1:e.by==='energy'?.55:.42});/* referência 7cd9ab51: respingo branco de borda escura + linhas de velocidade nos golpes fortes */const big=e.final||e.mode==='dash'||e.mode==='run'||e.mode==='plunge';comboTick();prota302.lastHit={id:squadOn&&squadFocus?squadFocus.id:e.target?.id,t:prota302.clock};if(big||rites.active?.counterHit)bossFlinch(e.final||rites.active?.counterHit?.46:.3);slashVFX.splash(p,{power:big?(e.final?1:.8):.38});if(big)speedLines(e.final?.95:.7,e.final?.32:.22);}else protaVFX.impact(e.p||e.target,e.final,e.sword);
+   if(!worldAudio.cue?.('hit','prota'))worldAudio.hit();enemyHitFlash=.07;hitStop(Math.round(e.hitstop*1000));if(e.sword==='prota'){const p=e.p||e.target,fx=Math.sin(playerYaw),fz=Math.cos(playerYaw);slashVFX.impact(p,{x:fx,y:.2,z:fz},{style:'prota',power:e.final?1:e.by==='energy'?.55:.42});/* referência 7cd9ab51: respingo branco de borda escura + linhas de velocidade nos golpes fortes */const big=e.final||e.mode==='dash'||e.mode==='run'||e.mode==='plunge';comboTick();prota302.lastHit={id:squadOn&&squadFocus?squadFocus.id:e.target?.id,t:prota302.clock};if(big||rites.active?.counterHit)bossFlinch(e.final||rites.active?.counterHit?.46:.3);slashVFX.splash(p,{power:big?(e.final?1:.8):.38});if(big)speedLines(e.final?.95:.7,e.final?.32:.22);}else protaVFX.impact(e.p||e.target,e.final,e.sword);
    if(e.shake&&!userSettings.reduceShake)cameraShake(e.shake);if(e.final)prota302.punch=Math.max(prota302.punch,3.2);}
   else if(type==='impact'||type==='judgment'){if(type==='impact'&&e.pattern==='rise'&&squadFocus&&!squadFocus.T.boss){squadFocus.airV=6;squadFocus.airY=.01;squadSq()?.stagger(squadFocus,.72,false);}if(type!=='judgment'||e.n%4===0||e.final)worldAudio.hit();enemyHitFlash=.07;if(type!=='judgment'||e.final)hitStop(e.final?45:18);if(e.final&&!userSettings.reduceShake)cameraShake(.055);}
  }
@@ -8868,7 +8873,7 @@ const rites=new SwordRites({
 const protaOthersList=[];
 function protaOthers(){protaOthersList.length=0;if(!squadOn)return protaOthersList;for(const a of squadAlive()){if(a===squadFocus)continue;const h=squadRT.body(a.id)?.height||a.T.height;protaOthersList.push({id:a.id,x:a.x,y:a.y+h*.5,z:a.z,radius:a.T.radius,height:h,alive:true});}return protaOthersList;}
 function protaSideHit(damage,id,x){const sq=squadSq();if(!sq)return false;const a=sq.actor(id);if(!a||!a.alive)return false;const source=swordSideHitContext(x,a,player.position);const dealt=sq.damageActor(a,damage,{...source,by:'hero',knock:.3});
- if(dealt>0){if(!x?.energy&&!x?.wave&&x?.by!=='blade'){const t=x&&x.target;slashVFX.impact(t?{x:t.x,y:t.y,z:t.z}:{x:a.x,y:a.y+1,z:a.z},{x:Math.sin(playerYaw),y:.2,z:Math.cos(playerYaw)},{style:'prota',power:.4});worldAudio.hit();}squadRT.flash?.(a.id);}return dealt>0;}
+ if(dealt>0){if(!x?.energy&&!x?.wave&&x?.by!=='blade'){const t=x&&x.target;slashVFX.impact(t?{x:t.x,y:t.y,z:t.z}:{x:a.x,y:a.y+1,z:a.z},{x:Math.sin(playerYaw),y:.2,z:Math.cos(playerYaw)},{style:'prota',power:.4});if(!worldAudio.cue?.('hit','prota'))worldAudio.hit();}squadRT.flash?.(a.id);}return dealt>0;}
 function protaPrimaryRiteHit(damage,id,kind,meta){
  if(id!==siegeEpoch||!enemyAlive)return false;
  if(squadOn){

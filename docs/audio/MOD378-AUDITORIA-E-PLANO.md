@@ -1,6 +1,6 @@
 # Mod 378 — auditoria, pesquisa e plano (etapa A)
 
-Estado: etapas A e B concluídas. Os protótipos estão em `docs/audio/prototipos-378/`. **Nada em produção foi substituído.**
+Estado: concluído. A integração definitiva está descrita em `MOD378-SOM-COMBATE.md`; este documento guarda a auditoria e a pesquisa iniciais.
 
 ## Limitação declarada
 O Claude **não tem audição**. Toda avaliação abaixo é objetiva: loudness EBU R128/true-peak, bandas espectrais, densidade

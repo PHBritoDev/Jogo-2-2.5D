@@ -1,6 +1,6 @@
 /** Painel ADM da Mod 350: apenas para ?adm=1. Não é sistema de autenticação.
  * UI responsiva, isolada do HUD, e um único painel também no laboratório de dimensões. */
-export function createAdmPanel({onTeleport,onDimension,onUltimate,onPhase,onKill,onPause,getState,onTech,onSound378}){
+export function createAdmPanel({onTeleport,onDimension,onUltimate,onPhase,onKill,onPause,getState,onTech}){
  if(document.getElementById('adm-panel'))return null;
  const style=document.createElement('style');style.id='adm-panel-styles';style.textContent=`
  #adm-panel{position:fixed;right:max(8px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 105px);z-index:82;display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:min(420px,calc(100vw - 16px));max-width:calc(100vw - 16px);font:500 12px/1.4 system-ui,sans-serif;pointer-events:none}
@@ -48,7 +48,7 @@ export function createAdmPanel({onTeleport,onDimension,onUltimate,onPhase,onKill
  const groups=document.createElement('div');groups.className='adm-groups';
  const scroll=document.createElement('div');scroll.className='adm-scroll';scroll.append(groups);
  const status=document.createElement('div');status.className='adm-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent='Escolha uma ferramenta. Os testes de dimensão não alteram o progresso salvo.';
- const defs=[['ganancia','⚔ Ganância e fases','Ultimate, fases e ataques — combate real'],['combate','🛡 Combate','Inimigos próximos (ações protegidas)'],['cinematicas','🎬 Cinemáticas','Abertura, execução e rito do olho'],['ondas','👥 NPCs e ondas','Batalha em ondas do Campo da Última Guerra'],['diagnostico','📊 Diagnóstico','Carregamento e travadas (p50/p95/p99)'],['som','🔊 Som · Mod 378','Protótipos sonoros em teste (reversível)'],['dimensoes','🌀 Dimensões','Testes isolados · não salvam o progresso'],['viagem','🧭 Viagem','Teleportes seguros fora de combate']];
+ const defs=[['ganancia','⚔ Ganância e fases','Ultimate, fases e ataques — combate real'],['combate','🛡 Combate','Inimigos próximos (ações protegidas)'],['cinematicas','🎬 Cinemáticas','Abertura, execução e rito do olho'],['ondas','👥 NPCs e ondas','Batalha em ondas do Campo da Última Guerra'],['diagnostico','📊 Diagnóstico','Carregamento e travadas (p50/p95/p99)'],['dimensoes','🌀 Dimensões','Testes isolados · não salvam o progresso'],['viagem','🧭 Viagem','Teleportes seguros fora de combate']];
  const pages=new Map(),heads=new Map();let pauseButton=null;let STORE={};try{STORE=JSON.parse(localStorage.getItem('adm-groups')||'{}');}catch(_){}
  const message=text=>{status.textContent=String(text||'Ação enviada ao jogo.');};
  function open(yes){box.hidden=!yes;toggle.setAttribute('aria-expanded',String(yes));toggle.textContent=yes?'⚙ ADM ▴':'⚙ ADM';if(yes)refresh();}
@@ -78,7 +78,6 @@ export function createAdmPanel({onTeleport,onDimension,onUltimate,onPhase,onKill
  action('cinematicas','👁 Rito do Olho (fase III)',()=>{location.href='tools/visual-lab/ganancia-olho-rito-qa.html?play=1';return 'Abrindo o Rito do Olho.';},{wide:true});
  action('ondas','⚔ Batalha em ondas (do início)',()=>{location.href='tools/visual-lab/loading-cinematic-qa.html?b=0';return 'Abrindo o Campo da Última Guerra.';},{wide:true});
  action('diagnostico','📊 Relatório de carregamento',()=>{const r=window.__sinsPerf?.report?.();if(!r)return 'Sem medição nesta sessão (abra pelo jogo, sem automação).';const a=r.pre90,b=r.post90;return `< 90 %: p50 ${a.p50} · p95 ${a.p95} · p99 ${a.p99} ms (${a.over50} > 50 ms) | ≥ 90 %: p50 ${b.p50} · p95 ${b.p95} · p99 ${b.p99} ms (${b.over50} > 50 ms, maior tarefa ${b.longestTask} ms)${r.heapMB?' · heap '+r.heapMB+' MB':''}`;},{wide:true});
- const soundButton=onSound378?action('som','🔊 Sons Mod 378 (protótipo)',()=>onSound378(),{wide:true}):null; // Mod 378: liga/desliga os protótipos; desligado = sons atuais
  action('dimensoes','I · VHAZRAEL',()=>onDimension('bishop1'));
  action('dimensoes','II · VORGAZHEK',()=>onDimension('bishop2'));
  action('dimensoes',"III · ZAR’KHAEL",()=>onDimension('bishop3'));
@@ -90,7 +89,7 @@ export function createAdmPanel({onTeleport,onDimension,onUltimate,onPhase,onKill
  action('viagem','🌿 Começar jornada',()=>{location.href='mundo-3d-prototype.html?adm=1&debug3d=1&jornadaInicio=1';return 'Abrindo jornada.'});
  action('viagem','↩ Laboratório de inimigos',()=>{location.href='laboratorio-inimigos.html';return 'Abrindo laboratório.'},{wide:true});
  const small=()=>globalThis.innerWidth<700;for(const [id] of defs)fold(id,id in STORE?!!STORE[id]:(id==='ganancia'||(!small()&&id!=='diagnostico')));
- function refresh(){const s=getState?.()||{};ultimateButton.title='Ativa a Ultimate original de cada chefe ativo a até 20 metros. Chefes fora do alcance são ignorados.';ultimateButton.disabled=!!s.ultimateBusy;if(pauseButton){pauseButton.textContent=s.paused?'▶ RETOMAR INIMIGOS':'⏸ PAUSAR INIMIGOS';pauseButton.setAttribute('aria-pressed',String(!!s.paused));pauseButton.title=s.paused?'Retomar movimento dos inimigos e chefes':'Congelar inimigos e chefes do encontro';}if(soundButton){soundButton.textContent=s.som378?'🔊 Sons Mod 378: LIGADOS':'🔈 Sons Mod 378: DESLIGADOS';soundButton.setAttribute('aria-pressed',String(!!s.som378));}}
+ function refresh(){const s=getState?.()||{};ultimateButton.title='Ativa a Ultimate original de cada chefe ativo a até 20 metros. Chefes fora do alcance são ignorados.';ultimateButton.disabled=!!s.ultimateBusy;if(pauseButton){pauseButton.textContent=s.paused?'▶ RETOMAR INIMIGOS':'⏸ PAUSAR INIMIGOS';pauseButton.setAttribute('aria-pressed',String(!!s.paused));pauseButton.title=s.paused?'Retomar movimento dos inimigos e chefes':'Congelar inimigos e chefes do encontro';}}
  toggle.addEventListener('click',e=>{e.stopPropagation();open(box.hidden);});close.addEventListener('click',()=>open(false));
  panel.append(toggle,box);box.append(header,scroll,status);document.body.append(panel);
  panel.addEventListener('pointerdown',e=>e.stopPropagation());
