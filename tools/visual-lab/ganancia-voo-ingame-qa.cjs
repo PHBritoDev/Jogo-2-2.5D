@@ -37,6 +37,7 @@ const W = 852, H = 393;
   await page.evaluate(() => window.SevenSinsDebug3D.vsGo());
   await page.waitForFunction(() => { const d = window.SevenSinsDebug3D, s = d.dimState(); return !!(s && s.battle && s.battle.active && !s.vs && d.gk()); }, null, { timeout: 900000, polling: 500 });
   await page.evaluate(() => { const d = window.SevenSinsDebug3D; d.god && d.god(); });
+  await page.addStyleTag({ content: '#dim-test-panel,#admin-panel,#adm-panel,[id^="adm-"],[id^="admin-"]{display:none!important}' });
   const step = s => D(s => window.SevenSinsDebug3D.combatStep(s, { fps: 30, draw: false }), s);
   const state = () => D(() => { const G = window.SevenSinsDebug3D, g = G.gk(), b = G.bossActor(), h = G.heroState(); return { kind: g && g.kind, phase: g && g.phase, act: g && g.act, airY: g && g.airY, boss: b && [b.x, b.z], hero: h && h.p }; });
   // fase I → II (morte real da fase I; o jogo troca o corpo pelo alado)
@@ -45,9 +46,11 @@ const W = 852, H = 393;
   log.push('fase: ' + JSON.stringify(await state()));
   // enquadramento: câmera do jogo recuada, olhando do herói para o chefe
   const shot = async tag => {
-    const s = await state(); const [bx, bz] = s.boss || [0, 0], [hx, , hz] = s.hero || [0, 0, 0];
-    const yaw = Math.atan2(hx - bx, hz - bz); // câmera atrás do herói, voltada para o chefe
-    await D(([yaw, air]) => { const G = window.SevenSinsDebug3D; G.view(yaw, Math.min(.55, .18 + (air || 0) * .04), 11); G.combatStep(1 / 30, { fps: 30, draw: false }); G.render(); }, [yaw, s.airY]);
+    const s = await state(); const [bx, bz] = s.boss || [0, 0], [hx, hy, hz] = s.hero || [0, 0, 0];
+    // câmera de inspeção (fly): de lado na linha herói→chefe, a 9 m do chefe, mirando o corpo na altura real do voo
+    const dx = bx - hx, dz = bz - hz, L = Math.hypot(dx, dz) || 1, px = -dz / L, pz = dx / L, by = hy + (s.airY || 0) + 1.1;
+    const from = [bx + px * 8 - dx / L * 3, by + 2.2, bz + pz * 8 - dz / L * 3], to = [bx, by, bz];
+    await D(([from, to]) => { const G = window.SevenSinsDebug3D; G.combatStep(1 / 30, { fps: 30, draw: false }); G.fly(from, to); G.render(); }, [from, to]);
     const f = path.join(out, String(frames.length).padStart(4, '0') + '.png'); await page.screenshot({ path: f });
     frames.push({ f: path.basename(f), tag, ...s });
   };
@@ -57,6 +60,8 @@ const W = 852, H = 393;
   await run('voo-mergulho', 7);
   log.push('sois (pendurar): ' + await D(() => window.SevenSinsDebug3D.gk('sois')));
   await run('pendurar', 12);
+  log.push('ruptura: ' + await D(() => window.SevenSinsDebug3D.gk('ruptura')));
+  await run('ruptura', 8);
   fs.writeFileSync(path.join(out, 'frames.json'), JSON.stringify(frames, null, 1));
   fs.writeFileSync(path.join(out, 'log.txt'), log.join('\n'));
   await br.close();
