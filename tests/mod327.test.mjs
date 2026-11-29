@@ -321,7 +321,7 @@ test('A4 A/B: água e aurora do céu, perfis isolados e iluminação sincronizad
   const motionStart = qa.indexOf('async function captureAuroraMotion');
   const motionEnd = qa.indexOf('async function waterCoverage', motionStart);
   const motion = qa.slice(motionStart, motionEnd);
-  assert.ok(motion.includes('canvas.captureStream(30)') && motion.includes('new MediaRecorder') && motion.includes("page.waitForEvent('download'") && motion.includes('await download.saveAs(videoPath)'), 'grava somente o canvas WebGL por MediaRecorder, sem boot/HUD');
+  assert.ok(motion.includes('canvas.captureStream(30)') && motion.includes('new MediaRecorder') && motion.includes('new FileReader()') && motion.includes('reader.readAsDataURL(blob)') && motion.includes("Buffer.from(videoMeta.videoBase64, 'base64')") && motion.includes('fs.writeFileSync(videoPath, videoBytes)') && !motion.includes("page.waitForEvent('download'"), 'grava somente o canvas WebGL e transfere o WebM sem depender de download event');
   assert.ok(motion.includes('await page.waitForTimeout(8500)') && motion.includes('requestAnimationFrame(collect)') && motion.includes('window.__a4MotionSamples') && motion.includes('videoDurationMs: encodedDurationMs'), 'grava janela contínua e coleta diagnósticos sem screenshots bloqueantes');
   assert.ok(!motion.includes('.screenshot('), 'não faz readback/screenshot durante a gravação');
   assert.ok(motion.includes('ffprobe') && motion.includes('ffmpeg') && motion.includes('maxFrameGapMs'), 'mede duração/quadros codificados e extrai PNGs depois do vídeo');
