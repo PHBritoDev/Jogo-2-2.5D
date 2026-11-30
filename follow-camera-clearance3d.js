@@ -32,23 +32,45 @@ export function chooseShelterCameraShoulder({
       camera: { x: target.x + ox, y: target.y + offset.y, z: target.z + oz } };
   };
   const direct = trace(0, true);
-  if (!direct.triggerBlocker) return { angle: 0, direct, chosen: direct, triggered: false, requiredClearance, visibilityFailed: false };
-  const eligible = SHOULDER_ANGLES.map(angle => trace(angle))
-    .filter(c => c.clearance - direct.clearance >= requiredGain && c.clearance >= requiredClearance)
-    .sort((a, b) => b.clearance - a.clearance);
   const canSeeHero = candidate => {
     if (typeof candidate.visible === 'boolean') return candidate.visible;
     candidate.visible = typeof visibleAt !== 'function' || visibleAt(candidate.camera, candidate) !== false;
     return candidate.visible;
   };
-  let best = null;
-  // Histerese só preserva o lado anterior se ele continuar livre e visível.
-  if (Number.isFinite(previous) && Math.abs(previous) > 0.02 && eligible.length) {
-    const sameSide = eligible.filter(c => Math.sign(c.angle) === Math.sign(previous))
-      .sort((a, b) => Math.abs(a.angle - previous) - Math.abs(b.angle - previous))[0];
-    if (sameSide && sameSide.clearance >= eligible[0].clearance - 0.25 && canSeeHero(sameSide)) best = sameSide;
+  const directVisible = canSeeHero(direct);
+  // O braço pode deixar de cruzar o pilar antes de a linha de visão do corpo
+  // ficar livre. Só recolhe o ombro quando a câmera direta também enxerga o herói.
+  if (!direct.triggerBlocker && directVisible) {
+    return { angle: 0, direct, chosen: direct, triggered: false, requiredClearance, visibilityFailed: false };
   }
-  if (!best) for (const candidate of eligible) { if (canSeeHero(candidate)) { best = candidate; break; } }
+
+  const minimumCameraClearance = Math.min(
+    distance,
+    Math.max(requiredClearance, SHELTER_CAMERA_PREFERRED_DISTANCE)
+  );
+  const candidates = SHOULDER_ANGLES.map(angle => trace(angle));
+  const eligible = direct.triggerBlocker
+    ? candidates.filter(c => c.clearance - direct.clearance >= requiredGain && c.clearance >= minimumCameraClearance)
+    : candidates.filter(c => c.clearance >= minimumCameraClearance);
+
+  let best = null;
+  // Histerese forte: conserva o ângulo anterior enquanto ele ainda entrega
+  // braço suficiente e linha de visão limpa; não troca de lado só por alguns cm.
+  if (Number.isFinite(previous) && Math.abs(previous) > 0.02) {
+    const previousCandidate = trace(previous);
+    const previousHasGain = !direct.triggerBlocker ||
+      previousCandidate.clearance - direct.clearance >= requiredGain;
+    if (previousCandidate.clearance >= minimumCameraClearance &&
+        previousHasGain && canSeeHero(previousCandidate)) best = previousCandidate;
+  }
+  if (!best) {
+    const visible = eligible.filter(canSeeHero);
+    const sameSide = Number.isFinite(previous) && Math.abs(previous) > 0.02
+      ? visible.filter(c => Math.sign(c.angle) === Math.sign(previous))
+          .sort((a, b) => Math.abs(a.angle - previous) - Math.abs(b.angle - previous))
+      : [];
+    best = sameSide[0] || visible[0] || null;
+  }
   if (!best) return { angle: 0, direct, chosen: direct, triggered: true, requiredClearance,
     visibilityFailed: typeof visibleAt === 'function' };
   return { angle: best.angle, direct, chosen: best, triggered: true, requiredClearance, visibilityFailed: false };
