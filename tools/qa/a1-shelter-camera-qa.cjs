@@ -18,7 +18,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const report = {
   status: 'incomplete',
   scenario: 'A/B do braço da câmera no abrigo da Mata',
-  method: 'pose idêntico + caminhada W+D; visibilidade real validada por camView() e projeção do jogador por actorScreen() em main e PR',
+  method: 'pose idêntico + caminhada W+D em número fixo de frames RAF; boot oculto antes da captura; oclusão baixa/alta por camView(true/false) e projeção por actorScreen()',
   platform: 'Chromium SwiftShader · 852×393 · viewport móvel simulado · não certifica Android físico',
   baseSha: process.env.A1_BASE_SHA || 'unknown',
   candidateSha: process.env.A1_CANDIDATE_SHA || process.env.GITHUB_SHA || 'unknown',
@@ -81,6 +81,16 @@ async function capture(label, url, browser) {
       const api = window.SevenSinsDebug3D;
       return !!api && typeof api.state === 'function' && typeof api.viewQA === 'function';
     }, null, { timeout: 120000 });
+    await page.waitForFunction(() => {
+      const loading = document.getElementById('loading');
+      if (!loading) return true;
+      const style = getComputedStyle(loading);
+      const hidden = loading.hidden || loading.classList.contains('boot-done') ||
+        loading.classList.contains('hidden') || style.display === 'none' ||
+        style.visibility === 'hidden' || Number(style.opacity) < 0.05;
+      const state = window.SevenSinsDebug3D?.state?.();
+      return hidden && !!document.querySelector('canvas') && state?.triangles > 50000 && state?.calls > 0;
+    }, null, { timeout: 120000 });
     await page.waitForTimeout(1200);
     await page.evaluate(() => {
       const api = window.SevenSinsDebug3D;
@@ -116,6 +126,8 @@ async function capture(label, url, browser) {
       const diagnostics = typeof api.shelterCameraState === 'function' ? api.shelterCameraState() : null;
       const playerScreen = api.actorScreen().player;
       const cameraView = api.camView();
+      const cameraViewLow = api.camView(true);
+      const cameraViewHigh = api.camView(false);
       return {
         player: { x: state.x, y: state.y, z: state.z },
         camera: { yaw: rite.camera.yaw, pitch: rite.camera.pitch, requestedDistance: rite.camera.distance, position: camera },
@@ -124,6 +136,8 @@ async function capture(label, url, browser) {
         diagnostics,
         playerScreen,
         cameraView,
+        cameraViewLow,
+        cameraViewHigh,
         calls: state.calls,
         triangles: state.triangles,
         objective: state.objective
@@ -149,13 +163,15 @@ async function capture(label, url, browser) {
       await page.keyboard.down('w');
       await page.keyboard.down('d');
       for (let i = 0; i < 16; i++) {
-        await page.waitForTimeout(100);
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         walkSamples.push(await page.evaluate(() => {
           const api = window.SevenSinsDebug3D;
           const state = api.state(), rite = api.riteState();
           const diagnostics = typeof api.shelterCameraState === 'function' ? api.shelterCameraState() : null;
           const playerScreen = api.actorScreen().player;
           const cameraView = api.camView();
+      const cameraViewLow = api.camView(true);
+      const cameraViewHigh = api.camView(false);
           return {
             x: state.x, z: state.z, yaw: rite.camera.yaw,
             active: !!diagnostics?.active,
@@ -163,7 +179,9 @@ async function capture(label, url, browser) {
             shoulder: diagnostics?.shoulderYawOffset ?? null,
             arm: diagnostics?.actualDistance ?? null,
             playerScreen,
-            cameraView
+            cameraView,
+        cameraViewLow,
+        cameraViewHigh
           };
         }));
       }
@@ -242,11 +260,12 @@ async function main() {
     assert.equal(b.diagnostics.chosenVisible, true, 'o protagonista continua encoberto por pilar/vegetação');
     assert.equal(b.diagnostics.visibilityFailed, false, 'nenhum corredor manteve a linha de visão do protagonista');
     const aw = report.baselineWalk, bw = report.candidateWalk;
+    const bodyUnoccluded = sample => [sample?.cameraViewLow, sample?.cameraViewHigh].every(view => !!view && !view.blocked);
     const screenVisible = sample => sample?.cameraView?.onScreen === true && !sample.cameraView.blocked &&
-      sample.playerScreen?.center?.onScreen === true && sample.playerScreen?.head?.onScreen === true;
+      bodyUnoccluded(sample) && sample.playerScreen?.center?.onScreen === true && sample.playerScreen?.head?.onScreen === true;
     const visibleSamples = bw.samples.filter(screenVisible);
     report.screenVisibility = { visibleSamples: visibleSamples.length, totalSamples: bw.samples.length,
-      minScreenSpan: bw.minScreenSpan, initialOnScreen: screenVisible(b), initialBlocked: b.cameraView?.blocked || null };
+      minScreenSpan: bw.minScreenSpan, initialOnScreen: screenVisible(b), initialBlocked: b.cameraView?.blocked || null, initialLowBlocked: b.cameraViewLow?.blocked || null, initialHighBlocked: b.cameraViewHigh?.blocked || null };
     assert.ok(screenVisible(b), 'a pose inicial não manteve tronco e cabeça do protagonista visíveis na tela');
     assert.ok(visibleSamples.length >= Math.ceil(bw.samples.length * 0.85),
       'a visibilidade real caiu durante a caminhada: ' + visibleSamples.length + '/' + bw.samples.length);
@@ -264,7 +283,7 @@ async function main() {
       return Math.abs(angleDelta(candidateTurn, baselineTurn));
     });
     const maxYawDivergence = Math.max(0, ...yawDivergence);
-    report.movementComparison = { directionDelta, distanceDelta, maxYawDivergence };
+    report.movementComparison = { directionDelta, distanceDelta, maxYawDivergence, framesPerSample: 2, sampleCount: bw.samples.length };
     assert.ok(directionDelta < 0.10,
       'a direção do movimento divergiu entre main e PR: ' + directionDelta.toFixed(3) + ' rad');
     assert.ok(distanceDelta < 0.12,
