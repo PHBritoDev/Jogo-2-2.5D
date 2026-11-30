@@ -4488,7 +4488,7 @@ const RIG_DEFS={
  bishop2:{file:'./Bispo2-lod.glb?v=mod196',height:1.45,roles:{idle:'Swim Idle',walk:'Walk',attack:'Sword Heavy Combo',cast:'Culturalibre Wizard With Sceptre 2',hit:'Hit Shoulder Right',death:'Hit Knockback'},inPlace:['attack','death']},
  bishop3:{file:'./Bispo3-lod.glb?v=mod196',height:1.5,roles:{idle:'Swim Idle',walk:'Walk Backward',attack:'Sword Light Combo',cast:'Sword Regular Combo',hit:'Lift Air Hit Left',death:'Lift Air Fall Root Motion'},inPlace:['attack','cast','death','walk'],timeScales:{walk:-1}},
  bishop4:{file:'./Bispo4-lod.glb?v=mod196',height:1.5,roles:{idle:'Idle Torch',walk:'Walk',attack:'Sword Aerial Combo',cast:'Sword Light Combo',hit:'Hit Chest',death:'Lift Air Fall Root Motion'},inPlace:['attack','cast','death']},
- enemy3:{file:'./Enemy3.glb?v=mod196',height:1.08,roles:{idle:'_01a15ab5_eeba_71ae_a438_b85a938940fc',walk:'Walking',run:'Running',attack:'Attack',cast:'Skill_03',dash:'_01a15ab0_deed_76a9_818c_47f5fc81ba40',death:'Dead'},inPlace:['attack','dash','death']},
+ demonio3:{file:'./Demonio3.glb?v=d3-garras',height:1.1,roles:{idle:'D3_guarda',walk:'Walking',run:'Running',attack:'Right_Hand_Sword_Slash',cast:'Skill_01',dash:'Running',death:'Dead',jump:'Jump_Over_Obstacle_2_inplace',gancho:'Left_Hook_from_Guard',corte:'Right_Hand_Sword_Slash',rasgo:'Skill_01',duplo:'Double_Combo_Attack',triplo:'Triple_Combo_Attack',ascendente:'Charged_Upward_Slash',queda:'Attack',furia:'Weapon_Combo_2'},inPlace:['attack','cast','dash','death','jump','gancho','corte','rasgo','duplo','triplo','ascendente','queda','furia'],timeScales:{dash:1.7},synth:(T,clips)=>{/* Demonio3: sem respiração — a guarda parada é o 1º quadro do gancho (postura de garras erguidas) */const g=clips.find(c=>c.name==='Left_Hook_from_Guard');return g?[T.AnimationUtils.subclip(g,'D3_guarda',0,2,24)]:[];}},
  enemy4:{file:'./Enemy4.glb?v=mod196',height:1.12,roles:{idle:'_01a15ace_9e83_7761_a901_661f649d465a',walk:'Walking',run:'Running',attack:'Triple_Combo_Attack',cast:'Skill_03',dash:'_01a15ad2_c637_77d6_b5f4_1b96b9e71d4b',death:'Dead'},inPlace:['attack','dash','death']}
 };
 const rigs={},rigLoads={};let enemy1Rig=null,activeRig='enemy1';
@@ -4509,7 +4509,7 @@ function addSandraClue(model){
 function loadRig(name){
  if(rigLoads[name])return rigLoads[name];const def=RIG_DEFS[name];
  rigLoads[name]=new Promise((resolve,reject)=>rigExtraClips(def).then(extra=>new GLTFLoader().load(def.file,gltf=>{
-  const model=gltf.scene;const known=name==='bandit'?new Set():null;if(known)model.traverse(o=>known.add(o.name));const rawClips=(gltf.animations||[]).concat(known?extra.map(c=>{const k=c.clone();k.tracks=k.tracks.filter(t=>known.has(t.name.split('.')[0]));return k;}):extra),clips=['enemy2','rival','anjo','sandra','bandit'].includes(name)?repairHumanoidLocomotion(THREE,model,rawClips):rawClips,by=n=>clips.find(c=>c.name===n);
+  const model=gltf.scene;const known=name==='bandit'?new Set():null;if(known)model.traverse(o=>known.add(o.name));const rawClips=(gltf.animations||[]).concat(known?extra.map(c=>{const k=c.clone();k.tracks=k.tracks.filter(t=>known.has(t.name.split('.')[0]));return k;}):extra),clips=['demonio2','rival','anjo','sandra','bandit'].includes(name)?repairHumanoidLocomotion(THREE,model,rawClips):rawClips,by=n=>clips.find(c=>c.name===n);
   if(name==='sandra')prepareSandraMaterials(model);
   if(name==='bandit'){model.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color.multiply(new THREE.Color(0x8a7a6a));o.material.metalness=0;o.material.metalnessMap=null;if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive=new THREE.Color(0x4a3e36);o.material.emissiveIntensity=.7;}}});dressTownsfolk(model,new THREE.Group(),{bandit:true});attachBanditBlade(model);}
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;for(const m of [].concat(o.material))if(m&&!enemyMaterials.includes(m)){m.metalness=Math.min(m.metalness||0,.35);enemyMaterials.push(m);}}});
@@ -4601,7 +4601,7 @@ function updateStoryCine(dt,now){
  cineCam(cinePos.x,cinePos.y,cinePos.z,cineLook.x,cineLook.y,cineLook.z,0,dt);
 }
 /* ---------- Inimigos em grupo: um luta, os outros esperam visíveis ---------- */
-RIG_DEFS.enemy2={file:'./Enemy2-rig.glb?v=mod204',height:1.12,roles:{idle:'_01a15ab5_eeba_71ae_a438_b85a938940fc',walk:'Walking',run:'Running',attack:'Skill_03',cast:'Triple_Combo_Attack',dash:'_01a15ab0_deed_76a9_818c_47f5fc81ba40',death:'Dead'},inPlace:['attack','cast','dash','death']};
+RIG_DEFS.demonio2={file:'./Demonio2.glb?v=d2-trindade',height:1.12,roles:{idle:'_01a15ab5_eeba_71ae_a438_b85a938940fc',walk:'Walking',run:'Running',attack:'Skill_03',cast:'Triple_Combo_Attack',dash:'_01a15ab0_deed_76a9_818c_47f5fc81ba40',death:'Dead',redemoinho:'Skill_03',ceifa:'Attack',tripla:'Triple_Combo_Attack',turbilhao:'_01a15ab0_deed_76a9_818c_47f5fc81ba40',contra:'Skill_03'},inPlace:['attack','cast','dash','death','redemoinho','ceifa','tripla','turbilhao','contra']};
 function rigSource(name){if(name==='enemy1'){if(enemy1Rig)return enemy1Rig;if(activeRig==='enemy1'&&enemyModel)return{model:enemyModel,actions:enemyActions};return null;}return rigs[name]||null;}
 function makeFoeClone(rigName,spot,opts){
  const src=rigSource(rigName);if(!src||!src.model)return null;
@@ -4634,7 +4634,7 @@ function disposeClone(c){if(!c)return;ashFx.cancel(c.holder);c.mixer.stopAllActi
 function startPack(o){
  clearPack();pendingRelease=false;const rigName=o.rig||'enemy1';
  const go=()=>{
-  pack={...o,rig:rigName,index:0,clones:o.spots.map(s=>makeFoeClone(rigName,s,o.cloneOpts)),active:false,squad:(rigName==='enemy1'||rigName==='enemy2')&&!SQUAD_LEGACY||e3SquadPack(rigName,o.profile)||e4SquadPack(rigName,o.profile)||banditSquadPack(rigName,o.profile)};
+  pack={...o,rig:rigName,index:0,clones:o.spots.map(s=>makeFoeClone(rigName,s,o.cloneOpts)),active:false,squad:(rigName==='enemy1'||rigName==='demonio2')&&!SQUAD_LEGACY||e3SquadPack(rigName,o.profile)||e4SquadPack(rigName,o.profile)||banditSquadPack(rigName,o.profile)};
   if(!o.hold||pendingRelease){pendingRelease=false;packNext();}
  };
  if(rigName!=='enemy1'&&!rigs[rigName])loadRig(rigName).then(go,()=>{console.warn('Rig '+rigName+' não carregou; usando Enemy1.');o.rig='enemy1';startPack(o);});else go();
@@ -4682,7 +4682,7 @@ function squadBlocked(x,z){const k=Math.round(x*4)+':'+Math.round(z*4);let v=squ
 function squadRuntime(){
  if(squadRT)return squadRT;
  squadRT=createEnemy1SquadRuntime({T:THREE,scene,ash:ashFx,ground:terrainHeightAt,ceilingAt:greedCeilingAt,hangSpot:greedHangSpot,segClear:greedSegClear,abyssAnchor:greedAbyssAnchor,blocked:squadBlocked,los:(ax,az,bx,bz)=>{const n=Math.min(10,Math.ceil(Math.hypot(bx-ax,bz-az)/1.5));for(let i=1;i<n;i++){const k=i/n;if(squadBlocked(ax+(bx-ax)*k,az+(bz-az)*k))return false;}return true;},
-  source:k=>rigSource(k==='bandit'?'bandit':k==='e2'||k==='e2boss'?'enemy2':k==='e3'||k==='e3boss'?'enemy3':k==='e4'||k==='e4boss'?'enemy4':k==='vhazrael'?'bishop1':k==='vorgazhek'?'bishop2n':k==='zarkhael'?'bishop3n':k==='veraxion'?'bishop4n':k==='greedA'?'greed1n':k==='greedB'?'greed2n':'enemy1'),clone:cloneSkinned,measure:measureModelBounds,heroHeight:()=>playerReferenceHeight,damageTarget:squadDamageTarget,event:squadEvent,slash:slashVFX,shields:shieldVFX,pose:(root,kind,dur,yawFn)=>playPose(root,kind,dur,yawFn)});
+  source:k=>rigSource(k==='bandit'?'bandit':k==='e2'||k==='e2boss'?'demonio2':k==='e3'||k==='e3boss'?'demonio3':k==='e4'||k==='e4boss'?'enemy4':k==='vhazrael'?'bishop1':k==='vorgazhek'?'bishop2n':k==='zarkhael'?'bishop3n':k==='veraxion'?'bishop4n':k==='greedA'?'greed1n':k==='greedB'?'greed2n':'enemy1'),clone:cloneSkinned,measure:measureModelBounds,heroHeight:()=>playerReferenceHeight,damageTarget:squadDamageTarget,event:squadEvent,slash:slashVFX,shields:shieldVFX,pose:(root,kind,dur,yawFn)=>playPose(root,kind,dur,yawFn)});
  return squadRT;
 }
 const squadSq=()=>squadRT&&squadRT.squad;
@@ -4787,17 +4787,17 @@ const squadAlive=()=>{const s=squadSq();return s?s.actors.filter(a=>a.alive):[];
 /** Vida por encontro: Enemy1 comum bem mais resistente (100→180 no Ato I), Guardião ~1,6×; grupos grandes um pouco menos. */
 /** Enemy2: 150→240 no Ato II (grupos de 3+ ×0,85); mini-chefe 480→650. Mais esperto, não esponja de dano. */
 /** Enemy3 (Ato III): 170→~250 (grupos de 3+ ×0,9); mini-chefe 520→~700. */
-function e3SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='enemy3'&&(profile==='demon3'||profile==='miniboss3');}
+function e3SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='demonio3'&&(profile==='demon3'||profile==='miniboss3');}
 /** Mod 246: Enemy4 (demon4) e mini-chefe Enemy4 (miniboss4) no MESMO Enemy4.glb; o líder (leader4) segue no pacote antigo. */
 function e4SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='enemy4'&&(profile==='demon4'||profile==='miniboss4');}
 /** Mod 317: os bandidos da estrada lutam como esquadra simultânea (espécie 'bandit', só espada). */
 function banditSquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='bandit'&&profile==='bandit1';}
-function squadRig(P){return P.rig==='enemy2'||P.rig==='enemy3'||P.rig==='enemy4'||P.rig==='bishop1'||P.rig==='bishop2n'||P.rig==='bishop3n'||P.rig==='bishop4n'||P.rig==='greed1n'||P.rig==='bandit'?P.rig:'enemy1';}
+function squadRig(P){return P.rig==='demonio2'||P.rig==='demonio3'||P.rig==='enemy4'||P.rig==='bishop1'||P.rig==='bishop2n'||P.rig==='bishop3n'||P.rig==='bishop4n'||P.rig==='greed1n'||P.rig==='bandit'?P.rig:'enemy1';}
 function squadHp(P,kind,n){if(kind==='vorgazhek')return Math.round((P.hp||560)*3.6);if(kind==='zarkhael')return Math.round((P.hp||600)*3.6);if(kind==='veraxion')return Math.round((P.hp||640)*3.6);if(kind==='greedA')return Math.round((P.hp||520)*3.4);if(kind==='bandit')return Math.round((P.hp||70)*1.25);if(kind==='vhazrael')return Math.round((P.hp||260)*2.5);if(kind==='e4boss')return Math.round((P.hp||560)*1.36);if(kind==='e4')return Math.round((P.hp||190)*1.4*(n>=3?.9:1));if(kind==='e3boss')return Math.round((P.hp||520)*1.35);if(kind==='e3')return Math.round((P.hp||170)*1.48*(n>=3?.9:1));return kind==='warden'?Math.round((P.hp||300)*1.6):kind==='e2boss'?Math.round((P.hp||480)*1.35):kind==='e2'?Math.round((P.hp||150)*1.6*(n>=3?.85:1)):Math.round((P.hp||100)*1.8*(n>=3?.88:1));}
 function startSquadPack(){
  const P=pack;if(!P)return;const rigN=squadRig(P),src=rigSource(rigN);if(!src||!src.model){P.waitRig=true;if(rigN==='enemy1')loadEnemyModel();else loadRig(rigN).catch(()=>{});return;}// espera o rig carregar
  P.waitRig=false;
- const kind=P.rig==='bishop1'?'vhazrael':P.rig==='bishop2n'?'vorgazhek':P.rig==='bishop3n'?'zarkhael':P.rig==='bishop4n'?'veraxion':P.rig==='greed1n'?'greedA':P.rig==='enemy2'?(P.profile==='miniboss2'?'e2boss':'e2'):P.rig==='enemy4'?(P.profile==='miniboss4'?'e4boss':'e4'):P.rig==='enemy3'?(P.profile==='miniboss3'?'e3boss':'e3'):P.profile==='warden'?'warden':P.rig==='bandit'?'bandit':'common',n=P.spots.length,rt=squadRuntime();
+ const kind=P.rig==='bishop1'?'vhazrael':P.rig==='bishop2n'?'vorgazhek':P.rig==='bishop3n'?'zarkhael':P.rig==='bishop4n'?'veraxion':P.rig==='greed1n'?'greedA':P.rig==='demonio2'?(P.profile==='miniboss2'?'e2boss':'e2'):P.rig==='enemy4'?(P.profile==='miniboss4'?'e4boss':'e4'):P.rig==='demonio3'?(P.profile==='miniboss3'?'e3boss':'e3'):P.profile==='warden'?'warden':P.rig==='bandit'?'bandit':'common',n=P.spots.length,rt=squadRuntime();
  const spots=P.spots.map((s,i)=>{const c=P.clones[i],x=c?c.holder.position.x:s.x,z=c?c.holder.position.z:s.z;return{x,z,yaw:Math.atan2(player.position.x-x,player.position.z-z),kind,hp:squadHp(P,kind,n)};});
  for(let i=0;i<P.clones.length;i++)if(P.clones[i]){disposeClone(P.clones[i]);P.clones[i]=null;}
  squadBlockCache.clear();squadStopAt=0;rt.start(spots,{seed:(questStep*131+act1Sub*17+n*7+1)|0});
@@ -4805,7 +4805,7 @@ function startSquadPack(){
  enemy.visible=false;useRig(rigN);revealEncounter(P.profile,spots[0],spots[0].hp,P.intro||'');
  if(inSewer){const cp=sewerLocal(sewerCheckpoint(questStep,act1Sub));checkpointX=cp.x;checkpointZ=cp.z;}
  P.active=true;P.index=0;squadLabelN=0;pickSquadFocus(true);writeSquadProxy();syncEnemyLabel();
- if(n>1&&!P.lab&&!P.dim)showCombatCallout(n+(rigN==='bandit'?' BANDIDOS FAMINTOS':rigN==='enemy2'?' DEMÔNIOS':rigN==='enemy3'?' ABISSAIS':rigN==='enemy4'?' DEMÔNIOS DA TORRE':' SEGUIDORES')+' ATACAM JUNTOS');
+ if(n>1&&!P.lab&&!P.dim)showCombatCallout(n+(rigN==='bandit'?' BANDIDOS FAMINTOS':rigN==='demonio2'?' DEMÔNIOS':rigN==='demonio3'?' DEMÔNIOS ABISSAIS':rigN==='enemy4'?' DEMÔNIOS DA TORRE':' SEGUIDORES')+' ATACAM JUNTOS');
 }
 function squadAbort(){greedAtomicEnd();if(!squadRT)return;squadOn=false;squadFocus=null;squadRT.stop();for(const al of squadAllies.splice(0))disposeClone(al.c);enemyModelRoot.visible=true;enemyGroundShadow.visible=true;}
 function hideSquadProxy(){enemyModelRoot.visible=false;enemySprite.visible=false;enemyGroundShadow.visible=false;wardenRing.visible=false;}
@@ -5135,8 +5135,8 @@ function updateSquadCombat(dt,now){
  if(ENEMY1_LAB&&!squadLab&&model&&mixer&&player.userData.ready){if(rigSource('enemy1'))startEnemy1Lab('2');else loadEnemyModel();}
  if(VHAZRAEL_LAB&&!squadLab&&model&&mixer&&player.userData.ready){if(rigs.bishop1)startEnemy1Lab('vz');else if(!squadLabLoading){squadLabLoading=true;loadRig('bishop1').catch(()=>{}).finally(()=>{squadLabLoading=false;});}}
  if(ENEMY4_LAB&&!squadLab&&model&&mixer&&player.userData.ready){if(rigs.enemy4)startEnemy1Lab('y3');else if(!squadLabLoading){squadLabLoading=true;loadRig('enemy4').catch(()=>{}).finally(()=>{squadLabLoading=false;});}}
- if(ENEMY3_LAB&&!squadLab&&model&&mixer&&player.userData.ready){if(rigs.enemy3)startEnemy1Lab('x3');else if(!squadLabLoading){squadLabLoading=true;Promise.all([loadRig('enemy3')]).catch(()=>{}).finally(()=>{squadLabLoading=false;});}}
- if(ENEMY2_LAB&&!squadLab&&model&&mixer&&player.userData.ready){if(rigs.enemy2)startEnemy1Lab('e3');else if(!squadLabLoading){squadLabLoading=true;loadRig('enemy2').catch(()=>{}).finally(()=>{squadLabLoading=false;});}}
+ if(ENEMY3_LAB&&!squadLab&&model&&mixer&&player.userData.ready){if(rigs.demonio3)startEnemy1Lab('x3');else if(!squadLabLoading){squadLabLoading=true;Promise.all([loadRig('demonio3')]).catch(()=>{}).finally(()=>{squadLabLoading=false;});}}
+ if(ENEMY2_LAB&&!squadLab&&model&&mixer&&player.userData.ready){if(rigs.demonio2)startEnemy1Lab('e3');else if(!squadLabLoading){squadLabLoading=true;loadRig('demonio2').catch(()=>{}).finally(()=>{squadLabLoading=false;});}}
  if(!admFreezeNearby&&squadStopAt&&now>=squadStopAt&&!squadOn){squadStopAt=0;squadRT&&squadRT.stop();}
  if(!squadOn&&pack&&pack.squad&&pack.waitRig&&rigSource(squadRig(pack)))startSquadPack();
  if(!squadOn){greedAtomicEnd();if(squadRT&&squadRT.squad)squadRT.update(admFreezeNearby?0:dt,{camera,quality:graphics3DIsLow()?0:1,paused:admFreezeNearby});return;}
@@ -5219,9 +5219,9 @@ function startEnemy1Lab(mode){
  if(first){questStep=2;act1Sub=0;for(const id of ['magic','magic2','magic3','ultimate'])ownedItems.add(id);refreshSkillUnlocks();{const open=combatLabRequested||ENEMY3_LAB||ENEMY4_LAB||VHAZRAEL_LAB;player.position.set(open?-5:40,terrainHeightAt(open?-5:40,open?16:22),open?16:22);}playerYaw=Math.PI;player.rotation.y=playerYaw;cameraYaw=0;cameraPitch=.22;cameraDistance=6;if(!combatLabRequested)labPanel();}
  playerHP=playerMaxHP;playerMana=100;playerRespawnAt=0;playerInvulnerableUntil=0;updatePlayerHud();
  const px=player.position.x,pz=player.position.z,ring=(n,r,a0=0)=>Array.from({length:n},(_,i)=>{const a=a0+(i-(n-1)/2)*.75;return{x:px+Math.sin(a)*r,z:pz+Math.cos(a)*r};});
- const cfg={'1':{n:1,prof:'captor'},'2':{n:2,prof:'captor'},'4':{n:4,prof:'captor'},warden:{n:1,prof:'warden'},clash:{n:1,prof:'captor'},e1:{n:1,prof:'demon2',rig:'enemy2'},e3:{n:3,prof:'demon2',rig:'enemy2'},e5:{n:5,prof:'demon2',rig:'enemy2'},e2boss:{n:1,prof:'miniboss2',rig:'enemy2'},e2clash:{n:1,prof:'demon2',rig:'enemy2'},x1:{n:1,prof:'demon3',rig:'enemy3'},x3:{n:3,prof:'demon3',rig:'enemy3'},x3boss:{n:1,prof:'miniboss3',rig:'enemy3'},y1:{n:1,prof:'demon4',rig:'enemy4'},y3:{n:3,prof:'demon4',rig:'enemy4'},y4boss:{n:1,prof:'miniboss4',rig:'enemy4'},vz:{n:1,prof:'vhazrael',rig:'bishop1'},x3duo:{n:2,prof:'demon3',rig:'enemy3'}}[mode]||{n:2,prof:'captor'};
+ const cfg={'1':{n:1,prof:'captor'},'2':{n:2,prof:'captor'},'4':{n:4,prof:'captor'},warden:{n:1,prof:'warden'},clash:{n:1,prof:'captor'},e1:{n:1,prof:'demon2',rig:'demonio2'},e3:{n:3,prof:'demon2',rig:'demonio2'},e5:{n:5,prof:'demon2',rig:'demonio2'},e2boss:{n:1,prof:'miniboss2',rig:'demonio2'},e2clash:{n:1,prof:'demon2',rig:'demonio2'},x1:{n:1,prof:'demon3',rig:'demonio3'},x3:{n:3,prof:'demon3',rig:'demonio3'},x3boss:{n:1,prof:'miniboss3',rig:'demonio3'},y1:{n:1,prof:'demon4',rig:'enemy4'},y3:{n:3,prof:'demon4',rig:'enemy4'},y4boss:{n:1,prof:'miniboss4',rig:'enemy4'},vz:{n:1,prof:'vhazrael',rig:'bishop1'},x3duo:{n:2,prof:'demon3',rig:'demonio3'}}[mode]||{n:2,prof:'captor'};
  const rigN=cfg.rig||'enemy1';squadLab.species=rigN;
- pack={lab:true,squad:true,rig:rigN,profile:cfg.prof,hp:cfg.prof==='warden'?ACT1.wardenHp:cfg.prof==='miniboss2'?ACT2.minibossHp:cfg.prof==='vhazrael'?260:cfg.prof==='miniboss4'?ACT4N.minibossHp:rigN==='enemy4'?ACT4N.enemy4Hp:cfg.prof==='miniboss3'?ACT3N.minibossHp:rigN==='enemy3'?ACT3N.enemy3Hp:rigN==='enemy2'?ACT2.enemy2Hp:110,spots:ring(cfg.n,/clash/.test(mode)?8.5:cfg.n>=5?11:9,playerYaw),clones:[],index:0,active:false,intro:rigN==='enemy2'?'Laboratório Enemy2':rigN==='bishop1'?'Laboratório VHAZRAEL':rigN==='enemy4'?'Laboratório Enemy4':rigN==='enemy3'?'Laboratório Enemy3':'Laboratório Enemy1'};
+ pack={lab:true,squad:true,rig:rigN,profile:cfg.prof,hp:cfg.prof==='warden'?ACT1.wardenHp:cfg.prof==='miniboss2'?ACT2.minibossHp:cfg.prof==='vhazrael'?260:cfg.prof==='miniboss4'?ACT4N.minibossHp:rigN==='enemy4'?ACT4N.enemy4Hp:cfg.prof==='miniboss3'?ACT3N.minibossHp:rigN==='demonio3'?ACT3N.enemy3Hp:rigN==='demonio2'?ACT2.enemy2Hp:110,spots:ring(cfg.n,/clash/.test(mode)?8.5:cfg.n>=5?11:9,playerYaw),clones:[],index:0,active:false,intro:rigN==='demonio2'?'Laboratório Demonio2':rigN==='bishop1'?'Laboratório VHAZRAEL':rigN==='enemy4'?'Laboratório Enemy4':rigN==='demonio3'?'Laboratório Demonio3':'Laboratório Enemy1'};
  startSquadPack();
  if(mode==='clash'||mode==='e2clash'){const s=squadSq();if(!s)return;s.forceCounter=true;for(const a of s.actors){a.T={...a.T,kit:[],claws:{...a.T.claws,cd:999},spiral:{...a.T.spiral,cd:999},judgment:{...a.T.judgment,cd:999}};a.intent.mode='hold';a.alert=1e9;}squadLab.clashT=1.2;squadLab.clashN=0;}
  labHud();
@@ -5252,7 +5252,7 @@ function labPanel(){
  B('⚡ CONJURAR',()=>labForceSkill(select.value));el.lastElementChild.id='lab-skill-cast';
  const hud=document.createElement('div');hud.id='enemy1-lab-hud';hud.style.cssText='width:100%;text-align:left;color:#e9dcff;text-shadow:0 1px 2px #000;font:600 11px system-ui;white-space:pre;pointer-events:none';el.appendChild(hud);document.body.appendChild(el);
 }
-function labHud(){const el=document.getElementById('enemy1-lab-hud');if(!el||!squadLab)return;const s=squadSq();const lines=(s?s.actors:[]).map((a,i)=>(a.kind==='warden'?'GUARDIÃO':a.kind==='e2boss'||a.kind==='e3boss'||a.kind==='e4boss'?'MINI-CHEFE':a.kind==='vhazrael'?'VHAZRAEL':a.kind==='e4'?'ENEMY4 #'+(i+1):a.kind==='e2'?'ENEMY2 #'+(i+1):a.kind==='e3'?'ENEMY3 #'+(i+1):'ENEMY1 #'+(i+1))+(a===squadFocus?' ◆ ':' · ')+(a.alive?a.hp+'/'+a.maxHp:'caído')+(squadLab.log&&a.alive?' · '+(a.act?(a.act.skill||a.act.type):a.intent.mode)+' · '+a.role:''));for(const al of squadAllies)lines.push('ALIADO · '+(al.hp>0?al.hp+'/'+al.max:'caído'));el.textContent=lines.join('\n');}
+function labHud(){const el=document.getElementById('enemy1-lab-hud');if(!el||!squadLab)return;const s=squadSq();const lines=(s?s.actors:[]).map((a,i)=>(a.kind==='warden'?'GUARDIÃO':a.kind==='e2boss'||a.kind==='e3boss'||a.kind==='e4boss'?'MINI-CHEFE':a.kind==='vhazrael'?'VHAZRAEL':a.kind==='e4'?'ENEMY4 #'+(i+1):a.kind==='e2'?'DEMÔNIO 2 #'+(i+1):a.kind==='e3'?'DEMÔNIO 3 #'+(i+1):'ENEMY1 #'+(i+1))+(a===squadFocus?' ◆ ':' · ')+(a.alive?a.hp+'/'+a.maxHp:'caído')+(squadLab.log&&a.alive?' · '+(a.act?(a.act.skill||a.act.type):a.intent.mode)+' · '+a.role:''));for(const al of squadAllies)lines.push('ALIADO · '+(al.hp>0?al.hp+'/'+al.max:'caído'));el.textContent=lines.join('\n');}
 function updateEnemy1Lab(dt){
  if(!squadLab)return;if((squadLab.hudT=(squadLab.hudT||0)-dt)<=0){squadLab.hudT=.25;labHud();labSkillSelector();}
  if(squadLab.mode==='clash'&&squadOn&&squadFocus){squadLab.clashT-=dt;if(squadLab.clashT<=0){squadLab.clashT=2.8;faceTo(player,squadFocus);spawnHolyProjectile(squadLab.clashN++%2?'sun':'arc');status.textContent='CLASH: o inimigo responde à sua magia com o Contra-selo.';}}
@@ -5477,7 +5477,7 @@ function act1Busy(){return cineActive||dialogueOpen||namePromptOpen||act1Lock||p
 function updateAct1(dt,now){
  updatePack(dt);updateFlies(now);updateRoad(dt);
  if(questStep<1||questStep>8)return;
- if(questStep>=3&&questStep<=4&&!rigLoads.enemy2)loadRig('enemy2').catch(()=>{});
+ if(questStep>=3&&questStep<=4&&!rigLoads.demonio2)loadRig('demonio2').catch(()=>{});
  const px=player.position.x,pz=player.position.z,near=(p,r)=>Math.hypot(p.x-px,p.z-pz)<r,mark=p=>questMarker.position.set(p.x,terrainHeightAt(p.x,p.z)+.06,p.z);
  if(!cineActive)guide.visible=questStep===0||questStep>=8||guideFighting;
  roadCompanion(dt);
@@ -5838,7 +5838,7 @@ function playFaint(){
 }
 function playMassacre(){
  playStory('massacre',massacreScene(),{focus:'enemy',face:'massacre',done:()=>{
-  act1Lock=false;if(!pack)startPack({rig:'enemy2',profile:'demon2',hp:ACT1.enemy2Hp,spots:massacreSpots(),onDone:massacreCleared});else{pack.onDone=massacreCleared;packNext();}
+  act1Lock=false;if(!pack)startPack({rig:'demonio2',profile:'demon2',hp:ACT1.enemy2Hp,spots:massacreSpots(),onDone:massacreCleared});else{pack.onDone=massacreCleared;packNext();}
  }});
 }
 function massacreSpots(){const m=MASSACRE_SPOT;return[{x:m.x+2.6,z:m.z-1.2},{x:m.x-2.4,z:m.z-1.8},{x:m.x+.2,z:m.z-3.6}];}
@@ -5910,13 +5910,13 @@ function storyDo(id,args){
     act1Props.victims.push(npc.holder);
    })).catch(e=>console.warn('Vitimas Meshy indisponiveis',e));
    storyAnchors.victim={x:m.x,z:m.z,yaw:0};
-   startPack({rig:'enemy2',profile:'demon2',hp:ACT1.enemy2Hp,spots:massacreSpots(),hold:true});
+   startPack({rig:'demonio2',profile:'demon2',hp:ACT1.enemy2Hp,spots:massacreSpots(),hold:true});
    if(pack)for(const c of pack.clones)if(c)c.lookAt={x:m.x,z:m.z};
    break;}
   case 'correr-ate-massacre':{const m=MASSACRE_SPOT,dx=m.x-P.x,dz=m.z-P.z,d=Math.hypot(dx,dz)||1,to={x:m.x-dx/d*5.5,z:m.z-dz/d*5.5};storyMove={t:0,dur:2.2,from:{x:P.x,z:P.z},to};if(actions.walk){play('walk',.2);actions.walk.setEffectiveTimeScale(1.4);}storyMove.done=()=>{if(actions.walk)actions.walk.setEffectiveTimeScale(1);if(actions.idle)play('idle',.3);};break;}
   case 'massacre-fim':{
    worldAudio.whoosh();
-   if(pack)for(const c of pack.clones)if(c){const src=rigSource('enemy2'),a=src&&src.actions.attack;if(a){c.mixer.stopAllAction();c.mixer.clipAction(a.getClip()).setLoop(THREE.LoopOnce,1).play();}}
+   if(pack)for(const c of pack.clones)if(c){const src=rigSource('demonio2'),a=src&&src.actions.attack;if(a){c.mixer.stopAllAction();c.mixer.clipAction(a.getClip()).setLoop(THREE.LoopOnce,1).play();}}
    const victims=act1Props?act1Props.victims:[];let impact=false;
    const finish=()=>{for(const v of victims){v.rotation.x=-Math.PI/2;v.position.y=groundHeightAt(v.position.x,v.position.z)+.15;}if(pack)for(const c of pack.clones)if(c)c.lookAt=null;};
    storyFx.push({t:0,tick(t){if(t>.6&&!impact){impact=true;worldAudio.hit();cameraShake(.12);}if(t>.6)for(const v of victims){const k=Math.min(1,(t-.6)/1.1);v.rotation.x=-k*Math.PI/2;v.position.y=groundHeightAt(v.position.x,v.position.z)+Math.sin(k*Math.PI)*.2;}return t<2.2;},finish});
@@ -6121,7 +6121,7 @@ function enterVolcano(at){
  const r=volcanoArena.refs;
  if(r.door){const open=questStep>ACT2.volcano||act1Sub>=2;r.door.position.y=open?-4.4:0;}
  if(r.bodies)r.bodies.visible=!(questStep>ACT2.volcano||act1Sub>=1);
- if(!volcanoStatues.length&&!volcanoStatuesLoading){volcanoStatuesLoading=true;loadRig('enemy2').then(()=>{if(!inVolcano)return;for(const s of r.statues){const cl=makeFoeClone('enemy2',volcanoLocal(s),{scale:1.7});if(!cl)continue;cl.mixer.update(.5);cl.mixer.timeScale=0;cl.holder.rotation.y=0;cl.holder.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshStandardMaterial({color:0x5a5450,roughness:.9});}});cl.holder.position.y=voidSpec.y+1.2;cl.static=true;volcanoStatues.push(cl);}},()=>{}).finally(()=>{volcanoStatuesLoading=false;});}
+ if(!volcanoStatues.length&&!volcanoStatuesLoading){volcanoStatuesLoading=true;loadRig('demonio2').then(()=>{if(!inVolcano)return;for(const s of r.statues){const cl=makeFoeClone('demonio2',volcanoLocal(s),{scale:1.7});if(!cl)continue;cl.mixer.update(.5);cl.mixer.timeScale=0;cl.holder.rotation.y=0;cl.holder.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshStandardMaterial({color:0x5a5450,roughness:.9});}});cl.holder.position.y=voidSpec.y+1.2;cl.static=true;volcanoStatues.push(cl);}},()=>{}).finally(()=>{volcanoStatuesLoading=false;});}
  for(const s of volcanoStatues)s.holder.visible=true;
  syncVolcanoPortal();worldAudio.portalEnter();
 }
@@ -6144,7 +6144,7 @@ function updateAct2Story(dt,now){
  if(questStep<ACT2.travel||questStep>ACT2.done)return;
  if(!act2World)buildAct2World();
  const px=player.position.x,pz=player.position.z,near=(p,r)=>Math.hypot(p.x-px,p.z-pz)<r,mark=p=>questMarker.position.set(p.x,terrainHeightAt(p.x,p.z)+.06,p.z);
- if(questStep>=ACT2.city&&questStep<=ACT2.volcano&&!rigLoads.enemy2)loadRig('enemy2').catch(()=>{});
+ if(questStep>=ACT2.city&&questStep<=ACT2.volcano&&!rigLoads.demonio2)loadRig('demonio2').catch(()=>{});
  if(questStep===ACT2.travel){mark(gorgeGate.spot.x<px&&px>-90?gorgeGate.spot:CITY);storyAnchors.city={x:CITY.x,z:CITY.z,yaw:0};
   if(!act1Busy()&&near(CITY,40)){act1Lock=true;playStory('cidade',cityArrivalScene(),{focus:'guide',done:()=>{act1Lock=false;act1Advance(ACT2.gate,0);status.textContent='A entrada do vulcão é uma caverna escondida no flanco sul: saia pelo sudoeste da cidade e siga as pegadas na cinza.';}});}return;}
  if(questStep===ACT2.city){ // MOD 321: beco/desconhecido dependiam da cidade antiga — o passo segue direto para a entrada do vulcão
@@ -6152,7 +6152,7 @@ function updateAct2Story(dt,now){
  }
  if(questStep===ACT2.gate){
   const G=DISTRICT_SPOTS.volcanoGate;mark(G);
-  if(!act1Busy()&&!pack&&!enemy.visible&&near(G,20)){act1Lock=true;startPack({rig:'enemy2',profile:'demon2',hp:ACT2.enemy2Hp,spots:DISTRICT_SPOTS.volcanoGuards,hold:true,onDone:gateCleared});
+  if(!act1Busy()&&!pack&&!enemy.visible&&near(G,20)){act1Lock=true;startPack({rig:'demonio2',profile:'demon2',hp:ACT2.enemy2Hp,spots:DISTRICT_SPOTS.volcanoGuards,hold:true,onDone:gateCleared});
    playStory('entrada',gateScene(),{focus:'enemy',done:()=>{act1Lock=false;releasePack();}});}
   return;
  }
@@ -6195,14 +6195,14 @@ function rivalDown(){
  storyAnchors.rival={x,z,yaw:Math.atan2(player.position.x-x,player.position.z-z)};act1Lock=true;
  playStory('misteriosa-perde',rivalDefeatScene(),{focus:'rival',face:'rival',done:()=>{act1Lock=false;delete storyAnchors.rival;if(rivalClone){disposeClone(rivalClone);const i=hordeClones.indexOf(rivalClone);if(i>=0)hordeClones.splice(i,1);rivalClone=null;}act1Advance(ACT2.gate,0);status.textContent='A entrada do vulcão fica a oeste da cidade.';}});
 }
-function gateCleared(){act1Lock=true;const p=DISTRICT_SPOTS.volcanoGuards[0],c=makeFoeClone('enemy2',p,{role:'idle'});if(c){c.holder.scale.y=.8;hordeClones.push(c);storyAnchors.enemy={x:p.x,z:p.z,yaw:Math.atan2(player.position.x-p.x,player.position.z-p.z)};}
+function gateCleared(){act1Lock=true;const p=DISTRICT_SPOTS.volcanoGuards[0],c=makeFoeClone('demonio2',p,{role:'idle'});if(c){c.holder.scale.y=.8;hordeClones.push(c);storyAnchors.enemy={x:p.x,z:p.z,yaw:Math.atan2(player.position.x-p.x,player.position.z-p.z)};}
  playStory('entrada-cai',gateDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;if(c){foeFinalBlow(c);setTimeout(()=>{disposeClone(c);const i=hordeClones.indexOf(c);if(i>=0)hordeClones.splice(i,1);},4400);}act1Advance(ACT2.volcano,0);status.textContent='Entre no vulcão.';}});
  act2DyingClone=c;}
 var act2DyingClone=null,act2Hole=null;
 function labCleared(){act1Lock=true;playStory('chave2',keyScene(),{focus:'guide',done:()=>{act1Lock=false;act1Advance(ACT2.volcano,1);status.textContent='Procure o que a chave abre.';}});}
 function hallCleared(){act1Lock=true;playStory('galeria-cai',hallDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;act1Advance(ACT2.volcano,3);}});}
 function minibossDown(){
- const m=volcanoLocal(VOLCANO.miniboss),x=enemy.position.x||m.x,z=enemy.position.z||m.z,c=makeFoeClone('enemy2',{x,z},{role:'idle',scale:1.8});
+ const m=volcanoLocal(VOLCANO.miniboss),x=enemy.position.x||m.x,z=enemy.position.z||m.z,c=makeFoeClone('demonio2',{x,z},{role:'idle',scale:1.8});
  if(c){c.holder.scale.y=1.8*.82;hordeClones.push(c);storyAnchors.enemy={x,z,y:voidSpec.y,yaw:Math.atan2(player.position.x-x,player.position.z-z)};}act1Lock=true;
  playStory('trono-cai',minibossDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;if(c){disposeClone(c);const i=hordeClones.indexOf(c);if(i>=0)hordeClones.splice(i,1);}act1Advance(ACT2.boss,0);syncVolcanoPortal();status.textContent='O portal de VORGAZHEK se abriu atrás do trono.';}});
 }
@@ -6237,11 +6237,11 @@ function storyDo2(id,args){
    if(cineSkipping)clearVolcanoVictims();else setTimeout(clearVolcanoVictims,5200);
    const L=volcanoLocal(VOLCANO.lab),beams=[];for(let i=0;i<6;i++){const s=glowSprite(0xfff2c8,.9,2);s.position.set(L.x+(Math.random()-.5)*12,voidSpec.y+1,L.z+(Math.random()-.5)*12);scene.add(s);beams.push(s);}
    storyFx.push({t:0,tick(t){for(const s of beams){s.position.y+=.08;s.material.opacity=Math.max(0,.9-t*.3);}if(t>3){for(const s of beams)scene.remove(s);return false;}},finish(){for(const s of beams)scene.remove(s);}});return true;}
-  case 'surgir-tres':startPack({rig:'enemy2',profile:'demon2',hp:ACT2.enemy2Hp,spots:VOLCANO.labSpots.map(volcanoLocal),hold:true,onDone:labCleared});storyFlash('#300000',500);worldAudio.corrupt();return true;
+  case 'surgir-tres':startPack({rig:'demonio2',profile:'demon2',hp:ACT2.enemy2Hp,spots:VOLCANO.labSpots.map(volcanoLocal),hold:true,onDone:labCleared});storyFlash('#300000',500);worldAudio.corrupt();return true;
   case 'abrir-porta':{const r=volcanoArena&&volcanoArena.refs;worldAudio.portalEnter();if(r&&r.door)storyFx.push({t:0,tick(t){r.door.position.y=-Math.min(4.4,t*2);if(t>2.3)return false;},finish(){r.door.position.y=-4.4;}});return true;}
   case 'anjo-fica-ouro':{const G=volcanoLocal(VOLCANO.gold);guide.position.set(G.x+1.5,voidSpec.y,G.z);guidePinned=true;return true;}
-  case 'surgir-cinco':startPack({rig:'enemy2',profile:'demon2',hp:ACT2.enemy2Hp,spots:VOLCANO.hallSpots.map(volcanoLocal),hold:true,onDone:hallCleared});storyFlash('#300000',500);worldAudio.corrupt();return true;
-  case 'surgir-mini-chefe':startPack({rig:'enemy2',profile:'miniboss2',hp:ACT2.minibossHp,spots:[volcanoLocal(VOLCANO.miniboss)],hold:true,scale:1.8,onDone:minibossDown});worldAudio.corrupt();cameraShake(.25);
+  case 'surgir-cinco':startPack({rig:'demonio2',profile:'demon2',hp:ACT2.enemy2Hp,spots:VOLCANO.hallSpots.map(volcanoLocal),hold:true,onDone:hallCleared});storyFlash('#300000',500);worldAudio.corrupt();return true;
+  case 'surgir-mini-chefe':startPack({rig:'demonio2',profile:'miniboss2',hp:ACT2.minibossHp,spots:[volcanoLocal(VOLCANO.miniboss)],hold:true,scale:1.8,onDone:minibossDown});worldAudio.corrupt();cameraShake(.25);
    if(pack&&pack.clones[0]){pack.clones[0].holder.scale.setScalar(1.8);const h=pack.clones[0].holder;storyAnchors.enemy={x:h.position.x,z:h.position.z,y:voidSpec.y,yaw:Math.atan2(P.x-h.position.x,P.z-h.position.z)};}return true;
   case 'portal-surge':syncVolcanoPortal();if(!volcanoPortal){volcanoPortal=buildDimensionPortal(THREE,'bishop2');if(volcanoPortal){const p=volcanoLocal(VOLCANO.portal);volcanoPortal.group.position.set(p.x,voidSpec.y,p.z);volcanoPortal.group.scale.setScalar(.42);scene.add(volcanoPortal.group);}}if(volcanoPortal)volcanoPortal.setActive(true);worldAudio.portalEnter();storyFlash('#400010',700);return true;
   case 'visao-inicio':{
@@ -6500,7 +6500,7 @@ function updateAct3(dt,now){updateCaveWalk(dt);
  if(guideRun)stepGuideRun(dt);
  if(questStep<ACT3N.road||questStep>ACT3N.boss)return;
  if(questStep===ACT3N.boss&&!rigLoads.bishop3)loadRig('bishop3').catch(()=>{});
- if((questStep===ACT3N.trap||questStep===ACT3N.cave)&&!rigLoads.enemy3)loadRig('enemy3').catch(()=>{});
+ if((questStep===ACT3N.trap||questStep===ACT3N.cave)&&!rigLoads.demonio3)loadRig('demonio3').catch(()=>{});
  const px=player.position.x,pz=player.position.z,near=(p,r)=>Math.hypot(p.x-px,p.z-pz)<r,mark=p=>{questMarker.visible=true;questMarker.position.set(p.x,terrainHeightAt(p.x,p.z)+.06,p.z);};
  storyAnchors.snowcity={x:SC.plaza.x,z:SC.plaza.z,yaw:0};
  if(act3Void==='estalagem'){const a=dimArenas.estalagem,dr=a&&a.refs&&a.refs.roomDoor;if(dr){const dp=act3Local('estalagem',INN.roomDoor),open=Math.hypot(px-dp.x,pz-dp.z)<2.6?1:0;dr.rotation.y+=(open*1.75-dr.rotation.y)*Math.min(1,dt*5);if(open&&!dr.userData.creak){dr.userData.creak=true;worldAudio.whoosh();}if(!open)dr.userData.creak=false;}}
@@ -6547,7 +6547,7 @@ function updateAct3(dt,now){updateCaveWalk(dt);
    return;
   }
   if(s===1){mark(SC.inn.door);return;}
-  if(s===2){if(!act3Raid&&!act1Busy()&&!pack){act3Raid=true;act1Lock=true;startPack({rig:'enemy3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:SC.raid,hold:true,onDone:raidCleared});playStory('ataque',raidScene(),{focus:'enemy',done:()=>{act1Lock=false;releasePack();}});}return;}
+  if(s===2){if(!act3Raid&&!act1Busy()&&!pack){act3Raid=true;act1Lock=true;startPack({rig:'demonio3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:SC.raid,hold:true,onDone:raidCleared});playStory('ataque',raidScene(),{focus:'enemy',done:()=>{act1Lock=false;releasePack();}});}return;}
   if(s===3){mark(SC.cave);return;}
   return;
  }
@@ -6641,18 +6641,18 @@ function startCellar(){
  // O herói acorda acorrentado no porão; o estalajadeiro e os 3 Enemy3 já estão lá (também ao continuar um jogo salvo).
  if(act3Void!=='estalagem')enterAct3Void('estalagem',INN.spawn.cellar);
  const c=act3Local('estalagem',INN.chains);player.position.set(c.x,voidSpec.y,c.z+.4);playerYaw=0;player.rotation.y=0;cameraYaw=Math.PI;checkpointX=c.x;checkpointZ=c.z+1;act1Advance(ACT3N.trap,0);setGameHour(23);act1Lock=true;
- startPack({rig:'enemy3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:INN.cellarFoes.map(p=>act3Local('estalagem',p)),hold:true,onDone:cellarCleared});
+ startPack({rig:'demonio3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:INN.cellarFoes.map(p=>act3Local('estalagem',p)),hold:true,onDone:cellarCleared});
  spawnKeeperCellar();playStory('porao',cellarScene(),{focus:'enemy',done:()=>{act1Lock=false;releasePack();}});
 }
 function spawnKeeperCellar(){npcBase().then(b=>{const p=act3Local('estalagem',INN.keeperCellar),v=makeTownsfolk(b,0x8a6a4a,'Alert');v.holder.position.set(p.x,voidSpec.y,p.z);v.holder.rotation.y=Math.atan2(INN.cellarFoes[2].x-INN.keeperCellar.x,INN.cellarFoes[2].z-INN.keeperCellar.z);act3Npcs.keeper=v;storyAnchors.keeper={x:p.x,z:p.z,y:voidSpec.y,yaw:v.holder.rotation.y};});}
 function cellarCleared(){
- const p=act3Local('estalagem',INN.cellarFoes[2]),c=makeFoeClone('enemy3',p,{role:'idle'});if(c){c.holder.position.y=voidSpec.y;c.holder.scale.y=.82;act3Clones.push(c);storyAnchors.enemy={x:p.x,z:p.z,y:voidSpec.y,yaw:Math.atan2(player.position.x-p.x,player.position.z-p.z)};}
+ const p=act3Local('estalagem',INN.cellarFoes[2]),c=makeFoeClone('demonio3',p,{role:'idle'});if(c){c.holder.position.y=voidSpec.y;c.holder.scale.y=.82;act3Clones.push(c);storyAnchors.enemy={x:p.x,z:p.z,y:voidSpec.y,yaw:Math.atan2(player.position.x-p.x,player.position.z-p.z)};}
  act1Lock=true;act3World.dying=c;playStory('porao-cai',cellarDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;act1Advance(ACT3N.trap,1);status.textContent='Suba a escada e saia da estalagem.';}});
 }
 function raidCleared(){act1Lock=true;playStory('guilhotina',guillotineScene(),{focus:'hero',done:()=>{act1Lock=false;act1Advance(ACT3N.trap,3);syncAct3World();
  const P=player.position;guide.position.set(P.x+1.6,terrainHeightAt(P.x+1.6,P.z),P.z+1);guideRun={path:SC.anjoPath.map(([x,z])=>({x,z})),i:0,speed:3.6,wait:true};status.textContent='Siga o Anjo.';}});}
 function distortedCleared(){
- const p=act3Local('distorcida',DISTORTED.miniboss),x=enemy.position.x||p.x,z=enemy.position.z||p.z,c=makeFoeClone('enemy3',{x,z},{role:'idle',scale:1.6});
+ const p=act3Local('distorcida',DISTORTED.miniboss),x=enemy.position.x||p.x,z=enemy.position.z||p.z,c=makeFoeClone('demonio3',{x,z},{role:'idle',scale:1.6});
  if(c){c.holder.position.y=voidSpec.y;c.holder.scale.set(1.6,1.6*.85,1.6);act3Clones.push(c);storyAnchors.enemy={x,z,y:voidSpec.y,yaw:Math.atan2(player.position.x-x,player.position.z-z)};}
  act1Lock=true;act3World.dying=c;playStory('distorcida-cai',distortedDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;act1Advance(ACT3N.cave,3);status.textContent="Atravesse o portal de ZAR'KHAEL.";}});
 }
@@ -6707,15 +6707,15 @@ function storyDo3(id,args){
   case 'cidade-em-chamas':syncAct3World();worldAudio.corrupt();return true;
   case 'surgir-quatro':storyFlash('#300000',400);worldAudio.corrupt();return true;
   // MOD 217 — captura encenada: os quatro cercam o herói, atacam juntos e só então ele apaga (antes era um corte seco).
-  case 'cercar-heroi':{const P0=player.position;act3World.captors=[];act3World.rescued=false;if(cineSkipping)return true;loadRig('enemy3').then(()=>{if(act3World.rescued)return;for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.4,c=makeFoeClone('enemy3',{x:P0.x+Math.sin(a)*5.5,z:P0.z+Math.cos(a)*5.5},{role:'walk',approach:1.5});if(c){hordeClones.push(c);act3World.captors.push(c);}}},()=>{});worldAudio.corrupt();return true;}
-  case 'capturar':{const cs=act3World.captors||[],src=rigSource('enemy3'),atk=src&&src.actions&&src.actions.attack;
+  case 'cercar-heroi':{const P0=player.position;act3World.captors=[];act3World.rescued=false;if(cineSkipping)return true;loadRig('demonio3').then(()=>{if(act3World.rescued)return;for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.4,c=makeFoeClone('demonio3',{x:P0.x+Math.sin(a)*5.5,z:P0.z+Math.cos(a)*5.5},{role:'walk',approach:1.5});if(c){hordeClones.push(c);act3World.captors.push(c);}}},()=>{});worldAudio.corrupt();return true;}
+  case 'capturar':{const cs=act3World.captors||[],src=rigSource('demonio3'),atk=src&&src.actions&&src.actions.attack;
    cs.forEach((c,i)=>setTimeout(()=>{if(!atk||!c.holder.parent)return;c.mixer.stopAllAction();const a=c.mixer.clipAction(atk.getClip());a.reset();a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.play();},i*180));
    setTimeout(()=>{worldAudio.hit();cameraShake(.4);if(actions.hit)playOnce('hit',.05);},520);setTimeout(()=>{worldAudio.hit();cameraShake(.3);},900);return true;}
   case 'golpe-por-tras':worldAudio.hit();cameraShake(.5);vibrate(120);setCineFade(1,.15,true);return true;
   case 'na-guilhotina':{const G=SC.guillotine,gx=G.x,gz=G.z+.2;player.position.set(gx,terrainHeightAt(gx,gz)+.9,gz-.5);playerYaw=Math.PI;player.rotation.y=playerYaw;
    if(actions.ajoelhar)playOnce('ajoelhar',0);else if(actions.kipUp){playOnce('kipUp',0);actions.kipUp.paused=true;actions.kipUp.time=.5;}
-   loadRig('enemy3').then(()=>{if(act3World.rescued)return;const c=makeFoeClone('enemy3',{x:gx+1.3,z:gz+.6},{role:'idle'});if(c){c.holder.position.y=terrainHeightAt(gx,gz)+.9;act3Clones.push(c);act3World.executioner=c;storyAnchors.enemy={x:gx+1.3,z:gz+.6,y:c.holder.position.y,yaw:-Math.PI/2};}},()=>{});
-   for(const [i,c] of (act3World.captors||[]).entries()){const a=-1+i*.7,x=gx+Math.sin(a)*3.4,z=gz-2.6+Math.cos(a)*1.2;c.approach=0;c.holder.position.set(x,terrainHeightAt(x,z),z);c.lookAt=player.position;const src=rigSource('enemy3'),idle=src&&src.actions&&src.actions.idle;if(idle){c.mixer.stopAllAction();c.mixer.clipAction(idle.getClip()).play();}}
+   loadRig('demonio3').then(()=>{if(act3World.rescued)return;const c=makeFoeClone('demonio3',{x:gx+1.3,z:gz+.6},{role:'idle'});if(c){c.holder.position.y=terrainHeightAt(gx,gz)+.9;act3Clones.push(c);act3World.executioner=c;storyAnchors.enemy={x:gx+1.3,z:gz+.6,y:c.holder.position.y,yaw:-Math.PI/2};}},()=>{});
+   for(const [i,c] of (act3World.captors||[]).entries()){const a=-1+i*.7,x=gx+Math.sin(a)*3.4,z=gz-2.6+Math.cos(a)*1.2;c.approach=0;c.holder.position.set(x,terrainHeightAt(x,z),z);c.lookAt=player.position;const src=rigSource('demonio3'),idle=src&&src.actions&&src.actions.idle;if(idle){c.mixer.stopAllAction();c.mixer.clipAction(idle.getClip()).play();}}
    storyAnchors.enemy={x:gx+1.3,z:gz+.6,y:terrainHeightAt(gx,gz)+.9,yaw:-Math.PI/2};return true;}
   case 'ato3-piscar':{let n=0;const blink=()=>{setCineFade(n%2?.0:1,.22,true);n++;if(n<4)setTimeout(blink,330);else setCineFade(0,.8,true);};blink();return true;}
   // MOD 217 — o Anjo aparece e ataca de verdade: raios de luz em cada demônio, o carrasco é arremessado e todos caem.
@@ -6729,11 +6729,11 @@ function storyDo3(id,args){
   case 'anjo-some':storyFx.push({t:0,tick(t){guide.scale.setScalar(Math.max(.01,1-t));if(t>1){guide.visible=false;guide.scale.setScalar(1);return false;}},finish(){guide.visible=false;guide.scale.setScalar(1);}});worldAudio.whoosh();return true;
   case 'ato3-surgir-guardiao':{distortControls(true);
    // O guardião vem com 2 Enemy3: primeiro os dois, depois ele (o motor luta um por vez; todos aparecem juntos).
-   const mb=act3Local('distorcida',DISTORTED.miniboss);loadRig('enemy3').then(()=>{const c=makeFoeClone('enemy3',mb,{role:'idle',scale:1.6});if(c){c.holder.position.y=voidSpec.y;act3Clones.push(c);act3World.miniboss=c;}},()=>{});
+   const mb=act3Local('distorcida',DISTORTED.miniboss);loadRig('demonio3').then(()=>{const c=makeFoeClone('demonio3',mb,{role:'idle',scale:1.6});if(c){c.holder.position.y=voidSpec.y;act3Clones.push(c);act3World.miniboss=c;}},()=>{});
    storyAnchors.enemy={...mb,y:voidSpec.y,yaw:0};
-   startPack({rig:'enemy3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:DISTORTED.foes.map(p=>act3Local('distorcida',p)),hold:true,onDone:()=>{
+   startPack({rig:'demonio3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:DISTORTED.foes.map(p=>act3Local('distorcida',p)),hold:true,onDone:()=>{
     const c=act3World.miniboss;if(c){disposeClone(c);const i=act3Clones.indexOf(c);if(i>=0)act3Clones.splice(i,1);act3World.miniboss=null;}
-    startPack({rig:'enemy3',profile:'miniboss3',hp:ACT3N.minibossHp,spots:[mb],scale:1.6,onDone:distortedCleared});}});
+    startPack({rig:'demonio3',profile:'miniboss3',hp:ACT3N.minibossHp,spots:[mb],scale:1.6,onDone:distortedCleared});}});
    worldAudio.corrupt();return true;}
   case 'queimar':{const c=act3World&&act3World.dying;worldAudio.magic('magic3');if(c){const fire=glowSprite(0xff5a10,.95,4);fire.position.copy(c.holder.position);fire.position.y+=2;scene.add(fire);
    c.holder.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.emissive=new THREE.Color(0xff3000);o.material.emissiveIntensity=1.5;}});
@@ -8960,8 +8960,8 @@ function updateRiteHud(){
 }
 bindInstantTap(riteButton,()=>action('sword-skill'));
 async function startSwordTraining(boss=false){
- if(!testAllSkills||!model||!mixer||(!quantumShowcaseRequested&&!riteReady()))return;const epoch=++trainingEpoch;swordTrainingRequestedStarted=true;if(!quantumShowcaseRequested)await loadRig(boss?'bishop2':'enemy2');if(epoch!==trainingEpoch)return;rites.cancel('training');swordTraining=true;moveVX=moveVZ=verticalVelocity=dashRemaining=0;grounded=true;riteAudit.length=0;enemyHitFlash=0;setEnemyHitFlash(false);menuGate=false;gamePaused=false;awakeningActive=namePromptOpen=dialogueOpen=false;cineActive=false;portalPull=null;
- if(cineDirector.active)cineDirector.skip();clearPack();if(quantumShowcaseRequested){if(enemy1Rig)useRig('enemy1');}else useRig(boss?'bishop2':'enemy2');questStep=2;act1Sub=0;enemy.visible=false;revealEncounter(boss?'vorgazhek':'demon2',{x:-5,z:13},10000,'Treino de espadas · GOLPE encadeia o combo; R ativa o rito.');player.position.set(-5,terrainHeightAt(-5,16),16);playerYaw=Math.PI;player.rotation.y=playerYaw;playerHP=playerMaxHP;playerMana=100;rites.cooldowns.prota=rites.cooldowns.aurora=0;ownedItems.add('aurora');cameraYaw=0;cameraPitch=.22;cameraDistance=6;debugCameraOverride=null;camera.position.set(-5,terrainHeightAt(-5,16)+2.5,22);camera.lookAt(-5,terrainHeightAt(-5,16)+1.1,16);
+ if(!testAllSkills||!model||!mixer||(!quantumShowcaseRequested&&!riteReady()))return;const epoch=++trainingEpoch;swordTrainingRequestedStarted=true;if(!quantumShowcaseRequested)await loadRig(boss?'bishop2':'demonio2');if(epoch!==trainingEpoch)return;rites.cancel('training');swordTraining=true;moveVX=moveVZ=verticalVelocity=dashRemaining=0;grounded=true;riteAudit.length=0;enemyHitFlash=0;setEnemyHitFlash(false);menuGate=false;gamePaused=false;awakeningActive=namePromptOpen=dialogueOpen=false;cineActive=false;portalPull=null;
+ if(cineDirector.active)cineDirector.skip();clearPack();if(quantumShowcaseRequested){if(enemy1Rig)useRig('enemy1');}else useRig(boss?'bishop2':'demonio2');questStep=2;act1Sub=0;enemy.visible=false;revealEncounter(boss?'vorgazhek':'demon2',{x:-5,z:13},10000,'Treino de espadas · GOLPE encadeia o combo; R ativa o rito.');player.position.set(-5,terrainHeightAt(-5,16),16);playerYaw=Math.PI;player.rotation.y=playerYaw;playerHP=playerMaxHP;playerMana=100;rites.cooldowns.prota=rites.cooldowns.aurora=0;ownedItems.add('aurora');cameraYaw=0;cameraPitch=.22;cameraDistance=6;debugCameraOverride=null;camera.position.set(-5,terrainHeightAt(-5,16)+2.5,22);camera.lookAt(-5,terrainHeightAt(-5,16)+1.1,16);
  for(const id of ['start-gate','name-panel','dialog-panel','loading']){const el=document.getElementById(id);if(el){el.hidden=true;el.classList.add('hidden');}}
  if(quantumShowcaseRequested){
    for(const id of ['quantum','skill_x_rupture','skill_twin_portals','skill_judgment_dragon'])ownedItems.add(id);
@@ -8983,7 +8983,7 @@ function installCombatLab(){
  for(const [id,style]of Object.entries(WEAPON_STYLES))button(style.label,()=>equipSword(id));
  button('Alvo imóvel',()=>{squadLab=null;startSwordTraining();});
  button('Enemy1 · garras',()=>{loadEnemyModel();startEnemy1Lab('warden');});
- button('Enemy2 · foice',async()=>{await loadRig('enemy2');startEnemy1Lab('e2boss');});
+ button('Demônio 2 · foice',async()=>{await loadRig('demonio2');startEnemy1Lab('e2boss');});
  button('Próximo golpe do chefe',()=>{const s=squadSq(),a=squadFocus,t=s?.targets[0];if(s&&a&&t){a.act=null;a.alert=0;s.startMelee(a,t);status.textContent=a.act.move?.label||'Golpe';}});
  button('Recuperar',()=>{playerHP=playerMaxHP;playerMana=100;playerRespawnAt=0;playerInvulnerableUntil=performance.now()+350;updatePlayerHud();});
  const help=document.createElement('p');help.textContent='5 golpes por espada · correr + GOLPE · DASH + GOLPE · PULO + GOLPE · descida + GOLPE. Chefes: área no chão anuncia o ataque; recupere HP entre testes.';help.style.margin='6px 0 0';panel.appendChild(help);document.body.appendChild(panel);
@@ -9030,6 +9030,7 @@ if(new URLSearchParams(location.search).has('debug3d'))window.SevenSinsDebug3D={
   const rc=new THREE.Raycaster(),hit=(o,d)=>{rc.set(o,d);rc.far=8;const h=rc.intersectObject(road.cartModel,true)[0];return h?+h.distance.toFixed(2):null;},W=(x,y,z)=>road.cart.localToWorld(new THREE.Vector3(x,y,z)),dir=(x,y,z)=>new THREE.Vector3(x,y,z).transformDirection(road.cart.matrixWorld);
   out.walls={};for(const z of [-1.45,-.5,.42]){const o=W(0,2,z);out.walls[z]={up:hit(o,dir(0,1,0)),down:hit(o,dir(0,-1,0)),left:hit(o,dir(-1,0,0)),right:hit(o,dir(1,0,0)),back:hit(o,dir(0,0,-1)),front:hit(o,dir(0,0,1))};}
   const cb=new THREE.Box3().setFromObject(road.cartModel);out.cartBox=[L(cb.min),L(cb.max)];return out;},
+ squadActors(){/* QA Demonio2/3: estado cru dos atores da esquadra (posição, golpe nativo, giro, vida) */const s=squadSq();return s?s.actors.map(a=>({id:a.id,kind:a.kind,alive:a.alive,x:+a.x.toFixed(2),y:+(a.y||0).toFixed(2),z:+a.z.toFixed(2),yaw:+a.yaw.toFixed(2),hp:a.hp,act:a.act?a.act.type:'-',nm:a.act&&a.act.nm?a.act.nm.id:null,t:a.act?+a.act.t.toFixed(2):0,combo:a.combo?a.combo.id||a.combo.list.join('>'):null,tactic:a.act&&a.act.tactic||null})):null;},
  squadInfo(){const s=squadSq();return s?{n:s.actors.length,alive:s.actors.filter(a=>a.alive).length,kinds:[...new Set(s.actors.map(a=>a.kind))],acts:s.actors.map(a=>a.act?a.act.type:'-'),spells:s.spells.length,on:squadOn}:null;},
  cartArrive(){ensureRoadProps();road.approach=false;road.arrived=true;placeRoadCart(RIDE.start,true);return this.roadState();},
  caveTo(lx,lz,yaw=Math.PI){if(!ascKey)return null;const O=ASC_ZONES[ascKey],z=ascZones[ascKey];return this.placeAt(O.x+lx,z.floor(lx,lz),O.z+lz,yaw);},
@@ -9045,7 +9046,7 @@ if(new URLSearchParams(location.search).has('debug3d'))window.SevenSinsDebug3D={
  render(){renderer.render(scene,camera);return true;},
  bossTraces(id){const a=id?squadSq()?.actor(id):squadFocus,b=a&&squadRT.body(a.id);if(!b)return null;const moves=a.kind==='vhazrael'?VZ_MOVES:BOSS_MOVES[a.kind];return (moves||[]).map(m=>{const trace=b.acts[m.id]?.getClip().combatTrace;return{id:m.id,frames:trace?.frames.length,ranges:[1,1.5,2,2.5,3].map(z=>{let n=0;for(let t=0;t<m.duration;t+=1/120)if(m.hits.some(h=>Math.abs(t-h)<.1)&&bossTraceContact(trace,t,t+1/120,{x:0,y:bossLift(m,t),z:0,yaw:0},{x:0,y:0,z,radius:.42,height:1.8}))n++;return n;})};});},
  combatReport(){return{ready:player.userData.ready,training:swordTraining,bake:model?.userData.combatBake,clips:window.SwordRiteAnimationReport,draw:renderer.info.render,geometry:renderer.info.memory.geometries,programs:renderer.info.programs?.length,feet:model?model.userData.footBones?.map(b=>b.getWorldPosition(new THREE.Vector3()).y-player.position.y):[],boss:squadFocus?.act?.move?.id};},
- async combatBoss(kind){if(kind==='e2boss')await loadRig('enemy2');else loadEnemyModel();startEnemy1Lab(kind);return this.squadState();},
+ async combatBoss(kind){if(kind==='e2boss')await loadRig('demonio2');else loadEnemyModel();startEnemy1Lab(kind);return this.squadState();},
  bossPower(id){const s=squadSq(),a=squadFocus,t=s?.targets[0];if(a?.T[id]&&t){a.act=null;s.startCast(a,t,id);return true;}return false;},
  bossAttack(id){playerHP=playerMaxHP;playerInvulnerableUntil=0;squadKnock=null;const s=squadSq(),a=squadFocus,t=s?.targets[0];if(!a||!t)return null;a.act=null;a.alert=1e9;a.decideT=1e9;s.startMelee(a,t,id);return a.act.move?.id;},
  motionLane(){for(let x=-20;x<=70;x+=3)for(let z=20;z>=-50;z-=4){const y=terrainHeightAt(x,z);let ok=true;for(let d=0;d<=38;d+=.4)if(playerBlockedAt(x,z-d)||Math.abs(terrainHeightAt(x,z-d)-y)>.1){ok=false;break;}if(ok)return{x,z,y};}return null;},
@@ -9060,7 +9061,7 @@ if(new URLSearchParams(location.search).has('debug3d'))window.SevenSinsDebug3D={
  act(kind,x,z){if(x!==undefined){joyX=x;joyY=z;}action(kind);if(x!==undefined)joyX=joyY=0;return this.riteState();},
  pickAt(px,py){const rc=new THREE.Raycaster(),v=new THREE.Vector2(px/innerWidth*2-1,-(py/innerHeight)*2+1);rc.setFromCamera(v,camera);return rc.intersectObjects(scene.children,true).slice(0,6).map(h=>{let o=h.object,n=[];while(o&&n.length<4){n.push(o.name||o.type);o=o.parent;}return n.join('<')+' @'+h.distance.toFixed(1);});},
  vfxHide(which){const r={prota:protaVFX.root,rites:scene.getObjectByName('SwordRites231')}[which];if(r)r.visible=false;renderer.render(scene,camera);return !!r;},
- async ashDemo(rig='enemy2',boss=false){/* Mod 327 (QA): um clone real do rig morre na frente do herói e vira cinza pelo caminho do jogo */await loadRig(rig);const P=player.position,c=makeFoeClone(rig,{x:P.x+Math.sin(playerYaw)*3,z:P.z+Math.cos(playerYaw)*3});if(!c)return null;c.boss=boss;hordeClones.push(c);foeFinalBlow(c,false);return{n:fallenFoes.length};},ashState(){return{jobs:ashFx.count,fallen:fallenFoes.map(f=>({t:+f.t.toFixed(2),ash:!!f.ash,done:!!f.ashDone,vis:f.c.holder.visible})),heroAsh:{...heroAsh},hp:playerHP,heroVisible:!!(model&&model.visible)};},killHeroQA(){checkpointX=player.position.x;checkpointZ=player.position.z;playerHP=0;playerRespawnAt=performance.now()+1250;if(actions.death)playOnce('death',.08);return true;},auroraProbe(){const gl=renderer.getContext();return renderer.info.programs.map(p=>({name:p.name,aur:/aurGround/.test(gl.getShaderSource(p.fragmentShader)||''),n:p.usedTimes})).filter(x=>x.aur||/Standard/.test(x.name));},auroraMatProbe(){const out=[];scene.traverse(o=>{if(o.isMesh&&/jornada-bloco|terrain-mod186/.test(o.name)&&out.length<3){const pr=renderer.properties.get(o.material);const u=pr&&pr.uniforms;out.push({name:o.name,has:!!(u&&u.uAurK),k:u&&u.uAurK?u.uAurK.value:null,same:u&&u.uAurK===auroraUniforms(THREE).uAurK,key:o.material.customProgramCacheKey().slice(-40),prog:!!(pr&&pr.currentProgram)});}});return out;},auroraOff(v=true){auroraQAOff=!!v;return v;},auroraLight(){const u=auroraUniforms(THREE);return{k:+u.uAurK.value.toFixed(3),c:u.uAurC.value.toArray().map(v=>+v.toFixed(2)),sky:+skyAtmo.aurora.toFixed(3)};},audioBank(){/* missão áudio (QA) */return worldAudio.bankStats?worldAudio.bankStats():null;},faunaState(){/* Mod 327 (QA) */return fauna?{...JSON.parse(JSON.stringify(fauna.stats)),list:fauna.list()}:null;},async faunaSpawn(kind,x,z,yaw=0){if(!fauna)return false;await fauna.load(kind);return fauna.debugSpawnAt(kind,x,z,yaw);},faunaBiome(x,z){return faunaBiome(x,z);},act2Label(){/* Mod 327 (QA) */return act2StoryLabel();},leaveVolcanoQA(){/* Mod 327 (QA): sai do interior pelo caminho real */if(inVolcano)leaveVolcano();return{...this.walkState(),inVolcano,yaw:+playerYaw.toFixed(2)};},freeze(on=true){/* Mod 327 (QA): congela o laço real (dt 0) para capturar quadro a quadro só com combatStep */debugDtScale=on?0:1;return debugDtScale;},realtime(){debugDtScale=1;return true;},
+ async ashDemo(rig='demonio2',boss=false){/* Mod 327 (QA): um clone real do rig morre na frente do herói e vira cinza pelo caminho do jogo */await loadRig(rig);const P=player.position,c=makeFoeClone(rig,{x:P.x+Math.sin(playerYaw)*3,z:P.z+Math.cos(playerYaw)*3});if(!c)return null;c.boss=boss;hordeClones.push(c);foeFinalBlow(c,false);return{n:fallenFoes.length};},ashState(){return{jobs:ashFx.count,fallen:fallenFoes.map(f=>({t:+f.t.toFixed(2),ash:!!f.ash,done:!!f.ashDone,vis:f.c.holder.visible})),heroAsh:{...heroAsh},hp:playerHP,heroVisible:!!(model&&model.visible)};},killHeroQA(){checkpointX=player.position.x;checkpointZ=player.position.z;playerHP=0;playerRespawnAt=performance.now()+1250;if(actions.death)playOnce('death',.08);return true;},auroraProbe(){const gl=renderer.getContext();return renderer.info.programs.map(p=>({name:p.name,aur:/aurGround/.test(gl.getShaderSource(p.fragmentShader)||''),n:p.usedTimes})).filter(x=>x.aur||/Standard/.test(x.name));},auroraMatProbe(){const out=[];scene.traverse(o=>{if(o.isMesh&&/jornada-bloco|terrain-mod186/.test(o.name)&&out.length<3){const pr=renderer.properties.get(o.material);const u=pr&&pr.uniforms;out.push({name:o.name,has:!!(u&&u.uAurK),k:u&&u.uAurK?u.uAurK.value:null,same:u&&u.uAurK===auroraUniforms(THREE).uAurK,key:o.material.customProgramCacheKey().slice(-40),prog:!!(pr&&pr.currentProgram)});}});return out;},auroraOff(v=true){auroraQAOff=!!v;return v;},auroraLight(){const u=auroraUniforms(THREE);return{k:+u.uAurK.value.toFixed(3),c:u.uAurC.value.toArray().map(v=>+v.toFixed(2)),sky:+skyAtmo.aurora.toFixed(3)};},audioBank(){/* missão áudio (QA) */return worldAudio.bankStats?worldAudio.bankStats():null;},faunaState(){/* Mod 327 (QA) */return fauna?{...JSON.parse(JSON.stringify(fauna.stats)),list:fauna.list()}:null;},async faunaSpawn(kind,x,z,yaw=0){if(!fauna)return false;await fauna.load(kind);return fauna.debugSpawnAt(kind,x,z,yaw);},faunaBiome(x,z){return faunaBiome(x,z);},act2Label(){/* Mod 327 (QA) */return act2StoryLabel();},leaveVolcanoQA(){/* Mod 327 (QA): sai do interior pelo caminho real */if(inVolcano)leaveVolcano();return{...this.walkState(),inVolcano,yaw:+playerYaw.toFixed(2)};},freeze(on=true){/* Mod 327 (QA): congela o laço real (dt 0) para capturar quadro a quadro só com combatStep */debugDtScale=on?0:1;return debugDtScale;},realtime(){debugDtScale=1;return true;},
  combatQA(on=true,hp=0){debugCombat=!!on;if(hp>0){enemyHP=enemyMaxHP=hp;}return debugCombat;},
  protaReport(){const a=rites.active;return{move:a?{id:a.def?.id||a.clip,name:a.def?.name||null,t:+a.t.toFixed(3),phase:a.phase,hit:!!a.hit,by:a.hitBy||null,lock:a.lockId??null,closest:a.closest!=null&&isFinite(a.closest)?+a.closest.toFixed(2):null}:null,energies:rites.energies.map(e=>({kind:e.kind,r:+(e.radius||0).toFixed(2),travel:+(e.travel||0).toFixed(2),age:+e.age.toFixed(2)})),grip:+swordGrip.k.toFixed(2),hidden:prota302.hidden,vfx:protaVFX.stats(),hp:enemyHP,visible:!!model?.visible};},
  projectBoss(){/* missão combate (QA): ponto do alvo na tela, para tocar nele */const c=protaCandidates().find(x=>x.alive);if(!c)return null;const r=renderer.domElement.getBoundingClientRect();_tapV.set(c.x,c.y+(c.height||1.7)*.1,c.z).project(camera);return[r.left+(_tapV.x+1)/2*r.width,r.top+(1-_tapV.y)/2*r.height];},

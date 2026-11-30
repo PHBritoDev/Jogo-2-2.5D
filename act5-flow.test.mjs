@@ -9,7 +9,7 @@ const text = () => all().filter(s => s.type === 'say').map(s => s.text).join(' \
 
 test('oito rounds na ordem do roteiro; o último com as quatro elites e a aliada', () => {
   assert.equal(ROUNDS.length, 8);
-  assert.deepEqual(ROUNDS.slice(0, 7).map(r => r.foes[0].rig), ['enemy1', 'enemy2', 'enemy3', 'enemy1', 'enemy2', 'enemy3', 'enemy4']);
+  assert.deepEqual(ROUNDS.slice(0, 7).map(r => r.foes[0].rig), ['enemy1', 'demonio2', 'demonio3', 'enemy1', 'demonio2', 'demonio3', 'enemy4']);
   assert.equal(ROUNDS[7].foes.length, 4); assert.ok(ROUNDS[7].ally);
   for (let n = 1; n <= 8; n++) { assert.equal(roundForSub(subForRound(n)).n, n); assert.match(act5Presentation(subForRound(n)).title, new RegExp('ROUND ' + n)); }
   assert.ok(act5Presentation(0) && act5Presentation(1));

@@ -24,7 +24,7 @@ test('coleta e recompensa de chefe acontecem uma vez', () => {
 });
 
 test('coliseu escala inimigos e respeita o teto diário', () => {
-  assert.equal(COLISEUM.enemyFor(0), 'enemy3'); assert.equal(COLISEUM.enemyFor(9), 'enemy4');
+  assert.equal(COLISEUM.enemyFor(0), 'demonio3'); assert.equal(COLISEUM.enemyFor(9), 'enemy4');
   assert.ok(COLISEUM.hpFor(9) > COLISEUM.hpFor(0));
   assert.equal(coliseumPayout(9, COLISEUM.dailyCap), 0);
   assert.ok(coliseumPayout(0, 0) > 0);

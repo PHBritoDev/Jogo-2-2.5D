@@ -139,7 +139,7 @@ export function achievementState(a, stats = {}, claimed = new Set()) {
 export const BESTIARY = [
   { id: 'captor', act: 1, name: 'Seguidor da Ganância', cls: 'Servo · Enemy1', img: 'Enemy1-ui.webp', discoveryReward: 3,
     lore: 'Vendeu a voz para cobrar a de outros. Ataca com garras e recua quando ferido.' },
-  { id: 'demon2', act: 1, name: 'Demônio da Ganância', cls: 'Servo · Enemy2', img: 'Enemy2-ui.webp', discoveryReward: 4,
+  { id: 'demon2', act: 1, name: 'Demônio da Ganância', cls: 'Servo · Demônio 2', img: 'Demonio2-ui.webp', discoveryReward: 4,
     lore: 'Anda em bando pelas trilhas e cobra em sangue o que os vivos não pagam em ouro.' },
   { id: 'warden', act: 1, name: 'Guardião do Portal', cls: 'Mini-chefe · Enemy1', img: 'Enemy1-ui.webp', discoveryReward: 6,
     lore: 'Guarda a dimensão de VHAZRAEL no fundo do esgoto. Mais pesado, golpe largo e mais resistente. Implora quando perde.' },
@@ -147,7 +147,7 @@ export const BESTIARY = [
     lore: 'O Ceifador dos Condenados. Cobrava cada dívida com uma alma e fez da floresta um livro-caixa de vidas.' },
   { id: 'vorgazhek', act: 2, name: 'VORGAZHEK', cls: 'Segundo Bispo', img: 'Bispo2-ui.webp', discoveryReward: 14,
     lore: 'O Arauto das Almas Endividadas. Escrevia o nome dos devedores em três livros e cobrava dos vivos o que os mortos não pagaram.' },
-  { id: 'zealot', act: 3, name: 'Zelote do Altar', cls: 'Servo · Enemy3', img: 'Enemy3-ui.webp', discoveryReward: 5,
+  { id: 'zealot', act: 3, name: 'Zelote do Altar', cls: 'Servo · Demônio 3', img: 'Demonio3-ui.webp', discoveryReward: 5,
     lore: 'Ajoelhou-se tanto que esqueceu como se levanta. Golpeia em trio e lança cinzas de incenso.' },
   { id: 'zarkhael', act: 3, name: "ZAR'KHAEL", cls: 'Terceiro Bispo', img: 'Bispo3-ui.webp', discoveryReward: 16,
     lore: 'O Carrasco do Juízo Eterno. Contava joelhos e cobrava ingresso para rezar.' },

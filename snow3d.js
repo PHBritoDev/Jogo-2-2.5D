@@ -30,7 +30,7 @@ export const SNOW_CITY = {
   pines: [[120, -14], [118, -30], [116, -62], [124, -72], [160, -74], [172, -66], [192, -24], [190, -8], [164, -8], [134, -10], [196, -54]],
   // Moradores de casaco (passeiam de dia; à noite entram em casa).
   folk: [{ x: 139, z: -30 }, { x: 152, z: -50 }, { x: 160, z: -40 }, { x: 136, z: -48 }, { x: 168, z: -24 }],
-  // Ataque à cidade (depois do porão): 4 Enemy3 de uma vez.
+  // Ataque à cidade (depois do porão): 4 Demonio3 de uma vez.
   raid: [{ x: 147, z: -36 }, { x: 151, z: -36 }, { x: 145, z: -40 }, { x: 153, z: -41 }],
   // Caminho do Anjo da guilhotina até a caverna.
   anjoPath: [[148, -43], [156, -44], [163, -52], [170, -58], [179, -63], [183, -66.8]],
