@@ -27,7 +27,8 @@ export function clawMask(T, mesh) {
     const tip = ci >= 0 ? head(ci) : h.clone().add(new T.Vector3(Math.sign(h.x) || 1, 0, 0).multiplyScalar(.2)); return { h, dir: tip.clone().sub(h).normalize() }; });
   const v = new T.Vector3();
   for (let k = 0; k < P.count; k++) {
-    let w = 0, side = -1; for (let j = 0; j < 4; j++) { const bi = SI.getComponent(k, j), bw = SW.getComponent(k, j); const s = hands.indexOf(bi); if (s >= 0 && bw > w) { w = bw; side = s; } }
+    let w = 0, side = -1; const IX = [SI.getX(k), SI.getY(k), SI.getZ(k), SI.getW(k)], WX = [SW.getX(k), SW.getY(k), SW.getZ(k), SW.getW(k)]; // three r160: sem getComponent
+    for (let j = 0; j < 4; j++) { const bi = IX[j], bw = WX[j]; const s = hands.indexOf(bi); if (s >= 0 && bw > w) { w = bw; side = s; } }
     if (side < 0 || w < .85) continue;
     v.fromBufferAttribute(P, k); const A = axes[side], along = v.clone().sub(A.h).dot(A.dir);
     out[k] = Math.max(0, Math.min(1, (along - .1) / .16)) ** 1.6; // além da palma: base das garras 0 → ponta 1

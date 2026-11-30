@@ -81,3 +81,14 @@ test('runtime: Demonio3.glb no rig, sem respiração, clipes de garra mapeados; 
   assert.ok(!fs.existsSync(new URL('Enemy3.glb', R)), 'asset antigo removido');
   for (const role of new Set(Object.values(DEMON3_MOVES).map(x => x.role))) assert.match(m, new RegExp(role + ":'"), 'papel ' + role);
 });
+
+test('máscara das garras roda no Three.js 0.160 do jogo (sem APIs mais novas)', async () => {
+  const T = await import(new URL('tools/glb/node_modules/three/build/three.module.js', R)).catch(() => null);
+  const src = fs.readFileSync(new URL('demonio3-vfx3d.js', R), 'utf8'); assert.doesNotMatch(src, /getComponent\(/, 'BufferAttribute.getComponent não existe na r160');
+  if (!T) return; const { clawMask } = await import(new URL('demonio3-vfx3d.js', R));
+  const g = new T.BufferGeometry(), P = new Float32Array([0, 0, 0, .5, 0, 0, .1, 0, 0]); g.setAttribute('position', new T.BufferAttribute(P, 3));
+  g.setAttribute('skinIndex', new T.Uint16BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0], 4)); g.setAttribute('skinWeight', new T.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
+  const root = new T.Bone(), lh = new T.Bone(), rh = new T.Bone(), tip = new T.Bone(); root.name = 'Hips'; lh.name = 'LeftHand'; rh.name = 'RightHand'; lh.position.set(.1, 0, 0); tip.position.set(.2, 0, 0); lh.add(tip); root.add(lh, rh); rh.position.set(-.1, 0, 0);
+  const mesh = new T.SkinnedMesh(g, new T.MeshStandardMaterial()); mesh.add(root); mesh.bind(new T.Skeleton([root, lh, rh, tip])); mesh.updateMatrixWorld(true);
+  assert.equal(clawMask(T, mesh).ok, true); const m = g.attributes.aClaw.array; assert.ok(m[1] > .9 && m[0] === 0 && m[2] === 0, Array.from(m).join(','));
+});
