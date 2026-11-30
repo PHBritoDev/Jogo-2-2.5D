@@ -80,7 +80,7 @@ export function createVillagerBrain(profile, seed = 1, { roadYaw = 0, waypoints 
       case 'stock': return { ...base, clip: 'inspect', once: true, turn: B.side * .75 }; // vira para a caixa ao lado e confere o estoque
       case 'cue': return { ...base, clip: B.cueClip, once: true, look };
       case 'rest': return { ...base, lean: .55, look: { yaw: 0, pitch: .18 } }; // apoia-se no balcão, olha para baixo
-      case 'watchRoad': return { ...base, clip: 'alert', look: { yaw: roadYaw, pitch: -.04 } };
+      case 'watchRoad': return { ...base, clip: 'idle', look: look || { yaw: roadYaw, pitch: -.04 } }; // Mod 380: sem a pose de luta (Alert); nota o herói que chega
       case 'lookAround': return { ...base, look: { yaw: Math.sin(B.t * 1.4) * .6, pitch: 0 } };
       case 'greet': return { ...base, clip: 'wave', once: true, look };
       case 'attend': case 'resume': return { ...base, look, nod: P.nodEvery ? (B.t % P.nodEvery < .55 ? Math.sin(B.t % P.nodEvery / .55 * Math.PI) : 0) : 0 };
@@ -137,7 +137,10 @@ export function createVillagerDriver(THREE, npc, brain, { walkSpeed = .67, waypo
     }
     // virar o corpo: conferir o estoque ao lado (turn) ou ficar de frente para quem conversa; volta à posição de trabalho
     if (!it.move && npc.holder) { const h = npc.holder; if (baseYaw === null) baseYaw = h.rotation.y;
-      const want = sense.talking ? h.rotation.y + THREE.MathUtils.clamp(sense.heroAngle || 0, -1.2, 1.2) : baseYaw + (it.turn || 0);
+      /* Mod 380: quando o herói chega perto e o NPC está olhando para ele, o CORPO acompanha parte do giro (o pescoço sozinho
+         parava no limite e o morador "olhava para o nada" com o herói de lado). Limitado a ±1,1 rad do posto de trabalho. */
+      const off = it.look && !it.turn && (sense.heroDist ?? 1e9) < 7 ? THREE.MathUtils.clamp(Math.atan2(Math.sin(h.rotation.y + (sense.heroAngle || 0) - baseYaw), Math.cos(h.rotation.y + (sense.heroAngle || 0) - baseYaw)) * .6, -1.1, 1.1) : 0;
+      const want = sense.talking ? h.rotation.y + THREE.MathUtils.clamp(sense.heroAngle || 0, -1.2, 1.2) : baseYaw + (it.turn || 0) + off;
       let dy = want - h.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); h.rotation.y += dy * Math.min(1, dt * 2.2); }
     else if (it.move) baseYaw = null;
     // olhar e postura por cima do clipe (suavizados)

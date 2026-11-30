@@ -21,7 +21,7 @@ import { vxAim } from './veraxion-squad3d.js';
 import { RITE } from './greed-eye-rite3d.js?v=mod377'; // MOD 377: durações do Rito do Olho (transição II → III)
 
 export const GREED_BOSS_BUILD = '342-ganancia-tres-fases';
-export const GK_FILE1 = './NewGanancia1.glb?v=mod342', GK_FILE2 = './NewGanancia2.glb?v=mod342', GK_WINGS = './GananciaAsas2.glb?v=mod342';
+export const GK_FILE1 = './NewGanancia1.glb?v=mod379-modelos', GK_FILE2 = './NewGanancia2.glb?v=mod379-modelos', GK_WINGS = './GananciaAsas2.glb?v=mod342';
 const COMMON_ROLES = { walk: 'Walking', run: 'Running', dash: 'Unarmed_Vault', attack: 'Double_Combo_Attack', attack2: 'Left_Slash', block: 'GK_guard', hit: 'GK_hit', cast: 'GK_cast', death: 'Dead', arise: 'Arise',
   gk_double: 'Double_Combo_Attack', gk_left: 'Left_Slash', gk_triple: 'Triple_Combo_Attack', gk_wc: 'Weapon_Combo', gk_wc1: 'Weapon_Combo_1' };
 export const GK_ROLES_A = Object.freeze({ ...COMMON_ROLES, idle: 'GK_idle', gk_pitch: 'baseball_pitching' });
@@ -339,7 +339,10 @@ function flyAnim(sq, a, role) { if (a.anim.role !== role) a.anim = { role, once:
 function stepFlight(sq, a, dt, t) {
   const act = a.act, F = GK.fly, g = a.gk; act.st += dt; const tgt = t && t.alive !== false ? t : null;
   const air = h => { a.airY = Math.max(0, h); a.airV = 0; a.y = sq.ground(a.x, a.z) + a.airY; };
-  const glide = (tx, tz, sp) => { const dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz); if (d < .05) return d; const st = Math.min(d, sp * dt), nx = a.x + dx / d * st, nz = a.z + dz / d * st; if (!sq.blocked(nx, nz)) { a.x = nx; a.z = nz; } a.yaw = wrap(a.yaw + clamp(wrap(Math.atan2(dx, dz) - a.yaw), -6 * dt, 6 * dt)); return d; };
+  /* Mod 380: voo com INÉRCIA (acelera, desacelera ao chegar, faz curva aberta) em vez de deslizar em velocidade constante com giros secos */
+  const glide = (tx, tz, sp) => { const dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz), v = a.gkV || (a.gkV = { x: 0, z: 0 }); const want = d < .05 ? 0 : sp * Math.min(1, d / 2.5), k = 1 - Math.exp(-dt * 2.6);
+    v.x += ((d < .05 ? 0 : dx / d * want) - v.x) * k; v.z += ((d < .05 ? 0 : dz / d * want) - v.z) * k; const nx = a.x + v.x * dt, nz = a.z + v.z * dt;
+    if (!sq.blocked(nx, nz)) { a.x = nx; a.z = nz; } else { v.x *= -.2; v.z *= -.2; } if (d >= .05) a.yaw = wrap(a.yaw + clamp(wrap(Math.atan2(dx, dz) - a.yaw), -6 * dt, 6 * dt)); return d; };
   g.wing = { mode: 'flap', k: 1 };
   if (act.stage === 'takeoff') { air(act.alt * ease(act.st / .7)); if (act.st >= .7 && act.plan === 'hang' && act.spot && !act.home) { act.stage = 'cruise'; act.st = act.cruise; flyAnim(sq, a, 'gk_fly'); return; } /* pendurar: sobe direto rumo à superfície */ if (act.st >= .7) { act.stage = 'cruise'; act.st = 0; flyAnim(sq, a, 'gk_fly'); sq.event('gkFly', { actor: a, phase: 'cruise' }); } return; }
   if (act.stage === 'cruise') { air(act.alt + Math.sin(sq.time * 2.2) * .25); act.face = false;
@@ -387,7 +390,7 @@ function stepFlight(sq, a, dt, t) {
     if (!act.hitDone && u >= .86 && tgt) { act.hitDone = true; const d = Math.hypot(tgt.x - a.x, tgt.z - a.z) - (tgt.radius || .4);
       if (d < 2.1 && Math.abs((tgt.y || 0) - a.y) < 1.6) { if (evades(tgt)) sq.event('evaded', { spell: { type: 'gkDive' }, target: tgt.id }); else { const r = sq.damageTarget(tgt.id, 18, { kind: 'melee', actor: a.id, x: a.x, z: a.z, knock: 1.1, combo: 1, gkSrc: 'dive' + act.dives }); sq.event('meleeHit', { actor: a, target: tgt.id, result: r, n: 1, move: 'mergulho' }); } } sq.event('gkFly', { actor: a, phase: 'impact' }); }
     if (u >= 1) { act.dives++; if (act.dives < 2 && sq.rand() < .32) { act.stage = 'takeoff'; act.st = .25; act.cruise = .5; flyAnim(sq, a, 'gk_jump'); } else { act.stage = 'land'; act.st = 0; flyAnim(sq, a, 'gk_land'); } } return; }
-  if (act.stage === 'land') { a.airY = Math.max(0, a.airY - 9 * dt); air(a.airY); g.wing = { mode: 'brake', k: 1 - clamp(act.st / .8, 0, 1) }; if (a.airY <= 0 && act.st > .55) { a.gkFlip = 0; g.wing = { mode: 'fold', k: 0 }; act.t = act.dur; sq.event('gkFly', { actor: a, phase: 'landed' }); } }
+  if (act.stage === 'land') { a.gkV = null; a.airY = Math.max(0, a.airY - Math.max(1.6, Math.min(9, a.airY * 4.5)) * dt); /* Mod 380: flare — rápido no alto, freia perto do chão */ air(a.airY); g.wing = { mode: 'brake', k: 1 - clamp(act.st / .8, 0, 1) }; if (a.airY <= 0 && act.st > .55) { a.gkFlip = 0; g.wing = { mode: 'fold', k: 0 }; act.t = act.dur; sq.event('gkFly', { actor: a, phase: 'landed' }); } }
 }
 
 /* ---------------- transições de fase ---------------- */

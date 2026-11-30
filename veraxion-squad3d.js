@@ -20,7 +20,7 @@ import { BOSS_MOVES } from './boss-choreography3d.js';
 import { vgAim } from './vorgazhek3d.js';
 
 export const VERAXION_SQUAD_BUILD = '333-duas-espadas';
-export const VX_FILE = './NewBispo4.glb?v=mod333';
+export const VX_FILE = './NewBispo4.glb?v=mod379-modelos';
 export const VX_ROLES = Object.freeze({
   idle: 'VX_idle', walk: 'Walking', run: 'Running', dash: 'Jump_Over_Obstacle_2', attack: 'Double_Combo_Attack', attack2: 'Left_Slash',
   block: 'VX_guard', hit: 'VX_hit', cast: 'VX_guard', death: 'Dead', back: 'Walk_Backward_with_Sword',

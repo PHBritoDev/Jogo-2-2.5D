@@ -1,0 +1,4 @@
+fase: {"kind":"greedB","phase":2,"act":null,"airY":0,"boss":[0,-2],"hero":[0,-2000,10]}
+voo-dive: true
+sois (pendurar): true
+ruptura: true

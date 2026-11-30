@@ -67,6 +67,10 @@ export function createGreedRuntime(T, scene, ctx = {}) {
         const fwd = new T.Vector3(0, 0, 1), up = new T.Vector3(0, 1, 0);
         G.wings = [R, L].map((bn, i) => bn && { bn, q0: bn.quaternion.clone(), ax: bindAxis(bn, fwd), up: bindAxis(bn, up), s: i ? -1 : 1, s0: bn.scale.clone() }).filter(Boolean);
         G.wingTips = ['Bone_048', 'Bone_090', 'Bone_051', 'Bone_083'].map(n => bones[n]).filter(Boolean);
+        /* Mod 380: penas/segmentos seguem a batida com ATRASO (chicote), como asas reais — só ossos sem trilhas de clipe (gkSynthB as remove) */
+        G.wingChain = [['Bone_050', 1, 1], ['Bone_049', 2, 1], ['Bone_048', 3, 1], ['Bone_092', 1, 1], ['Bone_091', 2, 1], ['Bone_090', 3, 1],
+          ['Bone_053', 1, -1], ['Bone_052', 2, -1], ['Bone_051', 3, -1], ['Bone_080', 1, -1], ['Bone_079', 2, -1], ['Bone_082', 1, -1], ['Bone_081', 2, -1], ['Bone_085', 1, -1], ['Bone_084', 2, -1], ['Bone_083', 3, -1]]
+          .map(([n, d, s]) => bones[n] && { bn: bones[n], q0: bones[n].quaternion.clone(), ax: bindAxis(bones[n], fwd), d, s }).filter(Boolean);
         G.horns = GK_BONES.horns.map(n => bones[n]).filter(Boolean).map(bn => ({ bn, s0: bn.scale.clone() }));
         loadWings(); }
       aura(b.mats, phase2 ? 0x8a1020 : 0x6a0a14);
@@ -92,8 +96,10 @@ export function createGreedRuntime(T, scene, ctx = {}) {
       if (G.wings) { const wm = g?.wing || { mode: 'fold', k: 0 }, mode = wm.mode, f = mode === 'flap' ? 2.3 : mode === 'hover' ? 3.1 : mode === 'brake' ? 1.6 : .7, amp = mode === 'flap' ? .62 : mode === 'hover' ? .48 : mode === 'brake' ? .3 : mode === 'dive' ? .05 : phase >= 3 ? .11 : .06;
         G.flapPh += dt * f * Math.PI * 2; G.flap += ((mode === 'dive' ? -.55 : mode === 'brake' ? .55 : mode === 'fold' ? (phase >= 3 ? .1 : .2) : .1) - G.flap) * Math.min(1, dt * 4); /* 22/11 (Etapa 8): no chão a fase III mantém as asas ABERTAS (respiração lenta), a II entreaberta */
         G.open = (G.open || 0) + (((phase >= 3 && mode === 'fold') ? 1 : 0) - (G.open || 0)) * Math.min(1, dt * 3); /* fase III no chão: asas ABERTAS para os lados (giro no eixo frontal, sem varrer para a frente) */
-        const beat = Math.sin(G.flapPh) * amp, spread = G.flap + (phase >= 3 ? .06 : 0), big = 1 + .25 * G.p3;
+        const beat = Math.sin(G.flapPh + .45 * Math.sin(G.flapPh)) * amp, spread = G.flap + (phase >= 3 ? .06 : 0), big = 1 + .25 * G.p3;
         for (const w of G.wings) { w.bn.quaternion.copy(w.q0).multiply(_q.setFromAxisAngle(w.ax, w.s * (beat + spread * .6 + G.open * .55))).multiply(_q2.setFromAxisAngle(w.up, -w.s * (spread * .5 + Math.cos(G.flapPh) * amp * .25))); w.bn.scale.copy(w.s0).multiplyScalar(big); }
+        if (G.wingChain) { const KD = [0, .3, .24, .2], fold = mode === 'fold' || mode === 'dive'; for (const c of G.wingChain) { const lag = G.flapPh - c.d * .6, k = KD[c.d] * (fold ? .25 : 1);
+          c.bn.quaternion.copy(c.q0).multiply(_q.setFromAxisAngle(c.ax, c.s * (Math.sin(lag + .45 * Math.sin(lag)) * amp * k + (mode === 'brake' ? .12 * c.d : 0)))); } }
         if (a.alive && (mode === 'flap' || mode === 'hover') && Math.random() < dt * (low ? .6 : 1.4) && G.wingTips?.length) { const tb = G.wingTips[(Math.random() * G.wingTips.length) | 0]; tb.getWorldPosition(_v); vfx.feather(_v, phase); } }
       // fase III: chifres ×2 e par inferior de asas nas costas
       if (phase >= 3 && G.p3 < 1) G.p3 = Math.min(1, G.p3 + dt / 1.2);
@@ -110,10 +116,17 @@ export function createGreedRuntime(T, scene, ctx = {}) {
       // pouso invertido: o clipe Upside_Down_Rope_Hang_1 já pendura o corpo de cabeça para baixo; os PÉS ficam presos ao teto real
       if (b.modelY0 === undefined) b.modelY0 = b.model.position.y; const flip = ease(a.gkFlip || 0); let off = 0;
       if (flip > 0 && a.gkCeil !== undefined && G.bones.LeftFoot) { G.bones.LeftFoot.getWorldPosition(_v); G.bones.RightFoot?.getWorldPosition(_v2); const feet = Math.max(_v.y, _v2.y || -1e9); G.hangOff = (G.hangOff || 0) + (a.gkCeil - .05 - feet) * Math.min(1, dt * 8); off = G.hangOff * flip; } else G.hangOff = 0;
+      { const hx = a.x - (G.px ?? a.x), hz = a.z - (G.pz ?? a.z), sp = dt > 0 ? Math.hypot(hx, hz) / dt : 0, yr = dt > 0 ? Math.atan2(Math.sin(a.yaw - (G.pyaw ?? a.yaw)), Math.cos(a.yaw - (G.pyaw ?? a.yaw))) / dt : 0; G.px = a.x; G.pz = a.z; G.pyaw = a.yaw;
+        const wm = g?.wing?.mode, flying = a.alive && (a.airY || 0) > .35 && flip < .05 && !a.gkDive && (wm === 'flap' || wm === 'hover' || wm === 'brake'), k = Math.min(1, dt * 5);
+        G.fSp = (G.fSp || 0) + (sp - (G.fSp || 0)) * k; G.fYr = (G.fYr || 0) + (yr - (G.fYr || 0)) * k;
+        G.pitch = (G.pitch || 0) + ((flying ? Math.min(.34, G.fSp * .045) - (wm === 'brake' ? .22 : 0) : 0) - (G.pitch || 0)) * k;
+        G.roll = (G.roll || 0) + ((flying ? Math.max(-.42, Math.min(.42, -G.fYr * .14)) : 0) - (G.roll || 0)) * k;
+        off += flying && G.wings ? Math.sin(G.flapPh + 1.3) * .06 * (wm === 'hover' ? 1.4 : 1) : 0; }
       b.model.position.y = b.modelY0 + off;
       // MOD 377 — Mergulho Balístico de Ruptura: o corpo alinha CABEÇA À FRENTE na trajetória (sem torto) e volta ereto no pouso
       { const dv = a.gkDive, want = dv ? Math.PI / 2 + Math.atan2(-dv.dy, Math.hypot(dv.dx, dv.dz) || 1e-3) * .85 : 0; G.tilt = (G.tilt || 0) + (want - (G.tilt || 0)) * Math.min(1, dt * (dv ? 16 : 6));
-        if (Math.abs(G.tilt) > 1e-3 || G.tiltOn) { G.tiltOn = Math.abs(G.tilt) > 1e-3; b.model.rotation.x = G.tilt; } }
+        if (Math.abs(G.tilt) > 1e-3 || G.tiltOn) { G.tiltOn = Math.abs(G.tilt) > 1e-3; b.model.rotation.x = G.tilt; }
+        b.model.rotation.x += G.pitch || 0; b.model.rotation.z = G.roll || 0; }
       // MOD 377: nas batidas do olho/coroa o quadro é o rito (como na referência) — o corpo caído fica oculto e volta no pilar
       const hide = !!riteObj && riteObj.hideBody && riteActor === a.id; if (hide !== !!G.riteHid) { G.riteHid = hide; b.model.visible = !hide; }
     },
