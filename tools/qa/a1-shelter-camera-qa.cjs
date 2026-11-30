@@ -245,7 +245,6 @@ async function main() {
     const screenVisible = sample => sample?.cameraView?.onScreen === true && !sample.cameraView.blocked &&
       sample.playerScreen?.center?.onScreen === true && sample.playerScreen?.head?.onScreen === true;
     const visibleSamples = bw.samples.filter(screenVisible);
-    const minScreenSpan = Math.min(0, ...bw.samples.map(sample => sample.minScreenSpan || 0));
     report.screenVisibility = { visibleSamples: visibleSamples.length, totalSamples: bw.samples.length,
       minScreenSpan: bw.minScreenSpan, initialOnScreen: screenVisible(b), initialBlocked: b.cameraView?.blocked || null };
     assert.ok(screenVisible(b), 'a pose inicial não manteve tronco e cabeça do protagonista visíveis na tela');
