@@ -374,3 +374,35 @@ Foram relidos `MARCO-0`, as transcrições/revisões M1–M7, M8, M13 e M14, al�
 - QA do novo SHA `7a094a2928509c2bf681ffe87e26eec8a6a4cd8b`: [run #46320920780](https://github.com/PHBritoDev/Jogo-2-2.5D/actions/runs/46320920780), ainda em execução neste checkpoint. Não há nova evidência visual; o artifact anterior não aprova o patch novo.
 - A branch A5 ainda está 75 commits à frente / 62 atrás da main Mod 378. O único caminho da A5 que divergiu na main desde a base é `mundo-3d-prototype.js`; esse arquivo também está em trabalho concorrente de A1 (#714) e Codex (#665). Não o editei nem sincronizei a branch nesta rodada. `act1-flow.js` também está reservado por #665 e não recebeu novo patch.
 - Próximo passo: concluir o teste unitário; depois inspecionar a nova captura do two-shot e só então coordenar a reconciliação do arquivo compartilhado. O QA antigo não é transferido para o novo SHA.
+
+
+## 19. Revalidação de gameplay e continuidade — Mod 382 (30/11/2026)
+
+### Estado real e integração
+
+- **Main:** HEAD `ac0bcb3508868f8f1ee033f03b8f2e9da340f7ec`; `build-info.js` confirma **Mod 382**.
+- **A5:** PR [#691](https://github.com/PHBritoDev/Jogo-2-2.5D/pull/691), branch `agentes/a5/canon-proposal-mod361-20261125`, HEAD `72176627ec33f565d84d0e8c94afa9474d90bf1e`, ainda Draft. Compare `main...branch`: **79 commits à frente / 85 atrás**, 14 caminhos no diff. O GitHub marcar `mergeable=true` não elimina a divergência nem substitui reconciliação.
+- A main mudou `mundo-3d-prototype.js` desde a base da A5. Esse arquivo está em trabalho concorrente de A1 [#714](https://github.com/PHBritoDev/Jogo-2-2.5D/pull/714) e Codex [#665](https://github.com/PHBritoDev/Jogo-2-2.5D/pull/665). **Não sincronizei nem editei esse arquivo**, nem toquei nos hunks desses agentes.
+- O PDF original continua sendo a fonte primária; a hierarquia corrigida em `docs/eldoria/implementacao-pesquisa.md` existe apenas na branch A5 até eventual integração. Na main, a nota ainda chama o roteiro v1 de fonte de verdade, contradizendo o PDF e M2; a correção documental da A5 permanece pendente de revisão.
+
+### QA exato do HEAD A5
+
+- [Run #46321047658](https://github.com/PHBritoDev/Jogo-2-2.5D/actions/runs/46321047658) terminou **SUCCESS** no SHA `72176627ec33f565d84d0e8c94afa9474d90bf1e`; artifact [#15335505928](https://github.com/PHBritoDev/Jogo-2-2.5D/actions/runs/46321047658/artifacts/15335505928) baixado e inspecionado: 16 PNGs, relatório `passed=true` e WebM de 111.695.675 bytes.
+- **Cena principal de Téo:** 9 avanços de diálogo; pagamento de 5 moedas (8→3); save V6 restaurado após reload com `questStep=2`, `act1Sub=0`, noite ativa e objetivo “Investigue o choro de crianças na floresta”. O estado foi conferido antes de o harness rearmar o fixture.
+- **Waystones:** Vila, Mata e Caverna ficaram 3/3 `ready` e persistiram após reload. Quatro caminhadas por toque no joystick de produção, sem teleporte: 5,69 m; 48,59 m; retorno 40,13 m; caverna 191,23 m. As quatro terminaram grounded na superfície de degrau, sem erro de página, console ou HTTP.
+- O bloco `finalMainQuest` do relatório retorna ao fixture inicial (passo 1, 8 moedas) porque o harness o rearmou **depois** de validar o save pós-Téo, para isolar o teste dos abrigos. Isso não é perda de progresso: `vendorDialogueReload` registra o save pós-cena (passo 2, 3 moedas).
+
+### Fatos narrativos e pendências
+
+1. **Téo / M2:** o runtime da main mantém Téo · Provisões, `ACT1.bribe=5`, a fala de recusa inicial e a transição para a floresta. O QA exato confirma a cobrança e o handoff. Esse trecho corresponde à transcrição M2; não precisa de nova fala nem de novo nome.
+2. **Givers:** `sidequests3d.js` ainda define `ERVAS`, `FRUTAS` e `ARTESANATO`, enquanto as categorias de vendedores ativos são `ALIMENTOS`, `PROVISÕES` e `FRUTAS`. A comparação exata deixa somente `FRUTAS` coincidente. Flores de Vigília e Pedras que Lembram continuam sem giver ativo; não associar Mara/Nara a Bento/Téo sem decisão do autor.
+3. **Pingente de Lia:** os referentes “meu filho”, “pingente da mãe dele” e “ela gravou” continuam ambíguos. Não inferir parentesco nem reescrever a fala sem decisão.
+4. **Two-shot de Téo:** `00-vendor-dialogue-teo.png` mostra os dois atores no quadro, mas pequenos, com a barraca dominando a composição. O report marca 4/4 pontos visíveis para cada ator, mas isso não mede escala projetada suficiente. A busca nova escolheu `side=-1`, `alongOffset=-4.8`, câmera a 3,5 m e distância 3D de 7,83 m. O enquadramento permanece **visível, porém visualmente largo**; não alterei câmera nem controlador nesta revalidação.
+5. **Cânone:** a issue [#671](https://github.com/PHBritoDev/Jogo-2-2.5D/issues/671) permanece aberta e sem aprovação do candidato 0.2. Os quatro documentos de proposta continuam **NÃO CANÔNICOS**. Não acrescentei fatos, personagens, falas, givers, flags ou destinos.
+6. **Fonte original:** reli Marco 0 e as transcrições M1–M7, M8, M13 e M14, além do runtime citado. A extração binária do PDF de 21 páginas continua indisponível nesta sessão; não alego nova leitura literal do PDF, e as transcrições resumidas não o substituem.
+
+### Próxima ação segura
+
+- Aguardar decisão do criador sobre o candidato 0.2 antes de promover qualquer conteúdo a cânone ou alterar diálogos/givers/flags.
+- Antes de integrar #691, reconciliar o hunk A5 de `mundo-3d-prototype.js` com o trabalho atual de A1 #714 e Codex #665; não usar o rótulo `mergeable` como aprovação.
+- Manter a PR Draft. O QA acima valida o SHA `72176627ec33f565d84d0e8c94afa9474d90bf1e` em Chromium/SwiftShader; não certifica Android físico nem FPS móvel.
