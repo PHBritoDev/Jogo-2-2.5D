@@ -18,7 +18,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const report = {
   status: 'incomplete',
   scenario: 'A/B do braço da câmera no abrigo da Mata',
-  method: 'pose inicial idêntico por API debug; depois caminhada real com teclado W+D em main e PR, sem teleporte durante o trecho móvel',
+  method: 'pose idêntico + caminhada W+D; visibilidade real validada por camView() e projeção do jogador por actorScreen() em main e PR',
   platform: 'Chromium SwiftShader · 852×393 · viewport móvel simulado · não certifica Android físico',
   baseSha: process.env.A1_BASE_SHA || 'unknown',
   candidateSha: process.env.A1_CANDIDATE_SHA || process.env.GITHUB_SHA || 'unknown',
@@ -114,12 +114,16 @@ async function capture(label, url, browser) {
       };
       const arm = Math.hypot(camera[0] - focus.x, camera[1] - focus.y, camera[2] - focus.z);
       const diagnostics = typeof api.shelterCameraState === 'function' ? api.shelterCameraState() : null;
+      const playerScreen = api.actorScreen().player;
+      const cameraView = api.camView();
       return {
         player: { x: state.x, y: state.y, z: state.z },
         camera: { yaw: rite.camera.yaw, pitch: rite.camera.pitch, requestedDistance: rite.camera.distance, position: camera },
         focus,
         actualArm: diagnostics?.actualDistance ?? arm,
         diagnostics,
+        playerScreen,
+        cameraView,
         calls: state.calls,
         triangles: state.triangles,
         objective: state.objective
@@ -150,12 +154,16 @@ async function capture(label, url, browser) {
           const api = window.SevenSinsDebug3D;
           const state = api.state(), rite = api.riteState();
           const diagnostics = typeof api.shelterCameraState === 'function' ? api.shelterCameraState() : null;
+          const playerScreen = api.actorScreen().player;
+          const cameraView = api.camView();
           return {
             x: state.x, z: state.z, yaw: rite.camera.yaw,
             active: !!diagnostics?.active,
             chosenVisible: diagnostics?.chosenVisible ?? null,
             shoulder: diagnostics?.shoulderYawOffset ?? null,
-            arm: diagnostics?.actualDistance ?? null
+            arm: diagnostics?.actualDistance ?? null,
+            playerScreen,
+            cameraView
           };
         }));
       }
@@ -175,6 +183,7 @@ async function capture(label, url, browser) {
       const previous = walkSamples[i];
       return sample.arm != null && previous.arm != null ? Math.abs(sample.arm - previous.arm) : null;
     }).filter(value => value != null);
+    const screenSpans = walkSamples.map(sample => Math.abs(sample.playerScreen?.head?.y - sample.playerScreen?.center?.y)).filter(Number.isFinite);
     const walkResult = {
       start: walkStart, end: walkEnd,
       dx: walkEnd.x - walkStart.x, dz: walkEnd.z - walkStart.z,
@@ -183,6 +192,7 @@ async function capture(label, url, browser) {
         Math.sin(sample.yaw - walkStart.yaw), Math.cos(sample.yaw - walkStart.yaw)
       )))),
       maxArmStep: Math.max(0, ...armSteps),
+      minScreenSpan: screenSpans.length ? Math.min(...screenSpans) : 0,
       samples: walkSamples
     };
     if (label === 'baseline-main') report.baselineWalk = walkResult;
@@ -232,6 +242,16 @@ async function main() {
     assert.equal(b.diagnostics.chosenVisible, true, 'o protagonista continua encoberto por pilar/vegetação');
     assert.equal(b.diagnostics.visibilityFailed, false, 'nenhum corredor manteve a linha de visão do protagonista');
     const aw = report.baselineWalk, bw = report.candidateWalk;
+    const screenVisible = sample => sample?.cameraView?.onScreen === true && !sample.cameraView.blocked &&
+      sample.playerScreen?.center?.onScreen === true && sample.playerScreen?.head?.onScreen === true;
+    const visibleSamples = bw.samples.filter(screenVisible);
+    const minScreenSpan = Math.min(0, ...bw.samples.map(sample => sample.minScreenSpan || 0));
+    report.screenVisibility = { visibleSamples: visibleSamples.length, totalSamples: bw.samples.length,
+      minScreenSpan: bw.minScreenSpan, initialOnScreen: screenVisible(b), initialBlocked: b.cameraView?.blocked || null };
+    assert.ok(screenVisible(b), 'a pose inicial não manteve tronco e cabeça do protagonista visíveis na tela');
+    assert.ok(visibleSamples.length >= Math.ceil(bw.samples.length * 0.85),
+      'a visibilidade real caiu durante a caminhada: ' + visibleSamples.length + '/' + bw.samples.length);
+    assert.ok(bw.minScreenSpan >= 0.12, 'o protagonista ficou pequeno demais na tela: ' + bw.minScreenSpan.toFixed(3) + ' NDC');
     assert.ok(aw?.distance > 0.8 && bw?.distance > 0.8,
       'a caminhada real não moveu o protagonista: baseline=' + aw?.distance + ' m, PR=' + bw?.distance + ' m');
     const angleDelta = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));

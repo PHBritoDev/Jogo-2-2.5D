@@ -212,4 +212,8 @@ test('A/B inclui caminhada real e prova que o ombro não altera movimento nem ca
   assert.ok(qa.includes('maxYawDivergence < 0.20'));
   assert.ok(!qa.includes('bw.maxYawDrift < 0.06'));
   assert.ok(qa.includes('bw.maxArmStep < 1.6'));
+  assert.ok(qa.includes('api.camView()'));
+  assert.ok(qa.includes('api.actorScreen().player'));
+  assert.ok(qa.includes('visibleSamples.length >= Math.ceil(bw.samples.length * 0.85)'));
+  assert.ok(qa.includes('bw.minScreenSpan >= 0.12'));
 });
