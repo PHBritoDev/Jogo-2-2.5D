@@ -96,6 +96,42 @@ test('rejeita desvio que melhora a folga mas ainda deixa o braço curto', () => 
   assert.ok(result.chosen.clearance < result.requiredClearance);
 });
 
+test('mantém um ombro quando o braço direto está livre, mas a linha de visão do herói continua bloqueada', () => {
+  const visibleAt = (_camera, candidate) => Math.abs(candidate.angle) > 0.1;
+  const result = chooseShelterCameraShoulder({ target, offset, blockedAt: () => null, visibleAt });
+  assert.equal(result.angle, 0.24);
+  assert.equal(result.triggered, true);
+  assert.equal(result.chosen.visible, true);
+});
+
+test('preserva o ombro anterior seguro mesmo quando o lado oposto tem mais folga', () => {
+  const horizontal = Math.hypot(offset.x, offset.z);
+  const baseX = offset.x / horizontal, baseZ = offset.z / horizontal;
+  const blockedAt = (x, _y, z) => {
+    const dx = x - target.x, dz = z - target.z, radius = Math.hypot(dx, dz);
+    if (radius < 0.01) return null;
+    const nx = dx / radius, nz = dz / radius;
+    const angle = Math.atan2(baseZ * nx - baseX * nz, baseX * nx + baseZ * nz);
+    const t = radius / horizontal;
+    if (Math.abs(angle) < 0.08 && t > 0.34 && t < 0.42) return { name: 'abrigo-pilar' };
+    if (Math.abs(angle + 0.24) < 0.08 && t > 0.68 && t < 0.78) return { name: 'tree' };
+    return null;
+  };
+  const result = chooseShelterCameraShoulder({
+    target, offset, blockedAt, visibleAt: () => true, previous: -0.24
+  });
+  assert.equal(result.angle, -0.24);
+  assert.ok(result.chosen.clearance >= SHELTER_CAMERA_PREFERRED_DISTANCE);
+});
+
+test('libera o ombro quando a câmera direta recupera a linha de visão', () => {
+  const result = chooseShelterCameraShoulder({
+    target, offset, blockedAt: () => null, visibleAt: () => true, previous: -0.24
+  });
+  assert.equal(result.angle, 0);
+  assert.equal(result.triggered, false);
+});
+
 test('não altera a câmera quando o braço direto está livre', () => {
   const result = chooseShelterCameraShoulder({ target, offset, blockedAt: () => null });
   assert.equal(result.angle, 0);
@@ -213,6 +249,11 @@ test('A/B inclui caminhada real e prova que o ombro não altera movimento nem ca
   assert.ok(!qa.includes('bw.maxYawDrift < 0.06'));
   assert.ok(qa.includes('bw.maxArmStep < 1.6'));
   assert.ok(qa.includes('api.camView()'));
+  assert.ok(qa.includes('api.camView(true)'));
+  assert.ok(qa.includes('api.camView(false)'));
+  assert.ok(qa.includes('requestAnimationFrame(() => requestAnimationFrame(resolve))'));
+  assert.ok(qa.includes("document.getElementById('loading')"));
+  assert.ok(qa.includes('cameraViewLow') && qa.includes('cameraViewHigh'));
   assert.ok(qa.includes('api.actorScreen().player'));
   assert.ok(qa.includes('visibleSamples.length >= Math.ceil(bw.samples.length * 0.85)'));
   assert.ok(qa.includes('bw.minScreenSpan >= 0.12'));
