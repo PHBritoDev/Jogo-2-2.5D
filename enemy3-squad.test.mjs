@@ -16,17 +16,18 @@ const run = (sq, secs, dt = 1 / 60, each) => { const n = Math.round(secs / dt); 
 const idle = a => { a.alert = 1e9; a.decideT = 1e9; return a; };
 const cast = (sq, a, t, id) => { a.cds[id] = 0; sq.startCast(a, t, id); return () => sq.spells.find(s => s.type === id); };
 
-test('Enemy3 e mini-chefe3 são espécies próprias com as três magias; mini-chefe maior, fúria a 40%', () => {
-  assert.deepEqual(E3.common.kit, ['nadir', 'barrage', 'singularity']);
-  for (const k of E3.common.kit) assert.ok(SKILLS[k], k);
+test('Demonio3 (substitui o Enemy3) luta só com garras; o mini-chefe3 mantém as três magias; mini-chefe maior, fúria a 40%', () => {
+  assert.deepEqual(E3.common.kit, []); assert.ok(E3.common.native && E3.common.seqCombo, 'garras nativas em cadeia');
+  assert.deepEqual(E3.boss.kit, ['nadir', 'barrage', 'singularity']); for (const k of E3.boss.kit) assert.ok(SKILLS[k], k);
+  assert.ok(!E3.boss.native, 'o mini-chefe da katana não herda as garras');
   assert.ok(E3.boss.boss && E3.boss.phase2 === .4 && E3.boss.hp > E3.common.hp * 2.4);
   assert.ok(E3.boss.barrage.n > E3.common.barrage.n && E3.boss.singularity.R > E3.common.singularity.R && E3.boss.nadir.rate > E3.common.nadir.rate);
   const { sq, log } = world(); sq.setTargets([hero()]);
   sq.spawn([{ x: 9, z: 0, kind: 'e3' }, { x: -9, z: 2, kind: 'e3' }, { x: 0, z: 11, kind: 'e3' }, { x: 2, z: -10, kind: 'e3' }]);
   run(sq, 26);
   const casts = log.filter(e => e.type === 'cast').map(e => e.skill);
-  for (const k of E3.common.kit) assert.ok(casts.includes(k), 'usou ' + k + ': ' + casts.join(','));
-  assert.ok(!casts.some(c => ['claws', 'spiral', 'judgment', 'vortex', 'trinity', 'collapse'].includes(c)));
+  assert.deepEqual(casts, [], 'Demonio3 não conjura: ' + casts.join(','));
+  assert.ok(log.some(e => e.type === 'meleeHit' || e.type === 'meleeMiss'), 'atacou com as garras');
 });
 
 test('Singularidade: forma na mão, sobe acima da cabeça, voa de verdade e detona no contato com o alvo; dano único', () => {
@@ -168,7 +169,7 @@ test('Fúria abaixo de 40% (transição com armadura, magias canalizadas cancela
   cast(sq, b, h, 'barrage'); run(sq, 1.2); sq.damageActor(b, b.maxHp * .61, { x: 0, z: 0 }); assert.ok(b.phase2 && b.cdMul < 1); assert.equal(b.act.type, 'phase2');
   run(sq, .1); assert.equal(log.find(e => e.type === 'barrageEnd').why, 'interrupt');
   const w = world(); const t = hero({ z: 2 }); w.sq.setTargets([t]); const [c] = w.sq.spawn([{ x: 0, z: 0, kind: 'e3' }]).map(idle); w.sq.startMelee(c, t);
-  assert.equal(c.anim.role, 'attack'); assert.ok(c.anim.speed > 1.5, 'clipe longo acelerado'); assert.equal(c.act.move, undefined, 'comum não usa os combos do mini-chefe');
+  assert.ok(c.act.nm && c.act.nm.role === c.anim.role, 'Demonio3: golpe nativo de garra'); assert.ok(c.anim.speed > 1.2, 'clipe acelerado ao ritmo do combate'); assert.equal(c.act.move, undefined, 'comum não usa os combos do mini-chefe');
 });
 
 test('Determinismo e limpeza: mesmo resultado a 30/60/144 FPS e nenhum estado preso após vários ciclos', () => {

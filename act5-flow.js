@@ -10,16 +10,16 @@ export const ACT5N = { step: 25, journey: 0, arrival: 1, firstRound: 2, next: 27
 /** Os oito rounds do roteiro (auras de "evoluídos": cor por tipo; rig = modelo do inimigo). */
 export const ROUNDS = [
   { n: 1, foes: [{ rig: 'enemy1', name: 'SEGUIDOR EVOLUÍDO', profile: 'evo1', hp: 200, scale: 1 }], aura: 0xff3a30 },
-  { n: 2, foes: [{ rig: 'enemy2', name: 'DEMÔNIO EVOLUÍDO', profile: 'evo2', hp: 220, scale: 1 }], aura: 0xff8a20 },
-  { n: 3, foes: [{ rig: 'enemy3', name: 'CARRASCO EVOLUÍDO', profile: 'evo3', hp: 240, scale: 1 }], aura: 0x3a8aff },
+  { n: 2, foes: [{ rig: 'demonio2', name: 'DEMÔNIO EVOLUÍDO', profile: 'evo2', hp: 220, scale: 1 }], aura: 0xff8a20 },
+  { n: 3, foes: [{ rig: 'demonio3', name: 'CARRASCO EVOLUÍDO', profile: 'evo3', hp: 240, scale: 1 }], aura: 0x3a8aff },
   { n: 4, foes: [{ rig: 'enemy1', name: 'ELITE DOS SEGUIDORES', profile: 'elite1', hp: 420, scale: 1.6 }], aura: 0xd0102a },
-  { n: 5, foes: [{ rig: 'enemy2', name: 'ELITE DOS DEMÔNIOS', profile: 'elite2', hp: 460, scale: 1.6 }], aura: 0xffc23a },
-  { n: 6, foes: [{ rig: 'enemy3', name: 'ELITE DOS CARRASCOS', profile: 'elite3', hp: 500, scale: 1.6 }], aura: 0xa040ff },
+  { n: 5, foes: [{ rig: 'demonio2', name: 'ELITE DOS DEMÔNIOS', profile: 'elite2', hp: 460, scale: 1.6 }], aura: 0xffc23a },
+  { n: 6, foes: [{ rig: 'demonio3', name: 'ELITE DOS CARRASCOS', profile: 'elite3', hp: 500, scale: 1.6 }], aura: 0xa040ff },
   { n: 7, foes: [{ rig: 'enemy4', name: 'ELITE DOS GUARDIÕES', profile: 'elite4', hp: 560, scale: 1.6 }], aura: 0x7ae8ff },
   { n: 8, ally: true, aura: 0xff2a6a, foes: [
     { rig: 'enemy1', name: 'ELITE DOS SEGUIDORES', profile: 'elite1', hp: 380, scale: 1.6, aura: 0xd0102a },
-    { rig: 'enemy2', name: 'ELITE DOS DEMÔNIOS', profile: 'elite2', hp: 380, scale: 1.6, aura: 0xffc23a },
-    { rig: 'enemy3', name: 'ELITE DOS CARRASCOS', profile: 'elite3', hp: 380, scale: 1.6, aura: 0xa040ff },
+    { rig: 'demonio2', name: 'ELITE DOS DEMÔNIOS', profile: 'elite2', hp: 380, scale: 1.6, aura: 0xffc23a },
+    { rig: 'demonio3', name: 'ELITE DOS CARRASCOS', profile: 'elite3', hp: 380, scale: 1.6, aura: 0xa040ff },
     { rig: 'enemy4', name: 'ELITE DOS GUARDIÕES', profile: 'elite4', hp: 380, scale: 1.6, aura: 0x7ae8ff }] }
 ];
 export function roundForSub(sub) { const i = sub - ACT5N.firstRound; return i >= 0 && i < ROUNDS.length ? ROUNDS[i] : null; }

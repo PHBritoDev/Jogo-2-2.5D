@@ -100,8 +100,8 @@ void main(){ vec2 uv=vec2(vUv.x*frequency*7.-time*2.6, vUv.y*4.+vUv.x*3.+seed);
   const shardGeo = new T.OctahedronGeometry(1, 0); shardGeo.scale(.45, 1.4, .45);
   const shards = new T.InstancedMesh(shardGeo, new T.MeshStandardMaterial({ color: 0x14070f, roughness: .35, metalness: .3, emissive: 0x5a0428, emissiveIntensity: .9, flatShading: true }), 260);
   shards.frustumCulled = false; shards.count = 0; root.add(shards); let sn = 0;
-  const glow = softParticles(T, 700), smoke = softParticles(T, 240, { additive: false }), rib = ribbons(T, 700, { flow: 16 }), decals = groundDecals(T, 16);
-  root.add(glow.mesh, smoke.mesh, rib.mesh, decals.mesh);
+  const glow = softParticles(T, 700), rib = ribbons(T, 760, { flow: 16 }), decals = groundDecals(T, 16); // Demonio2: sem pool de fumaça (substituída por espirais de sucção e brasas)
+  root.add(glow.mesh, rib.mesh, decals.mesh);
   const M = new T.Matrix4(), Q = new T.Quaternion(), S = new T.Vector3(), P = new T.Vector3(), E = new T.Euler(), nrm = [0, 1, 0], bolt = Array.from({ length: 30 }, () => [0, 0, 0, 0, 0, 0, 0]);
   let time = 0, low = false; const cam = new T.Vector3();
   /** Volumes grandes esmaecem quando a câmera está dentro/perto deles: não cobrem a tela inteira (1ª pessoa, celular). */
@@ -169,7 +169,11 @@ void main(){ vec2 uv=vec2(vUv.x*frequency*7.-time*2.6, vUv.y*4.+vUv.x*3.+seed);
       groundNormal(ground, h.x, h.z, nrm); decals.add(h.x, gy, h.z, 1.4 * big * h.h, .9, .1, .4, .7 * fadeK, 2, 0, h.i, nrm);
       for (let i = 0; i < (low ? 4 : 8); i++) { const a = i / 8 * 6.283 + h.i, rr = (.6 + hash(i + h.i) * .5) * big; shard(h.x + Math.cos(a) * rr, gy + .15 * h.h, h.z + Math.sin(a) * rr, (.12 + hash(i * 3) * .1) * h.h * big, Math.cos(a) * .7, a, Math.sin(a) * .7); }
       for (let i = 0; i < (low ? 5 : 12); i++) { const u = (time * .45 + i / 12 + h.i * .3) % 1, a = ph * 1.6 + i * 2.4, c = center(u), rr = (.25 + top * Math.pow(u, 1.5)) * 1.15; shard(c[0] + Math.cos(a) * rr, c[1], c[2] + Math.sin(a) * rr, .07 * big * (1 - u * .5) * fadeK, a, u * 6, i); }
-      for (let i = 0; i < (low ? 3 : 6); i++) smoke.add(h.x + (hash(i + h.i) - .5) * 2, gy + .3 + hash(i * 2) * .6, h.z + (hash(i * 5 + h.i) - .5) * 2, 1.6 * big, 1.2 * big, .07, .01, .06, .22 * fadeK * h.h, 1, i + time, i);
+      // Demonio2 (auditoria da fumaça): a base não é mais mancha escura sem forma — o AR SENDO SUGADO vira braços de espiral
+      // rasantes (fitas finas escuras com borda magenta) que entram no pé do funil: origem, direção e foco legíveis.
+      for (let i = 0; i < (low ? 3 : 5); i++) { const a0 = i / 5 * 6.283 + ph * 1.4, seg = 5; let px = 0, pz = 0, py = 0;
+        for (let k = 0; k <= seg; k++) { const u = k / seg, rr = (2.1 - 1.7 * u) * big * h.h, an = a0 + u * 2.4, x = h.x + Math.cos(an) * rr, z = h.z + Math.sin(an) * rr, y = gy + .06 + u * u * .5;
+          if (k) rib.seg(px, py, pz, x, y, z, .05 + u * .07, .05 + (u + .2) * .07, [.25, .02, .2, .55 * u * fadeK * h.h], [1, .2, .75, .75 * u * fadeK * h.h]); px = x; py = y; pz = z; } }
     }
     for (const h of s.storms) if (h.h > .3 && !low) for (let i = 0; i < 2; i++) { const u0 = hash(i + Math.floor(time * 9) + h.i) * .6, a = u0 * 9 + time * 4 + i * 3, H = 4.4 * h.h, r = .3 + 1.05 * Math.pow(u0, 1.8); darkBolt(s.id * 17 + h.i * 5 + i + Math.floor(time * 9), h.x + Math.cos(a) * r, h.y + u0 * H, h.z + Math.sin(a) * r, h.x + Math.cos(a + 1.6) * (r + .5), h.y + (u0 + .25) * H, h.z + Math.sin(a + 1.6) * (r + .5), .06); }
     // correntes ligam os furacões que se aproximam (mini-tempestade breve)
@@ -203,7 +207,10 @@ void main(){ vec2 uv=vec2(vUv.x*frequency*7.-time*2.6, vUv.y*4.+vUv.x*3.+seed);
       decals.add(s.x, gy, s.z, F * 1.05, 1, .15, .5, a, 0, k, s.id, nrm); decals.add(s.x, gy, s.z, F * .9, .6, .1, 1, a * .6, 0, k, s.id + 1, nrm);
       for (let i = 0; i < (low ? 12 : 28); i++) { const an = i / 28 * 6.283 + hash(i), rr = F * (.95 + hash(i * 3) * .1); shard(s.x + Math.cos(an) * rr, gy + .1 + hash(i) * .4 * (1 - k), s.z + Math.sin(an) * rr, .09 * big * a, an, k * 6, i); glow.add(s.x + Math.cos(an) * rr, gy + .25, s.z + Math.sin(an) * rr, .07, .4, 1, i % 2 ? .1 : .4, i % 2 ? .2 : .9, a, 3, an + 1.57, i); }
     }
-    if (ph === 'fade') for (let i = 0; i < (low ? 4 : 9); i++) { const an = i * 1.9, d = s.r * (.3 + hash(i) * .9); smoke.add(s.x + Math.cos(an) * d, gy + .4 + (s.t / T0.fade) * 2, s.z + Math.sin(an) * d, 1.6 * big, 1.6 * big, .06, .01, .07, .25 * fadeK, 1, an, i); }
+    // Demonio2 (auditoria da fumaça): a dissipação do Colapso não sobe como nuvem genérica — o anel da onda resfria em brasas
+    // que caem e a fissura se fecha (o resíduo diz onde foi o golpe sem cobrir o combate).
+    if (ph === 'fade') { const k = s.t / T0.fade; for (let i = 0; i < (low ? 8 : 18); i++) { const an = i / 18 * 6.283 + hash(i + s.id), d = (s.front || s.r) * (.92 + hash(i * 3) * .12);
+      glow.add(s.x + Math.cos(an) * d, gy + .08 + (1 - k) * .25 * hash(i * 5), s.z + Math.sin(an) * d, .05, .12, 1, .22 + .2 * (1 - k), .35, fadeK * .8, 3, an, i); } }
   }
   function drawCharge(c) {
     const k = c.k, big = c.kind === 'e2boss' ? 1.3 : 1;
@@ -217,14 +224,14 @@ void main(){ vec2 uv=vec2(vUv.x*frequency*7.-time*2.6, vUv.y*4.+vUv.x*3.+seed);
     update(dt, camera, spells, charges = [], quality = 1) {
       time += dt; uTime.value = time; low = quality === 0; dn = 0; sn = 0; dq = 0; cam.copy(camera.position);
       for (const pool of allTubes) for (const t of pool) { t.used = false; t.mesh.visible = false; }
-      glow.begin(); smoke.begin(); rib.begin(camera, time); decals.begin();
+      glow.begin(); rib.begin(camera, time); decals.begin();
       for (const s of spells) { if (s.type === 'vortex') drawVortex(s); else if (s.type === 'trinity') drawTrinity(s); else if (s.type === 'collapse') drawCollapse(s); }
       for (const c of charges) if (c.skill === 'vortex' || c.skill === 'trinity' || c.skill === 'collapse') drawCharge(c);
       dGeo.setDrawRange(0, dq * 6); dGeo.attributes.position.needsUpdate = true; discs.count = dn; discs.instanceMatrix.needsUpdate = true; discGeo.attributes.aFx.needsUpdate = true; shards.count = sn; shards.instanceMatrix.needsUpdate = true;
-      glow.end(); smoke.end(); rib.end(); decals.end(time);
+      glow.end(); rib.end(); decals.end(time);
       return { discs: dn, shards: sn, tubes: allTubes.reduce((n, p) => n + p.filter(t => t.used).length, 0) };
     },
     clear() { for (const pool of allTubes) for (const t of pool) t.mesh.visible = false; discs.count = 0; shards.count = 0; },
-    dispose() { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); glow.dispose(); smoke.dispose(); rib.dispose(); decals.dispose(); }
+    dispose() { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); glow.dispose(); rib.dispose(); decals.dispose(); }
   };
 }

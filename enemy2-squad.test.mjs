@@ -12,13 +12,13 @@ function world(o = {}) {
 const run = (sq, secs, dt = 1 / 60, each) => { const n = Math.round(secs / dt); for (let i = 0; i < n; i++) { if (each) each(i * dt); sq.update(dt); } };
 const idle = a => { a.alert = 1e9; a.decideT = 1e9; return a; };
 
-test('Enemy2 é espécie própria: kit de três poderes, mais rápido e mais vivo que o Enemy1', () => {
+test('Demonio2 (ex-Enemy2) é espécie própria: kit de três poderes entre as cadeias de redemoinho, mais rápido e mais vivo que o Enemy1', () => {
   assert.deepEqual(E2.common.kit, ['vortex', 'trinity', 'collapse']);
   for (const k of E2.common.kit) assert.ok(SKILLS[k], k);
   assert.ok(E2.boss.hp > E2.common.hp * 2 && E2.boss.melee.reach > E2.common.melee.reach && E2.boss.boss);
   const { sq, log } = world(); sq.setTargets([hero()]);
   sq.spawn([{ x: 9, z: 0, kind: 'e2' }, { x: -9, z: 0, kind: 'e2' }, { x: 0, z: 10, kind: 'e2' }, { x: 0, z: -9, kind: 'e2' }, { x: 7, z: 7, kind: 'e2' }]);
-  run(sq, 16);
+  run(sq, 24); // Demonio2 alterna cadeias corpo a corpo e poderes: os três aparecem em ~20 s de luta
   const casts = log.filter(e => e.type === 'cast').map(e => e.skill);
   for (const k of ['vortex', 'trinity', 'collapse']) assert.ok(casts.includes(k), 'usou ' + k + ': ' + casts.join(','));
   assert.ok(!casts.some(c => ['claws', 'spiral', 'judgment'].includes(c)), 'não usa os poderes do Enemy1');
