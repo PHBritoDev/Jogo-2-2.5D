@@ -1,0 +1,28 @@
+name: A7 — vento do capim do Vale do Entardecer
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'jornada-grass-wind3d.js'
+      - 'jornada-world3d.js'
+      - 'tests/a7-jornada-grass-wind.test.mjs'
+      - '.github/workflows/a7-jornada-grass-wind.yml'
+permissions:
+  contents: read
+jobs:
+  grass-wind:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fórmula do vento e integração no vale
+        run: |
+          node --check jornada-grass-wind3d.js
+          node --check jornada-world3d.js
+          node --check tests/a7-jornada-grass-wind.test.mjs
+          node --test tests/a7-jornada-grass-wind.test.mjs
