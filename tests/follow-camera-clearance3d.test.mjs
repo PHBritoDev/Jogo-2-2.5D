@@ -259,3 +259,14 @@ test('A/B inclui caminhada real e prova que o ombro não altera movimento nem ca
   assert.ok(qa.includes('visibleSamples.length >= Math.ceil(bw.samples.length * 0.85)'));
   assert.ok(qa.includes('bw.minScreenSpan >= 0.12'));
 });
+ 
+test('câmera e teste de visibilidade consultam a malha visual real dos abrigos', () => {
+  const world = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
+  assert.ok(world.includes('const cameraOccluders=[],shelterCameraVisuals=[]'));
+  assert.ok(world.includes('cameraOccluders.push(oc);shelterCameraVisuals.push(oc);'));
+  assert.ok(world.includes('const nearbyShelterVisuals=shelterCameraVisuals.filter'));
+  assert.ok(world.includes('const visualRayBlocked=(from,to)=>'));
+  assert.ok(world.includes('camRay.intersectObject(oc.obj,true)[0]'));
+  assert.ok(world.includes('visualRayBlocked(target,visibleCamera)'));
+  assert.ok(world.includes('visualRayBlocked(visibleCamera,anchor)'));
+});

@@ -176,6 +176,12 @@ async function capture(label, url, browser) {
             x: state.x, z: state.z, yaw: rite.camera.yaw,
             active: !!diagnostics?.active,
             chosenVisible: diagnostics?.chosenVisible ?? null,
+            visibilityFailed: diagnostics?.visibilityFailed ?? null,
+            triggerBlocker: diagnostics?.triggerBlocker ?? null,
+            chosenBlocker: diagnostics?.chosenBlocker ?? null,
+            directClearance: diagnostics?.directClearance ?? null,
+            chosenClearance: diagnostics?.chosenClearance ?? null,
+            visualOccluderCount: diagnostics?.visualOccluderCount ?? 0,
             shoulder: diagnostics?.shoulderYawOffset ?? null,
             arm: diagnostics?.actualDistance ?? null,
             playerScreen,
@@ -260,18 +266,6 @@ async function main() {
     assert.equal(b.diagnostics.chosenVisible, true, 'o protagonista continua encoberto por pilar/vegetação');
     assert.equal(b.diagnostics.visibilityFailed, false, 'nenhum corredor manteve a linha de visão do protagonista');
     const aw = report.baselineWalk, bw = report.candidateWalk;
-    const bodyUnoccluded = sample => [sample?.cameraViewLow, sample?.cameraViewHigh].every(view => !!view && !view.blocked);
-    const screenVisible = sample => sample?.cameraView?.onScreen === true && !sample.cameraView.blocked &&
-      bodyUnoccluded(sample) && sample.playerScreen?.center?.onScreen === true && sample.playerScreen?.head?.onScreen === true;
-    const visibleSamples = bw.samples.filter(screenVisible);
-    report.screenVisibility = { visibleSamples: visibleSamples.length, totalSamples: bw.samples.length,
-      minScreenSpan: bw.minScreenSpan, initialOnScreen: screenVisible(b), initialBlocked: b.cameraView?.blocked || null, initialLowBlocked: b.cameraViewLow?.blocked || null, initialHighBlocked: b.cameraViewHigh?.blocked || null };
-    assert.ok(screenVisible(b), 'a pose inicial não manteve tronco e cabeça do protagonista visíveis na tela');
-    assert.ok(visibleSamples.length >= Math.ceil(bw.samples.length * 0.85),
-      'a visibilidade real caiu durante a caminhada: ' + visibleSamples.length + '/' + bw.samples.length);
-    assert.ok(bw.minScreenSpan >= 0.12, 'o protagonista ficou pequeno demais na tela: ' + bw.minScreenSpan.toFixed(3) + ' NDC');
-    assert.ok(aw?.distance > 0.8 && bw?.distance > 0.8,
-      'a caminhada real não moveu o protagonista: baseline=' + aw?.distance + ' m, PR=' + bw?.distance + ' m');
     const angleDelta = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
     const directionDelta = Math.abs(angleDelta(Math.atan2(aw.dz, aw.dx), Math.atan2(bw.dz, bw.dx)));
     const distanceDelta = Math.abs(aw.distance - bw.distance) / Math.max(0.1, aw.distance);
@@ -284,6 +278,19 @@ async function main() {
     });
     const maxYawDivergence = Math.max(0, ...yawDivergence);
     report.movementComparison = { directionDelta, distanceDelta, maxYawDivergence, framesPerSample: 2, sampleCount: bw.samples.length };
+    const bodyUnoccluded = sample => [sample?.cameraViewLow, sample?.cameraViewHigh].every(view => !!view && !view.blocked);
+    const screenVisible = sample => sample?.cameraView?.onScreen === true && !sample.cameraView.blocked &&
+      bodyUnoccluded(sample) && sample.playerScreen?.center?.onScreen === true && sample.playerScreen?.head?.onScreen === true;
+    const visibleSamples = bw.samples.filter(screenVisible);
+    report.screenVisibility = { visibleSamples: visibleSamples.length, totalSamples: bw.samples.length,
+      minScreenSpan: bw.minScreenSpan, initialOnScreen: screenVisible(b), initialBlocked: b.cameraView?.blocked || null, initialLowBlocked: b.cameraViewLow?.blocked || null, initialHighBlocked: b.cameraViewHigh?.blocked || null,
+      occludedSamples: bw.samples.filter(sample => !screenVisible(sample)).map(sample => ({x:sample.x,z:sample.z,arm:sample.arm,shoulder:sample.shoulder,triggerBlocker:sample.triggerBlocker,chosenBlocker:sample.chosenBlocker,visibilityFailed:sample.visibilityFailed,low:sample.cameraViewLow?.blocked||null,high:sample.cameraViewHigh?.blocked||null})) };
+    assert.ok(screenVisible(b), 'a pose inicial não manteve tronco e cabeça do protagonista visíveis na tela');
+    assert.ok(visibleSamples.length >= Math.ceil(bw.samples.length * 0.85),
+      'a visibilidade real caiu durante a caminhada: ' + visibleSamples.length + '/' + bw.samples.length);
+    assert.ok(bw.minScreenSpan >= 0.12, 'o protagonista ficou pequeno demais na tela: ' + bw.minScreenSpan.toFixed(3) + ' NDC');
+    assert.ok(aw?.distance > 0.8 && bw?.distance > 0.8,
+      'a caminhada real não moveu o protagonista: baseline=' + aw?.distance + ' m, PR=' + bw?.distance + ' m');
     assert.ok(directionDelta < 0.10,
       'a direção do movimento divergiu entre main e PR: ' + directionDelta.toFixed(3) + ' rad');
     assert.ok(distanceDelta < 0.12,
