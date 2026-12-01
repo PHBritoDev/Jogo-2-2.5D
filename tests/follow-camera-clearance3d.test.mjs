@@ -168,7 +168,7 @@ test('desvio permanece no braço da câmera e não altera o referencial do joyst
   assert.ok(world.includes('rocksBlock(rockObstacles,x,z,y-.25,terrainHeightAt)'));
   assert.ok(world.includes('samples:24,minClearance:3.2'));
   assert.ok(world.includes('shelterCameraState(){return a1ShelterCameraDiagnostics;}'));
-  assert.ok(world.includes('const visibleAt=cameraPoint=>'));
+  assert.ok(world.includes('const visibleAt=(cameraPoint,candidate)=>'));
   assert.ok(world.includes('chosenVisible:shelterDecision?.chosen?.visible??null'));
   assert.ok(!world.includes('cameraYaw=baseYaw+shelterCameraYawOffset'));
   const movementStart = world.indexOf('function updatePlayerMovement(dt,now){');
