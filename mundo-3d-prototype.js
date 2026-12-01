@@ -2637,9 +2637,15 @@ if(firstPerson){
   if(caveArmLen>want){const f=caveArmLen/len;if(voidSpec.camSolid(target.x+camOffset.x*f-voidSpec.x,target.y+camOffset.y*f-voidSpec.y,target.z+camOffset.z*f-voidSpec.z))caveArmLen=want;}
 camera.position.copy(target).addScaledVector(camOffset,caveArmLen/len);
   if(voidSpec.ceil){const top=voidSpec.y+voidSpec.ceil(camera.position.x-voidSpec.x,camera.position.z-voidSpec.z)-.35;if(camera.position.y>top){const y0=camera.position.y;camera.position.y=top;/* Caverna C5: a folha antiga do teto fica abaixo da parede 3D junto às paredes; se baixar a câmera a enfia na rocha, vale o volume 3D (que já inclui a abóbada) */if(voidSpec.camSolid(camera.position.x-voidSpec.x,camera.position.y-voidSpec.y,camera.position.z-voidSpec.z)&&!voidSpec.camSolid(camera.position.x-voidSpec.x,y0-voidSpec.y,camera.position.z-voidSpec.z))camera.position.y=y0;}}
- }else{caveArmLen=0;caveSide=0;camera.position.lerp(desired,1-Math.exp(-(shelterNearPillar?18:8)*dt));
- // O lerp pode atravessar a rocha ao girar rápido; nunca deixar a câmera permanecer DENTRO de um sólido.
- if(voidMode&&voidSpec.camSolid?.(camera.position.x-voidSpec.x,camera.position.y-voidSpec.y,camera.position.z-voidSpec.z))camera.position.copy(desired);} if(window.SevenSinsDebug3D){
+ }else{
+  caveArmLen=0;caveSide=0;
+  // A1: desired já foi limitado pelos raycasts. O lerp em linha reta entre dois lados do abrigo
+  // atravessa o pilar e deixa a câmera dentro dele, mesmo quando o destino é um corredor livre.
+  if(shelterNearPillar)camera.position.copy(desired);
+  else camera.position.lerp(desired,1-Math.exp(-8*dt));
+  // O lerp fora do abrigo ainda pode atravessar rocha em voidMode; nunca ficar dentro do sólido.
+  if(voidMode&&voidSpec.camSolid?.(camera.position.x-voidSpec.x,camera.position.y-voidSpec.y,camera.position.z-voidSpec.z))camera.position.copy(desired);
+ } if(window.SevenSinsDebug3D){
   a1ShelterCameraDiagnostics={active:shelterNearPillar,visualOccluderCount:shelterVisualOccluderCount,player:player.position.toArray(),target:target.toArray(),camera:camera.position.toArray(),
    requestedDistance:cameraDistance,effectiveDistance:camDistUse*shelterCameraDistanceScale,targetDistance:shelterTargetDistance,distanceScale:shelterCameraDistanceScale,actualDistance:camera.position.distanceTo(target),cameraYaw,cameraPitch,
    shoulderYawOffset:shelterCameraYawOffset,finalLimit:shelterCameraLimit,

@@ -166,7 +166,7 @@ test('desvio permanece no braço da câmera e não altera o referencial do joyst
   assert.ok(world.includes('const orbitYaw=cameraYaw+shelterCameraYawOffset+'));
   assert.ok(world.includes('const nearbyTrees=treeObstacles.filter'));
   assert.ok(world.includes('rocksBlock(rockObstacles,x,z,y-.25,terrainHeightAt)'));
-  assert.ok(world.includes('samples:24,minClearance:Math.max(3.2,camDistUse*.65)'));
+  assert.ok(world.includes('samples:24,minClearance:3.2'));
   assert.ok(world.includes('shelterCameraState(){return a1ShelterCameraDiagnostics;}'));
   assert.ok(world.includes('const visibleAt=cameraPoint=>'));
   assert.ok(world.includes('chosenVisible:shelterDecision?.chosen?.visible??null'));
@@ -262,7 +262,7 @@ test('A/B inclui caminhada real e prova que o ombro não altera movimento nem ca
  
 test('câmera e teste de visibilidade consultam a malha visual real dos abrigos', () => {
   const world = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
-  assert.ok(world.includes('const cameraOccluders=[],shelterCameraVisuals=[]'));
+  assert.ok(world.includes('const cameraOccluders=[],camRay=new THREE.Raycaster(),camRayO=new THREE.Vector3(),camRayD=new THREE.Vector3();const shelterCameraVisuals=[];'));
   assert.ok(world.includes('cameraOccluders.push(oc);shelterCameraVisuals.push(oc);'));
   assert.ok(world.includes('const nearbyShelterVisuals=shelterCameraVisuals.filter'));
   assert.ok(world.includes('const visualRayBlocked=(from,to)=>'));
@@ -316,6 +316,11 @@ test('a validação visual exige os três níveis do corpo e acelera a correçã
   const world = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
   assert.ok(world.includes('if(visible===3){candidate.visibleDistance=visibilityDistance;return true;}'));
   assert.ok(world.includes('const wanted=shelterDecision?.angle||0,shelterResponseRate=shelterNearPillar?18:8;'));
-  assert.ok(world.includes('camera.position.lerp(desired,1-Math.exp(-(shelterNearPillar?18:8)*dt))'));
+  assert.ok(world.includes('if(shelterNearPillar)camera.position.copy(desired);'));
+  assert.ok(world.includes('else camera.position.lerp(desired,1-Math.exp(-8*dt));'));
+  const desiredAt = world.indexOf('const desired=target.clone().add(camOffset);');
+  const collisionAt = world.indexOf('if(limit<1)desired.copy(target).addScaledVector(camOffset,limit);', desiredAt);
+  const shelterSnapAt = world.indexOf('if(shelterNearPillar)camera.position.copy(desired);', desiredAt);
+  assert.ok(desiredAt >= 0 && collisionAt > desiredAt && shelterSnapAt > collisionAt);
   assert.ok(world.includes('chosenVisibleDistance:shelterDecision?.chosen?.visibleDistance??null'));
 });
