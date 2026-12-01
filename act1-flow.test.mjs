@@ -293,25 +293,36 @@ test('broadphase AABB só descarta raios que comprovadamente não cruzam a barra
 test('two-shot narrativo mantém o lado preferido livre e troca quando há barraca no eixo', () => {
   const a = { x: 0, z: 0 }, b = { x: 0, z: 2 };
   const open = chooseStoryTwoShotSide({ a, b, preferredSide: -1, distance: 4, blockedAt: () => false });
-  assert.equal(open.side, -1, 'sem obstáculo, preservar a direção autoral');
+  assert.ok(open.side < 0, 'sem obstáculo, preservar a direção autoral');
   assert.equal(open.clearSamples, 13);
   const alternate = chooseStoryTwoShotSide({ a, b, preferredSide: -1, distance: 4, blockedAt: x => x < -1 });
-  assert.equal(alternate.side, 1, 'trocar para o lado livre quando a barraca bloqueia o preferido');
+  assert.ok(alternate.side > 0, 'trocar para o lado livre quando a barraca bloqueia o preferido');
   assert.equal(alternate.blockedSample, null);
   const best = chooseStoryTwoShotSide({ a, b, preferredSide: -1, distance: 4, blockedAt: x => x < -1 || x > 2.5 });
-  assert.equal(best.side, 1, 'quando ambos os lados bloqueiam, escolher o maior corredor livre');
+  assert.ok(best.side > 0, 'quando ambos os lados bloqueiam, escolher o maior corredor livre');
   assert.ok(best.clearSamples > 0);
   const visibleAlternative = chooseStoryTwoShotSide({
     a, b, preferredSide: -1, distance: 4,
     // A barraca bloqueia somente a linha entre a câmera preferida e o segundo ator.
     blockedAt: (x, z) => x < -0.5 && z > 1.6
   });
-  assert.equal(visibleAlternative.side, 1,
+  assert.ok(visibleAlternative.side > 0,
     'trocar de lado quando a barraca encobre o vendedor, mesmo com o corredor central livre');
   assert.deepEqual(visibleAlternative.visibleActors, [true, true],
     'o lado alternativo precisa manter os dois atores visíveis');
 });
 
+
+test('two-shot aproxima o eixo lateral até o menor braço que libera os dois atores', () => {
+  const a = { x: 0, y: 0, z: 0 }, b = { x: 0, y: 0, z: 2 };
+  const framing = chooseStoryTwoShotSide({
+    a, b, preferredSide: -1, distance: 4, blockedAt: () => false,
+    // A cobertura só libera a linha de visão a partir de 3 m no lado preferido.
+    visibleAt: camera => camera.x <= -3
+  });
+  assert.equal(framing.side, -0.75);
+  assert.deepEqual(framing.visibleActors, [true, true]);
+});
 
 test('two-shot verifica oclusão 3D da cobertura, não apenas a pegada no chão', () => {
   const a = { x: 0, y: 0, z: 0 }, b = { x: 0, y: 0, z: 2 };
@@ -321,7 +332,7 @@ test('two-shot verifica oclusão 3D da cobertura, não apenas a pegada no chão'
     // Simula a cobertura que avança sobre o vendedor no lado preferido.
     visibleAt: camera => camera.x > 0
   });
-  assert.equal(framing.side, 1, 'trocar de lado quando a geometria 3D encobre os atores');
+  assert.ok(framing.side > 0, 'trocar de lado quando a geometria 3D encobre os atores');
   assert.deepEqual(framing.visibleActors, [true, true]);
   assert.equal(framing.camera.y, 3.5);
   assert.equal(framing.target.y, 1.45);
@@ -335,7 +346,7 @@ test('two-shot rejeita enquadramento que mostra apenas parte do corpo atrás da 
     // No lado preferido, apenas os dois pontos baixos passam; o lado alternativo libera o corpo inteiro.
     visibleAt: (camera, actor) => camera.x > 0 || actor.y < 1.0
   });
-  assert.equal(mostlyHidden.side, 1);
+  assert.ok(mostlyHidden.side > 0);
   assert.deepEqual(mostlyHidden.visibleActors, [true, true]);
   assert.deepEqual(mostlyHidden.actorVisibilitySamples, [4, 4]);
 
@@ -343,7 +354,7 @@ test('two-shot rejeita enquadramento que mostra apenas parte do corpo atrás da 
     a, b, preferredSide: -1, distance: 4, blockedAt: () => false,
     visibleAt: (_camera, actor) => actor.y < 1.7
   });
-  assert.equal(minorOcclusion.side, -1, 'sem alternativa melhor, preservar o lado autoral');
+  assert.ok(minorOcclusion.side < 0, 'sem alternativa melhor, preservar o lado autoral');
   assert.deepEqual(minorOcclusion.actorVisibilitySamples, [3, 3]);
   assert.deepEqual(minorOcclusion.visibleActors, [false, false],
     '3/4 pontos não bastam: toldo ainda pode esconder cabeça ou ombros');
