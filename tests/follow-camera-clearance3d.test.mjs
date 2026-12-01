@@ -270,3 +270,52 @@ test('câmera e teste de visibilidade consultam a malha visual real dos abrigos'
   assert.ok(world.includes('visualRayBlocked(target,visibleCamera)'));
   assert.ok(world.includes('visualRayBlocked(visibleCamera,anchor)'));
 });
+
+test('encontra um corredor lateral amplo quando todos os ombros curtos continuam bloqueados', () => {
+  const horizontal = Math.hypot(offset.x, offset.z);
+  const blockedAt = (x, _y, z) => {
+    const dx = x - target.x, dz = z - target.z, radius = Math.hypot(dx, dz);
+    if (radius < 0.6) return null;
+    const dot = (dx * offset.x + dz * offset.z) / (radius * horizontal);
+    const cross = (offset.z * dx - offset.x * dz) / (radius * horizontal);
+    const angle = Math.atan2(cross, dot);
+    return Math.abs(angle) < 0.9 ? { name: 'abrigo-pilar' } : null;
+  };
+  const result = chooseShelterCameraShoulder({
+    target, offset, blockedAt, minClearance: 3.2,
+    visibleAt: (_camera, candidate) => Math.abs(candidate.angle) >= 0.96
+  });
+  assert.ok(Math.abs(result.angle) >= 1.02);
+  assert.equal(result.chosen.visible, true);
+});
+
+test('aceita corredor visível de 3,2 m quando o de 4 m está bloqueado', () => {
+  const horizontal = Math.hypot(offset.x, offset.z);
+  const blockedAt = (x, _y, z) => {
+    const dx = x - target.x, dz = z - target.z, radius = Math.hypot(dx, dz);
+    if (radius < 0.6) return null;
+    const dot = (dx * offset.x + dz * offset.z) / (radius * horizontal);
+    const cross = (offset.z * dx - offset.x * dz) / (radius * horizontal);
+    const angle = Math.atan2(cross, dot);
+    if (Math.abs(angle) < 0.08) return { name: 'abrigo-pilar' };
+    return radius > 3.5 ? { name: 'tree' } : null;
+  };
+  const visibleAt = (_camera, candidate) => {
+    candidate.visibleDistance = 3.2;
+    return true;
+  };
+  const result = chooseShelterCameraShoulder({
+    target, offset, blockedAt, visibleAt, minClearance: 3.2
+  });
+  assert.equal(result.chosen.visible, true);
+  assert.equal(result.chosen.visibleDistance, 3.2);
+  assert.ok(result.chosen.clearance >= 3.2 && result.chosen.clearance < 4.0);
+});
+
+test('a validação visual exige os três níveis do corpo e acelera a correção local', () => {
+  const world = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
+  assert.ok(world.includes('if(visible===3){candidate.visibleDistance=visibilityDistance;return true;}'));
+  assert.ok(world.includes('const wanted=shelterDecision?.angle||0,shelterResponseRate=shelterNearPillar?18:8;'));
+  assert.ok(world.includes('camera.position.lerp(desired,1-Math.exp(-(shelterNearPillar?18:8)*dt))'));
+  assert.ok(world.includes('chosenVisibleDistance:shelterDecision?.chosen?.visibleDistance??null'));
+});

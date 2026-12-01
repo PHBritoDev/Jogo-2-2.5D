@@ -372,7 +372,7 @@ const waterMaterials=[eldoriaRiver.material,eldoriaLake.material,eldoriaFalls.ma
 const eldoriaBridge=buildBridge(THREE,BRIDGE,{level:RIVER.level,lowSpec:terrainLowSpec});scene.add(eldoriaBridge);
 /* Ponte.glb (asset do criador) substitui a ponte procedural de reserva: escala pelo vão, tabuleiro medido por raio para
    a caminhada (bridgeDeck usa a mesma curva) e cabeceiras assentadas no barranco. */
-const cameraOccluders=[],shelterCameraVisuals=[],camRay=new THREE.Raycaster(),camRayO=new THREE.Vector3(),camRayD=new THREE.Vector3(); // RENASCIMENTO F1: malhas grandes que o braço da câmera não atravessa (raio só quando o herói está perto)
+const cameraOccluders=[],camRay=new THREE.Raycaster(),camRayO=new THREE.Vector3(),camRayD=new THREE.Vector3();const shelterCameraVisuals=[]; // RENASCIMENTO F1: malhas grandes que o braço da câmera não atravessa (raio só quando o herói está perto)
 new GLTFLoader().load('./Ponte.glb',gltf=>{clampBakedMips(THREE,gltf.scene,terrainLowSpec?4:3.5);const m=gltf.scene,b=new THREE.Box3().setFromObject(m),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),k=BRIDGE.halfLength*2.18/Math.max(.01,sz.x);
  m.scale.setScalar(k);m.position.set(-c.x*k,-b.min.y*k,-c.z*k);const g=new THREE.Group();g.add(m);g.rotation.y=Math.atan2(-BRIDGE.axisZ,BRIDGE.axisX);g.position.set(BRIDGE.x,0,BRIDGE.z);scene.add(g);g.updateMatrixWorld(true);cameraOccluders.push({obj:g,x:BRIDGE.x,z:BRIDGE.z,r:BRIDGE.halfLength+14});
  m.traverse(o=>{if(o.isMesh){o.castShadow=!terrainLowSpec;o.receiveShadow=true;}});
@@ -2511,7 +2511,7 @@ if(firstPerson){
   const baseOrbitYaw=cameraYaw+(riteCinematicView?.45:0)+dk*1.05;
   const baseOffset=new THREE.Vector3(Math.sin(baseOrbitYaw)*camDistUse*Math.cos(cameraPitch),camDistUse*Math.sin(cameraPitch),Math.cos(baseOrbitYaw)*camDistUse*Math.cos(cameraPitch));
   const nearbyPillars=eldoriaWalk.walls.filter(w=>w.name==='abrigo-pilar'&&Math.hypot(target.x-w.cx,target.z-w.cz)<camDistUse+2);
-  const nearbyShelterVisuals=shelterCameraVisuals.filter(o=>Math.hypot(target.x-o.x,target.z-o.z)<camDistUse+2);shelterVisualOccluderCount=nearbyShelterVisuals.length;
+  const nearbyShelterVisuals=shelterCameraVisuals.filter(o=>Math.hypot(target.x-o.x,target.z-o.z)<o.r);shelterVisualOccluderCount=nearbyShelterVisuals.length;
   for(const oc of nearbyShelterVisuals)oc.obj.updateMatrixWorld(true);
   shelterNearPillar=nearbyPillars.some(w=>Math.hypot(target.x-w.cx,target.z-w.cz)<camDistUse+.75&&target.y>=w.yb-.5&&target.y<=w.yt+1);
   if(shelterNearPillar){
@@ -2556,29 +2556,33 @@ if(firstPerson){
     finally{camRay.near=oldNear;camRay.far=oldFar;}
     return hit;
    };
-   const visibleAt=cameraPoint=>{
-    const visibilityDistance=Math.min(camDistUse,SHELTER_CAMERA_PREFERRED_DISTANCE),visibilityScale=visibilityDistance/Math.max(.001,camDistUse);
-    const visibleCamera={x:target.x+(cameraPoint.x-target.x)*visibilityScale,y:target.y+(cameraPoint.y-target.y)*visibilityScale,z:target.z+(cameraPoint.z-target.z)*visibilityScale};
-    if(visualRayBlocked(target,visibleCamera))return false;
-    let visible=0;
-    for(const height of [.72,1.15,1.58]){
-     const anchorY=player.position.y+height,anchor={x:player.position.x,y:anchorY,z:player.position.z};
-     let blocked=visualRayBlocked(visibleCamera,anchor);
-     if(!blocked)for(let i=1;i<20;i++){
-      const t=i/20,x=visibleCamera.x+(player.position.x-visibleCamera.x)*t,y=visibleCamera.y+(anchorY-visibleCamera.y)*t,z=visibleCamera.z+(player.position.z-visibleCamera.z)*t;
-      if(blockedAt(x,y,z,visibleCamera,.12)){blocked=true;break;}
+   const visibleAt=(cameraPoint,candidate)=>{
+    for(const visibilityDistance of [SHELTER_CAMERA_PREFERRED_DISTANCE,3.6,3.2]){
+     const visibilityScale=visibilityDistance/Math.max(.001,camDistUse);
+     const visibleCamera={x:target.x+(cameraPoint.x-target.x)*visibilityScale,y:target.y+(cameraPoint.y-target.y)*visibilityScale,z:target.z+(cameraPoint.z-target.z)*visibilityScale};
+     if(visualRayBlocked(target,visibleCamera))continue;
+     let visible=0;
+     for(const height of [.72,1.15,1.58]){
+      const anchorY=player.position.y+height,anchor={x:player.position.x,y:anchorY,z:player.position.z};
+      let blocked=visualRayBlocked(visibleCamera,anchor);
+      if(!blocked)for(let i=1;i<20;i++){
+       const t=i/20,x=visibleCamera.x+(player.position.x-visibleCamera.x)*t,y=visibleCamera.y+(anchorY-visibleCamera.y)*t,z=visibleCamera.z+(player.position.z-visibleCamera.z)*t;
+       if(blockedAt(x,y,z,visibleCamera,.12)){blocked=true;break;}
+      }
+      if(!blocked)visible++;
      }
-     if(!blocked)visible++;
+     if(visible===3){candidate.visibleDistance=visibilityDistance;return true;}
     }
-    return visible>=2;
+    candidate.visibleDistance=0;
+    return false;
    };
-   shelterDecision=chooseShelterCameraShoulder({target:{x:target.x,y:target.y,z:target.z},offset:{x:baseOffset.x,y:baseOffset.y,z:baseOffset.z},previous:shelterCameraYawOffset,blockedAt,visibleAt,samples:24,minClearance:Math.max(3.2,camDistUse*.65)});
-   if(shelterDecision?.chosen?.visible===true)shelterTargetDistance=Math.min(camDistUse,SHELTER_CAMERA_PREFERRED_DISTANCE,shelterDecision.chosen.clearance);
+   shelterDecision=chooseShelterCameraShoulder({target:{x:target.x,y:target.y,z:target.z},offset:{x:baseOffset.x,y:baseOffset.y,z:baseOffset.z},previous:shelterCameraYawOffset,blockedAt,visibleAt,samples:24,minClearance:3.2});
+   if(shelterDecision?.chosen?.visible===true)shelterTargetDistance=Math.min(camDistUse,SHELTER_CAMERA_PREFERRED_DISTANCE,shelterDecision.chosen.clearance,shelterDecision.chosen.visibleDistance||SHELTER_CAMERA_PREFERRED_DISTANCE);
   }
-  const wanted=shelterDecision?.angle||0;
-  shelterCameraYawOffset+=(wanted-shelterCameraYawOffset)*(1-Math.exp(-8*dt));
+  const wanted=shelterDecision?.angle||0,shelterResponseRate=shelterNearPillar?18:8;
+  shelterCameraYawOffset+=(wanted-shelterCameraYawOffset)*(1-Math.exp(-shelterResponseRate*dt));
   const wantedDistanceScale=shelterNearPillar&&shelterDecision?.chosen?.visible===true?shelterTargetDistance/Math.max(.001,camDistUse):1;
-  shelterCameraDistanceScale+=(wantedDistanceScale-shelterCameraDistanceScale)*(1-Math.exp(-8*dt));
+  shelterCameraDistanceScale+=(wantedDistanceScale-shelterCameraDistanceScale)*(1-Math.exp(-shelterResponseRate*dt));
  }else if(shelterCameraYawOffset||Math.abs(shelterCameraDistanceScale-1)>.001){
   // Libera ombro e distância suavemente ao sair do abrigo, sem girar o referencial de movimento.
   shelterCameraYawOffset*=Math.exp(-8*dt);
@@ -2633,7 +2637,7 @@ if(firstPerson){
   if(caveArmLen>want){const f=caveArmLen/len;if(voidSpec.camSolid(target.x+camOffset.x*f-voidSpec.x,target.y+camOffset.y*f-voidSpec.y,target.z+camOffset.z*f-voidSpec.z))caveArmLen=want;}
 camera.position.copy(target).addScaledVector(camOffset,caveArmLen/len);
   if(voidSpec.ceil){const top=voidSpec.y+voidSpec.ceil(camera.position.x-voidSpec.x,camera.position.z-voidSpec.z)-.35;if(camera.position.y>top){const y0=camera.position.y;camera.position.y=top;/* Caverna C5: a folha antiga do teto fica abaixo da parede 3D junto às paredes; se baixar a câmera a enfia na rocha, vale o volume 3D (que já inclui a abóbada) */if(voidSpec.camSolid(camera.position.x-voidSpec.x,camera.position.y-voidSpec.y,camera.position.z-voidSpec.z)&&!voidSpec.camSolid(camera.position.x-voidSpec.x,y0-voidSpec.y,camera.position.z-voidSpec.z))camera.position.y=y0;}}
- }else{caveArmLen=0;caveSide=0;camera.position.lerp(desired,1-Math.exp(-8*dt));
+ }else{caveArmLen=0;caveSide=0;camera.position.lerp(desired,1-Math.exp(-(shelterNearPillar?18:8)*dt));
  // O lerp pode atravessar a rocha ao girar rápido; nunca deixar a câmera permanecer DENTRO de um sólido.
  if(voidMode&&voidSpec.camSolid?.(camera.position.x-voidSpec.x,camera.position.y-voidSpec.y,camera.position.z-voidSpec.z))camera.position.copy(desired);} if(window.SevenSinsDebug3D){
   a1ShelterCameraDiagnostics={active:shelterNearPillar,visualOccluderCount:shelterVisualOccluderCount,player:player.position.toArray(),target:target.toArray(),camera:camera.position.toArray(),
@@ -2641,7 +2645,7 @@ camera.position.copy(target).addScaledVector(camOffset,caveArmLen/len);
    shoulderYawOffset:shelterCameraYawOffset,finalLimit:shelterCameraLimit,
    directClearance:shelterDecision?.direct?.clearance??null,chosenClearance:shelterDecision?.chosen?.clearance??null,
    directBlocker:shelterDecision?.direct?.blocker?.name??null,triggerBlocker:shelterDecision?.direct?.triggerBlocker?.name??null,
-   chosenBlocker:shelterDecision?.chosen?.blocker?.name??null,chosenVisible:shelterDecision?.chosen?.visible??null,visibilityFailed:!!shelterDecision?.visibilityFailed,minClearance:shelterDecision?.requiredClearance??null};
+   chosenBlocker:shelterDecision?.chosen?.blocker?.name??null,chosenVisible:shelterDecision?.chosen?.visible??null,chosenVisibleDistance:shelterDecision?.chosen?.visibleDistance??null,visibilityFailed:!!shelterDecision?.visibilityFailed,minClearance:shelterDecision?.requiredClearance??null};
  }
  if(dimKey==='greed'&&voidMode)camera.position.y=Math.max(voidSpec.y+.65,camera.position.y);
  // A1: o braço de câmera não pode ficar no plano da água; o teste de terreno sozinho permite isso.
@@ -3198,7 +3202,7 @@ let mapDirty=false,mapSaveAt=0,mapScanAt=0,mapBase=null,mapOpen=false;
 function saveMapState(force){if(!mapDirty&&!force)return true;try{localStorage.setItem(MAP_STORE,JSON.stringify(serializeMapState(mapState)));mapDirty=false;return true;}catch(_){mapDirty=true;return false;}}
 /* MOD 317 — abrigos: plataforma ritual autoral (eldoria-shelter3d.js) com degraus caminháveis e pilares sólidos;
    o registro só acontece com o herói no CENTRO da plataforma. */
-const waystoneVisuals=WAYSTONES.map((w,i)=>{const c0=groundHeightAt(w.x,w.z),hs=[];for(let k=0;k<12;k++){const a=k/12*Math.PI*2;hs.push(groundHeightAt(w.x+Math.sin(a)*3.35,w.z+Math.cos(a)*3.35));}const y=Math.min(Math.max(c0,...hs),c0+.35),skirt=Math.max(.25,y-Math.min(c0,...hs)+.15),sh=buildShelter(THREE,{x:w.x,y,z:w.z,yaw:i*.7,seed:i+1,walk:eldoriaWalk,lowSpec:terrainLowSpec,skirt});scene.add(sh.group);sh.group.updateMatrixWorld(true);const oc={obj:sh.group,x:w.x,z:w.z,r:9};cameraOccluders.push(oc);shelterCameraVisuals.push(oc);return{data:w,group:sh.group,shelter:sh};});
+const waystoneVisuals=WAYSTONES.map((w,i)=>{const c0=groundHeightAt(w.x,w.z),hs=[];for(let k=0;k<12;k++){const a=k/12*Math.PI*2;hs.push(groundHeightAt(w.x+Math.sin(a)*3.35,w.z+Math.cos(a)*3.35));}const y=Math.min(Math.max(c0,...hs),c0+.35),skirt=Math.max(.25,y-Math.min(c0,...hs)+.15),sh=buildShelter(THREE,{x:w.x,y,z:w.z,yaw:i*.7,seed:i+1,walk:eldoriaWalk,lowSpec:terrainLowSpec,skirt});scene.add(sh.group);sh.group.updateMatrixWorld(true);const oc={obj:sh.group,x:w.x,z:w.z,r:10};cameraOccluders.push(oc);shelterCameraVisuals.push(oc);return{data:w,group:sh.group,shelter:sh};});
 function syncWaystoneVisuals(){for(const v of waystoneVisuals)v.shelter.setActive(mapState.waystones.has(v.data.id));}
 syncWaystoneVisuals();
 function nearestWaystone(){let best=null,bd=1.35;for(const v of waystoneVisuals){const d=Math.hypot(v.data.x-player.position.x,v.data.z-player.position.z);if(d<bd&&player.position.y>v.shelter.center.y-.25){bd=d;best=v.data;}}return best;}

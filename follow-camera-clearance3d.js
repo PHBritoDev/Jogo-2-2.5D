@@ -1,6 +1,6 @@
 export const SHELTER_CAMERA_PREFERRED_DISTANCE = 4.0;
 
-const SHOULDER_ANGLES = Object.freeze([0.24, -0.24, 0.42, -0.42, 0.60, -0.60, 0.78, -0.78]);
+const SHOULDER_ANGLES = Object.freeze([0.24, -0.24, 0.42, -0.42, 0.60, -0.60, 0.78, -0.78, 1.02, -1.02, 1.28, -1.28, 1.50, -1.50]);
 
 /** Busca um braço lateral livre e, quando informado, uma linha de visão limpa do herói. */
 export function chooseShelterCameraShoulder({
@@ -44,10 +44,9 @@ export function chooseShelterCameraShoulder({
     return { angle: 0, direct, chosen: direct, triggered: false, requiredClearance, visibilityFailed: false };
   }
 
-  const minimumCameraClearance = Math.min(
-    distance,
-    Math.max(requiredClearance, SHELTER_CAMERA_PREFERRED_DISTANCE)
-  );
+  // A distância preferida é um teto de enquadramento, não uma exigência rígida:
+  // um corredor visível de 3,2 m é melhor que recuar para dentro de um pilar.
+  const minimumCameraClearance = Math.min(distance, requiredClearance);
   const candidates = SHOULDER_ANGLES.map(angle => trace(angle));
   const eligible = direct.triggerBlocker
     ? candidates.filter(c => c.clearance - direct.clearance >= requiredGain && c.clearance >= minimumCameraClearance)

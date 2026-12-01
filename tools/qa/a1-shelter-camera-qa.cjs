@@ -182,6 +182,7 @@ async function capture(label, url, browser) {
             directClearance: diagnostics?.directClearance ?? null,
             chosenClearance: diagnostics?.chosenClearance ?? null,
             visualOccluderCount: diagnostics?.visualOccluderCount ?? 0,
+            visibleDistance: diagnostics?.chosenVisibleDistance ?? null,
             shoulder: diagnostics?.shoulderYawOffset ?? null,
             arm: diagnostics?.actualDistance ?? null,
             playerScreen,
@@ -284,7 +285,7 @@ async function main() {
     const visibleSamples = bw.samples.filter(screenVisible);
     report.screenVisibility = { visibleSamples: visibleSamples.length, totalSamples: bw.samples.length,
       minScreenSpan: bw.minScreenSpan, initialOnScreen: screenVisible(b), initialBlocked: b.cameraView?.blocked || null, initialLowBlocked: b.cameraViewLow?.blocked || null, initialHighBlocked: b.cameraViewHigh?.blocked || null,
-      occludedSamples: bw.samples.filter(sample => !screenVisible(sample)).map(sample => ({x:sample.x,z:sample.z,arm:sample.arm,shoulder:sample.shoulder,triggerBlocker:sample.triggerBlocker,chosenBlocker:sample.chosenBlocker,visibilityFailed:sample.visibilityFailed,low:sample.cameraViewLow?.blocked||null,high:sample.cameraViewHigh?.blocked||null})) };
+      occludedSamples: bw.samples.filter(sample => !screenVisible(sample)).map(sample => ({x:sample.x,z:sample.z,arm:sample.arm,shoulder:sample.shoulder,triggerBlocker:sample.triggerBlocker,chosenBlocker:sample.chosenBlocker,visibilityFailed:sample.visibilityFailed,visibleDistance:sample.visibleDistance,low:sample.cameraViewLow?.blocked||null,high:sample.cameraViewHigh?.blocked||null})) };
     assert.ok(screenVisible(b), 'a pose inicial não manteve tronco e cabeça do protagonista visíveis na tela');
     assert.ok(visibleSamples.length >= Math.ceil(bw.samples.length * 0.85),
       'a visibilidade real caiu durante a caminhada: ' + visibleSamples.length + '/' + bw.samples.length);
