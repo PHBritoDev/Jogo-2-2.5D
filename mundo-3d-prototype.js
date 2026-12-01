@@ -2579,10 +2579,16 @@ if(firstPerson){
    shelterDecision=chooseShelterCameraShoulder({target:{x:target.x,y:target.y,z:target.z},offset:{x:baseOffset.x,y:baseOffset.y,z:baseOffset.z},previous:shelterCameraYawOffset,blockedAt,visibleAt,samples:24,minClearance:3.2});
    if(shelterDecision?.chosen?.visible===true)shelterTargetDistance=Math.min(camDistUse,SHELTER_CAMERA_PREFERRED_DISTANCE,shelterDecision.chosen.clearance,shelterDecision.chosen.visibleDistance||SHELTER_CAMERA_PREFERRED_DISTANCE);
   }
-  const wanted=shelterDecision?.angle||0,shelterResponseRate=shelterNearPillar?18:8;
-  shelterCameraYawOffset+=(wanted-shelterCameraYawOffset)*(1-Math.exp(-shelterResponseRate*dt));
+  const wanted=shelterDecision?.angle||0,shelterResponseRate=8;
+  // O ângulo foi validado por raycast; suavizá-lo atravessa o pilar entre dois corredores seguros.
+  if(shelterNearPillar&&shelterDecision?.chosen?.visible===true)shelterCameraYawOffset=wanted;
+  else shelterCameraYawOffset+=(wanted-shelterCameraYawOffset)*(1-Math.exp(-shelterResponseRate*dt));
   const wantedDistanceScale=shelterNearPillar&&shelterDecision?.chosen?.visible===true?shelterTargetDistance/Math.max(.001,camDistUse):1;
-  shelterCameraDistanceScale+=(wantedDistanceScale-shelterCameraDistanceScale)*(1-Math.exp(-shelterResponseRate*dt));
+  if(shelterNearPillar&&shelterDecision?.chosen?.visible===true){
+   // Nunca ficar mais longe que a distância cuja visibilidade acabou de ser comprovada.
+   if(shelterCameraDistanceScale>wantedDistanceScale)shelterCameraDistanceScale=wantedDistanceScale;
+   else shelterCameraDistanceScale+=(wantedDistanceScale-shelterCameraDistanceScale)*(1-Math.exp(-shelterResponseRate*dt));
+  }else shelterCameraDistanceScale+=(wantedDistanceScale-shelterCameraDistanceScale)*(1-Math.exp(-shelterResponseRate*dt));
  }else if(shelterCameraYawOffset||Math.abs(shelterCameraDistanceScale-1)>.001){
   // Libera ombro e distância suavemente ao sair do abrigo, sem girar o referencial de movimento.
   shelterCameraYawOffset*=Math.exp(-8*dt);
@@ -2648,7 +2654,7 @@ camera.position.copy(target).addScaledVector(camOffset,caveArmLen/len);
  } if(window.SevenSinsDebug3D){
   a1ShelterCameraDiagnostics={active:shelterNearPillar,visualOccluderCount:shelterVisualOccluderCount,player:player.position.toArray(),target:target.toArray(),camera:camera.position.toArray(),
    requestedDistance:cameraDistance,effectiveDistance:camDistUse*shelterCameraDistanceScale,targetDistance:shelterTargetDistance,distanceScale:shelterCameraDistanceScale,actualDistance:camera.position.distanceTo(target),cameraYaw,cameraPitch,
-   shoulderYawOffset:shelterCameraYawOffset,finalLimit:shelterCameraLimit,
+   shoulderYawOffset:shelterCameraYawOffset,chosenAngle:shelterDecision?.angle??null,finalLimit:shelterCameraLimit,
    directClearance:shelterDecision?.direct?.clearance??null,chosenClearance:shelterDecision?.chosen?.clearance??null,
    directBlocker:shelterDecision?.direct?.blocker?.name??null,triggerBlocker:shelterDecision?.direct?.triggerBlocker?.name??null,
    chosenBlocker:shelterDecision?.chosen?.blocker?.name??null,chosenVisible:shelterDecision?.chosen?.visible??null,chosenVisibleDistance:shelterDecision?.chosen?.visibleDistance??null,visibilityFailed:!!shelterDecision?.visibilityFailed,minClearance:shelterDecision?.requiredClearance??null};

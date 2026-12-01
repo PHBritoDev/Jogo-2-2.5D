@@ -251,6 +251,9 @@ test('A/B inclui caminhada real e prova que o ombro não altera movimento nem ca
   assert.ok(qa.includes('api.camView()'));
   assert.ok(qa.includes('api.camView([state.x,state.y+.72,state.z])'));
   assert.ok(qa.includes('api.camView([state.x,state.y+1.58,state.z])'));
+  assert.ok(qa.includes('chosenAngle: diagnostics?.chosenAngle ?? null'));
+  assert.ok(qa.includes('distanceScale: diagnostics?.distanceScale ?? null'));
+  assert.ok(qa.includes('finalLimit: diagnostics?.finalLimit ?? null'));
   assert.ok(!qa.includes('api.camView(true)') && !qa.includes('api.camView(false)'));
   assert.ok(qa.includes('requestAnimationFrame(() => requestAnimationFrame(resolve))'));
   assert.ok(qa.includes("document.getElementById('loading')"));
@@ -312,10 +315,13 @@ test('aceita corredor visível de 3,2 m quando o de 4 m está bloqueado', () => 
   assert.ok(result.chosen.clearance >= 3.2 && result.chosen.clearance < 4.0);
 });
 
-test('a validação visual exige os três níveis do corpo e acelera a correção local', () => {
+test('a validação visual exige os três níveis e aplica o corredor já validado', () => {
   const world = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
   assert.ok(world.includes('if(visible===3){candidate.visibleDistance=visibilityDistance;return true;}'));
-  assert.ok(world.includes('const wanted=shelterDecision?.angle||0,shelterResponseRate=shelterNearPillar?18:8;'));
+  assert.ok(world.includes('const wanted=shelterDecision?.angle||0,shelterResponseRate=8;'));
+  assert.ok(world.includes('if(shelterNearPillar&&shelterDecision?.chosen?.visible===true)shelterCameraYawOffset=wanted;'));
+  assert.ok(world.includes('if(shelterCameraDistanceScale>wantedDistanceScale)shelterCameraDistanceScale=wantedDistanceScale;'));
+  assert.ok(world.includes('chosenAngle:shelterDecision?.angle??null'));
   assert.ok(world.includes('if(shelterNearPillar)camera.position.copy(desired);'));
   assert.ok(world.includes('else camera.position.lerp(desired,1-Math.exp(-8*dt));'));
   const desiredAt = world.indexOf('const desired=target.clone().add(camOffset);');
@@ -323,4 +329,20 @@ test('a validação visual exige os três níveis do corpo e acelera a correçã
   const shelterSnapAt = world.indexOf('if(shelterNearPillar)camera.position.copy(desired);', desiredAt);
   assert.ok(desiredAt >= 0 && collisionAt > desiredAt && shelterSnapAt > collisionAt);
   assert.ok(world.includes('chosenVisibleDistance:shelterDecision?.chosen?.visibleDistance??null'));
+});
+
+
+test('procura um corredor além de 1,5 rad quando todos os corredores anteriores estão bloqueados', () => {
+  const horizontal = Math.hypot(offset.x, offset.z);
+  const blockedAt = (x, _y, z) => {
+    const dx = x - target.x, dz = z - target.z, radius = Math.hypot(dx, dz);
+    if (radius < 0.6) return null;
+    const dot = (dx * offset.x + dz * offset.z) / (radius * horizontal);
+    const cross = (offset.z * dx - offset.x * dz) / (radius * horizontal);
+    const angle = Math.atan2(cross, dot);
+    return Math.abs(angle) < 1.6 ? { name: 'abrigo-pilar' } : null;
+  };
+  const result = chooseShelterCameraShoulder({ target, offset, blockedAt, minClearance: 3.2, visibleAt: () => true });
+  assert.ok(Math.abs(result.angle) >= 1.72);
+  assert.equal(result.chosen.visible, true);
 });

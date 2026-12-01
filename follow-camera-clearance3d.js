@@ -1,6 +1,6 @@
 export const SHELTER_CAMERA_PREFERRED_DISTANCE = 4.0;
 
-const SHOULDER_ANGLES = Object.freeze([0.24, -0.24, 0.42, -0.42, 0.60, -0.60, 0.78, -0.78, 1.02, -1.02, 1.28, -1.28, 1.50, -1.50]);
+const SHOULDER_ANGLES = Object.freeze([0.24, -0.24, 0.42, -0.42, 0.60, -0.60, 0.78, -0.78, 1.02, -1.02, 1.28, -1.28, 1.50, -1.50, 1.72, -1.72, 1.95, -1.95, 2.18, -2.18, 2.40, -2.40]);
 
 /** Busca um braço lateral livre e, quando informado, uma linha de visão limpa do herói. */
 export function chooseShelterCameraShoulder({
