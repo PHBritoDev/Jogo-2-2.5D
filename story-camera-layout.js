@@ -31,7 +31,7 @@ export function segmentMayIntersectAabb(from, to, bounds) {
 export function chooseStoryTwoShotSide({
   a, b, preferredSide = 1, distance = 4, blockedAt, visibleAt,
   cameraHeight = 3.5, targetHeight = 1.45, samples = 14,
-  sideMagnitudes = [1.25, 1.5, 1.75, 2],
+  sideMagnitudes = [0.5, 0.75, 1.25, 1.5, 1.75, 2],
   alongOffsets = [0.6]
 } = {}) {
   if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(a.z) ||
@@ -115,9 +115,10 @@ export function chooseStoryTwoShotSide({
     candidate.clearSamples + candidate.visibilityClearSamples -
     Math.abs(candidate.alongOffset - 0.6) * 0.05;
   const magnitudes = [...new Set([1, ...(Array.isArray(sideMagnitudes) ? sideMagnitudes : [])])]
-    .filter(value => Number.isFinite(value) && value >= 1 && value <= 2)
+    .filter(value => Number.isFinite(value) && value >= 0.5 && value <= 2)
     .sort((left, right) => left - right);
-  const candidates = [side, -side, ...magnitudes.slice(1).flatMap(value => [side * value, -side * value])];
+  // Testa primeiro o menor braço lateral que ainda pode manter os dois atores visíveis.
+  const candidates = magnitudes.flatMap(value => [side * value, -side * value]);
   const offsets = [...new Set((Array.isArray(alongOffsets) ? alongOffsets : [0.6])
     .filter(value => Number.isFinite(value) && Math.abs(value) <= 8))];
   if (!offsets.length) offsets.push(0.6);
@@ -153,6 +154,10 @@ export function chooseStoryTwoShotFrame({
   const collapsed = Number.isFinite(span) && span < 0.001;
   const look = Math.max(.2, Number.isFinite(options.targetHeight) ? options.targetHeight : 1.45);
   const arm = Math.max(0, Number.isFinite(options.distance) ? options.distance : 4);
+  const sideMagnitudes = [...new Set([1, ...(Array.isArray(options.sideMagnitudes)
+    ? options.sideMagnitudes : [0.5, 0.75, 1.25, 1.5, 1.75, 2])])]
+    .filter(value => Number.isFinite(value) && value >= 0.5 && value <= 2);
+  const minimumSideMagnitude = Math.min(...sideMagnitudes);
   const searchOffsets = collapsed ? [offsets[0]] : offsets;
 
   // Ordena pelo limite inferior da distância câmera→alvo. Assim, uma solução
@@ -162,7 +167,7 @@ export function chooseStoryTwoShotFrame({
     const lift = Math.max(1.6, cameraHeight);
     const lowerBound = collapsed
       ? Math.abs(lift - look)
-      : Math.hypot(arm, alongOffset - 0.5, lift - look);
+      : Math.hypot(arm * minimumSideMagnitude, alongOffset - 0.5, lift - look);
     return { cameraHeight, alongOffset, lowerBound };
   })).sort((left, right) =>
     left.lowerBound - right.lowerBound ||
