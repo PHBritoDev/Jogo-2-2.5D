@@ -2,6 +2,7 @@ import { abyssEdge, inJourney, inAbyss, journeyHeight, volcanoHeight, volcanoGul
 import { auroraUniforms, patchAuroraGround } from './aurora-luz3d.js';
 import { createRippleSim, createWaterMaterial, riverGeometry, poolGeometry, createSpray, createFallMaterial, makeFall, createLava, lavaChannelPath } from './fluidos3d.js';
 import { diffInstanceBlocks, markInstanceUpload } from './instance-upload3d.js';
+import { journeyGrassLift, journeyGrassNormals, journeyGrassPositions, journeyGrassUVs } from './jornada-grass-light.js';
 /**
  * Mod 321/323 — o MUNDO VISÍVEL da jornada (o relevo e as regras vêm de jornada3d.js; a física usa a mesma função).
  *  • Terreno em BLOCOS com LOD e streaming: blocos finos de 64 m (célula 2 m, saia contra frestas) perto do herói e
@@ -165,15 +166,23 @@ export function createJourneyWorld(T, scene, opts = {}) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
     const m = new T.Mesh(g, terrainMat); m.name = 'jornada-costura-leste'; m.receiveShadow = true; root.add(m); }
   /* ---------------- capim e flores: calculados por bloco fino (uma vez) ---------------- */
-  const grassGeo = (() => { const g = new T.BufferGeometry(), p = [], u = []; for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3, cx = Math.cos(a) * .5, sz = Math.sin(a) * .5; p.push(-cx, 0, -sz, cx, 0, sz, cx, 1, sz, -cx, 0, -sz, cx, 1, sz, -cx, 1, -sz); u.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1); } g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.computeVertexNormals(); for (let i = 0; i < g.attributes.normal.count; i++) g.attributes.normal.setXYZ(i, 0, 1, 0); return g; })();
+  const grassGeo = (() => {
+    const g = new T.BufferGeometry();
+    const pos = journeyGrassPositions();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(journeyGrassUVs(), 2));
+    // Face normal, não +Y: o sol baixo do vale acende a lâmina que o encara (Lambert + DoubleSide).
+    g.setAttribute('normal', new T.Float32BufferAttribute(journeyGrassNormals(pos), 3));
+    return g;
+  })();
   // lâminas de comprimentos, larguras e curvas diferentes, base escura e ponta clara, algumas espigas (capim alto)
   const bladeTex = canvasTex(T, 128, (g, S) => { const r = rngOf(77); g.clearRect(0, 0, S, S);
     for (let i = 0; i < 30; i++) { const x = 6 + r() * (S - 12), w = 1.2 + r() * 2.6, h = S * (.35 + r() * .62), lean = (r() - .5) * 34, gr = g.createLinearGradient(0, S, 0, S - h); gr.addColorStop(0, '#9aa868'); gr.addColorStop(.55, `rgb(${215 + r() * 40 | 0},${222 + r() * 33 | 0},${170 + r() * 50 | 0})`); gr.addColorStop(1, '#fffbe6'); g.fillStyle = gr;
       g.beginPath(); g.moveTo(x - w, S); g.quadraticCurveTo(x + lean * .35, S - h * .6, x + lean, S - h); g.quadraticCurveTo(x + lean * .35 + .8, S - h * .6, x + w, S); g.fill();
       if (r() < .3) { g.fillStyle = '#f2e3a8'; g.beginPath(); g.ellipse(x + lean, S - h + 5, 1.8, 6, lean * .02, 0, 7); g.fill(); } } }, false);
   const windShader = sh => { sh.uniforms.uWind = windU; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 wp=instanceMatrix*vec4(0.,0.,0.,1.);float gust=.6+.4*sin(uWind*.35+wp.x*.013);float sw=(sin(uWind*1.6+wp.x*.17+wp.z*.13)*.5+sin(uWind*2.7+wp.x*.41)*.25)*gust;transformed.x+=sw*.24*uv.y*uv.y;transformed.z+=sw*.13*uv.y*uv.y;'); };
-  const liftU = { value: .35 }, liftShader = sh => { windShader(sh); sh.uniforms.uLift = liftU; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLift;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse += diffuseColor.rgb * uLift;'); };
-  const grassMat = new T.MeshLambertMaterial({ map: bladeTex, alphaTest: .42, side: T.DoubleSide }); grassMat.onBeforeCompile = liftShader; // capim translúcido: luz que atravessa as lâminas (o sol baixo não as deixa pretas)
+  const liftU = { value: journeyGrassLift(0) }, liftShader = sh => { windShader(sh); sh.uniforms.uLift = liftU; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLift;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse += diffuseColor.rgb * uLift;'); };
+  const grassMat = new T.MeshLambertMaterial({ map: bladeTex, alphaTest: .42, side: T.DoubleSide }); grassMat.onBeforeCompile = liftShader; // DoubleSide inverte a normal; o sol baixo pega a face, o lift é só a sombra
   const GRASS_MAX = low ? 7000 : 18000, grass = new T.InstancedMesh(grassGeo, grassMat, GRASS_MAX); grass.count = 0; grass.frustumCulled = false; grass.name = 'jornada-capim'; root.add(grass);
   const flowerGeo = (() => { const g = new T.PlaneGeometry(.26, .26); g.translate(0, .55, 0); const g2 = g.clone().rotateY(Math.PI / 2); const p = [...g.attributes.position.array, ...g2.attributes.position.array], u = [...g.attributes.uv.array, ...g2.attributes.uv.array], i = [...g.index.array, ...[...g2.index.array].map(v => v + 4)], m = new T.BufferGeometry(); m.setAttribute('position', new T.Float32BufferAttribute(p, 3)); m.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); m.setIndex(i); m.computeVertexNormals(); return m; })();
   const flowerTex = canvasTex(T, 64, (g, S) => { g.clearRect(0, 0, S, S); g.strokeStyle = '#4e6a2a'; g.lineWidth = 2; g.beginPath(); g.moveTo(32, 64); g.lineTo(32, 30); g.stroke(); g.fillStyle = '#fff'; for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; g.beginPath(); g.ellipse(32 + Math.cos(a) * 9, 22 + Math.sin(a) * 9, 7, 4.5, a, 0, 7); g.fill(); } g.fillStyle = '#f4c64a'; g.beginPath(); g.arc(32, 22, 4.5, 0, 7); g.fill(); }, false);
@@ -552,7 +561,7 @@ float chan(vec2 q,float a0,float w){float r=length(q),a=atan(q.y,q.x);float ac=a
       vegWait -= dt; if (near2 && vegWait <= 0 && (vegDirty || Math.hypot(px - vegAt[0], pz - vegAt[1]) > 24)) { vegDirty = false; vegWait = .35; vegAt = [px, pz]; fillInstances(px, pz); fillTreesAndRocks(px, pz); }
       if (scene.fog) coneFog.value.set(scene.fog.near, scene.fog.far);
       if (fog) { for (const m of fogLayers) m.material.uniforms.uC.value.copy(fog).lerp(C.setRGB(.86, .9, .96), .18 * (1 - night)).multiplyScalar(m.userData.shade * (1 - night * .35)); hazeU.value.copy(fog); }
-      glowU.value = .55 + .45 * night + eruption * 2; liftU.value = .22 - .16 * night; // Mod 326: capim menos "aceso" (antes brilhava mais que o chão)
+      glowU.value = .55 + .45 * night + eruption * 2; liftU.value = journeyGrassLift(night); // o sol (normais de face) faz o dourado; o lift só evita lâmina preta na sombra e de noite
       { const lit = .35 + .65 * night; for (const s of smoke) { s.userData.t = (s.userData.t + dt * .011) % 1; const k = s.userData.t, o = s.userData.o, rise = k ** .75; // sobe rápido, abre e deriva com o vento no alto
           s.position.set(CF.x + Math.sin(k * 5 + o * 9) * (6 + 30 * k) + k * k * 160, craterTop.y + 4 + rise * 260, CF.z + Math.cos(k * 4 + o * 7) * (5 + 22 * k) + k * k * 40);
           s.scale.setScalar(34 + 260 * k ** .8); s.material.opacity = (.62 - .25 * k) * Math.min(1, k * 7) * (1 - smooth(.75, 1, k)); s.material.rotation += dt * (.02 + o * .03);
