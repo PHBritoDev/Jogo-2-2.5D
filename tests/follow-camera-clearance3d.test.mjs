@@ -257,13 +257,14 @@ test('A/B inclui caminhada real e prova que o ombro não altera movimento nem ca
   assert.ok(!qa.includes('api.camView(true)') && !qa.includes('api.camView(false)'));
   assert.ok(qa.includes('requestAnimationFrame(() => requestAnimationFrame(resolve))')); // estabilização inicial da pose
   assert.ok(qa.includes('const WALK_SAMPLE_INTERVAL_MS = 500;'));
-  assert.ok(qa.includes('api.resetAutoCameraDelay()'));
+  assert.ok(qa.includes("const lookArea = document.getElementById('look-area');"));
+  assert.ok(qa.includes("lookArea.dispatchEvent(new WheelEvent('wheel'"));
+  assert.ok(qa.includes('api.viewQA(false, pose.yaw, pose.pitch);'));
+  assert.ok(!qa.includes('api.resetAutoCameraDelay()'));
   assert.ok(qa.includes('await page.waitForTimeout(WALK_SAMPLE_INTERVAL_MS)'));
   assert.ok(qa.includes('durationDelta < 0.05'));
   assert.ok(qa.includes('sampleIntervalMs: WALK_SAMPLE_INTERVAL_MS'));
   assert.ok(!qa.includes('framesPerSample: 2'));
-  const world = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
-  assert.ok(world.includes('resetAutoCameraDelay(){lastLookInputAt=performance.now();return true;}'));
   assert.ok(qa.includes("document.getElementById('loading')"));
   assert.ok(qa.includes('cameraViewLow') && qa.includes('cameraViewHigh'));
   assert.ok(qa.includes('api.actorScreen().player'));
