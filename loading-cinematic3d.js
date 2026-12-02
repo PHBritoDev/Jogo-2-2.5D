@@ -255,7 +255,8 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
   const eyeGeo = keep(new T.PlaneGeometry(1, 1));
   /** Carrega uma silhueta: esteira em todos os clipes, escala pela altura-alvo, sombra de contato, olhos (só antagonistas). */
   async function loadActor(def, { npc = false, dissolve = false, src = null, clone = !!src, mill = !src, like = null } = {}) {
-    const g = src || await loader.loadAsync(url('assets/loading/' + def.file)); if (state.disposed) return null;
+    const pre = !src && globalThis.__cinePrefetch && globalThis.__cinePrefetch.get(def.file), buf = pre ? await pre : null; // MOD 385: bytes baixados no boot
+    const g = src || (buf ? await loader.parseAsync(buf, new URL('assets/loading/', base).href) : await loader.loadAsync(url('assets/loading/' + def.file))); if (state.disposed) return null;
     const model = clone ? cloneSkinned(g.scene) : g.scene, holder = new T.Group(); holder.add(model);
     const bones = {}; model.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) o.frustumCulled = false; });
     const mat = keep(silhouetteMaterial(T, def.rim || 0x5a6070, def.rimDir || [0, 1], def.rimK || .5, { dissolve }));
@@ -506,10 +507,12 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
     raf = requestAnimationFrame(frame); if (document.hidden) { last = now; return; }
     let dt = last ? (now - last) / 1000 : 1 / 60; last = now; if (step) { accum += dt; if (accum < step * .92) return; dt = accum; accum = 0; }
     const rdt = Math.min(dt, .1); if (!state.paused) update(reduced ? 0 : rdt); renderer.render(scene, camera); drawRunner(reduced ? 0 : rdt); state.frames++;
+    if (!state.live) { state.live = performance.now(); host.classList.add('lc-live'); } // MOD 385: céu, estrada e brasas aparecem no 1º quadro
   }
   function startWipe(to) { if (state.wipe >= 0) return; state.wipe = 0; state.wipeTo = to; lens.visible = true; }
   function update(dt) {
     const gdt = dt * (state.slow || 1); state.t += dt; state.segT += dt; state.real += dt;
+    if (!state.ready && state.seg === 'march') state.segT = 0; // MOD 385: a marcha só começa com o elenco em cena (antes: plano de abertura)
     // pano na lente: a troca de segmento acontece com a tela coberta
     if (state.wipe >= 0) { state.wipe += dt / (reduced ? 1.6 : 1.05); const k = state.wipe; lensU.uK.value = k; lensU.uDim.value = .55 * Math.sin(Math.PI * clamp(k, 0, 1));
       const th = .4 * Math.tan(camera.fov * Math.PI / 360) * 2 * 1.04; lens.scale.set(th * camera.aspect, th, 1);

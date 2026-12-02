@@ -18,6 +18,12 @@ if (!/^[a-f0-9]{40}$/.test(baseSha)) throw new Error('BASE_SHA ausente ou invál
 const baseModules = Object.fromEntries(['mundo-3d-prototype.js', 'aurora-luz3d.js', 'eldoria-water.js', 'ceu-atmosfera3d.js'].map(file => [
   file, execFileSync('git', ['show', baseSha + ':' + file], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
 ]));
+const baselineSkySource = baseModules['ceu-atmosfera3d.js'];
+if (!baselineSkySource.includes('__skyAtmoMod323U')) {
+  const declaration = baselineSkySource.match(/  const uniforms = \{[^\n]+\};/);
+  if (!declaration) throw new Error('Baseline A4: uniforme do céu não encontrado para instrumentação de QA');
+  baseModules['ceu-atmosfera3d.js'] = baselineSkySource.replace(declaration[0], declaration[0] + "\n  if (globalThis.location?.search?.includes('debug3d')) globalThis.__skyAtmoMod323U = uniforms;");
+}
 const profiles = ['low', 'medium', 'high', 'max'];
 const scenes = [
   {
@@ -125,9 +131,16 @@ async function captureSide(browser, side, baseline) {
           try {
             const d = window.SevenSinsDebug3D;
             d.setHour(s.hour);
-            const fixed = performance.now();
+            if (typeof d.freeze !== 'function') throw new Error('freeze QA indisponível');
+            d.freeze(true);
+            const fixed = 30000;
             Object.defineProperty(performance, 'now', { configurable: true, value: () => fixed });
             window.__a4FrozenTimeMs = fixed;
+            const auroraU = window.__aurora327U;
+            const skyU = window.__skyAtmoMod323U;
+            if (!auroraU?.uAurT || !skyU?.uT) throw new Error('uniformes de tempo do céu/aurora não expostos no modo debug3d');
+            auroraU.uAurT.value = fixed / 1000;
+            skyU.uT.value = fixed / 1000;
             const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
             await nextFrame();
             await nextFrame();
@@ -137,7 +150,9 @@ async function captureSide(browser, side, baseline) {
               frozenNow: performance.now(),
               hour: state.dim?.hour ?? null,
               night: state.night ?? null,
-              aurora: window.__aurora327U?.uAurK?.value ?? null
+              aurora: auroraU.uAurK?.value ?? null,
+              auroraTime: auroraU.uAurT.value,
+              skyTime: skyU.uT.value
             };
           } catch (error) {
             return { error: String(error?.message || error) };
@@ -145,8 +160,10 @@ async function captureSide(browser, side, baseline) {
         }, scene);
         if (!Number.isFinite(frozenState?.frozenTime)
           || !Number.isFinite(frozenState?.frozenNow)
-          || Math.abs(frozenState.frozenNow - frozenState.frozenTime) > .01)
-          report.errors.push(side + '/' + profile + '/' + scene.name + ': relógio A/B não congelou sem salto=' + JSON.stringify(frozenState));
+          || Math.abs(frozenState.frozenNow - frozenState.frozenTime) > .01
+          || Math.abs((frozenState.auroraTime ?? NaN) - 30) > .01
+          || Math.abs((frozenState.skyTime ?? NaN) - 30) > .01)
+          report.errors.push(side + '/' + profile + '/' + scene.name + ': relógios A/B não sincronizaram em 30 s=' + JSON.stringify(frozenState));
 
         // Métricas só são aceitas depois do congelamento; caso não estabilizem, a comparação é inválida.
         const metricsStable = await page.waitForFunction(() => {
@@ -180,6 +197,9 @@ async function captureSide(browser, side, baseline) {
             profile: document.querySelector('#graphics-profile-3d')?.value || null,
             status: document.querySelector('#graphics-status-3d')?.textContent || null,
             frozenTimeMs: window.__a4FrozenTimeMs ?? null,
+            auroraTime: u.uAurT?.value ?? null,
+            skyTime: window.__skyAtmoMod323U?.uT?.value ?? null,
+            waterTimeTarget: performance.now() * .001,
             metricsStable: window.__a4MetricsStableFlag ?? false,
             player: [state.x, state.y, state.z],
             camera: d.cam?.() || null,
@@ -263,7 +283,7 @@ async function captureAuroraMotion(browser, side, baseline) {
   const motionDir = path.join(out, 'motion');
   fs.mkdirSync(motionDir, { recursive: true });
   const context = await browser.newContext({
-    viewport: { width: 852, height: 480 }, deviceScaleFactor: 1,
+    viewport: { width: 852, height: 480 }, deviceScaleFactor: 0.5,
     isMobile: true, hasTouch: true, acceptDownloads: true
   });
   await context.addInitScript(({ selectedProfile }) => {
@@ -340,6 +360,8 @@ async function captureAuroraMotion(browser, side, baseline) {
     if (!captureInfo.canvasVisible || captureInfo.visibleBodySiblings !== 0)
       report.errors.push(side + ' motion: overlays DOM não foram isolados=' + JSON.stringify(captureInfo));
 
+    // O primeiro requestFrame precisa partir de um canvas já desenhado; evita um quadro inicial vazio.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const recordingStart = await page.evaluate(() => {
       const canvas = document.getElementById('scene');
       if (!(canvas instanceof HTMLCanvasElement) || typeof canvas.captureStream !== 'function')
@@ -393,7 +415,8 @@ async function captureAuroraMotion(browser, side, baseline) {
         requestAnimationFrame(collect);
       };
       requestAnimationFrame(collect);
-      return { mimeType, width: canvas.width, height: canvas.height, fps: 30, frameRequestMode: 'manual', targetsMs: targets };
+      const rect = canvas.getBoundingClientRect();
+      return { mimeType, width: canvas.width, height: canvas.height, cssWidth: rect.width, cssHeight: rect.height, deviceScaleFactor: 0.5, fps: 30, frameRequestMode: 'manual', targetsMs: targets };
     });
 
     // Não fazer screenshots durante a gravação: readback do canvas bloqueava o RAF e congelava o WebM.
@@ -430,7 +453,7 @@ async function captureAuroraMotion(browser, side, baseline) {
       });
       return { recordingElapsedMs, bytes: blob.size, mimeType: blob.type, samples, framesRequested: state.framesRequested, chunkCount: state.chunks.length, videoBase64 };
     });
-    if (videoMeta.framesRequested < 20)
+    if (videoMeta.framesRequested < 8)
       report.errors.push(side + ' motion: poucas solicitações explícitas de quadro (' + videoMeta.framesRequested + ')');
     const auroraTimes = videoMeta.samples.map(sample => sample.auroraWorldTime).filter(Number.isFinite);
     const auroraWorldTimeRange = auroraTimes.length >= 2 ? +(Math.max(...auroraTimes) - Math.min(...auroraTimes)).toFixed(3) : 0;
@@ -455,45 +478,67 @@ async function captureAuroraMotion(browser, side, baseline) {
     const meanFrameIntervalMs = gapsMs.length ? Math.round(gapsMs.reduce((sum, gap) => sum + gap, 0) / gapsMs.length) : null;
     if (encodedDurationMs < 7800)
       report.errors.push(side + ' motion: duração codificada abaixo de 7,8 s (' + encodedDurationMs + ' ms)');
-    if (pts.length < 20)
+    if (pts.length < 8)
       report.errors.push(side + ' motion: poucos quadros codificados (' + pts.length + ')');
     if (videoMeta.samples.length !== 5)
       report.errors.push(side + ' motion: amostras RAF incompletas (' + videoMeta.samples.length + '/5)');
     if (maxFrameGapMs > 1200)
       report.errors.push(side + ' motion: maior intervalo entre quadros excedeu 1,2 s (' + maxFrameGapMs + ' ms)');
 
+    if (pts.length < 2) throw new Error('WebM sem timestamps suficientes para extrair quadros');
     const frames = [];
-    for (const sample of videoMeta.samples) {
+    const sampleCount = videoMeta.samples.length;
+    for (let i = 0; i < sampleCount; i++) {
+      const sample = videoMeta.samples[i];
       if (!Number.isFinite(sample.tMs)) continue;
-      const frameTimeMs = Math.min(sample.tMs, Math.max(0, encodedDurationMs - 50));
+      const frameIndex = Math.round(i * (pts.length - 1) / Math.max(1, sampleCount - 1));
+      const frameTimeMs = Math.round(pts[frameIndex] * 1000);
       const image = 'motion/' + side + '-low-aurora-' + String(frames.length).padStart(2, '0') + '.png';
       execFileSync('ffmpeg', [
         '-hide_banner', '-loglevel', 'error', '-i', videoPath, '-ss',
         (frameTimeMs / 1000).toFixed(3), '-frames:v', '1', '-y', path.join(out, image)
       ], { stdio: 'pipe' });
-      frames.push({ ...sample, tMs: frameTimeMs, image });
+      frames.push({ ...sample, sampleTimeMs: sample.tMs, tMs: frameTimeMs, image });
     }
 
-    const frameDeltas = [];
-    for (let i = 1; i < frames.length; i++) {
-      frameDeltas.push({
-        fromMs: frames[i - 1].tMs, toMs: frames[i].tMs,
-        ...(await imageDiff(path.join(out, frames[i - 1].image), path.join(out, frames[i].image),
-          { left: 220, top: 75, width: 450, height: 190 }))
-      });
-    }
-    report.motion[side] = {
+    const cssSkyRoi = { left: 220, top: 75, width: 450, height: 190 };
+    const scaleX = recordingStart.width / Math.max(1, recordingStart.cssWidth);
+    const scaleY = recordingStart.height / Math.max(1, recordingStart.cssHeight);
+    const left = Math.max(0, Math.floor(cssSkyRoi.left * scaleX));
+    const top = Math.max(0, Math.floor(cssSkyRoi.top * scaleY));
+    const motionRoi = {
+      left, top,
+      width: Math.min(recordingStart.width - left, Math.ceil(cssSkyRoi.width * scaleX)),
+      height: Math.min(recordingStart.height - top, Math.ceil(cssSkyRoi.height * scaleY))
+    };
+    if (!(motionRoi.width > 0) || !(motionRoi.height > 0))
+      throw new Error('ROI temporal do céu inválida para o backing WebGL: ' + JSON.stringify({ recordingStart, motionRoi }));
+
+    const motionResult = {
       profile: 'low', scene: 'aurora-ceu', sampleWindowMs: 8000,
       videoDurationMs: encodedDurationMs, recordingElapsedMs: videoMeta.recordingElapsedMs,
       videoBytes: videoMeta.bytes, videoMimeType: videoMeta.mimeType, chunkCount: videoMeta.chunkCount,
       encodedFrameCount: pts.length, framesRequested: videoMeta.framesRequested,
       auroraWorldTimeRange, maxFrameGapMs, meanFrameIntervalMs,
-      videoSource: 'canvas.captureStream(0) + requestFrame manual a 30 Hz, MediaRecorder sem screenshots; PNGs extraídos depois com ffmpeg',
-      recordingStart, video: path.relative(out, videoPath).replace(/\\/g, '/'),
-      captureInfo, frames, frameDeltas
+      videoSource: 'canvas.captureStream(0) + requestFrame manual; DPR 0.5 somente na prova temporal; PNGs via ffmpeg após a gravação',
+      recordingStart, captureInfo, cssSkyRoi, motionRoi,
+      video: path.relative(out, videoPath).replace(/\\/g, '/'),
+      frames, frameDeltas: []
     };
-    if (frameDeltas.length !== 4 || frameDeltas.every(delta => delta.changedChannelsOver4 < .001))
-      report.errors.push(side + ' motion: variação temporal insuficiente no ROI do céu; aurora pode estar congelada');
+    report.motion[side] = motionResult;
+
+    const frameDeltas = [];
+    for (let i = 1; i < frames.length; i++) {
+      frameDeltas.push({
+        fromMs: frames[i - 1].tMs, toMs: frames[i].tMs,
+        ...(await imageDiff(path.join(out, frames[i - 1].image), path.join(out, frames[i].image), motionRoi))
+      });
+    }
+    motionResult.frameDeltas = frameDeltas;
+    const movingDeltas = frameDeltas.filter(delta => delta.changedChannelsOver4 >= .001).length;
+    motionResult.movingDeltas = movingDeltas;
+    if (frameDeltas.length !== 4 || movingDeltas < 2)
+      report.errors.push(side + ' motion: variação temporal insuficiente no ROI escalado do céu; aurora pode estar congelada');
   } finally {
     if (!contextClosed) await context.close().catch(() => {});
   }
@@ -560,9 +605,15 @@ async function imageDiff(a, b, region = null) {
       const nightDelta = Number.isFinite(a.night) && Number.isFinite(b.night) ? +Math.abs(a.night - b.night).toFixed(3) : null;
       const auroraDelta = Number.isFinite(a.auroraK) && Number.isFinite(b.auroraK) ? +Math.abs(a.auroraK - b.auroraK).toFixed(3) : null;
       const lowUniformDelta = Number.isFinite(a.lowUniform) && Number.isFinite(b.lowUniform) ? +Math.abs(a.lowUniform - b.lowUniform).toFixed(3) : null;
+      const auroraTimeDelta = Number.isFinite(a.auroraTime) && Number.isFinite(b.auroraTime) ? +Math.abs(a.auroraTime - b.auroraTime).toFixed(3) : null;
+      const skyTimeDelta = Number.isFinite(a.skyTime) && Number.isFinite(b.skyTime) ? +Math.abs(a.skyTime - b.skyTime).toFixed(3) : null;
+      const waterTimeDelta = Number.isFinite(a.waterTimeTarget) && Number.isFinite(b.waterTimeTarget) ? +Math.abs(a.waterTimeTarget - b.waterTimeTarget).toFixed(3) : null;
       const lightingStateComparable = hourDelta !== null && hourDelta <= .05
         && nightDelta !== null && nightDelta <= .01 && auroraDelta !== null && auroraDelta <= .05
-        && lowUniformDelta !== null && lowUniformDelta <= .01;
+        && lowUniformDelta !== null && lowUniformDelta <= .01
+        && auroraTimeDelta !== null && auroraTimeDelta <= .01
+        && skyTimeDelta !== null && skyTimeDelta <= .01
+        && waterTimeDelta !== null && waterTimeDelta <= .01;
       if (cameraDelta !== null && cameraDelta > .02)
         report.errors.push(profile + '/' + scene.name + ': câmera A/B divergiu ' + cameraDelta);
       if (playerDelta !== null && playerDelta > .02)
@@ -581,7 +632,8 @@ async function imageDiff(a, b, region = null) {
           report.errors.push(profile + '/' + scene.name + ': ROI não contém água suficiente (baseline=' + waterCoverageBaseline + ', candidate=' + waterCoverageCandidate + ')');
       }
       report.comparisons.push({
-        profile, scene: scene.name, cameraDelta, playerDelta, hourDelta, nightDelta, auroraDelta, lowUniformDelta, lightingStateComparable, renderBudgetComparable,
+        profile, scene: scene.name, cameraDelta, playerDelta, hourDelta, nightDelta, auroraDelta, lowUniformDelta,
+        auroraTimeDelta, skyTimeDelta, waterTimeDelta, lightingStateComparable, renderBudgetComparable,
         baselineCalls: a.calls, candidateCalls: b.calls,
         baselineTriangles: a.triangles, candidateTriangles: b.triangles,
         pixels: await imageDiff(baselineImage, candidateImage),

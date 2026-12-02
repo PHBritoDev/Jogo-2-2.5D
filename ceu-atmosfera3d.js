@@ -86,6 +86,7 @@ export function auroraLevel(night, clear) { const n = Math.max(0, Math.min(1, (n
 
 export function createSkyAtmosphere(THREE, scene, { lowSpec = false } = {}) {
   const uniforms = { uAurLow: auroraUniforms(THREE).uAurLow, uSun: { value: new THREE.Vector3(0, 1, 0) }, uAurDir: { value: new THREE.Vector3(-.82, 0, .57).normalize() }, uGold: { value: 0 }, uNight: { value: 0 }, uAur: { value: 0 }, uT: { value: 0 }, uClear: { value: 1 } };
+  if (globalThis.location?.search?.includes('debug3d')) globalThis.__skyAtmoMod323U = uniforms;
   const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, depthTest: true, side: THREE.BackSide, fog: false, toneMapped: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, lowSpec ? 32 : 48, lowSpec ? 16 : 24), mat);

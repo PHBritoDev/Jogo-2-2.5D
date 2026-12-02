@@ -291,9 +291,27 @@ test('aurora no céu: perfil baixo corta amostras de ruído sem reduzir intensid
   material.dispose(); sky.mesh.geometry.dispose();
 });
 
+test('A4 QA: o uniforme temporal do céu só é exposto em debug3d', needs3, () => {
+  assert.ok(THREE, 'CI precisa de three.js');
+  const previousLocation = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  const previousDebugUniform = Object.getOwnPropertyDescriptor(globalThis, '__skyAtmoMod323U');
+  let sky = null;
+  try {
+    Object.defineProperty(globalThis, 'location', { configurable: true, value: { search: '?debug3d=1' } });
+    sky = createSkyAtmosphere(THREE, new THREE.Scene());
+    assert.equal(globalThis.__skyAtmoMod323U, sky.mesh.material.uniforms);
+    assert.equal(globalThis.__skyAtmoMod323U.uT.value, 0);
+  } finally {
+    if (sky) { sky.mesh.material.dispose(); sky.mesh.geometry.dispose(); }
+    if (previousLocation) Object.defineProperty(globalThis, 'location', previousLocation); else delete globalThis.location;
+    if (previousDebugUniform) Object.defineProperty(globalThis, '__skyAtmoMod323U', previousDebugUniform); else delete globalThis.__skyAtmoMod323U;
+  }
+});
+
 test('A4 A/B: água e aurora do céu, perfis isolados e iluminação sincronizada', () => {
   const qa = fs.readFileSync(new URL('../tools/visual-lab/a4-eldoria-water-profile-ab.cjs', import.meta.url), 'utf8');
   const workflow = fs.readFileSync(new URL('../.github/workflows/a4-eldoria-water-profile-ab.yml', import.meta.url), 'utf8');
+  const skySource = fs.readFileSync(new URL('../ceu-atmosfera3d.js', import.meta.url), 'utf8');
   const pullRequestTrigger = workflow.slice(workflow.indexOf('  pull_request:'), workflow.indexOf('  workflow_dispatch:'));
   assert.ok(pullRequestTrigger.includes("      - 'aurora-luz3d.js'") && pullRequestTrigger.includes("      - '.github/workflows/a4-eldoria-water-profile-ab.yml'"), 'filtros de caminho continuam dentro do gatilho pull_request');
   assert.ok(workflow.includes('workflow_dispatch:') && workflow.includes('base_sha:') && workflow.includes('candidate_sha:'), 'A4 permite dispatch manual com SHAs explícitos');
@@ -305,7 +323,9 @@ test('A4 A/B: água e aurora do céu, perfis isolados e iluminação sincronizad
   const freezeIndex = qa.indexOf('const frozenState = await page.evaluate(async s =>');
   const metricsIndex = qa.indexOf('const metricsStable = await page.waitForFunction');
   assert.ok(freezeIndex >= 0 && metricsIndex > freezeIndex, 'congela o relógio antes de estabilizar as métricas');
-  assert.ok(qa.includes("Object.defineProperty(performance, 'now'") && qa.includes('const fixed = performance.now()') && qa.includes('frozenNow: performance.now()') && qa.includes('d.setHour(s.hour);') && qa.includes('frozenState.hour'), 'congela no timestamp atual sem salto de 60 s e valida a hora');
+  assert.ok(qa.includes("Object.defineProperty(performance, 'now'") && qa.includes('const fixed = 30000') && qa.includes('d.freeze(true)') && qa.includes('skyU.uT.value = fixed / 1000') && qa.includes('auroraU.uAurT.value = fixed / 1000') && qa.includes('frozenNow: performance.now()') && qa.includes('frozenState.hour'), 'congela dt e sincroniza as fases dos shaders no mesmo timestamp determinístico');
+  assert.ok(skySource.includes("globalThis.location?.search?.includes('debug3d')") && skySource.includes('__skyAtmoMod323U') && qa.includes("baseModules['ceu-atmosfera3d.js']"), 'baseline e candidata expõem o mesmo uniforme do céu somente no modo QA');
+  assert.ok(qa.includes('auroraTimeDelta') && qa.includes('skyTimeDelta') && qa.includes('waterTimeDelta'), 'compara as fases do céu, da aurora e da água antes dos pixels');
   assert.ok(qa.includes('if (!metricsStable)') && qa.includes('report.errors.push'), 'métricas instáveis invalidam a comparação');
   assert.ok(/name: 'lago-aurora', hour: 22, x: -27, z: -96/.test(qa), 'a captura noturna permanece no mesmo lago');
   assert.ok(/waterRoi: \{ left: 320, top: 105, width: 140, height: 60 \}/.test(qa) && /waterRoi: \{ left: 270, top: 250, width: 120, height: 18 \}/.test(qa), 'mede o miolo da lâmina diurna e a água/reflexo noturno, fora do jogador');
@@ -327,7 +347,11 @@ test('A4 A/B: água e aurora do céu, perfis isolados e iluminação sincronizad
   const motion = qa.slice(motionStart, motionEnd);
   assert.ok(motion.includes('canvas.captureStream(0)') && motion.includes('stream.getVideoTracks()[0]') && motion.includes('track.requestFrame()') && motion.includes('new MediaRecorder') && motion.includes('new FileReader()') && motion.includes('reader.readAsDataURL(blob)') && motion.includes("Buffer.from(videoMeta.videoBase64, 'base64')") && motion.includes('fs.writeFileSync(videoPath, videoBytes)') && !motion.includes("page.waitForEvent('download'"), 'captura manual do canvas WebGL e transfere o WebM sem download event');
   assert.ok(motion.includes('framesRequested') && motion.includes('auroraWorldTime') && motion.includes('maxFrameGapMs > 1200'), 'comprova quadros solicitados, relógio da aurora e gaps temporais');
-  assert.ok(motion.includes('!blob.size || state.chunks.length === 0') && motion.includes('chunkCount: state.chunks.length') && motion.includes('pts.length < 20') && motion.includes('encodedDurationMs < 7800'), 'não rejeita WebM só por tamanho; ffprobe valida quadros e duração reais');
+  assert.ok(motion.includes('deviceScaleFactor: 0.5') && motion.includes('requestAnimationFrame(() => requestAnimationFrame(resolve))'), 'a captura temporal aquece o canvas e reduz apenas a resolução do vídeo no SwiftShader');
+  assert.ok(motion.includes('recordingStart.width / Math.max(1, recordingStart.cssWidth)') && motion.includes('recordingStart.height / Math.max(1, recordingStart.cssHeight)') && motion.includes('motionRoi'), 'ROI do céu é convertido de CSS para o backing WebGL real');
+  assert.ok(motion.includes('videoMeta.framesRequested < 8') && motion.includes('pts.length < 8') && motion.includes('encodedDurationMs < 7800'), 'ffprobe valida quantidade mínima e duração do WebM sem exigir 20 quadros em SwiftShader');
+  assert.ok(motion.includes('!blob.size || state.chunks.length === 0') && motion.includes('chunkCount: state.chunks.length'), 'não rejeita WebM só por tamanho; exige chunks reais');
+  assert.ok(motion.indexOf('report.motion[side] = motionResult') < motion.indexOf('const frameDeltas = []') && motion.includes('movingDeltas < 2'), 'preserva o checkpoint antes do diff e exige movimento em pelo menos dois intervalos');
   assert.ok(motion.includes('await page.waitForTimeout(8500)') && motion.includes('requestAnimationFrame(collect)') && motion.includes('window.__a4MotionSamples') && motion.includes('videoDurationMs: encodedDurationMs'), 'grava janela contínua e coleta diagnósticos sem screenshots bloqueantes');
   assert.ok(!motion.includes('.screenshot('), 'não faz readback/screenshot durante a gravação');
   assert.ok(motion.includes('ffprobe') && motion.includes('ffmpeg') && motion.includes('maxFrameGapMs'), 'mede duração/quadros codificados e extrai PNGs depois do vídeo');

@@ -206,7 +206,8 @@
     "estimatedRGBA8TextureBytesWithMips": 16777215,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 02/12/2026 (Mod 384): arquivo sem nenhuma referência no runtime; lista em docs/auditorias/LIMPEZA-NOTURNA-2026-12-02.md"
   },
   {
     "file": "AnjoGuiador-otimizado.glb",
@@ -2333,7 +2334,8 @@
     "estimatedRGBA8TextureBytesWithMips": 16777215,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 02/12/2026 (Mod 384): arquivo sem nenhuma referência no runtime; lista em docs/auditorias/LIMPEZA-NOTURNA-2026-12-02.md"
   },
   {
     "file": "EspadaBispo2.glb",
@@ -2479,7 +2481,8 @@
     "estimatedRGBA8TextureBytesWithMips": 16777215,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 02/12/2026 (Mod 384): arquivo sem nenhuma referência no runtime; lista em docs/auditorias/LIMPEZA-NOTURNA-2026-12-02.md"
   },
   {
     "file": "EspadaProta.glb",
@@ -3194,7 +3197,8 @@
     "estimatedRGBA8TextureBytesWithMips": 16777215,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 02/12/2026 (Mod 384): arquivo sem nenhuma referência no runtime; lista em docs/auditorias/LIMPEZA-NOTURNA-2026-12-02.md"
   },
   {
     "file": "Grama.glb",
@@ -3670,7 +3674,8 @@
     "estimatedRGBA8TextureBytesWithMips": 4194303,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 02/12/2026 (Mod 384): arquivo sem nenhuma referência no runtime; lista em docs/auditorias/LIMPEZA-NOTURNA-2026-12-02.md"
   },
   {
     "file": "MulherNpc-otimizado.glb",
@@ -4170,7 +4175,8 @@
     "estimatedRGBA8TextureBytesWithMips": 16777215,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 02/12/2026 (Mod 384): arquivo sem nenhuma referência no runtime; lista em docs/auditorias/LIMPEZA-NOTURNA-2026-12-02.md"
   },
   {
     "file": "PassarelaSuspensaEldoria.glb",
@@ -4601,7 +4607,8 @@
     "estimatedRGBA8TextureBytesWithMips": 0,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 02/12/2026 (Mod 384): arquivo sem nenhuma referência no runtime; lista em docs/auditorias/LIMPEZA-NOTURNA-2026-12-02.md"
   },
   {
     "file": "Protagonista-ritos-231.glb",
@@ -4647,7 +4654,8 @@
     "estimatedRGBA8TextureBytesWithMips": 0,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 02/12/2026 (Mod 384): arquivo sem nenhuma referência no runtime; lista em docs/auditorias/LIMPEZA-NOTURNA-2026-12-02.md"
   },
   {
     "file": "Protagonista-ritos-232.glb",
@@ -5177,7 +5185,8 @@
     "estimatedRGBA8TextureBytesWithMips": 0,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 02/12/2026 (Mod 384): arquivo sem nenhuma referência no runtime; lista em docs/auditorias/LIMPEZA-NOTURNA-2026-12-02.md"
   },
   {
     "file": "biblia_celestial_fechada.glb",
@@ -5202,6 +5211,7 @@
     "estimatedRGBA8TextureBytesWithMips": 0,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 02/12/2026 (Mod 384): arquivo sem nenhuma referência no runtime; lista em docs/auditorias/LIMPEZA-NOTURNA-2026-12-02.md"
   }
 ]
