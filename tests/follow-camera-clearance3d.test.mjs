@@ -47,13 +47,16 @@ test('contorna um dos quatro colliders reais do abrigo e recupera o braço de 6 
   assert.ok(result.chosen.clearance >= result.requiredClearance);
 });
 
-test('não desvia por árvore quando nenhum pilar está no braço direto', () => {
+test('contorna árvore no braço direto mesmo sem pilar e recupera folga lateral', () => {
   const tree = pointAt(0, 0.2);
   const blockedAt = (x, y, z) => Math.hypot(x - tree.x, z - tree.z) < 0.16 ? { name: 'tree' } : null;
-  const result = chooseShelterCameraShoulder({ target, offset, blockedAt });
-  assert.equal(result.angle, 0);
+  const result = chooseShelterCameraShoulder({ target, offset, blockedAt, visibleAt: () => true });
   assert.equal(result.direct.blocker.name, 'tree');
   assert.equal(result.direct.triggerBlocker, null);
+  assert.notEqual(result.angle, 0);
+  assert.equal(result.chosen.blocker, null);
+  assert.equal(result.chosen.visible, true);
+  assert.ok(result.chosen.clearance >= result.requiredClearance);
 });
 
 test('detecta pilar atrás de uma árvore e escolhe um corredor que libera ambos', () => {
