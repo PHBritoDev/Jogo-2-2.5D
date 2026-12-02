@@ -78,6 +78,10 @@ export function createSampleBank(ctx, { base = './', manifestUrl = './audio/audi
       else if (window && L.a) { const w = window(L.a); if (w && w.start >= L.src.loopEnd - .01 && w.end <= L.src.buffer.duration + .05) { L.src.loopEnd = Math.min(w.end, L.src.buffer.duration); L.src.loopStart = w.start; L.secao = w.secao; } }
       L.g.gain.setTargetAtTime(Math.max(0, level), ctx.currentTime, .9); return level > .001 || L.g.gain.value > .01;
     },
+    /** Mod 386: buffer decodificado de um evento longo (trilha de exploração) para tocar uma vez; null = ainda carregando. */
+    buffer(ev) { if (!ready) return null; const list = byEvent.get(ev); if (!list) return null; const a = list[0]; if (buffers.has(a.assetId)) return buffers.get(a.assetId); load(a); return null; },
+    /** Libera da memória o que um evento longo decodificou (≈50 MB por faixa de 2,5 min). */
+    release(ev) { for (const a of byEvent.get(ev) || []) buffers.delete(a.assetId); },
     stats() { return { ready, eventos: byEvent.size, decodificados: buffers.size, vozes: voices.length, loops: loops.size, audiveis: [...loops].filter(([, L]) => L.g.gain.value > .05).map(([k]) => k), secoes: Object.fromEntries([...loops].filter(([, L]) => L.secao).map(([k, L]) => [k, L.secao])) }; }
   };
 }

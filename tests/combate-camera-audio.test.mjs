@@ -73,9 +73,11 @@ test('P6: manifesto rastreável — arquivo existe, hash confere, custo e origem
     const buf = fs.readFileSync(new URL('../' + a.arquivo, import.meta.url)); assert.equal(createHash('sha256').update(buf).digest('hex'), a.sha256, a.assetId);
     assert.ok((a.custo_creditos_confirmado > 0 || a.custo_observacao) && /1 resultado por chamada/.test(a.origem) && a.prompt && a.evento);
     assert.ok(a.pico_dbfs <= 0 && a.pico_dbfs >= (a.categoria === 'combate378' ? -8 : -3) || a.loop, a.assetId + ': pico normalizado (Mod 378: combate nivelado por loudness, pico ≤ 0)'); assert.ok(a.media_db > -30, a.assetId + ': não é arquivo mudo');
-    assert.ok(buf.length < (a.categoria === 'musica' ? 1.6 * 1024 * 1024 : 200 * 1024), a.assetId + ': leve para o celular');
+    // Mod 386: camadas de ambiente longas (~51 s, sem costura) e trilhas de exploração esparsas (2,5 min) — baixadas só no bioma/na hora
+    const lim = a.categoria === 'musica' ? 1.6 : a.categoria === 'trilha_exploracao' ? 2 : a.loop ? .75 : 200 / 1024;
+    assert.ok(buf.length < lim * 1024 * 1024, a.assetId + ': leve para o celular');
   }
-  for (const ev of ['swing:0', 'swing:1', 'swing:2', 'hit', 'block', 'parry', 'hurt', 'cb:swing:vhazrael', 'cb:heavy:vhazrael', 'cb:hit:vhazrael', 'whoosh', 'jump', 'land', 'step:grass', 'step:path', 'step:water', 'step:ash', 'thunder', 'amb:forestDay', 'amb:forestNight', 'amb:rain', 'amb:river', 'amb:falls', 'amb:cave', 'amb:dim:bishop1', 'mus:bishop1', 'mus:bishop2', 'mus:bishop3', 'mus:bishop4', 'mus:greed'])
+  for (const ev of ['swing:0', 'swing:1', 'swing:2', 'hit', 'block', 'parry', 'hurt', 'cb:swing:vhazrael', 'cb:heavy:vhazrael', 'cb:hit:vhazrael', 'whoosh', 'jump', 'land', 'step:grass', 'step:path', 'step:water', 'step:ash', 'thunder', 'amb:forestDay', 'amb:forestNight', 'amb:rain', 'amb:river', 'amb:falls', 'amb:cave', 'amb:dim:bishop1', 'step:dirt', 'step:wood', 'step:snow', 'amb:meadow', 'amb:villageNight', 'spot:bird', 'spot:owl', 'spot:leaves', 'spot:creak', 'spot:drip', 'mus:exploreDay', 'mus:exploreNight', 'mus:bishop1', 'mus:bishop2', 'mus:bishop3', 'mus:bishop4', 'mus:greed'])
     assert.ok(indexManifest(man).has(ev), 'evento coberto: ' + ev);
   assert.ok(!man.assets.some(a => /buraco negro|black hole/i.test(a.assetId + a.prompt)), 'sem sons dos poderes futuros do protagonista');
   assert.ok(!man.assets.some(a => !/^(cb:|mus:greed$)/.test(a.evento) && /ganancia|greed/i.test(a.assetId + a.prompt)), 'Ganância só nos sons de combate/música da Mod 378 (escopo da missão)');
@@ -108,7 +110,9 @@ test('P6: trilhas originais por dimensão (4 Bispos + Ganância, Mod 378), custo
 test('P6: audio3d usa as amostras nos eventos cobertos (procedural só de reserva); ambiente por bioma/dimensão', () => {
   const au = fs.readFileSync(new URL('../audio3d.js', import.meta.url), 'utf8');
   for (const ev of ["'hit'", "'hurt'", "'block'", "'parry'", "'whoosh'", "'land'", "'thunder'", "'swing:'"]) assert.ok(au.includes('bank.play(' + ev), ev);
-  assert.ok(/bank\.loop\('amb:rain'/.test(au) && /L\('amb:dim:bishop1'/.test(au) && /layers\.wind\.g\.gain\.setTargetAtTime\(0, t, \.5\)/.test(au), 'loop real cala o procedural equivalente');
+  assert.ok(/bank\.loop\('amb:rain'/.test(au) && /L\('amb:dim:bishop1'/.test(au), 'camadas reais por bioma/dimensão');
+  // Mod 386: nada de ambiente sintético genérico (grilos/pássaros em tons, vento/folhas/rio em ruído filtrado)
+  assert.ok(!/function cricket\(|function bird\(|layers\.(wind|leaves|river|rain|cave) = loopNoise/.test(au), 'ambiente procedural genérico removido');
   assert.ok(/case 'windup':if\(a\?\.T\.boss\)/.test(m) && /combatCue\('hit',a\)/.test(m), 'chefes (VHAZRAEL incluso) com corte no 1º frame de dano e impacto próprios (Mod 378)');
   assert.ok(/biome:audioBiome\(\),dimension:voidMode\?\(dimKey\|\|'void'\):null/.test(m));
   assert.ok(/bank\.loop\(ev, musicBus, on \? \.9 : 0, \{ release: true, window:/.test(au) && /music\.set\(realMusic \? 'silent'/.test(au), 'trilha real da dimensão cala a música sintética');

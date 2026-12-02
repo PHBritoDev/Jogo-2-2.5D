@@ -3061,6 +3061,17 @@ const faunaCtx={biome:faunaBiome,water:(x,z)=>terrain3D.waterDepth(x,z),road:fau
 const ashFx=createAshDissolve(THREE,scene,{low:terrainLowSpec});
 let fauna=null,faunaInsects=0;
 /* áudio: bioma para os ambientes reais (consulta a cada 0,5 s — faunaBiome varre árvores próximas) */
+/* Mod 386 — PISADA REAL para o som dos passos: o pé (LeftFoot/RightFoot do herói) desce, para e volta a subir perto do chão.
+   O som cai quando o pé chega a 5 cm do ponto mais baixo da passada, em qualquer clipe (andar, correr, escada), sem "metralhar". Sem esqueleto visível
+   (1ª pessoa) o áudio usa a passada pela velocidade. */
+let footBones=null,footScanAt=0;const footY=[0,0],footV=[0,0],footLow=[9,9],footArm=[true,true],footW=new THREE.Vector3();
+function footPlantNow(dt){const now=performance.now();if(!footBones||now-footScanAt>3000){footScanAt=now;const L=[],R=[];player.traverse(o=>{if(o.isBone&&/(^|[:_]|mixamorig)LeftFoot$/.test(o.name))L.push(o);else if(o.isBone&&/(^|[:_]|mixamorig)RightFoot$/.test(o.name))R.push(o);});footBones=L.length&&R.length?[L[0],R[0]]:null;}
+ if(!footBones)return false;let hit=false;const py=player.position.y;
+ for(let i=0;i<2;i++){footBones[i].getWorldPosition(footW);const y=footW.y-py,v=y-footY[i];footY[i]=y;footLow[i]=Math.min(footLow[i]+.05*dt,y);
+  /* cruzamento de limiar (não o mínimo exato): a fase de apoio dura ~0,25 s, então mesmo a 8–10 FPS a pisada não se perde */
+  if(footArm[i]&&y<footLow[i]+.05){hit=true;footArm[i]=false;}if(y>footLow[i]+.1)footArm[i]=true;footV[i]=v;}
+ if(hit&&window.__footLog)window.__footLog.push([performance.now(),player.position.x,player.position.z]);/* QA (?debug3d): pisadas registradas só quando a sonda existe */
+ return hit;}
 let audioBiomeV=null,audioBiomeAt=0;function audioBiome(){if(voidMode)return null;const n=performance.now();if(n-audioBiomeAt>500){audioBiomeAt=n;const r=sampleRoad(player.position.x,player.position.z);audioBiomeV=r&&regionWeight(player.position.x,player.position.z,r)>.2?(snowAt(r.i)>.55?'serra':r.i>3?'floresta':'cinzas'):faunaBiome(player.position.x,player.position.z);}return audioBiomeV;}try{fauna=createFauna({T:THREE,scene,GLTFLoader,skClone:cloneSkinned,base:'./',ground:(x,z)=>groundHeightAt(x,z),ctx:faunaCtx,low:terrainLowSpec});}catch(e){console.warn('fauna',e);}
 const forestPlaces=buildForestPlaces(THREE,{ground:(x,z)=>groundHeightAt(x,z),obstacles:rockObstacles,lowSpec:terrainLowSpec});scene.add(forestPlaces.group);
 /* MOD 317 — a garganta de origem segue por dias até as terras baixas: depois da curva (ORIGIN_LIMIT) o herói não segue
@@ -3096,8 +3107,8 @@ function updateWorldAudio(dt){
  updateMapDiscovery(performance.now());
  const x=player.position.x,z=player.position.z;
  const route=voidMode?null:sampleRoad(x,z),onPath=route&&regionWeight(x,z,route)>.2&&route.d<4||Math.hypot(x-VILLAGE_CENTER.x,z-VILLAGE_CENTER.z)<13||trailRoutes.some(route=>closeToPolyline(x,z,route.points,route.width*.5));
- const surface=terrain3D.waterDepth(x,z)>-.05?'water':onPath?'path':'grass';
- worldAudio.update(dt,{biome:audioBiome(),dimension:voidMode?(dimKey||'void'):null,musicLevel:musicLevel(),insects:faunaInsects,night:dayNightState.t,grounded,speed:dashRemaining>0?6:Math.hypot(moveVX,moveVZ),surface,altitude:player.position.y,pondDistance:Math.hypot(x-FOREST_POND.x,z-FOREST_POND.z)-FOREST_POND.r,...riverAudioAt(x,z),...waterfallAudioAt(x,z),forest:regionWeights.forest,portalDistance:Math.hypot(x-PORTAL.x,z-PORTAL.z),portalReady:questStep>=6,cave:ascKey==='cave'&&ascZones.cave&&ascZones.cave.audioAt?ascZones.cave.audioAt(x-ASC_ZONES.cave.x,z-ASC_ZONES.cave.z):null/* Caverna C4: eco, gotas e corrente de ar por câmara */,music:combatStepNow()&&enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-x,enemy.position.z-z)<16?'combat':(dialogueOpen&&prologueActive)?'silent':'explore'});
+ const surface=voidMode?(typeof act3Void!=='undefined'&&act3Void==='estalagem'?'wood':'stone')/* Mod 386: interiores e dimensões não são grama */:terrain3D.waterDepth(x,z)>-.05?'water':onPath?'path':'grass';const stepMoving=grounded&&dashRemaining<=0&&Math.hypot(moveVX,moveVZ)>.4;
+ worldAudio.update(dt,{footPlant:stepMoving&&footPlantNow(dt),dash:dashRemaining>0,biome:audioBiome(),dimension:voidMode?(dimKey||'void'):null,musicLevel:musicLevel(),insects:faunaInsects,night:dayNightState.t,grounded,speed:Math.hypot(moveVX,moveVZ),surface,altitude:player.position.y,pondDistance:Math.hypot(x-FOREST_POND.x,z-FOREST_POND.z)-FOREST_POND.r,...riverAudioAt(x,z),...waterfallAudioAt(x,z),forest:regionWeights.forest,portalDistance:Math.hypot(x-PORTAL.x,z-PORTAL.z),portalReady:questStep>=6,cave:ascKey==='cave'&&ascZones.cave&&ascZones.cave.audioAt?ascZones.cave.audioAt(x-ASC_ZONES.cave.x,z-ASC_ZONES.cave.z):null/* Caverna C4: eco, gotas e corrente de ar por câmara */,music:combatStepNow()&&enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-x,enemy.position.z-z)<16?'combat':(dialogueOpen&&prologueActive)?'silent':'explore'});
 }
 /* MOD 186 — mapa com névoa de guerra e abrigos de viagem rápida. O mapa só mostra o que já foi visto;
    cada abrigo precisa ser encontrado e registrado antes de aparecer na lista de viagem. */

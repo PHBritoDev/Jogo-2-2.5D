@@ -117,7 +117,7 @@ test('Cachoeira: desce da crista leste e entra no leito do rio, na direção da 
   const t = (88 - end[0]) / 14, cz = -9 + .5 * t; assert.ok(Math.abs(end[1] - cz) < RIVER.width, 'encontra o rio dentro do leito');
   assert.ok(best < 12);
   assert.match(world, /fallsDistance:eldoriaFalls\.distanceTo\(x,z\)/, 'som posicional');
-  assert.match(read('audio3d.js'), /layers\.falls\.g\.gain\.setTargetAtTime\(\.3 \* falls/);
+  assert.match(read('audio3d.js'), /L\('amb:falls', 1 \* falls\)/, 'Mod 386: cachoeira gravada, posicional pela distância');
 });
 
 // ---------------------------------------------------------------- floresta e caverna expandidas
