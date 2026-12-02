@@ -707,26 +707,26 @@ export class Enemy1Squad {
     }
     s.spin += dt * (s.type === 'spiral' ? 9 : 14);
     const ax = s.x, az = s.z, stp = s.speed * dt, bx = ax + s.dx * stp, bz = az + s.dz * stp;
-    // Resolve the complete path before target contact: endpoint-only checks can skip a thin wall
-    // and incorrectly damage an actor on the other side during the same frame.
+    // Clip this frame at the first wall, but still allow a target contact that occurs before it.
+    // Testing only the endpoint lets a fast bolt skip a thin wall and damage actors behind it.
     const wallFraction = projectileWallFraction(ax, az, bx, bz, this.blocked);
-    if (wallFraction !== null) {
-      s.x = ax + (bx - ax) * wallFraction; s.z = az + (bz - az) * wallFraction;
-      s.traveled += (stp || 0) * wallFraction;
-      this.burst(s, 'wall'); return;
-    }
-    s.x = bx; s.z = bz; s.traveled += stp || 0;
+    const moveFraction = wallFraction === null ? 1 : wallFraction;
+    const ex = (bx - ax) * moveFraction, ez = (bz - az) * moveFraction;
+    s.x = ax + ex; s.z = az + ez; s.traveled += (stp || 0) * moveFraction;
     const g = this.ground(s.x, s.z); if (s.y < g + .5) s.y += (g + .5 - s.y) * Math.min(1, dt * 6);
     // varredura contra cada alvo (cápsula vertical) no plano: um impacto autoritativo, nunca um por fita visual
+    const fullDx = bx - ax, fullDz = bz - az, fullLengthSq = fullDx * fullDx + fullDz * fullDz || 1;
     for (const t of (s.type === 'counter' && !s.won ? [] : this.enemyTargets())) {
-      const ex = s.x - ax, ez = s.z - az, l2 = ex * ex + ez * ez || 1, u = clamp(((t.x - ax) * ex + (t.z - az) * ez) / l2, 0, 1), cx = ax + ex * u, cz = az + ez * u;
+      const u = clamp(((t.x - ax) * fullDx + (t.z - az) * fullDz) / fullLengthSq, 0, 1);
+      if (wallFraction !== null && u > wallFraction) continue;
+      const cx = ax + fullDx * u, cz = az + fullDz * u;
       if (Math.hypot(t.x - cx, t.z - cz) > t.radius + s.r || s.y < (t.y || 0) - .2 || s.y > (t.y || 0) + (t.height || 1.8) + s.r) continue;
       if (t.iframes) { if (!s.evaded) { s.evaded = true; this.event('evaded', { spell: s, target: t.id }); } continue; }
       s.x = cx; s.z = cz;
       const res = this.damageTarget(t.id, Math.round(s.power), { kind: s.type, spell: s.id, x: ax, z: az, knock: s.T.knock || .8, guardBreak: s.type === 'spiral' });
       this.burst(s, 'hit', t.id, res); return;
     }
-    if (s.y < g - .1) { this.burst(s, 'wall'); return; }
+    if (wallFraction !== null || s.y < g - .1) { this.burst(s, 'wall'); return; }
     if (s.type === 'spiral' && s.traveled >= s.T.range) this.burst(s, 'fizzle');
   }
   burst(s, why, tid, res) { s.phase = 'burst'; s.t = 0; s.why = why; this.event('burst', { spell: s, why, target: tid, result: res }); }
