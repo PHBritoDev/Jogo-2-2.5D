@@ -140,3 +140,22 @@ Nenhuma toca os arquivos da abertura; a #691/#714 tocam `mundo-3d-prototype.js` 
   passo fixo no harness (Chromium/SwiftShader) — mostra a composição, não o fps real.
 - `375-marcha-paisagem.jpg` (marcha e ameaça implícita), `375-campo-paisagem.jpg` (os dez momentos do campo),
   `375-retrato-390x844.jpg` (retrato).
+
+## Mod 385 — a abertura cobre o carregamento de verdade
+
+Problema relatado pelo criador: depois de escolher o planeta, a marcha só aparecia com o carregamento em ~90–100 %.
+Causa: na entrada pela tela dos planetas, `flow.enter(after)` só chamava `flow.opening()` **depois** de o mundo ficar
+pronto (texturas + shaders + aquecimento); até lá aparecia só o `#loading`. Além disso o canvas da abertura ficava
+invisível até as 5 silhuetas do elenco chegarem, e elas disputavam a fila de rede com os GLBs do mundo.
+
+Correção:
+- o toque no planeta chama `flow.opening(go)` direto (quem já passou pelo céu e ainda não viu a abertura); o READY continua
+  exigindo o mundo realmente pronto, e a entrada continua sendo um toque do jogador;
+- `flow.prefetch()` baixa as 5 silhuetas no boot com `priority: 'high'` (só para quem ainda verá a abertura); a cena usa os
+  bytes direto (`globalThis.__cinePrefetch` → `GLTFLoader.parseAsync`);
+- céu, estrada e brasas aparecem no 1º quadro (`lc-live`); a marcha só começa a contar com o elenco em cena;
+- engasgos: com a abertura na tela o mundo não desenha por trás dela, e a preparação (envio de texturas, aquecimento de
+  shaders) roda uma fatia curta (4–5 ms) por quadro em vez de várias fatias de 8–10 ms entre dois quadros.
+
+Medido (Chromium + SwiftShader 852×393, sem GPU — não é aparelho físico): abertura visível e com o elenco 3,0 s após o toque
+(inclui os 650 ms da animação do botão); antes só aparecia com o mundo pronto (~53 s nesse mesmo emulador).
