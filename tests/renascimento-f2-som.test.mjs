@@ -19,8 +19,8 @@ test('som do rio: forte na margem, some longe; marulho só perto do vau', () => 
   assert.ok(ford.fordNear > .5, 'no vau o marulho aparece'); assert.equal(bridgeSide.fordNear, 0, 'na ponte não há marulho de vau');
 });
 
-test('som do rio: integração no motor de áudio existente (sem arquivos externos)', () => {
-  assert.match(audio, /layers\.river = loopNoise\('lowpass'/); assert.match(audio, /layers\.riffle = loopNoise\('bandpass'/);
-  assert.match(audio, /s\.riverDistance/); assert.match(audio, /s\.fordNear/);
-  assert.match(world, /\.\.\.riverAudioAt\(x,z\)/); assert.ok(!/\.(mp3|ogg|wav)['"]/.test(audio), 'procedural, sem amostras');
+test('som do rio: integração no motor de áudio (Mod 386: camada gravada amb:river, sem ruído sintético)', () => {
+  assert.match(audio, /L\('amb:river', Math\.max\(\.9 \* river \* \(1 \+ \.25 \* ford\)/, 'correnteza pela distância, mais presente no vau');
+  assert.match(audio, /s\.riverDistance/); assert.match(audio, /s\.fordNear/); assert.doesNotMatch(audio, /layers\.river = loopNoise/);
+  assert.match(world, /\.\.\.riverAudioAt\(x,z\)/); assert.ok(!/\.(mp3|ogg|wav)['"]/.test(audio), 'arquivos só pelo manifesto');
 });

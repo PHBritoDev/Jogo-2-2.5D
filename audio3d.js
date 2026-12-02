@@ -20,6 +20,30 @@ export function musicWindow(asset, level) {
   const S = asset && asset.secoes_s; if (!S) return null;
   const k = level >= 3 ? 'climax' : level >= 2 ? 'escalada' : 'duelo'; const w = S[k]; return w ? { start: w[0], end: w[1], secao: k } : null;
 }
+/* Mod 386 — ambiente e passos refeitos a pedido do criador (o procedural genérico de vento/folhas/grilos/pássaros foi
+   removido). Princípios (pesquisa: prática de áudio de jogos): camadas LONGAS e lisas sem detalhes reconhecíveis (~51 s,
+   loop sem costura) + eventos pontuais aleatórios em tempo, pan e volume (pássaros, folhas, coruja, tronco, gotas); passos
+   com 7–10 variações por superfície, sem repetir as últimas, ±4 % de altura e ±1,5 dB, no ritmo REAL do pé (pisada da
+   animação) — nunca "metralhando"; ambiente abaixa sob combate; trilha de exploração esparsa com longos silêncios. */
+export const STEP_GAIN = Object.freeze({ walk: .34, run: .5 });
+/** Comprimento da passada (m) pela velocidade: andar 2,8 m/s → 0,7 m; correr 6,8 m/s → ~1,66 m (≈ 4 passos/s, não 10). */
+export function stepStride(speed) { return Math.max(.62, Math.min(1.75, .7 + (speed - 2.8) * .24)); }
+/** Superfície do passo → evento do banco. stone = rua/escada/salão; wood = interiores de madeira. */
+export function stepEvent(s) {
+  const b = s.biome;
+  if (s.surface === 'water') return 'step:water';
+  if (s.surface === 'wood') return 'step:wood';
+  if (s.surface === 'stone') return 'step:path';
+  if (b === 'cinzas' || b === 'vulcao') return 'step:ash';
+  if (b === 'serra') return 'step:snow';
+  if (s.surface === 'path') return b === 'cidade' ? 'step:path' : 'step:dirt';
+  return 'step:grass';
+}
+/** Intervalo até o próximo evento pontual (s): aleatório, mais raro quando o contexto é fraco. */
+export function spotGap(kind, k = 1, rnd = Math.random) {
+  const r = { bird: [6, 16], owl: [38, 90], leaves: [14, 34], creak: [45, 100], drip: [.9, 4] }[kind] || [10, 20];
+  return (r[0] + rnd() * (r[1] - r[0])) / Math.max(.25, k);
+}
 export function combatantKey(kind) { return kind === 'greedA' || kind === 'greedB' ? 'greed' : kind || ''; }
 
 export function createWorldAudio() {
@@ -31,7 +55,9 @@ export function createWorldAudio() {
   try { Object.assign(settings, JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); } catch (_) {}
   const layers = {};
   let bank = null; // missão combate/áudio: banco de amostras reais (audio-banco3d.js); o procedural fica só de reserva
-  let insectTimer = 0, birdTimer = 2, gustTimer = 0, stepDistance = 0, lastStepAt = 0, dripTimer = 1, caveVerb = null, caveSend = null;
+  let stepDistance = 0, lastStepAt = 0, plantSeen = -1e9, stepPan = 1, caveVerb = null, caveSend = null;
+  const spotAt = { bird: 3, owl: 25, leaves: 8, creak: 30, drip: 1 }; let duckK = 1;
+  const expl = { src: null, g: null, ev: '', nextAt: 20 }; // trilha de exploração (Mod 386)
 
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(settings)); } catch (_) {} }
   function applyVolumes() {
@@ -64,19 +90,13 @@ export function createWorldAudio() {
     ambBus = ctx.createGain(); sfxBus = ctx.createGain(); ambBus.connect(comp); sfxBus.connect(comp);
     musicBus = ctx.createGain(); musicBus.connect(comp); music = createMusic();
     noiseBuf = makeNoise();
-    try { bank = createSampleBank(ctx); bank.preload((ev, a) => a.categoria !== 'ambiente' && a.categoria !== 'clima' && a.categoria !== 'musica' && a.categoria !== 'combate378'); } catch (_) { bank = null; }
-    layers.wind = loopNoise('lowpass', 240, .35, ambBus);
-    layers.leaves = loopNoise('highpass', 3200, .4, ambBus);
-    layers.water = loopNoise('lowpass', 900, .3, ambBus);
-    // Renascimento F2 — rio: correnteza grave perto da margem e marulho claro das pedras no vau (posicional por distância)
-    layers.river = loopNoise('lowpass', 620, .5, ambBus); layers.riffle = loopNoise('bandpass', 1900, 1.1, ambBus);
-    // Mod 316 — cachoeira: rumor grave + chiado da água branca (posicional por distância, ver update)
-    layers.falls = loopNoise('lowpass', 1100, .45, ambBus); layers.fallsHi = loopNoise('bandpass', 2700, .8, ambBus);
+    try { bank = createSampleBank(ctx); bank.preload((ev, a) => a.categoria !== 'ambiente' && a.categoria !== 'clima' && a.categoria !== 'trilha_exploracao' && a.categoria !== 'musica' && a.categoria !== 'combate378'); } catch (_) { bank = null; }
+    // Mod 386: vento, folhas, lago, rio, cachoeira, chuva e tom de caverna procedurais REMOVIDOS (ruído filtrado genérico);
+    // agora só as camadas gravadas do banco (amb:*), que entram em fade quando decodificam.
     // Zumbido grave do portal (duas senoides levemente desafinadas).
     const hum = ctx.createGain(); hum.gain.value = 0; hum.connect(ambBus);
     for (const [fr, det] of [[55, 0], [82.4, 4], [110, -6]]) { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = fr; o.detune.value = det; const g = ctx.createGain(); g.gain.value = fr === 55 ? .55 : .22; o.connect(g); g.connect(hum); o.start(); }
     layers.portal = { g: hum };
-    layers.rain = loopNoise('highpass', 1800, .3, ambBus);
     // Caverna C4 — eco por câmara: resposta de sala procedural (ruído com decaimento de 2,6 s, sem arquivo de áudio).
     // Passos, golpes e gotas vão à sala por um envio cujo nível segue o tamanho da câmara. Fora da caverna o envio é 0.
     try { const n = Math.floor(ctx.sampleRate * 2.6), ir = ctx.createBuffer(2, n, ctx.sampleRate);
@@ -84,8 +104,6 @@ export function createWorldAudio() {
       caveVerb = ctx.createConvolver(); caveVerb.buffer = ir; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
       caveSend = ctx.createGain(); caveSend.gain.value = 0; sfxBus.connect(caveSend); ambBus.connect(caveSend); caveSend.connect(lp); lp.connect(caveVerb); caveVerb.connect(comp);
     } catch (_) { caveVerb = caveSend = null; }
-    layers.cave = loopNoise('lowpass', 110, .6, ambBus); // tom de sala: o "peso" do ar da caverna
-    layers.rainLow = loopNoise('lowpass', 420, .5, ambBus);
     // MOD 208 — multidão do coliseu: murmúrio de vozes (ruído em banda de fala com leve vibrato).
     layers.cart = loopNoise('lowpass', 150, .8, sfxBus); layers.cartHi = loopNoise('bandpass', 900, 4, sfxBus); // MOD 291: rodas na terra + madeira rangendo
     layers.crowd = loopNoise('bandpass', 620, .55, ambBus); layers.crowdHi = loopNoise('bandpass', 1500, 1.2, ambBus);
@@ -159,28 +177,29 @@ export function createWorldAudio() {
     g.gain.setValueAtTime(peak, t + attack + hold); g.gain.exponentialRampToValueAtTime(0.0001, t + attack + hold + rel);
     o.start(t); o.stop(t + attack + hold + rel + .05);
   }
-  function cricket(level) {
-    const base = 4300 + Math.random() * 700, n = 2 + (Math.random() * 3 | 0);
-    for (let i = 0; i < n; i++) tone('triangle', base, 0, .03 * level, .028, ambBus, i * .055);
-  }
-  function bird(level) {
-    const f = 2200 + Math.random() * 1600, n = 2 + (Math.random() * 3 | 0);
-    for (let i = 0; i < n; i++) tone('sine', f * (1 + Math.random() * .15), f * (1.25 + Math.random() * .3), .022 * level, .09, ambBus, i * .13);
-  }
-
-  /** Passos: um a cada ~0,65 m percorridos no chão; superfície muda o timbre (usado dentro e fora da caverna). */
+  /** Mod 386 — passos: disparados pela PISADA real da animação (s.footPlant, pé que desce e volta a subir); sem esqueleto,
+      pela passada que cresce com a velocidade. Nada durante o dash (ele tem som próprio). Sem amostra pronta: silêncio. */
   function stepsOnly(dt, s) {
-    if (s.grounded && s.speed > .4) {
-      stepDistance += s.speed * dt;
-      if (stepDistance > .66 && performance.now() - lastStepAt > 180) {
-        stepDistance = 0; lastStepAt = performance.now();
-        const sk = s.surface === 'path' || s.surface === 'stone' ? 'step:path' : s.surface === 'water' ? 'step:water' : s.biome === 'cinzas' || s.biome === 'vulcao' ? 'step:ash' : 'step:grass';
-        if (bank && bank.play(sk, sfxBus, { gain: s.speed > 5 ? .55 : .38, rate: s.speed > 5 ? 1.06 : 1 })) {} // passos reais por superfície (corrida um pouco mais forte)
-        else if (s.surface === 'path') burst('bandpass', 1500 + Math.random() * 400, 1.1, .12, .07);
-        else if (s.surface === 'water') burst('lowpass', 900, .6, .14, .16);
-        else burst('lowpass', 650 + Math.random() * 200, .7, .1, .09);
-      }
-    } else stepDistance = .5;
+    const now = performance.now();
+    if (!s.grounded || s.dash || !(s.speed > .4)) { stepDistance = stepStride(s.speed || 2.8) * .55; return; }
+    let fire = false;
+    if (s.footPlant) { fire = true; plantSeen = now; stepDistance = 0; }
+    else if (now - plantSeen > 900) { stepDistance += s.speed * dt; if (stepDistance >= stepStride(s.speed)) { stepDistance = 0; fire = true; } }
+    if (!fire || now - lastStepAt < 170 || !bank) return;
+    lastStepAt = now; const run = s.speed > 5; stepPan = -stepPan;
+    bank.play(stepEvent(s), sfxBus, { gain: (run ? STEP_GAIN.run : STEP_GAIN.walk) * (.84 + Math.random() * .16), rate: run ? 1.03 : 1, pan: stepPan * .06 });
+  }
+  /** Evento pontual do ambiente (pássaro, folhas, coruja, tronco, gota): pan, volume e altura sorteados. */
+  function spot(ev, gain, pan = (Math.random() * 2 - 1) * .75) { return !!(bank && bank.play(ev, ambBus, { gain: gain * duckK, pan, rate: .97 + Math.random() * .06 })); }
+  /** Trilha de exploração: toca uma faixa inteira e depois deixa 1,5–3 min só com o ambiente (nunca em loop contínuo). */
+  function exploreMusic(want, night) {
+    if (!bank || !bank.ready) return; const now = ctx.currentTime;
+    if (expl.src && !want) { const g = expl.g, src = expl.src; g.gain.setTargetAtTime(0, now, .9); try { src.stop(now + 3.5); } catch (_) {} expl.src = null; expl.nextAt = now + 45 + Math.random() * 40; return; }
+    if (expl.src || !want || now < expl.nextAt) return;
+    const ev = night > .5 ? 'mus:exploreNight' : 'mus:exploreDay', buf = bank.buffer(ev); if (!buf) return;
+    const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf; g.gain.value = 0; src.connect(g); g.connect(musicBus);
+    g.gain.setTargetAtTime(.5, now, 2.2); src.start(now); expl.src = src; expl.g = g; expl.ev = ev;
+    src.onended = () => { if (expl.src === src) { expl.src = null; expl.nextAt = ctx.currentTime + 90 + Math.random() * 90; } bank.release(ev); };
   }
 
   /** Mod 378: som do evento real de um combatente (swing/heavy/hit/dash). false = sem amostra pronta (o chamador usa o procedural). */
@@ -208,56 +227,46 @@ export function createWorldAudio() {
       let realMusic = false;
       // Mod 378: trilha de batalha por dimensão (4 Bispos + Ganância), uma de cada vez; a janela de loop segue a intensidade da luta
       if (bank && bank.ready) for (const k of ['bishop1', 'bishop2', 'bishop3', 'bishop4', 'greed']) { const on = s.dimension === k, ev = 'mus:' + k; if (!bank.has(ev)) continue; if (bank.loop(ev, musicBus, on ? .9 : 0, { release: true, window: on ? (a => musicWindow(a, s.musicLevel || 0)) : null }) && on) realMusic = true; }
-      if (music) { music.set(realMusic ? 'silent' : (s.music || 'explore'), night); music.tick(dt, night); }
-      gustTimer -= dt; if (gustTimer <= 0) { gustTimer = 3 + Math.random() * 6; layers.wind.f.frequency.setTargetAtTime(180 + Math.random() * 140, t, 1.4); }
-      const height = Math.max(0, s.altitude || 0);
-      // Mod 316 — transição suave mata ↔ campo aberto: dentro da mata o vento baixa e as folhas sobem.
-      const forest = Math.max(0, Math.min(1, s.forest || 0));
-      layers.wind.g.gain.setTargetAtTime((.035 + Math.min(.025, Math.max(0, height) * .003)) * (1 + .25 * Math.sin(t * .23)) * (1 - .38 * forest), t, .8);
-      layers.leaves.g.gain.setTargetAtTime((.018 + .014 * Math.max(0, Math.sin(t * .41 + Math.sin(t * .13) * 2))) * (1 + .9 * forest), t, .6);
+      // Mod 386: os pads sintéticos de exploração saíram (genéricos); a exploração usa a trilha gravada com longos silêncios.
+      // O combate fora das dimensões mantém a percussão procedural (som de batalha preservado).
+      if (music) { music.set(realMusic ? 'silent' : (!s.music || s.music === 'explore') ? 'silent' : s.music, night); music.tick(dt, night); }
+      const cv = s.cave || null, outdoor = !s.dimension, combat = s.music === 'combat' || !!s.dimension;
+      exploreMusic(!realMusic && s.music === 'explore' && outdoor && !cv, night);
+      // ambiente abaixa sob combate/dimensão (o ouvido descansa e o combate fica legível)
+      duckK += ((combat ? .55 : 1) - duckK) * Math.min(1, dt * 1.5);
+      const height = Math.max(0, s.altitude || 0), forest = Math.max(0, Math.min(1, s.forest || 0));
       const falls = Math.pow(Math.max(0, 1 - (s.fallsDistance ?? 999) / 44), 1.6);
-      layers.falls.g.gain.setTargetAtTime(.3 * falls, t, .4); layers.fallsHi.g.gain.setTargetAtTime(.07 * falls * (1 + .15 * Math.sin(t * 1.7)), t, .3);
-      layers.water.g.gain.setTargetAtTime(.22 * Math.max(0, 1 - (s.pondDistance || 99) / 26), t, .5);
       const river = Math.pow(Math.max(0, 1 - (s.riverDistance ?? 99) / 24), 1.4), ford = Math.max(0, Math.min(1, s.fordNear || 0));
-      layers.river.g.gain.setTargetAtTime(.16 * river * (1 + .12 * Math.sin(t * .37 + Math.sin(t * .11) * 2)), t, .6);
-      layers.river.f.frequency.setTargetAtTime(560 + 160 * river, t, .8);
-      layers.riffle.g.gain.setTargetAtTime(.05 * ford * (.8 + .2 * Math.sin(t * 2.3) * Math.sin(t * .7)), t, .3);
+      const pond = Math.max(0, 1 - (s.pondDistance || 99) / 26);
       layers.portal.g.gain.setTargetAtTime(.09 * Math.max(0, 1 - (s.portalDistance || 99) / 30) * (s.portalReady ? 1.6 : 1), t, .5);
-      // Caverna C4: sem pássaros, grilos nem folhas; eco pelo tamanho da câmara, gotas perto das poças, corrente de ar na boca.
-      const cv = s.cave || null;
-      // missão combate/áudio — ambientes REAIS por bioma (loops gerados, audio/amb), calando o procedural equivalente
-      // assim que a amostra está tocando; dimensões têm paisagem própria (VHAZRAEL: salão do trono).
-      let sampledBirds = false, sampledCrickets = false;
+      // Camadas gravadas por bioma (audio/amb, ~51 s sem costura). Caverna: sem pássaros, grilos nem folhas.
       if (bank && bank.ready) {
-        const b = s.biome || null, dim = s.dimension || null, open = cv ? 0 : 1, outdoor = !dim;
-        const green = outdoor && (b === 'vale' || b === 'prado' || b === 'floresta') ? 1 : 0, L = (ev, lv) => bank.loop(ev, ambBus, lv);
-        sampledBirds = L('amb:forestDay', .5 * green * (1 - night) * open); sampledCrickets = L('amb:forestNight', .45 * green * night * open * Math.max(.4, s.insects ?? 1));
-        const windOn = L('amb:wind', outdoor ? (b === 'serra' ? .45 : b === 'abismo' ? .22 : .12) * open : 0), riverOn = L('amb:river', .55 * river), fallsOn = L('amb:falls', .7 * falls);
-        L('amb:volcano', outdoor && b === 'vulcao' ? .5 * open : 0); L('amb:ash', outdoor && b === 'cinzas' ? .4 * open : 0);
-        L('amb:village', outdoor && b === 'cidade' ? .35 * (1 - .6 * night) * open : 0); L('amb:abyss', outdoor && b === 'abismo' ? .45 : 0);
-        const caveOn = L('amb:cave', cv ? .5 + .2 * (cv.room || 0) : 0); L('amb:dim:bishop1', dim === 'bishop1' ? .5 : 0);
-        if (windOn) layers.wind.g.gain.setTargetAtTime(0, t, .5);
-        if (sampledBirds || sampledCrickets) layers.leaves.g.gain.setTargetAtTime(0, t, .5);
-        if (riverOn) { layers.river.g.gain.setTargetAtTime(0, t, .5); layers.riffle.g.gain.setTargetAtTime(0, t, .5); }
-        if (fallsOn) { layers.falls.g.gain.setTargetAtTime(0, t, .5); layers.fallsHi.g.gain.setTargetAtTime(0, t, .5); }
-        if (caveOn && layers.cave) layers.cave.g.gain.setTargetAtTime(0, t, .5);
+        const b = s.biome || null, dim = s.dimension || null, open = cv ? 0 : 1, D = duckK;
+        const green = outdoor && (b === 'vale' || b === 'prado' || b === 'floresta') ? 1 : 0, woods = b === 'floresta' ? 1 : Math.max(.35, forest), L = (ev, lv) => bank.loop(ev, ambBus, lv * D);
+        L('amb:forestDay', .8 * green * woods * (1 - night) * open); L('amb:meadow', .75 * green * (1 - woods) * (1 - night) * open);
+        L('amb:forestNight', .55 * green * night * open * Math.max(.35, s.insects ?? 1));
+        L('amb:wind', outdoor ? (b === 'serra' ? .8 : b === 'abismo' ? .3 : .12 + Math.min(.15, height * .01)) * open : 0);
+        L('amb:river', Math.max(.9 * river * (1 + .25 * ford), .35 * pond)); L('amb:falls', 1 * falls);
+        L('amb:volcano', outdoor && b === 'vulcao' ? .8 * open : 0); L('amb:ash', outdoor && b === 'cinzas' ? .7 * open : 0);
+        L('amb:village', outdoor && b === 'cidade' ? .75 * (1 - night) * open : 0); L('amb:villageNight', outdoor && b === 'cidade' ? .6 * night * open : 0);
+        L('amb:abyss', outdoor && b === 'abismo' ? .8 : 0); L('amb:cave', cv ? .7 + .25 * (cv.room || 0) : 0); L('amb:dim:bishop1', dim === 'bishop1' ? .5 : 0);
       }
-      if (layers.cave) layers.cave.g.gain.setTargetAtTime(cv ? .05 + .04 * cv.room : 0, t, .8);
       if (caveSend) caveSend.gain.setTargetAtTime(cv ? .16 + .34 * cv.room : 0, t, .5);
-      if (cv) { layers.leaves.g.gain.setTargetAtTime(0, t, .4); layers.wind.g.gain.setTargetAtTime(.012 + .03 * (cv.draft || 0), t, .8);
-        dripTimer -= dt; if (dripTimer <= 0) { dripTimer = (.35 + Math.random() * 1.6) / Math.max(.15, cv.drip); const f = 1300 + Math.random() * 1400, k = .35 + .65 * cv.drip;
-          tone('sine', f, f * .55, .05 * k, .06, ambBus); if (Math.random() < .5) tone('sine', f * 1.5, f * .8, .02 * k, .05, ambBus, .03); }
+      // eventos pontuais: tempo, pan, volume e altura sorteados (nada de pulso regular)
+      for (const k in spotAt) spotAt[k] -= dt;
+      if (cv) { const dk = Math.max(.15, cv.drip || 0); if (spotAt.drip <= 0) { spotAt.drip = spotGap('drip', dk); spot('spot:drip', .22 * (.4 + .6 * dk)); }
         return stepsOnly(dt, s); }
-      // Mod 327: grilos só do anoitecer à madrugada e só onde há habitat (fauna3d.insectLevel); coro intermitente com pausas, baixo
-      const ins = s.insects ?? (night > .4 ? 1 : 0);
-      if (sampledBirds || sampledCrickets) { /* o loop real já traz pássaros/grilos */ }
-      else if (night > .4 && ins > .05) { insectTimer -= dt; if (insectTimer <= 0) { insectTimer = (.3 + Math.random() * 1.1) / Math.max(.35, ins) + (Math.random() < .14 ? 2.5 + Math.random() * 4 : 0); cricket(night * (.35 + .5 * ins)); } }
-      else { birdTimer -= dt; if (birdTimer <= 0) { birdTimer = (2.5 + Math.random() * 7) * (1 - .35 * forest); bird(1 - night); } }
+      const greenOut = outdoor && (s.biome === 'vale' || s.biome === 'prado' || s.biome === 'floresta');
+      if (greenOut && night < .45 && spotAt.bird <= 0) { spotAt.bird = spotGap('bird', .7 + .6 * forest); spot('spot:bird', (.18 + Math.random() * .16) * (1 - night)); }
+      if (greenOut && night > .6 && forest > .2 && spotAt.owl <= 0) { spotAt.owl = spotGap('owl'); spot('spot:owl', .2 * night); }
+      if (outdoor && forest > .25 && spotAt.leaves <= 0) { spotAt.leaves = spotGap('leaves', forest); spot('spot:leaves', .22 * forest); }
+      if (outdoor && forest > .4 && spotAt.creak <= 0) { spotAt.creak = spotGap('creak', forest); spot('spot:creak', .15); }
       stepsOnly(dt, s);
     },
     swing(step=0, sword='', heavy=false) { if (!ready) return; if (sword !== 'aurora' && (heavy && cue('heavy', 'prota') || cue('swing', 'prota'))) return; if (bank && bank.play('swing:' + (Math.abs(step) % 3), sfxBus, { gain: .85, rate: sword === 'aurora' ? .9 : 1 })) return; const n=Math.abs(step)%3, dark=sword==='aurora'?.82:1; burst('bandpass', [700,920,540][n]*dark, 1.4, [.16,.13,.20][n], .2, sfxBus, [2600,3100,2100][n]*dark); },
     /** Mod 316 — bando de pássaros passando (chamado pelo sistema de pássaros quando um bando cruza perto). */
-    flock(level = 1) { if (!ready) return; const f = 2600 + Math.random() * 900; for (let i = 0; i < 5; i++) tone('sine', f * (1 + Math.random() * .2), f * (1.3 + Math.random() * .3), .016 * level, .07, ambBus, i * .09 + Math.random() * .05); burst('bandpass', 1800, 1.2, .025 * level, .35, ambBus); },
+    /** Mod 316 — bando de pássaros passando perto (Mod 386: dois cantos gravados com pan oposto, sem tons sintéticos). */
+    flock(level = 1) { if (!ready) return; const p = Math.random() < .5 ? -1 : 1; spot('spot:bird', .3 * level, .6 * p); setTimeout(() => ready && spot('spot:bird', .24 * level, -.5 * p), 260 + Math.random() * 300); },
     hit() { if (!ready) return; if (bank && bank.play('hit', sfxBus)) return; tone('sine', 150, 48, .38, .18); burst('lowpass', 1800, .7, .22, .08); },
     energyImpact(strength=1) { if(!ready)return;const k=Math.max(.2,Math.min(1,strength));tone('sine',90,32,.28*k,.4);burst('lowpass',850,.65,.18*k,.22,sfxBus,180); },
     hurt() { if (!ready) return; if (bank && bank.play('hurt', sfxBus)) return; tone('triangle', 110, 70, .26, .22); burst('bandpass', 500, .9, .16, .14); },
@@ -287,7 +296,7 @@ export function createWorldAudio() {
     setCart(level) { if (!ready || !layers.cart) return; const t = ctx.currentTime, k = Math.max(0, Math.min(1, level)); layers.cart.g.gain.setTargetAtTime(.34 * k, t, .5); layers.cartHi.g.gain.setTargetAtTime(.05 * k, t, .6); if (k > 0) layers.cartHi.f.frequency.setTargetAtTime(760 + Math.random() * 260, t, .3); },
     setCrowd(level) { if (!ready || !layers.crowd) return; const t = ctx.currentTime; layers.crowd.g.gain.setTargetAtTime(.26 * level, t, .6); layers.crowdHi.g.gain.setTargetAtTime(.09 * level, t, .6); layers.crowd.f.frequency.setTargetAtTime(560 + Math.random() * 160, t, .5); },
     roar() { if (!ready) return; burst('bandpass', 700, .5, .3, 1.8, ambBus, 260); burst('bandpass', 1400, .9, .14, 1.5, ambBus, 500); [0, .35, .7].forEach(d => tone('sawtooth', 140 + Math.random() * 30, 120, .03, .3, ambBus, d)); },
-    setRain(level) { if (!ready) return; if (bank && bank.loop('amb:rain', ambBus, .6 * Math.max(0, level))) { const tt = ctx.currentTime; layers.rain.g.gain.setTargetAtTime(0, tt, .5); layers.rainLow.g.gain.setTargetAtTime(0, tt, .5); return; } const t = ctx.currentTime; layers.rain.g.gain.setTargetAtTime(.2 * level, t, .8); layers.rainLow.g.gain.setTargetAtTime(.14 * level, t, .8); },
+    setRain(level) { if (!ready || !bank) return; bank.loop('amb:rain', ambBus, .9 * Math.max(0, level)); }, // Mod 386: só a chuva gravada (sem chiado sintético)
     thunder() { if (!ready) return; if (bank && bank.play('thunder', sfxBus, { gain: .9, when: .4 + Math.random() * 1.2 })) return; const t = ctx.currentTime + .4 + Math.random() * 1.2; const src = ctx.createBufferSource(); src.buffer = noiseBuf; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(380, t); f.frequency.exponentialRampToValueAtTime(70, t + 2.6); const g = ctx.createGain(); src.connect(f); f.connect(g); g.connect(ambBus); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.55, t + .08); g.gain.exponentialRampToValueAtTime(0.0001, t + 3); src.loop = true; src.start(t); src.stop(t + 3.1); },
     /** MOD 203 — coro celeste (acorde maior com leve desafinação) para o prólogo no céu. */
     celestial() { if (!ready) return; [[261.6, 0], [329.6, .4], [392, .8], [523.3, 1.4], [659.3, 2.2]].forEach(([f, d]) => { pad(f, .045, 1.6, 4.5, 3, d); pad(f * 1.003, .03, 1.8, 4.5, 3, d + .05, 'triangle', 6); }); },
