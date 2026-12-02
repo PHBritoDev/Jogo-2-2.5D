@@ -160,6 +160,16 @@ test('A2: projéteis inimigos varrem paredes finas antes de aplicar dano no alvo
   assert.equal(blockedBolt.why, 'wall');
   assert.ok(blockedBolt.x < 3 && blockedBolt.x > 2.9, 'o impacto visual fica no último ponto livre antes da parede');
 
+  const beforeWallHits = [];
+  const beforeWallSquad = new Enemy1Squad({
+    blocked: (x, z) => x > 3 && x < 3.01,
+    damageTarget: (id, damage, info) => { beforeWallHits.push({ id, damage, info }); return 'hit'; }
+  });
+  beforeWallSquad.setTargets([{ ...hero, x: 2.98 }]);
+  const beforeWallBolt = bolt();
+  beforeWallSquad.stepBolt(beforeWallBolt, 1 / 120);
+  assert.equal(beforeWallHits.length, 1, 'o alvo antes da parede continua recebendo o impacto');
+
   const clearHits = [];
   const clearSquad = new Enemy1Squad({
     blocked: () => false,
