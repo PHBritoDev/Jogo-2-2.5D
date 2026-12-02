@@ -3062,13 +3062,15 @@ const ashFx=createAshDissolve(THREE,scene,{low:terrainLowSpec});
 let fauna=null,faunaInsects=0;
 /* áudio: bioma para os ambientes reais (consulta a cada 0,5 s — faunaBiome varre árvores próximas) */
 /* Mod 386 — PISADA REAL para o som dos passos: o pé (LeftFoot/RightFoot do herói) desce, para e volta a subir perto do chão.
-   O som cai quando o pé toca o chão, em qualquer clipe (andar, correr, escada), sem "metralhar". Sem esqueleto visível
+   O som cai quando o pé chega a 5 cm do ponto mais baixo da passada, em qualquer clipe (andar, correr, escada), sem "metralhar". Sem esqueleto visível
    (1ª pessoa) o áudio usa a passada pela velocidade. */
 let footBones=null,footScanAt=0;const footY=[0,0],footV=[0,0],footLow=[9,9],footArm=[true,true],footW=new THREE.Vector3();
 function footPlantNow(dt){const now=performance.now();if(!footBones||now-footScanAt>3000){footScanAt=now;const L=[],R=[];player.traverse(o=>{if(o.isBone&&/(^|[:_]|mixamorig)LeftFoot$/.test(o.name))L.push(o);else if(o.isBone&&/(^|[:_]|mixamorig)RightFoot$/.test(o.name))R.push(o);});footBones=L.length&&R.length?[L[0],R[0]]:null;}
  if(!footBones)return false;let hit=false;const py=player.position.y;
  for(let i=0;i<2;i++){footBones[i].getWorldPosition(footW);const y=footW.y-py,v=y-footY[i];footY[i]=y;footLow[i]=Math.min(footLow[i]+.05*dt,y);
-  if(footArm[i]&&footV[i]<-1e-4&&v>=-1e-5&&y<footLow[i]+.08){hit=true;footArm[i]=false;}if(y>footLow[i]+.1)footArm[i]=true;footV[i]=v;}
+  /* cruzamento de limiar (não o mínimo exato): a fase de apoio dura ~0,25 s, então mesmo a 8–10 FPS a pisada não se perde */
+  if(footArm[i]&&y<footLow[i]+.05){hit=true;footArm[i]=false;}if(y>footLow[i]+.1)footArm[i]=true;footV[i]=v;}
+ if(hit&&window.__footLog)window.__footLog.push([performance.now(),player.position.x,player.position.z]);/* QA (?debug3d): pisadas registradas só quando a sonda existe */
  return hit;}
 let audioBiomeV=null,audioBiomeAt=0;function audioBiome(){if(voidMode)return null;const n=performance.now();if(n-audioBiomeAt>500){audioBiomeAt=n;const r=sampleRoad(player.position.x,player.position.z);audioBiomeV=r&&regionWeight(player.position.x,player.position.z,r)>.2?(snowAt(r.i)>.55?'serra':r.i>3?'floresta':'cinzas'):faunaBiome(player.position.x,player.position.z);}return audioBiomeV;}try{fauna=createFauna({T:THREE,scene,GLTFLoader,skClone:cloneSkinned,base:'./',ground:(x,z)=>groundHeightAt(x,z),ctx:faunaCtx,low:terrainLowSpec});}catch(e){console.warn('fauna',e);}
 const forestPlaces=buildForestPlaces(THREE,{ground:(x,z)=>groundHeightAt(x,z),obstacles:rockObstacles,lowSpec:terrainLowSpec});scene.add(forestPlaces.group);

@@ -21,7 +21,7 @@ test('superfície → passo certo (interiores de madeira, ruas/escadas de pedra,
   assert.match(world, /const surface=voidMode\?\(typeof act3Void!=='undefined'&&act3Void==='estalagem'\?'wood':'stone'\)/);
 });
 test('passos pela pisada real da animação; nada no dash; sem amostra → silêncio (nada de ruído sintético)', () => {
-  assert.match(world, /function footPlantNow\(dt\)\{/); assert.match(world, /worldAudio\.update\(dt,\{footPlant:stepMoving&&footPlantNow\(dt\),dash:dashRemaining>0,/);
+  assert.match(world, /function footPlantNow\(dt\)\{/); assert.match(world, /if\(footArm\[i\]&&y<footLow\[i\]\+\.05\)\{hit=true;footArm\[i\]=false;\}if\(y>footLow\[i\]\+\.1\)footArm\[i\]=true;/, 'limiar com histerese: robusto a FPS baixo'); assert.match(world, /worldAudio\.update\(dt,\{footPlant:stepMoving&&footPlantNow\(dt\),dash:dashRemaining>0,/);
   assert.match(world, /speed:Math\.hypot\(moveVX,moveVZ\),/, 'o dash não acelera os passos');
   const f = au.slice(au.indexOf('function stepsOnly('), au.indexOf('function spot('));
   assert.match(f, /s\.dash/); assert.match(f, /if \(s\.footPlant\)/); assert.match(f, /now - lastStepAt < 170/); assert.doesNotMatch(f, /burst\(/);

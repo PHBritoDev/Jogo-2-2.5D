@@ -61,3 +61,9 @@ chuva 0,95; vila 0,99) e dos pontuais (coruja 1,00, gotas 0,87–0,92); a tomada
 descartada. **Não é audição humana**: o juízo final de conforto é do criador, num fone e no alto-falante do celular.
 
 Custo: ~9 700 créditos de efeitos (incluindo testes de receita); música sem débito no saldo. Log em `audio/audio-manifest.json`.
+
+## Pisada real — validação
+- Detecção por limiar com histerese (pé a ≤ 5 cm do ponto mais baixo da passada; rearma acima de 10 cm). Simulação de
+  marcha (apoio 40 % do ciclo, ruído ±4 mm): pisadas/s corretas de 6 a 60 FPS (2,05 para 2,04 esperadas andando;
+  4,0 para 4,0 correndo). No jogo real (Chromium sem GPU, 1–2 FPS) o esqueleto foi encontrado e as pisadas dispararam
+  com o herói andando e correndo; ritmo real precisa ser ouvido num aparelho.
