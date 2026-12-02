@@ -18,7 +18,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   camera-ab:
-    if: false # temporário: evitar gravações duplicadas durante a calibração do harness
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
