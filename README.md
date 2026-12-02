@@ -11,6 +11,9 @@ RPG de ação **3D para navegador**, desenvolvido com Three.js, com foco em Andr
 
 Os dois sempre abrem a versão mais recente publicada (a página lê `build-info.js` sem cache; não use mais links com `?v=modXXX`). Prévias e páginas de QA (`*-preview.html`, `vfx-*-qa.html`) são ferramentas internas de desenvolvimento, não versões do jogo.
 
+## Direitos autorais
+Todos os direitos reservados — veja [LICENSE](LICENSE). O jogo só abre no site oficial (trava de domínio em `index.html` e `mundo-3d-prototype.html`, Mod 387); cópias hospedadas em outro endereço mostram o aviso e não carregam.
+
 ## Para desenvolver — humanos e IAs
 
 1. **Comece por [AGENTS.md](AGENTS.md)** (regras permanentes).
