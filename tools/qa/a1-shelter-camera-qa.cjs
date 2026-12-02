@@ -149,21 +149,27 @@ async function capture(label, url, browser) {
 
     // A/B dinâmico: a partir do mesmo pose, o jogador caminha com input real.
     // O ombro da câmera não pode alterar cameraYaw nem o vetor de movimento.
-    const walkStart = await page.evaluate(() => {
+    const walkStart = await page.evaluate(pose => {
       const api = window.SevenSinsDebug3D;
       if (typeof api.speed !== 'function' || typeof api.sprint !== 'function' ||
-          typeof api.resetAutoCameraDelay !== 'function') {
-        throw new Error('controles reais de caminhada/temporizador de câmera indisponíveis no QA');
+          typeof api.viewQA !== 'function' || typeof api.snapCam !== 'function') {
+        throw new Error('controles de QA da câmera/caminhada indisponíveis');
       }
+      const lookArea = document.getElementById('look-area');
+      if (!lookArea) throw new Error('área real de controle da câmera indisponível no QA');
+      // Usa o listener de wheel já existente na main e na PR para reiniciar
+      // lastLookInputAt; depois restaura yaw, pitch e distância idênticos no A/B.
+      lookArea.dispatchEvent(new WheelEvent('wheel', { deltaY: 1, bubbles: true, cancelable: true }));
+      api.viewQA(false, pose.yaw, pose.pitch);
+      api.snapCam();
       api.speed(1);
       api.sprint(false);
       const lockOn = api.regressionState?.().lock ?? false;
       if (lockOn) throw new Error('lock-on ativo antes da caminhada A/B');
-      api.resetAutoCameraDelay();
       window.__a1WalkStartedAt = performance.now();
       const state = api.state(), rite = api.riteState();
       return { x: state.x, z: state.z, yaw: rite.camera.yaw, lockOn, elapsedMs: 0 };
-    });
+    }, POSE);
     const walkSamples = [];
     try {
       await page.keyboard.down('w');
