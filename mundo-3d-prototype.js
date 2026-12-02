@@ -74,6 +74,7 @@ import {mountCityDressing} from './eldoria-city-dressing.js';
 import {ELDORIA_HOUSES,ELDORIA_SMITHY} from './eldoria-city-layout.js';
 import {ELDORIA_STREETS,doorPaths,treeStructurePlan} from './eldoria-city-layout.js';
 import {createWalkables} from './eldoria-walkable.js';
+import {chooseShelterCameraShoulder,SHELTER_CAMERA_PREFERRED_DISTANCE} from './follow-camera-clearance3d.js';
 import {clampBakedMips} from './eldoria-baked-texture.js';
 import {createLightState,sampleTimeOfDay,applyRegionGrade,sunDirection,createRegionProbe} from './eldoria-nostalgic-light.js';
 import {createWeatherDirector,applyWeatherToLight,WEATHER} from './eldoria-weather.js';
@@ -371,7 +372,7 @@ const waterMaterials=[eldoriaRiver.material,eldoriaLake.material,eldoriaFalls.ma
 const eldoriaBridge=buildBridge(THREE,BRIDGE,{level:RIVER.level,lowSpec:terrainLowSpec});scene.add(eldoriaBridge);
 /* Ponte.glb (asset do criador) substitui a ponte procedural de reserva: escala pelo vão, tabuleiro medido por raio para
    a caminhada (bridgeDeck usa a mesma curva) e cabeceiras assentadas no barranco. */
-const cameraOccluders=[],camRay=new THREE.Raycaster(),camRayO=new THREE.Vector3(),camRayD=new THREE.Vector3(); // RENASCIMENTO F1: malhas grandes que o braço da câmera não atravessa (raio só quando o herói está perto)
+const cameraOccluders=[],camRay=new THREE.Raycaster(),camRayO=new THREE.Vector3(),camRayD=new THREE.Vector3();const shelterCameraVisuals=[]; // RENASCIMENTO F1: malhas grandes que o braço da câmera não atravessa (raio só quando o herói está perto)
 new GLTFLoader().load('./Ponte.glb',gltf=>{clampBakedMips(THREE,gltf.scene,terrainLowSpec?4:3.5);const m=gltf.scene,b=new THREE.Box3().setFromObject(m),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),k=BRIDGE.halfLength*2.18/Math.max(.01,sz.x);
  m.scale.setScalar(k);m.position.set(-c.x*k,-b.min.y*k,-c.z*k);const g=new THREE.Group();g.add(m);g.rotation.y=Math.atan2(-BRIDGE.axisZ,BRIDGE.axisX);g.position.set(BRIDGE.x,0,BRIDGE.z);scene.add(g);g.updateMatrixWorld(true);cameraOccluders.push({obj:g,x:BRIDGE.x,z:BRIDGE.z,r:BRIDGE.halfLength+14});
  m.traverse(o=>{if(o.isMesh){o.castShadow=!terrainLowSpec;o.receiveShadow=true;}});
@@ -2467,7 +2468,7 @@ buildAct1Cages();
 let dragonViewWeight=0,dragonDiveWeight=0;
 function dragonExternalView(){return cameraDistance<1.05&&dragonViewWeight>.08;}
 /* MOD 316 — câmera: estado do braço de mola (caverna) e da 1ª pessoa. */
-let caveArmLen=0,caveSide=0;const _caveShoulder=new THREE.Vector3(),_caveYAxis=new THREE.Vector3(0,1,0);let fpBobPhase=0,fpBobAmp=0,fpEyeY=0,fpEyeH=0;const FP_FOV=60;
+let caveArmLen=0,caveSide=0,shelterCameraYawOffset=0,shelterCameraDistanceScale=1,a1ShelterCameraDiagnostics=null;const _caveShoulder=new THREE.Vector3(),_caveYAxis=new THREE.Vector3(0,1,0);let fpBobPhase=0,fpBobAmp=0,fpEyeY=0,fpEyeH=0;const FP_FOV=60;
 /** Altura dos olhos do PRÓPRIO modelo: osso da cabeça (+7 cm até os olhos), medido uma vez em pé; sem osso, 0,93 × a
     altura da malha. Antes era 1,52 fixo com FOV 72 (grande-angular): o mundo parecia menor e mais lento. */
 function fpEyeHeight(){if(!fpEyeH&&model){let head=null;model.traverse(o=>{if(!head&&o.isBone&&/^(mixamorig:)?head$/i.test(o.name||''))head=o;});
@@ -2482,7 +2483,7 @@ function updatePlayerCamera(dt){
  const dragonGoal=judgmentDragon.active&&judgmentDragon.phase!=='channel'&&!(judgmentDragon.phase==='explode'&&judgmentDragon.age>.55)?1:0;
  dragonViewWeight+=(dragonGoal-dragonViewWeight)*(1-Math.exp(-4*dt));
  const diveGoal=judgmentDragon.active&&['advance','engulf','compress','explode'].includes(judgmentDragon.phase)?1:0;dragonDiveWeight+=(diveGoal-dragonDiveWeight)*(1-Math.exp(-3*dt));
- const firstPerson=cameraDistance<1.05&&!riteCinematicView&&!dragonExternalView()&&!(ultCam.usuraFov!=null&&ultCam.want>.01);if(model)model.visible=!firstPerson&&!prota302.hidden;const target=new THREE.Vector3(player.position.x,player.position.y+(firstPerson?fpEyeHeight():1.15),player.position.z);
+ const firstPerson=cameraDistance<1.05&&!riteCinematicView&&!dragonExternalView()&&!(ultCam.usuraFov!=null&&ultCam.want>.01);if(firstPerson){shelterCameraYawOffset=0;shelterCameraDistanceScale=1;}if(model)model.visible=!firstPerson&&!prota302.hidden;const target=new THREE.Vector3(player.position.x,player.position.y+(firstPerson?fpEyeHeight():1.15),player.position.z);
 if(firstPerson){
  // Câmera na altura dos olhos, com direção própria em primeira pessoa.
  // Em primeira pessoa, nao manter a camera atras da cabeca: o lag parecia
@@ -2502,7 +2503,98 @@ if(firstPerson){
  const camFrame=computeCameraTarget(target,dt);target.copy(camFrame.focus);target.y+=starfallCameraWeight*2;const dk=dragonViewWeight,dh=judgmentDragon.head;target.y+=dk*Math.max(2,Math.min(12,(dh.y-player.position.y)*.48));
  const headFocus=.2+dragonDiveWeight*.4;target.x+=(dh.x-target.x)*dk*headFocus;target.z+=(dh.z-target.z)*dk*headFocus;
  lastCamEngaged=!!camFrame.engaged;const camDistUse=Math.max(dragonExternalView()?6:0,effectiveCameraDistance(camFrame.engaged,dt))+starfallCameraWeight*4+dk*(29-14*dragonDiveWeight);
- const orbitYaw=cameraYaw+(riteCinematicView?.45:0)+dk*1.05;const camOffset=new THREE.Vector3(Math.sin(orbitYaw)*camDistUse*Math.cos(cameraPitch),camDistUse*Math.sin(cameraPitch),Math.cos(orbitYaw)*camDistUse*Math.cos(cameraPitch));
+ const allowShelterShoulder=!voidMode&&!cineActive&&!riteCinematicView&&!camFrame.engaged&&starfallCameraWeight<.01&&dk<.08&&!(ultCam.w>.01);
+ let shelterDecision=null,shelterNearPillar=false,shelterCameraLimit=1,shelterTargetDistance=camDistUse,shelterVisualOccluderCount=0;
+ if(allowShelterShoulder){
+  // O desvio pertence apenas ao braço da câmera. cameraYaw continua sendo a referência
+  // estável do joystick, dash, mira e rotação do jogador.
+  const baseOrbitYaw=cameraYaw+(riteCinematicView?.45:0)+dk*1.05;
+  const baseOffset=new THREE.Vector3(Math.sin(baseOrbitYaw)*camDistUse*Math.cos(cameraPitch),camDistUse*Math.sin(cameraPitch),Math.cos(baseOrbitYaw)*camDistUse*Math.cos(cameraPitch));
+  const nearbyPillars=eldoriaWalk.walls.filter(w=>w.name==='abrigo-pilar'&&Math.hypot(target.x-w.cx,target.z-w.cz)<camDistUse+2);
+  const nearbyShelterVisuals=shelterCameraVisuals.filter(o=>Math.hypot(target.x-o.x,target.z-o.z)<o.r);shelterVisualOccluderCount=nearbyShelterVisuals.length;
+  for(const oc of nearbyShelterVisuals)oc.obj.updateMatrixWorld(true);
+  shelterNearPillar=nearbyPillars.some(w=>Math.hypot(target.x-w.cx,target.z-w.cz)<camDistUse+.75&&target.y>=w.yb-.5&&target.y<=w.yt+1);
+  if(shelterNearPillar){
+   // Avalia o braço inteiro, não só o collider do pilar: um desvio que libera a pedra
+   // mas termina dentro de uma árvore/rocha ainda comprime o enquadramento.
+   const nearbyTrees=treeObstacles.filter(o=>Math.abs(o.x-target.x)<camDistUse+2&&Math.abs(o.z-target.z)<camDistUse+2);
+   const blockedAt=(x,y,z,rayOrigin=target,pillarMargin=0)=>{
+    const queryY=y-.9;
+    if(pillarMargin>0)for(const p of nearbyPillars){
+     if(queryY<p.yb-.05||queryY>p.yt+.05)continue;
+     const r=(p.r||.42)+pillarMargin,dx=x-p.cx,dz=z-p.cz;
+     if(dx*dx+dz*dz<r*r)return p;
+    }
+    const wall=eldoriaWalk.blocked(x,z,queryY,groundHeightAt);
+    if(wall?.name==='abrigo-pilar')return wall;
+    const rayX=x-rayOrigin.x,rayZ=z-rayOrigin.z,rayLen2=rayX*rayX+rayZ*rayZ;
+    if(rayLen2>.01)for(const o of nearbyTrees){
+     const rx=o.x-rayOrigin.x,rz=o.z-rayOrigin.z,t=(rx*rayX+rz*rayZ)/rayLen2;
+     if(t<=.05||t>1.05)continue;
+     const px=rx-rayX*t,pz=rz-rayZ*t,r=o.radius+.32;
+     if(px*px+pz*pz<r*r)return{name:'tree',x:o.x,z:o.z};
+    }
+    if(groundHeightAt(x,z)+.45>y)return{name:'terrain'};
+    if(wall)return wall;
+    if(rocksBlock(rockObstacles,x,z,y-.25,terrainHeightAt))return{name:'rock'};
+    if(journeyWorld&&journeyWorld.camBlocked(x,y,z))return{name:'journey'};
+    const deck=bridgeDeck(x,z);if(deck&&deck.edge&&y<deck.y+1.25)return{name:'bridge-deck'};
+    if(sakuraWorld&&sakuraWorld.root.visible&&(roadBlocked(x,z)||sakuraWorld.solidAt(x,z,y-.15,0,.3)))return{name:'sakura'};
+    return null;
+   };
+   // O abrigo é uma malha visual mesclada; os colliders circulares dos pilares não
+   // descrevem todas as faces reais. Usa o mesmo Raycaster da câmera contra a malha
+   // renderizada, sem incluir o protagonista, para não aceitar um falso corredor livre.
+   const visualRayBlocked=(from,to)=>{
+    const dx=to.x-from.x,dy=to.y-from.y,dz=to.z-from.z,L=Math.hypot(dx,dy,dz);
+    if(L<.36)return false;
+    const oldNear=camRay.near,oldFar=camRay.far;
+    camRay.set(camRayO.set(from.x,from.y,from.z),camRayD.set(dx/L,dy/L,dz/L));
+    camRay.near=.05;camRay.far=Math.max(.05,L-.3);
+    let hit=false;
+    try{for(const oc of nearbyShelterVisuals){if(!oc.obj.visible)continue;if(camRay.intersectObject(oc.obj,true)[0]){hit=true;break;}}}
+    finally{camRay.near=oldNear;camRay.far=oldFar;}
+    return hit;
+   };
+   const visibleAt=(cameraPoint,candidate)=>{
+    for(const visibilityDistance of [SHELTER_CAMERA_PREFERRED_DISTANCE,3.6,3.2]){
+     const visibilityScale=visibilityDistance/Math.max(.001,camDistUse);
+     const visibleCamera={x:target.x+(cameraPoint.x-target.x)*visibilityScale,y:target.y+(cameraPoint.y-target.y)*visibilityScale,z:target.z+(cameraPoint.z-target.z)*visibilityScale};
+     if(visualRayBlocked(target,visibleCamera))continue;
+     let visible=0;
+     for(const height of [.72,1.15,1.58]){
+      const anchorY=player.position.y+height,anchor={x:player.position.x,y:anchorY,z:player.position.z};
+      let blocked=visualRayBlocked(visibleCamera,anchor);
+      if(!blocked)for(let i=1;i<20;i++){
+       const t=i/20,x=visibleCamera.x+(player.position.x-visibleCamera.x)*t,y=visibleCamera.y+(anchorY-visibleCamera.y)*t,z=visibleCamera.z+(player.position.z-visibleCamera.z)*t;
+       if(blockedAt(x,y,z,visibleCamera,.12)){blocked=true;break;}
+      }
+      if(!blocked)visible++;
+     }
+     if(visible===3){candidate.visibleDistance=visibilityDistance;return true;}
+    }
+    candidate.visibleDistance=0;
+    return false;
+   };
+   shelterDecision=chooseShelterCameraShoulder({target:{x:target.x,y:target.y,z:target.z},offset:{x:baseOffset.x,y:baseOffset.y,z:baseOffset.z},previous:shelterCameraYawOffset,blockedAt,visibleAt,samples:24,minClearance:3.2});
+   if(shelterDecision?.chosen?.visible===true)shelterTargetDistance=Math.min(camDistUse,SHELTER_CAMERA_PREFERRED_DISTANCE,shelterDecision.chosen.clearance,shelterDecision.chosen.visibleDistance||SHELTER_CAMERA_PREFERRED_DISTANCE);
+  }
+  const wanted=shelterDecision?.angle||0,shelterResponseRate=8;
+  // O ângulo foi validado por raycast; suavizá-lo atravessa o pilar entre dois corredores seguros.
+  if(shelterNearPillar&&shelterDecision?.chosen?.visible===true)shelterCameraYawOffset=wanted;
+  else shelterCameraYawOffset+=(wanted-shelterCameraYawOffset)*(1-Math.exp(-shelterResponseRate*dt));
+  const wantedDistanceScale=shelterNearPillar&&shelterDecision?.chosen?.visible===true?shelterTargetDistance/Math.max(.001,camDistUse):1;
+  if(shelterNearPillar&&shelterDecision?.chosen?.visible===true){
+   // Nunca ficar mais longe que a distância cuja visibilidade acabou de ser comprovada.
+   if(shelterCameraDistanceScale>wantedDistanceScale)shelterCameraDistanceScale=wantedDistanceScale;
+   else shelterCameraDistanceScale+=(wantedDistanceScale-shelterCameraDistanceScale)*(1-Math.exp(-shelterResponseRate*dt));
+  }else shelterCameraDistanceScale+=(wantedDistanceScale-shelterCameraDistanceScale)*(1-Math.exp(-shelterResponseRate*dt));
+ }else if(shelterCameraYawOffset||Math.abs(shelterCameraDistanceScale-1)>.001){
+  // Libera ombro e distância suavemente ao sair do abrigo, sem girar o referencial de movimento.
+  shelterCameraYawOffset*=Math.exp(-8*dt);
+  shelterCameraDistanceScale+=(1-shelterCameraDistanceScale)*(1-Math.exp(-8*dt));
+ }
+ const orbitYaw=cameraYaw+shelterCameraYawOffset+(riteCinematicView?.45:0)+dk*1.05;const orbitDistance=camDistUse*shelterCameraDistanceScale;const camOffset=new THREE.Vector3(Math.sin(orbitYaw)*orbitDistance*Math.cos(cameraPitch),orbitDistance*Math.sin(cameraPitch),Math.cos(orbitYaw)*orbitDistance*Math.cos(cameraPitch));
  if(inVolcano&&voidSpec.camSolid?.(target.x-voidSpec.x,target.y-voidSpec.y,target.z-voidSpec.z)){
   target.set(player.position.x,player.position.y+.8,player.position.z);
  }
@@ -2537,7 +2629,9 @@ if(firstPerson){
    limit=caveArmLimit(target,camOffset,limit);}
   else if(voidMode&&voidSpec.walk){const cs=voidSpec.camSolid;for(let i=1;i<=22;i++){const f=i/22*limit,cx=target.x+camOffset.x*f,cz=target.z+camOffset.z*f;if(cs?cs(cx-voidSpec.x,target.y+camOffset.y*f-voidSpec.y,cz-voidSpec.z):blockedAt(cx,cz)){limit=Math.max(.035,(i-1.7)/22*limit);break;}}} // MOD 311: zonas com volume (caverna/escadaria) testam o sólido em 3D
   if(limit<1)desired.copy(target).addScaledVector(camOffset,limit);
-  if(voidMode&&voidSpec.ceil&&(voidSpec.walk===innWalkable||voidSpec.solid)){const top=voidSpec.y+voidSpec.ceil(desired.x-voidSpec.x,desired.z-voidSpec.z)-.35;if(desired.y>top)desired.y=top;}}
+  if(voidMode&&voidSpec.ceil&&(voidSpec.walk===innWalkable||voidSpec.solid)){const top=voidSpec.y+voidSpec.ceil(desired.x-voidSpec.x,desired.z-voidSpec.z)-.35;if(desired.y>top)desired.y=top;}
+  shelterCameraLimit=limit;
+ }
  if((ascKey||inVolcano)&&voidSpec.camSolid){
   /* MOD 316 — braço de mola na caverna/escadaria: a posição sai direto de alvo + direção × comprimento (o lerp de posição
      cortava a corda do giro por dentro da rocha e o "copia se dentro do sólido" fazia a câmera saltar = tremedeira).
@@ -2549,9 +2643,22 @@ if(firstPerson){
   if(caveArmLen>want){const f=caveArmLen/len;if(voidSpec.camSolid(target.x+camOffset.x*f-voidSpec.x,target.y+camOffset.y*f-voidSpec.y,target.z+camOffset.z*f-voidSpec.z))caveArmLen=want;}
 camera.position.copy(target).addScaledVector(camOffset,caveArmLen/len);
   if(voidSpec.ceil){const top=voidSpec.y+voidSpec.ceil(camera.position.x-voidSpec.x,camera.position.z-voidSpec.z)-.35;if(camera.position.y>top){const y0=camera.position.y;camera.position.y=top;/* Caverna C5: a folha antiga do teto fica abaixo da parede 3D junto às paredes; se baixar a câmera a enfia na rocha, vale o volume 3D (que já inclui a abóbada) */if(voidSpec.camSolid(camera.position.x-voidSpec.x,camera.position.y-voidSpec.y,camera.position.z-voidSpec.z)&&!voidSpec.camSolid(camera.position.x-voidSpec.x,y0-voidSpec.y,camera.position.z-voidSpec.z))camera.position.y=y0;}}
- }else{caveArmLen=0;caveSide=0;camera.position.lerp(desired,1-Math.exp(-8*dt));
- // O lerp pode atravessar a rocha ao girar rápido; nunca deixar a câmera permanecer DENTRO de um sólido.
- if(voidMode&&voidSpec.camSolid?.(camera.position.x-voidSpec.x,camera.position.y-voidSpec.y,camera.position.z-voidSpec.z))camera.position.copy(desired);}
+ }else{
+  caveArmLen=0;caveSide=0;
+  // A1: desired já foi limitado pelos raycasts. O lerp em linha reta entre dois lados do abrigo
+  // atravessa o pilar e deixa a câmera dentro dele, mesmo quando o destino é um corredor livre.
+  if(shelterNearPillar)camera.position.copy(desired);
+  else camera.position.lerp(desired,1-Math.exp(-8*dt));
+  // O lerp fora do abrigo ainda pode atravessar rocha em voidMode; nunca ficar dentro do sólido.
+  if(voidMode&&voidSpec.camSolid?.(camera.position.x-voidSpec.x,camera.position.y-voidSpec.y,camera.position.z-voidSpec.z))camera.position.copy(desired);
+ } if(window.SevenSinsDebug3D){
+  a1ShelterCameraDiagnostics={active:shelterNearPillar,visualOccluderCount:shelterVisualOccluderCount,player:player.position.toArray(),target:target.toArray(),camera:camera.position.toArray(),
+   requestedDistance:cameraDistance,effectiveDistance:camDistUse*shelterCameraDistanceScale,targetDistance:shelterTargetDistance,distanceScale:shelterCameraDistanceScale,actualDistance:camera.position.distanceTo(target),cameraYaw,cameraPitch,
+   shoulderYawOffset:shelterCameraYawOffset,chosenAngle:shelterDecision?.angle??null,finalLimit:shelterCameraLimit,
+   directClearance:shelterDecision?.direct?.clearance??null,chosenClearance:shelterDecision?.chosen?.clearance??null,
+   directBlocker:shelterDecision?.direct?.blocker?.name??null,triggerBlocker:shelterDecision?.direct?.triggerBlocker?.name??null,
+   chosenBlocker:shelterDecision?.chosen?.blocker?.name??null,chosenVisible:shelterDecision?.chosen?.visible??null,chosenVisibleDistance:shelterDecision?.chosen?.visibleDistance??null,visibilityFailed:!!shelterDecision?.visibilityFailed,minClearance:shelterDecision?.requiredClearance??null};
+ }
  if(dimKey==='greed'&&voidMode)camera.position.y=Math.max(voidSpec.y+.65,camera.position.y);
  // A1: o braço de câmera não pode ficar no plano da água; o teste de terreno sozinho permite isso.
  if(!voidMode&&!cineActive&&!riteCinematicView&&dragonViewWeight<.01&&ultCam.want<.01&&ultCam.w<.01&&
@@ -3107,7 +3214,7 @@ let mapDirty=false,mapSaveAt=0,mapScanAt=0,mapBase=null,mapOpen=false;
 function saveMapState(force){if(!mapDirty&&!force)return true;try{localStorage.setItem(MAP_STORE,JSON.stringify(serializeMapState(mapState)));mapDirty=false;return true;}catch(_){mapDirty=true;return false;}}
 /* MOD 317 — abrigos: plataforma ritual autoral (eldoria-shelter3d.js) com degraus caminháveis e pilares sólidos;
    o registro só acontece com o herói no CENTRO da plataforma. */
-const waystoneVisuals=WAYSTONES.map((w,i)=>{const c0=groundHeightAt(w.x,w.z),hs=[];for(let k=0;k<12;k++){const a=k/12*Math.PI*2;hs.push(groundHeightAt(w.x+Math.sin(a)*3.35,w.z+Math.cos(a)*3.35));}const y=Math.min(Math.max(c0,...hs),c0+.35),skirt=Math.max(.25,y-Math.min(c0,...hs)+.15),sh=buildShelter(THREE,{x:w.x,y,z:w.z,yaw:i*.7,seed:i+1,walk:eldoriaWalk,lowSpec:terrainLowSpec,skirt});scene.add(sh.group);return{data:w,group:sh.group,shelter:sh};});
+const waystoneVisuals=WAYSTONES.map((w,i)=>{const c0=groundHeightAt(w.x,w.z),hs=[];for(let k=0;k<12;k++){const a=k/12*Math.PI*2;hs.push(groundHeightAt(w.x+Math.sin(a)*3.35,w.z+Math.cos(a)*3.35));}const y=Math.min(Math.max(c0,...hs),c0+.35),skirt=Math.max(.25,y-Math.min(c0,...hs)+.15),sh=buildShelter(THREE,{x:w.x,y,z:w.z,yaw:i*.7,seed:i+1,walk:eldoriaWalk,lowSpec:terrainLowSpec,skirt});scene.add(sh.group);sh.group.updateMatrixWorld(true);const oc={obj:sh.group,x:w.x,z:w.z,r:10};cameraOccluders.push(oc);shelterCameraVisuals.push(oc);return{data:w,group:sh.group,shelter:sh};});
 function syncWaystoneVisuals(){for(const v of waystoneVisuals)v.shelter.setActive(mapState.waystones.has(v.data.id));}
 syncWaystoneVisuals();
 function nearestWaystone(){let best=null,bd=1.35;for(const v of waystoneVisuals){const d=Math.hypot(v.data.x-player.position.x,v.data.z-player.position.z);if(d<bd&&player.position.y>v.shelter.center.y-.25){bd=d;best=v.data;}}return best;}
@@ -9103,6 +9210,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  ascState(){const z=ascKey&&ascZones[ascKey],O=ascKey&&ASC_ZONES[ascKey],P=player.position;return{key:ascKey,busy:ascBusy,local:O?{x:+(P.x-O.x).toFixed(2),y:+P.y.toFixed(2),z:+(P.z-O.z).toFixed(2)}:null,world:{x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2)},veil:ascVeil.style.opacity,zones:Object.keys(ascZones),stats:z?z.stats():null,progress:z&&z.progress?+z.progress().toFixed(3):null,frontier:window.SevenSinsFrontierReport||null};},
  fly(from,to){if(from){camera.position.set(...from);camera.lookAt(...to);}debugCameraOverride=from?{from:new THREE.Vector3(...from),to:new THREE.Vector3(...to)}:null;},
  cam(){return camera.position.toArray().map(v=>+v.toFixed(2));},
+ shelterCameraState(){return a1ShelterCameraDiagnostics;},
  /* QA A1: projeção somente leitura dos dois combatentes para detectar sobreposição real no retrato. */
  actorScreen(){
   const focusActor=newHero&&squadOn&&squadFocus?.alive?squadFocus:null;
@@ -9218,6 +9326,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  walkBusy(){return !!qaMove;},
  sakuraProbe(x,z){const p=sampleRoad(x,z);return {blocked:blockedAt(x,z,false,terrainHeightAt(x,z)),playerBlocked:playerBlockedAt(x,z),height:terrainHeightAt(x,z),water:terrain3D.waterDepth(x,z),stage:questStep,part:act1Sub,stream:sakuraWorld?.stats()};},
  snapCam(){for(let i=0;i<10;i++)updatePlayerCamera(1);return camera.position.toArray().map(v=>+v.toFixed(2));},
+ resetAutoCameraDelay(){lastLookInputAt=performance.now();return true;},
  whyBlocked(x,z){const y=player.position.y,w=eldoriaWalk.blocked(x,z,y,groundHeightAt);const t=treeObstacles.find(o=>Math.hypot(x-o.x,z-o.z)<o.radius),mo=marketObstacles.find(o=>o.height>.68&&(o.shape==='box'?Math.abs(x-o.x)<o.halfX&&Math.abs(z-o.z)<o.halfZ:Math.hypot(x-o.x,z-o.z)<o.radius)),np=[...vendorRoots,...villagerWalkers.map(v=>v.holder)].find(o=>o.visible&&Math.hypot(x-o.position.x,z-o.position.z)<.8);return{blockedAt:blockedAt(x,z),player:playerBlockedAt(x,z),walk:w?(w.name||w.type):null,tree:t?[t.x,t.z,t.radius]:null,market:mo?[mo.x,mo.z,mo.radius||mo.halfX]:null,npc:np?[np.position.x,np.position.z]:null,water:terrain3D.waterDepth(x,z),edge:terrain3D.boundaryDistance(x,z)};},
  walkJump(){action('jump');return true;},
  placeAt(x,y,z,yaw=0){player.position.set(x,y,z);playerYaw=yaw;player.rotation.y=yaw;cameraYaw=yaw+Math.PI;grounded=true;verticalVelocity=0;moveVX=moveVZ=0;return this.walkState();},
