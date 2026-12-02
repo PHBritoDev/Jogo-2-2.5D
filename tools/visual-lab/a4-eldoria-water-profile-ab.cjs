@@ -360,9 +360,9 @@ async function captureAuroraMotion(browser, side, baseline) {
     if (!captureInfo.canvasVisible || captureInfo.visibleBodySiblings !== 0)
       report.errors.push(side + ' motion: overlays DOM não foram isolados=' + JSON.stringify(captureInfo));
 
-    // O primeiro requestFrame precisa partir de um canvas já desenhado; evita um quadro inicial vazio.
+    // Aquece o canvas antes do stream; o primeiro frame será solicitado após o evento "start".
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    const recordingStart = await page.evaluate(() => {
+    const recordingStart = await page.evaluate(async () => {
       const canvas = document.getElementById('scene');
       if (!(canvas instanceof HTMLCanvasElement) || typeof canvas.captureStream !== 'function')
         throw new Error('canvas#scene não suporta captureStream');
@@ -393,10 +393,19 @@ async function captureAuroraMotion(browser, side, baseline) {
       recorder.addEventListener('error', event => {
         window.__a4MotionRecordError = String(event.error?.message || event.message || event);
       });
-      const startedAt = performance.now();
-      const recording = { stream, track, recorder, chunks, startedAt, mimeType, framesRequested: 0 };
+      // MediaRecorder inicia de forma assíncrona; requestFrame imediato pode gravar um quadro preto.
+      const recording = { stream, track, recorder, chunks, startedAt: 0, mimeType, framesRequested: 0 };
       window.__a4MotionRecording = recording;
+      const recorderStarted = new Promise((resolve, reject) => {
+        recorder.addEventListener('start', resolve, { once: true });
+        recorder.addEventListener('error', event => reject(new Error(String(event.error?.message || event.message || event))), { once: true });
+      });
       recorder.start(250);
+      await recorderStarted;
+      if (recorder.state !== 'recording') throw new Error('MediaRecorder não entrou em recording');
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const startedAt = performance.now();
+      recording.startedAt = startedAt;
       track.requestFrame();
       recording.framesRequested++;
       window.__a4MotionSamples = [{ tMs: 0, ...readDiagnostic() }];
