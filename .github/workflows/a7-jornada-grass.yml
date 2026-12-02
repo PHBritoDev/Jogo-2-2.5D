@@ -1,0 +1,28 @@
+name: A7 — capim do Vale do Entardecer
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'jornada-grass-light.js'
+      - 'jornada-world3d.js'
+      - 'tests/a7-jornada-grass-light.test.mjs'
+      - '.github/workflows/a7-jornada-grass.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  grass-light:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Sintaxe
+        run: node --check jornada-grass-light.js && node --check jornada-world3d.js
+      - name: Sol baixo nas lâminas
+        run: node --test tests/a7-jornada-grass-light.test.mjs
