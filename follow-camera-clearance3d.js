@@ -38,17 +38,19 @@ export function chooseShelterCameraShoulder({
     return candidate.visible;
   };
   const directVisible = canSeeHero(direct);
-  // O braço pode deixar de cruzar o pilar antes de a linha de visão do corpo
-  // ficar livre. Só recolhe o ombro quando a câmera direta também enxerga o herói.
-  if (!direct.triggerBlocker && directVisible) {
+  // Qualquer obstáculo no braço direto importa: a colisão final também encurta
+  // a câmera por árvores/rochas. Ignorar um bloqueador que não seja pilar deixa
+  // o helper escolher o braço reto e causa um salto de zoom no fim do frame.
+  const directBlocked = !!direct.blocker;
+  if (!directBlocked && directVisible) {
     return { angle: 0, direct, chosen: direct, triggered: false, requiredClearance, visibilityFailed: false };
   }
 
   // A distância preferida é um teto de enquadramento, não uma exigência rígida:
-  // um corredor visível de 3,2 m é melhor que recuar para dentro de um pilar.
+  // um corredor visível de 3,2 m é melhor que recuar para dentro de um obstáculo.
   const minimumCameraClearance = Math.min(distance, requiredClearance);
   const candidates = SHOULDER_ANGLES.map(angle => trace(angle));
-  const eligible = direct.triggerBlocker
+  const eligible = directBlocked
     ? candidates.filter(c => c.clearance - direct.clearance >= requiredGain && c.clearance >= minimumCameraClearance)
     : candidates.filter(c => c.clearance >= minimumCameraClearance);
 
@@ -57,7 +59,7 @@ export function chooseShelterCameraShoulder({
   // braço suficiente e linha de visão limpa; não troca de lado só por alguns cm.
   if (Number.isFinite(previous) && Math.abs(previous) > 0.02) {
     const previousCandidate = trace(previous);
-    const previousHasGain = !direct.triggerBlocker ||
+    const previousHasGain = !directBlocked ||
       previousCandidate.clearance - direct.clearance >= requiredGain;
     if (previousCandidate.clearance >= minimumCameraClearance &&
         previousHasGain && canSeeHero(previousCandidate)) best = previousCandidate;
