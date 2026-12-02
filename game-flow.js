@@ -6,6 +6,8 @@
  * • boot: #loading mostra o progresso REAL do grafo de módulos (mod181-loader.js). Nenhuma cinemática aqui.
  * • planets: a tela original dos planetas/galáxias (ou o portão do primeiro acesso). A abertura é pré-carregada em segundo
  *   plano, sem competir com o grafo de módulos.
+ * • MOD 385 — a abertura cobre o carregamento: quem já passou pelo céu e ainda não a viu entra nela NO TOQUE do planeta
+ *   (opening() direto, sem esperar o mundo); o elenco vem pré-baixado do boot (prefetch) e o céu/estrada aparecem no 1º quadro.
  * • world: ENTRAR segue direto para o jogo. Se o que a continuação precisa (o mundo, ou os modelos do céu no portão) ainda
  *   não estiver pronto, o boot volta a mostrar o progresso real até ficar — nada de abertura neste ponto.
  * • cinematic: SÓ depois do diálogo com Deus concluído (estado narrativo real informado pelo mundo via opening()), a
@@ -18,6 +20,8 @@
 export const STEPS = Object.freeze(['boot', 'planets', 'world', 'cinematic']);
 export const MODULES_SHARE = 90; // o grafo de módulos vale até 90%; o resto é a preparação real do mundo
 export const OPENING_STORE = 'seven-sins-3d-abertura-vista';
+/** Silhuetas do elenco da abertura (loading-cinematic3d.js CAST), baixadas no boot para a cena aparecer de imediato. */
+export const CINE_PREFETCH = Object.freeze(['ganancia-silhueta.glb', 'bispo1-silhueta.glb', 'bispo2-silhueta.glb', 'bispo3-silhueta.glb', 'bispo4-silhueta.glb']);
 
 export function createGameFlow({ storage = (() => { try { return globalThis.localStorage || null; } catch (_) { return null; } })(), doc = globalThis.document, params = new URLSearchParams(globalThis.location ? location.search : ''), webdriver = !!(globalThis.navigator && navigator.webdriver), loadCinematic = null, build = '' } = {}) {
   const $ = id => doc && doc.getElementById(id);
@@ -41,6 +45,14 @@ export function createGameFlow({ storage = (() => { try { return globalThis.loca
       this.preload(); return true;
     },
     preload() { if (!this.cine && loadCinematic) this.cine = loadCinematic().catch(e => { this.log.push('cine indisponível: ' + (e && e.message)); return null; }); return this.cine; },
+    /** MOD 385: baixa JÁ no boot (prioridade alta) as silhuetas do elenco da abertura, só para quem ainda vai vê-la. A abertura
+        usa esses bytes direto (globalThis.__cinePrefetch) e começa no primeiro segundo, sem esperar a fila de GLBs do mundo. */
+    prefetch(files = CINE_PREFETCH, base = '') {
+      if (!active || this.openingSeen || globalThis.__cinePrefetch || typeof fetch !== 'function') return false;
+      const map = globalThis.__cinePrefetch = new Map();
+      for (const f of files) map.set(f, fetch(base + 'assets/loading/' + f + (build ? '?v=' + encodeURIComponent(build) : ''), { priority: 'high' }).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null));
+      this.log.push('prefetch ' + files.length); return true;
+    },
     /** Já viu a abertura neste aparelho? (o diálogo com Deus só acontece uma vez por save; a abertura, uma vez por aparelho) */
     get openingSeen() { try { return !!(storage && storage.getItem(OPENING_STORE)); } catch (_) { return false; } },
     /** Entrada a partir da tela dos planetas: segue para o JOGO (sem abertura). `cont` é a continuação ORIGINAL; ela roda

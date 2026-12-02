@@ -76,7 +76,7 @@ test('fluxo: prontidão extra (céu do prólogo) precisa resolver; automação e
 test('prontidão real do mundo: texturas enviadas em fatias, shaders compilados e aquecimento fatiado ANTES do READY', () => {
   assert.match(world, /player\.userData\.ready=true;finishWorldPrep\(\);/);
   const f = world.slice(world.indexOf('function finishWorldPrep(){'), world.indexOf('function precompileWorld(){'));
-  assert.match(f, /renderer\.initTexture\(list\[i\]\)/); assert.match(f, /performance\.now\(\)-s<8/, 'fatias de ~8 ms');
+  assert.match(f, /renderer\.initTexture\(list\[i\]\)/); assert.match(f, /budget=cineOn\(\)\?4:8;while\(i<list\.length&&performance\.now\(\)-s<budget\)/, 'fatias de ~8 ms (4 ms, uma por quadro, com a abertura na tela)');
   assert.match(f, /worldTextures\(\)\.filter\(t=>t\.version>0&&pending\(t\)\)/, 'texturas que chegam durante o envio entram na fila');
   assert.match(f, /precompileWorld\(\)/); assert.match(f, /Promise\.resolve\(warmJourneyPrograms\(\)\)\.then/); assert.match(f, /flow\.worldReady\(\)/);
   const w = world.slice(world.indexOf('function warmJourneyPrograms(){'), world.indexOf('function save3DProgress(){'));
@@ -179,4 +179,29 @@ test('silhuetas derivadas dos GLBs reais: sem textura, com os clipes usados; fas
 
 test('lua: reaproveita o Lua.glb do mundo (mesma URL, sem segundo sistema de céu)', () => {
   assert.match(cine, /'\.\/Lua\.glb\?v=mod181-moon'/); assert.match(world, /'\.\/Lua\.glb\?v=mod181-moon'/);
+});
+
+test('MOD 385: a abertura cobre o carregamento — começa no toque do planeta, elenco pré-baixado no boot, céu no 1º quadro', async () => {
+  // o toque no planeta abre a abertura na hora (não espera o mundo ficar pronto)
+  assert.match(world, /if\(heavenSeen&&flow\.active&&!flow\.openingSeen&&flow\.step==='planets'\)flow\.opening\(go\);else flow\.enter\(go\);/);
+  assert.match(world, /window\.__sinsFlow\.step==='cinematic'\)\)\{clock\.getDelta\(\);return;\}/, 'o mundo não desenha por trás da abertura');
+  assert.match(html, /window\.__sinsFlow=flow;try\{flow\.prefetch\(\);\}catch\(_\)\{\}/);
+  assert.match(html, /#cine\.lc-live \.lc-canvas\{opacity:1\}|#cine\.lc-ready \.lc-canvas,#cine\.lc-live \.lc-canvas\{opacity:1\}/);
+  assert.match(cine, /host\.classList\.add\('lc-live'\)/); assert.match(cine, /globalThis\.__cinePrefetch\.get\(def\.file\)/);
+  // prefetch real: só para quem ainda verá a abertura, as 5 silhuetas do elenco, com a versão da build
+  const urls = [], saved = globalThis.fetch; globalThis.fetch = (u, o) => { urls.push([u, o && o.priority]); return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(4)) }); };
+  try {
+    delete globalThis.__cinePrefetch;
+    const store = memStore(); const f = createGameFlow({ doc: fakeDoc(), storage: store, params: new URLSearchParams(''), webdriver: false, build: 'b1' });
+    assert.equal(f.prefetch(), true); assert.equal(urls.length, 5); assert.ok(urls.every(([u, p]) => /^assets\/loading\/.+-silhueta\.glb\?v=b1$/.test(u) && p === 'high'));
+    assert.ok((await globalThis.__cinePrefetch.get('bispo4-silhueta.glb')) instanceof ArrayBuffer);
+    delete globalThis.__cinePrefetch; store.setItem('seven-sins-3d-abertura-vista', '1');
+    const g = createGameFlow({ doc: fakeDoc(), storage: store, params: new URLSearchParams(''), webdriver: false });
+    assert.equal(g.prefetch(), false, 'quem já viu a abertura não baixa nada');
+    // a abertura aberta direto da etapa dos planetas espera o mundo para o READY e entra uma única vez
+    const store2 = memStore(), d = fakeDoc(); const h = createGameFlow({ doc: d, storage: store2, params: new URLSearchParams(''), webdriver: false });
+    h.planets(); let went = 0; assert.equal(h.opening(() => went++), true); assert.equal(h.step, 'cinematic'); assert.equal(d.els.cine.hidden, false);
+    assert.notEqual(d.els.cine.dataset.state, 'ready', 'sem READY antes do mundo'); h.worldReady(); assert.equal(d.els.cine.dataset.state, 'ready');
+    h.arm(); assert.equal(h.go({ type: 'pointerup', preventDefault() {} }), true); assert.equal(went, 1); assert.equal(h.step, 'world');
+  } finally { globalThis.fetch = saved; delete globalThis.__cinePrefetch; }
 });
