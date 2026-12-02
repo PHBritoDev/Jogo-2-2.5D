@@ -29,3 +29,14 @@ reescrita", nada foi reescrito. Para fazer depois, com backup local do criador:
 3. `git filter-repo --paths-from-file docs/auditorias/limpeza-noturna-2026-12-02/midias-removidas.txt --invert-paths`
    numa cópia mirror; comparar a árvore da main (sem diferença fora das mídias); avisar os agentes com branches abertos
    (eles precisam reclonar ou rebasear) e só então `git push --mirror --force`.
+
+## Mod 384 — arquivos do jogo sem uso (segunda passada)
+- 126 arquivos (~97 MB) sem nenhuma referência no runtime (js/html/css/json servidos, incluindo caminhos montados
+  dinamicamente como `-lod1.glb` e retratos `-ui.webp`): GLBs substituídos (Ganancia3.glb → `Ganancia3-lod.glb`,
+  AnjoGuia.glb → `AnjoGuiador-otimizado.glb`, GananciaAsas1 → `GananciaAsas2`, Protagonista-corrida/ritos-231 → 235/232,
+  NpcEspecial, loja_mansao, GananciaChifres, Espada1, EspadaBispo4, MoradoresPose, bíblias), PNGs-fonte de textura já
+  embutidas nos GLBs, retratos Ganancia2/3-ui e as tomadas brutas/protótipos de áudio de `docs/audio/*-378/`.
+- Mantidos por teste ou fonte: `Moradores-216.glb`, `Protagonista-corrida-216.glb` (testes do Ato I), fontes Cinzel,
+  texturas Poly Haven (referenciadas pelos `.gltf` do menu), roteiro PDF e `docs/roteiro/`.
+- Guarda GLB: entradas removidas ganharam `removedBy` (mecanismo existente do `ci-verify.py`).
+- Lista: `limpeza-noturna-2026-12-02/arquivos-sem-uso-mod384.txt`.
