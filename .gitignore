@@ -22,3 +22,25 @@ coverage/
 *.log
 .DS_Store
 __pycache__/
+
+# QA evidence media (screenshots/videos) — publish as Actions artifacts, not in Git.
+# Removed in the night cleanup (docs/auditorias/LIMPEZA-NOTURNA-2026-12-02.md). Use `git add -f` only for a reviewed exception.
+docs/**/*.png
+docs/**/*.jpg
+docs/**/*.jpeg
+docs/**/*.webp
+docs/**/*.gif
+docs/**/*.mp4
+docs/**/*.webm
+docs/**/*.mov
+!docs/roteiro/**
+assets/ui/qa/**/*.png
+assets/ui/qa/**/*.jpg
+assets/ui/qa/**/*.webp
+assets/ui/qa/**/*.mp4
+assets/ui/qa/**/*.webm
+tools/visual-lab/**/*.png
+tools/visual-lab/**/*.jpg
+tools/visual-lab/**/*.webp
+tools/visual-lab/**/*.mp4
+tools/visual-lab/**/*.webm

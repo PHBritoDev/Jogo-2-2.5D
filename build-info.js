@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 382;
-export const BUILD = 'mod382-modelos-npcs-voo';
-export const DESCRIPTION = 'Mod 382: personagens sem facetado (Bispos/Ganância), asas da Ganância soltas dos dedos, cabelo dos moradores preso ao crânio, olhar com o corpo e voo da Ganância com inércia; inclui a Mod 381 (Demonio2/Demonio3)';
+export const MOD = 383;
+export const BUILD = 'mod383-integracao-limpeza';
+export const DESCRIPTION = 'Mod 383: integra trepadeiras do sub-bosque (A3), luz solar na grama (A7) e passagem segura (A2); limpeza de 1069 mídias de QA antigas fora do runtime; inclui a Mod 382';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);
