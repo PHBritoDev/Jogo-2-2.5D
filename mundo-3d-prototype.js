@@ -2880,7 +2880,7 @@ function animate(){requestAnimationFrame(animate);const forestFrameStart=forestP
  if(!admFreezeNearby&&!zarkSword?.holdBoss&&!zarkUltBossLock&&combatStepNow()&&enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<6.5)enemy.rotation.y=Math.atan2(player.position.x-enemy.position.x,player.position.z-enemy.position.z);
  if(dialogueOpen&&actions.idle&&now>actionUntil)play('idle',.08);
 updatePlayerMovement(dt,now);applyTornadoSuction(dt);applyCycloneSuction(dt);
-updateSquadCombat(dt,now);if(!admFreezeNearby)updateEnemy1Lab(dt);if(!admFreezeNearby)updateEnemyAI(dt);updateEnemyHud();if(admGod&&playerHP>0&&playerHP<playerMaxHP)playerHP=playerMaxHP;updatePlayerHud();playerMana=regenMana(playerMana,dt*act3ManaMul(),combatStepNow()&&enemy.visible&&enemyAlive);updateSkillHud(now);updateDayNight(dt);applySquadDim();for(const ts of torchSets)ts.update(now*.001,dayNightState.t);applyVzTint();vzUpdateLock();updateZoneStreaming();updateEldoriaWater(now);checkSecretRuin();checkVigiaRuin(now);
+updateSquadCombat(dt,now);admBossPowersTick(dt);if(!admFreezeNearby)updateEnemy1Lab(dt);if(!admFreezeNearby)updateEnemyAI(dt);updateEnemyHud();if(admGod&&playerHP>0&&playerHP<playerMaxHP)playerHP=playerMaxHP;updatePlayerHud();playerMana=regenMana(playerMana,dt*act3ManaMul(),combatStepNow()&&enemy.visible&&enemyAlive);updateSkillHud(now);updateDayNight(dt);applySquadDim();for(const ts of torchSets)ts.update(now*.001,dayNightState.t);applyVzTint();vzUpdateLock();updateZoneStreaming();updateEldoriaWater(now);checkSecretRuin();checkVigiaRuin(now);
  undoCyShake();undoVxShake();undoBfShake();undoHydraShake();undoCosmicShake();updatePlayerCamera(dt);
 updatePoses(dt);updatePlayerSwordMount();updateFirstPerson(dt,now);updateRites(dt);
 // Vegetação instanciada permanece imóvel; evita rotações por quadro de centenas de instâncias.
@@ -4504,13 +4504,34 @@ function admSummon(k){
  startSquadPack();
  return S.name+' invocado'+(pack&&pack.waitRig?' (carregando o modelo…)':'')+' a 7 m à sua frente.';
 }
+/** Mod 388: Poderes dos chefes sem kit de magia na esquadra (Bispos 2–4 e Ganância): com o ADM ligado eles USAM as
+ *  técnicas e ultimates próprias (as mesmas do jogo) em intervalos, sem spam e só com alvo perto. Desligar para a rotina. */
+const admBossPow=new Map(); // id → segundos até o próximo poder
+const ADM_BOSS_KINDS=new Set(['vorgazhek','zarkhael','veraxion','greedA','greedB']);
+function admBossPowerTry(s,a,t){
+ if(a.act)return false;
+ if(a.kind==='zarkhael'){if(Math.random()<.65){zkStartSpiral(s,a,t);return true;}return /ativada/.test(admCastNearbyBossUltimate());}
+ if(a.kind==='veraxion'){const r=Math.random();if(r<.4){vxStartThrow(s,a,t);return true;}if(r<.8){vxStartUpslash(s,a,t);return true;}return /ativada/.test(admCastNearbyBossUltimate());}
+ if(a.kind==='vorgazhek')return /ativada/.test(admCastNearbyBossUltimate());
+ const order=['sois','ruptura','foices','lanca','voo-dive','telecinese','abismo'].sort(()=>Math.random()-.5);
+ for(const n of order)if(gkForceTech(s,a,t,n))return true;return false;
+}
+function admBossPowersTick(dt){
+ if(!admBossPow.size||admFreezeNearby||!squadOn)return;const s=squadSq();if(!s)return;
+ for(const [id,left] of admBossPow){const a=s.actor(id);if(!a||!a.alive){admBossPow.delete(id);continue;}
+  const t=s.targets.find(x=>x.alive);if(!t||Math.hypot(a.x-t.x,a.z-t.z)>26){admBossPow.set(id,Math.max(left,1));continue;}
+  if(left-dt>0){admBossPow.set(id,left-dt);continue;}
+  admBossPow.set(id,admBossPowerTry(s,a,t)?9+Math.random()*5:1.5);}
+}
 function admKill(){
  const n=adminKillNearby(ADM_RANGE);return n?'☠ '+n+' inimigo'+(n>1?'s':'')+' eliminado'+(n>1?'s':'')+'.':'Nenhum inimigo a até '+ADM_RANGE+' m.';
 }
 function admPowers(){
  if(!squadOn||!squadSq())return 'Nenhum inimigo da esquadra em combate por perto.';
- const r=togglePowersInRange(squadSq().actors,player.position.x,player.position.z,ADM_RANGE);
- if(!r.on&&!r.off)return r.skip?'Estes inimigos não têm poderes alternáveis (Bispos 2–4 e Ganância usam ultimates próprias).':'Nenhum inimigo a até '+ADM_RANGE+' m.';
+ const P=player.position;let bon=0,boff=0;
+ for(const a of squadSq().actors)if(a.alive&&ADM_BOSS_KINDS.has(a.kind)&&Math.hypot(a.x-P.x,a.z-P.z)<=ADM_RANGE+((a.T&&a.T.radius)||0)){if(admBossPow.has(a.id)){admBossPow.delete(a.id);boff++;}else{admBossPow.set(a.id,1.2);bon++;}}
+ const r=togglePowersInRange(squadSq().actors.filter(a=>!ADM_BOSS_KINDS.has(a.kind)),P.x,P.z,ADM_RANGE);r.on+=bon;r.off+=boff;
+ if(!r.on&&!r.off)return 'Nenhum inimigo a até '+ADM_RANGE+' m.';
  return 'Poderes: '+(r.on?r.on+' ligado'+(r.on>1?'s':''):'')+(r.on&&r.off?' · ':'')+(r.off?r.off+' desligado'+(r.off>1?'s':''):'')+(r.skip?' · '+r.skip+' sem poderes alternáveis':'')+'.';
 }
 if(new URLSearchParams(location.search).get('adm')==='1'){

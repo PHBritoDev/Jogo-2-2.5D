@@ -64,9 +64,11 @@ test('Poderes: alterna por inimigo no alcance, restaura o kit original e ignora 
   const far = { kind: 'e3', alive: true, x: 40, z: 0, T: { kit: [] } };
   assert.deepEqual(togglePowersInRange([bishop, far, { kind: 'e4', alive: true, x: 3, z: 0, T: { kit: [] } }], 0, 0), { on: 1, off: 0, skip: 1 });
   assert.deepEqual(far.T.kit, [], 'fora do alcance não muda');
-  assert.match(world, /onPowers:admPowers/); assert.match(world, /togglePowersInRange\(squadSq\(\)\.actors,player\.position\.x,player\.position\.z,ADM_RANGE\)/);
+  assert.match(world, /onPowers:admPowers/); assert.match(world, /togglePowersInRange\(squadSq\(\)\.actors\.filter\(a=>!ADM_BOSS_KINDS\.has\(a\.kind\)\),P\.x,P\.z,ADM_RANGE\)/);
+  assert.match(world, /const ADM_BOSS_KINDS=new Set\(\['vorgazhek','zarkhael','veraxion','greedA','greedB'\]\)/, 'Bispos 2–4 e Ganância: poderes próprios (técnicas e ultimates) ligados pelo ADM');
+  assert.match(world, /if\(gkForceTech\(s,a,t,n\)\)return true/); assert.match(world, /zkStartSpiral\(s,a,t\)/); assert.match(world, /vxStartThrow\(s,a,t\)/); assert.match(world, /updateSquadCombat\(dt,now\);admBossPowersTick\(dt\);/);
 });
 
-test('abertura cinematográfica: no ADM volta a tocar (ferramenta de teste); no jogo normal, uma vez por aparelho', () => {
-  assert.match(flow, /get openingSeen\(\) \{ if \(params\.get\('adm'\) === '1'\) return false;/);
+test('abertura cinematográfica: toca toda vez que se entra no jogo', () => {
+  assert.match(flow, /get openingSeen\(\) \{ return false; \}/, 'Mod 388: a abertura toca toda vez');
 });
