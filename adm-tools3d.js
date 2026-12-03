@@ -16,8 +16,8 @@ export const ADM_POWER_KITS = Object.freeze({
   e2boss: { kit: ['vortex', 'trinity', 'collapse'], reap: 'trinity', feint: 'collapse' },
   e3: { kit: ['nadir', 'barrage', 'singularity'] },
   e3boss: { kit: ['nadir', 'barrage', 'singularity'] },
-  e4: { kit: ['sanctum', 'constellation', 'drill', 'cage'] },
-  e4boss: { kit: ['sanctum', 'constellation', 'drill', 'cage'] },
+  e4: { kit: ['d4tail', 'd4sweep', 'd4belly', 'd4bite'] },
+  e4boss: { kit: ['d4tail', 'd4sweep', 'd4belly', 'd4bite', 'd4rings'] }, // Mod 389: Demônio 4 (anéis só no mini-chefe)
   vhazrael: { kit: ['throne', 'thorns', 'bombard', 'orbital'], feint: 'throne', interrupt: true }
 });
 
@@ -57,7 +57,7 @@ export const ADM_SUMMONS = Object.freeze({
   d1: { name: 'Demônio 1', rig: 'enemy1', profile: 'captor' },
   d2: { name: 'Demônio 2', rig: 'demonio2', profile: 'demon2' },
   d3: { name: 'Demônio 3', rig: 'demonio3', profile: 'demon3' },
-  e4: { name: 'Enemy4', rig: 'enemy4', profile: 'demon4' }
+  e4: { name: 'Demônio 4', rig: 'enemy4', profile: 'demon4' }
 });
 
 /** Destinos de teleporte do ADM. */

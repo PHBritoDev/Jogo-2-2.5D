@@ -1,4 +1,4 @@
-// Mod 388 — painel ADM reorganizado: Combate (Modo ADM, Pausa, Kill, Poderes, invocar Demônio 1/2/3 e Enemy4), Teleporte
+// Mod 388 — painel ADM reorganizado: Combate (Modo ADM, Pausa, Kill, Poderes, invocar Demônio 1/2/3/4), Teleporte
 // (Caverna Ato 1/2, Vale, Cinzária, Invernália) e Dimensões (Bispos 1–4 e Ganância). Nada grava save nem muda a história.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +17,7 @@ test('painel ADM é condicional (?adm=1), único, separado do HUD e funciona sem
 
 test('organização: 3 abas, só as ferramentas pedidas, alvos de toque grandes e folha inferior no celular em pé', () => {
   assert.match(ui, /ADM_TABS = Object\.freeze\(\[\['combate', '⚔ Combate'\], \['tp', '🧭 Teleporte'\], \['dim', '🌀 Dimensões'\]\]\)/);
-  for (const t of ['Modo ADM', 'Pausa', 'Kill', 'Poderes', "'Demônio 1'", "'Demônio 2'", "'Demônio 3'", "'Enemy4'", 'Caverna Ato 1', 'Caverna Ato 2', 'Vale do Entardecer', 'Cidade do Vulcão', 'Cidade do Ato 3', 'I · VHAZRAEL', 'II · VORGAZHEK', 'III · ZAR’KHAEL', 'IV · VÉRAXION', 'V · GANÂNCIA'])
+  for (const t of ['Modo ADM', 'Pausa', 'Kill', 'Poderes', "'Demônio 1'", "'Demônio 2'", "'Demônio 3'", "['e4', 'Demônio 4']", 'Caverna Ato 1', 'Caverna Ato 2', 'Vale do Entardecer', 'Cidade do Vulcão', 'Cidade do Ato 3', 'I · VHAZRAEL', 'II · VORGAZHEK', 'III · ZAR’KHAEL', 'IV · VÉRAXION', 'V · GANÂNCIA'])
     assert.ok(ui.includes(t), t);
   for (const gone of ['ULTIMATE', 'Próxima fase', 'Mergulho', 'Quatro sóis', 'Relatório de carregamento', 'Laboratório', 'Rever abertura']) assert.ok(!ui.includes(gone), 'removido: ' + gone);
   assert.match(ui, /\.adm-btn\{width:100%!important;min-height:48px/); assert.match(ui, /\.adm-tab\{width:100%!important;min-height:44px/);
@@ -35,7 +35,7 @@ test('teleportes: saem de interiores, não mexem em progresso e recusam combate 
   assert.match(world, /function admLeaveInteriors\(\)\{\n if\(inSewer\)leaveSewer\(\);if\(inVolcano\)leaveVolcano\(\);if\(act3Void\)leaveAct3Void\(/);
 });
 
-test('invocar: Demônio 1/2/3 e Enemy4 como encontro de laboratório (sem contar vitória na história)', () => {
+test('invocar: Demônio 1/2/3/4 como encontro de laboratório (sem contar vitória na história)', () => {
   assert.deepEqual(Object.fromEntries(Object.entries(ADM_SUMMONS).map(([k, v]) => [k, v.rig])), { d1: 'enemy1', d2: 'demonio2', d3: 'demonio3', e4: 'enemy4' });
   const f = world.slice(world.indexOf('function admSummon(k){'), world.indexOf('function admKill(){'));
   assert.match(f, /pack=\{lab:true,adm:true,squad:true/); assert.match(f, /startSquadPack\(\)/); assert.ok(!/questStep\s*=|save3DProgress/.test(f));

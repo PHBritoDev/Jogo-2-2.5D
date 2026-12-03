@@ -2,7 +2,6 @@ import { buildAbyssAxe } from './vorgazhek-axe3d.js?v=mod331';
 import { buildExecutionerScythe } from './zarkhael-scythe3d.js?v=mod332';
 import { buildRosarySword, buildAbyssJawSword } from './veraxion-swords3d.js?v=mod333';
 import { buildCrimsonKatana } from './crimson-katana3d.js';
-import { buildJawSword } from './jaw-sword3d.js';
 import { buildThroneBlade } from './vhazrael-vfx3d.js';
 import { combatPose, combatMove } from './combat-choreography3d.js';
 import { bossLift } from './boss-choreography3d.js';
@@ -10,7 +9,7 @@ import { thronePose } from './vhazrael-choreo3d.js';
 /**
  * MOD 245 — corpo do Enemy3 / mini-chefe do Ato III dentro do runtime da esquadra (enemy1-squad-runtime3d.js).
  *
- * Os GLBs não ganham clipes novos: Enemy3.glb e Enemy4.glb têm Idle, Walking, Running, Attack, Triple_Combo_Attack,
+ * Os GLBs não ganham clipes novos: Enemy3.glb tem Idle, Walking, Running, Attack, Triple_Combo_Attack,
  * Skill_03, Dead e um dash. Por cima deles há CAMADAS PROCEDURAIS (ossos apontados em espaço de mundo depois do mixer):
  * braço que acompanha a singularidade e a ergue acima da cabeça, arremesso com follow-through, braços abertos que
  * ordenam a barragem, mãos ao céu na tempestade e gesto de comando, transição de fúria, recuo leve/pesado e inclinação
@@ -30,11 +29,11 @@ export function katanaPose(m, t) {
   if (m.iai && t < m.open * .92) { a.off = [.24, .98, .16]; a.offBlade = [.1, -.9, .3]; } // mão esquerda segura a "bainha" no quadril durante a carga
   a.air = bossLift(m, t) > .02; return a;
 }
-export const KATANA_SCALE = 1.05, JAW_SCALE = 1.08;
-/** Arma do mini-chefe presa à mão: Katana Dragão Carmim (e3boss) ou Espada-Mandíbula (e4boss, Mod 246). */
+export const KATANA_SCALE = 1.05;
+/** Arma do mini-chefe presa à mão: Katana Dragão Carmim (e3boss) e armas dos Bispos. Mod 389: o Demônio 4 luta com garras, cauda e bocas (sem a antiga Espada-Mandíbula). */
 export function attachKatana(T, scene, b, kind = 'e3boss') {
   if (!b.hand) return;
-  const jaw = kind === 'e4boss', vz = kind === 'vhazrael', vg = kind === 'vorgazhek', zk = kind === 'zarkhael', vx = kind === 'veraxion', w = vx ? buildRosarySword(T) : zk ? buildExecutionerScythe(T) : vg ? buildAbyssAxe(T) : vz ? buildThroneBlade(T) : jaw ? buildJawSword(T) : buildCrimsonKatana(T), root = new T.Group(); root.add(w); w.scale.setScalar(vz || vg || zk || vx ? 1 : jaw ? JAW_SCALE : KATANA_SCALE);
+  const vz = kind === 'vhazrael', vg = kind === 'vorgazhek', zk = kind === 'zarkhael', vx = kind === 'veraxion', w = vx ? buildRosarySword(T) : zk ? buildExecutionerScythe(T) : vg ? buildAbyssAxe(T) : vz ? buildThroneBlade(T) : buildCrimsonKatana(T), root = new T.Group(); root.add(w); w.scale.setScalar(vz || vg || zk || vx ? 1 : KATANA_SCALE);
   scene.add(root); if (w.userData.fx && !w.userData.fx.parent) scene.add(w.userData.fx); // fix 20/11: o comentário da missão 19/11 engolia estas chamadas (arma de TODOS os chefes com katana ficava fora da cena)
   b.weapon = w; b.weaponRoot = root; b.katana = true; b.wW = 0; b.kCast = 0; b.wDrop = 0;
   if (vx) { const w2 = buildAbyssJawSword(T), r2 = new T.Group(); r2.add(w2); scene.add(r2); b.weapon2 = w2; b.weaponRoot2 = r2; } // missão 20/11: segunda espada (mão esquerda)

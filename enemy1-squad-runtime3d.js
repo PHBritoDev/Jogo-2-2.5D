@@ -15,6 +15,7 @@ import './enemy4-squad3d.js';
 import './vhazrael3d.js?v=mod276-trono-no-knock';
 import { createVhazraelVFX } from './vhazrael-vfx3d.js?v=mod276-feathered-wings';
 import { createEnemy4VFX } from './enemy4-vfx3d.js';
+import { createD4Runtime } from './demonio4-runtime3d.js';
 import { createAbyssVFX } from './enemy3-abyss-vfx3d.js';
 import { calibrateGrip, nativeMoveClips, inPlaceClip } from './vhazrael-rig3d.js';
 import { vgGrip, vgMoveClips } from './vorgazhek3d.js'; // mesma URL do mundo-3d-prototype (uma instância do módulo)
@@ -29,7 +30,7 @@ import { createVorgazhekVFX } from './vorgazhek-vfx3d.js?v=mod331';
 import { attachAfterimages, tickAfterimages, clearAfterimages, disposeAfterimages, afterimageStats } from './vhazrael-afterimage3d.js';
 import { clawMask, clawHeatMaterial, clawHeat } from './demonio3-vfx3d.js';
 import { spinAngle } from './demonio2-combat3d.js';
-import { attachKatana, poseKatana, poseCaster, poseCarry, katanaPose, KATANA_SCALE, JAW_SCALE } from './enemy3-runtime3d.js';
+import { attachKatana, poseKatana, poseCaster, poseCarry, katanaPose, KATANA_SCALE } from './enemy3-runtime3d.js';
 /**
  * MOD 237 — corpo visual da esquadra Enemy1: um clone do Enemy1 por ator, com mixer, materiais (lampejo de dano
  * individual) e estado de animação próprios. Altura normalizada pelo esqueleto deformado (protocolo de escala GLB) e
@@ -52,7 +53,7 @@ export function createEnemy1SquadRuntime(ctx) {
   const T = ctx.T, scene = ctx.scene;
   const vfx = createDarkPowersVFX(T, scene, { ground: ctx.ground }), chaos = createChaosVFX(T, scene, { ground: ctx.ground });
   const _sock = new T.Vector3(); // MOD 377: soquete real (mão) para a origem dos projéteis
-  const BOSSES = { warden: 1, e2boss: 1, e3boss: 1, e4boss: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 }, E3K = { e3: 1, e3boss: 1, e4: 1, e4boss: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1 }, vgfx = createVorgazhekVFX(T, scene), zkfx = createZarkhaelSpiralVFX(T, scene), zbfx = createZarkhaelBeastVFX(T, scene), vbfx = createVeraxionBloomVFX(T, scene), gkRT = createGreedRuntime(T, scene, { ground: (x, z) => ctx.ground(x, z), actors: () => squad ? squad.actors : [], calm: () => !!ctx.calm?.() }), vxfx = createVeraxionVFX(T, scene), vzfx = createVhazraelVFX(T, scene, { ground: ctx.ground }), abyss = createAbyssVFX(T, scene, { ground: ctx.ground }), ruin = createEnemy4VFX(T, scene, { ground: ctx.ground });
+  const BOSSES = { warden: 1, e2boss: 1, e3boss: 1, e4boss: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 }, E3K = { e3: 1, e3boss: 1, e4: 1, e4boss: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1 }, vgfx = createVorgazhekVFX(T, scene), zkfx = createZarkhaelSpiralVFX(T, scene), zbfx = createZarkhaelBeastVFX(T, scene), vbfx = createVeraxionBloomVFX(T, scene), gkRT = createGreedRuntime(T, scene, { ground: (x, z) => ctx.ground(x, z), actors: () => squad ? squad.actors : [], calm: () => !!ctx.calm?.() }), vxfx = createVeraxionVFX(T, scene), vzfx = createVhazraelVFX(T, scene, { ground: ctx.ground }), abyss = createAbyssVFX(T, scene, { ground: ctx.ground }), ruin = createEnemy4VFX(T, scene, { ground: ctx.ground }), d4rt = createD4Runtime(T);
   // impacto sakuga do Enemy2: casca agressiva, anéis irregulares, rachaduras no terreno ao longo do golpe, placas e pedras
   const sak = createSakugaImpacts(T, scene, { ground: ctx.ground, capacity: 8 });
   // VFX Engine 2.0 (Mod 236): impactos autoritativos (pressão, fragmentos, fissuras, poeira) e rastro volumétrico da espiral
@@ -91,7 +92,8 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     if(a.kind==='e3')attachD3(b); // Demonio3: brasa nas pontas das garras + pontos reais do rastro
     if(a.kind==='e2')attachD2(b); // Demonio2: pontos reais das mãos para as faixas de caos
     if(a.kind==='e2boss')attachScythe(b,a.kind);
-    if(a.kind==='e3boss'||a.kind==='e4boss'||a.kind==='vhazrael'||a.kind==='vorgazhek'||a.kind==='zarkhael'||a.kind==='veraxion')attachKatana(T,scene,b,a.kind);
+    if(a.kind==='e4'||a.kind==='e4boss')d4rt.attach(b,a); // Mod 389: Demônio 4 — olhos, cauda que mira, pontos do corpo
+    if(a.kind==='e3boss'||a.kind==='vhazrael'||a.kind==='vorgazhek'||a.kind==='zarkhael'||a.kind==='veraxion')attachKatana(T,scene,b,a.kind);
     if(BOSS_MOVES[a.kind]){
       if(a.kind==='warden')attachClaws(b);
       if(a.kind==='vorgazhek'){ // missão 19/11: corpo novo — golpes nativos do NewBispo2_Otimizado.glb, empunhadura calibrada pela pose de guarda e traço da lâmina do mesmo clipe
@@ -126,8 +128,8 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
         b.grip=combatCache.get('vhazrael').__grip;const jc=clipOf('jump');if(jc)acts.jump=mixer.clipAction(inPlaceClip(jc,{vertical:true})); // o salto sobe pela física (airY), não pelo clipe
       }
       if(!combatCache.has(a.kind)){
-        const ws=a.kind==='e3boss'?KATANA_SCALE:a.kind==='e4boss'?JAW_SCALE:a.kind==='vhazrael'?1:1.12,specs=a.kind==='warden'?['RightHand','LeftHand'].map(hand=>({hand,points:[[0,.08,0],[0,.53,0]]})):[{hand:'RightHand',points:[b.weapon.userData.tipA.toArray().map(x=>x*ws),b.weapon.userData.tipB.toArray().map(x=>x*ws)]}];
-        combatCache.set(a.kind,bakeCombatClips(T,model,ctx.clone,acts.idle?.getClip(),BOSS_MOVES[a.kind],a.kind==='e3boss'||a.kind==='e4boss'||a.kind==='vhazrael'?katanaPose:bossPose,specs));
+        const ws=a.kind==='e3boss'?KATANA_SCALE:a.kind==='vhazrael'?1:1.12,specs=a.kind==='warden'?['RightHand','LeftHand'].map(hand=>({hand,points:[[0,.08,0],[0,.53,0]]})):[{hand:'RightHand',points:[b.weapon.userData.tipA.toArray().map(x=>x*ws),b.weapon.userData.tipB.toArray().map(x=>x*ws)]}];
+        combatCache.set(a.kind,bakeCombatClips(T,model,ctx.clone,acts.idle?.getClip(),BOSS_MOVES[a.kind],a.kind==='e3boss'||a.kind==='vhazrael'?katanaPose:bossPose,specs));
       }
       for(const [id,clip]of Object.entries(combatCache.get(a.kind)))if(id!=='__grip')acts[id]=mixer.clipAction(clip);
       const angle=a.kind==='warden'?1.9:a.kind==='e3boss'?2.3:a.kind==='e4boss'?2.5:a.kind==='vhazrael'||a.kind==='vorgazhek'||a.kind==='zarkhael'?2.4:3.3,reach=a.kind==='warden'?1.8:a.kind==='e3boss'?3:a.kind==='e4boss'?3.4:a.kind==='vhazrael'||a.kind==='vorgazhek'?3:a.kind==='zarkhael'?3.3:3.2;
@@ -283,8 +285,11 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     if (type === 'nadirStrike' && d.bolt.heavy) { const b = d.bolt; sak.emit({ id: 'e3n' + d.spell.id + '_' + b.id, time, point: { x: b.x, y: b.y + .3, z: b.z }, size: b.r * .9, palette: 'crimson', rocks: 8 }); }
     if (type === 'swordStick' && d.spell.kind === 'e3boss' && d.sword.id % 4 === 0) { const w = d.sword; sak.emit({ id: 'e3b' + d.spell.id + '_' + w.id, time, point: { x: w.x, y: w.y + .2, z: w.z }, dir: { x: w.dx, z: w.dz }, size: .9, palette: 'crimson', rocks: 5, furrow: 1.2 }); }
     // Enemy4: impactos sakuga só em colisões confirmadas
-    if (type === 'orbBoom' && d.orb.i % 2 === 0) { const o = d.orb; sak.emit({ id: 'e4o' + d.spell.id + '_' + o.i, time, point: { x: o.x, y: o.y, z: o.z }, size: d.spell.T.R * .7, palette: 'abyss', rocks: 6 }); }
-    if (type === 'biteSnap') { const s = d.spell; sak.emit({ id: 'e4b' + s.id, time, point: { x: s.bx, y: s.by + .4, z: s.bz }, size: s.T.biteR * .8, palette: 'crimson', rocks: 12, furrow: 2 }); }
+    if (type === 'd4tailHit' && d.result !== 'evaded') { const s = d.spell; sak.emit({ id: 'e4t' + s.id + '_' + d.target, time, point: { x: d.x, y: s.y + 1, z: d.z }, dir: { x: s.dx, z: s.dz }, size: 1.2, palette: 'crimson', rocks: 6 }); }
+    if (type === 'd4sweepHit' && d.result !== 'evaded') { const s = d.spell; sak.emit({ id: 'e4w' + s.id + '_' + d.target, time, point: { x: d.x, y: s.y + .7, z: d.z }, dir: { x: d.x - s.cx, z: d.z - s.cz }, size: 1.1, palette: 'crimson', rocks: 5 }); }
+    if (type === 'd4bellyBlast') { const s = d.spell; sak.emit({ id: 'e4v' + s.id, time, point: { x: d.x, y: s.by + .4, z: d.z }, dir: { x: s.dx, z: s.dz }, size: s.T.blastR * .85, palette: 'abyss', rocks: 10, furrow: 2.2 }); }
+    if (type === 'd4biteSnap') { const s = d.spell; sak.emit({ id: 'e4b' + s.id, time, point: { x: s.px, y: s.py + .4, z: s.pz }, dir: { x: s.px - s.hx, z: s.pz - s.hz }, size: s.T.R * (d.miss ? 1.1 : .8), palette: 'crimson', rocks: d.miss ? 14 : 8, furrow: d.miss ? 2.6 : 1.2 }); }
+    if (type === 'd4ringsBlast') { const s = d.spell; sak.emit({ id: 'e4r' + s.id, time, point: { x: s.cx, y: s.cy + .5, z: s.cz }, size: s.R * .7, palette: 'celestial', rocks: 16, furrow: 1.5 }); }
     if (type === 'rift') { const s = d.spell, a = d.actor; abyss.dragon(s.x0 - s.dx * .6, s.y + .2, s.z0 - s.dz * .6, a.yaw, true); sak.emit({ id: 'e3r' + s.id, time, point: { x: s.x0, y: s.y + .3, z: s.z0 }, dir: { x: s.dx, z: s.dz }, size: 1.6, palette: 'crimson', rocks: 10, furrow: 5 }); }
     if (ctx.slash) { // Mod 315: impactos e ondas de garra do Demônio1
       if (type === 'meleeHit' && d.result !== 'evaded' && d.actor.kind === 'e2') { const tg = squad && squad.targets.find(t => t.id === d.target), mv = d.actor.act && d.actor.act.nm, big = mv && (mv.finisher || mv.spin); if (tg) ctx.slash.impact({ x: tg.x, y: (tg.y || 0) + (tg.height || 1.8) * .55, z: tg.z }, { x: Math.sin(d.actor.yaw), y: .15, z: Math.cos(d.actor.yaw) }, { style: big ? 'demonio2G' : 'demonio2', power: big ? .7 : .4 }); }
@@ -363,7 +368,8 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
         for (const m of b.mats) if (m.emissive) { if (on) { m.emissive.setHex(a.kind === 'common' ? 0x7a52c8 : 0x9a2a3c); m.emissiveIntensity = a.kind === 'common' ? .55 : 1.2; } /* Mod 315: no Demônio1 o lampejo é violeta-claro curto (não pinta o corpo todo de magenta) */ else { m.emissive.setHex(fury ? 0x4a0508 : m.userData.e0); m.emissiveIntensity = fury ? .9 + .3 * Math.sin(time * 6) : m.userData.i0; } }
         // recuo da reação curta (sem clipe de dano no Enemy1)
         b.model.rotation.x = a.act && a.act.type === 'stagger' ? -Math.sin(Math.min(1, a.act.t / a.act.dur) * Math.PI) * (E3K[a.kind] && a.act.dur > .5 ? .42 : .22) : 0;
-        if (E3K[a.kind]) { // Enemy3: camada de conjuração, inclinação no strafe e mão da singularidade
+        if (b.d4) d4rt.pose(b, a, dt, time, squad);
+        if (E3K[a.kind] && !b.d4) { // Enemy3: camada de conjuração, inclinação no strafe e mão da singularidade
           poseCaster(T, b, a, squad, dt); poseCarry(T, b, a, squad, dt); // Missão 19/11: Marcha do Executor / Guarda de Predador (só VHAZRAEL) const lat = a.vx * Math.cos(a.yaw) - a.vz * Math.sin(a.yaw); b.model.rotation.z += (-lat * .05 - b.model.rotation.z) * Math.min(1, dt * 6);
           if (a.act && a.act.spellId && b.hand) { const s = squad.spells.find(x => x.id === a.act.spellId); if (s && s.type === 'singularity') { b.hand.getWorldPosition(_v); s.hand = s.hand || {}; s.hand.x = _v.x + Math.sin(a.yaw) * .18; s.hand.y = _v.y + .12; s.hand.z = _v.z + Math.cos(a.yaw) * .18; } }
         }
@@ -415,7 +421,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
       const info = camera ? vfx.update(dt, camera, squad.spells, charges, quality) : null;
       if (camera) chaos.update(dt, camera, squad.spells, charges, quality);
       if (camera) abyss.update(dt, camera, squad.spells, charges, quality, targets[0] || null);
-      if (camera) ruin.update(dt, camera, squad.spells, squad.actors, quality);
+      if (camera) ruin.update(dt, camera, squad.spells, squad.actors, quality, d4rt.pts); d4rt.pts.clear();
       if (camera) { const blades = {}, heads = {}; for (const a of squad.actors) { const b = bodies.get(a.id); if (a.kind === 'vhazrael' && b && b.weapon) { b.weapon.updateWorldMatrix(true, false); const p = new T.Vector3().copy(b.weapon.userData.tipA).applyMatrix4(b.weapon.matrixWorld), q = new T.Vector3().copy(b.weapon.userData.tipB).applyMatrix4(b.weapon.matrixWorld); blades[a.id] = { a: p, b: q }; }
           // MOD 253: âncora do rosto (osso Head do Bispo1) para o X de luz da Extinção Orbital — nunca flutua fora da cabeça
           if (a.kind === 'vhazrael' && b && b.model) { if (b.headBone === undefined) { b.headBone = null; b.model.traverse(o => { if (!b.headBone && o.isBone && /Head$/.test(o.name)) b.headBone = o; }); }
