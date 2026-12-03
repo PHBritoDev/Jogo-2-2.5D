@@ -2045,7 +2045,7 @@ function chargeDivine(){
  const y=fxGy(tgt.x,tgt.z),g=new THREE.Group();g.position.set(tgt.x,y+22,tgt.z);scene.add(g);const rings=[];
  for(const [r0,r1,seg] of [[7,7.4,64],[5.2,5.5,6],[3.4,3.6,64],[5.3,5.45,3]]){const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,seg),addMat(0xffe39a,0));m.rotation.x=Math.PI/2;g.add(m);rings.push(m);}
  const clouds=[];for(let i=0;i<10;i++){const c=glowSprite(i%2?0xd8d0ff:0xfff2d0,0,7);const a=i/10*6.28;c.position.set(Math.cos(a)*9,1.5,Math.sin(a)*9);g.add(c);clouds.push(c);}
- showCombatCallout('A PALAVRA SE CUMPRE');slowMo(700,.4);Object.assign(ultCam,{want:.8,height:6,dist:13});ultCam.look.set(tgt.x,y+8,tgt.z);worldAudio.celestial&&worldAudio.celestial();
+ showCombatCallout('A PALAVRA SE CUMPRE');slowMo(700,.4);camClaim('ultimate',{want:.8,height:6,dist:13},new THREE.Vector3(tgt.x,y+8,tgt.z));worldAudio.celestial&&worldAudio.celestial();
  fxPush(function(t,dt){const a=Math.min(1,t/.6);rings.forEach((m,i)=>{m.material.opacity=.85*a*(t>1.6?Math.max(0,1-(t-1.6)*2):1);m.rotation.z+=dt*(i%2?-1.2:.8);});clouds.forEach((c,i)=>{const ang=i/10*6.28+t*.6,r=9-t*2.5;c.position.set(Math.cos(ang)*r,1.5,Math.sin(ang)*r);c.material.opacity=.6*a*(t>1.6?Math.max(0,1-(t-1.6)*2):1);});
   if(t>.4&&Math.random()<.08)cameraShake(.06);if(t>.5&&t<1.4&&Math.random()<.06)lightning(tgt.x+(Math.random()-.5)*9,tgt.z+(Math.random()-.5)*9,0xfff0b8);if(t>=1.4&&!g.userData.go){g.userData.go=true;castDivineJudgment();}if(t>2.2){fxDispose(g);return false;}});
 }
@@ -5144,7 +5144,7 @@ function squadEvent(type,d){
   case 'phase2':if(a&&a.kind==='vhazrael'){showCombatCallout('VHAZRAEL NÃO RECUA');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='VHAZRAEL ergue a aura carmesim: mais rápido, mais lacaios, mais pressão.';break;}if(a&&a.kind==='e4boss'){showCombatCallout('A MANDÍBULA DESPERTA');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='O mini-chefe da torre entra em fúria: a espada-mandíbula pulsa e os poderes voltam mais rápido.';break;}if(a&&a.kind==='e3boss'){showCombatCallout('FÚRIA DO DRAGÃO CARMIM');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='O Guardião da Distorção entra em fúria: a katana arde, os poderes voltam mais rápido.';break;}showCombatCallout('O GUARDIÃO DESPERTA');worldAudio.roar();cameraShake(.3);status.textContent='O Guardião do Portal desperta a fúria: mais rápido e com garras maiores.';break;
   case 'gkPhase':greedPhaseEvent(d);break;
   case 'gkCine':greedPhaseEvent({...d,cine:true});break;
-  case 'gkFly':if(d.phase==='hang'&&d.actor){Object.assign(ultCam,{want:.55,height:6.5,dist:15,until:combatClock+6});ultCam.at=null;ultCam.look.set(d.actor.x,d.actor.y-1,d.actor.z);}else if(d.phase==='drop'&&!greedCineLock)ultCam.want=0;break; /* 22/11 (Etapa 4): enquadra a Ganância pendurada lá no alto sem tirar o controle (câmera sobe e recua, volta ao soltar) */
+  case 'gkFly':break; /* Mod 389: voo/pendurar da Ganância é skill comum — a câmera de gameplay segue o protagonista (contrato de câmera) */
   case 'gkSuns':if(d.phase==='boom'&&d.sun){const dd=Math.hypot(d.sun.x-player.position.x,d.sun.z-player.position.z),k=Math.max(0,1-dd/20);if(k>0&&!userSettings.reduceShake)cameraShake(.38*k);}break; /* 22/11: tremor relativo à distância (o clarão é do próprio VFX, sem inverter a tela) */
   case 'gkSpear':if(d.phase==='end'&&d.end==='hit')cameraShake(.15);break;
   case 'death':{const P=pack;if(!P)break;if(!P.lab&&!P.dim)registerEnemyDefeat(P.profile);P.index++;if(P.onEach)P.onEach(P.index);worldAudio.hit();cameraShake(.2);if(a===squadFocus){squadFocus=null;squadManual=false;}break;}
@@ -7744,7 +7744,7 @@ function castDivineJudgment(){
  const light=ultLight;light.position.set(tgt.x,tgt.y+4,tgt.z);light.intensity=0;
  const bolts=[];for(let i=0;i<6;i++){const pts=[];let x=0,z=0;for(let k=0;k<9;k++){pts.push(new THREE.Vector3(x,k*2.6,z));x+=(Math.random()-.5)*1.4;z+=(Math.random()-.5)*1.4;}const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xfff6c8,transparent:true,opacity:0,toneMapped:false}));const a=i/6*Math.PI*2;ln.position.set(Math.cos(a)*3,0,Math.sin(a)*3);g.add(ln);bolts.push(ln);}
  const wave=new THREE.Mesh(new THREE.RingGeometry(.5,1,48),goldMat.clone());wave.rotation.x=-Math.PI/2;wave.position.y=.12;g.add(wave);
- ultimateFx={g,ring,ring2,pillar,sword,light,bolts,wave,t:0,hit:false,target:tgt};if(!bossUlt.kind){Object.assign(ultCam,{want:.75,height:5.5,dist:12});ultCam.look.set(tgt.x,tgt.y+3,tgt.z);}
+ ultimateFx={g,ring,ring2,pillar,sword,light,bolts,wave,t:0,hit:false,target:tgt};if(!bossUlt.kind){camClaim('ultimate',{want:.75,height:5.5,dist:12});ultCam.look.set(tgt.x,tgt.y+3,tgt.z);}
  status.textContent='“O Senhor é a minha luz e a minha salvação; de quem terei medo?”';showCombatCallout('JULGAMENTO DIVINO');
 }
 function updateUltimateFx(dt){
@@ -7887,6 +7887,10 @@ function updateBlackHole(dt,now){
  * instante do impacto também salva. Câmera dramática sem tirar o controle (mesmo ângulo de giro) e volta suave. */
 let slowMoUntil=0,slowMoK=1;function slowMo(ms,k){slowMoUntil=performance.now()+ms;slowMoK=k;}
 const ultCam={w:0,want:0,height:5,dist:13,look:new THREE.Vector3()};
+/** Mod 389 — CONTRATO DE CÂMERA: só ultimates declaradas ('ultimate') e cenas de fase/história ('phase') podem mover a câmera
+ *  de gameplay. Skills comuns ('skill') nunca a tomam — o protagonista segue visível e controlável. Toda tomada passa aqui. */
+const CAM_ALLOWED=Object.freeze(['ultimate','phase']);
+function camClaim(kind,cfg,look){if(!CAM_ALLOWED.includes(kind))return false;Object.assign(ultCam,cfg);if(look)ultCam.look.copy(look);return true;}
 function applyUltCam(dt,target){
  /* MOD 377: Rito do Olho (transição II → III da Ganância) — câmera autoral por batida tem prioridade enquanto o rito corre */
  const rc=squadRT&&squadRT.greedRT&&squadRT.greedRT.rite&&squadRT.greedRT.rite.cam;if(rc){camera.position.copy(rc.from);camera.lookAt(rc.to);riteCamFov=rc.fov;if(Math.abs(camera.fov-rc.fov)>.05){camera.fov=rc.fov;camera.updateProjectionMatrix();}return;}riteCamFov=0;
@@ -7943,7 +7947,7 @@ function startSupernova(){
  bossUlt.fx={g,core,glow,rings,runes,shell,pillar,safe:{x:sx,z:sz},sDisk,sBeam,pts,pos,seeds,boom:false,R:17};bossUlt.kind='nova';bossUlt.t=0;
  showCombatCallout('SUPERNOVA');status.textContent='A Ganância concentra todo o ouro do mundo — entre no círculo de luz ou use o DASH no impacto!';
  worldAudio.novaCharge&&worldAudio.novaCharge();slowMo(800,.3);vibrate(140);ultDim(.55,.8);
- Object.assign(ultCam,{want:1,height:4.2,dist:17});ultCam.look.set(e.x,ey+4,e.z);playPose(enemyPoseRoot(),'channel',3.2,foeYaw,.9);
+ camClaim('ultimate',{want:1,height:4.2,dist:17},new THREE.Vector3(e.x,ey+4,e.z));playPose(enemyPoseRoot(),'channel',3.2,foeYaw,.9);
 }
 function tickSupernova(dt,now){
  const f=bossUlt.fx,t=bossUlt.t,P=player.position,ch=Math.min(1,t/2.8);
@@ -8194,7 +8198,7 @@ function startEclipseSword(m){
  loadEclipseSwordModel();if(!eclipseVfx){eclipseVfx=createEclipseVFX(THREE,scene);if(eclipseSwordModel)eclipseVfx.setSwordModel(eclipseSwordModel,1.15,{own:true,grip:0,tip:COSMIC_SWORD.blade+COSMIC_SWORD.guardY+.05});}
  eclipseSword=createEclipseSword({dmg:m.dmg,ground:(x,z)=>fxGy(x,z),blocked:(x,z)=>blockedAt(x,z)}).start();
  showCombatCallout(m.name);status.textContent='VORGAZHEK ergue a espada sob o eclipse — saia da linha do corte!';
- if(!fpWasActive){Object.assign(ultCam,{want:.55,height:1.5,dist:9.5});ultCam.look.set(enemy.position.x,enemy.position.y+3.4,enemy.position.z);} /* introdução curta, sem tirar o controle */
+ if(!fpWasActive){camClaim('ultimate',{want:.55,height:1.5,dist:9.5},new THREE.Vector3(enemy.position.x,enemy.position.y+3.4,enemy.position.z));} /* introdução curta, sem tirar o controle */
  worldAudio.abyss3&&worldAudio.abyss3('thunder',.7);worldAudio.abyss3&&worldAudio.abyss3('gravity',.9);
 }
 function stopEclipseSword(){eclipseSword=null;if(eclipseVfx)eclipseVfx.clear(eclipseOldMoon());}
@@ -8264,7 +8268,7 @@ function tickCosmicUlt(dt,now){
    else if(ev.n===3){status.textContent='A espada cósmica atravessa o selo — SAIA DO CÍRCULO!';worldAudio.abyss3&&worldAudio.abyss3('tear',1);}
    else if(ev.n===4){worldAudio.abyss3&&worldAudio.abyss3('heavy',1);}}
   else if(ev.type==='circle'){worldAudio.abyss3&&worldAudio.abyss3('thunder',.35);}
-  else if(ev.type==='release'){showCombatCallout('FUJA DO IMPACTO');Object.assign(ultCam,{want:.38,height:6,dist:13});ultCam.look.set(u.st.P.x,u.st.P.y+7,u.st.P.z);} /* câmera de jogo (controles coerentes) inclinada para o anel de perigo e a espada */
+  else if(ev.type==='release'){showCombatCallout('FUJA DO IMPACTO');camClaim('ultimate',{want:.38,height:6,dist:13},new THREE.Vector3(u.st.P.x,u.st.P.y+7,u.st.P.z));} /* câmera de jogo (controles coerentes) inclinada para o anel de perigo e a espada */
   else if(ev.type==='impact'){ /* CONTATO: congelamento, tranco, som seco grave e vibração curta — a explosão ainda não existe */
    hitStop(110);slowMo(300,.6);vibrate(90);ultCam.want=0; /* o plano da fase 4 vem de u.camera(): de fora da explosão */worldAudio.abyss3&&worldAudio.abyss3('heavy',1);worldAudio.abyss3&&worldAudio.abyss3('stick',.9);
    if(!cosmicLightBase)cosmicLightBase={i:dimLight.intensity,c:dimLight.color.getHex()};dimLight.position.set(ev.x,ev.y+6,ev.z);dimLight.color.setHex(0xffe0a0);
@@ -8611,7 +8615,7 @@ function updateVeraxionSwords(dt){
   else if(ev.type==='explode'){worldAudio.abyss3&&worldAudio.abyss3('boom',ev.first?1:.7);worldAudio.abyss3&&worldAudio.abyss3('heavy',ev.first?.9:.5);if(ev.first&&Math.hypot(ev.x-player.position.x,ev.z-player.position.z)<22){hitStop(70);vxFovAdd=-4;vibrate(120);}}
  }
  /* plano 3/4 leve que mostra o bispo e as quatro espadas (mesmo yaw: os controles não mudam) */
- if(!fpWasActive){const e=enemy.position;if(!s.st.aborted&&s.st.released<0&&s.st.t>.45){Object.assign(ultCam,{want:.3,height:4.2,dist:12});ultCam.look.set(e.x,e.y+s.st.L*.65,e.z);s._cam=true;}else if(s._cam){ultCam.want=0;s._cam=false;}}
+ if(!fpWasActive){const e=enemy.position;if(!s.st.aborted&&s.st.released<0&&s.st.t>.45){camClaim('ultimate',{want:.3,height:4.2,dist:12});ultCam.look.set(e.x,e.y+s.st.L*.65,e.z);s._cam=true;}else if(s._cam){ultCam.want=0;s._cam=false;}}
  if(vxVfx){const e=enemy.position;vxVfx.update(s,{camera,boss:{x:e.x,y:fxGy(e.x,e.z),z:e.z,yaw:enemy.rotation.y,h:s.st.boss.h},low:graphics3DIsLow()},dt);}
  if(!userSettings.reduceShake&&s.st.trauma>.001){const k=shakeAt(s.st.trauma,s.st.t,s.st.kickT,{amp:fpWasActive?.08:.22,kick:.3});_csA.set(0,0,1).applyQuaternion(camera.quaternion);vxShake=new THREE.Vector3(k.x,k.y,k.z).addScaledVector(_csA,k.back*.5);camera.position.add(vxShake);}
  if(s.done){if(s._cam)ultCam.want=0;vxSwords=null;if(vxVfx){vxVfx.clear();vxVfx.detachBoss();}kitState.t=Math.max(kitState.t,1.6);if(VX4_TEST)delete kitState.cds.s1;}
@@ -8661,7 +8665,7 @@ function updateVeraxionCyclone(dt){
   else if(ev.type==='burn'&&ev.res==='start')status.textContent='O fogo azul te queima ('+ev.stacks+'×) — saia das chamas!';
  }
  /* câmera: plano aberto e leve para ler o círculo e os tornados (mesmo yaw; joystick e câmera livres) */
- if(!fpWasActive){const p0=s.st.p0;if(!s.st.aborted&&s.st.t>.4&&s.st.t<s.T.blastAt+1.2){const drawing=s.st.t<s.T.spawnAt,mk=Math.min(1,s.st.mega.scale/s.T.megaScale)*s.st.mega.alpha;Object.assign(ultCam,drawing?{want:.4,height:12,dist:11}:{want:.5,height:6+4*mk,dist:15+6*mk});ultCam.look.set(p0.x,p0.y+(drawing?0:2.5+6*mk),p0.z);s._cam=true;} /* plano aberto: círculo visto de cima, depois tornados e mega vórtice inteiros */else if(s._cam){ultCam.want=0;s._cam=false;}}
+ if(!fpWasActive){const p0=s.st.p0;if(!s.st.aborted&&s.st.t>.4&&s.st.t<s.T.blastAt+1.2){const drawing=s.st.t<s.T.spawnAt,mk=Math.min(1,s.st.mega.scale/s.T.megaScale)*s.st.mega.alpha;camClaim('ultimate',drawing?{want:.4,height:12,dist:11}:{want:.5,height:6+4*mk,dist:15+6*mk});ultCam.look.set(p0.x,p0.y+(drawing?0:2.5+6*mk),p0.z);s._cam=true;} /* plano aberto: círculo visto de cima, depois tornados e mega vórtice inteiros */else if(s._cam){ultCam.want=0;s._cam=false;}}
  /* Mod 287: fogo azul realmente aderido ao protagonista, em braços, pernas e tronco,
     apenas enquanto o status BURN existe (3,7 s renováveis); movimento, dash e
     animações do GLB não interrompem o efeito. Sem cones/coplas genéricos. */
@@ -8777,7 +8781,7 @@ function startKitUlt(kind){
  const at=(time,fn)=>seq.push([time,fn]),seq=[];let dur=5;
  bossUlt.kind='kit';bossUlt.t=0;bossUlt.fx=null;bossUlt.seq=seq;
  showCombatCallout(m.name);playEnemyAnimation('cast',.1,true);if(kit.book)showGrimoire(c1,dur,false);worldAudio.voidCharge&&worldAudio.voidCharge();slowMo(500,.35);vibrate(120);
- Object.assign(ultCam,{want:.85,height:5.5,dist:14});ultCam.look.set(e.x,e.y+2.5,e.z);ultDim(.4,.6);
+ camClaim('ultimate',{want:.85,height:5.5,dist:14},new THREE.Vector3(e.x,e.y+2.5,e.z));ultDim(.4,.6);
  const P=()=>player.position,D=m.dmg;
  if(kind==='ritual'){status.textContent='O culto fecha o círculo do sacrifício — saia do centro!';const p=P().clone();for(let i=0;i<6;i++){const a=i/6*6.28;fxErupt(p.x+Math.cos(a)*3.6,p.z+Math.sin(a)*3.6,1+i*.12,1.4,Math.round(D*.5),c1,c2);}at(.6,()=>fxErupt(p.x,p.z,2,2.8,D,c1,0xffffff,8));dur=3.6;}
  else if(kind==='inferno'){status.textContent='Dois furacões de fogo caçam você — corra e use o DASH!';fxRing(e.x,e.z,6,.4,Math.round(D*.5),c1);at(.8,()=>fxVortex(4.5,3.4,Math.round(D*.35),c1,0xffd060));at(1.6,()=>fxVortex(3.6,3,Math.round(D*.35),0xffd060,c1));dur=5.6;}

@@ -49,10 +49,12 @@ function synth(T, clips, specs, ref) {
 }
 export function gkSynthA(T, clips) { return synth(T, clips, [['GK_idle', 'Idle_14', 0, 96], ['GK_guard', 'Weapon_Combo', 0, 6], ['GK_hit', 'Double_Combo_Attack', 52, 62], ['GK_cast', 'Idle_14', 129, 156]], 'Idle_14'); }
 export function gkSynthB(T, clips) {
+  // Mod 389: o voo usava os quadros 0–3 de Dive_Down_and_Land_2 — pose DEGENERADA (corpo esticado num fio, de cabeça para baixo na
+  // leitura). Agora: GK_fly = Basic_Jump 45–50 (ereto, pernas recolhidas, braços abertos) e o mergulho começa no quadro 18 (pose válida).
   // asas: sem trilhas (ficam 100 % procedurais — nenhum clipe do GLB as move; o runtime as anima por ossos)
   for (const c of clips) c.tracks = c.tracks.filter(t => !/^Bone_0(4[89]|5[0-9]|8[0-9]|9[0-2]|3[01])\./.test(t.name));
   return synth(T, clips, [['GK_idle', 'Arise', 48, 55], ['GK_guard', 'Weapon_Combo', 0, 6], ['GK_hit', 'Double_Combo_Attack', 52, 62], ['GK_cast', 'Arise', 40, 55], ['GK_pitch', 'Right_Hand_Sword_Slash', 0, 45],
-    ['GK_fly', 'Dive_Down_and_Land_2', 0, 3, 'flat'], ['GK_dive', 'Dive_Down_and_Land_2', 2, 30, 'flat'], ['GK_land', 'Dive_Down_and_Land', 24, 48, 'shift'], ['GK_jump', 'Basic_Jump', 30, 60, 'flat']], 'Walking');
+    ['GK_fly', 'Basic_Jump', 45, 50, 'flat'], ['GK_dive', 'Dive_Down_and_Land_2', 18, 30, 'flat'], ['GK_land', 'Dive_Down_and_Land', 24, 48, 'shift'], ['GK_jump', 'Basic_Jump', 30, 60, 'flat']], 'Walking');
 }
 /** Fase II: reparenta as cadeias de asa presas à cabeça/raiz para as bases nas costas (hierarquia coerente para bater). */
 export function gkPrepareB(T, model) {
@@ -506,7 +508,7 @@ export function gkForceTech(sq, a, t, name) {
   if (name === 'abismo') { g.abyssT = 0; return g.phase >= 3; }
   return false;
 }
-export function gkStateOf(a) { const g = a && a.gk; if (!g) return null; return { kind: a.kind, phase: g.phase, hp: a.hp, maxHp: a.maxHp, act: a.act && (a.act.type + (a.act.stage ? ':' + a.act.stage : '') + (a.act.move ? ':' + a.act.move.id : '')), hands: { ...g.hands }, ents: g.ents.map(e => e.key + ':' + e.mode), spear: g.spear && (g.spear.alive ? 'fly' : g.spear.end), suns: g.suns.map(s => s.state), sphere: g.sphere && g.sphere.state, sp: g.sphere && [+g.sphere.x.toFixed(2), +g.sphere.y.toFixed(2), +g.sphere.z.toFixed(2)], ep: g.ents.filter(e => e.mode !== 'gone').map(e => [e.key, +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), e.strike ? e.strike.c.p : '']), airY: +(a.airY || 0).toFixed(2), x: +a.x.toFixed(2), z: +a.z.toFixed(2), stats: g.stats }; }
+export function gkStateOf(a) { const g = a && a.gk; if (!g) return null; return { kind: a.kind, pos: [+a.x.toFixed(2), +((a.y || 0) + (a.airY || 0)).toFixed(2), +a.z.toFixed(2)], phase: g.phase, hp: a.hp, maxHp: a.maxHp, act: a.act && (a.act.type + (a.act.stage ? ':' + a.act.stage : '') + (a.act.move ? ':' + a.act.move.id : '')), hands: { ...g.hands }, ents: g.ents.map(e => e.key + ':' + e.mode), spear: g.spear && (g.spear.alive ? 'fly' : g.spear.end), suns: g.suns.map(s => s.state), sphere: g.sphere && g.sphere.state, sp: g.sphere && [+g.sphere.x.toFixed(2), +g.sphere.y.toFixed(2), +g.sphere.z.toFixed(2)], ep: g.ents.filter(e => e.mode !== 'gone').map(e => [e.key, +e.x.toFixed(2), +e.y.toFixed(2), +e.z.toFixed(2), e.strike ? e.strike.c.p : '']), airY: +(a.airY || 0).toFixed(2), x: +a.x.toFixed(2), z: +a.z.toFixed(2), stats: g.stats }; }
 /** Cancelamento (saída da dimensão, morte): armas e projéteis somem, nada fica preso no ar. */
 export function gkCancel(sq, a) { const g = a.gk; if (!g) return; for (const q of g.suns) q.state = 'done'; if (g.sphere) g.sphere.state = 'done'; g.ents = []; g.away = {}; g.spear = null; g.suns = []; g.sphere = null; a.airY = 0; a.gkFlip = 0; }
 
