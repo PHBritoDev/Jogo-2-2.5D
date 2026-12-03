@@ -122,6 +122,7 @@ import { zkBeastOf, zkBeastMouth, zkBeastMagicHit, zkBeastSwordHit, zkHeroDebuff
 import { VX_FILE, VX_ROLES, VX_IN_PLACE, VX_TIME, vxSynthClips, vxStartThrow, vxStartUpslash } from './veraxion-squad3d.js';
 import {createGreedCampaignUltimate} from './greed-ultimate-campaign3d.js';
 import {createAdmPanel} from './adm-panel3d.js';
+import {ADM_RANGE,ADM_SUMMONS,togglePowersInRange} from './adm-tools3d.js';
 import { GK_FILE1, GK_FILE2, GK_ROLES_A, GK_ROLES_B, GK_IN_PLACE, GK_TIME, gkSynthA, gkSynthB, gkPrepareB, gkForceTech, gkStateOf } from './greed-boss3d.js?v=mod342'; // 21/11: Ganância em três fases (NewGanancia1/2.glb)
 import { RITE as GK_RITE } from './greed-eye-rite3d.js?v=mod377'; // MOD 377: Rito do Olho (duração da carga trava as ações do herói)
 import { vxComboFollowupAllowed, seqFollowupAllowed } from './veraxion-combo-damage3d.js'; // missão 20/11: VÉRAXION com NewBispo4.glb e duas espadas // missão 20/11: ZAR'KHAEL com NewBispo3.glb e foice
@@ -1287,6 +1288,7 @@ function heroShieldAbsorb(raw,info){
 }
 function damagePlayerFromEnemyAttack(damage=ENEMY_ATTACK_DAMAGE,info=null){
  if(whiteLease.locked)return false;
+ if(admGod)return false; // Mod 388: Modo ADM (vida infinita)
  const now=performance.now();if(playerHP<=0||cineActive)return false;
  // Follow-up do MESMO combo de VÉRAXION fura apenas a proteção artificial pós-hit.
  // Dash, esquiva perfeita e poderes continuam invulneráveis pela checagem no chamador + rites abaixo.
@@ -2878,7 +2880,7 @@ function animate(){requestAnimationFrame(animate);const forestFrameStart=forestP
  if(!admFreezeNearby&&!zarkSword?.holdBoss&&!zarkUltBossLock&&combatStepNow()&&enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<6.5)enemy.rotation.y=Math.atan2(player.position.x-enemy.position.x,player.position.z-enemy.position.z);
  if(dialogueOpen&&actions.idle&&now>actionUntil)play('idle',.08);
 updatePlayerMovement(dt,now);applyTornadoSuction(dt);applyCycloneSuction(dt);
-updateSquadCombat(dt,now);if(!admFreezeNearby)updateEnemy1Lab(dt);if(!admFreezeNearby)updateEnemyAI(dt);updateEnemyHud();updatePlayerHud();playerMana=regenMana(playerMana,dt*act3ManaMul(),combatStepNow()&&enemy.visible&&enemyAlive);updateSkillHud(now);updateDayNight(dt);applySquadDim();for(const ts of torchSets)ts.update(now*.001,dayNightState.t);applyVzTint();vzUpdateLock();updateZoneStreaming();updateEldoriaWater(now);checkSecretRuin();checkVigiaRuin(now);
+updateSquadCombat(dt,now);if(!admFreezeNearby)updateEnemy1Lab(dt);if(!admFreezeNearby)updateEnemyAI(dt);updateEnemyHud();if(admGod&&playerHP>0&&playerHP<playerMaxHP)playerHP=playerMaxHP;updatePlayerHud();playerMana=regenMana(playerMana,dt*act3ManaMul(),combatStepNow()&&enemy.visible&&enemyAlive);updateSkillHud(now);updateDayNight(dt);applySquadDim();for(const ts of torchSets)ts.update(now*.001,dayNightState.t);applyVzTint();vzUpdateLock();updateZoneStreaming();updateEldoriaWater(now);checkSecretRuin();checkVigiaRuin(now);
  undoCyShake();undoVxShake();undoBfShake();undoHydraShake();undoCosmicShake();updatePlayerCamera(dt);
 updatePoses(dt);updatePlayerSwordMount();updateFirstPerson(dt,now);updateRites(dt);
 // Vegetação instanciada permanece imóvel; evita rotações por quadro de centenas de instâncias.
@@ -4424,7 +4426,7 @@ function updateLavaContact(dt,P){
  if(inVolc&&onLava)lavaBurn.next=now+LAVA_RULES.burnEvery;
  if(lavaBurn.until>now&&playerHP>0&&!cineActive){if(now>=lavaBurn.next){lavaBurn.next=(inVolc?lavaBurn.next:now)+LAVA_RULES.burnEvery;
  if(inVolc){if(damagePlayerFromEnemyAttack(LAVA_RULES.burnTick,{kind:'burn'}))lavaBurn.ticks++;}
- else{lavaBurn.ticks++;if(playerHP-LAVA_RULES.burnTick<=0){playerInvulnerableUntil=0;damagePlayerFromEnemyAttack(LAVA_RULES.burnTick,{kind:'burn'});}else{playerHP-=LAVA_RULES.burnTick;updatePlayerHud();}}}}
+ else{lavaBurn.ticks++;if(playerHP-LAVA_RULES.burnTick<=0){playerInvulnerableUntil=0;damagePlayerFromEnemyAttack(LAVA_RULES.burnTick,{kind:'burn'});}else if(!admGod){playerHP-=LAVA_RULES.burnTick;updatePlayerHud();}}}}
  const burning=lavaBurn.until>now&&playerHP>0,chip=document.getElementById('burn-chip'),veil=document.getElementById('burn-veil');
  if(chip){if(chip.hidden===burning)chip.hidden=!burning;if(burning){const t=document.getElementById('burn-chip-t');if(t)t.textContent='−'+LAVA_RULES.burnTick+(inVolc?' vida por queimadura':' vida a cada 0,5 s')+' · '+Math.ceil((lavaBurn.until-now)/1000)+' s';}}
  if(veil)veil.style.opacity=burning||onLava?String(Math.min(1,(onLava?.6:.28)+.12*Math.sin(now*.011))):'0';
@@ -4439,32 +4441,93 @@ function journeyTeleport(key){
  player.position.set(S.x,y,S.z);playerYaw=S.yaw;player.rotation.y=S.yaw;cameraYaw=S.yaw+Math.PI;verticalVelocity=0;grounded=true;moveVX=moveVZ=0;dashRemaining=0;journeyFall.on=false;checkpointX=S.x;checkpointZ=S.z;
  for(let i=0;i<10;i++)updatePlayerCamera(1);status.textContent='TP de teste — '+S.name;return true;
 }
-/** Painel ADM Mod 350: categorias em uma única interface mobile/PC.
- * Atalho por URL ?adm=1. TESTES não modificam arquivos de save ao entrar com ?testeDimensao. */
+/** Painel ADM (Mod 388, só com ?adm=1): teleportes, dimensões, invocações, pausa, kill, poderes e vida infinita.
+ *  Ferramenta de TESTE: nenhuma ação grava save nem muda a etapa da história. Funciona sem ?debug3d=1. */
+/** Elimina oponentes no alcance pela resolução de morte oficial (fases da Ganância seguem normalmente). */
+function adminKillNearby(radius=12){
+  const range=Math.min(24,Math.max(1,Number(radius)||12)),px=player.position.x,pz=player.position.z;
+  let killed=0;const squad=squadSq();
+  if(squadOn&&squad){
+   for(const actor of [...squadAlive()]){
+    if(Math.hypot(actor.x-px,actor.z-pz)>(range+(actor.T?.radius||0)))continue;
+    // Restaura a resolução de morte oficial da esquadra, inclusive transições da Ganância.
+    if(actor.act?.iframes)actor.act.iframes=false;
+    if(actor.guard)actor.guard=false;
+    if(actor.shield?.active)actor.shield.active=false;
+    const before=actor.hp;
+    const amount=Math.max(100000,Math.ceil((actor.maxHp||actor.hp)*10));
+    squad.damageActor(actor.id,amount,{x:px,z:pz,kind:'area',by:'adm-kill'});
+    if(actor.hp<before)killed++;
+   }
+   if(killed){pickSquadFocus(true);if(squadFocus&&squadFocus.alive)writeSquadProxy();}
+  }else if(enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-px,enemy.position.z-pz)<=range){
+   hurtEnemy(Math.max(100000,enemyHP+1),true,false,true);killed=1;
+  }
+  status.textContent=killed?'ADM KILL: '+killed+' oponente'+(killed>1?'s':'')+' atingido'+(killed>1?'s':'')+'.':'ADM KILL: nenhum oponente dentro de '+range+'m.';
+  return killed;
+}
+function admBusyReason(){
+ if(cineActive||(typeof whiteLease!=='undefined'&&whiteLease.locked))return 'Aguarde a cena terminar.';
+ if(dimBattle&&dimBattle.active&&!dimBattle.test)return 'Indisponível durante a batalha de dimensão da história.';
+ return '';
+}
+/** Sai de qualquer interior (esgoto, vulcão, vazios do Ato 3, torre, ascensão) de volta ao mundo aberto. */
+function admLeaveInteriors(){
+ if(inSewer)leaveSewer();if(inVolcano)leaveVolcano();if(act3Void)leaveAct3Void({x:SC.plaza.x,z:SC.plaza.z});if(inTower)leaveTower();if(ascKey)ascLeaveToWorld();
+ return !voidMode;
+}
+function admPlace(x,z,yaw){
+ const y=terrainHeightAt(x,z);player.position.set(x,y,z);playerYaw=yaw;player.rotation.y=yaw;cameraYaw=yaw+Math.PI;
+ verticalVelocity=0;grounded=true;moveVX=moveVZ=0;dashRemaining=0;journeyFall.on=false;checkpointX=x;checkpointZ=z;for(let i=0;i<10;i++)updatePlayerCamera(1);
+}
+function admTeleport(key){
+ const why=admBusyReason();if(why)return why;
+ if(dimBattle&&dimBattle.active)return 'Saia da dimensão de teste primeiro (recarregue a página sem ?testeDimensao).';
+ if(pack&&!pack.lab)return 'Termine (ou use ☠ Kill) o combate da história antes de teleportar.';
+ if(pack&&pack.lab)clearPack(); /* invocação do ADM: some junto com o TP */
+ if(!admLeaveInteriors())return 'Não foi possível sair do local atual.';
+ if(key==='caverna1'){enterSewer(SEWER.checkpoints.entrance);return 'TP: Caverna do Ato 1 (esgoto de Eldória).';}
+ if(key==='caverna2'){enterVolcano();return 'TP: Caverna do Ato 2 (interior do vulcão).';}
+ if(key==='vale'||key==='cinzaria'){if(enemy.visible&&enemyAlive&&!squadOn){enemy.visible=false;}return journeyTeleport(key)?'TP: '+SAFE_SPOTS[key].name+'.':'TP indisponível agora.';}
+ if(key==='invernalia'){buildAct3World();admPlace(SC.plaza.x,SC.plaza.z+6,Math.PI);status.textContent='TP de teste — Invernália';return 'TP: Invernália (cidade do Ato 3).';}
+ return 'Destino desconhecido.';
+}
+function admSummon(k){
+ const S=ADM_SUMMONS[k];if(!S)return 'Inimigo desconhecido.';
+ const why=admBusyReason();if(why)return why;
+ if(voidMode||dimBattle)return 'Invoque no mundo aberto (fora de cavernas e dimensões).';
+ if(pack&&!pack.lab)return 'Já existe um combate da história acontecendo.';
+ if(pack)clearPack();
+ const yaw=playerYaw,x=player.position.x+Math.sin(yaw)*7,z=player.position.z+Math.cos(yaw)*7;
+ const hp=S.rig==='demonio2'?ACT2.enemy2Hp:S.rig==='demonio3'?ACT3N.enemy3Hp:S.rig==='enemy4'?ACT4N.enemy4Hp:110;
+ pack={lab:true,adm:true,squad:true,rig:S.rig,profile:S.profile,hp,spots:[{x,z}],clones:[],index:0,active:false,intro:'ADM · '+S.name};
+ startSquadPack();
+ return S.name+' invocado'+(pack&&pack.waitRig?' (carregando o modelo…)':'')+' a 7 m à sua frente.';
+}
+function admKill(){
+ const n=adminKillNearby(ADM_RANGE);return n?'☠ '+n+' inimigo'+(n>1?'s':'')+' eliminado'+(n>1?'s':'')+'.':'Nenhum inimigo a até '+ADM_RANGE+' m.';
+}
+function admPowers(){
+ if(!squadOn||!squadSq())return 'Nenhum inimigo da esquadra em combate por perto.';
+ const r=togglePowersInRange(squadSq().actors,player.position.x,player.position.z,ADM_RANGE);
+ if(!r.on&&!r.off)return r.skip?'Estes inimigos não têm poderes alternáveis (Bispos 2–4 e Ganância usam ultimates próprias).':'Nenhum inimigo a até '+ADM_RANGE+' m.';
+ return 'Poderes: '+(r.on?r.on+' ligado'+(r.on>1?'s':''):'')+(r.on&&r.off?' · ':'')+(r.off?r.off+' desligado'+(r.off>1?'s':''):'')+(r.skip?' · '+r.skip+' sem poderes alternáveis':'')+'.';
+}
 if(new URLSearchParams(location.search).get('adm')==='1'){
  const mountAdm=()=>{
   createAdmPanel({
-   getState:()=>{
-    const a=squadSq()?.actors.find(x=>x.alive&&(x.kind==='greedA'||x.kind==='greedB'));
-    return{inGreed:!!dimBattle?.active&&dimBattle.key==='greed',phase:a?.gk?.phase||0,paused:admFreezeNearby};
-   },
-   onTeleport:key=>journeyTeleport(key)?'Teleporte realizado.':'Teleporte indisponível neste local ou durante combate.',
+   getState:()=>({paused:admFreezeNearby,god:admGod}),
+   onTeleport:admTeleport,
    onDimension:key=>{
     if(!DIMENSIONS[key])return 'Dimensão não encontrada.';
     location.href='mundo-3d-prototype.html?adm=1&debug3d=1&testeDimensao='+encodeURIComponent(key);
     return 'Abrindo teste isolado da dimensão.';
    },
-   onUltimate:()=>admCastNearbyBossUltimate(),
-   onPhase:()=>greedAdmNextPhase(),
-   onTech:key=>{const s=squadSq(),a=s&&s.actors.find(x=>x.alive&&x.kind==='greedB'),t=s&&s.targets.find(x=>x.alive);if(!a||!t)return 'A Ganância (fase II/III) precisa estar em combate.';return gkForceTech(s,a,t,key)?(key==='ruptura'?'Mergulho Balístico: ela busca um apoio válido.':'Técnica iniciada.'):'Indisponível agora (transição, voo ou fase).';}, // MOD 377
-   onKill:()=>{
-    const count=window.SevenSinsDebug3D?.killNearby?.(12)??0;
-    return count?'Foram atingidos '+count+' adversário(s).':'Nenhum adversário próximo.';
-   },
-   onPause:()=>{
-    const state=window.SevenSinsDebug3D?.admFreeze?.();
-    return state?.paused?'Inimigos e chefes do encontro congelados. O protagonista continua livre.':'Movimento dos inimigos retomado.';
-   }
+   onSummon:admSummon,
+   onKill:admKill,
+   onPowers:admPowers,
+   onPause:()=>{admFreezeNearby=!admFreezeNearby;return admFreezeNearby?'⏸ Inimigos congelados (toque de novo para soltar).':'▶ Inimigos soltos.';},
+   onGod:()=>{admGod=!admGod;if(admGod&&playerHP>0){playerHP=playerMaxHP;updatePlayerHud();}return admGod?'❤ Modo ADM ligado: sua vida não acaba.':'Modo ADM desligado: dano normal.';}
   });
  };
  if(document.readyState==='complete')mountAdm();else addEventListener('load',mountAdm);
@@ -4687,6 +4750,7 @@ function updatePack(dt){
    ?esquadraLegada=1 volta ao modo antigo (um por vez). ?testeEnemy1=1 abre o laboratório isolado do progresso. */
 var squadQAPause=false; // MOD 315: QA congela a IA da esquadra (o dano do herói continua valendo)
 var admFreezeNearby=false; // MOD 369: congela inimigos do encontro sem pausar o protagonista ou o mundo.
+var admGod=false; // Mod 388: Modo ADM (vida infinita) — só alternável pelo painel ?adm=1
 var vzDuel=false,vzMeteorIframe=0,vzLocked=false,vzLockPos=null,squadSakugaCd=0,squadLabLoading=false,squadLabelN=0,squadCycleN=0,squadRT=null,squadOn=false,squadFocus=null,squadManual=false,squadProxy={hp:0,x:0,z:0},squadSwallowUntil=0,squadEndAt=0,squadStopAt=0,squadKnock=null,squadAllies=[],squadLab=null,squadProjN=0;
 const squadEdge={atk:0,dash:false,def:false,mana:0,castUntil:0},squadBlockCache=new Map();
 function squadBlocked(x,z){const k=Math.round(x*4)+':'+Math.round(z*4);let v=squadBlockCache.get(k);if(v===undefined){v=blockedAt(x,z)||(questStep>=2&&!childrenFreed&&CAGE_SPOTS.some(c=>Math.abs(x-c.x)<.72&&Math.abs(z-c.z)<.72));if(squadBlockCache.size>60000)squadBlockCache.clear();squadBlockCache.set(k,v);}return v;}
@@ -9252,28 +9316,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  strikeNow(dist=600){const e={az:playerYaw+Math.PI,dist,power:Math.min(1,1.25-dist/3200),thunderIn:dist/343};eldoriaWeatherView.strike(player.position,e);setTimeout(()=>worldAudio.thunder&&worldAudio.thunder(),e.thunderIn*1000);return e;},
  killBoss(){if(enemy.visible){enemyHP=1;}},
  /** Botão ADM: elimina todos os oponentes próximos, preservando morte/fases normais do combate. */
- killNearby(radius=12){
-  const range=Math.min(24,Math.max(1,Number(radius)||12)),px=player.position.x,pz=player.position.z;
-  let killed=0;const squad=squadSq();
-  if(squadOn&&squad){
-   for(const actor of [...squadAlive()]){
-    if(Math.hypot(actor.x-px,actor.z-pz)>(range+(actor.T?.radius||0)))continue;
-    // Restaura a resolução de morte oficial da esquadra, inclusive transições da Ganância.
-    if(actor.act?.iframes)actor.act.iframes=false;
-    if(actor.guard)actor.guard=false;
-    if(actor.shield?.active)actor.shield.active=false;
-    const before=actor.hp;
-    const amount=Math.max(100000,Math.ceil((actor.maxHp||actor.hp)*10));
-    squad.damageActor(actor.id,amount,{x:px,z:pz,kind:'area',by:'adm-kill'});
-    if(actor.hp<before)killed++;
-   }
-   if(killed){pickSquadFocus(true);if(squadFocus&&squadFocus.alive)writeSquadProxy();}
-  }else if(enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-px,enemy.position.z-pz)<=range){
-   hurtEnemy(Math.max(100000,enemyHP+1),true,false,true);killed=1;
-  }
-  status.textContent=killed?'ADM KILL: '+killed+' oponente'+(killed>1?'s':'')+' atingido'+(killed>1?'s':'')+'.':'ADM KILL: nenhum oponente dentro de '+range+'m.';
-  return killed;
- },
+ killNearby(radius=12){return adminKillNearby(radius);},
 
   /** MOD 210 — força uma ultimate de chefe ('void' ou 'nova') e lê o estado dela. */
   ult(k){startSupernova();return bossUlt.kind;},

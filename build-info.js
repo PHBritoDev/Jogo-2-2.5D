@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 387;
-export const BUILD = 'mod387-protecao-copia';
-export const DESCRIPTION = 'Mod 387: licença proprietária e trava de domínio (cópias fora do site oficial não abrem); Mod 386: passos no ritmo real do pé com 7–10 variações por superfície, ambiente gravado longo e sem costura (grilos suaves), eventos pontuais aleatórios e trilha de exploração com silêncios; Mod 385: a abertura (marcha dos Bispos e da Ganância) começa no toque do planeta e cobre o carregamento, sem travar; Mod 384: remove 126 arquivos sem uso (~97 MB); Mod 383: integra trepadeiras do sub-bosque (A3), luz solar na grama (A7) e passagem segura (A2); limpeza de 1069 mídias de QA antigas fora do runtime; inclui a Mod 382';
+export const MOD = 388;
+export const BUILD = 'mod388-adm-reorganizado';
+export const DESCRIPTION = 'Mod 388: painel ADM reorganizado em 3 abas para celular e PC — teleportes (cavernas dos Atos 1 e 2, Vale, Cinzária, Invernália), dimensões, invocar Demônio 1/2/3 e Enemy4, pausa, kill, poderes por inimigo e Modo ADM com vida infinita; abertura volta a tocar no ADM';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

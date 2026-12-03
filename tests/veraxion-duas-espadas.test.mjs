@@ -164,14 +164,9 @@ test('regressão: três contatos distintos de um combo causam três solicitaçõ
   }
 });
 
-test('painel ADM disponibiliza Arremesso Voraz, Florescer Abissal e Fera sem duplicar botões', () => {
+test('Mod 388: o painel ADM único substitui os botões flutuantes antigos (sem duplicatas na tela)', () => {
   const html = fs.readFileSync(new URL('../mundo-3d-prototype.html', import.meta.url), 'utf8');
-  assert.match(html, /adm-vx-['"]\s*\+\s*type/);
-  assert.match(html, /api\.vxTech\(type\)/);
-  assert.match(html, /\['throw','ADM · Arremesso Voraz'\]/);
-  assert.match(html, /\['up','ADM · Florescer Abissal'\]/);
-  assert.match(html, /\['beast','ADM · Fera \(Bispo 3\)'\]/);
-  assert.match(html, /if\(\!panel\.querySelector\('#adm-vx-'\+type\)\)/);
+  assert.doesNotMatch(html, /adm-vx-|adm-kill-nearby|adm-tp-vulcao/);
 });
 
 

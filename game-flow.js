@@ -54,7 +54,8 @@ export function createGameFlow({ storage = (() => { try { return globalThis.loca
       this.log.push('prefetch ' + files.length); return true;
     },
     /** Já viu a abertura neste aparelho? (o diálogo com Deus só acontece uma vez por save; a abertura, uma vez por aparelho) */
-    get openingSeen() { try { return !!(storage && storage.getItem(OPENING_STORE)); } catch (_) { return false; } },
+    /** Mod 388: no modo ADM (?adm=1) a abertura volta a tocar sempre que o jogo pede (ferramenta de teste); no jogo normal, uma vez por aparelho. */
+    get openingSeen() { if (params.get('adm') === '1') return false; try { return !!(storage && storage.getItem(OPENING_STORE)); } catch (_) { return false; } },
     /** Entrada a partir da tela dos planetas: segue para o JOGO (sem abertura). `cont` é a continuação ORIGINAL; ela roda
         quando `extra` (Promise opcional) e, se needWorld, o mundo estiverem prontos — até lá o boot mostra o progresso real. */
     enter(cont, extra, { needWorld = true } = {}) {
