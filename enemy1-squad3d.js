@@ -74,6 +74,8 @@ export const E1 = Object.freeze({ common: COMMON, demon1: DEMON1, warden: WARDEN
     danger(s) → zona telegrafada e, se for projétil, clash: true (colide com magias externas como a espiral). */
 export const KINDS = { common: DEMON1, warden: WARDEN };
 export const SKILLS = {};
+/** Mod 389: quem usa o DASH NOVO (arranque explosivo + linha de luz). Os Demônios ficam com o antigo. */
+export const NEW_DASH = Object.freeze({ vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 });
 export function registerKind(name, T) { KINDS[name] = T; return T; }
 export function registerSkill(id, def) { SKILLS[id] = def; return def; }
 
@@ -177,7 +179,7 @@ export class Enemy1Squad {
     a.stamina = Math.min(a.T.stamina, a.stamina + dt * 14); if ((a.poiseT -= dt) <= 0) a.poise = a.T.poise;
     if (a.alert > 0) a.alert -= dt;
     if (a.shield) a.shield.update(this.time);
-    if((a.airY>0||a.airV>0)&&!(a.act&&a.act.type==='leap')){a.airV-=18*dt;a.airY=Math.max(0,a.airY+a.airV*dt);if(!a.airY){a.airV=0;a.jumps=0;}a.y=this.ground(a.x,a.z)+a.airY;}
+    if((a.airY>0||a.airV>0)&&!(a.act&&(a.act.type==='leap'||a.act.type==='bpAir'))){a.airV-=18*dt;a.airY=Math.max(0,a.airY+a.airV*dt);if(!a.airY){a.airV=0;a.jumps=0;}a.y=this.ground(a.x,a.z)+a.airY;}
     const tgt = this.pickTarget(a, dt);
     if (a.T.brain) a.T.brain(this, a, dt, tgt); // MOD 247: cérebro adaptativo opcional por espécie
     // reações rápidas (defesa, esquiva, contra-selo) agendadas com tempo de reação humano
@@ -375,7 +377,7 @@ export class Enemy1Squad {
     const act = a.act, previous=act.t;
     if (a.kind==='vhazrael' && act.move) act.fromPose={x:a.x,y:a.y,z:a.z,yaw:a.yaw};
     act.t += dt * (act.move?.rate || 1); // CLAUDE (P3): golpe de chefe com cadência própria — tudo (janelas, traço, avanço, clipe) anda no tempo do clipe
-    if (act.type === 'dodge') { const s = (act.speed || a.T.dash.speed) * (1 - act.t / act.dur * .4); if (a.kind==='vhazrael') {
+    if (act.type === 'dodge') { const u = act.t / act.dur, s = (act.speed || a.T.dash.speed) * (NEW_DASH[a.kind] ? 1.45 * Math.pow(1 - Math.min(1, u), 1.4) + .25 : 1 - u * .4); /* Mod 389: dash novo (arranque forte, freio suave) só p/ Bispos e Ganância */ if (a.kind==='vhazrael') {
       const distance=Math.max(0,s)*dt, steps=Math.max(1,Math.ceil(distance/.15));
       for (let i=0;i<steps;i++) {
         const dx=act.dx*distance/steps,dz=act.dz*distance/steps;

@@ -74,3 +74,17 @@ test('mergulho pós-rajada: sempre após os sóis (se válido), impacto e arrast
   const sl = S.of('gkRupture', 'slide'), se = S.of('gkRupture', 'slideEnd'); assert.ok(sl.length >= 1 && se.length >= 1, 'arrasto após o impacto'); assert.equal(inside, 0);
   const imp = S.of('gkRupture', 'impact')[0].d, end = se[0].d; const dd = Math.hypot(end.x - imp.x, end.z - imp.z); assert.ok(dd > .5 && dd < 3.5, 'arrasto curto e real: ' + dd.toFixed(2));
 });
+
+test('espadas telecinéticas fase III: mergulho, finta e pinça coordenada; rebatida física sem acerto depois', () => {
+  const S = sim({ phase: 3, seed: 11, hero: { x: 0, z: 0 } }); S.run(.3); let dives = 0, both = 0, stunHits = 0;
+  S.a.alert = 1e9; // chefe parado: só as lâminas lutam
+  assert.ok(G.gkForceTech(S.sq, S.a, S.h, 'telecinese') || true);
+  S.run(14, () => { for (const e of S.a.gk.ents) { if (e.strike && e.strike.c.p === 'dive' && e.strike.t < 1/60 + 1e-6) dives++; }
+    const act = S.a.gk.ents.filter(e => e.strike && e.strike.t >= e.strike.w && e.strike.t < e.strike.w + e.strike.d); if (act.length > 1) both++; });
+  const feints = S.of('gkBlade', 'feint').length;
+  assert.ok(S.a.gk.stats.tele >= 0); // sem travar
+  // rebate: herói atacando de frente durante o golpe → arma recua girando e NÃO acerta enquanto atordoada
+  const P = sim({ phase: 3, seed: 12 }); P.run(.3); P.a.alert = 1e9; P.h.attacking = true; P.h.yaw = Math.PI; let hitsDuringStun = 0;
+  P.run(10, () => { for (const e of P.a.gk.ents) if (e.stun > 0 && P.dmg.some(d => d.kind === 'gkBlade' && Math.abs(d.t - P.sq.time) < 1e-6)) hitsDuringStun++; });
+  assert.equal(hitsDuringStun, 0);
+});

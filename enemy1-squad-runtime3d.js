@@ -15,7 +15,9 @@ import './enemy4-squad3d.js';
 import './vhazrael3d.js?v=mod276-trono-no-knock';
 import { createVhazraelVFX } from './vhazrael-vfx3d.js?v=mod276-feathered-wings';
 import { createEnemy4VFX } from './enemy4-vfx3d.js';
-import { createGreedArcanaVFX } from './greed-arcana-vfx3d.js'; // Mod 389: vórtice, selos e portais da Ganância
+import { createGreedArcanaVFX } from './greed-arcana-vfx3d.js';
+import { createDashStreaks, DASH_COLORS, FEATHER_COLORS } from './dash-streak3d.js'; // Mod 389: dash novo + penas dos Bispos
+import { NEW_DASH } from './enemy1-squad3d.js'; // Mod 389: vórtice, selos e portais da Ganância
 import { createD4Runtime } from './demonio4-runtime3d.js';
 import { createAbyssVFX } from './enemy3-abyss-vfx3d.js';
 import { calibrateGrip, nativeMoveClips, inPlaceClip } from './vhazrael-rig3d.js';
@@ -54,7 +56,7 @@ export function createEnemy1SquadRuntime(ctx) {
   const T = ctx.T, scene = ctx.scene;
   const vfx = createDarkPowersVFX(T, scene, { ground: ctx.ground }), chaos = createChaosVFX(T, scene, { ground: ctx.ground });
   const _sock = new T.Vector3(); // MOD 377: soquete real (mão) para a origem dos projéteis
-  const BOSSES = { warden: 1, e2boss: 1, e3boss: 1, e4boss: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 }, E3K = { e3: 1, e3boss: 1, e4: 1, e4boss: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1 }, vgfx = createVorgazhekVFX(T, scene), zkfx = createZarkhaelSpiralVFX(T, scene), zbfx = createZarkhaelBeastVFX(T, scene), vbfx = createVeraxionBloomVFX(T, scene), gkRT = createGreedRuntime(T, scene, { ground: (x, z) => ctx.ground(x, z), actors: () => squad ? squad.actors : [], calm: () => !!ctx.calm?.() }), vxfx = createVeraxionVFX(T, scene), vzfx = createVhazraelVFX(T, scene, { ground: ctx.ground }), abyss = createAbyssVFX(T, scene, { ground: ctx.ground }), ruin = createEnemy4VFX(T, scene, { ground: ctx.ground }), arcana = createGreedArcanaVFX(T, scene, { ground: ctx.ground }), d4rt = createD4Runtime(T);
+  const BOSSES = { warden: 1, e2boss: 1, e3boss: 1, e4boss: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 }, E3K = { e3: 1, e3boss: 1, e4: 1, e4boss: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1 }, vgfx = createVorgazhekVFX(T, scene), zkfx = createZarkhaelSpiralVFX(T, scene), zbfx = createZarkhaelBeastVFX(T, scene), vbfx = createVeraxionBloomVFX(T, scene), gkRT = createGreedRuntime(T, scene, { ground: (x, z) => ctx.ground(x, z), actors: () => squad ? squad.actors : [], calm: () => !!ctx.calm?.() }), vxfx = createVeraxionVFX(T, scene), vzfx = createVhazraelVFX(T, scene, { ground: ctx.ground }), abyss = createAbyssVFX(T, scene, { ground: ctx.ground }), ruin = createEnemy4VFX(T, scene, { ground: ctx.ground }), arcana = createGreedArcanaVFX(T, scene, { ground: ctx.ground }), dashFx = createDashStreaks(T, scene), d4rt = createD4Runtime(T);
   // impacto sakuga do Enemy2: casca agressiva, anéis irregulares, rachaduras no terreno ao longo do golpe, placas e pedras
   const sak = createSakugaImpacts(T, scene, { ground: ctx.ground, capacity: 8 });
   // VFX Engine 2.0 (Mod 236): impactos autoritativos (pressão, fragmentos, fissuras, poeira) e rastro volumétrico da espiral
@@ -317,7 +319,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
   function stop() {
     for (const b of bodies.values()) { ctx.ash?.cancel(b.holder); disposeAfterimages(b); if (b.gk) gkRT.detach(b); b.mixer.stopAllAction();b.mixer.uncacheRoot(b.model);b.model.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose();});/* textura de ossos do clone */ for(const c of b.claws||[]){scene.remove(c.root);c.root.traverse(o=>o.geometry?.dispose());c.mat.dispose();}b.seal?.dispose();if(b.tell){b.tell.geometry.dispose();b.tell.material.dispose();} scene.remove(b.holder); for (const m of b.mats) m.dispose(); if (b.weapon) { b.weapon.userData.dispose(); scene.remove(b.weaponRoot); if (b.weapon.userData.fx) scene.remove(b.weapon.userData.fx); } if (b.weapon2) { b.weapon2.userData.dispose(); scene.remove(b.weaponRoot2); } if (b.proc) b.proc.dispose(); }
     if (squad && ctx.shields) for (const a of squad.actors) ctx.shields.release(a.id);
-    bodies.clear(); if (squad) { squad.clear(); squad.spells.length = 0; } squad = null; vfx.clear(); chaos.clear(); abyss.clear(); ruin.clear(); arcana.clear(); vzfx.clear(); vgfx.clear(); zkfx.clear(); zbfx.clear(); vbfx.clear(); gkRT.clear(); vxfx.clear(); impacts.clear(); orbit = null; sak.clear(); for (const t of trails) { t.trail.clear(); t.id = null; } vfx.update(0, { position: _v.set(0, 0, 0) }, [], [], 1);
+    bodies.clear(); if (squad) { squad.clear(); squad.spells.length = 0; } squad = null; vfx.clear(); chaos.clear(); abyss.clear(); ruin.clear(); arcana.clear(); dashFx.clear(); vzfx.clear(); vgfx.clear(); zkfx.clear(); zbfx.clear(); vbfx.clear(); gkRT.clear(); vxfx.clear(); impacts.clear(); orbit = null; sak.clear(); for (const t of trails) { t.trail.clear(); t.id = null; } vfx.update(0, { position: _v.set(0, 0, 0) }, [], [], 1);
   }
   return {
     vfx,
@@ -348,6 +350,16 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
         let b = bodies.get(a.id); if (!b && a.alive) { b = makeBody(a); if (b) bodies.set(a.id, b); } if (!b) continue; // lacaios invocados no meio da luta
         b.holder.position.set(a.x, a.y, a.z);
         let dy = a.yaw - b.holder.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); b.holder.rotation.y += dy * Math.min(1, dt * 18);
+        if (NEW_DASH[a.kind] && a.alive) { // Mod 389: inclinação do corpo no dash novo / investida aérea, linha de luz e penas
+          const ac = a.act, dashing = !!(ac && ac.type === 'dodge'), sy = Math.sin(a.yaw), cy = Math.cos(a.yaw); let px = 0, rz = 0;
+          if (dashing) { const k = 1 - Math.min(1, ac.t / ac.dur), lz = (ac.dx || 0) * sy + (ac.dz || 0) * cy, lx = (ac.dx || 0) * cy - (ac.dz || 0) * sy; px = .34 * lz * (.35 + .65 * k); rz = -.26 * lx * (.35 + .65 * k); }
+          else if (ac && ac.type === 'bpAir') { px = a.bpTilt || 0; rz = a.bpBank || 0; }
+          b.leanX = (b.leanX || 0) + (px - (b.leanX || 0)) * Math.min(1, dt * 16); b.leanZ = (b.leanZ || 0) + (rz - (b.leanZ || 0)) * Math.min(1, dt * 16);
+          if (Math.abs(b.leanX) > 1e-3 || Math.abs(b.leanZ) > 1e-3 || b.leaned) { b.model.rotation.x = b.leanX; b.model.rotation.z = b.leanZ; b.leaned = Math.abs(b.leanX) > 1e-3 || Math.abs(b.leanZ) > 1e-3; }
+          dashFx.sample(a.id, a.x, a.y + (b.height || 1.8) * .52, a.z, DASH_COLORS[a.kind] || DASH_COLORS.hero, dashing || !!(ac && ac.type === 'bpAir' && ac.stage === 'pass'));
+          const fc = FEATHER_COLORS[a.kind]; if (fc !== undefined && ac && ac.type === 'bpAir' && Math.random() < dt * (ac.stage === 'pass' ? 9 : 4) * (quality === 0 ? .5 : 1)) { const s = Math.random() < .5 ? 1 : -1, h = b.height || 1.8;
+            dashFx.feather(a.x - sy * .25 + cy * .45 * s, a.y + h * .78, a.z - cy * .25 - sy * .45 * s, fc, -sy * 1.2, .3, -cy * 1.2); } }
+        else if (b.leaned) { b.model.rotation.x = b.model.rotation.z = 0; b.leaned = false; }
         if (!a.alive) {
           // rig sem clipe de morte: tomba para trás, fica no chão e afunda devagar. MOD 289: o Demonio1 tem 'Dead' real e usa o clipe.
           b.dead += dt; const nativeDeath = (E3K[a.kind] || b.hasDeath) && b.acts.death;
@@ -422,7 +434,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
       const info = camera ? vfx.update(dt, camera, squad.spells, charges, quality) : null;
       if (camera) chaos.update(dt, camera, squad.spells, charges, quality);
       if (camera) abyss.update(dt, camera, squad.spells, charges, quality, targets[0] || null);
-      if (camera) { ruin.update(dt, camera, squad.spells, squad.actors, quality, d4rt.pts); arcana.update(dt, camera, squad.spells, quality); } d4rt.pts.clear();
+      if (camera) { ruin.update(dt, camera, squad.spells, squad.actors, quality, d4rt.pts); arcana.update(dt, camera, squad.spells, quality); dashFx.update(dt, camera, quality, ctx.ground); } d4rt.pts.clear();
       if (camera) { const blades = {}, heads = {}; for (const a of squad.actors) { const b = bodies.get(a.id); if (a.kind === 'vhazrael' && b && b.weapon) { b.weapon.updateWorldMatrix(true, false); const p = new T.Vector3().copy(b.weapon.userData.tipA).applyMatrix4(b.weapon.matrixWorld), q = new T.Vector3().copy(b.weapon.userData.tipB).applyMatrix4(b.weapon.matrixWorld); blades[a.id] = { a: p, b: q }; }
           // MOD 253: âncora do rosto (osso Head do Bispo1) para o X de luz da Extinção Orbital — nunca flutua fora da cabeça
           if (a.kind === 'vhazrael' && b && b.model) { if (b.headBone === undefined) { b.headBone = null; b.model.traverse(o => { if (!b.headBone && o.isBone && /Head$/.test(o.name)) b.headBone = o; }); }
@@ -430,6 +442,6 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
         orbit = vzfx.update(dt, camera, squad.spells, squad.actors, quality, blades, targets[0] || null, heads); }
       return info;
     },
-    dispose() { stop(); vfx.dispose(); chaos.dispose(); abyss.dispose(); ruin.dispose(); arcana.dispose(); vzfx.dispose(); impacts.dispose(); sak.dispose(); for (const t of trails) t.trail.dispose && t.trail.dispose(); }
+    dispose() { stop(); vfx.dispose(); chaos.dispose(); abyss.dispose(); ruin.dispose(); arcana.dispose(); dashFx.dispose(); vzfx.dispose(); impacts.dispose(); sak.dispose(); for (const t of trails) t.trail.dispose && t.trail.dispose(); }
   };
 }

@@ -127,9 +127,9 @@ export function gkHoldDeath(sq, a) { const g = gkInit(sq, a); if (g.phase >= 3 |
  *  do pivô (punho), r = distância de golpe, lunge = avanço no preparo, win = janelas de dano (giro tem 2). */
 const CHOREO = {
   A: [{ p: 'h', a0: -2.1, a1: 1.9, h: 1.15, r: 1.2, lunge: 1.1 }, { p: 'd', a0: 2.2, a1: -1.5, h: 1.55, r: 1.15, tilt: .75, lunge: .9 }, { p: 'spin', a0: 0, a1: 4 * Math.PI, h: 1.05, r: 1.0, lunge: 2.2, win: 2, dur: .62 },
-    { p: 'v', a0: 2.4, a1: -.55, h: 1.5, r: 1.05, lunge: 1 }, { p: 'h', a0: 2.0, a1: -2.0, h: .95, r: 1.25, lunge: 1.2 }],
+    { p: 'v', a0: 2.4, a1: -.55, h: 1.5, r: 1.05, lunge: 1 }, { p: 'dive', h: 3.3, r: 1, lunge: 0, ph3: true, dur: .3 }, { p: 'h', a0: 2.0, a1: -2.0, h: .95, r: 1.25, lunge: 1.2 }],
   B: [{ p: 'd', a0: -2.2, a1: 1.6, h: 1.6, r: 1.15, tilt: -.7, lunge: 1 }, { p: 'h', a0: 2.1, a1: -1.9, h: 1.1, r: 1.2, lunge: 1.1 }, { p: 'v', a0: 2.5, a1: -.6, h: 1.6, r: 1.0, lunge: .9, slam: true },
-    { p: 'spin', a0: 0, a1: -4 * Math.PI, h: 1.1, r: 1.0, lunge: 2, win: 2, dur: .6 }, { p: 'd', a0: 1.9, a1: -2.0, h: 1.4, r: 1.2, tilt: .6, lunge: 1 }],
+    { p: 'spin', a0: 0, a1: -4 * Math.PI, h: 1.1, r: 1.0, lunge: 2, win: 2, dur: .6 }, { p: 'dive', h: 3.1, r: 1, lunge: 0, ph3: true, dur: .3 }, { p: 'd', a0: 1.9, a1: -2.0, h: 1.4, r: 1.2, tilt: .6, lunge: 1 }],
   C: [{ p: 'thrust', h: 1.25, r: 2.15, lunge: 1.6 }, { p: 'thrust', h: .95, r: 2.05, lunge: 1.8 }, { p: 'h', a0: -1.8, a1: 1.8, h: 1.1, r: 1.85, lunge: .8 }],
   D: [{ p: 'v', a0: 2.5, a1: -.7, h: 1.6, r: 1.0, lunge: 1, slam: true }, { p: 'd', a0: -2.0, a1: 1.7, h: 1.5, r: 1.05, tilt: -.6, lunge: 1 }, { p: 'h', a0: 1.9, a1: -1.9, h: 1.05, r: 1.1, lunge: 1.1 },
     { p: 'thrust', h: 1.2, r: 1.25, lunge: 1.4 }]
@@ -185,7 +185,10 @@ function stepBlades(sq, a, dt, t) {
     if (e.t >= e.life) { // fim do tempo: cai fisicamente (fases I–II) ou volta à órbita (fase III telecinética)
       if (e.mode === 'tele') { e.mode = 'return'; sq.event('gkBlade', { actor: a, ent: e, phase: 'return' }); continue; }
       e.mode = 'fall'; e.fallAt = e.t; e.vy = 1.5; e.strike = null; g.stats.falls++; sq.event('gkBlade', { actor: a, ent: e, phase: 'fall' }); continue; }
-    if (e.stun > 0) { e.stun -= dt; e.x += e.vx * dt; e.z += e.vz * dt; e.vx *= Math.exp(-dt * 3); e.vz *= Math.exp(-dt * 3); e.y += (a.y + 1.3 - e.y) * Math.min(1, dt * 2); e.ax = [Math.sin(e.t * 9), .3, Math.cos(e.t * 9)]; continue; }
+    if (e.stun > 0) { // Mod 389: rebatida FÍSICA — recua com o empunhador, perde altura e energia girando, depois se recompõe
+      e.stun -= dt; const k = clamp(e.stun / GK.scythe.stun, 0, 1), nx = e.wx + e.vx * dt, nz = e.wz + e.vz * dt; if (!sq.blocked(nx, nz)) { e.wx = nx; e.wz = nz; } else { e.vx *= -.3; e.vz *= -.3; }
+      e.x = e.wx; e.z = e.wz; e.vx *= Math.exp(-dt * 3); e.vz *= Math.exp(-dt * 3); e.y += (sq.ground(e.x, e.z) + .75 + .55 * (1 - k) - e.y) * Math.min(1, dt * 5); e.tumble = (e.tumble || 0) + dt * (4 + 18 * k);
+      e.ax = [Math.sin(e.tumble), .25 + .5 * Math.cos(e.tumble * .7), Math.cos(e.tumble)]; { const l = Math.hypot(...e.ax); e.ax = e.ax.map(q => q / l); } e.segs = null; continue; }
     if (!tgt) continue;
     const dx = tgt.x - e.wx, dz = tgt.z - e.wz, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
     if (e.mode === 'outbound') { // arremesso lateral/oblíquo que curva até o herói, girando
@@ -197,20 +200,28 @@ function stepBlades(sq, a, dt, t) {
     // DUELO (22/11): empunhador invisível W circula o herói; golpe = preparo (recua ao ângulo inicial e avança) → arco completo
     // num plano real com o gume liderando → freio → retirada. Dano só do GUME/haste no espaço (varredura quadro anterior→atual).
     let st = e.strike, want = S.keep + .45, strafe = !st;
-    if (st) { const ph = st.t < st.w ? 0 : st.t < st.w + st.d ? 1 : 2; want = ph === 2 ? S.keep + .85 : st.c.r - (st.c.p === 'spin' && ph === 1 ? .7 : 0); }
+    if (st) { const ph = st.t < st.w ? 0 : st.t < st.w + st.d ? 1 : 2; want = ph === 2 ? S.keep + .85 : st.c.p === 'dive' ? Math.max(2.2, st.lockD || d) : st.c.r - (st.c.p === 'spin' && ph === 1 ? .7 : 0);
+      if (st.feint && !st.feintDone && st.t >= st.w * .6) { st.feintDone = true; st.t = st.w * .15; e.side = -e.side; e.vx += -uz * e.side * 7; e.vz += ux * e.side * 7; sq.event('gkBlade', { actor: a, ent: e, phase: 'feint' }); } } // finta: aborta o preparo, troca de lado e golpeia
     const err = d - want, gain = st ? S.accel * 1.7 : S.accel;
     let ax = ux * clamp(err, -1.6, 1.6) * gain - e.vx * 3, az = uz * clamp(err, -1.6, 1.6) * gain - e.vz * 3;
     if (strafe) { ax += -uz * e.side * 4.5; az += ux * e.side * 4.5; }
     e.vx += ax * dt; e.vz += az * dt; const vmax = st && st.t < st.w + st.d ? S.maxSpeed * 1.6 : S.maxSpeed, sp = Math.hypot(e.vx, e.vz); if (sp > vmax) { e.vx *= vmax / sp; e.vz *= vmax / sp; }
     const nx = e.wx + e.vx * dt, nz = e.wz + e.vz * dt; if (!sq.blocked(nx, nz)) { e.wx = nx; e.wz = nz; } else { e.vx = e.vz = 0; }
-    if ((e.cool -= dt) <= 0 && !st && d < S.keep + 1.8) { const list = CHOREO[e.key], c = list[e.combo++ % list.length], sgn = c.p === 'thrust' ? 1 : Math.sign(c.a1 - c.a0) || 1;
-      st = e.strike = { id: g.nextId++, c, t: 0, w: S.windup * (c.p === 'spin' ? 1.25 : c.p === 'v' ? 1.15 : 1), d: c.dur || S.strikeDur, rec: S.recoil, hit: new Set(), face: Math.atan2(ux, uz), sgn };
+    const p3 = g.phase >= 3, other = g.ents.find(o => o !== e && o.strike && o.strike.t < o.strike.w + o.strike.d); // Mod 389: coordenação — II alterna (uma lâmina por vez); III faz pinça com atraso legível
+    if ((e.cool -= dt) <= 0 && !st && d < S.keep + 1.8 && (!other || (p3 && other.strike.t > other.strike.w * .6))) { const list = CHOREO[e.key]; let c = list[e.combo++ % list.length]; for (let n = 0; n < list.length && c.ph3 && !p3; n++) c = list[e.combo++ % list.length];
+      const sgn = c.p === 'thrust' || c.p === 'dive' ? 1 : Math.sign(c.a1 - c.a0) || 1;
+      st = e.strike = { id: g.nextId++, c, t: 0, w: S.windup * (c.p === 'spin' ? 1.25 : c.p === 'v' ? 1.15 : c.p === 'dive' ? 1.9 : 1), d: c.dur || S.strikeDur, rec: S.recoil, hit: new Set(), face: Math.atan2(ux, uz), sgn, feint: p3 && c.p !== 'dive' && sq.rand() < .22 };
       sq.event('gkBlade', { actor: a, ent: e, phase: 'windup', strike: st }); }
-    if (st && st.t < st.w * .7) st.face = Math.atan2(ux, uz); // mira só no começo do preparo; depois o arco é comprometido (esquivável)
+    if (st && st.t < st.w * .7) { st.face = Math.atan2(ux, uz); st.lockD = d; } // mira só no começo do preparo; depois o arco é comprometido (esquivável)
     const face = st ? st.face : Math.atan2(ux, uz), f = [Math.sin(face), 0, Math.cos(face)], r = [f[2], 0, -f[0]];
     let hy = 1.35, reach = .25, exact = false;
     if (st) { const c = st.c; st.t += dt; const tA = st.t - st.w, u = tA / st.d; hy = c.h;
-      if (c.p === 'thrust') { const k = st.t < st.w ? -.55 * ease(st.t / st.w) : u < 1 ? -.55 + 1.45 * ease(u * 1.25) : .9 * (1 - ease((u - 1) * .9));
+      if (c.p === 'dive') { // Mod 389 (fase III): sobe girando, vira a ponta para baixo, pausa curta e MERGULHA no ponto travado
+        const L = st.lockD || 2.4; let pitch; if (st.t < st.w) { const k = ease(st.t / (st.w * .8)); hy = 1.35 + (c.h - 1.35) * k; reach = .25 - .2 * k; pitch = -1.2 + 2.4 * k; e.spinD = (e.spinD || 0) + dt * 14 * (1 - k); }
+        else if (u < 1) { const k = ease(u); hy = c.h + (.55 - c.h) * k; reach = .05 + L * k; pitch = Math.atan2(c.h - .55, L) + .15; } else { const k = ease((tA - st.d) / st.rec); hy = .55 + .8 * k; reach = L * (1 - k * .6); pitch = .9 - .8 * k; }
+        e.ax = [f[0] * Math.cos(pitch), -Math.sin(pitch), f[2] * Math.cos(pitch)]; e.X = [r[0] * Math.cos(e.spinD || 0), Math.sin(e.spinD || 0) * .3, r[2] * Math.cos(e.spinD || 0)]; { const l = Math.hypot(...e.X) || 1; e.X = e.X.map(q => q / l); }
+        e.nrm = [e.X[1] * e.ax[2] - e.X[2] * e.ax[1], e.X[2] * e.ax[0] - e.X[0] * e.ax[2], e.X[0] * e.ax[1] - e.X[1] * e.ax[0]]; exact = true; }
+      else if (c.p === 'thrust') { const k = st.t < st.w ? -.55 * ease(st.t / st.w) : u < 1 ? -.55 + 1.45 * ease(u * 1.25) : .9 * (1 - ease((u - 1) * .9));
         reach = .25 + k; e.ax = [f[0] * .99, -.12, f[2] * .99]; e.X = [r[0], 0, r[2]]; e.nrm = [e.X[1] * e.ax[2] - e.X[2] * e.ax[1], e.X[2] * e.ax[0] - e.X[0] * e.ax[2], e.X[0] * e.ax[1] - e.X[1] * e.ax[0]]; exact = u >= -.1 && u < 1.2; }
       else { const th = st.t < st.w ? c.a0 - st.sgn * .5 * Math.sin(Math.PI * .5 * (1 - st.t / st.w)) : u < 1 ? c.a0 + (c.a1 - c.a0) * (c.p === 'spin' ? u : ease(u)) : c.a1 + st.sgn * .4 * ease((tA - st.d) / st.rec);
         strikePose(e, c, th, st.sgn, f, r); if (c.slam && u >= 0) hy = c.h - .55 * ease(Math.min(1, u)); exact = u >= -.15; }
@@ -229,7 +240,7 @@ function stepBlades(sq, a, dt, t) {
         else { const r2 = sq.damageTarget(tgt.id, S.dmg, { kind: 'gkBlade', actor: a.id, x: e.wx, z: e.wz, knock: .35, combo: 1, gkSrc: 'blade' + e.id, attackToken: win ? (s['tok' + win] ||= { strike: s.id, win }) : s, weapon: e.key, seqKey: s.c.win > 1 ? 'gkb' + e.id + ':' + s.id : undefined, seqN: win + 1 }); // cada JANELA tem token próprio (o giro tem duas)
           if (r2 === 'blocked') g.stats.scytheBlock++; else if (r2 === 'hit') g.stats.scytheHit++; sq.event('gkBlade', { actor: a, ent: e, phase: 'hit', result: r2, x: tgt.x, z: tgt.z, y: (tgt.y || 0) + 1.1 }); } } }
     // CHOQUE de lâminas: herói golpeando DE FRENTE no preparo/golpe rebate a arma (lança não — regra própria)
-    if (s && tgt.attacking && !e.clashCd && e.key !== 'C' && d < S.clashR && s.t < s.w + s.d) { const cx = e.x - tgt.x, cz = e.z - tgt.z, cl = Math.hypot(cx, cz) || 1, fdot = (cx * Math.sin(tgt.yaw ?? 0) + cz * Math.cos(tgt.yaw ?? 0)) / cl; // frente do herói → a ARMA (não o empunhador)
+    if (s && tgt.attacking && !e.clashCd && e.key !== 'C' && (s.c.p === 'dive' ? s.t >= s.w - .08 && Math.hypot(e.x - tgt.x, e.z - tgt.z) < S.clashR * .8 : d < S.clashR) && s.t < s.w + s.d) { /* Mod 389: no mergulho o rebate vale só no contato real da lâmina */ const cx = e.x - tgt.x, cz = e.z - tgt.z, cl = Math.hypot(cx, cz) || 1, fdot = (cx * Math.sin(tgt.yaw ?? 0) + cz * Math.cos(tgt.yaw ?? 0)) / cl; // frente do herói → a ARMA (não o empunhador)
       if (tgt.yaw === undefined || fdot > .2) { e.strike = null; e.stun = S.stun; e.vx = -ux * S.repel; e.vz = -uz * S.repel; e.clashCd = S.clashCd; g.stats.clash++; sq.event('gkBlade', { actor: a, ent: e, phase: 'clash', x: e.x, y: e.y + 1, z: e.z }); } }
     e.segs = segs; }
   // armas que acabaram: liberam a mão (a fase I/II re-materializa o par)
