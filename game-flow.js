@@ -54,7 +54,8 @@ export function createGameFlow({ storage = (() => { try { return globalThis.loca
       this.log.push('prefetch ' + files.length); return true;
     },
     /** Já viu a abertura neste aparelho? (o diálogo com Deus só acontece uma vez por save; a abertura, uma vez por aparelho) */
-    get openingSeen() { try { return !!(storage && storage.getItem(OPENING_STORE)); } catch (_) { return false; } },
+    /** Mod 388: a abertura cinematográfica toca SEMPRE que se entra no jogo (pedido do criador); o registro fica só como histórico. */
+    get openingSeen() { return false; },
     /** Entrada a partir da tela dos planetas: segue para o JOGO (sem abertura). `cont` é a continuação ORIGINAL; ela roda
         quando `extra` (Promise opcional) e, se needWorld, o mundo estiverem prontos — até lá o boot mostra o progresso real. */
     enter(cont, extra, { needWorld = true } = {}) {

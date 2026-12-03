@@ -58,7 +58,7 @@ test('fluxo (comportamento, Mod 377): ENTRAR vai ao jogo; a abertura só após o
   assert.equal(doc.els.cine.dataset.state, 'ready', 'mundo já pronto: o convite aparece'); assert.equal(flow.go(ev('keydown', 'a')), false); assert.equal(flow.go(ev('pointerup')), false, 'sem pointerdown na abertura pronta');
   flow.arm(ev('pointerdown')); assert.equal(flow.go(ev('pointerup')), true); assert.equal(after, 1); assert.equal(flow.step, 'world'); assert.ok(doc.els.cine.classes.has('cine-leaving'));
   assert.equal(flow.go(ev('keydown', 'Enter')), false); assert.equal(after, 1, 'entrada única');
-  assert.equal(flow.opening(() => after++), false, 'nunca de novo'); assert.equal(after, 2, 'quem já viu segue direto');
+  assert.equal(flow.openingSeen, false, 'Mod 388: a abertura toca toda vez que se entra no jogo');
   // portão do primeiro acesso: segue ao céu quando os modelos do céu ficam prontos, sem esperar o mundo
   const f2 = createGameFlow({ doc: fakeDoc(), storage: memStore(), params: new URLSearchParams(''), webdriver: false, loadCinematic: () => Promise.resolve(null) }); f2.planets(); let heaven = 0, res;
   f2.enter(() => heaven++, new Promise(r => (res = r)), { needWorld: false }); assert.equal(heaven, 0); res(); return Promise.resolve().then(() => Promise.resolve()).then(() => assert.equal(heaven, 1, 'céu (Deus) começa sem a abertura'));
@@ -197,7 +197,7 @@ test('MOD 385: a abertura cobre o carregamento — começa no toque do planeta, 
     assert.ok((await globalThis.__cinePrefetch.get('bispo4-silhueta.glb')) instanceof ArrayBuffer);
     delete globalThis.__cinePrefetch; store.setItem('seven-sins-3d-abertura-vista', '1');
     const g = createGameFlow({ doc: fakeDoc(), storage: store, params: new URLSearchParams(''), webdriver: false });
-    assert.equal(g.prefetch(), false, 'quem já viu a abertura não baixa nada');
+    assert.equal(g.openingSeen, false, 'Mod 388: mesmo quem já viu volta a ver (e pré-baixa o elenco)');
     // a abertura aberta direto da etapa dos planetas espera o mundo para o READY e entra uma única vez
     const store2 = memStore(), d = fakeDoc(); const h = createGameFlow({ doc: d, storage: store2, params: new URLSearchParams(''), webdriver: false });
     h.planets(); let went = 0; assert.equal(h.opening(() => went++), true); assert.equal(h.step, 'cinematic'); assert.equal(d.els.cine.hidden, false);

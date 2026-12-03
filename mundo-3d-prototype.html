@@ -155,15 +155,6 @@ button:active{transform:scale(.96);background:#31583d}
 
 #vfx-lab select,#vfx-lab button{background:#191c26;color:#eddfc2;border:1px solid #776848;border-radius:5px;font:11px system-ui;min-height:28px;height:28px;padding:3px 6px;width:auto}body.vfx-lab-mode #sword-training,body.vfx-lab-mode #quest-box{display:none}#vfx-lab a{color:#f0d389;margin-left:10px}#vfx-lab .lab-title{font-size:10px;margin-bottom:3px}body.vfx-lab-mode #status{bottom:76px}#lab-metrics{padding-top:3px;font-size:10px}@media(max-width:600px){#vfx-lab{top:137px!important;bottom:auto!important;right:7px;left:auto!important;transform:none!important;max-width:210px!important}#vfx-lab label{display:inline-block;margin-bottom:3px}}
 
-/* Keep the volcano shortcut beside the collapsed ADM control in compact views. */
-@media (max-width:680px), (max-height:510px) {
-  body:has(#adm-panel) #adm-tp-vulcao-ato2-quick {
-    right:calc(98px + env(safe-area-inset-right)) !important;
-    top:calc(64px + env(safe-area-inset-top)) !important;
-  }
-}
-body:has(#adm-toggle[aria-expanded="true"]) #adm-tp-vulcao-ato2-quick { display:none; }
-
 /* MOD 374 — abertura cinematográfica do carregamento (loading-cinematic3d.js). A cena 3D ocupa a tela; o progresso REAL
    do loader é uma linha fina embaixo; a versão fica discreta no canto; o cartão só aparece em erro (diagnóstico + retry). */
 #loading{
@@ -409,97 +400,6 @@ await import('./mod181-loader.js?v='+encodeURIComponent(meta.BUILD));
   }
   document.addEventListener('pointerdown', enterOnFirstTouch, {capture:true, passive:true});
   document.addEventListener('touchstart', enterOnFirstTouch, {capture:true, passive:true});
-})();
-</script>
-<script>
-/* ADM/QA: acesso direto à caverna subterrânea do vulcão (Ato II).
-   Não confundir com ascension('cave'), que é a caverna da serra.
-   O roteiro do jogo usa act2(12,0) para entrar na caverna do vulcão. */
-(function(){
-  const p = new URLSearchParams(location.search);
-  if(!p.has('debug3d') && p.get('adm')!=='1') return;
-  const label = 'TP · Caverna do Ato 2';
-  async function enter(button){
-    const api = window.SevenSinsDebug3D;
-    if(typeof api?.act2 !== 'function'){
-      button.textContent='Carregando ADM…';
-      setTimeout(()=>{button.textContent=label;},1600);
-      return;
-    }
-    button.disabled=true;
-    try{
-      if(typeof api.freeRoam==='function')api.freeRoam();
-      await api.act2(12,0);
-      button.textContent='✓ TP Ato 2 ativado';
-      setTimeout(()=>{button.textContent=label;},1800);
-    }catch(err){
-      console.error('[ADM] TP caverna do vulcão Ato II',err);
-      button.textContent='Falha no TP — tentar novamente';
-    }finally{button.disabled=false;}
-  }
-  function makeButton(id){
-    const b=document.createElement('button');
-    b.id=id;b.type='button';b.textContent=label;
-    b.title='Ir à caverna subterrânea do vulcão (Ato II)';
-    b.style.cssText='cursor:pointer;min-height:38px;padding:7px 11px;border:1px solid #c5a36d;border-radius:9px;background:#241727;color:#fff2dc;font:700 12px system-ui;touch-action:manipulation;pointer-events:auto';
-    b.addEventListener('click',()=>enter(b));
-    return b;
-  }
-  const quick=makeButton('adm-tp-vulcao-ato2-quick');
-  quick.style.cssText+=';position:fixed;top:64px;right:12px;z-index:350;max-width:190px;box-shadow:0 4px 16px #0009';
-  document.body.appendChild(quick);
-  function attach(){
-    const panel=document.querySelector('#dim-test-panel,#admin-panel,#adm-panel');
-    if(panel&&!panel.querySelector('#adm-tp-vulcao-ato2')){
-      panel.appendChild(makeButton('adm-tp-vulcao-ato2'));
-    }
-  }
-  attach();
-  const observer=new MutationObserver(attach);
-  observer.observe(document.body,{childList:true,subtree:true});
-})();
-</script>
-<script>
-/* ADM: forçar técnicas do VÉRAXION em combate para reproduzir bugs, sem alterar a IA/campanha. */
-(function(){
-  const p=new URLSearchParams(location.search);
-  if(p.get('adm')!=='1'&&!p.has('debug3d'))return;
-  const specs=[['throw','ADM · Arremesso Voraz'],['up','ADM · Florescer Abissal'],['beast','ADM · Fera (Bispo 3)']];
-  const buttons=new Map();
-  function click(type,b){
-    const api=window.SevenSinsDebug3D;
-    if(typeof api?.vxTech!=='function'){b.textContent='Aguarde carregar…';setTimeout(()=>b.textContent=specs.find(x=>x[0]===type)[1],1000);return;}
-    const ok=type==='beast'?(typeof api.zkSpiral==='function'&&api.zkSpiral()):api.vxTech(type);
-    b.textContent=ok?'✓ Técnica acionada':(type==='beast'?'ZAR\'KHAEL':'VÉRAXION')+' ocupado ou ausente';
-    setTimeout(()=>b.textContent=specs.find(x=>x[0]===type)[1],1200);
-  }
-  function make(type,label){const b=document.createElement('button');b.type='button';b.id='adm-vx-'+type;b.textContent=label;
-    b.style.cssText='cursor:pointer;min-height:38px;padding:7px 11px;border:1px solid #ad6cca;border-radius:9px;background:#251527;color:#fff2fa;font:700 12px system-ui;touch-action:manipulation;pointer-events:auto';
-    b.addEventListener('click',()=>click(type,b));return b;}
-  function attach(){const panel=document.querySelector('#dim-test-panel,#admin-panel,#adm-panel');
-    if(panel)for(const [type,label] of specs)if(!panel.querySelector('#adm-vx-'+type))panel.appendChild(make(type,label));
-  }
-  attach();new MutationObserver(attach).observe(document.body,{childList:true,subtree:true});
-})();
-</script>
-<script>
-/* ADM: execução manual de KILL em adversários num raio de 12 m. Invisível sem ?adm=1. */
-(function(){
-  if(new URLSearchParams(location.search).get('adm')!=='1')return;
-  const b=document.createElement('button');b.id='adm-kill-nearby';b.type='button';
-  b.textContent='☠ KILL · PERTO';b.title='Eliminar inimigos e chefes até 12 metros (fases seguem normalmente)';
-  b.style.cssText='position:fixed;left:12px;top:43%;z-index:390;min-height:42px;padding:9px 12px;border:1px solid #ff7b83;border-radius:10px;background:#360b17e8;color:#fff1f1;font:800 12px system-ui;letter-spacing:.03em;box-shadow:0 3px 14px #000a;cursor:pointer;touch-action:manipulation;pointer-events:auto';
-  let busy=false;
-  b.addEventListener('click',()=>{
-    if(busy)return;
-    const api=window.SevenSinsDebug3D;
-    if(typeof api?.killNearby!=='function'){b.textContent='Carregando…';setTimeout(()=>{b.textContent='☠ KILL · PERTO';},1000);return;}
-    busy=true;
-    try{const n=api.killNearby(12);b.textContent=n?'☠ '+n+' ELIMINADO'+(n>1?'S':''):'SEM ALVO PRÓXIMO';}
-    catch(err){console.error('[ADM] Kill perto',err);b.textContent='ERRO NO KILL';}
-    setTimeout(()=>{busy=false;b.textContent='☠ KILL · PERTO';},1000);
-  });
-  document.body.appendChild(b);
 })();
 </script>
 </body>

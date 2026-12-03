@@ -1,99 +1,95 @@
-/** Painel ADM da Mod 350: apenas para ?adm=1. Não é sistema de autenticação.
- * UI responsiva, isolada do HUD, e um único painel também no laboratório de dimensões. */
-export function createAdmPanel({onTeleport,onDimension,onUltimate,onPhase,onKill,onPause,getState,onTech}){
- if(document.getElementById('adm-panel'))return null;
- const style=document.createElement('style');style.id='adm-panel-styles';style.textContent=`
- #adm-panel{position:fixed;right:max(8px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 105px);z-index:82;display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:min(420px,calc(100vw - 16px));max-width:calc(100vw - 16px);font:500 12px/1.4 system-ui,sans-serif;pointer-events:none}
+/** Painel ADM (Mod 388): apenas para ?adm=1. Ferramenta de teste — não é sistema de autenticação e nada aqui grava save.
+ * Três abas curtas (Combate · Teleporte · Dimensões); liga/desliga mostram o estado no próprio botão; layout de 2 colunas
+ * com alvos de toque ≥ 46 px, que vira folha inferior no celular em pé e coluna lateral em paisagem/PC. */
+export const ADM_TABS = Object.freeze([['combate', '⚔ Combate'], ['tp', '🧭 Teleporte'], ['dim', '🌀 Dimensões']]);
+export function createAdmPanel({ getState, onTeleport, onDimension, onSummon, onPause, onKill, onPowers, onGod } = {}) {
+  if (document.getElementById('adm-panel')) return null;
+  const style = document.createElement('style'); style.id = 'adm-panel-styles'; style.textContent = `
+ #adm-panel{position:fixed;z-index:82;right:max(8px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 96px);display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:min(360px,calc(100vw - 16px));font:600 13px/1.3 system-ui,sans-serif;pointer-events:none;color:#f7eaf2}
  body.usura-cine #adm-panel{visibility:hidden}
+ #cine:not([hidden]) ~ #adm-panel{visibility:hidden} /* abertura cinematográfica em tela: o ADM não cobre a cena */
  #adm-panel *{box-sizing:border-box}
- #adm-panel button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ #adm-panel button{width:auto;height:auto;box-shadow:none;letter-spacing:normal;text-transform:none;font:inherit;color:inherit;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
  #adm-panel button:focus-visible{outline:2px solid #ffd08d;outline-offset:2px}
- #adm-toggle{pointer-events:auto;min-height:39px;padding:7px 12px;border:1px solid #dab16e;border-radius:12px;background:linear-gradient(145deg,#342116,#140f16);color:#ffe5ad!important;font-weight:800!important;box-shadow:0 4px 20px #0009}
- #adm-content{box-sizing:border-box;pointer-events:auto;display:flex;flex-direction:column;width:min(350px,calc(100vw - 20px));max-height:min(70dvh,520px);overflow:hidden;border:1px solid #a97b52;border-radius:14px;background:linear-gradient(160deg,#20151e,#100f18 70%);box-shadow:0 14px 48px #000b;color:#f7eaf2}
+ #adm-toggle{pointer-events:auto;width:auto!important;height:auto!important;min-height:44px;min-width:92px;padding:8px 14px;border:1px solid #dab16e;border-radius:12px;background:linear-gradient(145deg,#342116,#140f16);color:#ffe5ad;font-weight:800;box-shadow:0 4px 18px #0009}
+ #adm-toggle.god{border-color:#7fe0a0;box-shadow:0 0 0 2px #2f7d4d,0 4px 18px #0009}
+ #adm-content{pointer-events:auto;display:flex;flex-direction:column;width:100%;max-height:min(72dvh,560px);overflow:hidden;border:1px solid #a97b52;border-radius:16px;background:#151019f2;box-shadow:0 14px 44px #000b}
  #adm-content[hidden]{display:none!important}
- .adm-heading{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;gap:10px}
- .adm-heading strong{font-size:15px;color:#ffda99;letter-spacing:.02em}
- .adm-heading small{display:block;font-size:10px;color:#d5bbab;font-weight:500}
- .adm-close{border:1px solid #66515b;border-radius:8px;background:#2a202c;min-width:44px;min-height:44px}
- .adm-groups{display:grid;grid-template-columns:1fr;gap:8px}
- .adm-group{border:1px solid #4d3a47;border-radius:11px;background:#1e1720;overflow:hidden}
- .adm-group-head{display:grid;grid-template-columns:18px 1fr;align-items:center;gap:2px 6px;width:100%;min-height:44px;padding:8px 10px;border:0;background:#2b2230;text-align:left}
- .adm-group-head i{font-style:normal;color:#e9ba7b;grid-row:span 2}
- .adm-group-head span{font-weight:800;color:#ffda99;font-size:13px}
- .adm-group-head small{font-size:10px;color:#cdb3a4}
- .adm-group-head[aria-expanded="true"]{background:#3a2a34}
- .adm-page{padding:8px}
- .adm-action.danger{border-color:#b8574d}
- @media(min-width:1100px) and (min-height:600px){#adm-content{width:min(760px,calc(100vw - 40px))}.adm-groups{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
- .adm-scroll{padding:4px 12px 12px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+ .adm-head{display:flex;align-items:center;gap:8px;padding:10px 10px 0 14px}
+ .adm-head strong{flex:1;font-size:15px;color:#ffda99}
+ .adm-close{width:44px!important;height:44px!important;min-width:44px;min-height:44px;border:1px solid #66515b;border-radius:10px;background:#2a202c}
+ .adm-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 10px}
+ .adm-tab{width:100%!important;min-height:44px;border:1px solid #5a4652;border-radius:10px;background:#231a26;font-size:12.5px}
+ .adm-tab[aria-selected="true"]{background:#5a3328;border-color:#e0a070;color:#fff}
+ .adm-scroll{overflow-y:auto;overscroll-behavior:contain;padding:2px 10px 10px;min-height:0}
  .adm-page[hidden]{display:none!important}
- .adm-caption{font-size:11px;font-weight:650;color:#e9ba7b;margin:4px 0 9px}
+ .adm-label{margin:8px 2px 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#d8b48a}
  .adm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .adm-action{padding:10px 9px;min-height:45px;border:1px solid #795d64;border-radius:10px;background:#342431;text-align:left;font-weight:700!important;line-height:1.25!important;overflow-wrap:anywhere}
- .adm-action:active{background:#67404a}
- .adm-action.primary{background:linear-gradient(135deg,#8b3d36,#613044);border-color:#e09b78;color:white}
- .adm-action.wide{grid-column:1/-1}
- .adm-status{border-top:1px solid #493541;padding:9px 12px 11px;color:#f0d3bd;min-height:36px;font-size:11px;line-height:1.4}
- #adm-panel [data-adm-hidden="true"]{display:none}
- @media(max-width:680px){#adm-panel{top:calc(env(safe-area-inset-top) + 60px);left:7px;right:7px;width:auto;max-width:none;align-items:stretch}#adm-toggle{align-self:flex-end;min-width:104px;min-height:44px}#adm-content{width:100%;max-height:min(66dvh,560px);border-radius:16px}.adm-heading{padding:10px 12px 7px}.adm-tabs{padding:5px 10px 8px;gap:6px}.adm-tab{min-height:43px;padding:6px 3px;font-size:11px}.adm-scroll{padding:4px 10px 10px}.adm-grid{gap:7px}.adm-action{min-height:48px;padding:10px}.adm-status{padding-bottom:calc(10px + env(safe-area-inset-bottom))}}
- @media(max-height:510px){#adm-panel{top:calc(env(safe-area-inset-top) + 64px);left:7px;right:7px;width:auto;align-items:stretch}#adm-toggle{align-self:flex-end}#adm-content{width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 144px)}.adm-scroll{padding-bottom:8px}}
- @media(max-width:355px){.adm-grid{grid-template-columns:1fr}.adm-action.wide{grid-column:auto}.adm-heading strong{font-size:13px}}
- `;document.head.append(style);
- const panel=document.createElement('div');panel.id='adm-panel';panel.setAttribute('aria-label','Ferramentas ADM de teste');
- const toggle=document.createElement('button');toggle.id='adm-toggle';toggle.type='button';toggle.textContent='⚙ ADM';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','adm-content');
- const box=document.createElement('section');box.id='adm-content';box.hidden=true;box.setAttribute('aria-label','Painel de testes');
- const header=document.createElement('div');header.className='adm-heading';header.innerHTML='<div><strong>⚔ Painel ADM</strong><small>Ferramentas de teste · celular e PC</small></div>';
- const close=document.createElement('button');close.className='adm-close';close.type='button';close.textContent='✕';close.setAttribute('aria-label','Fechar painel');header.append(close);
- // MOD 377: grupos por DOMÍNIO, recolhíveis (cabeçalho com aria-expanded), uma coluna no celular e colunas no PC.
- const groups=document.createElement('div');groups.className='adm-groups';
- const scroll=document.createElement('div');scroll.className='adm-scroll';scroll.append(groups);
- const status=document.createElement('div');status.className='adm-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent='Escolha uma ferramenta. Os testes de dimensão não alteram o progresso salvo.';
- const defs=[['ganancia','⚔ Ganância e fases','Ultimate, fases e ataques — combate real'],['combate','🛡 Combate','Inimigos próximos (ações protegidas)'],['cinematicas','🎬 Cinemáticas','Abertura, execução e rito do olho'],['ondas','👥 NPCs e ondas','Batalha em ondas do Campo da Última Guerra'],['diagnostico','📊 Diagnóstico','Carregamento e travadas (p50/p95/p99)'],['dimensoes','🌀 Dimensões','Testes isolados · não salvam o progresso'],['viagem','🧭 Viagem','Teleportes seguros fora de combate']];
- const pages=new Map(),heads=new Map();let pauseButton=null;let STORE={};try{STORE=JSON.parse(localStorage.getItem('adm-groups')||'{}');}catch(_){}
- const message=text=>{status.textContent=String(text||'Ação enviada ao jogo.');};
- function open(yes){box.hidden=!yes;toggle.setAttribute('aria-expanded',String(yes));toggle.textContent=yes?'⚙ ADM ▴':'⚙ ADM';if(yes)refresh();}
- function fold(id,yes){const g=pages.get(id),h=heads.get(id);if(!g)return;g.hidden=!yes;h.setAttribute('aria-expanded',String(yes));h.querySelector('i').textContent=yes?'▾':'▸';STORE[id]=yes;try{localStorage.setItem('adm-groups',JSON.stringify(STORE));}catch(_){}}
- function select(id){fold(id,true);heads.get(id)?.scrollIntoView?.({block:'nearest'});refresh();}
- function action(page,title,callback,{primary=false,wide=false,confirm=false}={}){
-  const b=document.createElement('button');b.className='adm-action'+(primary?' primary':'')+(wide?' wide':'')+(confirm?' danger':'');b.type='button';b.textContent=title;let armed=0;
-  b.addEventListener('click',e=>{e.stopPropagation();if(confirm&&performance.now()-armed>2500){armed=performance.now();message('⚠ Toque de novo em “'+title+'” para confirmar.');return;}armed=0;
-   try{const result=callback();message(typeof result==='string'?result:result===false?'Ação indisponível neste momento.':'Ação executada.');refresh();}catch(err){message('Erro ao executar ação: '+err.message);}});
-  pages.get(page).querySelector('.adm-grid').append(b);return b;
- }
- for(const [id,label,caption] of defs){
-  const sec=document.createElement('section');sec.className='adm-group';
-  const h=document.createElement('button');h.type='button';h.className='adm-group-head';h.innerHTML='<i>▾</i><span></span><small></small>';h.querySelector('span').textContent=label;h.querySelector('small').textContent=caption;h.setAttribute('aria-controls','adm-g-'+id);
-  const page=document.createElement('div');page.className='adm-page';page.id='adm-g-'+id;const grid=document.createElement('div');grid.className='adm-grid';page.append(grid);
-  h.addEventListener('click',e=>{e.stopPropagation();fold(id,page.hidden);});sec.append(h,page);groups.append(sec);pages.set(id,page);heads.set(id,h);
- }
- const ultimateButton=action('ganancia','💥 ULTIMATE · CHEFES PRÓXIMOS',onUltimate,{primary:true,wide:true});
- action('ganancia','⏭ Próxima fase da Ganância',onPhase);
- action('ganancia','☄ Mergulho Balístico',()=>onTech?onTech('ruptura'):false);
- action('ganancia','☀ Quatro sóis (apoio)',()=>onTech?onTech('sois'):false);
- action('ganancia','🎮 Abrir teste da Ganância',()=>onDimension('greed'));
- pauseButton=action('combate','⏸ PAUSAR INIMIGOS',()=>onPause?.(),{wide:true});
- action('combate','☠ Eliminar inimigos próximos',onKill,{wide:true,confirm:true});
- action('cinematicas','▶ Abertura (marcha + batalha)',()=>{location.href='tools/visual-lab/loading-cinematic-qa.html';return 'Abrindo a abertura.';});
- action('cinematicas','↺ Rever abertura após Deus',()=>{try{localStorage.removeItem('seven-sins-3d-abertura-vista');}catch(_){}return 'A abertura volta a tocar depois do próximo diálogo com Deus.';});
- action('cinematicas','👁 Rito do Olho (fase III)',()=>{location.href='tools/visual-lab/ganancia-olho-rito-qa.html?play=1';return 'Abrindo o Rito do Olho.';},{wide:true});
- action('ondas','⚔ Batalha em ondas (do início)',()=>{location.href='tools/visual-lab/loading-cinematic-qa.html?b=0';return 'Abrindo o Campo da Última Guerra.';},{wide:true});
- action('diagnostico','📊 Relatório de carregamento',()=>{const r=window.__sinsPerf?.report?.();if(!r)return 'Sem medição nesta sessão (abra pelo jogo, sem automação).';const a=r.pre90,b=r.post90;return `< 90 %: p50 ${a.p50} · p95 ${a.p95} · p99 ${a.p99} ms (${a.over50} > 50 ms) | ≥ 90 %: p50 ${b.p50} · p95 ${b.p95} · p99 ${b.p99} ms (${b.over50} > 50 ms, maior tarefa ${b.longestTask} ms)${r.heapMB?' · heap '+r.heapMB+' MB':''}`;},{wide:true});
- action('dimensoes','I · VHAZRAEL',()=>onDimension('bishop1'));
- action('dimensoes','II · VORGAZHEK',()=>onDimension('bishop2'));
- action('dimensoes',"III · ZAR’KHAEL",()=>onDimension('bishop3'));
- action('dimensoes','IV · VÉRAXION',()=>onDimension('bishop4'));
- action('dimensoes','V · GANÂNCIA',()=>onDimension('greed'),{primary:true,wide:true});
- action('viagem','🏘 Cidade 1 · Eldória',()=>onTeleport('eldoria'),{confirm:true});
- action('viagem','🌄 Vale do Entardecer',()=>onTeleport('vale'),{confirm:true});
- action('viagem','🌋 Cidade 2 · Cinzária',()=>onTeleport('cinzaria'),{confirm:true});
- action('viagem','🌿 Começar jornada',()=>{location.href='mundo-3d-prototype.html?adm=1&debug3d=1&jornadaInicio=1';return 'Abrindo jornada.'});
- action('viagem','↩ Laboratório de inimigos',()=>{location.href='laboratorio-inimigos.html';return 'Abrindo laboratório.'},{wide:true});
- const small=()=>globalThis.innerWidth<700;for(const [id] of defs)fold(id,id in STORE?!!STORE[id]:(id==='ganancia'||(!small()&&id!=='diagnostico')));
- function refresh(){const s=getState?.()||{};ultimateButton.title='Ativa a Ultimate original de cada chefe ativo a até 20 metros. Chefes fora do alcance são ignorados.';ultimateButton.disabled=!!s.ultimateBusy;if(pauseButton){pauseButton.textContent=s.paused?'▶ RETOMAR INIMIGOS':'⏸ PAUSAR INIMIGOS';pauseButton.setAttribute('aria-pressed',String(!!s.paused));pauseButton.title=s.paused?'Retomar movimento dos inimigos e chefes':'Congelar inimigos e chefes do encontro';}}
- toggle.addEventListener('click',e=>{e.stopPropagation();open(box.hidden);});close.addEventListener('click',()=>open(false));
- panel.append(toggle,box);box.append(header,scroll,status);document.body.append(panel);
- panel.addEventListener('pointerdown',e=>e.stopPropagation());
- panel.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)open(false);});
- return {message,refresh,open,select,destroy(){panel.remove();style.remove();}};
+ .adm-btn{width:100%!important;min-height:48px;padding:8px 10px;border:1px solid #795d64;border-radius:12px;background:#30222e;text-align:left;line-height:1.2;overflow-wrap:anywhere}
+ .adm-btn:active{background:#5b3a44}
+ .adm-btn.wide{grid-column:1/-1}
+ .adm-btn small{display:block;font-weight:500;font-size:10.5px;color:#cdb3a4;margin-top:2px}
+ .adm-btn.toggle[aria-pressed="true"]{background:#1f4a33;border-color:#7fe0a0;color:#eafff1}
+ .adm-btn.toggle[aria-pressed="true"] small{color:#b7f0c9}
+ .adm-btn.danger{border-color:#c0645a}
+ .adm-btn.gold{background:linear-gradient(135deg,#7a3a2c,#4c2438);border-color:#e09b78}
+ .adm-status{border-top:1px solid #493541;padding:9px 14px 11px;min-height:38px;font-weight:500;font-size:12px;color:#f0d3bd}
+ @media(max-width:700px) and (orientation:portrait){
+  #adm-panel{left:0;right:0;top:auto;bottom:0;width:auto;align-items:stretch;padding:0 8px max(8px,env(safe-area-inset-bottom))}
+  #adm-toggle{position:fixed;right:max(6px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 250px);min-width:0;padding:8px 10px} /* abaixo da coluna de botões do HUD */
+  #adm-content{max-height:58dvh;border-radius:18px 18px 14px 14px}}
+ @media(max-height:520px){#adm-panel{top:calc(env(safe-area-inset-top) + 56px)}#adm-content{max-height:calc(100dvh - 120px)}.adm-btn{min-height:46px}}
+ `; document.head.append(style);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const panel = el('div'); panel.id = 'adm-panel'; panel.setAttribute('aria-label', 'Ferramentas ADM de teste');
+  const toggle = el('button', '', '⚙ ADM'); toggle.id = 'adm-toggle'; toggle.type = 'button'; toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-controls', 'adm-content');
+  const box = el('section'); box.id = 'adm-content'; box.hidden = true; box.setAttribute('aria-label', 'Painel ADM');
+  const head = el('div', 'adm-head'); head.append(el('strong', '', '⚙ Painel ADM'));
+  const close = el('button', 'adm-close', '✕'); close.type = 'button'; close.setAttribute('aria-label', 'Fechar painel'); head.append(close);
+  const tabs = el('div', 'adm-tabs'); tabs.setAttribute('role', 'tablist');
+  const scroll = el('div', 'adm-scroll'); const status = el('div', 'adm-status', 'Escolha uma ferramenta. Nada aqui altera o progresso salvo.'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+  const pages = new Map(), tabBtns = new Map();
+  let TAB = 'combate'; try { TAB = localStorage.getItem('adm-tab') || 'combate'; } catch (_) {}
+  function show(id) { if (!pages.has(id)) id = 'combate'; TAB = id; for (const [k, p] of pages) p.hidden = k !== id; for (const [k, b] of tabBtns) b.setAttribute('aria-selected', String(k === id)); try { localStorage.setItem('adm-tab', id); } catch (_) {} }
+  for (const [id, label] of ADM_TABS) {
+    const b = el('button', 'adm-tab', label); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.tab = id; b.addEventListener('click', e => { e.stopPropagation(); show(id); }); tabs.append(b); tabBtns.set(id, b);
+    const p = el('div', 'adm-page'); p.id = 'adm-p-' + id; p.setAttribute('role', 'tabpanel'); scroll.append(p); pages.set(id, p);
+  }
+  const say = t => { status.textContent = String(t || 'Ação enviada ao jogo.'); };
+  function section(page, label) { const p = pages.get(page); p.append(el('div', 'adm-label', label)); const g = el('div', 'adm-grid'); p.append(g); return g; }
+  function btn(grid, title, sub, fn, { cls = '', id = '' } = {}) {
+    const b = el('button', 'adm-btn ' + cls); b.type = 'button'; if (id) b.id = id; b.append(document.createTextNode(title)); if (sub) b.append(el('small', '', sub));
+    b.addEventListener('click', e => { e.stopPropagation(); try { const r = fn && fn(); say(typeof r === 'string' ? r : r === false ? 'Indisponível neste momento.' : 'Feito.'); } catch (err) { say('Erro: ' + err.message); } refresh(); });
+    grid.append(b); return b;
+  }
+  // ---- Combate
+  const ctl = section('combate', 'Controle');
+  const godB = btn(ctl, '❤ Modo ADM', 'vida infinita', () => onGod && onGod(), { cls: 'toggle', id: 'adm-god' });
+  const pauseB = btn(ctl, '⏸ Pausa', 'congela inimigos', () => onPause && onPause(), { cls: 'toggle', id: 'adm-pause' });
+  btn(ctl, '☠ Kill', 'inimigos até 15 m', () => onKill && onKill(), { cls: 'danger', id: 'adm-kill' });
+  btn(ctl, '✦ Poderes', 'liga/desliga por inimigo (15 m)', () => onPowers && onPowers(), { id: 'adm-powers' });
+  const sum = section('combate', 'Invocar perto de você');
+  for (const [k, t] of [['d1', 'Demônio 1'], ['d2', 'Demônio 2'], ['d3', 'Demônio 3'], ['e4', 'Enemy4']]) btn(sum, '👹 ' + t, null, () => onSummon && onSummon(k), { id: 'adm-sum-' + k });
+  // ---- Teleporte
+  const tp = section('tp', 'Teleporte');
+  for (const [k, t, s] of [['caverna1', 'Caverna Ato 1', 'esgoto de Eldória'], ['caverna2', 'Caverna Ato 2', 'interior do vulcão'], ['vale', 'Vale do Entardecer', 'planície com montanhas'], ['cinzaria', 'Cidade do Vulcão', 'Cinzária'], ['invernalia', 'Cidade do Ato 3', 'Invernália']])
+    btn(tp, t, s, () => onTeleport && onTeleport(k), { id: 'adm-tp-' + k, cls: k === 'invernalia' ? 'wide' : '' });
+  // ---- Dimensões
+  const dim = section('dim', 'Batalha de teste (não salva)');
+  for (const [k, t] of [['bishop1', 'I · VHAZRAEL'], ['bishop2', 'II · VORGAZHEK'], ['bishop3', 'III · ZAR’KHAEL'], ['bishop4', 'IV · VÉRAXION']]) btn(dim, t, null, () => onDimension && onDimension(k), { id: 'adm-dim-' + k });
+  btn(dim, 'V · GANÂNCIA', null, () => onDimension && onDimension('greed'), { id: 'adm-dim-greed', cls: 'wide gold' });
+  function setToggle(b, on, onTxt, offTxt) { b.setAttribute('aria-pressed', String(!!on)); b.querySelector('small').textContent = on ? onTxt : offTxt; }
+  function refresh() {
+    const s = (getState && getState()) || {};
+    setToggle(godB, s.god, 'LIGADO · vida infinita', 'vida infinita');
+    setToggle(pauseB, s.paused, 'LIGADA · toque para soltar', 'congela inimigos');
+    toggle.classList.toggle('god', !!s.god);
+  }
+  function open(yes) { box.hidden = !yes; toggle.setAttribute('aria-expanded', String(yes)); toggle.textContent = yes ? '⚙ ADM ▴' : '⚙ ADM'; if (yes) refresh(); }
+  toggle.addEventListener('click', e => { e.stopPropagation(); open(box.hidden); }); close.addEventListener('click', e => { e.stopPropagation(); open(false); });
+  box.append(head, tabs, scroll, status); panel.append(toggle, box); document.body.append(panel);
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown']) panel.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+  panel.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') open(false); });
+  show(TAB); refresh();
+  return { open, refresh, show, element: panel };
 }
