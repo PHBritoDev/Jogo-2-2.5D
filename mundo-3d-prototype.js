@@ -4515,7 +4515,7 @@ function admBossPowerTry(s,a,t){
  if(a.kind==='zarkhael'){if(Math.random()<.65){zkStartSpiral(s,a,t);return true;}return /ativada/.test(admCastNearbyBossUltimate());}
  if(a.kind==='veraxion'){const r=Math.random();if(r<.4){vxStartThrow(s,a,t);return true;}if(r<.8){vxStartUpslash(s,a,t);return true;}return /ativada/.test(admCastNearbyBossUltimate());}
  if(a.kind==='vorgazhek')return /ativada/.test(admCastNearbyBossUltimate());
- const order=['sois','ruptura','foices','lanca','voo-dive','telecinese','abismo'].sort(()=>Math.random()-.5);
+ const order=['sois','ruptura','foices','lanca','voo-dive','telecinese','abismo','vortice','selos','portais'].sort(()=>Math.random()-.5);
  for(const n of order)if(gkForceTech(s,a,t,n))return true;return false;
 }
 function admBossPowersTick(dt){
@@ -4992,6 +4992,7 @@ function squadDamageTarget(id,dmg,info){
   // hitstop/shake do Enemy2 só com acerto CONFIRMADO e com trava contra duplo disparo
   if(/^(vortex|collapse|collapseWave|trinity)$/.test(info.kind)){const now=performance.now();if(now>squadSakugaCd){squadSakugaCd=now+160;hitStop(info.kind==='trinity'?40:55);cameraShake(info.kind==='trinity'?.08:.17);}}
   if(info.slow)foeSlowUntil=Math.max(foeSlowUntil,performance.now()+Math.min(1.2,info.slow)*1000);
+  if(/^(gkVortex|gkSeal|gkSealSat|gkPortalShot|gkPortalBoom)$/.test(info.kind)){const now=performance.now();if(now>squadSakugaCd){squadSakugaCd=now+170;hitStop(info.kind==='gkSeal'?70:info.kind==='gkPortalBoom'?55:info.kind==='gkVortex'?18:30);if(!userSettings.reduceShake)cameraShake(info.kind==='gkSeal'?.2:.08);}} /* Mod 389: arcana da Ganância */
   if(/^(d4tail|d4sweep|d4belly|d4bellyBlast|d4bite|d4rings)$/.test(info.kind)){const now=performance.now();if(now>squadSakugaCd){squadSakugaCd=now+170;const big=info.kind==='d4bite'||info.kind==='d4rings';hitStop(big?65:info.kind==='d4belly'?45:30);if(!userSettings.reduceShake)cameraShake(big?.22:.07);}}
   if(/^(singularity|singularityDome|nadir|nadirHeavy|barrage|rift)$/.test(info.kind)){const now=performance.now();if(now>squadSakugaCd){squadSakugaCd=now+170;const big=/^(singularity|nadirHeavy|rift)$/.test(info.kind);hitStop(big?60:info.kind==='barrage'?28:40);if(!userSettings.reduceShake)cameraShake(big?.2:.08);}}
   if(info.guardBreak&&defending){setDefending(false);showCombatCallout('GUARDA QUEBRADA');}
@@ -5147,6 +5148,10 @@ function squadEvent(type,d){
   case 'gkPhase':greedPhaseEvent(d);break;
   case 'gkCine':greedPhaseEvent({...d,cine:true});break;
   case 'gkFly':break; /* Mod 389: voo/pendurar da Ganância é skill comum — a câmera de gameplay segue o protagonista (contrato de câmera) */
+  case 'gkVortex':if(d.phase==='open'){squadSfx('warn',d.spell.cx,d.spell.cz,300);worldAudio.abyss3&&worldAudio.abyss3('storm',squadGain(d.spell.cx,d.spell.cz));}else if(d.phase==='strike'){worldAudio.abyss3&&worldAudio.abyss3('thunder',squadGain(d.spell.cx,d.spell.cz));if(!userSettings.reduceShake)cameraShake(.12*squadGain(d.spell.cx,d.spell.cz));}break; /* Mod 389: Vórtice da Usura */
+  case 'gkSeals':if(d.phase==='open'){showCombatCallout('SELOS DO JUÍZO');squadSfx('warn',d.spell.ox,d.spell.oz,300);}else if(d.phase==='lock')worldAudio.abyss3&&worldAudio.abyss3('stick',squadGain(d.spell.ox,d.spell.oz));else if(d.phase==='fire'){worldAudio.abyss3&&worldAudio.abyss3('tear',squadGain(d.spell.ox,d.spell.oz));if(!userSettings.reduceShake)cameraShake(.2*squadGain(d.spell.ox,d.spell.oz));}else if(d.phase==='break')worldAudio.parry?.();break;
+  case 'gkPortals':if(d.phase==='open'){if(d.spell.rare)showCombatCallout('PORTAIS DO VAZIO');squadSfx('gravity',d.actor.x,d.actor.z,400);}else if(d.phase==='shot')squadSfx('launch',d.shot.x,d.shot.z,90);else if(d.phase==='impact')squadSfx('blade',d.boom.x,d.boom.z,110);else if(d.phase==='pillar'){squadSfx('boom',d.boom.x,d.boom.z,160);const k=squadGain(d.boom.x,d.boom.z);if(k>.3&&!userSettings.reduceShake)cameraShake(.16*k);}break;
+  case 'gkRupture':if(d.phase==='impact'){const dd=Math.hypot(d.x-player.position.x,d.z-player.position.z),k=Math.max(0,1-dd/16);if(k>0){hitStop(Math.round(40+50*k));if(!userSettings.reduceShake)cameraShake(.45*k);}worldAudio.abyss3&&worldAudio.abyss3('heavy',.4+.6*k);}else if(d.phase==='launch')worldAudio.whoosh();break; /* Mod 389: peso do impacto do mergulho (hit-stop + tremor pela distância) */
   case 'gkSuns':if(d.phase==='boom'&&d.sun){const dd=Math.hypot(d.sun.x-player.position.x,d.sun.z-player.position.z),k=Math.max(0,1-dd/20);if(k>0&&!userSettings.reduceShake)cameraShake(.38*k);}break; /* 22/11: tremor relativo à distância (o clarão é do próprio VFX, sem inverter a tela) */
   case 'gkSpear':if(d.phase==='end'&&d.end==='hit')cameraShake(.15);break;
   case 'death':{const P=pack;if(!P)break;if(!P.lab&&!P.dim)registerEnemyDefeat(P.profile);P.index++;if(P.onEach)P.onEach(P.index);worldAudio.hit();cameraShake(.2);if(a===squadFocus){squadFocus=null;squadManual=false;}break;}
