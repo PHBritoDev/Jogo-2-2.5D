@@ -577,7 +577,7 @@ export function gkForceTech(sq, a, t, name) {
   if (name === 'sois') { if (g.phase < 2 || g.suns.length) return false; return startFlight(sq, a, t, 'hang'); }
   if (name === 'vortice' || name === 'selos' || name === 'portais') { if ((name === 'vortice' && g.phase < 2) || (name === 'selos' && g.phase < 3)) return false; endArcana(sq, a); startArcana(sq, a, t, name); return true; } // QA/ADM
   if (name === 'parede') { if (g.phase < 2) return false; delete a.cds.gkRupture; delete a.cds.gkWall; return startFlight(sq, a, t, 'wall'); } // QA/ADM: investida da parede (MOD 390)
-  if (name === 'ruptura') { if (g.phase < 2) return false; delete a.cds.gkRupture; if (sq.wallSpot && startFlight(sq, a, t, 'wall')) return true; const ok = startFlight(sq, a, t, 'hang'); if (ok && a.act) a.act.forceRupture = true; return ok; } // QA/ADM: Mergulho Balístico de Ruptura
+  if (name === 'ruptura') { if (g.phase < 2) return false; delete a.cds.gkRupture; const ok = startFlight(sq, a, t, 'hang'); if (ok && a.act) a.act.forceRupture = true; return ok; } // QA/ADM: Mergulho Balístico de Ruptura
   if (name === 'telecinese') { if (g.phase < 3) return false; const orb = g.ents.filter(e => e.mode === 'orbit'); orb.forEach((e, i) => { e.mode = 'outbound'; e.t = 0; e.life = 7; e.wx = e.x; e.wz = e.z; e.side = i % 2 ? -1 : 1; e.vx = 0; e.vz = 0; }); return orb.length > 0; }
   if (name === 'abismo') { g.abyssT = 0; return g.phase >= 3; }
   return false;
