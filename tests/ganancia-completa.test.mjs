@@ -66,7 +66,8 @@ test('Etapa 4: clipes de voo não levam o corpo a 14 m (quadril fixo na altura d
   const walk = new THREE.AnimationClip('Walking', 1, [track([.87, .85, .88], 1)]);
   const dive2 = new THREE.AnimationClip('Dive_Down_and_Land_2', 3.07, [track(Array.from({ length: 93 }, (_, i) => 8.81 - 8.38 * i / 92), 3.07)]);
   const dive = new THREE.AnimationClip('Dive_Down_and_Land', 1.6, [track(Array.from({ length: 49 }, (_, i) => 3.12 - 3.6 * Math.min(1, i / 40) + (i > 40 ? (i - 40) * .1 : 0)), 1.6)]);
-  const out = G.gkSynthB(THREE, [walk, dive2, dive]); const y = n => { const c = out.find(c => c.name === n); const v = c.tracks[0].values; const ys = []; for (let i = 1; i < v.length; i += 3) ys.push(v[i]); return ys; };
+  const jump = new THREE.AnimationClip('Basic_Jump', 2.07, [track(Array.from({ length: 63 }, (_, i) => .87 + Math.sin(Math.PI * i / 62) * 2.4), 2.07)]); // Mod 389: GK_fly vem do salto
+  const out = G.gkSynthB(THREE, [walk, dive2, dive, jump]); const y = n => { const c = out.find(c => c.name === n); const v = c.tracks[0].values; const ys = []; for (let i = 1; i < v.length; i += 3) ys.push(v[i]); return ys; };
   for (const n of ['GK_fly', 'GK_dive']) assert.ok(Math.max(...y(n)) < 1.1 && Math.min(...y(n)) > .6, n + ' ' + Math.max(...y(n)).toFixed(2));
   assert.ok(Math.abs(y('GK_land').at(-1) - .87) < .05 && Math.min(...y('GK_land')) >= .87 * .45 - 1e-6, 'pouso termina de pé');
 });

@@ -53,6 +53,8 @@ test('Leque da Cauda: anel telegrafado, dano uma vez dentro do raio; fora do rai
 test('Fauce do Ventre: trava, dispara em linha, para no primeiro obstáculo, explode no fim; esquiva após o travamento funciona', () => {
   { const { sq, dmg, log } = world(); const h = hero({ z: 0 }); sq.setTargets([h]); const a = spawn(sq, 'e4', 8); cast(sq, a, h, 'd4belly'); run(sq, 2.6);
     assert.equal(dmg.filter(d => d.kind === 'd4belly').length, 1, 'uma vez'); assert.ok(log.some(e => e.type === 'd4bellyBlast')); }
+  { const { sq } = world(); const h = hero({ z: 4 }); sq.setTargets([h]); const a = spawn(sq, 'e4', 8); const get = cast(sq, a, h, 'd4belly'); run(sq, 2.6); const s = get();
+    assert.ok(s.boomed && Math.hypot(s.bx - h.x, s.bz - h.z) < 1.2, 'a descarga para no corpo atingido (não segue além): ' + (s.bz != null && s.bz.toFixed(2))); }
   { const { sq, dmg } = world(); const h = hero({ z: 0 }); sq.setTargets([h]); const a = spawn(sq, 'e4', 8); const get = cast(sq, a, h, 'd4belly'); run(sq, BELLY.lock + .05); h.x = 2.5; run(sq, 2);
     assert.equal(dmg.filter(d => d.kind === 'd4belly').length, 0, 'saiu da faixa travada'); void get; }
   { const { sq, dmg } = world({ blocked: (x, z) => z < 4 && z > 3.4 }); const h = hero({ z: 0 }); sq.setTargets([h]); const a = spawn(sq, 'e4', 8); const get = cast(sq, a, h, 'd4belly'); run(sq, 1.5);

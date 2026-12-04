@@ -2242,7 +2242,8 @@
       "enemy3-runtime3d.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Mod 389 (PR #738): Enemy4 substituído por Demonio4.glb (Demônio 4 novo, rig de cauda)"
   },
   {
     "file": "EntradaCavernaAto1.glb",

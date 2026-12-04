@@ -125,7 +125,7 @@ registerSkill('d4belly', {
     if (s.phase === 'lock' && s.t >= T.fire) { s.phase = 'fire'; s.ft = 0; sq.event('d4bellyFire', { spell: s }); }
     if (s.phase === 'fire') { s.ft += dt; s.front = Math.min(s.len, s.ft * T.speed);
       for (const tg of live(sq)) { if (s.hit.has(tg.id) || tg.iframes || (tg.air || 0) > 2.6) continue; const [dd, k] = segDist(tg.x, tg.z, s.x0, s.z0, s.x0 + s.dx * s.front, s.z0 + s.dz * s.front); if (dd > T.w + tg.radius * .6) continue;
-        s.hit.add(tg.id); s.front = Math.min(s.front, s.len * k + .2); s.len = Math.max(.5, s.len * k + .2); // a descarga para no corpo atingido
+        s.hit.add(tg.id); { const cut = Math.min(s.len, s.front * k + .2); s.front = Math.min(s.front, cut); s.len = Math.max(.5, cut); } /* k é a fração do trecho atual (até s.front): a descarga para no corpo atingido */
         const r = sq.damageTarget(tg.id, T.dmg, { kind: 'd4belly', spell: s.id, x: s.x0, z: s.z0, knock: 1.2 }); sq.event('d4bellyHit', { spell: s, target: tg.id, result: r }); }
       if (s.front >= s.len && !s.boomed) { s.boomed = true; s.bx = s.x0 + s.dx * s.len; s.bz = s.z0 + s.dz * s.len; s.by = sq.ground(s.bx, s.bz); sq.event('d4bellyBlast', { spell: s, x: s.bx, z: s.bz });
         for (const tg of live(sq)) { if (s.hit.has(tg.id) || tg.iframes || Math.hypot(tg.x - s.bx, tg.z - s.bz) > T.blastR + tg.radius * .5) continue; s.hit.add(tg.id); sq.damageTarget(tg.id, T.blastDmg, { kind: 'd4bellyBlast', spell: s.id, x: s.bx, z: s.bz, knock: 1 }); }
