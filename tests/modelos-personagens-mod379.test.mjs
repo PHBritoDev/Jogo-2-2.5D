@@ -24,7 +24,7 @@ function glb(file) {
   return { j, acc };
 }
 
-const ASA = new Set('Bone_059 Bone_092 Bone_091 Bone_090 Bone_050 Bone_049 Bone_048 Bone_057 Bone_080 Bone_079 Bone_082 Bone_081 Bone_085 Bone_084 Bone_083 Bone_053 Bone_052 Bone_051'.split(' '));
+const ASA = new Set(['R', 'L'].flatMap(sd => 'Root Arm Fore Hand FrontA FrontB BackA BackB'.split(' ').map(n => 'Wing' + sd + '_' + n))); // Mod 390: rig novo das asas (Blender)
 const PROIBIDO = /^(Head|Bone_04[2-5]|Left(Little|Ring|Middle|Thumb)\w*|LeftHand)$/;
 
 test('asas da Ganância II não seguem dedos, cabeça nem chifres', () => {

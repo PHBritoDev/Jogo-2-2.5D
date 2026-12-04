@@ -1,5 +1,7 @@
 import { TEMP_MELEE_ONLY_TEST } from './combat-melee-test-mode.js?v=mod329-export-bishop-duel';
 import { registerKind, registerSkill, E1 } from './enemy1-squad3d.js';
+import { DEMON4_MOVES, DEMON4_BOSS_MOVES, DEMON4_COMBOS, DEMON4_TACTICS, pickDemon4Combo } from './demonio4-combat3d.js';
+import { demon3Tactics } from './demonio3-combat3d.js';
 /**
  * Mod 389 — DEMÔNIO 4 (Demonio4.glb, rig completado em demonio4-rig3d.js). Perfis demon4 (e4) e mini-chefe (e4boss).
  * Lógica pura sobre a esquadra (120 Hz, semente). Toda área de perigo é travada no telegraph e nunca re-apontada.
@@ -38,18 +40,28 @@ export const BELLY = { min: 3.6, max: 15, cast: 2.2, release: 0, cd: 11, anim: '
 export const BITE = { min: 2.2, max: 7.2, cast: 2.0, release: 0, cd: 13, anim: 'bite', channel: true, lock: .66, snap: .98, R: 1.45, dmg: 24, knock: 1.3, lunge: .62, airMax: 1.8 };
 export const RINGS = { min: 0, max: 12, cast: 3.4, release: 0, cd: 21, anim: 'rings', channel: true, form: [.25, 1.15], blast: 2.62, R0: 5.4, R1: 3.7, dmg: 27, n: 5, H: 5.6, knock: 1.6 };
 
+/* Mod 391 — esgrima de garras: cadeias escolhidas pelo contexto (demonio4-combat3d.js) no lugar do golpe único. */
+const pickD4 = (sq, a, t) => {
+  const st = sq.study(t.id), rates = st.rates, gap = Math.hypot(t.x - a.x, t.z - a.z) - t.radius - a.T.radius;
+  const vx = t.vx || 0, vz = t.vz || 0, d = Math.hypot(t.x - a.x, t.z - a.z) || 1, closing = -((t.x - a.x) * vx + (t.z - a.z) * vz) / d;
+  const id = pickDemon4Combo({ gap, recovering: !t.attacking && sq.time - st.lastAttack < .9, blocking: !!t.blocking, blockRate: rates.block, fleeing: closing < -1.2, low: a.hp < a.maxHp * .45 || !!a.phase2 }, a.d4hist || [], () => sq.rand());
+  (a.d4hist ||= []).push(id); if (a.d4hist.length > 4) a.d4hist.shift();
+  return { list: DEMON4_COMBOS[id].slice(), i: 0, id };
+};
 const COMMON4 = {
-  ...E1.common, hp: 260, radius: .46, height: 2, poise: 22, flinch: 11, sight: 30, leash: 40, pref: [2.2, 4.2],
+  ...E1.common, hp: 260, radius: .46, height: 2, poise: 22, flinch: 11, sight: 30, leash: 40, pref: [1.6, 3.8],
   speed: { walk: 2.34, run: 3.9, strafe: 1.65, back: 2.2, turn: 9 },
   // combo de garras do clipe D4_attack (1,3 s): direita 0,38 s, esquerda 0,78 s
   melee: { max: 2.4, reach: 2.4, arc: .3, windup: .3, hits: [.38, .78], dur: 1.3, dmg: 9, cd: 1.9, knock: .6, animSpeed: 1 },
+  native: DEMON4_MOVES, combos: undefined, leap: null, shield: null, pickCombo: pickD4, seqCombo: true, chainGap: DEMON4_TACTICS.chainGap, comboGap: DEMON4_TACTICS.comboGap,
+  tactics: c => demon3Tactics(c, DEMON4_TACTICS), dashTactics: DEMON4_TACTICS,
   dash: { speed: 9, time: .32, cd: 2.8 }, block: { chance: .2, dur: .8, cd: 2.4, cost: 22, reduce: .7 }, dodge: { chance: .3, cd: 2.8 },
   counter: { ...E1.common.counter, chance: 0, cd: 99 },
   decide: [.24, .36], gap: .8, spellGap: 2.6, maxBig: 2, kit: TEMP_MELEE_ONLY_TEST ? [] : ['d4tail', 'd4sweep', 'd4belly', 'd4bite'],
   d4tail: TAIL, d4sweep: SWEEP, d4belly: BELLY, d4bite: BITE
 };
 const BOSS4 = {
-  ...COMMON4, hp: 760, radius: .62, height: 2.6, poise: 50, flinch: 99, boss: true, pref: [2.4, 4.6], phase2: .45, furyCd: .7, leash: 46, staggerArmor: 2.5,
+  ...COMMON4, native: DEMON4_BOSS_MOVES, hp: 760, radius: .62, height: 2.6, poise: 50, flinch: 99, boss: true, pref: [2.4, 4.6], phase2: .45, furyCd: .7, leash: 46, staggerArmor: 2.5,
   speed: { walk: 2.6, run: 4.3, strafe: 1.85, back: 2.4, turn: 8 },
   melee: { max: 2.8, reach: 2.9, arc: -.1, windup: .3, hits: [.38, .78], dur: 1.3, dmg: 13, cd: 2, knock: 1, animSpeed: 1 },
   block: { chance: .3, dur: .85, cd: 2.2, cost: 14, reduce: .78 }, dodge: { chance: .34, cd: 2.5 },

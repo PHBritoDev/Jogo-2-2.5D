@@ -63,14 +63,15 @@ export function createGreedRuntime(T, scene, ctx = {}) {
           const basis = new T.Matrix4().makeBasis(right, up, fwd), wq = new T.Quaternion().setFromRotationMatrix(basis), hq = head.getWorldQuaternion(new T.Quaternion()); m.quaternion.copy(hq.invert().multiply(wq)); m.userData.s = S / hs; m.scale.setScalar(1e-3); head.add(m); return m; }); }
       // garras demoníacas: 4 talões por mão presos às falanges distais (visíveis na fase III)
       for (const side of ['Left', 'Right']) for (const f of ['Index', 'Middle', 'Ring', 'Little']) { const bn = bones[side + f + 'Distal']; if (!bn) continue; const c = new T.Mesh(clawGeo, clawMat); c.scale.set(1 / S, .42 / S * (f === 'Middle' ? 1.15 : 1), 1 / S); bn.add(c); c.visible = false; G.claws.push(c); }
-      if (phase2) { const R = bones[GK_BONES.wingBaseR], L = bones[GK_BONES.wingBaseL]; b.model.updateMatrixWorld(true);
-        const fwd = new T.Vector3(0, 0, 1), up = new T.Vector3(0, 1, 0);
-        G.wings = [R, L].map((bn, i) => bn && { bn, q0: bn.quaternion.clone(), ax: bindAxis(bn, fwd), up: bindAxis(bn, up), s: i ? -1 : 1, s0: bn.scale.clone() }).filter(Boolean);
-        G.wingTips = ['Bone_048', 'Bone_090', 'Bone_051', 'Bone_083'].map(n => bones[n]).filter(Boolean);
-        /* Mod 380: penas/segmentos seguem a batida com ATRASO (chicote), como asas reais — só ossos sem trilhas de clipe (gkSynthB as remove) */
-        G.wingChain = [['Bone_050', 1, 1], ['Bone_049', 2, 1], ['Bone_048', 3, 1], ['Bone_092', 1, 1], ['Bone_091', 2, 1], ['Bone_090', 3, 1],
-          ['Bone_053', 1, -1], ['Bone_052', 2, -1], ['Bone_051', 3, -1], ['Bone_080', 1, -1], ['Bone_079', 2, -1], ['Bone_082', 1, -1], ['Bone_081', 2, -1], ['Bone_085', 1, -1], ['Bone_084', 2, -1], ['Bone_083', 3, -1]]
-          .map(([n, d, s]) => bones[n] && { bn: bones[n], q0: bones[n].quaternion.clone(), ax: bindAxis(bones[n], fwd), d, s }).filter(Boolean);
+      if (phase2) { b.model.updateMatrixWorld(true); const mq = b.model.getWorldQuaternion(new T.Quaternion()).invert();
+        /* MOD 390 — rig novo das asas (feito no Blender: tools/blender/ganancia-asas): por lado Root→Arm→Fore→{Hand, FrontA→FrontB, BackA→BackB}.
+           Eixos no espaço do MODELO (não do mundo): independem do giro do corpo na hora da montagem. */
+        const axM = (bn, v) => v.clone().applyQuaternion(mq.clone().multiply(bn.getWorldQuaternion(new T.Quaternion())).invert()).normalize();
+        G.wings = [['R', 1], ['L', -1]].map(([sd, s]) => { const o = { s }; for (const n of GK_BONES.wingParts) { const bn = bones['Wing' + sd + '_' + n]; if (!bn) return null; o[n] = { bn, q0: bn.quaternion.clone(), z: axM(bn, new T.Vector3(0, 0, 1)), y: axM(bn, new T.Vector3(0, 1, 0)), s0: bn.scale.clone() }; } return o; }).filter(Boolean);
+        if (!G.wings.length) G.wings = null;
+        G.wingTips = ['WingR_Hand', 'WingR_FrontB', 'WingR_BackB', 'WingL_Hand', 'WingL_FrontB', 'WingL_BackB'].map(n => bones[n]).filter(Boolean);
+        /* chicote: cada parte segue a batida com ATRASO d (penas primárias atrasam mais), K = quanto do atraso aparece */
+        G.wingChain = [['Hand', 1, .55], ['FrontA', 1, .25], ['BackA', 1, .3], ['FrontB', 2, .5], ['BackB', 2, .5]].map(([n, d, K]) => ({ n, d, K }));
         G.horns = GK_BONES.horns.map(n => bones[n]).filter(Boolean).map(bn => ({ bn, s0: bn.scale.clone() }));
         loadWings(); }
       aura(b.mats, phase2 ? 0x8a1020 : 0x6a0a14);
@@ -93,13 +94,19 @@ export function createGreedRuntime(T, scene, ctx = {}) {
         w.userData.updateFx(time, (a.act && a.act.glow) || (phase >= 3 ? .35 : 0), low);
         if (trail && r.visible && slash) { r.updateMatrixWorld(true); const ud = w.userData; _v.copy(ud.tipA).applyMatrix4(w.matrixWorld); _v2.copy(ud.tipB).applyMatrix4(w.matrixWorld); const key = tkey || ('gk' + k + ':' + (a.act?.rev ?? '') + (a.anim?.rev ?? 0)); slash.sample(key, _v, _v2, { style: ud.style, gain: tkey ? 1 : .7, extend: tkey ? .7 : .45, inner: .15 }); } } /* 22/11: rastro por GOLPE da arma autônoma (não emenda golpes) */
       // asas (fase II/III): batida procedural pelos ossos-base nas costas, com fase/amplitude pelo modo de voo
-      if (G.wings) { const wm = g?.wing || { mode: 'fold', k: 0 }, mode = wm.mode, f = mode === 'flap' ? 2.3 : mode === 'hover' ? 3.1 : mode === 'brake' ? 1.6 : .7, amp = mode === 'flap' ? .62 : mode === 'hover' ? .48 : mode === 'brake' ? .3 : mode === 'dive' ? .05 : phase >= 3 ? .11 : .06;
-        G.flapPh += dt * f * Math.PI * 2; G.flap += ((mode === 'dive' ? -.55 : mode === 'brake' ? .55 : mode === 'fold' ? (phase >= 3 ? .1 : .2) : .1) - G.flap) * Math.min(1, dt * 4); /* 22/11 (Etapa 8): no chão a fase III mantém as asas ABERTAS (respiração lenta), a II entreaberta */
-        G.open = (G.open || 0) + (((phase >= 3 && mode === 'fold') ? 1 : 0) - (G.open || 0)) * Math.min(1, dt * 3); /* fase III no chão: asas ABERTAS para os lados (giro no eixo frontal, sem varrer para a frente) */
-        const beat = Math.sin(G.flapPh + .45 * Math.sin(G.flapPh)) * amp, spread = G.flap + (phase >= 3 ? .06 : 0), big = 1 + .25 * G.p3;
-        for (const w of G.wings) { w.bn.quaternion.copy(w.q0).multiply(_q.setFromAxisAngle(w.ax, w.s * (beat + spread * .6 + G.open * .55))).multiply(_q2.setFromAxisAngle(w.up, -w.s * (spread * .5 + Math.cos(G.flapPh) * amp * .25))); w.bn.scale.copy(w.s0).multiplyScalar(big); }
-        if (G.wingChain) { const KD = [0, .3, .24, .2], fold = mode === 'fold' || mode === 'dive'; for (const c of G.wingChain) { const lag = G.flapPh - c.d * .6, k = KD[c.d] * (fold ? .25 : 1);
-          c.bn.quaternion.copy(c.q0).multiply(_q.setFromAxisAngle(c.ax, c.s * (Math.sin(lag + .45 * Math.sin(lag)) * amp * k + (mode === 'brake' ? .12 * c.d : 0)))); } }
+      if (G.wings) { const wm = g?.wing || { mode: 'fold', k: 0 }, mode = wm.mode, D = Math.PI / 180, k = Math.min(1, dt * 4);
+        /* MOD 390 — voo de verdade: batida lenta e pesada (asas grandes), descida mais rápida que a subida, punho/penas em chicote,
+           varredura para a frente na descida, asas para trás no mergulho (bala), leque aberto no freio. Ângulos em graus no eixo frontal. */
+        const P = mode === 'flap' ? [62, 34, 1.9, 0] : mode === 'hover' ? [72, 28, 2.5, 6] : mode === 'brake' ? [86, 8, 1.3, 24] : mode === 'dive' ? [14, 2, .6, -30]
+          : phase >= 3 ? [40, 3, .3, 0] : [3, 2, .25, 0]; /* repouso: II recolhidas, III meio abertas (respirando) */
+        G.wb = (G.wb ?? P[0]) + (P[0] - (G.wb ?? P[0])) * k; G.wa = (G.wa ?? P[1]) + (P[1] - (G.wa ?? P[1])) * k; G.wf = (G.wf ?? P[2]) + (P[2] - (G.wf ?? P[2])) * k; G.wsw = (G.wsw ?? 0) + (P[3] - (G.wsw ?? 0)) * k;
+        G.flapPh += dt * G.wf * Math.PI * 2; G.flap = G.wb / 90; G.open = phase >= 3 && mode === 'fold' ? 1 : 0;
+        const beat = Math.sin(G.flapPh + .45 * Math.sin(G.flapPh)), big = 1 + .25 * G.p3, bw = (lag) => Math.sin(lag + .45 * Math.sin(lag));
+        for (const w of G.wings) { const s = w.s;
+          w.Root.bn.quaternion.copy(w.Root.q0).multiply(_q.setFromAxisAngle(w.Root.z, s * (G.wb * .06 + G.wa * .08 * beat) * D)); w.Root.bn.scale.copy(w.Root.s0).multiplyScalar(big);
+          w.Arm.bn.quaternion.copy(w.Arm.q0).multiply(_q.setFromAxisAngle(w.Arm.z, s * (G.wb * .14 + G.wa * .22 * Math.sin(G.flapPh - .35)) * D)).multiply(_q2.setFromAxisAngle(w.Arm.y, -s * (G.wsw + G.wa * .3 * Math.cos(G.flapPh)) * D));
+          w.Fore.bn.quaternion.copy(w.Fore.q0).multiply(_q.setFromAxisAngle(w.Fore.z, s * (G.wb * .8 + G.wa * .7 * beat) * D));
+          for (const c of G.wingChain) { const lag = G.flapPh - c.d * .6, part = w[c.n]; part.bn.quaternion.copy(part.q0).multiply(_q.setFromAxisAngle(part.z, s * (G.wa * c.K * (bw(lag) - beat) + (mode === 'brake' ? 6 * c.d : mode === 'dive' ? -4 * c.d : 0)) * D)); } }
         if (a.alive && (mode === 'flap' || mode === 'hover') && Math.random() < dt * (low ? .6 : 1.4) && G.wingTips?.length) { const tb = G.wingTips[(Math.random() * G.wingTips.length) | 0]; tb.getWorldPosition(_v); vfx.feather(_v, phase); } }
       // fase III: chifres ×2 e par inferior de asas nas costas
       if (phase >= 3 && G.p3 < 1) G.p3 = Math.min(1, G.p3 + dt / 1.2);

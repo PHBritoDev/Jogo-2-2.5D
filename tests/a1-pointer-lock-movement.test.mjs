@@ -61,12 +61,14 @@ test('A1: duas teclas Shift mantêm sprint até ambas serem soltas', () => {
   assert.equal(h.state.shift, false);
 });
 
-test('A1: nova captura de pointer lock limpa tecla iniciada sem captura', () => {
+test('MOD 391: capturar o mouse no meio da corrida NÃO para o herói; soltar a captura ainda libera', () => {
   const h = harness();
   h.key('keydown', 'KeyS');
   assert.equal(h.state.s, true);
   h.lock({});
-  assert.equal(h.state.s, false);
+  assert.equal(h.state.s, true, 'clicar para atacar/olhar enquanto corre mantém o movimento');
+  h.lock(null);
+  assert.equal(h.state.s, false, 'sair da captura (Esc/menu) libera');
 });
 
 

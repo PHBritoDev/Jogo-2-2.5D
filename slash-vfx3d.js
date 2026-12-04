@@ -36,6 +36,9 @@ const STYLES = {
   // Demonio3: rasgo carmesim fino (3 garras) e crescente do finalizador — ver demonio3-vfx3d.js
   demonio3: { core: 0xfff1ee, body: 0xe0122b, rim: 0x2a0006, accent: 0xff5a3c, dark: 0x050002, blend: 'normal', rakes: 3, width: .62, ext: 1.05, inner: .06, life: .2, sparks: 0xff3a2a, spark2: 0x140003, star: 0xffd8d0 },
   demonio3F: { core: 0xffffff, body: 0xff1f3a, rim: 0x3a0008, accent: 0xffe2dc, dark: 0x060002, blend: 'add', rakes: 1, width: 1.05, ext: 1.15, inner: .08, life: .3, sparks: 0xff6a4a, spark2: 0x3a0006, star: 0xffffff },
+  // Mod 391 — Demonio4: três sulcos de brasa (garras) e crescente dourada larga nos finalizadores
+  demonio4: { core: 0xfff3d6, body: 0xff4a14, rim: 0x2e0500, accent: 0xffb03a, dark: 0x080100, blend: 'normal', rakes: 3, width: .7, ext: 1.08, inner: .07, life: .22, sparks: 0xffa040, spark2: 0x3a0800, star: 0xffe6b0 },
+  demonio4F: { core: 0xffffff, body: 0xffb028, rim: 0xc01a08, accent: 0xfff0b0, dark: 0x1a0400, blend: 'add', rakes: 1, width: 1.15, ext: 1.2, inner: .1, life: .32, sparks: 0xffd070, spark2: 0xff3a10, star: 0xffffff },
   demon: { core: 0xf3d9ff, body: 0x8b2cff, rim: 0x4a0f8f, accent: 0x1a0626, dark: 0x07010d, blend: 'add', rakes: 3, width: .55, ext: .9, inner: .1, life: .22, sparks: 0xc57cff, spark2: 0x2b0a40, star: 0xe7c2ff },
 };
 const byStyle = f => Object.fromEntries(Object.keys(STYLES).map(k => [k, f(STYLES[k])]));
