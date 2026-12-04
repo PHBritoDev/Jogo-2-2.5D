@@ -15,6 +15,7 @@
  * No treino dos Bispos (BISHOP_DUEL_ONLY) nenhuma magia nasce: o kit fica vazio e os ganchos de reposicionar→conjurar
  * só disparam quando houver kit (?bisposComPoderes=1 mantém o Bispo 2 clássico com todos os poderes originais).
  */
+import { withAerial } from './bishop-aerial3d.js';
 import { registerKind, E1 } from './enemy1-squad3d.js';
 import { BOSS_MOVES } from './boss-choreography3d.js';
 
@@ -173,7 +174,8 @@ const VG = {
   counter: { ...E1.common.counter, chance: 0, cd: 99 }, leap: VG_LEAP, shield: VG_SHIELD,
   shieldAI: { react: .16, chanceVsCast: .45, chanceVsMelee: .3, minGap: .8, maxGap: 9, gap: 2.2 },
   decide: [.14, .24], gap: .38, kit: [], interrupt: true, feint: null, maxBig: 1,
-  brain: vorgBrain, pickMove: vorgPickMove, moveAim: vgAim, stepRise: vgStepRise
+  brain: withAerial(vorgBrain), // Mod 389: investida aérea com penas
+  pickMove: vorgPickMove, moveAim: vgAim, stepRise: vgStepRise
 };
 export const VORG = Object.freeze({ boss: registerKind('vorgazhek', VG) });
 

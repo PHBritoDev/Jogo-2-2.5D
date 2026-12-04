@@ -15,6 +15,7 @@
  *  1. Arremesso Voraz → teleporte (pose do Idle_14, espada B desacopla e voa; acerto → atrás do herói; erro → ao fim do voo);
  *  2. Corte Ascendente Carregado (clipe original) → lâmina de corte em meia-lua que viaja em linha travada.
  */
+import { withAerial } from './bishop-aerial3d.js';
 import { registerKind, E1 } from './enemy1-squad3d.js';
 import { BOSS_MOVES } from './boss-choreography3d.js';
 import { vgAim } from './vorgazhek3d.js';
@@ -133,7 +134,8 @@ const VX = {
   dash: VX_DASH, block: { chance: .18, dur: VX_GUARD.dur, cd: VX_GUARD.cd, cost: 14, reduce: .85 }, dodge: { chance: .28, cd: VX_DASH.cd },
   counter: { ...E1.common.counter, chance: 0, cd: 99 }, leap: null, shield: null,
   decide: [.14, .24], gap: .38, kit: [], interrupt: true, feint: null, maxBig: 1,
-  brain: vxBrain, pickMove: vxPickMove, moveAim: vxAim
+  brain: withAerial(vxBrain), // Mod 389: investida aérea com penas
+  pickMove: vxPickMove, moveAim: vxAim
 };
 export const VERAX = Object.freeze({ boss: registerKind('veraxion', VX) });
 

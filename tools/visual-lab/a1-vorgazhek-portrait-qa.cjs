@@ -139,7 +139,7 @@ function assertVsPortrait(state, label) {
   const { width, height } = state.viewport;
   assert.ok(width < height, label + ': viewport portrait');
   assert.equal(state.visible, true, label + ': cartão VS visível');
-  assert.ok(state.adminQuick && (state.adminQuick.display === 'none' || state.adminQuick.visibility === 'hidden' || Number(state.adminQuick.opacity) === 0), label + ': atalho ADM oculto enquanto o cartão VS está aberto');
+  assert.ok(!state.adminQuick /* Mod 388: atalho flutuante removido (ADM só no painel) */ || (state.adminQuick.display === 'none' || state.adminQuick.visibility === 'hidden' || Number(state.adminQuick.opacity) === 0), label + ': atalho ADM oculto enquanto o cartão VS está aberto');
   const within = box => !!(box && box.width > 0 && box.height > 0 && box.left >= -1 && box.top >= -1 && box.right <= width + 1 && box.bottom <= height + 1);
   for (const key of ['panel','kicker','stage','hero','heroFrame','heroCaption','boss','bossFrame','bossCaption','mark','line','go']) {
     assert.ok(within(state[key]), label + ': ' + key + ' inteiro dentro do viewport');

@@ -1,0 +1,41 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Demônio 4 · prévia</title>
+<style>body{margin:0;background:#07050b;color:#f3e2ff;font:14px system-ui}canvas{display:block}header{position:absolute;top:12px;left:16px;pointer-events:none}h1{font:19px Georgia;letter-spacing:2px;color:#ff5a6e;margin:0 0 4px}footer{position:absolute;bottom:14px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:4px}button{background:#2a0f16;border:1px solid #ff4060;color:#fde8ee;padding:9px 10px;border-radius:8px;min-height:44px}#info{position:absolute;top:64px;left:16px;font:12px monospace;color:#f0c8d0;white-space:pre}</style>
+<header><h1>DEMÔNIO 4</h1><p>Açoite da Cauda · Fauce do Ventre · Mordida Colossal · Coroa de Anéis (mini-chefe)</p></header><div id="info"></div>
+<footer><button data-k="d4tail">CAUDA</button><button data-k="d4sweep">LEQUE</button><button data-k="d4belly">VENTRE</button><button data-k="d4bite">MORDIDA</button><button data-k="d4rings">ANÉIS (CHEFE)</button><button data-k="melee">GARRAS</button><button data-k="idle">OLHOS/IDLE</button><button id="boss">MINI-CHEFE</button><button id="quality">QUALIDADE</button></footer>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+/* Mod 389 — prévia isolada do Demônio 4 (sem progresso, sem save): o MESMO runtime da esquadra do jogo com o Demonio4.glb, o rig
+   completado (cauda, mandíbula, boca abdominal, olhos) e o VFX. ?k=habilidade&boss=1&low=1&t=segundos congela num instante (evidência). */
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {clone as skClone} from 'three/addons/utils/SkeletonUtils.js';
+import {createEnemy1SquadRuntime} from './enemy1-squad-runtime3d.js';import {createDemonio4Rig,D4_ROLES} from './demonio4-rig3d.js';
+const qs=new URLSearchParams(location.search);let kind=qs.get('k')||'d4belly',boss=qs.has('boss')||kind==='d4rings',quality=qs.has('low')?0:1;const freezeAt=qs.has('t')?+qs.get('t'):null;
+const scene=new T.Scene();scene.background=new T.Color('#1d1820');scene.fog=new T.Fog('#1d1820',40,120);const camera=new T.PerspectiveCamera(52,innerWidth/innerHeight,.1,300);
+const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.toneMapping=T.ACESFilmicToneMapping;renderer.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const hemi=new T.HemisphereLight(0xe0d8ff,0x3a3040,1.7);scene.add(hemi);const sun=new T.DirectionalLight(0xfff0dd,1.6);sun.position.set(6,12,4);scene.add(sun);
+const floor=new T.Mesh(new T.PlaneGeometry(220,220),new T.MeshStandardMaterial({color:0x4a4038,roughness:.95}));floor.rotation.x=-Math.PI/2;scene.add(floor);
+for(let i=0;i<26;i++){const a=i/26*6.283,r=24+(i%3)*5,tr=new T.Mesh(new T.ConeGeometry(1.6,7,7),new T.MeshStandardMaterial({color:0x2a2a24,roughness:1}));tr.position.set(Math.cos(a)*r,3.5,Math.sin(a)*r);scene.add(tr);}
+const ground=()=>0;const heroM=new T.Mesh(new T.CapsuleGeometry(.32,1.1,6,12),new T.MeshStandardMaterial({color:0xe8e2d0}));heroM.position.y=.87;scene.add(heroM);
+const hero={id:'hero',team:'hero',x:0,y:0,z:0,vx:0,vz:0,radius:.42,height:1.8,alive:true,priority:1,iframes:false,air:0};
+let src=null;async function load(){if(src)return src;const g=await new GLTFLoader().loadAsync('./Demonio4.glb');const model=g.scene;scene.add(model);model.visible=false;const rig=createDemonio4Rig();rig.prepare(T,model,[]);const clips=rig.synth(T,[]);
+ const mixer=new T.AnimationMixer(model),actions={};for(const [role,name] of Object.entries(D4_ROLES)){const c=clips.find(x=>x.name===name);if(c)actions[role]=mixer.clipAction(c);}return src={model,actions,nativeDeath:true};}
+const DIST={d4tail:3.6,d4sweep:1.9,d4belly:8.5,d4bite:5.2,d4rings:6.5,melee:2,idle:6};
+let rt=null,time=0,heroHp=0,info=document.getElementById('info');
+async function start(){
+ await load();if(rt)rt.dispose();heroHp=0;time=0;hero.x=0;hero.z=0;
+ rt=createEnemy1SquadRuntime({T,scene,ground,blocked:()=>false,los:()=>true,source:()=>src,clone:m=>skClone(m),measure:o=>new T.Box3().setFromObject(o),heroHeight:()=>1.8,damageTarget:(id,n)=>{heroHp+=n;return'hit';},event:()=>{}});
+ const d=(DIST[kind]||5)+(boss?.4:0),sq=rt.start([{x:0,z:d,yaw:Math.PI,kind:boss?'e4boss':'e4'}],{seed:5});const a=sq.actors[0];a.alert=1e9;a.decideT=1e9;
+ sq.setTargets([hero]);if(kind==='melee')sq.startMelee(a,hero);else if(kind!=='idle'){a.cds[kind]=0;sq.startCast(a,hero,kind);}
+}
+function cam(){const sq=rt&&rt.squad,a=sq&&sq.actors[0];if(!a)return;
+ if(kind==='idle'){camera.position.set(a.x+.9,2.3,a.z-2.1);camera.lookAt(a.x,1.75,a.z);return;}
+ if(kind==='d4rings'){camera.position.set(-9,6,-6);camera.lookAt(0,2.4,2.5);return;}
+ if(kind==='d4belly'){camera.position.set(-6.5,3,a.z*.5-1);camera.lookAt(0,1.2,a.z*.5);return;}
+ camera.position.set(-5.2,2.8,a.z*.5-1.2);camera.lookAt(0,1.2,a.z*.5);
+}
+function step(dt){time+=dt;rt.update(dt,{targets:[hero],camera,quality});heroM.position.set(hero.x,.87,hero.z);}
+function frame(){requestAnimationFrame(frame);if(!rt)return;if(freezeAt===null){cam();step(Math.min(.033,1/60));}
+ const sq=rt.squad;info.textContent=(sq?sq.spells.map(s=>s.type+':'+s.phase).join(' '):'')+'\nt '+time.toFixed(2)+'  dano '+heroHp+'  chamadas '+renderer.info.render.calls;renderer.render(scene,camera);}
+start().then(()=>{if(freezeAt!==null){const n=Math.round(freezeAt*60);for(let i=0;i<n;i++){cam();step(1/60);}cam();step(0);window.__ready=true;}frame();});
+for(const b of document.querySelectorAll('[data-k]'))b.onclick=()=>{kind=b.dataset.k;if(kind==='d4rings')boss=true;start();};document.getElementById('boss').onclick=()=>{boss=!boss;start();};document.getElementById('quality').onclick=()=>{quality=quality?0:1;};
+window.__preview={get rt(){return rt;},renderer,camera,hero,scene,get state(){return rt&&rt.squad&&rt.squad.snapshot();},get calls(){return renderer.info.render.calls;},get dmg(){return heroHp;}};
+</script></html>

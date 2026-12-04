@@ -69,7 +69,7 @@ export function createAdmPanel({ getState, onTeleport, onDimension, onSummon, on
   btn(ctl, '☠ Kill', 'inimigos até 15 m', () => onKill && onKill(), { cls: 'danger', id: 'adm-kill' });
   btn(ctl, '✦ Poderes', 'liga/desliga por inimigo (15 m)', () => onPowers && onPowers(), { id: 'adm-powers' });
   const sum = section('combate', 'Invocar perto de você');
-  for (const [k, t] of [['d1', 'Demônio 1'], ['d2', 'Demônio 2'], ['d3', 'Demônio 3'], ['e4', 'Enemy4']]) btn(sum, '👹 ' + t, null, () => onSummon && onSummon(k), { id: 'adm-sum-' + k });
+  for (const [k, t] of [['d1', 'Demônio 1'], ['d2', 'Demônio 2'], ['d3', 'Demônio 3'], ['e4', 'Demônio 4']]) btn(sum, '👹 ' + t, null, () => onSummon && onSummon(k), { id: 'adm-sum-' + k });
   // ---- Teleporte
   const tp = section('tp', 'Teleporte');
   for (const [k, t, s] of [['caverna1', 'Caverna Ato 1', 'esgoto de Eldória'], ['caverna2', 'Caverna Ato 2', 'interior do vulcão'], ['vale', 'Vale do Entardecer', 'planície com montanhas'], ['cinzaria', 'Cidade do Vulcão', 'Cinzária'], ['invernalia', 'Cidade do Ato 3', 'Invernália']])

@@ -74,7 +74,7 @@ test('Guardião é bem mais resistente que o comum, sem virar esponja; comum na 
   assert.ok(w.T.counter.chance > c.T.counter.chance, 'contra-magia mais competente no mini-chefe');
 });
 
-test('Mod 245/246: mini-chefe 3 no Demonio3.glb (substituiu o Enemy3) e Enemy4/mini-chefe 4 no Enemy4.glb, em esquadra; líder do Ato IV no pacote antigo', () => {
+test('Mod 245/246/389: mini-chefe 3 no Demonio3.glb e Demônio 4/mini-chefe 4 no Demonio4.glb, em esquadra; líder do Ato IV no pacote antigo', () => {
   assert.ok(src.includes("function e3SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='demonio3'&&(profile==='demon3'||profile==='miniboss3');}"));
   assert.ok(src.includes("function e4SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='enemy4'&&(profile==='demon4'||profile==='miniboss4');}"));
   assert.ok(/const kind=P\.rig==='bishop1'\?'vhazrael':(?:P\.rig==='bishop2n'\?'vorgazhek':)?(?:P\.rig==='bishop3n'\?'zarkhael':)?(?:P\.rig==='bishop4n'\?'veraxion':)?(?:P\.rig==='greed1n'\?'greedA':)?P\.rig==='demonio2'\?/.test(src) && src.includes("P.rig==='enemy4'?(P.profile==='miniboss4'?'e4boss':'e4'):P.rig==='demonio3'?(P.profile==='miniboss3'?'e3boss':'e3')"));
@@ -83,7 +83,9 @@ test('Mod 245/246: mini-chefe 3 no Demonio3.glb (substituiu o Enemy3) e Enemy4/m
   assert.ok(src.includes("updateDayNight(dt);applySquadDim();"));
   assert.ok(src.includes("ENEMY4_LAB=new URLSearchParams(location.search).has('testeEnemy4')"));
   const rt = fs.readFileSync(new URL('./enemy1-squad-runtime3d.js', import.meta.url), 'utf8');
-  assert.match(rt, /if\(a\.kind==='e3boss'\|\|a\.kind==='e4boss'\|\|a\.kind==='vhazrael'(?:\|\|a\.kind==='vorgazhek')?(?:\|\|a\.kind==='zarkhael')?(?:\|\|a\.kind==='veraxion')?\)attachKatana\(T,scene,b,a\.kind\);/); assert.match(rt, /a\.kind==='e3boss'\|\|a\.kind==='e4boss'\|\|a\.kind==='vhazrael'\?katanaPose:bossPose/);
+  assert.match(rt, /if\(a\.kind==='e3boss'\|\|a\.kind==='vhazrael'(?:\|\|a\.kind==='vorgazhek')?(?:\|\|a\.kind==='zarkhael')?(?:\|\|a\.kind==='veraxion')?\)attachKatana\(T,scene,b,a\.kind\);/); assert.match(rt, /a\.kind==='e3boss'\|\|a\.kind==='vhazrael'\?katanaPose:bossPose/);
+  assert.match(rt, /if\(a\.kind==='e4'\|\|a\.kind==='e4boss'\)d4rt\.attach\(b,a\);/, 'Demônio 4: camada procedural (olhos, cauda, pontos do corpo)');
+  assert.ok(src.includes("enemy4:{file:'./Demonio4.glb?v=mod389'") && !fs.existsSync(new URL('./Enemy4.glb', import.meta.url)) && !fs.existsSync(new URL('./jaw-sword3d.js', import.meta.url)), 'modelo antigo e Espada-Mandíbula removidos sem órfãos');
 });
 
 test('Mod 247: VHAZRAEL na esquadra dentro da dimensão, sem as moedas antigas, Extinção Orbital com controle devolvido; nenhum nome antigo', () => {

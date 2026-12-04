@@ -40,12 +40,14 @@ export function createGreedVFX(T, scene, opt = {}) {
    float c=0.;for(int i=0;i<9;i++){float fi=float(i),aa=fi/9.*6.2832+h(fi)*.5+sin(r*9.+fi)*.12;float d=abs(sin(a-aa))*r;c=max(c,smoothstep(.035,.0,d)*step(r,uK*(.55+.45*h(fi+3.))));}
    float ring=smoothstep(.06,.0,abs(r-uK*.35))*.6;float a2=(c+ring)*(1.-smoothstep(.8,1.,r));if(a2<.02)discard;gl_FragColor=vec4(mix(vec3(1.,.15,.2),vec3(1.,.85,.7),c*.5)*a2*1.6,a2);}`;
   // MOD 377: criados só no primeiro mergulho (fora do aquecimento global de shaders do mundo)
-  const crackU = { uK: { value: 0 }, uT: { value: 0 } }, _q0 = new T.Quaternion(); let crack = null, aim = null, rup = null;
+  const crackU = { uK: { value: 0 }, uT: { value: 0 } }, _q0 = new T.Quaternion(); let crack = null, aim = null, rup = null, gcrack = null; const gU = { uK: { value: 0 }, uT: { value: 0 } };
   function ensureRup() { if (crack) return;
     crack = new T.Mesh(new T.PlaneGeometry(4.2, 4.2), new T.ShaderMaterial({ uniforms: crackU, fragmentShader: CRACK_F, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
     crack.visible = false; crack.renderOrder = 6; root.add(crack); geos.push(crack.geometry); mats.push(crack.material);
     aim = new T.Mesh(new T.CylinderGeometry(.035, .035, 1, 6, 1, true).translate(0, .5, 0), new T.MeshBasicMaterial({ color: 0xff2a3a, transparent: true, opacity: .0, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }));
-    aim.visible = false; aim.frustumCulled = false; root.add(aim); geos.push(aim.geometry); mats.push(aim.material); }
+    aim.visible = false; aim.frustumCulled = false; root.add(aim); geos.push(aim.geometry); mats.push(aim.material);
+    // Mod 389: rachaduras radiais no CHÃO do impacto (mesmo desenho da fratura da parede, maior e deitado no solo)
+    gcrack = new T.Mesh(new T.PlaneGeometry(7.5, 7.5).rotateX(-Math.PI / 2), crack.material.clone()); gcrack.material.uniforms = gU; gcrack.visible = false; gcrack.renderOrder = 6; root.add(gcrack); geos.push(gcrack.geometry); mats.push(gcrack.material); }
   const keep = m => (mats.push(m), m), keepG = g => (geos.push(g), g);
   const sm = (F, U, add = true, V = SV) => keep(new T.ShaderMaterial({ uniforms: U, vertexShader: V, fragmentShader: F, transparent: add, depthWrite: !add, blending: add ? T.AdditiveBlending : T.NormalBlending, toneMapped: false }));
   const sph = keepG(new T.IcosahedronGeometry(1, 4)), sphLo = keepG(new T.IcosahedronGeometry(1, 2)), plane = keepG(new T.PlaneGeometry(2, 2)); plane.rotateX(-Math.PI / 2);
@@ -125,7 +127,14 @@ export function createGreedVFX(T, scene, opt = {}) {
           for (let i = 0; i < (low ? 4 : 8); i++) shard(_s.set(d.surface.x + (Math.random() - .5) * 1.6, d.surface.y - .1, d.surface.z + (Math.random() - .5) * 1.6), _v.set((Math.random() - .5) * .6, -1.5 - Math.random(), (Math.random() - .5) * .6), 1 + Math.random() * .5, .06 + Math.random() * .06); }
         if (d.phase === 'launch' && d.surface && crack) { crackU.uK.value = 1; aim.visible = false; if (rup) rup.stage = 'dive'; for (let i = 0; i < (low ? 8 : 16); i++) { _v.set(Math.random() - .5, -Math.random() * .8, Math.random() - .5).normalize().multiplyScalar(3 + Math.random() * 4); shard(_s.set(d.surface.x, d.surface.y - .25, d.surface.z), _v, .9 + Math.random() * .5, .1 + Math.random() * .12); } }
         if (d.phase === 'impact') { solarBoom(d.x, d.y + .35, d.z, d.y, .5); for (let i = 0; i < (low ? 6 : 12); i++) { _v.set(Math.random() - .5, .4 + Math.random() * .7, Math.random() - .5).normalize().multiplyScalar(4 + Math.random() * 3); emit(_s.set(d.x, d.y + .2, d.z), _v, .35, .035, [1, .35 + Math.random() * .3, .2], -9, 1.4, 2.6); }
-          for (let i = 0; i < (low ? 3 : 6); i++) { _v.set(Math.random() - .5, .5 + Math.random() * .5, Math.random() - .5).normalize().multiplyScalar(3.5); shard(_s.set(d.x, d.y + .15, d.z), _v, .7 + Math.random() * .4, .08 + Math.random() * .07); } if (rup) rup.stage = 'fade'; }
+          for (let i = 0; i < (low ? 3 : 6); i++) { _v.set(Math.random() - .5, .5 + Math.random() * .5, Math.random() - .5).normalize().multiplyScalar(3.5); shard(_s.set(d.x, d.y + .15, d.z), _v, .7 + Math.random() * .4, .08 + Math.random() * .07); }
+          // Mod 389: rachaduras radiais + poeira rente ao chão (onda de choque baixa) + lascas do solo
+          ensureRup(); gcrack.visible = true; gcrack.position.set(d.x, d.y + .03, d.z); gcrack.rotation.y = Math.random() * 6.28; gU.uK.value = .15; if (rup) { rup.gx = d.x; rup.gz = d.z; rup.gt = 0; }
+          for (let i = 0, n = low ? 10 : 22; i < n; i++) { const an = i / n * 6.283 + Math.random() * .2; _v.set(Math.sin(an) * (6 + Math.random() * 3), .25 + Math.random() * .4, Math.cos(an) * (6 + Math.random() * 3)); emit(_s.set(d.x + Math.sin(an) * .6, d.y + .12, d.z + Math.cos(an) * .6), _v, .7 + Math.random() * .3, .09 + Math.random() * .06, [.32, .27, .26], -.6, 2.6, .9); }
+          if (!d.wall) for (let i = 0; i < (low ? 4 : 8); i++) { _v.set(Math.random() - .5, 1 + Math.random(), Math.random() - .5).normalize().multiplyScalar(4 + Math.random() * 2.5); shard(_s.set(d.x + (Math.random() - .5), d.y + .05, d.z + (Math.random() - .5)), _v, .8 + Math.random() * .4, .1 + Math.random() * .1, null); }
+          if (rup) rup.stage = 'fade'; }
+        if (d.phase === 'slide' && rup) { rup.slideA = a; rup.sl = 0; }
+        if (d.phase === 'slideEnd' && rup) { rup.slideA = null; for (let i = 0; i < (low ? 5 : 10); i++) { _v.set((Math.random() - .5) * 2, .4 + Math.random() * .6, (Math.random() - .5) * 2); emit(_s.set(d.x, d.y + .15, d.z), _v, .8, .1, [.3, .26, .25], -.4, 2, .9); } }
         if ((d.phase === 'cancel' || d.phase === 'recovered') && aim) { aim.visible = false; if (rup) rup.stage = 'fade'; } }
       if (type === 'gkSuns' && d.phase === 'fizzle') { const S = suns.find(x => x.ref === d.sun); if (S) { S.ref = null; S.g.visible = false; } for (let i = 0; i < 8; i++) { _v.set(Math.random() - .5, Math.random() - .3, Math.random() - .5).normalize().multiplyScalar(2); emit(_s.set(d.sun.x, d.sun.y, d.sun.z), _v, .4, .03, [1, .6, .2], 0, 2, 1.5); } }
       if (type === 'gkSuns') { if (d.phase === 'summon') for (const s of d.suns) { const S = suns.find(x => !x.ref) || suns[0]; S.ref = s; S.g.visible = true; }
@@ -151,7 +160,11 @@ export function createGreedVFX(T, scene, opt = {}) {
       if (rup) { rup.t += dt; const a = rup.a; crackU.uT.value = time;
         if (rup.stage === 'brace') { crackU.uK.value = Math.min(.85, rup.t / .6 * .85); const aimP = (a.act && a.act.aim) || rup.target || a, tx = aimP.x, tz = aimP.z; // a mira segue a posição REAL do herói até travar no impulso
           _s.set(a.x, a.y - .4, a.z); _v.set(tx, (aimP.y ?? (a.y - (a.airY || 0))) + .1, tz).sub(_s); const L = _v.length(); aim.position.copy(_s); aim.quaternion.setFromUnitVectors(_q0.set(0, 1, 0), _v.normalize()); aim.scale.set(1, L, 1); aim.material.opacity = .25 + .45 * (Math.sin(time * 40) * .5 + .5) * Math.min(1, rup.t / .2); }
-        if (rup.stage === 'fade') { crack.material.uniforms.uK.value = 1; crack.material.opacity = 1; if (rup.t > 2.5) { crack.visible = false; rup = null; } } }
+        if (rup && rup.gt !== undefined) { rup.gt += dt; gU.uT.value = time; gU.uK.value = Math.min(1, .15 + rup.gt / .18 * .85) * (rup.gt > 2.2 ? Math.max(0, 1 - (rup.gt - 2.2) / .8) : 1); }
+        if (rup.slideA) { const b = rup.slideA; rup.sl += dt * (low ? 24 : 50); while (rup.sl >= 1) { rup.sl -= 1; // arrasto: poeira e faíscas saindo dos pés/asas
+            emit(_s.set(b.x + (Math.random() - .5) * .8, b.y + .1, b.z + (Math.random() - .5) * .8), _v.set((Math.random() - .5) * 1.5, .5 + Math.random() * .8, (Math.random() - .5) * 1.5), .6, .07 + Math.random() * .05, [.3, .26, .25], -.3, 2.2, .9);
+            if (Math.random() < .35) emit(_s.set(b.x, b.y + .08, b.z), _v.set((Math.random() - .5) * 4, 1 + Math.random() * 2, (Math.random() - .5) * 4), .35, .025, [1, .55, .2], -9, 1, 2.6); } }
+        if (rup.stage === 'fade') { crack.material.uniforms.uK.value = 1; crack.material.opacity = 1; if (rup.t > 3.2) { crack.visible = false; if (gcrack) gcrack.visible = false; rup = null; } } }
       for (const S of suns) { if (!S.ref) continue; const s = S.ref; if (s.state === 'done' || (s.owner && !s.owner.alive)) { S.ref = null; S.g.visible = false; continue; } /* 22/11: sol cancelado (troca de fase/morte/reset) some — nada de bola parada no ar */ S.g.position.set(s.x, s.y, s.z); const r = (s.state === 'forming' ? out3(s.r) : 1) * 1.7; /* 22/11: raio visual = raio de acerto (1,7 m) */ S.g.scale.setScalar(Math.max(.001, r)); S.U.uT.value = time + s.i; S.U.uK.value = s.state === 'forming' ? .6 + .4 * s.r : 1 + .15 * Math.sin(time * 9 + s.i);
         S.arcs[0].rotation.set(time * 2.1 + s.i, time * 1.3, 0); S.arcs[1].rotation.set(-time * 1.7, s.i + time * .9, time); }
       for (const B of booms) { if (!B.g.visible) continue; B.t += dt; const t = B.t, p = B.p || 1; B.US.uT.value = time; B.UC.uT.value = time;
@@ -195,7 +208,7 @@ export function createGreedVFX(T, scene, opt = {}) {
         if (f.age > 4) f.on = false; _e.set(Math.sin(f.r) * .8, f.r, Math.cos(f.r * .7) * .6); _q.setFromEuler(_e); const s = f.age > 3.4 ? (4 - f.age) / .6 : 1; _m.compose(f.p, _q, _s.set(s, s, s)); feathers.setMatrixAt(i, _m); }
       feathers.instanceMatrix.needsUpdate = true; },
     stats() { return { suns: suns.filter(s => s.ref).length, booms: booms.filter(b => b.g.visible).length, abyss: aby.visible, abyBoom: abyBoom.g.visible, parts: P.filter(p => p.on).length, shards: SH.filter(s => s.on).length, drops: D.filter(d => d.on).length, feathers: F.filter(f => f.on).length, rev: !!rev }; },
-    clear() { cage.visible = false; for (const S of suns) { S.ref = null; S.g.visible = false; } for (const B of booms) B.g.visible = false; aby.visible = false; abyRef = null; abyBoom.g.visible = false; for (const q of P) q.on = false; for (const q of SH) q.on = false; for (const d of D) d.on = false; for (const f of F) f.on = false; rev = null; pillar.visible = halo.visible = false; },
+    clear() { if (gcrack) gcrack.visible = false; if (crack) crack.visible = false; rup = null; cage.visible = false; for (const S of suns) { S.ref = null; S.g.visible = false; } for (const B of booms) B.g.visible = false; aby.visible = false; abyRef = null; abyBoom.g.visible = false; for (const q of P) q.on = false; for (const q of SH) q.on = false; for (const d of D) d.on = false; for (const f of F) f.on = false; rev = null; pillar.visible = halo.visible = false; },
     dispose() { this.clear(); scene.remove(root); for (const g of geos) g.dispose(); for (const m of mats) m.dispose(); for (const m of [parts, shards, drops, splats, feathers, abyBoom.rays, abyBoom.raysGlow]) m.dispose?.(); },
     solarBoom, abyssBoom
   };

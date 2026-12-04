@@ -12,6 +12,7 @@
  * Nenhum clipe tem 3–5 voltas: a Espiral do Carrasco usa o trecho de UMA volta exata do quadril do Skill_02 (quadros
  * 4→23) em laço com ritmo crescente, mais a entrada e a saída do mesmo clipe → ~3,9 voltas reais com as duas mãos.
  */
+import { withAerial } from './bishop-aerial3d.js';
 import { registerKind, E1 } from './enemy1-squad3d.js';
 import { BOSS_MOVES } from './boss-choreography3d.js';
 import { vgAnchorRoot, vgAim } from './vorgazhek3d.js';
@@ -76,7 +77,8 @@ const ZK = {
   dash: ZK_DASH, block: { chance: .2, dur: .5, cd: 1.6, cost: 12, reduce: .75 }, dodge: { chance: .3, cd: ZK_DASH.cd },
   counter: { ...E1.common.counter, chance: 0, cd: 99 }, leap: null, shield: null,
   decide: [.14, .24], gap: .4, kit: [], interrupt: true, feint: null, maxBig: 1,
-  brain: zkBrain, pickMove: zkPickMove, moveAim: vgAim
+  brain: withAerial(zkBrain), // Mod 389: investida aérea com penas
+  pickMove: zkPickMove, moveAim: vgAim
 };
 export const ZARK = Object.freeze({ boss: registerKind('zarkhael', ZK) });
 

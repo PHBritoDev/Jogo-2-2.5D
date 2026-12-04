@@ -6,6 +6,8 @@ import {createSeatPose} from './seated-pose3d.js';
 import {buildShelter} from './eldoria-shelter3d.js';
 import './bandit-squad3d.js';
 import {newHero,heroURL,heroFallbackURL,moveWorldHero,prepareWorldHero,nativeWorldCombos,retargetWorldRites,worldSwordLayers,worldHeroShadows,installHeroSelector,protaClips} from './protagonist-aerial3d.js';
+import { bpAirStart, BP_KINDS } from './bishop-aerial3d.js'; // Mod 389: QA da investida aérea dos Bispos
+import { createDashStreaks, DASH_COLORS } from './dash-streak3d.js'; // Mod 389: dash novo (linha fina e brilhante)
 import {PROTA_LOCO,PROTA_JUMP,PROTA_DASH,protaMoveDef,protaSegments,pickTarget,warpStep,dashSettle,dashApproach,dashStepLen,chooseAttackTarget,attackStrafe,ATTACK_AIM} from './prota-combat3d.js';
 import {createProtaVFX} from './prota-vfx3d.js';
 import {createSlashVFX} from './slash-vfx3d.js';import {createShieldVFX} from './shield-vfx3d.js';import {EnergyShield,SHIELD_SPECS} from './combat-defense3d.js';import {Mobility2,MOBILITY} from './combat-mobility3d.js';
@@ -43,7 +45,7 @@ const swordTrainingRequested=combatLabRequested||(testAllSkills&&new URLSearchPa
 let swordTrainingRequestedStarted=false,trainingEpoch=0;
 var swordTraining=false,riteCinematicView=false;
 import {CelestialWhiteHole,CinematicLease,whiteFlash,whiteHitOptions} from './celestial-whitehole3d.js';
-import {createWhiteHoleVFX} from './celestial-whitehole-vfx3d.js';
+import {createBlackHoleVFX} from './prota-blackhole-vfx3d.js'; // Mod 389: ultimate do protagonista = Olho do Abismo (buraco negro); o efeito antigo saiu
 import {CelestialPhoenix} from './celestial-phoenix3d.js';
 import {createPhoenixVFX} from './celestial-phoenix-vfx3d.js';
 import {CelestialStarfall} from './celestial-starfall3d.js';
@@ -123,6 +125,7 @@ import { VX_FILE, VX_ROLES, VX_IN_PLACE, VX_TIME, vxSynthClips, vxStartThrow, vx
 import {createGreedCampaignUltimate} from './greed-ultimate-campaign3d.js';
 import {createAdmPanel} from './adm-panel3d.js';
 import {ADM_RANGE,ADM_SUMMONS,togglePowersInRange} from './adm-tools3d.js';
+import { createDemonio4Rig, D4_ROLES } from './demonio4-rig3d.js';
 import { GK_FILE1, GK_FILE2, GK_ROLES_A, GK_ROLES_B, GK_IN_PLACE, GK_TIME, gkSynthA, gkSynthB, gkPrepareB, gkForceTech, gkStateOf } from './greed-boss3d.js?v=mod342'; // 21/11: Ganância em três fases (NewGanancia1/2.glb)
 import { RITE as GK_RITE } from './greed-eye-rite3d.js?v=mod377'; // MOD 377: Rito do Olho (duração da carga trava as ações do herói)
 import { vxComboFollowupAllowed, seqFollowupAllowed } from './veraxion-combo-damage3d.js'; // missão 20/11: VÉRAXION com NewBispo4.glb e duas espadas // missão 20/11: ZAR'KHAEL com NewBispo3.glb e foice
@@ -1717,7 +1720,7 @@ function precompileWorld(){
  if(!starfallVFX)starfallVFX=createStarfallVFX(THREE,scene,{ground:(x,z)=>fxGy(x,z)});
  if(!phoenixVFX){phoenixVFX=createPhoenixVFX(THREE,scene,{ground:(x,z)=>fxGy(x,z)});phoenixVFX.root.visible=true;renderer.compile(phoenixVFX.root,camera);phoenixVFX.clear();}
  ensureExtraVFX(true);
- let whiteWarm=false;if(!whiteVFX){whiteVFX=createWhiteHoleVFX(THREE,scene,{ground:terrainHeightAt});loadUltimateWings();whiteVFX.root.visible=true;whiteWarm=true;}
+ let whiteWarm=false;if(!whiteVFX){whiteVFX=createBlackHoleVFX(THREE,scene,{ground:terrainHeightAt});loadUltimateWings();whiteVFX.root.visible=true;whiteWarm=true;}
  const done=()=>{if(!worldCompiled){worldCompiled=true;setTimeout(warmJourneyPrograms,600);}};setTimeout(done,9000);
  try{if(renderer.compileAsync)renderer.compileAsync(scene,camera).then(done,done);else{renderer.compile(scene,camera);done();}}catch(e){done();}
  if(whiteWarm)whiteVFX.clear(); /* os programas do buraco branco já entraram na compilação acima (coletados no ato da chamada) */
@@ -1941,7 +1944,7 @@ function loadPlayerSword(modelRoot){
 installHeroSelector();let heroShadows=null,protaRoots={},protaClipSet=null;const protaVFX=createProtaVFX(THREE,scene);
 /* MOD 315 — combate cinematográfico: relógio de combate (avança com o passo do jogo, inclusive no combatStep), mobilidade
    única (dash 0,50 s desde a ativação, 2 saltos), escudo hexagonal com resolução de dano única e cortes cinematográficos. */
-let combatClock=0;const heroMob=new Mobility2(),heroShield=new EnergyShield(SHIELD_SPECS.hero),slashVFX=createSlashVFX(THREE,scene),shieldVFX=createShieldVFX(THREE,scene,{ground:(x,z)=>terrainHeightAt(x,z)});if(new URLSearchParams(location.search).has('debug3d'))window.__combat315={slashVFX,shieldVFX,heroShield,heroMob};
+let combatClock=0;const heroMob=new Mobility2(),heroShield=new EnergyShield(SHIELD_SPECS.hero),slashVFX=createSlashVFX(THREE,scene),heroDashFx=createDashStreaks(THREE,scene)/* Mod 389: linha de luz do dash novo */,shieldVFX=createShieldVFX(THREE,scene,{ground:(x,z)=>terrainHeightAt(x,z)});if(new URLSearchParams(location.search).has('debug3d'))window.__combat315={slashVFX,shieldVFX,heroShield,heroMob};
 new GLTFLoader().load(heroURL,gltf=>{
   prepareWorldHero(gltf);
   model=gltf.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide;}}});
@@ -2045,7 +2048,7 @@ function chargeDivine(){
  const y=fxGy(tgt.x,tgt.z),g=new THREE.Group();g.position.set(tgt.x,y+22,tgt.z);scene.add(g);const rings=[];
  for(const [r0,r1,seg] of [[7,7.4,64],[5.2,5.5,6],[3.4,3.6,64],[5.3,5.45,3]]){const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,seg),addMat(0xffe39a,0));m.rotation.x=Math.PI/2;g.add(m);rings.push(m);}
  const clouds=[];for(let i=0;i<10;i++){const c=glowSprite(i%2?0xd8d0ff:0xfff2d0,0,7);const a=i/10*6.28;c.position.set(Math.cos(a)*9,1.5,Math.sin(a)*9);g.add(c);clouds.push(c);}
- showCombatCallout('A PALAVRA SE CUMPRE');slowMo(700,.4);Object.assign(ultCam,{want:.8,height:6,dist:13});ultCam.look.set(tgt.x,y+8,tgt.z);worldAudio.celestial&&worldAudio.celestial();
+ showCombatCallout('A PALAVRA SE CUMPRE');slowMo(700,.4);camClaim('ultimate',{want:.8,height:6,dist:13},new THREE.Vector3(tgt.x,y+8,tgt.z));worldAudio.celestial&&worldAudio.celestial();
  fxPush(function(t,dt){const a=Math.min(1,t/.6);rings.forEach((m,i)=>{m.material.opacity=.85*a*(t>1.6?Math.max(0,1-(t-1.6)*2):1);m.rotation.z+=dt*(i%2?-1.2:.8);});clouds.forEach((c,i)=>{const ang=i/10*6.28+t*.6,r=9-t*2.5;c.position.set(Math.cos(ang)*r,1.5,Math.sin(ang)*r);c.material.opacity=.6*a*(t>1.6?Math.max(0,1-(t-1.6)*2):1);});
   if(t>.4&&Math.random()<.08)cameraShake(.06);if(t>.5&&t<1.4&&Math.random()<.06)lightning(tgt.x+(Math.random()-.5)*9,tgt.z+(Math.random()-.5)*9,0xfff0b8);if(t>=1.4&&!g.userData.go){g.userData.go=true;castDivineJudgment();}if(t>2.2){fxDispose(g);return false;}});
 }
@@ -2123,7 +2126,7 @@ const whiteLease=new CinematicLease({capture:()=>({facing:player.rotation.y,mode
  finally{clearWhiteInput();actionUntil=0;attackCooldown=0;whiteOverlay.style.opacity='0';document.body.classList.remove('whitehole-cinematic');snap.controls.forEach(({el,disabled,inert})=>{el.inert=inert;if('disabled'in el)el.disabled=disabled;});worldAudio.setCinematicGain?.(1);whiteVFX?.clear();}
 }});
 function finishWhiteHole(){const death=whitePendingDeath&&whiteHole.id===siegeEpoch&&enemyHP===0;whitePendingDeath=false;whiteHole.cancel();whiteLease.release();if(death)hurtEnemy(0,false,true,true);}
-function beginWhiteHole(){if(!whiteVFX){whiteVFX=createWhiteHoleVFX(THREE,scene,{ground:terrainHeightAt});loadUltimateWings();}whiteScene=siegeContext();whitePendingDeath=false;whiteLease.begin();try{if(!whiteHole.start(player.position,phoenixTarget(),1+statsForLevel(playerLevel()).damageBonus))finishWhiteHole();}catch(e){finishWhiteHole();throw e;}}
+function beginWhiteHole(){if(!whiteVFX){whiteVFX=createBlackHoleVFX(THREE,scene,{ground:terrainHeightAt});loadUltimateWings();}whiteScene=siegeContext();whitePendingDeath=false;whiteLease.begin();try{if(!whiteHole.start(player.position,phoenixTarget(),1+statsForLevel(playerLevel()).damageBonus))finishWhiteHole();}catch(e){finishWhiteHole();throw e;}}
 const whiteCam=new THREE.Vector3(),whiteLook=new THREE.Vector3();
 const eclipseSky=new THREE.Color(0x25223d),eclipseHorizon=new THREE.Color(0x40323e),eclipseFill=new THREE.Color(0x737aa2);
 let whiteWingsLoading=false;
@@ -2173,7 +2176,8 @@ function tickWhiteHole(dt){if(!whiteLease.locked)return;try{whiteLease.run(()=>{
  if(whiteHole.shot)whiteLook.lerp(whitePoint.set(whiteHole.shot.x,whiteHole.shot.y+.4,whiteHole.shot.z),flight);
  const blast=whiteHole.contact?step(t-whiteHole.contact.time,0,.55)*(1-land):0;
  whiteLook.y+=2.55*blast;
- const range=(5.5-3.35*close+3*wide+4*flight+5*blast)*(camera.aspect<1?1.35:1);
+ const grow=step(t,4,9.5)*(1-flight);whiteLook.y+=3.8*grow; /* Mod 389: o enquadramento sobe para conter herói + asas + buraco negro acima dele */
+ const range=(6.4-2.3*close+3*wide+2.5*grow+4*flight+5*blast)*(camera.aspect<1?1.35:1); /* Mod 389: câmera nunca colada (o braço estendido saía do quadro) */
  whiteDest.copy(whiteLook);whiteDest.x+=range*(-fz*.53+fx*.86);whiteDest.z+=range*(fx*.53+fz*.86);whiteDest.y+=.32+1.1*(1-close)+3.7*flight;
  whiteDest.y=Math.min(whiteDest.y,ceil-.55);whiteDest.y=Math.max(groundHeightAt(whiteDest.x,whiteDest.z)+.6,whiteDest.y);
  // Sweep the cinematic sightline before placing the camera on the far side of scenery.
@@ -2274,7 +2278,7 @@ function castHolyMagic(kind){
    const target=enemy.visible&&enemyAlive?enemy.position:player.position;
    meadowImpact(target.x,target.z,kind==='ultimate'?13:kind==='magic3'?9:kind==='magic2'?6:8);
  }
- if(kind==='ultimate'){beginWhiteHole();status.textContent='Julgamento Divino — Colapso da Luz Eterna';}
+ if(kind==='ultimate'){beginWhiteHole();status.textContent='Julgamento Divino — Olho do Abismo';}
  else if(EXTRA_SKILLS.includes(kind)){castExtraSkill(kind);}
  else if(kind==='magic'){siegeScene=siegeContext();siege.start(siegeTarget(),ownedItems.has('magic_plus')?16:14);siegeHUD();status.textContent='Cerco das Cinco Lâminas Celestiais — toque GOLPE para disparar cada espada.';}
  else if(kind==='magic3'){
@@ -2611,7 +2615,7 @@ const moving=Math.hypot(moveVX,moveVZ)>.12;
 // Pedras pequenas e o tronco baixo são degraus transponíveis; árvores e rochas altas continuam bloqueando.
 if(dashRemaining>0){
  const dashDt=Math.min(dt,dashRemaining),dashSpeed=newHero?protaDashStepLen(dashRemaining,dashDt)/Math.max(1e-6,dashDt):12.5;if(newHero&&!prota302.hidden&&(prota302.ghostT-=dt)<=0){prota302.ghostT=PROTA_DASH.ghostEvery;heroShadows?.emit();}/* MOD 315: saída explosiva e desaceleração; trecho integrado exato (com o FPS que for, o total é a distância do dash, sem passar do alvo) */const nextX=THREE.MathUtils.clamp(player.position.x+dashDirX*dashSpeed*dashDt,-6000,6000);const nextZ=THREE.MathUtils.clamp(player.position.z+dashDirZ*dashSpeed*dashDt,-6000,6000);
- if(newHero){const bx=player.position.x,bz=player.position.z;moveWorldHero(player.position,nextX-player.position.x,nextZ-player.position.z,dashBlockedAt);const got=Math.hypot(player.position.x-bx,player.position.z-bz);prota302.dashSpent+=got;if(prota302.dashTrail.length<64)prota302.dashTrail.push(player.position.x,player.position.z);/* Mod 327: trajeto varrido (só pontos já validados) — o fim do dash recua por ele, nunca às cegas */if(got<Math.hypot(nextX-bx,nextZ-bz)*.35)dashRemaining=dashDt;/* parede: o dash termina ali, sem atravessar */if(!prota302.hidden&&cameraDistance>=1.05){const gy=player.position.y;_dashA.x=player.position.x;_dashA.y=gy+.28;_dashA.z=player.position.z;_dashB.x=player.position.x;_dashB.y=gy+1.3;_dashB.z=player.position.z;slashVFX.sample(prota302.dashKey,_dashA,_dashB,{style:'dash',gain:1.1,extend:0,inner:0});}/* referência 7cd9ab51: risco carmesim longo pelo trajeto do dash */}
+ if(newHero){const bx=player.position.x,bz=player.position.z;moveWorldHero(player.position,nextX-player.position.x,nextZ-player.position.z,dashBlockedAt);const got=Math.hypot(player.position.x-bx,player.position.z-bz);prota302.dashSpent+=got;if(prota302.dashTrail.length<64)prota302.dashTrail.push(player.position.x,player.position.z);/* Mod 327: trajeto varrido (só pontos já validados) — o fim do dash recua por ele, nunca às cegas */if(got<Math.hypot(nextX-bx,nextZ-bz)*.35)dashRemaining=dashDt;/* parede: o dash termina ali, sem atravessar */if(!prota302.hidden&&cameraDistance>=1.05){const gy=player.position.y;_dashA.x=player.position.x;_dashA.y=gy+.28;_dashA.z=player.position.z;_dashB.x=player.position.x;_dashB.y=gy+1.3;_dashB.z=player.position.z;slashVFX.sample(prota302.dashKey,_dashA,_dashB,{style:'dash',gain:.6,extend:0,inner:0});}/* referência 7cd9ab51: risco carmesim longo pelo trajeto do dash */}
  else{
  // MOD 292: o ponto do meio também é testado (o dash anda até 0,5 m por quadro e não pode atravessar guarda-corpo fino)
  if(!playerBlockedAt(nextX,player.position.z)&&!playerBlockedAt((player.position.x+nextX)/2,player.position.z))player.position.x=nextX;
@@ -4513,7 +4517,7 @@ function admBossPowerTry(s,a,t){
  if(a.kind==='zarkhael'){if(Math.random()<.65){zkStartSpiral(s,a,t);return true;}return /ativada/.test(admCastNearbyBossUltimate());}
  if(a.kind==='veraxion'){const r=Math.random();if(r<.4){vxStartThrow(s,a,t);return true;}if(r<.8){vxStartUpslash(s,a,t);return true;}return /ativada/.test(admCastNearbyBossUltimate());}
  if(a.kind==='vorgazhek')return /ativada/.test(admCastNearbyBossUltimate());
- const order=['sois','ruptura','foices','lanca','voo-dive','telecinese','abismo'].sort(()=>Math.random()-.5);
+ const order=['sois','ruptura','foices','lanca','voo-dive','telecinese','abismo','vortice','selos','portais'].sort(()=>Math.random()-.5);
  for(const n of order)if(gkForceTech(s,a,t,n))return true;return false;
 }
 function admBossPowersTick(dt){
@@ -4577,14 +4581,14 @@ function updateAct2Weather(dt,now){
   if(r.flash>0){hemiLight.intensity+=r.flash*2.4;}}
  worldAudio.setRain&&worldAudio.setRain(r.level);
 }
-// ---------- Rigs extras (Bispos 2–4, Enemy3, Enemy4) usando o mesmo sistema de combate ----------
+// ---------- Rigs extras (Bispos 2–4, Enemy3, Demônio 4) usando o mesmo sistema de combate ----------
 // Papéis conferidos por prévia visual e pelo movimento do quadril (ver ARQUITETURA.md).
 const RIG_DEFS={
  bishop2:{file:'./Bispo2-lod.glb?v=mod196',height:1.45,roles:{idle:'Swim Idle',walk:'Walk',attack:'Sword Heavy Combo',cast:'Culturalibre Wizard With Sceptre 2',hit:'Hit Shoulder Right',death:'Hit Knockback'},inPlace:['attack','death']},
  bishop3:{file:'./Bispo3-lod.glb?v=mod196',height:1.5,roles:{idle:'Swim Idle',walk:'Walk Backward',attack:'Sword Light Combo',cast:'Sword Regular Combo',hit:'Lift Air Hit Left',death:'Lift Air Fall Root Motion'},inPlace:['attack','cast','death','walk'],timeScales:{walk:-1}},
  bishop4:{file:'./Bispo4-lod.glb?v=mod196',height:1.5,roles:{idle:'Idle Torch',walk:'Walk',attack:'Sword Aerial Combo',cast:'Sword Light Combo',hit:'Hit Chest',death:'Lift Air Fall Root Motion'},inPlace:['attack','cast','death']},
  demonio3:{file:'./Demonio3.glb?v=d3-garras',height:1.1,roles:{idle:'D3_guarda',walk:'Walking',run:'Running',attack:'Right_Hand_Sword_Slash',cast:'Skill_01',dash:'Running',death:'Dead',jump:'Jump_Over_Obstacle_2_inplace',gancho:'Left_Hook_from_Guard',corte:'Right_Hand_Sword_Slash',rasgo:'Skill_01',duplo:'Double_Combo_Attack',triplo:'Triple_Combo_Attack',ascendente:'Charged_Upward_Slash',queda:'Attack',furia:'Weapon_Combo_2'},inPlace:['attack','cast','dash','death','jump','gancho','corte','rasgo','duplo','triplo','ascendente','queda','furia'],timeScales:{dash:1.7},synth:(T,clips)=>{/* Demonio3: sem respiração — a guarda parada é o 1º quadro do gancho (postura de garras erguidas) */const g=clips.find(c=>c.name==='Left_Hook_from_Guard');return g?[T.AnimationUtils.subclip(g,'D3_guarda',0,2,24)]:[];}},
- enemy4:{file:'./Enemy4.glb?v=mod196',height:1.12,roles:{idle:'_01a15ace_9e83_7761_a901_661f649d465a',walk:'Walking',run:'Running',attack:'Triple_Combo_Attack',cast:'Skill_03',dash:'_01a15ad2_c637_77d6_b5f4_1b96b9e71d4b',death:'Dead'},inPlace:['attack','dash','death']}
+ enemy4:{file:'./Demonio4.glb?v=mod389',height:1.12,roles:D4_ROLES,...(()=>{const r=createDemonio4Rig();return{prepare:r.prepare,synth:r.synth};})()} // Mod 389: Demônio 4 — rig completado no carregamento (cauda, mandíbula, boca abdominal, olhos) e clipes de gameplay sintetizados
 };
 const rigs={},rigLoads={};let enemy1Rig=null,activeRig='enemy1';
 /** MOD 210 — pista discreta de quem é a pessoa misteriosa (documento mestre): mechas vermelhas escapam do capuz.
@@ -4884,7 +4888,7 @@ const squadAlive=()=>{const s=squadSq();return s?s.actors.filter(a=>a.alive):[];
 /** Enemy2: 150→240 no Ato II (grupos de 3+ ×0,85); mini-chefe 480→650. Mais esperto, não esponja de dano. */
 /** Enemy3 (Ato III): 170→~250 (grupos de 3+ ×0,9); mini-chefe 520→~700. */
 function e3SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='demonio3'&&(profile==='demon3'||profile==='miniboss3');}
-/** Mod 246: Enemy4 (demon4) e mini-chefe Enemy4 (miniboss4) no MESMO Enemy4.glb; o líder (leader4) segue no pacote antigo. */
+/** Mod 389: Demônio 4 (demon4) e mini-chefe (miniboss4) no MESMO Demonio4.glb; o líder (leader4) segue no pacote antigo. */
 function e4SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='enemy4'&&(profile==='demon4'||profile==='miniboss4');}
 /** Mod 317: os bandidos da estrada lutam como esquadra simultânea (espécie 'bandit', só espada). */
 function banditSquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='bandit'&&profile==='bandit1';}
@@ -4990,7 +4994,8 @@ function squadDamageTarget(id,dmg,info){
   // hitstop/shake do Enemy2 só com acerto CONFIRMADO e com trava contra duplo disparo
   if(/^(vortex|collapse|collapseWave|trinity)$/.test(info.kind)){const now=performance.now();if(now>squadSakugaCd){squadSakugaCd=now+160;hitStop(info.kind==='trinity'?40:55);cameraShake(info.kind==='trinity'?.08:.17);}}
   if(info.slow)foeSlowUntil=Math.max(foeSlowUntil,performance.now()+Math.min(1.2,info.slow)*1000);
-  if(/^(sanctum|constellation|drill|bite|cageChain)$/.test(info.kind)){const now=performance.now();if(now>squadSakugaCd){squadSakugaCd=now+170;const big=info.kind==='bite';hitStop(big?65:info.kind==='drill'?22:38);if(!userSettings.reduceShake)cameraShake(big?.22:.07);}}
+  if(/^(gkVortex|gkSeal|gkSealSat|gkPortalShot|gkPortalBoom)$/.test(info.kind)){const now=performance.now();if(now>squadSakugaCd){squadSakugaCd=now+170;hitStop(info.kind==='gkSeal'?70:info.kind==='gkPortalBoom'?55:info.kind==='gkVortex'?18:30);if(!userSettings.reduceShake)cameraShake(info.kind==='gkSeal'?.2:.08);}} /* Mod 389: arcana da Ganância */
+  if(/^(d4tail|d4sweep|d4belly|d4bellyBlast|d4bite|d4rings)$/.test(info.kind)){const now=performance.now();if(now>squadSakugaCd){squadSakugaCd=now+170;const big=info.kind==='d4bite'||info.kind==='d4rings';hitStop(big?65:info.kind==='d4belly'?45:30);if(!userSettings.reduceShake)cameraShake(big?.22:.07);}}
   if(/^(singularity|singularityDome|nadir|nadirHeavy|barrage|rift)$/.test(info.kind)){const now=performance.now();if(now>squadSakugaCd){squadSakugaCd=now+170;const big=/^(singularity|nadirHeavy|rift)$/.test(info.kind);hitStop(big?60:info.kind==='barrage'?28:40);if(!userSettings.reduceShake)cameraShake(big?.2:.08);}}
   if(info.guardBreak&&defending){setDefending(false);showCombatCallout('GUARDA QUEBRADA');}
   if(info.knock&&playerHP>0){const dx=player.position.x-info.x,dz=player.position.z-info.z,l=Math.hypot(dx,dz)||1;squadKnock={x:dx/l*info.knock*3,z:dz/l*info.knock*3,t:.25};}
@@ -4999,7 +5004,7 @@ function squadDamageTarget(id,dmg,info){
  const al=squadAllies.find(x=>x.id===id);if(al)return allyHurt(al,amount,info);
  return 'immune';
 }
-const SQUAD_NAMES={throne:'RUPTURA DO TRONO ABISSAL',thorns:'FLORESTA DE ESPINHOS ABISSAIS',bombard:'BOMBARDEIO ABISSAL PERSEGUIDOR',orbital:'EXTINÇÃO ORBITAL',sanctum:'ERUPÇÃO DO SANTUÁRIO CARMIM',constellation:'CONSTELAÇÃO DA RUÍNA',drill:'PERFURADOR DO ABISMO',cage:'JAULA DAS CORRENTES',nadir:'TEMPESTADE DE NADIR',barrage:'BARRAGEM ABISSAL',singularity:'SINGULARIDADE ABISSAL',claws:'GARRAS DO ABISMO',spiral:'ESPIRAL DEVORADORA',judgment:'JUÍZO VIOLETA',vortex:'JULGAMENTO DO VÓRTICE ABISSAL',trinity:'TRINDADE DO CAOS',collapse:'COLAPSO DO ABISMO'};
+const SQUAD_NAMES={throne:'RUPTURA DO TRONO ABISSAL',thorns:'FLORESTA DE ESPINHOS ABISSAIS',bombard:'BOMBARDEIO ABISSAL PERSEGUIDOR',orbital:'EXTINÇÃO ORBITAL',d4tail:'AÇOITE DA CAUDA',d4sweep:'LEQUE DA CAUDA',d4belly:'FAUCE DO VENTRE',d4bite:'MORDIDA COLOSSAL',d4rings:'COROA DE ANÉIS DOURADOS',nadir:'TEMPESTADE DE NADIR',barrage:'BARRAGEM ABISSAL',singularity:'SINGULARIDADE ABISSAL',claws:'GARRAS DO ABISMO',spiral:'ESPIRAL DEVORADORA',judgment:'JUÍZO VIOLETA',vortex:'JULGAMENTO DO VÓRTICE ABISSAL',trinity:'TRINDADE DO CAOS',collapse:'COLAPSO DO ABISMO'};
 function squadNear(x,z,r){return Math.hypot(x-player.position.x,z-player.position.z)<r;}
 /** Áudio do Enemy3: volume pela distância até o herói e teto de simultaneidade por tipo (sem arquivos externos). */
 const squadSfxAt={};function squadGain(x,z){return Math.max(.15,1-Math.hypot(x-player.position.x,z-player.position.z)/34);}
@@ -5056,7 +5061,7 @@ function squadEvent(type,d){
    }
    break;
   case 'meleeHit':if(d.result==='hit'){if(!(a?.T?.boss&&combatCue('hit',a)))worldAudio.hit();if(d.target==='hero')hitStop(a?.kind==='e2boss'?45:25);}break;
-  case 'cast':if(worldAudio.abyss3&&/^(nadir|barrage|singularity|sanctum|constellation|drill|cage)$/.test(d.skill))worldAudio.abyss3(d.skill==='singularity'||d.skill==='constellation'?'gravity':d.skill==='nadir'||d.skill==='sanctum'?'storm':'tear',squadGain(a.x,a.z));else worldAudio.dark&&worldAudio.dark(d.skill);if(a.T.boss||squadAlive().length<=2||d.skill==='judgment'||d.skill==='vortex'||d.skill==='nadir'||d.skill==='cage')showCombatCallout(SQUAD_NAMES[d.skill]);break;
+  case 'cast':if(worldAudio.abyss3&&/^(nadir|barrage|singularity|d4belly|d4rings|d4bite|d4tail|d4sweep)$/.test(d.skill))worldAudio.abyss3(d.skill==='singularity'||d.skill==='d4belly'||d.skill==='d4rings'?'gravity':d.skill==='nadir'?'storm':'tear',squadGain(a.x,a.z));else worldAudio.dark&&worldAudio.dark(d.skill);if(a.T.boss||squadAlive().length<=2||d.skill==='judgment'||d.skill==='vortex'||d.skill==='nadir'||d.skill==='cage')showCombatCallout(SQUAD_NAMES[d.skill]);break;
   case 'thornWave':squadSfx('warn',0,0,150);break;
   case 'thornRise':squadSfx('stick',d.spike.x,d.spike.z,70);break;
   // MOD 252 — Ruptura do Trono: som/luz/tremor em sincronia com cada etapa; impact frame curtíssimo (reduzir flashes desliga)
@@ -5099,16 +5104,16 @@ function squadEvent(type,d){
   case 'deathPendingDefeat':showCombatCallout('A EXTINÇÃO LEVOU VOCÊ JUNTO — DERROTA');break;
   case 'orbital_impact':vzFlash('#fff6e0',userSettings.reduceFlash?.12:.4,90);hitStop(squadNear(d.spell.path?.ix??0,d.spell.path?.iz??0,d.spell.T.blastR+6)?60:20);worldAudio.abyss3&&worldAudio.abyss3('thunder',1);worldAudio.abyss3&&worldAudio.abyss3('heavy',1);worldAudio.abyss3&&worldAudio.abyss3('boom',1);if(!userSettings.reduceShake)cameraShake(.4);break;
   case 'orbitalResult':if(d.target==='hero')showCombatCallout(d.meteor||d.blast?'A EXTINÇÃO TE ALCANÇOU':'VOCÊ ESCAPOU DA EXTINÇÃO');break;
-  case 'sanctumMark':squadSfx('warn',d.mark.x,d.mark.z,90);break;
-  case 'sanctumPillar':squadSfx('thunder',d.mark.x,d.mark.z,110);break;
-  case 'orbShot':squadSfx('launch',d.orb.x,d.orb.z,120);break;
-  case 'orbBoom':squadSfx('boom',d.orb.x,d.orb.z,140);break;
-  case 'drill':if(d.mode==='under')status.textContent='O Perfurador vem por baixo: saia das marcas violetas.';break;
-  case 'drillShot':squadSfx('blade',a?a.x:0,a?a.z:0,80);break;
-  case 'drillErupt':squadSfx('stick',d.drill.x,d.drill.z,90);break;
-  case 'chainLand':squadSfx('stick',d.chain.x,d.chain.z,60);break;
-  case 'biteWarn':showCombatCallout('MANDÍBULA ABISSAL');status.textContent='A mandíbula vai fechar no círculo vermelho: saia dele.';break;
-  case 'biteSnap':squadSfx('heavy',s.bx,s.bz,0);if(squadNear(s.bx,s.bz,10)&&!userSettings.reduceShake)cameraShake(.2);break;
+  case 'd4tailLock':squadSfx('warn',d.spell.x0,d.spell.z0,120);break; // Mod 389: Demônio 4
+  case 'd4tailStrike':worldAudio.whoosh&&worldAudio.whoosh();squadSfx('blade',d.spell.x0,d.spell.z0,90);break;
+  case 'd4sweepSpin':worldAudio.whoosh&&worldAudio.whoosh();break;
+  case 'd4bellyLock':squadSfx('warn',d.spell.x0,d.spell.z0,120);break;
+  case 'd4bellyFire':squadSfx('launch',d.spell.x0,d.spell.z0,0);if(!userSettings.reduceShake&&squadNear(d.spell.x0,d.spell.z0,12))cameraShake(.06);break;
+  case 'd4bellyBlast':squadSfx('boom',d.x,d.z,0);if(!userSettings.reduceShake&&squadNear(d.x,d.z,9))cameraShake(.1);break;
+  case 'd4biteLock':showCombatCallout('MORDIDA COLOSSAL');status.textContent='As mandíbulas vão fechar no círculo vermelho: saia dele.';break;
+  case 'd4biteSnap':squadSfx('heavy',d.spell.px,d.spell.pz,0);if(squadNear(d.spell.px,d.spell.pz,10)&&!userSettings.reduceShake)cameraShake(d.miss?.22:.14);break;
+  case 'd4rings':showCombatCallout('COROA DE ANÉIS');status.textContent='Os anéis dourados se fecham: saia da coluna antes da explosão.';break;
+  case 'd4ringsBlast':squadSfx('thunder',d.spell.cx,d.spell.cz,0);worldAudio.abyss3&&worldAudio.abyss3('boom',squadGain(d.spell.cx,d.spell.cz));if(squadNear(d.spell.cx,d.spell.cz,14)){if(!userSettings.reduceShake)cameraShake(.24);if(!userSettings.reduceFlash)vzFlash('#ffe2a0',.12,110);}break;
   case 'nadirWarn':squadSfx('warn',d.bolt.x,d.bolt.z,70);break;
   case 'nadirStrike':squadSfx(d.bolt.heavy?'heavy':'thunder',d.bolt.x,d.bolt.z,90);if(d.bolt.heavy&&squadNear(d.bolt.x,d.bolt.z,10)&&!userSettings.reduceShake)cameraShake(.16);break;
   case 'nadirStorm':status.textContent='A Tempestade de Nadir cobre a arena: fuja das marcas vermelhas no chão.';break;
@@ -5144,7 +5149,11 @@ function squadEvent(type,d){
   case 'phase2':if(a&&a.kind==='vhazrael'){showCombatCallout('VHAZRAEL NÃO RECUA');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='VHAZRAEL ergue a aura carmesim: mais rápido, mais lacaios, mais pressão.';break;}if(a&&a.kind==='e4boss'){showCombatCallout('A MANDÍBULA DESPERTA');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='O mini-chefe da torre entra em fúria: a espada-mandíbula pulsa e os poderes voltam mais rápido.';break;}if(a&&a.kind==='e3boss'){showCombatCallout('FÚRIA DO DRAGÃO CARMIM');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='O Guardião da Distorção entra em fúria: a katana arde, os poderes voltam mais rápido.';break;}showCombatCallout('O GUARDIÃO DESPERTA');worldAudio.roar();cameraShake(.3);status.textContent='O Guardião do Portal desperta a fúria: mais rápido e com garras maiores.';break;
   case 'gkPhase':greedPhaseEvent(d);break;
   case 'gkCine':greedPhaseEvent({...d,cine:true});break;
-  case 'gkFly':if(d.phase==='hang'&&d.actor){Object.assign(ultCam,{want:.55,height:6.5,dist:15,until:combatClock+6});ultCam.at=null;ultCam.look.set(d.actor.x,d.actor.y-1,d.actor.z);}else if(d.phase==='drop'&&!greedCineLock)ultCam.want=0;break; /* 22/11 (Etapa 4): enquadra a Ganância pendurada lá no alto sem tirar o controle (câmera sobe e recua, volta ao soltar) */
+  case 'gkFly':break; /* Mod 389: voo/pendurar da Ganância é skill comum — a câmera de gameplay segue o protagonista (contrato de câmera) */
+  case 'gkVortex':if(d.phase==='open'){squadSfx('warn',d.spell.cx,d.spell.cz,300);worldAudio.abyss3&&worldAudio.abyss3('storm',squadGain(d.spell.cx,d.spell.cz));}else if(d.phase==='strike'){worldAudio.abyss3&&worldAudio.abyss3('thunder',squadGain(d.spell.cx,d.spell.cz));if(!userSettings.reduceShake)cameraShake(.12*squadGain(d.spell.cx,d.spell.cz));}break; /* Mod 389: Vórtice da Usura */
+  case 'gkSeals':if(d.phase==='open'){showCombatCallout('SELOS DO JUÍZO');squadSfx('warn',d.spell.ox,d.spell.oz,300);}else if(d.phase==='lock')worldAudio.abyss3&&worldAudio.abyss3('stick',squadGain(d.spell.ox,d.spell.oz));else if(d.phase==='fire'){worldAudio.abyss3&&worldAudio.abyss3('tear',squadGain(d.spell.ox,d.spell.oz));if(!userSettings.reduceShake)cameraShake(.2*squadGain(d.spell.ox,d.spell.oz));}else if(d.phase==='break')worldAudio.parry?.();break;
+  case 'gkPortals':if(d.phase==='open'){if(d.spell.rare)showCombatCallout('PORTAIS DO VAZIO');squadSfx('gravity',d.actor.x,d.actor.z,400);}else if(d.phase==='shot')squadSfx('launch',d.shot.x,d.shot.z,90);else if(d.phase==='impact')squadSfx('blade',d.boom.x,d.boom.z,110);else if(d.phase==='pillar'){squadSfx('boom',d.boom.x,d.boom.z,160);const k=squadGain(d.boom.x,d.boom.z);if(k>.3&&!userSettings.reduceShake)cameraShake(.16*k);}break;
+  case 'gkRupture':if(d.phase==='impact'){const dd=Math.hypot(d.x-player.position.x,d.z-player.position.z),k=Math.max(0,1-dd/16);if(k>0){hitStop(Math.round(40+50*k));if(!userSettings.reduceShake)cameraShake(.45*k);}worldAudio.abyss3&&worldAudio.abyss3('heavy',.4+.6*k);}else if(d.phase==='launch')worldAudio.whoosh();break; /* Mod 389: peso do impacto do mergulho (hit-stop + tremor pela distância) */
   case 'gkSuns':if(d.phase==='boom'&&d.sun){const dd=Math.hypot(d.sun.x-player.position.x,d.sun.z-player.position.z),k=Math.max(0,1-dd/20);if(k>0&&!userSettings.reduceShake)cameraShake(.38*k);}break; /* 22/11: tremor relativo à distância (o clarão é do próprio VFX, sem inverter a tela) */
   case 'gkSpear':if(d.phase==='end'&&d.end==='hit')cameraShake(.15);break;
   case 'death':{const P=pack;if(!P)break;if(!P.lab&&!P.dim)registerEnemyDefeat(P.profile);P.index++;if(P.onEach)P.onEach(P.index);worldAudio.hit();cameraShake(.2);if(a===squadFocus){squadFocus=null;squadManual=false;}break;}
@@ -7744,7 +7753,7 @@ function castDivineJudgment(){
  const light=ultLight;light.position.set(tgt.x,tgt.y+4,tgt.z);light.intensity=0;
  const bolts=[];for(let i=0;i<6;i++){const pts=[];let x=0,z=0;for(let k=0;k<9;k++){pts.push(new THREE.Vector3(x,k*2.6,z));x+=(Math.random()-.5)*1.4;z+=(Math.random()-.5)*1.4;}const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xfff6c8,transparent:true,opacity:0,toneMapped:false}));const a=i/6*Math.PI*2;ln.position.set(Math.cos(a)*3,0,Math.sin(a)*3);g.add(ln);bolts.push(ln);}
  const wave=new THREE.Mesh(new THREE.RingGeometry(.5,1,48),goldMat.clone());wave.rotation.x=-Math.PI/2;wave.position.y=.12;g.add(wave);
- ultimateFx={g,ring,ring2,pillar,sword,light,bolts,wave,t:0,hit:false,target:tgt};if(!bossUlt.kind){Object.assign(ultCam,{want:.75,height:5.5,dist:12});ultCam.look.set(tgt.x,tgt.y+3,tgt.z);}
+ ultimateFx={g,ring,ring2,pillar,sword,light,bolts,wave,t:0,hit:false,target:tgt};if(!bossUlt.kind){camClaim('ultimate',{want:.75,height:5.5,dist:12});ultCam.look.set(tgt.x,tgt.y+3,tgt.z);}
  status.textContent='“O Senhor é a minha luz e a minha salvação; de quem terei medo?”';showCombatCallout('JULGAMENTO DIVINO');
 }
 function updateUltimateFx(dt){
@@ -7887,6 +7896,10 @@ function updateBlackHole(dt,now){
  * instante do impacto também salva. Câmera dramática sem tirar o controle (mesmo ângulo de giro) e volta suave. */
 let slowMoUntil=0,slowMoK=1;function slowMo(ms,k){slowMoUntil=performance.now()+ms;slowMoK=k;}
 const ultCam={w:0,want:0,height:5,dist:13,look:new THREE.Vector3()};
+/** Mod 389 — CONTRATO DE CÂMERA: só ultimates declaradas ('ultimate') e cenas de fase/história ('phase') podem mover a câmera
+ *  de gameplay. Skills comuns ('skill') nunca a tomam — o protagonista segue visível e controlável. Toda tomada passa aqui. */
+const CAM_ALLOWED=Object.freeze(['ultimate','phase']);
+function camClaim(kind,cfg,look){if(!CAM_ALLOWED.includes(kind))return false;Object.assign(ultCam,cfg);if(look)ultCam.look.copy(look);return true;}
 function applyUltCam(dt,target){
  /* MOD 377: Rito do Olho (transição II → III da Ganância) — câmera autoral por batida tem prioridade enquanto o rito corre */
  const rc=squadRT&&squadRT.greedRT&&squadRT.greedRT.rite&&squadRT.greedRT.rite.cam;if(rc){camera.position.copy(rc.from);camera.lookAt(rc.to);riteCamFov=rc.fov;if(Math.abs(camera.fov-rc.fov)>.05){camera.fov=rc.fov;camera.updateProjectionMatrix();}return;}riteCamFov=0;
@@ -7943,7 +7956,7 @@ function startSupernova(){
  bossUlt.fx={g,core,glow,rings,runes,shell,pillar,safe:{x:sx,z:sz},sDisk,sBeam,pts,pos,seeds,boom:false,R:17};bossUlt.kind='nova';bossUlt.t=0;
  showCombatCallout('SUPERNOVA');status.textContent='A Ganância concentra todo o ouro do mundo — entre no círculo de luz ou use o DASH no impacto!';
  worldAudio.novaCharge&&worldAudio.novaCharge();slowMo(800,.3);vibrate(140);ultDim(.55,.8);
- Object.assign(ultCam,{want:1,height:4.2,dist:17});ultCam.look.set(e.x,ey+4,e.z);playPose(enemyPoseRoot(),'channel',3.2,foeYaw,.9);
+ camClaim('ultimate',{want:1,height:4.2,dist:17},new THREE.Vector3(e.x,ey+4,e.z));playPose(enemyPoseRoot(),'channel',3.2,foeYaw,.9);
 }
 function tickSupernova(dt,now){
  const f=bossUlt.fx,t=bossUlt.t,P=player.position,ch=Math.min(1,t/2.8);
@@ -8194,7 +8207,7 @@ function startEclipseSword(m){
  loadEclipseSwordModel();if(!eclipseVfx){eclipseVfx=createEclipseVFX(THREE,scene);if(eclipseSwordModel)eclipseVfx.setSwordModel(eclipseSwordModel,1.15,{own:true,grip:0,tip:COSMIC_SWORD.blade+COSMIC_SWORD.guardY+.05});}
  eclipseSword=createEclipseSword({dmg:m.dmg,ground:(x,z)=>fxGy(x,z),blocked:(x,z)=>blockedAt(x,z)}).start();
  showCombatCallout(m.name);status.textContent='VORGAZHEK ergue a espada sob o eclipse — saia da linha do corte!';
- if(!fpWasActive){Object.assign(ultCam,{want:.55,height:1.5,dist:9.5});ultCam.look.set(enemy.position.x,enemy.position.y+3.4,enemy.position.z);} /* introdução curta, sem tirar o controle */
+ if(!fpWasActive){camClaim('ultimate',{want:.55,height:1.5,dist:9.5},new THREE.Vector3(enemy.position.x,enemy.position.y+3.4,enemy.position.z));} /* introdução curta, sem tirar o controle */
  worldAudio.abyss3&&worldAudio.abyss3('thunder',.7);worldAudio.abyss3&&worldAudio.abyss3('gravity',.9);
 }
 function stopEclipseSword(){eclipseSword=null;if(eclipseVfx)eclipseVfx.clear(eclipseOldMoon());}
@@ -8264,7 +8277,7 @@ function tickCosmicUlt(dt,now){
    else if(ev.n===3){status.textContent='A espada cósmica atravessa o selo — SAIA DO CÍRCULO!';worldAudio.abyss3&&worldAudio.abyss3('tear',1);}
    else if(ev.n===4){worldAudio.abyss3&&worldAudio.abyss3('heavy',1);}}
   else if(ev.type==='circle'){worldAudio.abyss3&&worldAudio.abyss3('thunder',.35);}
-  else if(ev.type==='release'){showCombatCallout('FUJA DO IMPACTO');Object.assign(ultCam,{want:.38,height:6,dist:13});ultCam.look.set(u.st.P.x,u.st.P.y+7,u.st.P.z);} /* câmera de jogo (controles coerentes) inclinada para o anel de perigo e a espada */
+  else if(ev.type==='release'){showCombatCallout('FUJA DO IMPACTO');camClaim('ultimate',{want:.38,height:6,dist:13},new THREE.Vector3(u.st.P.x,u.st.P.y+7,u.st.P.z));} /* câmera de jogo (controles coerentes) inclinada para o anel de perigo e a espada */
   else if(ev.type==='impact'){ /* CONTATO: congelamento, tranco, som seco grave e vibração curta — a explosão ainda não existe */
    hitStop(110);slowMo(300,.6);vibrate(90);ultCam.want=0; /* o plano da fase 4 vem de u.camera(): de fora da explosão */worldAudio.abyss3&&worldAudio.abyss3('heavy',1);worldAudio.abyss3&&worldAudio.abyss3('stick',.9);
    if(!cosmicLightBase)cosmicLightBase={i:dimLight.intensity,c:dimLight.color.getHex()};dimLight.position.set(ev.x,ev.y+6,ev.z);dimLight.color.setHex(0xffe0a0);
@@ -8611,7 +8624,7 @@ function updateVeraxionSwords(dt){
   else if(ev.type==='explode'){worldAudio.abyss3&&worldAudio.abyss3('boom',ev.first?1:.7);worldAudio.abyss3&&worldAudio.abyss3('heavy',ev.first?.9:.5);if(ev.first&&Math.hypot(ev.x-player.position.x,ev.z-player.position.z)<22){hitStop(70);vxFovAdd=-4;vibrate(120);}}
  }
  /* plano 3/4 leve que mostra o bispo e as quatro espadas (mesmo yaw: os controles não mudam) */
- if(!fpWasActive){const e=enemy.position;if(!s.st.aborted&&s.st.released<0&&s.st.t>.45){Object.assign(ultCam,{want:.3,height:4.2,dist:12});ultCam.look.set(e.x,e.y+s.st.L*.65,e.z);s._cam=true;}else if(s._cam){ultCam.want=0;s._cam=false;}}
+ if(!fpWasActive){const e=enemy.position;if(!s.st.aborted&&s.st.released<0&&s.st.t>.45){camClaim('ultimate',{want:.3,height:4.2,dist:12});ultCam.look.set(e.x,e.y+s.st.L*.65,e.z);s._cam=true;}else if(s._cam){ultCam.want=0;s._cam=false;}}
  if(vxVfx){const e=enemy.position;vxVfx.update(s,{camera,boss:{x:e.x,y:fxGy(e.x,e.z),z:e.z,yaw:enemy.rotation.y,h:s.st.boss.h},low:graphics3DIsLow()},dt);}
  if(!userSettings.reduceShake&&s.st.trauma>.001){const k=shakeAt(s.st.trauma,s.st.t,s.st.kickT,{amp:fpWasActive?.08:.22,kick:.3});_csA.set(0,0,1).applyQuaternion(camera.quaternion);vxShake=new THREE.Vector3(k.x,k.y,k.z).addScaledVector(_csA,k.back*.5);camera.position.add(vxShake);}
  if(s.done){if(s._cam)ultCam.want=0;vxSwords=null;if(vxVfx){vxVfx.clear();vxVfx.detachBoss();}kitState.t=Math.max(kitState.t,1.6);if(VX4_TEST)delete kitState.cds.s1;}
@@ -8661,7 +8674,7 @@ function updateVeraxionCyclone(dt){
   else if(ev.type==='burn'&&ev.res==='start')status.textContent='O fogo azul te queima ('+ev.stacks+'×) — saia das chamas!';
  }
  /* câmera: plano aberto e leve para ler o círculo e os tornados (mesmo yaw; joystick e câmera livres) */
- if(!fpWasActive){const p0=s.st.p0;if(!s.st.aborted&&s.st.t>.4&&s.st.t<s.T.blastAt+1.2){const drawing=s.st.t<s.T.spawnAt,mk=Math.min(1,s.st.mega.scale/s.T.megaScale)*s.st.mega.alpha;Object.assign(ultCam,drawing?{want:.4,height:12,dist:11}:{want:.5,height:6+4*mk,dist:15+6*mk});ultCam.look.set(p0.x,p0.y+(drawing?0:2.5+6*mk),p0.z);s._cam=true;} /* plano aberto: círculo visto de cima, depois tornados e mega vórtice inteiros */else if(s._cam){ultCam.want=0;s._cam=false;}}
+ if(!fpWasActive){const p0=s.st.p0;if(!s.st.aborted&&s.st.t>.4&&s.st.t<s.T.blastAt+1.2){const drawing=s.st.t<s.T.spawnAt,mk=Math.min(1,s.st.mega.scale/s.T.megaScale)*s.st.mega.alpha;camClaim('ultimate',drawing?{want:.4,height:12,dist:11}:{want:.5,height:6+4*mk,dist:15+6*mk});ultCam.look.set(p0.x,p0.y+(drawing?0:2.5+6*mk),p0.z);s._cam=true;} /* plano aberto: círculo visto de cima, depois tornados e mega vórtice inteiros */else if(s._cam){ultCam.want=0;s._cam=false;}}
  /* Mod 287: fogo azul realmente aderido ao protagonista, em braços, pernas e tronco,
     apenas enquanto o status BURN existe (3,7 s renováveis); movimento, dash e
     animações do GLB não interrompem o efeito. Sem cones/coplas genéricos. */
@@ -8777,7 +8790,7 @@ function startKitUlt(kind){
  const at=(time,fn)=>seq.push([time,fn]),seq=[];let dur=5;
  bossUlt.kind='kit';bossUlt.t=0;bossUlt.fx=null;bossUlt.seq=seq;
  showCombatCallout(m.name);playEnemyAnimation('cast',.1,true);if(kit.book)showGrimoire(c1,dur,false);worldAudio.voidCharge&&worldAudio.voidCharge();slowMo(500,.35);vibrate(120);
- Object.assign(ultCam,{want:.85,height:5.5,dist:14});ultCam.look.set(e.x,e.y+2.5,e.z);ultDim(.4,.6);
+ camClaim('ultimate',{want:.85,height:5.5,dist:14},new THREE.Vector3(e.x,e.y+2.5,e.z));ultDim(.4,.6);
  const P=()=>player.position,D=m.dmg;
  if(kind==='ritual'){status.textContent='O culto fecha o círculo do sacrifício — saia do centro!';const p=P().clone();for(let i=0;i<6;i++){const a=i/6*6.28;fxErupt(p.x+Math.cos(a)*3.6,p.z+Math.sin(a)*3.6,1+i*.12,1.4,Math.round(D*.5),c1,c2);}at(.6,()=>fxErupt(p.x,p.z,2,2.8,D,c1,0xffffff,8));dur=3.6;}
  else if(kind==='inferno'){status.textContent='Dois furacões de fogo caçam você — corra e use o DASH!';fxRing(e.x,e.z,6,.4,Math.round(D*.5),c1);at(.8,()=>fxVortex(4.5,3.4,Math.round(D*.35),c1,0xffd060));at(1.6,()=>fxVortex(3.6,3,Math.round(D*.35),0xffd060,c1));dur=5.6;}
@@ -9034,7 +9047,7 @@ function updateRites(dt){
 function updateCombat314(dt){
  combatClock+=dt;heroShield.update(combatClock);
  shieldVFX.sync('hero',heroShield,player.position,playerReferenceHeight||1.85,combatClock,'celeste',dt);
- slashVFX.update(dt,camera,graphics3DIsLow()?'low':graphics3DMode==='max'?'high':'medium');updateCombatHud();
+ slashVFX.update(dt,camera,graphics3DIsLow()?'low':graphics3DMode==='max'?'high':'medium');heroDashFx.sample('hero',player.position.x,player.position.y+.95,player.position.z,DASH_COLORS.hero,dashRemaining>0&&!prota302.hidden);heroDashFx.update(dt,camera,graphics3DIsLow()?0:1,terrainHeightAt);updateCombatHud();
 }
 const dashButton=document.getElementById('dash'),shieldButton=document.getElementById('shield'),combatHudLast={d:-1,s:''};
 function updateCombatHud(){
@@ -9085,7 +9098,7 @@ function installCombatLab(){
  const help=document.createElement('p');help.textContent='5 golpes por espada · correr + GOLPE · DASH + GOLPE · PULO + GOLPE · descida + GOLPE. Chefes: área no chão anuncia o ataque; recupere HP entre testes.';help.style.margin='6px 0 0';panel.appendChild(help);document.body.appendChild(panel);
 }
 /* Ganchos de verificação automática: só existem com ?debug3d=1 (nada aparece para o jogador). */
-if(new URLSearchParams(location.search).has('debug3d'))window.SevenSinsDebug3D={audioRef(){return worldAudio;} /* Mod 378: QA do roteamento sonoro (só com ?debug3d=1) */,progHook(){/* MOD 326 (debug): registra o primeiro uso de cada programa (onde a compilação de shader trava o quadro) */const log=window.__progLog=window.__progLog||[];if(!THREE.Object3D.prototype.__pk){THREE.Object3D.prototype.__pk=1;THREE.Object3D.prototype.onBeforeRender=function(r,sc,c,g,m){let o=this,n=o.name;while(!n&&o.parent){o=o.parent;n=o.name;}window.__lastObj=[n,m&&m.type,m&&m.side,m&&m.name,this.isInstancedMesh?'inst':''];};}const gl=renderer.getContext();if(!gl.__wrapped){gl.__wrapped=1;for(const fn of ['uniformMatrix4fv','uniform3f','bufferData','drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced','useProgram','texImage2D','texSubImage2D']){const f0=gl[fn].bind(gl);gl[fn]=function(...a){const t=performance.now();const r=f0(...a);const d=performance.now()-t;if(d>150)log.push({gl:fn,ms:+d.toFixed(0),x:+player.position.x.toFixed(0),obj:window.__lastObj});return r;};}}for(const pr of renderer.info.programs||[]){if(pr.__hooked)continue;pr.__hooked=true;const f=pr.getUniforms;let first=true;pr.getUniforms=function(){if(first){first=false;const t=performance.now();const r=f.call(this);log.push({name:pr.name,key:String(pr.cacheKey),ms:+(performance.now()-t).toFixed(0),x:+player.position.x.toFixed(0),obj:window.__lastObj});return r;}return f.call(this);};}return log.length;},warmProbe(name){const o=scene.getObjectByName(name);if(!o)return 'none';const chain=[];let q=o;while(q){chain.push([q.name||q.type,q.visible,q.layers.mask]);q=q.parent;}let hit=0;const ob=o.onBeforeRender;o.onBeforeRender=function(){hit++;};const saved=[];journeyWorld.root.traverse(x=>{saved.push([x,x.visible,x.frustumCulled]);x.visible=true;x.frustumCulled=false;});const rt=new THREE.WebGLRenderTarget(4,4);renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);for(const [x,v,f] of saved){x.visible=v;x.frustumCulled=f;}o.onBeforeRender=ob;return {chain,hit,inRoot:saved.some(r=>r[0]===o),cam:camera.layers.mask,far:camera.far};},hideTransparent(){let n=0;scene.traverse(o=>{const ms=Array.isArray(o.material)?o.material:o.material?[o.material]:[];for(const m of ms)if(m.transparent&&m.visible){m.visible=false;n++;}});return n;},progKeys(){return (renderer.info.programs||[]).map(p=>String(p.cacheKey));},lavaState(){const iv=voidMode&&inVolcano&&volcanoArena&&volcanoArena.refs&&volcanoArena.refs.lavaHeat;return{...lavaBurn,burning:lavaBurn.until>lavaBurn.clock,hp:playerHP,heat:iv?volcanoArena.refs.lavaHeat(player.position.x-voidSpec.x,player.position.z-voidSpec.z):journeyWorld.lavaHeat(player.position.x,player.position.z)};},lavaSpots(){return journeyWorld.lavaSpec;},meshInfo(name){const o=scene.getObjectByName(name);if(!o)return null;const g=o.geometry,d=g.attributes.aDepth;let mn=1e9,mx=-1e9;if(d)for(let i=0;i<d.count;i++){mn=Math.min(mn,d.array[i]);mx=Math.max(mx,d.array[i]);}let vis=true,q=o;while(q){if(!q.visible)vis=false;q=q.parent;}return{idx:g.index?g.index.count:0,verts:g.attributes.position.count,dmin:mn,dmax:mx,y0:g.attributes.position.array[1],vis,mat:o.material.type,ro:o.renderOrder};},progDiag(sub){return (renderer.info.programs||[]).filter(p=>String(p.cacheKey).includes(sub)).map(p=>({key:String(p.cacheKey).slice(-60),diag:p.diagnostics?JSON.stringify(p.diagnostics).slice(0,1500):null,used:p.usedTimes}));},renderStats(){/* MOD 326 (debug): custo de render para caça a travadas */const i=renderer.info;return{warmed:journeyWarmed,warmAt:window.__journeyWarmMs||0,compiled:worldCompiled,calls:i.render.calls,tris:i.render.triangles,programs:(i.programs||[]).length,geometries:i.memory.geometries,textures:i.memory.textures,heap:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null};},
+if(new URLSearchParams(location.search).has('debug3d'))window.SevenSinsDebug3D={heroUlt(){/* Mod 389 QA: dispara a ultimate do protagonista (mana/desbloqueio de teste) */ownedItems.add('ultimate');refreshSkillUnlocks();playerMana=100;holyCooldowns.ultimate=0;castHolyMagic('ultimate');return{locked:whiteLease.locked,t:whiteHole.time,phase:whiteHole.phase};},heroUltState(){const v=whiteVFX?.audit?.();return{locked:whiteLease.locked,t:+whiteHole.time.toFixed(2),phase:whiteHole.phase,portalY:v?.portal?+v.portal[1].toFixed(2):null,wingsY:v?.wingsWorld?+v.wingsWorld[1].toFixed(2):null,camY:+camera.position.y.toFixed(2),heroY:+whiteHero.pos.y.toFixed(2),scale:v?.scale};},d4(k){/* Mod 389 QA: estado do Demônio 4 invocado e técnica forçada */const sq=squadSq();const a=sq&&sq.actors.find(x=>x.alive&&(x.kind==='e4'||x.kind==='e4boss'));if(!a)return null;const t=sq.targets.find(x=>x.alive);if(k&&t){a.act=null;a.cds[k]=0;a.cds.spellGap=0;sq.startCast(a,t,k);}return{kind:a.kind,x:+a.x.toFixed(2),y:+a.y.toFixed(2),z:+a.z.toFixed(2),yaw:+a.yaw.toFixed(2),act:a.act?a.act.type+':'+(a.act.skill||a.act.anim||''):null,hp:a.hp,spells:sq.spells.map(s=>s.type+':'+s.phase),px:+player.position.x.toFixed(2),pz:+player.position.z.toFixed(2)};},audioRef(){return worldAudio;} /* Mod 378: QA do roteamento sonoro (só com ?debug3d=1) */,progHook(){/* MOD 326 (debug): registra o primeiro uso de cada programa (onde a compilação de shader trava o quadro) */const log=window.__progLog=window.__progLog||[];if(!THREE.Object3D.prototype.__pk){THREE.Object3D.prototype.__pk=1;THREE.Object3D.prototype.onBeforeRender=function(r,sc,c,g,m){let o=this,n=o.name;while(!n&&o.parent){o=o.parent;n=o.name;}window.__lastObj=[n,m&&m.type,m&&m.side,m&&m.name,this.isInstancedMesh?'inst':''];};}const gl=renderer.getContext();if(!gl.__wrapped){gl.__wrapped=1;for(const fn of ['uniformMatrix4fv','uniform3f','bufferData','drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced','useProgram','texImage2D','texSubImage2D']){const f0=gl[fn].bind(gl);gl[fn]=function(...a){const t=performance.now();const r=f0(...a);const d=performance.now()-t;if(d>150)log.push({gl:fn,ms:+d.toFixed(0),x:+player.position.x.toFixed(0),obj:window.__lastObj});return r;};}}for(const pr of renderer.info.programs||[]){if(pr.__hooked)continue;pr.__hooked=true;const f=pr.getUniforms;let first=true;pr.getUniforms=function(){if(first){first=false;const t=performance.now();const r=f.call(this);log.push({name:pr.name,key:String(pr.cacheKey),ms:+(performance.now()-t).toFixed(0),x:+player.position.x.toFixed(0),obj:window.__lastObj});return r;}return f.call(this);};}return log.length;},warmProbe(name){const o=scene.getObjectByName(name);if(!o)return 'none';const chain=[];let q=o;while(q){chain.push([q.name||q.type,q.visible,q.layers.mask]);q=q.parent;}let hit=0;const ob=o.onBeforeRender;o.onBeforeRender=function(){hit++;};const saved=[];journeyWorld.root.traverse(x=>{saved.push([x,x.visible,x.frustumCulled]);x.visible=true;x.frustumCulled=false;});const rt=new THREE.WebGLRenderTarget(4,4);renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);for(const [x,v,f] of saved){x.visible=v;x.frustumCulled=f;}o.onBeforeRender=ob;return {chain,hit,inRoot:saved.some(r=>r[0]===o),cam:camera.layers.mask,far:camera.far};},hideTransparent(){let n=0;scene.traverse(o=>{const ms=Array.isArray(o.material)?o.material:o.material?[o.material]:[];for(const m of ms)if(m.transparent&&m.visible){m.visible=false;n++;}});return n;},progKeys(){return (renderer.info.programs||[]).map(p=>String(p.cacheKey));},lavaState(){const iv=voidMode&&inVolcano&&volcanoArena&&volcanoArena.refs&&volcanoArena.refs.lavaHeat;return{...lavaBurn,burning:lavaBurn.until>lavaBurn.clock,hp:playerHP,heat:iv?volcanoArena.refs.lavaHeat(player.position.x-voidSpec.x,player.position.z-voidSpec.z):journeyWorld.lavaHeat(player.position.x,player.position.z)};},lavaSpots(){return journeyWorld.lavaSpec;},meshInfo(name){const o=scene.getObjectByName(name);if(!o)return null;const g=o.geometry,d=g.attributes.aDepth;let mn=1e9,mx=-1e9;if(d)for(let i=0;i<d.count;i++){mn=Math.min(mn,d.array[i]);mx=Math.max(mx,d.array[i]);}let vis=true,q=o;while(q){if(!q.visible)vis=false;q=q.parent;}return{idx:g.index?g.index.count:0,verts:g.attributes.position.count,dmin:mn,dmax:mx,y0:g.attributes.position.array[1],vis,mat:o.material.type,ro:o.renderOrder};},progDiag(sub){return (renderer.info.programs||[]).filter(p=>String(p.cacheKey).includes(sub)).map(p=>({key:String(p.cacheKey).slice(-60),diag:p.diagnostics?JSON.stringify(p.diagnostics).slice(0,1500):null,used:p.usedTimes}));},renderStats(){/* MOD 326 (debug): custo de render para caça a travadas */const i=renderer.info;return{warmed:journeyWarmed,warmAt:window.__journeyWarmMs||0,compiled:worldCompiled,calls:i.render.calls,tris:i.render.triangles,programs:(i.programs||[]).length,geometries:i.memory.geometries,textures:i.memory.textures,heap:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null};},
  torchAudit(){const placed=[];villageGroup.traverse(o=>{if(o.name?.startsWith('TochaMedievalTripo-'))placed.push({name:o.name,x:o.position.x,z:o.position.z});});const districtModels=[];district.root.traverse(o=>{if(o.name?.startsWith('TochaMedievalTripo-Distrito-'))districtModels.push(o.name);});
  return {expected:villageTorchSites.length,loaded:placed.length,placed,district:{expected:3,loaded:districtModels.length,names:districtModels}};},
  blueBurn(){return {cast:cySkill?.st.phase||'none',t:cySkill?.st.t||0,stacks:cySkill?.st.burn?.stacks||0,remaining:cySkill?.st.burn?.left||0,visible:!!cyBurnFx?.active,fireTiles:cySkill?.st.fires.length||0,pullRadius:cySkill?.T.megaPull.infl||0};},
@@ -9166,6 +9179,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  atomicInput(x,z){joyX=x*Math.cos(cameraYaw)-z*Math.sin(cameraYaw);joyY=x*Math.sin(cameraYaw)+z*Math.cos(cameraYaw);},
  atomicPose(x,z){const a=squadSq()?.actors.find(v=>v.alive&&v.kind==='greedB');if(!a||greedAtomic?.active||Math.hypot(x,z)>voidSpec.radius-1)return false;a.x=voidSpec.x+x;a.z=voidSpec.z+z;a.y=fxGy(a.x,a.z);return true;},
  atomicState(){return greedAtomic?{...greedAtomic.getState(),draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,camera:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov,hero:player.position.toArray(),safe:greedAtomic.arena.safe(player.position.x-voidSpec.x,player.position.z-voidSpec.z),hp:playerHP}:null;},
+ bp(){/* Mod 389 (QA): força a investida aérea do bispo da arena */const s=squadSq(),a=s&&s.actors.find(x=>x.alive&&BP_KINDS[x.kind]),t=s&&s.targets.find(x=>x.alive);if(!a||!t)return null;a.act=null;a.react=null;a.airY=0;bpAirStart(s,a,t);return{kind:a.kind,pos:[a.x,a.y,a.z]};},bpState(){const s=squadSq(),a=s&&s.actors.find(x=>x.alive&&BP_KINDS[x.kind]);return a?{kind:a.kind,act:a.act&&(a.act.type+':'+(a.act.stage||'')),pos:[+a.x.toFixed(2),+a.y.toFixed(2),+a.z.toFixed(2)],air:+(a.airY||0).toFixed(2)}:null;},
  gk(cmd){/* QA (21/11, Ganância): estado; 'kill' leva à próxima fase; nome de técnica força a técnica */const s=squadSq(),a=s&&s.actors.find(x=>x.alive&&(x.kind==='greedA'||x.kind==='greedB')),t=s&&s.targets.find(x=>x.alive);if(!a)return null;if(cmd==='kill'){s.damageActor(a,99999,{x:a.x,z:a.z,by:'hero'});return gkStateOf(a);}if(cmd==='usura'){/* QA: forca ultimate real depois da transformacao, sem tocar no script do boss */if(a.gk?.phase!==3)return false;a.hp=Math.max(1,Math.floor(a.maxHp*.44));a.act=null;a.alert=0;a.airY=0;return{phase:3,hp:a.hp};}if(cmd==='hold'){/* QA: chefe parado (retrato da silhueta) */a.alert=a.alert>1e5?0:1e9;a.act=null;return a.alert;}if(cmd==='ceilscan'){/* QA: superfícies reais alcançáveis (teto/arcada) a 7–22 m do chão */const o=[];for(let x=-48;x<=48;x+=2)for(let z=-56;z<=48;z+=2){const c=greedCeilingAt(voidSpec.x+x,voidSpec.z+z);if(c==null)continue;const h=c-fxGy(voidSpec.x+x,voidSpec.z+z);if(h>=7&&h<=22)o.push([x,z,+h.toFixed(1),+Math.hypot(x,z).toFixed(1)]);}o.sort((p,q)=>p[3]-q[3]);return{n:o.length,R:voidSpec.radius,anc:greedAbyssAnchor()&&[+(greedAbyssAnchor().x-voidSpec.x).toFixed(1),+(greedAbyssAnchor().y-voidSpec.y).toFixed(1),+(greedAbyssAnchor().z-voidSpec.z).toFixed(1)],o:o.slice(0,60)};}if(cmd==='ceil'){const c=[];for(const [dx,dz] of [[0,0],[6,0],[-6,0],[0,6],[0,-6],[12,8],[-12,-8]])c.push([dx,dz,greedCeilingAt(a.x+dx,a.z+dz),+fxGy(a.x+dx,a.z+dz).toFixed(2)]);return c;}if(cmd)return gkForceTech(s,a,t,cmd);return{...gkStateOf(a),fx:squadRT?.greedRT?.stats(),body:squadRT?.bodyInfo?.(a.id)};},
  zkBeast(){/* QA (21/11): estado público da Fera e do debuff */const s=squadSq(),L=s&&zkBeastOf(s);return{beast:L?{phase:L.b.phase,x:+L.b.x.toFixed(2),z:+L.b.z.toFixed(2),jaw:+L.b.jaw.toFixed(2),result:L.b.result}:null,debuff:s?+zkHeroDebuffLeft(s).toFixed(1):0,stats:s?.actors.find(a=>a.kind==='zarkhael')?.zkStats||null,aim:!!zkBeastAim()};},
  zkSpiral(){/* QA (teste isolado, não conta como luta orgânica): força a Espiral do Carrasco */const s=squadSq(),a=s&&s.actors.find(x=>x.alive&&x.kind==='zarkhael'),t=s&&s.targets.find(x=>x.alive);if(!a||!t||a.act)return false;zkStartSpiral(s,a,t);return true;},

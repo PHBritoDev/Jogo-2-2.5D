@@ -111,6 +111,7 @@ test('Florescer Abissal: carga → pulso no quadro do clipe → arcos radiais; 1
 test('IA orgânica: dash com início a início ≥ 0,6 s, guarda/aparo, recuo (Passo do Carrasco), chute colado, técnicas com recarga', () => {
   let minGap = 9; const goals = {}, moves = new Set(); let parry = 0, kick = 0;
   for (let seed = 1; seed <= 8; seed++) { const { sq, ev } = world(seed), a = boss(sq, 7), h = hero(); sq.setTargets([h]); if (seed > 5) a.hp = a.maxHp * .5;
+    sq.aerialOff = true; // Mod 389: mede a IA de chão; a investida aérea dos Bispos tem teste próprio (bispos-aereo-mod389)
     for (let i = 0; i < 60 * 35; i++) { const t = i / 60; const d = Math.hypot(a.x - h.x, a.z - h.z); h.attacking = (t % 2.5) < 1 && d < 3; h.dashing = (t % 5) < .15; h.iframes = h.dashing; h.vz = (t % 9) > 6 ? -4.2 : (t % 9) < 1.5 && d > 2 ? 3 : 0; h.z += h.vz / 60;
       if (h.attacking && a.act && a.act.type === 'block' && d < 3) sq.damageActor(a, 10, { x: h.x, z: h.z, kind: 'melee' }); sq.update(1 / 60); }
     minGap = Math.min(minGap, a.vxStats.minDashGap); parry += a.vxStats.parry; kick += a.vxStats.kick;

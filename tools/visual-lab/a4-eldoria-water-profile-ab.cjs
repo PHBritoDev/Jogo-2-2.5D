@@ -60,6 +60,16 @@ async function captureSide(browser, side, baseline) {
         report.errors.push(side + ' HTTP ' + r.status() + ' ' + r.url().slice(0, 220));
     });
     if (baseline) {
+      // Módulo que o mundo da base importa mas a PR removeu (ex.: efeito substituído): serve a versão da base,
+      // senão o lado baseline cai em 404 por causa da troca parcial de arquivos, não por regressão real.
+      await page.route(/\.js(?:\?.*)?$/, async route => {
+        const u = new URL(route.request().url()); if (u.origin !== new URL(baseUrl).origin) return route.continue();
+        const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
+        if (!rel || rel.includes('..') || fs.existsSync(path.join(process.cwd(), rel))) return route.continue();
+        let body = null; try { body = execFileSync('git', ['show', baseSha + ':' + rel], { maxBuffer: 64 << 20 }); } catch { /* não existe na base */ }
+        if (!body) return route.continue();
+        await route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body });
+      });
       await page.route(/\/(?:mundo-3d-prototype|aurora-luz3d|eldoria-water)\.js(?:\?.*)?$/, async route => {
         const name = path.basename(new URL(route.request().url()).pathname);
         if (name === 'mundo-3d-prototype.js') report.baselineRouteHits.world++;
