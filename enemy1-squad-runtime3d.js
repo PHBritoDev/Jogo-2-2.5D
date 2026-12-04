@@ -333,7 +333,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     /** spots: [{x,z,yaw,kind,hp}] */
     start(spots, { seed = 237 } = {}) {
       stop(); squad = new Enemy1Squad({ seed, ground: ctx.ground, blocked: ctx.blocked, los: ctx.los, damageTarget: ctx.damageTarget, event: onEvent, meleeTrace:(a,act,t,lo,hi)=>bossTraceContact(combatCache.get(a.kind)?.[act.move.id]?.combatTrace,lo,hi,a,t,p=>ctx.blocked(p.x,p.z),act.fromPose) });
-      squad.ceilingAt = ctx.ceilingAt || null; squad.hangSpot = ctx.hangSpot || null; squad.segClear = ctx.segClear || null; // MOD 377: colisão 3D real (voo/pouso/projéteis)
+      squad.ceilingAt = ctx.ceilingAt || null; squad.hangSpot = ctx.hangSpot || null; squad.wallSpot = ctx.wallSpot || null; squad.segClear = ctx.segClear || null; // MOD 377: colisão 3D real (voo/pouso/projéteis)
       squad.socketOf = (a, name) => { const b = bodies.get(a.id); if (!b) return null; const sk = b.sockets || (b.sockets = {}); let bn = sk[name]; if (bn === undefined) { bn = null; b.model.traverse(o => { if (!bn && o.isBone && o.name === name) bn = o; }); sk[name] = bn; } if (!bn) return null; bn.getWorldPosition(_sock); return { x: _sock.x, y: _sock.y, z: _sock.z }; }; squad.abyssAnchor = ctx.abyssAnchor ? ctx.abyssAnchor() : null; // 21/11: teto real (voo/pouso invertido) e boca do abismo (fase III)
       squad.spawn(spots); for (const a of squad.actors) { const b = makeBody(a); if (b) bodies.set(a.id, b); }
       return squad;
