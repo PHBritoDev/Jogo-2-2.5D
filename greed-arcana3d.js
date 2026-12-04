@@ -18,7 +18,9 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const GA = Object.freeze({
   vortex: { cast: 1.05, form: 1.55, drop: .28, active: 2.4, fade: .8, H: 8.5, R: 2.5, tick: .45, dmg: 7, pullR: 7, pull: .95, chase: 0, cd: 17,
     p3: { form: 1.25, active: 3.3, R: 2.9, dmg: 8, chase: 1.7, pull: 1.15, cd: 13 } },
-  seals: { cast: 2.15, lock: 1.55, fire: .55, fade: .7, len: 24, w: .85, dmg: 30, satW: .38, satDmg: 12, fan: .26, fwd: 1.9, up: 2.4, cd: 21, knock: 1.5 },
+  seals: { cast: 2.15, lock: 1.55, fire: 2.3, fade: 1.1, len: 24, w: .85, dmg: 30, satW: .38, satDmg: 12, fan: .26, fwd: 1.9, up: 2.4, cd: 21, knock: 1.5,
+    /* MOD 391: feixe SUSTENTADO (pulsos), explosão no ponto de impacto e detonação em cadeia ao longo da faixa no fim */
+    tick: .38, tickDmg: 6, blastR: 2.9, blastDmg: 16, det: .42, chain: 5, chainR: 1.5, chainDmg: 9 },
   portals: { open: .45, stagger: .13, gap: .2, salvo: [3, 3, 4], speed: 23, life: 2.2, shotR: .32, dmg: 7, r1: 1.15, collapse: 2, r2: 2.05, dmg2: 14, H2: 10,
     count: { 1: [1, 3], 2: [3, 4, 5], 3: [4, 5] }, rare: 10, rareHp: .55, rareP: .14, maxShots: 24, maxCollapse: 10, minSep: 2.4, cd: [19, 17, 14] }
 });
@@ -65,12 +67,22 @@ registerSkill('gkSeals', {
     if (s.phase === 'lock') { s.k = 1; if (s.t >= T.cast - T.lock) { s.phase = 'fire'; s.t = 0; s.sat = [-1, 1].map(sg => { const c = Math.cos(T.fan * sg), n = Math.sin(T.fan * sg), dx = s.dx * c + s.dz * n, dz = -s.dx * n + s.dz * c; return { dx, dz, len: rayLen(sq, s, dx, dz), hit: new Set() }; });
         sq.event('gkSeals', { spell: s, phase: 'fire' }); beam(sq, s, s.dx, s.dz, s.len, T.w, T.dmg, s.hit, 'gkSeal', T.knock); } return; }
     if (s.phase === 'fire') { if (s.t >= .22 && !s.satFired) { s.satFired = true; for (const q of s.sat) beam(sq, s, q.dx, q.dz, q.len, T.satW, T.satDmg, q.hit, 'gkSealSat', .6); sq.event('gkSeals', { spell: s, phase: 'sat' }); }
+      if (s.ex === undefined) { s.ex = s.ox + s.dx * s.len; s.ez = s.oz + s.dz * s.len; s.ey = sq.ground(s.ex, s.ez); s.tickN = 0; s.tickHit = new Set();
+        area(sq, s, s.ex, s.ez, T.blastR, T.blastDmg, new Set(s.hit), 'gkSealBlast', 1.2); sq.event('gkSeals', { spell: s, phase: 'impact', x: s.ex, y: s.ey, z: s.ez }); } // explosão no ponto onde o feixe toca
+      const n = Math.floor(s.t / T.tick); if (n > s.tickN && s.t < T.fire - T.det) { s.tickN = n; s.tickHit.clear(); beam(sq, s, s.dx, s.dz, s.len, T.w, T.tickDmg, s.tickHit, 'gkSealTick', .25); } // pulsos enquanto o feixe queima
+      if (!s.detonated && s.t >= T.fire - T.det) { s.detonated = true; const hit = new Set(); s.chainAt = [];
+        for (let i = 1; i <= T.chain; i++) { const u = s.len * i / (T.chain + 1), x = s.ox + s.dx * u, z = s.oz + s.dz * u; s.chainAt.push({ x, z, y: sq.ground(x, z), d: i / T.chain * .22 }); area(sq, s, x, z, T.chainR, T.chainDmg, hit, 'gkSealChain', .7); }
+        area(sq, s, s.ex, s.ez, T.blastR * 1.15, T.blastDmg, hit, 'gkSealBlast', 1.6); sq.event('gkSeals', { spell: s, phase: 'detonate', x: s.ex, y: s.ey, z: s.ez }); } // a faixa inteira detona em cadeia
       if (s.t >= T.fire) { s.phase = 'fade'; s.t = 0; sq.event('gkSeals', { spell: s, phase: 'end' }); } return; }
     if (s.phase === 'fade' && s.t >= T.fade) s.dead = true;
   },
-  danger(sq, s) { if (s.phase !== 'form' && s.phase !== 'lock') return null; const out = []; for (let u = 1.5; u < s.len; u += 2.2) out.push({ x: s.ox + s.dx * u, z: s.oz + s.dz * u, r: s.T.w + .7, until: s.T.cast - (s.phase === 'lock' ? s.T.lock + s.t : s.t) }); return out; }
+  danger(sq, s) { if (s.phase !== 'form' && s.phase !== 'lock' && s.phase !== 'fire') return null; const out = [], until = s.phase === 'fire' ? 0 : s.T.cast - (s.phase === 'lock' ? s.T.lock + s.t : s.t); for (let u = 1.5; u < s.len; u += 2.2) out.push({ x: s.ox + s.dx * u, z: s.oz + s.dz * u, r: s.T.w + .7, until }); out.push({ x: s.ox + s.dx * s.len, z: s.oz + s.dz * s.len, r: s.T.blastR + .4, until }); return out; }
 });
-function rayLen(sq, s, dx, dz) { const L = s.T.len; for (let u = .8; u <= L; u += .4) { const x = s.ox + dx * u, z = s.oz + dz * u, y = s.oy + s.dy * u; if (sq.blocked(x, z) || y < sq.ground(x, z) - .2 || !clear3(sq, s.ox, s.oy, s.oz, x, y, z, 0)) return Math.max(1, u - .2); } return L; }
+/** MOD 391: alcance livre do feixe — varredura 2D barata e UM teste 3D (+ bissecção só se bater); antes eram ~60 segmentos 3D por disparo */
+function rayLen(sq, s, dx, dz) { let L = s.T.len; for (let u = .8; u <= s.T.len; u += .4) { const x = s.ox + dx * u, z = s.oz + dz * u, y = s.oy + s.dy * u; if (sq.blocked(x, z) || y < sq.ground(x, z) - .2) { L = Math.max(1, u - .2); break; } }
+  const ok = u => clear3(sq, s.ox, s.oy, s.oz, s.ox + dx * u, s.oy + s.dy * u, s.oz + dz * u, 0); if (ok(L)) return L; let lo = .6, hi = L; for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (ok(m)) lo = m; else hi = m; } return Math.max(1, lo); }
+function area(sq, s, x, z, R, dmg, hit, kind, knock) { const gy = sq.ground(x, z); for (const tg of live(sq)) { if (hit.has(tg.id)) continue; if (Math.hypot(tg.x - x, tg.z - z) > R + (tg.radius || .4) || Math.abs((tg.y || 0) - gy) > 2.6) continue; hit.add(tg.id);
+  if (evades(tg)) { sq.event('evaded', { spell: { type: kind }, target: tg.id }); continue; } sq.damageTarget(tg.id, dmg, { kind, spell: s.id, x, z, knock, area: true }); } }
 function beam(sq, s, dx, dz, L, w, dmg, hit, kind, knock) {
   for (const tg of live(sq)) { if (hit.has(tg.id)) continue; const px = tg.x - s.ox, pz = tg.z - s.oz, u = px * dx + pz * dz; if (u < 0 || u > L) continue;
     const side = Math.abs(px * dz - pz * dx), by = s.oy + s.dy * u, cy = (tg.y || 0) + (tg.height || 1.8) * .5; if (side > w + (tg.radius || .4) || Math.abs(cy - by) > 1.4 + w) continue;

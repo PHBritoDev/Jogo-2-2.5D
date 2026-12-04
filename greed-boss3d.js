@@ -448,7 +448,7 @@ function stepFlight(sq, a, dt, t) {
 }
 
 /* ---------------- Mod 389: arcana (vórtice / selos / portais) ---------------- */
-const ARC = { vortice: ['gkVortex', 'gkVortex', GA.vortex.cast], selos: ['gkSeals', 'gkSeals', GA.seals.cast + .35], portais: ['gkPortals', 'gkPortals', .95] };
+const ARC = { vortice: ['gkVortex', 'gkVortex', GA.vortex.cast], selos: ['gkSeals', 'gkSeals', GA.seals.cast + GA.seals.fire * .8] /* MOD 391: segura a pose enquanto o feixe queima */, portais: ['gkPortals', 'gkPortals', .95] };
 function endArcana(sq, a) { if (!sq.spells) return; for (const s of sq.spells) if (s.owner === a.id && (s.type === 'gkVortex' || s.type === 'gkSeals' || s.type === 'gkPortals') && s.phase !== 'fade') { s.phase = 'fade'; s.t = 0; if (s.shots) s.shots.length = 0; if (s.booms) s.booms.length = 0; if (s.portals) for (const p of s.portals) p.state = 'gone'; } }
 function startArcana(sq, a, t, name) { const g = a.gk, [skill, cdk] = ARC[name], ph = g.phase, rel = name === 'selos' ? .15 : name === 'vortice' ? .75 : .55;
   a.cds[cdk] = arcanaCd(name, ph) * a.cdMul; g.lastTech = sq.time; g.stats[name] = (g.stats[name] || 0) + 1;

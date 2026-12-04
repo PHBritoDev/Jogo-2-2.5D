@@ -111,6 +111,7 @@ export function createGreedVFX(T, scene, opt = {}) {
   let auraAcc = 0;
   function api() {}
   return {
+    prewarm() { ensureRup(); }, // MOD 391: materiais criados sob demanda entram no aquecimento de shaders da luta
     weaponAura(k, r, mode, dt) { auraAcc += dt * (low ? 10 : 24); if (auraAcc < 1) return; auraAcc -= 1; const c = TINT[k][Math.random() < .5 ? 0 : 1];
       _v.set((Math.random() - .5) * .5, .7 + Math.random() * .7, (Math.random() - .5) * .5).applyMatrix4(r.matrixWorld);
       if (k === 'A') emit(_v, _s.set((Math.random() - .5) * .8, Math.random() * .6, (Math.random() - .5) * .8), .8, .02 + Math.random() * .025, c, 0, .6, 1);

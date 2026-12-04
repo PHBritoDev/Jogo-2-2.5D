@@ -49,9 +49,9 @@ test('esquiva perfeita → contra-ataque: golpe absorvido pelos i-frames do dash
 test('chefes/esquadrão: o golpe resolve o alvo travado pelo id do ator (antes a aproximação nunca rodava e a espada cortava o vento)', () => {
   assert.ok(/if\(a\.lockId!=null&&\(!target\|\|target\.id!==a\.lockId\)\)\{const c=protaCandidates\(\)\.find\(x=>x\.id===a\.lockId\);if\(c\)target=c;\}/.test(m));
 });
-test('lock-on opcional: tocar no inimigo trava/solta (celular), R ou botão do meio (PC); câmera enquadra os dois', () => {
+test('lock-on opcional: tocar no inimigo trava/solta (celular), T ou botão do meio (PC); câmera enquadra os dois', () => {
   assert.ok(/function tapLock\(x,y\)/.test(m) && /e\.timeStamp-tap\.t<320\)tapLock/.test(m));
-  assert.ok(/e\.code==='KeyR'&&!e\.repeat/.test(m) && /e\.button===1\)\{e\.preventDefault\(\);toggleLockOn\(\);\}/.test(m));
+  assert.ok(/e\.code==='KeyT'\)\{toggleLockOn\(\);/.test(m) && /e\.button===1\)\{e\.preventDefault\(\);toggleLockOn\(\);\}/.test(m)); // MOD 391: R ficou só na habilidade da espada (antes disparava as duas)
   assert.ok(/else if\(lockOnActive&&foeOn\)\{[^}]*k=Math\.min\(\.35,4\/fd\)/.test(m) && /lockOnActive&&cameraDistance>=1\.05\?Math\.min\(3\.2/.test(m));
   assert.ok(!/id="aim"/.test(fs.readFileSync(new URL('../mundo-3d-prototype.html', import.meta.url), 'utf8')), 'sem botão MIRAR de volta');
 });

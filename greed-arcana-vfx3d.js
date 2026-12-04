@@ -165,6 +165,34 @@ export function createGreedArcanaVFX(T, scene, { ground = () => 0 } = {}) {
         rib.seg(_b.x + _a.x * Math.cos(a0) * r, _b.y + Math.sin(a0) * r, _b.z + _a.z * Math.cos(a0) * r, _b.x + _a.x * Math.cos(a1) * r, _b.y + Math.sin(a1) * r, _b.z + _a.z * Math.cos(a1) * r, .035, .035, c4(GLD, .7 * ff), c4(WHT, .7 * ff)); } }
       if (s.satFired) for (const q of s.sat) beam(q.dx, q.dz, q.len, TT.satW, 0);
       for (let u = 0; u < s.len; u += 1.4) { const x = s.ox + ax * u, z = s.oz + az * u; decals.add(x, ground(x, z), z, TT.w * 1.6, ...GLD, .6 * ff, 2, 1, u); } }
+    if (s.ex !== undefined && TT.blastR) sealImpact(s, TT);
+  }
+  /** MOD 391 — Selos do Juízo com PESO: clarão + onda de choque + coluna curta + lascas no ponto onde o feixe toca, brasa e
+   *  cratera enquanto o feixe queima, e no fim a faixa inteira detona em cadeia (do selo para o alvo) com a explosão final. */
+  function sealImpact(s, TT) {
+    const et = s.phase === 'fire' ? s.t : TT.fire + s.t, ex = s.ex, ey = s.ey, ez = s.ez, seed = s.id * 13.7, live = s.phase === 'fire' ? 1 : 1 - smooth(s.t / TT.fade);
+    if (et < 1) { const k = et, e = easeOut(Math.min(1, et / .3));
+      if (et < .16) glow.add(ex, ey + 1.3, ez, 8 * (1 - et / .16) + 2, 8 * (1 - et / .16) + 2, ...WHT, 1 - et / .16, 0);
+      glow.add(ex, ey + .9, ez, 3.8 * e, 3 * e, ...GLD, .95 * (1 - k), 0); glow.add(ex, ey + .5, ez, 5.5 * e, 1.6 * e, ...MAG, .6 * (1 - k), 0);
+      decals.add(ex, ey, ez, TT.blastR * (.5 + 2.2 * e), ...GLD, .95 * (1 - k), 0, k, seed); decals.add(ex, ey, ez, TT.blastR * (.4 + 1.3 * e), ...WHT, .7 * (1 - k), 0, k, seed + 1);
+      put(cores, ex, ey, ez, .7 * (1 - k), 10 * e, .7 * (1 - k), 1.7 * (1 - k), 1, 0, 0);
+      if (!low && et < .55) for (let j = 0; j < 4; j++) { const m = lightningBolt(seed + j * 5 + Math.floor(et * 20), ex, ey + .2, ez, ex + Math.cos(j * 1.6 + seed) * 3.2, ey + 2 + hash(j + seed) * 3, ez + Math.sin(j * 1.6 + seed) * 3.2, BOLT, { depth: 2, jag: .35, branches: .35 });
+        for (let i = 0; i < m; i++) { const g = BOLT[i]; rib.seg(g[0], g[1], g[2], g[3], g[4], g[5], .045 * g[6], .045 * g[6], c4(WHT, .9 * (1 - et / .55)), c4(GLD, .8 * (1 - et / .55))); } }
+      for (let i = 0; i < (low ? 8 : 20); i++) { const an = hash(seed + i * 1.9) * 6.283, v = 3 + hash(seed + i) * 6, vy = 5 + hash(i * 3 + seed) * 8, tt = et * 1.2, y = ey + .3 + vy * tt - 9 * tt * tt; if (y < ey) continue; shard(ex + Math.cos(an) * v * tt, y, ez + Math.sin(an) * v * tt, .12 * (1 - k * .6), time * 7 + i, i, time * 5); }
+      for (let i = 0; i < (low ? 5 : 12); i++) { const an = i / 12 * 6.283 + seed, r = TT.blastR * (.4 + 1.6 * e); dust.add(ex + Math.cos(an) * r, ey + .35 + hash(i + seed) * .5, ez + Math.sin(an) * r, 1.2 + k * 1.4, .9 + k, .12, .07, .1, .5 * (1 - k), 1, an, i); } }
+    decals.add(ex, ey, ez, TT.blastR * 1.15, ...CRI, .75 * live, 1, 1, seed + 2); // cratera em brasa
+    if (s.phase === 'fire') { for (let i = 0; i < (low ? 5 : 12); i++) { const u = (time * 1.7 + hash(seed + i)) % 1, an = hash(i * 7 + seed) * 6.283 + u * 2, r = .3 + u * 1.6;
+        glow.add(ex + Math.cos(an) * r, ey + .2 + u * 3.4, ez + Math.sin(an) * r, .035, .3 * (1 - u) + .05, ...(i % 3 ? GLD : WHT), (1 - u) * .9, 3, an); }
+      if (!low) for (let i = 0; i < 4; i++) { const u = (time * .6 + i / 4) % 1; dust.add(ex + (hash(i + seed) - .5) * 1.2, ey + .5 + u * 3, ez + (hash(i * 3 + seed) - .5) * 1.2, .9 + u * 1.6, .8 + u * 1.4, .1, .06, .09, .35 * (1 - u), 1, u * 6, i); }
+      glow.add(ex, ey + .6, ez, 1.8, 1.8, ...GLD, .7 + .2 * Math.sin(time * 40), 0); }
+    if (s.chainAt) { const d0 = et - (TT.fire - TT.det);
+      for (let ci = 0; ci <= s.chainAt.length; ci++) { const fin = ci === s.chainAt.length, c = fin ? { x: ex, y: ey, z: ez, d: .3 } : s.chainAt[ci], lt = d0 - c.d, L = fin ? 1.5 : 1.1; if (lt < 0 || lt > L) continue;
+        const k = lt / L, e = easeOut(Math.min(1, lt / .22)), S = fin ? 1.7 : 1, sd = seed + ci * 31;
+        if (lt < .1) glow.add(c.x, c.y + 1, c.z, 3.2 * S, 3.2 * S, ...WHT, 1 - lt / .1, 0);
+        glow.add(c.x, c.y + .7 * S, c.z, 2.3 * S * e, 2.8 * S * e, ...(fin ? GLD : MAG), 1 - k, 0); glow.add(c.x, c.y + .4, c.z, 3.4 * S * e, 1 * S, ...CRI, .55 * (1 - k), 0);
+        decals.add(c.x, c.y, c.z, TT.chainR * S * (.8 + 1.6 * e), ...GLD, .9 * (1 - k), 0, k, sd); put(cores, c.x, c.y, c.z, .4 * S * (1 - k), 5 * S * e, .4 * S * (1 - k), 1.6 * (1 - k), 1, 0, 0);
+        for (let i = 0; i < (low ? 4 : (fin ? 16 : 8)); i++) { const an = hash(sd + i * 1.3) * 6.283, v = 2 + hash(sd + i) * 4 * S, vy = 4 + hash(i * 5 + sd) * 6 * S, tt = lt * 1.15, y = c.y + .2 + vy * tt - 9 * tt * tt; if (y < c.y) continue; shard(c.x + Math.cos(an) * v * tt, y, c.z + Math.sin(an) * v * tt, .09 * S * (1 - k * .5), time * 6 + i, i, time * 4); }
+        for (let i = 0; i < (low ? 2 : (fin ? 8 : 4)); i++) { const an = i / 8 * 6.283 + sd; dust.add(c.x + Math.cos(an) * 1.2 * S * e, c.y + .4 + k * 1.6, c.z + Math.sin(an) * 1.2 * S * e, (1 + k * 1.5) * S, (.9 + k) * S, .11, .06, .09, .5 * (1 - k), 1, an, i); } } }
   }
 
   /* ---------- Portais do Vazio ---------- */

@@ -60,6 +60,10 @@ export function bindMovementKeys(win, doc) {
     // null intermediate state. Quarantine old presses until keyup so a late
     // duplicate keydown cannot restart movement in the new context.
     for (const [code, press] of held) {
+      // MOD 391: CAPTURAR o mouse (clique no mundo) segurando WASD não pode parar o herói — o jogador clica para
+      // atacar/olhar no meio da corrida. A tecla segue viva no novo contexto; trocar de alvo ou soltar a captura
+      // continuam liberando (e pondo em quarentena) como antes.
+      if (!press.pointer && doc.pointerLockElement) { press.pointer = doc.pointerLockElement; continue; }
       if (press.pointer !== doc.pointerLockElement) release(code, true);
     }
   });
