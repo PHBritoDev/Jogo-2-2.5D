@@ -140,6 +140,48 @@ test('Mod 315: IA do Demônio1 — salto duplo + dash aéreo, escudo e dash sem 
   assert.ok(n('dodge') <= 2 * (60 / E1.demon1.dodge.cd + 6), 'dash/esquiva sem spam');
   for (const a of sq.actors) assert.equal(a.airY, 0, 'não flutua eternamente');
 });
+test('A2: projéteis inimigos varrem paredes finas antes de aplicar dano no alvo', () => {
+  const hero = { id: 'hero', team: 'hero', x: 3.4, y: 1, z: 0, radius: .45, height: 1.8, alive: true };
+  const bolt = () => ({
+    id: 'thin-wall-bolt', type: 'spiral', phase: 'fly', t: 0, x: 2.95, y: 1, z: 0,
+    dx: 1, dz: 0, speed: 16, r: .2, power: 14, traveled: 0, spin: 0,
+    T: { steerT: 0, steer: 0, knock: .8, range: 20, burst: .8 }
+  });
+  const wallHits = [];
+  const wallSquad = new Enemy1Squad({
+    blocked: (x, z) => x > 3 && x < 3.01,
+    damageTarget: (id, damage, info) => { wallHits.push({ id, damage, info }); return 'hit'; }
+  });
+  wallSquad.setTargets([hero]);
+  const blockedBolt = bolt();
+  wallSquad.stepBolt(blockedBolt, 1 / 120);
+  assert.deepEqual(wallHits, [], 'um alvo atrás de uma parede de 1 cm não pode receber dano');
+  assert.equal(blockedBolt.phase, 'burst');
+  assert.equal(blockedBolt.why, 'wall');
+  assert.ok(blockedBolt.x < 3 && blockedBolt.x > 2.9, 'o impacto visual fica no último ponto livre antes da parede');
+
+  const beforeWallHits = [];
+  const beforeWallSquad = new Enemy1Squad({
+    blocked: (x, z) => x > 3 && x < 3.01,
+    damageTarget: (id, damage, info) => { beforeWallHits.push({ id, damage, info }); return 'hit'; }
+  });
+  beforeWallSquad.setTargets([{ ...hero, x: 2.98 }]);
+  const beforeWallBolt = bolt();
+  beforeWallSquad.stepBolt(beforeWallBolt, 1 / 120);
+  assert.equal(beforeWallHits.length, 1, 'o alvo antes da parede continua recebendo o impacto');
+
+  const clearHits = [];
+  const clearSquad = new Enemy1Squad({
+    blocked: () => false,
+    damageTarget: (id, damage, info) => { clearHits.push({ id, damage, info }); return 'hit'; }
+  });
+  clearSquad.setTargets([hero]);
+  const clearBolt = bolt();
+  clearSquad.stepBolt(clearBolt, 1 / 120);
+  assert.equal(clearHits.length, 1, 'o caminho livre continua acertando normalmente');
+  assert.equal(clearBolt.why, 'hit');
+});
+
 test('Mod 315: escudo do Demônio1 usa a mesma resolução (mitiga, rompe com golpe extremo)', () => {
   const { sq } = squad(); const a = sq.actors[0]; a.shield.activate(sq.time);
   const hp0 = a.hp, d = sq.damageActor(a, 10, { x: 0, z: 0, kind: 'melee' }); assert.ok(d < 10 && a.shield.active);

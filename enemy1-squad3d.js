@@ -33,6 +33,18 @@ const TAU = Math.PI * 2, STEP = 1 / 120;
 export const COMBO_MID_KNOCK = .3;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const smooth = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+const PROJECTILE_WALL_SAMPLE_STEP = .008;
+/** First blocked fraction along a projectile's frame segment; 8 mm samples prevent thin-wall tunneling. */
+function projectileWallFraction(ax, az, bx, bz, blocked) {
+  const dx = bx - ax, dz = bz - az, distance = Math.hypot(dx, dz);
+  const steps = Math.max(1, Math.ceil(distance / PROJECTILE_WALL_SAMPLE_STEP));
+  if (blocked(ax, az)) return 0;
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    if (blocked(ax + dx * t, az + dz * t)) return (i - 1) / steps;
+  }
+  return null;
+}
 
 /** Gerador com semente (mulberry32). */
 export function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -696,18 +708,27 @@ export class Enemy1Squad {
       if (s.t >= s.T.life) { this.burst(s, 'fizzle'); return; }
     }
     s.spin += dt * (s.type === 'spiral' ? 9 : 14);
-    const ax = s.x, az = s.z, stp = s.speed * dt; s.x += s.dx * stp; s.z += s.dz * stp; s.traveled += stp || 0;
+    const ax = s.x, az = s.z, stp = s.speed * dt, bx = ax + s.dx * stp, bz = az + s.dz * stp;
+    // Clip this frame at the first wall, but still allow a target contact that occurs before it.
+    // Testing only the endpoint lets a fast bolt skip a thin wall and damage actors behind it.
+    const wallFraction = projectileWallFraction(ax, az, bx, bz, this.blocked);
+    const moveFraction = wallFraction === null ? 1 : wallFraction;
+    const ex = (bx - ax) * moveFraction, ez = (bz - az) * moveFraction;
+    s.x = ax + ex; s.z = az + ez; s.traveled += (stp || 0) * moveFraction;
     const g = this.ground(s.x, s.z); if (s.y < g + .5) s.y += (g + .5 - s.y) * Math.min(1, dt * 6);
     // varredura contra cada alvo (cápsula vertical) no plano: um impacto autoritativo, nunca um por fita visual
+    const fullDx = bx - ax, fullDz = bz - az, fullLengthSq = fullDx * fullDx + fullDz * fullDz || 1;
     for (const t of (s.type === 'counter' && !s.won ? [] : this.enemyTargets())) {
-      const ex = s.x - ax, ez = s.z - az, l2 = ex * ex + ez * ez || 1, u = clamp(((t.x - ax) * ex + (t.z - az) * ez) / l2, 0, 1), cx = ax + ex * u, cz = az + ez * u;
+      const u = clamp(((t.x - ax) * fullDx + (t.z - az) * fullDz) / fullLengthSq, 0, 1);
+      if (wallFraction !== null && u > wallFraction) continue;
+      const cx = ax + fullDx * u, cz = az + fullDz * u;
       if (Math.hypot(t.x - cx, t.z - cz) > t.radius + s.r || s.y < (t.y || 0) - .2 || s.y > (t.y || 0) + (t.height || 1.8) + s.r) continue;
       if (t.iframes) { if (!s.evaded) { s.evaded = true; this.event('evaded', { spell: s, target: t.id }); } continue; }
       s.x = cx; s.z = cz;
       const res = this.damageTarget(t.id, Math.round(s.power), { kind: s.type, spell: s.id, x: ax, z: az, knock: s.T.knock || .8, guardBreak: s.type === 'spiral' });
       this.burst(s, 'hit', t.id, res); return;
     }
-    if (this.blocked(s.x, s.z) || s.y < g - .1) { this.burst(s, 'wall'); return; }
+    if (wallFraction !== null || s.y < g - .1) { this.burst(s, 'wall'); return; }
     if (s.type === 'spiral' && s.traveled >= s.T.range) this.burst(s, 'fizzle');
   }
   burst(s, why, tid, res) { s.phase = 'burst'; s.t = 0; s.why = why; this.event('burst', { spell: s, why, target: tid, result: res }); }
