@@ -4520,7 +4520,7 @@ function jumpAct3(step,sub=0){
   const go=(x,z)=>player.position.set(x,terrainHeightAt(x,z),z);
   if(step===15){sakuraResume=false;const p=sub===0?FROM_CITY[0]:sub===1?DOJO:THRONE;go(p.x,p.z);}else if(step===16&&sub<=1)go(SC.plaza.x,SC.plaza.z+4);else if(step===16)go(SC.inn.door.x,SC.inn.door.z-3);
   else if(step===17&&sub<=1){enterAct3Void('estalagem',INN.spawn.cellar);}else if(step===17)go(SC.plaza.x,SC.plaza.z+8);
-  else if(step===18&&sub<=1){const A=SC.anjoPath[SC.anjoPath.length-2];go(A[0],A[1]);} // MOD 392: diante da boca da cavernaelse if(step===18){enterAct3Void('distorcida',DISTORTED.spawn);}
+  else if(step===18&&sub<=1){const A=SC.anjoPath[SC.anjoPath.length-2];go(A[0],A[1]);} /* MOD 392: diante da boca da caverna */else if(step===18){enterAct3Void('distorcida',DISTORTED.spawn);}
   else if(step===19){go(SC.plaza.x+6,SC.plaza.z+6);}
 }
 function admTeleport(key){

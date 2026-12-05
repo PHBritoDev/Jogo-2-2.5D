@@ -26,12 +26,15 @@ export const SNOW_CITY = {
   journey: TOWN_STORY.journey,
   cave: { x: TOWN_CAVE.x, z: TOWN_CAVE.z },
   houses: TOWN_HOUSES.map(h => ({ k: h.k, x: h.x, z: h.z, yaw: h.yaw })),
-  lanterns: TOWN_LANTERNS,
+  lanterns: TOWN_LANTERNS, pines: [],
   folk: TOWN_STORY.folk,
   // Ataque à cidade (depois do porão): 4 Demonio3 de uma vez.
   raid: TOWN_STORY.raid,
   // Caminho do Anjo da guilhotina até a caverna.
-  anjoPath: TOWN_STORY.anjoPath
+  anjoPath: TOWN_STORY.anjoPath,
+  // Legado (não usado pelo mundo atual): o A/B visual carrega o mundo-3d da base com estes módulos e ainda lê esta
+  // área extra do mapa antigo; sem ela o terreno da base recebe uma área indefinida e gera alturas NaN.
+  caveApproach: { cx: 178, cz: -62, hx: 15, hz: 15, round: 6, wobble: 1.5, tint: [[.80, .84, .9], [.93, .95, .98]], tintStrength: 0 }
 };
 
 /** Dentro da cidade de neve (o frio só afeta aqui). */

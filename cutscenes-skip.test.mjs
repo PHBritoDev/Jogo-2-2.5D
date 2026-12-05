@@ -43,6 +43,7 @@ test('MOD 217: cena obrigatória (purificação) não pode ser pulada', () => {
 test('MOD 217: o caminho do Anjo termina a menos de 5 m da caverna (gatilho ENTRAR)', () => {
   const end = SNOW_CITY.anjoPath.at(-1);
   assert.ok(Math.hypot(end[0] - SNOW_CITY.cave.x, end[1] - SNOW_CITY.cave.z) < 5);
-  // MOD 392: a caverna fica na encosta leste da Invernália Baixa, dentro da região do Ato III (sem área extra no mapa antigo).
-  assert.equal(SNOW_CITY.caveApproach, undefined);
+  // MOD 392: a caverna fica na encosta leste da Invernália Baixa; a área extra antiga só existe por compatibilidade
+  // (A/B visual com o mundo da base) e o mundo atual não a coloca no terreno.
+  assert.ok(SNOW_CITY.caveApproach.hx > 0);
 });
