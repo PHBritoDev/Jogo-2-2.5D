@@ -8,8 +8,9 @@
  *   boss    → Bispo com apresentação, fúria na metade da vida e falas de derrota
  * Os passos continuam a numeração dos Atos I e II (14 = Ato II concluído).
  */
-// MOD 206 — o Vale do Altar virou a cidade de neve do Ato III (snow3d.js): chão coberto de neve.
-export const ALTAR_VALLEY = { cx: 150, cz: -40, hx: 42, hz: 38, tint: [[.80, .84, .9], [.93, .95, .98]], tintStrength: .92 };
+// MOD 206 — o Vale do Altar virou a cidade de neve do Ato III. MOD 392 — a cidade saiu daqui (agora é a Invernália
+// Baixa, ao pé da cidadela); o vale volta a ser campo, sem a mancha branca que cortava a grama em linha reta.
+export const ALTAR_VALLEY = { cx: 150, cz: -40, hx: 42, hz: 38, tint: [[.80, .84, .9], [.93, .95, .98]], tintStrength: 0 };
 export const ALTAR_PASS = [[70, -32], [88, -30], [104, -36], [114, -38]];
 export const SERRA = { cx: -36, cz: -238, hx: 44, hz: 34, tint: [[.34, .37, .38], [.46, .47, .45]], tintStrength: .55 };
 export const SERRA_PASS = [[-4, -146], [-10, -170], [-22, -192], [-30, -208]];

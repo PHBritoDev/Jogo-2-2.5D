@@ -1,11 +1,13 @@
 import {createContacts} from './sakura-contacts3d.js';
-import {ROUTE,DETOURS,TRAIL_SITES,CITY_ROAD,SHELTERS,DOJO,DOJO_BRIDGE,bridgeSection,CASTLE,SPRING_LAKE,ICE_LAKE,smooth,noise,sampleRoad,regionWeight,bloomAt,snowAt,landscape,routeGround,lakeDepth,ellipse} from './sakura-route3d.js';
-import {batch,lantern,torii,dojoBuilding,castleBuilding,distantCastle,distantPagoda,glacierHouse,spire,arch} from './sakura-masonry3d.js';
+import {ROUTE,DETOURS,TRAIL_SITES,CITY_ROAD,SHELTERS,DOJO,DOJO_BRIDGE,bridgeSection,CASTLE,SPRING_LAKE,ICE_LAKE,smooth,noise,sampleRoad,regionWeight,bloomAt,snowAt,landscape,routeGround,lakeDepth,ellipse,nearestPath} from './sakura-route3d.js';
+import {batch,lantern,torii,dojoBuilding,castleBuilding,distantCastle,distantPagoda,spire,arch} from './sakura-masonry3d.js';
 import {treeLibrary,seeded,distantGrove} from './sakura-grove3d.js';
 import {surfaceFinish,hallDetails} from './sakura-interiors3d.js';
 import {dressBasins} from './sakura-landscape3d.js';
 import {skyVeil,underfoot} from './sakura-atmosphere3d.js';
 import {lakes,weather} from './sakura-waters3d.js';
+import {TOWN,townSolids} from './invernalia-town3d.js';
+import {buildInvernalia,nordicHouse,chimneySmoke} from './invernalia-art3d.js';
 
 const TILE=96, key=(i,j)=>i+128*j;
 const springColors=[0x756060,0x8e8168,0xa99a86,0x957882],snowColors=[0xc8d3dc,0xafc2cd,0xe6e6e2,0x8497a6];
@@ -122,8 +124,19 @@ export function createSakuraWorld(T,scene,{ground,low}){
  feature('Ponte suspensa',{x:DOJO.x,z:DOJO_BRIDGE.start,y:bridgeSection(DOJO_BRIDGE.start).height},dojoSpan,500);
  building('Cidadela e salão do trono',CASTLE,distantCastle,castleBuilding,false);
  // Exterior streets on either side of the central stair, at the same altitude as their pavement.
+ // MOD 392: as caixas de gelo genéricas viraram casas nórdicas (mesmo gerador da vila de baixo).
  for(const s of [-1,1])for(let j=0;j<5;j++){const x=CASTLE.x+s*(34+j%2*5),z=CASTLE.z-72+j*20;
-  const o=feature('Bairro da muralha',{x,z},m=>glacierHouse(m,j%3),300);o.rotation.y=s*1.26;}
+  const o=feature('Bairro da muralha',{x,z},m=>nordicHouse(m,null,{w:2.9,d:2.6,floors:1+(j+(s>0?1:0))%2,style:(j*3+(s>0?1:2))%4,seed:j+(s>0?7:2)}),300);o.rotation.y=s*1.26;}
+ // MOD 392 — Invernália Baixa: vila nórdica no platô da estrada, abaixo da cidadela. Alvenaria e luzes quentes em duas
+ // chamadas de desenho; fumaça das chaminés num Points; colisão por círculos (casas, barracas, poço, portões).
+ const town=buildInvernalia(T,batch,(x,z)=>physical(x,z,sampleRoad(x,z)));
+ for(const g of [town.solid,town.glow]){g.translate(-TOWN.x,-TOWN.y,-TOWN.z);g.computeBoundingSphere();}
+ const townGlow=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+ const townMesh=new T.Mesh(town.solid,solid),townLights=new T.Mesh(town.glow,townGlow);
+ townMesh.name='Invernália Baixa';townLights.name='Invernália Baixa · janelas';
+ for(const o of [townMesh,townLights]){o.position.set(TOWN.x,TOWN.y,TOWN.z);root.add(o);landmarks.push({o,reach:1150});}
+ const smoke=chimneySmoke(T,town.chimneys,low);root.add(smoke.mesh);
+ for(const c of townSolids())register(c.x,c.z,c.radius);
  model('Guarita dos passos',48,m=>{spire(m,8,0,0,2.8,22);arch(m,0,0,0,3.4,6,'x',.43);});
  const lookout=ROUTE[54],viewYaw=Math.atan2(CASTLE.x-lookout.x,CASTLE.z-lookout.z);
  for(const side of [-1,1]){
@@ -150,7 +163,7 @@ export function createSakuraWorld(T,scene,{ground,low}){
  const water=lakes(T),snow=weather(T,low),sky=skyVeil(T);root.add(water.group,snow.mesh,sky.mesh);
  const relative=(x,z)=>[x-CASTLE.x,z-CASTLE.z];
  function reserve(x,z){const [dx,dz]=relative(x,z);
-  return Math.abs(dx)<81&&dz>=-110&&dz<92||Math.abs(dx)<25&&dz>=-190&&dz<-110||Math.abs(x-DOJO.x)<22&&z>=-1686&&z<DOJO.z+25||SHELTERS.some(s=>near(x,z,s,6))||clearings.some(s=>near(x,z,s,5))||landmarkSolids.some(s=>near(x,z,s,s.r+3));}
+  return Math.abs(dx)<81&&dz>=-110&&dz<92||near(x,z,TOWN,TOWN.flat+4)||Math.abs(dx)<25&&dz>=-190&&dz<-110||Math.abs(x-DOJO.x)<22&&z>=-1686&&z<DOJO.z+25||SHELTERS.some(s=>near(x,z,s,6))||clearings.some(s=>near(x,z,s,5))||landmarkSolids.some(s=>near(x,z,s,s.r+3));}
  // Keep a framed opening down the two approach valleys. Clear only crowns
  // tall enough to break the ray from a standing traveller to the landmark.
  const overlooks=[
@@ -169,17 +182,27 @@ export function createSakuraWorld(T,scene,{ground,low}){
  function physical(x,z,p){if(p.i>=2.5&&(p.kind!=='town'||x>265))return landscape(x,z,p);
   const w=regionWeight(x,z,p);if(w>=.999)return landscape(x,z,p);
   return ground(x,z)-(routeGround(x,z,p)-landscape(x,z,p))*w;}
+ const rockTone=new T.Color();
  function groundTile(ix,iz,steps){
-  const px=ix*TILE,pz=iz*TILE,h=[],colors=[],uv=[],mix=[],idx=[],n=steps+1;
+  // MOD 392: alturas numa grade com uma volta extra para medir a inclinação real; encostas íngremes mostram rocha
+  // (com menos neve e menos pétalas), as suaves ficam cobertas — como as montanhas nevadas de referência.
+  const px=ix*TILE,pz=iz*TILE,h=[],colors=[],uv=[],mix=[],idx=[],n=steps+1,step=TILE/steps,E=steps+3;
+  const HH=new Float32Array(E*E),RR=new Array(E*E);
+  for(let j=0;j<E;j++)for(let i=0;i<E;i++){const x=px+(i-1)*step,z=pz+(j-1)*step,p=sampleRoad(x,z);RR[j*E+i]=p;HH[j*E+i]=p?physical(x,z,p):22;}
   for(let j=0;j<=steps;j++)for(let i=0;i<=steps;i++){
-   const x=px+i*TILE/steps,z=pz+j*TILE/steps,p=sampleRoad(x,z),w=regionWeight(x,z,p);
-   const y=p?physical(x,z,p):22,ns=noise(x*.068,z*.068),cold=snowAt(p?.i??0),road=p?1-smooth(3,9,p.d):0;
-   const n2=noise(x*.012,z*.012),k=Math.min(3,Math.floor(ns*4)),slope=p?smooth(50,125,p.d):1;
-   c.set(springColors[k]).lerp(tone.set(snowColors[k]),cold).lerp(shadow,slope*(.15+.27*ns));
+   const k=(j+1)*E+i+1,x=px+i*step,z=pz+j*step,p=RR[k],y=HH[k];
+   const gx=(HH[k+1]-HH[k-1])/(2*step),gz=(HH[k+E]-HH[k-E])/(2*step),rock=smooth(.58,1.1,Math.hypot(gx,gz))*(p?smooth(4,16,p.d):1);
+   const ns=noise(x*.068,z*.068),cold=snowAt(p?.i??0),road=p?1-smooth(3,9,p.d):0;
+   const n2=noise(x*.012,z*.012),kk=Math.min(3,Math.floor(ns*4)),far=p?smooth(50,125,p.d):1;
+   c.set(springColors[kk]).lerp(tone.set(snowColors[kk]),cold).lerp(shadow,far*(.15+.27*ns));
    if(p){c.lerp(tone.set(0x61514e),(1-smooth(1,5,p.i))*.6);c.lerp(tone.set(cold>.55?0xb0becc:0xa99488),road*.7);}
-   const flower=bloomAt(p?.i??0);
-   c.lerp(tone.set(0xd7b7c2),flower*(.50+.23*ns)).lerp(tone.set(0xe3dedc),cold*.31);
-   mix.push(flower*(.50+.5*ns),cold,road);c.multiplyScalar(.91+.23*n2);h.push(x,y-.12,z);colors.push(c.r,c.g,c.b);uv.push(x*.15,z*.15);
+   const flower=bloomAt(p?.i??0)*(1-rock);
+   c.lerp(tone.set(0xd7b7c2),flower*(.50+.23*ns)).lerp(tone.set(0xe3dedc),cold*.31*(1-rock));
+   // Rocha estratificada (faixas horizontais) com neve presa nas saliências das camadas frias.
+   const strata=Math.sin(y*.42+ns*4);
+   c.lerp(rockTone.set(cold>.5?0x5e6875:0x675b55).multiplyScalar((.82+.36*ns)*(.86+.14*strata)),rock*.88);
+   if(cold>.5)c.lerp(tone.set(0xe4ebf2),rock*cold*smooth(.55,.95,strata)*.6);
+   mix.push(flower*(.50+.5*ns),cold*(1-rock*.85),road);c.multiplyScalar(.91+.23*n2);h.push(x,y-.12,z);colors.push(c.r,c.g,c.b);uv.push(x*.15,z*.15);
    if(i&&j){const a=j*n+i-n-1,b=a+1,d=a+n,e=d+1;
     const cx=x-TILE/(2*steps),cz=z-TILE/(2*steps),q=sampleRoad(cx,cz);
     if(q&&regionWeight(cx,cz,q)>.004)idx.push(a,d,b,b,d,e);}
@@ -251,21 +274,33 @@ export function createSakuraWorld(T,scene,{ground,low}){
   }
   root.add(group);return {group,draws,obstacles,removeRocks};
  }
- // Three mountain chains with fluted faces, snow cornices and separate shadowed foothills.
- feature('Cordilheiras do norte',{x:0,y:0,z:0},m=>{
-  const r=seeded(901),rings=[[-2340,-2000,13,148,310],[-1830,-2490,23,161,438],[1320,-2170,16,147,386],[-120,-1140,9,131,218]];
-  for(let zone=0;zone<rings.length;zone++){
-   const [x0,z0,count,spacing,base]=rings[zone];
-   for(let j=0;j<count;j++){const x=x0+(zone===0||zone===2?Math.sin(j*.53)*96:j*spacing),z=z0+(zone===0||zone===2?j*spacing:Math.cos(j*.73)*118);
-    const road=sampleRoad(x,z);if(road&&road.d<207)continue;
-    const h=base*(.67+r()*.72),rad=h*(.56+r()*.24),tip=[x+rad*.13,h+33,z-rad*.2],flanks=[];
-    for(let k=0;k<12;k++){const a=k*.5236,rr=rad*(.78+r()*.37);
-     flanks.push([[x+rr*1.4*Math.cos(a),-12,z+rr*1.4*Math.sin(a)],[x+rr*.65*Math.cos(a+.1),h*(.40+r()*.19),z+rr*.65*Math.sin(a+.1)],[x+rr*.35*Math.cos(a-.07),h*(.70+r()*.17),z+rr*.35*Math.sin(a-.07)]]);}
-    for(let k=0;k<12;k++){const f=flanks[k],n=flanks[(k+1)%12];m.quad(f[0],n[0],n[1],f[1],k%3?0x65717f:0x78818b);
-     m.quad(f[1],n[1],n[2],f[2],k%3?0x8999a9:0xa5b4c1);m.tri(f[2],n[2],tip,k%3?0xc6d3dc:0xa0b4c4);}
-   }
+ // MOD 392 — o maciço distante substitui os cones cinzas: a mesma função de relevo da trilha, estendida numa malha
+ // grossa até muito além do vale (o chão detalhado cobre o perto; aqui ele fica uns metros abaixo, escondido). Cores
+ // por inclinação e altitude: florestas escuras e rocha nas encostas, neve nas cristas e nos patamares — camadas de
+ // silhuetas que a névoa vai clareando com a distância.
+ {
+  const S=low?64:48,x0=-2950,x1=2150,z0=-3150,z1=-60,nx=Math.ceil((x1-x0)/S),nz=Math.ceil((z1-z0)/S),W=nx+1;
+  const pos=new Float32Array(W*(nz+1)*3),meta=[],col=[],idx=[],ok=new Uint8Array(W*(nz+1));
+  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*S,z=z0+j*S,q=nearestPath(x,z),k=j*W+i;
+   let y=landscape(x,z,q);if(q.d<235)y-=8*(1-smooth(195,235,q.d));
+   pos[k*3]=x;pos[k*3+1]=y;pos[k*3+2]=z;meta.push(q);ok[k]=z<-420||(x>300&&z<-60)?1:0;}
+  const Y=(i,j)=>pos[(Math.max(0,Math.min(nz,j))*W+Math.max(0,Math.min(nx,i)))*3+1];
+  const forest=new T.Color(),cc=new T.Color();
+  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const k=j*W+i,q=meta[k],x=pos[k*3],y=pos[k*3+1],z=pos[k*3+2];
+   const slope=Math.hypot(Y(i+1,j)-Y(i-1,j),Y(i,j+1)-Y(i,j-1))/(2*S),rel=y-q.y,cold=Math.max(snowAt(q.i),smooth(70,150,rel));
+   const ns=noise(x*.021,z*.021),rock=smooth(.3,.72,slope),high=smooth(85,140,rel);
+   const gully=smooth(0,14,(Y(i+1,j)+Y(i-1,j)+Y(i,j+1)+Y(i,j-1))*.25-y),streak=noise(x*.09,z*.013);
+   forest.set(cold>.5?0x2f4436:0x3f5442).multiplyScalar(.75+.4*ns);
+   cc.set(cold>.5?0xd3dde7:0x8b7d77).multiplyScalar(.84+.2*ns+.08*high).lerp(forest,(1-high)*smooth(.25,.6,ns)*(1-rock)*.85);
+   const band=Math.sin(y*.085+streak*3);
+   cc.lerp(rockTone.set(0x4b5461).multiplyScalar((.75+.45*streak)*(.86+.14*band)),rock*.92);
+   if(cold>.5)cc.lerp(tone.set(0xdfe7ef),rock*smooth(.5,.95,band)*.5);
+   cc.lerp(tone.set(0xeef3f8),high*(1-rock)*.8).lerp(tone.set(0x6f7f95),gully*.32);col.push(cc.r,cc.g,cc.b);
+   if(i&&j&&ok[k]&&ok[k-1]&&ok[k-W]&&ok[k-W-1]){const a=k-W-1,b=k-W,d=k-1,e=k;idx.push(a,d,b,b,d,e);}
   }
- },Infinity);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+  const massif=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));massif.name='Maciço distante';massif.frustumCulled=false;root.add(massif);
+ }
  let cellX=Infinity,cellZ=Infinity,pending=[],seen=new Set(),active=false;
  function clearCell(k,cell){cell.removeRocks?.();root.remove(cell.group);cell.group.traverse(o=>{if(o.isMesh){if(o.isInstancedMesh)o.dispose();else if(!o.userData.shared)o.geometry.dispose();}});tileCache.delete(k);groveSolids.delete(k);}
  function vegetationLOD(cell){
@@ -322,7 +357,7 @@ export function createSakuraWorld(T,scene,{ground,low}){
   const cold=snowAt(p.i),blossom=bloomAt(p.i),inside=Math.abs(P.x-DOJO.x)<11&&Math.abs(P.z-DOJO.z)<10||Math.abs(P.x-CASTLE.x)<27&&P.z>CASTLE.z-40&&P.z<CASTLE.z+67;
   lightHall(P,nightK);
   animateBasins(now*.001);wind.value=now*.001;air.copy(summer).lerp(winter,cold).lerp(night,nightK*.66);
-  if(fog&&w>.01){fog.color.lerp(air,w*.82);fog.near+=(34+22*cold-fog.near)*w;fog.far+=(625-cold*80-fog.far)*w;}
+  if(fog&&w>.01){fog.color.lerp(air,w*.82);fog.near+=(34+22*cold-fog.near)*w;fog.far+=(760-cold*60-fog.far)*w;}
   sky.update(camera,now*.001,cold,blossom,nightK,w,air);
   for(const b of buildings){const d=Math.hypot(b.p.x-P.x,b.p.z-P.z),within=d<(b.wood?200:310);
    if(within&&!b.rich){const m=batch(T);b.richModel(m);b.surface??=surfaceFinish(T,b.wood);b.rich=new T.Mesh(m.geometry(),b.surface);b.rich.position.copy(b.far.position);b.rich.name=b.name;root.add(b.rich);}
@@ -334,6 +369,7 @@ export function createSakuraWorld(T,scene,{ground,low}){
   }
   water.update(now*.001,fog?.color||air,640);for(let i=0;i<2;i++)water.group.children[i].visible=near(P.x,P.z,i?ICE_LAKE:SPRING_LAKE,i?520:425);
   snow.update(P,now*.001,cold,inside?0:Math.max(blossom*.78,cold*.92)*w,innerHeight);
+  townGlow.color.setScalar(.5+.55*nightK);smoke.mesh.visible=near(P.x,P.z,TOWN,520);if(smoke.mesh.visible)smoke.update(now*.001,innerHeight,nightK);
  }
  function solidAt(x,z,y,step,head){
   if(!active)return false;

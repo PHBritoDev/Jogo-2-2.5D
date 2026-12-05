@@ -8,35 +8,30 @@
  * Coordenadas das áreas internas são locais (somadas ao centro da dimensão no jogo).
  */
 import { COAT_STALL } from './sakura-route3d.js';
+import { TOWN, PLAZA, TOWN_HOUSES, TOWN_INN, TOWN_POND, TOWN_FISHER, TOWN_CAVE, TOWN_GUILLOTINE, TOWN_LANTERNS, TOWN_STORY } from './invernalia-town3d.js';
+/* MOD 392 — a cidade de casas genéricas de gelo (vale verde em 150,-40) saiu do jogo. A história agora acontece na
+ * Invernália Baixa, a vila nórdica ao pé da cidadela (invernalia-town3d.js / invernalia-art3d.js). Os nomes dos campos
+ * continuam os mesmos para o roteiro, as cenas e os saves. */
 export const SNOW_CITY = {
-  center: { x: 150, z: -40 }, radius: 46, name: 'Invernália',
-  plaza: { x: 148, z: -40 },
-  inn: { x: 160, z: -27, yaw: Math.PI, door: { x: 160, z: -31.6 } },
-  guillotine: { x: 146, z: -47, yaw: 0 },
-  lake: { x: 177, z: -15, r: 9 },
-  fisher: { x: 173.5, z: -14, yaw: Math.PI / 2 },
-  villager: { x: 141, z: -34 },
-  // MOD 217 — o vendedor fica no começo da subida (antes estava colado na cidade); a jornada até Invernália passa por
-  // marcos: a fogueira dos viajantes, a placa, a carroça quebrada na neve e o santuário congelado na curva.
+  center: { x: TOWN.x, z: TOWN.z }, radius: 50, name: TOWN.name,
+  plaza: { x: PLAZA.x, z: PLAZA.z },
+  inn: { x: TOWN_INN.x, z: TOWN_INN.z, yaw: TOWN_INN.yaw, door: TOWN_INN.door },
+  guillotine: { x: TOWN_GUILLOTINE.x, z: TOWN_GUILLOTINE.z, yaw: TOWN_GUILLOTINE.yaw },
+  lake: { x: TOWN_POND.x, z: TOWN_POND.z, r: TOWN_POND.r },
+  fisher: TOWN_FISHER,
+  villager: TOWN_STORY.villager,
+  // O vendedor fica no começo da subida, fora do frio; os marcos da descida (santuário, fogueira, carroça e placa)
+  // acompanham a estrada da cidadela até o portão da vila.
   seller: COAT_STALL,
-  journey: [{ k: 'fogueira', x: 71, z: -36 }, { k: 'placa', x: 80, z: -27.6 }, { k: 'carroca', x: 92.5, z: -24.5, yaw: .5 }, { k: 'santuario', x: 104.5, z: -43.5 }, { k: 'pinheiros', x: 86, z: -42 }, { k: 'pinheiros', x: 97, z: -18 }],
-  cave: { x: 186, z: -70, yaw: -Math.PI * .75 },
-  houses: [
-    { k: 'CasaNeve', x: 133, z: -26, yaw: .5 }, { k: 'CasaNeveB', x: 126, z: -41, yaw: Math.PI / 2 }, { k: 'CasaNeve', x: 129, z: -56, yaw: 2.4 },
-    { k: 'CasaNeveB', x: 143, z: -64, yaw: Math.PI }, { k: 'CasaNeve', x: 175, z: -31, yaw: -1.8 }, { k: 'CasaNeveB', x: 146, z: -19, yaw: 0 },
-    { k: 'CasaNeve', x: 186, z: -44, yaw: -Math.PI / 2 }
-  ],
-  lanterns: [{ x: 144, z: -35 }, { x: 154, z: -35 }, { x: 144, z: -46 }, { x: 156, z: -33 }, { x: 138, z: -40 }],
-  pines: [[120, -14], [118, -30], [116, -62], [124, -72], [160, -74], [172, -66], [192, -24], [190, -8], [164, -8], [134, -10], [196, -54]],
-  // Moradores de casaco (passeiam de dia; à noite entram em casa).
-  folk: [{ x: 139, z: -30 }, { x: 152, z: -50 }, { x: 160, z: -40 }, { x: 136, z: -48 }, { x: 168, z: -24 }],
+  journey: TOWN_STORY.journey,
+  cave: { x: TOWN_CAVE.x, z: TOWN_CAVE.z },
+  houses: TOWN_HOUSES.map(h => ({ k: h.k, x: h.x, z: h.z, yaw: h.yaw })),
+  lanterns: TOWN_LANTERNS,
+  folk: TOWN_STORY.folk,
   // Ataque à cidade (depois do porão): 4 Demonio3 de uma vez.
-  raid: [{ x: 147, z: -36 }, { x: 151, z: -36 }, { x: 145, z: -40 }, { x: 153, z: -41 }],
+  raid: TOWN_STORY.raid,
   // Caminho do Anjo da guilhotina até a caverna.
-  anjoPath: [[148, -43], [156, -44], [163, -52], [170, -58], [179, -63], [183, -66.8]],
-  // MOD 217 — a boca da caverna ficava fora da área andável (o vale arredondado terminava antes dela): esta área
-  // estende o chão até a entrada, sem tirar a montanha de trás do arco.
-  caveApproach: { cx: 178, cz: -62, hx: 15, hz: 15, round: 6, wobble: 1.5, tint: [[.80, .84, .9], [.93, .95, .98]], tintStrength: .92 }
+  anjoPath: TOWN_STORY.anjoPath
 };
 
 /** Dentro da cidade de neve (o frio só afeta aqui). */

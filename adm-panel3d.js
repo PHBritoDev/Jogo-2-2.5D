@@ -72,8 +72,8 @@ export function createAdmPanel({ getState, onTeleport, onDimension, onSummon, on
   for (const [k, t] of [['d1', 'Demônio 1'], ['d2', 'Demônio 2'], ['d3', 'Demônio 3'], ['e4', 'Demônio 4']]) btn(sum, '👹 ' + t, null, () => onSummon && onSummon(k), { id: 'adm-sum-' + k });
   // ---- Teleporte
   const tp = section('tp', 'Teleporte');
-  for (const [k, t, s] of [['caverna1', 'Caverna Ato 1', 'esgoto de Eldória'], ['caverna2', 'Caverna Ato 2', 'interior do vulcão'], ['vale', 'Vale do Entardecer', 'planície com montanhas'], ['cinzaria', 'Cidade do Vulcão', 'Cinzária'], ['invernalia', 'Cidade do Ato 3', 'Invernália']])
-    btn(tp, t, s, () => onTeleport && onTeleport(k), { id: 'adm-tp-' + k, cls: k === 'invernalia' ? 'wide' : '' });
+  for (const [k, t, s] of [['caverna1', 'Caverna Ato 1', 'esgoto de Eldória'], ['caverna2', 'Caverna Ato 2', 'interior do vulcão'], ['vale', 'Vale do Entardecer', 'planície com montanhas'], ['cinzaria', 'Cidade do Vulcão', 'Cinzária'], ['ato3', 'Início do Ato III', 'jornada das cerejeiras'], ['invernalia', 'Cidade do Ato 3', 'Invernália']])
+    btn(tp, t, s, () => onTeleport && onTeleport(k), { id: 'adm-tp-' + k, cls: k === 'invernalia' || k === 'ato3' ? 'wide' : '' });
   // ---- Dimensões
   const dim = section('dim', 'Batalha de teste (não salva)');
   for (const [k, t] of [['bishop1', 'I · VHAZRAEL'], ['bishop2', 'II · VORGAZHEK'], ['bishop3', 'III · ZAR’KHAEL'], ['bishop4', 'IV · VÉRAXION']]) btn(dim, t, null, () => onDimension && onDimension(k), { id: 'adm-dim-' + k });

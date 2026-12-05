@@ -41,16 +41,23 @@ export function lakes(T){
  return {group,update(t,color,range){clock.value=t;mist.value.copy(color);far.value=range;}};
 }
 export function weather(T,low){
- const rand=seeded(971),N=low?245:470,g=new T.BufferGeometry(),pos=[],seeds=[];
- for(let i=0;i<N;i++){pos.push(rand(),rand(),rand());seeds.push(rand());}
- g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('seed',new T.Float32BufferAttribute(seeds,1));
+ // MOD 392 — neve leve e "nostálgica": flocos lentos que balançam, uma camada perto (flocos maiores, macios) e uma
+ // longe (pontinhos que dão profundidade ao vale). Na primavera o mesmo sistema solta pétalas, como antes.
+ const rand=seeded(971),N=low?560:1150,g=new T.BufferGeometry(),pos=[],seeds=[],layers=[];
+ for(let i=0;i<N;i++){pos.push(rand(),rand(),rand());seeds.push(rand());layers.push(i%5<2?1:0);}
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('seed',new T.Float32BufferAttribute(seeds,1));g.setAttribute('layer',new T.Float32BufferAttribute(layers,1));
  const uniforms={clock:{value:0},cold:{value:0},amount:{value:0},anchor:{value:new T.Vector3()},pixels:{value:400}};
  const mat=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,
-  vertexShader:`uniform vec3 anchor;uniform float clock,cold,amount,pixels;attribute float seed;varying float phase;varying float alpha;varying float winter;
-  void main(){float box=26.+seed*32.;phase=seed*18.+clock*(.7+seed);vec3 drift=vec3(clock*(.6+cold*1.8)+sin(phase)*.65,-clock*(.43+seed*.92+cold*.65),sin(phase*.66)*.8);
-   vec3 p=mod(position*box+drift-anchor,box)-box*.5+anchor;vec4 mv=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(pixels*(.043+.045*seed)/max(1.,-mv.z),1.2,7.);
-   alpha=amount*smoothstep(.5,2.,-mv.z)*(1.-smoothstep(13.,box*.5,length(p-anchor)));winter=cold;}`,
-  fragmentShader:`varying float phase;varying float alpha;varying float winter;void main(){vec2 q=gl_PointCoord-.5;float c=cos(phase),s=sin(phase);q=mat2(c,-s,s,c)*q;q.x*=mix(1.65,1.,winter);float a=1.-smoothstep(.22,.5,length(q));gl_FragColor=vec4(mix(vec3(1.,.64,.74),vec3(.90,.96,1.),winter),alpha*a);}`});
+  vertexShader:`uniform vec3 anchor;uniform float clock,cold,amount,pixels;attribute float seed;attribute float layer;varying float phase;varying float alpha;varying float winter;
+  void main(){float box=mix(26.+seed*32.,80.+seed*60.,layer);phase=seed*18.+clock*mix(.7+seed,.32+.38*seed,cold);
+   float fall=mix(.43+seed*.92,.48+seed*.5,cold);
+   vec3 drift=vec3(clock*mix(.6,.32,cold)+sin(phase)*mix(.65,1.05,cold),-clock*fall,sin(phase*.66+seed*3.)*mix(.8,.9,cold));
+   vec3 p=mod(position*box+drift-anchor,box)-box*.5+anchor;vec4 mv=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+   gl_PointSize=clamp(pixels*mix(.043+.045*seed,.05+.06*seed,cold)/max(1.,-mv.z),mix(1.2,1.,layer),7.);
+   float fade=1.-smoothstep(mix(13.,box*.28,layer),box*.5,length(p-anchor));
+   alpha=amount*smoothstep(.5,2.,-mv.z)*fade*mix(1.,mix(.25,.7,cold),layer)*mix(1.,.82,cold);winter=cold;}`,
+  fragmentShader:`varying float phase;varying float alpha;varying float winter;void main(){vec2 q=gl_PointCoord-.5;float c=cos(phase),s=sin(phase);q=mat2(c,-s,s,c)*q;q.x*=mix(1.65,1.,winter);float a=1.-smoothstep(mix(.22,.12,winter),.5,length(q));gl_FragColor=vec4(mix(vec3(1.,.64,.74),vec3(.93,.96,1.),winter),alpha*a);}`});
  const mesh=new T.Points(g,mat);mesh.frustumCulled=false;mesh.renderOrder=5;
  return {mesh,update(p,t,cold,amount,size){uniforms.clock.value=t;uniforms.anchor.value.copy(p);uniforms.cold.value=cold;uniforms.amount.value=amount;uniforms.pixels.value=size;mesh.visible=amount>.01;}};
 }
+

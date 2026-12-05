@@ -1,6 +1,7 @@
 // Eixo percorrível em metros. Cada ponto tem uma cota desenhada; todos os desvios
 // voltam ao eixo. Render, bússola, clima e pés consultam o mesmo traçado.
 import { CITY2, GATE2, TRAIL2, journeyHeight } from './jornada3d.js';
+import { TOWN, PLAZA, townWeight, townHill } from './invernalia-town3d.js';
 
 export const clamp01 = x => Math.max(0, Math.min(1, x));
 export function smooth(a, b, x) { const t = clamp01((x-a)/(b-a)); return t*t*(3-2*t); }
@@ -92,7 +93,26 @@ export function sampleRoad(x,z){
  let distance=Infinity,best,t;
  for(const s of list){const k=clamp01(((x-s.a.x)*s.dx+(z-s.a.z)*s.dz)/s.len2),ex=x-s.a.x-k*s.dx,ez=z-s.a.z-k*s.dz,d=ex*ex+ez*ez;
   if(d<distance){distance=d;best=s;t=k;}}
- const s=best;return {d:Math.sqrt(distance),y:s.a.y+(s.b.y-s.a.y)*t,i:s.start+(s.end-s.start)*t,kind:s.kind,tangent:Math.atan2(s.dx,s.dz)};
+ const s=best,dm=Math.sqrt(distance);return {d:dm,y:s.a.y+(s.b.y-s.a.y)*t,i:s.start+(s.end-s.start)*t,kind:s.kind,tangent:Math.atan2(s.dx,s.dz),soft:softHeight(list,x,z,dm)};
+}
+// MOD 392 — onde duas trilhas de alturas muito diferentes se aproximam, o chão herdava só a do caminho mais próximo e
+// virava um paredão vertical na linha do meio (ex.: o lago de gelo sob o Arquivo da Vigia). Fora da trilha, a cota
+// passa a ser a média ponderada dos caminhos vizinhos.
+function softHeight(list,x,z,dm){
+ let sw=0,sy=0;
+ for(const s of list){const k=clamp01(((x-s.a.x)*s.dx+(z-s.a.z)*s.dz)/s.len2),d=Math.hypot(x-s.a.x-k*s.dx,z-s.a.z-k*s.dz);
+  if(d>dm+90)continue;const w=Math.exp(-(d-dm)/24);sw+=w;sy+=w*(s.a.y+(s.b.y-s.a.y)*k);}
+ return sw?sy/sw:undefined;
+}
+/** MOD 392 — caminho mais próximo a qualquer distância (o maciço distante é gerado uma vez, fora da grade da rota). */
+const allSegments=[];
+{const add=(path,progress,kind)=>{for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z;allSegments.push({a,b,dx,dz,len2:dx*dx+dz*dz,start:progress(i-1),end:progress(i),kind});}};
+ add(ROUTE,i=>i,'main');DETOURS.forEach((d,k)=>{const [a,,b]=paths[k];add(d.points,i=>a+(b-a)*i/(d.points.length-1),'trail');});add(CITY_ROAD,()=>63,'town');}
+export function nearestPath(x,z){
+ let distance=Infinity,best,t=0;
+ for(const s of allSegments){const k=clamp01(((x-s.a.x)*s.dx+(z-s.a.z)*s.dz)/s.len2),ex=x-s.a.x-k*s.dx,ez=z-s.a.z-k*s.dz,d=ex*ex+ez*ez;if(d<distance){distance=d;best=s;t=k;}}
+ const dm=Math.sqrt(distance);
+ return {d:dm,y:best.a.y+(best.b.y-best.a.y)*t,i:best.start+(best.end-best.start)*t,kind:best.kind,tangent:Math.atan2(best.dx,best.dz),soft:softHeight(allSegments,x,z,dm)};
 }
 export const snowAt=i=>smooth(25,35,i);
 export const bloomAt=i=>smooth(1.8,6,i)*(1-smooth(25,32,i));
@@ -152,17 +172,44 @@ export function ravine(x,z){
  const t=(dx*b.dx+dz*b.dz)/b.len,side=dx*b.dz-dz*b.dx;
  return {t,side,cut:smooth(0,.19,t)*(1-smooth(.81,1,t))*(1-smooth(44,87,Math.abs(side)))};
 }
+// MOD 392 — relevo refeito. Antes: bolhas de ruído liso (até 128 m) logo a 54 m da trilha, sem crista nem vale.
+// Agora: o caminho corre num vale; as encostas sobem devagar e só longe viram paredões com cristas (ruído "ridged"),
+// e os lagos, a vila e a cidadela abrem bacias em vez de ficarem espremidos entre morros.
+const ridge=(x,z,s,o)=>{const v=1-Math.abs(2*noise(x*s+o,z*s-o)-1);return v*v;};
+export function mountainLift(x,z,d){
+ const wall=smooth(45,235,d),crest=smooth(85,260,d),far=smooth(300,900,d);
+ const m=.58*ridge(x,z,.0042,0)+.29*ridge(x,z,.0105,37.7)+.13*noise(x*.027,z*.027);
+ return wall*(10+44*wall)+crest*m*118+far*(36+96*ridge(x,z,.0024,91.3)*(.55+.45*ridge(x,z,.0071,13.1)));
+}
+export function openness(x,z){
+ let k=smooth(.95,1.9,ellipse(x,z,ICE_LAKE))*smooth(.95,2.2,ellipse(x,z,SPRING_LAKE));
+ k*=.32+.68*smooth(TOWN.flat,TOWN.flat+150,Math.hypot(x-TOWN.x,z-TOWN.z));
+ k*=.4+.6*smooth(95,240,Math.hypot(x-CASTLE.x,z-CASTLE.z-10));
+ return k;
+}
+// A cidadela assenta num outeiro arredondado (sem o corte retangular de antes): torres e muralhas tocam o chão.
+function castleMound(x,z,y){
+ const u=Math.abs(x-CASTLE.x),dz=z-CASTLE.z;
+ const out=Math.hypot(Math.max(0,u-84),Math.max(0,-102-dz,dz-84));
+ if(out>=46)return y;
+ // Ao lado da escadaria o talude desce até a cota dos degraus; no resto o outeiro fica rente à base das torres.
+ const ramp=69+12*clamp01((Math.max(dz,-102)+101)/60),target=dz<-41?ramp+(CASTLE.y-.6-ramp)*smooth(19,45,u):CASTLE.y-.6;
+ return y+(target-y)*(1-smooth(0,46,out));
+}
 export function landscape(x,z,p=sampleRoad(x,z)){
  if(!p)return 30;
  const b=buildingFloor(x,z);if(b!==null)return b;
- const n=noise(x*.013,z*.013),f=noise(x*.049,z*.049),d=p.d;
- let y=p.y+smooth(5,62,d)*((n-.37)*24+(f-.5)*5)+smooth(54,195,d)*(23+105*noise(x*.0062,z*.0062));
+ const n=noise(x*.013,z*.013),f=noise(x*.049,z*.049),d=p.d,base=p.soft===undefined?p.y:p.y+(p.soft-p.y)*smooth(5,45,d);
+ let y=base+smooth(5,62,d)*((n-.37)*18+(f-.5)*4)+mountainLift(x,z,d)*openness(x,z);
+ y=castleMound(x,z,y);
  if(p.i>45&&p.i<49){const g=ravine(x,z);y-=g.cut*47;}
  // The rope bridge leaves the escarpment exposed on both sides of its deck.
  if(Math.abs(x-DOJO.x)<47&&z>-1682&&z<-1624){
   const t=smooth(-1682,-1672,z)*(1-smooth(-1633,-1624,z));y-=t*48*(p.i>23?smooth(5,23,p.d):1)*(1-smooth(31,47,Math.abs(x-DOJO.x)));
  }
  if(Math.abs(x-DOJO.x)<30&&Math.abs(z-DOJO.z)<27)y=127-1.2*smooth(12,27,Math.abs(z-DOJO.z));
+ // MOD 392 — Invernália Baixa: platô plano da vila e o morro da caverna a leste.
+ {const tw=townWeight(x,z);if(tw>0)y+=(TOWN.y-y)*tw;y+=townHill(x,z);}
  for(const l of [SPRING_LAKE,ICE_LAKE]){
   const r=ellipse(x,z,l);if(r<1.22){const h=l===ICE_LAKE?l.y:l.y-1.2-(1-Math.min(r,1))*7;
    y+=(h-y)*(1-smooth(.91,1.22,r));}
@@ -201,7 +248,7 @@ export function roadBlocked(x,z,p=sampleRoad(x,z)){
  return false;
 }
 export function nextGuide(x,z,stage){
- if(stage>=2){const n=nearestIndex(CITY_ROAD,x,z);return CITY_ROAD[Math.min(n+1,CITY_ROAD.length-1)];}
+ if(stage>=2){const n=nearestIndex(CITY_ROAD,x,z);return n>=8?{x:PLAZA.x,z:PLAZA.z,y:TOWN.y}:CITY_ROAD[n+1];} // MOD 392: a vila fica entre os nós 8 e 9
  if(stage===0&&z>-280&&x<-1200){const n=nearestIndex(FROM_CITY,x,z);if(n<FROM_CITY.length-1)return FROM_CITY[n+1];}
  const lo=stage===0?0:24,hi=stage===0?23:62;
  const i=nearestIndex(ROUTE,x,z,lo,hi);return ROUTE[Math.min(i+1,hi)];

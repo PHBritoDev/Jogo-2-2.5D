@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 391;
-export const BUILD = 'mod391-fluidez-pc-demonio4';
-export const DESCRIPTION = 'Mod 391: voo e poderes da Ganância sem queda de FPS (colisão da arena em grade, shaders aquecidos), selos da fase III com impacto, detonação em cadeia e explosão final, controles de PC refeitos (botão direito = escudo, Shift dash, C corrida, ajuda H), dash/pulo/ataque livres com ataque aéreo que sustenta, e esgrima de garras do Demônio 4 (6 golpes, cadeias táticas, rastro e impacto próprios)';
+export const MOD = 392;
+export const BUILD = 'mod392-invernalia-neve';
+export const DESCRIPTION = 'Mod 392: ADM com o início do Ato III; a cidade de casas genéricas de gelo saiu e a história passou para a Invernália Baixa (vila nórdica procedural ao pé da cidadela, janelas quentes, fumaça de chaminé, praça, feira, lago e caverna); relevo da neve refeito (vale com encostas e cristas, rocha estratificada nas encostas, maciço distante no lugar dos cones, outeiro da cidadela, sem paredões nas emendas), neve leve em toda a região e câmera que não entra mais no morro.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);
