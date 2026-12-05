@@ -60,4 +60,3 @@ export function weather(T,low){
  const mesh=new T.Points(g,mat);mesh.frustumCulled=false;mesh.renderOrder=5;
  return {mesh,update(p,t,cold,amount,size){uniforms.clock.value=t;uniforms.anchor.value.copy(p);uniforms.cold.value=cold;uniforms.amount.value=amount;uniforms.pixels.value=size;mesh.visible=amount>.01;}};
 }
-
