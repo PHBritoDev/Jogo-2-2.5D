@@ -87,7 +87,8 @@ test('Escadaria e ilha: bordas abertas para queda, trilha central caminhável',(
  assert.equal(L.ascentHazard(c.x+L.ASCENT.island.r+5,c.z),true,'queda fora da ilha');
 });
 test('Câmera da caverna não colide com terreno externo e queda termina em respawn',()=>{
- assert.match(src,/if\(!voidMode\)for\(let i=1;i<=6;i\+\+\)/);
+ // MOD 392: a encosta é amostrada em 10 pontos (antes 6), ainda só fora das dimensões.
+ assert.match(src,/if\(!voidMode\)for\(let i=1;i<=10;i\+\+\)/);
  assert.match(src,/ascVoidFall/);
  assert.match(src,/voidSpec\.hazard/);
 });

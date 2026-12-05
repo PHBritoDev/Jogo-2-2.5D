@@ -14,7 +14,6 @@ import {createSlashVFX} from './slash-vfx3d.js';import {createShieldVFX} from '.
 import {inJourney,journeyHeight,journeyBoundary,journeyBlocked,bridgeDeck as journeyDeck,inAbyss,riverDepth as journeyRiverDepth,BRIDGE as JBRIDGE,CHECKPOINTS as JOURNEY_CHECKPOINTS,SAFE_SPOTS,CITY_ROUTES2,CITY_PROPS,JOURNEY_HOLES,ROUTE,polyProject} from './jornada3d.js';
 import {ROUTE as SAKURA_ROAD, CITY_ROAD as GLACIAL_ROAD, FROM_CITY, MASTER, THRONE, DOJO, CASTLE, COAT_STALL, sampleRoad, regionWeight, routeGround, roadBlocked, lakeDepth, nextGuide, snowAt, leavesVolcano} from './sakura-route3d.js';
 import {createSakuraWorld} from './sakura-world3d.js';
-import {batch as sakuraBatch, glacierHouse} from './sakura-masonry3d.js';
 import {createJourneyWorld} from './jornada-world3d.js';
 import {createSkyAtmosphere} from './ceu-atmosfera3d.js';
 import {patchAuroraGround,updateAuroraLight,auroraUniforms} from './aurora-luz3d.js';
@@ -278,7 +277,7 @@ const terrain3D=createTerrain({
  ponds:[FOREST_POND],
  // MOD 291: chão mais escuro e musgoso sob a mata fechada (faixa entre o rio e a serra e anel do lago).
  shade:(x,z)=>{const zone=Math.min(1,Math.max(0,(-79-z)/10))*Math.min(1,Math.max(0,(z+150)/10))*Math.min(1,Math.max(0,(x+72)/10))*Math.min(1,Math.max(0,(42-x)/10)),lake=1-Math.min(1,Math.max(0,(Math.hypot(x-FOREST_POND.x,z-FOREST_POND.z)-FOREST_POND.r-2)/16));const m=Math.max(zone,lake*.8)*(.75+.25*Math.sin(x*.3+Math.cos(z*.21)*2));return 1-.55*Math.max(0,m);},
- extraAreas:[PROLOGUE_MEADOW,...EXTRA_REGIONS,SNOW_CITY.caveApproach,COLOSSEUM_REGION,DESERT_REGION],passes:[{points:TEREN_ROAD,r:8.5},{points:SEWER_TRAIL,r:7},{points:DISTRICT_PASS,r:PASS_RADIUS},...EXTRA_PASSES.map(points=>({points,r:PASS_RADIUS})),{points:COLOSSEUM_PASS,r:PASS_RADIUS},{points:DESERT_PASS,r:PASS_RADIUS}],channels:[{points:RIVER_POINTS,width:RIVER.width,depth:RIVER.depth,level:RIVER.level}],
+ extraAreas:[PROLOGUE_MEADOW,...EXTRA_REGIONS,COLOSSEUM_REGION,DESERT_REGION],passes:[{points:TEREN_ROAD,r:8.5},{points:SEWER_TRAIL,r:7},{points:DISTRICT_PASS,r:PASS_RADIUS},...EXTRA_PASSES.map(points=>({points,r:PASS_RADIUS})),{points:COLOSSEUM_PASS,r:PASS_RADIUS},{points:DESERT_PASS,r:PASS_RADIUS}],channels:[{points:RIVER_POINTS,width:RIVER.width,depth:RIVER.depth,level:RIVER.level}],
  paths:[...cityLanes.map(points=>({points,r:2.2,fade:3})),...cityDoorPaths.map(points=>({points,r:1.2,fade:2})),{points:RIVER_POINTS,r:RIVER.width+2.2,fade:5},{points:TEREN_ROAD,r:4,fade:5},{points:SEWER_TRAIL,r:4,fade:5},{points:startTrail,r:4,fade:5},{points:mainTrail,r:5.5,fade:6},{points:villageTrail,r:4.5,fade:5},{points:shopTrail,r:4,fade:5},{points:districtTrail,r:4,fade:5},{points:altarTrail,r:4,fade:5},{points:serraTrail,r:4,fade:5},{points:CAGE_TRAIL,r:3.6,fade:5},{points:CAVE_MOUTH_TRAIL,r:3.4,fade:5},{points:SERRA_CLEFT_TRAIL,r:1.9,fade:3},{points:colosseumTrail,r:4,fade:5},{points:desertTrail,r:4,fade:5},...FOREST_TRAILS.map(t=>({points:t.points,r:t.width*.5+.8,fade:3}))]
 });
 /* MOD 311 — a encosta oeste do vale vira rampa até a boca da caverna e o túnel ganha piso plano (rebaixo do relevo). */
@@ -592,7 +591,6 @@ function forestSpotFree(x,z){
  if(WAYSTONES.some(w=>Math.hypot(x-w.x,z-w.z)<4.2)||Math.hypot(x-SHOP_SPOT.x,z-SHOP_SPOT.z)<10)return false;
  if(Math.abs(x-DISTRICT.cx)<DISTRICT.hx+4&&Math.abs(z-DISTRICT.cz)<DISTRICT.hz+4)return false; // distrito em ruínas: sem mata densa
  if(Math.hypot(x-ALTAR_VALLEY.cx,z-ALTAR_VALLEY.cz)<24||Math.hypot(x-SERRA.cx,z-SERRA.cz+8)<18)return false;
- if(Math.hypot(x-(SNOW_CITY.cave.x-5),z-(SNOW_CITY.cave.z+5))<12)return false; // MOD 219: boca da caverna de gelo à vista
  if(inDesert(x,z))return false;
  if(Math.hypot(x-COLOSSEUM.center.x,z-COLOSSEUM.center.z)<41||Math.hypot(x+36,z+256)<15)return false; // MOD 207/208 — torre e coliseu
 
@@ -2403,7 +2401,7 @@ function blockedAt(x,z,skipRocks=false,feet=player.position.y){
   return voidSpec.walk?!voidSpec.walk(lx,lz):Math.hypot(lx,lz)>voidSpec.radius;
  }
  const road=sampleRoad(x,z);
- if(road&&(leavesVolcano(z,road)||regionWeight(x,z,road)>.15)){return roadBlocked(x,z,road)||!!sakuraWorld?.solidAt(x,z,feet,grounded ? undefined : .025)||road.d>164;}
+ if(road&&(leavesVolcano(z,road)||regionWeight(x,z,road)>.15)){return roadBlocked(x,z,road)||!!sakuraWorld?.solidAt(x,z,feet,grounded ? undefined : .025)||road.d>164||!!act3World&&act3ObstacleAt(x,z);}
  // MOD 223 — mundo aberto: dá para andar até 45 m além da borda antiga (encostas e morros), só a água funda bloqueia.
  {const bd=bridgeDeck(x,z);if(bd)return bd.edge;} // MOD 291: a ponte atravessa o rio (parapeitos bloqueiam)
 /* MOD 321 */ if(journeyBlocked(x,z,player.position.y)||journeyWorld&&journeyWorld.solidAt(x,z,player.position.y))return true;
@@ -2500,6 +2498,7 @@ function caveArmLimit(target,off,limit){const cs=voidSpec.camSolid,X=voidSpec.x,
  if(at(0))return .035;let lo=0,hi=-1;for(let i=1;i<=24;i++){const f=i/24*limit;if(at(f)){hi=f;break;}lo=f;}if(hi<0)return limit;
  for(let k=0;k<6;k++){const m=(lo+hi)/2;if(at(m))hi=m;else lo=m;}return Math.max(.035,lo-.3/Math.max(.6,off.length()));}
 function updatePlayerCamera(dt){
+ const fc=window.__freeCam;if(fc){camera.position.set(fc[0],fc[1],fc[2]);camera.lookAt(fc[3],fc[4],fc[5]);camera.updateMatrixWorld();return;} /* MOD 392: câmera livre só do QA (?debug3d) */
  const dragonGoal=judgmentDragon.active&&judgmentDragon.phase!=='channel'&&!(judgmentDragon.phase==='explode'&&judgmentDragon.age>.55)?1:0;
  dragonViewWeight+=(dragonGoal-dragonViewWeight)*(1-Math.exp(-4*dt));
  const diveGoal=judgmentDragon.active&&['advance','engulf','compress','explode'].includes(judgmentDragon.phase)?1:0;dragonDiveWeight+=(diveGoal-dragonDiveWeight)*(1-Math.exp(-3*dt));
@@ -2532,7 +2531,7 @@ if(firstPerson){
  {const ox=camOffset.x,oz=camOffset.z,len2=ox*ox+oz*oz;let limit=1;
   if(len2>.01)for(const o of treeObstacles){const rx=o.x-target.x,rz=o.z-target.z;if(Math.abs(rx)>camDistUse+2||Math.abs(rz)>camDistUse+2)continue;const t=(rx*ox+rz*oz)/len2;if(t<=.05||t>=1.05)continue;const px=rx-ox*t,pz=rz-oz*t,r=o.radius+.32;if(px*px+pz*pz<r*r)limit=Math.min(limit,Math.max(.18,t-r/Math.sqrt(len2)));}
   // Encosta entre o herói e a câmera (subida do portal, contrafortes): encurta antes de entrar no morro.
-  if(!voidMode)for(let i=1;i<=6;i++){const f=i/6*limit,sx=target.x+camOffset.x*f,sy=target.y+camOffset.y*f,sz=target.z+camOffset.z*f;if(groundHeightAt(sx,sz)+.45>sy){limit=Math.max(.16,(i-1)/6*limit);break;}}
+  if(!voidMode)for(let i=1;i<=10;i++){const f=i/10*limit,sx=target.x+camOffset.x*f,sy=target.y+camOffset.y*f,sz=target.z+camOffset.z*f;if(groundHeightAt(sx,sz)+.55>sy){limit=Math.max(.16,(i-1)/10*limit);break;}}
   if(!voidMode&&sakuraWorld&&sakuraWorld.root.visible){
    for(let i=1;i<=16;i++){const f=i/16*limit,x=target.x+camOffset.x*f,z=target.z+camOffset.z*f;
     if(roadBlocked(x,z)||sakuraWorld.solidAt(x,z,target.y+camOffset.y*f-.15,0,.3)){limit=Math.max(.12,(i-1)/16*limit);break;}}
@@ -2571,6 +2570,8 @@ if(firstPerson){
 camera.position.copy(target).addScaledVector(camOffset,caveArmLen/len);
   if(voidSpec.ceil){const top=voidSpec.y+voidSpec.ceil(camera.position.x-voidSpec.x,camera.position.z-voidSpec.z)-.35;if(camera.position.y>top){const y0=camera.position.y;camera.position.y=top;/* Caverna C5: a folha antiga do teto fica abaixo da parede 3D junto às paredes; se baixar a câmera a enfia na rocha, vale o volume 3D (que já inclui a abóbada) */if(voidSpec.camSolid(camera.position.x-voidSpec.x,camera.position.y-voidSpec.y,camera.position.z-voidSpec.z)&&!voidSpec.camSolid(camera.position.x-voidSpec.x,y0-voidSpec.y,camera.position.z-voidSpec.z))camera.position.y=y0;}}
  }else{caveArmLen=0;caveSide=0;camera.position.lerp(desired,1-Math.exp(-8*dt));
+ // MOD 392 — o lerp do giro podia enfiar a câmera dentro da encosta (tela preta nas subidas do Ato III): nunca abaixo do chão.
+ if(!voidMode){const gy=groundHeightAt(camera.position.x,camera.position.z)+.6;if(camera.position.y<gy)camera.position.y=gy;}
  // O lerp pode atravessar a rocha ao girar rápido; nunca deixar a câmera permanecer DENTRO de um sólido.
  if(voidMode&&voidSpec.camSolid?.(camera.position.x-voidSpec.x,camera.position.y-voidSpec.y,camera.position.z-voidSpec.z))camera.position.copy(desired);}
  if(dimKey==='greed'&&voidMode)camera.position.y=Math.max(voidSpec.y+.65,camera.position.y);
@@ -4511,6 +4512,17 @@ function admPlace(x,z,yaw){
  const y=terrainHeightAt(x,z);player.position.set(x,y,z);playerYaw=yaw;player.rotation.y=yaw;cameraYaw=yaw+Math.PI;
  verticalVelocity=0;grounded=true;moveVX=moveVZ=0;dashRemaining=0;journeyFall.on=false;checkpointX=x;checkpointZ=z;for(let i=0;i<10;i++)updatePlayerCamera(1);
 }
+/** MOD 392: salta para uma etapa do Ato III (depuração e ADM "Início do Ato III"). */
+function jumpAct3(step,sub=0){
+  if(cineActive)cineDirector.skip();clearPack();for(const c of hordeClones.splice(0))disposeClone(c);enemy.visible=false;awakeningActive=false;awakeningSeen=true;if(!playerName)playerName='Davi';
+  if(inSewer)leaveSewer();if(inVolcano)leaveVolcano();if(act3Void)leaveAct3Void({x:SC.plaza.x,z:SC.plaza.z});guideRun=null;guidePinned=false;act3Raid=false;
+  questStep=step;act1Sub=sub;act2Abyss=true;if(coins<40)coins=40;bishopsDefeated=Math.max(2,bishopsDefeated);vhazraelRewardClaimed=true;vorgazhekRewardClaimed=true;save3DProgress();updateQuestHud();if(!act2World)buildAct2World();syncAct2World();buildAct3World();if(act3World){act3World.sellerMet=false;act3World.distStarted=false;act3World.angelAsked=false;}syncAct3World();setGameHour(step===16&&sub>=2||step===17?22:11);
+  const go=(x,z)=>player.position.set(x,terrainHeightAt(x,z),z);
+  if(step===15){sakuraResume=false;const p=sub===0?FROM_CITY[0]:sub===1?DOJO:THRONE;go(p.x,p.z);}else if(step===16&&sub<=1)go(SC.plaza.x,SC.plaza.z+4);else if(step===16)go(SC.inn.door.x,SC.inn.door.z-3);
+  else if(step===17&&sub<=1){enterAct3Void('estalagem',INN.spawn.cellar);}else if(step===17)go(SC.plaza.x,SC.plaza.z+8);
+  else if(step===18&&sub<=1){const A=SC.anjoPath[SC.anjoPath.length-2];go(A[0],A[1]);} /* MOD 392: diante da boca da caverna */else if(step===18){enterAct3Void('distorcida',DISTORTED.spawn);}
+  else if(step===19){go(SC.plaza.x+6,SC.plaza.z+6);}
+}
 function admTeleport(key){
  const why=admBusyReason();if(why)return why;
  if(dimBattle&&dimBattle.active)return 'Saia da dimensão de teste primeiro (recarregue a página sem ?testeDimensao).';
@@ -4520,6 +4532,7 @@ function admTeleport(key){
  if(key==='caverna1'){enterSewer(SEWER.checkpoints.entrance);return 'TP: Caverna do Ato 1 (esgoto de Eldória).';}
  if(key==='caverna2'){enterVolcano();return 'TP: Caverna do Ato 2 (interior do vulcão).';}
  if(key==='vale'||key==='cinzaria'){if(enemy.visible&&enemyAlive&&!squadOn){enemy.visible=false;}return journeyTeleport(key)?'TP: '+SAFE_SPOTS[key].name+'.':'TP indisponível agora.';}
+ if(key==='ato3'){jumpAct3(15,0);const n=FROM_CITY[0];admPlace(n.x,n.z,Math.PI);status.textContent='Ato III · Caminho das Pétalas';return 'Ato III: início da jornada (saída de Cinzária rumo às cerejeiras).';}
  if(key==='invernalia'){buildAct3World();admPlace(SC.plaza.x,SC.plaza.z+6,Math.PI);status.textContent='TP de teste — Invernália';return 'TP: Invernália (cidade do Ato 3).';}
  return 'Destino desconhecido.';
 }
@@ -6452,7 +6465,7 @@ const SC=SNOW_CITY;
 function act3Local(key,p){const c=DIMENSIONS[key].center;return{x:p.x+c.x,z:p.z+c.z};}
 /* ---------- A cidade de neve: casas, estalagem, lago congelado, guilhotina, caverna e neve caindo ---------- */
 function buildAct3World(){
- if(act3World)return act3World;const W=act3World={kit:null,folkReady:false};
+ if(act3World)return act3World;const W=act3World={kit:null,folkReady:false,fogTint:new THREE.Color()};
  // O antigo Vale do Altar (Ato III anterior) sai de cena: ídolos, altar e moradores dele.
  // MOD 217 — marcos da subida até a cidade de neve (geometria simples, poucas chamadas, colisão nos maiores).
  {const wood=mat(0x5a3e28),snowM=mat(0xe8eef4),stone=mat(0x7a7e86),pineM=mat(0x1e3a2c);
@@ -6469,12 +6482,10 @@ function buildAct3World(){
  for(const k of ['resistente'])if(lateNpcs[k])lateNpcs[k].visible=false;
  // Lago congelado com o buraco do pescador.
  const L=SC.lake,ice=new THREE.Mesh(new THREE.CircleGeometry(L.r,48),new THREE.MeshStandardMaterial({color:0xcfe4f4,roughness:.12,metalness:.15,emissive:0x1a3048,emissiveIntensity:.25}));ice.rotation.x=-Math.PI/2;ice.position.set(L.x,groundHeightAt(L.x,L.z)+.05,L.z);ice.receiveShadow=true;scene.add(ice);W.ice=ice;
- // Neve caindo em volta do herói (uma chamada de desenho).
- const N=520,sp=new Float32Array(N*3);for(let i=0;i<N;i++){sp[i*3]=(Math.random()-.5)*60;sp[i*3+1]=Math.random()*22;sp[i*3+2]=(Math.random()-.5)*60;}
- const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
- W.snow=new THREE.Points(sg,new THREE.PointsMaterial({map:softDot,color:0xffffff,size:.22,transparent:true,opacity:.9,depthWrite:false}));W.snow.frustumCulled=false;W.snow.visible=false;scene.add(W.snow);W.snowGeo=sg;
+ // MOD 392: a neve local antiga saiu — a neve leve de toda a região vem do clima do Ato III (sakura-waters3d.js).
  // Incêndios da noite do ataque.
- W.fires=[];for(const [x,z] of [[133,-30],[129,-44],[146,-62],[175,-35],[147,-22],[184,-46],[152,-30],[138,-52]])for(let k=0;k<3;k++){const s=glowSprite(0xff6a18,.85,2.4+Math.random()*2.2);const fx=x+(Math.random()-.5)*4,fz=z+(Math.random()-.5)*4;s.position.set(fx,groundHeightAt(fx,fz)+1.3,fz);s.visible=false;scene.add(s);W.fires.push(s);}
+ // MOD 392: o fogo pega nos telhados das casas da vila (antes eram coordenadas fixas da cidade antiga).
+ W.fires=[];for(const h of SC.houses.slice(0,9))for(let k=0;k<3;k++){const s=glowSprite(0xff6a18,.85,2.6+Math.random()*2.4);const fx=h.x+(Math.random()-.5)*4,fz=h.z+(Math.random()-.5)*4;s.position.set(fx,groundHeightAt(h.x,h.z)+2.2+k*1.6,fz);s.visible=false;scene.add(s);W.fires.push(s);}
  // MOD 219 — boca da caverna de gelo de verdade: paredão de rocha com neve no alto, arco irregular, pingentes de gelo,
  // túnel que some no escuro com cristais azuis lá dentro, névoa fria saindo e uma rampa de neve. A boca olha para a
  // trilha por onde o Anjo chega.
@@ -6505,14 +6516,12 @@ function buildAct3World(){
  new GLTFLoader().load('./NeveKit.glb?v=mod206',gltf=>{
   const kit={};for(const c of gltf.scene.children)kit[c.name]=c;W.kit=kit;
   const place=(k,x,z,yaw,shadow)=>{const src=kit[k];if(!src)return null;const o=src.clone();o.position.set(x,groundHeightAt(x,z),z);o.rotation.y=yaw||0;o.traverse(m=>{if(m.isMesh){m.castShadow=!!shadow;m.receiveShadow=true;}});scene.add(o);return o;};
-  const masonry=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),houseKits=[0,1,2].map(v=>{const m=sakuraBatch(THREE);glacierHouse(m,v);return m.geometry();});
-  let street=0;for(const h of SC.houses){const o=new THREE.Mesh(houseKits[street++%3],masonry);o.position.set(h.x,groundHeightAt(h.x,h.z),h.z);o.rotation.y=h.yaw;o.receiveShadow=true;scene.add(o);marketObstacles.push({x:h.x,z:h.z,shape:'circle',radius:h.k==='CasaNeveB'?3.1:3.3,height:4});}
-  const I=SC.inn;place('Estalagem',I.x,I.z,I.yaw,true);marketObstacles.push({x:I.x,z:I.z,shape:'box',halfX:4.4,halfZ:3.4,height:5});
+  // MOD 392: casas, estalagem, lanternas e pinheiros agora são a Invernália Baixa procedural (sakura-world3d.js); do kit
+  // ficam só a guilhotina, a lâmina e o canto do pescador. A placa da estalagem fica sobre o alpendre.
+  {const I=SC.inn,t=makeMarketSign('ESTALAGEM','#ffe2b0'),d=Math.hypot(I.door.x-I.x,I.door.z-I.z),k=(d+1.1)/d;t.position.set(I.x+(I.door.x-I.x)*k,groundHeightAt(I.door.x,I.door.z)+3.95,I.z+(I.door.z-I.z)*k);t.rotation.y=I.yaw;t.scale.setScalar(.55);scene.add(t);W.innSign=t;}
   const G=SC.guillotine;W.guillotine=place('Guilhotina',G.x,G.z,G.yaw,true);W.blade=place('Lamina',G.x,G.z,G.yaw,false);if(W.blade){W.bladeY=W.blade.position.y;W.blade.position.y+=5.0;W.blade.position.z+=.5;}
   marketObstacles.push({x:G.x,z:G.z,shape:'box',halfX:1.8,halfZ:1.3,height:1});
-  for(const l of SC.lanterns){place('Lanterna',l.x,l.z,0,false);}
-  for(const [x,z] of SC.pines)place('Pinheiro',x,z,Math.random()*6,true);
-  place('BuracoGelo',SC.fisher.x-1.4,SC.fisher.z,0,false);place('Banquinho',SC.fisher.x,SC.fisher.z,0,false);const rod=place('VaraPesca',SC.fisher.x,SC.fisher.z,-Math.PI/2,false);
+  {const F=SC.fisher;place('BuracoGelo',F.x+Math.sin(F.yaw)*1.4,F.z+Math.cos(F.yaw)*1.4,0,false);}place('Banquinho',SC.fisher.x,SC.fisher.z,0,false);const rod=place('VaraPesca',SC.fisher.x,SC.fisher.z,-Math.PI/2,false);
   syncAct3World();
  },undefined,e=>console.warn('NeveKit.glb não carregou.',e));
  // Moradores: vendedor de casacos, pescador, moradora, estalajadeiro e gente de casaco pela cidade.
@@ -6525,6 +6534,10 @@ function buildAct3World(){
  },()=>{});
  syncAct3World();return W;
 }
+/** MOD 392 — a caverna, a guilhotina e os marcos da descida ficam dentro da região do Ato III, onde a colisão vem da
+ *  rota; estes obstáculos (marketObstacles da vila) precisam valer ali também. */
+function act3ObstacleAt(x,z){const c=SC.center;if(Math.abs(x-c.x)>150||Math.abs(z-c.z)>190)return false;
+ for(const o of marketObstacles){if(o.height!==undefined&&o.height<=.68)continue;const dx=x-o.x,dz=z-o.z;if(o.shape==='box'?Math.abs(dx)<o.halfX&&Math.abs(dz)<o.halfZ:dx*dx+dz*dz<o.radius*o.radius)return true;}return false;}
 function syncAct3World(){
  const W=act3World;if(!W)return;const q=questStep,s=act1Sub;
  const night=(q===16&&s>=2)||q===17;const raid=q===17&&s>=2;
@@ -6538,8 +6551,6 @@ function syncAct3World(){
 }
 function updateAct3World(dt,now){
  const W=act3World;if(!W)return;const P=player.position,inCity=inSnowCity(P.x,P.z)&&!voidMode;
- W.snow.visible=(inCity||Math.hypot(P.x-SC.center.x,P.z-SC.center.z)<SC.radius+30)&&!voidMode;
- if(W.snow.visible){W.snow.position.set(P.x,0,P.z);const a=W.snowGeo.attributes.position;for(let i=0;i<a.count;i++){let y=a.array[i*3+1]-dt*(1.4+(i%7)*.15);if(y<groundHeightAt(P.x,P.z)-1)y+=22;a.array[i*3+1]=y;a.array[i*3]+=Math.sin(now*.0007+i)*dt*.4;}a.needsUpdate=true;}
  for(const f of W.fires)if(f.visible)f.material.opacity=.65+Math.sin(now*.009+f.position.x)*.2;
  if(W.caveMist&&W.cave&&Math.hypot(P.x-SC.cave.x,P.z-SC.cave.z)<60)for(const m of W.caveMist){const t=now*.0006+m.ph;m.s.position.z=.5+(t%1)*2.4;m.s.material.opacity=.35*(1-(t%1));}
  for(const v of Object.values(act3Npcs)){v.mixer.update(dt);}
@@ -6549,7 +6560,7 @@ function updateAct3World(dt,now){
  if(act3Portal&&act3Portal.visible){act3Portal.rotation.z+=dt*.8;}
  if(act3ZPortal&&act3ZPortal.group.visible)act3ZPortal.update(now,camera,innerHeight*renderer.getPixelRatio());
  // Céu e névoa da cidade de neve (mais branca de dia, azulada à noite).
- if(inCity&&scene.fog){scene.fog.color.lerp(new THREE.Color(dayNightState.t>.5?0x2a3448:0xd8e2ec),.25);scene.fog.near=Math.min(scene.fog.near,12);scene.fog.far=Math.min(scene.fog.far,120);}
+ if(inCity&&scene.fog){scene.fog.color.lerp(W.fogTint.set(dayNightState.t>.5?0x2a3448:0xd8e2ec),.12);scene.fog.near=Math.min(scene.fog.near,24);scene.fog.far=Math.min(scene.fog.far,330);} // MOD 392: névoa leve — o castelo continua visível da praça
 }
 /* ---------- O casaco: compra, equipamento, efeitos e o frio ---------- */
 let coatLoad=null;
@@ -6824,7 +6835,7 @@ function storyDo3(id,args){
  const P=player.position;
  switch(id){
   case 'dar-casaco':worldAudio.reveal();return true;
-  case 'neve-forte':if(act3World)act3World.snow.visible=true;return true;
+  case 'neve-forte':return true; // MOD 392: a neve leve da região já cai sobre a vila
   case 'todos-entram':for(const f of act3Folk){const h=f.home;let best=null,bd=1e9;for(const hs of SC.houses){const dd=Math.hypot(hs.x-h.x,hs.z-h.z);if(dd<bd){bd=dd;best=hs;}}if(best)f.target={x:best.x+Math.sin(best.yaw)*3,z:best.z+Math.cos(best.yaw)*3};npcBase().then(b=>{const run=b.clips.find(k=>k.name==='Running');if(run){f.mixer.stopAllAction();f.mixer.clipAction(run).play();}});}
    if(act3Npcs.villager){const v=act3Npcs.villager;act3Folk.push({...v,home:SC.villager,target:{x:SC.houses[5].x,z:SC.houses[5].z+3}});delete act3Npcs.villager;}return true;
   case 'ato3-anoitecer':setCineFade(.55,1.6,false);setTimeout(()=>{setGameHour(21);setCineFade(0,1.4,false);},1700);return true;
@@ -9357,7 +9368,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  snapCam(){for(let i=0;i<10;i++)updatePlayerCamera(1);return camera.position.toArray().map(v=>+v.toFixed(2));},
  whyBlocked(x,z){const y=player.position.y,w=eldoriaWalk.blocked(x,z,y,groundHeightAt);const t=treeObstacles.find(o=>Math.hypot(x-o.x,z-o.z)<o.radius),mo=marketObstacles.find(o=>o.height>.68&&(o.shape==='box'?Math.abs(x-o.x)<o.halfX&&Math.abs(z-o.z)<o.halfZ:Math.hypot(x-o.x,z-o.z)<o.radius)),np=[...vendorRoots,...villagerWalkers.map(v=>v.holder)].find(o=>o.visible&&Math.hypot(x-o.position.x,z-o.position.z)<.8);return{blockedAt:blockedAt(x,z),player:playerBlockedAt(x,z),walk:w?(w.name||w.type):null,tree:t?[t.x,t.z,t.radius]:null,market:mo?[mo.x,mo.z,mo.radius||mo.halfX]:null,npc:np?[np.position.x,np.position.z]:null,water:terrain3D.waterDepth(x,z),edge:terrain3D.boundaryDistance(x,z)};},
  walkJump(){action('jump');return true;},
- placeAt(x,y,z,yaw=0){player.position.set(x,y,z);playerYaw=yaw;player.rotation.y=yaw;cameraYaw=yaw+Math.PI;grounded=true;verticalVelocity=0;moveVX=moveVZ=0;return this.walkState();},
+ freeCam(a){window.__freeCam=a||null;return !!a;},placeAt(x,y,z,yaw=0){player.position.set(x,y,z);playerYaw=yaw;player.rotation.y=yaw;cameraYaw=yaw+Math.PI;grounded=true;verticalVelocity=0;moveVX=moveVZ=0;return this.walkState();},
  /** MOD 292 — auditoria de cor ao longe: por objeto da cidade com LOD, material/textura/UV de cada nível (mesmo material
   *  em todos os níveis = mesma cor perto e longe) e o mesmo para as árvores tropicais. */
  materialAudit(){const out={city:[],tropical:[]};villageGroup.traverse(o=>{if(!o.isLOD)return;const lv=o.levels.map(l=>{const ms=[];l.object.traverse(c=>{if(c.isMesh)ms.push({mat:c.material.uuid.slice(0,8),map:!!c.material.map,cs:c.material.map?c.material.map.colorSpace:null,uv:!!c.geometry.attributes.uv});});return{d:l.distance,ms};});out.city.push({name:o.name,levels:lv,sameMaterial:lv.every(l=>l.ms.every((m,i)=>m.mat===lv[0].ms[i]?.mat))});});
@@ -9448,17 +9459,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
   else if(step>=4){if(!inSewer)enterSewer();const c=sewerLocal(step===4&&sub===2?SEWER.checkpoints.entrance:step===4?SEWER.checkpoints.feeding:step===5?SEWER.checkpoints.path:SEWER.checkpoints.portal);player.position.set(c.x,voidSpec.y,c.z);}
   return this.storyState();
  },
- act3(step,sub=0){
-  if(cineActive)cineDirector.skip();clearPack();for(const c of hordeClones.splice(0))disposeClone(c);enemy.visible=false;awakeningActive=false;awakeningSeen=true;if(!playerName)playerName='Davi';
-  if(inSewer)leaveSewer();if(inVolcano)leaveVolcano();if(act3Void)leaveAct3Void({x:SC.plaza.x,z:SC.plaza.z});guideRun=null;guidePinned=false;act3Raid=false;
-  questStep=step;act1Sub=sub;act2Abyss=true;if(coins<40)coins=40;bishopsDefeated=Math.max(2,bishopsDefeated);vhazraelRewardClaimed=true;vorgazhekRewardClaimed=true;save3DProgress();updateQuestHud();if(!act2World)buildAct2World();syncAct2World();buildAct3World();if(act3World){act3World.sellerMet=false;act3World.distStarted=false;act3World.angelAsked=false;}syncAct3World();setGameHour(step===16&&sub>=2||step===17?22:11);
-  const go=(x,z)=>player.position.set(x,terrainHeightAt(x,z),z);
-  if(step===15){sakuraResume=false;const p=sub===0?FROM_CITY[0]:sub===1?DOJO:THRONE;go(p.x,p.z);}else if(step===16&&sub<=1)go(SC.plaza.x,SC.plaza.z+4);else if(step===16)go(SC.inn.door.x,SC.inn.door.z-3);
-  else if(step===17&&sub<=1){enterAct3Void('estalagem',INN.spawn.cellar);}else if(step===17)go(SC.plaza.x,SC.plaza.z+8);
-  else if(step===18&&sub<=1){go(SC.cave.x-4,SC.cave.z+4);}else if(step===18){enterAct3Void('distorcida',DISTORTED.spawn);}
-  else if(step===19){go(SC.plaza.x+6,SC.plaza.z+6);}
-  return this.storyState();
- },
+ act3(step,sub=0){jumpAct3(step,sub);return this.storyState();},
  act4(step,sub=0){
   if(cineActive)cineDirector.skip();clearPack();for(const c of hordeClones.splice(0))disposeClone(c);enemy.visible=false;awakeningActive=false;awakeningSeen=true;if(!playerName)playerName='Davi';
   if(inSewer)leaveSewer();if(inVolcano)leaveVolcano();if(act3Void)leaveAct3Void({x:0,z:-60});if(inTower)leaveTower();rivalRun=null;if(act4Rival){disposeClone(act4Rival);act4Rival=null;}

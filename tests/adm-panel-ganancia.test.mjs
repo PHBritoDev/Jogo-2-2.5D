@@ -27,7 +27,7 @@ test('organização: 3 abas, só as ferramentas pedidas, alvos de toque grandes 
 });
 
 test('teleportes: saem de interiores, não mexem em progresso e recusam combate da história', () => {
-  assert.deepEqual(Object.keys(ADM_TELEPORTS), ['caverna1', 'caverna2', 'vale', 'cinzaria', 'invernalia']);
+  assert.deepEqual(Object.keys(ADM_TELEPORTS), ['caverna1', 'caverna2', 'vale', 'cinzaria', 'ato3', 'invernalia']);
   const f = world.slice(world.indexOf('function admTeleport(key){'), world.indexOf('function admSummon(k){'));
   assert.match(f, /if\(pack&&!pack\.lab\)return 'Termine/);
   assert.match(f, /enterSewer\(SEWER\.checkpoints\.entrance\)/); assert.match(f, /enterVolcano\(\)/); assert.match(f, /journeyTeleport\(key\)/); assert.match(f, /buildAct3World\(\);admPlace\(SC\.plaza\.x/);

@@ -66,5 +66,6 @@ export const ADM_TELEPORTS = Object.freeze({
   caverna2: 'Caverna do Ato 2 (vulcão)',
   vale: 'Vale do Entardecer (planície com montanhas)',
   cinzaria: 'Cinzária (cidade do vulcão)',
+  ato3: 'Início do Ato III (jornada das cerejeiras)',
   invernalia: 'Invernália (cidade do Ato 3)'
 });
