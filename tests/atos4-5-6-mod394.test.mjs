@@ -41,3 +41,28 @@ test('Ato IV: memorial fora do topo da torre, um eco por piso, clima cresce pert
   assert.match(world, /regionTarget\.torre=typeof towerMood==='function'\?towerMood\(\):0/);
   assert.match(world, /function towerMood\(\)\{if\(questStep<ACT4N\.road\|\|questStep>ACT4N\.boss/);
 });
+
+test('deserto tem 3 km de lado e a travessia ficou longa', async () => {
+  assert.equal(DEEP.x1 - DEEP.x0, 3000); assert.equal(DEEP.z1 - DEEP.z0, 3000);
+  let L = 0; for (let i = 1; i < DEEP_PATH.length; i++) L += Math.hypot(DEEP_PATH[i][0] - DEEP_PATH[i - 1][0], DEEP_PATH[i][1] - DEEP_PATH[i - 1][1]);
+  assert.ok(L > 1800, `rota de ${L.toFixed(0)} m`);
+});
+
+test('monstro de areia: rig com mandíbula e animações; emerge sob ou à frente; nunca na estátua nem na chegada', async () => {
+  const { WORM, chooseEmergence, wormAllowed } = await import('../sandworm3d.js');
+  const b = readFileSync(new URL('../MonstroDeAreia.glb', import.meta.url)); const n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n));
+  assert.equal(j.skins.length, 1);
+  const names = j.nodes.map(x => x.name); for (const k of ['b00', 'b15', 'jawU', 'jawL', 'boca']) assert.ok(names.includes(k), k);
+  assert.deepEqual(j.animations.map(a => a.name).sort(), ['ataque', 'mastigar', 'morder', 'nadar', 'parado', 'rugido']);
+  assert.ok(b.length < 2.5e6, 'leve para celular');
+  assert.equal(chooseEmergence({ x: 0, z: 0 }, { x: 0, z: 0 }).mode, 'under');
+  const f = chooseEmergence({ x: 0, z: 0 }, { x: 7, z: 0 }, 0); assert.equal(f.mode, 'front'); assert.ok(f.x > 20);
+  const ctx = { inDeep, sites: DEEP_SITES, arrival: DEEP_ARRIVAL };
+  assert.equal(wormAllowed(DEEP_SITES.statue.x, DEEP_SITES.statue.z, ctx), false);
+  assert.equal(wormAllowed(DEEP_ARRIVAL.x, DEEP_ARRIVAL.z, ctx), false);
+  assert.equal(wormAllowed(2140, 560, ctx), true);
+  assert.ok(WORM.scale >= 40 && WORM.catchR < WORM.biteR);
+  const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
+  assert.match(src, /hold:p=>\{if\(p\)\{wormHeld=true;player\.position\.set/);
+  assert.match(src, /\*swimMul\(\)\*sandMul\(worldX,worldZ\)/);
+});

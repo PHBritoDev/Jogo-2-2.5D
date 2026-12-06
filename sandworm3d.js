@@ -165,7 +165,7 @@ export function createSandworm(THREE, gltf, { heightAt }) {
         if (st.t > .9) { stopJaw(); toDive(); }
         break; }
       case 'dive': {
-        const k = Math.min(1, st.t / WORM.diveTime);
+        const k = Math.min(1, st.t / WORM.diveTime), gy = heightAt(st.x, st.z);
         holder.position.y = st.dy0 - ease(k) * (1.1 - WORM.sandLine) * S; holder.rotation.x = st.rx0 + k * .35;
         if (Math.random() < dt * 30) emit(st.x, gy, st.z, 5, 8, 8);
         if (k >= 1) { holder.visible = false; holder.rotation.x = 0; st.mode = 'off'; st.cd = WORM.cooldown[0] + Math.random() * (WORM.cooldown[1] - WORM.cooldown[0]); }

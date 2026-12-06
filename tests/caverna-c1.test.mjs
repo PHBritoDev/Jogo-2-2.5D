@@ -24,6 +24,6 @@ test('lábio do abismo: pedras fora da borda, com vãos, longe da ponte, e bloqu
 
 test('C1: integração (câmera a ombro, malha do lábio)', () => {
   assert.match(world, /if\(L<3\.2\)\{let best=L;for\(const sg of \[1,-1\]\)/, 'ombro só quando o braço reto ficaria < 3,2 m');
-  assert.match(world, /caveSide=0;camera\.position\.lerp/, 'fora da caverna o ombro zera');
+  assert.match(world, /caveSide=0;[^}]{0,260}camera\.position\.lerp/, 'fora da caverna o ombro zera'); // A1: o desvio de pilar fica entre os dois
   assert.match(cave, /caverna-labio-abismo/); assert.match(cave, /CHASM_RIM/);
 });
