@@ -18,7 +18,7 @@ export const DESERT_REGION = { cx: (DEEP.x0 + DEEP.x1) / 2, cz: (DEEP.z0 + DEEP.
 export const DESERT_PASS = DEEP_PATH.slice(1, -1).map(([x, z]) => [x, z]);
 export const DESERT = {
   ...JSON.parse(JSON.stringify(DEEP_SITES)),
-  dunes: 0, rocks: 0, cacti: 16, bones: 6 // as dunas agora são o próprio relevo (desert-deep3d.js)
+  dunes: 0, rocks: 0, cacti: 40, bones: 14 // as dunas agora são o próprio relevo (desert-deep3d.js)
 };
 export function inDesert(x, z) { return inDeep(x, z); }
 /** Quantos fragmentos espaciais o herói carrega em cada ponto do Ato VI. */

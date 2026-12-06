@@ -290,6 +290,10 @@ export function createWorldAudio() {
     jump() { if (!ready) return; if (!(bank && bank.play('jump', sfxBus, { gain: .7 }))) burst('bandpass', 400, .8, .12, .26, sfxBus, 1300); },
     /* MOD 394 — água: respingo (mergulho) e braçada, só ruído filtrado (nenhum arquivo novo) */
     splash(k = .6) { if (!ready) return; const g = Math.max(.15, Math.min(1, k)); burst('lowpass', 900 + 900 * g, .7, .34 * g, .5 + .5 * g, sfxBus, 260); burst('bandpass', 2600, 1.1, .12 * g, .32 + .3 * g, sfxBus, 900); tone('sine', 120, 52, .18 * g, .3); },
+    // MOD 394: verme de areia — tremor surdo por baixo da areia e rugido grave ao sair
+    wormRumble(k = .6) { if (!ready) return; burst('lowpass', 160, .8, .3 * k, 1.6, sfxBus, 60); tone('sine', 46, 32, .26 * k, 1.5); },
+    wormRoar(k = 1) { if (!ready) return; burst('lowpass', 700, .9, .32 * k, 1.9, sfxBus, 140); tone('sawtooth', 92, 48, .14 * k, 1.8); tone('sawtooth', 61, 38, .12 * k, 2.1, sfxBus, .1); burst('bandpass', 1900, 1.2, .1 * k, .9, sfxBus, 500); },
+    wormBurst(k = 1) { if (!ready) return; burst('lowpass', 1400, .7, .42 * k, 1.1, sfxBus, 120); tone('sine', 70, 28, .3 * k, .9); },
     stroke(k = .5) { if (!ready) return; burst('bandpass', 1100 + Math.random() * 500, 1.4, .05 * k, .34, sfxBus, 520); },
     bodyFall() { if (ready && bank) bank.play('death', sfxBus, { gain: .8 }); },
     bankStats() { return bank ? bank.stats() : null; },

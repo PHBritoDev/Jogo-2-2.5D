@@ -2,7 +2,7 @@
  * MOD 394 — Ato VI: o DESERTO PROFUNDO ("jornada caótica até o deserto", docs/roteiro/M7-ATO6.md, cena A6-01).
  *
  * Antes o deserto era um retângulo de 88 × 44 m no vale, com 34 meias-esferas de "duna": o jogador nunca sentia que
- * entrou num deserto. Agora é uma região própria de 1,4 × 1,4 km, longe de tudo (leste), onde TUDO que se vê é deserto:
+ * entrou num deserto. Agora é uma região própria de 3 × 3 km (pedido do criador; antes 1,4 km), longe de tudo (leste), onde TUDO que se vê é deserto:
  *  - mar de dunas em crista (vento oeste-sudoeste), vales de caravana, paredões de areia (erg) fechando o horizonte;
  *  - uma rota de caravana de ~1 km da chegada até a estátua, com lugares que contam o que o deserto engoliu;
  *  - luz própria (sol branco-quente, névoa ocre, exposição alta), areia soprada, miragem que some ao se aproximar.
@@ -12,10 +12,13 @@
  * Este arquivo: dados + relevo (puro, testado em node) + construtor das malhas (recebe THREE).
  */
 
-export const DEEP = Object.freeze({ x0: 1000, x1: 2400, z0: -200, z1: 1200, base: 8, wall: 26 });
-export const DEEP_ARRIVAL = Object.freeze({ x: 1090, z: 470, yaw: Math.PI / 2 });
+export const DEEP = Object.freeze({ x0: 1000, x1: 4000, z0: -1000, z1: 2000, base: 8, wall: 26 });
+/** O desenho original (1,4 km) esticado para 3 km: os lugares guardam a mesma ordem e direção, com o dobro de travessia. */
+export const DEEP_K = 3000 / 1400;
+const mx = x => Math.round(1000 + (x - 1000) * DEEP_K), mz = z => Math.round(500 + (z - 500) * DEEP_K);
+export const DEEP_ARRIVAL = Object.freeze({ x: mx(1090), z: mz(470), yaw: Math.PI / 2 });
 /** Estátua no fundo do deserto; demais pontos com a mesma disposição relativa do deserto antigo. */
-const S = { x: 1960, z: 662 };
+const S = { x: mx(1960), z: mz(662) };
 export const DEEP_SITES = Object.freeze({
   statue: { x: S.x, z: S.z, yaw: Math.PI, r: 14.5 },
   offer: { x: S.x, z: S.z - 16.5 },
@@ -26,23 +29,23 @@ export const DEEP_SITES = Object.freeze({
 });
 /** Rota da caravana (a pessoa misteriosa corre por ela). */
 export const DEEP_PATH = Object.freeze([
-  [1090, 470], [1170, 452], [1262, 486], [1352, 470], [1440, 512], [1532, 498], [1618, 540], [1700, 556],
-  [1780, 590], [1856, 600], [1918, 612], [S.x - 6, S.z - 30], [S.x - 6, S.z - 20]
+  ...[[1090, 470], [1170, 452], [1262, 486], [1352, 470], [1440, 512], [1532, 498], [1618, 540], [1700, 556],
+  [1780, 590], [1856, 600], [1918, 612]].map(([x, z]) => [mx(x), mz(z)]), [S.x - 6, S.z - 30], [S.x - 6, S.z - 20]
 ]);
 
 /** Lugares da travessia: cada um conta algo (uma vez por aparelho). r = raio de descoberta. */
 export const DEEP_EVENTS = Object.freeze([
-  { id: 'chegada', x: 1100, z: 470, r: 14, title: 'O DESERTO DOS FRAGMENTOS', line: 'O ar treme sobre a areia. Daqui até a estátua, só o sol e o vento — e o que eles não conseguiram apagar.' },
-  { id: 'caravana', x: 1262, z: 500, r: 16, title: 'CARAVANA PERDIDA', line: 'Uma carroça meio enterrada. No diário do condutor: "Dia 9. A água acabou. Se alguém achar isto, diga à minha filha que eu tentei voltar."' },
-  { id: 'miragem', x: 1395, z: 380, r: 30, title: 'MIRAGEM', line: 'O lago some quando você chega perto. Só areia quente — o deserto mostra o que a sede quer ver.' },
-  { id: 'colosso', x: 1532, z: 528, r: 22, title: 'OSSADA DO COLOSSO', line: 'Costelas do tamanho de torres. Algo enorme morreu aqui muito antes dos Bispos — e o deserto ainda guarda a forma dele.' },
-  { id: 'cidade', x: 1700, z: 590, r: 24, title: 'A CIDADE ENGOLIDA', line: 'Colunas e um arco quebrado saem da duna. Gravado na pedra: "Trocamos o rio por ouro. O ouro ficou; o rio, não."' },
-  { id: 'obeliscos', x: 1880, z: 606, r: 20, title: 'O CAMINHO DOS OBELISCOS', line: 'As runas acendem uma a uma enquanto você passa. A estátua já sabe que você chegou.' }
+  { id: 'chegada', x: mx(1100), z: mz(470), r: 14, title: 'O DESERTO DOS FRAGMENTOS', line: 'O ar treme sobre a areia. Daqui até a estátua, só o sol e o vento — e o que eles não conseguiram apagar.' },
+  { id: 'caravana', x: mx(1262), z: mz(500), r: 16, title: 'CARAVANA PERDIDA', line: 'Uma carroça meio enterrada. No diário do condutor: "Dia 9. A água acabou. Se alguém achar isto, diga à minha filha que eu tentei voltar."' },
+  { id: 'miragem', x: mx(1395), z: mz(380), r: 30, title: 'MIRAGEM', line: 'O lago some quando você chega perto. Só areia quente — o deserto mostra o que a sede quer ver.' },
+  { id: 'colosso', x: mx(1532), z: mz(528), r: 22, title: 'OSSADA DO COLOSSO', line: 'Costelas do tamanho de torres. Algo enorme morreu aqui muito antes dos Bispos — e o deserto ainda guarda a forma dele.' },
+  { id: 'cidade', x: mx(1700), z: mz(590), r: 24, title: 'A CIDADE ENGOLIDA', line: 'Colunas e um arco quebrado saem da duna. Gravado na pedra: "Trocamos o rio por ouro. O ouro ficou; o rio, não."' },
+  { id: 'obeliscos', x: mx(1880), z: mz(606), r: 20, title: 'O CAMINHO DOS OBELISCOS', line: 'As runas acendem uma a uma enquanto você passa. A estátua já sabe que você chegou.' }
 ]);
-export const MIRAGE = Object.freeze({ x: 1395, z: 360, r: 34 });
-export const COLOSSUS = Object.freeze({ x: 1540, z: 540, yaw: .55, len: 62 });
-export const RUINS = Object.freeze({ x: 1702, z: 606 });
-export const WRECK = Object.freeze({ x: 1262, z: 506, yaw: .4 });
+export const MIRAGE = Object.freeze({ x: mx(1395), z: mz(360), r: 34 });
+export const COLOSSUS = Object.freeze({ x: mx(1540), z: mz(540), yaw: .55, len: 62 });
+export const RUINS = Object.freeze({ x: mx(1702), z: mz(606) });
+export const WRECK = Object.freeze({ x: mx(1262), z: mz(506), yaw: .4 });
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -106,20 +109,23 @@ const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed
 
 export function createDeepDesert(THREE, { low = false } = {}) {
   const root = new THREE.Group(); root.name = 'deserto-profundo';
-  const R = rng(394), cell = low ? 14 : 10;
+  const R = rng(394), cell = low ? 22 : 15, hash = (x, z) => { const v = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return v - Math.floor(v); };
   /* --- chão --- */
   const nx = Math.round((DEEP.x1 - DEEP.x0) / cell) + 1, nz = Math.round((DEEP.z1 - DEEP.z0) / cell) + 1;
-  const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), idx = [];
+  const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3);
   const sandLo = [.58, .33, .16], sandHi = [.93, .66, .38], sandPath = [.74, .53, .34];
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const x = DEEP.x0 + i * cell, z = DEEP.z0 + j * cell, h = deepHeight(x, z), k = (j * nx + i) * 3;
     pos[k] = x; pos[k + 1] = h; pos[k + 2] = z;
     const dh = deepHeight(x + 3, z) - deepHeight(x - 3, z), lit = clamp(.55 + dh * .09, 0, 1), crest = smooth(.6, 1, ridge((x + 16 * Math.sin(x * .0021 + z * .0017)) * .0102 + z * .0036));
-    const onPath = 1 - smooth(4, 16, pathQuery(x, z).d), n = .94 + .12 * R();
+    const onPath = 1 - smooth(4, 16, pathQuery(x, z).d), n = .94 + .12 * hash(x, z);
     for (let c = 0; c < 3; c++) col[k + c] = (sandLo[c] + (sandHi[c] - sandLo[c]) * (lit * .75 + crest * .25)) * n * (1 - onPath * .25) + sandPath[c] * onPath * .25;
   }
-  for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; idx.push(a, c, b, b, c, d); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  // normais pelo relevo (iguais nas bordas dos blocos)
+  const nor = new Float32Array(nx * nz * 3);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = DEEP.x0 + i * cell, z = DEEP.z0 + j * cell, k = (j * nx + i) * 3;
+    const hx = deepHeight(x + 1.5, z) - deepHeight(x - 1.5, z), hz = deepHeight(x, z + 1.5) - deepHeight(x, z - 1.5), l = Math.hypot(hx, 3, hz);
+    nor[k] = -hx / l; nor[k + 1] = 3 / l; nor[k + 2] = -hz / l; }
   const sandMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .93, metalness: 0 });
   // ondulações do vento (normal procedural, sem textura): leitura de "areia" de perto, somem com a distância
   sandMat.onBeforeCompile = sh => {
@@ -128,7 +134,14 @@ export function createDeepDesert(THREE, { low = false } = {}) {
       { vec2 q=vDW.xz; float w=q.x*1.9+q.y*.55+sin(q.y*.31+q.x*.07)*2.4; float fade=1.-smoothstep(18.,70.,length(vDW-cameraPosition));
         vec3 rip=vec3(cos(w)*.16,0.,cos(w)*.05)*fade; normal=normalize(normal+(viewMatrix*vec4(rip,0.)).xyz); }`);
   };
-  const ground = new THREE.Mesh(g, sandMat); ground.name = 'deserto-chao'; ground.receiveShadow = true; root.add(ground);
+  const TILE = 40, ground = new THREE.Group(); ground.name = 'deserto-chao'; root.add(ground);
+  for (let tj = 0; tj < nz - 1; tj += TILE) for (let ti = 0; ti < nx - 1; ti += TILE) {
+    const w = Math.min(TILE, nx - 1 - ti) + 1, h = Math.min(TILE, nz - 1 - tj) + 1, P = new Float32Array(w * h * 3), C = new Float32Array(w * h * 3), Nn = new Float32Array(w * h * 3), I = [];
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const src = ((tj + j) * nx + ti + i) * 3, dst = (j * w + i) * 3; for (let c = 0; c < 3; c++) { P[dst + c] = pos[src + c]; C[dst + c] = col[src + c]; Nn[dst + c] = nor[src + c]; } }
+    for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) { const a = j * w + i, b = a + 1, c = a + w, d = c + 1; I.push(a, c, b, b, c, d); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Nn, 3)); g.setIndex(I); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, sandMat); m.receiveShadow = true; m.name = 'deserto-chao'; ground.add(m);
+  }
   /* --- horizonte: dunas gigantes além do erg (o mundo nunca "acaba" em branco) --- */
   { const P = 1900, c2 = low ? 190 : 150, X0 = DEEP.x0 - P, Z0 = DEEP.z0 - P, mx = Math.round((DEEP.x1 - DEEP.x0 + 2 * P) / c2) + 1, mz = Math.round((DEEP.z1 - DEEP.z0 + 2 * P) / c2) + 1;
     const p2 = [], c2a = [], i2 = [];
@@ -140,7 +153,7 @@ export function createDeepDesert(THREE, { low = false } = {}) {
   /* --- rochas (arenito) --- */
   const rockGeo = new THREE.IcosahedronGeometry(1, 1); { const p = rockGeo.attributes.position; for (let i = 0; i < p.count; i++) { const v = 1 + .18 * Math.sin(p.getX(i) * 5.1 + p.getZ(i) * 3.7); p.setXYZ(i, p.getX(i) * v, p.getY(i) * .62 * v, p.getZ(i) * v); } rockGeo.computeVertexNormals(); }
   const rockMat = new THREE.MeshStandardMaterial({ color: 0xa86f48, roughness: .95, flatShading: true });
-  const rocks = []; for (let i = 0; i < 400 && rocks.length < (low ? 50 : 80); i++) { const x = DEEP.x0 + 60 + R() * (DEEP.x1 - DEEP.x0 - 120), z = DEEP.z0 + 60 + R() * (DEEP.z1 - DEEP.z0 - 120); if (pathQuery(x, z).d < 16 || Math.hypot(x - S.x, z - S.z) < 70 || Math.hypot(x - MIRAGE.x, z - MIRAGE.z) < 40) continue; rocks.push({ x, z, s: 1.5 + R() * R() * 7, yaw: R() * 6.28 }); }
+  const rocks = []; for (let i = 0; i < 1400 && rocks.length < (low ? 110 : 180); i++) { const x = DEEP.x0 + 60 + R() * (DEEP.x1 - DEEP.x0 - 120), z = DEEP.z0 + 60 + R() * (DEEP.z1 - DEEP.z0 - 120); if (pathQuery(x, z).d < 16 || Math.hypot(x - S.x, z - S.z) < 70 || Math.hypot(x - MIRAGE.x, z - MIRAGE.z) < 40) continue; rocks.push({ x, z, s: 1.5 + R() * R() * 7, yaw: R() * 6.28 }); }
   const rockIM = new THREE.InstancedMesh(rockGeo, rockMat, rocks.length), d = new THREE.Object3D();
   rocks.forEach((r, i) => { d.position.set(r.x, deepHeight(r.x, r.z) - r.s * .25, r.z); d.rotation.set(0, r.yaw, 0); d.scale.set(r.s * 1.3, r.s, r.s); d.updateMatrix(); rockIM.setMatrixAt(i, d.matrix); });
   rockIM.castShadow = true; rockIM.receiveShadow = true; rockIM.name = 'deserto-rochas'; root.add(rockIM);
@@ -149,7 +162,7 @@ export function createDeepDesert(THREE, { low = false } = {}) {
   const tw = (r0, r1, h) => { const c = new THREE.CylinderGeometry(r1, r0, h, 6, 1); c.translate(0, h / 2, 0); return c; };
   const deadGeo = mergeGeos(THREE, [{ g: tw(.28, .16, 3.4), m: M(0, 0, 0, 0, .08) }, { g: tw(.14, .05, 2.2), m: M(.2, 2.4, 0, .2, -.9) }, { g: tw(.13, .04, 1.9), m: M(-.15, 2.9, 0, -.3, .8) }, { g: tw(.1, .03, 1.4), m: M(0, 3.2, .1, .9, .1) }]);
   const deadMat = new THREE.MeshStandardMaterial({ color: 0x5c4535, roughness: 1 });
-  const deads = []; for (let i = 0; i < 300 && deads.length < 22; i++) { const x = DEEP.x0 + 90 + R() * (DEEP.x1 - DEEP.x0 - 180), z = DEEP.z0 + 90 + R() * (DEEP.z1 - DEEP.z0 - 180), q = pathQuery(x, z); if (q.d < 9 || q.d > 70 || Math.hypot(x - S.x, z - S.z) < 80) continue; deads.push({ x, z }); }
+  const deads = []; for (let i = 0; i < 1200 && deads.length < 50; i++) { const x = DEEP.x0 + 90 + R() * (DEEP.x1 - DEEP.x0 - 180), z = DEEP.z0 + 90 + R() * (DEEP.z1 - DEEP.z0 - 180), q = pathQuery(x, z); if (q.d < 9 || q.d > 70 || Math.hypot(x - S.x, z - S.z) < 80) continue; deads.push({ x, z }); }
   const deadIM = new THREE.InstancedMesh(deadGeo, deadMat, deads.length);
   deads.forEach((t, i) => { d.position.set(t.x, deepHeight(t.x, t.z) - .2, t.z); d.rotation.set(0, R() * 6.28, 0); d.scale.setScalar(.8 + R() * .7); d.updateMatrix(); deadIM.setMatrixAt(i, d.matrix); });
   deadIM.castShadow = true; deadIM.name = 'deserto-arvores-secas'; root.add(deadIM);
@@ -204,11 +217,14 @@ export function createDeepDesert(THREE, { low = false } = {}) {
 
   /** Colisão: rochas grandes, ossada (costelas por fora), colunas e obeliscos. */
   const solids = [];
-  for (const r of rocks) if (r.s > 2.4) solids.push({ x: r.x, z: r.z, r: r.s * 1.05 });
+  for (const r of rocks) if (r.s > 1.1) solids.push({ x: r.x, z: r.z, r: r.s * 1.1 }); // MOD 394: rochas médias também têm massa
+  for (const t of deads) solids.push({ x: t.x, z: t.z, r: .45 });
   for (const o of obelisks) solids.push({ x: o.x, z: o.z, r: 1.2 });
   for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 1.6 - .4, r = 13 + (i % 3) * 2.5, c = Math.cos(.3), s = Math.sin(.3), lx = Math.cos(a) * r, lz = Math.sin(a) * r; solids.push({ x: RUINS.x + lx * c + lz * s, z: RUINS.z - lx * s + lz * c, r: 1 }); }
   { const c = Math.cos(COLOSSUS.yaw), s = Math.sin(COLOSSUS.yaw); for (let i = 0; i < 9; i++) for (const sd of [-1, 1]) { const lx = sd * 8.6, lz = -18 + i * 4.4 + 2.5; solids.push({ x: COLOSSUS.x + lx * c + lz * s, z: COLOSSUS.z - lx * s + lz * c, r: .7 }); } }
   for (const [x, z] of [[WRECK.x, WRECK.z]]) solids.push({ x, z, r: 2.4 });
+  { const c = Math.cos(.3), s2 = Math.sin(.3); for (const [lx, lz, r] of [[-4.5, -14, 1.2], [4.5, -14, 1.2]]) solids.push({ x: RUINS.x + lx * c + lz * s2, z: RUINS.z - lx * s2 + lz * c, r }); } // pilares do arco
+  { const c = Math.cos(COLOSSUS.yaw), s2 = Math.sin(COLOSSUS.yaw), lz = COLOSSUS.len / 2 + 4; solids.push({ x: COLOSSUS.x + lz * s2, z: COLOSSUS.z + lz * c, r: 4.4 }); } // crânio
   const solidAt = (x, z) => { for (const o of solids) { const dx = x - o.x, dz = z - o.z; if (dx * dx + dz * dz < o.r * o.r) return true; } return false; };
 
   function update(dt, t, P, visible) {

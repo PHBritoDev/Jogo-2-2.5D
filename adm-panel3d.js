@@ -72,7 +72,7 @@ export function createAdmPanel({ getState, onTeleport, onDimension, onSummon, on
   for (const [k, t] of [['d1', 'Demônio 1'], ['d2', 'Demônio 2'], ['d3', 'Demônio 3'], ['e4', 'Demônio 4']]) btn(sum, '👹 ' + t, null, () => onSummon && onSummon(k), { id: 'adm-sum-' + k });
   // ---- Teleporte
   const tp = section('tp', 'Teleporte');
-  for (const [k, t, s] of [['caverna1', 'Caverna Ato 1', 'esgoto de Eldória'], ['caverna2', 'Caverna Ato 2', 'interior do vulcão'], ['vale', 'Vale do Entardecer', 'planície com montanhas'], ['cinzaria', 'Cidade do Vulcão', 'Cinzária'], ['ato3', 'Início do Ato III', 'jornada das cerejeiras'], ['invernalia', 'Cidade do Ato 3', 'Invernália']])
+  for (const [k, t, s] of [['caverna1', 'Caverna Ato 1', 'esgoto de Eldória'], ['caverna2', 'Caverna Ato 2', 'interior do vulcão'], ['vale', 'Vale do Entardecer', 'planície com montanhas'], ['cinzaria', 'Cidade do Vulcão', 'Cinzária'], ['ato3', 'Início do Ato III', 'jornada das cerejeiras'], ['invernalia', 'Cidade do Ato 3', 'Invernália'], ['ato4', 'Ato IV', 'estrada da serra'], ['torre', 'Torre de VÉRAXION', 'porta da torre'], ['ato5', 'Ato V', 'feira do coliseu'], ['coliseu', 'Coliseu', 'portão oeste'], ['ato6', 'Ato VI', 'portão do deserto'], ['deserto', 'Deserto profundo', 'chegada (3 km)']])
     btn(tp, t, s, () => onTeleport && onTeleport(k), { id: 'adm-tp-' + k, cls: k === 'invernalia' || k === 'ato3' ? 'wide' : '' });
   // ---- Dimensões
   const dim = section('dim', 'Batalha de teste (não salva)');
