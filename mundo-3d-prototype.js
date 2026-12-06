@@ -14,6 +14,9 @@ import {createSlashVFX} from './slash-vfx3d.js';import {createShieldVFX} from '.
 import {inJourney,journeyHeight,journeyBoundary,journeyBlocked,bridgeDeck as journeyDeck,inAbyss,riverDepth as journeyRiverDepth,BRIDGE as JBRIDGE,CHECKPOINTS as JOURNEY_CHECKPOINTS,SAFE_SPOTS,CITY_ROUTES2,CITY_PROPS,JOURNEY_HOLES,ROUTE,polyProject} from './jornada3d.js';
 import {ROUTE as SAKURA_ROAD, CITY_ROAD as GLACIAL_ROAD, FROM_CITY, MASTER, THRONE, DOJO, CASTLE, COAT_STALL, sampleRoad, regionWeight, routeGround, roadBlocked, lakeDepth, nextGuide, snowAt, leavesVolcano} from './sakura-route3d.js';
 import {createSakuraWorld} from './sakura-world3d.js';
+import {createSakuraRelics,SAKURA_RELICS,RELIC_STORE,RELIC_OPEN_R,RELIC_HINT_R,nearestRelic} from './sakura-relics3d.js'; // MOD 394: relicários dos desvios do Ato III
+import {SPRING_LAKE,ellipse as lakeEllipse} from './sakura-route3d.js';
+import {SWIM,FALL,waterAt,swimDecision,buoyancyStep,splashStrength,fallWeight,followFocusY,followCameraY,createTraversalPoses,createWaterFx} from './hero-traversal3d.js'; // MOD 394: nado, queda e câmera de queda
 import {createJourneyWorld} from './jornada-world3d.js';
 import {createSkyAtmosphere} from './ceu-atmosfera3d.js';
 import {patchAuroraGround,updateAuroraLight,auroraUniforms} from './aurora-luz3d.js';
@@ -170,6 +173,7 @@ import { SEWER, sewerWalkable, sewerCheckpoint, sewerZone } from './sewer3d.js';
 import { cameraAboveWaterSurfaceY } from './camera-water-clearance3d.js';
 
 const worldAudio=createWorldAudio();
+const trav={swimming:false,t:0,surface:0,swimW:0,fallW:0,airT:0,peakY:0,strokeT:0,wakeT:0};let travPoses=null,waterFx=null; // MOD 394 (declarado cedo: blockedAt consulta o nado)
 for(const type of ['pointerdown','keydown','touchstart'])addEventListener(type,()=>worldAudio.unlock(),{passive:true,capture:true});
 const canvas=document.getElementById('scene'),status=document.getElementById('status'),loading=document.getElementById('loading');
 const scene=new THREE.Scene();
@@ -936,6 +940,20 @@ function checkCaveRelics(Z,lx,lz,now){if(!Z.relics)return;
   bumpStat('ruins');gainXp(XP_REWARDS.ruin);coins+=r.coins;save3DProgress();updateQuestHud();worldAudio.discovery&&worldAudio.discovery();
   const toast=document.getElementById('quest-toast');if(toast){toast.textContent=r.name.toUpperCase()+' · +'+r.coins+' MOEDAS';toast.classList.remove('hidden');setTimeout(()=>toast.classList.add('hidden'),3000);}
   status.textContent=r.line;}}
+/* MOD 394 — relicários dos desvios do Ato III: o fim de cada desvio recompensa e conta um fragmento da história. */
+let sakuraRelics=null,relicHintId='';const relicGround=(x,z)=>{const g=groundHeightAt(x,z);return Math.max(g,sakuraWorld?.heightAt(x,z,g+.6)??g);};
+function updateSakuraRelics(dt,now,P){
+ if(!sakuraRelics){sakuraRelics=createSakuraRelics(THREE,{heightAt:relicGround});scene.add(sakuraRelics.group);
+  for(const r of SAKURA_RELICS){try{if(localStorage.getItem(RELIC_STORE+r.id)==='1')sakuraRelics.setOpened(r.id,true);}catch(_){}}}
+ sakuraRelics.group.visible=sakuraWorld.root.visible&&!voidMode;if(!sakuraRelics.group.visible)return;
+ sakuraRelics.update(now*.001,P.x,P.z,dt);if(cineActive||dialogueOpen||playerHP<=0)return;
+ const n=nearestRelic(P.x,P.z);if(!n)return;const it=sakuraRelics.items.find(i=>i.r.id===n.relic.id);
+ if(!it.opened&&n.d<RELIC_OPEN_R&&Math.abs(P.y-relicGround(n.relic.x,n.relic.z))<2.5){const r=n.relic;sakuraRelics.setOpened(r.id,true);it.open=0;try{localStorage.setItem(RELIC_STORE+r.id,'1');}catch(_){}
+  bumpStat('ruins');gainXp(XP_REWARDS.ruin);coins+=r.coins;save3DProgress();updateQuestHud();worldAudio.discovery&&worldAudio.discovery();
+  const toast=document.getElementById('quest-toast');if(toast){toast.textContent='RELICÁRIO · '+r.name.toUpperCase()+' · +'+r.coins+' MOEDAS';toast.classList.remove('hidden');setTimeout(()=>toast.classList.add('hidden'),3200);}
+  status.textContent=r.line;}
+ else if(!it.opened&&n.d<RELIC_HINT_R&&relicHintId!==n.relic.id){relicHintId=n.relic.id;status.textContent='Uma luz quente entre as árvores: um relicário dos peregrinos ('+n.relic.name+').';}
+}
 function checkVigiaRuin(now){
  if(!vigiaRuin||voidMode||cineActive)return;vigiaRuin.update(now*.001);
  const P=player.position,dc=Math.hypot(P.x-vigiaRuin.chestWorld.x,P.z-vigiaRuin.chestWorld.z);
@@ -2307,7 +2325,7 @@ function updateHolyProjectiles(dt){
   if(p.life<=0){scene.remove(p.group);p.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});holyProjectiles.splice(i,1);}
  }
 }
-function action(kind){if(whiteLease.locked)return;if(greedCineLock&&combatClock<greedCineLock)return; /* 22/11: diretor II→III bloqueia ações (o herói não interrompe a revelação) */if(cosmicLock())return;if(vzLocked){if(kind==='attack'||kind==='jump')vzSkip();return;}if(playerHP<=0||cineActive||gamePaused||dialogueOpen||namePromptOpen||awakeningActive)return;const now=performance.now();if(kind==='sword-skill'){castSwordRite();return;}/* MOD 391: golpe básico NUNCA prende o herói — esquiva e salto cancelam o corte a qualquer instante (técnicas continuam com compromisso) */const freeCancel=rites.canCancel||rites.active?.kind==='basic';if(kind==='dash'){if(!heroMob.canDash(combatClock)||!freeCancel)return;rites.cancel('dash');heroMob.dash(combatClock);dashCooldownUntil=now+MOBILITY.dashCooldown*1000;let intentX=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX;let intentZ=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joyY;let intentLen=Math.hypot(intentX,intentZ);if(intentLen>.12){intentX/=intentLen;intentZ/=intentLen;dashDirX=intentX*Math.cos(cameraYaw)+intentZ*Math.sin(cameraYaw);dashDirZ=-intentX*Math.sin(cameraYaw)+intentZ*Math.cos(cameraYaw);}else{const moveLen=Math.hypot(moveVX,moveVZ);if(moveLen>.2){dashDirX=moveVX/moveLen;dashDirZ=moveVZ/moveLen;}else{dashDirX=Math.sin(playerYaw);dashDirZ=Math.cos(playerYaw);}}if(newHero){protaDashStart(now);return;}dashRemaining=.32;playerInvulnerableUntil=Math.max(playerInvulnerableUntil,now+330);heroShadows?.emit();worldAudio.whoosh();if(actions.dash)playOnce('dash',.045);else if(actions.walk)play('walk',.045);actionUntil=now+360;return;}if(kind==='jump'){if(!freeCancel)return;const jumpN=heroMob.jump(grounded,combatClock);if(!jumpN)return;rites.cancel('jump');const airJump=jumpN>1;grounded=false;verticalVelocity=(newHero?PROTA_JUMP.impulse:jumpImpulse)*(airJump?MOBILITY.airJumpK:1);if(airJump){heroShadows?.emit();slashVFX.impact({x:player.position.x,y:player.position.y+.15,z:player.position.z},{x:0,y:-1,z:0},{style:'prota',power:.12});}if(newHero){/* MOD 315: pular durante o dash não corta o deslocamento: o dash termina no próprio tempo e o salto herda o impulso */if(!(dashRemaining>0))protaDashEnd();if(!airJump)prota302.airAttacks=0;prota302.airborneT=0;}(worldAudio.jump?worldAudio.jump():worldAudio.whoosh());if(newHero&&actions.Prota302_jump){const a=actions.Prota302_jump,air=2*PROTA_JUMP.impulse/PROTA_JUMP.gravity;playOnce('Prota302_jump',.06);a.setEffectiveTimeScale(a.getClip().duration/air);actionUntil=now+60;return;}heroShadows?.emit();if(actions.jump){playOnce('jump',.08);actionUntil=now+Math.max(320,Math.min(700,actions.jump.getClip().duration*1000));}else{actionUntil=now+180;}return;}if(kind==='attack'){if(siege.active){siege.fire(siegeTarget(false,siege));siegeHUD();return;}tryPlayerAttack();return;}if(kind==='shield'){heroShieldUp();return;}if(kind==='magic'||kind==='magic2'||kind==='magic3'||kind==='ultimate'){rites.cancel('magic');castHolyMagic(slotSkill(kind));return;}}
+function action(kind){if(whiteLease.locked)return;if(greedCineLock&&combatClock<greedCineLock)return; /* 22/11: diretor II→III bloqueia ações (o herói não interrompe a revelação) */if(cosmicLock())return;if(vzLocked){if(kind==='attack'||kind==='jump')vzSkip();return;}if(playerHP<=0||cineActive||gamePaused||dialogueOpen||namePromptOpen||awakeningActive)return;const now=performance.now();if(trav.swimming&&swimAction(kind))return;if(kind==='sword-skill'){castSwordRite();return;}/* MOD 391: golpe básico NUNCA prende o herói — esquiva e salto cancelam o corte a qualquer instante (técnicas continuam com compromisso) */const freeCancel=rites.canCancel||rites.active?.kind==='basic';if(kind==='dash'){if(!heroMob.canDash(combatClock)||!freeCancel)return;rites.cancel('dash');heroMob.dash(combatClock);dashCooldownUntil=now+MOBILITY.dashCooldown*1000;let intentX=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX;let intentZ=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joyY;let intentLen=Math.hypot(intentX,intentZ);if(intentLen>.12){intentX/=intentLen;intentZ/=intentLen;dashDirX=intentX*Math.cos(cameraYaw)+intentZ*Math.sin(cameraYaw);dashDirZ=-intentX*Math.sin(cameraYaw)+intentZ*Math.cos(cameraYaw);}else{const moveLen=Math.hypot(moveVX,moveVZ);if(moveLen>.2){dashDirX=moveVX/moveLen;dashDirZ=moveVZ/moveLen;}else{dashDirX=Math.sin(playerYaw);dashDirZ=Math.cos(playerYaw);}}if(newHero){protaDashStart(now);return;}dashRemaining=.32;playerInvulnerableUntil=Math.max(playerInvulnerableUntil,now+330);heroShadows?.emit();worldAudio.whoosh();if(actions.dash)playOnce('dash',.045);else if(actions.walk)play('walk',.045);actionUntil=now+360;return;}if(kind==='jump'){if(!freeCancel)return;const jumpN=heroMob.jump(grounded,combatClock);if(!jumpN)return;rites.cancel('jump');const airJump=jumpN>1;grounded=false;verticalVelocity=(newHero?PROTA_JUMP.impulse:jumpImpulse)*(airJump?MOBILITY.airJumpK:1);if(airJump){heroShadows?.emit();slashVFX.impact({x:player.position.x,y:player.position.y+.15,z:player.position.z},{x:0,y:-1,z:0},{style:'prota',power:.12});}if(newHero){/* MOD 315: pular durante o dash não corta o deslocamento: o dash termina no próprio tempo e o salto herda o impulso */if(!(dashRemaining>0))protaDashEnd();if(!airJump)prota302.airAttacks=0;prota302.airborneT=0;}(worldAudio.jump?worldAudio.jump():worldAudio.whoosh());if(newHero&&actions.Prota302_jump){const a=actions.Prota302_jump,air=2*PROTA_JUMP.impulse/PROTA_JUMP.gravity;playOnce('Prota302_jump',.06);a.setEffectiveTimeScale(a.getClip().duration/air);actionUntil=now+60;return;}heroShadows?.emit();if(actions.jump){playOnce('jump',.08);actionUntil=now+Math.max(320,Math.min(700,actions.jump.getClip().duration*1000));}else{actionUntil=now+180;}return;}if(kind==='attack'){if(siege.active){siege.fire(siegeTarget(false,siege));siegeHUD();return;}tryPlayerAttack();return;}if(kind==='shield'){heroShieldUp();return;}if(kind==='magic'||kind==='magic2'||kind==='magic3'||kind==='ultimate'){rites.cancel('magic');castHolyMagic(slotSkill(kind));return;}}
 // MOD 187 — o celular não gera 'click' para um segundo dedo enquanto o primeiro segura o joystick; pointerdown responde sempre.
 /* MOD 291 — "clique fantasma": um toque que FECHA um painel (ex.: ✕ da Loja, no canto superior direito) dispara no
    pointerdown; o click que o navegador gera no pointerup cai no botão que ficou embaixo (⏸) e abria a PAUSA.
@@ -2392,7 +2410,7 @@ stick.addEventListener('lostpointercapture',endJoy);
 /* Mod 319+ — matéria da vila com colisão ajustada à forma (barracas inteiras, balcões, sebes, banco, bordas de casa):
    máscara medida no jogo real (eldoria-village-solids.js). `?solidos=0` volta ao estado anterior (só círculos). */
 const villageSolidAt=new URLSearchParams(location.search).get('solidos')==='0'?()=>false:createVillageSolidQuery();
-function blockedAt(x,z,skipRocks=false,feet=player.position.y){
+function blockedAt(x,z,skipRocks=false,feet=player.position.y,hero=false){
  if(voidMode){const lx=x-voidSpec.x,lz=z-voidSpec.z;
   // Em abismos não existe parede invisível: deixar atravessar a borda e cair.
   // Depois de iniciar uma queda, nao criar paredes invisiveis dentro do vazio.
@@ -2401,12 +2419,12 @@ function blockedAt(x,z,skipRocks=false,feet=player.position.y){
   return voidSpec.walk?!voidSpec.walk(lx,lz):Math.hypot(lx,lz)>voidSpec.radius;
  }
  const road=sampleRoad(x,z);
- if(road&&(leavesVolcano(z,road)||regionWeight(x,z,road)>.15)){return roadBlocked(x,z,road)||!!sakuraWorld?.solidAt(x,z,feet,grounded ? undefined : .025)||road.d>164||!!act3World&&act3ObstacleAt(x,z);}
+ if(road&&(leavesVolcano(z,road)||regionWeight(x,z,road)>.15)){return roadBlocked(x,z,road,!(hero&&heroSwimOk(x,z)))||!!sakuraWorld?.solidAt(x,z,feet,grounded ? undefined : .025)||road.d>164||!!act3World&&act3ObstacleAt(x,z);}
  // MOD 223 — mundo aberto: dá para andar até 45 m além da borda antiga (encostas e morros), só a água funda bloqueia.
  {const bd=bridgeDeck(x,z);if(bd)return bd.edge;} // MOD 291: a ponte atravessa o rio (parapeitos bloqueiam)
 /* MOD 321 */ if(journeyBlocked(x,z,player.position.y)||journeyWorld&&journeyWorld.solidAt(x,z,player.position.y))return true;
  if(frontierBlocked(x,z))return true; // MOD 311: muralha da fronteira (mesma linha da malha do penhasco) — só o túnel da boca é livre
- if(terrain3D.boundaryDistance(x,z)>45||terrain3D.waterDepth(x,z)>=1.25)return true;
+ if(terrain3D.boundaryDistance(x,z)>45||terrain3D.waterDepth(x,z)>=1.25&&!(hero&&trav.swimming))return true;
  for(const o of treeObstacles){const dx=x-o.x,dz=z-o.z;if(dx*dx+dz*dz<o.radius*o.radius)return true;}
  if(villageSolidAt(x,z))return true;
  for(const o of marketObstacles){if(o.height!==undefined&&o.height<=.68)continue;const dx=x-o.x,dz=z-o.z;if(o.shape==='box'?Math.abs(dx)<o.halfX&&Math.abs(dz)<o.halfZ:dx*dx+dz*dz<o.radius*o.radius)return true;}
@@ -2424,8 +2442,8 @@ function dashBlockedAt(x,z){
 const PLAYER_WADE_MAX=1.25; // RENASCIMENTO F1: o herói não nada; mesma profundidade do contrato water-wade (margens 0,9–1,25 m são atravessáveis) — além disso para COM aviso, não numa parede muda
 let deepWaterHintAt=0;
 function playerBlockedAt(x,z){
- if(!voidMode&&!bridgeDeck(x,z)){const w=terrain3D.waterDepth(x,z);if(w>=PLAYER_WADE_MAX&&terrain3D.height(x,z)+w-Math.max(player.position.y-.3,terrain3D.height(x,z))>PLAYER_WADE_MAX){const now=performance.now();if(now>deepWaterHintAt){deepWaterHintAt=now+9000;if(typeof status!=='undefined'&&status&&!cineActive)status.textContent='A água fica funda e a correnteza é forte: atravesse pela ponte'+(RIVER_BANKS_ON?' ou pelo vau, a leste.':'.');}return true;}}
- if(blockedAt(x,z,!voidMode))return true;
+ if(!voidMode&&!trav.swimming&&!heroSwimOk(x,z)&&!bridgeDeck(x,z)){const w=terrain3D.waterDepth(x,z);if(w>=PLAYER_WADE_MAX&&terrain3D.height(x,z)+w-Math.max(player.position.y-.3,terrain3D.height(x,z))>PLAYER_WADE_MAX){const now=performance.now();if(now>deepWaterHintAt){deepWaterHintAt=now+9000;if(typeof status!=='undefined'&&status&&!cineActive)status.textContent='A água fica funda e a correnteza é forte: atravesse pela ponte'+(RIVER_BANKS_ON?' ou pelo vau, a leste.':'.');}return true;}}
+ if(blockedAt(x,z,!voidMode,player.position.y,true))return true;
  // RENASCIMENTO F1: rochas do herói são domos (eldoria-rock-collider.js) — pedrinha se pisa, rocha alta só por cima
  if(!voidMode&&rocksBlock(rockObstacles,x,z,player.position.y,terrainHeightAt,player.position.x,player.position.z))return true;
  if(!voidMode&&walkRailingsOn&&eldoriaWalk.blocked(x,z,player.position.y,groundHeightAt))return true;
@@ -2534,7 +2552,7 @@ if(firstPerson){
   if(!voidMode)for(let i=1;i<=10;i++){const f=i/10*limit,sx=target.x+camOffset.x*f,sy=target.y+camOffset.y*f,sz=target.z+camOffset.z*f;if(groundHeightAt(sx,sz)+.55>sy){limit=Math.max(.16,(i-1)/10*limit);break;}}
   if(!voidMode&&sakuraWorld&&sakuraWorld.root.visible){
    for(let i=1;i<=16;i++){const f=i/16*limit,x=target.x+camOffset.x*f,z=target.z+camOffset.z*f;
-    if(roadBlocked(x,z)||sakuraWorld.solidAt(x,z,target.y+camOffset.y*f-.15,0,.3)){limit=Math.max(.12,(i-1)/16*limit);break;}}
+    if(roadBlocked(x,z,undefined,false)||sakuraWorld.solidAt(x,z,target.y+camOffset.y*f-.15,0,.3)){limit=Math.max(.12,(i-1)/16*limit);break;}}
   }
   if(!voidMode&&cameraOccluders.length){const L=Math.hypot(camOffset.x,camOffset.y,camOffset.z)*limit;for(const oc of cameraOccluders){if(Math.hypot(target.x-oc.x,target.z-oc.z)>oc.r)continue;camRay.set(camRayO.copy(target),camRayD.copy(camOffset).normalize());camRay.far=L+.3;const h=camRay.intersectObject(oc.obj,true)[0];if(h)limit=Math.max(.14,Math.min(limit,(h.distance-.35)/Math.max(.01,L/limit)));}}
   // RENASCIMENTO F1: o braço da câmera também não atravessa guarda-corpos/parapeitos (deques, escadas, ponte) nem rochas altas
@@ -2569,7 +2587,7 @@ if(firstPerson){
   if(caveArmLen>want){const f=caveArmLen/len;if(voidSpec.camSolid(target.x+camOffset.x*f-voidSpec.x,target.y+camOffset.y*f-voidSpec.y,target.z+camOffset.z*f-voidSpec.z))caveArmLen=want;}
 camera.position.copy(target).addScaledVector(camOffset,caveArmLen/len);
   if(voidSpec.ceil){const top=voidSpec.y+voidSpec.ceil(camera.position.x-voidSpec.x,camera.position.z-voidSpec.z)-.35;if(camera.position.y>top){const y0=camera.position.y;camera.position.y=top;/* Caverna C5: a folha antiga do teto fica abaixo da parede 3D junto às paredes; se baixar a câmera a enfia na rocha, vale o volume 3D (que já inclui a abóbada) */if(voidSpec.camSolid(camera.position.x-voidSpec.x,camera.position.y-voidSpec.y,camera.position.z-voidSpec.z)&&!voidSpec.camSolid(camera.position.x-voidSpec.x,y0-voidSpec.y,camera.position.z-voidSpec.z))camera.position.y=y0;}}
- }else{caveArmLen=0;caveSide=0;camera.position.lerp(desired,1-Math.exp(-8*dt));
+ }else{caveArmLen=0;caveSide=0;camera.position.lerp(desired,1-Math.exp(-8*dt));camera.position.y=followCameraY(camera.position.y,desired.y,verticalVelocity,grounded||trav.swimming,dt);
  // MOD 392 — o lerp do giro podia enfiar a câmera dentro da encosta (tela preta nas subidas do Ato III): nunca abaixo do chão.
  if(!voidMode){const gy=groundHeightAt(camera.position.x,camera.position.z)+.6;if(camera.position.y<gy)camera.position.y=gy;}
  // O lerp pode atravessar a rocha ao girar rápido; nunca deixar a câmera permanecer DENTRO de um sólido.
@@ -2584,8 +2602,69 @@ camera.position.copy(target).addScaledVector(camOffset,caveArmLen/len);
    if(safeY>camera.position.y)camera.position.y=safeY;
   }
  }
+ if(!voidMode&&!cineActive){const ws=heroWaterAt(camera.position.x,camera.position.z,-1e9);if(ws&&camera.position.y<ws.surface+.45)camera.position.y=ws.surface+.45;} // MOD 394: lago da Sakura
  camera.lookAt(target);applyUltCam(dt,target);
 }
+}
+/* ===================== MOD 394 — NADO, QUEDA E CÂMERA DE QUEDA (hero-traversal3d.js) ===================== */
+function travFx(){return waterFx||(waterFx=createWaterFx(THREE,scene));}
+/** Água onde o herói pode nadar: lago da Fonte (Ato III) e as águas paradas/fundas do vale. A jornada (Ato II) tem regras próprias. */
+function heroWaterAt(x,z,floor){
+ if(voidMode||caveWalk||inJourney(x,z))return null;
+ const p=sampleRoad(x,z);
+ if(regionWeight(x,z,p)>.12)return lakeEllipse(x,z,SPRING_LAKE)<1?waterAt(SPRING_LAKE.y+.08,floor):null;
+ const w=terrain3D.waterDepth(x,z);return w>.05?waterAt(terrain3D.height(x,z)+w,floor):null;
+}
+function heroSwimOk(x,z){return !voidMode&&lakeEllipse(x,z,SPRING_LAKE)<1;}
+function swimMul(){if(!trav.swimming)return 1;const run=isSprinting();return (run?SWIM.sprint:SWIM.speed)/(newHero?(run?PROTA_LOCO.run:PROTA_LOCO.walk):(run?7.2:4.3));}
+/** Na água: pular = impulso para sair; golpes, escudo, esquiva e magias esperam a margem. */
+function swimAction(kind){
+ if(kind==='jump'){trav.swimming=false;grounded=false;verticalVelocity=SWIM.hopOut;prota302.airborneT=0;trav.airT=0;trav.peakY=player.position.y;worldAudio.splash?.(.28);travFx().splash(player.position.x,trav.surface,player.position.z,.25);heroMob.leaveGround?.(combatClock);if(newHero&&actions.Prota302_jump)playOnce('Prota302_jump',.08);return true;}
+ if(['attack','dash','shield','magic','magic2','magic3','ultimate','sword-skill'].includes(kind)){const n=performance.now();if(n>deepWaterHintAt&&status&&!cineActive){deepWaterHintAt=n+6000;status.textContent='Nadando: saia da água para lutar (PULAR dá impulso para a margem).';}return true;}
+ return false;
+}
+function updateSwim(dt,now,floorY){
+ const P=player.position,wat=heroWaterAt(P.x,P.z,floorY);
+ const d=swimDecision({swimming:trav.swimming,water:wat,feetY:P.y,vy:verticalVelocity});
+ if(d==='enter'){
+  trav.swimming=true;trav.t=0;trav.surface=wat.surface;const k=splashStrength(verticalVelocity);
+  worldAudio.splash?.(k);travFx().splash(P.x,wat.surface,P.z,k);if(k>.55)cameraShake(.05*k);
+  verticalVelocity=Math.max(verticalVelocity*.42,-8);grounded=false;dashRemaining=0;if(newHero&&prota302.hidden)protaDashEnd();rites.cancel?.('swim');
+ }else if(d==='exit'){trav.swimming=false;if(verticalVelocity<=0){grounded=P.y<=floorY+.6;if(grounded)P.y=Math.max(P.y,floorY);}}
+ if(!trav.swimming)return;
+ trav.t+=dt;trav.surface=wat.surface;
+ const target=Math.max(floorY,wat.surface-SWIM.float+Math.sin(trav.t*SWIM.bobHz*6.283)*SWIM.bobAmp);
+ [P.y,verticalVelocity]=buoyancyStep(P.y,verticalVelocity,target,dt);if(P.y<floorY){P.y=floorY;verticalVelocity=Math.max(0,verticalVelocity);}
+ grounded=false;prota302.airborneT=0;
+ const sp=Math.hypot(moveVX,moveVZ);
+ if(now>actionUntil&&actions.idle&&!protaPoseBusy())play('idle',.25);
+ trav.strokeT-=dt;if(sp>.6&&trav.strokeT<=0){trav.strokeT=1/(.62+.32*Math.min(1,sp/1.4));worldAudio.stroke?.(Math.min(1,sp/3));}
+ trav.wakeT-=dt;if(trav.wakeT<=0){trav.wakeT=sp>.6?.42:1.6;travFx().wake(P.x+Math.sin(playerYaw)*.5,wat.surface,P.z+Math.cos(playerYaw)*.5,Math.min(1,sp/3));}
+}
+/** Queda: tempo no ar e o ponto mais alto (um pulo comum volta à mesma altura e não ganha pose de queda). */
+function trackFall(dt){
+ if(grounded||trav.swimming||voidMode&&!ascKey&&!inVolcano){trav.airT=0;trav.peakY=player.position.y;return;}
+ if(trav.airT===0)trav.peakY=player.position.y;trav.airT+=dt;trav.peakY=Math.max(trav.peakY,player.position.y);
+}
+function heavyLanding(fall){
+ if(fall>FALL.heavy||voidMode&&!ascKey)return;
+ const k=Math.min(1,(FALL.heavy-fall)/18);cameraShake(.08+.14*k);
+ slashVFX.impact({x:player.position.x,y:player.position.y+.1,z:player.position.z},{x:0,y:1,z:0},{style:'prota',power:.18+.3*k});
+}
+function updateTraversalPoses(dt){
+ if(waterFx)waterFx.update(dt);
+ if(!model||!newHero)return;
+ travPoses??=createTraversalPoses(THREE);
+ const busy=cineActive||rites.active||dashRemaining>0||playerHP<=0||!player.visible||!model.visible;
+ const swimGoal=trav.swimming&&!cineActive?1:0;trav.swimW+=(swimGoal-trav.swimW)*(1-Math.exp(-(swimGoal?7:10)*dt));if(trav.swimW<.003&&!swimGoal)trav.swimW=0;
+ const drop=trav.peakY-player.position.y,fallGoal=busy||trav.swimming?0:fallWeight(trav.airT,verticalVelocity)*Math.min(1,Math.max(0,(drop-1.8)/2.2));
+ trav.fallW+=(fallGoal-trav.fallW)*(1-Math.exp(-(fallGoal>trav.fallW?5:16)*dt));
+ if(trav.swimW>0){
+  const sp=Math.hypot(moveVX,moveVZ),moving=Math.min(1,sp/1.4),pitch=.92*moving*trav.swimW;
+  travPoses.tilt(model,pitch,.1*moving*trav.swimW);model.updateMatrixWorld(true);
+  travPoses.apply(model,{mode:'swim',t:trav.t,speed:sp,weight:trav.swimW,yaw:playerYaw,pitch});
+ }else travPoses.untilt(model);
+ if(trav.fallW>.01&&trav.swimW===0)travPoses.apply(model,{mode:'fall',t:trav.airT,weight:trav.fallW,yaw:playerYaw});
 }
 /** MOD 317 — água rasa tem peso, mas não vira lesma: até −28 % na altura do joelho, nada no chão seco. */
 let wadeCacheT=0,wadeCacheV=1;
@@ -2611,7 +2690,7 @@ let worldZ=-axisX*Math.sin(cameraYaw)+axisZ*Math.cos(cameraYaw);
 // MOD 292 — só QA (?debug3d): caminhada guiada numa direção do mundo, para testar escadas, deques e bordas.
 if(qaMove&&!(rites.locksMovement||dialogueOpen||cineActive)){if(qaMove.left>0){qaMove.left-=dt;worldX=qaMove.x;worldZ=qaMove.z;}else qaMove=null;}
 const engaged=enemy.visible&&enemyAlive&&combatStepNow()&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<24;
-const speed=(newHero?(defending?PROTA_LOCO.guard:isSprinting()?PROTA_LOCO.run:PROTA_LOCO.walk):(defending?1.9:isSprinting()?7.2:4.3))*(rites.active?.kind==='basic'?.65:1)*act3SpeedMul()*foeSlowMul()*wadeMul()/* MOD 316: a mesma velocidade real em 1ª e 3ª pessoa (removido o ×1,85 da caverna) */,targetVX=worldX*speed,targetVZ=worldZ*speed;
+const speed=(newHero?(defending?PROTA_LOCO.guard:isSprinting()?PROTA_LOCO.run:PROTA_LOCO.walk):(defending?1.9:isSprinting()?7.2:4.3))*(rites.active?.kind==='basic'?.65:1)*act3SpeedMul()*foeSlowMul()*wadeMul()*swimMul()/* MOD 316: a mesma velocidade real em 1ª e 3ª pessoa (removido o ×1,85 da caverna) */,targetVX=worldX*speed,targetVZ=worldZ*speed;
 const currentSpeed=Math.hypot(moveVX,moveVZ),targetSpeed=Math.hypot(targetVX,targetVZ);
 let response;
 if(targetSpeed<.001){
@@ -2677,18 +2756,20 @@ if(!voidMode&&sakuraWorld?.root.visible){
   if(P.y+1.95+verticalVelocity*dt>=ceiling){P.y=ceiling-1.95;verticalVelocity=0;}
  }
 }
-if(grounded&&!caveWalk&&!voidMode&&floorY<player.position.y-.6){grounded=false;verticalVelocity=0;} // saiu pela borda: cai em vez de teleportar para o chão
-if(!grounded){
+updateSwim(dt,now,floorY);
+if(!trav.swimming&&grounded&&!caveWalk&&!voidMode&&floorY<player.position.y-.6){grounded=false;verticalVelocity=0;} // saiu pela borda: cai em vez de teleportar para o chão
+if(trav.swimming){/* MOD 394: a flutuação já moveu o herói */}else if(!grounded){
  if(newHero){prota302.airborneT+=dt;const hang=rites.active?.kind==='basic'&&rites.active.mode==='air'&&rites.active.t<=rites.active.def.close;verticalVelocity-=(hang?PROTA_JUMP.gravity*.35:PROTA_JUMP.gravity)*dt;if(dashRemaining>0)verticalVelocity=Math.max(verticalVelocity,-.4);/* MOD 391: esquiva aérea mantém a altura (dash+pulo+golpe no ar) */}else verticalVelocity-=gravity*dt;
- player.position.y+=verticalVelocity*dt;
+ verticalVelocity=Math.max(verticalVelocity,FALL.terminal);player.position.y+=verticalVelocity*dt; // MOD 394: velocidade terminal
  // MOD 315: teto dos interiores (estalagem/caverna) — o salto duplo bate no teto e desce, sem atravessar
  if(voidMode&&voidSpec.ceil&&verticalVelocity>0){const top=voidSpec.y+voidSpec.ceil(player.position.x-voidSpec.x,player.position.z-voidSpec.z)-1.95;if(player.position.y>top){player.position.y=Math.max(floorY,top);verticalVelocity=Math.min(0,verticalVelocity);}}
- if(player.position.y<=floorY){player.position.y=floorY;const fall=verticalVelocity;verticalVelocity=0;grounded=true;worldAudio.land();if(newHero)protaLand(fall);}
+ if(player.position.y<=floorY){player.position.y=floorY;const fall=verticalVelocity;verticalVelocity=0;grounded=true;worldAudio.land();if(newHero)protaLand(fall);heavyLanding(fall);}
 }else{
  player.position.y=floorY;
 }
 // MOD 315: saltos voltam só no pouso real; cair de uma borda conta como saída do chão
-if(grounded&&heroMob.airborne)heroMob.land();else if(!grounded&&!heroMob.airborne)heroMob.leaveGround(combatClock);
+if(trav.swimming){if(heroMob.airborne)heroMob.land();}else if(grounded&&heroMob.airborne)heroMob.land();else if(!grounded&&!heroMob.airborne)heroMob.leaveGround(combatClock);
+trackFall(dt);
 // Atravessar a borda do abismo termina em morte e retorna ao checkpoint da zona.
 if(ascVoidFall&&playerHP>0&&!ascBusy&&player.position.y<ascFallFrom-30){
  playerHP=0;playerRespawnAt=now+1250;moveVX=moveVZ=0;dashRemaining=0;
@@ -2902,7 +2983,7 @@ function animate(){requestAnimationFrame(animate);const forestFrameStart=forestP
 updatePlayerMovement(dt,now);applyTornadoSuction(dt);applyCycloneSuction(dt);
 updateSquadCombat(dt,now);admBossPowersTick(dt);if(!admFreezeNearby)updateEnemy1Lab(dt);if(!admFreezeNearby)updateEnemyAI(dt);updateEnemyHud();if(admGod&&playerHP>0&&playerHP<playerMaxHP)playerHP=playerMaxHP;updatePlayerHud();playerMana=regenMana(playerMana,dt*act3ManaMul(),combatStepNow()&&enemy.visible&&enemyAlive);updateSkillHud(now);updateDayNight(dt);applySquadDim();for(const ts of torchSets)ts.update(now*.001,dayNightState.t);applyVzTint();vzUpdateLock();updateZoneStreaming();updateEldoriaWater(now);checkSecretRuin();checkVigiaRuin(now);
  undoCyShake();undoVxShake();undoBfShake();undoHydraShake();undoCosmicShake();updatePlayerCamera(dt);
-updatePoses(dt);updatePlayerSwordMount();updateFirstPerson(dt,now);updateRites(dt);
+updatePoses(dt);updateTraversalPoses(dt);updatePlayerSwordMount();updateFirstPerson(dt,now);updateRites(dt);
 // Vegetação instanciada permanece imóvel; evita rotações por quadro de centenas de instâncias.
 // A espada acompanha diretamente o osso da mão; o golpe vem do clipe de animação do personagem, sem balanço artificial por código.
 updateAutoGraphics3D(frameDelta,now);
@@ -4432,6 +4513,7 @@ function updateJourney(dt,now){
  updateCityFolk(dt);
  if(!sakuraWorld&&travelWeight>.002)sakuraWorld=createSakuraWorld(THREE,scene,{ground:groundHeightAt,low:terrainLowSpec});
  if(sakuraWorld)sakuraWorld.update(dt,now,P,camera,scene.fog,dayNightState.t,voidMode);
+ if(sakuraWorld)updateSakuraRelics(dt,now,P);
  useJourneyTerrain(!!sakuraWorld?.root.visible);
  if(inVolcano&&voidMode&&grounded&&playerHP>0){const rest=nearestRest(P.x-voidSpec.x,P.z-voidSpec.z);if(rest){checkpointX=voidSpec.x+rest[0];checkpointZ=voidSpec.z+rest[1];}}
  updateLavaContact(dt,P);/* MOD 326-B: também dentro do vulcão (respiradouros do Salão de Magma) */
@@ -7826,7 +7908,7 @@ function computeCameraTarget(base,dt){
  if(engaged&&!lockOnActive){const k=portrait?.focusBlend??(newHero&&rites.active?.def?.drive?.3:.22);t.x+=(foe.x-player.position.x)*k;t.z+=(foe.z-player.position.z)*k;}
  else if(lockOnActive&&foeOn){/* lock-on: enquadra os dois — o foco vai ~35 % para o alvo (no máx. 4 m), herói sempre no quadro */const fx=foe.x-player.position.x,fz=foe.z-player.position.z,fd=Math.hypot(fx,fz)||1,k=Math.min(.35,4/fd);t.x+=fx*k;t.z+=fz*k;}
  if(!camFocusReady){camFocus.copy(t);camFocusReady=true;}
- camFocus.x+=(t.x-camFocus.x)*Math.min(1,dt*12);camFocus.z+=(t.z-camFocus.z)*Math.min(1,dt*12);camFocus.y+=(t.y-camFocus.y)*Math.min(1,dt*6);
+ camFocus.x+=(t.x-camFocus.x)*Math.min(1,dt*12);camFocus.z+=(t.z-camFocus.z)*Math.min(1,dt*12);camFocus.y=followFocusY(camFocus.y,t.y,verticalVelocity,grounded||trav.swimming,dt); // MOD 394: acompanha quedas altas
  return{focus:camFocus,engaged};
 }
 /** Distância efetiva: afasta um pouco em combate e, só no retrato de VORGAZHEK, impede o duelo de fechar demais. */

@@ -288,6 +288,9 @@ export function createWorldAudio() {
     lockOn() { if (!ready) return; if (bank && bank.play('lockOn', sfxBus, { gain: .35 })) return; tone('sine', 880, 1320, .06, .12); },
     /* missão combate/áudio: eventos novos com amostra própria (sem procedural antigo correspondente) */
     jump() { if (!ready) return; if (!(bank && bank.play('jump', sfxBus, { gain: .7 }))) burst('bandpass', 400, .8, .12, .26, sfxBus, 1300); },
+    /* MOD 394 — água: respingo (mergulho) e braçada, só ruído filtrado (nenhum arquivo novo) */
+    splash(k = .6) { if (!ready) return; const g = Math.max(.15, Math.min(1, k)); burst('lowpass', 900 + 900 * g, .7, .34 * g, .5 + .5 * g, sfxBus, 260); burst('bandpass', 2600, 1.1, .12 * g, .32 + .3 * g, sfxBus, 900); tone('sine', 120, 52, .18 * g, .3); },
+    stroke(k = .5) { if (!ready) return; burst('bandpass', 1100 + Math.random() * 500, 1.4, .05 * k, .34, sfxBus, 520); },
     bodyFall() { if (ready && bank) bank.play('death', sfxBus, { gain: .8 }); },
     bankStats() { return bank ? bank.stats() : null; },
     /** Chuva do Ato II (0..1): chiado agudo + rumor grave. */

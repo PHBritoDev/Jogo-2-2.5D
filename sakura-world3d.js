@@ -283,6 +283,11 @@ export function createSakuraWorld(T,scene,{ground,low}){
   const pos=new Float32Array(W*(nz+1)*3),meta=[],col=[],idx=[],ok=new Uint8Array(W*(nz+1));
   for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*S,z=z0+j*S,q=nearestPath(x,z),k=j*W+i;
    let y=landscape(x,z,q);if(q.d<235)y-=8*(1-smooth(195,235,q.d));
+   /* MOD 394 — a célula grossa (48–64 m) passava POR CIMA de ravinas estreitas (a ponte do dojo, a ravina da vigia):
+      o maciço ficava 3–4 m acima do chão real e o herói que caía ali "andava dentro do chão". Perto dos caminhos a
+      cota do vértice é o MÍNIMO do relevo no entorno da célula (o maciço nunca cobre o chão detalhado). */
+   if(q.d<260)for(const ox of [-S*.5,0,S*.5])for(const oz of [-S*.5,0,S*.5]){if(!ox&&!oz)continue;const qq=nearestPath(x+ox,z+oz);
+    if(qq.d<260)y=Math.min(y,landscape(x+ox,z+oz,qq)-8*(1-smooth(195,235,qq.d))-1.5);}
    pos[k*3]=x;pos[k*3+1]=y;pos[k*3+2]=z;meta.push(q);ok[k]=z<-420||(x>300&&z<-60)?1:0;}
   const Y=(i,j)=>pos[(Math.max(0,Math.min(nz,j))*W+Math.max(0,Math.min(nx,i)))*3+1];
   const forest=new T.Color(),cc=new T.Color();

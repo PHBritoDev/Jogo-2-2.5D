@@ -148,7 +148,14 @@ export function createJourneyWorld(T, scene, opts = {}) {
   /* horizonte: malha grossa (célula 24 m) da jornada inteira, desenhada só além de ~480 m da câmera */
   const horizonCam = { value: new T.Vector3() };
   { const B = JOURNEY_BOUNDS, cell = 24, nx = Math.ceil((B.x1 - B.x0) / cell) + 1, nz = Math.ceil((B.z1 - B.z0) / cell) + 1, pos = [], col = [], idx = [];
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = B.x0 + i * cell, z = B.z0 + j * cell, h = (inJourney(x, z) ? renderH(x, z) : 0) - 2.5, c = groundColor(x, z, h, .8); pos.push(x, h, z); col.push(c[0], c[1], c[2]); }
+    /* MOD 394 — vértice FORA da jornada ia a y = −2,5: a borda virava lâminas/paredes finas de centenas de metros (vistas de Eldória como
+       "garras" no céu, com frestas claras). Agora ele copia a cota do vizinho de dentro mais alto, 3 m abaixo: a borda fecha rente ao relevo. */
+    const HH = new Float32Array(nx * nz), IN = new Uint8Array(nx * nz);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = B.x0 + i * cell, z = B.z0 + j * cell, k = j * nx + i; IN[k] = inJourney(x, z) ? 1 : 0; HH[k] = IN[k] ? renderH(x, z) - 2.5 : NaN; }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; if (IN[k]) continue; let best = -Infinity;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= nx || jj >= nz) continue; const q = jj * nx + ii; if (IN[q]) best = Math.max(best, HH[q]); }
+      HH[k] = Number.isFinite(best) ? best - 3 : -2.5; }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = B.x0 + i * cell, z = B.z0 + j * cell, h = HH[j * nx + i], c = groundColor(x, z, h, .8); pos.push(x, h, z); col.push(c[0], c[1], c[2]); }
     for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; if (inJourney(B.x0 + (i + .5) * cell, B.z0 + (j + .5) * cell)) idx.push(a, c, b, b, c, d); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
     const m = new T.MeshLambertMaterial({ vertexColors: true }); m.onBeforeCompile = sh => { fogLift(sh); sh.uniforms.uCamXZ = horizonCam; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHW;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvHW=(modelMatrix*vec4(transformed,1.)).xyz;');

@@ -223,9 +223,9 @@ export function routeGround(x,z,p=sampleRoad(x,z)){
  if(section&&Math.abs(x-DOJO_BRIDGE.x)<=section.width+.2)return section.height;
  return landscape(x,z,p);
 }
-export function roadBlocked(x,z,p=sampleRoad(x,z)){
+export function roadBlocked(x,z,p=sampleRoad(x,z),lake=true){
  if(!p)return false;
- if(lakeDepth(x,z)>=1.25)return true;
+ if(lake&&lakeDepth(x,z)>=1.25)return true; // MOD 394: o herói nada no lago da Fonte (lake=false)
  if(p.i>45&&p.i<49){const g=ravine(x,z);if(g.t>.01&&g.t<.99&&Math.abs(g.side)>3.13&&Math.abs(g.side)<3.94)return true;}
  let X=Math.abs(x-DOJO.x),Z=z-DOJO.z;
  if(X<12&&Z>=-11&&Z<=11){

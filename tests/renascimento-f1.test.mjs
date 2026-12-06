@@ -62,7 +62,7 @@ test('rochas: pedrinha se pisa, rocha média bloqueia andando, rocha alta não s
 });
 
 test('integração: herói usa domos de rocha, água funda explícita, clima no ciclo e vento pelo clima', () => {
-  assert.match(world, /function playerBlockedAt\(x,z\)\{\n if\(!voidMode&&!bridgeDeck\(x,z\)\)\{const w=terrain3D\.waterDepth\(x,z\);if\(w>=PLAYER_WADE_MAX&&[\s\S]{0,400}?\n if\(blockedAt\(x,z,!voidMode\)\)return true;/);
+  assert.match(world, /function playerBlockedAt\(x,z\)\{\r?\n if\(!voidMode&&!trav\.swimming&&!heroSwimOk\(x,z\)&&!bridgeDeck\(x,z\)\)\{const w=terrain3D\.waterDepth\(x,z\);if\(w>=PLAYER_WADE_MAX&&[\s\S]{0,400}?\r?\n if\(blockedAt\(x,z,!voidMode,player\.position\.y,true\)\)return true;/); // MOD 394: nadando, o rio não prende quem já está na água
   assert.match(world, /rocksBlock\(rockObstacles,x,z,player\.position\.y,terrainHeightAt,player\.position\.x,player\.position\.z\)/);
   assert.match(world, /function dashBlockedAt\(x,z\)\{\n if\(blockedAt\(x,z,!voidMode\)\)return true;\n if\(!voidMode&&rocksBlock/);
   assert.match(world, /rockSupportAt\(rockObstacles,player\.position\.x,player\.position\.z/);
