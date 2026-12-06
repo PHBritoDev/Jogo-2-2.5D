@@ -574,7 +574,8 @@
     "estimatedRGBA8TextureBytesWithMips": 5592405,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 06/12/2026 (PR #742): sem referência no runtime, testes ou workflows; o jogo usa os modelos New* atuais"
   },
   {
     "file": "BarracaFrutasEldoria.glb",
@@ -906,7 +907,8 @@
       "powers3d.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 06/12/2026 (PR #742): sem referência no runtime, testes ou workflows; o jogo usa os modelos New* atuais"
   },
   {
     "file": "Bispo3-lod.glb",
@@ -1054,7 +1056,8 @@
       "zarkhael-circular-sword3d.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 06/12/2026 (PR #742): sem referência no runtime, testes ou workflows; o jogo usa os modelos New* atuais"
   },
   {
     "file": "Bispo4-lod.glb",
@@ -1198,7 +1201,8 @@
     "estimatedRGBA8TextureBytesWithMips": 16777215,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 06/12/2026 (PR #742): sem referência no runtime, testes ou workflows; o jogo usa os modelos New* atuais"
   },
   {
     "file": "Cabelo-otimizado.glb",
@@ -2854,7 +2858,8 @@
     "estimatedRGBA8TextureBytesWithMips": 16777215,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 06/12/2026 (PR #742): sem referência no runtime, testes ou workflows; o jogo usa os modelos New* atuais"
   },
   {
     "file": "Ganancia2-lod.glb",
@@ -3030,7 +3035,8 @@
     "estimatedRGBA8TextureBytesWithMips": 16777215,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 06/12/2026 (PR #742): sem referência no runtime, testes ou workflows; o jogo usa os modelos New* atuais"
   },
   {
     "file": "Ganancia3-lod.glb",
@@ -3528,7 +3534,8 @@
     "estimatedRGBA8TextureBytesWithMips": 0,
     "runtimeLiteralReferences": [],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Limpeza 06/12/2026 (PR #742): sem referência no runtime, testes ou workflows; o jogo usa os modelos New* atuais"
   },
   {
     "file": "MontanhaEldoria01-lod1.glb",
