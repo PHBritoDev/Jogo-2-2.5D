@@ -11,7 +11,7 @@ import path from 'node:path';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const MODELS = process.argv.slice(2).length ? process.argv.slice(2) : [
   ['Protagonista (Prota_otimizado_2K.glb)', 'Prota_otimizado_2K.glb'], ['VHAZRAEL (VHAZRAEL.glb)', 'VHAZRAEL.glb'],
-  ['VORGAZHEK (Bispo2.glb)', 'Bispo2.glb'], ['ZARKHAEL (Bispo3.glb)', 'Bispo3.glb'], ['VERAXION (Bispo4.glb)', 'Bispo4.glb']];
+  ['VORGAZHEK (NewBispo2_Otimizado.glb)', 'NewBispo2_Otimizado.glb'], ['ZARKHAEL (NewBispo3.glb)', 'NewBispo3.glb'], ['VERAXION (NewBispo4.glb)', 'NewBispo4.glb']];
 
 function readGlb(file) {
   const b = fs.readFileSync(file), jl = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + jl).toString('utf8'));
