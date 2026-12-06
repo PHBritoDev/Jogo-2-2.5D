@@ -1,20 +1,26 @@
 /**
  * MOD 209 — Marco 7: o deserto ritual do Ato VI (docs/roteiro/M7-ATO6.md). Só dados e colisão.
- * Fica entre o coliseu e a cidade de neve ("não muito longe daqui"), ligado ao coliseu por uma passagem ao norte.
- * A estátua gigante (DesertoKit.glb) segura a esfera com os quatro encaixes dos fragmentos espaciais.
+ * MOD 394 — o deserto virou uma região própria e profunda (desert-deep3d.js). O antigo retângulo de areia no vale ficou
+ * como o PORTÃO DO DESERTO: a pessoa misteriosa corre do coliseu até ele; ali começa a travessia (A6-01, "jornada caótica
+ * até o deserto") e o herói chega à borda oeste do deserto profundo. A estátua, os portais e as cenas mantêm a mesma
+ * disposição relativa de antes, agora no fundo do deserto.
  */
-export const DESERT_REGION = { cx: 152, cz: -124, hx: 44, hz: 22, tint: [[.76, .62, .42], [.86, .72, .5]], tintStrength: .95 };
-export const DESERT_PASS = [[106, -200], [106, -182], [112, -164], [120, -150]];
+import { DEEP, DEEP_SITES, DEEP_PATH, inDeep } from './desert-deep3d.js';
+
+/** Portão do deserto (no vale, entre o coliseu e a neve) — o mesmo chão de areia de antes. */
+export const DESERT_GATE_REGION = { cx: 152, cz: -124, hx: 44, hz: 22, tint: [[.76, .62, .42], [.86, .72, .5]], tintStrength: .95 };
+export const DESERT_GATE_PASS = [[106, -200], [106, -182], [112, -164], [120, -150]];
+export const DESERT_GATE = { x: 146, z: -148 };
+
+/** O deserto profundo inteiro (luz, areia soprada, posicionamento de objetos do DesertoKit). */
+export const DESERT_REGION = { cx: (DEEP.x0 + DEEP.x1) / 2, cz: (DEEP.z0 + DEEP.z1) / 2, hx: (DEEP.x1 - DEEP.x0) / 2, hz: (DEEP.z1 - DEEP.z0) / 2, tint: DESERT_GATE_REGION.tint, tintStrength: .95 };
+/** Rota que a pessoa misteriosa percorre DENTRO do deserto (da chegada até perto da estátua). */
+export const DESERT_PASS = DEEP_PATH.slice(1, -1).map(([x, z]) => [x, z]);
 export const DESERT = {
-  statue: { x: 152, z: -128, yaw: Math.PI, r: 14.5 },
-  offer: { x: 152, z: -144.5 },           // onde o herói fica para colocar os fragmentos (de frente para a esfera)
-  orb: { x: 152, y: 20.8, z: -134.8 },    // a esfera, no mundo (altura relativa ao chão)
-  mystery: { x: 186, z: -112 },           // o portal misterioso
-  angels: { x: 120, z: -112, yaw: Math.PI / 2 }, // o portal dos anjos (fim do ato)
-  sandraStop: { x: 146, z: -148 },
-  dunes: 34, rocks: 10, cacti: 14, bones: 4
+  ...JSON.parse(JSON.stringify(DEEP_SITES)),
+  dunes: 0, rocks: 0, cacti: 16, bones: 6 // as dunas agora são o próprio relevo (desert-deep3d.js)
 };
-export function inDesert(x, z) { return Math.abs(x - DESERT_REGION.cx) < DESERT_REGION.hx && Math.abs(z - DESERT_REGION.cz) < DESERT_REGION.hz; }
+export function inDesert(x, z) { return inDeep(x, z); }
 /** Quantos fragmentos espaciais o herói carrega em cada ponto do Ato VI. */
 export function fragmentsHeld(step, sub) {
   if (step < 27) return 4;

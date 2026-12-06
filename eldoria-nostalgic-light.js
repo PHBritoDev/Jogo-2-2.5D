@@ -79,6 +79,10 @@ export const REGION_GRADES = Object.freeze({
   lake: { fogMix: 0xc4d8dc, fogMixNight: 0x22344c, fogMixK: .16, fogNearK: 1.05, fogFarK: 1.04, hemiK: 1.04, sunK: 1.0, fillK: 1.06, exposureAdd: -.01 },
   // serra: bruma azul de distância (perspectiva atmosférica)
   serra: { fogMix: 0xa9bccd, fogMixNight: 0x22304a, fogMixK: .24, fogNearK: .85, fogFarK: .9, hemiK: 1.0, sunK: 1.0, fillK: 1.04, exposureAdd: 0 },
+  // MOD 394 — deserto profundo (Ato VI): sol branco-quente, ar ocre e longe (a vista alcança as dunas), sombras curtas e duras
+  desert: { fogMix: 0xd6a46a, fogMixNight: 0x2b2544, fogMixK: .5, fogNearK: 1.7, fogFarK: 2.0, hemiK: .86, sunK: 1.22, fillK: .95, fillWarm: .32, exposureAdd: 0 },
+  // MOD 394 — aproximação da torre de VÉRAXION (Ato IV): céu pesado, cinza-violeta, luz fria e silêncio
+  torre: { fogMix: 0x5e586b, fogMixNight: 0x130f1c, fogMixK: .5, fogNearK: .55, fogFarK: .68, hemiK: .8, sunK: .6, fillK: .92, exposureAdd: -.07 },
 });
 
 /**
