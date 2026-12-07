@@ -2899,7 +2899,7 @@ if(trav.swimming){/* MOD 394: a flutuação já moveu o herói */}else if(!groun
  verticalVelocity=Math.max(verticalVelocity,FALL.terminal);player.position.y+=verticalVelocity*dt; // MOD 394: velocidade terminal
  // MOD 315: teto dos interiores (estalagem/caverna) — o salto duplo bate no teto e desce, sem atravessar
  if(voidMode&&voidSpec.ceil&&verticalVelocity>0){const top=voidSpec.y+voidSpec.ceil(player.position.x-voidSpec.x,player.position.z-voidSpec.z)-1.95;if(player.position.y>top){player.position.y=Math.max(floorY,top);verticalVelocity=Math.min(0,verticalVelocity);}}
- if(player.position.y<=floorY){player.position.y=floorY;const fall=verticalVelocity;verticalVelocity=0;grounded=true;worldAudio.land();if(newHero)protaLand(fall);heavyLanding(fall);}
+ if(player.position.y<=floorY){player.position.y=floorY;const fall=verticalVelocity;verticalVelocity=0;grounded=true;worldAudio.land();prota302.airAttacks=0;if(newHero)protaLand(fall);heavyLanding(fall);}
 }else{
  player.position.y=floorY;
 }
@@ -9423,7 +9423,7 @@ const rites=new SwordRites({
  choreography:true,
  moveset:(sword,mode,step)=>newHero&&sword==='prota'&&riteClips.Prota302_ground_0?protaMoveDef(mode,step):null,
  drive:(a,dt,target)=>protaDrive(a,dt,target),
- airMode:()=>newHero&&equippedSword==='prota'&&prota302.airAttacks>=3?'plunge':'air',
+ airMode:()=>prota302.airAttacks>=3?'plunge':'air',
  advance:(dx,dz)=>{const x=player.position.x+dx,z=player.position.z+dz;if(!riteBlocked({x,z})&&(!enemyAlive||Math.hypot(x-enemy.position.x,z-enemy.position.z)>riteTargetRadius+.4)){player.position.x=x;player.position.z=z;}},
  blocked:p=>riteBlocked(p,false),
  move:p=>{player.position.set(p.x,terrainHeightAt(p.x,p.z),p.z);moveVX=moveVZ=0;},
@@ -9451,7 +9451,7 @@ const rites=new SwordRites({
    e.layered=e.kind==='basic'&&!e.def?.drive&&grounded&&(Math.hypot(moveVX,moveVZ)>.12&&e.mode!=='dash');if(e.def?.drive){if(grounded){moveVX=moveVZ=0;}else{moveVX*=.55;moveVZ*=.55;}/* MOD 391: no ar mantém parte do embalo */prota302.landT=prota302.arriveT=0;if(e.mode==='air')prota302.airAttacks++;if(e.lockId===undefined){const pk=protaPick();e.lockId=pk.target?pk.target.id:null;if(pk.target)e.yaw=pk.yaw;}}const clip=e.layered&&riteLayers?riteLayers.upper[e.clip]:riteClips[e.clip];if(!clip)return;riteContext=siegeContext();pendingEnemyHitAt=0;if(e.kind!=='basic'){moveVX=moveVZ=0;dashRemaining=0;}setDefending(false);
    for(const j of poseJobs)if(j.root===model)j.dead=true;
    const next=mixer.clipAction(clip);if(activeAction&&activeAction!==next)activeAction.fadeOut(.075);next.reset().setLoop(THREE.LoopOnce,1).setEffectiveWeight(1);next.clampWhenFinished=true;next.fadeIn(.075).play();next.paused=true;activeAction=riteAnimation=next;actionUntil=Infinity;if(e.kind==='basic')updateRiteLocomotion(0);
-   if(e.kind==='basic'){if(e.mode==='plunge')verticalVelocity=Math.min(verticalVelocity,e.def?.drive?-14:-9);else if(e.mode==='air'&&!grounded)verticalVelocity=Math.max(verticalVelocity,2.3);/* MOD 391: cada corte aéreo dá um pequeno sustento (combo no ar fluido) */attackCooldown=performance.now()+e.duration*1000/(e.def?.speed||1);comboCount=e.step+1;fpSwingDir=e.step;startFpSwing();/* Mod 378: o som do corte saiu daqui (início do gesto) para o evento 'active' (1º frame de dano) */}else{showCombatCallout(SWORD_RITES[e.sword].name.toUpperCase());worldAudio.whoosh();}
+   if(e.kind==='basic'){if(!e.def?.drive&&e.mode==='air')prota302.airAttacks++;if(e.mode==='plunge')verticalVelocity=Math.min(verticalVelocity,e.def?.drive?-14:-9);else if(e.mode==='air'&&!grounded)verticalVelocity=Math.max(verticalVelocity,2.3);/* MOD 391: cada corte aéreo dá um pequeno sustento (combo no ar fluido) */attackCooldown=performance.now()+e.duration*1000/(e.def?.speed||1);comboCount=e.step+1;fpSwingDir=e.step;startFpSwing();/* Mod 378: o som do corte saiu daqui (início do gesto) para o evento 'active' (1º frame de dano) */}else{showCombatCallout(SWORD_RITES[e.sword].name.toUpperCase());worldAudio.whoosh();}
   }else if(type==='finish'||type==='cancel'){
    riteCinematicView=false;
    if(riteLower){riteLower.fadeOut(.13);riteLower=null;}if(riteAnimation){riteAnimation.paused=false;riteAnimation.fadeOut(.13);if(activeAction===riteAnimation){if(grounded){activeAction=null;play('idle',.13);}else{riteAnimation.stopFading();riteAnimation.setEffectiveWeight(1);riteAnimation.paused=true;}}riteAnimation=null;}actionUntil=performance.now()+70;pendingEnemyHitAt=0;
@@ -9502,7 +9502,7 @@ function updateRiteLocomotion(dt){
 }
 function riteFacing(){return swordAim(player.position,cameraYaw+Math.PI,riteTarget(),p=>riteBlocked(p,false),{assist:true,range:lockOnActive?18:9,cone:lockOnActive?.65:.9});} // CLAUDE (P2): assistência suave sempre ligada (nunca golpeia o vazio/180° do alvo), sem prender a câmera
 function tryRiteAttack(){if(!riteReady()){status.textContent='Preparando os movimentos da espada…';return;}if(dialogueOpen||namePromptOpen||awakeningActive||portalPull||cineActive||(activeAction===actions.hit&&performance.now()<actionUntil))return;
- if(newHero&&equippedSword==='prota'&&riteClips.Prota302_ground_0){protaAttack();return;}const mode=!grounded?(verticalVelocity<-.6?'plunge':'air'):dashRemaining>0?'dash':isSprinting()&&Math.hypot(moveVX,moveVZ)>3?'run':'ground';rites.attack(equippedSword,{damage:Math.round(SWORDS[equippedSword].damage*(1+statsForLevel(playerLevel()).damageBonus)*scrollMul()),yaw:dashRemaining>0?Math.atan2(dashDirX,dashDirZ):riteFacing(),target:riteTarget(),mode});}
+ if(newHero&&equippedSword==='prota'&&riteClips.Prota302_ground_0){protaAttack();return;}const mode=!grounded?(prota302.airAttacks>=3?'plunge':'air')/* Mod 395: toda espada tem combo aéreo de 3 cortes + descida (antes, atacar depois do ápice já mergulhava) */:dashRemaining>0?'dash':isSprinting()&&Math.hypot(moveVX,moveVZ)>3?'run':'ground';rites.attack(equippedSword,{damage:Math.round(SWORDS[equippedSword].damage*(1+statsForLevel(playerLevel()).damageBonus)*scrollMul()),yaw:dashRemaining>0?Math.atan2(dashDirX,dashDirZ):riteFacing(),target:riteTarget(),mode});}
 /** MOD 302: modo do golpe (chão, corrida, saída do dash, aéreo, mergulho), alvo escolhido e aproximação travada nele. */
 function protaAttack(){
  const air=!grounded,high=air&&player.position.y-terrainHeightAt(player.position.x,player.position.z)>1.1;

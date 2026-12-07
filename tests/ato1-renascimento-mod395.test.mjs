@@ -52,3 +52,12 @@ test('moradores homens vestidos (túnica, calça, cinto e botas) sem trocar o mo
   assert.match(s, /vRest = position;/, 'regiões pela pose de repouso: a roupa não escorrega com a animação');
   assert.match(s, /float boots = /); assert.match(s, /float tunic = /);
 });
+
+test('combate aéreo: toda espada faz 3 cortes no ar e só então a descida; pousar zera a contagem', () => {
+  const w = fs.readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
+  assert.ok(!/verticalVelocity<-\.6\?'plunge'/.test(w), 'atacar depois do ápice não mergulha mais direto');
+  assert.match(w, /const mode=!grounded\?\(prota302\.airAttacks>=3\?'plunge':'air'\)/);
+  assert.match(w, /airMode:\(\)=>prota302\.airAttacks>=3\?'plunge':'air'/);
+  assert.match(w, /if\(!e\.def\?\.drive&&e\.mode==='air'\)prota302\.airAttacks\+\+;/);
+  assert.match(w, /worldAudio\.land\(\);prota302\.airAttacks=0;/);
+});
