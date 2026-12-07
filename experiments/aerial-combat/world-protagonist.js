@@ -84,3 +84,47 @@ export function installHeroSelector(){
  const label=document.createElement('label');label.textContent='Protagonista · comparação';const select=document.createElement('select');select.setAttribute('aria-label','Modelo do protagonista');
  for(const[value,text]of [['novo','Novo'],['antigo','Antigo']])select.add(new Option(text,value));select.value=newHero?'novo':'antigo';select.onchange=()=>{const u=new URL(location.href);u.searchParams.set('prota',select.value);location.assign(u.href);};label.append(select);panel.append(label);
 }
+/* Mod 395 — retarget por DIREÇÃO de osso para clipes Mixamo de cinemática (ex.: o Ajoelhar do prólogo). O clipe mirava
+   ossos "mixamorig*" que o herói atual não tem (só sobravam os braços abertos), e as poses de repouso dos dois esqueletos
+   não coincidem. Aqui cada osso do herói gira para apontar o filho na MESMA direção de mundo do osso de origem (o quadril
+   usa uma base completa: para cima + direita), a frente da origem é alinhada à do herói e a descida do quadril é
+   reescalada pela altura do quadril. Não depende de pose de bind nem do quadro atual do idle. */
+const RT_CHAIN=[['Spine','Chest','Spine','Spine1'],['Chest','UpperChest','Spine1','Spine2'],['UpperChest','Neck','Spine2','Neck'],['Neck','Head','Neck','Head'],
+ ...['Left','Right'].flatMap(s=>[[s+'Shoulder',s+'UpperArm',s+'Shoulder',s+'Arm'],[s+'UpperArm',s+'LowerArm',s+'Arm',s+'ForeArm'],[s+'LowerArm',s+'Hand',s+'ForeArm',s+'Hand'],
+  [s+'UpperLeg',s+'LowerLeg',s+'UpLeg',s+'Leg'],[s+'LowerLeg',s+'Foot',s+'Leg',s+'Foot'],[s+'Foot',s+'Toes',s+'Foot',s+'ToeBase']])];
+export function retargetWorldClips(asset,root,test,{hips=true,fps=30}={}){
+ const target=clone(root),source=asset.scene,S=n=>source.getObjectByName('mixamorig'+n),Tg=n=>{let b=null;target.traverse(o=>{if(!b&&o.isBone&&o.name===n)b=o;});return b;};
+ target.updateMatrixWorld(true);source.updateMatrixWorld(true);
+ const tH=Tg('Hips'),sH=S('Hips');if(!tH||!sH)return{};
+ const chain=RT_CHAIN.map(([a,b,c,d])=>({t:Tg(a),tc:Tg(b),s:S(c),sc:S(d)})).filter(x=>x.t&&x.tc&&x.s&&x.sc);
+ const tL=Tg('LeftUpperLeg'),tR=Tg('RightUpperLeg'),tSp=Tg('Spine'),sL=S('LeftUpLeg'),sR=S('RightUpLeg'),sSp=S('Spine');
+ const W=o=>o.getWorldPosition(new T.Vector3()),basis=(h,l,r,sp)=>{const x=W(r).sub(W(l)).normalize(),y=W(sp).sub(W(h)).normalize(),z=new T.Vector3().crossVectors(x,y).normalize();y.crossVectors(z,x).normalize();return new T.Matrix4().makeBasis(x,y,z);};
+ const mixer=new T.AnimationMixer(source),clips={},q=new T.Quaternion(),pq=new T.Quaternion(),v1=new T.Vector3(),v2=new T.Vector3();
+ for(const clip of asset.animations.filter(c=>test.test(c.name))){
+  mixer.stopAllAction();const act=mixer.clipAction(clip);act.setLoop(T.LoopOnce,1);act.clampWhenFinished=true;act.reset().play();mixer.setTime(0);source.updateMatrixWorld(true);
+  // alinhamento de frente (só em torno do eixo vertical) e escala do quadril, medidos no 1º quadro
+  const sx=W(sR).sub(W(sL)),tx=W(tR).sub(W(tL));const yaw=Math.atan2(tx.x,tx.z)-Math.atan2(sx.x,sx.z),align=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw);
+  const sGround=Math.min(W(S('LeftFoot')).y,W(S('RightFoot')).y),tGround=Math.min(W(Tg('LeftFoot')).y,W(Tg('RightFoot')).y);
+  const s0=W(sH),t0=W(tH),ratio=(t0.y-tGround)/Math.max(1e-4,s0.y-sGround);
+  const tBasis0=basis(tH,tL,tR,tSp),tH0=tH.getWorldQuaternion(new T.Quaternion()),off=new T.Quaternion().setFromRotationMatrix(tBasis0).invert().multiply(tH0);
+  const count=Math.max(1,Math.ceil(clip.duration*fps)),times=[],bones=[tH,...chain.map(c=>c.t)],vals=bones.map(()=>[]),pos=[];
+  for(let f=0;f<=count;f++){
+   const time=f/count*clip.duration;times.push(time);mixer.setTime(Math.min(time,clip.duration-1e-3));source.updateMatrixWorld(true); // o último quadro não pode dar a volta para o 1º
+   // quadril: base da origem (girada pela frente) × deslocamento fixo do herói
+   const sb=basis(sH,sL,sR,sSp),wq=align.clone().multiply(new T.Quaternion().setFromRotationMatrix(sb)).multiply(off);
+   tH.parent.getWorldQuaternion(pq).invert();tH.quaternion.copy(pq.multiply(wq)).normalize();
+   if(hips){const d=W(sH).sub(s0).multiplyScalar(ratio).applyQuaternion(align);const p=t0.clone().add(new T.Vector3(d.x*.3,d.y,d.z*.3));tH.parent.updateWorldMatrix(true,false);tH.parent.worldToLocal(p);tH.position.copy(p);pos.push(p.x,p.y,p.z);}
+   tH.updateWorldMatrix(false,true);
+   for(const c of chain){
+    v1.copy(W(c.sc)).sub(W(c.s)).applyQuaternion(align).normalize();v2.copy(W(c.tc)).sub(W(c.t)).normalize();
+    const cur=c.t.getWorldQuaternion(new T.Quaternion()),want=new T.Quaternion().setFromUnitVectors(v2,v1).multiply(cur);
+    c.t.parent.getWorldQuaternion(pq).invert();c.t.quaternion.copy(pq.multiply(want)).normalize();c.t.updateWorldMatrix(false,true);
+   }
+   bones.forEach((b,i)=>{const a=vals[i],r=b.quaternion;if(a.length&&r.x*a.at(-4)+r.y*a.at(-3)+r.z*a.at(-2)+r.w*a.at(-1)<0)a.push(-r.x,-r.y,-r.z,-r.w);else a.push(r.x,r.y,r.z,r.w);});
+  }
+  const tracks=bones.map((b,i)=>new T.QuaternionKeyframeTrack(b.name+'.quaternion',times,vals[i]));if(pos.length)tracks.push(new T.VectorKeyframeTrack(tH.name+'.position',times,pos));
+  clips[clip.name]=new T.AnimationClip(clip.name,clip.duration,tracks);
+ }
+ mixer.stopAllAction();mixer.uncacheRoot(source);target.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();});
+ return clips;
+}

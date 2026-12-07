@@ -5,7 +5,7 @@ import {createVillagerBrain,createVillagerDriver,measureWalkSpeed,VILLAGER_PROFI
 import {createSeatPose} from './seated-pose3d.js';
 import {buildShelter} from './eldoria-shelter3d.js';
 import './bandit-squad3d.js';
-import {newHero,heroURL,heroFallbackURL,moveWorldHero,prepareWorldHero,nativeWorldCombos,retargetWorldRites,worldSwordLayers,worldHeroShadows,installHeroSelector,protaClips} from './protagonist-aerial3d.js';
+import {newHero,heroURL,heroFallbackURL,moveWorldHero,prepareWorldHero,nativeWorldCombos,retargetWorldRites,retargetWorldClips,worldSwordLayers,worldHeroShadows,installHeroSelector,protaClips} from './protagonist-aerial3d.js';
 import { bpAirStart, BP_KINDS } from './bishop-aerial3d.js'; // Mod 389: QA da investida aérea dos Bispos
 import { createDashStreaks, DASH_COLORS } from './dash-streak3d.js'; // Mod 389: dash novo (linha fina e brilhante)
 import {PROTA_LOCO,PROTA_JUMP,PROTA_DASH,protaMoveDef,protaSegments,pickTarget,warpStep,dashSettle,dashApproach,dashStepLen,chooseAttackTarget,attackStrafe,ATTACK_AIM} from './prota-combat3d.js';
@@ -4074,7 +4074,9 @@ function loadCineAssets(){
    const hy=hipY(model),ny=hipY(manRig.scene),ratio=hy&&ny?hy/ny:1;
    for(const c of manRig.animations||[]){if(!/^(arise|falling_down)$/i.test(c.name))continue;const k=c.clone();k.tracks=k.tracks.filter(t=>{const n=t.name.split('.')[0];if(!known.has(n)||/\.scale$/.test(t.name))return false;return !/\.position$/.test(t.name)||/^hips$/i.test(n);}).map(t=>{if(/\.position$/.test(t.name)){const q=t.clone();for(let i=0;i<q.values.length;i++)q.values[i]*=ratio;return q;}return t;});
     const key=/arise/i.test(c.name)?'levantar':'cair';if(!actions[key])actions[key]=mixer.clipAction(k);}}
-  if(mixer)for(const c of clips.animations||[]){const key=/ajoelh/i.test(c.name)?'ajoelhar':/olhar/i.test(c.name)?'olharMaos':null;if(key&&!actions[key])actions[key]=mixer.clipAction(c);}
+  // Mod 395: o herói atual (ossos Hips/LeftUpperLeg…) não tem os ossos mixamorig* do clipe: retarget de verdade (com a descida do quadril)
+  let cineClips=clips.animations||[];if(mixer&&newHero&&model){try{cineClips=Object.values(retargetWorldClips(clips,model,/ajoelh|olhar/i,{hips:true}));}catch(e){console.warn('[Mod 395] retarget do prólogo',e);}}
+  if(mixer)for(const c of cineClips){const key=/ajoelh/i.test(c.name)?'ajoelhar':/olhar/i.test(c.name)?'olharMaos':null;if(key&&!actions[key])actions[key]=mixer.clipAction(c);}
   return {wings:wings.scene,throne:throne.scene,figure:figure.scene,seraph:seraph&&seraph.scene,armGuard:armGuard&&armGuard.scene};
  });
  return cineAssets;
