@@ -15,12 +15,12 @@ export function heavenScene() {
     { type: 'shot', id: 'ceu-caminhada', dur: 9, with: [{ id: 'heroi-caminha' }] },
     { type: 'shot', id: 'ceu-chegada', dur: 2.6, with: [{ id: 'heroi-ajoelha' }] },
     { type: 'shot', id: 'ceu-trono', dur: 2.2 },
-    { type: 'say', who: SPEAKERS.god, text: 'Levanta. Sete mundos se venderam, um Pecado de cada vez.' },
-    { type: 'say', who: SPEAKERS.god, text: 'O primeiro é o da Ganância. Lá embaixo tudo tem preço. Até a entrada.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Levante-se. Sete mundos caíram nas mãos dos Pecados.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Você começa pelo mundo da Ganância. Lá, tudo é comprado e vendido.' },
     { type: 'shot', id: 'ceu-asas', dur: 1.6 },
-    { type: 'say', who: SPEAKERS.god, text: 'Deixa as asas comigo. Lá, uma pena vale mais que uma vida.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Suas asas ficam aqui. Lá embaixo, elas chamariam atenção demais.' },
     { type: 'shot', id: 'ceu-retirada', dur: 4.2, with: [{ id: 'retirar-asas' }] },
-    { type: 'say', who: SPEAKERS.god, text: 'Quando o quarto mundo se libertar, elas voltam. E não esqueças quem és.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Quando o quarto mundo estiver livre, elas voltam para você.' },
     { type: 'say', who: 'heroi', text: 'Eu vou.' },
     { type: 'shot', id: 'ceu-luz', dur: 2.4, with: [{ id: 'clarão' }] }
   ];
@@ -36,14 +36,14 @@ export const GUIDE_PUBLIC_NAME = 'Vaelthar';
 export function awakeningScene() {
   return [
     { type: 'shot', id: 'deitado', dur: 4.4, with: [{ id: 'deitado' }, { id: 'piscar-despertar' }] },
-    { type: 'say', who: GUIDE_NAME, text: 'Devagar. A queda pesa mais do que parece.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Calma. Não levanta rápido.' },
     { type: 'shot', id: 'levantar', dur: 2.6, with: [{ id: 'levantar' }] },
-    { type: 'say', who: 'heroi', text: 'Eu… eu sou… Espera. Eu sei o meu nome. Eu sabia.' },
-    { type: 'say', who: GUIDE_NAME, text: 'A queda leva coisas. Às vezes devolve.' },
+    { type: 'say', who: 'heroi', text: 'Espera… eu não lembro o meu nome.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Isso acontece depois da queda. Com o tempo, volta.' },
     { type: 'say', who: 'heroi', text: 'E você é…?' },
-    { type: 'say', who: GUIDE_NAME, text: 'Aethraziel. Vou com você. Até lá… como devo chamar você?' },
+    { type: 'say', who: GUIDE_NAME, text: 'Aethraziel. Vou com você nessa jornada. Como quer que eu te chame?' },
     { type: 'ask', id: 'nome' },
-    { type: 'say', who: GUIDE_NAME, text: '{nome}. Por enquanto.' },
+    { type: 'say', who: GUIDE_NAME, text: '{nome}. Tudo bem.' },
     { type: 'shot', id: 'olhar-em-volta', dur: 4.2, with: [{ id: 'heroi-repouso' }] },
     { type: 'ask', id: 'aceitar-missao' },
     { type: 'do', id: 'prologo-card' },
@@ -55,13 +55,13 @@ export function awakeningScene() {
 export function wingsScene() {
   return [
     { type: 'shot', id: 'asas-anjo', dur: 2.2, args: { cam: 'two', a: 'hero', b: 'guide', side: -1, dist: 4.4 } },
-    { type: 'say', who: 'heroi', text: 'Vai andar com isso aberto?' },
+    { type: 'say', who: 'heroi', text: 'Você vai andar com essas asas à mostra?' },
     { type: 'shot', id: 'asas-recolher', dur: 2.6, args: { cam: 'two', a: 'hero', b: 'guide', side: 1, dist: 5.6 }, with: [{ id: 'anjo-recolhe-asas' }] },
-    { type: 'say', who: GUIDE_NAME, text: 'Aqui embaixo, toda pena vira dívida de alguém.' },
-    { type: 'say', who: GUIDE_NAME, text: 'Na frente deles, sou Vaelthar. Um viajante.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Não. Aqui embaixo, um anjo chama atenção demais.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Na frente das pessoas, me chame de Vaelthar. Sou só um viajante.' },
     { type: 'do', id: 'sino-ouvido' },
     { type: 'say', who: 'heroi', text: 'Um sino. Tem uma igreja por perto?' },
-    { type: 'say', who: GUIDE_NAME, text: 'Neste mundo, sino de manhã nunca é missa. É cobrança.' }
+    { type: 'say', who: GUIDE_NAME, text: 'Não. Aqui, sino de manhã quer dizer dia de cobrança.' }
   ];
 }
 

@@ -118,10 +118,10 @@ test('sub-etapas avançam na ordem e fecham a etapa', () => {
 test('falas essenciais do roteiro estão presentes', () => {
   const t = text();
   // Mod 398: história nova "O Nome Empenhado" — batidas obrigatórias
-  for (const re of [/Deve o nome/, /VHAZRAEL\. O Primeiro Bispo/, /Ela tem oito anos/, /Disse até o preço/, /Cobrança executada/, /Pergunte ao penhorista quanto ele cobrou por você/,
-    /Eu entreguei o forasteiro/, /Por um ano a mais de vida/, /A caverna da encosta desce até o cofre/, /Esse lenço… Edrik\?/, /Preço: um nome/, /desenho de uma pena/,
-    /Paguei com o seu nome/, /Você vendeu quem eu sou/, /o Bispo também deve/, /queimou a própria página/, /Eu assinei por eles/, /Toda bondade tem juros/,
-    /repassei… a Ela/, /Nyra perguntou por você/, /me pergunta antes de vender alguma coisa minha/])
+  for (const re of [/Deve o próprio nome/, /VHAZRAEL, o Primeiro Bispo/, /Ela tem oito anos/, /preço pela sua cabeça/, /cobro agora/, /quanto ele ganhou pra te entregar/,
+    /Eu entreguei o forasteiro/, /mais um ano de vida/, /A caverna da encosta leva até o cofre/, /Esse lenço… Edrik\?/, /Preço: um nome/, /desenho de uma pena/,
+    /paguei com o seu nome/, /Você vendeu o meu nome/, /o Bispo também está devendo/, /queimou a própria página/, /Eu fiz o acordo/, /alguém precisa pagar/,
+    /entreguei… à Ganância/, /Nyra perguntou por você/, /me pergunta antes de vender alguma coisa minha/])
     assert.match(t, re);
   for (const re of [/arcanjos mais fortes/, /Demônios não merecem/, /Se não vai comprar nada, vaza/, /receptáculo/, /sobremesa/, /\bLia\b/, /Teren/])
     assert.doesNotMatch(t, re, 'história antiga removida: ' + re);

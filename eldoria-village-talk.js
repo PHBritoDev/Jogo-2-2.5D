@@ -53,7 +53,7 @@ export const VILLAGE_TALK = Object.freeze({
     },
     topics: [
       { id: 'penhor', label: 'O que se empenha aqui?', gesture: 'inspect', say: {
-        chegada: ['Tudo. Anel, arado, a cor dos olhos, um inverno de lembrança. Eu só anoto. Quem cobra é outro.'],
+        chegada: ['De tudo. Anel, ferramenta, até lembrança. Eu só anoto. Quem cobra são outros.'],
         floresta: ['Hoje não anoto nada. Não me olhe assim.'],
         portal: ['Rasguei a minha cópia do livro. Não adianta nada, eu sei. Mas rasguei.'],
         depois: ['Estou devolvendo o que ficou na prateleira. Sem cobrar. Não sei fazer outra coisa para pedir perdão.'] } },
@@ -91,7 +91,7 @@ export const VILLAGE_TALK = Object.freeze({
       { id: 'mata', label: 'E a mata?', gesture: 'alert', say: {
         chegada: ['De dia é só mata. Na noite da cobrança, a gaiola aparece na clareira. Ninguém sabe quem a monta.'],
         floresta: ['Então você foi mesmo. Que os céus te guardem lá dentro.'],
-        portal: ['Dizem que a caverna da encosta respira. Prometa que volta.'],
+        portal: ['Dizem que a caverna da encosta é perigosa. Promete que volta?'],
         depois: ['Quero colher amoras lá de novo. Um dia. Com você por perto, talvez.'] } },
     ],
   },
@@ -105,7 +105,7 @@ export const VILLAGE_TALK = Object.freeze({
     },
     topics: [
       { id: 'praca', label: 'O que aconteceu aqui?', gesture: 'none', say: {
-        chegada: ['Trezentos anos sem fome, dizem os velhos. Ninguém conta o preço na mesma frase.', 'Meu avô dizia que o Bispo salvou a vila. Meu avô também virou moeda.'],
+        chegada: ['Os velhos dizem que faz trezentos anos que ninguém passa fome aqui. Só não falam do preço.', 'Meu avô dizia que o Bispo salvou a vila. Depois ele também foi cobrado.'],
         floresta: ['Ninguém saiu de casa. Mas todo mundo ouviu o grito na mata.'],
         portal: ['As crianças voltaram. Os pais delas choraram tanto que acordaram a rua.'],
         depois: ['Vamos limpar a praça no domingo. Se quiser ajudar, traga as mãos.'] } },
@@ -131,7 +131,7 @@ export const VILLAGE_TALK = Object.freeze({
     },
     topics: [
       { id: 'ajuda', label: 'Precisa de ajuda?', gesture: 'none', say: {
-        chegada: ['Gentileza sua. Mas o balde vazio não pesa — é o vazio que pesa.'],
+        chegada: ['Obrigada, mas o balde vazio não pesa nada.'],
         floresta: ['Ajude as garantias, isso sim. O meu balde espera.'],
         portal: ['Se for para a encosta, leve água. Eu não tenho, mas alguém tem.'],
         depois: ['Já ajudou. Mais do que imagina.'] } },

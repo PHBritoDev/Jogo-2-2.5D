@@ -83,8 +83,13 @@ reagindo à morte de Edrik, à noite da cobrança, ao sumiço de Téo, à volta 
 - **Provocações do VHAZRAEL**: não aparecem mais por cima da legenda da cena de entrada; a primeira espera a cena acabar.
 - **Fio da mulher de capa vermelha** (pagamento futuro): o herói a vê antes de desmaiar, o Guardião conta que ela queimou a
   própria página, ela luta ao lado dele e a pergunta fica aberta no fim do ato.
-- Rótulos e textos de apoio trocados: ENTRAR/SAIR DA CAVERNA, cartão do VHAZRAEL ("O Banqueiro de Eldória", "O Cofre do
-  Livro"), bestiário, barracas da praça (Téo · Penhorista, Maren · Frutas) e o aviso inicial ("O sino vem da estrada").
+- Rótulos e textos de apoio trocados: ENTRAR/SAIR DA CAVERNA,
+  barracas da praça (Téo · Penhorista, Maren · Frutas) e o aviso inicial ("O sino vem da estrada").
+
+## 6b. Mod 399 — tom das falas
+- A pedido do criador, todas as falas passaram para linguagem normal, de conversa (frases curtas e diretas, como nos jogos
+  de história de referência), sem metáforas pesadas. A história e as cenas continuam as mesmas.
+- Os nomes, títulos e epítetos dos Bispos ficam como sempre foram (VHAZRAEL, O Ceifador dos Condenados, etc.).
 
 ## 7. O que não foi possível nesta entrega (dito com franqueza)
 - Nyra e Edrik **não têm modelo próprio**: Edrik e as famílias usam o morador ajoelhado existente; Nyra é uma das crianças

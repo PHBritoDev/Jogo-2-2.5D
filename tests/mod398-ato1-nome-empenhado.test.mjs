@@ -15,22 +15,22 @@ test('nenhum texto da história antiga sobra nas cenas do prólogo, da estrada, 
   for (const s of scenes) assert.doesNotMatch(JSON.stringify(s), OLD);
   assert.doesNotMatch(JSON.stringify(T.VILLAGE_TALK), OLD);
   assert.doesNotMatch(JSON.stringify(B.VHAZRAEL_TAUNTS), /céu mandou sozinho|Ajoelhe\. Ou corra/);
-  assert.match(JSON.stringify(B.VHAZRAEL_TAUNTS), /livro|juros|conta/);
+  assert.match(JSON.stringify(B.VHAZRAEL_TAUNTS), /dívida|cobro/);
   assert.equal(T.VILLAGE_TALK.teo.name, 'Téo · Penhorista'); assert.equal(T.VILLAGE_TALK.lia.name, 'Maren · Frutas');
 });
 
 test('arco: Edrik cobrado → marca na mão → Téo trai e entrega a chave → gaiola → página assinada com pena → VHAZRAEL deve à Ganância', async () => {
   const A = await import('../act1-flow.js'), R = await import('../prologue-road-flow.js');
   const say = s => s.filter(x => x.type === 'say').map(x => x.text).join('\n');
-  assert.match(say(R.titheScene()), /Três sacas no inverno/);
+  assert.match(say(R.titheScene()), /três sacas no inverno/);
   assert.match(say(R.titheChoiceScene(true)), /mesma marca/);
-  assert.match(say(A.vendorScene()), /Deve o nome/);
+  assert.match(say(A.vendorScene()), /Deve o próprio nome/);
   assert.match(say(A.massacreScene()), /Eu entreguei o forasteiro/);
-  assert.match(say(A.clueScene()), /A caverna da encosta desce até o cofre/);
-  assert.match(say(A.holeScene()), /Paguei com o seu nome/);
-  assert.match(say(A.wardenDefeatScene()), /o Bispo também deve/);
-  assert.match(say(A.vhazraelIntroScene()), /Eu assinei por eles/);
-  assert.match(say(A.afterVhazraelScene()), /repassado para cima/);
+  assert.match(say(A.clueScene()), /A caverna da encosta leva até o cofre/);
+  assert.match(say(A.holeScene()), /paguei com o seu nome/);
+  assert.match(say(A.wardenDefeatScene()), /o Bispo também está devendo/);
+  assert.match(say(A.vhazraelIntroScene()), /Eu fiz o acordo/);
+  assert.match(say(A.afterVhazraelScene()), /passou para a Ganância/);
 });
 
 test('Marco do Dízimo substitui a carroça: obelisco com sino, devedores ajoelhados, Cobradores e escolha', () => {
@@ -54,5 +54,5 @@ test('documento da narrativa nova e marcador do build', async () => {
   const doc = read('docs/narrativa/ato-1-o-nome-empenhado-mod398.md');
   for (const re of [/Loewenstein/, /Zeigarnik/, /pico-fim|peak-end/i, /não foi possível/]) assert.match(doc, re);
   const B = await import('../build-info.js');
-  assert.equal(B.MOD, 398);
+  assert.ok(B.MOD >= 398);
 });

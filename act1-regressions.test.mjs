@@ -33,7 +33,7 @@ test('Nyra tenta impedir antes da cobrança e o protagonista reage depois',()=>{
  const s=cageScene(),transform=s.findIndex(x=>x.id==='transformacao');
  assert.ok(s.slice(0,transform).some(x=>x.text?.includes('Não abre sem pagar')));
  assert.ok(s.slice(transform+1).some(x=>x.text==='Devolve elas!'));
- assert.ok(s.slice(transform+1).some(x=>x.text?.includes('Cobrança executada')));
+ assert.ok(s.slice(transform+1).some(x=>x.text?.includes('cobro agora')));
  assert.ok(s[transform].dur>=6);
 });
 test('trilha distante continua transitável e os seguidores nascem fora do lago',()=>{

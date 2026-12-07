@@ -78,9 +78,9 @@ test('Missão P1 (Mod 398): Marco do Dízimo — Edrik cobrado diante de Nyra, 5
   assert.equal(initialRoadStage(1, '2'), ROAD.meet, 'save no meio da viagem antiga recomeça no sino'); assert.equal(initialRoadStage(2, '0'), ROAD.done);
   assert.equal(TITHE_SPOT, BANDIT_AMBUSH);
   const texts = s => s.filter(x => x.type === 'say').map(x => x.text).join(' | ');
-  assert.match(texts(titheScene()), /Três sacas no inverno/); assert.match(texts(titheScene()), /A menina não/); assert.match(texts(titheScene()), /PAI!/);
+  assert.match(texts(titheScene()), /três sacas no inverno/); assert.match(texts(titheScene()), /deixa a minha filha/); assert.match(texts(titheScene()), /PAI!/);
   assert.match(texts(titheAftermathScene()), /Não deixa ela ver/); assert.ok(titheAftermathScene().some(s => s.type === 'ask' && s.id === 'bandidos-escolha'));
-  assert.match(texts(titheChoiceScene(true)), /Olha pra mim, só pra mim/); assert.match(texts(titheChoiceScene(false)), /Mão quente/);
+  assert.match(texts(titheChoiceScene(true)), /Olha pra mim, não pra lá/); assert.match(texts(titheChoiceScene(false)), /cuida dela/);
   for (const n of [true, false]) assert.match(texts(titheChoiceScene(n)), /Por que eu tenho a mesma marca\?/);
   for (const sc of [titheScene(), titheAftermathScene(), titheChoiceScene(true)]) assert.doesNotMatch(JSON.stringify(sc), /Teren|carro[çc]a|Não comemos/i, 'nada da história antiga');
   assert.equal(ROAD_BANDITS.length, 5); assert.equal(ROAD.bandits, 5); for (const b of ROAD_BANDITS) assert.ok(Math.hypot(b.x - BANDIT_AMBUSH.x, b.z - BANDIT_AMBUSH.z) < 8);
