@@ -217,6 +217,29 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
   for(const re of tests){const found=clips.find(c=>re.test(c.name)&&!/(attack|combat|sword)/i.test(c.name));if(found)return found;}
   return null;
  };
+/** Mod 395: o modelo masculino base veste só segunda-pele preta, short e pés descalços (parecia NPC sem roupa).
+  *  Sem trocar o modelo: o próprio material é "vestido" por região do corpo em REPOUSO (posição de bind, não segue a
+  *  animação): túnica de linho/lã no tronco e mangas, calça de pano por cima da pele das pernas, cinto e botas. */
+ const OUTFITS=[[0x6b4a2e,0x4a3d30],[0x55613d,0x463a2b],[0x7c6c4c,0x4b4032],[0x6a3c36,0x3d4535],[0x435465,0x52432f],[0x8a7a5a,0x463729]];
+ function dressVillager(root,seed){const [tun,leg]=OUTFITS[seed%OUTFITS.length];
+  root.traverse(o=>{if(!o.isSkinnedMesh||!o.material||!o.material.map)return;o.geometry.computeBoundingBox();const H=o.geometry.boundingBox.max.y||1.7,m=o.material.clone();
+   m.onBeforeCompile=sh=>{sh.uniforms.uTun={value:new THREE.Color(tun)};sh.uniforms.uLeg={value:new THREE.Color(leg)};sh.uniforms.uH={value:H};
+    sh.vertexShader=sh.vertexShader.replace('void main() {','varying vec3 vRest;\nvoid main() {').replace('#include <begin_vertex>','#include <begin_vertex>\nvRest = position;');
+    sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform vec3 uTun, uLeg; uniform float uH; varying vec3 vRest;\nvoid main() {').replace('#include <map_fragment>',`#include <map_fragment>
+     { float h = vRest.y / uH; vec3 c = diffuseColor.rgb; float lum = dot(c, vec3(.299, .587, .114));
+       float skin = step(.2, c.r) * step(c.g + .03, c.r) * step(c.b, c.g + .02);
+       float dark = 1. - smoothstep(.1, .2, lum);
+       float weave = .9 + .2 * fract(sin(dot(floor(vRest.xy * 260.), vec2(12.9898, 78.233))) * 43758.5453);
+       float legs = (1. - step(.5, h)) * max(skin, dark);                     // short e pele das pernas viram calça
+       float tunic = step(.5, h) * step(h, .86) * dark;                        // segunda-pele preta vira túnica (tronco e mangas)
+       float belt = step(.545, h) * step(h, .565) * step(abs(vRest.x), .2);
+       float boots = 1. - step(.1, h);
+       vec3 shade = vec3(.55 + 1.6 * lum);
+       c = mix(c, uLeg * shade * weave, legs);
+       c = mix(c, uTun * shade * weave, tunic);
+       c = mix(c, vec3(.16, .1, .06) * shade, max(belt * step(.3, dark + skin), boots));
+       diffuseColor.rgb = c; }`);};
+   m.customProgramCacheKey=()=>'aldeao-vestido';o.material=m;});}
  async function create({sex,age='adult',role='idle',x,z,yaw=0,hair=true,hairToHead=true,look={}}){
   const file=ELDORIA_NPC_MODELS[sex];if(!file)throw Error('NPC Meshy desconhecido: '+sex);
   const gltf=await load(file),src=cloneSkinned(gltf.scene),box=measureMeshyNpcBounds(THREE,src);
@@ -243,6 +266,7 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
    body.position.y+=groundHeightAt(x,z)-sitting.min.y+.025;
   }
   src.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;}});
+  if(sex==='man')dressVillager(src,look.outfit??Math.abs(Math.round(x*7.3+z*3.1)));
   const nativeClips=gltf.animations||[];
   // Em alguns GLBs só há Walking/Running: evitar a pose rígida em T.
   const clip=clipFor(nativeClips,role)||nativeClips.find(c=>/walking/i.test(c.name))||null;

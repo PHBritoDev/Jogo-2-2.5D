@@ -45,3 +45,10 @@ test('relevo: musgo sem octógonos (decalque macio) e serras distantes com rocha
   const r = fs.readFileSync(new URL('../eldoria-far-ridges3d.js', import.meta.url), 'utf8');
   assert.match(r, /segments = 360/); assert.match(r, /float snow = /); assert.match(r, /attribute float aArc/);
 });
+
+test('moradores homens vestidos (túnica, calça, cinto e botas) sem trocar o modelo', () => {
+  const s = fs.readFileSync(new URL('../eldoria-meshy-npcs.js', import.meta.url), 'utf8');
+  assert.match(s, /if\(sex==='man'\)dressVillager\(src,/);
+  assert.match(s, /vRest = position;/, 'regiões pela pose de repouso: a roupa não escorrega com a animação');
+  assert.match(s, /float boots = /); assert.match(s, /float tunic = /);
+});
