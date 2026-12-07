@@ -176,7 +176,7 @@ import { ZONES as ASC_ZONES, CAVE as ASC_CAVE, ASCENT as ASC_ASCENT, ASCENT_PORT
 import { buildSerraCleft } from './ascension-serra-cleft3d.js';
 import { buildCave } from './ascension-cave3d.js';
 import { buildAscent } from './ascension-ascent3d.js';
-import { ACT1, SPEAKERS, sanitizePlayerName, migrateProgress, questPresentation, afterEnemyDefeated, afterWardenDefeat, vhazraelHandoffPlan, afterVhazraelVictory, personalizeLine, villageArrivalScene, vendorRefusalScene, vendorScene, forestFirstScene, forestSecondScene, keyFoundScene, cageScene, faintScene, massacreScene, clueScene, feedingScene, holeScene, wardenIntroScene, wardenDefeatScene, vhazraelIntroScene, vhazraelDefeatScene, afterVhazraelScene } from './act1-flow.js';
+import { ACT1, ACT1_ALLY, act1AllyDamage, SPEAKERS, sanitizePlayerName, migrateProgress, questPresentation, afterEnemyDefeated, afterWardenDefeat, vhazraelHandoffPlan, afterVhazraelVictory, personalizeLine, villageArrivalScene, vendorRefusalScene, vendorScene, forestFirstScene, forestSecondScene, keyFoundScene, cageScene, faintScene, massacreScene, clueScene, feedingScene, holeScene, wardenIntroScene, wardenDefeatScene, vhazraelIntroScene, vhazraelDefeatScene, afterVhazraelScene } from './act1-flow.js';
 import { SEWER, sewerWalkable, sewerCheckpoint, sewerZone } from './sewer3d.js';
 import { cameraAboveWaterSurfaceY } from './camera-water-clearance3d.js';
 
@@ -5885,7 +5885,7 @@ function act1Advance(step,sub){questStep=step;act1Sub=sub||0;save3DProgress();up
 function act1Toast(text){const toast=document.getElementById('quest-toast');if(!toast)return;toast.textContent=text;toast.classList.remove('hidden');setTimeout(()=>toast.classList.add('hidden'),2600);}
 function act1Busy(){return cineActive||dialogueOpen||namePromptOpen||act1Lock||packFinishing||!!portalPull;}
 /** Marcador da missão e gatilhos por proximidade. */
-function updateAct1(dt,now){
+function updateAct1(dt,now){updateAct1Ally(dt);
  updatePack(dt);updateFlies(now);updateRoad(dt);
  if(questStep<1||questStep>8)return;
  if(questStep>=3&&questStep<=4&&!rigLoads.demonio2)loadRig('demonio2').catch(()=>{});
@@ -5937,11 +5937,11 @@ function updateAct1(dt,now){
   return;
  }
  if(questStep===5&&inSewer){
-  const S=SEWER,w=sewerLocal(S.warden);mark(w);
+  const S=SEWER,w=sewerLocal(S.warden);mark(w);if(!rigLoads.rival)loadRig('rival').catch(()=>{});
   if(guideFighting&&sewerZone(px-DIMENSIONS.esgoto.center.x,pz-DIMENSIONS.esgoto.center.z)!=='cell'&&Math.hypot(px-sewerLocal(S.cell).x,pz-sewerLocal(S.cell).z)>16){guideFighting=false;guide.visible=false;for(const c of hordeClones.splice(0))disposeClone(c);}
   if(!act1Busy()&&!pack&&!enemy.visible&&near(w,14)){act1Lock=true;
    const first=!wardenTaunted;startPack({rig:'enemy1',profile:'warden',hp:ACT1.wardenHp,spots:[w],hold:true,scale:1.35,intro:'O Guardião do Portal!',onDone:wardenDown});
-   if(first)playStory('guardiao',wardenIntroScene(),{focus:'enemy',done:()=>{act1Lock=false;wardenTaunted=true;save3DProgress();packNext();}});else{act1Lock=false;packNext();}
+   if(first)playStory('guardiao',wardenIntroScene(),{focus:'enemy',done:()=>{act1Lock=false;wardenTaunted=true;save3DProgress();packNext();setTimeout(startAct1Ally,4200);}});else{act1Lock=false;packNext();setTimeout(startAct1Ally,4200);}
   }
   return;
  }
@@ -6263,8 +6263,24 @@ function playHole(){
   const cp=sewerLocal(SEWER.checkpoints.path);checkpointX=cp.x;checkpointZ=cp.z;
  }});
 }
+/* Mod 395 — Ato I: a Pessoa Misteriosa (Sandra, revelada no Ato VI) luta ao lado do herói contra o Guardião do Portal.
+   Golpes curtos com ilusão vermelha a cada ~3 s (dano pequeno: o herói continua sendo quem vence); some ao fim sem dizer o nome. */
+var a1Ally=null;
+function startAct1Ally(){if(a1Ally||!rigs.rival)return;const p=player.position,c=makeFoeClone('rival',{x:p.x-2.6,z:p.z-1.8},{role:'idle'});if(!c)return;
+ a1Ally={c,cd:2.4,hits:0,anim:''};burstSparks(new THREE.Vector3(c.holder.position.x,c.holder.position.y+1,c.holder.position.z),0xff3a6a);vzTalk.line.show(ACT1_ALLY.name,ACT1_ALLY.enter,2.8);}
+function stopAct1Ally(talk){const A=a1Ally;if(!A)return;a1Ally=null;if(talk)vzTalk.line.show(ACT1_ALLY.name,ACT1_ALLY.leave,3);const h=A.c.holder;burstSparks(new THREE.Vector3(h.position.x,h.position.y+1,h.position.z),0xff3a6a);disposeClone(A.c);}
+function updateAct1Ally(dt){const A=a1Ally;if(!A)return;const s=A.c,h=s.holder,src=rigSource('rival');s.mixer.update(dt);
+ if(questStep!==5||!inSewer){stopAct1Ally(false);return;}if(cineActive)return;
+ const alive=squadAlive(),t=alive.find(a=>a.T&&a.T.boss)||alive[0];if(!t)return;
+ const dx=t.x-h.position.x,dz=t.z-h.position.z,d=Math.hypot(dx,dz)||1;h.rotation.y=Math.atan2(dx,dz);
+ const play=(k,once)=>{if(A.anim===k||!src||!src.actions[k])return;A.anim=k;s.mixer.stopAllAction();const a=s.mixer.clipAction(src.actions[k].getClip());a.reset();if(once){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}a.play();};
+ if(d>ACT1_ALLY.reach){const sp=Math.min(d-ACT1_ALLY.reach+.2,dt*5.2);h.position.x+=dx/d*sp;h.position.z+=dz/d*sp;h.position.y=terrainHeightAt(h.position.x,h.position.z);play('run');return;}
+ A.cd-=dt;if(A.cd>0){if(A.anim!=='idle'&&(A.anim==='run'||A.cd<1.4))play('idle');return;}
+ A.hits++;A.cd=ACT1_ALLY.every+Math.random()*.9;play('attack',true);const dmg=act1AllyDamage(t.maxHp,A.hits),big=A.hits%3===0;
+ setTimeout(()=>{const sq=squadSq();if(!sq||!t.alive||!a1Ally)return;sq.damageActor(t.id,dmg,{x:h.position.x,z:h.position.z,kind:'melee',by:'ally'});const p=new THREE.Vector3(t.x,(t.y||0)+1.6,t.z);damageNumber(p,String(dmg),big?'crit':'');burstSparks(p,0xff4a7a);worldAudio.hit();},320);
+}
 function wardenDown(){
- act1Lock=true;wardenDefeated=true;coins+=ACT1.wardenReward;save3DProgress();
+ stopAct1Ally(true);act1Lock=true;wardenDefeated=true;coins+=ACT1.wardenReward;save3DProgress();
  // O Guardião implora antes de ser desfeito: volta à cena ajoelhado (clone, sem barra de vida).
  const w=sewerLocal(SEWER.warden),ex=enemy.position.x||w.x,ez=enemy.position.z||w.z,c=makeFoeClone('enemy1',{x:ex,z:ez},{scale:1.35,role:'hit',timeScale:.25});
  act1WardenClone=c;if(c){hordeClones.push(c);storyAnchors.enemy={x:ex,z:ez,y:c.holder.position.y,yaw:Math.atan2(player.position.x-ex,player.position.z-ez)};}

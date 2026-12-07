@@ -15,12 +15,12 @@ export function heavenScene() {
     { type: 'shot', id: 'ceu-caminhada', dur: 9, with: [{ id: 'heroi-caminha' }] },
     { type: 'shot', id: 'ceu-chegada', dur: 2.6, with: [{ id: 'heroi-ajoelha' }] },
     { type: 'shot', id: 'ceu-trono', dur: 2.2 },
-    { type: 'say', who: SPEAKERS.god, text: 'Levanta os teus olhos, meu filho. Sete mundos caminham para a destruição — e em cada um deles reina um Pecado Capital.' },
-    { type: 'say', who: SPEAKERS.god, text: 'Eu te envio a eles. Não como conquistador, mas como luz: salva os sete mundos antes que o pecado os consuma por inteiro.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Levanta, meu filho. Sete mundos estão caindo. Em cada um reina um Pecado Capital.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Não vais como conquistador. Vais como luz. Salva-os antes que não reste ninguém para salvar.' },
     { type: 'shot', id: 'ceu-asas', dur: 1.6 },
-    { type: 'say', who: SPEAKERS.god, text: 'Lá embaixo, as asas chamariam atenção demais, e a glória cegaria quem a carrega. Deixarás aqui as tuas asas e a tua aura.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Lá embaixo, a glória só chamaria os teus inimigos. Deixa aqui as tuas asas e a tua aura.' },
     { type: 'shot', id: 'ceu-retirada', dur: 4.2, with: [{ id: 'retirar-asas' }] },
-    { type: 'say', who: SPEAKERS.god, text: 'No quarto mundo, poderás reavê-las — se ainda te lembrares de por que as recebeste.' },
+    { type: 'say', who: SPEAKERS.god, text: 'No quarto mundo, elas voltam para ti. Se ainda lembrares por que as recebeste.' },
     { type: 'say', who: 'heroi', text: 'Eis-me aqui. Envia-me.' },
     { type: 'shot', id: 'ceu-luz', dur: 2.4, with: [{ id: 'clarão' }] }
   ];
@@ -41,9 +41,9 @@ export function awakeningScene() {
     { type: 'say', who: 'heroi', text: 'Onde… eu estou? Quem é você?' },
     { type: 'say', who: GUIDE_NAME, text: 'Aethraziel. Fui enviado para acompanhar você.' },
     { type: 'say', who: 'heroi', text: 'Acompanhar para onde?' },
-    { type: 'say', who: GUIDE_NAME, text: 'Ainda precisamos descobrir por onde começar. Antes… como devo chamá-lo?' },
+    { type: 'say', who: GUIDE_NAME, text: 'Para o primeiro mundo. Antes… como devo chamar você aqui embaixo?' },
     { type: 'ask', id: 'nome' },
-    { type: 'say', who: GUIDE_NAME, text: 'Certo, {nome}. Ande comigo. Aqui não é seguro ficar parado.' },
+    { type: 'say', who: GUIDE_NAME, text: '{nome}. Combina com você. Vamos, parado aqui você é alvo.' },
     { type: 'shot', id: 'olhar-em-volta', dur: 4.2, with: [{ id: 'heroi-repouso' }] },
     { type: 'ask', id: 'aceitar-missao' },
     { type: 'do', id: 'prologo-card' },
@@ -57,10 +57,10 @@ export function wingsScene() {
     { type: 'shot', id: 'asas-anjo', dur: 2.2, args: { cam: 'two', a: 'hero', b: 'guide', side: -1, dist: 4.4 } },
     { type: 'say', who: 'heroi', text: 'O que aconteceu com suas asas?' },
     { type: 'shot', id: 'asas-recolher', dur: 2.6, args: { cam: 'two', a: 'hero', b: 'guide', side: 1, dist: 5.6 }, with: [{ id: 'anjo-recolhe-asas' }] },
-    { type: 'say', who: GUIDE_NAME, text: 'Elas continuam aqui. Não é prudente que todos saibam.' },
-    { type: 'say', who: GUIDE_NAME, text: 'Diante das pessoas, me chame de Vaelthar.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Continuam aqui. Só não precisam ser vistas.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Na frente das pessoas, sou Vaelthar. Um viajante, como você.' },
     { type: 'do', id: 'carroca-ouvida' },
-    { type: 'say', who: GUIDE_NAME, text: 'Ouça. Rodas na estrada — alguém vem da garganta.' }
+    { type: 'say', who: GUIDE_NAME, text: 'Ouviu? Rodas. Alguém vem pela estrada.' }
   ];
 }
 

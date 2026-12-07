@@ -279,26 +279,29 @@ export function villageArrivalScene() {
 /** Sem dinheiro: o vendedor nem conversa. */
 export function vendorRefusalScene() {
   return [
-    say(S.hero, 'Com licença. O senhor já ouviu algum rumor sobre o Pecado da Ganância?'),
-    say(S.vendor, 'Rumor não enche barriga, forasteiro. Se não vai comprar nada, vaza.')
+    say(S.hero, 'Bom dia. Posso perguntar uma coisa?'),
+    say(S.vendor, 'Perguntar custa. Se não vai comprar nada, vaza.')
   ];
 }
 
-/** Pergunta, recusa, o saco de ouro e tudo o que o vendedor sabe. */
+/**
+ * Mod 395 — Ato I reescrito (docs/narrativa/ato-1-renascimento-mod395.md): falas curtas e naturais, mesma ordem de cenas.
+ * Téo só fala depois do ouro; o medo dele mostra o mundo sem precisar de discurso.
+ */
 export function vendorScene() {
   return [
-    say(S.hero, 'Com licença. O senhor já ouviu algum rumor sobre o Pecado da Ganância?'),
-    say(S.vendor, 'Rumor não enche barriga, forasteiro. Se não vai comprar nada, vaza.'),
+    say(S.hero, 'Bom dia. Posso perguntar uma coisa?'),
+    say(S.vendor, 'Perguntar custa. Se não vai comprar nada, vaza.'),
     shot('saco-de-ouro', 2.6, { cam: 'two', a: 'hero', b: 'vendor', side: 1, dist: 3.4 }, { with: [act('entregar-ouro')] }),
-    say(S.vendor, '…Não conte isso pra ninguém, senão nós dois vamos morrer. Você está vendo a situação desta vila?'),
-    say(S.vendor, 'Não é só aqui: o mundo inteiro está em caos. Há alguns anos o mundo vivia em paz, mas então chegou o Pecado da Ganância. Ele se considera um deus.'),
-    say(S.vendor, 'Desde que ele chegou, o mundo caiu em desgraça. Ele controla todo o dinheiro do mundo.'),
-    say(S.hero, 'Como eu posso encontrá-lo?'),
-    say(S.vendor, 'Fiquei sabendo que não é muito longe daqui. De madrugada, ouvem-se sons estranhos na floresta… choro de crianças.'),
-    say(S.vendor, 'Parece que algumas crianças das vilas e aldeias estão sendo vendidas pelos próprios pais, para servirem de experimento. Dizem até que há demônios envolvidos nisso.'),
-    say(S.hero, 'Mas quem pode estar por trás disso?'),
-    say(S.vendor, 'Parece que é um dos subordinados do Pecado da Ganância. Ele se chama VHAZRAEL.'),
-    say(S.vendor, 'Bom, eu disse tudo o que sei. Tome cuidado, rapaz, você parece novo. Se tem amor à vida, jamais se envolva com eles.'),
+    say(S.vendor, '…Fala baixo. Aqui até as paredes devem dinheiro a alguém.'),
+    say(S.hero, 'O que aconteceu com esta vila?'),
+    say(S.vendor, 'A Ganância. Chegou faz uns anos dizendo que era deus. Hoje todo o ouro do mundo passa pela mão dele.'),
+    say(S.vendor, 'Quem não paga, some. Quem paga… paga de novo no mês seguinte.'),
+    say(S.hero, 'E onde eu encontro esse deus?'),
+    say(S.vendor, 'Ele não aparece. Manda os Bispos. O daqui se chama VHAZRAEL.'),
+    say(S.vendor, 'De madrugada tem choro de crianças na floresta. Dizem que pais endividados vendem os filhos pra ele.'),
+    say(S.hero, 'Vendem… os próprios filhos?'),
+    say(S.vendor, 'Fome faz gente boa assinar qualquer coisa. Agora vai. E se tem amor à vida, não volta aqui contando que fui eu.'),
     act('anoitecer'),
     wait(2.6)
   ];
@@ -308,11 +311,11 @@ export function vendorScene() {
 export function forestFirstScene() {
   return [
     shot('gaiola-de-longe', 3.2, { cam: 'look', on: 'cage', off: [5, 2.6, 7], at: [0, .8, 0] }, { with: [act('choro')] }),
-    say(S.child, 'Socorro! Alguém, por favor… tira a gente daqui!', { actor: 'cage' }),
+    say(S.child, 'Tem alguém aí? Por favor…', { actor: 'cage' }),
     shot('seguidor-surge', 2.2, { cam: 'look', on: 'enemy', off: [2.2, 1.6, 3.6], at: [0, 1, 0] }, { with: [act('surgir-seguidor')] }),
-    say(S.follower, 'Hoje é meu dia de sorte: chegou mais um sacrifício.'),
-    say(S.hero, 'Seu demônio imundo, como ousa acabar com a paz deste mundo?'),
-    say(S.follower, 'A paz deste mundo acabou no momento em que os seres humanos pisaram nele.')
+    say(S.follower, 'Olha só. A noite trouxe mais um sacrifício.'),
+    say(S.hero, 'Abre essa gaiola. Agora.'),
+    say(S.follower, 'A chave está comigo. Vem buscar.')
   ];
 }
 
@@ -320,46 +323,45 @@ export function forestFirstScene() {
 export function forestSecondScene() {
   return [
     shot('mais-dois', 2.4, { cam: 'look', on: 'hero', off: [-3, 2.4, -4.5], at: [0, 1, 4] }, { with: [act('surgir-dois')] }),
-    say(S.follower, 'Quem é você?'),
-    say(S.hero, 'Eu sou aquele que vai destruir o Pecado da Ganância.'),
-    say(S.follower, 'Ahahahaha! Isso é impossível. Você não teria chance nem contra VHAZRAEL.')
+    say(S.follower, 'Quem te mandou aqui?'),
+    say(S.hero, 'Ninguém que vocês queiram conhecer.'),
+    say(S.follower, 'Rindo assim, você não duraria um minuto contra VHAZRAEL.')
   ];
 }
 
 export function keyFoundScene() {
-  return [say(S.hero, 'Achei a chave para abrir essa gaiola.')];
+  return [say(S.hero, 'A chave. Aguentem só mais um pouco.')];
 }
 
 /** Abrir a gaiola: as crianças viram Seguidores. */
 export function cageScene() {
   return [
     shot('abrir-gaiola', 2.4, { cam: 'look', on: 'cage', off: [3.2, 1.8, 3.4], at: [0, .7, 0] }, { with: [act('abrir-gaiola')] }),
-    say(S.hero, 'Vocês estão bem?'),
-    say(S.child, 'Socorro! Alguém me ajuda… eu não consigo parar!', { actor: 'cage' }),
-    say(S.hero, 'O que está acontecendo?'),
+    say(S.hero, 'Pronto. Vocês estão bem?'),
+    say(S.child, 'Corre… tem alguma coisa dentro de mim…', { actor: 'cage' }),
     shot('transformacao', 6.5, { cam: 'look', on: 'cage', off: [4.2, 2.2, 4.6], at: [0, .9, 0] }, { with: [act('transformar-criancas')] }),
-    say(S.hero, 'Droga, cheguei tarde demais. Essas crianças já foram possuídas.'),
-    say(S.hero, 'Que demônios imundos… estão usando as almas dessas pobres crianças como receptáculo.')
+    say(S.hero, 'Não… eles usaram as crianças como receptáculo.'),
+    say(S.hero, 'Me perdoem. Eu vou acabar com isso rápido.')
   ];
 }
 
 /** Desmaio na floresta e o amanhecer com o Anjo. */
 export function faintScene() {
   return [
-    say(S.hero, 'Eu estou me sentindo meio tonto…'),
+    say(S.hero, 'Por que estou… tão tonto…'),
     shot('desmaio', 2.4, { cam: 'look', on: 'hero', off: [2.4, 1.4, 2.4], at: [0, .6, 0] }, { with: [act('desmaiar')] }),
     act('amanhecer'),
     wait(2.2),
     shot('anjo-chama', 2.2, { cam: 'look', on: 'hero', off: [0, 2.6, 1.6], at: [0, .3, 0] }, { with: [act('anjo-aparece')] }),
     say(S.guide, '{nome}… {nome}! {NOME}!'),
-    say(S.guide, 'Por que você está estirado no chão?'),
     shot('levantar', 2.6, { cam: 'two', a: 'hero', b: 'guide', side: 1, dist: 4.2 }, { with: [act('levantar')] }),
-    say(S.hero, 'Onde eu estou? Como assim, já é de manhã?'),
-    say(S.guide, 'Eu estava te procurando e, do nada, te achei aqui nesta floresta. O que aconteceu?'),
-    say(S.hero, 'Não sei muito bem. Derrotei alguns demônios e, do nada, me senti tonto e desmaiei.'),
-    say(S.guide, 'Enfim, sem perder tempo: vamos para a próxima missão. Descobri uma possível pista enquanto você dormia. Parece que o Primeiro Bispo anda pelos esgotos.'),
-    say(S.hero, 'Esgotos? Eu não quero ir para um lugar tão imundo assim…'),
-    say(S.guide, 'Se você não for, eu mesmo te mato.'),
+    say(S.hero, 'Já é de manhã? As crianças…'),
+    say(S.guide, 'Eu vi o que sobrou. Não foi culpa sua. Elas já não eram crianças quando você chegou.'),
+    say(S.hero, 'Alguém me derrubou. Eu senti uma presença antes de apagar.'),
+    say(S.guide, 'Eu também senti. Uma energia vermelha, que não era de demônio. Alguém está nos observando.'),
+    say(S.guide, 'Enquanto você dormia, segui o rastro dos Seguidores. Ele termina nos esgotos.'),
+    say(S.hero, 'Esgotos. Claro que seria nos esgotos.'),
+    say(S.guide, 'Reclame andando. Ou eu mesmo te carrego até lá.'),
     say(S.hero, 'Já estou indo…'),
     act('anjo-parte')
   ];
@@ -369,19 +371,19 @@ export function faintScene() {
 export function massacreScene() {
   return [
     shot('massacre', 2.8, { cam: 'look', on: 'massacre', off: [7, 3, 6], at: [0, 1, 0] }, { with: [act('massacre-inicio')] }),
-    say(S.victim, 'Não faça isso! Alguém me ajuda! A gente não tem mais nada!', { actor: 'victim' }),
+    say(S.victim, 'Leva tudo! A gente não tem mais nada!', { actor: 'victim' }),
     say(S.hero, 'Parem!'),
     shot('correndo', 2.4, { cam: 'follow', on: 'hero', off: [0, 2.2, -4.5], at: [0, 1.2, 6] }, { with: [act('correr-ate-massacre')] }),
     shot('ataque-aos-moradores', 3.2, { cam: 'look', on: 'massacre', off: [5, 2.4, 5], at: [0, .9, 0] }, { with: [act('massacre-fim')] }),
-    say(S.hero, 'Por que vocês fizeram isso?'),
-    say(S.demon, 'Eles se recusaram a nos dar todo o dinheiro deles. Então eu os matei.'),
-    say(S.hero, 'Então é isso… A existência de vocês acaba aqui.')
+    say(S.hero, 'Eles tinham entregado tudo…'),
+    say(S.demon, 'Tudo é sempre pouco. A Ganância ensina isso.'),
+    say(S.hero, 'Então aprenda isto: aqui acaba a existência de vocês.')
   ];
 }
 
 export function clueScene() {
   return [
-    say(S.hero, 'Um deles deixou cair isto… um mapa sujo de sangue. Marca uma caverna na encosta, aqui perto.')
+    say(S.hero, 'Um mapa sujo de sangue. Marca uma caverna na encosta… é a entrada dos esgotos.')
   ];
 }
 
@@ -390,8 +392,8 @@ export function feedingScene() {
   return [
     shot('rastros', 2.6, { cam: 'look', on: 'hero', off: [1.4, 1.9, -2.6], at: [0, .2, 5] }),
     shot('banquete', 2.6, { cam: 'look', on: 'feeding', off: [6, 3, 6], at: [0, .8, 0] }),
-    say(S.hero, 'Larguem eles, seus demônios imundos!'),
-    say(S.follower, 'Hoje é o nosso dia de sorte: chegou a nossa sobremesa.', { actor: 'feeding' })
+    say(S.hero, 'Larguem eles!'),
+    say(S.follower, 'Chegou a nossa sobremesa.', { actor: 'feeding' })
   ];
 }
 
@@ -399,30 +401,30 @@ export function feedingScene() {
 export function holeScene() {
   return [
     shot('buraco', 2.4, { cam: 'look', on: 'hole', off: [3, 4, 4], at: [0, -1, 0] }, { with: [act('anjo-aparece')] }),
-    say(S.guide, 'O que aconteceu aqui?'),
-    say(S.hero, 'Esses demônios miseráveis… eu vou matar todos eles!'),
+    say(S.guide, 'Esse buraco não é natural. Alguém cavou de baixo para cima.'),
+    say(S.hero, 'Eles estão lá embaixo. Eu vou.'),
     shot('correr-buraco', 1.6, { cam: 'follow', on: 'hero', off: [0, 2.4, -4], at: [0, 0, 5] }, { with: [act('correr-ao-buraco')] }),
-    say(S.guide, 'Não seja imprudente! Você pode acabar morrendo!', { auto: 1.8 }),
+    say(S.guide, 'Espera! Não seja imprudente!', { auto: 1.8 }),
     shot('pular', 1.6, { cam: 'look', on: 'hole', off: [0, 7, 2], at: [0, -4, 0] }, { with: [act('pular')] }),
     act('piscar'),
     wait(2.4),
     shot('cercado', 3.4, { cam: 'orbit', on: 'hero', r: 5.2, h: 2.2, from: 0, to: 2.4 }, { with: [act('acordar-cercado')] }),
-    say(S.hero, 'Onde eu estou…?'),
+    say(S.hero, 'Quantos…'),
     act('desmaiar-de-novo'),
     wait(2.6),
     shot('na-jaula', 4, { cam: 'look', on: 'cell', off: [3.4, 2.2, 3.6], at: [0, 1, 0] }, { with: [act('acordar-na-jaula')] }),
-    say(S.hero, 'Me tira daqui!'),
+    say(S.hero, 'Ei! Me tira daqui!'),
     shot('anjo-chega', 2, { cam: 'two', a: 'hero', b: 'guide', side: -1, dist: 4.6 }, { with: [act('anjo-chega-jaula')] }),
-    say(S.guide, 'Fala baixo, eles podem te ouvir.'),
+    say(S.guide, 'Shh. Eles ainda estão perto.'),
     shot('anjo-vigia', 2.6, { cam: 'look', on: 'guide', off: [1.8, 1.9, 2.8], at: [0, 1.6, 0] }, { with: [act('anjo-vigia')] }),
     wait(.5),
     shot('anjo-liberta', 2.6, { cam: 'two', a: 'hero', b: 'guide', side: -1, dist: 4.4 }, { with: [act('anjo-abre-jaula')] }),
     shot('sair-da-jaula', 2, { cam: 'look', on: 'hero', off: [2.6, 1.8, 3.2], at: [0, 1, 0] }, { with: [act('heroi-sai-jaula')] }),
-    say(S.guide, 'Nunca mais seja imprudente dessa maneira. Se você morrer, este mundo estará acabado, e muitas pessoas sofrerão.'),
+    say(S.guide, 'Nunca mais seja imprudente assim. Se você cair, este mundo cai junto.'),
     shot('horda', 3, { cam: 'look', on: 'hero', off: [-2.2, 2.8, -3.4], at: [0, 1, 9] }, { with: [act('horda-chega')] }),
-    say(S.guide, 'Vá por aquele caminho. Eu dou um jeito neles aqui.'),
-    say(S.hero, 'Você tem certeza de que consegue lidar com tantos deles assim?'),
-    say(S.guide, 'Você esqueceu que eu estou entre os arcanjos mais fortes de Deus? Apenas vá.'),
+    say(S.guide, 'Vá por ali. Eu seguro estes.'),
+    say(S.hero, 'Sozinho? São dezenas.'),
+    say(S.guide, 'Eu sou um dos arcanjos mais fortes de Deus. Vá.'),
     shot('barreira-do-anjo', 1.6, { cam: 'look', on: 'hero', off: [-2.2, 2.8, -3.4], at: [7, 1.5, 0] }, { with: [act('anjo-luta')] })
   ];
 }
@@ -432,7 +434,7 @@ export function wardenIntroScene() {
   return [
     shot('portal-de-longe', 3.4, { cam: 'look', on: 'hero', off: [1.2, 2.2, -3], at: [0, 2, 26] }),
     shot('guardiao', 2.4, { cam: 'look', on: 'enemy', off: [2, 1.8, 4.2], at: [0, 1.3, 0] }, { with: [act('surgir-guardiao')] }),
-    say(S.hero, 'Saia do meu caminho, se não quiser morrer.'),
+    say(S.hero, 'Sai da frente.'),
     say(S.warden, 'Você não dará mais nenhum passo.')
   ];
 }
@@ -440,33 +442,32 @@ export function wardenIntroScene() {
 /** O Guardião derrotado implora; o herói não poupa demônios. */
 export function wardenDefeatScene() {
   return [
-    say(S.warden, 'Por favor, não me mate… eu estava apenas seguindo ordens.'),
-    say(S.hero, 'O que é isso? E o que tem dentro desse portal?'),
-    say(S.warden, 'VHAZRAEL está aí dentro. É uma dimensão isolada deste mundo… foi VHAZRAEL quem a criou. Ela leva a algum lugar distante deste planeta.'),
-    say(S.hero, 'Entendi… Agora pode sumir deste mundo.'),
-    say(S.warden, 'Nãoooooo!', { auto: 1.4 }),
+    say(S.warden, 'Espera… eu só estava seguindo ordens.'),
+    say(S.hero, 'Que portal é esse?'),
+    say(S.warden, 'A dimensão isolada de VHAZRAEL. Ele mesmo a criou. Fica longe deste mundo.'),
+    say(S.warden, 'E aquela mulher… ela não é dos nossos. Ela não é de ninguém.'),
     shot('guardiao-desfeito', 2, { cam: 'look', on: 'enemy', off: [2.6, 1.6, 3.6], at: [0, 1, 0] }, { with: [act('desfazer-guardiao')] }),
-    say(S.hero, 'Demônios não merecem misericórdia. Tantas almas imploraram para não morrer, e eles brincaram com elas.'),
-    say(S.hero, 'Matar VHAZRAEL vai ser o primeiro passo para salvar este mundo.')
+    say(S.hero, 'Demônios não merecem misericórdia. Não depois das crianças.'),
+    say(S.hero, 'VHAZRAEL é o primeiro passo para salvar este mundo.')
   ];
 }
 
 /** Dentro da dimensão, antes da luta. */
 export function vhazraelIntroScene() {
   return [
-    say(S.vhazrael, 'Quem é você, e como entrou aqui?'),
-    say(S.hero, 'Você não precisa saber de nada, já que logo vai morrer.'),
-    say(S.vhazrael, 'Hahaha! Você acha que pode matar uma divindade?'),
-    say(S.hero, 'Cadê a divindade? Não estou vendo nenhuma. Até agora, só vi uma: no Céu.'),
-    say(S.vhazrael, 'Espero que esteja preparado para morrer.')
+    say(S.vhazrael, 'Um humano. Na minha casa.'),
+    say(S.hero, 'Vim cobrar pelas crianças.'),
+    say(S.vhazrael, 'Cobrar? De um deus? Você acha que pode matar uma divindade?'),
+    say(S.hero, 'Só conheço uma divindade, e eu só vi uma: no Céu. Você não é ela.'),
+    say(S.vhazrael, 'Então ajoelhe. Vou mandar sua alma para ele em pedaços.')
   ];
 }
 
 /** VHAZRAEL caindo. */
 export function vhazraelDefeatScene() {
   return [
-    say(S.vhazrael, 'Não… não pode ser. Isso é impossível! Eu, uma divindade, um dos quatro Bispos da Ganância… derrotado por um humano.'),
-    say(S.vhazrael, 'Espera… você é realmente um humano?')
+    say(S.vhazrael, 'Impossível… eu sou um dos quatro Bispos da Ganância…'),
+    say(S.vhazrael, 'Essa luz… você é realmente um humano?')
   ];
 }
 
@@ -474,11 +475,12 @@ export function vhazraelDefeatScene() {
 export function afterVhazraelScene() {
   return [
     shot('volta', 2.6, { cam: 'two', a: 'hero', b: 'guide', side: 1, dist: 4.4 }, { with: [act('anjo-aparece')] }),
-    say(S.guide, 'Então você realmente voltou vivo, né?'),
-    say(S.hero, 'Aonde eu estou? Eu não estava na dimensão de VHAZRAEL?'),
-    say(S.guide, 'Parece que, quando você derrotou VHAZRAEL, o portal se fechou e todo o esgoto sumiu.'),
-    say(S.hero, 'Então, o que eu devo fazer agora?'),
-    say(S.guide, 'Agora é só o começo. Ainda há uma longa jornada pela frente.'),
+    say(S.guide, 'Você voltou vivo. Eu admito que duvidei.'),
+    say(S.hero, 'Onde foi parar o portal? E os esgotos?'),
+    say(S.guide, 'Com VHAZRAEL morto, a dimensão fechou, e todo o esgoto sumiu com ela.'),
+    say(S.hero, 'E aquela mulher da floresta?'),
+    say(S.guide, 'Não sei quem ela é. Mas ela lutou do nosso lado. Por enquanto.'),
+    say(S.guide, 'Ainda faltam três Bispos. É uma longa jornada.'),
     act('escuro'),
     wait(2.4)
   ];
@@ -540,3 +542,11 @@ export function afterVhazraelVictory(progress) {
     coinsGained: first ? ACT1.vhazraelReward : 0
   };
 }
+
+/** Mod 395 — a Pessoa Misteriosa (Sandra; o nome só é dito no Ato VI) ajuda contra o Guardião do Portal. */
+export const ACT1_ALLY = Object.freeze({
+  name: 'Pessoa Misteriosa', enter: 'Não olhe pra mim. Olhe pra ele.', leave: 'Ainda não é hora de saber meu nome.',
+  reach: 2.4, every: 2.7, small: .009, big: .02
+});
+/** Dano pequeno e previsível: no máximo ~1/4 da vida do Guardião numa luta de 60 s (o herói continua vencendo a luta). */
+export function act1AllyDamage(maxHp, hit) { return Math.max(1, Math.round(maxHp * (hit % 3 === 0 ? ACT1_ALLY.big : ACT1_ALLY.small))); }

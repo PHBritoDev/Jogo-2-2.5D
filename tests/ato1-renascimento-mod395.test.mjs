@@ -1,0 +1,24 @@
+// Mod 395 — Ato I reescrito: falas curtas, a Pessoa Misteriosa (Sandra) aliada no Guardião, continuidade com o Ato IV.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as A from '../act1-flow.js';
+
+const scenes = ['vendorScene', 'forestFirstScene', 'forestSecondScene', 'cageScene', 'faintScene', 'massacreScene', 'feedingScene', 'holeScene', 'wardenIntroScene', 'wardenDefeatScene', 'vhazraelIntroScene', 'vhazraelDefeatScene', 'afterVhazraelScene'];
+test('falas curtas e naturais (nenhuma passa de 2 linhas de legenda)', () => {
+  for (const k of scenes) for (const s of A[k]()) if (s.type === 'say') assert.ok(s.text.length <= 125, `${k}: ${s.text}`);
+});
+test('a mulher misteriosa atravessa o ato: presença na floresta, aliada no Guardião, pergunta no final', () => {
+  const t = k => JSON.stringify(A[k]());
+  assert.match(t('faintScene'), /energia vermelha/); assert.match(t('wardenDefeatScene'), /aquela mulher/); assert.match(t('afterVhazraelScene'), /mulher da floresta/);
+  assert.ok(!/Sandra/.test(scenes.map(t).join('')) && !/Sandra/.test(A.ACT1_ALLY.name + A.ACT1_ALLY.enter + A.ACT1_ALLY.leave), 'o nome só aparece no Ato VI');
+  let dmg = 0; for (let h = 1; h <= Math.floor(60 / A.ACT1_ALLY.every); h++) dmg += A.act1AllyDamage(1000, h);
+  assert.ok(dmg > 0 && dmg <= 300, `ajuda sem roubar a luta (${dmg}/1000)`);
+  const act4 = fs.readFileSync(new URL('../act4-flow.js', import.meta.url), 'utf8');
+  assert.match(act4, /floresta de Eldória/);
+});
+test('integração: aliada entra após a apresentação do Guardião e sai quando ele cai', () => {
+  const w = fs.readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
+  assert.match(w, /packNext\(\);setTimeout\(startAct1Ally,4200\)/); assert.match(w, /function wardenDown\(\)\{\n stopAct1Ally\(true\)/);
+  assert.match(w, /function updateAct1\(dt,now\)\{updateAct1Ally\(dt\);/);
+});

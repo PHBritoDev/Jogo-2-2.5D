@@ -117,11 +117,11 @@ test('sub-etapas avançam na ordem e fecham a etapa', () => {
 
 test('falas essenciais do roteiro estão presentes', () => {
   const t = text();
-  for (const re of [/Se não vai comprar nada, vaza/, /Ele se considera um deus/, /controla todo o dinheiro do mundo/, /choro de crianças/, /vendidas pelos próprios pais/, /Ele se chama VHAZRAEL/,
-    /se tem amor à vida, jamais se envolva com eles/i, /chegou mais um sacrifício/, /A paz deste mundo acabou/, /destruir o Pecado da Ganância/, /nem contra VHAZRAEL/,
-    /Achei a chave/, /Vocês estão bem\?/, /como receptáculo/, /meio tonto/, /já é de manhã/, /esgotos/, /eu mesmo te mato/, /Já estou indo/,
-    /se recusaram a nos dar todo o dinheiro/, /A existência de vocês acaba aqui/, /nossa sobremesa/, /Não seja imprudente/, /Nunca mais seja imprudente/,
-    /arcanjos mais fortes de Deus/, /Você não dará mais nenhum passo/, /seguindo ordens/, /dimensão isolada/, /Demônios não merecem misericórdia/,
+  // Mod 395: roteiro reescrito — batidas obrigatórias da história (não frases fixas do texto antigo)
+  for (const re of [/Se não vai comprar nada, vaza/, /dizendo que era deus/, /todo o ouro do mundo/, /choro de crianças/, /vendem os filhos/, /se chama VHAZRAEL/,
+    /se tem amor à vida/i, /mais um sacrifício/, /A chave/, /Vocês estão bem\?/, /como receptáculo/, /tonto/, /Já é de manhã/, /energia vermelha/, /esgotos/, /Já estou indo/,
+    /acaba a existência de vocês/, /nossa sobremesa/, /Não seja imprudente/, /Nunca mais seja imprudente/,
+    /arcanjos mais fortes de Deus/, /Você não dará mais nenhum passo/, /seguindo ordens/, /dimensão isolada/, /aquela mulher/, /Demônios não merecem misericórdia/,
     /primeiro passo para salvar este mundo/, /matar uma divindade/, /só vi uma: no Céu/, /um dos quatro Bispos da Ganância/, /realmente um humano/,
     /voltou vivo/, /todo o esgoto sumiu/, /longa jornada/])
     assert.match(t, re);

@@ -60,7 +60,7 @@ test('despertar (Mod 317): deitado olhando o céu, piscadas, levanta, Aethraziel
   assert.ok(ordem.indexOf('nome') < ordem.indexOf('aceitar-missao'));
   assert.ok(ordem.indexOf('aceitar-missao') < ordem.indexOf('prologo-card'));
   const falas = s.filter(x => x.type === 'say').map(x => personalize(x, 'Davi'));
-  assert.ok(falas.some(f => f.who === GUIDE_NAME && /Certo, Davi\./.test(f.text)));
+  assert.ok(falas.some(f => f.who === GUIDE_NAME && /Davi. Combina com você/.test(f.text)));
   assert.ok(falas.every(f => f.text.length < 90), 'falas curtas e humanas');
   assert.ok(!/Paulo/.test(JSON.stringify(s)), 'sem nome fixo');
   const ws = wingsScene(), w = ws.map(x => x.id || x.type), fold = ws.findIndex(x => (x.with || []).some(q => q.id === 'anjo-recolhe-asas'));
