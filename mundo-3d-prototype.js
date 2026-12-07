@@ -5,7 +5,7 @@ import {createVillagerBrain,createVillagerDriver,measureWalkSpeed,VILLAGER_PROFI
 import {createSeatPose} from './seated-pose3d.js';
 import {buildShelter} from './eldoria-shelter3d.js';
 import './bandit-squad3d.js';
-import {newHero,heroURL,heroFallbackURL,moveWorldHero,prepareWorldHero,nativeWorldCombos,retargetWorldRites,retargetWorldClips,worldSwordLayers,worldHeroShadows,installHeroSelector,protaClips} from './protagonist-aerial3d.js';
+import {newHero,heroURL,heroFallbackURL,moveWorldHero,prepareWorldHero,nativeWorldCombos,retargetWorldRites,retargetWorldClips,worldSwordLayers,worldHeroShadows,installHeroSelector,protaClips,MESHY_RIG_NAMES} from './protagonist-aerial3d.js';
 import { bpAirStart, BP_KINDS } from './bishop-aerial3d.js'; // Mod 389: QA da investida aérea dos Bispos
 import { createDashStreaks, DASH_COLORS } from './dash-streak3d.js'; // Mod 389: dash novo (linha fina e brilhante)
 import {PROTA_LOCO,PROTA_JUMP,PROTA_DASH,protaMoveDef,protaSegments,pickTarget,warpStep,dashSettle,dashApproach,dashStepLen,chooseAttackTarget,attackStrafe,ATTACK_AIM} from './prota-combat3d.js';
@@ -93,6 +93,7 @@ import {buildPrologueMeadow,boulderGeometry} from './eldoria-prologue-meadow.js'
 import {buildRiverMesh,buildLakeMesh,setWaterAurora} from './eldoria-water.js';
 import {createFogToneSync} from './fog-tone3d.js';
 import {createFuryAura} from './vhazrael-fury-aura3d.js';
+import {createSandraVFX} from './sandra-ally-vfx3d.js?v=mod396';
 import {VHAZRAEL_TAUNTS,createTauntLine,createTauntDirector} from './boss-taunts3d.js'; /* Mod 395: névoa compensada pelo ACES (fim das faixas brancas/rosadas) */
 import {createRiverQuery,wrapTerrainForBanks,planRiverBanks,fordAlong,fordMask,FORD} from './eldoria-river-banks.js';
 import {buildRiverBanks,paintRiverBanks} from './eldoria-river-banks3d.js';
@@ -1479,17 +1480,31 @@ function playNativeGuideIdle(clips){
  // Nunca usar o primeiro clipe como fallback: ele pode ser corrida ou ataque.
  const idle=list.find(c=>/(breath|respir)/.test(key(c))&&!/(walk|run|attack|jump|fall|hit|death|cast)/.test(key(c)))||list.find(c=>/idle/.test(key(c))&&!/(walk|run|attack|jump|fall|hit|death|cast)/.test(key(c)));
  if(!idle||!guideModel){guideProceduralBreath=true;if(guideModel){const bones=[];guideModel.traverse(o=>{if(o.isBone&&/(spine|chest|torso|upper.?body)/i.test(o.name||''))bones.push({bone:o,baseX:o.rotation.x,baseScaleY:o.scale.y});});guideModel.userData.breathBones=bones.slice(-3);}console.warn('Anjo-Guia sem clipe de respiração/idle identificado; usando respiração procedural reforçada. Clipes reais:',window.GuideAnimationReport);return;}
+ if(idle.name==='Idle'&&list.some(c=>c.name==='Talk'))guideModel.userData.authoredStand=true; // MOD 396: Idle autoral do Meshy
  const tracks=(idle.tracks||[]).filter(track=>!String(track.name||'').toLowerCase().endsWith('.scale'));
  const clip=tracks.length?new THREE.AnimationClip(idle.name,idle.duration,tracks,idle.blendMode):idle;
- guideIdleMixer=new THREE.AnimationMixer(guideModel);const action=guideIdleMixer.clipAction(clip);action.reset();action.setLoop(idle.userData&&idle.userData.pingPong?THREE.LoopPingPong:THREE.LoopRepeat,Infinity);action.setEffectiveWeight(1);action.play();guideIdleMixer.update(0);guideMotionAction=guideMotionActions.idle=action;for(const [role,name]of [['walk','Walking'],['run','Running']]){const c=list.find(c=>c.name===name);if(c)guideMotionActions[role]=guideIdleMixer.clipAction(new THREE.AnimationClip(c.name,c.duration,c.tracks.filter(t=>!t.name.endsWith('.scale'))));}guideProceduralBreath=true;const bones=[];guideModel.traverse(o=>{if(o.isBone&&/(spine|chest|torso|upper.?body)/i.test(o.name||''))bones.push({bone:o,baseX:o.rotation.x,baseScaleY:o.scale.y});});guideModel.userData.breathBones=bones.slice(-3);console.info('Anjo-Guia: animações disponíveis',window.GuideAnimationReport,'respiração selecionada:',idle.name);
+ guideIdleMixer=new THREE.AnimationMixer(guideModel);const action=guideIdleMixer.clipAction(clip);action.reset();action.setLoop(idle.userData&&idle.userData.pingPong?THREE.LoopPingPong:THREE.LoopRepeat,Infinity);action.setEffectiveWeight(1);action.play();guideIdleMixer.update(0);guideMotionAction=guideMotionActions.idle=action;for(const [role,name]of [['walk','Walking'],['run','Running']]){const c=list.find(c=>c.name===name);if(c)guideMotionActions[role]=guideIdleMixer.clipAction(new THREE.AnimationClip(c.name,c.duration,c.tracks.filter(t=>!t.name.endsWith('.scale'))));}for(const n of GUIDE_GESTURES){const c=list.find(c=>c.name===n);if(c)guideGestureClips[n]=new THREE.AnimationClip(c.name,c.duration,c.tracks.filter(t=>!t.name.endsWith('.scale')&&!/^Hips.position$/.test(t.name)));}guideProceduralBreath=true;const bones=[];guideModel.traverse(o=>{if(o.isBone&&/(spine|chest|torso|upper.?body)/i.test(o.name||''))bones.push({bone:o,baseX:o.rotation.x,baseScaleY:o.scale.y});});guideModel.userData.breathBones=bones.slice(-3);console.info('Anjo-Guia: animações disponíveis',window.GuideAnimationReport,'respiração selecionada:',idle.name);
 }
 /* MOD 217 — o clipe parado veio da Misteriosa e, no corpo do Anjo, deixava os braços abertos e rígidos (um deles
    puxado para trás). Depois do clipe, os braços são apontados para baixo no espaço do mundo, com balanço leve. */
 function updateGuideMotion(){
- if(!guideIdleMixer)return;const moving=(guideRun||guideCompanion)&&guideMoveSpeed>.1,role=moving?(guideMoveSpeed>2.6?'run':'walk'):'idle',next=guideMotionActions[role]||guideMotionActions.idle;
+ if(!guideIdleMixer)return;if(guideGestureAction){if(guideGestureUntil===Infinity&&!guideFighting)guideGestureUntil=0;if(performance.now()<guideGestureUntil&&!((guideRun||guideCompanion)&&guideMoveSpeed>.1))return;endGuideGesture();}const moving=(guideRun||guideCompanion)&&guideMoveSpeed>.1,role=moving?(guideMoveSpeed>2.6?'run':'walk'):'idle',next=guideMotionActions[role]||guideMotionActions.idle;
  if(next&&next!==guideMotionAction){if(guideMotionAction)guideMotionAction.fadeOut(.18);next.reset().setEffectiveWeight(1).fadeIn(.18).play();guideMotionAction=next;}
  if(moving&&next)next.setEffectiveTimeScale(guideMoveSpeed/(role==='run'?3.6:1.8));
 }
+/* MOD 396 — gestos do Anjo-Guia (clipes autorais): fala → Talk/Agree, escuta → Listen, apresentação → Bow, poder → Cast/Slam.
+   Tocam uma vez com fusão curta e devolvem o corpo ao repouso/locomoção; nunca durante corrida. */
+const GUIDE_GESTURES=['Talk','Agree','Listen','Bow','Cast','Slam'],guideGestureClips={};let guideGestureAction=null,guideGestureUntil=0,guideTalkN=0;
+function guideGesture(name,opt){
+ if(!guideIdleMixer||!guideGestureClips[name]||(guideRun||guideCompanion)&&guideMoveSpeed>.1&&!(opt&&opt.force))return false;
+ const a=guideIdleMixer.clipAction(guideGestureClips[name]);if(guideGestureAction&&guideGestureAction!==a)guideGestureAction.fadeOut(.25);
+ a.reset().setLoop(opt&&opt.loop?THREE.LoopRepeat:THREE.LoopOnce,Infinity);a.clampWhenFinished=false;a.setEffectiveWeight(1).fadeIn(.25).play();if(guideMotionAction)guideMotionAction.fadeOut(.25);
+ guideGestureAction=a;guideGestureUntil=opt&&opt.loop?Infinity:performance.now()+Math.max(600,(guideGestureClips[name].duration-.3)*1000);return true;
+}
+window.__guideAnim=()=>({mixer:!!guideIdleMixer,motion:guideMotionAction&&guideMotionAction.getClip().name,running:!!(guideMotionAction&&guideMotionAction.isRunning()),weight:guideMotionAction&&guideMotionAction.getEffectiveWeight(),gesture:guideGestureAction&&guideGestureAction.getClip().name,clips:Object.keys(guideGestureClips),stand:!!(guideModel&&guideModel.userData.authoredStand)});
+function guideGestureQA(n){return guideGesture(n,{force:true});}window.__guideGesture=guideGestureQA;
+function endGuideGesture(){if(!guideGestureAction)return;guideGestureAction.fadeOut(.3);guideGestureAction=null;guideGestureUntil=0;if(guideMotionAction)guideMotionAction.reset().setEffectiveWeight(1).fadeIn(.3).play();}
+function guideSpeaks(who,text){const k=SPEAKER_ACTOR[who];if(k==='guide'){guideGesture(/^Aethraziel./.test(text)?'Bow':(guideTalkN++%3===2?'Agree':'Talk'));}else if(k==='hero'&&guide.visible&&guide.position.distanceTo(player.position)<9)guideGesture('Listen');}
 const _ga=new THREE.Vector3(),_gq=new THREE.Quaternion();let guideArmT=0;
 
 /* MOD 317 — asas do Anjo-Guia: Asas.glb presas ao osso UpperChest (escápulas), escala pela altura real do anjo,
@@ -1502,7 +1517,7 @@ function saveGuideWings(){try{localStorage.setItem(GUIDE_WINGS_STORE,guideWingsH
 function attachGuideWings(){
  const W=guideWings;if(W.root||W.loading||!guideModel)return;W.loading=true;
  new GLTFLoader().load('./Asas.glb?v=mod317',g=>{W.loading=false;if(!guideModel)return;
-  const chest=(()=>{let b=null;guideModel.traverse(o=>{if(!b&&o.isBone&&/^upperchest$/i.test(o.name||''))b=o;});if(!b)guideModel.traverse(o=>{if(!b&&o.isBone&&/^chest$/i.test(o.name||''))b=o;});return b;})();
+  const chest=(()=>{let b=null;guideModel.traverse(o=>{if(!b&&o.isBone&&/^upperchest$/i.test(o.name||''))b=o;});if(!b)guideModel.traverse(o=>{if(!b&&o.isBone&&/^chest$/i.test(o.name||''))b=o;});if(!b)guideModel.traverse(o=>{if(!b&&o.isBone&&/^spine$/i.test(o.name||'')&&o.parent&&/^spine0?1$/i.test(o.parent.name||''))b=o;});return b;})();
   if(!chest){console.warn('Anjo-Guia sem osso UpperChest para as asas');return;}
   guide.updateMatrixWorld(true);const gb=measureModelBounds(guideModel),H=gb.getSize(new THREE.Vector3()).y||2.8;
   const wings=g.scene,wb=new THREE.Box3().setFromObject(wings),ws=wb.getSize(new THREE.Vector3()),wc=wb.getCenter(new THREE.Vector3());
@@ -1555,8 +1570,8 @@ function relaxGuideArms(dt){
 /* Mod 395: Anjo-Guia mais celeste SEM trocar o modelo: as gemas e filetes azuis do material assado acendem e respiram
    (máscara de azul saturado no próprio mapa) e um contorno prateado-dourado tênue separa a silhueta escura do cenário. */
 const guideGlowTime={value:0};
-function guideCelestialLook(root){root.traverse(o=>{if(!o.isMesh)return;o.material=[].concat(o.material).map(src=>{if(!src||!src.isMeshStandardMaterial)return src;const mt=src.clone();
- mt.onBeforeCompile=sh=>{sh.uniforms.gT=guideGlowTime;sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float gT;\nvoid main() {').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{ float bm=smoothstep(.1,.28,diffuseColor.b-max(diffuseColor.r,diffuseColor.g))*smoothstep(.3,.55,diffuseColor.b); totalEmissiveRadiance+=vec3(.35,.66,1.)*bm*(.7+.4*sin(gT*1.7)); }').replace('#include <dithering_fragment>','{ float rf=pow(1.-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.),3.); gl_FragColor.rgb+=vec3(.78,.84,1.)*rf*.32; }\n#include <dithering_fragment>');};
+function guideCelestialLook(root){root.traverse(o=>{if(!o.isMesh)return;o.material=[].concat(o.material).map(src=>{if(!src||!src.isMeshStandardMaterial)return src;const mt=src.clone();if(mt.metalnessMap)mt.metalness=.36; /* MOD 396: sem envMap no mundo, ouro 100 % metálico fica marrom-escuro; a cor do ouro vem do difuso */
+ mt.onBeforeCompile=sh=>{sh.uniforms.gT=guideGlowTime;sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float gT;\nvoid main() {').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{ float bm=smoothstep(.18,.34,diffuseColor.b-max(diffuseColor.r,diffuseColor.g))*smoothstep(.62,.85,diffuseColor.b); totalEmissiveRadiance+=vec3(.35,.66,1.)*bm*(.7+.4*sin(gT*1.7)); }').replace('#include <dithering_fragment>','{ float rf=pow(1.-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.),3.); gl_FragColor.rgb+=vec3(.78,.84,1.)*rf*.32; }\n#include <dithering_fragment>');};
  mt.customProgramCacheKey=()=>'guideCelestial';mt.needsUpdate=true;return mt;});if(o.material.length===1)o.material=o.material[0];});}
 function fitGuideModel(){
  if(!guideModel||!guideFitRoot)return;
@@ -1674,14 +1689,16 @@ function measureModelBounds(model){
    Left/RightUpperArm/LowerArm/Hand; não traz clipe Idle — o repouso vem do trecho em pé, estável, do Stand_Up1 (79–94 %),
    em vaivém (sem estalo no laço). Anjo-rig.glb continua no repositório porque aliados, anjos do Ato III e o kit dos
    bandidos ainda o usam (RIG_DEFS.anjo / RIG_DEFS.bandit.extra). */
-new GLTFLoader().load('./AnjoGuiador-otimizado.glb?v=mod316-anjo',gltf=>{
+/* MOD 396 — Anjo-Guia NOVO (pedido do criador): AnjoGuia396.glb, Meshy (1 imagem → 1 modelo, 14,7 mil triângulos, 4,5 MB)
+   com rig próprio e clipes autorais: Idle, Walking, Running, Talk, Agree, Listen, Bow, Cast, Slam (tools/visual-lab/glb-merge-clips.cjs). */
+new GLTFLoader().load('./AnjoGuia396.glb?v=mod396-anjo2',gltf=>{
  clampBakedMips(THREE,gltf.scene,terrainLowSpec?4:3.5);
  const imported=gltf.scene;imported.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material&&'side'in o.material)o.material.side=THREE.DoubleSide;}});
  // MOD 316 — o GLB do Anjo (12,6 MB, texturas 2K) chega depois do mundo: shader compilado e texturas enviadas à GPU
  // ANTES de entrar na cena (compileAsync + initTexture), em vez de travar o primeiro quadro em que aparece.
  const attach=()=>{try{warmTextures(imported);}catch(e){}guideFitRoot=new THREE.Group();guideFitRoot.name='AnjoGuia_FitRoot';guideFitRoot.add(imported);guideModel=imported;guideCelestialLook(imported);playNativeGuideIdle(gltf.animations||[]);fitGuideModel();};
  if(renderer.compileAsync)renderer.compileAsync(imported,camera,scene).then(attach,attach);else attach();
-},undefined,err=>{console.error('AnjoGuiador-otimizado.glb não carregou:',err);status.textContent='Não foi possível carregar o Anjo-Guia (AnjoGuiador-otimizado.glb)';});
+},undefined,err=>{console.error('AnjoGuia396.glb não carregou:',err);status.textContent='Não foi possível carregar o Anjo-Guia (AnjoGuia396.glb)';});
 const PROGRESS_KEY='sevenSins3DCampaignV6';
 function read3DProgress(){try{const keys=[PROGRESS_KEY,'sevenSins3DCampaignV5','sevenSins3DCampaignV4','sevenSins3DCampaignV3','sevenSins3DCampaignV2','sevenSins3DCampaignV1'];for(const key of keys){let raw=null;try{raw=JSON.parse(localStorage.getItem(key)||'null');}catch(_){continue;}/* A1-SAVE-FALLBACK-02: slot corrompido não esconde um slot antigo válido */if(raw)return migrateProgress(raw);}return migrateProgress({coins:0});}catch(_){return migrateProgress(null);}}
 let saved3DProgress=read3DProgress();
@@ -2009,7 +2026,7 @@ new GLTFLoader().load(heroURL,gltf=>{
  if(hit)actions.hit=mixer.clipAction(hit);{const kip=chooseClip(clips,/kip/i);if(kip)actions.kipUp=mixer.clipAction(kip);}if(death)actions.death=mixer.clipAction(death);if(dash)actions.dash=mixer.clipAction(dash);if(block)actions.block=mixer.clipAction(block);
  play(actions.idle?'idle':actions.walk?'walk':'idle',0);
  if(newHero){const pc=protaClips(protaSegments());protaRoots=pc.roots;protaClipSet=pc.clips;for(const k of ['Prota302_jump','Prota302_land','Prota302_arrive','Prota302_dash','Prota302_rise','Prota302_back'])if(pc.clips[k])actions[k]=mixer.clipAction(pc.clips[k]);}
- window.ProtagonistAnimationReport=clips.map(c=>c.name);console.info('Protagonista.glb animações:',window.ProtagonistAnimationReport);
+ window.ProtagonistAnimationReport=clips.map(c=>c.name);setupHeroKit();console.info('Protagonista.glb animações:',window.ProtagonistAnimationReport);
  }
  fitGuideModel();addVillageVendors();
  player.userData.ready=true;finishWorldPrep();spawnAct1Children();status.textContent=questStep===0?'Ato I · o Anjo-Guia espera no começo da trilha':(finalePresentationFor(questStep)||act3Presentation(questStep,act1Sub)||latePresentation(questStep)||act2Presentation(questStep)||questPresentation(questStep,act1Sub)).objective;
@@ -2795,13 +2812,32 @@ function updateTraversalPoses(dt){
  const swimGoal=trav.swimming&&!cineActive?1:0;trav.swimW+=(swimGoal-trav.swimW)*(1-Math.exp(-(swimGoal?7:10)*dt));if(trav.swimW<.003&&!swimGoal)trav.swimW=0;
  const drop=trav.peakY-player.position.y,fallGoal=busy||trav.swimming?0:fallWeight(trav.airT,verticalVelocity)*Math.min(1,Math.max(0,(drop-1.8)/2.2));
  trav.fallW+=(fallGoal-trav.fallW)*(1-Math.exp(-(fallGoal>trav.fallW?5:16)*dt));
- if(trav.swimW>0){
+ if(trav.swimW>0&&heroKitPose&&heroKitPose.has('SwimForward')){ // MOD 396: braçadas e pernada autorais
+  const sp=Math.hypot(moveVX,moveVZ),moving=Math.min(1,sp/1.4);travPoses.tilt(model,0,.38*moving*trav.swimW); // de bruços: as costas sobem até a linha d'água
+  heroKitPose.apply('SwimIdle',trav.t,trav.swimW);heroKitPose.apply('SwimForward',trav.t*(.75+.35*moving),trav.swimW*moving);
+ }else if(trav.swimW>0){
   const sp=Math.hypot(moveVX,moveVZ),moving=Math.min(1,sp/1.4),pitch=.92*moving*trav.swimW;
   travPoses.tilt(model,pitch,.1*moving*trav.swimW);model.updateMatrixWorld(true);
   travPoses.apply(model,{mode:'swim',t:trav.t,speed:sp,weight:trav.swimW,yaw:playerYaw,pitch});
  }else travPoses.untilt(model);
- if(trav.fallW>.01&&trav.swimW===0)travPoses.apply(model,{mode:'fall',t:trav.airT,weight:trav.fallW,yaw:playerYaw});
+ if(trav.fallW>.01&&trav.swimW===0){if(heroKitPose&&heroKitPose.has('Fall'))heroKitPose.apply('Fall',.6+trav.airT*.8,trav.fallW);else travPoses.apply(model,{mode:'fall',t:trav.airT,weight:trav.fallW,yaw:playerYaw});}
 }
+/* MOD 396 — kit de animações Meshy (AnimKit396.glb: só esqueleto + 12 clipes, 114 KB) transferido por DIREÇÃO DE OSSO
+   (retargetWorldClips) para o herói e para a Sandra. Herói: nado (SwimForward/SwimIdle), queda (Fall), reação a golpe
+   (HitReaction), desmaio (KnockDown) e levantar do chão (Arise). Nado e queda entram por cima da locomoção com peso
+   (como as poses procedurais da Mod 394, que continuam como reserva se o kit não carregar). */
+let animKitP=null;const heroKit={};let heroKitPose=null;
+function loadAnimKit(){return animKitP??=new Promise(r=>new GLTFLoader().load('./AnimKit396.glb?v=mod396b',g=>r(g),undefined,e=>{console.warn('AnimKit396.glb',e);r(null);}));}
+function createClipOverlay(root,clips){const bones={};root.traverse(o=>{if(o.isBone)bones[o.name]=o;});const sets={},q=new THREE.Quaternion();
+ for(const c of clips)sets[c.name]=c.tracks.filter(t=>t.name.endsWith('.quaternion')&&bones[t.name.slice(0,-11)]).map(t=>({b:bones[t.name.slice(0,-11)],i:t.createInterpolant(),d:c.duration}));
+ return{has:n=>!!sets[n],apply(name,t,w){const set=sets[name];if(!set||w<=.001)return;w=Math.min(1,w);for(const x of set){q.fromArray(x.i.evaluate(((t%x.d)+x.d)%x.d));x.b.quaternion.slerp(q,w);}}};}
+function setupHeroKit(){if(!newHero||!model||!mixer)return;loadAnimKit().then(g=>{if(!g||!model)return;try{
+ const c=retargetWorldClips(g,model,/^(SwimForward|SwimIdle|Fall|HitReaction|KnockDown|Arise)$/,{hips:true,absY:true,srcName:MESHY_RIG_NAMES});Object.assign(heroKit,c);
+ if(c.HitReaction)actions.hit=mixer.clipAction(c.HitReaction);
+ if(c.KnockDown)actions.knockDown=mixer.clipAction(c.KnockDown);
+ if(c.Arise)actions.kipUp=mixer.clipAction(c.Arise);
+ heroKitPose=createClipOverlay(model,[c.SwimForward,c.SwimIdle,c.Fall].filter(Boolean));window.HeroKit396=Object.keys(c);
+}catch(e){console.warn('[Mod 396] kit do herói',e);}});}
 /** MOD 317 — água rasa tem peso, mas não vira lesma: até −28 % na altura do joelho, nada no chão seco. */
 let wadeCacheT=0,wadeCacheV=1;
 function wadeMul(){if(voidMode)return 1;const now=performance.now();if(now-wadeCacheT>100){wadeCacheT=now;const x=player.position.x,z=player.position.z,w=terrain3D.waterDepth(x,z);let d=-1;if(w>.05){const surf=terrain3D.height(x,z)+w;d=surf-player.position.y;} // água acima dos PÉS: ponte/deque sobre o rio não pesa
@@ -3087,7 +3123,7 @@ function forestPerfUpdate(start,renderStart,end){
  forestPerf.sumUpdate=0;forestPerf.sumRender=0;forestPerf.frames=0;forestPerf.last=end;
 }
 var debugDtScale=1;// só o modo de teste (?debug3d=1) muda isto, para acelerar as cenas no navegador sem GPU
-function animate(){requestAnimationFrame(animate);const forestFrameStart=forestPerfEnabled?performance.now():0;if(whiteLease.locked&&(vsOpen||menuGate))finishWhiteHole();if(vsOpen||gamePaused||menuGate||(window.__sinsFlow&&window.__sinsFlow.step==='cinematic')){clock.getDelta();return;}/* MOD 385: a abertura cobre a tela; o mundo não desenha por trás dela */const frameDelta=clock.getDelta();if(whiteLease.locked){tickWhiteHole(frameDelta*debugDtScale);renderer.render(scene,camera);return;}const rawDt=Math.min(frameDelta,.04)*debugDtScale,now=performance.now(),dt=now<hitStopUntil?rawDt*.06:now<slowMoUntil?rawDt*slowMoK:rawDt;if(lunarUlt&&tickLunarUlt(Math.min(frameDelta,.05)*debugDtScale))return; /* MOD 288: o filme da ultimate congela o combate */updatePlayerRespawn(now);updateHolyProjectiles(dt);for(const uniform of forestWindUniforms)uniform.value=weatherWindPhase;portalRing.rotation.z=Math.sin(now*.00045)*.045;portalInnerRing.rotation.z=-now*.00032;vortex.rotation.z=-now*.00165;portalLight.intensity=2.7+Math.sin(now*.003)*.45;portalSigil.rotation.z=now*.00022;for(const relic of floatingRelics){relic.mesh.position.y=relic.baseY+Math.sin(now*.0015+relic.phase)*.16;relic.mesh.rotation.y+=dt*.42;}for(const cloud of movingClouds){cloud.group.position.x+=cloud.speed*dt;cloud.group.position.y=cloud.baseY+Math.sin(now*.00018+cloud.phase)*.34;if(cloud.group.position.x>145)cloud.group.position.x=-145;else if(cloud.group.position.x<-145)cloud.group.position.x=145;}for(const npc of villageNpcBreathing){npc.root.position.y=npc.baseY+Math.sin(now*.00145+npc.phase)*.022;npc.root.rotation.z=Math.sin(now*.0011+npc.phase)*.008;}if(mixer){mixer.update(dt);restoreRiteScales();}if(heroShadows){heroShadows.quality(graphics3DMode);}if(enemyMixer)enemyMixer.update(admFreezeNearby?0:dt);if(model&&grounded&&!cineActive&&!rites.busy&&activeAction!==actions.run&&Math.abs(verticalVelocity)<.015&&playerHP>0){model.updateMatrixWorld(true);// O modelo deve acompanhar o piso REAL sob o root (escada/deque), não o terreno abaixo dele.
+function animate(){requestAnimationFrame(animate);const forestFrameStart=forestPerfEnabled?performance.now():0;if(whiteLease.locked&&(vsOpen||menuGate))finishWhiteHole();if(vsOpen||gamePaused||menuGate||(window.__sinsFlow&&window.__sinsFlow.step==='cinematic')){clock.getDelta();return;}/* MOD 385: a abertura cobre a tela; o mundo não desenha por trás dela */const frameDelta=clock.getDelta();if(whiteLease.locked){tickWhiteHole(frameDelta*debugDtScale);renderer.render(scene,camera);return;}const rawDt=Math.min(frameDelta,.04)*debugDtScale,now=performance.now(),dt=now<hitStopUntil?rawDt*.06:now<slowMoUntil?rawDt*slowMoK:rawDt;if(lunarUlt&&tickLunarUlt(Math.min(frameDelta,.05)*debugDtScale))return; /* MOD 288: o filme da ultimate congela o combate */updatePlayerRespawn(now);updateHolyProjectiles(dt);for(const uniform of forestWindUniforms)uniform.value=weatherWindPhase;portalRing.rotation.z=Math.sin(now*.00045)*.045;portalInnerRing.rotation.z=-now*.00032;vortex.rotation.z=-now*.00165;portalLight.intensity=2.7+Math.sin(now*.003)*.45;portalSigil.rotation.z=now*.00022;for(const relic of floatingRelics){relic.mesh.position.y=relic.baseY+Math.sin(now*.0015+relic.phase)*.16;relic.mesh.rotation.y+=dt*.42;}for(const cloud of movingClouds){cloud.group.position.x+=cloud.speed*dt;cloud.group.position.y=cloud.baseY+Math.sin(now*.00018+cloud.phase)*.34;if(cloud.group.position.x>145)cloud.group.position.x=-145;else if(cloud.group.position.x<-145)cloud.group.position.x=145;}for(const npc of villageNpcBreathing){npc.root.position.y=npc.baseY+Math.sin(now*.00145+npc.phase)*.022;npc.root.rotation.z=Math.sin(now*.0011+npc.phase)*.008;}if(mixer){mixer.update(dt);restoreRiteScales();}if(heroShadows){heroShadows.quality(graphics3DMode);}if(enemyMixer)enemyMixer.update(admFreezeNearby?0:dt);if(model&&grounded&&!cineActive&&!rites.busy&&activeAction!==actions.run&&(!actions.knockDown||activeAction!==actions.knockDown)&&Math.abs(verticalVelocity)<.015&&playerHP>0){model.updateMatrixWorld(true);// O modelo deve acompanhar o piso REAL sob o root (escada/deque), não o terreno abaixo dele.
  const floorY=player.position.y;if(!model.userData.footBones){const fb=[];model.traverse(o=>{if(o.isBone&&/(left|right).*(foot|toe|ankle)|(foot|toe|ankle).*(left|right)/i.test(o.name||''))fb.push(o);});model.userData.footBones=fb;}let lowFoot=Infinity;for(const o of model.userData.footBones){footTmpVec.setFromMatrixPosition(o.matrixWorld);if(Number.isFinite(footTmpVec.y)&&footTmpVec.y<lowFoot)lowFoot=footTmpVec.y;}if(lowFoot<Infinity){model.position.y+=floorY-lowFoot;}}if(guideProceduralBreath){const breath=Math.sin(now*.00175);guideBreathingPivot.scale.set(1-breath*.008,1+breath*.022,1-breath*.008);guideBreathingPivot.position.y=.012+breath*.018;if(guideModel&&guideModel.userData.breathBones){for(const b of guideModel.userData.breathBones){b.bone.rotation.x=b.baseX+breath*.018;b.bone.scale.y=b.baseScaleY*(1+breath*.012);}}}if(enemyModel){
  // Reancora pelo ponto mais baixo dos ossos dos pés após cada atualização do rig.
  // MOD 186 — a raiz do inimigo acompanha o relevo; antes ficava em y=0 e, na subida, os golpes "passavam por cima".
@@ -4059,7 +4095,7 @@ const cineSmooth=u=>{u=Math.min(1,Math.max(0,u));return u*u*(3-2*u);};
 var cineSkipping=false,cineSceneStartedAt=0;
 const cineDirector=createDirector({
  shot:(id,u)=>{if(cineShot!==id)cineCut=true;cineShot=id;cineU=u;},
- say:(who,text)=>{const line=personalizeLine({type:'say',who,text},playerName);cineSayWho=who;cineEl('cine-who').textContent=line.who;cineEl('cine-text').textContent=line.text;cineEl('cine-say').hidden=false;},
+ say:(who,text)=>{const line=personalizeLine({type:'say',who,text},playerName);cineSayWho=who;try{guideSpeaks(who,text);}catch(_){}cineEl('cine-who').textContent=line.who;cineEl('cine-text').textContent=line.text;cineEl('cine-say').hidden=false;},
  hideSay:()=>{cineSayWho='';cineEl('cine-say').hidden=true;},
  do:(id,args)=>cineDo(id,args),
  // MOD 217 — pular aplica uma vez as ações que faltavam (estado final igual ao da cena inteira), sem sons nem flashes.
@@ -6337,17 +6373,33 @@ function playHole(){
    Golpes curtos com ilusão vermelha a cada ~3 s (dano pequeno: o herói continua sendo quem vence); some ao fim sem dizer o nome. */
 var a1Ally=null;
 function startAct1Ally(){if(a1Ally||!rigs.rival)return;const p=player.position,c=makeFoeClone('rival',{x:p.x-2.6,z:p.z-1.8},{role:'idle'});if(!c)return;
- a1Ally={c,cd:2.4,hits:0,anim:''};burstSparks(new THREE.Vector3(c.holder.position.x,c.holder.position.y+1,c.holder.position.z),0xff3a6a);vzTalk.line.show(ACT1_ALLY.name,ACT1_ALLY.enter,2.8);}
-function stopAct1Ally(talk){const A=a1Ally;if(!A)return;a1Ally=null;if(talk)vzTalk.line.show(ACT1_ALLY.name,ACT1_ALLY.leave,3);const h=A.c.holder;burstSparks(new THREE.Vector3(h.position.x,h.position.y+1,h.position.z),0xff3a6a);disposeClone(A.c);}
-function updateAct1Ally(dt){const A=a1Ally;if(!A)return;const s=A.c,h=s.holder,src=rigSource('rival');s.mixer.update(dt);
+ a1Ally={c,cd:2.4,hits:0,anim:'',busy:0,dodge:0};sandraClips();burstSparks(new THREE.Vector3(c.holder.position.x,c.holder.position.y+1,c.holder.position.z),0xff3a6a);vzTalk.line.show(ACT1_ALLY.name,ACT1_ALLY.enter,2.8);}
+function stopAct1Ally(talk){const A=a1Ally;if(!A)return;a1Ally=null;if(sandraVFX)sandraVFX.clear();if(talk)vzTalk.line.show(ACT1_ALLY.name,ACT1_ALLY.leave,3);const h=A.c.holder;burstSparks(new THREE.Vector3(h.position.x,h.position.y+1,h.position.z),0xff3a6a);disposeClone(A.c);}
+/* MOD 396 — Sandra com corpo e poderes próprios (kit Meshy transferido para o rig dela): corre com RunFast e alterna
+   três golpes com identidade — Corte Carmesim (LungeKick + meia-lua), Ilusão Rubra (FlyingKick deixando uma cópia
+   vermelha) e Selo Escarlate (SpellCast: selo sob o alvo e lança de luz). Depois de golpear perto do chefe, esquiva (Dodge).
+   O dano continua pequeno (ACT1_ALLY): quem vence a luta é o herói. Tudo com núcleo, sem fumaça (sandra-ally-vfx3d.js). */
+let sandraKit=null,sandraVFX=null;
+function sandraClips(){if(sandraKit)return sandraKit;const src=rigSource('rival');if(!src||!src.model)return null;sandraKit={};
+ loadAnimKit().then(g=>{if(!g)return;try{Object.assign(sandraKit,retargetWorldClips(g,src.model,/^(LungeKick|BackflipSweep|FlyingKick|SpellCast|Dodge|RunFast|HitReaction)$/,{hips:true,absY:true,srcName:MESHY_RIG_NAMES}));window.SandraKit396=Object.keys(sandraKit);}catch(e){console.warn('[Mod 396] kit da Sandra',e);}});return sandraKit;}
+const SANDRA_MOVES=[{clip:'LungeKick',dur:1.05,hitAt:.55,fx:'crescent'},{clip:'FlyingKick',dur:1.15,hitAt:.6,fx:'illusion'},{clip:'SpellCast',dur:1.35,hitAt:0,fx:'seal'}];
+function updateAct1Ally(dt){if(sandraVFX)sandraVFX.update(dt);const A=a1Ally;if(!A)return;const s=A.c,h=s.holder,src=rigSource('rival'),kit=sandraClips()||{};s.mixer.update(dt);
  if(questStep!==5||!inSewer){stopAct1Ally(false);return;}if(cineActive)return;
  const alive=squadAlive(),t=alive.find(a=>a.T&&a.T.boss)||alive[0];if(!t)return;
- const dx=t.x-h.position.x,dz=t.z-h.position.z,d=Math.hypot(dx,dz)||1;h.rotation.y=Math.atan2(dx,dz);
- const play=(k,once)=>{if(A.anim===k||!src||!src.actions[k])return;A.anim=k;s.mixer.stopAllAction();const a=s.mixer.clipAction(src.actions[k].getClip());a.reset();if(once){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}a.play();};
- if(d>ACT1_ALLY.reach){const sp=Math.min(d-ACT1_ALLY.reach+.2,dt*5.2);h.position.x+=dx/d*sp;h.position.z+=dz/d*sp;h.position.y=terrainHeightAt(h.position.x,h.position.z);play('run');return;}
- A.cd-=dt;if(A.cd>0){if(A.anim!=='idle'&&(A.anim==='run'||A.cd<1.4))play('idle');return;}
- A.hits++;A.cd=ACT1_ALLY.every+Math.random()*.9;play('attack',true);const dmg=act1AllyDamage(t.maxHp,A.hits),big=A.hits%3===0;
- setTimeout(()=>{const sq=squadSq();if(!sq||!t.alive||!a1Ally)return;sq.damageActor(t.id,dmg,{x:h.position.x,z:h.position.z,kind:'melee',by:'ally'});const p=new THREE.Vector3(t.x,(t.y||0)+1.6,t.z);damageNumber(p,String(dmg),big?'crit':'');burstSparks(p,0xff4a7a);worldAudio.hit();},320);
+ const dx=t.x-h.position.x,dz=t.z-h.position.z,d=Math.hypot(dx,dz)||1;
+ const play=(k,once,dur)=>{const clip=kit[k]||(src&&src.actions[k]&&src.actions[k].getClip());if(A.anim===k&&!once||!clip)return false;A.anim=k;s.mixer.stopAllAction();const a=s.mixer.clipAction(clip);a.reset();if(once){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}if(dur)a.setEffectiveTimeScale(clip.duration/dur);a.play();return true;};
+ if(A.dodge>0){A.dodge-=dt;const b=Math.min(dt*4.2,.2);h.position.x-=dx/d*b;h.position.z-=dz/d*b;h.position.y=terrainHeightAt(h.position.x,h.position.z);return;}
+ if(A.busy>0){A.busy-=dt;return;}
+ h.rotation.y=Math.atan2(dx,dz);
+ if(d>ACT1_ALLY.reach){const sp=Math.min(d-ACT1_ALLY.reach+.2,dt*5.6);h.position.x+=dx/d*sp;h.position.z+=dz/d*sp;h.position.y=terrainHeightAt(h.position.x,h.position.z);if(!play('RunFast'))play('run');return;}
+ A.cd-=dt;if(A.cd>0){if(A.anim!=='idle'&&(A.anim==='run'||A.anim==='RunFast'||A.cd<1.4))play('idle');return;}
+ if(!sandraVFX)sandraVFX=createSandraVFX(THREE,scene,{cloneSkinned});
+ A.hits++;A.cd=ACT1_ALLY.every+Math.random()*.9;const mv=SANDRA_MOVES[(A.hits-1)%3],big=A.hits%3===0,dmg=act1AllyDamage(t.maxHp,A.hits);
+ if(!play(mv.clip,true,mv.dur))play('attack',true);A.busy=mv.dur;
+ const strike=()=>{const sq=squadSq();if(!sq||!t.alive||!a1Ally)return;sq.damageActor(t.id,dmg,{x:h.position.x,z:h.position.z,kind:'melee',by:'ally'});const p=new THREE.Vector3(t.x,(t.y||0)+1.6,t.z);damageNumber(p,String(dmg),big?'crit':'');burstSparks(p,0xff4a7a);worldAudio.hit();};
+ if(mv.fx==='seal'){sandraVFX.seal(t.x,terrainHeightAt(t.x,t.z),t.z,()=>{strike();cameraShake(.06);});}
+ else setTimeout(()=>{if(!a1Ally)return;sandraVFX.crescent(h.position.x+dx/d*.9,h.position.y,h.position.z+dz/d*.9,h.rotation.y,mv.fx==='illusion'?1.25:1);if(mv.fx==='illusion')sandraVFX.afterimage(s.holder.children[0]?.children[0]||null);strike();},mv.dur*mv.hitAt*1000);
+ if(d<1.9)setTimeout(()=>{if(a1Ally===A&&play('Dodge',true,.55))A.dodge=.5;},mv.dur*1000+40);
 }
 function wardenDown(){
  stopAct1Ally(true);act1Lock=true;wardenDefeated=true;coins+=ACT1.wardenReward;save3DProgress();
@@ -6392,7 +6444,7 @@ function storyDo(id,args){
     if(changed&&pack)for(const c of pack.clones)if(c)c.holder.scale.setScalar(Math.min(1,.35+(t-4.4)*.45));return t<6.4;
    },finish});
    break;}
-  case 'desmaiar':if(actions.ajoelhar)playOnce('ajoelhar',.4);setTimeout(()=>setCineFade(1,1.2,false),1100);break;
+  case 'desmaiar':if(actions.knockDown)playOnce('knockDown',.25);else if(actions.ajoelhar)playOnce('ajoelhar',.4);setTimeout(()=>setCineFade(1,1.2,false),1100);break;
   case 'amanhecer':setTimeout(()=>{setGameHour(6.8);act1Night=false;if(actions.kipUp){playOnce('kipUp',0);actions.kipUp.paused=true;actions.kipUp.time=0;}setCineFade(0,1.8,false);},300);break;
   case 'anjo-aparece':{const s=Math.sin(playerYaw),c=Math.cos(playerYaw);guide.position.set(P.x+c*1.8+s*2.2,0,P.z-s*1.8+c*2.2);guide.position.y=terrainHeightAt(guide.position.x,guide.position.z);faceTo(guide,P);guide.visible=true;guide.scale.setScalar(.01);cineAngelT=0;worldAudio.celestial();
    storyFx.push({t:0,tick(t){guide.scale.setScalar(Math.max(.01,cineSmooth(t/1.2)));if(t>1.3)return false;},finish(){guide.scale.setScalar(1);}});break;}
@@ -6436,11 +6488,11 @@ function storyDo(id,args){
   case 'anjo-vigia':{const y0=guide.rotation.y;storyFx.push({t:0,tick(t){guide.rotation.y=y0+Math.sin(Math.min(1,t/2.2)*Math.PI*2)*.9;if(t>2.3){guide.rotation.y=y0;return false;}},finish(){faceTo(guide,player.position);}});break;}
   case 'heroi-sai-jaula':{if(actions.kipUp)actions.kipUp.paused=false;const c=sewerLocal(SEWER.cage),from=player.position.clone(),to={x:c.x+1.4,z:c.z-.6};
    storyFx.push({t:0,tick(t){if(t<.5)return true;const k=Math.min(1,(t-.5)/1.2);player.position.x=from.x+(to.x-from.x)*k;player.position.z=from.z+(to.z-from.z)*k;if(actions.walk&&k<1&&activeAction!==actions.walk)play('walk',.2);if(k>=1){if(actions.idle)play('idle',.25);faceTo(player,guide.position);return false;}},finish(){player.position.x=to.x;player.position.z=to.z;faceTo(player,guide.position);}});break;}
-  case 'anjo-abre-jaula':{const c=sewerLocal(SEWER.cage);guide.position.set(c.x+2.6,voidSpec.y,c.z-1.2);faceTo(guide,P);guide.visible=true;guide.scale.setScalar(1);worldAudio.celestial();
+  case 'anjo-abre-jaula':{setTimeout(()=>guideGesture('Cast',{force:true}),60);const c=sewerLocal(SEWER.cage);guide.position.set(c.x+2.6,voidSpec.y,c.z-1.2);faceTo(guide,P);guide.visible=true;guide.scale.setScalar(1);worldAudio.celestial();
    const r=sewerArena&&sewerArena.refs;if(r&&r.cage)storyFx.push({t:0,tick(t){const y=Math.min(3.4,t*2.4);r.cage.bars.position.y=y;r.cage.top.position.y=y+2.6;if(t>1.5)return false;},finish(){r.cage.bars.position.y=3.4;r.cage.top.position.y=6;}});
    break;}
   case 'horda-chega':{const a=sewerLocal(SEWER.hordePath.from),b=sewerLocal(SEWER.hordePath.to);for(let i=0;i<ACT1.pathEnemies;i++){const k=i/ACT1.pathEnemies,cl=makeFoeClone('enemy1',{x:THREE.MathUtils.lerp(a.x,b.x,k)+1,z:a.z+((i%3)-1)*1.3},{role:'walk',approach:10+i*.9});if(cl)hordeClones.push(cl);}worldAudio.corrupt();break;}
-  case 'anjo-luta':{guideFighting=true;const a=sewerLocal(SEWER.hordePath.from);guide.position.set(a.x+1.4,voidSpec.y,a.z);faceTo(guide,{x:a.x+5,z:a.z});for(let i=0;i<hordeClones.length;i++){const cl=hordeClones[i];cl.holder.position.set(a.x+4+(i%4)*2,voidSpec.y,a.z+(Math.floor(i/4)%3-1)*1.2);cl.lookAt=guide.position;cl.approach=null;}
+  case 'anjo-luta':{guideFighting=true;guideGesture('Slam',{loop:true,force:true});const a=sewerLocal(SEWER.hordePath.from);guide.position.set(a.x+1.4,voidSpec.y,a.z);faceTo(guide,{x:a.x+5,z:a.z});for(let i=0;i<hordeClones.length;i++){const cl=hordeClones[i];cl.holder.position.set(a.x+4+(i%4)*2,voidSpec.y,a.z+(Math.floor(i/4)%3-1)*1.2);cl.lookAt=guide.position;cl.approach=null;}
    const r=sewerArena&&sewerArena.refs;if(r&&r.seal){r.seal.visible=true;storyFx.push({t:0,tick(t){r.seal.scale.y=Math.min(1,t/1.2);return t<1.2;},finish(){r.seal.scale.y=1;}});}worldAudio.celestial();break;}
   case 'surgir-guardiao':storyFlash('#300010',600);worldAudio.corrupt();if(pack&&pack.clones[0]){const h=pack.clones[0].holder;storyAnchors.enemy={x:h.position.x,z:h.position.z,y:h.position.y,yaw:h.rotation.y};}break;
   case 'desfazer-guardiao':{const c=act1WardenClone;storyFlash('#100008',800);worldAudio.corrupt();if(c)storyFx.push({t:0,tick(t){c.holder.scale.setScalar(1.35*Math.max(.01,1-t/1.2));c.holder.position.y+=.01;if(t>1.2){c.holder.visible=false;return false;}},finish(){c.holder.visible=false;}});break;}
@@ -9678,6 +9730,9 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  qaSkills(){/* QA: as 4 Palavras compradas (o duelo precisa provar a reação do Bispo à magia do herói) */for(const id of ['magic','magic2','magic3','ultimate'])ownedItems.add(id);refreshSkillUnlocks();playerMana=100;return [...ownedItems];},heroHeal(){/* QA: mantém o bot vivo para observar a IA por mais tempo (nunca usado no jogo) */playerHP=playerMaxHP;return playerHP;},
  dashProbe(){/* missão combate (QA): alvos do dash, aproximação e janela de contra-ataque */return{aimWhy:prota302.aimWhy||null,clashes:prota302.clashes||0,flinches:prota302.flinches||0,duelPull:+duelPull.toFixed(2),camYaw:+cameraYaw.toFixed(3),slash:slashVFX.stats(),cands:protaCandidates().map(c=>({id:c.id,x:+c.x.toFixed(2),z:+c.z.toFixed(2),alive:c.alive})),dist:prota302.dashDist,target:prota302.dashTarget,counter:+(prota302.counterUntil-prota302.clock).toFixed(2),dodged:prota302.dodged,lock:lockOnActive,lockId:prota302.lockId,hidden:prota302.hidden,visible:!!model?.visible,gate:{cine:cineActive,vz:typeof vzLocked!=="undefined"&&!!vzLocked,dlg:dialogueOpen,paused:gamePaused,cosmic:cosmicLock()}};},
  enemyAt(x,y,z,visible=true){enemy.position.set(x,y===null?terrainHeightAt(x,z):y,z);enemy.visible=visible;enemyAlive=visible;return enemy.position.toArray();},
+ heroDrop(h){player.position.y+=h;grounded=false;verticalVelocity=0;trav.peakY=player.position.y;trav.airT=0;return trav.fallW;},
+ heroTrav(){return{swim:trav.swimming,swimW:+trav.swimW.toFixed(2),fallW:+trav.fallW.toFixed(2),airT:+trav.airT.toFixed(2)};},
+ heroPlay(n,f){if(actions[n]){playOnce(n,f||.2);actionUntil=performance.now()+actions[n].getClip().duration*1000;}return activeAction?.getClip().name||null;},
  heroState(){return{p:player.position.toArray().map(v=>+v.toFixed(3)),yaw:+playerYaw.toFixed(3),grounded,vy:+verticalVelocity.toFixed(3),dash:+dashRemaining.toFixed(3),clip:activeAction?.getClip().name||null,speed:+Math.hypot(moveVX,moveVZ).toFixed(2),sprint:isSprinting(),cam:camera.position.toArray().map(v=>+v.toFixed(2)),hp:enemyHP,e:enemy.position.toArray().map(v=>+v.toFixed(2))};},
  riteCast(){action('sword-skill');return this.riteState();},
  riteEquip(id){if(testAllSkills)ownedItems.add(id);equipSword(id);return this.riteState();},
@@ -9916,6 +9971,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
   return this.storyState();
  },
  worm(mode='under'){if(!sandworm)return 'carregando';sandworm.force(player.position,mode);return sandworm.state();},wormState(){return sandworm?{...sandworm.state(),held:wormHeld,hy:+player.position.y.toFixed(1),push:[+wormPush.x.toFixed(2),+wormPush.z.toFixed(2)],hp:playerHP,vy:+verticalVelocity.toFixed(2),grounded}:null;},sandMul(x,z){return sandMul(x,z);},
+ act1Ally(){const A=a1Ally;if(!A)return null;const p=A.c.holder.position;window.__a1AllyHolder=A.c.holder;return{x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),anim:A.anim,hits:A.hits,busy:+A.busy.toFixed(2),kit:Object.keys(sandraKit||{}),vfx:sandraVFX?sandraVFX.stats():null};},
  sandra5(){return act5Sandra?[act5Sandra.holder.position.x,act5Sandra.holder.position.z]:null;},
  act5(sub=0){
   jumpAct5(sub);

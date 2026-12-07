@@ -92,20 +92,27 @@ export function installHeroSelector(){
 const RT_CHAIN=[['Spine','Chest','Spine','Spine1'],['Chest','UpperChest','Spine1','Spine2'],['UpperChest','Neck','Spine2','Neck'],['Neck','Head','Neck','Head'],
  ...['Left','Right'].flatMap(s=>[[s+'Shoulder',s+'UpperArm',s+'Shoulder',s+'Arm'],[s+'UpperArm',s+'LowerArm',s+'Arm',s+'ForeArm'],[s+'LowerArm',s+'Hand',s+'ForeArm',s+'Hand'],
   [s+'UpperLeg',s+'LowerLeg',s+'UpLeg',s+'Leg'],[s+'LowerLeg',s+'Foot',s+'Leg',s+'Foot'],[s+'Foot',s+'Toes',s+'Foot',s+'ToeBase']])];
-export function retargetWorldClips(asset,root,test,{hips=true,fps=30}={}){
- const target=clone(root),source=asset.scene,S=n=>source.getObjectByName('mixamorig'+n),Tg=n=>{let b=null;target.traverse(o=>{if(!b&&o.isBone&&o.name===n)b=o;});return b;};
+/** Mod 396: esqueleto do Meshy (Hips→Spine02→Spine01→Spine→neck, braços/pernas com nomes Mixamo sem prefixo). */
+export const MESHY_RIG_NAMES=n=>({Spine:'Spine02',Spine1:'Spine01',Spine2:'Spine',Neck:'neck'}[n]||n);
+export function retargetWorldClips(asset,root,test,{hips=true,fps=30,srcName=null,absY=false}={}){
+ const target=clone(root),source=asset.scene,S=n=>source.getObjectByName(srcName?srcName(n):'mixamorig'+n),Tg=n=>{let b=null;target.traverse(o=>{if(!b&&o.isBone&&o.name===n)b=o;});return b;};
  target.updateMatrixWorld(true);source.updateMatrixWorld(true);
  const tH=Tg('Hips'),sH=S('Hips');if(!tH||!sH)return{};
  const chain=RT_CHAIN.map(([a,b,c,d])=>({t:Tg(a),tc:Tg(b),s:S(c),sc:S(d)})).filter(x=>x.t&&x.tc&&x.s&&x.sc);
  const tL=Tg('LeftUpperLeg'),tR=Tg('RightUpperLeg'),tSp=Tg('Spine'),sL=S('LeftUpLeg'),sR=S('RightUpLeg'),sSp=S('Spine');
  const W=o=>o.getWorldPosition(new T.Vector3()),basis=(h,l,r,sp)=>{const x=W(r).sub(W(l)).normalize(),y=W(sp).sub(W(h)).normalize(),z=new T.Vector3().crossVectors(x,y).normalize();y.crossVectors(z,x).normalize();return new T.Matrix4().makeBasis(x,y,z);};
  const mixer=new T.AnimationMixer(source),clips={},q=new T.Quaternion(),pq=new T.Quaternion(),v1=new T.Vector3(),v2=new T.Vector3();
+ // Mod 396: cada clipe parte da MESMA pose do alvo (antes o 2º clipe começava onde o 1º terminou e o quadril ia se deslocando)
+ // absY: altura do quadril medida contra a pose de REPOUSO da origem (clipes que começam deitados, ex.: levantar do chão)
+ const sRestY=W(sH).y-Math.min(W(S('LeftFoot')).y,W(S('RightFoot')).y),sRestH=W(sH).y;
+ const rest=[];target.traverse(o=>{if(o.isBone)rest.push([o,o.position.clone(),o.quaternion.clone()]);});
  for(const clip of asset.animations.filter(c=>test.test(c.name))){
+  for(const [o,p,r] of rest){o.position.copy(p);o.quaternion.copy(r);}target.updateMatrixWorld(true);
   mixer.stopAllAction();const act=mixer.clipAction(clip);act.setLoop(T.LoopOnce,1);act.clampWhenFinished=true;act.reset().play();mixer.setTime(0);source.updateMatrixWorld(true);
   // alinhamento de frente (só em torno do eixo vertical) e escala do quadril, medidos no 1º quadro
   const sx=W(sR).sub(W(sL)),tx=W(tR).sub(W(tL));const yaw=Math.atan2(tx.x,tx.z)-Math.atan2(sx.x,sx.z),align=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw);
   const sGround=Math.min(W(S('LeftFoot')).y,W(S('RightFoot')).y),tGround=Math.min(W(Tg('LeftFoot')).y,W(Tg('RightFoot')).y);
-  const s0=W(sH),t0=W(tH),ratio=(t0.y-tGround)/Math.max(1e-4,s0.y-sGround);
+  const s0=W(sH),t0=W(tH),ratio=(t0.y-tGround)/Math.max(1e-4,absY?sRestY:s0.y-sGround);if(absY)s0.y=sRestH;
   const tBasis0=basis(tH,tL,tR,tSp),tH0=tH.getWorldQuaternion(new T.Quaternion()),off=new T.Quaternion().setFromRotationMatrix(tBasis0).invert().multiply(tH0);
   const count=Math.max(1,Math.ceil(clip.duration*fps)),times=[],bones=[tH,...chain.map(c=>c.t)],vals=bones.map(()=>[]),pos=[];
   for(let f=0;f<=count;f++){

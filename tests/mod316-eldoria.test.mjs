@@ -66,9 +66,10 @@ test('P4: PointLight nova vai para a camada oculta NO add (sem recompilar todos 
 });
 
 // ---------------------------------------------------------------- P5: Anjo-Guia
-test('P5: Anjo-Guia usa AnjoGuiador-otimizado.glb; Anjo-rig.glb mantido só pelos dependentes', () => {
-  assert.ok(fs.existsSync(new URL('../AnjoGuiador-otimizado.glb', import.meta.url)));
-  assert.match(world, /new GLTFLoader\(\)\.load\('\.\/AnjoGuiador-otimizado\.glb\?v=mod316-anjo'/);
+test('P5: Anjo-Guia usa AnjoGuia396.glb (Mod 396; o antigo fica de reserva nas cinemáticas); Anjo-rig.glb mantido só pelos dependentes', () => {
+  assert.ok(fs.existsSync(new URL('../AnjoGuia396.glb', import.meta.url)));
+  assert.ok(fs.existsSync(new URL('../AnjoGuiador-otimizado.glb', import.meta.url)), 'reserva das cinemáticas');
+  assert.match(world, /new GLTFLoader\(\)\.load\('\.\/AnjoGuia396\.glb\?v=mod396-anjo2'/);
   assert.match(world, /subclip\(st,'Idle'/, 'repouso derivado do trecho em pé (sem Idle no GLB)');
   assert.match(world, /RIG_DEFS\.anjo=\{file:'\.\/Anjo-rig\.glb/, 'aliados/anjos do Ato III ainda dependem do rig antigo');
   assert.ok(fs.existsSync(new URL('../Anjo-rig.glb', import.meta.url)));

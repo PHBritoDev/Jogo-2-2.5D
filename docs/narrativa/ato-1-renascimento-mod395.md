@@ -21,3 +21,16 @@ Reescrita das falas do Ato I com a mesma ordem de cenas (o mundo, as missões e 
 Deus fala pouco e sem solenidade exagerada: quatro falas curtas (missão dos sete mundos, salvar quem puder, deixar
 asas e aura, elas voltam no quarto mundo). O herói responde só "Eu vou.". A Figura de Luz e os guardiões foram
 melhorados (forma legível, contorno dourado), não substituídos.
+
+## Mod 397 — revisão da história do Ato I (mesma ordem de cenas, falas exigidas preservadas)
+
+- **Motivo pessoal do herói:** o vendedor confessa que assinou contrato com a Ganância por fome; a filha dele, Lia (6 anos),
+  é uma das crianças levadas. O herói passa a ter alguém concreto para salvar.
+- **VHAZRAEL presente antes da luta:** os bandidos da floresta dizem que ele paga em ouro por cada criança; na jaula, a voz
+  dele sai das crianças ("Entrega recebida. Obrigado, viajante."), e o herói percebe que elas eram usadas como receptáculo.
+- **Mistério do Anjo:** no buraco sob a vila o herói acha uma pena negra queimada ("Alguns já tiveram outras."); o Anjo
+  não enfrenta VHAZRAEL porque "ele me conhece"; VHAZRAEL o chama de **Aethraziel** e pergunta se ele ainda manda os
+  outros sangrarem no lugar dele.
+- **Consequência:** com a queda de VHAZRAEL os contratos queimam ("Ninguém em Eldória deve mais nada"); o herói decide
+  contar ao vendedor sobre a filha, e o Anjo admite que conheceu VHAZRAEL "antes" — gancho para os Atos seguintes.
+- A piada do esgoto foi trocada por uma fala de atmosfera ("Debaixo dos pés de todo mundo").

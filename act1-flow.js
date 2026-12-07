@@ -301,7 +301,9 @@ export function vendorScene() {
     say(S.vendor, 'Ele não aparece. Manda os Bispos. O daqui se chama VHAZRAEL.'),
     say(S.vendor, 'De madrugada tem choro de crianças na floresta. Dizem que pais endividados vendem os filhos pra ele.'),
     say(S.hero, 'Vendem… os próprios filhos?'),
-    say(S.vendor, 'Fome faz gente boa assinar qualquer coisa. Agora vai. E se tem amor à vida, não volta aqui contando que fui eu.'),
+    say(S.vendor, 'Fome faz gente boa assinar qualquer coisa. Eu assinei.'),
+    say(S.hero, 'E a criança?'),
+    say(S.vendor, 'Lia. Seis anos. …Agora vai. E se tem amor à vida, não volta aqui contando que fui eu.'),
     act('anoitecer'),
     wait(2.6)
   ];
@@ -314,6 +316,7 @@ export function forestFirstScene() {
     say(S.child, 'Tem alguém aí? Por favor…', { actor: 'cage' }),
     shot('seguidor-surge', 2.2, { cam: 'look', on: 'enemy', off: [2.2, 1.6, 3.6], at: [0, 1, 0] }, { with: [act('surgir-seguidor')] }),
     say(S.follower, 'Olha só. A noite trouxe mais um sacrifício.'),
+    say(S.follower, 'VHAZRAEL paga em ouro por cada um. Por você, talvez pague o dobro.'),
     say(S.hero, 'Abre essa gaiola. Agora.'),
     say(S.follower, 'A chave está comigo. Vem buscar.')
   ];
@@ -341,7 +344,8 @@ export function cageScene() {
     say(S.child, 'Socorro… tem alguma coisa dentro de mim…', { actor: 'cage' }),
     say(S.hero, 'O que está acontecendo?'),
     shot('transformacao', 6.5, { cam: 'look', on: 'cage', off: [4.2, 2.2, 4.6], at: [0, .9, 0] }, { with: [act('transformar-criancas')] }),
-    say(S.hero, 'Não… eles usaram as crianças como receptáculo.'),
+    say(S.vhazrael, 'Entrega recebida. Obrigado, viajante.', { actor: 'cage' }),
+    say(S.hero, 'Essa voz… não é delas. Eles usaram as crianças como receptáculo.'),
     say(S.hero, 'Me perdoem. Eu vou acabar com isso rápido.')
   ];
 }
@@ -361,8 +365,8 @@ export function faintScene() {
     say(S.hero, 'Alguém me derrubou. Eu senti uma presença antes de apagar.'),
     say(S.guide, 'Eu também senti. Uma energia vermelha, que não era de demônio. Alguém está nos observando.'),
     say(S.guide, 'Enquanto você dormia, segui o rastro dos Seguidores. Ele termina nos esgotos.'),
-    say(S.hero, 'Esgotos. Claro que seria nos esgotos.'),
-    say(S.guide, 'Reclame andando. Ou eu mesmo te carrego até lá.'),
+    say(S.hero, 'Debaixo da vila. Debaixo dos pés de todo mundo.'),
+    say(S.guide, 'É onde a Ganância guarda o que não quer que vejam.'),
     say(S.hero, 'Já estou indo…'),
     act('anjo-parte')
   ];
@@ -403,6 +407,9 @@ export function holeScene() {
   return [
     shot('buraco', 2.4, { cam: 'look', on: 'hole', off: [3, 4, 4], at: [0, -1, 0] }, { with: [act('anjo-aparece')] }),
     say(S.guide, 'Esse buraco não é natural. Alguém cavou de baixo para cima.'),
+    say(S.guide, 'E isto aqui… uma pena negra. Queimada na ponta.'),
+    say(S.hero, 'Demônio com penas?'),
+    say(S.guide, '…Alguns já tiveram outras.'),
     say(S.hero, 'Eles estão lá embaixo. Eu vou.'),
     shot('correr-buraco', 1.6, { cam: 'follow', on: 'hero', off: [0, 2.4, -4], at: [0, 0, 5] }, { with: [act('correr-ao-buraco')] }),
     say(S.guide, 'Espera! Não seja imprudente!', { auto: 1.8 }),
@@ -426,6 +433,8 @@ export function holeScene() {
     say(S.guide, 'Vá por ali. Eu seguro estes.'),
     say(S.hero, 'Sozinho? São dezenas.'),
     say(S.guide, 'Eu sou um dos arcanjos mais fortes de Deus. Vá.'),
+    say(S.hero, 'Então por que não é você quem enfrenta VHAZRAEL?'),
+    say(S.guide, 'Porque ele me conhece. Vá. Agora.', { auto: 2.2 }),
     shot('barreira-do-anjo', 1.6, { cam: 'look', on: 'hero', off: [-2.2, 2.8, -3.4], at: [7, 1.5, 0] }, { with: [act('anjo-luta')] })
   ];
 }
@@ -460,6 +469,9 @@ export function vhazraelIntroScene() {
     say(S.hero, 'Vim cobrar pelas crianças.'),
     say(S.vhazrael, 'Cobrar? De um deus? Você acha que pode matar uma divindade?'),
     say(S.hero, 'Só conheço uma divindade, e eu só vi uma: no Céu. Você não é ela.'),
+    say(S.vhazrael, 'Sinto o cheiro dele em você. Aethraziel ainda manda os outros sangrarem no lugar dele?'),
+    say(S.hero, 'Como você sabe esse nome?'),
+    say(S.vhazrael, 'Aqui tudo tem preço. Até as respostas.'),
     say(S.vhazrael, 'Então ajoelhe. Vou mandar sua alma para ele em pedaços.')
   ];
 }
@@ -479,6 +491,11 @@ export function afterVhazraelScene() {
     say(S.guide, 'Você voltou vivo. Eu admito que duvidei.'),
     say(S.hero, 'Onde foi parar o portal? E os esgotos?'),
     say(S.guide, 'Com VHAZRAEL morto, a dimensão fechou, e todo o esgoto sumiu com ela.'),
+    say(S.guide, 'Os contratos dele queimaram junto. Ninguém em Eldória deve mais nada.'),
+    say(S.hero, 'O vendedor precisa saber. A filha dele…'),
+    say(S.guide, 'Conte a ele. Só não prometa o que não pode devolver.'),
+    say(S.hero, 'Ele sabia o seu nome, Aethraziel.'),
+    say(S.guide, 'Eu conheci quem ele era antes. Esse já morreu faz tempo.'),
     say(S.hero, 'E aquela mulher da floresta?'),
     say(S.guide, 'Não sei quem ela é. Mas ela lutou do nosso lado. Por enquanto.'),
     say(S.guide, 'Ainda faltam três Bispos. É uma longa jornada.'),

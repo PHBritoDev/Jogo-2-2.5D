@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 test('retarget por direção de osso cobre pernas, tronco e braços e leva o quadril para baixo', () => {
   const s = read('experiments/aerial-combat/world-protagonist.js');
-  assert.match(s, /export function retargetWorldClips\(asset,root,test,\{hips=true,fps=30\}=\{\}\)/);
+  assert.match(s, /export function retargetWorldClips\(asset,root,test,\{hips=true,fps=30[^}]*\}=\{\}\)/);
   for (const b of ['UpperLeg', 'LowerLeg', 'Spine', 'Neck', 'UpperArm', 'LowerArm']) assert.ok(s.includes(`'${b}'`) || s.includes(`+'${b}'`), b);
   assert.match(s, /VectorKeyframeTrack\(tH\.name\+'\.position'/, 'descida do quadril');
   assert.match(s, /Math\.min\(time,clip\.duration-1e-3\)/, 'o último quadro não volta ao primeiro (ficava em pé)');

@@ -31,10 +31,10 @@ test('moradores de Eldória nunca nascem no chão da dimensão (y −2000) se o 
   assert.match(w, /villageTorchSites,\{ground:eldoriaGroundAt\}/);
 });
 
-test('Anjo-Guia mais celeste sem trocar o modelo: gemas azuis acendem e contorno tênue', () => {
+test('Anjo-Guia celeste (Mod 396: modelo novo por decisão do criador): gemas azuis acendem e contorno tênue', () => {
   const w = fs.readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
   assert.match(w, /guideModel=imported;guideCelestialLook\(imported\);/);
-  assert.match(w, /AnjoGuiador-otimizado\.glb\?v=mod316-anjo/, 'mesmo modelo');
+  assert.match(w, /AnjoGuia396\.glb\?v=mod396-anjo2/, 'modelo novo do Mod 396');
   assert.match(w, /guideGlowTime\.value\+=dt;/);
 });
 
@@ -60,4 +60,15 @@ test('combate aéreo: toda espada faz 3 cortes no ar e só então a descida; pou
   assert.match(w, /airMode:\(\)=>prota302\.airAttacks>=3\?'plunge':'air'/);
   assert.match(w, /if\(!e\.def\?\.drive&&e\.mode==='air'\)prota302\.airAttacks\+\+;/);
   assert.match(w, /worldAudio\.land\(\);prota302\.airAttacks=0;/);
+});
+
+test('Mod 396 — história do Ato I: motivo pessoal, VHAZRAEL presente antes da luta, mistério do Anjo e consequências', async () => {
+  const A = await import('../act1-flow.js');
+  const all = [A.vendorScene(), A.forestFirstScene(), A.cageScene(), A.faintScene(), A.holeScene(), A.vhazraelIntroScene(), A.afterVhazraelScene()].flat();
+  const t = all.filter(s => s.type === 'say').map(s => s.text).join('\n');
+  for (const re of [/Lia\. Seis anos/, /VHAZRAEL paga em ouro/, /Entrega recebida/, /pena negra/, /Porque ele me conhece/, /Aethraziel ainda manda/, /tudo tem preço/, /contratos dele queimaram/, /não prometa o que não pode devolver/, /conheci quem ele era antes/])
+    assert.match(t, re);
+  assert.ok(!/Claro que seria nos esgotos/.test(t), 'sem piada logo depois da tragédia');
+  assert.ok(A.cageScene().some(s => s.who === A.SPEAKERS.vhazrael), 'a voz do VHAZRAEL sai das crianças');
+  for (const s of all) if (s.type === 'say') assert.ok(s.text.length <= 110, 'fala curta: ' + s.text);
 });
