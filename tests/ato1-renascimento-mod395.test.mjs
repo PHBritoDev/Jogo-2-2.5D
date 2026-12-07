@@ -37,3 +37,11 @@ test('Anjo-Guia mais celeste sem trocar o modelo: gemas azuis acendem e contorno
   assert.match(w, /AnjoGuiador-otimizado\.glb\?v=mod316-anjo/, 'mesmo modelo');
   assert.match(w, /guideGlowTime\.value\+=dt;/);
 });
+
+test('relevo: musgo sem octógonos (decalque macio) e serras distantes com rocha e neve', async () => {
+  const w = fs.readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
+  assert.ok(!/mossGeo=new THREE\.SphereGeometry\(1,8,5\)/.test(w));
+  assert.match(w, /mossGeo=new THREE\.PlaneGeometry\(2\.3,2\.3\)\.rotateX\(-Math\.PI\/2\)/);
+  const r = fs.readFileSync(new URL('../eldoria-far-ridges3d.js', import.meta.url), 'utf8');
+  assert.match(r, /segments = 360/); assert.match(r, /float snow = /); assert.match(r, /attribute float aArc/);
+});

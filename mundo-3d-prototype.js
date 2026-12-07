@@ -783,12 +783,15 @@ if(oakTrees.length)new GLTFLoader().load('./Arvore.glb?v=mod186-oak',gltf=>{try{
  gltf.scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of [].concat(o.material))m&&m.dispose();}});
  window.SevenSinsForestReport={oaks:oakTrees.length,round:roundTrees.length,conifers:coniferTrees.length,oakVertices:geometry.attributes.position.count};
 }catch(err){console.warn('Arvore.glb não foi instanciada; mantendo árvores redondas de reserva.',err);}},undefined,err=>console.warn('Arvore.glb não carregou; mantendo árvores redondas de reserva.',err));
-const mossGeo=new THREE.SphereGeometry(1,8,5),mossInstancesA=new THREE.InstancedMesh(mossGeo,mossMatA,330),mossInstancesB=new THREE.InstancedMesh(mossGeo,mossMatB,260);let mossIndexA=0,mossIndexB=0;
+/* Mod 395: o musgo eram esferas achatadas de 8 lados (octógonos duros no chão). Agora é decalque plano com borda irregular e macia. */
+const mossAlpha=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<26;i++){const a=r()*6.283,d=r()*30,px=64+Math.cos(a)*d,py=64+Math.sin(a)*d,rr=14+r()*22,g=x.createRadialGradient(px,py,0,px,py,rr);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.NoColorSpace;return t;})();
+const mossDecal=m=>{const d=m.clone();d.alphaMap=mossAlpha;d.transparent=true;d.depthWrite=false;d.polygonOffset=true;d.polygonOffsetFactor=-2;d.polygonOffsetUnits=-2;return d;};
+const mossGeo=new THREE.PlaneGeometry(2.3,2.3).rotateX(-Math.PI/2),mossInstancesA=new THREE.InstancedMesh(mossGeo,mossDecal(mossMatA),330),mossInstancesB=new THREE.InstancedMesh(mossGeo,mossDecal(mossMatB),260);let mossIndexA=0,mossIndexB=0;
 for(let i=0;i<640;i++){
  const x=(rand()-.5)*160,z=26-rand()*182;if(!dryGround(x,z))continue;
  if(Math.hypot(x,z-4)<5.6||Math.hypot(x-CLEARING.x,z-CLEARING.z)<6.5||Math.hypot(x-VILLAGE_CENTER.x,z-VILLAGE_CENTER.z)<VILLAGE_CLEAR_RADIUS-1.3)continue;
  if(trailRoutes.some(route=>closeToPolyline(x,z,route.points,route.width*.5+.35)))continue;
- treeDummy.position.set(x,groundHeightAt(x,z)+.026,z);treeDummy.scale.set(.65+rand()*1.15,.028+rand()*.025,.42+rand()*.8);treeDummy.rotation.set(0,rand()*Math.PI*2,0);treeDummy.updateMatrix();
+ treeDummy.position.set(x,groundHeightAt(x,z)+.03,z);treeDummy.scale.set(.65+rand()*1.15,1,.42+rand()*.8);treeDummy.rotation.set(0,rand()*Math.PI*2,0);treeDummy.updateMatrix();
  if(i%3){if(mossIndexA<mossInstancesA.count)mossInstancesA.setMatrixAt(mossIndexA++,treeDummy.matrix);}else if(mossIndexB<mossInstancesB.count)mossInstancesB.setMatrixAt(mossIndexB++,treeDummy.matrix);
 }
 mossInstancesA.count=mossIndexA;mossInstancesB.count=mossIndexB;mossInstancesA.instanceMatrix.needsUpdate=true;mossInstancesB.instanceMatrix.needsUpdate=true;mossInstancesA.castShadow=false;mossInstancesB.castShadow=false;scene.add(mossInstancesA,mossInstancesB);

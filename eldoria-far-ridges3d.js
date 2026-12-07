@@ -28,27 +28,38 @@ export function ridgeProfile(theta, freq, seed) {
   return Math.pow(v / .97, 1.6);
 }
 
-export function buildFarRidges(THREE, { segments = 220, lowSpec = false } = {}) {
-  const seg = lowSpec ? Math.round(segments * .6) : segments, pos = [], lay = [], top = [], idx = [];
+export function buildFarRidges(THREE, { segments = 360, lowSpec = false } = {}) {
+  const seg = lowSpec ? Math.round(segments * .5) : segments, pos = [], lay = [], top = [], arc = [], idx = [];
   LAYERS.forEach((Ly, li) => {
     const start = pos.length / 3;
     for (let s = 0; s <= seg; s++) {
       const th = s / seg * Math.PI * 2, h = Ly.base + Ly.amp * ridgeProfile(th, Ly.freq, Ly.seed), x = Math.sin(th) * Ly.R, z = Math.cos(th) * Ly.R;
-      pos.push(x, -40, z, x, h, z); lay.push(li, li); top.push(0, 1);
+      pos.push(x, -40, z, x, h, z); lay.push(li, li); top.push(0, 1); arc.push(th * Ly.R, th * Ly.R);
     }
     for (let s = 0; s < seg; s++) { const a = start + s * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
   });
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aLayer', new THREE.Float32BufferAttribute(lay, 1)); g.setAttribute('aTop', new THREE.Float32BufferAttribute(top, 1)); g.setIndex(idx);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aLayer', new THREE.Float32BufferAttribute(lay, 1)); g.setAttribute('aTop', new THREE.Float32BufferAttribute(top, 1)); g.setAttribute('aArc', new THREE.Float32BufferAttribute(arc, 1)); g.setIndex(idx);
   const uniforms = { uHaze: { value: new THREE.Color(0xc7d3cb) }, uSky: { value: new THREE.Color(0xd6e3d8) }, uShade: { value: new THREE.Color(0x46596a) }, uRim: { value: new THREE.Color(0xffe1b0) }, uRimK: { value: .15 }, uK: { value: new THREE.Vector3(LAYERS[0].k, LAYERS[1].k, LAYERS[2].k) } };
   const mat = new THREE.ShaderMaterial({
     uniforms, depthWrite: false, fog: false, side: THREE.DoubleSide,
-    vertexShader: 'attribute float aLayer; attribute float aTop; varying float vL; varying float vT; void main(){ vL = aLayer; vT = aTop; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform vec3 uHaze, uSky, uShade, uRim; uniform float uRimK; uniform vec3 uK; varying float vL; varying float vT;
+    vertexShader: 'attribute float aLayer; attribute float aTop; attribute float aArc; varying float vL; varying float vT; varying vec2 vR; void main(){ vL = aLayer; vT = aTop; vR = vec2(aArc, position.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform vec3 uHaze, uSky, uShade, uRim; uniform float uRimK; uniform vec3 uK; varying float vL; varying float vT; varying vec2 vR;
+      float hs(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); }
       void main(){ float k = vL < .5 ? uK.x : vL < 1.5 ? uK.y : uK.z;
         vec3 body = mix(mix(uSky, uHaze, .55), uShade, k);                 // mais longe = mais céu (perspectiva atmosférica)
         body = mix(uHaze, body, smoothstep(.0, .55, vT));                   // pé da serra afunda na bruma
         body += uRim * uRimK * smoothstep(.82, 1.0, vT) * (1.0 - k * .6);   // borda iluminada pelo sol baixo
+        // Mod 395: relevo de rocha (canais verticais e estratos) e neve nas cristas de trás — não mais recorte chapado
+        vec2 q = vec2(vR.x * .045 + vL * 17., vR.y * .022);
+        float ribs = vn(vec2(q.x * 3.1, q.y * .6)) * .65 + vn(q * 7.3) * .35;
+        float strata = vn(vec2(q.x * .7, vR.y * .09));
+        float relief = (ribs - .5) * .34 + (strata - .5) * .12;
+        body *= 1. + relief * smoothstep(.15, .7, vT) * (.55 + k);
+        float snowLine = .8 - (1. - k) * .12 + (vn(vec2(q.x * 4., 3.)) - .5) * .16;
+        float snow = smoothstep(snowLine, snowLine + .05, vT) * smoothstep(.45, .7, ribs + .25) * (1. - k * .9);
+        body = mix(body, mix(uSky, vec3(1.), .55), snow * .7);
         gl_FragColor = vec4(body, 1.0);
         #include <colorspace_fragment>
       }`,
