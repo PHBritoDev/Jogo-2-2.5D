@@ -20,7 +20,7 @@ import { registerKind, E1 } from './enemy1-squad3d.js';
 import { BOSS_MOVES } from './boss-choreography3d.js';
 
 export const VORGAZHEK_BUILD = '330-vazio-novo-rig';
-export const VG_FILE = './NewBispo2_Otimizado.glb?v=mod379-modelos';
+export const VG_FILE = './NewBispo2_Otimizado.glb?v=mod400-bispo2';
 export const VG_ROLES = Object.freeze({
   idle: 'VG_idle', walk: 'Walking', run: 'Running', dash: 'Jump_Over_Obstacle_2', jump: 'Basic_Jump', attack: 'Double_Combo_Attack', attack2: 'Weapon_Combo_2',
   block: 'VG_guard', hit: 'VG_hit', cast: 'VG_guard', death: 'Dead',

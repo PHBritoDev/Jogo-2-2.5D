@@ -69,7 +69,7 @@ export const KITS = {
     // MOD 260: os poderes genéricos antigos (Lâminas de Metal Líquido, Golpe da Forja, FORNALHA DA DÍVIDA) saíram; s2/espada/ult ficam reservados e desligados
     S('s2', '(reservada)', 'reserved', { dmg: 1, cd: 999, disabled: true }),
     S('s3', 'DOMÍNIO DAS LÂMINAS ENDIVIDADAS', 'portal_swords', { dmg: 5, cd: 22 })], // MOD 260: 20–24 portais no alto, 3 espadas cada (vorgazhek-portal-swords3d.js)
-    sword: S('sw', 'ECLIPSE DA DÍVIDA', 'vorgazhek_eclipse_sword', { dmg: 22, cd: 20, range: [4, 26] }), // MOD 261: eclipse + EspadaBispo2.glb + aura + corte + colapso (vorgazhek-eclipse-sword3d.js)
+    sword: S('sw', 'ECLIPSE DA DÍVIDA', 'vorgazhek_eclipse_sword', { dmg: 22, cd: 20, range: [4, 26] }), // MOD 400: eclipse + espada cósmica procedural + aura + corte + colapso (vorgazhek-eclipse-sword3d.js)
     ult: S('ult', 'O JUÍZO DA ESPADA CÓSMICA', 'vorgazhek_cosmic_judgment', { dmg: 40 }) }, // MOD 262: ultimate cinematográfica em 4 fases (vorgazhek-ultimate3d.js)
   // MOD 267: os poderes antigos e genéricos de ZAR'KHAEL foram EXCLUÍDOS,
   // não apenas bloqueados. Só a Skill 1 autoral fica cadastrada, até as próximas.

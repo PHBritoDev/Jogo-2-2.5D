@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 399;
-export const BUILD = 'mod399-falas-naturais';
-export const DESCRIPTION = 'Mod 399: falas do prólogo, do Ato I, da vila e do VHAZRAEL reescritas em linguagem simples e direta (sem frases exageradas); nomes e títulos dos Bispos mantidos como antes. (Mod 398: Ato I novo, O Nome Empenhado.)';
+export const MOD = 400;
+export const BUILD = 'mod400-bispo2-controles';
+export const DESCRIPTION = 'Mod 400: unifica o modelo e a espada cósmica do Bispo 2 nos fluxos normal e ADM, remove os arquivos legados e habilita ataque pelo clique esquerdo sem ataques ao interagir com a interface.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);
