@@ -1,5 +1,5 @@
 import { softParticles, groundDecals, groundNormal, ribbons, lightningBolt, smooth, easeOut, hash } from './celestial-fxkit3d.js';
-import { createRuptureVFX } from './vhazrael-rupture3d.js?v=mod320-segunda';
+import { createRuptureVFX } from './vhazrael-crepusculo3d.js?v=mod395'; // Mod 395: Lâmina do Crepúsculo (núcleo definido, sem fumaça)
 import { createThroneSkyVFX } from './vhazrael-throne-sky3d.js?v=mod320';
 import { createExtinctionVFX } from './vhazrael-extinction3d.js?v=mod320-orbital';
 import { createBombardVFX } from './vhazrael-bombard3d.js?v=mod255-bombardeio-dobro';

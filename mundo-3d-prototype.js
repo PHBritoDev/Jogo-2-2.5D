@@ -91,7 +91,9 @@ import {loadTropicalTrees,mountTropicalForest,planTropicalBelt} from './eldoria-
 import {crystalPrismGeometry} from './eldoria-crystal-geometry.js';
 import {buildPrologueMeadow,boulderGeometry} from './eldoria-prologue-meadow.js';
 import {buildRiverMesh,buildLakeMesh,setWaterAurora} from './eldoria-water.js';
-import {createFogToneSync} from './fog-tone3d.js'; /* Mod 395: névoa compensada pelo ACES (fim das faixas brancas/rosadas) */
+import {createFogToneSync} from './fog-tone3d.js';
+import {createFuryAura} from './vhazrael-fury-aura3d.js';
+import {VHAZRAEL_TAUNTS,createTauntLine,createTauntDirector} from './boss-taunts3d.js'; /* Mod 395: névoa compensada pelo ACES (fim das faixas brancas/rosadas) */
 import {createRiverQuery,wrapTerrainForBanks,planRiverBanks,fordAlong,fordMask,FORD} from './eldoria-river-banks.js';
 import {buildRiverBanks,paintRiverBanks} from './eldoria-river-banks3d.js';
 import {buildCityPlaza} from './eldoria-city-plaza3d.js';
@@ -2001,6 +2003,9 @@ new GLTFLoader().load(heroURL,gltf=>{
  player.userData.ready=true;finishWorldPrep();spawnAct1Children();status.textContent=questStep===0?'Ato I · o Anjo-Guia espera no começo da trilha':(finalePresentationFor(questStep)||act3Presentation(questStep,act1Sub)||latePresentation(questStep)||act2Presentation(questStep)||questPresentation(questStep,act1Sub)).objective;
 },undefined,err=>{console.error(err);loading.textContent='Não foi possível carregar '+(newHero?'Prota_otimizado_2K.glb':'Protagonista.glb')+'. ';const fallback=document.createElement('a');fallback.href=heroFallbackURL;fallback.textContent='Usar protagonista antigo';loading.append(fallback);status.textContent='Falha ao carregar modelo';});
 import { acceptsGameKey, bindMovementKeys } from './desktop-movement.js';
+/* Mod 395 (QA): ?debug3d=1&rafBg=1 mantém o laço rodando com a aba oculta (agentes testando sem a janela à vista). Nunca no jogo normal. */
+const RAF_BG=new URLSearchParams(location.search).has('rafBg')&&new URLSearchParams(location.search).has('debug3d');
+if(RAF_BG){const ch=new MessageChannel();let q=[],next=0;ch.port1.onmessage=()=>{const now=performance.now();if(now<next){ch.port2.postMessage(0);return;}next=now+16.6;const cbs=q;q=[];for(const cb of cbs){try{cb(now);}catch(e){console.error(e);}}if(q.length)ch.port2.postMessage(0);};window.requestAnimationFrame=cb=>{q.push(cb);if(q.length===1)ch.port2.postMessage(0);return q.length;};}
 const keys = bindMovementKeys(window, document);
 addEventListener('keydown',e=>{if(e.repeat || !acceptsGameKey(e))return;if(e.code==='KeyR'){action('sword-skill');return;}if(e.code==='KeyJ'||e.code==='KeyX'){action('attack');return;}if(e.code==='KeyF'||e.code==='ShiftLeft'||e.code==='ShiftRight'){action('dash');return;}/* MOD 391 (PC, padrão de ação em 3ª pessoa): Shift = esquiva na hora; segurar continua em corrida */if(e.code==='KeyC'){toggleSprint();return;}if(e.code==='KeyT'){toggleLockOn();return;}if(e.code==='KeyH'||e.code==='F1'){e.preventDefault();toggleControlsHelp();return;}if(e.code==='KeyG'){action('shield');return;}if(e.code==='Digit1'||e.code==='Numpad1'){action('magic');return;}if(e.code==='Digit2'||e.code==='Numpad2'){action('magic2');return;}if(e.code==='Digit3'||e.code==='Numpad3'){action('magic3');return;}if(e.code==='Digit4'||e.code==='Numpad4'){action('ultimate');return;}if(e.code==='Space'){e.preventDefault();action('jump');return;}if(e.key==='e'||e.key==='Enter')tryInteract();});
 let joyX=0,joyY=0,joyActive=false,joyPointerId=null;const stick=document.getElementById('stick'),knob=document.getElementById('knob');
@@ -3110,7 +3115,7 @@ updateAutoGraphics3D(frameDelta,now);
  updateCages();updateAct1(dt,now);
  updateFpsBadge(now);updateFriendlyStrikes(dt);autoRecenterCamera(dt,now);updateFovKick(rawDt);updateFpExtras(dt);updateWarnRing(dt);updateHazards(dt);updateBlackHole(dt,now);updateBossUltimates(dt,now);updateFoeKit(dt);updateHydra(dt);updateMoonFlames(dt);updateVeraxionSwords(dt);updateVeraxionCyclone(dt);updateZarkhaelSword(dt);updateTornadoRitual(dt);updatePortalSwords(dt);updateEclipseSword(dt);tickCosmicSwords(dt);updateAct2(dt,now);updateJourney(dt,now);if(act3Ready){updateAct3(dt,now);updateAct4(dt,now);updateAct5(dt,now);updateAct6(dt,now);}if(lateSystemsReady)updateLate(dt,now);if(finaleReady)updateFinale(dt,now);updateAscension(dt,now);updateObjectiveArrow();updateCombatJuice(rawDt);updateSideItems(dt,now);tickPlayTime(dt,now);updateHeartsHud();if(!heroPortraitDone&&model)renderHeroPortrait();updateSlashTrail(dt);updateUltimateFx(rawDt);updateDefense(dt);updateLockOn(dt);updatePrologue(dt);updateAmbientLife(dt,now);updateWorldAudio(dt);keepCameraAboveTerrain();if(debugCameraOverride){camera.position.copy(debugCameraOverride.from);camera.lookAt(debugCameraOverride.to);}updateSkyAndShadows();applyCameraShake(rawDt);updateCine(dt,now);
  // Recalcular culling DEPOIS da câmera definitiva deste quadro (antes havia 1 frame de atraso).
- if(road.group)applySeating(frameDelta);lightBudget.update(camera,frameDelta);updateInstanceCulling();if(!voidMode)syncFogTone(scene,renderer);if(vzCinematic()){vzCamRestore();return;}const forestRenderStart=forestPerfEnabled?performance.now():0;renderer.render(scene,camera);if(forestPerfEnabled)forestPerfUpdate(forestFrameStart,forestRenderStart,performance.now());vzCamRestore();}
+ if(road.group)applySeating(frameDelta);lightBudget.update(camera,frameDelta);updateInstanceCulling();if(!voidMode)syncFogTone(scene,renderer);vzTalkUpdate(frameDelta);if(vzCinematic()){vzCamRestore();return;}const forestRenderStart=forestPerfEnabled?performance.now():0;renderer.render(scene,camera);if(forestPerfEnabled)forestPerfUpdate(forestFrameStart,forestRenderStart,performance.now());vzCamRestore();}
 /* MOD 186 — céu, sol e lua acompanham a câmera (o mundo agora vai até o horizonte); sombra acompanha o jogador. */
 /* MOD 316 — serras distantes em camadas (perspectiva atmosférica), cores da hora atual. */
 const farRidges=buildFarRidges(THREE,{lowSpec:terrainLowSpec});scene.add(farRidges.mesh);
@@ -3774,7 +3779,7 @@ function updateFpsBadge(now){fpsFrames++;if(now-fpsSince<1000)return;const fps=M
     if (inventoryOpen) { closeInventory(); return; }
   }
   setPaused(!gamePaused);},{capture:true});
- addEventListener('visibilitychange',()=>{if(document.hidden)setPaused(true);});
+ addEventListener('visibilitychange',()=>{if(document.hidden&&!RAF_BG)setPaused(true);});
  const panel=document.getElementById('graphics-panel-3d');
  if(panel){
   const row=document.createElement('label');row.className='toggle-row';row.innerHTML='<input id="fps-toggle" type="checkbox"> Mostrar FPS';panel.appendChild(row);
@@ -5321,8 +5326,35 @@ function combatCue(kind,a,o={}){const who=combatantKey(a?.kind),opt={...o,gain:(
 /** Mod 378: intensidade da luta para a música (0 fora de combate; 1 duelo; 2 escalada; 3 clímax) — HP do chefe ou fase da Ganância. */
 function musicLevel(){if(!(dimBattle&&dimBattle.active)||!squadOn)return 0;const b=squadSq()?.actors.find(x=>x.alive&&x.T?.boss);if(!b)return 0;if(b.gk?.phase)return Math.min(3,b.gk.phase);const f=b.hp/(b.maxHp||1);return f>.66?1:f>.33?2:3;}
 function dashSoundJust(a){return !!a&&performance.now()-(a.dashSndAt||-1e9)<60;} // Mod 378: o mesmo dash não soa duas vezes (dashStart + evento antigo)
+/* Mod 395 — VHAZRAEL fala durante a luta (curto, sem pausar) e ganha a aura da Fúria abaixo de 50 %. */
+const vzTalk={line:createTauntLine(),dir:createTauntDirector(VHAZRAEL_TAUNTS),aura:null,auraFor:null,id:null,hp:0,shield:0,hero:0,leap:null,started:false,near:false,lowAt:-99,seen:[]};
+function vzSay(kind,force=false){const t=vzTalk.dir.pick(kind,force);if(t)vzTalk.line.show('VHAZRAEL',t,kind==='fury'||kind==='nearDeath'?3.2:2.4);return t;}
+function vzTalkEvent(type,d){const a=d&&d.actor;
+ if(type==='vzFury'&&a?.kind==='vhazrael'){vzSay('fury',true);showCombatCallout&&showCombatCallout('FÚRIA');if(!userSettings.reduceShake)cameraShake(.16);}
+ else if(type==='leapStrike'&&a?.kind==='vhazrael')vzTalk.leap={at:vzTalk.dir.clock,hit:false};
+ else if(type==='meleeHit'&&a?.kind==='vhazrael'&&d.target==='hero'){if(d.move==='salto-giratorio'&&vzTalk.leap)vzTalk.leap.hit=true;}
+ else if(type==='throneImpact'&&d.spell?.kind==='vhazrael'&&d.reason!=='target')vzSay('dodge');
+ else if(type==='jumpedWave')vzSay('dodge');
+ else if(type==='cast'&&a?.kind==='vhazrael')vzTalk.seen.length=0;
+}
+function vzTalkUpdate(dt){
+ vzTalk.dir.tick(dt);vzTalk.line.tick();
+ const sq=squadOn&&dimBattle&&dimBattle.active?squadSq():null,a=sq?.actors.find(x=>x.kind==='vhazrael'&&x.alive);
+ if(!a){if(vzTalk.aura){vzTalk.aura.dispose();vzTalk.aura=null;vzTalk.auraFor=null;}if(vzTalk.started){vzTalk.started=false;vzTalk.line.hide();}vzTalk.id=null;return;}
+ if(vzTalk.id!==a.id){Object.assign(vzTalk,{id:a.id,hp:a.hp,shield:a.shield?.impacts?.length||0,hero:playerHP,leap:null,near:false,started:true});setTimeout(()=>vzSay('start',true),1600);}
+ const b=squadRT.body(a.id);
+ if(a.vzFury&&b&&vzTalk.auraFor!==b){vzTalk.aura?.dispose();vzTalk.aura=createFuryAura(THREE,b.model||b.holder,{low:terrainLowSpec});vzTalk.auraFor=b;}
+ if(vzTalk.aura){const ac=a.act,pulse=ac&&(ac.type==='melee'||ac.type==='dodge'||ac.type==='leap')?1:0;vzTalk.aura.update(dt,true,pulse);}
+ if(a.hp<vzTalk.hp-1){if(Math.random()<.45)vzSay('heroHit');}vzTalk.hp=a.hp;
+ const si=a.shield?.impacts?.length||0;if(si>vzTalk.shield)vzSay('block');vzTalk.shield=si;
+ if(playerHP<vzTalk.hero-14)vzSay('hurtHero');vzTalk.hero=playerHP;
+ if(playerHP>0&&playerHP<playerMaxHP*.25&&vzTalk.dir.clock-vzTalk.lowAt>20){if(vzSay('heroLow'))vzTalk.lowAt=vzTalk.dir.clock;}
+ if(!vzTalk.near&&a.hp<a.maxHp*.15){vzTalk.near=true;vzSay('nearDeath',true);}
+ if(vzTalk.leap&&vzTalk.dir.clock-vzTalk.leap.at>.15){if(!vzTalk.leap.hit)vzSay('dodge');vzTalk.leap=null;}
+ const st=sq.study?.('hero');if(st&&st.rates&&(st.rates.dash>.9||st.rates.cast>.5))vzSay('repeat');
+}
 function squadEvent(type,d){
- const a=d&&d.actor,s=d&&d.spell;vzAuditEvent(type,d);
+ const a=d&&d.actor,s=d&&d.spell;vzAuditEvent(type,d);vzTalkEvent(type,d);
  switch(type){
   case 'windup':if(a?.T.boss){const m=a.act?.move,r=m?.rate||1;if(d.label)status.textContent=d.label; /* Mod 378: corte do PRÓPRIO combatente (arma real) agendado para o 1º frame de dano do golpe; golpe pesado tem som próprio onde existe */if(!combatCue(m?.heavy?'heavy':'swing',a,{when:Math.max(0,(d.at||0)/r-.06)})&&d.label)worldAudio.whoosh();}break;
   case 'vzLink':

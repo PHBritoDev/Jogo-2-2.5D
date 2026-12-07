@@ -8,7 +8,8 @@ import { VZ_MOVES } from './vhazrael-rig3d.js';
 // Selo do motor, importado pela página para provar que a lógica nova carregou.
 export const VHAZRAEL_BUILD = '320-ceifador-glb';
 /** TESTE TEMPORÁRIO solicitado pelo criador: duelo de espada sem poderes. Mudar para false restaura o kit original. */
-export const VHAZRAEL_SWORD_ONLY_TEST = TEMP_MELEE_ONLY_TEST || BISHOP_DUEL_ONLY;
+/* Mod 395: o Primeiro Bispo volta a lutar com o kit (o treino de espada dos Bispos segue só para os outros). ?treinoFisico=1 ainda tira os poderes. */
+export const VHAZRAEL_SWORD_ONLY_TEST = TEMP_MELEE_ONLY_TEST; void BISHOP_DUEL_ONLY;
 /**
  * MOD 247 — VHAZRAEL, o Primeiro Bispo (Bispo1-lod.glb), refeito sobre a esquadra da Mod 237 (lógica pura, 120 Hz).
  * Kit novo (os poderes antigos saem do jogo jogável) e a IA mais inteligente do jogo até aqui:
@@ -38,7 +39,8 @@ const lead = (t, k, cap) => ({ x: t.x + clamp((t.vx || 0) * k, -cap, cap), z: t.
 const anyActive = (sq, type) => sq.spells.some(s => s.type === type && !s.dead && s.phase !== 'fade');
 const channeling = (sq, s) => { const o = sq.actor(s.owner); return !!(o && o.alive && o.act && o.act.type === 'cast' && o.act.spellId === s.id); };
 
-export const THRONE = { min: 4, max: 30, cast: 9.2, release: .02, cd: 20, anim: 'idle', channel: true, unstoppable: true, raise: 1.65, charge: 4.45, cut: 5.15, speed: 24, range: 32, w: 4.6, h: 6, dmg: 26, endR: 6, endDmg: 14, impact: 3.6, shockAt: .25, shockTravel: 1.6, blast: .6, fade: 2.8,
+/* Mod 395: Lâmina do Crepúsculo — carga curta (1,5 s) e corte a 1,95 s; o bispo não fica mais 9 s parado. */
+export const THRONE = { min: 4, max: 30, cast: 3.05, release: .02, cd: 13, anim: 'idle', channel: true, unstoppable: true, raise: .55, charge: 1.5, cut: 1.95, speed: 24, range: 32, w: 4.6, h: 6, dmg: 26, endR: 6, endDmg: 14, impact: 3.6, shockAt: .25, shockTravel: 1.6, blast: .6, fade: 2.8,
   /* Mod 320: SEGUNDA explosão — mesmo epicentro do contato, .6 s após a primeira (compressão + detonação), frente que cresce até r em grow s;
      dano próprio por CONTATO da frente (no máximo 1 por alvo), telegrafado desde o impacto pelo anel no chão; pular acima de h, dash (iframes) ou sair do raio escapa. */
   second: { r: 4.8, grow: .42, h: 3.2, dmg: 14 } };
@@ -54,54 +56,56 @@ export const ORBITAL = { min: 0, max: 60, cast: 18, release: .05, cd: 999, anim:
 /* Mod 320 — vida e fases. Baseline REAL da luta jogável = DIMENSIONS.bishop1.hp 260 × squadHp 2,5 = 650 (o 900 daqui
    nunca valia na dimensão). 4× → 2600 em jogo (DIMENSIONS 1040 × 2,5) e aqui. Fases pela vida: 0 ensino (>70 %), 1 técnica (70–40 %), 2 ritmo (40–15 %),
    3 fúria (≤15 %). Fases sobem a variedade e a pressão de ESPADA, nunca transformam o chefe em canhão de magia. */
-export const VZ_HP = 2600, VZ_PHASES = [.7, .4, .15];
+export const VZ_HP = 2600, VZ_PHASES = [.75, .5, .2]; /* Mod 395: FÚRIA (fase 2+) começa abaixo de 50 % */
 /** Mod 320: o golpe do herói pesa 1,6× no VHAZRAEL — vida 4× maior sem virar desgaste (tempo de luta ≈ 2,5× o antigo, com herói 5× mais resistente). */
 export const VZ_HERO_DMG = 1.6;
 export const vzPhaseOf = (hp, max) => { const k = hp / Math.max(1, max); return k > VZ_PHASES[0] ? 0 : k > VZ_PHASES[1] ? 1 : k > VZ_PHASES[2] ? 2 : 3; };
-/** Salto ofensivo com destino anunciado, breve suspensão e impacto único no pouso. */
-export const VZ_LEAP = Object.freeze({ min: 3.4, max: 9, crouch: .46, height: 5.4, rise: .76, hover: .18, fall: .38, maxAir: 1.32, strike: { r: 2.1, dmg: 16, arc: -.3 }, recover: .55, cd: 7.5, role: 'jump', from: 1.45, speed: 1.2 });
-// The announced destination is a safe point on the launch corridor. Stop short
-// of the player's capsule; dodging after the announcement never moves the seal.
+/** Mod 395 — SALTO GIRATÓRIO (Queda do Juízo): preparação curta e agressiva, salto forte, giro completo para a frente e
+    golpe descendente com a espada acompanhando o corpo. O ponto de queda SEGUE o herói durante a subida (caminhar não
+    escapa) e TRAVA no topo do giro (~0,3 s antes do impacto): o dash, o pulo alto ou a leitura do anúncio escapam.
+    A área de dano é a do impacto real (onde o corpo caiu), com tolerância de altura para relevo e degraus. */
+export const VZ_LEAP = Object.freeze({ min: 3.2, max: 12, crouch: .3, height: 7.4, rise: .5, hover: .16, fall: .3, maxAir: 1.1, strike: { r: 2.7, dmg: 18, arc: -.3, up: 1.7, down: 1.2 }, recover: .5, cd: 6.5, role: 'jump', from: 1.45, speed: 1.2, lead: .35, leadCap: 3 });
+function leapMark(sq, a, target, L) {
+  const p = { x: target.x + clamp((target.vx || 0) * L.lead, -L.leadCap, L.leadCap), z: target.z + clamp((target.vz || 0) * L.lead, -L.leadCap, L.leadCap) };
+  const dx = p.x - a.x, dz = p.z - a.z, distance = Math.hypot(dx, dz) || 1, reach = Math.min(L.max + 1, distance - (target.radius || .4) - a.T.radius * .5);
+  let x = a.x, z = a.z;
+  for (let d = .25; d <= reach; d += .25) { const nx = a.x + dx * d / distance, nz = a.z + dz * d / distance, ny = sq.ground(nx, nz); if (!Number.isFinite(ny) || sq.blocked(nx, nz)) break; x = nx; z = nz; }
+  return { x, y: sq.ground(x, z), z };
+}
 function judgment(sq, a, act, target, dt) {
-  const L = a.T.leap, {rise,hover,fall}=L;
+  const L = a.T.leap, { rise, hover, fall } = L;
   if (!act.mark) {
     if (!target) { act.t = act.dur; return; }
-    const dx = target.x-a.x, dz = target.z-a.z, distance = Math.hypot(dx,dz) || 1;
-    const reach = Math.min(7, distance-target.radius-a.T.radius-.12);
-    let x=a.x, z=a.z, y=sq.ground(x,z);
-    for (let d=.15; d<=reach; d+=.15) {
-      const nx=a.x+dx*d/distance, nz=a.z+dz*d/distance, ny=sq.ground(nx,nz);
-      if (!Number.isFinite(ny) || Math.abs(ny-y)>.45 || sq.blocked(nx,nz)) break;
-      x=nx; z=nz; y=ny;
-    }
-    act.start={x:a.x,z:a.z}; act.mark={x,y,z}; act.face=false;
-    act.dur=L.crouch+rise+hover+fall+L.recover;
-    sq.event('vzMark',{actor:a,mark:act.mark,r:L.strike.r});
+    act.start = { x: a.x, z: a.z }; act.mark = leapMark(sq, a, target, L); act.face = true; act.locked = false;
+    act.dur = L.crouch + rise + hover + fall + L.recover; act.tid = target.id;
+    sq.event('vzMark', { actor: a, mark: act.mark, r: L.strike.r, tracking: true });
   }
-  const air=act.t-L.crouch;
-  if (air<0 || act.phase==='land') return;
-  if (act.phase==='crouch') {act.phase='rise';sq.event('jump',{actor:a,n:1});}
-  const u=Math.min(1,air/rise), dive=Math.max(0,Math.min(1,(air-rise-hover)/fall));
-  // Start the lateral burst while there is still distance to the fixed mark.
-  const burstAt=rise*.72, burst=clamp((air-burstAt)/(rise+hover-burstAt),0,1);
-  if (air>=burstAt && act.phase==='rise') {
-    act.phase='airDash';sq.event('airDash',{actor:a});
+  const air = act.t - L.crouch;
+  a.flip = 0;
+  if (air < 0 || act.phase === 'land') return;
+  if (act.phase === 'crouch' || !act.phase) { act.phase = 'rise'; sq.event('jump', { actor: a, n: 1 }); }
+  // o ponto de queda acompanha o herói até travar no topo do giro
+  const lockAt = rise + hover * .5, tg = sq.target(act.tid);
+  if (!act.locked) {
+    if (tg && tg.alive) { const m = leapMark(sq, { x: act.start.x, z: act.start.z, T: a.T }, tg, L); act.mark = m; sq.event('vzMarkMove', { actor: a, mark: m }); }
+    if (air >= lockAt) { act.locked = true; act.face = false; sq.event('vzMarkLock', { actor: a, mark: act.mark, r: L.strike.r }); }
   }
-  if (act.phase!=='dive') {
-    const travel=.48*smooth(u)+.52*smooth(burst);
-    sq.move(a,act.start.x+(act.mark.x-act.start.x)*travel-a.x,act.start.z+(act.mark.z-act.start.z)*travel-a.z);
-    if (burst===1) act.phase='dive';
-  }
-  a.airY=L.height*(1-(1-u)*(1-u))*(1-dive*dive);
-  a.y=sq.ground(a.x,a.z)+a.airY;
-  if (dive<1) return;
-  act.phase='land'; act.landAt=act.t; a.airY=a.airV=a.jumps=0;
-  if (Math.hypot(a.x-act.mark.x,a.z-act.mark.z)>.4) {act.fizzle=true;return;}
-  sq.event('leapStrike',{actor:a,mark:act.mark});
+  const u = Math.min(1, air / rise), dive = clamp((air - rise - hover) / fall, 0, 1), travel = smooth(clamp(air / (rise + hover + fall * .6), 0, 1));
+  sq.move(a, act.start.x + (act.mark.x - act.start.x) * travel - a.x, act.start.z + (act.mark.z - act.start.z) * travel - a.z);
+  a.yaw = Math.atan2(act.mark.x - act.start.x, act.mark.z - act.start.z) || a.yaw;
+  a.airY = L.height * (1 - (1 - u) * (1 - u)) * (1 - dive * dive * dive);
+  a.y = sq.ground(a.x, a.z) + a.airY;
+  // giro completo para a frente: começa no topo, termina com a lâmina descendo no impacto
+  a.flip = 6.2832 * smooth(clamp((air - rise * .6) / (rise * .4 + hover + fall * .85), 0, 1));
+  if (dive < 1) return;
+  act.phase = 'land'; act.landAt = act.t; a.airY = a.airV = a.jumps = 0; a.flip = 0;
+  const gx = a.x, gz = a.z, gy = sq.ground(gx, gz);
+  sq.event('leapStrike', { actor: a, mark: { x: gx, y: gy, z: gz } });
   for (const t of sq.enemyTargets()) {
-    if (Math.hypot(t.x-act.mark.x,t.z-act.mark.z)>L.strike.r || Math.abs(t.y-act.mark.y)>.75 || !sq.los(a.x,a.z,t.x,t.z)) continue;
-    const result=sq.damageTarget(t.id,L.strike.dmg,{kind:'melee',actor:a.id,x:a.x,z:a.z,knock:1.1,combo:1});
-    sq.event('meleeHit',{actor:a,target:t.id,result,n:1,move:'salto'});
+    const dy = t.y - gy;
+    if (Math.hypot(t.x - gx, t.z - gz) > L.strike.r + (t.radius || .4) || dy > L.strike.up || dy < -L.strike.down || !sq.los(gx, gz, t.x, t.z) || t.iframes) continue;
+    const result = sq.damageTarget(t.id, L.strike.dmg, { kind: 'melee', actor: a.id, x: gx, z: gz, knock: 1.3, combo: 1 });
+    sq.event('meleeHit', { actor: a, target: t.id, result, n: 1, move: 'salto-giratorio' });
   }
 }
 /** Até três dashes na janela, incluindo o flanco que encerra a sequência. */
@@ -110,7 +114,7 @@ export const VZ_DASH = Object.freeze({ speed: 13, time: .24, cd: .5, budget: 3, 
 export const VZ_MIX = Object.freeze({ window: 12, maxSpell: .34, minSpellGap: 6 });
 const VHAZ = {
   /* Missão 19/11: raio .68 (o corpo de 2,3 m com asas encostava/atravessava o herói a 1,2 m) e armadura de cambaleio de 2,2 s */
-  ...E1.common, hp: VZ_HP, radius: .68, height: 2.3, poise: 70, flinch: 99, staggerArmor: 2.2, stamina: 160, sight: 40, leash: 60, boss: true, pref: [1.6, 2.4], phase2: .4, furyCd: .8,
+  ...E1.common, hp: VZ_HP, radius: .68, height: 2.3, poise: 70, flinch: 99, staggerArmor: 2.2, stamina: 160, sight: 40, leash: 60, boss: true, pref: [1.6, 2.4], phase2: .5, furyCd: .8,
   speed: { walk: 2.86, run: 5.63, strafe: 2.86, back: 3.5, turn: 10 },
   melee: { max: 2.8, reach: 2.7, arc: .1, windup: .42, hits: [.42, .76], dur: 1.05, dmg: 13, cd: 1.1, knock: .8 },
   /* Combate de referência (esgrima rápida com dashes): no modo de espada o bispo também esquiva com dash (é físico, não
@@ -119,7 +123,7 @@ const VHAZ = {
   counter: { ...E1.common.counter, chance: 0, cd: 99 },
   stepJudgment: judgment, leap: VZ_LEAP, shield: SHIELD_SPECS.vhazrael, shieldAI: { react: .22, chanceVsCast: .5, chanceVsMelee: .26, minGap: 1.1, maxGap: 10, gap: 2.4 },
   decide: [.16, .26], gap: .42, spellGap: VZ_MIX.minSpellGap, maxBig: 1, interrupt: !VHAZRAEL_SWORD_ONLY_TEST, feint: VHAZRAEL_SWORD_ONLY_TEST ? null : 'throne',
-  kit: VHAZRAEL_SWORD_ONLY_TEST ? [] : ['throne', 'thorns', 'bombard', 'orbital'], throne: THRONE, thorns: THORNS, bombard: BOMBARD, orbital: ORBITAL,
+  kit: VHAZRAEL_SWORD_ONLY_TEST ? [] : ['throne', 'thorns', 'bombard'] /* Mod 395: sem a Extinção Orbital (12 s sem controle) */, throne: THRONE, thorns: THORNS, bombard: BOMBARD, orbital: ORBITAL,
   brain: withAerial(vhazraelBrain), // Mod 389: investida aérea com penas
   pickMove: vhazraelPickMove, holdDeath: (sq, a) => orbitalHoldsDeath(sq, a)
 };
@@ -220,6 +224,8 @@ export function vzTactics(sq, a, t, dt) {
   if (!a.act && !a.react && !a.cds.leap && !a.airY && Math.hypot(t.x-a.x,t.z-a.z)>4 &&
       Math.hypot(t.x-a.x,t.z-a.z)<8 && sq.time-(a.lastDash??-99)<1.8 &&
       sq.los(a.x,a.z,t.x,t.z) && sq.canAttack(a,'melee',t.id)) { sq.startLeap(a,t); return; }
+  // Mod 395: herói no ar → salto giratório de interceptação (pune quem fica pulando)
+  if (!a.act && !a.react && !a.cds.leap && !a.airY && (t.air || 0) > 1.1 && Math.hypot(t.x - a.x, t.z - a.z) > 2.6 && Math.hypot(t.x - a.x, t.z - a.z) < 10 && sq.los(a.x, a.z, t.x, t.z) && sq.canAttack(a, 'melee', t.id)) { sq.startLeap(a, t); sq.event('vzTactic', { actor: a, goal: 'interceptar-no-ar' }); return; }
   // 0) herói acabou de conjurar (mana gasta — sinal visível; ex.: cerco de lâminas): sair da área com dash, escudo, salto ou aguentar
   if (!a.act && !a.react && t.casting && !a.cds.vzCastRead) {
     a.cds.vzCastRead = 2.4; const w = T.magic.weights[P], r = rand(), d0 = Math.hypot(t.x - a.x, t.z - a.z) || 1; a.vzLast = 'magia';
@@ -282,7 +288,9 @@ export function vzHop(sq, a, t, goal = 'saltar') { a.cds.hop = 3.5; a.airV = 7.2
 /** Mod 320 — fase pela vida, orçamento de dash e proporção espada × magia (com registro auditável em a.vzStats). */
 function vzTick(sq, a, dt) {
   const ph = vzPhaseOf(a.hp, a.maxHp); if (ph !== a.vzPhase) { const was = a.vzPhase; a.vzPhase = ph; if (was !== undefined) sq.event('vzPhase', { actor: a, phase: ph }); }
-  a.cdMul = Math.min(a.cdMul || 1, [1, .9, .8, .7][ph]);
+  a.cdMul = Math.min(a.cdMul || 1, [1, .9, .74, .62][ph]);
+  // Mod 395 — FÚRIA (< 50 %): mais rápido, mais dashes encadeados, decisões mais curtas; a aura é desenhada pelo jogo (evento vzFury)
+  if (ph >= 2 && !a.vzFury && a.ownT) { a.vzFury = true; const sp = a.T.speed; a.T.speed = { walk: sp.walk * 1.2, run: sp.run * 1.24, strafe: sp.strafe * 1.25, back: sp.back * 1.2, turn: sp.turn * 1.3 }; a.T.dash = { ...a.T.dash, budget: 5, cd: .3, lockout: .75, speed: a.T.dash.speed * 1.15 }; a.T.decide = [.1, .17]; a.T.gap = .26; a.T.leap = { ...a.T.leap, cd: 4.6 }; sq.event('vzFury', { actor: a }); }
   const S = a.vzStats || (a.vzStats = { melee: 0, leap: 0, dash: 0, block: 0, shield: 0, spell: 0, log: [], dashAt: [] });
   if (a.act && a.act !== a._vzAct) { a._vzAct = a.act; const x = a.act, kind = x.type === 'cast' && x.skill && x.skill !== 'counter' ? 'spell' : x.type === 'melee' ? 'melee' : x.type === 'leap' ? 'leap' : x.type === 'dodge' ? 'dash' : x.type === 'block' ? 'block' : null;
     if (kind) { S[kind]++; if (kind !== 'block') { S.log.push(kind); if (S.log.length > VZ_MIX.window) S.log.shift(); } if (kind === 'dash') S.dashAt.push(sq.time); } }
@@ -290,7 +298,7 @@ function vzTick(sq, a, dt) {
   // magia demais nas últimas decisões → segura a próxima até a espada voltar a liderar
   const spells = S.log.filter(k => k === 'spell').length; if (S.log.length >= 6 && spells / S.log.length > VZ_MIX.maxSpell) a.cds.spellGap = Math.max(a.cds.spellGap || 0, 2.5);
   // dash: no máximo VZ_DASH.budget em VZ_DASH.window s; estourou → trava esquiva/avanço por um tempo (compromisso)
-  S.dashAt = S.dashAt.filter(t0 => sq.time - t0 < VZ_DASH.window); if (S.dashAt.length >= VZ_DASH.budget) { a.cds.dodge = Math.max(a.cds.dodge || 0, VZ_DASH.lockout); a.cds.lunge = Math.max(a.cds.lunge || 0, VZ_DASH.lockout); a.cds.close = Math.max(a.cds.close || 0, VZ_DASH.lockout); }
+  S.dashAt = S.dashAt.filter(t0 => sq.time - t0 < VZ_DASH.window); if (S.dashAt.length >= (a.T.dash.budget || VZ_DASH.budget)) { a.cds.dodge = Math.max(a.cds.dodge || 0, (a.T.dash.lockout || VZ_DASH.lockout)); a.cds.lunge = Math.max(a.cds.lunge || 0, (a.T.dash.lockout || VZ_DASH.lockout)); a.cds.close = Math.max(a.cds.close || 0, (a.T.dash.lockout || VZ_DASH.lockout)); }
 }
 /** Proporção auditável (testes/QA): fração de decisões ofensivas de espada/manobra × magia. */
 export function vzMix(a) { const S = a.vzStats; if (!S) return null; const off = S.melee + S.leap + S.dash, tot = off + S.spell; return { ...S, log: undefined, dashAt: undefined, swordShare: tot ? +(off / tot).toFixed(3) : null }; }

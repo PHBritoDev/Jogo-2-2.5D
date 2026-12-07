@@ -16,7 +16,7 @@ const src = fs.readFileSync(new URL('../combat-melee-test-mode.js', import.meta.
 test('P0: o modo só físico é OPCIONAL — o padrão (sem parâmetro) mantém salto, escudo, magias e ultimate', () => {
   assert.equal(TEMP_MELEE_ONLY_TEST, false); assert.equal(meleeOnlyProfile('vhazrael'), false);
   assert.ok(/params\.has\('treinoFisico'\) \|\| params\.has\('somenteFisico'\)/.test(src) && !/!new URLSearchParams\(window\.location\.search\)\.has\('fullCombatQA'\);/.test(src));
-  assert.deepEqual(VZ.boss.kit, ['throne', 'thorns', 'bombard', 'orbital']); assert.ok(VZ.boss.leap && VZ.boss.shield);
+  assert.deepEqual(VZ.boss.kit, ['throne', 'thorns', 'bombard']); // Mod 395: sem a ultimate de 18 s no kit padrão assert.ok(VZ.boss.leap && VZ.boss.shield);
 });
 
 test('lê a conjuração do herói e responde com variedade (escudo, dash, salto, aguentar) — nunca esquiva de tudo', () => {
@@ -70,18 +70,17 @@ test('timings independentes do FPS: 30/45/60 dão a mesma sequência de golpes e
 });
 
 for (const fps of [30,45,60]) {
-  test('Julgamento anuncia ponto fixo, salta e resolve uma vez a '+fps+' FPS',()=>{
-    for (const answer of ['stay','escape','jump']) {
+  test('Queda do Juízo (Mod 395): segue o herói até a trava, depois o ponto não muda e resolve uma vez a '+fps+' FPS',()=>{
+    for (const answer of ['stay','dash','jump']) {
       const {sq,log}=world(), a=boss(sq,5), h=hero();
       sq.setTargets([h]);sq.startLeap(a,h);
-      let apex=0,mark;
+      let apex=0,mark=null;
       for(let i=0;i<fps*3 && a.act;i++){
         sq.stepAction(a,1/fps,h);apex=Math.max(apex,a.airY||0);
-        if(!mark)mark={...a.act.mark};
-        if(i===fps){if(answer==='escape')h.x=mark.x+3;if(answer==='jump')h.y=1.3;}
-        if(a.act)assert.deepEqual(a.act.mark,mark);
+        if(a.act&&a.act.locked&&!mark){mark={...a.act.mark};if(answer==='dash'){h.x=mark.x+3.6;h.iframes=true;}if(answer==='jump')h.y=2.2;}
+        if(a.act&&mark&&a.act.phase!=='land')assert.deepEqual(a.act.mark,mark);
       }
-      assert.ok(apex>5);assert.equal(a.airY,0);assert.equal(log.filter(e=>e.type==='leapStrike').length,1);
+      assert.ok(mark,'travou');assert.ok(apex>5);assert.equal(a.airY,0);assert.equal(log.filter(e=>e.type==='leapStrike').length,1);
       assert.equal(log.filter(e=>e.type==='meleeHit').length,answer==='stay'?1:0);
     }
   });
@@ -140,15 +139,10 @@ test('o elo de espada começa na recuperação, termina na terceira ação e pre
   assert.equal(a.act,heavy);
 });
 
-test('o impulso aéreo acontece antes de alcançar a marca e move o corpo até ela', () => {
+test('Queda do Juízo (Mod 395): o corpo chega ao ponto travado girando e o golpe sai de onde caiu', () => {
   const {sq,log}=world(), a=boss(sq,6), h=hero();
-  sq.setTargets([h]);sq.startLeap(a,h);
-  while (a.act.phase!=='airDash' && a.act.t<2) sq.stepAction(a,1/120,h);
-  assert.equal(a.act.phase,'airDash');
-  const mark=a.act.mark;
-  const remaining=()=>Math.hypot(a.x-mark.x,a.z-mark.z);
-  assert.ok(remaining()>1 && a.airY>3);
-  while(a.act.phase==='airDash') sq.stepAction(a,1/120,h);
-  assert.ok(remaining()<.05);
-  assert.equal(log.filter(e=>e.type==='airDash').length,1);
+  sq.setTargets([h]);sq.startLeap(a,h);let flip=0,mark=null;
+  while (a.act && a.act.type==='leap' && a.act.phase!=='land') { sq.stepAction(a,1/120,h); flip=Math.max(flip,a.flip||0); if(a.act.locked&&!mark)mark={...a.act.mark}; }
+  assert.ok(flip>6,'volta completa'); assert.ok(Math.hypot(a.x-mark.x,a.z-mark.z)<.3,'pousa no ponto travado');
+  const st=log.find(e=>e.type==='leapStrike'); assert.ok(Math.hypot(st.mark.x-a.x,st.mark.z-a.z)<.01);
 });

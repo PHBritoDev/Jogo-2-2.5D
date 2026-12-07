@@ -24,5 +24,5 @@ test('sem a compensação a faixa clareava (o defeito que esta mudança corrige)
 test('integração: sincronizada a cada quadro no mundo aberto, antes do render', () => {
   const w = fs.readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
   assert.match(w, /const syncFogTone=createFogToneSync\(THREE\)/);
-  assert.match(w, /if\(!voidMode\)syncFogTone\(scene,renderer\);if\(vzCinematic\(\)\)/);
+  assert.match(w, /updateInstanceCulling\(\);if\(!voidMode\)syncFogTone\(scene,renderer\);/);
 });

@@ -391,6 +391,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
         for (const m of b.mats) if (m.emissive) { if (on) { m.emissive.setHex(a.kind === 'common' ? 0x7a52c8 : 0x9a2a3c); m.emissiveIntensity = a.kind === 'common' ? .55 : 1.2; } /* Mod 315: no Demônio1 o lampejo é violeta-claro curto (não pinta o corpo todo de magenta) */ else { m.emissive.setHex(fury ? 0x4a0508 : m.userData.e0); m.emissiveIntensity = fury ? .9 + .3 * Math.sin(time * 6) : m.userData.i0; } }
         // recuo da reação curta (sem clipe de dano no Enemy1)
         b.model.rotation.x = a.act && a.act.type === 'stagger' ? -Math.sin(Math.min(1, a.act.t / a.act.dur) * Math.PI) * (E3K[a.kind] && a.act.dur > .5 ? .42 : .22) : 0;
+        if (a.flip) { const h2 = (b.height || 2.2) * .5, f = a.flip; b.model.rotation.x = f; b.model.position.set(0, h2 - h2 * Math.cos(f), -h2 * Math.sin(f)); b.flipped = true; } else if (b.flipped) { b.model.position.set(0, 0, 0); b.flipped = false; } // Mod 395: giro do salto do VHAZRAEL em torno do centro do corpo
         if (b.d4) d4rt.pose(b, a, dt, time, squad);
         if (E3K[a.kind] && !b.d4) { // Enemy3: camada de conjuração, inclinação no strafe e mão da singularidade
           poseCaster(T, b, a, squad, dt); poseCarry(T, b, a, squad, dt); // Missão 19/11: Marcha do Executor / Guarda de Predador (só VHAZRAEL) const lat = a.vx * Math.cos(a.yaw) - a.vz * Math.sin(a.yaw); b.model.rotation.z += (-lat * .05 - b.model.rotation.z) * Math.min(1, dt * 6);
