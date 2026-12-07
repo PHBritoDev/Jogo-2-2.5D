@@ -1549,6 +1549,12 @@ function relaxGuideArms(dt){
  for(const [i,w] of W.entries()){const sx=i?-1:1,ang=Math.sin(guideArmT*1.2)*.05+(moving?Math.sin(guideArmT*5.5)*.16:0)+Math.sin(guideArmT*3.1+i)*.012;
   w.b.quaternion.copy(w.rest);turnBone(w.b,fwd,sx*ang);}
 }
+/* Mod 395: Anjo-Guia mais celeste SEM trocar o modelo: as gemas e filetes azuis do material assado acendem e respiram
+   (máscara de azul saturado no próprio mapa) e um contorno prateado-dourado tênue separa a silhueta escura do cenário. */
+const guideGlowTime={value:0};
+function guideCelestialLook(root){root.traverse(o=>{if(!o.isMesh)return;o.material=[].concat(o.material).map(src=>{if(!src||!src.isMeshStandardMaterial)return src;const mt=src.clone();
+ mt.onBeforeCompile=sh=>{sh.uniforms.gT=guideGlowTime;sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float gT;\nvoid main() {').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{ float bm=smoothstep(.1,.28,diffuseColor.b-max(diffuseColor.r,diffuseColor.g))*smoothstep(.3,.55,diffuseColor.b); totalEmissiveRadiance+=vec3(.35,.66,1.)*bm*(.7+.4*sin(gT*1.7)); }').replace('#include <dithering_fragment>','{ float rf=pow(1.-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.),3.); gl_FragColor.rgb+=vec3(.78,.84,1.)*rf*.32; }\n#include <dithering_fragment>');};
+ mt.customProgramCacheKey=()=>'guideCelestial';mt.needsUpdate=true;return mt;});if(o.material.length===1)o.material=o.material[0];});}
 function fitGuideModel(){
  if(!guideModel||!guideFitRoot)return;
  guideFitRoot.scale.setScalar(1);guideFitRoot.position.set(0,0,0);guideFitRoot.updateMatrixWorld(true);
@@ -1670,7 +1676,7 @@ new GLTFLoader().load('./AnjoGuiador-otimizado.glb?v=mod316-anjo',gltf=>{
  const imported=gltf.scene;imported.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material&&'side'in o.material)o.material.side=THREE.DoubleSide;}});
  // MOD 316 — o GLB do Anjo (12,6 MB, texturas 2K) chega depois do mundo: shader compilado e texturas enviadas à GPU
  // ANTES de entrar na cena (compileAsync + initTexture), em vez de travar o primeiro quadro em que aparece.
- const attach=()=>{try{warmTextures(imported);}catch(e){}guideFitRoot=new THREE.Group();guideFitRoot.name='AnjoGuia_FitRoot';guideFitRoot.add(imported);guideModel=imported;playNativeGuideIdle(gltf.animations||[]);fitGuideModel();};
+ const attach=()=>{try{warmTextures(imported);}catch(e){}guideFitRoot=new THREE.Group();guideFitRoot.name='AnjoGuia_FitRoot';guideFitRoot.add(imported);guideModel=imported;guideCelestialLook(imported);playNativeGuideIdle(gltf.animations||[]);fitGuideModel();};
  if(renderer.compileAsync)renderer.compileAsync(imported,camera,scene).then(attach,attach);else attach();
 },undefined,err=>{console.error('AnjoGuiador-otimizado.glb não carregou:',err);status.textContent='Não foi possível carregar o Anjo-Guia (AnjoGuiador-otimizado.glb)';});
 const PROGRESS_KEY='sevenSins3DCampaignV6';
@@ -3089,7 +3095,7 @@ function animate(){requestAnimationFrame(animate);const forestFrameStart=forestP
  if(zarkUltBossLock){enemyModelRoot.position.y=zarkUltBossLock.modelRootY;}
  else if(footPoints.length){enemyModelRoot.position.y+=floorY-Math.min(...footPoints);}
  else{const animatedBounds=new THREE.Box3().setFromObject(enemyModel);if(!animatedBounds.isEmpty()&&Number.isFinite(animatedBounds.min.y))enemyModelRoot.position.y+=floorY-animatedBounds.min.y;}
- }if(guideIdleMixer){updateGuideMotion();guideIdleMixer.update(dt);relaxGuideArms(dt);updateGuideWings(dt);}if(enemyDashCooldown>0)enemyDashCooldown=Math.max(0,enemyDashCooldown-(admFreezeNearby?0:dt));if(enemySpecialCooldown>0)enemySpecialCooldown=Math.max(0,enemySpecialCooldown-(admFreezeNearby?0:dt));if(enemyCastCooldown>0)enemyCastCooldown=Math.max(0,enemyCastCooldown-(admFreezeNearby?0:dt));if(enemyBlockCooldown>0)enemyBlockCooldown=Math.max(0,enemyBlockCooldown-(admFreezeNearby?0:dt));for(const npcMixer of villageNpcMixers){if(!npcMixer.__far)npcMixer.update(dt);}npcIdleLife(dt);updateNpcCulling();updateVillagers(dt);if(!swordTraining&&combatStepNow()&&questStep<13&&enemyLoadState==='idle')loadEnemyModel();updatePortalPull(dt);
+ }if(guideIdleMixer){guideGlowTime.value+=dt;updateGuideMotion();guideIdleMixer.update(dt);relaxGuideArms(dt);updateGuideWings(dt);}if(enemyDashCooldown>0)enemyDashCooldown=Math.max(0,enemyDashCooldown-(admFreezeNearby?0:dt));if(enemySpecialCooldown>0)enemySpecialCooldown=Math.max(0,enemySpecialCooldown-(admFreezeNearby?0:dt));if(enemyCastCooldown>0)enemyCastCooldown=Math.max(0,enemyCastCooldown-(admFreezeNearby?0:dt));if(enemyBlockCooldown>0)enemyBlockCooldown=Math.max(0,enemyBlockCooldown-(admFreezeNearby?0:dt));for(const npcMixer of villageNpcMixers){if(!npcMixer.__far)npcMixer.update(dt);}npcIdleLife(dt);updateNpcCulling();updateVillagers(dt);if(!swordTraining&&combatStepNow()&&questStep<13&&enemyLoadState==='idle')loadEnemyModel();updatePortalPull(dt);
  if(pendingEnemyHitAt&&now>=pendingEnemyHitAt){pendingEnemyHitAt=0;resolvePlayerAttackHit();}
     updatePlayerSwordMount();
  if(enemyHitFlash>0){enemyHitFlash=Math.max(0,enemyHitFlash-dt);setEnemyHitFlash(true);}else setEnemyHitFlash(false);

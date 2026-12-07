@@ -30,3 +30,10 @@ test('moradores de Eldória nunca nascem no chão da dimensão (y −2000) se o 
   assert.match(w, /waypoints,ground:eldoriaGroundAt,blocked/);
   assert.match(w, /villageTorchSites,\{ground:eldoriaGroundAt\}/);
 });
+
+test('Anjo-Guia mais celeste sem trocar o modelo: gemas azuis acendem e contorno tênue', () => {
+  const w = fs.readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
+  assert.match(w, /guideModel=imported;guideCelestialLook\(imported\);/);
+  assert.match(w, /AnjoGuiador-otimizado\.glb\?v=mod316-anjo/, 'mesmo modelo');
+  assert.match(w, /guideGlowTime\.value\+=dt;/);
+});
