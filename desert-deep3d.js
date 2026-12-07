@@ -147,7 +147,7 @@ export function createDeepDesert(THREE, { low = false } = {}) {
     const p2 = [], c2a = [], i2 = [];
     for (let j = 0; j < mz; j++) for (let i = 0; i < mx; i++) { const x = X0 + i * c2, z = Z0 + j * c2, e = -edgeIn(x, z), out = smooth(-40, 500, e);
       const h = DEEP.base + 70 + out * (60 + 70 * ridge(x * .0031 + z * .0022)) - (e < 0 ? 40 : 0); p2.push(x, h, z); const t = .8 + .2 * out; c2a.push(.93 * t, .76 * t, .54 * t); }
-    for (let j = 0; j < mz - 1; j++) for (let i = 0; i < mx - 1; i++) { const x = X0 + (i + .5) * c2, z = Z0 + (j + .5) * c2; if (edgeIn(x, z) > c2 * .6) continue; const a = j * mx + i, b = a + 1, c = a + mx, d = c + 1; i2.push(a, c, b, b, c, d); }
+    for (let j = 0; j < mz - 1; j++) for (let i = 0; i < mx - 1; i++) { const x = X0 + (i + .5) * c2, z = Z0 + (j + .5) * c2; if (edgeIn(x, z) > c2 * .6 || x < 720) continue; /* Mod 395: o avental não invade Eldória (cortava os morros como uma laje de areia) */ const a = j * mx + i, b = a + 1, c = a + mx, d = c + 1; i2.push(a, c, b, b, c, d); }
     const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(p2, 3)); hg.setAttribute('color', new THREE.Float32BufferAttribute(c2a, 3)); hg.setIndex(i2); hg.computeVertexNormals();
     const hz = new THREE.Mesh(hg, new THREE.MeshLambertMaterial({ vertexColors: true })); hz.name = 'deserto-horizonte'; hz.frustumCulled = false; root.add(hz); }
   /* --- rochas (arenito) --- */
