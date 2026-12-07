@@ -319,7 +319,7 @@ registerSkill('throne', {
     sq.spells.push(s); sq.event('throne', { spell: s, actor: a }); return s;
   },
   step(sq, s, dt) {
-    const T = s.T, o = sq.actor(s.owner), t = sq.target(s.tid) || live(sq)[0]; s.age += dt;
+    const T = s.T, o = sq.actor(s.owner), t = sq.target(s.tid) || live(sq)[0]; s.age += dt; if (t && (s.phase === 'raise' || s.phase === 'charge')) { s.aimX = t.x; s.aimZ = t.z; } /* Mod 395: só para a MIRA visual do vídeo de referência (não afeta o golpe) */
     s.dim = s.phase === 'raise' ? .45 * smooth(s.age / T.raise) : s.phase === 'charge' || s.phase === 'slash' ? .45 + .3 * smooth((s.age - T.raise) / (T.charge - T.raise)) : s.phase === 'wave' ? .75 : s.phase === 'impact' ? .75 * (1 - smooth(s.t / 1.2)) : 0;
     if (s.phase === 'raise' || s.phase === 'charge' || s.phase === 'slash') {
       // só cleanup sistêmico chega aqui (o ato é incancelável): limpa sem deixar hitbox

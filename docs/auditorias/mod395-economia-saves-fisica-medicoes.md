@@ -45,3 +45,33 @@ As mudanças visuais desta Mod custam pouco:
 - **Contornos de luz:** só no fragment shader, sem luz extra.
 
 Próxima medição recomendada: Android real, na praça de Eldória e na luta do VHAZRAEL durante a Lâmina do Crepúsculo.
+
+## Lâmina do Crepúsculo × vídeo de referência do criador
+Referência: vídeo do criador (26,78 s, 1024×576, 30 fps; fica fora do repositório). Os quadros foram estudados em folhas
+de 16 quadros. Prévia: `vhazrael-preview.html?k=throne&cam=hero|wide&d=9&qa=276`, capturas em 1024×576 no navegador
+do desktop.
+
+**Batidas do vídeo e como aparecem no jogo** (checagem visual quadro a quadro, feita pelo assistente; o julgamento
+artístico final é do criador):
+
+| Batida | Vídeo | Jogo (tempo desde o início do golpe) | Estado |
+|---|---|---|---|
+| A | coluna branca de bordas carmim, asas negro-violeta, céu vermelho | 1,0–1,85 s | presente |
+| B | clarão branco/vermelho com estilhaços negros | 2,05–2,2 s | presente |
+| C | retículo vermelho e estrela em X no alvo | 1,0–1,85 s (a mira segue o herói só na carga) | presente |
+| D | feixe rente ao chão, parede de fogo laranja | feixe presente; **sem parede de fogo laranja** | parcial |
+| E | domo vermelho de miolo branco | 2,2–2,6 s | presente |
+| F/J | lavagem vermelho-laranja com detritos negros e raios | 2,2–2,35 s | presente |
+| G | cogumelo laranja de núcleo claro | 3,0–3,9 s (câmera aberta) | presente |
+| H | esfera violeta com anéis brancos inclinados | 2,6–3,3 s (o domo esfria para violeta) | presente |
+| I | pilar branco-violeta com raios | 2,7–3,9 s | presente |
+
+**Medida objetiva de paleta** (`tools/visual-lab/palette-overlap.cjs`, interseção de histogramas de matiz, 0–1):
+- antes dos ajustes desta etapa: **0,405**;
+- depois: **0,747** (folha da câmera do herói, 12 quadros).
+
+Limites: a medida compara só a cor. Forma, movimento e composição não entram. Ela também não substitui o olhar do
+criador. Por isso **não** existe aqui uma nota de "X % igual". Os números são as batidas cobertas e a paleta acima.
+
+Sem fumaça: todas as camadas têm núcleo branco ou amarelo. O cogumelo é erodido pelo calor (sem partícula cinza), e o
+domo, os anéis e o pilar são aditivos. De perto, o pilar reduz o brilho do núcleo para não esconder o herói.

@@ -26,7 +26,7 @@ export function throneReferenceCue(s) {
  const whiteCore=charging?smooth((a-C.raise)/.48)*
    (1-smooth((a-C.cut+.05)/.55)):
    s.phase==='wave'?.9:
-   s.phase==='impact'?(1-smooth((t-.75)/1.15)):0;
+   s.phase==='impact'?(1-smooth((t-.25)/.45)):0; // Mod 395: cede ao pilar branco-violeta (vídeo, beat I)
  const impact=s.phase==='impact'?smooth(t/.24)*(1-smooth((t-1.1)/1.55)):0;
  const lightning=s.phase==='impact'?smooth(t/.09)*(1-smooth((t-.8)/1.2)):
    charging?.25*smooth((a-C.raise-.5)/.65):0;

@@ -48,9 +48,9 @@ void main(){ vec3 d=normalize(vW); float c=dot(d,dir); if(c<.15) discard; vec3 u
  float halo=0.; for(int i=0;i<3;i++){ float R=.16+float(i)*.17+.025*sin(time*1.7+float(i)*2.); halo+=exp(-pow((r-R)*60.,2.))*(1.-float(i)*.3); }
  float jag=(fb(vec3(q.x*6.,time*.4,1.))-.5)*.16+(fb(vec3(q.x*19.,2.,time*.2))-.5)*.05;
  float L=crackK*1.6, along=smoothstep(L,L*.6,abs(q.x)); float w=(.008+.045*(1.-abs(q.x)/max(L,.01)))*along;
- float fis=smoothstep(w,0.,abs(q.y-jag)); float glow=smoothstep(w*8.,0.,abs(q.y-jag))*along;
+ float rl=1.-smoothstep(.6,1.15,r); float fis=smoothstep(w,0.,abs(q.y-jag))*rl; float glow=smoothstep(w*8.,0.,abs(q.y-jag))*along*rl;
  vec3 col=vec3(.02,0.,.012)*dark; col+=vec3(.9,.03,.1)*halo*k*.55+vec3(1.,.92,.85)*fis*crackK+vec3(.85,.02,.08)*glow*crackK*.9;
- float a=clamp(dark+halo*k*.45+fis*crackK+glow*crackK*.6,0.,1.); if(a<.01) discard; gl_FragColor=vec4(col,a); }`;
+ float edge=smoothstep(.22,.55,c); /* Mod 395: sem cunha pálida na borda da casca (a fissura esticava até o horizonte) */ float a=clamp(dark+halo*k*.45+fis*crackK+glow*crackK*.6,0.,1.)*edge; if(a<.01) discard; gl_FragColor=vec4(col*edge,a); }`;
 
 export function createThroneSkyVFX(T, { root, rib, glow, boltRib, ground }) {
   const geos = [], mats = [], uTime = { value: 0 }, A = new T.Vector3(), B = new T.Vector3(), cam = new T.Vector3();

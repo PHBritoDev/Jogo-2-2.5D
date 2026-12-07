@@ -16,10 +16,14 @@ const WHITE = [1, .97, .93], CORE = [1, .86, .78], CRIM = [1, .06, .16], DEEP = 
 const c4 = (c, a) => [c[0], c[1], c[2], a];
 const lerp = (a, b, k) => a + (b - a) * k;
 
-export const CREPUSCULO_BUILD = '395-crepusculo';
+import { createThroneReferenceVFX } from './vhazrael-reference-sakuga3d.js?v=mod395-ref';
+import { createRupturaRef395 } from './vhazrael-ruptura-ref395.js?v=mod395-ref';
+export const CREPUSCULO_BUILD = '395-crepusculo-referencia';
 
 export function createRuptureVFX(T, kit) {
-  const { glow, rib, decals, shard, ring, boltRib, ground } = kit;
+  const { glow, rib, decals, shard, ring, boltRib, ground, root } = kit;
+  // Camadas do vídeo de referência: asas preto-violeta, rasgo branco-carmim, raios e basalto (Mod 275) + mira, domo, anéis e pilar (Mod 395)
+  const reference = root ? createThroneReferenceVFX(T, root) : null, refVideo = root ? createRupturaRef395(T, { root, ground, boltRib }) : null;
   let low = false, tint = 0, hint = null, time = 0; const nrm = [0, 1, 0], tip = { x: 0, y: 0, z: 0 }, hilt = { x: 0, y: 0, z: 0 };
   const seg = (ax, ay, az, bx, by, bz, wa, wb, ca, cb) => rib.seg(ax, ay, az, bx, by, bz, wa, wb, ca, cb);
 
@@ -141,13 +145,15 @@ export function createRuptureVFX(T, kit) {
 
   return {
     get camHint() { return hint; }, get tint() { return tint; },
-    begin(camera, t, q) { time = t; low = q === 0; tint = 0; hint = null; },
+    get referenceStats() { return reference ? { ...reference.stats(), video: refVideo.stats } : null; },
+    begin(camera, t, q) { time = t; low = q === 0; tint = 0; hint = null; if (reference) reference.begin(camera.position); if (refVideo) refVideo.begin(t); },
     draw(s, blade, boss) {
       if (s.cancel) return; const T0 = s.T; tint = Math.max(tint, Math.min(1, (s.dim || 0) / .75));
       if ((s.phase === 'raise' || s.phase === 'charge' || s.phase === 'slash' || ((s.phase === 'wave' || s.phase === 'impact') && s.age < T0.cut + .3)) && blade && boss) drawCharge(s, blade, boss);
       if (s.phase === 'wave' || s.phase === 'impact' || s.phase === 'fade') drawBeam(s);
       if ((s.phase === 'impact' || s.phase === 'fade') && s.ix !== undefined) drawImpact(s);
+      if (reference) reference.render(s, blade, boss, low, ground); if (refVideo) refVideo.draw(s, low);
     },
-    end() {}, clear() { tint = 0; hint = null; }, dispose() {}
+    end() {}, clear() { tint = 0; hint = null; if (reference) reference.clear(); if (refVideo) refVideo.clear(); }, dispose() { if (reference) reference.dispose(); if (refVideo) refVideo.dispose(); }
   };
 }

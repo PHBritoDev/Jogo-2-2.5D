@@ -84,3 +84,23 @@ test('Lâmina do Crepúsculo: a segunda explosão não deixa cogumelo cinza nem 
   assert.match(src, /smoothstep\(\.04\+erode,\.2\+erode/);
   assert.match(src, /u\.heat\.value = \.85 - \.5 \* cool;[^\n]*u\.erode\.value = \.62 \* cool/);
 });
+
+test('Lâmina do Crepúsculo × vídeo de referência: mira, domo, anéis e pilar com núcleo, ligados ao golpe real', async () => {
+  const ref = fs.readFileSync(new URL('../vhazrael-ruptura-ref395.js', import.meta.url), 'utf8');
+  for (const beat of ['reticle', 'dome', 'rings', 'pillar']) assert.match(ref, new RegExp(`stats\\.${beat}( = |\\+\\+)`), `camada ${beat}`);
+  assert.match(ref, /normalMatrix \* normal/, 'normais corretas mesmo com o pilar esticado (núcleo branco visível)');
+  assert.match(ref, /float nearK = mix\(\.5, 1\., smoothstep/, 'de perto o pilar não vira parede branca');
+  assert.ok(!/puff|smoke|fumaça\s*=/.test(ref.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')), 'sem fumaça');
+  const cre = fs.readFileSync(new URL('../vhazrael-crepusculo3d.js', import.meta.url), 'utf8');
+  assert.match(cre, /createThroneReferenceVFX\(T, root\)/, 'asas abissais/núcleo da Mod 275 continuam no golpe');
+  assert.match(cre, /createRupturaRef395\(T, \{ root, ground, boltRib \}\)/);
+  assert.match(cre, /referenceStats\(\) \{ return reference \? \{ \.\.\.reference\.stats\(\), video: refVideo\.stats \}/);
+  const vz = fs.readFileSync(new URL('../vhazrael3d.js', import.meta.url), 'utf8');
+  assert.match(vz, /s\.phase === 'raise' \|\| s\.phase === 'charge'\)\) \{ s\.aimX = t\.x; s\.aimZ = t\.z; \}/, 'a mira segue o herói só na carga');
+  const { throneReferenceCue } = await import('../vhazrael-reference-sakuga3d.js');
+  const at = t => throneReferenceCue({ phase: 'impact', age: THRONE.cut + t, t, T: THRONE });
+  assert.ok(at(.1).whiteCore > .9, 'clarão branco no contato');
+  assert.equal(at(.8).whiteCore, 0, 'a coluna vermelha cede ao pilar branco-violeta');
+  const qa = fs.readFileSync(new URL('../tools/visual-lab/vhazrael-reference-qa.cjs', import.meta.url), 'utf8');
+  for (const [k, t] of [['carga', 1.4], ['corte', 1.9], ['impacto', 2.3]]) assert.ok(qa.includes(`{key:"${k}",t:${t},`), `QA na linha do tempo curta: ${k}`);
+});
