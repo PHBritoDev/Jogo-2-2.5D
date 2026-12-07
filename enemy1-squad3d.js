@@ -4,7 +4,7 @@ import {BOSS_MOVES,bossTravel,bossLift} from './boss-choreography3d.js';
 export function bossGap(a){a.bossChain=(a.bossChain||0)+1;if(a.bossChain>=3+((a.bossChain*7+(a.id||'').length)%2)){a.bossChain=0;return .85;}return .12;}
 import { EnergyShield, SHIELD_SPECS } from './combat-defense3d.js';
 import { MOBILITY } from './combat-mobility3d.js';
-import { DEMON1_MOVES, DEMON1_COMBOS, DEMON1_LEAP, DEMON1_SHIELD, clawReaches } from './demon1-combat3d.js';
+import { DEMON1_MOVES, DEMON1_COMBOS, DEMON1_LEAP, DEMON1_SHIELD, DEMON1_TACTICS, demon1Tactics, clawReaches } from './demon1-combat3d.js';
 import { makeEnergy, energyStep } from './combat-energy3d.js';
 import { projectileWallFraction } from './projectile-occlusion3d.js';
 /**
@@ -54,7 +54,11 @@ const COMMON = {
 /** Mod 315: o Demônio1 (Enemy1 comum) luta com GARRAS — clipes nativos recortados, salto predatório (2 saltos + dash aéreo)
     e escudo próprio. Só ele: as outras espécies que herdam o tuning base não ganham estes campos. */
 const DEMON1 = { ...COMMON, native: DEMON1_MOVES, combos: DEMON1_COMBOS, leap: TEMP_MELEE_ONLY_TEST ? null : DEMON1_LEAP, shield: TEMP_MELEE_ONLY_TEST ? null : SHIELD_SPECS.demon1,
-  kit: TEMP_MELEE_ONLY_TEST ? [] : undefined, counter: { ...COMMON.counter, chance: TEMP_MELEE_ONLY_TEST ? 0 : COMMON.counter.chance } };
+  kit: TEMP_MELEE_ONLY_TEST ? [] : undefined, counter: { ...COMMON.counter, chance: TEMP_MELEE_ONLY_TEST ? 0 : .07 },
+  // Mod 395: mais físico — cadeias de 3 garras, dashes de perseguição/flanco, esquiva mais pronta; poderes bem mais raros
+  tactics: c => demon1Tactics(c), dashTactics: DEMON1_TACTICS, chainGap: DEMON1_TACTICS.chainGap, comboGap: DEMON1_TACTICS.comboGap,
+  dash: { ...COMMON.dash, speed: 9.5, cd: 2.4 }, dodge: { chance: .3, cd: 2.6 },
+  claws: { ...COMMON.claws, min: 4.5, cd: 24 }, spiral: { ...COMMON.spiral, min: 5.5, cd: 20 }, judgment: { ...COMMON.judgment, min: 6.5, cd: 36 } };
 const WARDEN = {
   ...COMMON, hp: 480, radius: .55, height: 2.25, poise: 32, leash: 40,
   speed: { walk: 2.27, run: 3.7, strafe: 1.45, back: 2.1, turn: 7 },

@@ -18,11 +18,24 @@ export const DEMON1_MOVES = Object.freeze({
 });
 /** Sequências combinadas (a IA escolhe pela situação; cada passo ainda respeita alcance, recarga e ficha de ataque). */
 export const DEMON1_COMBOS = Object.freeze({
-  pressao: ['gancho', 'rasgo'],
-  giro: ['gancho', 'giro'],
-  rasteira: ['varrida'],
-  castigo: ['giro'],
+  // Mod 395: cadeias físicas de 3 golpes (luta corpo a corpo de verdade; poderes ficaram raros)
+  pressao: ['gancho', 'rasgo', 'giro'],
+  giro: ['gancho', 'giro', 'varrida'],
+  rasteira: ['varrida', 'gancho'],
+  castigo: ['giro', 'gancho'],
 });
+/** Mod 395: dashes táticos do Demônio1 — persegue quem foge e contorna quem defende, sempre emendando garra. */
+export const DEMON1_TACTICS = Object.freeze({
+  chainGap: .12, comboGap: .6,
+  pursue: { min: 3, max: 10, cd: 3.2, lead: .3, speed: 11.5, time: .3, fleeV: 1.1 },
+  flank: { cd: 5, angle: 1.05, speed: 10.5, time: .26 }
+});
+export function demon1Tactics(c, T = DEMON1_TACTICS) {
+  const out = [], P = T.pursue;
+  if (c.see && !c.cds.pursue && c.gap >= P.min && c.gap <= P.max && (c.closing < -P.fleeV || c.gap > 5)) out.push(['dashPursue', .9 + Math.min(.4, -c.closing * .08)]);
+  if (c.see && !c.cds.flank && c.gap < 2.6 && c.blocking) out.push(['dashFlank', 1.05]);
+  return out;
+}
 /** Salto predatório: salto do chão → segundo salto no ar → dash aéreo até a posição ATUAL do alvo → garra descendente. */
 export const DEMON1_LEAP = Object.freeze({ min: 3.6, max: 8.5, crouch: .16, v1: 7.2, v2: 5.6, second: .36, dash: .3, dashSpeed: 11, fall: -14, maxAir: 1.45, gravity: 18, strike: { r: 1.7, dmg: 14, arc: -.2 }, recover: .42, cd: 6.5, role: 'jump', from: .72, speed: 1.05 });
 /** Escudo do Demônio1 e quando vale defender. */
