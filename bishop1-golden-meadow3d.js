@@ -6,6 +6,10 @@
  */
 export function buildGoldenMeadow(THREE, group, spec, ctx) {
   const radius = spec.radius;
+  // MOD 401: no celular o trigal tinha ~36 mil hastes + 17,5 mil folhas (~560 mil triângulos, o dobro de qualquer área do
+  // mundo). Lá ficam ~55 %, um pouco maiores, para o campo continuar cheio sem travar.
+  const LOW = ctx && typeof ctx.lowSpec === 'boolean' ? ctx.lowSpec : !!((globalThis.matchMedia && globalThis.matchMedia('(pointer: coarse)').matches) || (globalThis.innerWidth || 1e4) < 700);
+  const DENS = LOW ? .55 : 1, GROW = LOW ? 1.14 : 1;
   let seed = 1708;
   const random = () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296);
   const owned = [];
@@ -189,7 +193,7 @@ export function buildGoldenMeadow(THREE, group, spec, ctx) {
     // to the GPU on every camera angle. Density and visual fidelity are unchanged.
     const sectors=12,dummy=new THREE.Object3D(),golden=new THREE.Color();
     for(let sector=0;sector<sectors;sector++){
-      const n=Math.floor(count/sectors)+(sector<count%sectors?1:0);
+      const n=Math.floor(count/sectors)+(sector<count%sectors?1:0); // count já vem com DENS
       const mesh=new THREE.InstancedMesh(near>=45?liteGeo:stalkGeo,material,n);
       for(let i=0;i<n;i++){
         const angle=(sector+random())/sectors*Math.PI*2;
@@ -197,7 +201,7 @@ export function buildGoldenMeadow(THREE, group, spec, ctx) {
         const x=Math.cos(angle)*r,z=Math.sin(angle)*r;
         const y=terrainHeight(x,z);
         dummy.position.set(x,y,z);dummy.rotation.set(0,random()*6.283,0);
-        const scale=(.42+random()*.40)*(r>95?1.20:1);
+        const scale=(.42+random()*.40)*(r>95?1.20:1)*GROW;
         dummy.scale.set(scale,scale*(.79+random()*.36),scale);
         dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
         golden.setHSL(.102+random()*.025,.33+random()*.18,.76+random()*.15);
@@ -210,7 +214,7 @@ export function buildGoldenMeadow(THREE, group, spec, ctx) {
       mesh.castShadow=false;mesh.receiveShadow=false;add(mesh);
     }
   }
-  plot(19500,0,45);plot(12500,45,115);plot(4500,115,196);
+  plot(Math.round(19500*DENS),0,45);plot(Math.round(12500*DENS),45,115);plot(Math.round(4500*DENS),115,196);
 
 
 
@@ -250,7 +254,7 @@ export function buildGoldenMeadow(THREE, group, spec, ctx) {
   };
   leafMat.customProgramCacheKey=()=>'golden-ground-leaf-wind-v5';
 
-  const leafCount=17500,leafSectors=12,dummyLeaf=new THREE.Object3D(),colLeaf=new THREE.Color();
+  const leafCount=Math.round(17500*DENS),leafSectors=12,dummyLeaf=new THREE.Object3D(),colLeaf=new THREE.Color();
   for(let sector=0;sector<leafSectors;sector++){
     const n=Math.floor(leafCount/leafSectors)+(sector<leafCount%leafSectors?1:0);
     const leafMesh=new THREE.InstancedMesh(leafGeo,leafMat,n);

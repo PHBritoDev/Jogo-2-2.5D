@@ -338,6 +338,10 @@ function groundHeightAt(x,z){if(voidMode)return voidSpec.y;return terrain3D.heig
 function eldoriaGroundAt(x,z){return terrain3D.height(x,z);}
 function dryGround(x,z){return terrain3D.walkable(x,z)&&terrain3D.waterDepth(x,z)<-.12;}
 const terrainLowSpec=(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)||innerWidth<700;
+/* MOD 401: no celular, toda textura de GLB acima de 1024² desce para 1024² ao carregar (céu: anjos e braços tinham 6 × 2048²,
+   ~21 MB de GPU cada; o mundo tinha mais 30+). Corta a memória de vídeo e os travões de envio à GPU; na tela do celular não
+   se vê diferença. No computador nada muda. */
+if(terrainLowSpec&&!GLTFLoader.prototype.__cap401){const parse0=GLTFLoader.prototype.parse;GLTFLoader.prototype.parse=function(data,path,onLoad,onError){return parse0.call(this,data,path,g=>{try{if(g&&g.scene)capGltfTextures(g.scene,1024);}catch(_){}onLoad&&onLoad(g);},onError);};GLTFLoader.prototype.__cap401=true;}
 // MOD 291 — o retalho começa exatamente na última linha da grade fina (z = cz + passos·célula) para dividir os vértices.
 const terrainCell=terrainLowSpec?2.5:2,terrainPatchRect={...ROAD_TERRAIN_PATCH,z0:-126+Math.round(166/terrainCell)*terrainCell};
 var oldTerrainGrid=null;/* MOD 326: grade desenhada da malha antiga (para a mistura da borda da jornada) */
@@ -4108,6 +4112,7 @@ const cineDirector=createDirector({
 function glowTexture(){if(cineGlowTexture)return cineGlowTexture;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,244,214,.55)');g.addColorStop(1,'rgba(255,230,170,0)');x.fillStyle=g;x.fillRect(0,0,128,128);cineGlowTexture=new THREE.CanvasTexture(c);cineGlowTexture.colorSpace=THREE.SRGBColorSpace;return cineGlowTexture;}
 function glowSprite(color,opacity,size){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),color,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false}));s.scale.setScalar(size);return s;}
 function cineBone(re){let found=null;if(model)model.traverse(o=>{if(!found&&o.isBone&&re.test(o.name||''))found=o;});return found;}
+function capGltfTextures(root,max){const done=new Set();root.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material))for(const k of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap']){const t=m&&m[k],im=t&&t.image;if(!im||done.has(t)||!(im.width>max||im.height>max))continue;done.add(t);try{const sc=max/Math.max(im.width,im.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(im.close)im.close();t.image=c;t.needsUpdate=true;}catch(_){}}});}
 function loadCineAssets(){
  if(cineAssets)return cineAssets;
  const load=file=>new Promise((res,rej)=>new GLTFLoader().load(file,res,undefined,rej));
