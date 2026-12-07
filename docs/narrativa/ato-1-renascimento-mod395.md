@@ -16,3 +16,8 @@ Reescrita das falas do Ato I com a mesma ordem de cenas (o mundo, as missões e 
 ## Continuidade
 - A Pessoa Misteriosa é **Sandra** (nome revelado só no Ato VI). No Ato IV ela agora diz que observa o herói "desde a floresta de Eldória" e que lutou com ele contra o Guardião.
 - Testes: `act1-flow.test.mjs` (batidas obrigatórias) e `tests/ato1-renascimento-mod395.test.mjs`.
+
+## Céu (prólogo) — revisão de tom
+Deus fala pouco e sem solenidade exagerada: quatro falas curtas (missão dos sete mundos, salvar quem puder, deixar
+asas e aura, elas voltam no quarto mundo). O herói responde só "Eu vou.". A Figura de Luz e os guardiões foram
+melhorados (forma legível, contorno dourado), não substituídos.
