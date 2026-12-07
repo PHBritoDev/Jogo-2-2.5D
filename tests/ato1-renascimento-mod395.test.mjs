@@ -22,3 +22,11 @@ test('integração: aliada entra após a apresentação do Guardião e sai quand
   assert.match(w, /packNext\(\);setTimeout\(startAct1Ally,4200\)/); assert.match(w, /function wardenDown\(\)\{\n stopAct1Ally\(true\)/);
   assert.match(w, /function updateAct1\(dt,now\)\{updateAct1Ally\(dt\);/);
 });
+
+test('moradores de Eldória nunca nascem no chão da dimensão (y −2000) se o GLB chegar durante o prólogo', () => {
+  const w = fs.readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
+  assert.match(w, /function eldoriaGroundAt\(x,z\)\{return terrain3D\.height\(x,z\);\}/);
+  assert.match(w, /createMeshyNpcFactory\(\{THREE,GLTFLoader,cloneSkinned,groundHeightAt:eldoriaGroundAt\}\)/);
+  assert.match(w, /waypoints,ground:eldoriaGroundAt,blocked/);
+  assert.match(w, /villageTorchSites,\{ground:eldoriaGroundAt\}/);
+});

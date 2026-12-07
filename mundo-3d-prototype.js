@@ -333,6 +333,8 @@ var voidSpec={x:VOID.x,z:VOID.z,y:VOID.y,radius:VOID.radius},dimBattle=null,vsOp
 /* RENASCIMENTO F2 — som do rio: distância à linha d'água (correnteza) e proximidade do vau (marulho nas pedras). */
 function riverAudioAt(x,z){const q=riverQuery.nearest(x,z);if(!q)return{riverDistance:99,fordNear:0};const d=Math.max(0,q.d-2.6);return{riverDistance:d,fordNear:riverBankOpts.fordS!==undefined?fordMask(q,riverBankOpts.fordS)*Math.max(0,1-d/12):0};}
 function groundHeightAt(x,z){if(voidMode)return voidSpec.y;return terrain3D.height(x,z);}
+/* Mod 395: quem vive em Eldória carrega de forma assíncrona; se o GLB chegar durante uma dimensão (prólogo no céu), groundHeightAt daria voidSpec.y e o morador nasceria a y −2000. */
+function eldoriaGroundAt(x,z){return terrain3D.height(x,z);}
 function dryGround(x,z){return terrain3D.walkable(x,z)&&terrain3D.waterDepth(x,z)<-.12;}
 const terrainLowSpec=(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)||innerWidth<700;
 // MOD 291 — o retalho começa exatamente na última linha da grade fina (z = cz + passos·célula) para dividir os vértices.
@@ -1091,7 +1093,7 @@ const torchSets=[];if(cityPlaza)torchSets.push(cityPlaza);if(cityFacades)torchSe
 /* MOD 316 — o GLB da tocha chega depois do carregamento: compila o material recortado e a chama em segundo plano assim que
    chegam (KHR_parallel_shader_compile quando houver), em vez de compilar no primeiro quadro em que a tocha aparece. */
 function adoptTorchSet(ts){torchSets.push(ts);if(ts.holders.length&&renderer.compileAsync)renderer.compileAsync(ts.holders[0],camera,scene).catch(()=>{});return ts;}
-authoredTorchAsset.then(source=>adoptTorchSet(placeTorches(THREE,villageGroup,source,villageTorchSites,{ground:groundHeightAt})));
+authoredTorchAsset.then(source=>adoptTorchSet(placeTorches(THREE,villageGroup,source,villageTorchSites,{ground:eldoriaGroundAt})));
 /* MOD 317 — a frente (balcão com as frutas) da BarracaFrutasEldoria.glb aponta para +Z local: o vendedor fica ATRÁS do
    balcão, de frente para o comprador (antes ficava do lado do cliente, de costas para quem chegava). */
 const villageVendors=[
@@ -4397,7 +4399,7 @@ function mergeGroupMeshes(root){
    for(const c of list)gp.remove(c);gp.add(m);after++;}}
  return{before,after};
 }
-const npcFactory=createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeightAt});
+const npcFactory=createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeightAt:eldoriaGroundAt});
 const villageNpcs=[];
 /* Mod 318 — NPCs vivos: aparência própria (cabelo encaixado no crânio, cor, barba por casca do rosto) e rotina por
    função com os clipes reais dos GLBs (eldoria-npc-life.js). Os dois moradores desmaiados e as moscas sobre eles saíram
@@ -4464,7 +4466,7 @@ const npcLife=[],_nl=new THREE.Vector3();let npcLifeT=0;
 function attachVillagerLife(c,id,seed,waypoints=null){if(!c||!c.mixer||!id)return;
  const ENTRY=[-1.6,-30.2],h=c.holder,roadYaw=Math.atan2(Math.sin(Math.atan2(ENTRY[0]-h.position.x,ENTRY[1]-h.position.z)-h.rotation.y),Math.cos(Math.atan2(ENTRY[0]-h.position.x,ENTRY[1]-h.position.z)-h.rotation.y));
  const brain=createVillagerBrain(id,seed*7919+11,{roadYaw,waypoints:waypoints?waypoints.length:2});
- const drv=createVillagerDriver(THREE,c,brain,{walkSpeed:measureWalkSpeed(THREE,c),waypoints,ground:groundHeightAt,blocked:(x,z)=>blockedAt(x,z)});
+ const drv=createVillagerDriver(THREE,c,brain,{walkSpeed:measureWalkSpeed(THREE,c),waypoints,ground:eldoriaGroundAt,blocked:(x,z)=>blockedAt(x,z)});
  c.__life=-1;c.__driver=drv;villageDrivers.push({id,c,drv,sense:{}});}
 const _npcSense={heroDist:0,heroAngle:0,heroAhead:false,talking:false,danger:false,atTarget:false};
 function villageLifeUpdate(dt){
