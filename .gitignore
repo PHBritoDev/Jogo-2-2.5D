@@ -44,3 +44,4 @@ tools/visual-lab/**/*.jpg
 tools/visual-lab/**/*.webp
 tools/visual-lab/**/*.mp4
 tools/visual-lab/**/*.webm
+.playwright-mcp/

@@ -46,21 +46,22 @@ export function createRuptureVFX(T, kit) {
     for (let i = 0; i < N; i++) {
       const sd = i * 7.13 + s.id, p = (age * (1.1 + .5 * hash(sd)) + hash(sd + 1)) % 1, e = p * p * p, an = hash(sd + 2) * 6.283 + age * .4;
       const R = 6 + 5 * hash(sd + 3), sx = boss.x + Math.cos(an) * R, sz = boss.z + Math.sin(an) * R, sy = gy + .3 + 5 * hash(sd + 4);
-      const x = lerp(sx, tip.x, e), y = lerp(sy, tip.y, e), z = lerp(sz, tip.z, e), L = .25 + 1.4 * e;
+      const x = lerp(sx, tip.x, e), y = lerp(sy, tip.y, e), z = lerp(sz, tip.z, e), L = .4 + 2.6 * e;
       const dx = tip.x - sx, dy = tip.y - sy, dz = tip.z - sz, l = Math.hypot(dx, dy, dz) || 1, a = k * Math.min(1, p * 3) * (1 - smooth((p - .9) / .1));
       const dark = i % 4 === 0; // um em quatro é um filete negro (contraste, nunca fumaça)
-      seg(x - dx / l * L, y - dy / l * L, z - dz / l * L, x, y, z, .02, dark ? .07 : .05, c4(dark ? BLACK : CRIM, 0), c4(dark ? VIO : WHITE, a * (dark ? .5 : .85)));
+      seg(x - dx / l * L, y - dy / l * L, z - dz / l * L, x, y, z, .03, dark ? .14 : .11, c4(dark ? BLACK : CRIM, 0), c4(dark ? VIO : WHITE, a * (dark ? .5 : .85)));
     }
     // coluna para o céu (só na carga)
     if (kCharge > 0 && s.phase !== 'slash') {
-      const H = 46 * easeOut(kCharge), w = .5 + 1.4 * kCharge;
+      const H = 46 * easeOut(kCharge), w = .8 + 2.4 * kCharge;
       column(tip.x, tip.y, tip.z, tip.x, tip.y + H, tip.z, w, kCharge, 3);
+      for (let g = 1; g <= (low ? 3 : 6); g++) glow.add(tip.x, tip.y + H * g / 7, tip.z, w * 3.2, w * 3.2, CRIM[0], CRIM[1], CRIM[2], .32 * kCharge, 0); // halo ao longo da coluna (presença a distância)
       if (!low && kCharge > .3) for (let i = 0; i < 2; i++) boltRib(Math.floor(time * 14) + i * 31 + s.id, tip.x, tip.y + 1, tip.z, tip.x + (hash(i + Math.floor(time * 14)) - .5) * 6, tip.y + 8 + 10 * hash(i + 3), tip.z + (hash(i + 7) - .5) * 6, .12, VIO, .6 * kCharge);
     }
     // círculo no chão que se fecha (aviso legível, linha dura)
     groundNormal(ground, boss.x, boss.z, nrm);
     ring(boss.x, gy + .06, boss.z, 7.5 - 4.5 * k, .5 + .5 * k); ring(boss.x, gy + .06, boss.z, 3.2 + 1.2 * Math.sin(time * 6), .35 * k);
-    decals.add(boss.x, gy + .03, boss.z, 5 + 3 * k, 1, .08, .18, .55 * k, 1, k, s.id, nrm);
+    decals.add(boss.x, gy + .03, boss.z, 2.6 + 1.4 * k, 1, .08, .18, .4 * k, 1, k, s.id, nrm);
     // C — o corte: a coluna desaba para a frente acompanhando a espada
     if (s.phase === 'slash' || (s.age >= T0.charge && s.age < T0.cut + .3)) {
       const u = smooth((s.age - T0.charge) / Math.max(.05, T0.cut - T0.charge)), fx = s.dx, fz = s.dz;
@@ -82,7 +83,8 @@ export function createRuptureVFX(T, kit) {
     const N = low ? 6 : 12; let px = s.x, pz = s.z, py = gy0 + 1;
     for (let i = 1; i <= N; i++) {
       const d = reach * i / N, x = s.x + s.dx * d, z = s.z + s.dz * d, y = ground(x, z) + 1.1, grow = .5 + .5 * smooth(d / Math.max(1, s.len * .45));
-      column(px, py, pz, x, y, z, 1.6 * grow * Math.max(.05, life), life, i);
+      column(px, py, pz, x, y, z, 2.6 * grow * Math.max(.05, life), life, i);
+      if (i === N && life > .2) glow.add(x, y, z, 7 * grow * life, 5 * grow * life, CRIM[0], CRIM[1], CRIM[2], .6 * life, 0); // massa de energia na frente do corte
       // parede vertical do corte (profundidade): lâmina de luz em pé ao longo da trajetória
       if (i % 2 === 0) seg(x, y - 1, z, x, y + 3.4 * grow * life, z, .5 * life, .05, c4(CRIM, .5 * life), c4(VIO, 0));
       px = x; py = y; pz = z;
@@ -134,7 +136,7 @@ export function createRuptureVFX(T, kit) {
       }
     }
     groundNormal(ground, x, z, nrm);
-    decals.add(x, y + .02, z, 9 + 4 * smooth(it / 1.4), 1, .1, .06, .9 * (1 - smooth((it - 1.5) / 2.5)), 1, Math.min(1, it), s.id + 23, nrm);
+    decals.add(x, y + .02, z, 3.6 + 1.6 * smooth(it / 1.4), 1, .1, .06, .75 * (1 - smooth((it - 1.5) / 2.5)), 1, Math.min(1, it), s.id + 23, nrm);
   }
 
   return {
