@@ -210,16 +210,16 @@ const THEMES = {
     const throneBeam = new THREE.Mesh(new THREE.CylinderGeometry(6, 16, 120, 24, 1, true), beamMat.clone()); throneBeam.material.opacity = .2; throneBeam.position.set(0, 55, -50); g.add(throneBeam);
     // Nuvens soltas e poeira dourada (pontos com textura suave: 1 chamada de desenho cada).
     const soft = canvasTex(THREE, 128, 128, (c, w, h) => { const gr = c.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
-    const puffs = eyeField(THREE, { count: 260, seed: 3, tex: soft, tint: [1, .97, .9], place: (i, rr) => { const a = rr() * 6.28, d = 14 + rr() * 120; return { x: Math.cos(a) * d, y: -3 + rr() * 9, z: Math.sin(a) * d - 10, size: 18 + rr() * 34 }; } });
+    const puffs = eyeField(THREE, { count: 170, seed: 3, tex: soft, tint: [1, .97, .9], place: (i, rr) => { const a = rr() * 6.28, d = 22 + rr() * 120; /* Mod 395: menos véu dentro do salão */ return { x: Math.cos(a) * d, y: -3 + rr() * 9, z: Math.sin(a) * d - 10, size: 18 + rr() * 34 }; } });
     // Nuvens brancas que variam na transparência (o brilho variável dos olhos as deixava cinzentas sobre o céu claro).
-    puffs.material.fragmentShader = puffs.material.fragmentShader.replace('vec2 uv=vec2(gl_PointCoord.x,(gl_PointCoord.y-.5)/vBlink+.5);', 'vec2 uv=gl_PointCoord;').replace('gl_FragColor=vec4(t.rgb*uTint*vA,t.a);', 'gl_FragColor=vec4(t.rgb*uTint,t.a*(.45+.4*vA));');
+    puffs.material.fragmentShader = puffs.material.fragmentShader.replace('vec2 uv=vec2(gl_PointCoord.x,(gl_PointCoord.y-.5)/vBlink+.5);', 'vec2 uv=gl_PointCoord;').replace('gl_FragColor=vec4(t.rgb*uTint*vA,t.a);', 'gl_FragColor=vec4(t.rgb*uTint,t.a*(.3+.3*vA));');
     g.add(puffs); ctx.eyes.push(puffs);
     const dust = eyeField(THREE, { count: 420, seed: 5, tex: soft, tint: [1.4, 1.15, .7], place: (i, rr) => ({ x: (rr() - .5) * 60, y: rr() * 30, z: 30 - rr() * 90, size: .25 + rr() * .5 }) });
     dust.material.blending = THREE.AdditiveBlending;
     dust.material.fragmentShader = EYE_FRAG.replace('vec2 uv=vec2(gl_PointCoord.x,(gl_PointCoord.y-.5)/vBlink+.5);', 'vec2 uv=gl_PointCoord;');
     g.add(dust); ctx.eyes.push(dust);
-    ctx.tick.push((t) => { dust.position.y = (t * .6) % 6; for (const b of beams) b.material.opacity = .1 + Math.sin(t * .7 + b.position.z) * .03; throneBeam.material.opacity = .18 + Math.sin(t * .9) * .04; });
-    return { bg: 0xf3d9a2, fog: 0xf0dcae, fogNear: 40, fogFar: 260, hemi: [0xfff6e6, 0xc9a86a, 1.2], sun: [0xffe8c0, 1.5], light: [0xffe2a0, 2.6, 140, [0, 22, -46]], exposure: .9 };
+    ctx.tick.push((t) => { dust.position.y = (t * .6) % 6; for (const b of beams) b.material.opacity = .07 + Math.sin(t * .7 + b.position.z) * .02; throneBeam.material.opacity = .13 + Math.sin(t * .9) * .03; });
+    return { bg: 0xeccf96, fog: 0xe8cf9c, fogNear: 70, fogFar: 330, hemi: [0xfff6e6, 0xb8955a, 1.1], sun: [0xffe8c0, 1.5], light: [0xffe2a0, 2.6, 140, [0, 22, -46]], exposure: .82 }; // Mod 395: menos véu branco (colunas, guardiões e trono legíveis)
   },
   // MOD 204 — Esgoto do Ato I (layout em sewer3d.js): túnel abobadado com canal de água e gotas, rastros de sangue,
   // a sala dos Seguidores com o buraco, a cela mais abaixo, os dois caminhos e o "lugar estranho" com o portal de VHAZRAEL.

@@ -15,13 +15,13 @@ export function heavenScene() {
     { type: 'shot', id: 'ceu-caminhada', dur: 9, with: [{ id: 'heroi-caminha' }] },
     { type: 'shot', id: 'ceu-chegada', dur: 2.6, with: [{ id: 'heroi-ajoelha' }] },
     { type: 'shot', id: 'ceu-trono', dur: 2.2 },
-    { type: 'say', who: SPEAKERS.god, text: 'Levanta, meu filho. Sete mundos estão caindo. Em cada um reina um Pecado Capital.' },
-    { type: 'say', who: SPEAKERS.god, text: 'Não vais como conquistador. Vais como luz. Salva-os antes que não reste ninguém para salvar.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Levanta, filho. Sete mundos estão caindo, cada um nas mãos de um Pecado Capital.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Vai e salva quem ainda puder ser salvo.' },
     { type: 'shot', id: 'ceu-asas', dur: 1.6 },
-    { type: 'say', who: SPEAKERS.god, text: 'Lá embaixo, a glória só chamaria os teus inimigos. Deixa aqui as tuas asas e a tua aura.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Deixa aqui as tuas asas e a tua aura. Lá embaixo, só chamariam inimigos.' },
     { type: 'shot', id: 'ceu-retirada', dur: 4.2, with: [{ id: 'retirar-asas' }] },
-    { type: 'say', who: SPEAKERS.god, text: 'No quarto mundo, elas voltam para ti. Se ainda lembrares por que as recebeste.' },
-    { type: 'say', who: 'heroi', text: 'Eis-me aqui. Envia-me.' },
+    { type: 'say', who: SPEAKERS.god, text: 'No quarto mundo, elas voltam para ti.' },
+    { type: 'say', who: 'heroi', text: 'Eu vou.' },
     { type: 'shot', id: 'ceu-luz', dur: 2.4, with: [{ id: 'clarão' }] }
   ];
 }

@@ -4083,14 +4083,17 @@ function loadCineAssets(){
  });
  return cineAssets;
 }
+/* Mod 395: contorno de luz (fresnel) para os seres celestes: a forma aparece mesmo contra o céu claro, sem bloom. */
+function celestialRim(mt,rimHex,k,o={}){if(o.color!==undefined&&mt.color)mt.color.setHex(o.color);if(o.tint&&mt.color)mt.color.multiplyScalar(o.tint);if(mt.emissive){mt.emissive.setHex(o.emissive??0xfff6e6);mt.emissiveIntensity=o.ei??.04;}if(o.rough!==undefined)mt.roughness=o.rough;const rc=new THREE.Color(rimHex);mt.onBeforeCompile=sh=>{sh.uniforms.rimColor={value:rc};sh.uniforms.rimK={value:k};sh.uniforms.rimT=celestialRimTime;sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform vec3 rimColor; uniform float rimK, rimT;\nvoid main() {').replace('#include <dithering_fragment>','{ float rimF=pow(1.-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.),2.6); gl_FragColor.rgb+=rimColor*rimF*rimK*(.85+.15*sin(rimT*1.3)); }\n#include <dithering_fragment>');};mt.customProgramCacheKey=()=>'celestialRim';mt.needsUpdate=true;return mt;}
+const celestialRimTime={value:0};
 function buildHeaven(a){
  const sp=arenaSpec('ceu'),g=new THREE.Group();g.name='CeuProps';g.position.set(sp.x,sp.y,sp.z);scene.add(g);
  for(const m of [a.throne,a.figure]){m.scale.setScalar(1.6);m.position.set(0,0,-50);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.add(m);}
- a.figure.traverse(o=>{if(o.isMesh)o.castShadow=false;});
+ a.figure.traverse(o=>{if(o.isMesh){o.castShadow=false;/* Mod 395: a Figura de Luz era um recorte branco estourado (emissão 8): forma legível, marfim sombreado com contorno dourado que respira */o.material=celestialRim(o.material.clone(),0xffd58a,1.5,{color:0xfff3df,emissive:0xffe2b0,ei:.28,rough:.6});}});
  g.updateMatrixWorld(true);
  const throneBox=new THREE.Box3().setFromObject(a.throne),figBox=new THREE.Box3().setFromObject(a.figure);
  const head=new THREE.Vector3((figBox.min.x+figBox.max.x)/2,figBox.max.y-.5,(figBox.min.z+figBox.max.z)/2);
- const glow=glowSprite(0xfff0c8,.7,14);glow.position.copy(head).sub(g.position).add(new THREE.Vector3(0,-1.6,-1.2));g.add(glow);
+ const glow=glowSprite(0xfff0c8,.38,12);glow.position.copy(head).sub(g.position).add(new THREE.Vector3(0,-1.6,-1.2));g.add(glow);
  const halo=glowSprite(0xffffff,.85,4.2);halo.position.copy(head).sub(g.position);g.add(halo);
  const kneelZ=throneBox.max.z+3.2,startZ=kneelZ+17;
  /* MOD 317 — quatro guardiões reais (nenhum clone do Anjo-Guia): dois Anjos.glb flanqueando a aproximação e dois
@@ -4099,7 +4102,7 @@ function buildHeaven(a){
  const angels=[];
  const guardian=(src,height,x,y,z,yaw,phase,kind)=>{if(!src)return null;const m=kind==='arm'?cloneSkinned(src):src.clone(true);const holder=new THREE.Group(),body=new THREE.Group();body.add(m);holder.add(body);
   m.updateMatrixWorld(true);const b=measureModelBounds(m),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),k=height/Math.max(.001,sz.y);m.scale.setScalar(k);m.position.set(-c.x*k,-b.min.y*k,-c.z*k);
-  m.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false;for(const mt of [].concat(o.material))if(mt&&mt.emissive){mt.emissive.setHex(0xfff6e6);mt.emissiveIntensity=.03;if(mt.color)mt.color.multiplyScalar(.82);}}});
+  m.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false;o.material=[].concat(o.material).map(mt=>mt&&mt.emissive?celestialRim(mt.clone(),0xffe6b0,.9,{tint:.9}):mt);if(o.material.length===1)o.material=o.material[0];}}); /* Mod 395: guardiões com contorno de luz dourada (silhueta lida contra o céu claro) */
   const aura=glowSprite(0xffffff,.11,height*1.15);aura.position.set(0,height*.55,-.4);aura.renderOrder=-1;holder.add(aura);
   const bones=[];if(kind==='arm')m.traverse(o=>{if(o.isBone){let d=0;for(let q=o.parent;q&&q.isBone;q=q.parent)d++;if(d>=2)bones.push({b:o,q:o.quaternion.clone(),d,ph:bones.length*.7});}});
   holder.position.set(x,y,z);holder.rotation.y=yaw;holder.userData={phase,baseY:y,yaw,kind,body,aura,bones,height};g.add(holder);angels.push(holder);return holder;};
@@ -4243,7 +4246,7 @@ function cineCam(px,py,pz,lx,ly,lz,follow,dt){
 function updateHeavenCine(dt,now){
  const h=cineHeaven;if(!h)return;const P=player.position,y=h.origin.y,u=cineU,e=cineSmooth(u),t=now*.001;
  if(cineWalk&&cineShot==='ceu-caminhada')P.z=THREE.MathUtils.lerp(cineWalk.from,cineWalk.to,u);
- for(const a of h.angels){const U=a.userData,br=Math.sin(t*.85+U.phase);a.position.y=U.baseY+Math.sin(t*.55+U.phase)*(U.kind==='seraph'?.22:.06);
+ celestialRimTime.value=t; for(const a of h.angels){const U=a.userData,br=Math.sin(t*.85+U.phase);a.position.y=U.baseY+Math.sin(t*.55+U.phase)*(U.kind==='seraph'?.22:.06);
   U.body.scale.set(1+br*.012,1+br*.018,1+br*.012);U.aura.material.opacity=.13+(br*.5+.5)*.06;
   if(U.kind==='seraph'){const want=Math.atan2(P.x-(h.origin.x+a.position.x),P.z-(h.origin.z+a.position.z));let d=want-a.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));a.rotation.y+=d*Math.min(1,dt*.6)*.35;} // acompanha o herói com o olhar, sem girar o corpo inteiro
   for(const B of U.bones){const w=Math.sin(t*.9+B.ph)*.022*Math.min(1,B.d/4);B.b.quaternion.copy(B.q);B.b.rotateX(w);B.b.rotateZ(w*.5);}}
