@@ -288,7 +288,7 @@ export class Enemy1Squad {
     // espécies que interrompem conjuração: avançam com dash e emendam o golpe (sinal visível: o alvo está conjurando)
     if (T.interrupt && t.casting && gap > T.melee.reach && gap < 8 && !a.cds.lunge && this.canAttack(a, 'melee', t.id)) opts.push(['lunge', 1 + r()]);
     if (T.tactics && t) { const vx = t.vx || 0, vz = t.vz || 0, closing = d > 1e-3 ? -((t.x - a.x) * vx + (t.z - a.z) * vz) / d : 0; // >0 alvo vindo; <0 fugindo
-      for (const o of T.tactics({ gap, closing, blocking: !!t.blocking, see, reach: T.melee.reach, cds: a.cds, recovering })) opts.push([o[0], o[1] + r()]); }
+      for (const o of T.tactics({ gap, closing, blocking: !!t.blocking, see, reach: T.melee.reach, cds: a.cds, recovering, canAtk: this.canAttack(a, 'melee', t.id) })) opts.push([o[0], o[1] + r()]); }
     const [lo, hi] = a.T.pref || PREF[R];
     let move = gap > hi + .4 ? (R === 'flanker' && gap < 9 ? 'flank' : 'approach') : gap < lo - .5 && (R === 'controller' || R === 'ranged') ? 'retreat' : 'strafe';
     if (a.hp < a.maxHp * .25 && !a.T.boss && this.alive.length > 1 && gap < 3.5) move = 'retreat';

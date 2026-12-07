@@ -35,6 +35,11 @@ export const DIMENSIONS = {
     rage: 'Se não posso guardar, ninguém guardará.',
     center: { x: 1600, z: 0 }, radius: 30, accent: '#9ab4ff', theme: 'hall'
   },
+  reliquia: { // Mod 395: Loja Central em 3D — Relicário das Lâminas Caídas (provador TESTAR)
+    key: 'reliquia', order: 0, name: 'RELICÁRIO', title: 'Loja Central', epithet: 'Das Lâminas Caídas',
+    kicker: 'LOJA CENTRAL', portrait: 'AnjoGuia-ui.webp', rig: null, profile: null, hp: 0,
+    line: '', rage: '', center: { x: 2000, z: 0 }, radius: 22, accent: '#ffc463', theme: 'reliquary'
+  },
   ceu: {
     key: 'ceu', order: 0, name: 'REINO CELESTIAL', title: 'Prólogo', epithet: 'Diante do Trono',
     kicker: 'PRÓLOGO', portrait: 'AnjoGuia-ui.webp', rig: null, profile: null, hp: 0,

@@ -7,6 +7,7 @@ import { createGreedAbyss } from './greed-abyss3d.js?v=colosso341';
  * lua sorridente), Zar'khael (cogumelos gigantes com olhos sobre piso xadrez), Véraxion (corredor torto com claraboias).
  */
 import { buildGoldenMeadow } from './bishop1-golden-meadow3d.js';
+import { buildReliquary } from './reliquary-arena3d.js?v=mod395';
 const { buildVorgazhekAbyss } = await import('./vorgazhek-abyss-dimension3d.js' + new URL(import.meta.url).search);
 import { buildHallDimension } from './veraxion-hall-dimension3d.js';
 import { buildMushroomDimension } from './zarkhael-dimension3d.js?v=a4-zarkhael-fill-5';
@@ -92,6 +93,7 @@ function checkerTexture(THREE, repeat, { a = '#0a0a0c', b = '#c8c8d0', cracks = 
 /* ===================== ARENAS ===================== */
 const THEMES = {
   goldenMeadow: buildGoldenMeadow,
+  reliquary: buildReliquary, // Mod 395: interior 3D da Loja Central e arena do TESTAR
   // VHAZRAEL — a câmara macabra: pedra preta, ouro velho, correntes, gaiolas com enforcados e sangue seco.
   vault(THREE, g, spec, ctx) {
     const r = rng(101), R = spec.radius;

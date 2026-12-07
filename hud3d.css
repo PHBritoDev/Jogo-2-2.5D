@@ -496,3 +496,17 @@ body.no-hints #top{display:none!important}
  .vs-mark{font-size:clamp(24px,5.5vh,34px)}
  #vs-line{max-width:94vw}
 }
+/* Mod 395 — Loja Central em 3D (Relicário): o painel deixa o estrado à vista; TESTAR esconde o painel e mostra a barra da demonstração */
+body.shop-3d #shop-panel{background:linear-gradient(90deg,transparent 0,transparent 40%,#05060a99 62%);-webkit-backdrop-filter:none;backdrop-filter:none;justify-content:flex-end;pointer-events:none}
+body.shop-3d #shop-sheet{pointer-events:auto;width:min(560px,58vw);height:100%;max-height:100%;border-radius:14px 0 0 14px;background:linear-gradient(160deg,#17121fee,#08060ced)}
+body.shop-3d #stick,body.shop-3d #actions,body.shop-3d #enemy-hud,body.shop-3d #talk-button{visibility:hidden}
+.shop-actions button.relic-test{border-color:#ff6b8a;color:#ffd9e2;background:linear-gradient(180deg,#3a0f1c,#1a0610)}
+#relic-demo{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;border:1px solid #d9bd79;border-radius:999px;background:#0b0810d9;color:#f6e7c4;font:700 12px/1.2 var(--hud-font,Georgia,serif);letter-spacing:.06em}
+#relic-demo[hidden]{display:none}
+#relic-demo b{color:#ffc463}
+#relic-demo button{height:30px;padding:0 14px;border:1px solid #ff6b8a;border-radius:999px;background:#2a0a14;color:#ffe;font:800 11px/1 var(--hud-font,Georgia,serif)}
+@media (orientation:portrait),(max-width:700px){
+ body.shop-3d #shop-panel{background:linear-gradient(180deg,transparent 0,transparent 36%,#05060a99 48%);align-items:flex-end;justify-content:center;padding:0}
+ body.shop-3d #shop-sheet{width:100%;height:58vh;border-radius:14px 14px 0 0}
+}
+@media (orientation:landscape) and (max-height:430px){ body.shop-3d #shop-sheet{width:min(470px,56vw)} }

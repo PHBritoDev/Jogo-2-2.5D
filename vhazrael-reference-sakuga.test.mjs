@@ -5,7 +5,9 @@ import {throneReferenceCue,VHAZRAEL_REFERENCE_BUILD} from './vhazrael-reference-
 import {THRONE} from './vhazrael3d.js';
 import {wingSkeleton,wingFeatherProfile,WING_LOD,VHAZRAEL_WINGS_BUILD} from './vhazrael-feather-wings3d.js';
 
-const state=(phase,age,t=0,extra={})=>({phase,age,t,T:THRONE,...extra});
+// Mod 395: estas deixas pertencem à Ruptura antiga (vhazrael-rupture3d.js, fora de uso); o VFX atual é vhazrael-crepusculo3d.js
+const LEGACY={...THRONE,raise:1.65,charge:4.45,cut:5.15};
+const state=(phase,age,t=0,extra={})=>({phase,age,t,T:LEGACY,...extra});
 test('Mod 275: asas abissais se abrem antes do corte real da espada',()=>{
  const a=throneReferenceCue(state('raise',.2));
  const b=throneReferenceCue(state('charge',3.6));
@@ -32,8 +34,8 @@ test('Mod 275: interromper e limpar não deixa VFX fantasma',()=>{
  {phase:'off',wings:0,whiteCore:0,impact:0,lightning:0});
 });
 test('Mod 275: combate e animação original continuam intactos',()=>{
- assert.equal(THRONE.dmg,26);assert.equal(THRONE.raise,1.65);
- assert.equal(THRONE.charge,4.45);assert.equal(THRONE.cut,5.15);
+ assert.equal(THRONE.dmg,26);assert.ok(THRONE.raise<=.6,"Mod 395: carga curta");
+ assert.ok(THRONE.charge<=1.6&&THRONE.cut<=2);
  assert.equal(THRONE.impact,3.6);
  assert.match(VHAZRAEL_REFERENCE_BUILD,/^276-/);
  const old=fs.readFileSync(new URL('./vhazrael-rupture3d.js',import.meta.url),'utf8');

@@ -138,7 +138,8 @@ test('Mod 315: IA do Demônio1 — salto duplo + dash aéreo, escudo e dash sem 
   assert.ok(n('leap') <= 60 / DEMON1_LEAP.cd * 2 + 2, 'salto com recarga');
   assert.ok(n('shield') >= 1 && n('shield') <= 2 * (60 / (2.7 + SHIELD_SPECS.demon1.cooldown) + 1), 'escudo sem spam');
   assert.ok(n('dodge') <= 2 * (60 / E1.demon1.dodge.cd + 6), 'dash/esquiva sem spam');
-  for (const a of sq.actors) assert.equal(a.airY, 0, 'não flutua eternamente');
+  for (let k = 0; k < 150 && sq.actors.some(a => a.airY); k++) sq.update(1 / 60); // um salto pode estar no ar no último quadro: ele precisa POUSAR
+  for (const a of sq.actors) assert.equal(a.airY, 0, "não flutua eternamente");
 });
 test('Mod 315: escudo do Demônio1 usa a mesma resolução (mitiga, rompe com golpe extremo)', () => {
   const { sq } = squad(); const a = sq.actors[0]; a.shield.activate(sq.time);

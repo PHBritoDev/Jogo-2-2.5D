@@ -104,6 +104,7 @@ import {buildUndergrowth,buildTropical} from './eldoria-undergrowth.js';
 // Heavy ArvoreFloresta01.glb retired; its territory now uses the same optimized tropical LOD system.
 import {ROAD,ROAD_STORE,ROAD_SPEAKERS,RIDE,initialRoadStage,roadPresentation,cartRestS,terenMeetScene,tarpScene,rideDozeScene,ambushScene,hungerScene,choiceScene,dawnRideScene,dawnHourAt} from './prologue-road-flow.js';
 import {prepareSandraMaterials} from './sandra-materials.js';
+import {demoScript,dueSteps,snapshotDemo} from './shop-demo3d.js?v=mod395';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
@@ -1790,7 +1791,7 @@ function warmScenePrograms(journey){
    if(k<chunks.length)yieldNext(next);else{draw1(null);if(journey){window.__journeyWarmMs=performance.now();warmTops=new Set(root.children);}else window.__dimWarmMs=performance.now();res();}};
   if(p)p.then(next,next);else next();}); /* MOD 375: devolve a promessa — a prontidão espera este aquecimento */
 }
-function save3DProgress(){const progress={version:ACT1.version,act1Rev:ACT1.rev,sakuraRest,act1Sub:typeof act1Sub==='number'?act1Sub:0,questStep,coins,journeyEnemyIndex,mountainIndex,playerName,captorsTaunted,childrenFreed,awakeningSeen,actCardSeen,wardenTaunted,wardenDefeated,portalOpened,portalRewardClaimed,bishopsDefeated,vhazraelRewardClaimed,xp:playerXp,owned:[...ownedItems],sword:equippedSword,stats:progressStats,loadout:typeof skillLoadout!=='undefined'?skillLoadout:undefined,achievementsClaimed:[...achievementsClaimed],bestiary:[...bestiaryKnown],bestiaryRewarded:[...bestiaryRewarded],shopVisited,playSeconds:Math.floor(playSeconds),ledgersFound,vorgazhekRewardClaimed,lateFound:typeof lateFound!=='undefined'?lateFound:[],lateFoundStep:typeof lateFoundStep!=='undefined'?lateFoundStep:0,lateFightIndex:typeof lateFightIndex!=='undefined'?lateFightIndex:0,lateBossClaimed:typeof lateBossClaimed!=='undefined'?lateBossClaimed:{},gauntletIndex:typeof gauntletIndex!=='undefined'?gauntletIndex:0,finaleClaimed:typeof finaleClaimed!=='undefined'?!!finaleClaimed:false,coatOwned:typeof coatOwned!=='undefined'?!!coatOwned:false,coatOn:typeof coatOn!=='undefined'?!!coatOn:false,zarkhaelClaimed:typeof zarkhaelClaimed!=='undefined'?!!zarkhaelClaimed:false,scrollOwned:typeof scrollOwned!=='undefined'?!!scrollOwned:false,veraxionClaimed:typeof veraxionClaimed!=='undefined'?!!veraxionClaimed:false,updatedAt:Date.now(),sideRewardClaims:[...sideRewardClaims]};let persisted=false;try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress));persisted=true;}catch(_){}window.SevenSins3DProgress=progress;try{if(!testAllSkills&&window.parent!==window)window.parent.postMessage({type:'SEVEN_SINS_3D_PROGRESS',progress},window.location.origin);}catch(_){}return persisted;}
+function save3DProgress(){if(relicDemo)return;const progress={version:ACT1.version,act1Rev:ACT1.rev,sakuraRest,act1Sub:typeof act1Sub==='number'?act1Sub:0,questStep,coins,journeyEnemyIndex,mountainIndex,playerName,captorsTaunted,childrenFreed,awakeningSeen,actCardSeen,wardenTaunted,wardenDefeated,portalOpened,portalRewardClaimed,bishopsDefeated,vhazraelRewardClaimed,xp:playerXp,owned:[...ownedItems],sword:equippedSword,stats:progressStats,loadout:typeof skillLoadout!=='undefined'?skillLoadout:undefined,achievementsClaimed:[...achievementsClaimed],bestiary:[...bestiaryKnown],bestiaryRewarded:[...bestiaryRewarded],shopVisited,playSeconds:Math.floor(playSeconds),ledgersFound,vorgazhekRewardClaimed,lateFound:typeof lateFound!=='undefined'?lateFound:[],lateFoundStep:typeof lateFoundStep!=='undefined'?lateFoundStep:0,lateFightIndex:typeof lateFightIndex!=='undefined'?lateFightIndex:0,lateBossClaimed:typeof lateBossClaimed!=='undefined'?lateBossClaimed:{},gauntletIndex:typeof gauntletIndex!=='undefined'?gauntletIndex:0,finaleClaimed:typeof finaleClaimed!=='undefined'?!!finaleClaimed:false,coatOwned:typeof coatOwned!=='undefined'?!!coatOwned:false,coatOn:typeof coatOn!=='undefined'?!!coatOn:false,zarkhaelClaimed:typeof zarkhaelClaimed!=='undefined'?!!zarkhaelClaimed:false,scrollOwned:typeof scrollOwned!=='undefined'?!!scrollOwned:false,veraxionClaimed:typeof veraxionClaimed!=='undefined'?!!veraxionClaimed:false,updatedAt:Date.now(),sideRewardClaims:[...sideRewardClaims]};let persisted=false;try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress));persisted=true;}catch(_){}window.SevenSins3DProgress=progress;try{if(!testAllSkills&&window.parent!==window)window.parent.postMessage({type:'SEVEN_SINS_3D_PROGRESS',progress},window.location.origin);}catch(_){}return persisted;}
 /* MOD 186 — HUD das habilidades: botões só aparecem quando liberados (com revelação), recarga em anel
    no próprio botão, custo de mana visível e atalho de teclado mostrado apenas em PC. */
 let playerMana=MANA.max,manaHitAt=-1e9,skillSet=null;
@@ -3864,12 +3865,63 @@ function openShop(){
  if(!shopVisited){shopVisited=true;save3DProgress();showDialogue([
   {who:'Anjo-Guia',text:'Esta é a Loja Central. Aqui ninguém vende almas — só o que se conquista caminhando. O ouro abre a porta, mas cada Palavra exige que você tenha vivido o bastante para carregá-la.'},
   {who:'Anjo-Guia',text:'Na Câmara das Escrituras estão os poderes; no Arsenal, as lâminas. O Salão registra seus feitos e o Arquivo guarda o rosto de quem você enfrentou. A última câmara… ainda não é para nós.'}],()=>openShop());return;}
- shopOpen=true;shopConfirm=null;setDefending(false);const panel=document.getElementById('shop-panel');if(panel)panel.hidden=false;renderShop();
+ shopOpen=true;shopConfirm=null;setDefending(false);relicEnter();const panel=document.getElementById('shop-panel');if(panel)panel.hidden=false;renderShop();
 }
-function closeShop(){shopOpen=false;shopConfirm=null;const panel=document.getElementById('shop-panel');if(panel)panel.hidden=true;}
+function closeShop(){if(relicDemo)return;shopOpen=false;shopConfirm=null;const panel=document.getElementById('shop-panel');if(panel)panel.hidden=true;relicLeave();}
+/* Mod 395 — RELICÁRIO DAS LÂMINAS CAÍDAS: a Loja Central é um lugar 3D (dimensão 'reliquia'). O painel vira uma folha
+   lateral (paisagem) ou inferior (retrato) e o herói fica no estrado. TESTAR mostra o item REAL no herói contra a Sentinela,
+   com posse temporária: nada é salvo e tudo volta como estava (shop-demo3d.js). */
+var relic=null,relicDemo=null;
+function relicEnter(){
+ if(relic||voidMode||dimBattle||cineActive)return false;
+ relic={pos:player.position.clone(),yaw:playerYaw,camYaw:cameraYaw,camPitch:cameraPitch,training:swordTraining,dbg:debugCombat,
+  enemy:{vis:enemy.visible,alive:enemyAlive,hp:enemyHP,max:enemyMaxHP,pos:enemy.position.clone(),rot:enemy.rotation.y,model:enemyModelRoot.visible},lastHp:0};
+ enterDimensionArena('reliquia');const sp=arenaSpec('reliquia');
+ player.position.set(sp.x,sp.y,sp.z+3.2);playerYaw=Math.PI;player.rotation.y=playerYaw;cameraYaw=.62;cameraPitch=.08;moveVX=moveVZ=0;
+ swordTraining=true;debugCombat=true;enemyModelRoot.visible=false;enemy.visible=true;enemyAlive=true;enemyHP=enemyMaxHP=99999;relic.lastHp=enemyHP;
+ enemy.position.set(sp.x,sp.y,sp.z-2);enemy.rotation.y=0;document.body.classList.add('shop-3d');updatePlayerCamera(1);return true;
+}
+function relicLeave(){
+ if(!relic)return;const r=relic;relic=null;document.body.classList.remove('shop-3d','shop-demo');camera.clearViewOffset();
+ leaveVoid();player.position.copy(r.pos);playerYaw=r.yaw;player.rotation.y=r.yaw;cameraYaw=r.camYaw;cameraPitch=r.camPitch;moveVX=moveVZ=0;verticalVelocity=0;
+ swordTraining=r.training;debugCombat=r.dbg;enemyModelRoot.visible=r.enemy.model;enemy.visible=r.enemy.vis;enemyAlive=r.enemy.alive;enemyHP=r.enemy.hp;enemyMaxHP=r.enemy.max;enemy.position.copy(r.enemy.pos);enemy.rotation.y=r.enemy.rot;
+ updatePlayerCamera(1);
+}
+function relicTest(item){
+ const S=demoScript(item);if(!S||relicDemo)return;if(!relic&&!relicEnter()){status.textContent='O provador só abre na Loja Central.';return;}
+ const snap=snapshotDemo({owned:ownedItems,skillSet,equippedSword,coatOwned,coatOn,mana:playerMana,hp:playerHP,cooldowns:holyCooldowns});
+ relicDemo={S,t:0,snap};for(const id of S.grant.own)ownedItems.add(id);if(S.grant.skill){if(!skillSet)skillSet=new Set();skillSet.add(S.grant.skill);holyCooldowns[S.grant.skill]=0;}
+ if(S.grant.coat)coatOwned=true;playerMana=MANA.max;
+ const sp=arenaSpec('reliquia');player.position.set(sp.x,sp.y,sp.z+3.2);playerYaw=Math.PI;player.rotation.y=playerYaw;
+ const panel=document.getElementById('shop-panel');if(panel)panel.hidden=true;document.body.classList.add('shop-demo');
+ const bar=document.getElementById('relic-demo');if(bar){bar.querySelector('b').textContent=S.label;bar.hidden=false;}
+}
+function relicDemoEnd(){
+ const D=relicDemo;if(!D)return;const s=D.snap;
+ if(equippedSword!==s.equippedSword)equipSword(s.equippedSword); // ainda com a posse temporária: troca sem perder a espada original
+ ownedItems.clear();for(const id of s.owned)ownedItems.add(id);skillSet=s.skillSet;coatOwned=s.coatOwned;if(coatOn!==s.coatOn||coatMesh){coatOn=s.coatOn&&coatOwned;if(coatMesh)coatMesh.visible=coatOn;applyLevelStats(false);}
+ for(const k in holyCooldowns)if(!(k in s.cooldowns))delete holyCooldowns[k];Object.assign(holyCooldowns,s.cooldowns);playerMana=s.mana;playerHP=Math.max(playerHP,s.hp);
+ relicDemo=null;document.body.classList.remove('shop-demo');const bar=document.getElementById('relic-demo');if(bar)bar.hidden=true;
+ const panel=document.getElementById('shop-panel');if(panel&&shopOpen)panel.hidden=false;renderShop();updatePlayerHud();
+}
+function updateRelic(dt){
+ if(!relic)return;const sp=arenaSpec('reliquia'),R=dimArenas.reliquia?.refs?.reliquary;
+ if(enemyHP<relic.lastHp)R?.hit();if(enemyHP<enemyMaxHP*.5)enemyHP=enemyMaxHP;relic.lastHp=enemyHP;
+ if(!phoenix.active&&Math.hypot(enemy.position.x-sp.x,enemy.position.z-(sp.z-2))>.05){enemy.position.set(sp.x,sp.y,sp.z-2);}
+ // o herói fica fora da folha da loja: à esquerda (paisagem) ou no alto (retrato); a demonstração usa a tela inteira
+ const w=innerWidth,h=innerHeight,ox=relicDemo?0:(w>=h?w*.2:0),oy=relicDemo?0:(w<h?h*.24:0);if(ox!==relic.ox||oy!==relic.oy||w!==relic.w||h!==relic.h){relic.ox=ox;relic.oy=oy;relic.w=w;relic.h=h;if(ox||oy)camera.setViewOffset(w,h,ox,oy,w,h);else camera.clearViewOffset();}
+ const D=relicDemo;if(!D)return;const t0=D.t;D.t+=dt;cameraYaw+=dt*.12;
+ for(const st of dueSteps(D.S,t0,D.t)){
+  if(st.act==='equip')equipSword(st.arg);else if(st.act==='attack')action('attack');else if(st.act==='rite')castSwordRite();
+  else if(st.act==='cast'){playerMana=MANA.max;holyCooldowns[st.arg]=0;castHolyMagic(st.arg);}else if(st.act==='coat')setCoat(true);
+ }
+ if(D.t>=D.S.dur&&!whiteLease.locked)relicDemoEnd();
+}
 const SHOP_ART={magic:'magic',magic2:'magic2',magic3:'magic3',ultimate:'ultimate',magic_plus:'magic_plus',magic2_plus:'magic2_plus',magic3_plus:'magic3_plus',aurora:'sword_aurora',vigilia:'sword_vigilia',celeste:'sword_aurora',quantum:'sword_quantum',skill_x_rupture:'skill_x_rupture',skill_twin_portals:'skill_twin_portals',skill_judgment_dragon:'skill_judgment_dragon'};
 const SHOP_TAGS={magic:'HABILIDADE 1',magic2:'HABILIDADE 2',magic3:'HABILIDADE 3',ultimate:'ULTIMATE',magic_plus:'APRIMORAMENTO 1',magic2_plus:'APRIMORAMENTO 2',magic3_plus:'APRIMORAMENTO 3',aurora:'ESPADA',vigilia:'ESPADA',celeste:'RELÍQUIA',quantum:'ESPADA RARA',skill_x_rupture:'NOVA PALAVRA',skill_twin_portals:'NOVA PALAVRA',skill_judgment_dragon:'NOVA PALAVRA'};
 const SHOP_NAV={escrituras:['Habilidades','cat_escrituras'],arsenal:['Equipamentos','cat_arsenal'],conquistas:['Conquistas','cat_conquistas'],arquivo:['Arquivo','cat_arquivo'],fragmentos:['Especiais','cat_fragmentos']};
+document.getElementById('relic-skip')?.addEventListener('click',()=>{if(relicDemo)relicDemoEnd();});
+function relicTestButton(item){const b=document.createElement('button');b.type='button';b.className='relic-test';b.textContent='▶ TESTAR';b.title='Ver o herói usando de verdade, sem comprar';bindInstantTap(b,()=>relicTest(item));return b;}
 function shopArt(name,locked){return '<div class="shop-art'+(locked?' is-locked':'')+'">'+iconSvg(name,{size:96})+(locked?'<span class="shop-lock">'+iconSvg('lock',{size:34}).replace('class="art-svg"','class="art-svg lock"')+'</span>':'')+'</div>';}
 function renderShop(){
  const tabs=document.getElementById('shop-tabs'),body=document.getElementById('shop-body'),gold=document.getElementById('shop-coins'),lvl=document.getElementById('shop-level');if(!tabs||!body)return;
@@ -3883,14 +3935,16 @@ function renderShop(){
    card.innerHTML=shopArt(art,st==='locked')+'<div class="shop-info"><h3>'+name+'</h3><span class="shop-tag">✦ '+tag+'</span><p class="shop-desc">'+desc+'</p><div class="shop-foot">'+(lvTxt?'<span class="shop-lv">'+lvTxt+'</span>':'')+'<span class="shop-price">'+priceTxt+'</span></div>'+(reason?'<p class="shop-req">'+reason+'</p>':'')+'<div class="shop-actions"></div></div>';
    const box=card.querySelector('.shop-actions');for(const el of actions)box.appendChild(el);body.appendChild(card);};
   if(sec.id==='arsenal'){const eq=document.createElement('button');eq.type='button';eq.textContent=equippedSword==='prota'?'EQUIPADA':'EQUIPAR';eq.disabled=equippedSword==='prota';bindInstantTap(eq,()=>{equipSword('prota');renderShop();});
-   addCard('sword_prota','ESPADA INICIAL',SWORDS.prota.name,'Luz celestial e cortes precisos. Rito exclusivo: Passagem do Julgamento.','INICIAL','','owned','',[eq]);}
+   addCard('sword_prota','ESPADA INICIAL',SWORDS.prota.name,'Luz celestial e cortes precisos. Rito exclusivo: Passagem do Julgamento.','INICIAL','','owned','',[eq,relicTestButton({id:'prota',kind:'sword',name:SWORDS.prota.name})]);}
   if(sec.id==='arsenal'&&coatOwned){const cb=document.createElement('button');cb.type='button';cb.textContent=coatOn?'DESEQUIPAR':'EQUIPAR';bindInstantTap(cb,()=>{setCoat(!coatOn);coatJustUnlocked=false;renderShop();status.textContent=coatOn?'Casaco equipado: o frio não te afeta.':'Casaco guardado.';});
    if(scrollOwned)addCard('sword_prota','ENCANTAMENTO','Pergaminho de Encantamento','Presente da pessoa misteriosa, na estrada da torre. A espada equipada causa +20% de dano.','ATIVO','','owned','',[]);
-   addCard('cat_arsenal','ROUPA','Casaco de Pele','Couro forrado de pele, comprado na estrada da cidade de neve. +15 de vida, +10% de recuperação de mana e proteção contra o frio.',coatOn?'EQUIPADO':'ADQUIRIDO','','owned','',[cb]);if(coatJustUnlocked){const last=body.lastElementChild;if(last)last.classList.add('is-new');}}
+
+   addCard('cat_arsenal','ROUPA','Casaco de Pele','Couro forrado de pele, comprado na estrada da cidade de neve. +15 de vida, +10% de recuperação de mana e proteção contra o frio.',coatOn?'EQUIPADO':'ADQUIRIDO','','owned','',[cb,relicTestButton({id:'coat',kind:'coat',name:'Casaco de Pele'})]);if(coatJustUnlocked){const last=body.lastElementChild;if(last)last.classList.add('is-new');}}
   for(const item of SHOP_ITEMS.filter(i=>i.sector===sec.id&&!i.disabled)){
    const st=shopStatus(item,shopCtx()),acts=[];
    if(st.state==='buyable'){const buy=document.createElement('button');buy.type='button';buy.className='buy';buy.textContent=shopConfirm===item.id?'CONFIRMAR · '+item.cost+' ◉':'COMPRAR';bindInstantTap(buy,()=>{if(shopConfirm!==item.id){shopConfirm=item.id;renderShop();return;}purchase(item);});acts.push(buy);}
    if(item.kind==='sword'&&st.state==='owned'){const eq=document.createElement('button');eq.type='button';eq.textContent=equippedSword===item.id?'EQUIPADA':'EQUIPAR';eq.disabled=equippedSword===item.id;bindInstantTap(eq,()=>{equipSword(item.id);renderShop();});acts.push(eq);}
+   acts.push(relicTestButton(item));
    addCard(SHOP_ART[item.id]||'magic',SHOP_TAGS[item.id]||'ITEM',item.name,item.desc,st.state==='owned'?'ADQUIRIDO':item.cost+' ◉','Nv. '+item.level,st.state,st.state==='owned'?'':st.reason,acts);
   }
  }else if(sec.id==='conquistas'){
@@ -8141,7 +8195,7 @@ function finalePlayerDown(){
  checkpointX=FINAL_PORTAL.x;checkpointZ=FINAL_PORTAL.z+7;save3DProgress();updateQuestHud();status.textContent='Você caiu. O arco final recomeça do primeiro guardião — o resto da jornada continua seu.';
 }
 function updateFinale(dt,now){
- syncFinalPortal();updateVoid(dt,now);
+ syncFinalPortal();updateVoid(dt,now);updateRelic(dt);
  if(questStep>=ACT5N.step&&questStep<FINALE.done)return; // MOD 209 — Atos V e VI
  if(questStep===FINALE.talk){questMarker.visible=true;questMarker.position.set(guide.position.x,terrainHeightAt(guide.position.x,guide.position.z)+.06,guide.position.z);}
  else if(questStep===FINALE.gauntlet&&!finaleFighting){questMarker.visible=true;questMarker.position.set(FINAL_PORTAL.x,terrainHeightAt(FINAL_PORTAL.x,FINAL_PORTAL.z)+.06,FINAL_PORTAL.z);}

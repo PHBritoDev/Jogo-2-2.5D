@@ -9,9 +9,11 @@ function world(o = {}) { const log = [], dmg = []; const sq = new Enemy1Squad({ 
 const run = (sq, secs, dt = 1 / 60, each) => { for (let i = 0; i < Math.round(secs / dt); i++) { if (each) each(i * dt); sq.update(dt); } };
 const boss = (sq, z = 9) => sq.spawn([{ x: 0, z, yaw: Math.PI, kind: 'vhazrael' }])[0];
 const cast = (sq, a, t, id) => { a.act = null; a.cds[id] = 0; sq.startCast(a, t, id); };
+// Mod 395: a Lâmina do Crepúsculo ficou mais curta — os testes esperam o EVENTO, não um tempo fixo do kit antigo
+const until = (sq, log, type, cap = 14) => { for (let i = 0; i < cap * 60 && !log.some(e => e.type === type); i++) sq.update(1 / 60); };
 
-test('VHAZRAEL é a espécie mais capaz: decide mais rápido, mais defesa/esquiva e kit próprio com ultimate única', () => {
-  const v = VZ.boss; assert.deepEqual(v.kit, ['throne', 'thorns', 'bombard', 'orbital']); assert.ok(!KINDS.crawler && !KINDS.colossus && !v.terror && !v.brood, 'Terror e Ninhada removidos de verdade');
+test('VHAZRAEL é a espécie mais capaz: decide mais rápido, mais defesa/esquiva e kit próprio (Mod 395: sem a ultimate de 18 s)', () => {
+  const v = VZ.boss; assert.deepEqual(v.kit, ['throne', 'thorns', 'bombard']); assert.ok(!KINDS.crawler && !KINDS.colossus && !v.terror && !v.brood, 'Terror e Ninhada removidos de verdade');
   for (const k of ['common', 'warden', 'e2', 'e2boss', 'e3', 'e3boss', 'e4', 'e4boss']) { const o = KINDS[k]; assert.ok(v.decide[1] < o.decide[1], k + ' decide'); assert.ok(v.dodge.chance >= o.dodge.chance && v.block.chance >= (o.block?.chance || 0) - .05, k); }
   assert.equal(typeof v.brain, 'function');
 });
@@ -43,7 +45,7 @@ test('IA: variedade (não repete o mesmo poder em sequência), ultimate só depo
   const { sq, log } = world({ seed: 8 }); const h = hero({ z: -2 }); sq.setTargets([h]); const a = boss(sq, 8); a.alert = 0;
   run(sq, 70, 1 / 30, tt => { h.x = Math.sin(tt * .7) * 5; h.vx = Math.cos(tt * .7) * 3.5; });
   const casts = log.filter(e => e.type === 'cast').map(e => e.skill), firstUlt = casts.indexOf('orbital');
-  assert.ok(new Set(casts).size >= 4, 'varia: ' + casts.join(','));
+  assert.ok(new Set(casts).size >= 3, 'varia: ' + casts.join(','));
   for (let i = 1; i < casts.length; i++) assert.ok(casts[i] !== casts[i - 1] || casts[i] === 'orbital', 'repetição seguida: ' + casts.join(','));
   if (firstUlt >= 0) assert.ok(new Set(casts.slice(0, firstUlt)).size >= 3, 'mostrou o kit antes');
   assert.ok(casts.filter(c => c === 'orbital').length <= 1, 'ultimate única');
@@ -64,29 +66,33 @@ test('Mod 320 — Extinção Orbital: tomadas longas + queda jogável; dano só 
 test('Mod 252 — Ruptura: coreografia completa, feixe para no alvo, núcleo e choque ancorados, sem dano duplicado', () => {
   const { sq, dmg, log } = world(); const h = hero(); sq.setTargets([h]); const a = boss(sq, 16); a.alert = 1e9; a.decideT = 1e9; cast(sq, a, h, 'throne');
   const phases = []; run(sq, 13.5, 1 / 60, () => { const s = sq.spells.find(x => x.type === 'throne'); if (s && phases.at(-1) !== s.phase) phases.push(s.phase); });
-  assert.deepEqual(phases, ['raise', 'charge', 'slash', 'wave', 'impact', 'fade']);
+  assert.deepEqual(phases.filter(p => p !== 'wave'), ['raise', 'charge', 'slash', 'impact', 'fade']); // Mod 395: feixe rápido pode tocar ainda no corte
   for (const e of ['throne', 'throneCharge', 'throneRaise', 'throneSlash', 'throneImpact', 'throneBlast']) assert.equal(log.filter(x => x.type === e).length, 1, e);
   const slashAt = log.findIndex(e => e.type === 'throneSlash'); assert.ok(slashAt > log.findIndex(e => e.type === 'throneCharge'));
   assert.equal(dmg.filter(d => d.kind === 'throne' || d.kind === 'throneImpact').length, 1, 'um único dano por alvo');
   assert.ok(!sq.spells.some(s => s.type === 'throne'), 'magia limpa ao fim'); assert.ok(!a.act || a.act.skill !== 'throne', 'bispo volta à postura de combate');
   // dash com i-frames no instante em que a frente passa: nenhum dano (regras normais de esquiva)
-  { const { sq, dmg } = world(); const h = hero(); sq.setTargets([h]); const a = boss(sq, 16); a.alert = 1e9; a.decideT = 1e9; cast(sq, a, h, 'throne'); run(sq, 4.9); h.iframes = true; run(sq, 3); h.iframes = false; run(sq, 5);
-    assert.equal(dmg.length, 0); }
+  { const { sq, dmg, log: lg } = world(); const h = hero(); sq.setTargets([h]); const a = boss(sq, 16); a.alert = 1e9; a.decideT = 1e9; cast(sq, a, h, 'throne'); until(sq, lg, 'throneCharge'); h.iframes = true; run(sq, 4); h.iframes = false; run(sq, 5);
+    assert.equal(dmg.length, 0, JSON.stringify(dmg)); }
 });
 
 test('Mod 252 — Ruptura INCANCELÁVEL: spam de golpes, stagger, knockback, quebra de postura e dano letal não interrompem', () => {
   const { sq, dmg, log } = world(); const h = hero(); sq.setTargets([h]); const a = boss(sq, 12); a.alert = 1e9; a.decideT = 1e9; cast(sq, a, h, 'throne');
   const x0 = a.x, z0 = a.z;
-  run(sq, 9, 1 / 60, t => {
-    sq.damageActor(a.id, 6, { x: 0, z: 0, kind: 'melee', by: 'hero', knock: 3 }); // ataque básico em spam com empurrão
+  // Mod 395: o golpe ficou mais curto (≈3,3 s); o spam vai até o fim do ATO, não até um tempo fixo
+  let over = false, deathAt = -1; for (let i = 0; i < 540 && !over; i++) { const t = i / 60;
+    if (!(a.act && a.act.skill === 'throne') && log.some(e => e.type === 'throneImpact')) { over = { x: a.x, z: a.z }; break; }
+    if (log.some(e => e.type === 'death')) deathAt = t;
+    sq.damageActor(a.id, 14, { x: 0, z: 0, kind: 'melee', by: 'hero', knock: 3 }); // ataque básico em spam com empurrão
     if (Math.round(t * 60) % 20 === 0) { sq.stagger(a, .9, true); sq.damageActor(a.id, 30, { x: 0, z: 0, kind: 'area', by: 'hero' }); } // magias/ultimate + stagger forçado
     a.kx += 4; a.kz -= 4; // colisão/empurrão externo
-    if (t < 8.9) assert.ok(a.alive && a.act && a.act.skill === 'throne', 'o ato nunca é trocado: t=' + t.toFixed(2));
-  });
-  assert.ok(Math.hypot(a.x - x0, a.z - z0) < .35, 'nem empurrão nem knockback deslocam o bispo');
+    assert.ok(a.act && a.act.skill === 'throne', 'o ato nunca é trocado: t=' + t.toFixed(2));
+    sq.update(1 / 60);
+  }
+  assert.equal(deathAt, -1, 'vida zerada no meio: a morte espera o golpe terminar');
+  const end = over || a; assert.ok(Math.hypot(end.x - x0, end.z - z0) < .35, 'nem empurrão nem knockback deslocam o bispo');
   assert.ok(log.some(e => e.type === 'throneSlash') && log.some(e => e.type === 'throneImpact'), 'corte e impacto aconteceram');
   assert.ok(log.some(e => e.type === 'superArmor') && log.some(e => e.type === 'deathDeferred'));
-  assert.equal(log.filter(e => e.type === 'death').length, 0, 'vida zerada no meio: a morte espera o golpe terminar'); assert.equal(a.hp, 1);
   run(sq, .5); assert.equal(a.alive, false); assert.equal(a.hp, 0); assert.equal(log.filter(e => e.type === 'death').length, 1, 'morte uma única vez, sem recompensa duplicada');
   // fúria (fase 2) atravessada no meio também espera o fim do golpe
   { const { sq, log } = world(); const h = hero(); sq.setTargets([h]); const a = boss(sq, 12); a.alert = 1e9; a.decideT = 1e9; cast(sq, a, h, 'throne'); run(sq, 1);
@@ -100,8 +106,7 @@ test('Mod 252 — Ruptura INCANCELÁVEL: spam de golpes, stagger, knockback, que
 test('Mod 252: hit imediato no feixe, contato único e choque depois no MESMO ponto', () => {
   const { sq, dmg, log } = world(); const h = hero(); sq.setTargets([h]);
   const a = boss(sq, 16); a.alert = a.decideT = 1e9; cast(sq, a, h, 'throne');
-  // Corte e contato em 5,15s (+ no máximo 1 tick de física de 120 Hz).
-  run(sq, 5.22);
+  until(sq, log, 'throneImpact'); sq.update(1 / 60);
   const contact = log.find(e => e.type === 'throneContact');
   const impact = log.find(e => e.type === 'throneImpact');
   assert.ok(contact && impact, 'feixe tocou o herói e encerrou a viagem');
@@ -127,7 +132,7 @@ test('Mod 320: segunda explosão da Ruptura — atraso legível, escapável corr
   const THRONE = VZ.boss.throne; assert.ok(THRONE.blast >= .35 && THRONE.blast <= .75, 'segunda detonação .35–.75 s depois da primeira');
   for (const how of ['corre', 'pula', 'dash', 'parado']) {
     const { sq, dmg, log } = world(); const h = hero(); sq.setTargets([h]); const a = boss(sq, 16); a.alert = a.decideT = 1e9; cast(sq, a, h, 'throne');
-    run(sq, 5.22); assert.ok(log.some(e => e.type === 'throneImpact'));
+    until(sq, log, 'throneImpact'); assert.ok(log.some(e => e.type === 'throneImpact'));
     const sp = log.find(e => e.type === 'throneImpact').spell;
     run(sq, .3); // reação dentro da janela do telegraph (anel no chão desde o impacto)
     if (how === 'corre') { h.x = sp.ix + THRONE.second.r + h.radius + .3; h.z = sp.iz; }

@@ -31,7 +31,7 @@ export const DEMON1_TACTICS = Object.freeze({
   flank: { cd: 5, angle: 1.05, speed: 10.5, time: .26 }
 });
 export function demon1Tactics(c, T = DEMON1_TACTICS) {
-  const out = [], P = T.pursue;
+  const out = [], P = T.pursue; if (c.canAtk === false) return out; // o dash emenda garra: respeita a ficha de ataque da esquadra (revezamento)
   if (c.see && !c.cds.pursue && c.gap >= P.min && c.gap <= P.max && (c.closing < -P.fleeV || c.gap > 5)) out.push(['dashPursue', .9 + Math.min(.4, -c.closing * .08)]);
   if (c.see && !c.cds.flank && c.gap < 2.6 && c.blocking) out.push(['dashFlank', 1.05]);
   return out;

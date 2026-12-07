@@ -45,7 +45,7 @@ test('escadas: ajuste dos pés usa altura do root na plataforma e não o terreno
 test('chegada rápida: a câmera final é aplicada antes de cortar instâncias',()=>{
  const src=txt('mundo-3d-prototype.js');
  assert.match(src,/const p=player\.position,south=!voidMode&&p\.z>46/);
- assert.ok(src.indexOf('updatePlayerCamera(dt);')<src.indexOf('updateInstanceCulling();if(vzCinematic()'),'culling após câmera');
+ assert.ok(src.indexOf('updatePlayerCamera(dt);')<src.indexOf('updateInstanceCulling();if(!voidMode)syncFogTone'),'culling após câmera');
  assert.match(src,/sz=Math\.hypot\(src\[o\+8\]/);
  assert.match(txt('eldoria-live-village3d.js'),/spec\.kind === 'market'\) child\.frustumCulled = false/);
 });

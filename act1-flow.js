@@ -338,7 +338,8 @@ export function cageScene() {
   return [
     shot('abrir-gaiola', 2.4, { cam: 'look', on: 'cage', off: [3.2, 1.8, 3.4], at: [0, .7, 0] }, { with: [act('abrir-gaiola')] }),
     say(S.hero, 'Pronto. Vocês estão bem?'),
-    say(S.child, 'Corre… tem alguma coisa dentro de mim…', { actor: 'cage' }),
+    say(S.child, 'Socorro… tem alguma coisa dentro de mim…', { actor: 'cage' }),
+    say(S.hero, 'O que está acontecendo?'),
     shot('transformacao', 6.5, { cam: 'look', on: 'cage', off: [4.2, 2.2, 4.6], at: [0, .9, 0] }, { with: [act('transformar-criancas')] }),
     say(S.hero, 'Não… eles usaram as crianças como receptáculo.'),
     say(S.hero, 'Me perdoem. Eu vou acabar com isso rápido.')

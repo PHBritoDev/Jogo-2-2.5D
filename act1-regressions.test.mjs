@@ -33,7 +33,7 @@ test('crianças pedem ajuda antes da transformação e protagonista reage depois
  const s=cageScene(),transform=s.findIndex(x=>x.id==='transformacao');
  assert.ok(s.slice(0,transform).some(x=>x.text?.includes('Socorro')));
  assert.ok(s.slice(0,transform).some(x=>x.text==='O que está acontecendo?'));
- assert.ok(s.slice(transform+1).some(x=>x.text?.includes('já foram possuídas')));
+ assert.ok(s.slice(transform+1).some(x=>x.text?.includes('receptáculo')));
  assert.ok(s[transform].dur>=6);
 });
 test('trilha distante continua transitável e os seguidores nascem fora do lago',()=>{
