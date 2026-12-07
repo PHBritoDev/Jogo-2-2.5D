@@ -2,7 +2,7 @@
 <style>body{margin:0;background:#050102;color:#eef;font:12px monospace}canvas{display:block}#i{position:absolute;top:6px;left:8px;pointer-events:none;white-space:pre}#w{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--cx,50%) var(--cy,50%),#fff 0,#fffbea 38%,#fff4d6 70%,#ffe9b8 100%)}</style><div id="i"></div><div id="w"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-/* MOD 262 — prévia/QA da ultimate (mesma lógica, câmera, tremor e VFX do jogo) com Bispo2-lod.glb e a espada cósmica na mão.
+/* MOD 262 — prévia/QA da ultimate (mesma lógica, câmera, tremor e VFX do jogo) com NewBispo2_Otimizado.glb e a espada cósmica na mão.
    ?t=segundos congela; ?cam=game|plan (plan = plano cinematográfico); ?dodge=1 herói sai do círculo; ?low=1; ?view=sword */
 import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {buildCosmicSword} from './vorgazhek-cosmic-sword3d.js';import {createCosmicUlt,createCosmicUltVFX,shakeAt} from './vorgazhek-ultimate3d.js';
 const q=new URLSearchParams(location.search),freeze=q.has('t')?+q.get('t'):null,low=q.has('low'),dodge=q.has('dodge'),camMode=q.get('cam')||'plan';
@@ -12,7 +12,7 @@ scene.add(new T.HemisphereLight(0xff8890,0x40080c,.95));const sun=new T.Directio
 const fl=new T.Mesh(new T.CircleGeometry(33,72),new T.MeshStandardMaterial({color:0x120406,emissive:0x300408,roughness:.3,metalness:.45}));fl.rotation.x=-Math.PI/2;scene.add(fl);
 for(let i=0;i<14;i++){const a=i*.9,d=40+i*5,m=new T.Mesh(new T.BoxGeometry(3,10+i,3),new T.MeshStandardMaterial({color:0x150a0c,emissive:0x3a0408}));m.position.set(Math.cos(a)*d,8+i*2,Math.sin(a)*d);scene.add(m);}
 const hero=new T.Mesh(new T.CapsuleGeometry(.32,1.1,6,12),new T.MeshStandardMaterial({color:0xe8e2d0}));scene.add(hero);
-const bg=await new GLTFLoader().loadAsync('./Bispo2-lod.glb');const boss=new T.Group();scene.add(boss);const m=bg.scene;const box=new T.Box3().setFromObject(m);const sc=(1.7*1.45)/(box.max.y-box.min.y);m.scale.setScalar(sc);m.position.y=-box.min.y*sc;boss.add(m);boss.position.set(0,0,-7);
+const bg=await new GLTFLoader().loadAsync('./NewBispo2_Otimizado.glb');const boss=new T.Group();scene.add(boss);const m=bg.scene;const box=new T.Box3().setFromObject(m);const sc=(1.7*1.45)/(box.max.y-box.min.y);m.scale.setScalar(sc);m.position.y=-box.min.y*sc;boss.add(m);boss.position.set(0,0,-7);
 const mixer=new T.AnimationMixer(m);mixer.clipAction(bg.animations.find(c=>c.name==='Swim Idle')).play();
 const hand=m.getObjectByName('mixamorigRightHand');m.updateMatrixWorld(true);const rel=new T.Vector3().setFromMatrixScale(new T.Matrix4().copy(m.matrixWorld).invert().multiply(hand.matrixWorld)).x*m.scale.x;
 const hs=buildCosmicSword(T);hs.rotation.set(-Math.PI/2,0,0);hs.position.set(0,.07/rel,0);hs.scale.setScalar(1.15/rel);hand.add(hs);

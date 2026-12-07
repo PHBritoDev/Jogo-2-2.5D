@@ -12,7 +12,7 @@ const rim=new T.DirectionalLight(0xaab9ff,2.5);rim.position.set(-5,5,-6);scene.a
 const ground=new T.Mesh(new T.CircleGeometry(5,64),new T.MeshStandardMaterial({color:0x343740,roughness:.92}));ground.rotation.x=-Math.PI/2;ground.position.y=-.015;scene.add(ground);
 const loader=new GLTFLoader();
 try{
- const gltf=await loader.loadAsync('../../Bispo2-lod.glb');
+ const gltf=await loader.loadAsync('../../NewBispo2_Otimizado.glb');
  const model=gltf.scene;model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;o.material.side=T.DoubleSide;}});
  const idle=gltf.animations.find(c=>c.name==='Swim Idle');if(idle){const mixer=new T.AnimationMixer(model);mixer.clipAction(idle).play();mixer.update(.1);}
  model.updateMatrixWorld(true);
@@ -29,7 +29,7 @@ try{
  camera.position.set(target.x+radius*Math.sin(angle),target.y+finalSize.y*.15,target.z+radius*Math.cos(angle));
  camera.lookAt(target);camera.near=.01;camera.far=radius*5;camera.updateProjectionMatrix();
  renderer.render(scene,camera);
- window.__BISPO2_CAPTURE__={ready:true,source:'Bispo2-lod.glb',angle:+q.get('angle')||0,rawSize:rawSize.toArray(),rawCenter:rawCenter.toArray(),finalSize:finalSize.toArray(),finalCenter:finalCenter.toArray(),radius,animations:gltf.animations.map(x=>x.name)};
+ window.__BISPO2_CAPTURE__={ready:true,source:'NewBispo2_Otimizado.glb',angle:+q.get('angle')||0,rawSize:rawSize.toArray(),rawCenter:rawCenter.toArray(),finalSize:finalSize.toArray(),finalCenter:finalCenter.toArray(),radius,animations:gltf.animations.map(x=>x.name)};
 
 }catch(err){window.__BISPO2_CAPTURE__={ready:false,error:String(err)};console.error(err)}
 </script></html>
