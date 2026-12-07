@@ -24,14 +24,14 @@ float fb(vec3 p){return n3(p)*.55+n3(p*2.07+3.1)*.3+n3(p*4.3+7.7)*.15;}`;
 const FIRE_V = `${NOISE} uniform float time, heat, seed, puff; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying float vD;
 void main(){ vec3 p=position; float d=fb(normalize(p)*2.6+vec3(0.,-time*1.6,seed)); vD=d; p+=normal*(d-.45)*puff;
  vec4 w=modelMatrix*vec4(p,1.); vN=normalize(mat3(modelMatrix)*normal); vV=cameraPosition-w.xyz; vP=position; gl_Position=projectionMatrix*viewMatrix*w; }`;
-const FIRE_F = `${NOISE} uniform float time, heat, seed, alpha, crack; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying float vD;
-void main(){ if(length(vV)<3.2) discard; vec3 n=normalize(vN), v=normalize(vV); float f=clamp(dot(n,v),0.,1.);
+const FIRE_F = `${NOISE} uniform float time, heat, seed, alpha, crack, erode; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying float vD;
+void main(){ float near=smoothstep(3.,9.,length(vV)); if(near<.01) discard; vec3 n=normalize(vN), v=normalize(vV); float f=clamp(dot(n,v),0.,1.);
  float g=fb(vP*3.1+vec3(seed,-time*2.2,0.)), cr=smoothstep(.62,.7,fb(vP*5.3+vec3(0.,-time*.6,seed*2.)));
  float t=clamp(heat*(.3+.62*f*f)+(g-.5)*.32,0.,1.); /* branco só no miolo voltado à câmera: casca laranja/carmim domina, sem estourar a tela */
  vec3 obs=vec3(.035,.012,.03), crim=vec3(.62,.02,.07), ora=vec3(1.,.38,.07), yel=vec3(1.,.86,.45), wht=vec3(1.,.97,.9);
  vec3 c=t<.25?mix(obs,crim,t/.25):t<.5?mix(crim,ora,(t-.25)/.25):t<.78?mix(ora,yel,(t-.5)/.28):mix(yel,wht,(t-.78)/.22);
  c+=vec3(1.,.12,.08)*cr*crack*(1.-heat*.6)*1.6; c+=vec3(.5,.18,1.)*pow(1.-f,3.)*.35*heat;
- float a=alpha*smoothstep(.04,.2,g+.25*f); if(a<.02) discard; gl_FragColor=vec4(c*(.85+.3*heat),a); }`;
+ float a=alpha*near*smoothstep(.04+erode,.2+erode,g+.25*f); /* Mod 395: some por erosão (recorte que se abre), nunca vira massa cinza */ if(a<.02) discard; gl_FragColor=vec4(c*(.85+.3*heat),a); }`;
 
 /* anel de pressão / aviso: disco no chão com uv radial */
 const RING_F = `uniform float time, r0, r1, alpha, warn; varying vec2 vUv;
@@ -54,7 +54,7 @@ void main(){ vec3 d=normalize(vW); float c=dot(d,dir); if(c<.15) discard; vec3 u
 
 export function createThroneSkyVFX(T, { root, rib, glow, boltRib, ground }) {
   const geos = [], mats = [], uTime = { value: 0 }, A = new T.Vector3(), B = new T.Vector3(), cam = new T.Vector3();
-  const fireMat = (seed, puff) => { const m = new T.ShaderMaterial({ vertexShader: FIRE_V, fragmentShader: FIRE_F, uniforms: { time: uTime, heat: { value: 1 }, seed: { value: seed }, puff: { value: puff }, alpha: { value: 1 }, crack: { value: 0 } }, transparent: true, depthWrite: false, side: T.FrontSide, toneMapped: false, fog: false }); mats.push(m); return m; };
+  const fireMat = (seed, puff) => { const m = new T.ShaderMaterial({ vertexShader: FIRE_V, fragmentShader: FIRE_F, uniforms: { time: uTime, heat: { value: 1 }, seed: { value: seed }, puff: { value: puff }, alpha: { value: 1 }, crack: { value: 0 }, erode: { value: 0 } }, transparent: true, depthWrite: false, side: T.FrontSide, toneMapped: false, fog: false }); mats.push(m); return m; };
   const ball = new T.IcosahedronGeometry(1, 4), col = new T.CylinderGeometry(.55, 1, 1, 24, 8, true); col.translate(0, .5, 0); geos.push(ball, col);
   const cap = new T.Mesh(ball, fireMat(3.1, .55)), core = new T.Mesh(ball, fireMat(7.7, .25)), stem = new T.Mesh(col, fireMat(1.3, .35));
   for (const o of [cap, core, stem]) { o.visible = false; o.frustumCulled = false; root.add(o); } cap.renderOrder = 6; core.renderOrder = 7; stem.renderOrder = 5;
@@ -105,19 +105,19 @@ export function createThroneSkyVFX(T, { root, rib, glow, boltRib, ground }) {
     // núcleo branco/amarelo: nasce já no tamanho do dano e encolhe enquanto o capuz sobe
     const rc = S2.r * .5 * (.3 + .7 * grow) * (1 - .55 * rise);
     core.visible = tb < 1.6; core.position.set(cx, cy + rc * .6 + rise * 2.2, cz); core.scale.set(rc * .85, rc * .8, rc * .85);
-    let u = core.material.uniforms; u.heat.value = 1 - .5 * cool; u.alpha.value = .9 * (1 - smooth((tb - .9) / .5)); u.crack.value = .2;
+    let u = core.material.uniforms; u.erode.value = 0; u.heat.value = 1 - .5 * cool; u.alpha.value = .9 * (1 - smooth((tb - .9) / .5)); u.crack.value = .2;
     // capuz em cogumelo: sobe e se achata, esfria para obsidiana com rachaduras rubras
     const rcap = S2.r * (.45 + .45 * grow + .3 * rise), hcap = S2.r * .8 + rise * S2.r * 1.8;
     cap.visible = true; cap.position.set(cx, cy + hcap, cz); cap.scale.set(rcap, rcap * (.95 - .4 * rise), rcap); cap.rotation.y = tb * .25;
-    u = cap.material.uniforms; u.heat.value = .85 - .8 * cool; u.alpha.value = .97 * fade; u.crack.value = 1;
+    u = cap.material.uniforms; u.heat.value = .85 - .5 * cool; u.alpha.value = .97 * fade; u.crack.value = 1; u.erode.value = .62 * cool; /* Mod 395: esfria só até o carmim e se desfaz: sem cogumelo de fumaça */
     // coluna: liga o chão ao capuz (só depois da detonação inicial)
-    stem.visible = rise > .02; if (stem.visible) { stem.position.set(cx, cy, cz); stem.scale.set(S2.r * .38 * (1 + .2 * rise), hcap, S2.r * .38 * (1 + .2 * rise)); u = stem.material.uniforms; u.heat.value = .8 - .75 * cool; u.alpha.value = .9 * fade * smooth(rise / .3); u.crack.value = .8; }
+    stem.visible = rise > .02; if (stem.visible) { stem.position.set(cx, cy, cz); stem.scale.set(S2.r * .38 * (1 + .2 * rise), hcap, S2.r * .38 * (1 + .2 * rise)); u = stem.material.uniforms; u.heat.value = .8 - .45 * cool; u.alpha.value = .9 * fade * smooth(rise / .3); u.crack.value = .8; u.erode.value = .7 * cool; }
     // anel de pressão largo rente ao chão (fora do raio do dano: é só visual, a frente de dano é a esfera)
     const kp = smooth(tb / 1.1); pressRing.visible = kp < 1; pressRing.position.set(cx, cy + .09, cz); pressRing.scale.setScalar(S2.r * (1 + 3.2 * kp));
     const pu = pressRing.material.uniforms; pu.r0.value = .86; pu.r1.value = .97; pu.alpha.value = .8 * (1 - kp);
     // veios/raios violeta do núcleo para fora; poeira baixa
     if (tb < 1.2 && boltRib) for (let i = 0; i < (low ? 2 : 5); i++) { const an = i * 2.4 + s.id, L = S2.r * (1.1 + .9 * grow); boltRib(s.id * 13 + i + Math.floor(tb * 10), cx, cy + 1.4 + i * .3, cz, cx + Math.cos(an) * L, cy + .4 + 3 * Math.sin(i), cz + Math.sin(an) * L, .22, VIOL, .9 * (1 - tb / 1.2)); }
-    for (let i = 0; i < (low ? 6 : 14); i++) { const an = i / (low ? 6 : 14) * 6.283, r = S2.r * (1 + 1.6 * kp); glow.add(cx + Math.cos(an) * r, ground(cx + Math.cos(an) * r, cz + Math.sin(an) * r) + .5, cz + Math.sin(an) * r, 2.6, 1.2, .42, .2, .16, .35 * (1 - kp), 1); }
+    for (let i = 0; i < (low ? 6 : 14); i++) { const an = i / (low ? 6 : 14) * 6.283, r = S2.r * (1 + 1.6 * kp); glow.add(cx + Math.cos(an) * r, ground(cx + Math.cos(an) * r, cz + Math.sin(an) * r) + .35, cz + Math.sin(an) * r, .55, .55, 1, .28, .12, .7 * (1 - kp), 2, i); } /* Mod 395: faíscas rentes ao chão no lugar da poeira (sem fumaça) */
   }
 
   return {

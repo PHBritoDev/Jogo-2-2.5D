@@ -77,3 +77,10 @@ test('integração: aura e falas ligadas ao evento da fúria; arena do Bispo 1 a
   assert.match(dims, /center: \{ x: 400, z: 0 \}, radius: 52/);
   assert.equal(VZ_LEAP.strike.up > 1.5 && VZ_LEAP.strike.down >= 1, true, 'tolerância de altura do impacto');
 });
+
+test('Lâmina do Crepúsculo: a segunda explosão não deixa cogumelo cinza nem poeira (sem fumaça)', () => {
+  const src = fs.readFileSync(new URL('../vhazrael-throne-sky3d.js', import.meta.url), 'utf8');
+  assert.ok(!/glow\.add\([^;]*,\s*1\);/.test(src), 'nenhuma partícula de fumaça (kind 1)');
+  assert.match(src, /smoothstep\(\.04\+erode,\.2\+erode/);
+  assert.match(src, /u\.heat\.value = \.85 - \.5 \* cool;[^\n]*u\.erode\.value = \.62 \* cool/);
+});

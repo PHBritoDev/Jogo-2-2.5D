@@ -12,8 +12,8 @@ import { createSakugaImpacts } from './sakuga-impact3d.js';
 import './enemy2-squad3d.js';
 import { stormDim } from './enemy3-squad3d.js';
 import './enemy4-squad3d.js';
-import './vhazrael3d.js?v=mod276-trono-no-knock';
-import { createVhazraelVFX } from './vhazrael-vfx3d.js?v=mod276-feathered-wings';
+import './vhazrael3d.js?v=mod395';
+import { createVhazraelVFX } from './vhazrael-vfx3d.js?v=mod395';
 import { createEnemy4VFX } from './enemy4-vfx3d.js';
 import { createGreedArcanaVFX } from './greed-arcana-vfx3d.js';
 import { createDashStreaks, DASH_COLORS, FEATHER_COLORS } from './dash-streak3d.js'; // Mod 389: dash novo + penas dos Bispos
