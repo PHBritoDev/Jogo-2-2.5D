@@ -4165,6 +4165,8 @@ function buildHeaven(a){
  const N=70,pos=new Float32Array(N*3),seed=[];for(let i=0;i<N;i++){const ang=Math.random()*6.283,r=.45+Math.random()*.55;seed.push({ang,r,v:.35+Math.random()*.5});pos[i*3]=Math.cos(ang)*r;pos[i*3+1]=Math.random()*2.3;pos[i*3+2]=Math.sin(ang)*r;}
  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
  const sparks=new THREE.Points(pg,new THREE.PointsMaterial({map:glowTexture(),color:0xffd98a,size:.13,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));sparks.frustumCulled=false;fx.add(sparks);
+ // MOD 400: no celular o céu não projeta sombra (trono, figura, anjos e asas): era o maior custo da cena no prólogo
+ if(terrainLowSpec)g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
  cineHeaven={group:g,origin:new THREE.Vector3(sp.x,sp.y,sp.z),head,glow,halo,angels,kneelZ,startZ,throneZ:sp.z-50,wings,wingL,wingR,wingMats,wingHolder,fx,aura,sparks,seed,spine:cineBone(/spine2$/i)||cineBone(/spine/i)};
  return cineHeaven;
 }
@@ -5451,7 +5453,7 @@ function vzTalkUpdate(dt){
  if(!a){if(vzTalk.aura){vzTalk.aura.dispose();vzTalk.aura=null;vzTalk.auraFor=null;}if(vzTalk.started){vzTalk.started=false;vzTalk.line.hide();}vzTalk.id=null;return;}
  if(vzTalk.id!==a.id){Object.assign(vzTalk,{id:a.id,hp:a.hp,shield:a.shield?.impacts?.length||0,hero:playerHP,leap:null,near:false,started:true});const go=()=>{if(cineActive)return setTimeout(go,800);vzSay('start',true);};setTimeout(go,1600);} // MOD 398: a provocação de abertura espera a cena acabar (não cobre a legenda)
  const b=squadRT.body(a.id);
- if(a.vzFury&&b&&vzTalk.auraFor!==b){vzTalk.aura?.dispose();vzTalk.aura=createFuryAura(THREE,b.model||b.holder,{low:terrainLowSpec});vzTalk.auraFor=b;}
+ /* MOD 400: a aura da fúria (casca com pele + ruído aditivo no corpo inteiro) saiu: era exagerada e travava/derrubava o jogo no celular. A fúria continua no comportamento e no aviso FÚRIA. */
  if(vzTalk.aura){const ac=a.act,pulse=ac&&(ac.type==='melee'||ac.type==='dodge'||ac.type==='leap')?1:0;vzTalk.aura.update(dt,true,pulse);}
  if(a.hp<vzTalk.hp-1){if(Math.random()<.45)vzSay('heroHit');}vzTalk.hp=a.hp;
  const si=a.shield?.impacts?.length||0;if(si>vzTalk.shield)vzSay('block');vzTalk.shield=si;

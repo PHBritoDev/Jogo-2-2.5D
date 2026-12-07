@@ -70,9 +70,9 @@ test('falas: nunca repetem a última, respeitam o intervalo e a fúria fura a fi
   for (const k of Object.keys(VHAZRAEL_TAUNTS)) for (const t of VHAZRAEL_TAUNTS[k]) assert.ok(t.length <= 48, `fala curta: ${t}`);
 });
 
-test('integração: aura e falas ligadas ao evento da fúria; arena do Bispo 1 ampliada', () => {
+test('integração: falas ligadas ao evento da fúria (sem a aura pesada); arena do Bispo 1 ampliada', () => {
   const w = fs.readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
-  assert.match(w, /createFuryAura\(THREE,b\.model\|\|b\.holder/); assert.match(w, /vzTalkUpdate\(frameDelta\)/);
+  assert.doesNotMatch(w, /createFuryAura\(THREE,b\.model/, 'Mod 400: a aura da fúria saiu (travava o celular)'); assert.match(w, /vzTalkUpdate\(frameDelta\)/);
   const dims = fs.readFileSync(new URL('../dimensions3d.js', import.meta.url), 'utf8');
   assert.match(dims, /center: \{ x: 400, z: 0 \}, radius: 52/);
   assert.equal(VZ_LEAP.strike.up > 1.5 && VZ_LEAP.strike.down >= 1, true, 'tolerância de altura do impacto');
