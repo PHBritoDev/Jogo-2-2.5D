@@ -67,8 +67,8 @@ test('A5: already claimed boss and portal rewards stay claimed through reload', 
 
 test('A5: quest objective after portal crossing points to the actual boss', () => {
   assert.match(questPresentation(6).objective, /Entre no portal/);
-  assert.match(questPresentation(7).objective, /Encontre VHAZRAEL/);
-  assert.match(questPresentation(7).objective, /derrote o Primeiro Bispo/);
+  assert.match(questPresentation(7).objective, /Derrote VHAZRAEL/);
+  assert.match(questPresentation(7).objective, /Primeiro Bispo/);
   assert.doesNotMatch(questPresentation(7).objective, /Atravesse o portal/);
 });
 
@@ -132,7 +132,7 @@ test('A5: corrupted sewer objective substeps never crash HUD rendering', () => {
     assert.ok(objective.objective.length > 0);
   }
   assert.match(questPresentation(4, 0).objective, /trilha/);
-  assert.match(questPresentation(4, 3).objective, /buraco/);
+  assert.match(questPresentation(4, 3).objective, /boca do cofre/);
 });
 
 test('A5: invalid Act I substep cannot poison checkpoint transitions', () => {

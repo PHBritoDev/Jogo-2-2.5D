@@ -22,7 +22,7 @@ export const clipFor = (clips, key) => (clips || []).find(c => NPC_CLIP_PATTERNS
 export const VILLAGER_PROFILES = Object.freeze({
   bento: { kind: 'vendor', name: 'Bento', mood: 'cansado', work: .4, stock: .15, rest: .35, watch: 0, greetR: 5, nodEvery: 5.5, greetCooldown: 50 },
   teo: { kind: 'vendor', name: 'Téo', mood: 'desconfiado', work: .3, stock: .2, rest: 0, watch: .35, greetR: 5.5, nodEvery: 4.5, greetCooldown: 45 },
-  lia: { kind: 'vendor', name: 'Lia', mood: 'cordial', work: .4, stock: .3, rest: 0, watch: 0, greetR: 6, nodEvery: 3.8, greetCooldown: 40 },
+  lia: { kind: 'vendor', name: 'Maren', mood: 'cordial', work: .4, stock: .3, rest: 0, watch: 0, greetR: 6, nodEvery: 3.8, greetCooldown: 40 },
   morador: { kind: 'vendor', name: 'Morador da praça', mood: 'apreensivo', work: .3, rest: 0, watch: .4, greetR: 3.6, nodEvery: 6, greetCooldown: 60 },
   moradora: { kind: 'walker', name: 'Moradora com balde', greetR: 2.6, greetCooldown: 70 },
 });

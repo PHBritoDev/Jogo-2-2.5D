@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 
 const world = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
 
-test('historia do vendedor, câmera e saco de moedas apontam para Téo, não Lia', () => {
-  assert.match(world, /\{name:'Téo · Provisões'/);
+test('historia do vendedor, câmera e saco de moedas apontam para Téo, não Maren', () => {
+  assert.match(world, /\{name:'Téo · Penhorista'/);
   assert.match(world, /if\(key==='vendor'\)return vendorRoots\[1\]/);
   assert.match(world, /const v=vendorRoots\[1\],to=v\?v\.position\.clone\(\):P\.clone\(\)/);
   assert.match(world, /villageVendors\[1\].*'PERGUNTAR · TÉO'/s);

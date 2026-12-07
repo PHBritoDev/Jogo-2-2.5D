@@ -4,15 +4,15 @@
  * O texto aparece como legenda discreta acima dos botões; nenhuma fala trava controle, câmera ou tempo.
  */
 export const VHAZRAEL_TAUNTS = Object.freeze({
-  start: ['Mais um que o céu mandou sozinho.', 'Ajoelhe. Ou corra. Termina igual.'],
-  dodge: ['Rápido. Por enquanto.', 'Fuja. Eu gosto da caça.', 'Vai cansar antes de mim.'],
-  heroHit: ['Isso foi sorte.', 'Um arranhão. Continue.', 'Enfim, um golpe de verdade.'],
-  block: ['Previsível.', 'Você bate como quem pede licença.', 'Já vi esse golpe. Três vezes.'],
-  hurtHero: ['Levante. Ainda não terminei.', 'Sentiu o peso agora?'],
-  heroLow: ['Seu anjo não vai descer por você.', 'Respire. Vai ser rápido.'],
-  repeat: ['De novo a mesma coisa?', 'Mude alguma coisa. Por favor.'],
-  fury: ['Chega de brincar.', 'O abismo tem fome. E eu sou a boca dele.'],
-  nearDeath: ['Não… não para alguém como você.', 'Isso não muda nada. Outro virá.']
+  start: ['Sem nome e sem página. Vieste pagar com o quê?', 'Sente-te. Toda conta se fecha nesta mesa.'],
+  dodge: ['Correr também se cobra. Com juros.', 'Cada passo teu vai para a coluna das dívidas.', 'Foge. Eu anoto.'],
+  heroHit: ['Lançado. Vais pagar por esse.', 'Um golpe a crédito.', 'Até que enfim, algo que vale anotar.'],
+  block: ['Recusado.', 'Bates como quem pede prazo.', 'Esse golpe já está no livro. Três vezes.'],
+  hurtHero: ['Primeira parcela.', 'Sentes? É o peso do que deves.'],
+  heroLow: ['O teu anjo já te vendeu uma vez.', 'Assina, e a dor para.'],
+  repeat: ['A mesma moeda de novo?', 'Trocas de golpe ou de credor?'],
+  fury: ['Fecho a conta agora.', 'Trezentos anos de juros. Todos teus.'],
+  nearDeath: ['Não… eu paguei por isto. Eu paguei!', 'O livro… não fecha sem mim.']
 });
 
 export function createTauntLine(doc = globalThis.document) {

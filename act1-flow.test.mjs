@@ -56,9 +56,9 @@ test('cada etapa e sub-etapa tem objetivo; há luta nas etapas 2 a 5', () => {
     const page = questPresentation(step, sub);
     assert.ok(page.title.length > 8 && page.objective.length > 8, step + '/' + sub);
   }
-  assert.match(questPresentation(1, 0).objective, /vila/);
-  assert.match(questPresentation(2).objective, /floresta/);
-  assert.match(questPresentation(4, 2).objective, /esgoto/);
+  assert.match(questPresentation(1, 0).objective, /Eldória/);
+  assert.match(questPresentation(2).objective, /mata/);
+  assert.match(questPresentation(4, 2).objective, /cofre/);
   for (const s of [2, 3, 4, 5]) assert.equal(combatStep(s), true);
   for (const s of [0, 1, 6, 7, 8]) assert.equal(combatStep(s), false);
 });
@@ -69,15 +69,15 @@ test('objetivos acompanham os eventos jogáveis do resgate até os esgotos', () 
   // não a entrada do esgoto; a entrada só é liberada após massacreCleared().
   assert.match(questPresentation(3, 0).objective, /gaiola/i);
   assert.match(questPresentation(3, 1).objective, /Derrote/i);
-  assert.match(questPresentation(3, 2).objective, /Anjo-Guia/i);
+  assert.match(questPresentation(3, 2).objective, /Aethraziel/i);
   assert.doesNotMatch(questPresentation(3, 2).objective, /Derrote/i);
-  assert.match(questPresentation(4, 0).objective, /moradores/i);
-  assert.doesNotMatch(questPresentation(4, 0).objective, /esgoto/i);
+  assert.match(questPresentation(4, 0).objective, /mina/i);
+  assert.doesNotMatch(questPresentation(4, 0).objective, /cofre/i);
   assert.match(questPresentation(4, 1).objective, /caverna/i);
-  assert.match(questPresentation(4, 2).objective, /esgoto/i);
+  assert.match(questPresentation(4, 2).objective, /cofre/i);
 });
 
-test('ao terminar o desmaio, o status imediato aponta para os moradores e não antecipa o esgoto', async () => {
+test('ao terminar o desmaio, o status imediato aponta para a mina e não antecipa o cofre', async () => {
   // Confere o call-site real: a mensagem de status não pode divergir do objetivo do HUD.
   const { readFileSync } = await import('node:fs');
   const source = readFileSync(new URL('./mundo-3d-prototype.js', import.meta.url), 'utf8');
@@ -85,7 +85,7 @@ test('ao terminar o desmaio, o status imediato aponta para os moradores e não a
   assert.ok(scene, 'gatilho do desmaio presente no runtime');
   assert.match(scene[1], /act1Advance\(4,0\)/);
   assert.match(scene[1], /status\.textContent=questPresentation\(4,0\)\.objective/);
-  assert.match(questPresentation(4, 0).objective, /moradores/i);
+  assert.match(questPresentation(4, 0).objective, /mina/i);
 });
 
 test('floresta: 1 Seguidor, depois mais 2 (3 no total), e a chave', () => {
@@ -117,14 +117,14 @@ test('sub-etapas avançam na ordem e fecham a etapa', () => {
 
 test('falas essenciais do roteiro estão presentes', () => {
   const t = text();
-  // Mod 395: roteiro reescrito — batidas obrigatórias da história (não frases fixas do texto antigo)
-  for (const re of [/Se não vai comprar nada, vaza/, /dizendo que era deus/, /todo o ouro do mundo/, /choro de crianças/, /vendem os filhos/, /se chama VHAZRAEL/,
-    /se tem amor à vida/i, /mais um sacrifício/, /A chave/, /Vocês estão bem\?/, /como receptáculo/, /tonto/, /Já é de manhã/, /energia vermelha/, /esgotos/, /Já estou indo/,
-    /acaba a existência de vocês/, /nossa sobremesa/, /Não seja imprudente/, /Nunca mais seja imprudente/,
-    /arcanjos mais fortes de Deus/, /Você não dará mais nenhum passo/, /seguindo ordens/, /dimensão isolada/, /aquela mulher/, /Demônios não merecem misericórdia/,
-    /primeiro passo para salvar este mundo/, /matar uma divindade/, /só vi uma: no Céu/, /um dos quatro Bispos da Ganância/, /realmente um humano/,
-    /voltou vivo/, /todo o esgoto sumiu/, /longa jornada/])
+  // Mod 398: história nova "O Nome Empenhado" — batidas obrigatórias
+  for (const re of [/Deve o nome/, /VHAZRAEL\. O Primeiro Bispo/, /Ela tem oito anos/, /Disse até o preço/, /Cobrança executada/, /Pergunte ao penhorista quanto ele cobrou por você/,
+    /Eu entreguei o forasteiro/, /Por um ano a mais de vida/, /A caverna da encosta desce até o cofre/, /Esse lenço… Edrik\?/, /Preço: um nome/, /desenho de uma pena/,
+    /Paguei com o seu nome/, /Você vendeu quem eu sou/, /o Bispo também deve/, /queimou a própria página/, /Eu assinei por eles/, /Toda bondade tem juros/,
+    /repassei… a Ela/, /Nyra perguntou por você/, /me pergunta antes de vender alguma coisa minha/])
     assert.match(t, re);
+  for (const re of [/arcanjos mais fortes/, /Demônios não merecem/, /Se não vai comprar nada, vaza/, /receptáculo/, /sobremesa/, /\bLia\b/, /Teren/])
+    assert.doesNotMatch(t, re, 'história antiga removida: ' + re);
   assert.doesNotMatch(JSON.stringify(all()), /Paulo/);
 });
 
@@ -224,10 +224,10 @@ test('HUD não avança etapas por subetapa inválida restaurada de save', () => 
     assert.deepEqual(questPresentation(1, bad), base1);
     assert.deepEqual(questPresentation(3, bad), base3);
   }
-  assert.equal(questPresentation(1, 1).objective, 'Pergunte a Téo sobre o Pecado da Ganância');
-  assert.equal(SPEAKERS.vendor, 'Téo · Provisões');
+  assert.equal(questPresentation(1, 1).objective, 'Procure Téo, o penhorista, e pergunte pela marca da sua mão');
+  assert.equal(SPEAKERS.vendor, 'Téo · Penhorista');
   assert.doesNotMatch(questPresentation(1, 1).objective, /vendedor de frutas|· Provisões/i);
-  assert.match(questPresentation(3, 2).objective, /luta terminou/);
+  assert.match(questPresentation(3, 2).objective, /marca parou de queimar/);
 });
 
 test('descanso, recibos e progresso da campanha sobrevivem juntos ao reload e à migração', () => {

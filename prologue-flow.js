@@ -1,6 +1,6 @@
 /**
  * MOD 203 — Marco 1: prólogo no céu, despertar e chamado do Ato I.
- * Texto revisado a partir do roteiro original do autor (comparação em docs/roteiro/M1-PROLOGO.md).
+ * Mod 398: história nova do Ato I — docs/narrativa/ato-1-o-nome-empenhado-mod398.md.
  * O nome digitado pelo jogador é usado nas falas; nenhum nome fixo.
  */
 import { createDirector } from './cutscenes3d.js';
@@ -15,12 +15,12 @@ export function heavenScene() {
     { type: 'shot', id: 'ceu-caminhada', dur: 9, with: [{ id: 'heroi-caminha' }] },
     { type: 'shot', id: 'ceu-chegada', dur: 2.6, with: [{ id: 'heroi-ajoelha' }] },
     { type: 'shot', id: 'ceu-trono', dur: 2.2 },
-    { type: 'say', who: SPEAKERS.god, text: 'Levanta, filho. Sete mundos estão caindo, cada um nas mãos de um Pecado Capital.' },
-    { type: 'say', who: SPEAKERS.god, text: 'Vai e salva quem ainda puder ser salvo.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Levanta. Sete mundos se venderam, um Pecado de cada vez.' },
+    { type: 'say', who: SPEAKERS.god, text: 'O primeiro é o da Ganância. Lá embaixo tudo tem preço. Até a entrada.' },
     { type: 'shot', id: 'ceu-asas', dur: 1.6 },
-    { type: 'say', who: SPEAKERS.god, text: 'Deixa aqui as tuas asas e a tua aura. Lá embaixo, só chamariam inimigos.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Deixa as asas comigo. Lá, uma pena vale mais que uma vida.' },
     { type: 'shot', id: 'ceu-retirada', dur: 4.2, with: [{ id: 'retirar-asas' }] },
-    { type: 'say', who: SPEAKERS.god, text: 'No quarto mundo, elas voltam para ti.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Quando o quarto mundo se libertar, elas voltam. E não esqueças quem és.' },
     { type: 'say', who: 'heroi', text: 'Eu vou.' },
     { type: 'shot', id: 'ceu-luz', dur: 2.4, with: [{ id: 'clarão' }] }
   ];
@@ -36,14 +36,14 @@ export const GUIDE_PUBLIC_NAME = 'Vaelthar';
 export function awakeningScene() {
   return [
     { type: 'shot', id: 'deitado', dur: 4.4, with: [{ id: 'deitado' }, { id: 'piscar-despertar' }] },
-    { type: 'say', who: GUIDE_NAME, text: 'Consegue ficar em pé?' },
+    { type: 'say', who: GUIDE_NAME, text: 'Devagar. A queda pesa mais do que parece.' },
     { type: 'shot', id: 'levantar', dur: 2.6, with: [{ id: 'levantar' }] },
-    { type: 'say', who: 'heroi', text: 'Onde… eu estou? Quem é você?' },
-    { type: 'say', who: GUIDE_NAME, text: 'Aethraziel. Fui enviado para acompanhar você.' },
-    { type: 'say', who: 'heroi', text: 'Acompanhar para onde?' },
-    { type: 'say', who: GUIDE_NAME, text: 'Para o primeiro mundo. Antes… como devo chamar você aqui embaixo?' },
+    { type: 'say', who: 'heroi', text: 'Eu… eu sou… Espera. Eu sei o meu nome. Eu sabia.' },
+    { type: 'say', who: GUIDE_NAME, text: 'A queda leva coisas. Às vezes devolve.' },
+    { type: 'say', who: 'heroi', text: 'E você é…?' },
+    { type: 'say', who: GUIDE_NAME, text: 'Aethraziel. Vou com você. Até lá… como devo chamar você?' },
     { type: 'ask', id: 'nome' },
-    { type: 'say', who: GUIDE_NAME, text: '{nome}. Combina com você. Vamos, parado aqui você é alvo.' },
+    { type: 'say', who: GUIDE_NAME, text: '{nome}. Por enquanto.' },
     { type: 'shot', id: 'olhar-em-volta', dur: 4.2, with: [{ id: 'heroi-repouso' }] },
     { type: 'ask', id: 'aceitar-missao' },
     { type: 'do', id: 'prologo-card' },
@@ -55,19 +55,20 @@ export function awakeningScene() {
 export function wingsScene() {
   return [
     { type: 'shot', id: 'asas-anjo', dur: 2.2, args: { cam: 'two', a: 'hero', b: 'guide', side: -1, dist: 4.4 } },
-    { type: 'say', who: 'heroi', text: 'O que aconteceu com suas asas?' },
+    { type: 'say', who: 'heroi', text: 'Vai andar com isso aberto?' },
     { type: 'shot', id: 'asas-recolher', dur: 2.6, args: { cam: 'two', a: 'hero', b: 'guide', side: 1, dist: 5.6 }, with: [{ id: 'anjo-recolhe-asas' }] },
-    { type: 'say', who: GUIDE_NAME, text: 'Continuam aqui. Só não precisam ser vistas.' },
-    { type: 'say', who: GUIDE_NAME, text: 'Na frente das pessoas, sou Vaelthar. Um viajante, como você.' },
-    { type: 'do', id: 'carroca-ouvida' },
-    { type: 'say', who: GUIDE_NAME, text: 'Ouviu? Rodas. Alguém vem pela estrada.' }
+    { type: 'say', who: GUIDE_NAME, text: 'Aqui embaixo, toda pena vira dívida de alguém.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Na frente deles, sou Vaelthar. Um viajante.' },
+    { type: 'do', id: 'sino-ouvido' },
+    { type: 'say', who: 'heroi', text: 'Um sino. Tem uma igreja por perto?' },
+    { type: 'say', who: GUIDE_NAME, text: 'Neste mundo, sino de manhã nunca é missa. É cobrança.' }
   ];
 }
 
 export const MISSION_PROLOGUE = {
   kicker: 'PRÓLOGO · O CHÃO DESCONHECIDO',
-  title: 'Passageiros da estrada',
-  objective: 'Siga com Aethraziel até a estrada de terra.'
+  title: 'O sino do dízimo',
+  objective: 'Siga o som do sino até a estrada.'
 };
 
 /** Troca {nome} pelo nome do jogador e "heroi" pelo nome como orador. */
@@ -79,6 +80,6 @@ export function personalize(step, name) {
 
 export const MISSION_ACT1 = {
   kicker: 'MISSÃO PRINCIPAL',
-  title: 'O Pecado da Ganância',
-  objective: 'Encontre uma pequena vila, fale com um vendedor e descubra onde o Pecado da Ganância está.'
+  title: 'O Nome Empenhado',
+  objective: 'Leve a notícia de Edrik a Eldória e descubra quem cobra a marca da sua mão.'
 };

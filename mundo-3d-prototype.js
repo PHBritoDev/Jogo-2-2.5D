@@ -103,7 +103,7 @@ import {PORTER_ROUTE,routeAt} from './eldoria-city-facades.js';
 import {buildBridge,planRiverRocks,buildRiverRocks} from './eldoria-river-props.js';
 import {buildUndergrowth,buildTropical} from './eldoria-undergrowth.js';
 // Heavy ArvoreFloresta01.glb retired; its territory now uses the same optimized tropical LOD system.
-import {ROAD,ROAD_STORE,ROAD_SPEAKERS,RIDE,initialRoadStage,roadPresentation,cartRestS,terenMeetScene,tarpScene,rideDozeScene,ambushScene,hungerScene,choiceScene,dawnRideScene,dawnHourAt} from './prologue-road-flow.js';
+import {ROAD,ROAD_STORE,ROAD_SPEAKERS,RIDE,initialRoadStage,roadPresentation,cartRestS,titheScene,titheAftermathScene,titheChoiceScene,TITHE_SPOT,dawnHourAt} from './prologue-road-flow.js';
 import {prepareSandraMaterials} from './sandra-materials.js';
 import {demoScript,dueSteps,snapshotDemo} from './shop-demo3d.js?v=mod395';
 import * as THREE from 'three';
@@ -1101,9 +1101,9 @@ authoredTorchAsset.then(source=>adoptTorchSet(placeTorches(THREE,villageGroup,so
 /* MOD 317 — a frente (balcão com as frutas) da BarracaFrutasEldoria.glb aponta para +Z local: o vendedor fica ATRÁS do
    balcão, de frente para o comprador (antes ficava do lado do cliente, de costas para quem chegava). */
 const villageVendors=[
- {name:'Bento · Alimentos',shortName:'ALIMENTOS',x:marketStalls[0].x-Math.sin(marketStalls[0].yaw)*.55,z:marketStalls[0].z-Math.cos(marketStalls[0].yaw)*.55,yaw:marketStalls[0].yaw,greeting:'Não sobrou quase nada, forasteiro. Ainda tento salvar o que posso.',hints:['Minha idade já pesa, mas ninguém mais cuida desta barraca.','Procure Téo nas provisões. Ele sabe dos rumores.','Ouço pedidos de socorro vindos da floresta à noite.','O povo vive com medo dos cobradores.','Ainda estamos aqui, apesar de tudo.']},
- {name:'Téo · Provisões',shortName:'PROVISÕES',x:marketStalls[1].x-Math.sin(marketStalls[1].yaw)*.55,z:marketStalls[1].z-Math.cos(marketStalls[1].yaw)*.55,yaw:marketStalls[1].yaw,greeting:'Provisões… se é que dá pra chamar isso de comida.',hints:['Não vendo para quem não tem nome.','Vai comprar ou vai só olhar?','Eu já te disse o que sabia. Agora some, antes que alguém nos veja.','Você ainda está vivo? Então ande depressa.','VHAZRAEL caiu? Fale baixo… ainda há outros.']},
- {name:'Lia · Frutas',shortName:'FRUTAS',x:marketStalls[2].x-Math.sin(marketStalls[2].yaw)*.55,z:marketStalls[2].z-Math.cos(marketStalls[2].yaw)*.55,yaw:marketStalls[2].yaw,greeting:'Escolho as frutas que ainda podem alimentar alguém.',hints:['As que estão boas vão primeiro para quem está doente.','Téo conhece histórias da mata.','Ninguém tem coragem de sair à noite.','A caverna é um lugar perigoso.','Talvez a vila ainda possa se recuperar.']}
+ {name:'Bento · Alimentos',shortName:'ALIMENTOS',x:marketStalls[0].x-Math.sin(marketStalls[0].yaw)*.55,z:marketStalls[0].z-Math.cos(marketStalls[0].yaw)*.55,yaw:marketStalls[0].yaw,greeting:'Pouco pão e muita conta, forasteiro. Mas pão ainda tem.',hints:['O Edrik plantava a melhor cevada da clareira.','Olhe a palma das pessoas antes de perguntar o preço de qualquer coisa.','Na noite de cobrança, ninguém acende vela.','Téo anota tudo. Até o que não devia.','Ainda estamos aqui. Isso também é uma conta que fecha.']},
+ {name:'Téo · Penhorista',shortName:'PENHORES',x:marketStalls[1].x-Math.sin(marketStalls[1].yaw)*.55,z:marketStalls[1].z-Math.cos(marketStalls[1].yaw)*.55,yaw:marketStalls[1].yaw,greeting:'Vai empenhar ou vai só olhar?',hints:['Eu só anoto. Quem cobra é outro.','Não aceito penhor de quem não tem nome.','Fale baixo. O livro escuta.','Você ainda está vivo? Então ande depressa.','O livro queimou. Eu vi a minha cópia virar cinza.']},
+ {name:'Maren · Frutas',shortName:'FRUTAS',x:marketStalls[2].x-Math.sin(marketStalls[2].yaw)*.55,z:marketStalls[2].z-Math.cos(marketStalls[2].yaw)*.55,yaw:marketStalls[2].yaw,greeting:'Pegue uma fruta. Por minha conta, sem anotar.',hints:['A Nyra rouba ameixa e devolve o caroço, para pagar.','Metade apodrece antes de amadurecer.','Na noite da cobrança a gaiola aparece na clareira.','Dizem que a caverna da encosta respira.','Brotou um galho novo na pereira do adro.']}
 ];
 function mergeGrassTuft(sourceRoot){const positions=[],colors=[],indices=[],zUpToYUp=new THREE.Matrix4().makeRotationX(-Math.PI/2);sourceRoot.updateMatrixWorld(true);sourceRoot.traverse(obj=>{if(!obj.isMesh||!obj.geometry||!obj.geometry.attributes.position)return;const geometry=obj.geometry,position=geometry.attributes.position,color=geometry.attributes.color,base=positions.length/3;const vertex=new THREE.Vector3();for(let i=0;i<position.count;i++){vertex.fromBufferAttribute(position,i).applyMatrix4(obj.matrixWorld).applyMatrix4(zUpToYUp);positions.push(vertex.x,vertex.y,vertex.z);colors.push(color?color.getX(i):.38,color?color.getY(i):.56,color?color.getZ(i):.3);}if(geometry.index){for(let i=0;i<geometry.index.count;i++)indices.push(base+geometry.index.getX(i));}else for(let i=0;i<position.count;i++)indices.push(base+i);});if(!positions.length)throw new Error('Grama.glb não contém malhas com vértices');const merged=new THREE.BufferGeometry();merged.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));merged.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));merged.setIndex(indices);merged.computeVertexNormals();merged.computeBoundingBox();merged.computeBoundingSphere();return merged;}
 /** Tufo de grama leve: ~9 lâminas (≈30 triângulos) com a altura e as cores do tufo original, que tinha ~380 triângulos. */
@@ -1504,7 +1504,9 @@ function guideGesture(name,opt){
 window.__guideAnim=()=>({mixer:!!guideIdleMixer,motion:guideMotionAction&&guideMotionAction.getClip().name,running:!!(guideMotionAction&&guideMotionAction.isRunning()),weight:guideMotionAction&&guideMotionAction.getEffectiveWeight(),gesture:guideGestureAction&&guideGestureAction.getClip().name,clips:Object.keys(guideGestureClips),stand:!!(guideModel&&guideModel.userData.authoredStand)});
 function guideGestureQA(n){return guideGesture(n,{force:true});}window.__guideGesture=guideGestureQA;
 function endGuideGesture(){if(!guideGestureAction)return;guideGestureAction.fadeOut(.3);guideGestureAction=null;guideGestureUntil=0;if(guideMotionAction)guideMotionAction.reset().setEffectiveWeight(1).fadeIn(.3).play();}
-function guideSpeaks(who,text){const k=SPEAKER_ACTOR[who];if(k==='guide'){guideGesture(/^Aethraziel./.test(text)?'Bow':(guideTalkN++%3===2?'Agree':'Talk'));}else if(k==='hero'&&guide.visible&&guide.position.distanceTo(player.position)<9)guideGesture('Listen');}
+// Mod 397: nada de 'Agree' nas conversas (o clipe junta as mãos no peito e parecia bater palmas). Gesto de fala em falas
+// alternadas (não em toda frase) e escuta só às vezes: o repouso respira entre um gesto e outro.
+function guideSpeaks(who,text){const k=SPEAKER_ACTOR[who];if(k==='guide'){if(/^Aethraziel./.test(text))guideGesture('Bow');else if(guideTalkN++%2===0&&text.length>38)guideGesture('Talk');}else if(k==='hero'&&guide.visible&&guide.position.distanceTo(player.position)<9&&guideTalkN++%3===0)guideGesture('Listen');}
 const _ga=new THREE.Vector3(),_gq=new THREE.Quaternion();let guideArmT=0;
 
 /* MOD 317 — asas do Anjo-Guia: Asas.glb presas ao osso UpperChest (escápulas), escala pela altura real do anjo,
@@ -1580,8 +1582,8 @@ function fitGuideModel(){
  const reference=guideReferenceBounds,targetHeight=playerReferenceHeight*.92,fitScale=targetHeight/reference.height;
  guideFitRoot.scale.setScalar(fitScale);guideFitRoot.position.set(-reference.centerX*fitScale,-reference.minY*fitScale,-reference.centerZ*fitScale);
  if(guideFitRoot.parent!==guideModelRoot)guideModelRoot.add(guideFitRoot);
- // Escala explícita adicional no grupo externo: o ajuste automático não pode anular o aumento pedido.
- guideModelRoot.scale.setScalar(1.64);
+ // Mod 397 — o criador pediu o Anjo-Guia da MESMA altura do herói (a cabeça fica na altura da cabeça dele).
+ guideModelRoot.scale.setScalar(1);
  guideFitRoot.updateMatrixWorld(true);guide.userData.modelLoaded=true;
 }
 const villageNpcBreathing=[];
@@ -4241,7 +4243,7 @@ function startAwakeningCine(){
 function cineAcceptMission(){
  if(questStep!==0)return;
  if(!purseGiven){coins+=ACT1.purse;purseGiven=true;showRewardPop('+'+ACT1.purse+' OURO');}
- questStep=1;save3DProgress();roadStage=ROAD.meet;try{localStorage.setItem(ROAD_STORE,'0');}catch(_){}updateQuestHud();status.textContent='Siga a estrada de terra: uma carroça se aproxima.';
+ questStep=1;save3DProgress();roadStage=ROAD.meet;try{localStorage.setItem(ROAD_STORE,'0');}catch(_){}updateQuestHud();status.textContent='O sino vem da estrada. Siga o som.';
 }
 function endAwakeningCine(skipped){
  cineEl('mission-card').hidden=true;cineEl('act-card').classList.add('hidden');heroLyingPose(false);
@@ -4273,7 +4275,7 @@ function cineAsk(id){
  if(id==='nome'){openNamePrompt(()=>cineDirector.resume());return;}
  if(id==='pergaminho'){const c=cineEl('choice-card');if(c){choiceMode='pergaminho';c.querySelector('.mc-kicker').textContent='PESSOA MISTERIOSA';c.querySelector('h2').textContent='Pergaminho de Encantamento';cineEl('choice-text').textContent='Encanta a sua espada: +20% de dano.';cineEl('choice-yes').textContent='RECEBER';cineEl('choice-no').hidden=true;c.hidden=false;}else{scrollOwned=true;cineDirector.resume();}return;}
  if(id==='casaco'){const c=cineEl('choice-card');if(c){choiceMode='casaco';c.querySelector('.mc-kicker').textContent='VENDEDOR DE CASACOS';c.querySelector('h2').textContent='Comprar o casaco?';cineEl('choice-yes').textContent='COMPRAR';cineEl('choice-no').hidden=false;cineEl('choice-text').textContent='Casaco de Pele · '+COAT.price+' moedas (você tem '+coins+').';c.hidden=false;}else cineDirector.resume();return;}
- if(id==='bandidos-escolha'){const c=cineEl('choice-card');if(c){choiceMode='bandidos';c.querySelector('.mc-kicker').textContent='ESTRADA DE TEREN';c.querySelector('h2').textContent='E agora, com os bandidos?';cineEl('choice-text').textContent='Ninguém será punido. Escolha como responder.';cineEl('choice-yes').textContent='DEIXAR IREM';cineEl('choice-no').textContent='PEDIR AJUDA NO REPARO';cineEl('choice-no').hidden=false;c.hidden=false;}else{road.choice=false;cineDirector.resume();}return;}
+ if(id==='bandidos-escolha'){const c=cineEl('choice-card');if(c){choiceMode='bandidos';c.querySelector('.mc-kicker').textContent='MARCO DO DÍZIMO';c.querySelector('h2').textContent='Edrik está indo embora';cineEl('choice-text').textContent='Não há como salvá-lo. Escolha a quem você fica nos últimos instantes.';cineEl('choice-yes').textContent='SEGURAR A MÃO DELE';cineEl('choice-no').textContent='LEVAR NYRA PARA LONGE';cineEl('choice-no').hidden=false;c.hidden=false;}else{road.choice=false;cineDirector.resume();}return;}
  if(id==='aceitar-missao'){const M=cineDirector.scene==='despertar'?MISSION_PROLOGUE:MISSION_ACT1;cineEl('mission-kicker').textContent=M.kicker;cineEl('mission-title').textContent=M.title;cineEl('mission-objective').textContent=M.objective;cineEl('mission-card').hidden=false;return;}
  cineDirector.resume();
 }
@@ -5434,7 +5436,7 @@ function musicLevel(){if(!(dimBattle&&dimBattle.active)||!squadOn)return 0;const
 function dashSoundJust(a){return !!a&&performance.now()-(a.dashSndAt||-1e9)<60;} // Mod 378: o mesmo dash não soa duas vezes (dashStart + evento antigo)
 /* Mod 395 — VHAZRAEL fala durante a luta (curto, sem pausar) e ganha a aura da Fúria abaixo de 50 %. */
 const vzTalk={line:createTauntLine(),dir:createTauntDirector(VHAZRAEL_TAUNTS),aura:null,auraFor:null,id:null,hp:0,shield:0,hero:0,leap:null,started:false,near:false,lowAt:-99,seen:[]};
-function vzSay(kind,force=false){const t=vzTalk.dir.pick(kind,force);if(t)vzTalk.line.show('VHAZRAEL',t,kind==='fury'||kind==='nearDeath'?3.2:2.4);return t;}
+function vzSay(kind,force=false){if(cineActive)return null;const t=vzTalk.dir.pick(kind,force);if(t)vzTalk.line.show('VHAZRAEL',t,kind==='fury'||kind==='nearDeath'?3.2:2.4);return t;}
 function vzTalkEvent(type,d){const a=d&&d.actor;
  if(type==='vzFury'&&a?.kind==='vhazrael'){vzSay('fury',true);showCombatCallout&&showCombatCallout('FÚRIA');if(!userSettings.reduceShake)cameraShake(.16);}
  else if(type==='leapStrike'&&a?.kind==='vhazrael')vzTalk.leap={at:vzTalk.dir.clock,hit:false};
@@ -5447,7 +5449,7 @@ function vzTalkUpdate(dt){
  vzTalk.dir.tick(dt);vzTalk.line.tick();
  const sq=squadOn&&dimBattle&&dimBattle.active?squadSq():null,a=sq?.actors.find(x=>x.kind==='vhazrael'&&x.alive);
  if(!a){if(vzTalk.aura){vzTalk.aura.dispose();vzTalk.aura=null;vzTalk.auraFor=null;}if(vzTalk.started){vzTalk.started=false;vzTalk.line.hide();}vzTalk.id=null;return;}
- if(vzTalk.id!==a.id){Object.assign(vzTalk,{id:a.id,hp:a.hp,shield:a.shield?.impacts?.length||0,hero:playerHP,leap:null,near:false,started:true});setTimeout(()=>vzSay('start',true),1600);}
+ if(vzTalk.id!==a.id){Object.assign(vzTalk,{id:a.id,hp:a.hp,shield:a.shield?.impacts?.length||0,hero:playerHP,leap:null,near:false,started:true});const go=()=>{if(cineActive)return setTimeout(go,800);vzSay('start',true);};setTimeout(go,1600);} // MOD 398: a provocação de abertura espera a cena acabar (não cobre a legenda)
  const b=squadRT.body(a.id);
  if(a.vzFury&&b&&vzTalk.auraFor!==b){vzTalk.aura?.dispose();vzTalk.aura=createFuryAura(THREE,b.model||b.holder,{low:terrainLowSpec});vzTalk.auraFor=b;}
  if(vzTalk.aura){const ac=a.act,pulse=ac&&(ac.type==='melee'||ac.type==='dodge'||ac.type==='leap')?1:0;vzTalk.aura.update(dt,true,pulse);}
@@ -6000,7 +6002,7 @@ function updateAct1(dt,now){updateAct1Ally(dt);
  roadCompanion(dt);
  if(questStep===1){
   if(act1Sub===0&&roadStage<ROAD.done){updateRoadQuest(px,pz,near,mark);return;}
-  if(act1Sub===0){mark(VILLAGE_CENTER);if(!act1Busy()&&near(VILLAGE_CENTER,VILLAGE_CLEAR_RADIUS+2)){act1Lock=true;storyAnchors.village={x:VILLAGE_CENTER.x,z:VILLAGE_CENTER.z,yaw:0};playStory('vila-chegada',villageArrivalScene(),{done:()=>{act1Lock=false;act1Advance(1,1);status.textContent='Pergunte ao vendedor sobre o Pecado da Ganância.';}});}}
+  if(act1Sub===0){mark(VILLAGE_CENTER);if(!act1Busy()&&near(VILLAGE_CENTER,VILLAGE_CLEAR_RADIUS+2)){act1Lock=true;storyAnchors.village={x:VILLAGE_CENTER.x,z:VILLAGE_CENTER.z,yaw:0};playStory('vila-chegada',villageArrivalScene(),{done:()=>{act1Lock=false;act1Advance(1,1);status.textContent='Procure Téo, o penhorista, e mostre a marca da sua mão.';}});}}
   else{const t=villageVendors[1];mark(t);}
   return;
  }
@@ -6010,7 +6012,7 @@ function updateAct1(dt,now){updateAct1Ally(dt);
    act1Lock=true;
    if(journeyEnemyIndex===0){
     const first=JOURNEY_ENEMIES[0];storyAnchors.enemySpot={x:first.x,z:first.z};
-    startPack({rig:'enemy1',profile:'captor',hp:100,spots:[first],hold:true,intro:'Um Seguidor da Ganância!',onEach:()=>{journeyEnemyIndex=1;save3DProgress();},onDone:forestSecond});
+    startPack({rig:'enemy1',profile:'captor',hp:100,spots:[first],hold:true,intro:'Um Cobrador guarda a trilha!',onEach:()=>{journeyEnemyIndex=1;save3DProgress();},onDone:forestSecond});
     playStory('floresta-1',forestFirstScene(),{focus:'enemy',face:'cage',done:()=>{act1Lock=false;packNext();}});
    }else{
     // Retomada (morreu ou recarregou): os que faltam aparecem de uma vez.
@@ -6032,7 +6034,7 @@ function updateAct1(dt,now){updateAct1Ally(dt);
    if(act1Sub<=2){mark(sewerLocal(S.feeding));storyAnchors.feeding={...sewerLocal(S.carcass),yaw:0};
     if(!act1Busy()&&!pack&&near(sewerLocal(S.feeding),S.feeding.r+6)){act1Lock=true;
      const prey=sewerLocal(S.carcass);
-     startPack({rig:'enemy1',profile:'captor',hp:110,spots:S.feedingSpots.map(sewerLocal),hold:true,intro:'Os Seguidores largam a presa.',cloneOpts:{role:'attack',timeScale:.45},onDone:feedingCleared});
+     startPack({rig:'enemy1',profile:'captor',hp:110,spots:S.feedingSpots.map(sewerLocal),hold:true,intro:'Os Cobradores largam a presa.',cloneOpts:{role:'attack',timeScale:.45},onDone:feedingCleared});
      if(pack)for(const c of pack.clones)if(c)c.lookAt={x:prey.x,z:prey.z};
      playStory('banquete',feedingScene(),{focus:'feeding',done:()=>{act1Lock=false;if(pack){for(const c of pack.clones)if(c)c.lookAt=null;packNext();}}});}}
    else if(act1Sub===3){const h=sewerLocal(S.hole);mark(h);storyAnchors.hole={x:h.x,z:h.z,y:voidSpec.y,yaw:0};if(!act1Busy()&&near(h,6)){act1Lock=true;playHole();}}
@@ -6058,23 +6060,23 @@ function act1TalkLabel(){
  if(cineActive)return '';const px=player.position.x,pz=player.position.z;
  if(questStep===1&&act1Sub>=1){const t=villageVendors[1];if(Math.hypot(t.x-px,t.z-pz)<=2.9)return 'PERGUNTAR · TÉO';}
  if(questStep===3&&act1Sub===0&&Math.hypot(CAGE_CENTER.x-px,CAGE_CENTER.z-pz)<=4.2)return 'ABRIR GAIOLA';
- if(questStep===4&&act1Sub===1&&!inSewer){const d=sewerDoorFront();if(Math.hypot(d.x-px,d.z-pz)<=3.4)return 'ENTRAR NO ESGOTO';}
- if(questStep>=4&&questStep<8&&!inSewer&&act1Sub>=2||(questStep>=5&&questStep<8&&!inSewer)){const d=sewerDoorFront();if(Math.hypot(d.x-px,d.z-pz)<=3.4)return 'ENTRAR NO ESGOTO';}
+ if(questStep===4&&act1Sub===1&&!inSewer){const d=sewerDoorFront();if(Math.hypot(d.x-px,d.z-pz)<=3.4)return 'ENTRAR NA CAVERNA';}
+ if(questStep>=4&&questStep<8&&!inSewer&&act1Sub>=2||(questStep>=5&&questStep<8&&!inSewer)){const d=sewerDoorFront();if(Math.hypot(d.x-px,d.z-pz)<=3.4)return 'ENTRAR NA CAVERNA';}
  if(inSewer&&(questStep===6||questStep===7)){const p=sewerLocal(SEWER.portal);if(Math.hypot(p.x-px,p.z-pz)<=4.5)return 'ATRAVESSAR';}
- if(inSewer&&!enemy.visible&&!pack){const e=sewerLocal(SEWER.checkpoints.entrance);if(Math.hypot(e.x-px,e.z-pz)<=3)return 'SAIR DO ESGOTO';}
+ if(inSewer&&!enemy.visible&&!pack){const e=sewerLocal(SEWER.checkpoints.entrance);if(Math.hypot(e.x-px,e.z-pz)<=3)return 'SAIR DA CAVERNA';}
  return '';
 }
 function act1Interact(){
  const label=act1TalkLabel();if(!label)return false;
  if(label==='PERGUNTAR · TÉO'){faceTo(player,villageVendors[1]);if(coins<ACT1.bribe){playStory('vendedor-recusa',vendorRefusalScene(),{focus:'vendor',face:'vendor'});return true;}
-  playStory('vendedor',vendorScene(),{focus:'vendor',face:'vendor',done:skipped=>{if(skipped&&!act1Night)nightFalls(true);act1Advance(2,0);journeyEnemyIndex=0;save3DProgress();status.textContent='Vá à floresta e investigue o choro das crianças.';}});return true;}
+  playStory('vendedor',vendorScene(),{focus:'vendor',face:'vendor',done:skipped=>{if(skipped&&!act1Night)nightFalls(true);act1Advance(2,0);journeyEnemyIndex=0;save3DProgress();status.textContent='Vá à mata antes que a lua suba: Nyra está na gaiola.';}});return true;}
  if(label==='ABRIR GAIOLA'){faceTo(player,CAGE_CENTER);openCage();return true;}
- if(label==='ENTRAR NO ESGOTO'){travelVeil(()=>{if(questStep===4&&act1Sub===1)act1Advance(4,2);enterSewer();});return true;}
- if(label==='SAIR DO ESGOTO'){travelVeil(()=>leaveSewer());return true;}
+ if(label==='ENTRAR NA CAVERNA'){travelVeil(()=>{if(questStep===4&&act1Sub===1)act1Advance(4,2);enterSewer();});return true;}
+ if(label==='SAIR DA CAVERNA'){travelVeil(()=>leaveSewer());return true;}
  if(label==='ATRAVESSAR'){openVhazraelPortal();return true;}
  return false;
 }
-function nightFalls(instant){act1Night=true;if(instant){setGameHour(21.5);return;}setCineFade(1,1.1,false);setTimeout(()=>{setGameHour(21.5);storyTitle('MAIS TARDE','A floresta à noite');setCineFade(0,1.6,false);},1250);}
+function nightFalls(instant){act1Night=true;if(instant){setGameHour(21.5);return;}setCineFade(1,1.1,false);setTimeout(()=>{setGameHour(21.5);storyTitle('AO PÔR DO SOL','A gaiola das garantias');setCineFade(0,1.6,false);},1250);}
 /* ---------- MOD 291 — Missão P1: a estrada de Teren (prologue-road-flow.js) ----------
    A carroça anda de verdade pela estrada (curva da rota, inclinação pelo relevo); o herói e o Anjo viajam dentro dela.
    Cochilo → noite → quatro bandidos humanos famintos (sem magia) → escolha de expressão → time-lapse até o amanhecer
@@ -6085,8 +6087,8 @@ function setRoadStage(v){roadStage=v;try{localStorage.setItem(ROAD_STORE,String(
 const roadCurve=new THREE.CatmullRomCurve3(CART_ROUTE.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal');
 var prologueAwake=null,originWarned=0;
 const road={arrived:false,approach:false,group:null,cart:null,cartModel:null,mule:null,legs:[],teren:null,tarp:null,s:RIDE.start,speed:0,ride:false,yaw:null,legT:0,met:false,bandits:[],choice:null,dawnK:-1,obstacle:null,passengers:false,leaving:0};
-Object.assign(SPEAKER_ACTOR,{[ROAD_SPEAKERS.teren]:'teren',[ROAD_SPEAKERS.chief]:'bandit',[ROAD_SPEAKERS.bandit]:'bandit'});
-Object.assign(STORY_EYE,{teren:1.55,bandit:1.5,cart:1.6});
+Object.assign(SPEAKER_ACTOR,{[ROAD_SPEAKERS.chief]:'bandit',[ROAD_SPEAKERS.collector]:'bandit',[ROAD_SPEAKERS.edrik]:'debtor',[ROAD_SPEAKERS.nyra]:'debtor'});
+Object.assign(STORY_EYE,{teren:1.55,bandit:1.5,cart:1.6,debtor:1.15});
 const _rp=new THREE.Vector3(),_rt=new THREE.Vector3();
 function roadAt(s){const u=THREE.MathUtils.clamp(s/RIDE.total,0,1);roadCurve.getPointAt(u,_rp);roadCurve.getTangentAt(u,_rt);return{x:_rp.x,z:_rp.z,yaw:Math.atan2(_rt.x,_rt.z)};}
 /** Mula procedural (sem asset de terceiros): corpo, pescoço, cabeça, orelhas, quatro pernas articuladas e cauda. */
@@ -6227,7 +6229,9 @@ function stepOutOfCart(side){
  checkpointX=x;checkpointZ=z;
 }
 function updateRoad(dt){
- const need=questStep===1&&act1Sub===0&&roadStage<ROAD.done||road.leaving>0;
+ tickTitheMarker(dt);
+ const need=false; // MOD 398: a carroça saiu da história; só os moradores do Marco do Dízimo continuam animados aqui
+ if(!need){for(let i=road.bandits.length-1;i>=0;i--){const bd=road.bandits[i],h=bd.holder;bd.mixer.update(dt);if(!bd.go)continue;const dx=bd.go.x-h.position.x,dz=bd.go.z-h.position.z,d=Math.hypot(dx,dz);if(d>.35){h.position.x+=dx/d*dt*2.6;h.position.z+=dz/d*dt*2.6;h.rotation.y=Math.atan2(dx,dz);h.position.y=groundHeightAt(h.position.x,h.position.z);}else if(bd.leave){scene.remove(h);road.bandits.splice(i,1);}}}
  if(!need){if(road.group&&!road.leaving){road.group.visible=false;road.obstacle.radius=0;}return;}
  ensureRoadProps();road.group.visible=true;road.obstacle.radius=road.leaving||cineActive?0:1.9; // a câmera das cenas não colide com a carroça
  if(road.hideBandits&&pack&&pack.clones)for(const cl of pack.clones)if(cl)cl.holder.visible=false;
@@ -6246,71 +6250,66 @@ function updateRoad(dt){
 }
 function startRoadRide(to,speed,riders=true){road.ride=true;road.rideTo=to;road.rideSpeed=speed||ROAD.rideSpeed;road.passengers=riders;if(riders)seatPassengers();}
 function clearRoadBandits(){for(const b of road.bandits)scene.remove(b.holder);road.bandits.length=0;}
-function spawnSurrendered(){
- return npcBase().then(b=>{clearRoadBandits();const c=road.cart.position;
-  ROAD_BANDITS.forEach((s,i)=>{const v=makeTownsfolk(b,[0x8a7a6a,0x6a5a4a,0x9a8070,0x5a6a5a,0x7a6050][i%5],'Alert',{bandit:true,leader:i===0});const x=(s.x+c.x)/2+(i-2)*.9,z=(s.z+c.z)/2+1.2;v.holder.position.set(x,groundHeightAt(x,z),z);v.holder.rotation.y=Math.atan2(player.position.x-x,player.position.z-z);if(v.action)v.action.timeScale=.6;road.bandits.push(v);});
-  const f=road.bandits[0].holder.position;storyAnchors.bandit={x:f.x,z:f.z,yaw:road.bandits[0].holder.rotation.y};});
+/* MOD 398 — Prólogo "O sino do dízimo" (substitui a carroça de Teren). No Marco do Dízimo, na estrada, Cobradores leem
+   dívidas diante de famílias ajoelhadas; Edrik recebe o selo no peito; luta contra 5 Cobradores; Edrik vira Penhorado e o
+   jogador escolhe segurar a mão dele ou levar Nyra para longe. Depois, a marca dourada aparece na mão do herói. */
+const DEBTOR_SPOTS=[[-1.2,3.2],[.4,3.6],[2,3.3],[-2.6,4.2],[3.4,4.4]];
+function titheGround(){return groundHeightAt(TITHE_SPOT.x,TITHE_SPOT.z);}
+var titheMarker=null;
+/** Marco do Dízimo: obelisco de pedra com sino e uma placa dourada de moedas. Fica na estrada para sempre (o lugar lembra). */
+function ensureTitheMarker(){
+ if(titheMarker)return;const g=new THREE.Group();g.name='MarcoDoDizimo398';const x=TITHE_SPOT.x+4.2,z=TITHE_SPOT.z+1.4,y=groundHeightAt(x,z);g.position.set(x,y,z);
+ const stone=mat(0x6d665c),dark=mat(0x2d2925),gold=new THREE.MeshStandardMaterial({color:0xc89b3c,metalness:.35,roughness:.45,emissive:0x3a2608,emissiveIntensity:.6});
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.95,1.15,.5,8),stone);base.position.y=.25;g.add(base);
+ const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.34,.5,3.1,6),stone);pillar.position.y=2;g.add(pillar);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(1.5,.16,.16),dark);arm.position.set(0,3.45,0);g.add(arm);
+ const bell=new THREE.Mesh(new THREE.CylinderGeometry(.12,.3,.42,12,1,true),gold);bell.material.side=THREE.DoubleSide;bell.position.set(.55,3.15,0);g.add(bell);titheMarker={g,bell,swing:0};
+ const plate=new THREE.Mesh(new THREE.CircleGeometry(.32,20),gold);plate.position.set(0,2.1,.43);g.add(plate);
+ for(let i=0;i<7;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.02,10),gold);c.position.set(Math.cos(i*.9)*.7,.52,Math.sin(i*.9)*.7);g.add(c);}
+ g.traverse(o=>{if(o.isMesh){o.castShadow=!terrainLowSpec;o.receiveShadow=true;}});scene.add(g);
+ rockObstacles.push({x,z,radius:1,height:3.6,base:y});
+}
+function ringTitheBell(k){if(titheMarker)titheMarker.swing=Math.max(titheMarker.swing,k||1);}
+function tickTitheMarker(dt){const M=titheMarker;if(!M||M.swing<=0)return;M.swing=Math.max(0,M.swing-dt*.35);M.bell.rotation.z=Math.sin(performance.now()*.008)*.5*M.swing;}
+function spawnDebtors(){
+ return npcBase().then(b=>{clearRoadBandits();const cx=TITHE_SPOT.x,cz=TITHE_SPOT.z,chief=ROAD_BANDITS[0];
+  DEBTOR_SPOTS.forEach(([ox,oz],i)=>{const v=makeTownsfolk(b,[0x7a6a58,0x6a5a4a,0x8a7a62,0x5a6252,0x74604c][i%5],'Alert',{bandit:true,leader:i===0});const x=cx+ox,z=cz+oz;
+   v.holder.position.set(x,groundHeightAt(x,z)-.32,z);v.holder.rotation.y=Math.atan2(chief.x-x,chief.z-z);v.model.rotation.x=.22;if(v.action)v.action.timeScale=.5;road.bandits.push(v);});
+  const f=road.bandits[0].holder.position;storyAnchors.debtor={x:f.x,z:f.z,yaw:road.bandits[0].holder.rotation.y};
+  storyAnchors.bandit={x:chief.x,z:chief.z,yaw:Math.atan2(f.x-chief.x,f.z-chief.z)};});
 }
 function roadStoryDo(id){
  switch(id){
-  case 'carroca-frear':ensureRoadProps();road.approach=false;road.arrived=true;placeRoadCart(RIDE.start,true);worldAudio.setCart&&worldAudio.setCart(0);worldAudio.land();return true;
   case 'anjo-recolhe-asas':foldGuideWings();return true;
-  case 'carroca-ouvida':ensureRoadProps();if(!road.arrived)road.approach=true;return true;
-  case 'lona-presa':if(road.tarp)road.tarp.visible=false;worldAudio.whoosh();return true;
-  case 'embarcar':boardCart();return true;
-  case 'tres-horas':storyTitle('3 HORAS DEPOIS','');return true;
-  case 'viagem-partir':if(!seatedNow)seatPassengers();startRoadRide(RIDE.ambush,ROAD.rideSpeed);worldAudio.setCart&&worldAudio.setCart(1);return true;
-  case 'piscadas':setCineFade(.75,.6,false);setTimeout(()=>setCineFade(0,.5,false),700);setTimeout(()=>setCineFade(.85,.7,false),1600);setTimeout(()=>setCineFade(.2,.6,false),2350);return true;
-  case 'dormir':setCineFade(1,.9,false);worldAudio.setCart&&worldAudio.setCart(0);return true;
-  case 'acordar':{road.ride=false;road.speed=0;placeRoadCart(RIDE.ambush,true);seatPassengers();setGameHour(1.6);setCineFade(0,1.6,false);const lids=cineEl('cine-lids');if(lids&&!cineSkipping){lids.className='on';void lids.offsetWidth;lids.className='on open';setTimeout(()=>{lids.className='';},3300);}return true;}
-  case 'bandidos-cercam':{const c=road.cart.position;storyAnchors.bandit={x:ROAD_BANDITS[0].x,z:ROAD_BANDITS[0].z,yaw:Math.atan2(c.x-ROAD_BANDITS[0].x,c.z-ROAD_BANDITS[0].z)};road.hideBandits=false;if(pack&&pack.clones)for(const cl of pack.clones)if(cl)cl.holder.visible=true;worldAudio.block();return true;}
-  case 'descer-carroca':stepOutOfCart(1);faceTo(player,ROAD_BANDITS[0]);return true;
-  case 'bandidos-rendidos':return true;
-  case 'bandidos-partem':{const c=road.cart.position;road.bandits.forEach((b,i)=>{b.go={x:c.x+(i-1.5)*7,z:c.z-14-i*2};b.leave=true;});walkBanditsAway();return true;}
-  case 'bandidos-reparam':{const c=road.cart.position;road.bandits.forEach((b,i)=>{b.go={x:c.x+(i%2?1.2:-1.2),z:c.z+(i<2?1.4:-1.4)};});setTimeout(()=>{for(const b of road.bandits){b.go={x:c.x+(Math.random()-.5)*16,z:c.z-16};b.leave=true;}walkBanditsAway();},4200);return true;}
-  case 'viagem-retomar':placeRoadCart(road.s,true);startRoadRide(RIDE.revealAt-30,ROAD.rideSpeed);road.dawnK=0;worldAudio.setCart&&worldAudio.setCart(1);return true;
-  case 'timelapse-amanhecer':return true;
-  case 'pular-madrugada':{
-   // Ao pular a cena, as ações restantes rodam na hora (carroca-parar/descer-chegada/finishRoad): nada pode ficar agendado.
-   const jump=()=>{if(roadStage>=ROAD.done||!road.passengers)return;placeRoadCart(RIDE.end-22,true);seatPassengers();startRoadRide(RIDE.end,3.6);setCineFade(0,1.2,false);storyTitle('AO AMANHECER','Eldória');};
-   if(cineSkipping){placeRoadCart(RIDE.end-22,true);return true;}
-   setCineFade(1,.5,false);setTimeout(jump,560);return true;}
-  case 'carroca-parar':road.ride=false;road.speed=0;placeRoadCart(RIDE.end,true);road.dawnK=-1;setGameHour(6.9);worldAudio.setCart&&worldAudio.setCart(0);return true;
-  case 'descer-chegada':stepOutOfCart(-1);faceTo(player,VILLAGE_CENTER);return true;
+  case 'sino-ouvido':ensureTitheMarker();ringTitheBell(1);worldAudio.bell?worldAudio.bell():worldAudio.whoosh();return true;
+  case 'sino-perto':ringTitheBell(1);worldAudio.bell&&worldAudio.bell();return true;
+  case 'selo-no-peito':{const e=road.bandits[0];if(e){const p=e.holder.position;burstSparks(new THREE.Vector3(p.x,p.y+1.2,p.z),0xffc24a);storyFlash('#5a3a08',500);}worldAudio.corrupt&&worldAudio.corrupt();return true;}
+  case 'cobradores-cercam':worldAudio.block();return true;
+  case 'edrik-cai':{const e=road.bandits[0];if(e){e.model.rotation.x=.55;e.holder.position.y-=.12;if(e.action)e.action.timeScale=.2;}return true;}
+  case 'nyra-afastada':{const P=player.position;for(let i=1;i<road.bandits.length;i++){const v=road.bandits[i];v.go={x:P.x+(i-2)*1.4,z:P.z+6+i};}walkBanditsAway(1);return true;}
+  case 'mao-segura':{const e=road.bandits[0];if(e)faceTo(player,e.holder.position);return true;}
+  case 'edrik-se-vai':{const e=road.bandits[0];if(e){const p=e.holder.position;burstSparks(new THREE.Vector3(p.x,p.y+1,p.z),0xffd27a);e.holder.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){o.material.color.lerp(new THREE.Color(0xb8902e),.75);if(o.material.emissive)o.material.emissive.setHex(0x3a2606);}});if(e.action)e.action.timeScale=0;}worldAudio.sob&&worldAudio.sob();return true;}
+  case 'marca-acende':{const P=player.position;burstSparks(new THREE.Vector3(P.x,P.y+1.05,P.z),0xffc24a);return true;}
  }
  return false;
 }
-function walkBanditsAway(){npcBase().then(b=>{const clip=b.clips.find(k=>k.name==='Walking');if(!clip)return;for(const bd of road.bandits){bd.mixer.stopAllAction();bd.mixer.clipAction(clip).play();}}).catch(()=>{});}
-function roadTalkLabel(){
- if(cineActive||!(questStep===1&&act1Sub===0)||roadStage>=ROAD.done||!road.group||pack||enemy.visible)return '';
- const c=road.cart.position,d=Math.hypot(c.x-player.position.x,c.z-player.position.z);if(d>ROAD.cartReach+2)return '';
- if(roadStage===ROAD.meet&&road.met)return 'PRENDER A LONA';
- if(roadStage===ROAD.boarded||roadStage===ROAD.freed)return 'SUBIR NA CARROÇA';
- return '';
-}
-function roadInteract(){
- const label=roadTalkLabel();if(!label)return false;act1Lock=true;
- if(label==='PRENDER A LONA'){playStory('lona',tarpScene(),{focus:'teren',done:()=>{act1Lock=false;setRoadStage(ROAD.boarded);status.textContent='Suba na carroça de Teren.';}});return true;}
- if(roadStage===ROAD.boarded){
-  road.hideBandits=true;startPack({rig:'bandit',profile:'bandit1',hp:ROAD.banditHp,spots:ROAD_BANDITS,hold:true,intro:'Bandidos famintos fecham a estrada.',onDone:roadBanditsDown});
-  if(pack&&pack.clones)for(const cl of pack.clones)if(cl)cl.holder.visible=false;
-  const seenRide=storySeen('estrada-viagem');playStory('estrada-viagem',rideDozeScene(),{focus:'cart',skippable:seenRide,done:()=>{markStorySeen('estrada-viagem');
-   for(const cl of (pack&&pack.clones)||[])if(cl){cl.holder.visible=true;cl.holder.rotation.y=Math.atan2(road.cart.position.x-cl.holder.position.x,road.cart.position.z-cl.holder.position.z);}
-   playStory('emboscada',ambushScene(),{focus:'bandit',done:()=>{act1Lock=false;releasePack();checkpointX=player.position.x;checkpointZ=player.position.z;status.textContent='Desarme os bandidos sem matar ninguém.';}});}});
-  return true;}
- playStory('amanhecer',dawnRideScene(),{focus:'teren',done:()=>{act1Lock=false;finishRoad();}});return true;
-}
-function roadBanditsDown(){
- act1Lock=true;spawnSurrendered().then(()=>{playStory('bandidos-fome',hungerScene(),{focus:'bandit',done:()=>{
+function walkBanditsAway(from=0){npcBase().then(b=>{const clip=b.clips.find(k=>k.name==='Walking');if(!clip)return;road.bandits.forEach((bd,i)=>{if(i<from)return;bd.model.rotation.x=0;bd.holder.position.y+=.32;bd.mixer.stopAllAction();bd.mixer.clipAction(clip).play();});}).catch(()=>{});}
+function roadTalkLabel(){return '';} // MOD 398: não há mais carroça para interagir no prólogo
+function roadInteract(){return false;}
+function titheDown(){
+ act1Lock=true;
+ // MOD 398: a luta pode terminar longe; o herói chega até Edrik (1,5 m) para a cena acontecer ao lado dele
+ {const e=road.bandits[0];if(e){const p=e.holder.position;let a=Math.atan2(player.position.x-p.x,player.position.z-p.z);if(!isFinite(a))a=0;const x=p.x+Math.sin(a)*1.5,z=p.z+Math.cos(a)*1.5;player.position.set(x,groundHeightAt(x,z),z);if(guide){const gx=p.x+Math.sin(a+1.1)*2.6,gz=p.z+Math.cos(a+1.1)*2.6;guide.position.set(gx,groundHeightAt(gx,gz),gz);}}}
+ playStory('dizimo-depois',titheAftermathScene(),{focus:'debtor',face:'debtor',done:()=>{
   {const card=cineEl('choice-card');if(card&&choiceMode==='bandidos')card.hidden=true;}
-  playStory('bandidos-escolha',choiceScene(!!road.choice),{focus:'teren',done:()=>{act1Lock=false;setRoadStage(ROAD.freed);status.textContent='Volte à carroça de Teren.';}});}});},()=>{act1Lock=false;setRoadStage(ROAD.freed);});
+  playStory('dizimo-escolha',titheChoiceScene(!!road.choice),{focus:'debtor',done:()=>{act1Lock=false;finishRoad();}});}});
 }
 /** MOD 317 — na estrada do prólogo (do despertar até a chegada) Aethraziel/Vaelthar anda ao lado do herói: some só
     dentro da carroça (lá ele está sentado) e para de seguir durante a luta (fica junto da carroça, olhando). */
 var guideCompanion=false;
 function roadCompanion(dt){
  guideCompanion=false;
- if(!(questStep===1&&act1Sub===0&&roadStage<ROAD.done&&awakeningSeen)||voidMode)return;
+ if(!(questStep===1&&act1Sub===0&&awakeningSeen)||voidMode)return; // MOD 398: sem carroça, ele segue a pé até a ponte também depois do Marco do Dízimo
  if(seatedNow||road.passengers){guide.visible=true;return;}
  if(cineActive)return;
  guide.visible=true;const P=player.position,G=guide.position;
@@ -6324,25 +6323,30 @@ function roadCompanion(dt){
  for(const da of [0,.4,-.4,.8,-.8]){const a=a0+da,nx=G.x+Math.sin(a)*st,nz=G.z+Math.cos(a)*st;if(!blockedAt(nx,nz)){G.x=nx;G.z=nz;G.y=groundHeightAt(nx,nz);guide.rotation.y=a;guideMoveSpeed=dt>0?st/dt:0;guideCompanion=true;return;}}
 }
 function finishRoad(){
- road.ride=false;road.speed=0;stepOutOfCart(-1);road.passengers=false;setCineFade(0,.4,false);setRoadStage(ROAD.done);
- status.textContent='Atravesse a ponte até Eldória e fale com um vendedor.';road.leaving=7;road.obstacle.radius=0;startRoadRide(RIDE.total,2.4,false);
+ setCineFade(0,.4,false);setRoadStage(ROAD.done);road.tithe=false;
+ status.textContent='Siga a estrada e atravesse a ponte até Eldória.';
+ for(const v of road.bandits)if(!v.go){v.go={x:TITHE_SPOT.x-6,z:TITHE_SPOT.z-22};v.leave=true;}walkBanditsAway();
  act1Toast('ELDÓRIA');
 }
 function updateRoadQuest(px,pz,near,mark){
- ensureRoadProps();if(!rigLoads.bandit)loadRig('bandit').catch(()=>{});
- if(roadStage===ROAD.meet&&!road.met){
-  // MOD 317 — antes de qualquer humano: o herói pergunta das asas e Aethraziel as recolhe; então a carroça é ouvida.
-  // save recarregado antes das asas: arma só com o herói já no prado (o save reposiciona o herói depois do 1º quadro)
-  if(!guideWingsHidden&&awakeningSeen&&!act1Busy()&&Math.hypot(px-FALL_SPOT.x,pz-FALL_SPOT.z)<90&&(prologueAwake||(prologueAwake={t:performance.now(),x:px,z:pz,lazy:true}))&&(performance.now()-prologueAwake.t>4500||(!prologueAwake.lazy&&Math.hypot(px-prologueAwake.x,pz-prologueAwake.z)>5))){act1Lock=true;{const G=guide.position;if(Math.hypot(G.x-px,G.z-pz)>7){const fx=Math.sin(playerYaw),fz=Math.cos(playerYaw),gx=px+fz*2.2+fx*1.4,gz=pz-fx*2.2+fz*1.4;G.set(gx,groundHeightAt(gx,gz),gz);}guide.visible=true;faceTo(guide,player.position);}faceTo(player,guide.position);playStory('asas',wingsScene(),{focus:'guide',face:'guide',done:()=>{act1Lock=false;status.textContent='Rodas na estrada: vá até ela.';}});return;}
-  if(guideWingsHidden&&!road.arrived&&!road.approach)road.approach=true; // save recarregado: a carroça volta a descer
-  if(!road.arrived){mark(TEREN_STOP);return;}
-  mark(road.cart.position);if(!act1Busy()&&near(road.cart.position,ROAD.meetRadius)){road.met=true;act1Lock=true;faceTo(player,road.cart.position);playStory('teren',terenMeetScene(),{focus:'teren',face:'teren',done:()=>{act1Lock=false;status.textContent='Ajude Teren a prender a lona da carroça.';}});}return;}
- mark(road.cart.position);
+ ensureTitheMarker();if(!rigLoads.bandit)loadRig('bandit').catch(()=>{});
+ if(roadStage!==ROAD.meet)return;
+ // antes de qualquer humano: o herói pergunta das asas e Aethraziel as recolhe; então o sino é ouvido.
+ // save recarregado antes das asas: arma só com o herói já no prado (o save reposiciona o herói depois do 1º quadro)
+  if(!guideWingsHidden&&awakeningSeen&&!act1Busy()&&Math.hypot(px-FALL_SPOT.x,pz-FALL_SPOT.z)<90&&(prologueAwake||(prologueAwake={t:performance.now(),x:px,z:pz,lazy:true}))&&(performance.now()-prologueAwake.t>4500||(!prologueAwake.lazy&&Math.hypot(px-prologueAwake.x,pz-prologueAwake.z)>5))){act1Lock=true;{const G=guide.position;if(Math.hypot(G.x-px,G.z-pz)>7){const fx=Math.sin(playerYaw),fz=Math.cos(playerYaw),gx=px+fz*2.2+fx*1.4,gz=pz-fx*2.2+fz*1.4;G.set(gx,groundHeightAt(gx,gz),gz);}guide.visible=true;faceTo(guide,player.position);}faceTo(player,guide.position);playStory('asas',wingsScene(),{focus:'guide',face:'guide',done:()=>{act1Lock=false;status.textContent='O sino vem da estrada. Siga o som.';}});return;}
+ if(!guideWingsHidden)return;
+ mark(TITHE_SPOT);
+ if(!road.tithe&&near(TITHE_SPOT,70)&&rigLoads.bandit){road.tithe=true;spawnDebtors();
+  startPack({rig:'bandit',profile:'bandit1',hp:ROAD.banditHp,spots:ROAD_BANDITS,hold:true,intro:'Os Cobradores do Dízimo.',onDone:titheDown});}
+ if(road.tithe&&!road.titheSeen&&!act1Busy()&&near(TITHE_SPOT,16)){road.titheSeen=true;act1Lock=true;faceTo(player,TITHE_SPOT);
+  if(pack&&pack.clones)for(const cl of pack.clones)if(cl){cl.holder.visible=true;cl.holder.rotation.y=Math.atan2(TITHE_SPOT.x-cl.holder.position.x,TITHE_SPOT.z+3.5-cl.holder.position.z);}
+  playStory('dizimo',titheScene(),{focus:'bandit',done:()=>{act1Lock=false;releasePack();checkpointX=player.position.x;checkpointZ=player.position.z;status.textContent='Derrube os Cobradores do Dízimo.';}});}
+ if(road.tithe&&!road.titheSeen&&Math.random()<.004)ringTitheBell(.6);
 }
 
 function forestSecond(){act1Lock=true;playStory('floresta-2',forestSecondScene(),{focus:'enemy',done:()=>{act1Lock=false;if(pack)packNext();}});}
 function forestCleared(){
- journeyEnemyIndex=ACT1.enemyTotal;act1Advance(3,0);act1Toast('A CHAVE DA GAIOLA');
+ journeyEnemyIndex=ACT1.enemyTotal;act1Advance(3,0);act1Toast('A CHAVE DE OURO');
  playStory('chave',keyFoundScene(),{focus:'cage',face:'cage'});
 }
 function openCage(){
@@ -6359,13 +6363,13 @@ function playMassacre(){
  }});
 }
 function massacreSpots(){const m=MASSACRE_SPOT;return[{x:m.x+2.6,z:m.z-1.2},{x:m.x-2.4,z:m.z-1.8},{x:m.x+.2,z:m.z-3.6}];}
-function massacreCleared(){act1Advance(4,1);playStory('pista',clueScene(),{focus:'hero',done:()=>{status.textContent='A pista marca uma caverna na encosta.';}});}
-function feedingCleared(){act1Advance(4,3);status.textContent='Há um buraco no fundo da sala.';}
+function massacreCleared(){act1Advance(4,1);playStory('pista',clueScene(),{focus:'hero',done:()=>{status.textContent='A chave de Téo abre a caverna da encosta.';}});}
+function feedingCleared(){act1Advance(4,3);status.textContent='O tilintar vem de uma abertura no fundo.';}
 function playHole(){
  playStory('buraco',holeScene(),{focus:'guide',done:skipped=>{
   act1Lock=false;
   if(skipped){const c=sewerLocal(SEWER.checkpoints.path);player.position.set(c.x,voidSpec.y,c.z);setCineFade(0,.6,false);}
-  guideFighting=!skipped;if(sewerArena&&sewerArena.refs.seal){sewerArena.refs.seal.visible=true;sewerArena.refs.seal.scale.y=1;}if(skipped){guide.visible=false;for(const c of hordeClones.splice(0))disposeClone(c);}act1Advance(5,0);status.textContent='Siga pelo caminho vazio. O Anjo segura a horda.';
+  guideFighting=!skipped;if(sewerArena&&sewerArena.refs.seal){sewerArena.refs.seal.visible=true;sewerArena.refs.seal.scale.y=1;}if(skipped){guide.visible=false;for(const c of hordeClones.splice(0))disposeClone(c);}act1Advance(5,0);status.textContent='Siga pelo salão vazio. Aethraziel segura a horda e leva as crianças.';
   const cp=sewerLocal(SEWER.checkpoints.path);checkpointX=cp.x;checkpointZ=cp.z;
  }});
 }
@@ -6406,7 +6410,7 @@ function wardenDown(){
  // O Guardião implora antes de ser desfeito: volta à cena ajoelhado (clone, sem barra de vida).
  const w=sewerLocal(SEWER.warden),ex=enemy.position.x||w.x,ez=enemy.position.z||w.z,c=makeFoeClone('enemy1',{x:ex,z:ez},{scale:1.35,role:'hit',timeScale:.25});
  act1WardenClone=c;if(c){hordeClones.push(c);storyAnchors.enemy={x:ex,z:ez,y:c.holder.position.y,yaw:Math.atan2(player.position.x-ex,player.position.z-ez)};}
- playStory('guardiao-cai',wardenDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;if(c){disposeClone(c);const i=hordeClones.indexOf(c);if(i>=0)hordeClones.splice(i,1);}act1WardenClone=null;act1Advance(6,0);status.textContent='O portal de VHAZRAEL está aberto.';}});
+ playStory('guardiao-cai',wardenDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;if(c){disposeClone(c);const i=hordeClones.indexOf(c);if(i>=0)hordeClones.splice(i,1);}act1WardenClone=null;act1Advance(6,0);status.textContent='A porta do Bispo está aberta.';}});
 }
 var act1WardenClone=null;
 /* ---------- Ações das cenas (passos "do" das cenas do Ato I) ---------- */
@@ -6436,10 +6440,11 @@ function storyDo(id,args){
    break;
   case 'abrir-gaiola':openCageDoors();worldAudio.reveal();break;
   case 'transformar-criancas':{
-   worldAudio.sob();const kids=act1Props?act1Props.kids:[];
-   const finish=()=>{for(const k of kids){k.visible=false;k.rotation.z=0;}if(!pack)startPack({rig:'enemy1',profile:'captor',hp:110,spots:CAGE_SPOTS.map(s=>({x:s.x,z:s.z+1.2})),hold:true,onDone:childrenCleared});};
+   worldAudio.sob();const kids=act1Props?act1Props.kids:[],base=kids.map(k=>k.position.y);
+   const finish=()=>{kids.forEach((k,i)=>{k.visible=false;k.rotation.z=0;k.position.y=base[i];});if(!pack)startPack({rig:'enemy1',profile:'captor',hp:110,spots:CAGE_SPOTS.map(s=>({x:s.x,z:s.z+1.2})),hold:true,onDone:childrenCleared});};
    let changed=false;
-   storyFx.push({t:0,tick(t){for(let i=0;i<kids.length;i++){const k=kids[i];k.rotation.z=Math.sin(t*(10+t*3)+i)*Math.min(.2,t*.06);k.rotation.x=-Math.min(.35,t*.1);poseVillager(k,t,false,true);}
+   // MOD 398: a cobrança executada puxa as crianças para dentro da terra (levadas ao cofre do Bispo); os carcereiros se erguem no lugar.
+   storyFx.push({t:0,tick(t){for(let i=0;i<kids.length;i++){const k=kids[i];k.rotation.z=Math.sin(t*(9+t*2)+i)*Math.min(.12,t*.05);k.position.y=base[i]-Math.max(0,t-1.6)*.42;if(t>1.6&&Math.random()<.05)burstSparks(new THREE.Vector3(k.position.x,base[i]+.1,k.position.z),0xffc24a);}
     if(t>4.4&&!changed){changed=true;storyFlash('#420820',900);worldAudio.corrupt();finish();}
     if(changed&&pack)for(const c of pack.clones)if(c)c.holder.scale.setScalar(Math.min(1,.35+(t-4.4)*.45));return t<6.4;
    },finish});

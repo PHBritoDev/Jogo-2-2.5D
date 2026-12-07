@@ -29,11 +29,11 @@ test('despertar obrigatório recusa skip mas permite concluir pela sequência no
  assert.equal(d.skip(),false);d.tap();assert.equal(d.index,0);d.update(3);d.tap();assert.deepEqual(done,[false]);
  d.play('outra',[{type:'wait',dur:30}]);assert.equal(d.skip(),true);assert.deepEqual(done,[false,true]);
 });
-test('crianças pedem ajuda antes da transformação e protagonista reage depois',()=>{
+test('Nyra tenta impedir antes da cobrança e o protagonista reage depois',()=>{
  const s=cageScene(),transform=s.findIndex(x=>x.id==='transformacao');
- assert.ok(s.slice(0,transform).some(x=>x.text?.includes('Socorro')));
- assert.ok(s.slice(0,transform).some(x=>x.text==='O que está acontecendo?'));
- assert.ok(s.slice(transform+1).some(x=>x.text?.includes('receptáculo')));
+ assert.ok(s.slice(0,transform).some(x=>x.text?.includes('Não abre sem pagar')));
+ assert.ok(s.slice(transform+1).some(x=>x.text==='Devolve elas!'));
+ assert.ok(s.slice(transform+1).some(x=>x.text?.includes('Cobrança executada')));
  assert.ok(s[transform].dur>=6);
 });
 test('trilha distante continua transitável e os seguidores nascem fora do lago',()=>{

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { Enemy1Squad } from '../enemy1-squad3d.js';
 import { BANDIT } from '../bandit-squad3d.js';
 import { awakeningScene, wingsScene, GUIDE_NAME } from '../prologue-flow.js';
-import { ROAD, RIDE, cartRestS, rideDozeScene, ambushScene } from '../prologue-road-flow.js';
+import { ROAD, titheScene } from '../prologue-road-flow.js';
 import { TEREN_ROAD, TEREN_ORIGIN, ORIGIN_LIMIT, CART_ROUTE, ROAD_BANDITS, PROLOGUE_MEADOW, ROAD_TERRAIN_PATCH, nearestAlong } from '../act1-world-layout.js';
 import { WAYSTONES, WAYSTONE_ALIASES, createMapState } from '../map3d.js';
 import { PROTA_JUMP } from '../prota-combat3d.js';
@@ -41,36 +41,22 @@ test('Gate 3 — despertar: tela escura, POV do chão para o céu com piscadas, 
   assert.ok(s.filter(x => x.type === 'say').every(x => x.text.length < 90));
 });
 
-test('Gate 4 — asas Asas.glb presas às escápulas, penas raras, recolhidas antes da carroça e persistentes', () => {
+test('Gate 4 — asas Asas.glb presas às escápulas, penas raras, recolhidas antes do sino e persistentes', () => {
   assert.match(world, /new GLTFLoader\(\)\.load\('\.\/Asas\.glb\?v=mod317'/);
   assert.match(world, /\/\^upperchest\$\/i/); assert.match(world, /chest\.attach\(holder\)/);
   assert.match(world, /for\(let i=0;i<4;i\+\+\)\{const f=new THREE\.Mesh\(fg,fm\.clone\(\)\)/, 'pool de 4 penas');
   assert.match(world, /const GUIDE_WINGS_STORE='seven-sins-3d-guide-wings'/);
   const w = wingsScene(); const fold = w.findIndex(x => (x.with || []).some(q => q.id === 'anjo-recolhe-asas'));
-  assert.ok(fold >= 0 && fold < w.findIndex(x => x.id === 'carroca-ouvida'));
+  assert.ok(fold >= 0 && fold < w.findIndex(x => x.id === 'sino-ouvido'));
   assert.ok(w.some(x => x.who === GUIDE_NAME && /Vaelthar/.test(x.text)));
 });
 
-test('Gate 5 — Teren (NPC masculino Meshy) sentado conduzindo; herói e anjo embarcam e sentam; estrada com origem; 3 horas depois', () => {
-  assert.match(world, /npcFactory\.create\(\{sex:'man',role:'idle',x:0,z:0,hairToHead:true\}\)/);
-  assert.doesNotMatch(world, /makeTownsfolk\(b,0x9a8a70,'Walking',41\);road\.teren/, 'Teren não usa mais o Npc genérico');
-  assert.match(world, /seat:createSeatPose\(THREE,n\.model,\{reins:true\}\)/);
-  assert.match(world, /const CART_SOCKETS=\{driver:\{x:0,y:1\.32,z:1\.5/);
-  assert.match(world, /function boardCart\(\)/); assert.ok(rideDozeScene().some(x => x.id === 'embarcar'));
-  assert.ok(rideDozeScene().some(x => x.id === 'tres-horas')); assert.match(world, /storyTitle\('3 HORAS DEPOIS',''\)/);
-  assert.ok(rideDozeScene().some(x => x.args && x.args.cam === 'interior'), 'conversa por dentro da cabine');
-  assert.ok(ambushScene()[0].args.cam === 'interior', 'acorda DENTRO da carroça');
-  // geografia: a estrada nasce numa garganta entre serras ao sul do prado, com curva; carroça espera além do limite a pé
+test('Gate 5 (Mod 398) — sem carroça: o sino leva ao Marco do Dízimo; obelisco, devedores ajoelhados e cobradores', () => {
+  assert.match(world, /function ensureTitheMarker\(\)/); assert.match(world, /function spawnDebtors\(\)/);
+  assert.match(world, /function updateRoad\(dt\)\{\s*tickTitheMarker\(dt\);\s*const need=false;/, 'a carroça nunca aparece');
+  assert.ok(titheScene()[0].type === 'shot');
+  // geografia antiga preservada: a estrada nasce numa garganta ao sul do prado
   assert.deepEqual(TEREN_ROAD.slice(0, TEREN_ORIGIN.length), TEREN_ORIGIN);
-  assert.ok(TEREN_ORIGIN[0][1] > PROLOGUE_MEADOW.cz + PROLOGUE_MEADOW.hz + 60, 'origem bem ao sul do prado');
-  assert.ok(RIDE.origin < RIDE.limit && RIDE.limit < RIDE.start, 'carroça fora do alcance a pé até ser ouvida');
-  assert.equal(cartRestS(ROAD.meet, false), RIDE.origin); assert.equal(cartRestS(ROAD.meet, true), RIDE.start);
-  assert.ok(ROAD_TERRAIN_PATCH.z1 >= TEREN_ORIGIN[0][1], 'grade fina cobre a garganta');
-  const terrain = createTerrain({ extraAreas: [PROLOGUE_MEADOW], passes: [{ points: TEREN_ROAD, r: 8.5 }], paths: [{ points: TEREN_ROAD, r: 4, fade: 5 }] });
-  for (let s = RIDE.origin; s < RIDE.start; s += 4) { let acc = 0, p = null; for (let i = 1; i < CART_ROUTE.length; i++) { const a = CART_ROUTE[i - 1], b = CART_ROUTE[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (acc + L >= s) { const k = (s - acc) / L; p = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; break; } acc += L; }
-    assert.ok(terrain.walkable(p[0], p[1]), 'garganta transitável em s=' + s.toFixed(0)); }
-  // serra dos dois lados da garganta (corredor, não descampado)
-  const mid = TEREN_ORIGIN[3]; assert.ok(terrain.height(mid[0] + 22, mid[1]) > 6 && terrain.height(mid[0] - 22, mid[1]) > 6, 'paredes da garganta');
   assert.ok(nearestAlong(TEREN_ROAD, ORIGIN_LIMIT.x, ORIGIN_LIMIT.z).d < 3);
 });
 

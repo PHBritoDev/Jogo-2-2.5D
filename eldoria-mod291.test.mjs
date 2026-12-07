@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createTerrain, PLAY_AREA, buildTerrainArrays, buildTerrainPatch } from './world3d-terrain.js';
 import { PROLOGUE_MEADOW, FALL_SPOT, ROAD_JUNCTION, TEREN_ROAD, CART_ROUTE, TEREN_STOP, BANDIT_AMBUSH, ROAD_BANDITS, ROAD_TERRAIN_PATCH, ELDORIA_CENTER, RIVER_POINTS, RIVER, BRIDGE, bridgeDeck, insideMeadow, polylineLength, pointAlong, nearestAlong } from './act1-world-layout.js';
-import { ROAD, RIDE, initialRoadStage, roadPresentation, terenMeetScene, rideDozeScene, ambushScene, hungerScene, choiceScene, dawnRideScene, dawnHourAt } from './prologue-road-flow.js';
+import { ROAD, initialRoadStage, roadPresentation, titheScene, titheAftermathScene, titheChoiceScene, TITHE_SPOT, dawnHourAt } from './prologue-road-flow.js';
 import { planMeadow } from './eldoria-prologue-meadow.js';
 import { riverRibbon } from './eldoria-water.js';
 import { planBridge, planRiverRocks } from './eldoria-river-props.js';
@@ -72,21 +72,17 @@ test('retalho do terreno compartilha a borda com a grade fina (sem fresta) para 
   }
 });
 
-test('Missão P1: Teren, lona, carroça, cochilo, 5 bandidos humanos (Mod 317), escolha sem punição, amanhecer e chegada', () => {
+test('Missão P1 (Mod 398): Marco do Dízimo — Edrik cobrado diante de Nyra, 5 Cobradores, escolha de a quem ficar, sem carroça', () => {
   assert.equal(initialRoadStage(0, '3'), ROAD.meet, 'jogo novo começa no prado');
   assert.equal(initialRoadStage(1, null), ROAD.done, 'save antigo não repete o prólogo');
-  assert.equal(initialRoadStage(1, '2'), 2); assert.equal(initialRoadStage(2, '0'), ROAD.done); assert.equal(initialRoadStage(1, '1', 1), ROAD.done);
-  assert.ok(RIDE.start < RIDE.dozeAt && RIDE.dozeAt < RIDE.ambush && RIDE.ambush < RIDE.revealAt && RIDE.revealAt < RIDE.end && RIDE.end <= RIDE.total + .01);
-  assert.ok(RIDE.end - RIDE.start > 180, 'viagem real de carroça, não teleporte');
-  // Mod 292: a carroça para no largo diante da PONTE de entrada (a cidade agora fica do outro lado do rio)
-  assert.ok(Math.hypot(CART_ROUTE.at(-1)[0] - BRIDGE.x, CART_ROUTE.at(-1)[1] - (BRIDGE.z - BRIDGE.axisZ * BRIDGE.halfLength)) < 6, 'desce diante da ponte de entrada de Eldória');
+  assert.equal(initialRoadStage(1, '2'), ROAD.meet, 'save no meio da viagem antiga recomeça no sino'); assert.equal(initialRoadStage(2, '0'), ROAD.done);
+  assert.equal(TITHE_SPOT, BANDIT_AMBUSH);
   const texts = s => s.filter(x => x.type === 'say').map(x => x.text).join(' | ');
-  assert.match(texts(terenMeetScene()), /Vocês vieram daquela trilha\?/); assert.match(texts(terenMeetScene()), /Vou até Eldória/);
-  assert.match(texts(ambushScene()), /Acorde/); assert.match(texts(ambushScene()), /Não vamos pedir duas vezes/);
-  assert.match(texts(hungerScene()), /Não comemos há dois dias/); assert.ok(hungerScene().some(s => s.type === 'ask' && s.id === 'bandidos-escolha'));
-  for (const help of [true, false]) { const t = texts(choiceScene(help)); assert.match(t, /chegamos ao amanhecer/); assert.doesNotMatch(t, /mat(ar|o)\b/i); }
-  assert.match(texts(dawnRideScene()), /Eldória\. Já foi um lugar bonito de viver\./);
-  assert.ok(rideDozeScene().some(s => s.id === 'dormir') && rideDozeScene().some(s => s.type === 'wait'), 'o sono escurece antes de acordar');
+  assert.match(texts(titheScene()), /Três sacas no inverno/); assert.match(texts(titheScene()), /A menina não/); assert.match(texts(titheScene()), /PAI!/);
+  assert.match(texts(titheAftermathScene()), /Não deixa ela ver/); assert.ok(titheAftermathScene().some(s => s.type === 'ask' && s.id === 'bandidos-escolha'));
+  assert.match(texts(titheChoiceScene(true)), /Olha pra mim, só pra mim/); assert.match(texts(titheChoiceScene(false)), /Mão quente/);
+  for (const n of [true, false]) assert.match(texts(titheChoiceScene(n)), /Por que eu tenho a mesma marca\?/);
+  for (const sc of [titheScene(), titheAftermathScene(), titheChoiceScene(true)]) assert.doesNotMatch(JSON.stringify(sc), /Teren|carro[çc]a|Não comemos/i, 'nada da história antiga');
   assert.equal(ROAD_BANDITS.length, 5); assert.equal(ROAD.bandits, 5); for (const b of ROAD_BANDITS) assert.ok(Math.hypot(b.x - BANDIT_AMBUSH.x, b.z - BANDIT_AMBUSH.z) < 8);
   for (let k = 0; k < 1; k += .1) assert.ok(dawnHourAt(k + .1) >= dawnHourAt(k)); assert.ok(dawnHourAt(0) < 3 && dawnHourAt(1) > 6.5);
   assert.equal(roadPresentation(ROAD.done), null); assert.match(roadPresentation(ROAD.meet).objective, /estrada/);

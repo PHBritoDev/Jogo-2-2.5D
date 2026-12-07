@@ -44,8 +44,8 @@ test('prólogo segue o roteiro: caminhada, ajoelhar, missão dos sete mundos, as
   const ids = s.flatMap(x => [x.id, ...(x.with || []).map(w => w.id)]);
   for (const id of ['heroi-caminha', 'heroi-ajoelha', 'retirar-asas']) assert.ok(ids.includes(id), id);
   assert.match(texto, /Sete mundos/);
-  assert.match(texto, /Pecado Capital/);
-  assert.match(texto, /asas e a tua aura/);
+  assert.match(texto, /um Pecado de cada vez/);
+  assert.match(texto, /Deixa as asas comigo/);
   assert.match(texto, /quarto mundo/);
   assert.ok(s.filter(x => x.type === 'say').every(x => [SPEAKERS.god, 'heroi'].includes(x.who)));
   assert.ok(sceneDuration(s) > 20 && sceneDuration(s) < 45, 'ritmo do prólogo');
@@ -60,11 +60,11 @@ test('despertar (Mod 317): deitado olhando o céu, piscadas, levanta, Aethraziel
   assert.ok(ordem.indexOf('nome') < ordem.indexOf('aceitar-missao'));
   assert.ok(ordem.indexOf('aceitar-missao') < ordem.indexOf('prologo-card'));
   const falas = s.filter(x => x.type === 'say').map(x => personalize(x, 'Davi'));
-  assert.ok(falas.some(f => f.who === GUIDE_NAME && /Davi. Combina com você/.test(f.text)));
+  assert.ok(falas.some(f => f.who === GUIDE_NAME && /Davi. Por enquanto./.test(f.text)));
   assert.ok(falas.every(f => f.text.length < 90), 'falas curtas e humanas');
   assert.ok(!/Paulo/.test(JSON.stringify(s)), 'sem nome fixo');
   const ws = wingsScene(), w = ws.map(x => x.id || x.type), fold = ws.findIndex(x => (x.with || []).some(q => q.id === 'anjo-recolhe-asas'));
-  assert.ok(fold >= 0 && fold < w.indexOf('carroca-ouvida'), 'asas recolhidas antes de ouvir a carroça');
+  assert.ok(fold >= 0 && fold < w.indexOf('sino-ouvido'), 'asas recolhidas antes de ouvir o sino');
 });
 
 test('cena completa roda do começo ao fim com respostas automáticas', async () => {

@@ -1,5 +1,5 @@
 /**
- * Vila da Clareira — conversas jogáveis com os moradores (Mod 319+). Puro, sem Three: testável em Node.
+ * Eldória — conversas jogáveis com os moradores (Mod 319+; falas reescritas no Mod 398 para a história "O Nome Empenhado"). Puro, sem Three: testável em Node.
  *
  * Não é IA conversacional ilimitada nem LLM: é diálogo ramificado curto, escrito por personagem, que muda com o
  * momento do Ato I (fase da missão), a hora (noite), e uma memória leve por NPC (quantas conversas, tópicos já
@@ -7,8 +7,8 @@
  * do vendedor (PERGUNTAR · TÉO, saco de ouro, vendorScene) continua no act1-flow e tem prioridade no jogo.
  *
  * Fases (a partir de questStep): chegada (0–1, antes de Téo falar), floresta (2–5: crianças, gaiola, esgoto),
- * portal (6–7), depois (8+: VHAZRAEL caiu). Nenhuma fala contradiz o roteiro: quem sabe do Pecado e de VHAZRAEL antes
- * da cena é só Téo, e ele só conta na cena canônica.
+ * portal (6–7), depois (8+: VHAZRAEL caiu). Nenhuma fala contradiz o roteiro novo: a marca do herói e a verdade sobre o
+ * livro só são explicadas por Téo na cena canônica.
  */
 export const TALK_STORE = 'seven-sins-3d-village-talk';
 
@@ -23,108 +23,108 @@ export const VILLAGE_TALK = Object.freeze({
   bento: {
     name: 'Bento · Alimentos', gesture: 'inspect',
     open: {
-      first: ['Hm? Um rosto novo. Chegue perto, forasteiro, que meus olhos já não alcançam longe.'],
-      again: ['Voltou para ouvir um velho? Pouca gente faz isso hoje em dia.', 'Ainda por aqui. Bom. Sente o cheiro? É o que sobrou da colheita.'],
-      night: ['Tão tarde… Não devia andar por aí a esta hora. A mata não dorme.'],
-      depois: ['Dizem que a mata ficou quieta de novo. Faz tempo que não durmo assim.'],
+      first: ['Você estava na estrada hoje cedo? Então viu o Edrik. Sente aqui um instante.'],
+      again: ['Voltou para ouvir um velho? Pouca gente para, hoje em dia.', 'Ainda por aqui. Bom. Ninguém devia passar este dia sozinho.'],
+      night: ['Noite de cobrança. Porta fechada e vela apagada, é o que se faz.'],
+      depois: ['Dormi a noite inteira. Sem sino. Tinha esquecido como era.'],
     },
     topics: [
-      { id: 'vila', label: 'Como está a vila?', gesture: 'none', say: {
-        chegada: ['Já foi a vila mais farta da clareira. Hoje a gente divide o pouco que tem e finge que basta.', 'Os cobradores levaram o dinheiro. As casas ficaram, a fome também.'],
-        floresta: ['Desde que você foi para a mata, o povo cochicha. Uns têm esperança, outros têm mais medo ainda.'],
-        portal: ['Há uma luz estranha para os lados do penhasco. Ninguém aqui ousa olhar muito tempo.'],
-        depois: ['Respira-se melhor. Não é fartura, mas é alívio. E alívio, na minha idade, é muito.'] } },
-      { id: 'barraca', label: 'E a sua barraca?', gesture: 'inspect', say: {
-        chegada: ['Arroz miúdo, raiz seca e um pão que já foi pão. Separo o que presta; o resto vira ração.', 'Ninguém mais cuida desta barraca, só eu. As costas reclamam, mas as mãos ainda obedecem.'],
-        floresta: ['Guardei um pouco do que sobrou para as famílias das crianças. É o que posso fazer.'],
-        portal: ['Hoje não abri o saco de cevada. Melhor guardar, se as coisas piorarem.'],
-        depois: ['Talvez semana que vem chegue farinha de outra aldeia. Talvez.'] } },
+      { id: 'edrik', label: 'Você conhecia o Edrik?', gesture: 'none', say: {
+        chegada: ['Plantava a melhor cevada da clareira. Pegou três sacas no inverno ruim, para não ver a menina passar fome.', 'Ele me disse semana passada: "Bento, se eu faltar, alguém olha a Nyra?" Eu disse que sim. E agora?'],
+        floresta: ['Ouvi dizer que você foi atrás da filha dele. O Edrik teria gostado de você.'],
+        portal: ['Trouxeram as crianças de volta pela ponte, de madrugada. A Nyra perguntou do pai. Ninguém soube responder.'],
+        depois: ['Vamos plantar a cevada dele na beira da estrada. Ele ia achar bobagem. Vamos plantar mesmo assim.'] } },
+      { id: 'marca', label: 'Que marca é essa na mão das pessoas?', gesture: 'inspect', say: {
+        chegada: ['Olha a minha: um dente de ouro na palma. Empenhei dois anos de vida quando minha mulher adoeceu. Não adiantou.', 'Quanto mais a dívida cresce, mais a marca sobe pelo braço. Quando chega no peito… você viu.'],
+        floresta: ['A minha esquentou esta noite. Todo mundo sentiu. Como se alguém lá embaixo estivesse contando.'],
+        portal: ['Esfriou de repente. Igual quando a febre quebra.'],
+        depois: ['Sumiu. Olhei a mão a manhã inteira, feito criança. Sumiu.'] } },
       { id: 'conselho', label: 'Algum conselho?', gesture: 'none', hint: true },
     ],
   },
   teo: {
-    name: 'Téo · Provisões', gesture: 'alert',
+    name: 'Téo · Penhorista', gesture: 'alert',
     open: {
-      first: ['Vai comprar ou vai só olhar?'],
+      first: ['Vai empenhar ou vai só olhar?'],
       again: ['De novo você. Fale baixo.', 'Hm. Você não desiste, né?'],
-      suspicious: ['Você pergunta demais, forasteiro. Gente que pergunta demais some.'],
-      night: ['Fecho já. De noite eu não vendo, não converso e não vejo ninguém.'],
-      depois: ['Fale baixo. Uma queda não é a guerra inteira.'],
+      suspicious: ['Você pergunta demais, forasteiro. Aqui, quem pergunta muito acaba no livro.'],
+      night: ['Fechado. Noite de cobrança eu não abro, não converso e não vejo ninguém.'],
+      depois: ['…Você voltou. Eu não tenho o direito de pedir nada. Mas obrigado.'],
     },
     topics: [
-      { id: 'provisoes', label: 'O que você vende?', gesture: 'inspect', say: {
-        chegada: ['Provisões… se é que dá pra chamar isso de comida. Carne seca, sal, corda. Tudo caro, tudo pouco.'],
-        floresta: ['Corda e tocha, se vai voltar pra mata. O resto não vai te salvar.'],
-        portal: ['Não sobrou corda. Alguém andou comprando tudo. Não pergunte quem.'],
-        depois: ['Os preços vão baixar. Ou não. Aqui ninguém aposta em nada.'] } },
-      { id: 'rumores', label: 'Ouviu algum rumor?', gesture: 'alert', suspicion: 1, say: {
-        chegada: ['Rumor não enche barriga, forasteiro.', 'Já disse: rumor não enche barriga. Agora some, antes que alguém nos veja.'],
-        floresta: ['Eu já te disse o que sabia. Agora some, antes que alguém nos veja.'],
-        portal: ['Você ainda está vivo? Então ande depressa.'],
-        depois: ['VHAZRAEL caiu? Fale baixo… ainda há outros.'] } },
-      { id: 'cobradores', label: 'Quem são os cobradores?', gesture: 'alert', suspicion: 1, say: {
-        chegada: ['Gente que cobra em nome de quem ninguém viu. Paga-se, ou não se acorda no dia seguinte.'],
-        floresta: ['Andam mais nervosos. Algo os incomodou na mata. Se foi você… cuidado.'],
-        portal: ['Sumiram dois dias. Quando somem, é pior.'],
-        depois: ['Ainda passam por aqui. Menos cheios de si, é verdade.'] } },
+      { id: 'penhor', label: 'O que se empenha aqui?', gesture: 'inspect', say: {
+        chegada: ['Tudo. Anel, arado, a cor dos olhos, um inverno de lembrança. Eu só anoto. Quem cobra é outro.'],
+        floresta: ['Hoje não anoto nada. Não me olhe assim.'],
+        portal: ['Rasguei a minha cópia do livro. Não adianta nada, eu sei. Mas rasguei.'],
+        depois: ['Estou devolvendo o que ficou na prateleira. Sem cobrar. Não sei fazer outra coisa para pedir perdão.'] } },
+      { id: 'livro', label: 'Que livro é esse?', gesture: 'alert', suspicion: 1, say: {
+        chegada: ['O livro do Bispo. Cada vila tem uma cópia. A verdadeira fica embaixo, onde ninguém desce duas vezes.', 'Já disse: o livro fica embaixo. Agora some, antes que alguém nos veja.'],
+        floresta: ['Eu já te disse o que sabia. E talvez mais do que devia.'],
+        portal: ['Se você queimar o original, todas as cópias queimam junto. Foi o que sempre me disseram.'],
+        depois: ['Minha cópia virou cinza sozinha, na prateleira. Eu vi.'] } },
+      { id: 'cobradores', label: 'Quem são os Cobradores?', gesture: 'alert', suspicion: 1, say: {
+        chegada: ['Devedores que pagaram adiantado: trocaram a própria dívida por servir. Têm medo de nós porque já foram nós.'],
+        floresta: ['Eles oferecem a mesma coisa a todo mundo. Um ano. Só um ano a mais.'],
+        portal: ['Sumiram dois dias. Quando somem, é porque estão ocupados embaixo.'],
+        depois: ['Os que sobraram andam pela estrada sem saber para onde ir. Sem dívida, não sabem quem são.'] } },
     ],
   },
   lia: {
-    name: 'Lia · Frutas', gesture: 'inspect',
+    name: 'Maren · Frutas', gesture: 'inspect',
     open: {
-      first: ['Olá. Estou separando as frutas que ainda podem alimentar alguém. Fique à vontade.'],
-      again: ['Você de novo! Quer ajuda para escolher?', 'Que bom ver você inteiro.'],
-      night: ['Ainda acordado? As mães da vila nem acendem a lamparina mais.'],
-      depois: ['As crianças voltaram a brincar perto da fonte. Ouviu? Que som bonito.'],
+      first: ['Olá. Estou separando as frutas que ainda podem alimentar alguém. Pegue uma, é por minha conta.'],
+      again: ['Você de novo! Fico feliz.', 'Que bom ver você inteiro.'],
+      night: ['Ainda acordado? Hoje nenhuma mãe dorme. Nem eu.'],
+      depois: ['As crianças voltaram a brincar perto da fonte. A Nyra também. Ouviu? Que som bonito.'],
     },
     topics: [
+      { id: 'nyra', label: 'Você conhece a Nyra?', gesture: 'none', say: {
+        chegada: ['Ela vem roubar ameixa da minha banca e devolve o caroço, toda séria, "para pagar". Oito anos e já aprendeu.', 'Se a dívida passar para ela hoje à noite… não. Não quero nem pensar.'],
+        floresta: ['Fiquei na janela a noite toda. Vi uma luz dourada na mata e depois mais nada.'],
+        portal: ['Ela voltou com as outras, enrolada numa capa clara. Não chorou. Isso me assustou mais.'],
+        depois: ['Ela me pediu sementes de cevada. Disse que é para o pai. Dei o saco inteiro.'] } },
       { id: 'frutas', label: 'Como estão as frutas?', gesture: 'inspect', say: {
-        chegada: ['Metade está podre antes de amadurecer. A terra anda cansada… ou triste, minha avó diria.', 'As boas vão primeiro para quem está doente. As outras eu corto e salvo o que dá.'],
-        floresta: ['Guardei estas para as famílias das crianças desaparecidas. Não é muito, mas é doce.'],
-        portal: ['Hoje nem consegui arrumar a banca. As mãos tremem.'],
+        chegada: ['Metade apodrece antes de amadurecer. Minha avó dizia que a terra sente quando a gente deve.', 'Ameixa boa só tinha no sítio do Edrik. Agora ninguém vai colher.'],
+        floresta: ['Guardei estas para as famílias das garantias. Não é muito, mas é doce.'],
+        portal: ['Hoje nem arrumei a banca. As mãos tremem.'],
         depois: ['Brotou um galho novo na pereira do adro. Pequeno, mas verde.'] } },
-      { id: 'doentes', label: 'Há muitos doentes?', gesture: 'none', say: {
-        chegada: ['Fome adoece mais que febre. Os velhos e os pequenos primeiro, sempre.'],
-        floresta: ['Mais do que ontem. O medo também adoece, sabe?'],
-        portal: ['Uma mãe não come há dois dias. Diz que só come quando o filho voltar.'],
-        depois: ['Menos. A esperança cura um pouco, eu juro que cura.'] } },
       { id: 'mata', label: 'E a mata?', gesture: 'alert', say: {
-        chegada: ['Ninguém tem coragem de sair à noite. Téo conhece histórias da mata, se tiver paciência com ele.'],
-        floresta: ['Então é verdade, o choro? Que os céus te guardem lá dentro.'],
-        portal: ['A caverna é um lugar perigoso. Prometa que volta.'],
+        chegada: ['De dia é só mata. Na noite da cobrança, a gaiola aparece na clareira. Ninguém sabe quem a monta.'],
+        floresta: ['Então você foi mesmo. Que os céus te guardem lá dentro.'],
+        portal: ['Dizem que a caverna da encosta respira. Prometa que volta.'],
         depois: ['Quero colher amoras lá de novo. Um dia. Com você por perto, talvez.'] } },
     ],
   },
   morador: {
     name: 'Morador da praça', gesture: 'alert',
     open: {
-      first: ['…Desculpe, levei um susto. Pouca gente de fora passa por aqui agora.'],
+      first: ['…Desculpe, levei um susto. Ouvi o sino hoje cedo e achei que era a minha vez.'],
       again: ['Você ainda por aqui? Fico mais tranquilo, até.'],
-      night: ['Procure um teto, moço. À noite a praça não é de ninguém.'],
+      night: ['Procure um teto, moço. Noite de cobrança a praça não é de ninguém.'],
       depois: ['Eu vi você voltar. A praça inteira viu.'],
     },
     topics: [
       { id: 'praca', label: 'O que aconteceu aqui?', gesture: 'none', say: {
-        chegada: ['Vieram cobrar o tributo e não sobrou moeda em casa nenhuma. Nem a da fonte dos desejos.'],
-        floresta: ['Falam de crianças vendidas. Eu não acredito… não quero acreditar.'],
-        portal: ['Os mais velhos rezam virados para o penhasco. Dizem que é de lá que vem o frio.'],
+        chegada: ['Trezentos anos sem fome, dizem os velhos. Ninguém conta o preço na mesma frase.', 'Meu avô dizia que o Bispo salvou a vila. Meu avô também virou moeda.'],
+        floresta: ['Ninguém saiu de casa. Mas todo mundo ouviu o grito na mata.'],
+        portal: ['As crianças voltaram. Os pais delas choraram tanto que acordaram a rua.'],
         depois: ['Vamos limpar a praça no domingo. Se quiser ajudar, traga as mãos.'] } },
       { id: 'fonte', label: 'Por que a fonte secou?', gesture: 'none', say: {
-        chegada: ['Secou no ano do tributo. Coincidência, dizem. Eu não acho.', 'Ainda pinga às vezes, à noite. Como se chorasse.'],
+        chegada: ['Empenharam a água no ano da seca. Desde então a fonte é dele. Ainda pinga às vezes, à noite.'],
         floresta: ['Hoje de manhã tinha um fio d’água. Só um fio.'],
         portal: ['Seca de novo. Nem gota.'],
-        depois: ['Pingou a noite inteira. A moça do balde até sorriu.'] } },
-      { id: 'cobradores', label: 'E os cobradores?', gesture: 'alert', say: {
-        chegada: ['Não diga essa palavra alto. Eles têm ouvidos em toda parte.'],
-        floresta: ['Passaram ontem, mais apressados. Algo os deixou nervosos.'],
-        portal: ['Não apareceram. O silêncio deles me assusta mais que a visita.'],
-        depois: ['Vão voltar, eu sei. Mas a gente também aprendeu a não baixar a cabeça.'] } },
+        depois: ['Pingou a noite inteira. Sem dono. A moça do balde até sorriu.'] } },
+      { id: 'bispo', label: 'Quem é VHAZRAEL?', gesture: 'alert', say: {
+        chegada: ['Fala baixo. Era um homem daqui, dizem. O primeiro que assinou. Ninguém lembra a cara dele, só a letra.'],
+        floresta: ['Quem desce para pedir mais prazo volta com a marca no pescoço. Quando volta.'],
+        portal: ['Hoje o chão tremeu debaixo da praça. Uma vez só.'],
+        depois: ['Era só um homem. É isso que mais me dá medo: era só um homem.'] } },
     ],
   },
   moradora: {
     name: 'Moradora com balde', gesture: 'inspect',
     open: {
-      first: ['Ah! Não me assuste assim. Estou indo até a fonte… mesmo sabendo que está seca.'],
+      first: ['Ah! Não me assuste assim. Vou até a fonte… mesmo sabendo que ela não é nossa.'],
       again: ['Outra volta, outro balde vazio. Mas eu vou, todo dia.'],
       night: ['Shh. Vou só até a fonte e volto. Hábito.'],
       depois: ['Ouvi dizer que a fonte pingou a noite toda! Vou ver com meus olhos.'],
@@ -132,17 +132,17 @@ export const VILLAGE_TALK = Object.freeze({
     topics: [
       { id: 'ajuda', label: 'Precisa de ajuda?', gesture: 'none', say: {
         chegada: ['Gentileza sua. Mas o balde vazio não pesa — é o vazio que pesa.'],
-        floresta: ['Ajude as crianças, isso sim. O meu balde espera.'],
-        portal: ['Se for para o penhasco, leve água. Eu não tenho, mas alguém tem.'],
+        floresta: ['Ajude as garantias, isso sim. O meu balde espera.'],
+        portal: ['Se for para a encosta, leve água. Eu não tenho, mas alguém tem.'],
         depois: ['Já ajudou. Mais do que imagina.'] } },
-      { id: 'fonte', label: 'Por que vai à fonte seca?', gesture: 'inspect', say: {
-        chegada: ['Minha mãe ia todo dia, a mãe dela também. Se eu parar, parece que desisti.'],
-        floresta: ['Hoje vi umidade na pedra. Pode ser nada. Pode ser começo.'],
-        portal: ['Seca. Mas eu volto amanhã.'],
-        depois: ['Se encher, a primeira caneca é sua.'] } },
+      { id: 'empenho', label: 'Você também empenhou algo?', gesture: 'inspect', say: {
+        chegada: ['A voz da minha mãe. Eu lembro que ela cantava, mas não lembro como. Valeu um mês de pão.'],
+        floresta: ['Hoje sonhei com uma música. Acordei chorando e não sei qual era.'],
+        portal: ['Esta noite quase lembrei. Quase.'],
+        depois: ['Lembrei! Era uma cantiga de ninar, boba, sobre um pássaro. Eu cantei para o balde. Não ria.'] } },
       { id: 'familia', label: 'Mora sozinha?', gesture: 'none', say: {
         chegada: ['Com meu irmão. Ele carrega sacos do largo da ponte até a mesa de ração. Pouco pagamento, muito peso.'],
-        floresta: ['Meu irmão não dorme desde que falaram das crianças. Ele tem dois filhos pequenos.'],
+        floresta: ['Meu irmão não dorme desde a gaiola. Ele tem dois filhos pequenos.'],
         portal: ['Estamos todos em casa cedo agora. Todos.'],
         depois: ['Meu irmão riu ontem. Fazia tanto tempo que estranhei o som.'] } },
     ],
@@ -152,20 +152,20 @@ export const VILLAGE_TALK = Object.freeze({
     open: {
       first: ['Ufa… Licença, forasteiro. Esse saco não espera.'],
       again: ['De novo no meu caminho? Brincadeira. Fale, enquanto eu respiro.'],
-      night: ['Última viagem do dia. Depois, casa.'],
+      night: ['Última viagem do dia. Depois, casa e tranca.'],
       depois: ['O saco hoje parece mais leve. Deve ser o humor.'],
     },
     topics: [
       { id: 'saco', label: 'O que você carrega?', gesture: 'none', say: {
-        chegada: ['Ração, do largo da ponte até a mesa da praça. Volto vazio, levo de novo. Assim o dia todo.'],
-        floresta: ['Menos ração esta semana. Os cobradores levaram parte.'],
+        chegada: ['Ração, do largo da ponte até a mesa da praça. Metade vai para o Marco do Dízimo antes de chegar aqui.'],
+        floresta: ['Menos ração esta semana. Os Cobradores levaram parte, e os sacos do Edrik ninguém quer tocar.'],
         portal: ['Hoje só palha para as camas. Ninguém quis sair para buscar grão.'],
-        depois: ['Grão de verdade! Pouco, mas de verdade.'] } },
-      { id: 'ponte', label: 'E a ponte?', gesture: 'none', say: {
-        chegada: ['É o único caminho seguro pelo rio. A correnteza leva quem tenta atravessar a pé.'],
-        floresta: ['Vi luzes do outro lado, à noite. Não fui ver. Não sou tolo.'],
-        portal: ['Ninguém cruza mais. Só eu, com o saco.'],
-        depois: ['Gente de outra aldeia cruzou ontem. Pela primeira vez em meses.'] } },
+        depois: ['Grão de verdade! Pouco, mas de verdade. E ninguém para descontar no caminho.'] } },
+      { id: 'marco', label: 'O que é o Marco do Dízimo?', gesture: 'none', say: {
+        chegada: ['O obelisco com sino, na estrada. Toda manhã de cobrança alguém fica de joelhos ali.'],
+        floresta: ['Passei por lá agora há pouco. Ainda tem moeda espalhada no chão. Ninguém pega.'],
+        portal: ['O sino tocou sozinho esta madrugada. Uma vez. Depois parou.'],
+        depois: ['Alguém amarrou um lenço no obelisco. Acho que foi a Nyra.'] } },
     ],
   },
 });
@@ -194,7 +194,7 @@ export function openConversation(id, ctx = {}, mem = { v: 1, npc: {} }) {
   else if (m.n === 0) line = pick(T.open.again, 0); // o herói já passou pela vila nesta fase: não se apresenta de novo
   else line = pick(T.open.again, m.n);
   // reconhece que o herói voltou de uma etapa da missão (memória de fase)
-  const back = m.n > 0 && m.lastPhase && m.lastPhase !== phase && phase !== 'chegada' ? [{ who: T.name, text: phase === 'depois' ? 'Então é verdade o que contam de você.' : phase === 'portal' ? 'Você voltou da mata. Inteiro, graças aos céus.' : 'Ouvi passos na trilha da mata ontem. Eram seus?' }] : [];
+  const back = m.n > 0 && m.lastPhase && m.lastPhase !== phase && phase !== 'chegada' ? [{ who: T.name, text: phase === 'depois' ? 'Então é verdade o que contam de você.' : phase === 'portal' ? 'Você voltou de baixo da terra. Inteiro, graças aos céus.' : 'Vi a luz na mata esta noite. Era você?' }] : [];
   m.n++; m.lastPhase = phase;
   return { who: T.name, gesture: m.n === 1 ? 'wave' : T.gesture, opening: [...back, { who: T.name, text: line }], options: listOptions(id, ctx, mem) };
 }
@@ -214,6 +214,6 @@ export function answerTopic(id, topicId, ctx = {}, mem = { v: 1, npc: {} }) {
   const phase = talkPhase(ctx.questStep);
   const text = t.hint ? ctx.hint : pick(t.say[phase] || t.say.chegada, k);
   const pages = [{ who: T.name, text }];
-  if (id === 'teo' && m.suspicion === 3 && phase === 'chegada') pages.push({ who: T.name, text: 'E pare de rondar minha banca perguntando coisa. Se quer saber algo, sabe o que fazer.' });
+  if (id === 'teo' && m.suspicion === 3 && phase === 'chegada') pages.push({ who: T.name, text: 'E pare de rondar minha porta. Se quer resposta, sabe quanto custa.' });
   return { pages, gesture: t.gesture || 'none', done: false };
 }
