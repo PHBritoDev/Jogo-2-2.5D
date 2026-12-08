@@ -1,5 +1,5 @@
 'use strict';
-/* Captura sob demanda autorizada pelo criador. Modelagem e texturas reais do Bispo2-lod.glb;
+/* Captura sob demanda autorizada pelo criador. Modelo ativo NewBispo2_Otimizado.glb;
    nenhuma arte gerada e nenhuma modificação de rig ou jogo. */
 const { chromium }=require('playwright');
 const fs=require('node:fs'),path=require('node:path');
@@ -9,7 +9,7 @@ fs.mkdirSync(dir,{recursive:true});
 const angles=[0,45,90,135,180,225,270,315];const labels=['00-frente','01-diagonal-direita','02-lado-direito','03-costas-direita','04-costas','05-costas-esquerda','06-lado-esquerdo','07-diagonal-esquerda'];
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--ignore-gpu-blocklist']});
- const result={source:'Bispo2-lod.glb',angles:[],errors:[]};
+ const result={source:'NewBispo2_Otimizado.glb',angles:[],errors:[]};
  try{
   const context=await browser.newContext({viewport:{width:720,height:960},deviceScaleFactor:1,serviceWorkers:'block'});
   const page=await context.newPage();

@@ -2065,7 +2065,7 @@ import { acceptsGameKey, bindMovementKeys } from './desktop-movement.js';
 const RAF_BG=new URLSearchParams(location.search).has('rafBg')&&new URLSearchParams(location.search).has('debug3d');
 if(RAF_BG){const ch=new MessageChannel();let q=[],next=0;ch.port1.onmessage=()=>{const now=performance.now();if(now<next){ch.port2.postMessage(0);return;}next=now+16.6;const cbs=q;q=[];for(const cb of cbs){try{cb(now);}catch(e){console.error(e);}}if(q.length)ch.port2.postMessage(0);};window.requestAnimationFrame=cb=>{q.push(cb);if(q.length===1)ch.port2.postMessage(0);return q.length;};}
 const keys = bindMovementKeys(window, document);
-addEventListener('keydown',e=>{if(e.repeat || !acceptsGameKey(e))return;if(e.code==='KeyR'){action('sword-skill');return;}if(e.code==='KeyJ'||e.code==='KeyX'){action('attack');return;}/* MOD 402 (padrão dos jogos de ação no PC): Shift esquiva · F/E interagem · Q especial · Tab troca alvo · Ctrl/C corrida */if(e.code==='ShiftLeft'||e.code==='ShiftRight'){action('dash');return;}if(e.code==='KeyQ'){action('ultimate');return;}if(e.code==='ControlLeft'){toggleSprint();return;}/* MOD 391 (PC, padrão de ação em 3ª pessoa): Shift = esquiva na hora; segurar continua em corrida */if(e.code==='KeyC'){toggleSprint();return;}if(e.code==='KeyT'){toggleLockOn();return;}if(e.code==='KeyH'||e.code==='F1'){e.preventDefault();toggleControlsHelp();return;}if(e.code==='KeyG'){action('shield');return;}if(e.code==='Digit1'||e.code==='Numpad1'){action('magic');return;}if(e.code==='Digit2'||e.code==='Numpad2'){action('magic2');return;}if(e.code==='Digit3'||e.code==='Numpad3'){action('magic3');return;}if(e.code==='Digit4'||e.code==='Numpad4'){action('ultimate');return;}if(e.code==='Space'){e.preventDefault();action('jump');return;}if(e.code==='KeyE'||e.code==='KeyF'||e.key==='Enter')tryInteract();});
+addEventListener('keydown',e=>{if(e.repeat || !acceptsGameKey(e))return;if(e.code==='KeyR'){action('sword-skill');return;}if(e.code==='KeyX'){action('attack');return;}/* MOD 402 (padrão dos jogos de ação no PC): Shift esquiva · F/E interagem · Q especial · Tab troca alvo · Ctrl/C corrida */if(e.code==='ShiftLeft'||e.code==='ShiftRight'){action('dash');return;}if(e.code==='KeyQ'){action('ultimate');return;}if(e.code==='ControlLeft'){toggleSprint();return;}/* MOD 391 (PC, padrão de ação em 3ª pessoa): Shift = esquiva na hora; segurar continua em corrida */if(e.code==='KeyC'){toggleSprint();return;}if(e.code==='KeyT'){toggleLockOn();return;}if(e.code==='KeyH'||e.code==='F1'){e.preventDefault();toggleControlsHelp();return;}if(e.code==='KeyG'){action('shield');return;}if(e.code==='Digit1'||e.code==='Numpad1'){action('magic');return;}if(e.code==='Digit2'||e.code==='Numpad2'){action('magic2');return;}if(e.code==='Digit3'||e.code==='Numpad3'){action('magic3');return;}if(e.code==='Digit4'||e.code==='Numpad4'){action('ultimate');return;}if(e.code==='Space'){e.preventDefault();action('jump');return;}if(e.code==='KeyE'||e.code==='KeyF'||e.key==='Enter')tryInteract();});
 let joyX=0,joyY=0,joyActive=false,joyPointerId=null;const stick=document.getElementById('stick'),knob=document.getElementById('knob');
 function setJoy(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.32;const d=Math.hypot(dx,dy);if(d>max){dx=dx/d*max;dy=dy/d*max;}joyX=dx/max;joyY=dy/max;knob.style.transform='translate('+dx+'px,'+dy+'px)';}
 // Only the finger that started the joystick may steer or release it; other fingers remain free for combat.
@@ -2455,7 +2455,23 @@ function tapLock(x,y){
  prota302.lockId=best.id;if(best.actor&&squadOn){squadFocus=best.actor;squadManual=true;writeSquadProxy();}
  if(!lockOnActive)toggleLockOn();else worldAudio.lockOn();return true;
 }
-lookArea.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();/* MOD 391: com o mouse capturado o clique esquerdo ataca NO APERTO (antes só ao soltar, com atraso) */if(e.pointerType==='mouse'&&mouseLocked&&!cineActive&&!dialogueOpen&&!namePromptOpen&&!awakeningActive){mouseLookStart=null;action('attack');return;}lookPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(e.pointerType!=='mouse')touchTapStart.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});if(e.pointerType==='mouse'){mouseLookStart={x:e.clientX,y:e.clientY,t:performance.now()};if(!mouseLocked&&lookArea.requestPointerLock&&!cineActive&&!dialogueOpen){try{const r=lookArea.requestPointerLock({unadjustedMovement:true});if(r&&r.catch)r.catch(()=>{try{const r2=lookArea.requestPointerLock();if(r2&&r2.catch)r2.catch(()=>{});}catch(_){}});}catch(_){}}}try{lookArea.setPointerCapture(e.pointerId);}catch(_){}if(lookPointers.size===2){lastPinchDistance=pinchDistance();return;} });
+lookArea.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ const target=e.target;if(target instanceof Element&&target.closest('button,a,input,select,textarea,[role="dialog"],[data-no-attack]'))return;
+ e.preventDefault();
+ /* MOD 400: clique esquerdo ataca uma vez, no aperto e apenas durante o jogo. */
+ if(e.pointerType==='mouse'){
+  mouseLookStart=null;
+  if(menuGate||gamePaused||cineActive||dialogueOpen||namePromptOpen||awakeningActive)return;
+  action('attack');
+  if(!mouseLocked&&lookArea.requestPointerLock){try{const lock=lookArea.requestPointerLock({unadjustedMovement:true});if(lock&&lock.catch)lock.catch(()=>lookArea.requestPointerLock());}catch(_){}}
+  return;
+ }
+ lookPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(e.pointerType!=='mouse')touchTapStart.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});
+ try{lookArea.setPointerCapture(e.pointerId);}catch(_){}
+ if(lookPointers.size===2){lastPinchDistance=pinchDistance();return;}
+});
 lookArea.addEventListener('pointermove',e=>{if(!lookPointers.has(e.pointerId))return;const prev=lookPointers.get(e.pointerId);lookPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(lookPointers.size>=2){const d=pinchDistance();if(lastPinchDistance>0&&d>0){const next=THREE.MathUtils.clamp(cameraDistance+(lastPinchDistance-d)*.025,.72,15);if(next!==cameraDistance){cameraDistance=next;if(newHero&&dimBattle?.active&&combatStepNow()&&dimKey==='bishop2'&&camera.aspect<.78)portraitZoomOverride=true;}lastLookInputAt=performance.now();syncCameraToggle3D(); }lastPinchDistance=d;return;}const dx=e.clientX-prev.x,dy=e.clientY-prev.y;const firstPersonLook=cameraDistance<1.05;lastLookInputAt=performance.now();
 if(mouseLocked&&e.pointerType==='mouse')return; // com o ponteiro travado o olhar vem do movementX/Y (sem limite da borda da tela)
 lookDelta(dx,dy);});
@@ -2467,7 +2483,7 @@ let mouseLocked=false;
 
 /* MOD 391 — mapa de controles do PC (H / F1) e dica única na primeira captura do mouse. Padrão de ação em 3ª pessoa:
    mouse = câmera/golpe/escudo, Shift = esquiva (segurar = correr), Espaço = pulo; nada de tecla escondida. */
-const PC_CONTROLS=[['Mover','W A S D · setas'],['Câmera','Mouse (clique no mundo para capturar · Esc solta)'],['Golpe','Clique esquerdo · J'],['Escudo de energia','Clique direito · G'],['Esquiva','Shift · botões laterais do mouse'],['Correr','Segurar Shift · Ctrl/C liga/desliga'],['Pulo / pulo duplo','Espaço'],['Habilidade da espada','R'],['Magias','1 · 2 · 3'],['Ultimate','Q · 4'],['Travar alvo','T · botão do meio · Tab troca'],['Interagir','E · F'],['Mapa · Pausa','M · Esc/P'],['Controles','H · F1']];
+const PC_CONTROLS=[['Mover','W A S D · setas'],['Câmera','Mouse (clique no mundo para capturar · Esc solta)'],['Golpe','Clique esquerdo · X'],['Escudo de energia','Clique direito · G'],['Esquiva','Shift · botões laterais do mouse'],['Correr','Segurar Shift · Ctrl/C liga/desliga'],['Pulo / pulo duplo','Espaço'],['Habilidade da espada','R'],['Magias','1 · 2 · 3'],['Ultimate','Q · 4'],['Travar alvo','T · botão do meio · Tab troca'],['Interagir','E · F'],['Mapa · Pausa','M · Esc/P'],['Controles','H · F1']];
 let controlsHelpEl=null,controlsHintShown=false;
 function toggleControlsHelp(force){if(!controlsHelpEl){controlsHelpEl=document.createElement('div');controlsHelpEl.id='pc-controls';controlsHelpEl.setAttribute('role','dialog');controlsHelpEl.setAttribute('aria-label','Controles do PC');
   controlsHelpEl.style.cssText='position:fixed;right:16px;top:64px;z-index:60;background:rgba(10,8,14,.88);border:1px solid rgba(231,207,140,.45);border-radius:10px;padding:10px 14px;color:#efe6cf;font:600 12px/1.5 system-ui,sans-serif;max-width:min(360px,calc(100vw - 32px));pointer-events:none;display:none';
@@ -2476,7 +2492,7 @@ function toggleControlsHelp(force){if(!controlsHelpEl){controlsHelpEl=document.c
 document.addEventListener('pointerlockchange',()=>{if(controlsHintShown||document.pointerLockElement!==lookArea)return;controlsHintShown=true;try{if(localStorage.getItem('pcControlsSeen391'))return;localStorage.setItem('pcControlsSeen391','1');}catch(e){}toggleControlsHelp(true);setTimeout(()=>toggleControlsHelp(false),6500);});
 document.addEventListener('pointerlockchange',()=>{mouseLocked=document.pointerLockElement===lookArea;document.body.classList.toggle('mouse-locked',mouseLocked);});
 document.addEventListener('mousemove',e=>{if(!mouseLocked)return;if(cineActive||dialogueOpen||namePromptOpen||gamePaused||menuGate){try{document.exitPointerLock();}catch(_){}return;}const dx=Math.max(-240,Math.min(240,e.movementX||0)),dy=Math.max(-240,Math.min(240,e.movementY||0));lookDelta(dx,dy);});
-function endLook(e){const tap=touchTapStart.get(e.pointerId);touchTapStart.delete(e.pointerId);if(tap&&e.type==='pointerup'&&lookPointers.size<=1&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<14&&e.timeStamp-tap.t<320)tapLock(e.clientX,e.clientY);const start=mouseLookStart;mouseLookStart=null;lookPointers.delete(e.pointerId);lastPinchDistance=pinchDistance();if(start&&e.pointerType==='mouse'&&!cineActive&&!dialogueOpen&&!namePromptOpen&&!awakeningActive&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<8&&performance.now()-start.t<420)action('attack');}
+function endLook(e){const tap=touchTapStart.get(e.pointerId);touchTapStart.delete(e.pointerId);if(tap&&e.type==='pointerup'&&lookPointers.size<=1&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<14&&e.timeStamp-tap.t<320)tapLock(e.clientX,e.clientY);mouseLookStart=null;lookPointers.delete(e.pointerId);lastPinchDistance=pinchDistance();}
 lookArea.addEventListener('pointerup',endLook);lookArea.addEventListener('pointercancel',endLook);lookArea.addEventListener('lostpointercapture',endLook);
 lookArea.addEventListener('wheel',e=>{const next=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.008,.72,15);if(next!==cameraDistance){cameraDistance=next;if(newHero&&dimBattle?.active&&combatStepNow()&&dimKey==='bishop2'&&camera.aspect<.78)portraitZoomOverride=true;}lastLookInputAt=performance.now();syncCameraToggle3D();},{passive:true});
 function resetInterruptedControls(){lookPointers.clear();mouseLookStart=null;lastPinchDistance=0;for(const key of Object.keys(keys))keys[key]=false;endJoy();moveVX=moveVZ=0;setDefending(false);}
@@ -3830,7 +3846,8 @@ const dx=enemy.position.x-player.position.x,dz=enemy.position.z-player.position.
  addEventListener('keydown',e=>{const typing=document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);if(typing)return;if(e.code==='Tab'&&!e.repeat){e.preventDefault();cycleSoftTarget();}});/* MOD 391: R era ao mesmo tempo habilidade da espada E trava de alvo (as duas disparavam); trava agora em T / botão do meio. K (guarda antiga) removido. */
  lookArea.addEventListener('contextmenu',e=>e.preventDefault());
  /* MOD 391: botão direito = ESCUDO DE ENERGIA (o mesmo do botão G/escudo da tela); a guarda antiga saiu do mouse. Botões laterais = esquiva. */
- lookArea.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;if(e.button===2){e.preventDefault();action('shield');}else if(e.button===1){e.preventDefault();toggleLockOn();}else if(e.button===3||e.button===4){e.preventDefault();action('dash');}});
+  /* MOD 400: botão direito preserva o escudo; botão do meio mira e os laterais esquivam. */
+  lookArea.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||menuGate||gamePaused||cineActive||dialogueOpen||namePromptOpen||awakeningActive)return;if(e.button===2){e.preventDefault();action('shield');}else if(e.button===1){e.preventDefault();toggleLockOn();}else if(e.button===3||e.button===4){e.preventDefault();action('dash');}});
  addEventListener('mouseup',e=>{if(e.button===3||e.button===4)e.preventDefault();});
  addEventListener('blur',()=>setDefending(false));
 })();
@@ -5003,7 +5020,6 @@ function updateAct2Weather(dt,now){
 // ---------- Rigs extras (Bispos 2–4, Enemy3, Demônio 4) usando o mesmo sistema de combate ----------
 // Papéis conferidos por prévia visual e pelo movimento do quadril (ver ARQUITETURA.md).
 const RIG_DEFS={
- bishop2:{file:'./Bispo2-lod.glb?v=mod196',height:1.45,roles:{idle:'Swim Idle',walk:'Walk',attack:'Sword Heavy Combo',cast:'Culturalibre Wizard With Sceptre 2',hit:'Hit Shoulder Right',death:'Hit Knockback'},inPlace:['attack','death']},
  bishop3:{file:'./Bispo3-lod.glb?v=mod196',height:1.5,roles:{idle:'Swim Idle',walk:'Walk Backward',attack:'Sword Light Combo',cast:'Sword Regular Combo',hit:'Lift Air Hit Left',death:'Lift Air Fall Root Motion'},inPlace:['attack','cast','death','walk'],timeScales:{walk:-1}},
  bishop4:{file:'./Bispo4-lod.glb?v=mod196',height:1.5,roles:{idle:'Idle Torch',walk:'Walk',attack:'Sword Aerial Combo',cast:'Sword Light Combo',hit:'Hit Chest',death:'Lift Air Fall Root Motion'},inPlace:['attack','cast','death']},
  demonio3:{file:'./Demonio3.glb?v=d3-garras',height:1.1,roles:{idle:'D3_guarda',walk:'Walking',run:'Running',attack:'Right_Hand_Sword_Slash',cast:'Skill_01',dash:'Running',death:'Dead',jump:'Jump_Over_Obstacle_2_inplace',gancho:'Left_Hook_from_Guard',corte:'Right_Hand_Sword_Slash',rasgo:'Skill_01',duplo:'Double_Combo_Attack',triplo:'Triple_Combo_Attack',ascendente:'Charged_Upward_Slash',queda:'Attack',furia:'Weapon_Combo_2'},inPlace:['attack','cast','dash','death','jump','gancho','corte','rasgo','duplo','triplo','ascendente','queda','furia'],timeScales:{dash:1.7},synth:(T,clips)=>{/* Demonio3: sem respiração — a guarda parada é o 1º quadro do gancho (postura de garras erguidas) */const g=clips.find(c=>c.name==='Left_Hook_from_Guard');return g?[T.AnimationUtils.subclip(g,'D3_guarda',0,2,24)]:[];}},
@@ -5025,24 +5041,28 @@ function addSandraClue(model){
  }
 }
 function loadRig(name){
- if(rigLoads[name])return rigLoads[name];const def=RIG_DEFS[name];
- rigLoads[name]=new Promise((resolve,reject)=>rigExtraClips(def).then(extra=>new GLTFLoader().load(def.file,gltf=>{
-  const model=gltf.scene;const known=name==='bandit'?new Set():null;if(known)model.traverse(o=>known.add(o.name));const rawClips=(gltf.animations||[]).concat(known?extra.map(c=>{const k=c.clone();k.tracks=k.tracks.filter(t=>known.has(t.name.split('.')[0]));return k;}):extra),clips=['demonio2','rival','anjo','sandra','bandit'].includes(name)?repairHumanoidLocomotion(THREE,model,rawClips):rawClips,by=n=>clips.find(c=>c.name===n);
-  if(name==='sandra')prepareSandraMaterials(model);
-  if(name==='bandit'){model.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color.multiply(new THREE.Color(0x8a7a6a));o.material.metalness=0;o.material.metalnessMap=null;if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive=new THREE.Color(0x4a3e36);o.material.emissiveIntensity=.7;}}});dressTownsfolk(model,new THREE.Group(),{bandit:true});attachBanditBlade(model);}
+ const canonicalName=name==='bishop2'?'bishop2n':name;
+ if(rigLoads[name])return rigLoads[name];
+ if(rigLoads[canonicalName]){rigLoads[name]=rigLoads[canonicalName].then(rig=>{rigs[name]=rig;return rig;});return rigLoads[name];}
+ const def=RIG_DEFS[canonicalName];
+ rigLoads[canonicalName]=new Promise((resolve,reject)=>rigExtraClips(def).then(extra=>new GLTFLoader().load(def.file,gltf=>{
+  const model=gltf.scene;const known=canonicalName==='bandit'?new Set():null;if(known)model.traverse(o=>known.add(o.name));const rawClips=(gltf.animations||[]).concat(known?extra.map(c=>{const k=c.clone();k.tracks=k.tracks.filter(t=>known.has(t.name.split('.')[0]));return k;}):extra),clips=['demonio2','rival','anjo','sandra','bandit'].includes(canonicalName)?repairHumanoidLocomotion(THREE,model,rawClips):rawClips,by=n=>clips.find(c=>c.name===n);
+  if(canonicalName==='sandra')prepareSandraMaterials(model);
+  if(canonicalName==='bandit'){model.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color.multiply(new THREE.Color(0x8a7a6a));o.material.metalness=0;o.material.metalnessMap=null;if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive=new THREE.Color(0x4a3e36);o.material.emissiveIntensity=.7;}}});dressTownsfolk(model,new THREE.Group(),{bandit:true});attachBanditBlade(model);}
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;for(const m of [].concat(o.material))if(m&&!enemyMaterials.includes(m)){m.metalness=Math.min(m.metalness||0,.35);enemyMaterials.push(m);}}});
   const box=measureModelBounds(model),size=box.getSize(new THREE.Vector3()),scale=size.y>.01?(playerReferenceHeight*def.height)/size.y:1;
   model.scale.setScalar(scale);model.position.set(0,-box.min.y*scale,0);model.visible=false;enemyModelRoot.add(model);
-  if(name==='rival')addSandraClue(model);
-  if(name==='bishop2')attachCosmicSword(model); // MOD 262: espada cósmica permanente na mão do Bispo 2
+  if(canonicalName==='rival')addSandraClue(model);
+   if(canonicalName==='bishop2n')attachCosmicSword(model); // MOD 400: espada cósmica nos dois fluxos do mesmo rig
   if(def.prepare)def.prepare(THREE,model,clips);
   if(def.synth)for(const c of def.synth(THREE,clips))clips.push(c);
   const mixer=new THREE.AnimationMixer(model),actions={};
   const inPlace=clip=>{const c=clip.clone();for(const t of c.tracks){if(!/hips[^.]*\.position$/i.test(t.name))continue;const v=t.values;for(let i=3;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}return c;};
   for(const [role,clipName] of Object.entries(def.roles)){const c=by(clipName);if(c)actions[role]=mixer.clipAction((def.inPlace||[]).includes(role)?inPlace(c):c);}
-  rigs[name]={model,mixer,actions,hasDeath:!!actions.death,timeScales:def.timeScales||null};if(name==='bishop3')loadZarkhaelSwordModel();resolve(rigs[name]);
- },undefined,err=>{console.error(def.file+' não carregou.',err);delete rigLoads[name];reject(err);})));
- return rigLoads[name];
+  rigs[canonicalName]={model,mixer,actions,hasDeath:!!actions.death,timeScales:def.timeScales||null};if(name!==canonicalName)rigs[name]=rigs[canonicalName];if(canonicalName==='bishop3')loadZarkhaelSwordModel();resolve(rigs[canonicalName]);
+ },undefined,err=>{console.error(def.file+' não carregou.',err);delete rigLoads[canonicalName];delete rigLoads[name];reject(err);})))
+ if(name!==canonicalName)rigLoads[name]=rigLoads[canonicalName].then(rig=>{rigs[name]=rig;return rig;});
+ return rigLoads[name]||rigLoads[canonicalName];
 }
 /** MOD 206 — clipes emprestados de outro arquivo com o mesmo esqueleto Mixamo (o Anjo usa os do herói). Sem o
     deslocamento do quadril, para o corpo não flutuar nem afundar com as proporções diferentes. */
@@ -8774,14 +8794,14 @@ function updatePortalSwords(dt){
  portalSwordsVfx.update(r,camera,dt,q);
  if(r.done){portalSwords=null;portalSwordsVfx.clear();kitState.t=Math.max(kitState.t,1.2);}
 }
-/* MOD 261 — ECLIPSE DA DÍVIDA (Bispo 2, especial de espada): eclipse composto atrás do bispo, EspadaBispo2.glb real
+/* MOD 261 — ECLIPSE DA DÍVIDA (Bispo 2, especial de espada): eclipse composto atrás do bispo, espada cósmica procedural
    na mão direita, aura colossal em 3,2 s, corte crescente travado no lançamento e colapso giratório de 2,4 s
    (vorgazhek-eclipse-sword3d.js). Um relógio só para dano, rastro e impacto. */
 let eclipseSword=null,eclipseVfx=null,eclipseSwordModel=null,eclipseSwordLoading=false;
 const ECLIPSE_TEST=new URLSearchParams(location.search).has('testSwordEclipse');
 const _ecHand=new THREE.Vector3(),_ecArm=new THREE.Vector3(),_ecTip=new THREE.Vector3();
 let eclipseCosmicModel=null;
-function loadEclipseSwordModel(){if(eclipseSwordModel)return;eclipseCosmicModel=buildCosmicSword(THREE);eclipseSwordModel=eclipseCosmicModel;if(eclipseVfx)eclipseVfx.setSwordModel(eclipseSwordModel,1.15,{own:true,grip:0,tip:COSMIC_SWORD.blade+COSMIC_SWORD.guardY+.05});} /* MOD 262: o Eclipse usa a espada cósmica (a EspadaBispo2.glb antiga não aparece mais no Bispo 2) */
+function loadEclipseSwordModel(){if(eclipseSwordModel)return;eclipseCosmicModel=buildCosmicSword(THREE);eclipseSwordModel=eclipseCosmicModel;if(eclipseVfx)eclipseVfx.setSwordModel(eclipseSwordModel,1.15,{own:true,grip:0,tip:COSMIC_SWORD.blade+COSMIC_SWORD.guardY+.05});} /* MOD 400: o Eclipse usa a mesma espada cósmica procedural equipada no rig. */
 function eclipseOldMoon(){const a=dimArenas.bishop2;return a?a.group.getObjectByName('VorgazhekMoonAmbient'):null;}
 function startEclipseSword(m){
  if(eclipseSword||portalSwords||tornadoRitual||cosmicUlt)return; /* nunca empilha com os Vórtices, os portais nem a ultimate */

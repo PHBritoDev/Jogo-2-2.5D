@@ -91,7 +91,7 @@ test('Mod 262 — interrupção restaura tudo, kit só com poderes autorais, int
   assert.ok(src.includes('undoCosmicShake();updatePlayerCamera(dt);'), 'tremor aditivo desfeito antes da câmera do próximo quadro');
   assert.ok(src.includes('||cineActive||cosmicLock()){axisX=0;') && src.includes('if(cosmicLock())return;'), 'trava só enquanto a cena pede');
   assert.ok(src.includes("if(tornadoRitual||portalSwords||eclipseSword)return false;"), 'não sobrepõe as outras habilidades');
-  assert.ok(src.includes("if(name==='bishop2')attachCosmicSword(model);") && !src.includes("'./EspadaBispo2.glb"), 'espada cósmica permanente; a antiga não aparece');
+  assert.ok(src.includes("const canonicalName=name==='bishop2'?'bishop2n':name;") && src.includes("if(canonicalName==='bishop2n')attachCosmicSword(model);") && !src.includes("'./EspadaBispo2.glb"), 'espada cósmica permanente nos fluxos normal e ADM; a antiga não aparece');
   const lab = fs.readFileSync(new URL('./laboratorio-inimigos.html', import.meta.url), 'utf8'); assert.ok(lab.includes('data-dim="bishop2"') && src.includes("has('testUltBispo2')"));
 });
 

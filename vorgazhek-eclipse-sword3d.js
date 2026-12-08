@@ -3,7 +3,7 @@
  *
  * Três etapas no MESMO relógio (lógica pura `createEclipseSword`, testável em node; VFX em `createEclipseVFX`):
  *  A) charge 3,2 s — no primeiro quadro um eclipse anular escuro surge no céu, composto atrás/acima do bispo pela
- *     direção câmera→bispo (moonPlacement); a EspadaBispo2.glb real aparece na mão direita, erguida, e uma tempestade
+ *     direção câmera→bispo (moonPlacement); a espada cósmica procedural aparece na mão direita, erguida, e uma tempestade
  *     violeta-negra com NÚCLEO branco-lilás cresce em 4 estágios por todo o corpo e pela arma (fitas, chicotes negros,
  *     feixe acima da ponta, coroa de farpas no chão).
  *  B) release ≤ 2,0 s — antecipação curta (0,42 s), golpe para baixo e um corte crescente enorme (núcleo branco, corpo
@@ -206,8 +206,8 @@ export function createEclipseVFX(T, scene) {
   /* corte */
   const slashU = { alpha: { value: 1 } }, slashG = crescentGeo(T); geos.push(slashG);
   const slash = new T.Mesh(slashG, mat({ vertexShader: SLASH_V, fragmentShader: SLASH_F, transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: slashU })); slash.frustumCulled = false; slash.visible = false; slash.renderOrder = 6; root.add(slash);
-  /* espada real (EspadaBispo2.glb) presa à mão */
-  const holder = new T.Group(); holder.name = 'EspadaBispo2Holder'; holder.visible = false; root.add(holder); let swordMats = [], swordReady = false; const swordTip = V();
+  /* espada cósmica procedural presa à mão */
+  const holder = new T.Group(); holder.name = 'EspadaCosmicaHolder'; holder.visible = false; root.add(holder); let swordMats = [], swordReady = false; const swordTip = V();
   /** o.own: usa o próprio modelo (espada cósmica da Mod 262, com materiais e shader próprios); o.grip/o.tip: y local da pega e da ponta. */
   function setSwordModel(model, scale = ECLIPSE.swordScale, o = {}) { if (swordReady) return; const grip = o.grip ?? ECLIPSE.grip, tipY = o.tip ?? .95, m = o.own ? model : model.clone(true);
     m.traverse(x => { if (x.isMesh) { if (!o.own) x.material = x.material.clone(); if (x.material.isMeshStandardMaterial) { x.material.transparent = true; x.material.emissive = new T.Color(0xe21b35); x.material.emissiveIntensity = 0; swordMats.push(x.material); } x.frustumCulled = false; x.castShadow = true; } });
