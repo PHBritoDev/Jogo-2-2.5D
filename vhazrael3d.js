@@ -40,7 +40,7 @@ const anyActive = (sq, type) => sq.spells.some(s => s.type === type && !s.dead &
 const channeling = (sq, s) => { const o = sq.actor(s.owner); return !!(o && o.alive && o.act && o.act.type === 'cast' && o.act.spellId === s.id); };
 
 /* Mod 395: Lâmina do Crepúsculo — carga curta (1,5 s) e corte a 1,95 s; o bispo não fica mais 9 s parado. */
-export const THRONE = { min: 4, max: 30, cast: 3.05, release: .02, cd: 13, anim: 'idle', channel: true, unstoppable: true, raise: .55, charge: 1.5, cut: 1.95, speed: 24, range: 32, w: 4.6, h: 6, dmg: 26, endR: 6, endDmg: 14, impact: 3.6, shockAt: .25, shockTravel: 1.6, blast: .6, fade: 2.8,
+export const THRONE = { min: 4, max: 30, cast: 7.05, release: .02, cd: 15, anim: 'idle', channel: true, unstoppable: true, raise: .55, charge: 5.5, cut: 5.95, /* MOD 402: +4 s segurando a carga (pedido do criador) */ speed: 24, range: 32, w: 4.6, h: 6, dmg: 26, endR: 6, endDmg: 14, impact: 3.6, shockAt: .25, shockTravel: 1.6, blast: .6, fade: 2.8,
   /* Mod 320: SEGUNDA explosão — mesmo epicentro do contato, .6 s após a primeira (compressão + detonação), frente que cresce até r em grow s;
      dano próprio por CONTATO da frente (no máximo 1 por alvo), telegrafado desde o impacto pelo anel no chão; pular acima de h, dash (iframes) ou sair do raio escapa. */
   second: { r: 4.8, grow: .42, h: 3.2, dmg: 14 } };

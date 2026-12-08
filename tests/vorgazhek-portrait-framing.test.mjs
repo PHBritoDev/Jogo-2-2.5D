@@ -19,7 +19,7 @@ test('enquadramento retrato é exclusivo da luta ativa de VORGAZHEK e não alter
   assert.match(world, /minDistance:fit\.minDistance/);
   assert.match(world, /sep<12\|\|!!portrait/);
   assert.match(world, /baseWant\+\(fittedWant-baseWant\)\*\(portrait\.release\?\?1\)/);
-  assert.match(world, /const idleMs=portrait\?portrait\.idleMs:1200/);
+  assert.match(world, /idleMs=portrait\?portrait\.idleMs:fighting\?450:1200/);
   assert.match(world, /release:fit\.release,idleMs:fit\.idleMs,deadZone:fit\.deadZone,parallaxBias:fit\.parallaxBias,turnRate:fit\.turnRate/);
   assert.match(world, /actorScreen\(\)\{[\s\S]*?camera\.updateMatrixWorld\(true\)/);
   assert.match(world, /cameraState:\{aspect:\+camera\.aspect\.toFixed\(3\),autoCamera:!!userSettings\.autoCamera,lockOn:!!lockOnActive,dimensionKey:dimKey,portraitFit:qaPortraitFit\?/);

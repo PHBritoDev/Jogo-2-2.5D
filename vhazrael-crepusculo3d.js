@@ -62,6 +62,34 @@ export function createRuptureVFX(T, kit) {
       for (let g = 1; g <= (low ? 3 : 6); g++) glow.add(tip.x, tip.y + H * g / 7, tip.z, w * 3.2, w * 3.2, CRIM[0], CRIM[1], CRIM[2], .32 * kCharge, 0); // halo ao longo da coluna (presença a distância)
       if (!low && kCharge > .3) for (let i = 0; i < 2; i++) boltRib(Math.floor(time * 14) + i * 31 + s.id, tip.x, tip.y + 1, tip.z, tip.x + (hash(i + Math.floor(time * 14)) - .5) * 6, tip.y + 8 + 10 * hash(i + 3), tip.z + (hash(i + 7) - .5) * 6, .12, VIO, .6 * kCharge);
     }
+    // MOD 402 — carga longa (5 s): a energia cresce em degraus, sem fumaça, sem esfera e sem cones.
+    if (s.phase === 'charge' && kCharge > 0) {
+      const hold = kCharge, beat = (age - T0.raise) * 1.25, pulse = beat % 1;
+      // 1. fitas de luz em hélice subindo do chão até a ponta (duas voltas, sentido alternado)
+      const H = low ? 2 : 4, P = low ? 14 : 22;
+      for (let h = 0; h < H; h++) {
+        const dir = h % 2 ? -1 : 1, ph = h * 1.5708 + time * (1.6 + .5 * h) * dir, R0 = 3.6 + .6 * h;
+        let ox = 0, oy = 0, oz = 0;
+        for (let j = 0; j <= P; j++) {
+          const u = j / P, e = u * u, an = ph + u * 6.283 * 1.35 * dir, R = R0 * (1 - e) + .18;
+          const x = lerp(boss.x + Math.cos(an) * R, tip.x, e), z = lerp(boss.z + Math.sin(an) * R, tip.z, e), y = lerp(gy + .15, tip.y, u);
+          if (j > 0) { const a = hold * (.25 + .75 * u) * (.7 + .3 * Math.sin(time * 9 + h + u * 7)); seg(ox, oy, oz, x, y, z, .05 + .05 * u, .05 + .07 * u, c4(h % 2 ? VIO : CRIM, a * .55), c4(WHITE, a * .8)); }
+          ox = x; oy = y; oz = z;
+        }
+      }
+      // 2. pulso de carga: anel fino que corre pelo chão a cada batida, mais forte conforme a carga cresce
+      ring(boss.x, gy + .07, boss.z, 1.5 + 9 * easeOut(pulse), (1 - pulse) * (.25 + .6 * hold));
+      // 3. glints em cruz piscando ao longo da lâmina (faíscas pontuais, não nuvem)
+      const G = low ? 3 : 7;
+      for (let i = 0; i < G; i++) {
+        const sd = Math.floor(time * 11) * 13 + i * 5 + s.id, u = hash(sd), on = hash(sd + 1) < .55 + .4 * hold;
+        if (!on) continue; const x = lerp(hilt.x, tip.x, u), y = lerp(hilt.y, tip.y, u), z = lerp(hilt.z, tip.z, u), sz = .25 + .7 * hold * hash(sd + 2);
+        glow.add(x, y, z, sz * 2.2, sz * .35, 1, .93, .9, .9 * hold, 2, hash(sd + 3) * 3.14);
+        glow.add(x, y, z, sz * .35, sz * 2.2, 1, .93, .9, .9 * hold, 2, hash(sd + 3) * 3.14);
+      }
+      // 4. raios curtos presos à lâmina no fim da carga (aviso de que o corte vem)
+      if (!low && hold > .55) for (let i = 0; i < 2; i++) { const sd = Math.floor(time * 18) + i * 17 + s.id, u = hash(sd); boltRib(sd, lerp(hilt.x, tip.x, u), lerp(hilt.y, tip.y, u), lerp(hilt.z, tip.z, u), tip.x + (hash(sd + 1) - .5) * 3, tip.y + 1 + 2 * hash(sd + 2), tip.z + (hash(sd + 3) - .5) * 3, .06, hash(sd + 4) > .5 ? VIO : CRIM, .7 * (hold - .55) / .45); }
+    }
     // círculo no chão que se fecha (aviso legível, linha dura)
     groundNormal(ground, boss.x, boss.z, nrm);
     ring(boss.x, gy + .06, boss.z, 7.5 - 4.5 * k, .5 + .5 * k); ring(boss.x, gy + .06, boss.z, 3.2 + 1.2 * Math.sin(time * 6), .35 * k);

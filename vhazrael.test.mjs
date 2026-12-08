@@ -72,7 +72,7 @@ test('Mod 252 — Ruptura: coreografia completa, feixe para no alvo, núcleo e c
   assert.equal(dmg.filter(d => d.kind === 'throne' || d.kind === 'throneImpact').length, 1, 'um único dano por alvo');
   assert.ok(!sq.spells.some(s => s.type === 'throne'), 'magia limpa ao fim'); assert.ok(!a.act || a.act.skill !== 'throne', 'bispo volta à postura de combate');
   // dash com i-frames no instante em que a frente passa: nenhum dano (regras normais de esquiva)
-  { const { sq, dmg, log: lg } = world(); const h = hero(); sq.setTargets([h]); const a = boss(sq, 16); a.alert = 1e9; a.decideT = 1e9; cast(sq, a, h, 'throne'); until(sq, lg, 'throneCharge'); h.iframes = true; run(sq, 4); h.iframes = false; run(sq, 5);
+  { const { sq, dmg, log: lg } = world(); const h = hero(); sq.setTargets([h]); const a = boss(sq, 16); a.alert = 1e9; a.decideT = 1e9; cast(sq, a, h, 'throne'); until(sq, lg, 'throneCharge'); h.iframes = true; run(sq, 8); h.iframes = false; run(sq, 5); // MOD 402: carga 4 s mais longa
     assert.equal(dmg.length, 0, JSON.stringify(dmg)); }
 });
 
@@ -169,7 +169,7 @@ test('Mod 252: onda de choque NÃO persegue alvo após i-frames expirarem', () =
   const h = hero({ iframes: true }); sq.setTargets([h]);
   const a = boss(sq, 16); a.alert = a.decideT = 1e9;
   cast(sq, a, h, 'throne');
-  run(sq, 6); // o corte e a onda já passaram pelo jogador protegido
+  run(sq, 10); // o corte e a onda já passaram pelo jogador protegido (MOD 402: carga 4 s mais longa)
   h.iframes = false;
   run(sq, 5);
   assert.equal(dmg.length, 0, 'não existe hit atrasado depois da onda');

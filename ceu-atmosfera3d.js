@@ -11,7 +11,7 @@ import { auroraUniforms } from './aurora-luz3d.js';
  * nuvens do clima, a lua e as estrelas continuam nos seus módulos; isto só soma por cima deles.
  */
 const VERT = `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = vec4(p.xy, p.w * .99995, p.w); }`;
-const FRAG = `uniform vec3 uSun, uAurDir; uniform float uGold, uNight, uAur, uT, uClear, uAurLow;
+const FRAG = `uniform vec3 uSun, uAurDir; uniform float uGold, uNight, uAur, uT, uClear, uAurLow; uniform vec3 uAurA, uAurB, uAurC;
 varying vec3 vDir;
 float h1(float p){ return fract(sin(p * 127.1) * 43758.5453); }
 float n1(float x){ float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h1(i), h1(i + 1.), f); }
@@ -52,8 +52,8 @@ void main(){
       float body = lowEdge * exp(-(el - base) * 2.6 / tall) * (.55 + .45 * (fold * .5 + .5));
       float breath = .78 + .22 * sin(uT * .21 + fi * 2. + az * .7);
       float k = body * rays * win * breath * uAur * (fi > .5 ? .75 : 1.);
-      vec3 c = mix(vec3(.95, .36, .82), vec3(.56, .34, 1.), smoothstep(base, base + .25, el));
-      c = mix(c, vec3(.34, .56, 1.), smoothstep(base + .25, base + .6, el) * .6);
+      vec3 c = mix(uAurA, uAurB, smoothstep(base, base + .25, el));
+      c = mix(c, uAurC, smoothstep(base + .25, base + .6, el) * .6);
       col += c * k * .8;
     }
     // Mod 326 — coroa ZENITAL: cortinas que cruzam a abóbada bem acima do herói (plano do céu projetado, perspectiva
@@ -71,7 +71,7 @@ void main(){
         rays = .35 + .65 * pow(rays, 1.4);
         float breath = .75 + .25 * sin(uT * .17 + r.x * .9 + fj * 2.3);
         float kz = body * rays * breath * uAur * smoothstep(.22, .5, d.y) * (fj > .5 ? .7 : 1.);
-        vec3 cz = mix(vec3(.98, .4, .85), vec3(.55, .36, 1.), smoothstep(0., .25, dd)); cz = mix(cz, vec3(.32, .55, 1.), smoothstep(.25, .6, dd) * .6);
+        vec3 cz = mix(uAurA, uAurB, smoothstep(0., .25, dd)); cz = mix(cz, uAurC, smoothstep(.25, .6, dd) * .6);
         col += cz * kz * .7;
       }
     }
@@ -85,7 +85,9 @@ export function goldenFactor(elev) { return elev < 16 && elev > -9 ? Math.min(1,
 export function auroraLevel(night, clear) { const n = Math.max(0, Math.min(1, (night - .55) / .35)); return n * n * (3 - 2 * n) * Math.max(0, Math.min(1, clear)); }
 
 export function createSkyAtmosphere(THREE, scene, { lowSpec = false } = {}) {
-  const uniforms = { uAurLow: auroraUniforms(THREE).uAurLow, uSun: { value: new THREE.Vector3(0, 1, 0) }, uAurDir: { value: new THREE.Vector3(-.82, 0, .57).normalize() }, uGold: { value: 0 }, uNight: { value: 0 }, uAur: { value: 0 }, uT: { value: 0 }, uClear: { value: 1 } };
+  const uniforms = { uAurLow: auroraUniforms(THREE).uAurLow, uSun: { value: new THREE.Vector3(0, 1, 0) }, uAurDir: { value: new THREE.Vector3(-.82, 0, .57).normalize() }, uGold: { value: 0 }, uNight: { value: 0 }, uAur: { value: 0 }, uT: { value: 0 }, uClear: { value: 1 },
+    // MOD 402: paleta da aurora por ambiente (base, meio, topo); o jogo troca suavemente com setPalette.
+    uAurA: { value: new THREE.Vector3(.95, .36, .82) }, uAurB: { value: new THREE.Vector3(.56, .34, 1) }, uAurC: { value: new THREE.Vector3(.34, .56, 1) } };
   if (globalThis.location?.search?.includes('debug3d')) globalThis.__skyAtmoMod323U = uniforms;
   const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, depthTest: true, side: THREE.BackSide, fog: false, toneMapped: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
@@ -94,12 +96,14 @@ export function createSkyAtmosphere(THREE, scene, { lowSpec = false } = {}) {
   return {
     mesh,
     /** sunDir: direção do sol (normalizada); elev: graus; night 0..1; clear: céu aberto 0..1 (1 − nuvens/chuva); radius: raio do céu. */
-    update(dt, { camera, sunDir, elev = 30, night = 0, clear = 1, visible = true, radius = 600 }) {
+    update(dt, { camera, sunDir, elev = 30, night = 0, clear = 1, visible = true, radius = 600, force = 0 }) {
       mesh.visible = visible; if (!visible) return;
       mesh.position.copy(camera.position); mesh.scale.setScalar(radius);
       uniforms.uT.value += dt; if (sunDir) uniforms.uSun.value.copy(sunDir);
-      uniforms.uGold.value = goldenFactor(elev) * (.4 + .6 * clear); uniforms.uNight.value = night; uniforms.uAur.value = auroraLevel(night, clear); uniforms.uClear.value = clear;
+      uniforms.uGold.value = goldenFactor(elev) * (.4 + .6 * clear); uniforms.uNight.value = night; uniforms.uAur.value = Math.max(auroraLevel(night, clear), Math.max(0, Math.min(1, force))); uniforms.uClear.value = clear;
     },
+    /** MOD 402: a, b, c = [r,g,b] da base, meio e topo das cortinas; k = quanto aproximar neste quadro (0..1). */
+    setPalette(a, b, c, k = 1) { uniforms.uAurA.value.lerp(new THREE.Vector3(...a), k); uniforms.uAurB.value.lerp(new THREE.Vector3(...b), k); uniforms.uAurC.value.lerp(new THREE.Vector3(...c), k); },
     get aurora() { return uniforms.uAur.value; }
   };
 }

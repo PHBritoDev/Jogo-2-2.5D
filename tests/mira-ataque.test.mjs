@@ -39,7 +39,7 @@ test('alvo atrás, sem linha de visão e fora do alcance', () => {
   assert.equal(far.target, null); assert.equal(far.why, 'free');
   const mid = chooseAttackTarget(from, { heroYaw: 0, cands: [foe('m', 6, 0)], stick: stickTo(Math.PI, .9) });
   assert.equal(mid.target, null, 'fora do raio de assistência, analógico firme para o lado oposto = golpe livre (escolha deliberada)');
-  assert.ok(chooseAttackTarget(from, { heroYaw: 0, cands: [foe('h', 0, 2.5, { y: 6 })] }).target === null, 'outro piso');
+  assert.ok(chooseAttackTarget(from, { heroYaw: 0, cands: [foe('h', 0, 2.5, { y: 8 })] }).target === null, 'outro piso' /* MOD 402: tolerância de altura 4,5 m (golpe no ar) */);
 });
 
 test('inimigo cruzando o centro e alvo em movimento: o mesmo alvo permanece em todos os quadros', () => {

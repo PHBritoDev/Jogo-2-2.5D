@@ -54,7 +54,7 @@ test('Fúria abaixo de 50 %: evento, mais velocidade e mais dashes encadeados', 
 });
 
 test('Lâmina do Crepúsculo: carga curta (o bispo não fica 9 s parado) e kit sem a ultimate de 18 s', () => {
-  assert.ok(THRONE.cut <= 2 && THRONE.cast <= 3.2, `${THRONE.cut} / ${THRONE.cast}`);
+  assert.ok(THRONE.charge - THRONE.raise >= 4.5 && THRONE.cut <= 6.2 && THRONE.cast <= 7.4 && THRONE.cast > THRONE.cut, `${THRONE.cut} / ${THRONE.cast}`); // MOD 402: segura ~4 s a mais (pedido do criador)
   assert.deepEqual(VZ.boss.kit, ['throne', 'thorns', 'bombard']);
   const vfx = fs.readFileSync(new URL('../vhazrael-vfx3d.js', import.meta.url), 'utf8');
   assert.match(vfx, /vhazrael-crepusculo3d\.js/);

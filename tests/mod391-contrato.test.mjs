@@ -26,7 +26,7 @@ test('arena: consultas de voo/pouso da Ganância usam a grade de triângulos (se
 });
 
 test('shaders aquecidos ao entrar na dimensão (sem compilar no meio da técnica)', () => {
-  assert.match(W, /function warmDimensionPrograms\(/); assert.match(W, /setTimeout\(\(\)=>\{if\(squadOn\)warmDimensionPrograms\(\);\},1200\)/); assert.match(W, /key=\(dimKey\|\|'world'\)\+':'/); assert.match(W, /squadRT\.prewarm/);
+  assert.match(W, /function warmDimensionPrograms\(/); assert.match(W, /setTimeout\(\(\)=>\{if\(squadOn\)warmDimensionPrograms\(\);\},P\.dim\?120:1200\)/); assert.match(W, /key=\(dimKey\|\|'world'\)\+':'/); assert.match(W, /squadRT\.prewarm/);
   assert.match(rd('enemy1-squad-runtime3d.js'), /prewarm\(\)/); assert.match(rd('greed-vfx3d.js'), /prewarm\(\) \{ ensureRup\(\); \}|prewarm\(\)\{ensureRup\(\);\}/);
 });
 

@@ -89,7 +89,10 @@ export function createAdmPanel({ getState, onTeleport, onDimension, onSummon, on
   toggle.addEventListener('click', e => { e.stopPropagation(); open(box.hidden); }); close.addEventListener('click', e => { e.stopPropagation(); open(false); });
   box.append(head, tabs, scroll, status); panel.append(toggle, box); document.body.append(panel);
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) panel.addEventListener(ev, e => e.stopPropagation(), { passive: true });
-  panel.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') open(false); });
+  // MOD 402: antes TODA tecla parava no painel (o botão clicado ficava com o foco) e W/A/S/D não andavam com o ADM aberto.
+  // Só Esc (fecha) e Enter/Espaço/Tab (acionam o botão focado) ficam no painel; depois de um clique o foco sai do botão.
+  panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); open(false); return; } if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space' || e.code === 'Tab') e.stopPropagation(); });
+  panel.addEventListener('click', () => { const a = document.activeElement; if (a && panel.contains(a) && a.blur) setTimeout(() => a.blur(), 0); });
   show(TAB); refresh();
   return { open, refresh, show, element: panel };
 }

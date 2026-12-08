@@ -37,6 +37,8 @@ import {createSwordRitesVFX} from './sword-rites-vfx3d.js';
 import {lockSwordRigScales,prepareSwordClips,isolatedSwordStorage,swordLayers} from './sword-rites-animation3d.js';
 const vfxLabRequested=new URLSearchParams(location.search).has('vfxLab236');
 const combatLabRequested=new URLSearchParams(location.search).has('treinoCombate244');
+/* MOD 402: no ADM todas as habilidades/poderes ficam liberados (sem isolar o save). */
+const ADM_MODE=new URLSearchParams(location.search).get('adm')==='1'&&!new URLSearchParams(location.search).has('testeDimensao');
 const testAllSkills=combatLabRequested||new URLSearchParams(location.search).has('todasHabilidades')||new URLSearchParams(location.search).has('testeQuantum233')||vfxLabRequested;
 const ENEMY1_LAB=new URLSearchParams(location.search).has('testeEnemy1'),ENEMY2_LAB=new URLSearchParams(location.search).has('testeEnemy2'),ENEMY3_LAB=new URLSearchParams(location.search).has('testeEnemy3'),ENEMY4_LAB=new URLSearchParams(location.search).has('testeEnemy4'),VHAZRAEL_LAB=new URLSearchParams(location.search).has('testeVhazrael'),DIM_TEST=(k=>['bishop1','bishop2','bishop3','bishop4','greed'].includes(k)?k:'')(new URLSearchParams(location.search).get('testeDimensao'));
 const localStorage=DIM_TEST?isolatedSwordStorage(window.localStorage,true):isolatedSwordStorage(window.localStorage,testAllSkills||ENEMY1_LAB||ENEMY2_LAB||ENEMY3_LAB||ENEMY4_LAB||VHAZRAEL_LAB); // MOD 256: teste de dimensão nunca grava progresso
@@ -545,6 +547,27 @@ function syncDayNightButton(){
  if(btn){const hh=Math.floor(gameClock.hour),mm=Math.floor((gameClock.hour%1)*60);btn.textContent=(dayNightState.target>.5?'NOITE · ':'DIA · ')+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');btn.setAttribute('aria-pressed',String(dayNightState.target>.5));}
 }
 function setDayNightMode(mode){setGameHour(mode==='night'?20:8);}
+/* MOD 402: no mapa a aurora é garantida das 18:40 até o amanhecer (mesmo com nuvens), e muda de cor por ambiente.
+   Dimensões (voidMode) e lugares fechados não mostram o céu, então ficam de fora. */
+function auroraForcedLevel(h){const sm=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u);};if(h>=18+40/60)return .55+.4*sm(18+40/60,20,h);if(h<4.6)return .95;if(h<6)return .95*(1-sm(4.6,6,h));return 0;}
+const AURORA_PALETTES={
+ base:[[.95,.36,.82],[.56,.34,1],[.34,.56,1]],      // vila e cerejeiras: rosa e violeta
+ forest:[[.3,1,.55],[.2,.78,.72],[.42,.48,1]],      // mata: verde clássico
+ lake:[[.3,.88,1],[.36,.52,1],[.66,.42,1]],         // lago: ciano e azul
+ serra:[[.46,1,.62],[.6,.42,1],[.92,.42,.8]],       // serra: verde e violeta
+ desert:[[1,.62,.34],[.96,.42,.6],[.56,.36,1]],     // deserto: dourado e rosa
+ torre:[[.72,.42,1],[.4,.5,1],[.3,.9,.95]],         // torre: violeta e ciano
+ ash:[[1,.38,.3],[.9,.3,.62],[.5,.3,.92]],          // terras de cinza (Cinzária/vulcão): carmim
+ sakura:[[1,.52,.8],[.96,.74,.96],[.52,.62,1]]      // caminho das cerejeiras: rosa claro e azul
+};
+const aurPalTmp=[[0,0,0],[0,0,0],[0,0,0]];
+function updateAuroraPalette(dt){
+ if(!skyAtmo.setPalette||skyAtmo.aurora<.005&&auroraForcedLevel(gameClock.hour)<.005)return;
+ const w={forest:regionWeights.forest||0,lake:regionWeights.lake||0,serra:regionWeights.serra||0,desert:regionWeights.desert||0,torre:regionWeights.torre||0,ash:0,sakura:0};{const P=player.position,sak=P.x<-800?Math.min(1,Math.max(0,(-220-P.z)/320)):0;w.sakura=sak;w.ash=(journeySkyK||0)*(1-sak);}
+ let sum=0;for(const k in w)sum+=w[k];const wb=Math.max(0,1-sum),tot=Math.max(1,sum+wb);
+ for(let i=0;i<3;i++)for(let j=0;j<3;j++){let v=AURORA_PALETTES.base[i][j]*wb;for(const k in w)v+=AURORA_PALETTES[k][i][j]*w[k];aurPalTmp[i][j]=v/tot;}
+ skyAtmo.setPalette(aurPalTmp[0],aurPalTmp[1],aurPalTmp[2],Math.min(1,dt*.8));
+}
 let clockSaveT=0,clockBtnT=0;
 function updateDayNight(dt){
  gameClock.hour=(gameClock.hour+dt*24/GAME_DAY_SECONDS)%24;updateWeather(dt);
@@ -553,7 +576,7 @@ function updateDayNight(dt){
  updateRegionWeights(dt);applyDayNightVisual(dayNightState.t);
  if(!(typeof voidMode!=='undefined'&&voidMode))weatherSunDir.copy(SUN_DIRECTION);
  eldoriaWeatherView.update(eldoriaWeather.params,nostalgicLight,{camera,dt,time:performance.now()*.001,night:dayNightState.t,sunDir:weatherSunDir,wind:eldoriaWeather.windNow,windDir:weatherWindDir,wetness:eldoriaWeather.wetness,active:weatherActive,allowRain:weatherActive,lowFps:weatherLowFps});
- skyAtmo.update(dt,{camera,sunDir:SUN_DIRECTION,elev:nostalgicLight.elev,night:dayNightState.t,clear:skyClearK,visible:skyDome.visible&&!(typeof voidMode!=='undefined'&&voidMode)});
+ updateAuroraPalette(dt);skyAtmo.update(dt,{camera,sunDir:SUN_DIRECTION,elev:nostalgicLight.elev,night:dayNightState.t,clear:skyClearK,force:auroraForcedLevel(gameClock.hour),visible:skyDome.visible&&!(typeof voidMode!=='undefined'&&voidMode)});
  // MOD 325: a aurora tinge de leve o ambiente (céu/hemisfério, chão e névoa) — aproximação artística discreta, sem luz extra
  {const ak=skyAtmo.aurora;/* MOD 327: luz espacial da aurora (terreno + água) por uniforms compartilhados; o tom global ficou mais leve (antes tingia o mapa inteiro por igual) e some em lugar fechado */updateAuroraLight(THREE,{level:ak,time:performance.now()*.001,closed:voidMode||!!caveWalk||auroraQAOff,low:graphics3DMode==='auto'?graphics3DAutoTier<=1:graphics3DMode==='low'});if(ak>.01&&!voidMode){hemiLight.color.lerp(AUR_TINT_SKY,ak*.24);hemiLight.groundColor.lerp(AUR_TINT_GND,ak*.18);scene.fog.color.lerp(AUR_TINT_FOG,ak*.16);hemiLight.intensity*=1+ak*.18;/* MOD 326: tinta perceptível no chão, pedras, árvores e água (via hemisfério/névoa, sem luz extra nem pós) */}}
  if(worldAudio.setRain)worldAudio.setRain(weatherActive?eldoriaWeather.params.rain:0);
@@ -1837,7 +1860,7 @@ function renderSkillSlot(slotId){const ui=skillButtons[slotId];if(!ui)return;con
 for(const id of SKILL_ORDER){const b=document.getElementById(id);if(!b)continue;if(SKILLS[id].disabled){b.hidden=true;b.classList.add('skill-locked');b.setAttribute('aria-label','Em desenvolvimento');continue;}skillButtons[id]={el:b,cost:null,cd:-1,state:'',skill:id};renderSkillSlot(id);}
 for(const [id,key] of [['attack','J'],['jump','␣'],['dash','⇧'],['defend','K'],['aim','Q']]){const b=document.getElementById(id);if(b){b.dataset.key=key;const l=b.querySelector('.btn-label');if(l)l.dataset.key=key;}}
 function refreshSkillUnlocks(){
- const next=unlockedSkills({owned:ownedItems,testAll:testAllSkills});for(const id of ownedSlotSkills({owned:ownedItems,testAll:testAllSkills}))if(EXTRA_SKILLS.includes(id))next.add(id);
+ const next=unlockedSkills({owned:ownedItems,testAll:testAllSkills||ADM_MODE});for(const id of ownedSlotSkills({owned:ownedItems,testAll:testAllSkills||ADM_MODE}))if(EXTRA_SKILLS.includes(id))next.add(id);
  const fresh=skillSet?[...next].filter(id=>!skillSet.has(id)&&SKILL_ORDER.includes(id)):[];
  skillSet=next;
  for(const id of SKILL_ORDER){const ui=skillButtons[id];if(ui){renderSkillSlot(id);ui.el.classList.toggle('skill-locked',!skillSet.has(ui.skill));}}
@@ -2042,7 +2065,7 @@ import { acceptsGameKey, bindMovementKeys } from './desktop-movement.js';
 const RAF_BG=new URLSearchParams(location.search).has('rafBg')&&new URLSearchParams(location.search).has('debug3d');
 if(RAF_BG){const ch=new MessageChannel();let q=[],next=0;ch.port1.onmessage=()=>{const now=performance.now();if(now<next){ch.port2.postMessage(0);return;}next=now+16.6;const cbs=q;q=[];for(const cb of cbs){try{cb(now);}catch(e){console.error(e);}}if(q.length)ch.port2.postMessage(0);};window.requestAnimationFrame=cb=>{q.push(cb);if(q.length===1)ch.port2.postMessage(0);return q.length;};}
 const keys = bindMovementKeys(window, document);
-addEventListener('keydown',e=>{if(e.repeat || !acceptsGameKey(e))return;if(e.code==='KeyR'){action('sword-skill');return;}if(e.code==='KeyJ'||e.code==='KeyX'){action('attack');return;}if(e.code==='KeyF'||e.code==='ShiftLeft'||e.code==='ShiftRight'){action('dash');return;}/* MOD 391 (PC, padrão de ação em 3ª pessoa): Shift = esquiva na hora; segurar continua em corrida */if(e.code==='KeyC'){toggleSprint();return;}if(e.code==='KeyT'){toggleLockOn();return;}if(e.code==='KeyH'||e.code==='F1'){e.preventDefault();toggleControlsHelp();return;}if(e.code==='KeyG'){action('shield');return;}if(e.code==='Digit1'||e.code==='Numpad1'){action('magic');return;}if(e.code==='Digit2'||e.code==='Numpad2'){action('magic2');return;}if(e.code==='Digit3'||e.code==='Numpad3'){action('magic3');return;}if(e.code==='Digit4'||e.code==='Numpad4'){action('ultimate');return;}if(e.code==='Space'){e.preventDefault();action('jump');return;}if(e.key==='e'||e.key==='Enter')tryInteract();});
+addEventListener('keydown',e=>{if(e.repeat || !acceptsGameKey(e))return;if(e.code==='KeyR'){action('sword-skill');return;}if(e.code==='KeyJ'||e.code==='KeyX'){action('attack');return;}/* MOD 402 (padrão dos jogos de ação no PC): Shift esquiva · F/E interagem · Q especial · Tab troca alvo · Ctrl/C corrida */if(e.code==='ShiftLeft'||e.code==='ShiftRight'){action('dash');return;}if(e.code==='KeyQ'){action('ultimate');return;}if(e.code==='ControlLeft'){toggleSprint();return;}/* MOD 391 (PC, padrão de ação em 3ª pessoa): Shift = esquiva na hora; segurar continua em corrida */if(e.code==='KeyC'){toggleSprint();return;}if(e.code==='KeyT'){toggleLockOn();return;}if(e.code==='KeyH'||e.code==='F1'){e.preventDefault();toggleControlsHelp();return;}if(e.code==='KeyG'){action('shield');return;}if(e.code==='Digit1'||e.code==='Numpad1'){action('magic');return;}if(e.code==='Digit2'||e.code==='Numpad2'){action('magic2');return;}if(e.code==='Digit3'||e.code==='Numpad3'){action('magic3');return;}if(e.code==='Digit4'||e.code==='Numpad4'){action('ultimate');return;}if(e.code==='Space'){e.preventDefault();action('jump');return;}if(e.code==='KeyE'||e.code==='KeyF'||e.key==='Enter')tryInteract();});
 let joyX=0,joyY=0,joyActive=false,joyPointerId=null;const stick=document.getElementById('stick'),knob=document.getElementById('knob');
 function setJoy(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.32;const d=Math.hypot(dx,dy);if(d>max){dx=dx/d*max;dy=dy/d*max;}joyX=dx/max;joyY=dy/max;knob.style.transform='translate('+dx+'px,'+dy+'px)';}
 // Only the finger that started the joystick may steer or release it; other fingers remain free for combat.
@@ -2444,7 +2467,7 @@ let mouseLocked=false;
 
 /* MOD 391 — mapa de controles do PC (H / F1) e dica única na primeira captura do mouse. Padrão de ação em 3ª pessoa:
    mouse = câmera/golpe/escudo, Shift = esquiva (segurar = correr), Espaço = pulo; nada de tecla escondida. */
-const PC_CONTROLS=[['Mover','W A S D'],['Câmera','Mouse (clique no mundo para capturar · Esc solta)'],['Golpe','Clique esquerdo · J'],['Escudo de energia','Clique direito · G'],['Esquiva','Shift · F · botões laterais do mouse'],['Correr','Segurar Shift · C liga/desliga'],['Pulo / pulo duplo','Espaço'],['Habilidade da espada','R'],['Magias','1 · 2 · 3 · Ultimate 4'],['Travar alvo','T · botão do meio · Q/Tab troca'],['Interagir','E'],['Mapa · Pausa','M · Esc/P'],['Controles','H · F1']];
+const PC_CONTROLS=[['Mover','W A S D · setas'],['Câmera','Mouse (clique no mundo para capturar · Esc solta)'],['Golpe','Clique esquerdo · J'],['Escudo de energia','Clique direito · G'],['Esquiva','Shift · botões laterais do mouse'],['Correr','Segurar Shift · Ctrl/C liga/desliga'],['Pulo / pulo duplo','Espaço'],['Habilidade da espada','R'],['Magias','1 · 2 · 3'],['Ultimate','Q · 4'],['Travar alvo','T · botão do meio · Tab troca'],['Interagir','E · F'],['Mapa · Pausa','M · Esc/P'],['Controles','H · F1']];
 let controlsHelpEl=null,controlsHintShown=false;
 function toggleControlsHelp(force){if(!controlsHelpEl){controlsHelpEl=document.createElement('div');controlsHelpEl.id='pc-controls';controlsHelpEl.setAttribute('role','dialog');controlsHelpEl.setAttribute('aria-label','Controles do PC');
   controlsHelpEl.style.cssText='position:fixed;right:16px;top:64px;z-index:60;background:rgba(10,8,14,.88);border:1px solid rgba(231,207,140,.45);border-radius:10px;padding:10px 14px;color:#efe6cf;font:600 12px/1.5 system-ui,sans-serif;max-width:min(360px,calc(100vw - 32px));pointer-events:none;display:none';
@@ -3804,7 +3827,7 @@ const dx=enemy.position.x-player.position.x,dz=enemy.position.z-player.position.
  const def=document.getElementById('defend');
  if(def){def.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{def.setPointerCapture(e.pointerId);}catch(_){}setDefending(true);});for(const t of ['pointerup','pointercancel','lostpointercapture'])def.addEventListener(t,()=>setDefending(false));}
  /* CLAUDE (P2): botão MIRAR removido (trava suave automática em protaPick/riteFacing) */
- addEventListener('keydown',e=>{const typing=document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);if(typing)return;if((e.code==='KeyQ'||e.code==='Tab')&&!e.repeat){e.preventDefault();cycleSoftTarget();}});/* MOD 391: R era ao mesmo tempo habilidade da espada E trava de alvo (as duas disparavam); trava agora em T / botão do meio. K (guarda antiga) removido. */
+ addEventListener('keydown',e=>{const typing=document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);if(typing)return;if(e.code==='Tab'&&!e.repeat){e.preventDefault();cycleSoftTarget();}});/* MOD 391: R era ao mesmo tempo habilidade da espada E trava de alvo (as duas disparavam); trava agora em T / botão do meio. K (guarda antiga) removido. */
  lookArea.addEventListener('contextmenu',e=>e.preventDefault());
  /* MOD 391: botão direito = ESCUDO DE ENERGIA (o mesmo do botão G/escudo da tela); a guarda antiga saiu do mouse. Botões laterais = esquiva. */
  lookArea.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;if(e.button===2){e.preventDefault();action('shield');}else if(e.button===1){e.preventDefault();toggleLockOn();}else if(e.button===3||e.button===4){e.preventDefault();action('dash');}});
@@ -4065,7 +4088,7 @@ function equipSword(id){
 }
 /* MOD 189 — abertura: tela das sete galáxias (o mundo carrega por trás) e prólogo curto feito com a
    própria cena — câmera desce das serras até a clareira, com três frases. Pula com um toque. */
-let menuGate=!swordTrainingRequested&&!DIM_TEST&&(!new URLSearchParams(location.search).has('debug3d')||new URLSearchParams(location.search).has('galaxias'));
+let menuGate=!swordTrainingRequested&&!DIM_TEST&&(ADM_MODE||!new URLSearchParams(location.search).has('debug3d')||new URLSearchParams(location.search).has('galaxias'));
 let prologueActive=false,prologueT=0,pendingAwakening=false;
 const PROLOGUE_LINES=[[0,'Houve um tempo em que um nome valia mais que ouro.'],[4.6,'Então a Ganância aprendeu a cobrar — vidas, juramentos, crianças.'],[9.4,'E o Céu enviou alguém que não estava à venda.']];
 const PROLOGUE_DURATION=14;
@@ -4087,7 +4110,7 @@ function openGalaxyScreen(){
  return showGalaxyScreen({progress:{questStep,bishopsDefeated},save,coins,onSettings:()=>{const gb=document.getElementById('graphics-toggle-3d');if(gb)gb.click();},onCelebrated:()=>{try{delete save.celebrate;localStorage.setItem(GALAXY_STORE,JSON.stringify(save));}catch(_){}},isReady:()=>(window.__sinsFlow&&window.__sinsFlow.active&&window.__sinsFlow.step==='planets')||((!loading||loading.classList.contains('hidden')||loading.style.display==='none')&&worldCompiled),onEnter:()=>{const go=()=>{menuGate=false;worldAudio.unlock();if(pendingAwakening){pendingAwakening=false;startAwakeningCine();}};const flow=window.__sinsFlow;worldAudio.unlock();
   /* MOD 377: ENTRAR segue para o jogo. A abertura só existe depois do diálogo com Deus: um save que já passou pelo céu e ainda não
      a viu neste aparelho a vê UMA vez aqui (depois do mundo pronto); nunca no boot e nunca de novo. */
-  if(flow&&flow.enter){/* MOD 385: a abertura começa NO TOQUE e cobre o carregamento (antes esperava o mundo ficar pronto: só aparecia com ~90–100 %) */if(heavenSeen&&flow.active&&!flow.openingSeen&&flow.step==='planets')flow.opening(go);else flow.enter(go);}else go();}});
+  if(flow&&flow.enter){/* MOD 385: a abertura começa NO TOQUE e cobre o carregamento (antes esperava o mundo ficar pronto: só aparecia com ~90–100 %) */if(!ADM_MODE&&heavenSeen&&flow.active&&!flow.openingSeen&&flow.step==='planets')flow.opening(go);else flow.enter(go);}else go();}});
 }
 /* MOD 203 — Marco 1 (roteiro em docs/roteiro/M1-PROLOGO.md): Reino Celestial → tela das galáxias → despertar no
    Mundo da Ganância. As cenas são dados (prologue-flow.js); aqui ficam câmera, animações, efeitos e telas.
@@ -4390,10 +4413,10 @@ function openStartGate(){
  const begin=()=>{gate.hidden=true;worldAudio.unlock();menuGate=false;clock.getDelta();startHeavenCine();};
  bindInstantTap(go,()=>{if(!ready||gate.hidden)return;worldAudio.unlock();/* MOD 377: o gesto destrava o áudio já */if(flow&&flow.enter&&flow.step==='planets')flow.enter(begin,heaven,{needWorld:false});/* MOD 377: o portão segue direto para o céu (Deus); a abertura vem DEPOIS do diálogo */else begin();});
 }
-if(menuGate){pendingAwakening=awakeningActive;awakeningActive=false;const skip=document.getElementById('skip-awakening');if(skip)skip.classList.add('hidden');const toPlanets=()=>{if(window.__sinsFlow&&window.__sinsFlow.planets)window.__sinsFlow.planets();};
+if(menuGate){pendingAwakening=ADM_MODE?false:awakeningActive;/* MOD 402: no ADM nada de despertar/cinemática */awakeningActive=false;const skip=document.getElementById('skip-awakening');if(skip)skip.classList.add('hidden');const toPlanets=()=>{if(window.__sinsFlow&&window.__sinsFlow.planets)window.__sinsFlow.planets();};
  /* MOD 376: a etapa 'planets' só começa com a tela ORIGINAL realmente pronta (arte de 17/11 decodificada). Até lá o boot
     continua visível com o progresso real — nada de tela preta nem do menu procedural de reserva como placeholder. */
- if(questStep===0&&!awakeningSeen&&!heavenSeen){pendingAwakening=false;toPlanets();openStartGate();}
+ if(questStep===0&&!awakeningSeen&&!heavenSeen&&!ADM_MODE){pendingAwakening=false;toPlanets();openStartGate();}
  else{if(window.__sinsFlow&&window.__sinsFlow.active)window.__sinsFlow.setProgress(window.__sinsFlow.progress,'ABRINDO AS GALÁXIAS');const gx=openGalaxyScreen();Promise.resolve(gx&&gx.ready).then(toPlanets,toPlanets);}}
 /* MOD 190 — corações e perfil. Corações vivem num registro próprio (regeneram com o jogo fechado). */
 const HEART_STORE='seven-sins-hearts';
@@ -4732,8 +4755,11 @@ for(const r of journeyWorld.rockColliders)rockObstacles.push(r); // MOD 323: ped
 tropicalReady.then(()=>{const lib=tropicalLib;if(!lib)return;const plan=journeyWorld.treePlan.map(p=>{const H=(lib.species[p.sp]?.meta?.height)||14,target=(p.sp==='figueira'?9.5:11)*p.s;return {...p,y:groundHeightAt(p.x,p.z)-.15,s:target/H};});
  const f=mountTropicalForest(THREE,lib,{group:journeyWorld.root,plan,registerCull:registerInstanceCull,lowSpec:terrainLowSpec,profile:tropicalProfile(),name:'jornada-vale'});journeyWorld.useSpeciesTrees();refreshInstanceCulling();window.SevenSinsJourneyTrees=f.stats;}).catch(e=>console.warn('Árvores da jornada:',e));
 /** MOD 321 — jornada por quadro: blocos/vegetação, checkpoints do percurso e a queda REAL no abismo (gravidade → morte → checkpoint). */
+/* MOD 402: ao entrar no ADM (depois da tela dos planetas) o herói nasce no Caminho das Pétalas às 21h, com aurora. */
+let admSpawnPending=ADM_MODE;
 let journeyEntryPending=new URLSearchParams(location.search).get('jornadaInicio')==='1';
 function updateJourney(dt,now){
+ if(admSpawnPending&&player.userData.ready&&!menuGate&&!cineActive&&!dimBattle&&!vsOpen){admSpawnPending=false;try{awakeningActive=false;admTeleport('ato3');setGameHour(21);}catch(e){console.warn('ADM spawn',e);}}
  if(journeyEntryPending&&player.userData.ready&&!menuGate&&!cineActive&&!dimBattle&&!vsOpen){journeyEntryPending=false;journeyTeleport('vale');}
  const P=player.position;
  // MOD 323 — ar da jornada: vista longa (serras, ponte e o vulcão a ~1 km), névoa recuada e plano de corte distante
@@ -4868,7 +4894,9 @@ function jumpAct3(step,sub=0){
   else if(step===18&&sub<=1){const A=SC.anjoPath[SC.anjoPath.length-2];go(A[0],A[1]);} /* MOD 392: diante da boca da caverna */else if(step===18){enterAct3Void('distorcida',DISTORTED.spawn);}
   else if(step===19){go(SC.plaza.x+6,SC.plaza.z+6);}
 }
-function admTeleport(key){
+/* MOD 402: teleportar pelo ADM mantém o horário atual (antes os saltos de ato forçavam 11h/16h e a noite sumia). */
+function admTeleport(key){const h=gameClock.hour;const r=admTeleportRaw(key);if(!admSpawnPending&&!(dimBattle&&dimBattle.active))setGameHour(h);return r;}
+function admTeleportRaw(key){
  const why=admBusyReason();if(why)return why;
  if(dimBattle&&dimBattle.active)return 'Saia da dimensão de teste primeiro (recarregue a página sem ?testeDimensao).';
  if(pack&&!pack.lab)return 'Termine (ou use ☠ Kill) o combate da história antes de teleportar.';
@@ -5295,7 +5323,7 @@ function startSquadPack(){
  const spots=P.spots.map((s,i)=>{const c=P.clones[i],x=c?c.holder.position.x:s.x,z=c?c.holder.position.z:s.z;return{x,z,yaw:Math.atan2(player.position.x-x,player.position.z-z),kind,hp:squadHp(P,kind,n)};});
  for(let i=0;i<P.clones.length;i++)if(P.clones[i]){disposeClone(P.clones[i]);P.clones[i]=null;}
  squadBlockCache.clear();squadStopAt=0;rt.start(spots,{seed:(questStep*131+act1Sub*17+n*7+1)|0});
- squadOn=true;squadFocus=null;squadManual=false;squadEndAt=0;squadKnock=null;setTimeout(()=>{if(squadOn)warmDimensionPrograms();},1200);/* MOD 391 */
+ squadOn=true;squadFocus=null;squadManual=false;squadEndAt=0;squadKnock=null;setTimeout(()=>{if(squadOn)warmDimensionPrograms();},P.dim?120:1200);/* MOD 391 · MOD 402: na dimensão aquece logo na entrada (antes, 1,2 s depois, as compilações caíam no meio da luta/cena e davam várias travadas) */
  enemy.visible=false;useRig(rigN);revealEncounter(P.profile,spots[0],spots[0].hp,P.intro||'');
  if(inSewer){const cp=sewerLocal(sewerCheckpoint(questStep,act1Sub));checkpointX=cp.x;checkpointZ=cp.z;}
  P.active=true;P.index=0;squadLabelN=0;pickSquadFocus(true);writeSquadProxy();syncEnemyLabel();
@@ -7743,10 +7771,10 @@ function renderInventory(){
  if(coatOwned||scrollOwned){head('ROUPA E ENCANTAMENTOS');if(coatOwned)row('Casaco de Pele','Protege do frio','+15 vida · +10% mana',btn(coatOn?'DESEQUIPAR':'EQUIPAR',false,()=>setCoat(!coatOn)),coatOn);if(scrollOwned)row('Pergaminho de Encantamento','Sempre ativo','+20% dano da espada',null,true);}
  {const fr=questStep<ACT6N.desert?Math.min(4,bishopsDefeated):fragmentsHeld(questStep,act1Sub);if(bishopsDefeated>0&&questStep<ACT6N.done){head('FRAGMENTOS');row('Fragmentos espaciais','Caem dos Bispos; abrem o portal da Ganância','<b>'+fr+'</b> / 4',null,fr>=4);}}
  {// MOD 233 — PALAVRAS EQUIPADAS: escolher qual Palavra comprada ocupa cada um dos três espaços (fora de combate)
-  const opts=ownedSlotSkills({owned:ownedItems,testAll:testAllSkills});
+  const opts=ownedSlotSkills({owned:ownedItems,testAll:testAllSkills||ADM_MODE});
   if(opts.length){head('PALAVRAS EQUIPADAS');const inCombat=enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<30,busy=Object.values(EXTRA_RUN).some(r=>r.active)||siege.active||starfall.active||phoenix.active||whiteLease.locked;
-   for(let i=0;i<3;i++){const sel=document.createElement('select');sel.className='inv-slot';sel.setAttribute('aria-label','Espaço '+(i+1));for(const id of new Set([skillLoadout[i],...opts])){const o=document.createElement('option');o.value=id;o.textContent=SKILLS[id].name+(ownedSlotSkills({owned:ownedItems,testAll:testAllSkills}).includes(id)?'':' (não comprada)');if(id===skillLoadout[i])o.selected=true;sel.appendChild(o);}
-    sel.disabled=inCombat||busy;sel.addEventListener('change',()=>{const r=equipSlot(skillLoadout,i,sel.value,{owned:ownedItems,testAll:testAllSkills,inCombat,busy});if(r.ok){skillLoadout=r.loadout;save3DProgress();refreshSkillUnlocks();status.textContent='Espaço '+(i+1)+': '+SKILLS[sel.value].name+'.';}else status.textContent=r.reason;renderInventory();});
+   for(let i=0;i<3;i++){const sel=document.createElement('select');sel.className='inv-slot';sel.setAttribute('aria-label','Espaço '+(i+1));for(const id of new Set([skillLoadout[i],...opts])){const o=document.createElement('option');o.value=id;o.textContent=SKILLS[id].name+(ownedSlotSkills({owned:ownedItems,testAll:testAllSkills||ADM_MODE}).includes(id)?'':' (não comprada)');if(id===skillLoadout[i])o.selected=true;sel.appendChild(o);}
+    sel.disabled=inCombat||busy;sel.addEventListener('change',()=>{const r=equipSlot(skillLoadout,i,sel.value,{owned:ownedItems,testAll:testAllSkills||ADM_MODE,inCombat,busy});if(r.ok){skillLoadout=r.loadout;save3DProgress();refreshSkillUnlocks();status.textContent='Espaço '+(i+1)+': '+SKILLS[sel.value].name+'.';}else status.textContent=r.reason;renderInventory();});
     const id=skillLoadout[i];row('Espaço '+(i+1)+' · tecla '+(i+1),(SKILL_INFO[id]||{}).what||SKILLS[id].name,SKILLS[id].mana+' mana · '+(SKILLS[id].cooldown/1000).toFixed(1)+' s',sel,true);}
    if(inCombat||busy){const p=document.createElement('p');p.className='inv-empty';p.textContent='Troque as Palavras fora de combate.';body.appendChild(p);}}}
  head('PODERES');let any=false;for(const id of Object.keys(SKILL_INFO)){if(!ownedItems.has(id))continue;if((SHOP_ITEMS.find(i=>i.id===id)||{}).disabled){row('Em desenvolvimento','Habilidade reservada para reformulação.','','',false);continue;}any=true;const k=SKILLS[id]||SKILLS[id.replace('_plus','')]||{};row((SHOP_ITEMS.find(i=>i.id===id)||{}).name||id,SKILL_INFO[id].what,'<b>'+SKILL_INFO[id].dmg+'</b> dano · '+(k.mana||'—')+' mana · '+(k.cooldown?(k.cooldown/1000).toFixed(1)+' s':'—'),null,true);}
@@ -8357,12 +8385,14 @@ function effectiveCameraDistance(engaged,dt){
 let duelPull=0,lastCamEngaged=false;
 function autoDuelCamera(dt,now,engaged){
  const want=engaged&&newHero&&!lockOnActive&&cameraDistance>=1.05?1:0;
- const foe=squadOn&&squadFocus?.alive?squadFocus:enemy.position,foeOn=newHero&&squadOn&&squadFocus?.alive?true:enemy.visible&&enemyAlive;
+ /* MOD 402: golpeando, a câmera olha para o inimigo que o golpe escolheu (antes podia seguir outro, e depois de vários dashes o alvo ficava fora do quadro). */
+ const atk=newHero&&rites.busy&&prota302.lockId!=null?protaCandidates().find(c=>c.id===prota302.lockId&&c.alive):null;
+ const foe=atk||(squadOn&&squadFocus?.alive?squadFocus:enemy.position),foeOn=atk?true:newHero&&squadOn&&squadFocus?.alive?true:enemy.visible&&enemyAlive;
  const sep=Math.hypot(foe.x-player.position.x,foe.z-player.position.z),portrait=portraitBishop2Profile(foeOn,sep);
  duelPull+=((want?Math.min(0,Math.max(3.6,Math.min(7,4.6+Math.max(0,sep-2.2)*.5))-cameraDistance):0)-duelPull)*Math.min(1,dt*2.2);
- const idleMs=portrait?portrait.idleMs:1200;
+ const fighting=rites.busy||dashRemaining>0,idleMs=portrait?portrait.idleMs:fighting?450:1200;/* MOD 402: ao atacar/esquivar a ajuda volta logo depois de mexer o mouse — suave, sem travar a câmera */
  if(!want||!userSettings.autoCamera||now-lastLookInputAt<idleMs||sep<1.2)return false;
- const yawToFoe=Math.atan2(-(foe.x-player.position.x),-(foe.z-player.position.z)),yawWant=yawToFoe+(portrait?.parallaxBias??0),d=Math.atan2(Math.sin(yawWant-cameraYaw),Math.cos(yawWant-cameraYaw)),dead=portrait?portrait.deadZone:.35;
+ const yawToFoe=Math.atan2(-(foe.x-player.position.x),-(foe.z-player.position.z)),yawWant=yawToFoe+(portrait?.parallaxBias??0),d=Math.atan2(Math.sin(yawWant-cameraYaw),Math.cos(yawWant-cameraYaw)),dead=portrait?portrait.deadZone:fighting?.26:.35;
  if(Math.abs(d)<=dead)return true;
  cameraYaw+=(d-Math.sign(d)*dead)*Math.min(1,dt*(portrait?portrait.turnRate:(rites.busy||dashRemaining>0?3.2:2)));return true;
 }
@@ -10064,7 +10094,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  extraFrame(dt,draw=true){if(!gamePaused){mixer?.update(dt);restoreRiteScales();updateExtraSkills(dt);tickTransientFx(dt);updatePoses(dt);updatePlayerSwordMount();if(!debugCameraOverride)updatePlayerCamera(dt);updateFirstPerson(dt,performance.now());}if(draw)renderer.render(scene,camera);return this.extraState();},
  vfxState(){return{mode:labMode,dragonViewWeight,portals:{phase:twinPortals.phase,flows:twinPortals.flows.map(f=>({phase:f.phase,p:{...f.p},origin:{...f.origin},direction:{...f.direction},born:f.born,travel:f.travel})),visual:portalsVFX?.stats()},dragon:{phase:judgmentDragon.phase,head:{...judgmentDragon.head},ball:{...judgmentDragon.ball},visual:dragonVFX?.stats()},camera:{position:camera.position.toArray(),distance:cameraDistance,yaw:cameraYaw,pitch:cameraPitch},view:swordView?.stats()};},
  extraState(){const o={};for(const [k,r] of Object.entries(EXTRA_RUN))o[k]={active:r.active,phase:r.phase,time:+r.time.toFixed(2)};return {skills:o,hp:enemyHP,mana:playerMana,loadout:[...skillLoadout],enemy:enemy.position.toArray().map(v=>+v.toFixed(2)),slots:SKILL_ORDER.map(id=>skillButtons[id]?.skill)};},
- equipSlotQA(i,id){const r=equipSlot(skillLoadout,i,id,{owned:ownedItems,testAll:testAllSkills});if(r.ok){skillLoadout=r.loadout;save3DProgress();refreshSkillUnlocks();}return {ok:r.ok,reason:r.reason,loadout:[...skillLoadout]};},
+ equipSlotQA(i,id){const r=equipSlot(skillLoadout,i,id,{owned:ownedItems,testAll:testAllSkills||ADM_MODE});if(r.ok){skillLoadout=r.loadout;save3DProgress();refreshSkillUnlocks();}return {ok:r.ok,reason:r.reason,loadout:[...skillLoadout]};},
  slotPress(slot){action(slot);return this.extraState();},
  phoenixState(){return {active:phoenix.active,phase:phoenix.phase,time:phoenix.time,angle:phoenix.angle,ticks:phoenix.ticks,hp:enemyHP,mana:playerMana,enemy:enemy.position.toArray().map(v=>+v.toFixed(2)),held:!!phoenixHold,ground:+terrainHeightAt(enemy.position.x,enemy.position.z).toFixed(2)};},
  phoenixFrame(dt){updatePhoenix(dt);return this.phoenixState();},

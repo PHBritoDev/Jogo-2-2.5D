@@ -183,7 +183,7 @@ test('lua: reaproveita o Lua.glb do mundo (mesma URL, sem segundo sistema de cé
 
 test('MOD 385: a abertura cobre o carregamento — começa no toque do planeta, elenco pré-baixado no boot, céu no 1º quadro', async () => {
   // o toque no planeta abre a abertura na hora (não espera o mundo ficar pronto)
-  assert.match(world, /if\(heavenSeen&&flow\.active&&!flow\.openingSeen&&flow\.step==='planets'\)flow\.opening\(go\);else flow\.enter\(go\);/);
+  assert.match(world, /if\(!ADM_MODE&&heavenSeen&&flow\.active&&!flow\.openingSeen&&flow\.step==='planets'\)flow\.opening\(go\);else flow\.enter\(go\);/);
   assert.match(world, /window\.__sinsFlow\.step==='cinematic'\)\)\{clock\.getDelta\(\);return;\}/, 'o mundo não desenha por trás da abertura');
   assert.match(html, /window\.__sinsFlow=flow;try\{flow\.prefetch\(\);\}catch\(_\)\{\}/);
   assert.match(html, /#cine\.lc-live \.lc-canvas\{opacity:1\}|#cine\.lc-ready \.lc-canvas,#cine\.lc-live \.lc-canvas\{opacity:1\}/);

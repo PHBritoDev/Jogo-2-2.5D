@@ -18,6 +18,8 @@ import { thronePose } from './vhazrael-choreo3d.js';
  */
 const smooth = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 /** Pose de mão/lâmina da katana para o assador nativo (guarda própria, saque baixo no Iaijutsu, guarda alta na Fúria). */
+/* MOD 402: converte o tempo da magia (raise/charge/cut de THRONE) para as chaves da pose (1,65 / 4,45 / 5,15 s). */
+function throneAgeToPose(t, T) { if (!T || !T.charge) return t; const m = (x, a, b, c, d) => c + (d - c) * Math.max(0, Math.min(1, (x - a) / Math.max(.01, b - a))); if (t < T.raise) return m(t, 0, T.raise, 0, 1.65); if (t < T.charge) return m(t, T.raise, T.charge, 1.65, 4.45); if (t < T.cut) return m(t, T.charge, T.cut, 4.45, 5.15); return 5.15 + (t - T.cut); }
 export function katanaPose(m, t) {
   let i = m.hits.findIndex(h => t < h + .18); if (i < 0) i = m.hits.length - 1;
   const start = i ? m.hits[i - 1] + .12 : 0, end = i === m.hits.length - 1 ? m.duration : m.hits[i] + .18, hit = m.hits[i];
@@ -156,7 +158,7 @@ export function poseCaster(T, b, a, squad, dt) {
   const D = (f, u, r) => V.d.set(fy * f + rx * r, u, fz * f + rz * r).normalize();
   const s = squad && b.lastSpell ? squad.spells.find(x => x.id === b.lastSpell) : null, sk = b.lastCastSkill;
   if (sk === 'throne') { // MOD 249: as duas mãos no cabo — erguer, sustentar o pilar, preparo, corte e follow-through
-    const P = thronePose(b.lastT), tr = Math.min(1, Math.max(0, (b.lastT - 1) / 1.3)), sh = tr * (1 - Math.min(1, Math.max(0, (b.lastT - 2.3) / .1))) * .035 * Math.sin(b.lastT * 47); // tremor da carga
+    const pt = throneAgeToPose(b.lastT, s && s.T), P = thronePose(pt), tr = Math.min(1, Math.max(0, (pt - 1) / 1.3)), sh = tr * (1 - Math.min(1, Math.max(0, (pt - 4.3) / .1))) * .035 * Math.sin(b.lastT * 47); // tremor da carga (dura a carga inteira)
     turn(R.chest, V.p.set(rx, 0, rz), P.lean * w, V);
     aim(R.rua, R.rla, D(P.rua[0], P.rua[1], P.rua[2]), w, V); aim(R.rla, R.rh, D(P.rla[0] + sh, P.rla[1], P.rla[2]), w, V);
     aim(R.lua, R.lla, D(P.lua[0], P.lua[1], P.lua[2]), w, V); aim(R.lla, R.lh, D(P.lla[0] - sh, P.lla[1], P.lla[2]), w, V); }

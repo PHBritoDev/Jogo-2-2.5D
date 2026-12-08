@@ -86,7 +86,8 @@ export function dashSettle(p, dir, trail, from, soft, hard, step = .07) {
  * Combate de referência (esgrima em alta velocidade): o relógio do golpe corre mais rápido que o clipe original.
  * Janelas de dano, warp e cancelamento são medidas no MESMO relógio, então ficam proporcionais (nada some, só acelera).
  */
-export const PROTA_SPEED = Object.freeze({ ground: 1.38, run: 1.32, dash: 1.34, air: 1.28, plunge: 1.18 });
+/* MOD 402: animação dos golpes ~13% mais rápida (o criador sentia atraso entre apertar e a espada sair); o clipe, as janelas e o warp seguem o mesmo relógio, sem deformar o corpo. */
+export const PROTA_SPEED = Object.freeze({ ground: 1.56, run: 1.5, dash: 1.5, air: 1.46, plunge: 1.32 });
 /** Trechos [início, fim] dos clipes (segundos) e janelas relativas ao trecho. hit: physical | energy | hybrid. */
 export const PROTA_MOVES = Object.freeze({
   ground: [
@@ -105,9 +106,9 @@ export const PROTA_MOVES = Object.freeze({
     energy: { kind: 'wave', at: .24, roll: -.35, radius: 1.4, speed: 24, range: 7.5, band: .7, life: .42, falloff: true } },
   dash: { name: 'Corte do retorno', clip: 'Skill_03', start: .35, end: 1.30, open: .20, close: .34, hit: 'hybrid', dmg: 1.1, warp: { max: 1.6 }, aim: { r: 2.2, ang: 0 }, hitstop: .055,
     energy: { kind: 'wave', at: .84, roll: 1.1, radius: 1.5, speed: 22, range: 8.5, band: .8, life: .5 }, ref: '9dacd64c 0:03 crescente lançado logo após o deslocamento · 0:07' },
-  air: { name: 'Arco aéreo', clip: 'Weapon_Combo_2', start: 2.60, end: 3.15, open: .10, close: .40, hit: 'hybrid', dmg: .9, warp: { max: 1.2 }, aim: { r: 1.6, ang: -1.22 }, hitstop: .045,
+  air: { name: 'Arco aéreo', clip: 'Weapon_Combo_2', start: 2.60, end: 3.15, open: .10, close: .40, hit: 'hybrid', dmg: .9, warp: { max: 2.6, speed: 20 }, aim: { r: 1.6, ang: -1.22 }, hitstop: .045,
     energy: { kind: 'sector', at: .26, span: 2.2, roll: -.35, r0: .8, r1: 4.2, speed: 20, band: .9, half: .6, life: .32 }, ref: 'acf4e763 0:23 arcos no ar' },
-  plunge: { name: 'Queda do julgamento', clip: 'Weapon_Combo_1', start: .30, end: .95, open: .17, close: .46, hit: 'hybrid', dmg: 1.4, warp: { max: 1 }, aim: { r: 1.8, ang: -.52 }, hitstop: .07, shake: .06,
+  plunge: { name: 'Queda do julgamento', clip: 'Weapon_Combo_1', start: .30, end: .95, open: .17, close: .46, hit: 'hybrid', dmg: 1.4, warp: { max: 1.8 }, aim: { r: 1.8, ang: -.52 }, hitstop: .07, shake: .06,
     energy: { kind: 'sector', at: .30, span: Math.PI * 2, roll: 0, r0: .8, r1: 3.6, speed: 16, band: 1, half: .5, life: .35 }, ref: '0240a0f0 0:03 impacto no chão com estouro · acf4e763 0:22' },
 });
 export function protaMove(mode = 'ground', step = 0) { const m = PROTA_MOVES[mode] || PROTA_MOVES.ground; return Array.isArray(m) ? m[step % m.length] : m; }
@@ -172,7 +173,8 @@ export function pickTarget(from, yaw, targets, { blocked = () => false, range = 
  *  5. Ninguém → golpe livre na direção do analógico (escolha deliberada de mirar no vazio).
  * `stick` = {x, z, mag} no MUNDO (já relativo à câmera); mag < `dead` conta como sem entrada.
  */
-export const ATTACK_AIM = Object.freeze({ assist: 4.6, range: 9, dead: .35, flick: .7, flickCone: .62, height: 3, recentHit: 2.5 });
+/* MOD 402: height 3→4.5 (golpe no ar continua achando o chefe) e assistência um pouco maior depois de vários dashes. */
+export const ATTACK_AIM = Object.freeze({ assist: 5.2, range: 10, dead: .35, flick: .7, flickCone: .62, height: 4.5, recentHit: 2.5 });
 export function chooseAttackTarget(from, { heroYaw = 0, camYaw = null, stick = null, cands = [], lockedId = null, currentId = null, lastHitId = null, lastHitAge = 99, blocked = () => false, cfg = ATTACK_AIM } = {}) {
   const ok = [];
   for (const t of cands) {
@@ -225,9 +227,9 @@ export function warpStep(a, def, from, target, dt, acc = { x: 0, z: 0 }) {
   const aim = def.aim || { r: (target.radius || .5) + .9, ang: 0 };
   const tx = target.x - from.x, tz = target.z - from.z, d = Math.hypot(tx, tz) || 1e-6;
   const want = Math.atan2(tx, tz) - aim.ang, turn = wrap(want - a.yaw);
-  const yaw = a.t <= def.close ? a.yaw + Math.max(-dt * 12, Math.min(dt * 12, turn)) : a.yaw;
+  const yaw = a.t <= def.close ? a.yaw + Math.max(-dt * 16, Math.min(dt * 16, turn)) : a.yaw;
   const window = def.open > 0 ? def.open : .2;
-  if (a.t > window || Math.abs(turn) > 1.9) return { dx: 0, dz: 0, yaw };
+  if (a.t > window || Math.abs(turn) > 2.5) return { dx: 0, dz: 0, yaw };
   // onde a cápsula deveria estar agora: alvo a `aim.r` na direção atual, mais o root motion já percorrido
   const cx = target.x - tx / d * aim.r + (acc.x || 0), cz = target.z - tz / d * aim.r + (acc.z || 0);
   let nx = cx - from.x, nz = cz - from.z; const need = Math.hypot(nx, nz);

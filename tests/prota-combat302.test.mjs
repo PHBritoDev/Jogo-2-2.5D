@@ -81,7 +81,7 @@ test('Mod 302: parede bloqueia a onda de energia',()=>{
 });
 test('Mod 302: combo encadeia os cinco golpes com buffer e cancelamento no follow-through',()=>{
  const x=rig();const seen=[];
- for(let i=0;i<5;i++){if(!x.r.busy)x.r.attack('prota',{target:x.t,mode:'ground'});seen.push(x.r.active.def.id);const d=x.r.active.def;x.step(d.open+.02);x.r.attack('prota',{target:x.t,mode:'ground'});x.step(d.cancelAt-d.open);}
+ for(let i=0;i<5;i++){if(!x.r.busy)x.r.attack('prota',{target:x.t,mode:'ground'});seen.push(x.r.active.def.id);const d=x.r.active.def,sp=d.speed||1;x.step((d.open+.02)/sp);x.r.attack('prota',{target:x.t,mode:'ground'});x.step((d.cancelAt-d.open)/sp);} // MOD 402: o relógio do golpe corre a d.speed
  assert.deepEqual(seen,[0,1,2,3,4].map(i=>'Prota302_ground_'+i));
 });
 

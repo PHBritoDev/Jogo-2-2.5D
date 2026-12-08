@@ -35,7 +35,7 @@ test('Mod 275: interromper e limpar não deixa VFX fantasma',()=>{
 });
 test('Mod 275: combate e animação original continuam intactos',()=>{
  assert.equal(THRONE.dmg,26);assert.ok(THRONE.raise<=.6,"Mod 395: carga curta");
- assert.ok(THRONE.charge<=1.6&&THRONE.cut<=2);
+ assert.ok(THRONE.charge<=5.6&&THRONE.cut<=6); // MOD 402: segura ~4 s a mais
  assert.equal(THRONE.impact,3.6);
  assert.match(VHAZRAEL_REFERENCE_BUILD,/^276-/);
  const old=fs.readFileSync(new URL('./vhazrael-rupture3d.js',import.meta.url),'utf8');
