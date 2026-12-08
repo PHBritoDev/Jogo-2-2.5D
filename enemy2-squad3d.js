@@ -1,5 +1,6 @@
 import { TEMP_MELEE_ONLY_TEST, BISHOP_DUEL_ONLY } from './combat-melee-test-mode.js?v=mod329-export-bishop-duel';
 import { registerKind, registerSkill, E1, SKILLS } from './enemy1-squad3d.js';
+import { projectileWallFraction } from './projectile-occlusion3d.js';
 import { DEMON2_MOVES, DEMON2_COMBOS, DEMON2_TACTICS, pickDemon2Combo } from './demonio2-combat3d.js';
 /**
  * MOD 238 — Enemy2 ("Trindade"): espécie própria sobre a esquadra da Mod 237 (mesmo diretor, mesmas fichas e estudo
@@ -96,17 +97,26 @@ registerSkill('vortex', {
         if (ahead < -.5) s.missed = true;
         else { const want = Math.atan2(rx, rz), cur = Math.atan2(s.dx, s.dz), turn = clamp(wrap(want - cur), -T.turn * dt, T.turn * dt); s.dx = Math.sin(cur + turn); s.dz = Math.cos(cur + turn); s.dy += (clamp(((t.y || 0) + 1 - s.y) / Math.max(1, Math.hypot(rx, rz)), -.6, .4) - s.dy) * Math.min(1, dt * 3); }
       }
-      const ax = s.x, az = s.z, step = s.speed * dt; s.x += s.dx * step; s.y += s.dy * step; s.z += s.dz * step; rec();
+      const ax = s.x, ay = s.y, az = s.z, step = s.speed * dt;
+      const bx = ax + s.dx * step, by = ay + s.dy * step, bz = az + s.dz * step;
+      // A7: a corrente faz ~12 cm por quadro a 120 Hz. O ponto final sozinho atravessa parede de 1 cm
+      // e a varredura de dano, antes do teste, feria quem estava atrás. Consulta exata, sem cache.
+      const wallFraction = projectileWallFraction(ax, az, bx, bz, sq.wallBlocked || sq.blocked);
+      const mf = wallFraction === null ? 1 : wallFraction;
+      s.x = ax + (bx - ax) * mf; s.y = ay + (by - ay) * mf; s.z = az + (bz - az) * mf; rec();
       const g = sq.ground(s.x, s.z);
+      const fullDx = bx - ax, fullDz = bz - az, l2 = fullDx * fullDx + fullDz * fullDz || 1;
       for (const tg of enemyOf(sq, s)) {
-        const ex = s.x - ax, ez = s.z - az, l2 = ex * ex + ez * ez || 1, u = clamp(((tg.x - ax) * ex + (tg.z - az) * ez) / l2, 0, 1), cx = ax + ex * u, cz = az + ez * u;
-        if (Math.hypot(tg.x - cx, tg.z - cz) > tg.radius + s.r || s.y < (tg.y || 0) - .3 || s.y > (tg.y || 0) + (tg.height || 1.8) + s.r) continue;
+        const u = clamp(((tg.x - ax) * fullDx + (tg.z - az) * fullDz) / l2, 0, 1);
+        if (wallFraction !== null && u > wallFraction) continue;
+        const cx = ax + fullDx * u, cz = az + fullDz * u, cy = ay + (by - ay) * u;
+        if (Math.hypot(tg.x - cx, tg.z - cz) > tg.radius + s.r || cy < (tg.y || 0) - .3 || cy > (tg.y || 0) + (tg.height || 1.8) + s.r) continue;
         if (tg.iframes) { if (!s.missed) { s.missed = true; sq.event('evaded', { spell: s, target: tg.id }); } continue; }
         const res = sq.damageTarget(tg.id, Math.round(T.dmg), { kind: 'vortex', spell: s.id, x: ax, z: az, knock: 1.2 });
         s.hits++; return impact(sq, s, 'hit', tg.id, res);
       }
       if (s.y < g + .25) return impact(sq, s, 'ground');
-      if (sq.blocked(s.x, s.z)) return impact(sq, s, 'wall');
+      if (wallFraction !== null) return impact(sq, s, 'wall');
       if (s.t >= T.lungeMax) { s.phase = s.lunge >= T.lunges - 1 ? 'retract' : 'aim'; s.t = 0; s.lunge++; }
       return;
     }

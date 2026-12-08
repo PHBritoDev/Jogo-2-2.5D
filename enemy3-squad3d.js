@@ -1,5 +1,6 @@
 import { TEMP_MELEE_ONLY_TEST, BISHOP_DUEL_ONLY } from './combat-melee-test-mode.js?v=mod329-export-bishop-duel';
 import { registerKind, registerSkill, E1, SKILLS } from './enemy1-squad3d.js';
+import { projectileWallFraction } from './projectile-occlusion3d.js';
 import { BOSS_MOVES } from './boss-choreography3d.js';
 import { DEMON3_MOVES, DEMON3_COMBOS, DEMON3_TACTICS, pickDemon3Combo, demon3Tactics } from './demonio3-combat3d.js';
 /**
@@ -243,18 +244,28 @@ function fireSword(sq, s, p, t, fanOffset) {
 function stepSword(sq, s, w, dt, i) {
   const T = s.T; w.t += dt;
   if (w.phase === 'fly') {
-    const ax = w.x, ay = w.y, az = w.z, st = T.speed * dt; w.x += w.dx * st; w.y += w.dy * st; w.z += w.dz * st;
+    const ax = w.x, ay = w.y, az = w.z, st = T.speed * dt;
+    const bx = ax + w.dx * st, by = ay + w.dy * st, bz = az + w.dz * st;
+    // A7: a ponta anda ~17 cm por quadro a 120 Hz (mais ainda num hitch). Testar só o fim
+    // deixa a lâmina pular uma parede de 1 cm e ferir quem está atrás. wallBlocked é a
+    // consulta exata; blocked pode continuar no cache de 25 cm da locomoção.
+    const wallFraction = projectileWallFraction(ax, az, bx, bz, sq.wallBlocked || sq.blocked);
+    const mf = wallFraction === null ? 1 : wallFraction;
+    w.x = ax + (bx - ax) * mf; w.y = ay + (by - ay) * mf; w.z = az + (bz - az) * mf;
+    const fullDx = bx - ax, fullDz = bz - az, l2 = fullDx * fullDx + fullDz * fullDz || 1;
     for (const tg of live(sq)) { // varredura: segmento da ponta contra a cápsula vertical do alvo
-      const ex = w.x - ax, ez = w.z - az, l2 = ex * ex + ez * ez || 1, u = clamp(((tg.x - ax) * ex + (tg.z - az) * ez) / l2, 0, 1), cx = ax + ex * u, cz = az + ez * u, cy = ay + (w.y - ay) * u;
+      const u = clamp(((tg.x - ax) * fullDx + (tg.z - az) * fullDz) / l2, 0, 1);
+      if (wallFraction !== null && u > wallFraction) continue;
+      const cx = ax + fullDx * u, cz = az + fullDz * u, cy = ay + (by - ay) * u;
       if (Math.hypot(tg.x - cx, tg.z - cz) > tg.radius + T.r || cy < (tg.y || 0) - .1 || cy > (tg.y || 0) + (tg.height || 1.8) + .1) continue;
       if (tg.iframes) { if (!w.evaded) { w.evaded = true; sq.event('evaded', { spell: s, target: tg.id }); } continue; }
       w.x = cx; w.y = cy; w.z = cz; w.phase = 'hit'; w.t = 0; w.hit = tg.id;
       const res = sq.damageTarget(tg.id, T.dmg, { kind: 'barrage', spell: s.id, x: ax, z: az, knock: .55 });
       sq.event('swordHit', { spell: s, sword: w, target: tg.id, result: res }); return;
     }
+    if (wallFraction !== null) { w.phase = 'stuck'; w.t = 0; w.why = 'wall'; sq.event('swordStick', { spell: s, sword: w }); return; }
     const g = sq.ground(w.x, w.z);
     if (w.y <= g + .05) { w.y = g; w.phase = 'stuck'; w.t = 0; w.why = 'ground'; sq.event('swordStick', { spell: s, sword: w }); return; }
-    if (sq.blocked(w.x, w.z)) { w.phase = 'stuck'; w.t = 0; w.why = 'wall'; sq.event('swordStick', { spell: s, sword: w }); return; }
     if (w.t >= T.life) { w.phase = 'gone'; w.t = 0; }
     return;
   }
@@ -304,9 +315,17 @@ registerSkill('singularity', {
         }
         if (s.t >= T.life || s.traveled > T.speed * T.life) { s.phase = 'fall'; s.t = 0; sq.event('singularityFall', { spell: s }); }
       } else { s.dy = Math.max(-1.6, s.dy - dt * 2.6); s.speed = Math.max(4, s.speed - dt * 6); }
-      const ax = s.x, ay = s.y, az = s.z, st = s.speed * dt; s.x += s.dx * st; s.y += s.dy * st; s.z += s.dz * st; s.traveled += st;
+      const ax = s.x, ay = s.y, az = s.z, st = s.speed * dt;
+      const bx = ax + s.dx * st, by = ay + s.dy * st, bz = az + s.dz * st;
+      // Mesma oclusão da espiral: o orbe não herda o cache de 25 cm nem o teste só no ponto final.
+      const wallFraction = projectileWallFraction(ax, az, bx, bz, sq.wallBlocked || sq.blocked);
+      const mf = wallFraction === null ? 1 : wallFraction;
+      s.x = ax + (bx - ax) * mf; s.y = ay + (by - ay) * mf; s.z = az + (bz - az) * mf; s.traveled += st * mf;
+      const fullDx = bx - ax, fullDz = bz - az, l2 = fullDx * fullDx + fullDz * fullDz || 1;
       for (const tg of live(sq)) {
-        const ex = s.x - ax, ez = s.z - az, l2 = ex * ex + ez * ez || 1, u = clamp(((tg.x - ax) * ex + (tg.z - az) * ez) / l2, 0, 1), cx = ax + ex * u, cz = az + ez * u, cy = ay + (s.y - ay) * u;
+        const u = clamp(((tg.x - ax) * fullDx + (tg.z - az) * fullDz) / l2, 0, 1);
+        if (wallFraction !== null && u > wallFraction) continue;
+        const cx = ax + fullDx * u, cz = az + fullDz * u, cy = ay + (by - ay) * u;
         if (Math.hypot(tg.x - cx, tg.z - cz) > tg.radius + s.r || cy < (tg.y || 0) - s.r || cy > (tg.y || 0) + (tg.height || 1.8) + s.r) continue;
         if (tg.iframes) { if (!s.evaded) { s.evaded = true; sq.event('evaded', { spell: s, target: tg.id }); } continue; }
         s.x = cx; s.y = cy; s.z = cz; s.hit.add(tg.id);
@@ -314,7 +333,7 @@ registerSkill('singularity', {
         return detonate(sq, s, 'hit', tg.id);
       }
       const g = sq.ground(s.x, s.z); if (s.y - g < s.r * .55) { s.y = g; return detonate(sq, s, 'ground'); }
-      if (sq.blocked(s.x, s.z)) { s.x = ax; s.z = az; return detonate(sq, s, 'wall'); }
+      if (wallFraction !== null) return detonate(sq, s, 'wall');
       return;
     }
     if (s.phase === 'implode') { if (s.t >= T.implode) { s.phase = 'dome'; s.t = 0; sq.event('singularityDome', { spell: s }); } return; }
@@ -354,7 +373,9 @@ registerSkill('rift', {
   spawn(sq, a, t) {
     const fx = Math.sin(a.yaw), fz = Math.cos(a.yaw), x = a.x + fx * 1.6, z = a.z + fz * 1.6;
     const s = { id: sq.nextId++, type: 'rift', owner: a.id, kind: a.kind, T: RIFT, tid: t && t.id, x0: x, z0: z, dx: fx, dz: fz, y: sq.ground(x, z), front: 0, t: 0, phase: 'run', hit: new Set(), stop: RIFT.len };
-    for (let d = .5; d <= RIFT.len; d += .5) if (sq.blocked(x + fx * d, z + fz * d)) { s.stop = d - .25; break; } // não atravessa parede
+    const endX = x + fx * RIFT.len, endZ = z + fz * RIFT.len;
+    const frac = projectileWallFraction(x, z, endX, endZ, sq.wallBlocked || sq.blocked);
+    if (frac !== null) s.stop = Math.max(0, frac * RIFT.len); // não atravessa parede fina (amostra de 8 mm, não de 50 cm)
     sq.spells.push(s); sq.event('rift', { spell: s, actor: a }); return s;
   },
   step(sq, s, dt) {
