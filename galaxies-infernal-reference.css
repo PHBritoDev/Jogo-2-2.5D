@@ -86,8 +86,6 @@
 #galaxy-screen .gx-orb[data-id="1"]{--atlas-x:0%;--atlas-y:0%}
 #galaxy-screen .gx-orb[data-id="2"]{--atlas-x:33.333333%;--atlas-y:0%}
 #galaxy-screen .gx-orb[data-id="3"]{--atlas-x:66.666667%;--atlas-y:0%}
-/* Mod 406: Preguiça usa a pintura antiga até chegar a arte própria — apagada, fria e adormecida. */
-#galaxy-screen.gx-cinematic-ready .gx-orb[data-id="3"] .gx-core:after{filter:grayscale(.85) sepia(.35) hue-rotate(115deg) saturate(.9) brightness(.78) contrast(.92) blur(.4px)}
 #galaxy-screen .gx-orb[data-id="4"]{--atlas-x:100%;--atlas-y:0%}
 #galaxy-screen .gx-orb[data-id="5"]{--atlas-x:0%;--atlas-y:100%}
 #galaxy-screen .gx-orb[data-id="6"]{--atlas-x:33.333333%;--atlas-y:100%}
