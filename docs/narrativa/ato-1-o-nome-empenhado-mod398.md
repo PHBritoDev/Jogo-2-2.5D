@@ -1,3 +1,6 @@
+> **SUBSTITUÍDO (09/12/2026, Mod 407):** a história do Ato I agora é "O Pão", em `docs/historia/BIBLIA.md`. Este arquivo fica só como registro
+> da pesquisa (seção 1) e das correções de cena do Mod 398. Não use as cenas abaixo como roteiro.
+
 # ATO I — O NOME EMPENHADO (Mod 398)
 
 > **Esta é a história canônica do Ato I.** Ela substitui por completo as versões anteriores (roteiro do Mod 204, o

@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 406;
-export const BUILD = 'mod406-galaxia-preguica';
-export const DESCRIPTION = 'Mod 406: a Galáxia 3 virou Preguiça (Avareza repetia a Ganância); falas do chefe da Ganância usam o nome certo.';
+export const MOD = 407;
+export const BUILD = 'mod407-ato1-o-pao';
+export const DESCRIPTION = 'Mod 407: Ato I "O Pão" — prólogo no escuro, falas e cenas novas do Ato I, Bento vira estátua de ouro.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

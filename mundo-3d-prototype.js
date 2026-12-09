@@ -1128,9 +1128,9 @@ authoredTorchAsset.then(source=>adoptTorchSet(placeTorches(THREE,villageGroup,so
 /* MOD 317 — a frente (balcão com as frutas) da BarracaFrutasEldoria.glb aponta para +Z local: o vendedor fica ATRÁS do
    balcão, de frente para o comprador (antes ficava do lado do cliente, de costas para quem chegava). */
 const villageVendors=[
- {name:'Bento · Alimentos',shortName:'ALIMENTOS',x:marketStalls[0].x-Math.sin(marketStalls[0].yaw)*.55,z:marketStalls[0].z-Math.cos(marketStalls[0].yaw)*.55,yaw:marketStalls[0].yaw,greeting:'Pouco pão e muita conta, forasteiro. Mas pão ainda tem.',hints:['O Edrik plantava a melhor cevada da clareira.','Olhe a palma das pessoas antes de perguntar o preço de qualquer coisa.','Na noite de cobrança, ninguém acende vela.','Téo anota tudo. Até o que não devia.','Ainda estamos aqui. Já é alguma coisa.']},
- {name:'Téo · Penhorista',shortName:'PENHORES',x:marketStalls[1].x-Math.sin(marketStalls[1].yaw)*.55,z:marketStalls[1].z-Math.cos(marketStalls[1].yaw)*.55,yaw:marketStalls[1].yaw,greeting:'Vai empenhar ou vai só olhar?',hints:['Eu só anoto. Quem cobra é outro.','Não aceito penhor de quem não tem nome.','Fale baixo. Tem gente ouvindo.','Você ainda está vivo? Então ande depressa.','O livro queimou. Eu vi a minha cópia virar cinza.']},
- {name:'Maren · Frutas',shortName:'FRUTAS',x:marketStalls[2].x-Math.sin(marketStalls[2].yaw)*.55,z:marketStalls[2].z-Math.cos(marketStalls[2].yaw)*.55,yaw:marketStalls[2].yaw,greeting:'Pegue uma fruta. Por minha conta, sem anotar.',hints:['A Nyra rouba ameixa e devolve o caroço, para pagar.','Metade apodrece antes de amadurecer.','Na noite da cobrança a gaiola aparece na clareira.','Dizem que a caverna da encosta é perigosa.','Brotou um galho novo na pereira do adro.']}
+ {name:'Bento · Padeiro',shortName:'ALIMENTOS',x:marketStalls[0].x-Math.sin(marketStalls[0].yaw)*.55,z:marketStalls[0].z-Math.cos(marketStalls[0].yaw)*.55,yaw:marketStalls[0].yaw,greeting:'Pão tem. Comer é que não pode.',hints:['O Edrik plantava a melhor cevada da clareira.','Cada pão desta banca é do Bispo. Eu só tomo conta.','Na noite de cobrança, ninguém acende o forno.','Téo anota tudo. Até o que não devia.','Ainda estamos aqui. Já é alguma coisa.']},
+ {name:'Téo · Penhorista',shortName:'PENHORES',x:marketStalls[1].x-Math.sin(marketStalls[1].yaw)*.55,z:marketStalls[1].z-Math.cos(marketStalls[1].yaw)*.55,yaw:marketStalls[1].yaw,greeting:'Vai empenhar ou vai só olhar?',hints:['Eu só anoto. Quem cobra é outro.','Morto não tem crédito. Nem você.','Fale baixo. Tem gente ouvindo.','Você ainda tá de pé? Então anda depressa.','O livro queimou. Eu vi a minha cópia virar cinza.']},
+ {name:'Maren · Frutas',shortName:'FRUTAS',x:marketStalls[2].x-Math.sin(marketStalls[2].yaw)*.55,z:marketStalls[2].z-Math.cos(marketStalls[2].yaw)*.55,yaw:marketStalls[2].yaw,greeting:'Pega uma fruta. Se alguém perguntar, caiu da banca.',hints:['A Nyra rouba ameixa e devolve o caroço, para pagar.','Metade apodrece antes de amadurecer.','Na noite da cobrança a gaiola aparece na clareira.','Dizem que a caverna da encosta é perigosa.','Brotou um galho novo na pereira do adro.']}
 ];
 function mergeGrassTuft(sourceRoot){const positions=[],colors=[],indices=[],zUpToYUp=new THREE.Matrix4().makeRotationX(-Math.PI/2);sourceRoot.updateMatrixWorld(true);sourceRoot.traverse(obj=>{if(!obj.isMesh||!obj.geometry||!obj.geometry.attributes.position)return;const geometry=obj.geometry,position=geometry.attributes.position,color=geometry.attributes.color,base=positions.length/3;const vertex=new THREE.Vector3();for(let i=0;i<position.count;i++){vertex.fromBufferAttribute(position,i).applyMatrix4(obj.matrixWorld).applyMatrix4(zUpToYUp);positions.push(vertex.x,vertex.y,vertex.z);colors.push(color?color.getX(i):.38,color?color.getY(i):.56,color?color.getZ(i):.3);}if(geometry.index){for(let i=0;i<geometry.index.count;i++)indices.push(base+geometry.index.getX(i));}else for(let i=0;i<position.count;i++)indices.push(base+i);});if(!positions.length)throw new Error('Grama.glb não contém malhas com vértices');const merged=new THREE.BufferGeometry();merged.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));merged.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));merged.setIndex(indices);merged.computeVertexNormals();merged.computeBoundingBox();merged.computeBoundingSphere();return merged;}
 /** Tufo de grama leve: ~9 lâminas (≈30 triângulos) com a altura e as cores do tufo original, que tinha ~380 triângulos. */
@@ -1924,7 +1924,9 @@ function syncEnemyLabel(){const el=document.getElementById('enemy-name');if(!el)
 function revealEncounter(profile,spot,hp,intro){if(enemy.visible)return;siegeEpoch++;encounterProfile=profile;enemyMaxHP=hp;enemyHP=hp;enemyAlive=true;enemy.position.set(spot.x,terrainHeightAt(spot.x,spot.z),spot.z);enemy.rotation.set(0,0,0);enemy.scale.setScalar(1);enemyAttackElapsed=0;enemyAttackResolved=true;enemyAttackCooldown=.35;enemyKnockback=0;enemyDashRemaining=0;enemyCastResolved=true;wardenFanPending=false;if(profile!=='warden')wardenPhaseUsed=false;enemy.visible=true;checkpointX=spot.x;checkpointZ=profile==='bandit1'?spot.z+4:Math.min(12,spot.z+7.5);syncEnemyLabel();if(enemyActions.idle)playEnemyAnimation('idle',.05);status.textContent=intro;}
 function advanceAfterEnemyDefeat(){if(squadOn||performance.now()<squadSwallowUntil)return;if(dimBattle&&dimBattle.active){if(dimBattle.test){dimensionVictory();return;}if(act6GreedDefeat())return;if(questStep===ACT6N.rematch&&!dimBattle.outro){const r=nextRematch(act1Sub);if(r&&r.key===dimBattle.key){dimBattle.outro=true;enemy.visible=true;playStory('revanche-cai',rematchOutroScene(r.key),{focus:'enemy',done:()=>dimensionVictory()});return;}}if(dimBattle.key==='bishop1'&&questStep<8&&!dimBattle.outro){dimBattle.outro=true;vhazraelOutro(()=>dimensionVictory());return;}if(dimBattle.key==='bishop2'&&questStep===ACT2.boss&&!dimBattle.outro){dimBattle.outro=true;playStory('vorgazhek-cai',vorgazhekDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}if(dimBattle.key==='bishop4'&&questStep===ACT4N.boss&&!dimBattle.outro){dimBattle.outro=true;enemy.visible=true;enemyAlive=true;playStory('veraxion-cai',veraxionDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}if(dimBattle.key==='bishop3'&&questStep===ACT3N.boss&&!dimBattle.outro){dimBattle.outro=true;enemy.visible=true;enemyAlive=true;playStory('zarkhael-cai',zarkhaelDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}dimensionVictory();return;}if(packHandleDefeat())return;if(finaleReady&&finaleHandleDefeat())return;if(lateSystemsReady&&lateHandleDefeat())return;if(encounterProfile==='vorgazhek'){registerEnemyDefeat('vorgazhek');act2Victory();return;}registerEnemyDefeat(encounterProfile);/* MOD 327: em vez de sumir de uma vez, o corpo vira cinza (uma vez) e só então some; chefes com cena de derrota não passam por aqui */{const reset=()=>{if(enemyAlive)return;enemy.visible=false;enemy.rotation.set(0,0,0);enemy.scale.setScalar(1);};if(!enemy.visible||!ashFx.start(enemy,/warden|boss|bispo|bishop/i.test(String(encounterProfile))?'boss':'demon',{onDone:reset}))reset();}enemyAttackCooldown=0;enemyAttackResolved=true;enemyDashRemaining=0;wardenFanPending=false;if(wardenRing)wardenRing.visible=false;}
 function nearestVillageVendor(){let nearest=null,best=3.3;for(const vendor of villageVendors){const distance=Math.hypot(vendor.x-player.position.x,vendor.z-player.position.z);if(distance<best){best=distance;nearest=vendor;}}return nearest;}
-function talkToVillageVendor(vendor){if(!vendor||dialogueOpen||namePromptOpen)return;const idx=villageVendors.indexOf(vendor),root=vendorRoots[idx];if(root){faceTo(root,player.position);faceTo(player,root.position);}if(trySideQuestTalk(vendor))return;const hint=vendor.hints[Math.min(4,questStep)]||vendor.hints[4];
+function talkToVillageVendor(vendor){if(!vendor||dialogueOpen||namePromptOpen)return;const idx=villageVendors.indexOf(vendor),root=vendorRoots[idx];
+ /* Mod 407 — Bento deu pão às crianças da gaiola e virou ouro (etapa 4+): estátua, sem conversa */
+ if(idx===0&&questStep>=4){faceTo(player,vendor);showDialogue([{who:playerName||'Você',text:questStep>=8?'Alguém deixou pão nos pés dele. Ainda quente.':'Bento… Ele me deu pão ontem. Ainda tem meio pão na mão dele.'}]);return;}if(root){faceTo(root,player.position);faceTo(player,root.position);}if(trySideQuestTalk(vendor))return;const hint=vendor.hints[Math.min(4,questStep)]||vendor.hints[4];
  const id=['bento','teo','lia'][idx];if(id&&root){startVillageConversation(id,villageNpcs.find(c=>c.holder===root),hint);return;}
  showDialogue([{who:vendor.name,text:vendor.greeting},{who:vendor.name,text:hint}]);}
 /* Mod 319+ — conversa com moradores: abertura pelo momento do Ato I, hora e memória; respostas do jogador; gestos reais
@@ -4252,7 +4254,7 @@ function startHeavenCine(){
  cineDirector.play('ceu',heavenScene());
 }
 function endHeavenCine(skipped){
- heavenSeen=true;try{localStorage.setItem(HEAVEN_STORE,'1');}catch(_){}
+ document.body.classList.remove('cine-night');heavenSeen=true;try{localStorage.setItem(HEAVEN_STORE,'1');}catch(_){}
  setCineFade(1,skipped?.35:.01,true);
  /* MOD 377: o diálogo com Deus terminou (estado narrativo real) → só agora a abertura, uma única vez, enquanto o mundo termina */
  const flow=window.__sinsFlow,next=()=>openGalaxyAfterHeaven(false);
@@ -4302,6 +4304,10 @@ function endAwakeningCine(skipped){
 function cineDo(id,args){
  if(cineDirector.scene!=='ceu'&&cineDirector.scene!=='despertar'){storyDo(id,args);return;}
  const h=cineHeaven;
+ /* Mod 407 — prólogo no escuro: a noite da morte do herói só se ouve (legenda por cima do preto) */
+ if(id==='noite-escura'){document.body.classList.add('cine-night');setCineFade(1,.01,false);return;}
+ if(id==='golpe-no-escuro'){worldAudio.swing(1,'',true);setTimeout(()=>worldAudio.hit(),170);setTimeout(()=>worldAudio.bodyFall(),620);return;}
+ if(id==='abrir-luz'){document.body.classList.remove('cine-night');setCineFade(0,1.8,true);return;}
  if(id==='titulo'){const el=cineEl('cine-title');el.querySelector('span').textContent=args.kicker||'';el.querySelector('strong').textContent=args.title||'';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),4200);}
  else if(id==='heroi-caminha'&&h){cineWalk={from:h.startZ,to:h.kneelZ};if(actions.walk){play('walk',.35);actions.walk.setEffectiveTimeScale(.56);}}
  else if(id==='heroi-ajoelha'&&h){cineWalk=null;player.position.z=h.kneelZ;if(actions.walk)actions.walk.setEffectiveTimeScale(1);if(!(actions.ajoelhar&&playOnce('ajoelhar',.35)))play('idle',.3);}
@@ -4322,7 +4328,7 @@ function cineAsk(id){
  if(id==='nome'){openNamePrompt(()=>cineDirector.resume());return;}
  if(id==='pergaminho'){const c=cineEl('choice-card');if(c){choiceMode='pergaminho';c.querySelector('.mc-kicker').textContent='PESSOA MISTERIOSA';c.querySelector('h2').textContent='Pergaminho de Encantamento';cineEl('choice-text').textContent='Encanta a sua espada: +20% de dano.';cineEl('choice-yes').textContent='RECEBER';cineEl('choice-no').hidden=true;c.hidden=false;}else{scrollOwned=true;cineDirector.resume();}return;}
  if(id==='casaco'){const c=cineEl('choice-card');if(c){choiceMode='casaco';c.querySelector('.mc-kicker').textContent='VENDEDOR DE CASACOS';c.querySelector('h2').textContent='Comprar o casaco?';cineEl('choice-yes').textContent='COMPRAR';cineEl('choice-no').hidden=false;cineEl('choice-text').textContent='Casaco de Pele · '+COAT.price+' moedas (você tem '+coins+').';c.hidden=false;}else cineDirector.resume();return;}
- if(id==='bandidos-escolha'){const c=cineEl('choice-card');if(c){choiceMode='bandidos';c.querySelector('.mc-kicker').textContent='MARCO DO DÍZIMO';c.querySelector('h2').textContent='Edrik está indo embora';cineEl('choice-text').textContent='Não há como salvá-lo. Escolha a quem você fica nos últimos instantes.';cineEl('choice-yes').textContent='SEGURAR A MÃO DELE';cineEl('choice-no').textContent='LEVAR NYRA PARA LONGE';cineEl('choice-no').hidden=false;c.hidden=false;}else{road.choice=false;cineDirector.resume();}return;}
+ if(id==='bandidos-escolha'){const c=cineEl('choice-card');if(c){choiceMode='bandidos';c.querySelector('.mc-kicker').textContent='MARCO DO DÍZIMO';c.querySelector('h2').textContent='O ouro está tomando Edrik';cineEl('choice-text').textContent='Não dá para salvá-lo. Escolha com quem você fica agora.';cineEl('choice-yes').textContent='SEGURAR A MÃO DELE';cineEl('choice-no').textContent='LEVAR NYRA PARA LONGE';cineEl('choice-no').hidden=false;c.hidden=false;}else{road.choice=false;cineDirector.resume();}return;}
  if(id==='aceitar-missao'){const M=cineDirector.scene==='despertar'?MISSION_PROLOGUE:MISSION_ACT1;cineEl('mission-kicker').textContent=M.kicker;cineEl('mission-title').textContent=M.title;cineEl('mission-objective').textContent=M.objective;cineEl('mission-card').hidden=false;return;}
  cineDirector.resume();
 }
@@ -4566,10 +4572,17 @@ function attachVillagerLife(c,id,seed,waypoints=null){if(!c||!c.mixer||!id)retur
  const drv=createVillagerDriver(THREE,c,brain,{walkSpeed:measureWalkSpeed(THREE,c),waypoints,ground:eldoriaGroundAt,blocked:(x,z)=>blockedAt(x,z)});
  c.__life=-1;c.__driver=drv;villageDrivers.push({id,c,drv,sense:{}});}
 const _npcSense={heroDist:0,heroAngle:0,heroAhead:false,talking:false,danger:false,atTarget:false};
+/** Mod 407 — Bento virou ouro (BIBLIA.md, Ato I): da etapa 4 em diante o padeiro é uma estátua dourada parada na banca. */
+let bentoGold=null;
+function bentoStatueSync(){
+ if(bentoGold||questStep<4||!vendorRoots[0])return;const c=villageNpcs.find(v=>v.holder===vendorRoots[0]);if(!c||!c.model)return;
+ bentoGold=new THREE.MeshStandardMaterial({color:0xc8962c,metalness:.86,roughness:.34,emissive:0x3a2405,emissiveIntensity:.35});
+ c.holder.traverse(o=>{if(o.isMesh)o.material=bentoGold;});if(c.mixer)c.mixer.timeScale=0;c.__statue=true;
+}
 function villageLifeUpdate(dt){
- updateTalkCamera(dt);
+ updateTalkCamera(dt);bentoStatueSync();
  const P=player.position,danger=!!(enemy&&enemy.visible&&enemyAlive&&combatStepNow&&combatStepNow());
- for(const L of villageDrivers){const h=L.c.holder;if(!h.visible||(L.c.mixer&&L.c.mixer.__far))continue;
+ for(const L of villageDrivers){const h=L.c.holder;if(!h.visible||L.c.__statue||(L.c.mixer&&L.c.mixer.__far))continue;
   const dx=P.x-h.position.x,dz=P.z-h.position.z,d=Math.hypot(dx,dz);let a=Math.atan2(dx,dz)-h.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));
   const S=L.sense;S.heroDist=d;S.heroAngle=a;S.heroAhead=d<1.3&&Math.abs(a)<1.05;S.talking=!!(dialogueOpen&&villageTalkPartner===L.c);S.danger=danger&&enemy&&Math.hypot(enemy.position.x-h.position.x,enemy.position.z-h.position.z)<12;
   L.drv.update(dt,S);}
@@ -4578,7 +4591,7 @@ function npcIdleLife(dt){
  npcLifeT+=dt;villageLifeUpdate(dt);
  for(const c of villageNpcs){if(c.__life!==undefined||!c.model)continue;let chest=null,head=null;c.model.traverse(o=>{if(!o.isBone)return;if(!chest&&/^(upperchest|chest)$/i.test(o.name))chest=o;if(!head&&/^head$/i.test(o.name))head=o;});
   c.__life=npcLife.length;npcLife.push({c,chest,head,qc:chest&&chest.quaternion.clone(),qh:head&&head.quaternion.clone(),ph:npcLife.length*1.7,look:0,vendor:vendorRoots.includes(c.holder),walk:c.role==='walk'});}
- for(const L of npcLife){const h=L.c.holder;if(!h.visible||L.walk)continue;
+ for(const L of npcLife){const h=L.c.holder;if(!h.visible||L.walk||L.c.__statue)continue;
   // o mixer reescreve o osso a cada quadro quando o clipe o anima; se não anima, parte da pose base salva (sem acumular)
   if(L.chest){if(L.oc&&!L.chest.quaternion.equals(L.oc))L.qc.copy(L.chest.quaternion);L.chest.quaternion.copy(L.qc);L.chest.rotateX(Math.sin(npcLifeT*1.05+L.ph)*(L.c.role==='down'?.02:.013));(L.oc||(L.oc=new THREE.Quaternion())).copy(L.chest.quaternion);}
   if(L.head&&L.c.role!=='down'){h.getWorldPosition(_nl);const dx=player.position.x-_nl.x,dz=player.position.z-_nl.z,d=Math.hypot(dx,dz);
@@ -6073,7 +6086,7 @@ function updateAct1(dt,now){updateAct1Ally(dt);
  roadCompanion(dt);
  if(questStep===1){
   if(act1Sub===0&&roadStage<ROAD.done){updateRoadQuest(px,pz,near,mark);return;}
-  if(act1Sub===0){mark(VILLAGE_CENTER);if(!act1Busy()&&near(VILLAGE_CENTER,VILLAGE_CLEAR_RADIUS+2)){act1Lock=true;storyAnchors.village={x:VILLAGE_CENTER.x,z:VILLAGE_CENTER.z,yaw:0};playStory('vila-chegada',villageArrivalScene(),{done:()=>{act1Lock=false;act1Advance(1,1);status.textContent='Procure Téo, o penhorista, e mostre a marca da sua mão.';}});}}
+  if(act1Sub===0){mark(VILLAGE_CENTER);if(!act1Busy()&&near(VILLAGE_CENTER,VILLAGE_CLEAR_RADIUS+2)){act1Lock=true;storyAnchors.village={x:VILLAGE_CENTER.x,z:VILLAGE_CENTER.z,yaw:0};playStory('vila-chegada',villageArrivalScene(),{done:()=>{act1Lock=false;act1Advance(1,1);status.textContent='Procure Téo, o penhorista. Ele sabe para onde levaram a Lira.';}});}}
   else{const t=villageVendors[1];mark(t);}
   return;
  }
@@ -6140,7 +6153,7 @@ function act1TalkLabel(){
 function act1Interact(){
  const label=act1TalkLabel();if(!label)return false;
  if(label==='PERGUNTAR · TÉO'){faceTo(player,villageVendors[1]);if(coins<ACT1.bribe){playStory('vendedor-recusa',vendorRefusalScene(),{focus:'vendor',face:'vendor'});return true;}
-  playStory('vendedor',vendorScene(),{focus:'vendor',face:'vendor',done:skipped=>{if(skipped&&!act1Night)nightFalls(true);act1Advance(2,0);journeyEnemyIndex=0;save3DProgress();status.textContent='Vá à mata antes que a lua suba: Nyra está na gaiola.';}});return true;}
+  playStory('vendedor',vendorScene(),{focus:'vendor',face:'vendor',done:skipped=>{if(skipped&&!act1Night)nightFalls(true);act1Advance(2,0);journeyEnemyIndex=0;save3DProgress();status.textContent='Vá à mata antes que a lua suba. A gaiola das garantias fica lá.';}});return true;}
  if(label==='ABRIR GAIOLA'){faceTo(player,CAGE_CENTER);openCage();return true;}
  if(label==='ENTRAR NA CAVERNA'){travelVeil(()=>{if(questStep===4&&act1Sub===1)act1Advance(4,2);enterSewer();});return true;}
  if(label==='SAIR DA CAVERNA'){travelVeil(()=>leaveSewer());return true;}
@@ -6435,7 +6448,7 @@ function playMassacre(){
 }
 function massacreSpots(){const m=MASSACRE_SPOT;return[{x:m.x+2.6,z:m.z-1.2},{x:m.x-2.4,z:m.z-1.8},{x:m.x+.2,z:m.z-3.6}];}
 function massacreCleared(){act1Advance(4,1);playStory('pista',clueScene(),{focus:'hero',done:()=>{status.textContent='A chave de Téo abre a caverna da encosta.';}});}
-function feedingCleared(){act1Advance(4,3);status.textContent='O tilintar vem de uma abertura no fundo.';}
+function feedingCleared(){act1Advance(4,3);status.textContent='O barulho de grãos vem de uma abertura no fundo.';}
 function playHole(){
  playStory('buraco',holeScene(),{focus:'guide',done:skipped=>{
   act1Lock=false;

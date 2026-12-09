@@ -58,7 +58,7 @@ test('cada etapa e sub-etapa tem objetivo; há luta nas etapas 2 a 5', () => {
   }
   assert.match(questPresentation(1, 0).objective, /Eldória/);
   assert.match(questPresentation(2).objective, /mata/);
-  assert.match(questPresentation(4, 2).objective, /cofre/);
+  assert.match(questPresentation(4, 2).objective, /celeiro/);
   for (const s of [2, 3, 4, 5]) assert.equal(combatStep(s), true);
   for (const s of [0, 1, 6, 7, 8]) assert.equal(combatStep(s), false);
 });
@@ -72,9 +72,9 @@ test('objetivos acompanham os eventos jogáveis do resgate até os esgotos', () 
   assert.match(questPresentation(3, 2).objective, /Aethraziel/i);
   assert.doesNotMatch(questPresentation(3, 2).objective, /Derrote/i);
   assert.match(questPresentation(4, 0).objective, /mina/i);
-  assert.doesNotMatch(questPresentation(4, 0).objective, /cofre/i);
+  assert.doesNotMatch(questPresentation(4, 0).objective, /celeiro/i);
   assert.match(questPresentation(4, 1).objective, /caverna/i);
-  assert.match(questPresentation(4, 2).objective, /cofre/i);
+  assert.match(questPresentation(4, 2).objective, /celeiro/i);
 });
 
 test('ao terminar o desmaio, o status imediato aponta para a mina e não antecipa o cofre', async () => {
@@ -117,13 +117,15 @@ test('sub-etapas avançam na ordem e fecham a etapa', () => {
 
 test('falas essenciais do roteiro estão presentes', () => {
   const t = text();
-  // Mod 398: história nova "O Nome Empenhado" — batidas obrigatórias
-  for (const re of [/Deve o próprio nome/, /VHAZRAEL, o Primeiro Bispo/, /Ela tem oito anos/, /preço pela sua cabeça/, /cobro agora/, /quanto ele ganhou pra te entregar/,
-    /Eu entreguei o forasteiro/, /mais um ano de vida/, /A caverna da encosta leva até o cofre/, /Esse lenço… Edrik\?/, /Preço: um nome/, /desenho de uma pena/,
-    /paguei com o seu nome/, /Você vendeu o meu nome/, /o Bispo também está devendo/, /queimou a própria página/, /Eu fiz o acordo/, /alguém precisa pagar/,
-    /entreguei… à Ganância/, /Nyra perguntou por você/, /me pergunta antes de vender alguma coisa minha/])
+  // Mod 407: história "O Pão" (docs/historia/BIBLIA.md) — batidas obrigatórias
+  for (const re of [/Dívida do pão, quatro meses\. Garantia: Lira/, /ajudei a cavar a sua cova/, /não é selo do Bispo/, /O morto que anda/, /cobro agora/,
+    /quanto ele ganhou pra te entregar/, /Eu contei do morto/, /Faltam os juros/, /A caverna da encosta desce até o celeiro/, /Esse lenço… Edrik\?/,
+    /Repassada ao oeste/, /Pra quem ele deve/, /por que eu voltei/, /o Bispo… também deve|O Bispo… também deve/, /rouba páginas do livro/,
+    /comprei cada colheita pra ninguém morrer/, /Eu só queria que ninguém passasse fome/, /Pro Bento, a gente chegou tarde/,
+    /partia o último pão no meio/, /Então eu vou pro oeste/])
     assert.match(t, re);
-  for (const re of [/arcanjos mais fortes/, /Demônios não merecem/, /Se não vai comprar nada, vaza/, /receptáculo/, /sobremesa/, /\bLia\b/, /Teren/])
+  for (const re of [/arcanjos mais fortes/, /Demônios não merecem/, /Se não vai comprar nada, vaza/, /receptáculo/, /sobremesa/, /\bLia\b/, /Teren/,
+    /Deve o próprio nome/, /paguei com o seu nome/, /Preço: um nome/, /desenho de uma pena/, /forasteiro/])
     assert.doesNotMatch(t, re, 'história antiga removida: ' + re);
   assert.doesNotMatch(JSON.stringify(all()), /Paulo/);
 });
@@ -224,7 +226,7 @@ test('HUD não avança etapas por subetapa inválida restaurada de save', () => 
     assert.deepEqual(questPresentation(1, bad), base1);
     assert.deepEqual(questPresentation(3, bad), base3);
   }
-  assert.equal(questPresentation(1, 1).objective, 'Procure Téo, o penhorista, e pergunte pela marca da sua mão');
+  assert.equal(questPresentation(1, 1).objective, 'Pergunte a Téo, o penhorista, para onde levaram a Lira');
   assert.equal(SPEAKERS.vendor, 'Téo · Penhorista');
   assert.doesNotMatch(questPresentation(1, 1).objective, /vendedor de frutas|· Provisões/i);
   assert.match(questPresentation(3, 2).objective, /marca parou de queimar/);

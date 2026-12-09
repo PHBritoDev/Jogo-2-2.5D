@@ -4,14 +4,14 @@
  * O texto aparece como legenda discreta acima dos botões; nenhuma fala trava controle, câmera ou tempo.
  */
 export const VHAZRAEL_TAUNTS = Object.freeze({
-  start: ['Então você é o forasteiro.', 'Vamos acabar logo com isso.'],
+  start: ['O morto que voltou.', 'Você também comeu do meu pão.'],
   dodge: ['Fugir não paga dívida.', 'Pode correr. Eu espero.', 'Você vai cansar antes.'],
   heroHit: ['Sorte.', 'Só isso?', 'Esse doeu. Vai pagar por ele.'],
   block: ['Previsível.', 'Esse golpe eu já vi.', 'Fraco.'],
   hurtHero: ['Levanta. Ainda não acabou.', 'Sentiu essa?'],
-  heroLow: ['Seu anjo não vai te salvar.', 'Desiste. Vai doer menos.'],
+  heroLow: ['Seu anjo não vai te salvar.', 'Volta pra cova. Lá é de graça.'],
   repeat: ['De novo isso?', 'Tenta outra coisa.'],
-  fury: ['Chega.', 'Agora eu cobro tudo.'],
+  fury: ['Chega.', 'Agora eu cobro a colheita inteira.'],
   nearDeath: ['Não… eu ainda não paguei…', 'Isso não acaba comigo.']
 });
 

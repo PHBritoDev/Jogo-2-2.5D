@@ -42,10 +42,8 @@
 (Atualizar a cada passo concluído, com a Mod e o PR.)
 - [ ] Auditoria do Ato I (mapa, colisão, desempenho, fotos dos agentes)
 - [ ] Montanhas novas
-- [ ] Prólogo novo
-- [ ] Despertar no prado
-- [ ] Eldória (Bento, pedidos dos moradores)
-- [ ] Mata e mina (rastro da Lira, Mira)
-- [ ] Cofre
-- [ ] VHAZRAEL (falas e fala final)
-- [ ] Fim do ato
+- [x] Falas e cenas do ato inteiro reescritas (Mod 407): prólogo no escuro, despertar, Marco do Dízimo, Téo, mata,
+      mina, celeiro, Guardião e Mira, VHAZRAEL, fim. Bento vira estátua de ouro. Detalhes na BIBLIA ("Ato I como foi construído").
+- [ ] Prólogo jogável (lutar até o golpe final): hoje é só som e legenda no escuro
+- [ ] Pedidos dos moradores espalhados pela vila (regra 6)
+- [ ] Rastros e brinquedos da Lira no caminho da mata

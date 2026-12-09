@@ -1,5 +1,5 @@
 /**
- * MOD 398 — Prólogo "O sino do dízimo" (docs/narrativa/ato-1-o-nome-empenhado-mod398.md). Substitui a viagem de carroça.
+ * MOD 398/407 — Prólogo "O sino do dízimo" (Mod 407: docs/historia/BIBLIA.md). Substitui a viagem de carroça.
  * Regras puras (sem Three.js): etapas da estrada, falas e migração de saves.
  *
  * Etapas (localStorage `seven-sins-3d-road`):
@@ -59,27 +59,29 @@ const say = (who, text, extra) => Object.assign({ type: 'say', who, text }, extr
 const shot = (id, dur, args, extra) => Object.assign({ type: 'shot', id, dur, args: args || {} }, extra || {});
 const act = (id, args) => ({ type: 'do', id, args: args || {} });
 
-/** O Marco do Dízimo: dívidas lidas em voz alta, o selo no peito de Edrik, o grito de Nyra. */
+/** O Marco do Dízimo (Mod 407, "O Pão"): a dívida do pão lida em voz alta, o selo de ouro no peito de Edrik, o grito de Nyra.
+ *  Os Cobradores reconhecem o herói: viram ele morrer três dias antes. */
 export function titheScene() {
   return [
     shot('marco-de-longe', 3.4, { cam: 'look', on: 'bandit', off: [7, 3.4, 8], at: [0, 1.2, 0] }, { with: [act('sino-perto')] }),
-    say(T.chief, 'Edrik. Você pegou três sacas no inverno e só pagou uma.', { actor: 'bandit' }),
-    say(T.edrik, 'Pode levar a casa, a terra, tudo. Mas deixa a minha filha.', { actor: 'debtor' }),
-    say(T.chief, 'A casa já é nossa desde o inverno. Não sobrou nada pra dar.', { actor: 'bandit' }),
+    say(T.chief, 'Edrik. Três sacas de trigo no inverno. Pagou uma.', { actor: 'bandit' }),
+    say(T.edrik, 'Leva a casa. Leva a terra. Deixa a minha filha.', { actor: 'debtor' }),
+    say(T.chief, 'A casa já é do Bispo. Até o pão que ela comeu ontem é do Bispo.', { actor: 'bandit' }),
     shot('selo', 2.6, { cam: 'look', on: 'debtor', off: [2.2, 1.5, 2.6], at: [0, 1.1, 0] }, { with: [act('selo-no-peito')] }),
     say(T.nyra, 'PAI!', { actor: 'debtor' }),
     say(S.hero, 'Solta ele!'),
-    say(T.chief, 'Não se mete, forasteiro. Ou você vai junto.', { actor: 'bandit' }),
+    say(T.chief, 'Você… Eu vi você cair. Você tá morto.', { actor: 'bandit' }),
+    say(S.hero, 'Então não tenho nada a perder.'),
     act('cobradores-cercam')
   ];
 }
 
-/** Depois da luta: Edrik está virando Penhorado. A escolha decide quem o herói segura nos últimos instantes. */
+/** Depois da luta: o ouro sobe pelo corpo de Edrik. A escolha decide quem o herói segura nos últimos instantes. */
 export function titheAftermathScene() {
   return [
     shot('edrik-caido', 2.8, { cam: 'two', a: 'hero', b: 'debtor', side: 1, dist: 3.6 }, { with: [act('edrik-cai')] }),
-    say(T.edrik, 'Tá frio… eu não sinto as mãos.', { actor: 'debtor' }),
-    say(S.guide, 'O selo já foi posto. Não tem como tirar.'),
+    say(T.edrik, 'Tá subindo… o ouro tá subindo pelo braço.', { actor: 'debtor' }),
+    say(S.guide, 'O selo já foi posto. Não tem volta.'),
     say(T.edrik, 'Não deixa ela ver. Por favor.', { actor: 'debtor' }),
     { type: 'ask', id: 'bandidos-escolha' }
   ];
@@ -88,15 +90,16 @@ export function titheAftermathScene() {
 export function titheChoiceScene(takeNyra) {
   const lines = takeNyra
     ? [say(S.hero, 'Nyra, vem comigo. Olha pra mim, não pra lá.'), say(T.nyra, 'Ele vai ficar sozinho…', { actor: 'debtor' }), act('nyra-afastada')]
-    : [say(S.hero, 'Eu tô aqui. Segura a minha mão.'), say(T.edrik, 'Obrigado… cuida dela.', { actor: 'debtor' }), act('mao-segura')];
+    : [say(S.hero, 'Eu tô aqui. Segura a minha mão.'), say(T.edrik, 'Obrigado… olha ela por mim.', { actor: 'debtor' }), act('mao-segura')];
   return lines.concat([
     act('edrik-se-vai'),
-    say(S.guide, 'Ele se foi. Sinto muito.'),
+    say(S.guide, 'Acabou.'),
     shot('marca-na-mao', 2.6, { cam: 'look', on: 'hero', off: [.9, 1.5, 1.1], at: [0, 1.05, 0] }, { with: [act('marca-acende')] }),
-    say(S.hero, 'Vaelthar. Por que eu tenho a mesma marca?'),
-    say(S.guide, 'Primeiro vamos levar a menina. Eldória fica depois da ponte.'),
-    say(S.hero, 'Isso não é resposta.'),
-    say(S.guide, 'Eu sei. Depois eu explico.')
+    say(S.hero, 'Vaelthar. Minha mão. Isso é o selo deles?'),
+    say(S.guide, 'Não. É outra coisa.'),
+    say(S.hero, 'Que coisa?'),
+    say(S.guide, 'Leva a menina pra Eldória. Depois a gente conversa.'),
+    say(S.hero, 'Você só diz depois.')
   ]);
 }
 

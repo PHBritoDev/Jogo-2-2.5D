@@ -39,16 +39,18 @@ test('diretor: "ask" só continua quando o jogo responde; pular encerra na hora'
   d.skip(); assert.equal(fim, true); assert.equal(log.at(-1), 'end:pulou');
 });
 
-test('prólogo segue o roteiro: caminhada, ajoelhar, missão dos sete mundos, asas e aura retiradas, volta no quarto mundo', () => {
+test('prólogo (Mod 407): a noite da morte no escuro, depois caminhada, ajoelhar, "Ainda não", asas retiradas', () => {
   const s = heavenScene(), texto = JSON.stringify(s);
   const ids = s.flatMap(x => [x.id, ...(x.with || []).map(w => w.id)]);
-  for (const id of ['heroi-caminha', 'heroi-ajoelha', 'retirar-asas']) assert.ok(ids.includes(id), id);
-  assert.match(texto, /Sete mundos/);
-  assert.match(texto, /nas mãos dos Pecados/);
-  assert.match(texto, /Suas asas ficam aqui/);
-  assert.match(texto, /quarto mundo/);
-  assert.ok(s.filter(x => x.type === 'say').every(x => [SPEAKERS.god, 'heroi'].includes(x.who)));
-  assert.ok(sceneDuration(s) > 20 && sceneDuration(s) < 45, 'ritmo do prólogo');
+  for (const id of ['noite-escura', 'golpe-no-escuro', 'abrir-luz', 'heroi-caminha', 'heroi-ajoelha', 'retirar-asas']) assert.ok(ids.includes(id), id);
+  assert.ok(ids.indexOf('noite-escura') < ids.indexOf('golpe-no-escuro') && ids.indexOf('golpe-no-escuro') < ids.indexOf('abrir-luz'));
+  assert.match(texto, /dívida do pão/);
+  assert.match(texto, /Corre, Lira/);
+  assert.match(texto, /"Ainda não\."/);
+  assert.match(texto, /Essas asas ficam aqui/);
+  assert.doesNotMatch(texto, /quarto mundo|traga-o|recipiente/i, 'o porquê da volta fica escondido');
+  assert.ok(s.filter(x => x.type === 'say').every(x => [SPEAKERS.god, 'heroi', 'Lira', 'Cobrador'].includes(x.who)));
+  assert.ok(sceneDuration(s) > 20 && sceneDuration(s) < 60, 'ritmo do prólogo');
 });
 
 test('despertar (Mod 317): deitado olhando o céu, piscadas, levanta, Aethraziel já presente, nome nas falas, missão', () => {
@@ -60,7 +62,8 @@ test('despertar (Mod 317): deitado olhando o céu, piscadas, levanta, Aethraziel
   assert.ok(ordem.indexOf('nome') < ordem.indexOf('aceitar-missao'));
   assert.ok(ordem.indexOf('aceitar-missao') < ordem.indexOf('prologo-card'));
   const falas = s.filter(x => x.type === 'say').map(x => personalize(x, 'Davi'));
-  assert.ok(falas.some(f => f.who === GUIDE_NAME && /Davi. Tudo bem./.test(f.text)));
+  assert.ok(falas.some(f => f.who === GUIDE_NAME && /^Davi\.$/.test(f.text)));
+  assert.ok(falas.some(f => /Por quê\?/.test(f.text)) && falas.some(f => f.who === GUIDE_NAME && f.text === 'Não.'), 'a pergunta fica sem resposta');
   assert.ok(falas.every(f => f.text.length < 90), 'falas curtas e humanas');
   assert.ok(!/Paulo/.test(JSON.stringify(s)), 'sem nome fixo');
   const ws = wingsScene(), w = ws.map(x => x.id || x.type), fold = ws.findIndex(x => (x.with || []).some(q => q.id === 'anjo-recolhe-asas'));

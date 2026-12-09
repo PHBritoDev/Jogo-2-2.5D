@@ -132,7 +132,7 @@ test('A5: corrupted sewer objective substeps never crash HUD rendering', () => {
     assert.ok(objective.objective.length > 0);
   }
   assert.match(questPresentation(4, 0).objective, /trilha/);
-  assert.match(questPresentation(4, 3).objective, /boca do cofre/);
+  assert.match(questPresentation(4, 3).objective, /fundo do celeiro/);
 });
 
 test('A5: invalid Act I substep cannot poison checkpoint transitions', () => {

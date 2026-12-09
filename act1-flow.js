@@ -1,5 +1,5 @@
 /**
- * MOD 398 — Ato I "O Nome Empenhado": história nova (docs/narrativa/ato-1-o-nome-empenhado-mod398.md), sem a anterior.
+ * MOD 398/407 — Ato I "O Pão": história da docs/historia/BIBLIA.md (seção 5). Mesmas etapas e cenas do Mod 398, sentido novo.
  * Dados e transições puras. As cenas são listas de passos do diretor (cutscenes3d.js);
  * o jogo cuida de câmera, animações, inimigos e cenários. O nome digitado entra no lugar de {nome}.
  *
@@ -224,29 +224,29 @@ const VENDOR_FIRST_NAME = 'Téo';
 const VENDOR_ROLE = 'Penhorista';
 const VENDOR_LABEL = `${VENDOR_FIRST_NAME} · ${VENDOR_ROLE}`;
 
-/** Texto do HUD de missão para cada etapa (e sub-etapa) do Ato I — Mod 398, "O Nome Empenhado". */
+/** Texto do HUD de missão para cada etapa (e sub-etapa) do Ato I — Mod 407, "O Pão" (docs/historia/BIBLIA.md). */
 export function questPresentation(step, sub = 0) {
   // Bad values from an old save must not display a future mission checkpoint.
   const safeSub = clampInt(sub, 0, 9, 0);
   const pages = {
-    0: ['ATO I · O NOME EMPENHADO', 'Fale com Aethraziel'],
+    0: ['ATO I · O PÃO', 'Fale com Aethraziel'],
     1: safeSub >= 1
-      ? ['ATO I · ELDÓRIA', `Procure ${VENDOR_FIRST_NAME}, o penhorista, e pergunte pela marca da sua mão`]
+      ? ['ATO I · ELDÓRIA', `Pergunte a ${VENDOR_FIRST_NAME}, o penhorista, para onde levaram a Lira`]
       : ['ATO I · O SINO DO DÍZIMO', 'Siga a estrada até Eldória'],
-    2: ['ATO I · A GAIOLA DAS GARANTIAS', 'Encontre Nyra na mata antes que a lua suba'],
+    2: ['ATO I · A GAIOLA DAS GARANTIAS', 'Ache a gaiola na mata antes que a lua suba'],
     3: safeSub >= 2
-      ? ['ATO I · O AMANHECER', 'A marca parou de queimar. Escute Aethraziel']
+      ? ['ATO I · O AMANHECER', 'A marca parou de queimar. Fale com Aethraziel']
       : safeSub >= 1
-        ? ['ATO I · COBRANÇA EXECUTADA', 'Derrote os carcereiros que se ergueram da gaiola']
+        ? ['ATO I · COBRANÇA EXECUTADA', 'Derrote os carcereiros que saíram da terra']
         : ['ATO I · A CHAVE DE OURO', 'Abra a gaiola com a chave dos Cobradores'],
-    4: [['ATO I · A COBRANÇA GERAL', 'Suba a trilha da mina: os Cobradores estão cobrando os mineiros'],
-      ['ATO I · A CHAVE DO COFRE', 'Leve a chave de Téo até a caverna da encosta'],
-      ['ATO I · O COFRE DO BISPO', 'Desça pelo cofre seguindo o tilintar das moedas'],
-      ['ATO I · A BOCA DO COFRE', 'Investigue a boca do cofre, no fundo']][clampInt(safeSub, 0, 3, 0)],
-    5: ['ATO I · O GUARDIÃO DO PORTAL', 'Atravesse o salão vazio e derrote o Guardião do Portal'],
+    4: [['ATO I · A COBRANÇA DA MINA', 'Suba a trilha da mina: estão cobrando os mineiros'],
+      ['ATO I · A CHAVE DO CELEIRO', 'Leve a chave de Téo até a caverna da encosta'],
+      ['ATO I · O CELEIRO DE OURO', 'Desça pelo celeiro seguindo o barulho dos grãos'],
+      ['ATO I · O FUNDO DO CELEIRO', 'Investigue o fundo do celeiro']][clampInt(safeSub, 0, 3, 0)],
+    5: ['ATO I · O GUARDIÃO DO PORTAL', 'Atravesse o salão e derrote o Guardião do Portal'],
     6: ['ATO I · O PORTAL DO BISPO', 'Entre no portal: VHAZRAEL espera do outro lado'],
-    7: ['ATO I · A CASA DE VHAZRAEL', 'Derrote VHAZRAEL, o Primeiro Bispo, e queime o livro'],
-    8: ['ATO I · CONCLUÍDO', 'O livro queimou. O seu nome não estava nele']
+    7: ['ATO I · A CASA DE VHAZRAEL', 'Derrote VHAZRAEL, o Primeiro Bispo'],
+    8: ['ATO I · CONCLUÍDO', 'Os celeiros abriram. O rastro da Lira vai para o oeste']
   };
   const pair = pages[step] || pages[8];
   return { title: pair[0], objective: pair[1] };
@@ -256,10 +256,14 @@ export function combatStep(step) {
   return step === 2 || step === 3 || step === 4 || step === 5;
 }
 
-/* ---------- Falas — Mod 398 (docs/narrativa/ato-1-o-nome-empenhado-mod398.md): história nova, sem nada da anterior ---------- */
+/* ---------- Falas — Mod 407 "O Pão" (docs/historia/BIBLIA.md, seção 5) ----------
+ * O herói é de Eldória: morreu três dias antes defendendo a irmã, Lira, levada como garantia da dívida do pão.
+ * Todo mundo na vila o conhece (e o enterrou). VHAZRAEL comprou as colheitas na grande fome; hoje é dono de cada grão.
+ * Quem come sem pagar recebe o selo: o ouro sobe pelo corpo até a pessoa virar estátua (os Dourados). */
 export const SPEAKERS = {
   hero: 'heroi', guide: 'Aethraziel', vendor: VENDOR_LABEL, follower: 'Cobrador', nyra: 'Nyra', edrik: 'Edrik',
-  demon: 'Demônio da Cobrança', child: 'Criança', warden: 'Guardião do Portal', vhazrael: 'VHAZRAEL', victim: 'Mineiro', teo: 'Téo'
+  demon: 'Demônio da Cobrança', child: 'Criança', warden: 'Guardião do Portal', vhazrael: 'VHAZRAEL', victim: 'Mineiro', teo: 'Téo',
+  golden: 'Dourado'
 };
 const S = SPEAKERS;
 const say = (who, text, extra) => Object.assign({ type: 'say', who, text }, extra || {});
@@ -267,7 +271,7 @@ const shot = (id, dur, args, extra) => Object.assign({ type: 'shot', id, dur, ar
 const act = (id, args) => ({ type: 'do', id, args: args || {} });
 const wait = dur => ({ type: 'wait', dur });
 
-/** Chegada a Eldória: a vila inteira de luto pelo que aconteceu na estrada. */
+/** Chegada a Eldória: a vila onde o herói nasceu, com comida nas barracas que ninguém pode comer. */
 export function villageArrivalScene() {
   return [
     shot('vila-panorama', 5.5, { cam: 'crane', anchor: 'village', from: [26, 18, 34], to: [12, 6, 20], lookFrom: [0, 2, 0], lookTo: [0, 1.5, 0] },
@@ -276,44 +280,43 @@ export function villageArrivalScene() {
   ];
 }
 
-/** Sem moedas: Téo não fala de graça. */
+/** Sem moedas: Téo não fala de graça, nem com quem ele ajudou a enterrar. */
 export function vendorRefusalScene() {
   return [
-    say(S.hero, 'Preciso saber de uma marca.'),
-    say(S.vendor, 'Aqui nada é de graça, forasteiro. Nem informação.')
+    say(S.hero, 'Téo. Sou eu.'),
+    say(S.vendor, 'Eu sei quem é. Informação custa. Até pra quem saiu da cova.')
   ];
 }
 
-/** Téo, o penhorista: a marca "de primeira página", a lei da herança da dívida e a gaiola da mata. */
+/** Téo, o penhorista: lê no livro a dívida do pão da casa do herói. A Lira foi a garantia. */
 export function vendorScene() {
   return [
-    say(S.hero, 'Preciso saber de uma marca.'),
-    say(S.vendor, 'Aqui nada é de graça, forasteiro. Nem informação.'),
+    say(S.hero, 'Téo. Sou eu.'),
+    say(S.vendor, 'Eu sei. Eu ajudei a cavar a sua cova.'),
+    say(S.vendor, 'Não sei como você tá de pé, e não quero saber. O que você quer?'),
+    say(S.hero, 'A Lira. Pra onde levaram?'),
+    say(S.vendor, 'Aqui nada é de graça. Nem pra você.'),
     shot('saco-de-ouro', 2.6, { cam: 'two', a: 'hero', b: 'vendor', side: 1, dist: 3.4 }, { with: [act('entregar-ouro')] }),
-    say(S.vendor, 'Deixa eu ver a mão. …Essa marca não é de dívida comum.'),
-    say(S.vendor, 'Quem tem essa marca não deve ouro. Deve o próprio nome.'),
-    say(S.hero, 'Quem cobra?'),
-    say(S.vendor, 'VHAZRAEL, o Primeiro Bispo. O livro de dívidas dele fica debaixo da vila.'),
-    say(S.hero, 'O Edrik morreu na estrada hoje. A filha dele…'),
-    say(S.vendor, 'A Nyra. Quando o sol se puser, a dívida do pai passa pra ela.'),
-    say(S.hero, 'Ela tem oito anos.'),
-    say(S.vendor, 'Pra eles, isso não importa.'),
-    say(S.vendor, 'Os Cobradores prendem as crianças numa gaiola na mata. Se for, vá antes de escurecer.'),
-    say(S.hero, 'Por que está me ajudando?'),
-    say(S.vendor, 'Você pagou. Agora vai embora.'),
+    say(S.vendor, 'Sua casa. Dívida do pão, quatro meses. Garantia: Lira.'),
+    say(S.vendor, 'Garantia vai pra gaiola da mata. Depois desce pro celeiro do Bispo.'),
+    say(S.hero, 'Ela tá viva?'),
+    say(S.vendor, 'Garantia viva vale mais.'),
+    say(S.vendor, 'E a filha do Edrik vai pra mesma gaiola quando o sol se puser.'),
+    say(S.vendor, 'Essa marca na sua mão… não é selo do Bispo. Nunca vi uma dessas.'),
+    say(S.hero, 'Nem eu.'),
     act('anoitecer'),
     wait(2.6)
   ];
 }
 
-/** Mata à noite: Nyra na gaiola das garantias; os Cobradores sabiam que o herói viria. */
+/** Mata à noite: Nyra na gaiola das garantias. Os Cobradores já sabem que o morto voltou. */
 export function forestFirstScene() {
   return [
     shot('gaiola-de-longe', 3.2, { cam: 'look', on: 'cage', off: [5, 2.6, 7], at: [0, .8, 0] }, { with: [act('choro')] }),
-    say(S.nyra, 'Moço? Você veio mesmo?', { actor: 'cage' }),
+    say(S.nyra, 'Você veio! Você é o irmão da Lira, né? Ela falava de você.', { actor: 'cage' }),
     shot('seguidor-surge', 2.2, { cam: 'look', on: 'enemy', off: [2.2, 1.6, 3.6], at: [0, 1, 0] }, { with: [act('surgir-seguidor')] }),
-    say(S.follower, 'Então você é o forasteiro. O Bispo avisou que você viria. Tem até preço pela sua cabeça.'),
-    say(S.follower, 'Você vale mais que essa vila inteira.'),
+    say(S.follower, 'O morto que anda. O Bispo já sabe de você.'),
+    say(S.follower, 'Sua irmã passou por esta gaiola. Já desceu.'),
     say(S.hero, 'Abre a gaiola.'),
     say(S.follower, 'A chave tá comigo. Vem pegar.')
   ];
@@ -323,93 +326,94 @@ export function forestFirstScene() {
 export function forestSecondScene() {
   return [
     shot('mais-dois', 2.4, { cam: 'look', on: 'hero', off: [-3, 2.4, -4.5], at: [0, 1, 4] }, { with: [act('surgir-dois')] }),
-    say(S.follower, 'Quem te contou da gaiola, forasteiro?'),
+    say(S.follower, 'Quem te contou que a gente tava aqui, morto?'),
     say(S.follower, 'Pergunta pro Téo quanto ele ganhou pra te entregar.'),
     say(S.hero, '…')
   ];
 }
 
 export function keyFoundScene() {
-  return [say(S.hero, 'Uma chave de ouro. Tá quente, igual à marca na minha mão.')];
+  return [say(S.hero, 'Uma chave de ouro. Tá quente, igual à minha mão.')];
 }
 
 /** Abrir a gaiola sem pagar dispara a cobrança: as crianças afundam na terra e dois carcereiros se erguem. */
 export function cageScene() {
   return [
     shot('abrir-gaiola', 2.4, { cam: 'look', on: 'cage', off: [3.2, 1.8, 3.4], at: [0, .7, 0] }, { with: [act('abrir-gaiola')] }),
-    say(S.nyra, 'Não! Não abre sem pagar, ele disse que—', { actor: 'cage' }),
+    say(S.nyra, 'Não! Não abre sem pagar, eles disseram que—', { actor: 'cage' }),
     shot('transformacao', 6.5, { cam: 'look', on: 'cage', off: [4.2, 2.2, 4.6], at: [0, .9, 0] }, { with: [act('transformar-criancas')] }),
-    say(S.vhazrael, 'Abriram sem pagar? Então eu cobro agora.', { actor: 'cage' }),
+    say(S.vhazrael, 'Garantia solta sem pagar? Então eu cobro agora.', { actor: 'cage' }),
     say(S.hero, 'Devolve elas!'),
-    say(S.vhazrael, 'Se quer elas de volta, venha me buscar.', { actor: 'cage' })
+    say(S.vhazrael, 'Vem buscar. Você gosta tanto de voltar.', { actor: 'cage' })
   ];
 }
 
-/** A marca queima e derruba o herói; ao amanhecer, Aethraziel não responde à pergunta que importa. */
+/** A marca queima e derruba o herói; ao amanhecer, Aethraziel não responde à pergunta que importa. Mira passa na clareira. */
 export function faintScene() {
   return [
-    say(S.hero, 'A mão… está queimando…'),
+    say(S.hero, 'A mão… tá queimando…'),
     shot('desmaio', 2.4, { cam: 'look', on: 'hero', off: [2.4, 1.4, 2.4], at: [0, .6, 0] }, { with: [act('desmaiar')] }),
     act('amanhecer'),
     wait(2.2),
     shot('anjo-chama', 2.2, { cam: 'look', on: 'hero', off: [0, 2.6, 1.6], at: [0, .3, 0] }, { with: [act('anjo-aparece')] }),
     say(S.guide, '{nome}… {nome}! {NOME}!'),
     shot('levantar', 2.6, { cam: 'two', a: 'hero', b: 'guide', side: 1, dist: 4.2 }, { with: [act('levantar')] }),
-    say(S.hero, 'Ele levou as crianças. Foi porque eu abri a gaiola.'),
-    say(S.guide, 'Não foi culpa sua. Foi ele.'),
-    say(S.hero, 'A marca na minha mão queimou quando ele falou.'),
+    say(S.hero, 'Ele levou as crianças. Porque eu abri a gaiola.'),
+    say(S.guide, 'Ele levou porque é a lei dele. Não por sua causa.'),
+    say(S.hero, 'Minha mão queimou quando ele falou.'),
     say(S.guide, 'Eu vi.'),
-    say(S.hero, 'Você sabe o que é isso, não sabe?'),
-    say(S.hero, 'Antes de apagar, vi uma mulher de capa vermelha na clareira. Ela só ficou olhando.'),
-    say(S.guide, 'Não sei quem é. Melhor ficar longe dela.'),
-    say(S.guide, 'Os Cobradores subiram a trilha da mina hoje cedo. Vamos atrás deles.'),
+    say(S.hero, 'Você sabe o que é isso.'),
+    say(S.guide, '…'),
+    say(S.hero, 'Antes de apagar, vi uma mulher de capa vermelha arrancar uma página da gaiola. Depois sumiu.'),
+    say(S.guide, 'Fica longe dela.'),
+    say(S.guide, 'Os Cobradores subiram pra mina. Vamos.'),
     act('anjo-parte')
   ];
 }
 
-/** A Cobrança Geral na trilha da mina — e Téo gritando a própria traição. */
+/** A cobrança na trilha da mina — e Téo gritando a própria traição. */
 export function massacreScene() {
   return [
     shot('massacre', 2.8, { cam: 'look', on: 'massacre', off: [7, 3, 6], at: [0, 1, 0] }, { with: [act('massacre-inicio')] }),
-    say(S.victim, 'A mina não deu nada este mês! Não tem o que levar!', { actor: 'victim' }),
-    say(S.teo, 'Eu paguei! Eu entreguei o forasteiro! Vocês prometeram um ano!', { actor: 'massacre' }),
+    say(S.victim, 'A mina não deu nada esse mês! Não tem o que levar!', { actor: 'victim' }),
+    say(S.teo, 'Eu paguei! Eu contei do morto! Vocês prometeram apagar a minha dívida!', { actor: 'massacre' }),
     shot('correndo', 2.4, { cam: 'follow', on: 'hero', off: [0, 2.2, -4.5], at: [0, 1.2, 6] }, { with: [act('correr-ate-massacre')] }),
     shot('ataque-aos-moradores', 3.2, { cam: 'look', on: 'massacre', off: [5, 2.4, 5], at: [0, .9, 0] }, { with: [act('massacre-fim')] }),
-    say(S.demon, 'A gente prometeu um ano. Só não disse que era pra você.'),
+    say(S.demon, 'A dívida a gente apagou. Faltam os juros.'),
     say(S.hero, 'Soltem ele!')
   ];
 }
 
-/** Téo, ferido, confessa e entrega a chave do cofre. */
+/** Téo, ferido, confessa e entrega a chave do celeiro. */
 export function clueScene() {
   return [
-    say(S.teo, 'Fui eu que contei a eles onde você estava. Me prometeram mais um ano de vida.', { actor: 'hero' }),
-    say(S.hero, 'E valeu a pena?'),
-    say(S.teo, 'Não. Toma essa chave. A caverna da encosta leva até o cofre dele.', { actor: 'hero' }),
-    say(S.teo, 'As crianças estão lá embaixo. O livro também.', { actor: 'hero' })
+    say(S.teo, 'Fui eu que contei que você ia pra mata. Me prometeram apagar a dívida da minha casa.', { actor: 'hero' }),
+    say(S.hero, 'E apagaram?'),
+    say(S.teo, 'Não. Toma essa chave. A caverna da encosta desce até o celeiro dele.', { actor: 'hero' }),
+    say(S.teo, 'As crianças tão lá embaixo. A sua irmã… eu não sei.', { actor: 'hero' })
   ];
 }
 
-/** No cofre: Penhorados contando moedas. Um deles ainda usa o lenço de Edrik. */
+/** No celeiro: Dourados contando grãos. Um deles ainda usa o lenço de Edrik. */
 export function feedingScene() {
   return [
     shot('rastros', 2.6, { cam: 'look', on: 'hero', off: [1.4, 1.9, -2.6], at: [0, .2, 5] }),
     shot('banquete', 2.6, { cam: 'look', on: 'feeding', off: [6, 3, 6], at: [0, .8, 0] }),
-    say(S.follower, 'Mais um… e mais um… nunca acaba.', { actor: 'feeding' }),
+    say(S.golden, 'Um grão… mais um grão… a conta nunca fecha.', { actor: 'feeding' }),
     say(S.hero, 'Esse lenço… Edrik?'),
-    say(S.edrik, 'A Nyra… ela tá bem?', { actor: 'feeding' }),
-    say(S.hero, 'Ela tá viva. Eu vou cuidar dela.')
+    say(S.edrik, 'A Nyra… ela comeu hoje?', { actor: 'feeding' }),
+    say(S.hero, 'Vai comer. Eu prometo.')
   ];
 }
 
-/** A boca do cofre: a página assinada com uma pena, o salto imprudente, a cela e a confissão de Aethraziel. */
+/** O fundo do celeiro: a página rasgada (a Lira foi repassada ao oeste), o salto imprudente, a cela e o anjo. */
 export function holeScene() {
   return [
     shot('buraco', 2.4, { cam: 'look', on: 'hole', off: [3, 4, 4], at: [0, -1, 0] }, { with: [act('anjo-aparece')] }),
-    say(S.guide, 'Esse buraco desce até o cofre. Sente o ar quente?'),
-    say(S.hero, 'Uma página do livro. "Passagem ao Mundo da Ganância. Preço: um nome."'),
-    say(S.hero, 'Não tem assinatura. Só o desenho de uma pena.'),
-    say(S.guide, '{nome}, escute—'),
+    say(S.guide, 'Esse buraco desce até o fundo do celeiro.'),
+    say(S.hero, 'Tem uma página presa aqui. Rasgada.'),
+    say(S.hero, '"Garantia: Lira. Repassada ao oeste." O resto foi arrancado.'),
+    say(S.guide, '{nome}, espera—'),
     say(S.child, 'Socorro! Tem alguém aí em cima?', { actor: 'hole' }),
     shot('correr-buraco', 1.6, { cam: 'follow', on: 'hero', off: [0, 2.4, -4], at: [0, 0, 5] }, { with: [act('correr-ao-buraco')] }),
     say(S.guide, 'Espera! É uma armadilha!', { auto: 1.8 }),
@@ -417,7 +421,7 @@ export function holeScene() {
     act('piscar'),
     wait(2.4),
     shot('cercado', 3.4, { cam: 'orbit', on: 'hero', r: 5.2, h: 2.2, from: 0, to: 2.4 }, { with: [act('acordar-cercado')] }),
-    say(S.vhazrael, 'Bem-vindo ao meu cofre. Sua dívida venceu.'),
+    say(S.vhazrael, 'Bem-vindo ao meu celeiro. Você também comeu do meu pão.'),
     act('desmaiar-de-novo'),
     wait(2.6),
     shot('na-jaula', 4, { cam: 'look', on: 'cell', off: [3.4, 2.2, 3.6], at: [0, 1, 0] }, { with: [act('acordar-na-jaula')] }),
@@ -428,14 +432,14 @@ export function holeScene() {
     wait(.5),
     shot('anjo-liberta', 2.6, { cam: 'two', a: 'hero', b: 'guide', side: -1, dist: 4.4 }, { with: [act('anjo-abre-jaula')] }),
     shot('sair-da-jaula', 2, { cam: 'look', on: 'hero', off: [2.6, 1.8, 3.2], at: [0, 1, 0] }, { with: [act('heroi-sai-jaula')] }),
-    say(S.hero, 'Essa pena na página. É sua, não é?'),
-    say(S.guide, 'É. Pra entrar neste mundo, tinha que pagar. Eu paguei com o seu nome.'),
-    say(S.hero, 'Você vendeu o meu nome.'),
-    say(S.guide, 'Era o único jeito de chegar a tempo. Dá pra recuperar. Eu juro.'),
+    say(S.hero, 'A página dizia "repassada ao oeste". A Lira não tá aqui.'),
+    say(S.guide, 'Não. Ele já passou a garantia dela adiante.'),
+    say(S.hero, 'Pra quem?'),
+    say(S.guide, 'Pra quem ele deve.'),
     shot('horda', 3, { cam: 'look', on: 'hero', off: [-2.2, 2.8, -3.4], at: [0, 1, 9] }, { with: [act('horda-chega')] }),
-    say(S.guide, 'Eu levo as crianças. Você vai atrás do VHAZRAEL. O livro está com ele.'),
-    say(S.hero, 'Depois disso, não sei se dá pra confiar em você.'),
-    say(S.guide, 'Tudo bem. Só não morre.', { auto: 2.2 }),
+    say(S.guide, 'Eu levo as crianças. Você vai atrás do VHAZRAEL. Ele sabe pra onde ela foi.'),
+    say(S.hero, 'E depois você me conta por que eu voltei.'),
+    say(S.guide, 'Só não morre de novo.', { auto: 2.2 }),
     shot('barreira-do-anjo', 1.6, { cam: 'look', on: 'hero', off: [-2.2, 2.8, -3.4], at: [7, 1.5, 0] }, { with: [act('anjo-luta')] })
   ];
 }
@@ -445,68 +449,70 @@ export function wardenIntroScene() {
   return [
     shot('portal-de-longe', 3.4, { cam: 'look', on: 'hero', off: [1.2, 2.2, -3], at: [0, 2, 26] }),
     shot('guardiao', 2.4, { cam: 'look', on: 'enemy', off: [2, 1.8, 4.2], at: [0, 1.3, 0] }, { with: [act('surgir-guardiao')] }),
-    say(S.warden, 'O forasteiro sem nome. O Bispo mandou eu te parar aqui.'),
+    say(S.warden, 'O morto que voltou. O Bispo mandou eu te parar aqui.'),
     say(S.hero, 'Tenta.')
   ];
 }
 
-/** Ao cair, o Guardião revela que o próprio Bispo deve — e que a mulher de vermelho não cabe no livro. */
+/** Ao cair, o Guardião revela que o próprio Bispo deve — e o que a mulher de vermelho faz com as páginas. */
 export function wardenDefeatScene() {
   return [
-    say(S.warden, 'Você não entende… o Bispo também está devendo.'),
+    say(S.warden, 'O Bispo… também deve.'),
     say(S.hero, 'Deve a quem?'),
-    say(S.warden, 'À Ganância. Ele cobra a vila para pagar a própria dívida.'),
-    say(S.warden, 'E aquela mulher de vermelho… ela queimou a própria página do livro. Ninguém consegue cobrar dela.'),
+    say(S.warden, 'À Ganância. Cada grão que ele toma vai pra ela.'),
+    say(S.warden, 'E a mulher de vermelho rouba páginas do livro. Quem perde a página, ninguém consegue cobrar.'),
     shot('guardiao-desfeito', 2, { cam: 'look', on: 'enemy', off: [2.6, 1.6, 3.6], at: [0, 1, 0] }, { with: [act('desfazer-guardiao')] }),
     say(S.hero, 'Então eu acabo com isso.')
   ];
 }
 
-/** Na casa de VHAZRAEL: um vilão que acredita ter salvado Eldória. */
+/** Na casa de VHAZRAEL: ele comprou as colheitas na grande fome para ninguém morrer. Hoje é dono de cada grão. */
 export function vhazraelIntroScene() {
   return [
-    say(S.vhazrael, 'Então você é o homem que o anjo vendeu. Chegou na hora.'),
-    say(S.hero, 'Vim buscar as crianças e o meu nome.'),
-    say(S.vhazrael, 'Há trezentos anos, Eldória passava fome. Eu fiz o acordo para salvar todos.'),
-    say(S.vhazrael, 'Funcionou. Mas o acordo tem um preço, e alguém precisa pagar.'),
-    say(S.hero, 'Então pague você.'),
-    say(S.vhazrael, 'É o que estou fazendo. Com vocês.')
+    say(S.vhazrael, 'O morto. Eu sabia que você vinha.'),
+    say(S.hero, 'Cadê a minha irmã?'),
+    say(S.vhazrael, 'Repassada. A garantia dela valia mais no oeste.'),
+    say(S.vhazrael, 'Na grande fome, as pessoas comiam casca de árvore. Eu comprei cada colheita pra ninguém morrer.'),
+    say(S.vhazrael, 'Ninguém morreu. Mas o pão tem dono.'),
+    say(S.hero, 'Você levou uma criança por causa de pão.'),
+    say(S.vhazrael, 'Ninguém tira nada de mim. Nem a fome tirou.')
   ];
 }
 
-/** VHAZRAEL caindo: o nome nunca esteve com ele. */
+/** VHAZRAEL caindo: o ouro sai do corpo e sobra o homem da fome. */
 export function vhazraelDefeatScene() {
   return [
-    say(S.vhazrael, 'Não… eu ainda devo… eu sempre vou dever…'),
-    say(S.vhazrael, 'Seu nome… não está comigo. Eu entreguei… à Ganância.')
+    say(S.vhazrael, 'O ouro… tá saindo…'),
+    say(S.vhazrael, 'Eu só queria que ninguém passasse fome.')
   ];
 }
 
-/** De volta: contratos queimados, as crianças em casa, os Penhorados que não voltam, e o nome com a própria Ganância. */
+/** De volta: os celeiros abertos, as crianças em casa, Bento que virou ouro, a memória da Lira e o rastro para o oeste. */
 export function afterVhazraelScene() {
   return [
     shot('volta', 2.6, { cam: 'two', a: 'hero', b: 'guide', side: 1, dist: 4.4 }, { with: [act('anjo-aparece')] }),
-    say(S.guide, 'As crianças estão em casa. Todas. Nyra perguntou por você.'),
-    say(S.hero, 'E o Edrik?'),
-    say(S.guide, 'Ele não volta. Queimar o livro só ajuda quem ainda está vivo.'),
-    say(S.hero, 'O livro queimou. E a minha marca continua aqui.'),
-    say(S.guide, 'Porque o seu nome não estava no livro dele. Ele passou para a Ganância.'),
-    say(S.hero, 'Então eu vou buscar.'),
-    say(S.hero, 'E a mulher da floresta? Quem é ela?'),
-    say(S.guide, 'Não sei. Mas acho que a gente vai ver ela de novo.'),
-    say(S.guide, 'Eu vou com você. Se você deixar.'),
-    say(S.hero, 'Tudo bem. Mas da próxima vez, me pergunta antes de vender alguma coisa minha.'),
-    say(S.guide, 'Combinado.'),
+    say(S.guide, 'As crianças tão em casa. A Nyra comeu pão hoje. Sem dever nada.'),
+    say(S.hero, 'E os celeiros?'),
+    say(S.guide, 'Abertos. O trigo é de quem plantou.'),
+    say(S.hero, 'E o Bento?'),
+    say(S.guide, 'Pro Bento, a gente chegou tarde.'),
+    say(S.hero, 'A Lira sempre partia o último pão no meio. E me dava a metade maior.'),
+    say(S.hero, 'Eu fingia que não via.'),
+    say(S.guide, 'A garantia dela foi pro oeste.'),
+    say(S.hero, 'A mulher de vermelho também falou do oeste. Mira.'),
+    say(S.hero, 'Então eu vou pro oeste.'),
+    say(S.hero, 'E você ainda não me disse por que eu voltei.'),
+    say(S.guide, 'Vamos.'),
     act('escuro'),
     wait(2.4)
   ];
 }
 
-/** Troca {nome}/{NOME} pelo nome do jogador e "heroi" pelo nome como orador. */
+/** Troca {nome}/{NOME} pelo nome do jogador e "heroi" pelo nome como orador (antes da escolha do nome: "Você"). */
 export function personalizeLine(step, name) {
   const n = String(name || 'Viajante');
   if (!step || step.type !== 'say') return step;
-  return { ...step, who: step.who === S.hero ? n : step.who, text: step.text.replace(/\{NOME\}/g, n.toUpperCase()).replace(/\{nome\}/g, n) };
+  return { ...step, who: step.who === S.hero ? (name ? n : 'Você') : step.who, text: step.text.replace(/\{NOME\}/g, n.toUpperCase()).replace(/\{nome\}/g, n) };
 }
 
 /* ---------- Transições ---------- */
@@ -559,9 +565,9 @@ export function afterVhazraelVictory(progress) {
   };
 }
 
-/** Mod 395 — a Pessoa Misteriosa (Sandra; o nome só é dito no Ato VI) ajuda contra o Guardião do Portal. */
+/** Mod 395/407 — Mira, a ladra de páginas (modelo da Sandra), ajuda contra o Guardião e diz o nome ao sair (BIBLIA.md). */
 export const ACT1_ALLY = Object.freeze({
-  name: 'Pessoa Misteriosa', enter: 'Ele não cobra quem já queimou a própria página. Olhe pra ele, não pra mim.', leave: 'Meu nome? Eu também não tenho mais um.',
+  name: 'Mulher de Capa Vermelha', enter: 'Ninguém cobra quem não tem página. Olha pra ele, não pra mim.', leave: 'Mira. A gente se vê no oeste.',
   reach: 2.4, every: 2.7, small: .009, big: .02
 });
 /** Dano pequeno e previsível: no máximo ~1/4 da vida do Guardião numa luta de 60 s (o herói continua vencendo a luta). */

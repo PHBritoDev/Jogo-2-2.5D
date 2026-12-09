@@ -1,27 +1,44 @@
 /**
  * MOD 203 — Marco 1: prólogo no céu, despertar e chamado do Ato I.
- * Mod 398: história nova do Ato I — docs/narrativa/ato-1-o-nome-empenhado-mod398.md.
+ * Mod 407: história do Ato I "O Pão" — docs/historia/BIBLIA.md (seção 5).
  * O nome digitado pelo jogador é usado nas falas; nenhum nome fixo.
  */
 import { createDirector } from './cutscenes3d.js';
 export { createDirector };
 
-export const SPEAKERS = { god: 'Deus', guide: 'Anjo-Guia' }; // no prólogo o guia fala com o próprio nome (GUIDE_NAME)
+export const SPEAKERS = { god: 'A Voz', guide: 'Anjo-Guia' }; // no prólogo o guia fala com o próprio nome (GUIDE_NAME)
 
-/** C01–C06 · Reino Celestial: caminhada até o trono, ajoelhar, a missão, asas e aura retiradas. */
+/**
+ * Mod 407 (BIBLIA.md, seção 5): o prólogo começa no escuro, na noite em que o herói morreu defendendo a irmã, Lira.
+ * Só se ouve: os Cobradores levando a menina como garantia da dívida do pão, o herói, o golpe. Depois o Reino Celestial:
+ * uma Voz (nunca nomeada) diz "Ainda não." e manda o herói de volta. O porquê fica escondido (é o segredo da série).
+ */
 export function heavenScene() {
   return [
-    { type: 'shot', id: 'ceu-panorama', dur: 6, with: [{ id: 'titulo', args: { kicker: 'PRÓLOGO', title: 'O Reino Celestial' } }] },
+    { type: 'do', id: 'noite-escura' },
+    { type: 'say', who: 'Lira', text: 'Solta! Solta, eu não fiz nada!' },
+    { type: 'say', who: 'Cobrador', text: 'A dívida do pão da sua casa venceu. Você é a garantia.' },
+    { type: 'say', who: 'heroi', text: 'Larga a minha irmã!' },
+    { type: 'say', who: 'Cobrador', text: 'Então paga. Não tem? Então sai da frente.' },
+    { type: 'say', who: 'heroi', text: 'Corre, Lira! Corre!' },
+    { type: 'do', id: 'golpe-no-escuro' },
+    { type: 'wait', dur: 1.6 },
+    { type: 'say', who: 'Lira', text: '…Irmão?' },
+    { type: 'wait', dur: 1.4 },
+    { type: 'shot', id: 'ceu-panorama', dur: 6, with: [{ id: 'abrir-luz' }, { id: 'titulo', args: { kicker: 'PRÓLOGO', title: 'Ainda não' } }] },
     { type: 'shot', id: 'ceu-caminhada', dur: 9, with: [{ id: 'heroi-caminha' }] },
     { type: 'shot', id: 'ceu-chegada', dur: 2.6, with: [{ id: 'heroi-ajoelha' }] },
     { type: 'shot', id: 'ceu-trono', dur: 2.2 },
-    { type: 'say', who: SPEAKERS.god, text: 'Levante-se. Sete mundos caíram nas mãos dos Pecados.' },
-    { type: 'say', who: SPEAKERS.god, text: 'Você começa pelo mundo da Ganância. Lá, tudo é comprado e vendido.' },
+    { type: 'say', who: 'heroi', text: 'Eu morri.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Morreu.' },
+    { type: 'say', who: 'heroi', text: 'A Lira. Levaram a Lira.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Ainda não.' },
+    { type: 'say', who: 'heroi', text: 'Ainda não o quê?' },
+    { type: 'say', who: SPEAKERS.god, text: 'Ainda não acabou para você.' },
     { type: 'shot', id: 'ceu-asas', dur: 1.6 },
-    { type: 'say', who: SPEAKERS.god, text: 'Suas asas ficam aqui. Lá embaixo, elas chamariam atenção demais.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Essas asas ficam aqui. Lá embaixo, você volta a ser só um homem.' },
     { type: 'shot', id: 'ceu-retirada', dur: 4.2, with: [{ id: 'retirar-asas' }] },
-    { type: 'say', who: SPEAKERS.god, text: 'Quando o quarto mundo estiver livre, elas voltam para você.' },
-    { type: 'say', who: 'heroi', text: 'Eu vou.' },
+    { type: 'say', who: 'heroi', text: 'Eu só quero a minha irmã.' },
     { type: 'shot', id: 'ceu-luz', dur: 2.4, with: [{ id: 'clarão' }] }
   ];
 }
@@ -38,12 +55,16 @@ export function awakeningScene() {
     { type: 'shot', id: 'deitado', dur: 4.4, with: [{ id: 'deitado' }, { id: 'piscar-despertar' }] },
     { type: 'say', who: GUIDE_NAME, text: 'Calma. Não levanta rápido.' },
     { type: 'shot', id: 'levantar', dur: 2.6, with: [{ id: 'levantar' }] },
-    { type: 'say', who: 'heroi', text: 'Espera… eu não lembro o meu nome.' },
-    { type: 'say', who: GUIDE_NAME, text: 'Isso acontece depois da queda. Com o tempo, volta.' },
-    { type: 'say', who: 'heroi', text: 'E você é…?' },
-    { type: 'say', who: GUIDE_NAME, text: 'Aethraziel. Vou com você nessa jornada. Como quer que eu te chame?' },
+    { type: 'say', who: 'heroi', text: 'A Lira… cadê a Lira?' },
+    { type: 'say', who: GUIDE_NAME, text: 'Levaram. Faz três dias.' },
+    { type: 'say', who: 'heroi', text: 'Três dias? Eu lembro da lâmina. Eu morri.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Morreu.' },
+    { type: 'say', who: 'heroi', text: 'E você me trouxe de volta. Por quê?' },
+    { type: 'say', who: GUIDE_NAME, text: 'Meu nome é Aethraziel. E o seu?' },
     { type: 'ask', id: 'nome' },
-    { type: 'say', who: GUIDE_NAME, text: '{nome}. Tudo bem.' },
+    { type: 'say', who: GUIDE_NAME, text: '{nome}.' },
+    { type: 'say', who: 'heroi', text: 'Você não respondeu.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Não.' },
     { type: 'shot', id: 'olhar-em-volta', dur: 4.2, with: [{ id: 'heroi-repouso' }] },
     { type: 'ask', id: 'aceitar-missao' },
     { type: 'do', id: 'prologo-card' },
@@ -55,20 +76,20 @@ export function awakeningScene() {
 export function wingsScene() {
   return [
     { type: 'shot', id: 'asas-anjo', dur: 2.2, args: { cam: 'two', a: 'hero', b: 'guide', side: -1, dist: 4.4 } },
-    { type: 'say', who: 'heroi', text: 'Você vai andar com essas asas à mostra?' },
+    { type: 'say', who: 'heroi', text: 'Você tem asas.' },
     { type: 'shot', id: 'asas-recolher', dur: 2.6, args: { cam: 'two', a: 'hero', b: 'guide', side: 1, dist: 5.6 }, with: [{ id: 'anjo-recolhe-asas' }] },
-    { type: 'say', who: GUIDE_NAME, text: 'Não. Aqui embaixo, um anjo chama atenção demais.' },
-    { type: 'say', who: GUIDE_NAME, text: 'Na frente das pessoas, me chame de Vaelthar. Sou só um viajante.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Não na frente dos outros. Lá, me chame de Vaelthar.' },
     { type: 'do', id: 'sino-ouvido' },
-    { type: 'say', who: 'heroi', text: 'Um sino. Tem uma igreja por perto?' },
-    { type: 'say', who: GUIDE_NAME, text: 'Não. Aqui, sino de manhã quer dizer dia de cobrança.' }
+    { type: 'say', who: 'heroi', text: 'O sino do dízimo. Estão cobrando o pão na estrada.' },
+    { type: 'say', who: GUIDE_NAME, text: 'É o caminho para Eldória.' },
+    { type: 'say', who: 'heroi', text: 'Então eu passo por eles.' }
   ];
 }
 
 export const MISSION_PROLOGUE = {
-  kicker: 'PRÓLOGO · O CHÃO DESCONHECIDO',
+  kicker: 'PRÓLOGO · TRÊS DIAS DEPOIS',
   title: 'O sino do dízimo',
-  objective: 'Siga o som do sino até a estrada.'
+  objective: 'Siga o sino até a estrada de Eldória.'
 };
 
 /** Troca {nome} pelo nome do jogador e "heroi" pelo nome como orador. */
@@ -80,6 +101,6 @@ export function personalize(step, name) {
 
 export const MISSION_ACT1 = {
   kicker: 'MISSÃO PRINCIPAL',
-  title: 'O Nome Empenhado',
-  objective: 'Leve a notícia de Edrik a Eldória e descubra quem cobra a marca da sua mão.'
+  title: 'O Pão',
+  objective: 'Leve Nyra até Eldória e descubra para onde levaram a Lira.'
 };
