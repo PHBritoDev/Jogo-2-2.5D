@@ -29,7 +29,7 @@ export function nearestLiraClue(x, z, found, r = 2.4) {
 }
 
 export function buildLiraTrail(THREE, { scene, groundHeightAt }) {
-  const group = new THREE.Group(); group.name = 'rastros-lira'; scene.add(group);
+  const group = new THREE.Group(); group.name = 'rastros-lira'; group.visible = false; scene.add(group); // só o laço do mundo liga (nunca entra num compile de arena)
   const cloth = c => new THREE.MeshStandardMaterial({ color: c, roughness: .92, metalness: 0 });
   const props = new Map();
   const glowTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
