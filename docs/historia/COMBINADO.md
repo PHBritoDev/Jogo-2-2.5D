@@ -1,0 +1,51 @@
+# O que foi combinado com o criador (memória de trabalho)
+
+> **Regra para qualquer IA ou sessão:** leia este arquivo e a [BIBLIA.md](BIBLIA.md) inteiros **antes de começar** e
+> **de novo** sempre que: a conversa for resumida, você não lembrar de um detalhe, ou for decidir algo sobre história,
+> mapa, chefe ou NPC. Se o criador combinar algo novo, anote aqui na hora, com a data.
+
+## Como trabalhar com o criador
+- Falar **só em português**. Nada de inglês nas respostas.
+- **Silêncio extremo:** não narrar o trabalho e não mandar resumo no fim. Falar só quando for realmente necessário
+  (pergunta que muda o rumo, bloqueio, ou algo arriscado ou muito grande).
+- Antes de algo **arriscado ou muito grande**, perguntar primeiro.
+- **Pesquisar bastante** antes de decidir (referências de jogos, de arte, de design de fase).
+- Ser honesto e não bajular. Se discordar, dizer por quê.
+- Nunca dizer que testou o que não testou.
+- Após mudança de código: subir o marcador da Mod em `build-info.js` e dar link de teste para celular.
+- Não reescrever o histórico do git nem fazer force push na main sem o criador confirmar com todas as letras.
+  O pedido de apagar as ~200 MB de imagens antigas do histórico **está parado**, esperando a confirmação dele.
+
+## História (aprovado)
+- A história foi refeita do zero e está na [BIBLIA.md](BIBLIA.md) (v2, aprovada em 09/12/2026).
+- Do roteiro antigo ficam **só os nomes**: VHAZRAEL, VORGAZHEK, ZARKHAEL, VÉRAXION (Bispos) e Aethraziel (anjo).
+  O PDF antigo (`docs/GALAXIA-1-ROTEIRO-INTEGRAL-E-DIRECAO.pdf`) **não é mais** a fonte da verdade.
+- O jogo é sobre os **7 pecados capitais**: 7 galáxias, um pecado cada, com destruição real e em escala.
+- Os 7 atos da Galáxia 1 estão mantidos (o criador gostou).
+- **Nada genérico:** pode apagar falas e eventos genéricos de qualquer ato.
+- **Nenhum mapa vazio:** toda área precisa de objetivo, missão ou evento.
+
+## Decisões já tomadas
+- 09/12/2026: a Galáxia 3 passou de "Avareza" para **Preguiça** (Mod 406, PR #746). A Avareza repetia a Ganância.
+- 09/12/2026: a faixa vermelha (abismo) do chão de Cinzária foi removida (Mod 405).
+- 09/12/2026: arte do menu. O planeta da Preguiça tem que ficar **no mesmo nível ou acima** dos outros planetas pintados
+  de `assets/ui/menu/cinematic/worlds-hero.webp` (gerados com ferramenta de imagem, veja o README daquela pasta).
+
+## Ato I: o que o criador pediu
+- Verificar **cada canto** do Ato I, usando também as fotos dos agentes de QA.
+- Corrigir colisão errada e qualquer coisa que trave ou deixe lento.
+- **Trocar as montanhas feias** do Ato I por relevo de verdade.
+- Pode aumentar ou diminuir o mapa.
+- O plano de construção está na seção 5 da [BIBLIA.md](BIBLIA.md).
+
+## Progresso do Ato I
+(Atualizar a cada passo concluído, com a Mod e o PR.)
+- [ ] Auditoria do Ato I (mapa, colisão, desempenho, fotos dos agentes)
+- [ ] Montanhas novas
+- [ ] Prólogo novo
+- [ ] Despertar no prado
+- [ ] Eldória (Bento, pedidos dos moradores)
+- [ ] Mata e mina (rastro da Lira, Mira)
+- [ ] Cofre
+- [ ] VHAZRAEL (falas e fala final)
+- [ ] Fim do ato

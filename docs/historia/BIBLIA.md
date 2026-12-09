@@ -20,8 +20,7 @@ virtude virou o seu pecado e passou a **devorar o próprio mundo**.
 | 6 | Ira | Justiça | Guerra eterna. Ninguém lembra mais o que começou. |
 | 7 | Luxúria | Amor | Desejo que consome quem é amado. O último e mais triste. |
 
-\* Hoje o menu tem "Avareza" na Galáxia 3. Avareza e Ganância são quase o mesmo pecado em português, e a Preguiça, um dos 7
-clássicos, ficou de fora. A proposta é trocar a Galáxia 3 por **Preguiça**, mas isso depende do criador.
+\* A Galáxia 3 era "Avareza", que repetia a Ganância. Desde 09/12/2026 (Mod 406) ela é **Preguiça**.
 
 **Escala:** a destruição é real e cresce a cada galáxia, com mundos rachando, cidades engolidas e o céu sangrando. O que faz o
 jogador sentir, porém, são as pessoas que vivem dentro dessa destruição.

@@ -7,7 +7,7 @@ test('sete galáxias; só a primeira começa liberada', () => {
   assert.deepEqual(unlockedGalaxies({}), [1]);
   assert.deepEqual(unlockedGalaxies({ unlocked: 2 }), [1, 2]);
   assert.deepEqual(unlockedGalaxies({ unlocked: 99 }).length, 7);
-  assert.deepEqual(GALAXIES.map(g => g.name), ['Ganância', 'Inveja', 'Avareza', 'Soberba', 'Gula', 'Ira', 'Luxúria']);
+  assert.deepEqual(GALAXIES.map(g => g.name), ['Ganância', 'Inveja', 'Preguiça', 'Soberba', 'Gula', 'Ira', 'Luxúria']);
   for (const g of GALAXIES.slice(1)) assert.ok(!/bispo|chefe/i.test(JSON.stringify(g)), 'galáxias futuras não revelam chefes');
 });
 
