@@ -5961,12 +5961,19 @@ function buildSewerDoor(){
  const g=new THREE.Group();g.position.set(SEWER_DOOR.x,groundHeightAt(SEWER_DOOR.x,SEWER_DOOR.z),SEWER_DOOR.z);g.rotation.y=SEWER_DOOR.yaw;scene.add(g);
  const stone=mat(0x55524a),dark=new THREE.MeshBasicMaterial({color:0x020202});
  // Contraforte conectado ao terreno atrás do arco; a entrada não fica solta no campo.
- const ridge=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),stone);ridge.scale.set(14,13,12);ridge.position.set(0,6,-12);ridge.castShadow=true;g.add(ridge);
- for(const side of [-1,1]){const flank=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),stone);flank.scale.set(6,7,8);flank.position.set(side*8.5,3,-5);g.add(flank);}
+ /* Mod 408: o contraforte era um dodecaedro cinza de 28 m (bolha lisa vista do campo); agora é um afloramento de rocha
+    musgosa (RochedoMusgoEldoria.glb, a mesma pedra do vale) — blocos empilhados e meio enterrados, mesma colisão. */
+ const OUTCROP=[[0,-13,24,.0,.32,1.05],[-9,-6,13,1.9,.3,1.2],[9.5,-6.5,14,4.1,.3,1.1],[-5,-18,17,2.6,.36,1.3],[6,-19,19,.9,.38,1.25],[-12.5,-12,10,3.3,.3,.95],[13,-13,11,5.2,.3,1],[-3.4,-2.2,4.2,1.2,.28,.9],[3.6,-2.4,3.8,3.9,.28,.85]];
+ new GLTFLoader().load('./RochedoMusgoEldoria.glb',gltf=>{let src=null;gltf.scene.traverse(o=>{if(!src&&o.isMesh)src=o;});if(!src)return;clampBakedMips(THREE,gltf.scene,terrainLowSpec?4:3.5);
+  src.geometry.computeBoundingBox();const bb=src.geometry.boundingBox,W=bb.max.x-bb.min.x,H=bb.max.y-bb.min.y,D=bb.max.z-bb.min.z;
+  const mesh=new THREE.InstancedMesh(src.geometry,src.material,OUTCROP.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3(),w=new THREE.Vector3();g.updateMatrixWorld(true);
+  OUTCROP.forEach(([x,z,s,yaw,sink,tall],i)=>{const k=s/Math.max(W,D);w.set(x,0,z);g.localToWorld(w);const gy=groundHeightAt(w.x,w.z)-g.position.y;sc.set(k,k*tall,k);e.set((Math.sin(i*1.7)-.5)*.14,yaw,(Math.cos(i*2.3)-.5)*.12);q.setFromEuler(e);
+   v.set(x,gy-bb.min.y*sc.y-H*sc.y*sink,z);m4.compose(v,q,sc);mesh.setMatrixAt(i,m4);});
+  mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.name='esgoto-afloramento';mesh.castShadow=!terrainLowSpec;mesh.receiveShadow=true;g.add(mesh);
+ },undefined,e=>console.warn('Afloramento do esgoto não carregou.',e));
  const backX=SEWER_DOOR.x-Math.sin(SEWER_DOOR.yaw)*12,backZ=SEWER_DOOR.z-Math.cos(SEWER_DOOR.yaw)*12;marketObstacles.push({x:backX,z:backZ,radius:10,height:17});
  const rocks=[];for(let i=0;i<9;i++){const a=(i/8)*Math.PI;rocks.push([Math.cos(a)*2.2,.3+Math.sin(a)*2.3,-.3]);}
  for(const [x,y,z] of rocks){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.62,0),stone);r.position.set(x,y,z);r.rotation.set(x,y,z);r.castShadow=true;g.add(r);}
- for(let i=0;i<7;i++){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(1.4+Math.random(),0),stone);r.position.set((Math.random()-.5)*7,1+Math.random()*2.4,-1.6-Math.random()*1.5);r.castShadow=true;g.add(r);}
  const hole=new THREE.Mesh(new THREE.CircleGeometry(1.8,20,0,Math.PI),dark);hole.position.set(0,.3,-.2);g.add(hole);
  const holeLow=new THREE.Mesh(new THREE.PlaneGeometry(3.6,.32),dark);holeLow.position.set(0,.16,-.2);g.add(holeLow);
  const iron=mat(0x2a2622);for(let i=0;i<5;i++){const bar=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,2.2,5),iron);bar.position.set(-1.6+i*.35,.35,.6+i*.08);bar.rotation.set(1.35,0,.25*i);g.add(bar);}

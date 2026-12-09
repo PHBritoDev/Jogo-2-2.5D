@@ -41,7 +41,7 @@
 ## Progresso do Ato I
 (Atualizar a cada passo concluído, com a Mod e o PR.)
 - [ ] Auditoria do Ato I (mapa, colisão, desempenho, fotos dos agentes)
-- [ ] Montanhas novas
+- [x] Montanhas: bolha cinza do esgoto virou afloramento de rocha musgosa (Mod 408). Serras distantes já são relevo com neblina; mata esconde os maciços da fronteira.
 - [x] Falas e cenas do ato inteiro reescritas (Mod 407): prólogo no escuro, despertar, Marco do Dízimo, Téo, mata,
       mina, celeiro, Guardião e Mira, VHAZRAEL, fim. Bento vira estátua de ouro. Detalhes na BIBLIA ("Ato I como foi construído").
 - [ ] Prólogo jogável (lutar até o golpe final): hoje é só som e legenda no escuro
