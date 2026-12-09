@@ -30,6 +30,7 @@
 - 09/12/2026: a faixa vermelha (abismo) do chão de Cinzária foi removida (Mod 405).
 - 09/12/2026: arte do menu. O planeta da Preguiça tem que ficar **no mesmo nível ou acima** dos outros planetas pintados
   de `assets/ui/menu/cinematic/worlds-hero.webp` (gerados com ferramenta de imagem, veja o README daquela pasta).
+  Feito no Mod 409: imagem gerada pelo criador no ChatGPT (bicho-preguiça dormindo sobre o planeta) entrou no atlas.
 
 ## Ato I: o que o criador pediu
 - Verificar **cada canto** do Ato I, usando também as fotos dos agentes de QA.

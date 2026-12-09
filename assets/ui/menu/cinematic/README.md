@@ -3,7 +3,7 @@
 The creator explicitly authorized generated imagery in the conversation on 17/11. These two original assets were made for this project with the image-generation tool, directed by the supplied reference. They are not that reference bitmap and contain no UI, lettering or clickable baked controls.
 
 - `environment.webp`: pearl angel, organic storm demon, fractured carved arch, deep cathedral ruins, waterfalls and foreground stair terrace. 1672×941.
-- `worlds-hero.webp`: transparent 4×2 atlas. Top row: Ganância, Inveja, Avareza, Soberba. Bottom row: Gula, Ira, Luxúria, hooded hero viewed from behind. 1774×887.
+- `worlds-hero.webp`: transparent 4×2 atlas. Top row: Ganância, Inveja, Preguiça, Soberba (Preguiça replaced Avareza in Mod 409, art supplied by the creator). Bottom row: Gula, Ira, Luxúria, hooded hero viewed from behind. 1774×887.
 
 Sources were generated as PNG (`exec-01e4915d-ff88-4c43-8d2d-20d776206e63.png`, `exec-530b197d-b956-4050-b020-a8f275cfbcf7.png`) and encoded as WebP quality 94 with Pillow, without retouching or copying the reference. Generation is nondeterministic; the shipped files are the source of truth. No online generation or art service is contacted by the game.
 
