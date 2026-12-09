@@ -182,6 +182,7 @@ import { buildCave } from './ascension-cave3d.js';
 import { buildAscent } from './ascension-ascent3d.js';
 import { ACT1, ACT1_ALLY, act1AllyDamage, SPEAKERS, sanitizePlayerName, migrateProgress, questPresentation, afterEnemyDefeated, afterWardenDefeat, vhazraelHandoffPlan, afterVhazraelVictory, personalizeLine, villageArrivalScene, vendorRefusalScene, vendorScene, forestFirstScene, forestSecondScene, keyFoundScene, cageScene, faintScene, massacreScene, clueScene, feedingScene, holeScene, wardenIntroScene, wardenDefeatScene, vhazraelIntroScene, vhazraelDefeatScene, afterVhazraelScene } from './act1-flow.js';
 import { SEWER, sewerWalkable, sewerCheckpoint, sewerZone } from './sewer3d.js';
+import { buildLiraTrail, loadLiraTrail, saveLiraTrail, nearestLiraClue, liraTrailActive, LIRA_CLUES, LIRA_TRAIL_DONE } from './lira-trail3d.js';
 import { cameraAboveWaterSurfaceY } from './camera-water-clearance3d.js';
 
 const worldAudio=createWorldAudio();
@@ -1632,6 +1633,18 @@ for(const [rx,rz,rw,rh,rd] of [[0,0,2.4,1.1,1.6],[1.8,.4,1.2,1.8,.9],[-1.6,-.3,1
 }
 const ruinMarker=new THREE.Mesh(new THREE.TorusGeometry(.22,.03,6,16),new THREE.MeshBasicMaterial({color:0xc9a55a}));
 ruinMarker.rotation.x=Math.PI/2;ruinMarker.position.set(0,.05,1.8);secretRuin.add(ruinMarker);
+/* Mod 410 — rastros da Lira: cinco coisas dela no caminho da mata e da trilha do esgoto (lira-trail3d.js). */
+const liraTrail=buildLiraTrail(THREE,{scene,groundHeightAt:eldoriaGroundAt});let liraFound=loadLiraTrail(localStorage),liraSyncKey='';
+function checkLiraTrail(now){
+ const away=!!(voidMode||dimBattle),key=questStep+'|'+liraFound.size+'|'+away;if(key!==liraSyncKey){liraSyncKey=key;liraTrail.sync(questStep,liraFound);if(away)liraTrail.group.visible=false;} // na dimensão o grupo some (não entra em compile/render da arena)
+ if(!liraTrailActive(questStep)||voidMode||dimBattle)return;liraTrail.update(now*.001); // fora das dimensões (arena de Bispo)
+ if(dialogueOpen||cineActive||playerHP<=0)return;
+ const c=nearestLiraClue(player.position.x,player.position.z,liraFound);if(!c)return;
+ liraFound.add(c.id);saveLiraTrail(localStorage,liraFound);coins+=2;save3DProgress();updateQuestHud();
+ const all=liraFound.size>=LIRA_CLUES.length,who=playerName||'Você';
+ const toast=document.getElementById('quest-toast');if(toast){toast.textContent='RASTRO DA LIRA · '+liraFound.size+'/'+LIRA_CLUES.length+' · +2 MOEDAS';toast.classList.remove('hidden');setTimeout(()=>toast.classList.add('hidden'),2800);}
+ showDialogue(all?[{who,text:c.line},{who,text:LIRA_TRAIL_DONE}]:[{who,text:c.line}]);
+}
 let secretRuinFound=false;try{secretRuinFound=localStorage.getItem('seven-sins-3d-secret-ruin')==='1';}catch(e){}
 function checkSecretRuin(){
  if(secretRuinFound)return;
@@ -3200,7 +3213,7 @@ function animate(){requestAnimationFrame(animate);const forestFrameStart=forestP
  if(!admFreezeNearby&&!zarkSword?.holdBoss&&!zarkUltBossLock&&combatStepNow()&&enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<6.5)enemy.rotation.y=Math.atan2(player.position.x-enemy.position.x,player.position.z-enemy.position.z);
  if(dialogueOpen&&actions.idle&&now>actionUntil)play('idle',.08);
 updatePlayerMovement(dt,now);applyTornadoSuction(dt);applyCycloneSuction(dt);
-updateSquadCombat(dt,now);admBossPowersTick(dt);if(!admFreezeNearby)updateEnemy1Lab(dt);if(!admFreezeNearby)updateEnemyAI(dt);updateEnemyHud();if(admGod&&playerHP>0&&playerHP<playerMaxHP)playerHP=playerMaxHP;updatePlayerHud();playerMana=regenMana(playerMana,dt*act3ManaMul(),combatStepNow()&&enemy.visible&&enemyAlive);updateSkillHud(now);updateDayNight(dt);applySquadDim();for(const ts of torchSets)ts.update(now*.001,dayNightState.t);applyVzTint();vzUpdateLock();updateZoneStreaming();updateEldoriaWater(now);checkSecretRuin();checkVigiaRuin(now);
+updateSquadCombat(dt,now);admBossPowersTick(dt);if(!admFreezeNearby)updateEnemy1Lab(dt);if(!admFreezeNearby)updateEnemyAI(dt);updateEnemyHud();if(admGod&&playerHP>0&&playerHP<playerMaxHP)playerHP=playerMaxHP;updatePlayerHud();playerMana=regenMana(playerMana,dt*act3ManaMul(),combatStepNow()&&enemy.visible&&enemyAlive);updateSkillHud(now);updateDayNight(dt);applySquadDim();for(const ts of torchSets)ts.update(now*.001,dayNightState.t);applyVzTint();vzUpdateLock();updateZoneStreaming();updateEldoriaWater(now);checkSecretRuin();checkVigiaRuin(now);checkLiraTrail(now);
  undoCyShake();undoVxShake();undoBfShake();undoHydraShake();undoCosmicShake();updatePlayerCamera(dt);
 updatePoses(dt);updateTraversalPoses(dt);updatePlayerSwordMount();updateFirstPerson(dt,now);updateRites(dt);
 // Vegetação instanciada permanece imóvel; evita rotações por quadro de centenas de instâncias.
@@ -5962,9 +5975,9 @@ function buildSewerDoor(){
  const stone=mat(0x55524a),dark=new THREE.MeshBasicMaterial({color:0x020202});
  // Contraforte conectado ao terreno atrás do arco; a entrada não fica solta no campo.
  /* Mod 408: o contraforte era um dodecaedro cinza de 28 m (bolha lisa vista do campo); agora é um afloramento de rocha
-    musgosa (RochedoMusgoEldoria.glb, a mesma pedra do vale) — blocos empilhados e meio enterrados, mesma colisão. */
+    musgosa (RochedoMusgoEldoria LOD1, 2,3 mil triângulos por bloco, a mesma pedra do vale) — blocos empilhados e meio enterrados, mesma colisão. */
  const OUTCROP=[[0,-13,24,.0,.32,1.05],[-9,-6,13,1.9,.3,1.2],[9.5,-6.5,14,4.1,.3,1.1],[-5,-18,17,2.6,.36,1.3],[6,-19,19,.9,.38,1.25],[-12.5,-12,10,3.3,.3,.95],[13,-13,11,5.2,.3,1],[-3.4,-2.2,4.2,1.2,.28,.9],[3.6,-2.4,3.8,3.9,.28,.85]];
- new GLTFLoader().load('./RochedoMusgoEldoria.glb',gltf=>{let src=null;gltf.scene.traverse(o=>{if(!src&&o.isMesh)src=o;});if(!src)return;clampBakedMips(THREE,gltf.scene,terrainLowSpec?4:3.5);
+ new GLTFLoader().load('./RochedoMusgoEldoria-lod1.glb',gltf=>{let src=null;gltf.scene.traverse(o=>{if(!src&&o.isMesh)src=o;});if(!src)return;clampBakedMips(THREE,gltf.scene,terrainLowSpec?4:3.5);
   src.geometry.computeBoundingBox();const bb=src.geometry.boundingBox,W=bb.max.x-bb.min.x,H=bb.max.y-bb.min.y,D=bb.max.z-bb.min.z;
   const mesh=new THREE.InstancedMesh(src.geometry,src.material,OUTCROP.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3(),w=new THREE.Vector3();g.updateMatrixWorld(true);
   OUTCROP.forEach(([x,z,s,yaw,sink,tall],i)=>{const k=s/Math.max(W,D);w.set(x,0,z);g.localToWorld(w);const gy=groundHeightAt(w.x,w.z)-g.position.y;sc.set(k,k*tall,k);e.set((Math.sin(i*1.7)-.5)*.14,yaw,(Math.cos(i*2.3)-.5)*.12);q.setFromEuler(e);

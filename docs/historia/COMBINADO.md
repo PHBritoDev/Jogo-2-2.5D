@@ -47,4 +47,4 @@
       mina, celeiro, Guardião e Mira, VHAZRAEL, fim. Bento vira estátua de ouro. Detalhes na BIBLIA ("Ato I como foi construído").
 - [ ] Prólogo jogável (lutar até o golpe final): hoje é só som e legenda no escuro
 - [ ] Pedidos dos moradores espalhados pela vila (regra 6)
-- [ ] Rastros e brinquedos da Lira no caminho da mata
+- [x] Rastros da Lira (Mod 410): fita, casca de pão, boneca, sapato e desenho a carvão com seta pro oeste, +2 moedas cada
