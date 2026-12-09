@@ -1,82 +1,101 @@
-# Bíblia da história: Galáxia 1, A Ganância (rascunho v1 para aprovação)
+# Bíblia da história: A Batalha Contra os 7 Pecados Capitais (v2, aprovada em conceito)
 
-> Base de todos os atos. Cada sessão que constrói um ato lê este arquivo primeiro.
+> Base de todas as sessões. Antes de construir qualquer ato, leia este arquivo inteiro.
 > Ficam só os nomes dos Bispos (VHAZRAEL, VORGAZHEK, ZARKHAEL, VÉRAXION) e do anjo (Aethraziel). Todo o resto é novo.
+> A v1 tinha dois erros, corrigidos aqui: a queda dos Bispos pelo "-el" do nome (abstrato demais) e uma história que
+> fechava tudo na Galáxia 1, deixando as outras seis sem nada.
 
-## 1. A ideia central em uma frase
-**Ganância é amor que não aceita soltar.** Todos os vilões começaram querendo proteger alguma coisa e acabaram prendendo
-essa coisa para sempre. O herói só está vivo porque o próprio anjo cometeu esse mesmo pecado.
+## 1. A história-mãe (as 7 galáxias)
+**Cada pecado é uma virtude que passou do limite.** Quando os mundos foram criados, cada um recebeu um coração, uma virtude
+que o mantinha vivo. Um dia os sete corações apodreceram de uma vez. Ninguém sabe por quê: esse é o mistério da série. Cada
+virtude virou o seu pecado e passou a **devorar o próprio mundo**.
 
-## 2. O mundo
-- Antes da queda, a galáxia era cuidada por **sete guardiões, anjos cujo nome termina em "-el"** (de Deus). Aethraziel era
-  o capitão deles.
-- A **Ganância** era a oitava: a tesoureira do céu, a que guardava as coisas boas do mundo para que não se perdessem. Um dia
-  ela decidiu que nada mais iria se perder. Ofereceu aos guardiões o mesmo poder: **guardar para sempre o que eles mais
-  amavam**. O preço era o "-el" do nome.
-- Quem vendeu o nome inteiro perdeu o "-el": **Vorgaziel virou VORGAZHEK** e **Veraxiel virou VÉRAXION**. **VHAZRAEL e
-  ZARKHAEL ainda têm o "-el"**: ainda sobra neles um pedaço que não foi vendido. Esse detalhe muda como cada luta termina.
-- A **marca dourada na palma da mão** é o sinal de um contrato com a Ganância. Os Bispos têm. O povo endividado tem. **E o
-  herói tem, sem saber por quê.**
+| Galáxia | Pecado | Virtude que apodreceu | Como destrói o mundo |
+|---|---|---|---|
+| 1 | Ganância | Cuidado (guardar o que é bom) | Prende tudo: pão, mortos, tempo, verdade. O mundo para e seca. |
+| 2 | Inveja | Admiração | Todos viram cópias de alguém. O mundo perde os rostos. |
+| 3 | Preguiça* | Descanso | Um sono que não acaba. Cidades inteiras dormindo enquanto apodrecem. |
+| 4 | Soberba | Dignidade | Torres que sobem até rasgar o céu. Quem cai ninguém olha. |
+| 5 | Gula | Partilha | Banquete sem fim. A terra é comida até o osso. |
+| 6 | Ira | Justiça | Guerra eterna. Ninguém lembra mais o que começou. |
+| 7 | Luxúria | Amor | Desejo que consome quem é amado. O último e mais triste. |
 
-## 3. Personagens fixos
-- **O herói** (nome escolhido pelo jogador): um caçador de Eldória que **morreu no prólogo**, defendendo a irmã mais nova.
-  Acorda vivo, com a marca na mão e sem lembrar das últimas horas. Quer duas coisas: achar a irmã e entender por que voltou.
-- **Aethraziel**: o anjo da guarda dele desde que nasceu. Calmo, seco nas palavras, carinhoso nos atos. **Esconde que
-  trouxe o herói de volta com um contrato da Ganância**: não aceitou deixá-lo ir. Por isso, a cada Bispo vencido, o anjo
-  enfraquece (asas apagando, voz falhando). O jogador vê isso antes de entender.
-- **Lira**: a irmã do herói, de 12 anos. Some no prólogo: foi levada como garantia. Ela é o motivo pessoal da jornada
-  inteira e aparece em memórias que o herói recupera a cada ato.
-- **Mira**: uma ladra de contratos, a mulher de capa vermelha (usa o modelo da Sandra). Rouba páginas do livro da Ganância
-  para devolver aos donos. O irmão dela está congelado em Invernália (Ato III). Ajuda, trai no Ato IV e volta no Ato VI.
-- **A Ganância**: a chefe final. Não é um monstro. Fala baixo, com carinho, e acredita sinceramente que está salvando todos
-  da perda.
+\* Hoje o menu tem "Avareza" na Galáxia 3. Avareza e Ganância são quase o mesmo pecado em português, e a Preguiça, um dos 7
+clássicos, ficou de fora. A proposta é trocar a Galáxia 3 por **Preguiça**, mas isso depende do criador.
 
-## 4. Regras de escrita (anti-genérico)
-1. Cada Bispo protegia algo concreto e amado, e a luta mostra isso (padrões, cenário, objetos, a última fala).
-2. Cada ato tem **uma pergunta** (o que o jogador quer saber), **uma perda** (alguém ou algo que não volta) e **uma memória
-   recuperada** do herói sobre a Lira.
-3. No máximo cerca de 2 minutos de cena por ato. O resto vai em falas curtas durante o jogo, objetos e cenário.
-4. Fala de conversa: frases curtas e diretas. Sem sermão e sem "a escuridão se aproxima".
-5. **Nenhuma área sem objetivo.** Cada trecho de mapa tem algo para fazer a cada 1–3 minutos de caminhada: um evento, um
-   NPC com pedido, um inimigo com motivo, um baú de contrato, uma página da Lira. Estrada vazia vira estrada com encontro.
-6. Os NPCs têm um desejo pequeno e concreto ("quero que minha filha não me veja assim"), nunca "me ajude, herói".
+**Escala:** a destruição é real e cresce a cada galáxia, com mundos rachando, cidades engolidas e o céu sangrando. O que faz o
+jogador sentir, porém, são as pessoas que vivem dentro dessa destruição.
 
-## 5. Os 7 atos
-| Ato | Região (já existe no jogo) | Chefe | O que ele não soltou | Pergunta do ato | Perda | Memória da Lira |
+### O herói e o mistério que atravessa as 7 galáxias
+- O herói é um caçador de Eldória (Galáxia 1) que **morre no prólogo** defendendo a irmã mais nova, **Lira**. Ele acorda
+  vivo, com uma **marca dourada na mão**.
+- **A cada pecado derrotado, o herói absorve o poder dele.** Isso explica no jogo os poderes novos de cada galáxia (Fênix,
+  Juízo, Estrelas…). E a marca cresce, mudando de cor a cada pecado.
+- **O segredo de Aethraziel:** ele não trouxe o herói de volta por amor. Trouxe por **ordem do céu**. O herói é um
+  **recipiente**, feito para juntar os sete pecados dentro de si e ser destruído junto com eles no fim. Só que o anjo
+  passou a gostar dele.
+- **Como o mistério é entregue, pedaço por pedaço:**
+  - G1: o herói descobre que foi trazido de volta "por ordem".
+  - G2–G3: a marca começa a falar com a voz dos pecados.
+  - G4: o herói descobre a palavra "recipiente".
+  - G5–G6: a pergunta passa a ser quem fez os corações apodrecerem.
+  - G7: a verdade inteira, e Aethraziel escolhe entre obedecer o céu e salvar o herói.
+- Pergunta que o jogador carrega a série inteira: **se eu ganho o poder de cada pecado, quanto ainda sou eu?**
+
+## 2. Personagens fixos
+- **O herói** (nome do jogador): fala pouco, age muito. Quer proteger a Lira e entender por que voltou.
+- **Aethraziel**: o anjo-guia. Calmo, seco, cuidadoso. Mente por obediência, e isso pesa nele a cada galáxia. Mostrar por
+  atos: ele olha para a marca, desvia o assunto, cura sem falar.
+- **Lira** (12 anos): a irmã. Na Galáxia 1, é o motivo de tudo. No fim da G1 o herói a encontra, mas ela vê a marca e
+  **tem medo dele**. Esse é o gancho emocional para a G2.
+
+## 3. Regras de escrita (anti-genérico)
+1. Cada chefe protegia algo concreto e amado. A luta mostra isso nos padrões de ataque, no cenário, nos objetos e na última fala.
+2. A queda de cada um aparece no **visual**: o ouro come o corpo dos Bispos da Ganância, coroa no lugar da auréola, máscara
+   no lugar do rosto. Nada de regra que precisa ser explicada.
+3. Cada ato tem **uma pergunta**, **uma perda** e **uma memória** recuperada.
+4. Cada ato tem no máximo cerca de 2 minutos de cena. O resto vai em falas curtas durante o jogo, objetos e cenário.
+5. Fala de conversa: frases curtas e diretas. Sem sermão e sem frase pronta.
+6. **Nenhuma área sem objetivo.** Cada 1–3 minutos de caminhada tem algo: evento, NPC com pedido concreto, inimigo com
+   motivo, baú de contrato ou memória da Lira. Os tipos variam, sem repetir o mesmo acampamento.
+7. Os NPCs têm um desejo pequeno e concreto ("quero que minha filha não me veja assim"), nunca "me ajude, herói".
+
+## 4. Galáxia 1: a Ganância (7 atos)
+**O tema da G1: Ganância é cuidado que não aceita soltar.** Os quatro Bispos eram pessoas deste mundo que fizeram um
+pacto com a Ganância por um motivo bom e foram comidas pelo ouro aos poucos.
+
+| Ato | Região (já existe) | Chefe | O que ele não soltou | Pergunta | Perda | Memória da Lira |
 |---|---|---|---|---|---|---|
-| I · O Pão | Eldória: vila, mata, mina, cofre | **VHAZRAEL**, o Ceifador | **A colheita.** Na grande fome, comprou todas as colheitas para ninguém morrer. Hoje é dono de cada grão e de quem come. | Por que eu voltei da morte? | Bento, o padeiro que divide o pão escondido, vira Penhorado. | A Lira dividindo o último pão com ele. |
-| II · A Brasa | Jornada a oeste, Cinzária, vulcão | **VORGAZHEK**, o Arauto | **Os mortos.** Guiava as almas ao descanso; não deixou a esposa ir. Agora ninguém em Cinzária consegue morrer: os velhos viram estátuas de cinza ainda acordadas. | A Lira está viva? | O vulcão engole Cinzária quando os mortos finalmente descansam (alívio e tragédia juntos). | A Lira com medo do fogo; ele prometendo voltar. |
-| III · O Gelo | Caminho das pétalas, castelo, Invernália | **ZARKHAEL**, a Foice | **O momento feliz.** Congelou Invernália na noite da festa em que foi mais feliz, para que ela nunca acabasse. O povo está ajoelhado no gelo há cem anos. | Quem pagou pela minha volta? | O irmão da Mira descongela… e envelhece cem anos em segundos. | A Lira dizendo "você sempre volta". |
-| IV · A Carta | Serra do sul, a torre | **VÉRAXION**, o Juiz das Promessas | **A verdade.** Guarda todas as cartas e promessas nunca entregues, para que ninguém se magoe. A torre é feita delas. | O que o Aethraziel esconde? | A confiança no anjo: VÉRAXION lê o contrato em voz alta. Foi o anjo que pagou. Mira trai o herói para pegar a carta do irmão. | A última carta da Lira, que nunca chegou. |
-| V · O Prêmio | Coliseu | **O Campeão** (a própria sombra do herói) | **A vitória.** O Coliseu oferece devolver a vida antiga do herói se ele vencer todas as rodadas. | Eu faria o mesmo que eles? | A oferta. O herói precisa recusar o prêmio para vencer a última rodada. | A Lira dizendo que não quer um herói, quer o irmão. |
-| VI · A Raiz | O deserto (a terra que secou porque tudo foi guardado) | **A Ganância** | **Tudo.** | Dá para salvar a Lira sem virar o que eles viraram? | Mira se sacrifica para abrir o portal. | O herói lembra como morreu, e que a Lira viu. |
-| VII · O Que Fica | Volta por Eldória, Cinzária e Invernália mudadas | Nenhum chefe: a escolha | O próprio Aethraziel. | O que eu solto? | O anjo deixa de ser anjo. | O reencontro com a Lira. |
+| I · O Pão | Eldória: vila, mata, mina, cofre | **VHAZRAEL**, o Ceifador | **A colheita.** Na grande fome, comprou as colheitas para ninguém morrer. Hoje é dono de cada grão e de quem come. | Por que eu voltei? | Bento, o padeiro que dividia pão escondido, vira estátua de ouro. | A Lira dividindo o último pão com ele. |
+| II · A Brasa | Jornada a oeste, Cinzária, vulcão | **VORGAZHEK**, o Arauto | **Os mortos.** Não deixou a esposa morrer. Em Cinzária ninguém morre: os velhos viram estátuas de cinza acordadas. | A Lira está viva? | O vulcão engole Cinzária quando os mortos finalmente descansam. | A Lira com medo do fogo. |
+| III · O Gelo | Caminho das pétalas, castelo, Invernália | **ZARKHAEL**, a Foice | **A noite mais feliz.** Congelou a cidade na festa em que foi mais feliz. O povo está ajoelhado no gelo há cem anos. | Quem me trouxe de volta? | O irmão da Mira descongela e envelhece cem anos em segundos. | "Você sempre volta." |
+| IV · A Carta | Serra do sul, a torre | **VÉRAXION**, o Guardião das Promessas | **A verdade.** Guarda as cartas nunca entregues, para ninguém se magoar. A torre é feita delas. | O que o anjo esconde? | A confiança: VÉRAXION lê a ordem do céu, "traga-o de volta". Mira trai o herói pela carta do irmão. | A carta da Lira que nunca chegou. |
+| V · O Prêmio | Coliseu | **A sombra do herói** | **A vitória.** O Coliseu promete devolver a vida antiga do herói, sem marca e sem morte, se ele vencer todas as rodadas. | Eu faria o mesmo que eles? | O prêmio: o herói tem que recusar para vencer a rodada final. | "Eu não quero um herói. Quero meu irmão." |
+| VI · A Raiz | O deserto | **A Ganância** | **Tudo.** O deserto é o que sobra quando tudo é guardado. | Dá para salvar a Lira sem virar o que eles viraram? | Mira se sacrifica para abrir o caminho da Raiz. | O herói lembra como morreu, e que a Lira viu. |
+| VII · O Que Fica | Eldória, Cinzária e Invernália depois | Sem chefe | A Lira | O que sobrou de mim? | A Lira tem medo da marca dele. | O reencontro. |
 
-## 6. O final (canônico)
-A Ganância cai. O último contrato que prende a galáxia é **o de Aethraziel**: o que mantém o herói vivo. Queimar o contrato
-liberta o mundo, mas o herói volta a morrer. O herói decide queimar. Aethraziel segura a mão dele e **paga com o próprio
-"-el"**: vira um homem comum, **Aethraz**, sem asas. Pela primeira vez, ele solta alguma coisa (ser anjo) em vez de prender.
-O herói vive, encontra a Lira e a corrente da próxima galáxia se rompe.
-Esperança verdadeira, com um custo real, e um gancho para a Galáxia 2: um ex-anjo mortal acompanhando o herói.
+**Final da G1:** a Ganância cai, e o ouro dela entra na marca do herói: **o primeiro pecado absorvido**. Os mundos da G1
+voltam a se mover: o pão é dividido, os mortos descansam, o gelo derrete. A Lira está salva, mas recua quando vê a mão do
+irmão. Aethraziel ouve uma voz que só ele escuta: **"Um de sete."** A corrente da Galáxia 2 se rompe.
 
-## 7. Por que manter 7 atos (e o que muda)
-- Os Atos I–IV e VI já têm regiões e chefes prontos no jogo.
-- **Ato V (Coliseu)**: hoje são só rodadas de luta. Vira o ato do **espelho**, em que o herói enfrenta a própria tentação. As
-  lutas continuam (o jogo pede isso) e ganham um sentido.
-- **Ato VII**: é novo, curto (20–30 min) e reaproveita mapas que já existem, mostrando as consequências. Quase não custa
-  modelo novo e dá ao jogador o fechamento que faz a história ficar na memória (regra do pico-fim).
+### Personagens só da G1
+- **Mira**: ladra de contratos, a mulher de capa vermelha (modelo da Sandra). Rouba páginas do livro da Ganância e devolve
+  aos donos. O irmão dela está congelado em Invernália. Ajuda (I–III), trai (IV) e se sacrifica (VI).
+- **Bento**: padeiro de Eldória (Ato I). Divide pão escondido de VHAZRAEL e paga por isso.
+- Outros NPCs de cada ato são criados na sessão daquele ato, seguindo a regra 7.
 
-## 8. Fontes estudadas
-- Chefes trágicos e luta que conta história (Artorias e Sif em *Dark Souls*; Rennala e Radahn em *Elden Ring*; o Demônio do
-  Ódio em *Sekiro*): [PC Gamer](https://pcgamer.com/dark-souls-and-the-tragedy-of-knight-artorias),
-  [FandomWire](https://fandomwire.com/something-beautiful-needs-something-ugly-hidetaka-miyazakis-tragic-rule-to-make-the-elden-ring-boss-fights-legendary-is-also-why-marvel-fans-love-thanos/),
-  [Screen Rant](https://screenrant.com/best-bosses-sekiro-shadows-die-twice/).
-- História curta para celular, cenas em batidas curtas e gancho no fim:
-  [GDC: Bite-Sized Storytelling](https://gdcvault.com/play/1020401/Bite-Sized-Storytelling-Creating-Meaningful),
-  [GDC: Narrative Nuances in F2P Mobile](https://gdconf.com/news/master-nuances-make-mobile-f2p-game-story-great-gdc-2019),
-  [Plarium: cinemáticas e retenção](https://company.plarium.com/en/articles/creating-engaging-cinematics-that-improve-player-retention),
-  [Skolnick: "Make it snappier"](https://www.gamedeveloper.com/game-platforms/gdc-evan-skolnick-asks-game-writers-to-make-it-snappier-).
-- Mundo sem área vazia, com ponto de interesse a cada poucos minutos e variedade em vez de repetição:
-  [Strayspark: Open World Pacing](https://www.strayspark.studio/blog/open-world-design-pacing-player-freedom),
-  [MY.GAMES: POIs Diversity Rule](https://medium.com/my-games-company/how-to-make-an-exciting-open-world-the-pois-diversity-rule-90de6d748eac),
-  [Game Developer: legibilidade no mundo aberto](https://gamedeveloper.com/design/realism-and-legibility-in-open-world-level-design).
+## 5. Ato I · O Pão (plano de construção)
+- **Prólogo:** Eldória à noite. A irmã é levada pelos Cobradores como garantia da dívida do pão. O herói luta e morre
+  (cena curta, jogável até o golpe final). Tudo escurece. Uma voz diz "Ainda não."
+- **Despertar no prado:** Aethraziel, a marca na mão, a escolha do nome. A primeira pergunta ("como você me trouxe?") fica
+  sem resposta.
+- **Eldória:** a vila tem comida nas barracas, mas ninguém pode comer: tudo pertence ao Bispo. Bento divide pão escondido.
+  Pedidos curtos dos moradores espalhados pela vila (regra 6).
+- **A mata e a mina:** o caminho da Lira, com rastros, brinquedos e Cobradores. Mira aparece roubando uma página e foge.
+- **O cofre:** o celeiro de ouro de VHAZRAEL. Pilhas de trigo dourado, pessoas que viraram estátua.
+- **VHAZRAEL:** a luta usa a dimensão e a mecânica que já existem. Fala final: "Eu só queria que ninguém passasse fome."
+- **Fim do ato:** os celeiros se abrem. Bento já virou ouro. Uma memória da Lira volta. O rastro dela leva a oeste (Ato II).
+- **Mapa:**
+  - trocar as montanhas atuais (modelo feio) por relevo de verdade;
+  - preencher os trechos vazios com eventos;
+  - revisar colisão e desempenho de cada área.
