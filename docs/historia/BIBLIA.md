@@ -98,3 +98,21 @@ irmão. Aethraziel ouve uma voz que só ele escuta: **"Um de sete."** A corrente
   - trocar as montanhas atuais (modelo feio) por relevo de verdade;
   - preencher os trechos vazios com eventos;
   - revisar colisão e desempenho de cada área.
+
+### Ato I como foi construído (Mod 407)
+- **O herói é de Eldória.** Morreu três dias antes do despertar. A vila o enterrou e todos o reconhecem: Bento ("eu te
+  enterrei com estas mãos"), Téo ("ajudei a cavar a sua cova"), os Cobradores ("o morto que anda").
+- **Prólogo:** tela preta, só vozes (Lira levada como garantia da dívida do pão, o herói, o golpe). Depois o Reino
+  Celestial: "A Voz" (nunca nomeada) diz "Ainda não." e tira as asas da alma. O porquê da volta não é dito.
+- **Despertar:** "Por quê?" fica sem resposta. Aethraziel só diz o próprio nome e pergunta o do herói.
+- **A lei de Eldória:** VHAZRAEL comprou as colheitas na grande fome. Tudo que nasce é dele. Quem come sem pagar recebe o
+  selo: o ouro sobe pelo corpo até virar estátua (os **Dourados**). Criança de casa devedora vira **garantia**.
+- **A marca do herói não é o selo do Bispo.** Téo nunca viu uma igual; queima perto de VHAZRAEL.
+- **Edrik** (pai de **Nyra**) vira ouro no Marco do Dízimo. **Téo**, o penhorista, lê a garantia da Lira no livro, trai o
+  herói para apagar a própria dívida e depois entrega a chave do celeiro.
+- **Bento** dá pão escondido às crianças da gaiola e vira estátua de ouro a partir da etapa 4 (a perda do ato).
+- **Mira** é vista arrancando uma página na clareira, luta ao lado do herói contra o Guardião e diz o nome ao sair:
+  "Mira. A gente se vê no oeste."
+- **O gancho:** a página rasgada no fundo do celeiro diz "Garantia: Lira. Repassada ao oeste." VHAZRAEL passou a
+  garantia para quem ele deve. Fala final dele: "Eu só queria que ninguém passasse fome."
+- **Memória da Lira:** ela partia o último pão no meio e dava a metade maior ao irmão.

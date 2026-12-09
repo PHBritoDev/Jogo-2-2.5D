@@ -5,7 +5,7 @@ import fs from 'node:fs';
 
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const world = read('mundo-3d-prototype.js');
-const OLD = /Teren|carro[çc]a|arcanjos mais fortes|Demônios não merecem|Se não vai comprar nada|receptáculo|sobremesa|Não comemos há dois dias|"name":"Lia|Pecado Capital/i;
+const OLD = /Deve o próprio nome|paguei com o seu nome|Teren|carro[çc]a|arcanjos mais fortes|Demônios não merecem|Se não vai comprar nada|receptáculo|sobremesa|Não comemos há dois dias|"name":"Lia|Pecado Capital/i;
 
 test('nenhum texto da história antiga sobra nas cenas do prólogo, da estrada, do Ato I, da vila e do VHAZRAEL', async () => {
   const A = await import('../act1-flow.js'), P = await import('../prologue-flow.js'), R = await import('../prologue-road-flow.js');
@@ -19,18 +19,19 @@ test('nenhum texto da história antiga sobra nas cenas do prólogo, da estrada, 
   assert.equal(T.VILLAGE_TALK.teo.name, 'Téo · Penhorista'); assert.equal(T.VILLAGE_TALK.lia.name, 'Maren · Frutas');
 });
 
-test('arco: Edrik cobrado → marca na mão → Téo trai e entrega a chave → gaiola → página assinada com pena → VHAZRAEL deve à Ganância', async () => {
+test('arco (Mod 407 "O Pão"): Edrik cobrado → marca que não é selo → Téo lê a garantia da Lira e trai → gaiola → página rasgada → VHAZRAEL e a fome', async () => {
   const A = await import('../act1-flow.js'), R = await import('../prologue-road-flow.js');
   const say = s => s.filter(x => x.type === 'say').map(x => x.text).join('\n');
-  assert.match(say(R.titheScene()), /três sacas no inverno/);
-  assert.match(say(R.titheChoiceScene(true)), /mesma marca/);
-  assert.match(say(A.vendorScene()), /Deve o próprio nome/);
-  assert.match(say(A.massacreScene()), /Eu entreguei o forasteiro/);
-  assert.match(say(A.clueScene()), /A caverna da encosta leva até o cofre/);
-  assert.match(say(A.holeScene()), /paguei com o seu nome/);
-  assert.match(say(A.wardenDefeatScene()), /o Bispo também está devendo/);
-  assert.match(say(A.vhazraelIntroScene()), /Eu fiz o acordo/);
-  assert.match(say(A.afterVhazraelScene()), /passou para a Ganância/);
+  assert.match(say(R.titheScene()), /Três sacas de trigo no inverno/);
+  assert.match(say(R.titheChoiceScene(true)), /Isso é o selo deles\?/);
+  assert.match(say(A.vendorScene()), /Garantia: Lira/);
+  assert.match(say(A.massacreScene()), /Eu contei do morto/);
+  assert.match(say(A.clueScene()), /A caverna da encosta desce até o celeiro/);
+  assert.match(say(A.holeScene()), /Repassada ao oeste/);
+  assert.match(say(A.wardenDefeatScene()), /O Bispo… também deve/);
+  assert.match(say(A.vhazraelIntroScene()), /comprei cada colheita/);
+  assert.match(say(A.vhazraelDefeatScene()), /Eu só queria que ninguém passasse fome/);
+  assert.match(say(A.afterVhazraelScene()), /Então eu vou pro oeste/);
 });
 
 test('Marco do Dízimo substitui a carroça: obelisco com sino, devedores ajoelhados, Cobradores e escolha', () => {

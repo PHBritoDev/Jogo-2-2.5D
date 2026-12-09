@@ -56,16 +56,16 @@ test('conversas: todo morador tem abertura, 2+ tópicos e despedida; fases sem c
 test('memória: repetir tópico avança a fala; Téo fica desconfiado; noite muda a abertura; memória corrompida não quebra', () => {
   const mem = { v: 1, npc: {} };
   openConversation('lia', { questStep: 0, hour: 14 }, mem);
-  const a = answerTopic('lia', 'frutas', { questStep: 0 }, mem).pages[0].text, b = answerTopic('lia', 'frutas', { questStep: 0 }, mem).pages[0].text;
+  const a = answerTopic('lia', 'lira', { questStep: 0 }, mem).pages[0].text, b = answerTopic('lia', 'lira', { questStep: 0 }, mem).pages[0].text;
   assert.notEqual(a, b);
-  assert.ok(listOptions('lia', {}, mem).find(o => o.id === 'frutas').label.endsWith('·'), 'tópico já conversado marcado');
+  assert.ok(listOptions('lia', {}, mem).find(o => o.id === 'lira').label.endsWith('·'), 'tópico já conversado marcado');
   assert.notEqual(openConversation('lia', { questStep: 0, hour: 14 }, mem).opening.at(-1).text, VILLAGE_TALK.lia.open.first[0], 'não se apresenta duas vezes');
   for (let i = 0; i < 3; i++) answerTopic('teo', 'livro', { questStep: 1 }, mem);
   assert.match(openConversation('teo', { questStep: 1, hour: 14 }, mem).opening.at(-1).text, /pergunta demais/);
   assert.equal(openConversation('bento', { questStep: 0, hour: 22 }, { v: 1, npc: {} }).opening.at(-1).text, VILLAGE_TALK.bento.open.night[0]);
   const store = new Map(), S = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
   store.set(TALK_STORE, '{quebrado'); assert.deepEqual(loadTalkMemory(S), { v: 1, npc: {} });
-  assert.ok(saveTalkMemory(S, mem)); assert.equal(loadTalkMemory(S).npc.lia.topics.frutas, 2);
+  assert.ok(saveTalkMemory(S, mem)); assert.equal(loadTalkMemory(S).npc.lia.topics.lira, 2);
   assert.equal(saveTalkMemory({ setItem() { throw Error('cheio'); } }, mem), false);
 });
 
