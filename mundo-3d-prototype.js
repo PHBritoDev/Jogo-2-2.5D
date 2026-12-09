@@ -6617,12 +6617,7 @@ function buildAct2World(){
  // Incêndios da cidade destruída.
  const firePts=[];for(let i=0;i<11;i++){const a=i/11*Math.PI*2+.3,r=20+(i%3)*13,x=CITY.x+Math.cos(a)*r,z=CITY.z+Math.sin(a)*r;for(let k=0;k<3;k++)firePts.push([x+(Math.random()-.5)*5,z+(Math.random()-.5)*5]);} // MOD 321: em volta da nova praça
  W.fires=firePts.map(([x,z])=>{const s=glowSprite(0xff6a18,.85,2.6+Math.random()*2.4);s.position.set(x,groundHeightAt(x,z)+1.4,z);s.visible=false;scene.add(s);return s;});
- // O abismo deixado pelo buraco negro: um rombo que mostra o espaço lá no fundo, como o fim do mundo.
- const abyss=new THREE.Mesh(new THREE.CircleGeometry(24,64),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTime:{value:0}},
-  vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform float uTime;varying vec2 vP;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}void main(){float r=length(vP)/24.;float a=atan(vP.y,vP.x);float edge=.9+.06*sin(a*9.)+.04*sin(a*23.+1.);if(r>edge)discard;float sw=sin(a*5.+r*14.-uTime*.6)*.5+.5;float mist=sw*smoothstep(.15,.85,r)*.10;vec3 sky=mix(vec3(.0,.0,.004),vec3(.05,.01,.08),r*r)+vec3(.18,.04,.3)*mist;float rim=smoothstep(edge-.1,edge,r);float ember=step(.94,h(floor(vec2(a*40.,r*30.))))*rim*(.5+.5*sin(uTime*3.+a*20.));gl_FragColor=vec4(sky+vec3(.35,.08,.02)*rim*.8+vec3(1.,.45,.1)*ember*.6,1.);}'}));
- abyss.rotation.x=-Math.PI/2;abyss.position.set(CITY.x,groundHeightAt(CITY.x,CITY.z)+.08,CITY.z);abyss.visible=false;abyss.renderOrder=3;scene.add(abyss);W.abyss=abyss;
- W.abyssBlock={x:CITY.x,z:CITY.z,radius:22.5,height:4};
+ // Mod 405: o rombo escuro com borda vermelha (o abismo do buraco negro) saiu do chão de Cinzária a pedido do criador.
  W.note=new THREE.Mesh(new THREE.PlaneGeometry(.5,.36),new THREE.MeshStandardMaterial({color:0xe8dcc0,roughness:.9,side:THREE.DoubleSide}));W.note.rotation.x=-Math.PI/2;
  {const p=DISTRICT_SPOTS.note;W.note.position.set(p.x,groundHeightAt(p.x,p.z)+.03,p.z);}W.note.visible=false;scene.add(W.note);
  // A antiga missão (família, livros e selo) deu lugar ao roteiro: o altar e os livros não aparecem mais.
@@ -6634,8 +6629,7 @@ function syncAct2World(){
  const W=act2World;if(!W)return;
  const destroyed=questStep>=ACT2.done;W.volcano.visible=questStep>=ACT2.start;
  for(const f of W.fires)f.visible=destroyed&&!act2Abyss;
- W.abyss.visible=act2Abyss;district.root.visible=!act2Abyss;journeyWorld.setCityGone(act2Abyss);
- const i=marketObstacles.indexOf(W.abyssBlock);if(act2Abyss&&i<0)marketObstacles.push(W.abyssBlock);else if(!act2Abyss&&i>=0)marketObstacles.splice(i,1);
+ district.root.visible=!act2Abyss;journeyWorld.setCityGone(act2Abyss);
  W.note.visible=questStep===ACT2.done&&act2Abyss;
  if(destroyed&&!W.sooted){W.sooted=true;district.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&!o.material.userData.soot){o.material.userData.soot=true;o.material.color.multiplyScalar(.45);}});}
 }
@@ -6678,7 +6672,6 @@ function updateAct2World(dt,now){
   for(const f of W.fireballs){f.t+=dt;if(f.t>2.6||!f.s.visible){f.t=0;f.from.set(W.volcano.position.x,W.volcano.position.y+51,W.volcano.position.z);f.to.set(CITY.x+(Math.random()-.5)*60,groundHeightAt(CITY.x,CITY.z),CITY.z+(Math.random()-.5)*50);f.s.visible=true;}const k=f.t/2.6;f.s.position.lerpVectors(f.from,f.to,k);f.s.position.y+=Math.sin(k*Math.PI)*30;}
  }else for(const f of W.fireballs)f.s.visible=false;
  for(const f of W.fires)if(f.visible)f.material.opacity=.65+Math.sin(t*9+f.position.x)*.2;
- if(W.abyss.visible)W.abyss.material.uniforms.uTime.value=t;
 }
 /* ---------- Moradores da cidade: bandidos ---------- */
 let npcBasePromise=null;
