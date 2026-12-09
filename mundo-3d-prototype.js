@@ -4774,9 +4774,25 @@ tropicalReady.then(()=>{const lib=tropicalLib;if(!lib)return;const plan=journeyW
 /** MOD 321 — jornada por quadro: blocos/vegetação, checkpoints do percurso e a queda REAL no abismo (gravidade → morte → checkpoint). */
 /* MOD 402: ao entrar no ADM (depois da tela dos planetas) o herói nasce no Caminho das Pétalas às 21h, com aurora. */
 let admSpawnPending=ADM_MODE;
+/* MOD 404: o início do ADM não depende mais do laço do jogo nem do estado do save (antes falhava quando o save estava numa
+   cena, diálogo, combate da história ou dimensão: o pedido era recusado e não tentava de novo). Agora um relógio próprio
+   espera o mundo carregar e a tela dos planetas fechar, limpa o que estiver aberto, leva ao Caminho das Pétalas às 21h e
+   confere a posição; se algo mover o herói de volta, repete (até 8 vezes). */
+if(ADM_MODE){let tries=0,doneAt=0;const tick=setInterval(()=>{try{
+ if(!player.userData.ready||menuGate||vsOpen)return;
+ if(window.__sinsFlow&&window.__sinsFlow.active&&window.__sinsFlow.step!=='world')return;
+ const p=FROM_CITY[0],far=Math.hypot(player.position.x-p.x,player.position.z-p.z)>40||questStep!==15;
+ if(!admSpawnPending){if(far&&doneAt&&performance.now()-doneAt<6000&&tries<8)admSpawnPending=true;else if(!doneAt||performance.now()-doneAt>=6000){clearInterval(tick);}return;}
+ admSpawnPending=false;tries++;
+ if(cineActive){try{cineDirector.skip();}catch(_){}}cineActive=false;awakeningActive=false;awakeningSeen=true;
+ if(dialogueOpen){try{const d=document.getElementById('dialog-panel');if(d)d.classList.add('hidden');}catch(_){}dialogueOpen=false;}
+ namePromptOpen=false;gamePaused=false;
+ if(dimBattle){try{abortDimensionBattle();}catch(_){}dimBattle=null;}
+ if(pack){try{clearPack();}catch(_){}}
+ admLeaveInteriors();jumpAct3(15,0);admPlace(p.x,p.z,Math.PI);setGameHour(21);status.textContent='Ato III · Caminho das Pétalas';doneAt=performance.now();
+}catch(e){console.warn('ADM: início no Ato III',e);}},500);}
 let journeyEntryPending=new URLSearchParams(location.search).get('jornadaInicio')==='1';
 function updateJourney(dt,now){
- if(admSpawnPending&&player.userData.ready&&!menuGate&&!cineActive&&!dimBattle&&!vsOpen){admSpawnPending=false;try{awakeningActive=false;admTeleport('ato3');setGameHour(21);}catch(e){console.warn('ADM spawn',e);}}
  if(journeyEntryPending&&player.userData.ready&&!menuGate&&!cineActive&&!dimBattle&&!vsOpen){journeyEntryPending=false;journeyTeleport('vale');}
  const P=player.position;
  // MOD 323 — ar da jornada: vista longa (serras, ponte e o vulcão a ~1 km), névoa recuada e plano de corte distante
