@@ -72,7 +72,7 @@ test('memória: repetir tópico avança a fala; Téo fica desconfiado; noite mud
 test('jogo: CONVERSAR com vendedores e moradores, opções de resposta, missão de Téo com prioridade, conversa não dá recompensa', () => {
   assert.match(src, /nearbyVendor\?'CONVERSAR · '\+nearbyVendor\.name\.split\(' ·'\)\[0\]\.toUpperCase\(\)/);
   assert.match(src, /if\(act1Interact\(\)\)return;/);
-  assert.match(src, /const talker=nearestVillageTalker\(\);if\(talker\)startVillageConversation\(talker\.id,talker\.c\);/);
+  assert.match(src, /const talker=nearestVillageTalker\(\);if\(talker\)\{if\(REQUEST_GIVERS\[talker\.id\]&&trySideQuestTalk\(REQUEST_GIVERS\[talker\.id\]\)\)return;startVillageConversation\(talker\.id,talker\.c\);\}/);
   assert.match(src, /function pickDialogueOption\(id\)/);
   const conv = src.slice(src.indexOf('function startVillageConversation('), src.indexOf('let talkCam=null;'));
   assert.doesNotMatch(conv, /coins\s*[+-]=|questStep\s*=|act1Advance|save3DProgress/, 'conversa não mexe em moedas, missão nem save');

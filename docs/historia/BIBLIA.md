@@ -116,3 +116,6 @@ irmão. Aethraziel ouve uma voz que só ele escuta: **"Um de sete."** A corrente
 - **O gancho:** a página rasgada no fundo do celeiro diz "Garantia: Lira. Repassada ao oeste." VHAZRAEL passou a
   garantia para quem ele deve. Fala final dele: "Eu só queria que ninguém passasse fome."
 - **Memória da Lira:** ela partia o último pão no meio e dava a metade maior ao irmão.
+- **Pedidos da vila (Mod 411):** a moradora do balde quer água sem dono do Remanso para o selo na unha do filho; o
+  carregador junta o trigo do Edrik para a dívida não passar à Nyra; o morador da praça pede o nome do Edrik na laje do
+  Círculo de Pedras, e lá o herói acha o próprio nome, escrito pelo morador na noite do enterro.

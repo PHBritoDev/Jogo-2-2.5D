@@ -46,5 +46,5 @@
 - [x] Falas e cenas do ato inteiro reescritas (Mod 407): prólogo no escuro, despertar, Marco do Dízimo, Téo, mata,
       mina, celeiro, Guardião e Mira, VHAZRAEL, fim. Bento vira estátua de ouro. Detalhes na BIBLIA ("Ato I como foi construído").
 - [ ] Prólogo jogável (lutar até o golpe final): hoje é só som e legenda no escuro
-- [ ] Pedidos dos moradores espalhados pela vila (regra 6)
+- [x] Pedidos dos moradores (Mod 411): moradora do balde (água sem dono no Remanso), carregador (trigo do Edrik na Reserva Oeste, para a Nyra não herdar a dívida), morador da praça (nome do Edrik na laje do Círculo, onde já está o nome do herói). "!" dourado sobre quem pede. Maren (frutas) mantém o pingente do neto.
 - [x] Rastros da Lira (Mod 410): fita, casca de pão, boneca, sapato e desenho a carvão com seta pro oeste, +2 moedas cada

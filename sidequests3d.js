@@ -18,17 +18,17 @@ export const SIDE_QUESTS = [
     ]
   },
   {
-    id: 'pingente', giver: 'FRUTAS', title: 'O Pingente de Lia', minStep: 2,
+    id: 'pingente', giver: 'FRUTAS', title: 'O Pingente do Neto', minStep: 2,
     goal: { type: 'collect', item: 'pingente', count: 1 },
     reward: { coins: 14, xp: 35 },
     offer: [
-      { who: 'Lia · Frutas', text: 'Meu filho estava entre os que levaram para a mata. Quando correram com ele, o pingente da mãe dele caiu perto do lago escuro.' },
-      { who: 'Lia · Frutas', text: 'Não é ouro. É a única coisa dela que sobrou. Se você passar por lá…' }
+      { who: 'Maren · Frutas', text: 'Meu neto foi levado como garantia na noite da cobrança. Quando arrastaram ele pra mata, o pingente da mãe dele caiu perto do lago escuro.' },
+      { who: 'Maren · Frutas', text: 'Não é ouro. Por isso não pegaram. É a única coisa dela que sobrou.' }
     ],
     progressLine: 'Procure o pingente perto do Lago Escuro',
     turnIn: [
-      { who: 'Lia · Frutas', text: 'É ele. Ela gravou o nome dele atrás, para que ninguém pudesse dizer que ele era de outra pessoa.' },
-      { who: 'Lia · Frutas', text: 'Toma. Não é pagamento — é o que se faz quando alguém devolve um nome.' }
+      { who: 'Maren · Frutas', text: 'É ele. Ela gravou o nome do menino atrás, pra ninguém dizer que ele é de outra pessoa.' },
+      { who: 'Maren · Frutas', text: 'Toma. Não é pagamento. É o que se faz quando alguém devolve um nome.' }
     ]
   },
   {
@@ -45,6 +45,55 @@ export const SIDE_QUESTS = [
     ]
   }
 ];
+
+// Mod 411 — pedidos dos moradores espalhados pela vila (BIBLIA.md, regras 6 e 7); cenário em village-requests3d.js.
+SIDE_QUESTS.push(
+  {
+    id: 'agua', giver: 'MORADORA', title: 'Água Sem Dono', minStep: 1, returnTo: 'volte à moradora do balde',
+    goal: { type: 'collect', item: 'agua', count: 1 },
+    reward: { coins: 10, xp: 30 },
+    offer: [
+      { who: 'Moradora com balde', text: 'Apareceu ouro na unha do meu filho. Só na unha, por enquanto.' },
+      { who: 'Moradora com balde', text: 'A fonte é do Bispo, o rio é contado balde por balde. Mas no Remanso, dentro da mata, brota um olho-d’água que não está no livro de ninguém.' },
+      { who: 'Moradora com balde', text: 'Dizem que água sem dono lava o selo. Eu não posso sair da praça: contam a gente. Enche pra mim?' }
+    ],
+    progressLine: 'Encha o balde no olho-d’água do Recanto do Remanso',
+    turnIn: [
+      { who: 'Moradora com balde', text: 'Fria. Vou esfregar a mão dele agora.' },
+      { who: 'Moradora com balde', text: 'Se o ouro não sair, pelo menos ele dorme com a mão na minha. Já é alguma coisa.' }
+    ]
+  },
+  {
+    id: 'graos', giver: 'CARREGADOR', title: 'O Trigo do Edrik', minStep: 1, returnTo: 'volte ao carregador',
+    goal: { type: 'collect', item: 'grao', count: 4 },
+    reward: { coins: 12, xp: 35 },
+    offer: [
+      { who: 'Carregador', text: 'Os sacos do Edrik ficaram na Reserva Oeste. Ninguém quer tocar em saco de homem que virou ouro.' },
+      { who: 'Carregador', text: 'Só que o Cobrador conta como dívida dele. E dívida de morto passa pra filha. A Nyra tem nove anos.' },
+      { who: 'Carregador', text: 'Um saco rasgou e o trigo se espalhou pela trilha das samambaias. Junta os punhados. Eu levo pra mesa como se fosse meu.' }
+    ],
+    progressLine: 'Junte o trigo do Edrik na Trilha das Samambaias',
+    turnIn: [
+      { who: 'Carregador', text: 'Tudo. A conta do Edrik fecha e a Nyra não herda nada.' },
+      { who: 'Carregador', text: 'Engraçado. Eu salvando o trigo do Bispo pra salvar uma criança dele.' }
+    ]
+  },
+  {
+    id: 'nomes', giver: 'MORADOR', title: 'O Nome na Pedra', minStep: 1, returnTo: 'volte ao morador da praça',
+    goal: { type: 'collect', item: 'nome', count: 1 },
+    reward: { coins: 8, xp: 40 },
+    offer: [
+      { who: 'Morador da praça', text: 'Quando alguém vira ouro, o Téo risca o nome do livro. Como se a pessoa nunca tivesse existido.' },
+      { who: 'Morador da praça', text: 'Os antigos escreviam os nomes dos que se foram na laje do Círculo de Pedras, no fundo da mata. Eu não tenho perna pra ir tão longe.' },
+      { who: 'Morador da praça', text: 'Escreve lá o nome do Edrik. Alguém tem que lembrar.' }
+    ],
+    progressLine: 'Escreva o nome do Edrik na laje do Círculo de Pedras',
+    turnIn: [
+      { who: 'Morador da praça', text: 'O seu nome tava lá? …Fui eu que escrevi. Na noite do seu enterro.' },
+      { who: 'Morador da praça', text: 'Acho que vou ter que riscar. Ou deixar. Ainda não sei.' }
+    ]
+  }
+);
 
 export const SIDE_QUEST_WAYSTONES = Object.freeze([
   'abrigo-vila',
@@ -202,7 +251,7 @@ export function questForGiver(state, giver) {
 // Categorias expostas pelos vendedores que já têm interação ativa na vila.
 // Isso não associa missões a personagens: apenas evita mandar o jogador falar com
 // um giver que ainda não existe no runtime. Novos givers devem ser passados pelo call-site.
-const ACTIVE_VILLAGE_VENDOR_CATEGORIES = Object.freeze(['ALIMENTOS', 'PROVISÕES', 'FRUTAS']);
+const ACTIVE_VILLAGE_VENDOR_CATEGORIES = Object.freeze(['ALIMENTOS', 'PROVISÕES', 'FRUTAS', 'MORADORA', 'CARREGADOR', 'MORADOR']);
 
 export function activeSideLines(state, availableGivers = ACTIVE_VILLAGE_VENDOR_CATEGORIES) {
   const activeGivers = availableGivers instanceof Set
@@ -212,7 +261,7 @@ export function activeSideLines(state, availableGivers = ACTIVE_VILLAGE_VENDOR_C
     const s = state[q.id];
     const progress = safeSideProgress(s.progress, q.goal.count);
     if (s.state === 'ready' && progress >= q.goal.count) {
-      if (activeGivers.has(q.giver)) return q.title + ' · volte a ' + q.offer[0].who.split(' · ')[0];
+      if (activeGivers.has(q.giver)) return q.title + ' · ' + (q.returnTo || 'volte a ' + q.offer[0].who.split(' · ')[0]);
       const status = q.goal.type === 'waystones'
         ? progress + '/' + q.goal.count + ' abrigos registrados'
         : progress + '/' + q.goal.count + ' itens reunidos';

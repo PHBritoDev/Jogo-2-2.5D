@@ -789,7 +789,7 @@ test('HUD não manda retornar a givers ausentes e preserva retorno quando a cate
 
   assert.deepEqual(activeSideLines(state), [
     'Flores de Vigília · 4/4 itens reunidos',
-    'O Pingente de Lia · volte a Lia',
+    'O Pingente do Neto · volte a Maren',
     'Pedras que Lembram · 3/3 abrigos registrados'
   ]);
   assert.equal(state.ervas.state, 'ready');
@@ -799,7 +799,7 @@ test('HUD não manda retornar a givers ausentes e preserva retorno quando a cate
   const withFutureGivers = activeSideLines(state, new Set(['ALIMENTOS', 'PROVISÕES', 'FRUTAS', 'ERVAS', 'ARTESANATO']));
   assert.deepEqual(withFutureGivers, [
     'Flores de Vigília · volte a Mara',
-    'O Pingente de Lia · volte a Lia',
+    'O Pingente do Neto · volte a Maren',
     'Pedras que Lembram · volte a Nara'
   ]);
 });
