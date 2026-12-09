@@ -32,7 +32,7 @@ function proceduralTexture(id){
  const shades=[
   [[236,174,65],[118,68,25],[35,23,22]],
   [[24,221,111],[5,93,65],[3,17,27]],
-  [[248,199,95],[138,81,27],[41,25,23]],
+  [[150,196,178],[62,92,84],[16,26,27]],
   [[239,248,254],[126,164,210],[31,50,79]],
   [[179,57,72],[93,12,33],[23,4,11]],
   [[255,99,29],[96,33,20],[14,13,17]],
@@ -59,7 +59,7 @@ function proceduralTexture(id){
   if(id===4)intensity=.28+.72*Math.pow(intensity,.66);
   if(id===5)intensity=Math.max(0,Math.min(1,intensity*.75+ridge*.8));
   let lava=0;
-  if(id===6||id===3||id===1){
+  if(id===6||id===1){
    const p=Math.abs(Math.sin(xx*31+vnoise(xx*10,yy*10)*9)*Math.sin(yy*24+n*16));
    lava=Math.pow(1-p,id===6?22:35)*(id===6?1:.38);
   }
@@ -196,30 +196,22 @@ function glacialMountains(parent,r){
  }
  fog.instanceMatrix.needsUpdate=true;parent.add(fog);
 }
-function treasure(parent,r){
- // Baú de Avareza com tampa levantada, conteúdo luminoso e moedas 3D.
- const wood=mat('#3e2111',.22,.72),gold=mat('#e9b548',.78,.27),gem=mat('#edc879',.34,.31);
- const base=mesh(new THREE.BoxGeometry(r*.94,r*.44,r*.52),wood,parent,0,-r*.30,r*.91);
- const inner=mesh(new THREE.BoxGeometry(r*.80,r*.10,r*.40),gold,parent,0,-r*.12,r*1.10);
- const lid=mesh(new THREE.BoxGeometry(r*.94,r*.14,r*.47),wood,parent,0,r*.21,r*.72);
- lid.rotation.x=-.77;lid.rotation.z=.06;
- mesh(new THREE.BoxGeometry(r*.96,r*.057,r*.09),gold,parent,0,r*.31,r*.68).rotation.x=-.77;
- for(const x of [-r*.41,r*.41]){
-  mesh(new THREE.BoxGeometry(r*.070,r*.48,r*.57),gold,parent,x,-r*.28,r*.91);
-  ball(parent,r*.043,'#fff0b9',x,-r*.27,r*1.23,[.8,.85,.35]);
- }
- // Moedas espalhadas e curvas dentro e fora do tesouro, um draw call.
- const coins=new THREE.InstancedMesh(new THREE.CylinderGeometry(r*.078,r*.078,r*.018,12),gold,36);
- const d=new THREE.Object3D();
- for(let i=0;i<36;i++){
-  const x=(rand(i+42)-.5)*r*(i<25?.72:1.43);
-  const y=-r*(.05+rand(i+12)*.53),z=r*(1.16+rand(i+9)*.19);
-  d.position.set(x,y,z);d.rotation.set(PI/2,rand(i+17)*PI*2,(rand(i+24)-.5)*.75);
-  d.scale.setScalar(.72+rand(i+7)*.52);d.updateMatrix();coins.setMatrixAt(i,d.matrix);
- }
- coins.instanceMatrix.needsUpdate=true;parent.add(coins);
- for(let i=0;i<7;i++)ball(parent,r*.025,'#fff4bf',(rand(i+62)-.5)*r*.68,-r*(.04+rand(i)*.35),r*1.4);
- const lamp=new THREE.PointLight('#fbb752',2.5,r*3,1.8);lamp.position.set(0,0,r*1.6);parent.add(lamp);
+function slumber(parent,r){
+ // Preguiça: um mundo dormindo. Ampulheta meio enterrada no musgo, areia parada no meio da queda, véu de névoa e uma pálpebra fechada em órbita.
+ const glass=new THREE.MeshStandardMaterial({color:'#cfe9e0',metalness:.05,roughness:.12,transparent:true,opacity:.38,depthWrite:false});
+ const sand=mat('#d8c79a',.05,.8,.12),frame=mat('#4c5a55',.45,.5),moss=mat('#3f6b55',.02,.95);
+ const hg=new THREE.Group();hg.position.set(r*.18,r*.34,r*.86);hg.rotation.set(.18,-.3,.42);parent.add(hg);
+ mesh(new THREE.ConeGeometry(r*.24,r*.36,20,1,true),glass,hg,0,r*.18,0).rotation.x=Math.PI;
+ mesh(new THREE.ConeGeometry(r*.24,r*.36,20,1,true),glass,hg,0,-r*.18,0);
+ mesh(new THREE.ConeGeometry(r*.17,r*.18,20),sand,hg,0,-r*.27,0);
+ mesh(new THREE.CylinderGeometry(r*.012,r*.012,r*.16,6),sand,hg,0,r*.02,0);
+ for(const y of [r*.37,-r*.37])mesh(new THREE.CylinderGeometry(r*.27,r*.27,r*.035,24),frame,hg,0,y,0);
+ for(let k=0;k<3;k++){const a=k/3*Math.PI*2;mesh(new THREE.CylinderGeometry(r*.016,r*.016,r*.74,6),frame,hg,Math.cos(a)*r*.25,0,Math.sin(a)*r*.25);}
+ const mounds=new THREE.InstancedMesh(new THREE.SphereGeometry(r*.12,10,8),moss,14),d=new THREE.Object3D();
+ for(let i=0;i<14;i++){const a=rand(i+7)*Math.PI*2,b=.35+rand(i+19)*.9;d.position.set(Math.cos(a)*Math.sin(b)*r*.99,Math.cos(b)*r*.99,Math.sin(a)*Math.sin(b)*r*.99);d.scale.set(1+rand(i)*1.2,.35+rand(i+3)*.3,1+rand(i+5));d.lookAt(0,0,0);d.updateMatrix();mounds.setMatrixAt(i,d.matrix);}
+ mounds.instanceMatrix.needsUpdate=true;parent.add(mounds);
+ const lid=mesh(new THREE.TorusGeometry(r*1.16,r*.018,8,64,Math.PI*.9),mat('#b8e6d6',.1,.4,.6),parent,0,r*.05,0);lid.rotation.set(1.25,.2,Math.PI*1.05);
+ for(let k=0;k<7;k++){const a=Math.PI*1.05+k/6*Math.PI*.9,x=Math.cos(a)*r*1.16;mesh(new THREE.ConeGeometry(r*.012,r*.09,5),mat('#b8e6d6',.1,.4,.5),lid,Math.cos(k/6*Math.PI*.9)*r*1.16,Math.sin(k/6*Math.PI*.9)*r*1.16-r*.05,0).rotation.z=k/6*Math.PI*.9-Math.PI/2;}
 }
 function envy(parent,r){
  // Dragão-serpente esculpido sobre o planeta, corpo em S, escamas e chifres.
@@ -326,14 +318,14 @@ function roseField(parent,r,count=9){
 }
 function makePlanet(id,r){
  const group=new THREE.Group();
- const colors=['#f4ab36','#1cd463','#f3bb50','#c8e9fa','#c64357','#ff5329','#ff76b7'];
+ const colors=['#f4ab36','#1cd463','#9fd4c1','#c8e9fa','#c64357','#ff5329','#ff76b7'];
  // Mapa PBR e relevo físico feitos no navegador a partir da mesma
  // textura procedural — nenhuma fotografia usada na superfície.
  const surface=proceduralTexture(id);
  const globe=new THREE.Mesh(new THREE.SphereGeometry(r,48,32),
   new THREE.MeshStandardMaterial({
    map:surface,bumpMap:surface,bumpScale:r*(id===6?.014:id===1||id===4?.010:.006),
-   metalness:id===3?.35:id===1?.24:.09,roughness:id===4?.37:.64
+   metalness:id===1?.24:.09,roughness:id===4?.37:.64
   }));
  group.add(globe);
  // Fresnel de atmosfera: contorno luminoso real na silhueta, sem textura externa.
@@ -347,7 +339,7 @@ function makePlanet(id,r){
  group.add(atm);
  if(id===1){goldenIsland(globe,r);const city=new THREE.Group();city.name='golden-citadel';city.rotation.y=-.19;group.add(city);castle(city,r);city.scale.set(.88,.66,.8);city.position.y=r*.22;}
  if(id===2){envy(group,r);}
- if(id===3){treasure(group,r);}
+ if(id===3){slumber(group,r);}
  if(id===4){glacialMountains(group,r);castle(group,r,true);celestialFalls(group,r,true);}
  if(id===5){maw(group,r);}
  if(id===6){ring(group,r*1.025,r*.006,'#ff430e',.3,-.18,0,.25);}
