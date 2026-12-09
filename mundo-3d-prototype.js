@@ -1637,7 +1637,7 @@ ruinMarker.rotation.x=Math.PI/2;ruinMarker.position.set(0,.05,1.8);secretRuin.ad
 const liraTrail=buildLiraTrail(THREE,{scene,groundHeightAt:eldoriaGroundAt});let liraFound=loadLiraTrail(localStorage),liraSyncKey='';
 function checkLiraTrail(now){
  const key=questStep+'|'+liraFound.size;if(key!==liraSyncKey){liraSyncKey=key;liraTrail.sync(questStep,liraFound);}
- if(!liraTrailActive(questStep))return;liraTrail.update(now*.001);
+ if(!liraTrailActive(questStep)||voidMode||dimBattle)return;liraTrail.update(now*.001); // fora das dimensões (arena de Bispo)
  if(dialogueOpen||cineActive||playerHP<=0)return;
  const c=nearestLiraClue(player.position.x,player.position.z,liraFound);if(!c)return;
  liraFound.add(c.id);saveLiraTrail(localStorage,liraFound);coins+=2;save3DProgress();updateQuestHud();
