@@ -4677,7 +4677,8 @@ SIDE_ITEMS.push(...villageRequests.items);
 // Itens já entregues/coletados não reaparecem.
 {const taken={};for(const q of SIDE_QUESTS)if(q.goal.type==='collect')taken[q.goal.item]=sideState[q.id].progress+(sideState[q.id].state==='done'?99:0);for(const it of SIDE_ITEMS){if(taken[it.item]>0){it.taken=true;taken[it.item]--;}}}
 function syncSideItems(){for(const it of SIDE_ITEMS){const q=SIDE_QUESTS.find(x=>x.goal.item===it.item);it.group.visible=!it.taken&&sideState[q.id].state==='active';}
- villageRequests.sacks.visible=questStep>=1&&sideState.graos.state!=='done';villageRequests.carved.visible=sideState.nomes.state==='ready'||sideState.nomes.state==='done';syncRequestMarks();}
+ const away=!!(voidMode||(dimBattle&&dimBattle.active));if(away)for(const it of villageRequests.items)it.group.visible=false; // nas arenas nada disso entra no compile da cena
+ villageRequests.sacks.visible=!away&&questStep>=1&&sideState.graos.state!=='done';villageRequests.carved.visible=!away&&(sideState.nomes.state==='ready'||sideState.nomes.state==='done');syncRequestMarks();}
 /** Mod 411 — "!" dourado sobre quem tem pedido para oferecer ou entregar (moradora, carregador, morador, vendedores). */
 const requestMarks=[];
 function requestMarkTexture(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#ffd65a';g.strokeStyle='#3a2606';g.lineWidth=6;g.font='bold 54px serif';g.textAlign='center';g.textBaseline='middle';g.strokeText('!',32,34);g.fillText('!',32,34);return new THREE.CanvasTexture(c);}
@@ -4689,11 +4690,13 @@ function requestGiverHolder(giver){
 function syncRequestMarks(){for(const m of requestMarks)m.want=false;
  for(const q of SIDE_QUESTS){const st=sideState[q.id].state;if(st!=='available'&&st!=='ready')continue;const h=requestGiverHolder(q.giver);if(!h)continue;
   let m=requestMarks.find(k=>k.holder===h);if(!m){requestMarkTex=requestMarkTex||requestMarkTexture();const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:requestMarkTex,transparent:true,depthWrite:false,toneMapped:false}));sp.scale.set(.45,.45,1);sp.name='marca-pedido';scene.add(sp);m={holder:h,sprite:sp};requestMarks.push(m);}m.want=true;}
- for(const m of requestMarks)m.sprite.visible=m.want;}
+ for(const m of requestMarks)m.sprite.visible=m.want&&!(voidMode||(dimBattle&&dimBattle.active));}
 let requestMarkSyncAt=0;
 function updateRequestMarks(now){if(now>requestMarkSyncAt){requestMarkSyncAt=now+1000;syncRequestMarks();}for(const m of requestMarks){if(!m.want)continue;const h=m.holder,on=h.visible&&!voidMode&&!(dimBattle&&dimBattle.active)&&Math.hypot(h.position.x-player.position.x,h.position.z-player.position.z)<40;m.sprite.visible=on;if(on)m.sprite.position.set(h.position.x,h.position.y+2.15+Math.sin(now*.003)*.06,h.position.z);}}
 function refreshSideQuests(){refreshSide(sideState,{questStep,waystones:mapState.waystones});syncSideItems();const box=document.getElementById('side-lines');if(box){const lines=activeSideLines(sideState);box.innerHTML=lines.map(l=>'<div>◇ '+l+'</div>').join('');box.hidden=!lines.length;}}
+let sideAway=false;
 function updateSideItems(dt,now){
+ {const away=!!(voidMode||(dimBattle&&dimBattle.active));if(away!==sideAway){sideAway=away;syncSideItems();}}
  updateRequestMarks(now);villageRequests.update(now*.001);
  for(const it of SIDE_ITEMS){if(!it.group.visible)continue;it.glow.material.opacity=.5+Math.sin(now*.004+it.group.position.x)*.25;
   if(Math.hypot(it.group.position.x-player.position.x,it.group.position.z-player.position.z)<1.5){if(dialogueOpen||cineActive)continue;const q=collectSide(sideState,it.item);if(!q)continue;it.taken=true;it.group.visible=false;saveSide();worldAudio.reveal();showRewardPop(q.title+' · '+sideState[q.id].progress+'/'+q.goal.count);refreshSideQuests();
