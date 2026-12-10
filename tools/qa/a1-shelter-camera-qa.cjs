@@ -337,7 +337,9 @@ async function main() {
     // com a main, em vez de exigir que ela fique parada enquanto o jogador anda.
     assert.ok(maxYawDivergence < 0.35,
       'o shoulder alterou a trajetória relativa de cameraYaw: ' + maxYawDivergence.toFixed(3) + ' rad');
-    assert.ok(bw.maxArmStep < 1.6, 'a transição do braço da câmera deu um salto durante a caminhada: ' + bw.maxArmStep.toFixed(2) + ' m');
+    // Quando a caminhada vai até o pilar do fundo, a main também comprime o braço de 4,5 m para 0,8 m (run 48545977193):
+    // o A/B só reprova salto PIOR que o da main no mesmo percurso.
+    assert.ok(bw.maxArmStep < Math.max(1.6, (aw.maxArmStep || 0) + .25), 'a transição do braço da câmera deu um salto durante a caminhada: ' + bw.maxArmStep.toFixed(2) + ' m (main: ' + (aw.maxArmStep || 0).toFixed(2) + ' m)');
     const criticalConsole = report.consoleErrors.filter(error => !/KHR_parallel|PropertyBinding/i.test(error));
     assert.equal(report.errors.length, 0, 'erros JavaScript: ' + report.errors.join(' | '));
     assert.equal(report.httpErrors.length, 0, 'falhas de assets: ' + report.httpErrors.join(' | '));
