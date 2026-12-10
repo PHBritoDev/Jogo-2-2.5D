@@ -52,6 +52,8 @@ export const CARTAS_SITES = Object.freeze([
   { id: 'caixa', i: 14, w: 30, span: 50 }, { id: 'memorial', i: 16, w: 26, span: 40 }, { id: 'praca', i: 17, w: 48, span: 70 }
 ].map(o => Object.freeze({ ...o, s: CARTAS_LENGTHS[o.i] })));
 const BASE_HW = 20, OUTER = 210;
+/** Caixa jogável de Eldória (Ato I e arredores): o relevo de lá fica intocado pela estrada. */
+const ELDORIA = Object.freeze({ x0: -215, x1: 215, z0: -290, z1: 235 });
 export function halfWidth(s) {
   let hw = BASE_HW, lo = BASE_HW;
   for (const o of CARTAS_SITES) { const k0 = Math.max(0, 1 - Math.abs(s - o.s) / o.span), k = k0 * k0 * (3 - 2 * k0), v = BASE_HW + (o.w - BASE_HW) * k; if (o.w > BASE_HW) hw = Math.max(hw, v); else lo = Math.min(lo, v); }
@@ -85,7 +87,9 @@ export function cartasQuery(x, z) {
   let best = 1e18, bs = 0;
   for (const g of SEG) { const t = clamp(((x - g.a.x) * g.dx + (z - g.a.z) * g.dz) / g.L2, 0, 1), ex = x - g.a.x - g.dx * t, ez = z - g.a.z - g.dz * t, d2 = ex * ex + ez * ez; if (d2 < best) { best = d2; bs = g.s0 + t * g.L; } }
   const d = Math.sqrt(best), hw = halfWidth(bs), ws = smooth(40, 120, bs), wout = 1 - smooth(hw + OUTER - 60, hw + OUTER, d);
-  return { d, s: bs, hw, ws, W: ws * wout };
+  // a borda larga do vale não pode entrar em Eldória (Ato I): fora da caixa de Eldória a mistura sobe em 50 m
+  const ex = Math.max(ELDORIA.x0 - x, 0, x - ELDORIA.x1), ez = Math.max(ELDORIA.z0 - z, 0, z - ELDORIA.z1), we = smooth(10, 60, Math.hypot(ex, ez));
+  return { d, s: bs, hw, ws, W: ws * wout * we };
 }
 /** Relevo próprio do vale (sem mistura): chão da estrada, encostas e serras de alturas variadas. */
 export function cartasGround(x, z, q = cartasQuery(x, z)) {
