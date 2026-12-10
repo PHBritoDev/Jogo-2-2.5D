@@ -102,5 +102,10 @@ test('Lâmina do Crepúsculo × vídeo de referência: mira, domo, anéis e pila
   assert.ok(at(.1).whiteCore > .9, 'clarão branco no contato');
   assert.equal(at(.8).whiteCore, 0, 'a coluna vermelha cede ao pilar branco-violeta');
   const qa = fs.readFileSync(new URL('../tools/visual-lab/vhazrael-reference-qa.cjs', import.meta.url), 'utf8');
-  for (const [k, t] of [['carga', 1.4], ['corte', 1.9], ['impacto', 2.3]]) assert.ok(qa.includes(`{key:"${k}",t:${t},`), `QA na linha do tempo curta: ${k}`);
+  // Mod 414: os instantes do QA acompanham a linha do tempo real (Mod 402 alongou a carga em 4 s); antes o QA
+  // fotografava o "impacto" ainda na carga e o workflow da espada ficava vermelho.
+  const tOf = k => +qa.match(new RegExp(`\\{key:"${k}",t:([0-9.]+),`))[1];
+  assert.ok(tOf('carga') > THRONE.raise && tOf('carga') < THRONE.charge, 'carga dentro da carga');
+  assert.ok(tOf('corte') > THRONE.charge && tOf('corte') < THRONE.cut + .1, 'corte no corte');
+  assert.ok(tOf('impacto') > THRONE.cut && tOf('impacto') < THRONE.cut + 1, 'impacto depois do corte');
 });

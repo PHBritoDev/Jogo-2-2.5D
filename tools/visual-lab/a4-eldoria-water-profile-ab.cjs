@@ -491,8 +491,11 @@ async function captureAuroraMotion(browser, side, baseline) {
       report.errors.push(side + ' motion: poucos quadros codificados (' + pts.length + ')');
     if (videoMeta.samples.length !== 5)
       report.errors.push(side + ' motion: amostras RAF incompletas (' + videoMeta.samples.length + '/5)');
+    // Mod 414: no runner (SwiftShader) a main também passa de 1,2 s (3,5 s medidos), então o salto absoluto é aviso e
+    // a regressão real é comparar a PR com a main no mesmo runner (ver depois das duas capturas de movimento).
+    (report.motionGaps = report.motionGaps || {})[side] = maxFrameGapMs;
     if (maxFrameGapMs > 1200)
-      report.errors.push(side + ' motion: maior intervalo entre quadros excedeu 1,2 s (' + maxFrameGapMs + ' ms)');
+      report.warnings.push(side + ' motion: maior intervalo entre quadros excedeu 1,2 s (' + maxFrameGapMs + ' ms)');
 
     if (pts.length < 2) throw new Error('WebM sem timestamps suficientes para extrair quadros');
     const frames = [];
@@ -651,6 +654,9 @@ async function imageDiff(a, b, region = null) {
         skyPixels: scene.skyRoi ? await imageDiff(baselineImage, candidateImage, scene.skyRoi) : null
       });
     }
+    { const g = report.motionGaps || {};
+      if (Number.isFinite(g.candidate) && g.candidate > 1200 && g.candidate > (Number.isFinite(g.baseline) ? g.baseline : 0) * 1.6 + 600)
+        report.errors.push('candidate motion: maior intervalo entre quadros (' + g.candidate + ' ms) muito pior que a main (' + g.baseline + ' ms)'); }
     report.status = report.errors.length ? 'failed' : 'captured';
   } catch (e) {
     report.status = 'failed';

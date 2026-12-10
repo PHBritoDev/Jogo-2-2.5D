@@ -14,7 +14,9 @@
 - Nunca dizer que testou o que não testou.
 - Após mudança de código: subir o marcador da Mod em `build-info.js` e dar link de teste para celular.
 - Não reescrever o histórico do git nem fazer force push na main sem o criador confirmar com todas as letras.
-  O pedido de apagar as ~200 MB de imagens antigas do histórico **está parado**, esperando a confirmação dele.
+- 10/12/2026: o criador **confirmou** a limpeza do histórico (~200 MB de imagens antigas). Ele tem uma cópia salva do
+  projeto ("Jogo backup", de ~1 semana antes). Antes de reescrever: mesclar o que prestar das PRs dos agentes e fechar o resto.
+- 10/12/2026: "não deixe trabalho para os outros": corrigir também os erros que já existiam (checks vermelhos antigos).
 
 ## História (aprovado)
 - A história foi refeita do zero e está na [BIBLIA.md](BIBLIA.md) (v2, aprovada em 09/12/2026).

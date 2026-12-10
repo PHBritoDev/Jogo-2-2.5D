@@ -5190,7 +5190,7 @@ function useRig(name){
    mesmo diretor do prólogo, com câmera guiada pelos atores. Lutas em grupo usam o inimigo normal um por vez, com os
    outros visíveis esperando a vez (o motor de combate é de um adversário). O esgoto é uma área abaixo do mundo
    (tema "sewer", layout em sewer3d.js), como as dimensões. */
-var packFinishing=false,act1Sub=saved3DProgress.act1Sub||0,storyScene=null,pack=null,inSewer=false,sewerArena=null,storyMove=null,storyFx=[],act1Props=null,act1Night=false,act1Lock=false,hordeClones=[],guideFighting=false;
+var packFinishing=false,act1Sub=saved3DProgress.act1Sub||0,storyScene=null,pack=null,inSewer=false,sewerArena=null,storyMove=null,storyFx=[],act1Props=null,act1Night=questStep===2||questStep===3/* Mod 414 (da #691): a mata segue noite depois de recarregar */,act1Lock=false,hordeClones=[],guideFighting=false;
 // O primeiro updateQuestHud roda antes de act1Sub receber o save. Recalcula apos a inicializacao do modulo.
 queueMicrotask(updateQuestHud);
 const STORY_EYE={hero:1.5,guide:2.1,enemy:1.35,vendor:1.5,cage:.7,victim:.9,feeding:.9,cell:1.2,hole:0,massacre:1,village:2};
@@ -5207,8 +5207,14 @@ function actorYaw(key){if(key==='hero')return playerYaw;const a=storyAnchors[key
 /** Ponto no referencial do ator: x = direita, y = cima, z = frente. */
 function actorLocal(key,off,out){actorPos(key,out);const yaw=actorYaw(key),s=Math.sin(yaw),c=Math.cos(yaw);out.x+=off[0]*c+off[2]*s;out.y+=off[1];out.z+=-off[0]*s+off[2]*c;return out;}
 function faceTo(obj,target){if(!obj)return;const dx=target.x-obj.position.x,dz=target.z-obj.position.z;if(Math.hypot(dx,dz)<.01)return;const yaw=Math.atan2(dx,dz);if(obj===player){playerYaw=yaw;player.rotation.y=yaw;}else obj.rotation.y=yaw;}
+/** Mod 414: conversa de banca com o herói na frente do balcão, fora da lona (a lona tampava a câmera quando ele
+ *  falava de baixo dela). Só move se o ponto estiver livre. */
+function stallMark(i){const m=marketStalls[i];if(!m)return;const fx=Math.sin(m.yaw),fz=Math.cos(m.yaw),x=m.x+fx*2.5,z=m.z+fz*2.5;if(blockedAt(x,z))return;player.position.set(x,terrainHeightAt(x,z),z);}
+/** Câmera de banca: na frente do balcão, de lado, à altura dos olhos; vê herói e vendedor sem passar pela lona. */
+function stallCam(i,dt){const m=marketStalls[i],v=villageVendors[i];if(!m||!v)return false;const fx=Math.sin(m.yaw),fz=Math.cos(m.yaw),rx=fz,rz=-fx,side=storyScene&&storyScene.side||1,p=player.position,mx=(p.x+v.x)/2,mz=(p.z+v.z)/2,gy=groundHeightAt(mx,mz);const cx=mx+fx*3.2+rx*side*2.6,cz=mz+fz*3.2+rz*side*2.6;cineCam(cx,Math.max(gy,groundHeightAt(cx,cz))+1.75,cz,mx,gy+1.25,mz,3,dt);return true;}
 function playStory(id,steps,opts){
- opts=opts||{};storyScene={id,focus:opts.focus||'guide',done:opts.done||null,two:!!opts.two,side:opts.side||1};
+ villageMeshIndex=null; // Mod 414: reindexa obstáculos da câmera (GLBs da vila carregam depois do boot)
+ opts=opts||{};storyScene={id,focus:opts.focus||'guide',done:opts.done||null,two:!!opts.two,side:opts.side||1,stall:opts.stall!=null?opts.stall:null};
  if(opts.face){const f=actorPos(opts.face,_sa);faceTo(player,f);const o=actorObj(opts.face);if(o&&o!==player&&o!==enemy)faceTo(o,player.position);}
  cineBegin();cineSceneStartedAt=performance.now();cineSkipArmedUntil=0;
  if(opts.skippable===false)cineEl('cine-skip').hidden=true;
@@ -5222,7 +5228,41 @@ function endStory(skipped){
 function storyTitle(kicker,title){const el=cineEl('cine-title');el.querySelector('span').textContent=kicker||'';el.querySelector('strong').textContent=title||'';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),4200);}
 function storyFlash(color,ms){if(cineSkipping)return;const el=cineEl('cine-fade');el.classList.toggle('white',color==='white');el.style.background=color&&color!=='white'?color:'';el.style.transition='opacity .08s';el.style.opacity='.85';setTimeout(()=>{el.style.transition='opacity '+(ms/1000)+'s ease';el.style.opacity='0';setTimeout(()=>{el.style.background='';},ms+50);},90);}
 /** Puxa a câmera para perto do alvo se houver parede/casa/banca no caminho (colisão 2D do mundo ou do esgoto). */
+/* Mod 414: na vila, lona, postes e paredes tampavam as câmeras das conversas (cena do Téo). Antes de cada fala ou plano,
+   um raio do alvo até a câmera contra as malhas da vila por perto (uma vez por passo, com cache) aproxima a câmera para
+   a frente do obstáculo; se ficar perto demais, testa outra altura e o outro lado. */
+let villageMeshIndex=null;const clearRay=new THREE.Raycaster(),clearFrom=new THREE.Vector3(),clearDir=new THREE.Vector3();
+function villageMeshesNear(x,z,r){
+ if(!villageMeshIndex){const idx=[],c=new THREE.Vector3();scene.updateMatrixWorld(true);
+  const tops=[villageGroup];scene.traverse(o=>{if(/^Eldoria_/.test(o.name||''))tops.push(o);});
+  const seen=new Set();for(const top of tops)top.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.visible||seen.has(o))return;seen.add(o);if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldPosition(c);const sc=o.getWorldScale(clearFrom);idx.push({o,x:c.x,z:c.z,r:o.geometry.boundingSphere.radius*Math.max(sc.x,sc.y,sc.z)+Math.hypot(o.geometry.boundingSphere.center.x,o.geometry.boundingSphere.center.z)*Math.max(sc.x,sc.z)});});
+  if(idx.length<20)return[];villageMeshIndex=idx;}
+ const out=[];for(const m of villageMeshIndex)if(Math.hypot(m.x-x,m.z-z)<r+m.r)out.push(m.o);return out;
+}
+function camHitDist(px,py,pz,lx,ly,lz,list){
+ // Lonas e paredes de GLB costumam ser de face única: testa os dois sentidos. Ignora o chão (lajes, rua).
+ clearDir.set(px-lx,py-ly,pz-lz);const len=clearDir.length();if(len<.3)return Infinity;clearDir.multiplyScalar(1/len);let best=Infinity;
+ const ok=h=>h.point.y>groundHeightAt(h.point.x,h.point.z)+.35;
+ clearFrom.set(lx,ly,lz);clearRay.set(clearFrom,clearDir);clearRay.near=.25;clearRay.far=len;
+ for(const h of clearRay.intersectObjects(list,false))if(ok(h)){best=Math.min(best,h.distance);break;}
+ clearFrom.set(px,py,pz);clearDir.multiplyScalar(-1);clearRay.set(clearFrom,clearDir);clearRay.near=0;clearRay.far=len-.25;
+ const back=clearRay.intersectObjects(list,false).filter(ok);if(back.length)best=Math.min(best,len-back[back.length-1].distance);
+ return best;
+}
+/** Devolve [px,py,pz] livre para o passo; guarda a escolha no passo (atores parados durante a fala). */
+function storyClearCam(st,px,py,pz,lx,ly,lz){
+ if(voidMode||!st||Math.hypot(lx-VILLAGE_CENTER.x,lz-VILLAGE_CENTER.z)>60)return null;
+ if(st._clear!==undefined)return st._clear?[lx+st._clear[0],ly+st._clear[1],lz+st._clear[2]]:null;
+ const ox=px-lx,oy=py-ly,oz=pz-lz,len=Math.hypot(ox,oy,oz),list=villageMeshesNear(lx,lz,len+1);st._clear=null;
+ if(!list.length||camHitDist(px,py,pz,lx,ly,lz,list)===Infinity)return null;
+ const tries=[];for(const sd of [1,-1])for(const dy of [0,1.1,-.6])tries.push([sd,dy]);
+ for(const [sd,dy] of tries){const hx=Math.hypot(ox,oz)||1,ux=ox/hx,uz=oz/hx,vx=sd>0?ox:(ux*Math.cos(1.2)-uz*Math.sin(1.2))*hx,vz=sd>0?oz:(ux*Math.sin(1.2)+uz*Math.cos(1.2))*hx,vy=oy+dy;
+  const h=camHitDist(lx+vx,ly+vy,lz+vz,lx,ly,lz,list),L=Math.hypot(vx,vy,vz);const k=h===Infinity?1:(h-.35)/L;
+  if(k*L>=1.6){st._clear=[vx*k,vy*k,vz*k];break;}}
+ return st._clear?[lx+st._clear[0],ly+st._clear[1],lz+st._clear[2]]:null;
+}
 function storyCam(px,py,pz,lx,ly,lz,follow,dt,high){
+ if(!follow||follow===3){const c=storyClearCam(cineDirector.step,px,py,pz,lx,ly,lz);if(c){px=c[0];py=c[1];pz=c[2];}}
  if(!voidMode)py=Math.max(py,groundHeightAt(px,pz)+1.2); // MOD 291: nunca enterra a câmera na encosta; Mod 317: nem dentro do capim alto do prado
  if(!high){const dx=px-lx,dz=pz-lz,len=Math.hypot(dx,dz);if(len>.6)for(let i=2;i<=14;i++){const f=i/14;if(blockedAt(lx+dx*f,lz+dz*f)){const k=Math.max(.3/len,(i-1.6)/14);px=lx+dx*k;pz=lz+dz*k;if(len*k<1.6){px=lx+dx/len*2.4;pz=lz+dz/len*2.4;py=Math.max(py,ly+2.2);}break;}}}
  cineCam(px,py,pz,lx,ly,lz,follow,dt);
@@ -5233,6 +5273,7 @@ function updateStoryCine(dt,now){
  if(storyMove){storyMove.t+=dt;const k=Math.min(1,storyMove.t/storyMove.dur),e=k*k*(3-2*k);player.position.x=THREE.MathUtils.lerp(storyMove.from.x,storyMove.to.x,e);player.position.z=THREE.MathUtils.lerp(storyMove.from.z,storyMove.to.z,e);faceTo(player,storyMove.to);if(k>=1){const cb=storyMove.done;storyMove=null;if(cb)cb();}}
  for(let i=storyFx.length-1;i>=0;i--){const fx=storyFx[i];fx.t+=dt;if(fx.tick(fx.t,dt)===false){storyFx.splice(i,1);}}
  if(st&&st.type==='say'&&seatedNow&&road.cart){const S=st.actor||SPEAKER_ACTOR[st.who]||'hero';if(S==='hero'||S==='guide'){cartInteriorCam(S,dt,false);return;}}
+ if(storyScene&&storyScene.stall!=null&&st&&(st.type==='say'||(st.type==='shot'&&st.args&&st.args.cam==='two'))&&stallCam(storyScene.stall,dt))return;
  if(st&&st.type==='say'){
   const S=st.actor||SPEAKER_ACTOR[st.who]||'hero',L=S==='hero'?storyScene&&storyScene.focus:'hero';
   const sp=actorPos(S,_sa),lp=actorPos(L||'hero',_sb);let dx=sp.x-lp.x,dz=sp.z-lp.z;const d=Math.hypot(dx,dz);
@@ -5246,7 +5287,7 @@ function updateStoryCine(dt,now){
  const a=st.args||{},u=cineU,e=cineSmooth(u),L3=THREE.MathUtils.lerp;
  if(a.cam==='interior'&&road.cart){cartInteriorCam(a.look||'guide',dt,!!a.doze,u);return;}
  if(a.cam==='crane'){const o=actorPos(a.anchor,_sc),f=a.from,to=a.to,lf=a.lookFrom,lt=a.lookTo;cineCam(o.x+L3(f[0],to[0],e),o.y+L3(f[1],to[1],e),o.z+L3(f[2],to[2],e),o.x+L3(lf[0],lt[0],e),o.y+L3(lf[1],lt[1],e),o.z+L3(lf[2],lt[2],e),0,dt);return;}
- if(a.cam==='two'){const p=actorPos(a.a,_sa),q=actorPos(a.b,_sb);let dx=q.x-p.x,dz=q.z-p.z;const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;const side=a.side||1,dist=(a.dist||4)+e*.4;const mx=(p.x+q.x)/2,mz=(p.z+q.z)/2,my=(p.y+q.y)/2;storyCam(mx+dz*side*dist,my+1.6,mz-dx*side*dist,mx,my+1.15,mz,0,dt);return;}
+ if(a.cam==='two'){const p=actorPos(a.a,_sa),q=actorPos(a.b,_sb);let dx=q.x-p.x,dz=q.z-p.z;const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;const mx=(p.x+q.x)/2,mz=(p.z+q.z)/2,my=(p.y+q.y)/2;const side=a.side||1,dist=(a.dist||4)+e*.4;storyCam(mx+dz*side*dist,my+1.6,mz-dx*side*dist,mx,my+1.15,mz,0,dt);return;}
  if(a.cam==='look'||a.cam==='follow'){const p=actorLocal(a.on,a.off,_sa),q=actorLocal(a.on,a.at||[0,1,0],_sb);storyCam(p.x,p.y,p.z,q.x,q.y,q.z,a.cam==='follow'?5:0,dt,a.off[1]>4);return;}
  if(a.cam==='orbit'){const c=actorPos(a.on,_sa),yaw=actorYaw(a.on)+L3(a.from||0,a.to||1,e);storyCam(c.x+Math.sin(yaw)*a.r,c.y+a.h,c.z+Math.cos(yaw)*a.r,c.x,c.y+.6,c.z,0,dt);return;}
  cineCam(cinePos.x,cinePos.y,cinePos.z,cineLook.x,cineLook.y,cineLook.z,0,dt);
@@ -6243,8 +6284,8 @@ function act1TalkLabel(){
 }
 function act1Interact(){
  const label=act1TalkLabel();if(!label)return false;
- if(label==='PERGUNTAR · TÉO'){faceTo(player,villageVendors[1]);if(coins<ACT1.bribe){playStory('vendedor-recusa',vendorRefusalScene(),{focus:'vendor',face:'vendor'});return true;}
-  playStory('vendedor',vendorScene(),{focus:'vendor',face:'vendor',done:skipped=>{if(skipped&&!act1Night)nightFalls(true);act1Advance(2,0);journeyEnemyIndex=0;save3DProgress();status.textContent='Vá à mata antes que a lua suba. A gaiola das garantias fica lá.';}});return true;}
+ if(label==='PERGUNTAR · TÉO'){stallMark(1);faceTo(player,villageVendors[1]);if(coins<ACT1.bribe){playStory('vendedor-recusa',vendorRefusalScene(),{focus:'vendor',face:'vendor',two:true,side:1,stall:1});return true;}
+  playStory('vendedor',vendorScene(),{focus:'vendor',face:'vendor',two:true,side:1,stall:1,done:skipped=>{if(skipped&&!act1Night)nightFalls(true);act1Advance(2,0);journeyEnemyIndex=0;save3DProgress();status.textContent='Vá à mata antes que a lua suba. A gaiola das garantias fica lá.';}});return true;}
  if(label==='ABRIR GAIOLA'){faceTo(player,CAGE_CENTER);openCage();return true;}
  if(label==='ENTRAR NA CAVERNA'){travelVeil(()=>{if(questStep===4&&act1Sub===1)act1Advance(4,2);enterSewer();});return true;}
  if(label==='SAIR DA CAVERNA'){travelVeil(()=>leaveSewer());return true;}
