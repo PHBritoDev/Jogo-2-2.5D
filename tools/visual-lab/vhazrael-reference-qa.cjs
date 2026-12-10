@@ -9,13 +9,14 @@ const {chromium}=require("playwright"),sharp=require("sharp");
 const out=path.resolve(process.env.VISUAL_OUTPUT||"visual-lab-results","vhazrael-mod275");
 const host=(process.env.VISUAL_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"");
 fs.mkdirSync(out,{recursive:true});
-// Mod 395: tempos da Lâmina do Crepúsculo curta (THRONE raise .55, charge 1.5, cut 1.95; impacto ~2.0 s)
+// Mod 402: a carga ficou 4 s mais longa (THRONE raise .55, charge 5.5, cut 5.95; impacto ~6.0 s). Os instantes
+// de corte/impacto acompanham vhazrael3d.js; a carga continua fotografada no começo.
 const stages=[
   {key:"carga",t:1.4,cam:"back",wing:true,core:true},
   {key:"asas-enquadradas",t:1.4,cam:"wide",distance:12,wing:true,core:true},
-  {key:"corte",t:1.9,cam:"hero",core:true},
-  {key:"impacto",t:2.3,cam:"wide",impact:true},
-  {key:"pos-impacto",t:2.5,cam:"hero",impact:true},
+  {key:"corte",t:5.9,cam:"hero",core:true},
+  {key:"impacto",t:6.3,cam:"wide",impact:true},
+  {key:"pos-impacto",t:6.5,cam:"hero",impact:true},
 ];
 async function pixels(file) {
  return sharp(file).resize(128,72).removeAlpha().raw().toBuffer();

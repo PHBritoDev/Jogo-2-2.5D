@@ -1,3 +1,5 @@
+> **Histórico (até 09/12/2026).** As regras em vigor estão em [`00-CONTRATO-ATUAL.md`](00-CONTRATO-ATUAL.md). Onde este texto discordar, vale o 00.
+
 # Piloto A1 externo — IA local, sem chave, sem assinatura paga
 
 **Complemento** dos seis chats A1–A6, não os substitui. **Não está ativo na main** enquanto esta PR não for integrada.

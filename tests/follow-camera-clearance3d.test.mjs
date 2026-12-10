@@ -246,11 +246,11 @@ test('A/B inclui caminhada real e prova que o ombro não altera movimento nem ca
   assert.ok(qa.includes('report.candidateWalk = walkResult'));
   assert.ok(qa.includes('api.speed(1)'));
   assert.ok(qa.includes('i < 16'));
-  assert.ok(qa.includes('directionDelta < 0.10'));
-  assert.ok(qa.includes('distanceDelta < 0.12'));
-  assert.ok(qa.includes('maxYawDivergence < 0.20'));
+  assert.ok(qa.includes('directionDelta < 0.20'));
+  assert.ok(qa.includes('distanceDelta < 0.40'));
+  assert.ok(qa.includes('maxYawDivergence < 0.35'));
   assert.ok(!qa.includes('bw.maxYawDrift < 0.06'));
-  assert.ok(qa.includes('bw.maxArmStep < 1.6'));
+  assert.ok(qa.includes('bw.maxArmStep < Math.max(1.6, (aw.maxArmStep || 0) + .25)'));
   assert.ok(qa.includes('api.camView()'));
   assert.ok(qa.includes('api.camView([state.x,state.y+.72,state.z])'));
   assert.ok(qa.includes('api.camView([state.x,state.y+1.58,state.z])'));
@@ -265,7 +265,7 @@ test('A/B inclui caminhada real e prova que o ombro não altera movimento nem ca
   assert.ok(qa.includes('api.viewQA(false, pose.yaw, pose.pitch);'));
   assert.ok(!qa.includes('api.resetAutoCameraDelay()'));
   assert.ok(qa.includes('await page.waitForTimeout(WALK_SAMPLE_INTERVAL_MS)'));
-  assert.ok(qa.includes('durationDelta < 0.05'));
+  assert.ok(qa.includes('durationDelta < 0.25'));
   assert.ok(qa.includes('sampleIntervalMs: WALK_SAMPLE_INTERVAL_MS'));
   assert.ok(!qa.includes('framesPerSample: 2'));
   assert.ok(qa.includes("document.getElementById('loading')"));

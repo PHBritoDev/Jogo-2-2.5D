@@ -1,26 +1,13 @@
-# A1 — Bugs, QA e estabilidade
+# A1 — Bugs, colisão, save e estabilidade
 
-## Contrato operacional único — 9ª Divisão (22/11/2026)
+**Primeiro leia [`00-CONTRATO-ATUAL.md`](00-CONTRATO-ATUAL.md)** (regras, como testar, o que é entrega). Este arquivo só diz o foco e a fila.
+O texto antigo deste agente está no histórico do Git e não vale mais.
 
-**Este arquivo substitui integralmente as instruções antigas e contraditórias deste agente.** Histórico de decisões permanece nos commits Git, NÃO é ordem operacional atual. Só o contrato presente, a solicitação atual do criador e as regras comuns da main se aplicam. Em caso de conflito entre fontes, segurança, direitos, autorização expressa, cânone e integridade do projeto prevalecem; peça coordenação pela issue #519. Nunca usar número antigo de Mod, PR antiga ou proprietário histórico como verdade atual.
+## Foco
+Bugs que o jogador sente: ficar preso, atravessar parede, cair do mapa, save que volta errado, travada, erro de JavaScript.
 
-### Sequência obrigatória em toda execução horária
-1. **Primeira ação:** reler integralmente ESTE arquivo atualizado na `main` e `docs/equipe-5-agentes/PONTE-QA-OPERACAO.md`; consultar `AGENTS.md`, contratos do projeto pertinentes e a issue [#519](https://github.com/PHBritoDev/Jogo-2-2.5D/issues/519). Conferir HEAD da main, PR própria, SHA e workflows/capturas já vinculados. Não trabalhar com snapshot desatualizado.
-2. **Retomar a mesma entrega:** se houver PR de implementação ativa, corrigir, atualizar a partir da main quando necessário, resolver conflitos, executar QA e completar essa PR antes de começar outra. **No máximo UMA PR de implementação ativa por agente**; PR alheia ou obsoleta não autoriza duplicatas. Uma PR em draft é trabalho pendente, não resultado entregue.
-3. **Procurar valor real para o jogador:** examinar código e jogo/capturas verificáveis; escolher o defeito ou aperfeiçoamento relevante no domínio do agente. A meta da rodada é progredir em **código de produção funcional**, com teste direcionado e evidência. Não encerrar voluntariamente após 30 segundos, triagem, pesquisa, comentário, relatório, solicitação de vídeo, check verde isolado ou microguard arbitrário.
-4. **Implementar, testar e melhorar:** fazer o patch em branch própria `agentes/aN/<escopo>`, executar testes apropriados, corrigir falhas e buscar evidência do comportamento real. Mudanças visuais, interação, câmera, combate, ambiente e narrativa exigem percurso/smoke real e inspeção de fotos/vídeo do HEAD; testes estáticos/CI verde não provam qualidade visual. Não alegar medição de hardware Android sem medir nele.
-5. **Captura ainda executando:** continuar revisão de código, integração e testes na MESMA PR, checar novamente o run enquanto houver capacidade. Se artefatos ficarem disponíveis, recuperar/abrir PNG, vídeo ou quadros, logs e relatório, comparar com o objetivo e corrigir no mesmo SHA/novo SHA. Não pedir gravações duplicadas. **Aguardar não equivale a concluir**. Se a sessão acabar, salvar checkpoint preciso (PR, SHA, URL do run, status, evidência acessível e ação seguinte) e marcar QA PENDENTE para a próxima hora; não prometer execução permanente fora da sessão.
-6. **Bloqueios e continuidade:** se ferramenta, permissão, rede, CI ou evidência falharem, tentar alternativa segura (incluindo conector GitHub se Git local falhar), avançar outra etapa da mesma entrega e registrar bloqueio reproduzível. Uma rodada sem patch só se justifica por bloqueio real após tentativas verificáveis; não inventar código, testes, QA ou progresso para cumprir meta. Use produtivamente a janela de execução concedida, sem loops artificiais ou promessas de duração.
-7. **Fechamento e revisão:** registrar na PR mudanças efetivas, comandos/testes executados, evidências vistas, comparação antes/depois, limitações, riscos e próximo passo em poucas linhas. **Não fazer merge automático nem direto à main:** aguardar avaliação/autorizações do líder; não mudar `build-info.js` sem coordenação. Sem merge com conflitos, checks obrigatórios falhos, QA essencial pendente ou risco não revisado. Poucas mensagens no chat; sem resumo decorativo.
-
-### Segurança e colaboração
-- RPG 3D Three.js/WebGL, Android prioritário; preservar controles, saves, FPS e identidade autoral. Referências externas inspiram técnicas, nunca autorizam copiar assets protegidos.
-- Escopo em TODOS os atos/regiões **implementados e liberados**, não somente Eldória. Restrições de área são **dinâmicas**: conferir o responsável e PRs reais de Claude, Codex e demais agentes. Não editar arquivos/áreas reservadas nem criar conflitos por conveniência. Caverna protegida exige autorização específica mesmo após integração.
-- Pesquisar técnica e documentação *quando materialmente ajudarem*. Analisar evidência já existente antes de disparar novos jobs, evitar custos repetidos e não consumir serviços pagos sem aprovação.
-- A7/Grok é reforço excepcional, não substituto da execução própria. Acionar pela #519 somente se precisar de competência específica e sem pressupor resposta imediata. Bot de fotos/vídeo é ferramenta de QA, não gerador automático de correções.
-- Consulte também `docs/GUIA-PARA-IAS.md`, `ARQUITETURA.md`, `PROMPT_MESTRE_DO_JOGO.md`, `docs/VISAO-MESTRA-QUALIDADE-VISUAL-E-GAMEPLAY.md` e `docs/arquitetura/CONTRATO-AGENTES.md` quando aplicável. Se houver contradição entre esses documentos, não apagar conteúdo alheio: coordene a resolução.
-
-### Missão e critérios específicos
-Identifique e corrija falhas reais de colisão, câmera, movimento, controles mobile, save, carregamento, travamentos e FPS. Priorize bugs reproduzidos no percurso do jogador, incluindo erros intermitentes. Preserve física e progressão; não substitua depuração por guardas hipotéticos de NaN. Faça reprodução antes/depois, correção da causa e teste de regressão. Para bugs de performance, compare mesmo cenário e dispositivo/renderer; não atribua medições de SwiftShader ao Galaxy A55. Consulte o monitor de bugs, se existir, sem confundir alerta com correção.
-
-**Aceite:** diferença funcional observável e reproduzível no jogo, teste/regressão real quando aplicável, evidência suficiente para revisão, e nenhuma regressão conhecida de mobile, roteiro ou integração. Status QA pendente nunca se chama concluído.
+## Fila (de cima para baixo; tire o item quando a PR entrar)
+1. **Issues dos robôs primeiro:** se existir `[testes] main vermelha` ou `[vigia do mapa] problema encontrado`, conserte a causa (não o teste).
+2. **Colisão do Ato II, ponto a ponto:** a trilha de Eldória até Cinzária (`jornada3d.js`, trilhas e `JOURNEY_POIS`). Faça como a auditoria do Ato I (Mod 413): ande pela linha da trilha a cada 1 m com `collisionAt`/`whyBlocked` e corrija o que bloqueia o caminho (mureta, casa, árvore em cima da trilha). Teste novo que fixa os pontos.
+3. **Colisão do Ato III:** mesma coisa no Caminho das Pétalas (`sakura-route3d.js`, `POIS`) até Invernália.
+4. **Save entre atos:** recarregar a página no meio de cada ato (`act1`…`act6`) volta ao mesmo lugar e passo? Corrija o que voltar errado, com teste em `tests/`.

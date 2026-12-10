@@ -1,7 +1,8 @@
 name: A1 autonomo — vigia 5min e reparo opt-in
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    # Era a cada 5 min no mesmo commit (desperdício); a suíte inteira roda em testes-completos.yml a cada push.
+    - cron: '41 9 * * *'
   workflow_dispatch:
     inputs:
       tentar_reparo:

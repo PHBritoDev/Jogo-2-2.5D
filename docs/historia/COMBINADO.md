@@ -14,7 +14,9 @@
 - Nunca dizer que testou o que não testou.
 - Após mudança de código: subir o marcador da Mod em `build-info.js` e dar link de teste para celular.
 - Não reescrever o histórico do git nem fazer force push na main sem o criador confirmar com todas as letras.
-  O pedido de apagar as ~200 MB de imagens antigas do histórico **está parado**, esperando a confirmação dele.
+- 10/12/2026: o criador **confirmou** a limpeza do histórico (~200 MB de imagens antigas). Ele tem uma cópia salva do
+  projeto ("Jogo backup", de ~1 semana antes). Antes de reescrever: mesclar o que prestar das PRs dos agentes e fechar o resto.
+- 10/12/2026: "não deixe trabalho para os outros": corrigir também os erros que já existiam (checks vermelhos antigos).
 
 ## História (aprovado)
 - A história foi refeita do zero e está na [BIBLIA.md](BIBLIA.md) (v2, aprovada em 09/12/2026).
@@ -41,10 +43,11 @@
 
 ## Progresso do Ato I
 (Atualizar a cada passo concluído, com a Mod e o PR.)
-- [~] Auditoria do Ato I (Mod 413): colisão de todas as trilhas do Ato I medida ponto a ponto. Corrigido: a mureta do Mirante fechava a Subida e a Borda; o Caminho do Vau terminava dentro de uma casa. Mirante ganhou o Posto dos Cobradores (luneta + tábua de giz, +5 moedas). Rastros da Lira, pedidos e abrigos: todos alcançáveis. Desempenho medido em 11 áreas (vila, ponte, gaiola, esgoto, remanso, círculo, mirante, reservas, abrigos, fronteira, prado): 100–330 chamadas de desenho e até 700 mil triângulos no gráfico baixo, sem área fora da curva. Falta: objetivo nos morros entre a mina e o esgoto.
+- [x] Auditoria do Ato I (Mods 413–415): colisão de todas as trilhas do Ato I medida ponto a ponto. Corrigido: a mureta do Mirante fechava a Subida e a Borda; o Caminho do Vau terminava dentro de uma casa. Mirante ganhou o Posto dos Cobradores (luneta + tábua de giz, +5 moedas). Rastros da Lira, pedidos e abrigos: todos alcançáveis. Desempenho medido em 11 áreas (vila, ponte, gaiola, esgoto, remanso, círculo, mirante, reservas, abrigos, fronteira, prado): 100–330 chamadas de desenho e até 700 mil triângulos no gráfico baixo, sem área fora da curva. Mod 415: morros entre a mina e o esgoto ganharam objetivo — Mineiro da trilha (aparece depois da mina) pede "O Santo do Pau Oco": santo de madeira oco do oratório do morro leste, onde o ouro era escondido "no tempo do quinto"; dois Cobradores reviram o nicho (luta), o santo fica no nicho depois, a entrega é rastro da Lira ("a menina gritava irmão e olhava pra trás"). Testado no navegador do aceite à entrega.
 - [x] Montanhas: bolha cinza do esgoto virou afloramento de rocha musgosa (Mod 408). Serras distantes já são relevo com neblina; mata esconde os maciços da fronteira.
 - [x] Falas e cenas do ato inteiro reescritas (Mod 407): prólogo no escuro, despertar, Marco do Dízimo, Téo, mata,
       mina, celeiro, Guardião e Mira, VHAZRAEL, fim. Bento vira estátua de ouro. Detalhes na BIBLIA ("Ato I como foi construído").
 - [x] Prólogo jogável (Mod 412): Rua da Entrada à noite, o chefe arrasta a Lira para a saída, luta real contra 3 Cobradores (vida não zera, limite de 95 s), "Corre, Lira!", golpe pelas costas, escuro e o céu começa com "…Irmão?". Bandido do Ato I agora se chama COBRADOR DO BISPO.
 - [x] Pedidos dos moradores (Mod 411): moradora do balde (água sem dono no Remanso), carregador (trigo do Edrik na Reserva Oeste, para a Nyra não herdar a dívida), morador da praça (nome do Edrik na laje do Círculo, onde já está o nome do herói). "!" dourado sobre quem pede. Maren (frutas) mantém o pingente do neto.
 - [x] Rastros da Lira (Mod 410): fita, casca de pão, boneca, sapato e desenho a carvão com seta pro oeste, +2 moedas cada
+- 10/12 (Mod 416): agentes e robôs revistos. A1–A5 pararam de entregar em 02/12; 24 das 25 PRs eram só QA/relatório. Novo contrato `docs/equipe-5-agentes/00-CONTRATO-ATUAL.md` (Bíblia como fonte, entrega = mudança no jogo, como testar com `SevenSinsDebug3D`, filas reais por agente). CI nova roda a suíte inteira em toda PR; vigia diário percorre todos os pontos/abrigos e só avisa com problema; robôs de 5/15 min viraram diários; triagem de PR consertada. O vigia achou árvore no centro do Abrigo da Fronteira (corrigido).

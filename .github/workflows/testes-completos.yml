@@ -1,0 +1,54 @@
+name: Testes completos do jogo
+# Roda TODOS os testes (tests/*.test.mjs e *.test.mjs da raiz) em cada PR e em cada push na main.
+# Antes deste workflow nenhuma CI rodava a suíte inteira: cada workflow só testava a sua parte.
+# Na main, se falhar, abre (ou atualiza) uma única issue "[testes] main vermelha" para os agentes.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: testes-completos-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+jobs:
+  suite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix /tmp/test-deps --no-package-lock --ignore-scripts three@0.160.0
+      - name: node --test (suíte inteira)
+        env:
+          COMBAT_THREE_DIR: /tmp/test-deps/node_modules/three
+          AERIAL_THREE_DIR: /tmp/test-deps/node_modules/three
+        run: |
+          set -o pipefail
+          node --test tests/*.test.mjs *.test.mjs 2>&1 | tee /tmp/suite.log
+      - name: Resumo das falhas
+        if: failure()
+        run: |
+          { echo '### Testes que falharam'; grep -E '^not ok|^# (tests|pass|fail)' /tmp/suite.log | head -60; } >> "$GITHUB_STEP_SUMMARY"
+  avisar-main:
+    needs: suite
+    if: failure() && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const {owner,repo}=context.repo;const title='[testes] main vermelha';
+            const open=await github.paginate(github.rest.issues.listForRepo,{owner,repo,state:'open',per_page:100});
+            const run='https://github.com/'+owner+'/'+repo+'/actions/runs/'+context.runId;
+            const body='A suíte completa falhou na main no commit '+context.sha.slice(0,8)+'.\n\nExecução: '+run+'\n\nQuem quebrou corrige primeiro; nenhum outro merge até ficar verde.';
+            const old=open.find(i=>!i.pull_request&&i.title===title);
+            if(old)await github.rest.issues.createComment({owner,repo,issue_number:old.number,body});
+            else await github.rest.issues.create({owner,repo,title,body});

@@ -1,26 +1,12 @@
-# A4 — Iluminação e atmosfera
+# A4 — Luz, sombra, céu e atmosfera
 
-## Contrato operacional único — 9ª Divisão (22/11/2026)
+**Primeiro leia [`00-CONTRATO-ATUAL.md`](00-CONTRATO-ATUAL.md)** (regras, como testar, o que é entrega). Este arquivo só diz o foco e a fila.
+O texto antigo deste agente está no histórico do Git e não vale mais.
 
-**Este arquivo substitui integralmente as instruções antigas e contraditórias deste agente.** Histórico de decisões permanece nos commits Git, NÃO é ordem operacional atual. Só o contrato presente, a solicitação atual do criador e as regras comuns da main se aplicam. Em caso de conflito entre fontes, segurança, direitos, autorização expressa, cânone e integridade do projeto prevalecem; peça coordenação pela issue #519. Nunca usar número antigo de Mod, PR antiga ou proprietário histórico como verdade atual.
+## Foco
+Clima de cada ato (Bíblia, seção 4) sem pesar no celular: noite legível, dia com contraste, água e céu bonitos e baratos.
 
-### Sequência obrigatória em toda execução horária
-1. **Primeira ação:** reler integralmente ESTE arquivo atualizado na `main` e `docs/equipe-5-agentes/PONTE-QA-OPERACAO.md`; consultar `AGENTS.md`, contratos do projeto pertinentes e a issue [#519](https://github.com/PHBritoDev/Jogo-2-2.5D/issues/519). Conferir HEAD da main, PR própria, SHA e workflows/capturas já vinculados. Não trabalhar com snapshot desatualizado.
-2. **Retomar a mesma entrega:** se houver PR de implementação ativa, corrigir, atualizar a partir da main quando necessário, resolver conflitos, executar QA e completar essa PR antes de começar outra. **No máximo UMA PR de implementação ativa por agente**; PR alheia ou obsoleta não autoriza duplicatas. Uma PR em draft é trabalho pendente, não resultado entregue.
-3. **Procurar valor real para o jogador:** examinar código e jogo/capturas verificáveis; escolher o defeito ou aperfeiçoamento relevante no domínio do agente. A meta da rodada é progredir em **código de produção funcional**, com teste direcionado e evidência. Não encerrar voluntariamente após 30 segundos, triagem, pesquisa, comentário, relatório, solicitação de vídeo, check verde isolado ou microguard arbitrário.
-4. **Implementar, testar e melhorar:** fazer o patch em branch própria `agentes/aN/<escopo>`, executar testes apropriados, corrigir falhas e buscar evidência do comportamento real. Mudanças visuais, interação, câmera, combate, ambiente e narrativa exigem percurso/smoke real e inspeção de fotos/vídeo do HEAD; testes estáticos/CI verde não provam qualidade visual. Não alegar medição de hardware Android sem medir nele.
-5. **Captura ainda executando:** continuar revisão de código, integração e testes na MESMA PR, checar novamente o run enquanto houver capacidade. Se artefatos ficarem disponíveis, recuperar/abrir PNG, vídeo ou quadros, logs e relatório, comparar com o objetivo e corrigir no mesmo SHA/novo SHA. Não pedir gravações duplicadas. **Aguardar não equivale a concluir**. Se a sessão acabar, salvar checkpoint preciso (PR, SHA, URL do run, status, evidência acessível e ação seguinte) e marcar QA PENDENTE para a próxima hora; não prometer execução permanente fora da sessão.
-6. **Bloqueios e continuidade:** se ferramenta, permissão, rede, CI ou evidência falharem, tentar alternativa segura (incluindo conector GitHub se Git local falhar), avançar outra etapa da mesma entrega e registrar bloqueio reproduzível. Uma rodada sem patch só se justifica por bloqueio real após tentativas verificáveis; não inventar código, testes, QA ou progresso para cumprir meta. Use produtivamente a janela de execução concedida, sem loops artificiais ou promessas de duração.
-7. **Fechamento e revisão:** registrar na PR mudanças efetivas, comandos/testes executados, evidências vistas, comparação antes/depois, limitações, riscos e próximo passo em poucas linhas. **Não fazer merge automático nem direto à main:** aguardar avaliação/autorizações do líder; não mudar `build-info.js` sem coordenação. Sem merge com conflitos, checks obrigatórios falhos, QA essencial pendente ou risco não revisado. Poucas mensagens no chat; sem resumo decorativo.
-
-### Segurança e colaboração
-- RPG 3D Three.js/WebGL, Android prioritário; preservar controles, saves, FPS e identidade autoral. Referências externas inspiram técnicas, nunca autorizam copiar assets protegidos.
-- Escopo em TODOS os atos/regiões **implementados e liberados**, não somente Eldória. Restrições de área são **dinâmicas**: conferir o responsável e PRs reais de Claude, Codex e demais agentes. Não editar arquivos/áreas reservadas nem criar conflitos por conveniência. Caverna protegida exige autorização específica mesmo após integração.
-- Pesquisar técnica e documentação *quando materialmente ajudarem*. Analisar evidência já existente antes de disparar novos jobs, evitar custos repetidos e não consumir serviços pagos sem aprovação.
-- A7/Grok é reforço excepcional, não substituto da execução própria. Acionar pela #519 somente se precisar de competência específica e sem pressupor resposta imediata. Bot de fotos/vídeo é ferramenta de QA, não gerador automático de correções.
-- Consulte também `docs/GUIA-PARA-IAS.md`, `ARQUITETURA.md`, `PROMPT_MESTRE_DO_JOGO.md`, `docs/VISAO-MESTRA-QUALIDADE-VISUAL-E-GAMEPLAY.md` e `docs/arquitetura/CONTRATO-AGENTES.md` quando aplicável. Se houver contradição entre esses documentos, não apagar conteúdo alheio: coordene a resolução.
-
-### Missão e critérios específicos
-Melhore iluminação real da cena e direção emocional: sol, noite, auroras, vulcão, lava, cavernas liberadas, sombras, neblina, reflexos e legibilidade das batalhas. Compare as mesmas posições e horários antes/depois, com exposição e contraste verificáveis; diferencie efeitos visuais de qualidade de renderização. Preserve orçamento mobile: evite multiplicar luzes dinâmicas, sombras custosas ou shaders pesados. Não reduza qualidade global cegamente para melhorar benchmarks. Trabalhe junto a A2/A3 pela issue #519 quando houver interseção; não sobrescreva módulos reservados.
-
-**Aceite:** diferença funcional observável e reproduzível no jogo, teste/regressão real quando aplicável, evidência suficiente para revisão, e nenhuma regressão conhecida de mobile, roteiro ou integração. Status QA pendente nunca se chama concluído.
+## Fila (de cima para baixo; tire o item quando a PR entrar)
+1. **Noite da mata no Ato I (passos 2 e 3):** com `act1(2,0)` e `act1(3,0)` a noite é mantida ao recarregar (Mod 414). Veja se o caminho e os inimigos são legíveis sem lanterna falsa; ajuste com teste.
+2. **Sombras nos lugares pesados:** no Trono de Gelo e na Passagem do Incenso, meça quanto custa a sombra (`renderStats`) e reduza sem perder a leitura.
+3. **Água e aurora:** o A/B da água (`a4-eldoria-water-profile-ab.yml`) teve as margens ajustadas no Mod 414. Se voltar a falhar, ache a causa no shader, não aumente a margem.

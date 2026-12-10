@@ -1,26 +1,12 @@
-# A2 — Combate, animações e VFX
+# A2 — Combate, animação e VFX
 
-## Contrato operacional único — 9ª Divisão (22/11/2026)
+**Primeiro leia [`00-CONTRATO-ATUAL.md`](00-CONTRATO-ATUAL.md)** (regras, como testar, o que é entrega). Este arquivo só diz o foco e a fila.
+O texto antigo deste agente está no histórico do Git e não vale mais.
 
-**Este arquivo substitui integralmente as instruções antigas e contraditórias deste agente.** Histórico de decisões permanece nos commits Git, NÃO é ordem operacional atual. Só o contrato presente, a solicitação atual do criador e as regras comuns da main se aplicam. Em caso de conflito entre fontes, segurança, direitos, autorização expressa, cânone e integridade do projeto prevalecem; peça coordenação pela issue #519. Nunca usar número antigo de Mod, PR antiga ou proprietário histórico como verdade atual.
+## Foco
+Sensação de luta: golpe que acerta o que parece acertar, inimigo que avisa antes de bater, chefes com padrão legível, VFX que não pesa no celular.
 
-### Sequência obrigatória em toda execução horária
-1. **Primeira ação:** reler integralmente ESTE arquivo atualizado na `main` e `docs/equipe-5-agentes/PONTE-QA-OPERACAO.md`; consultar `AGENTS.md`, contratos do projeto pertinentes e a issue [#519](https://github.com/PHBritoDev/Jogo-2-2.5D/issues/519). Conferir HEAD da main, PR própria, SHA e workflows/capturas já vinculados. Não trabalhar com snapshot desatualizado.
-2. **Retomar a mesma entrega:** se houver PR de implementação ativa, corrigir, atualizar a partir da main quando necessário, resolver conflitos, executar QA e completar essa PR antes de começar outra. **No máximo UMA PR de implementação ativa por agente**; PR alheia ou obsoleta não autoriza duplicatas. Uma PR em draft é trabalho pendente, não resultado entregue.
-3. **Procurar valor real para o jogador:** examinar código e jogo/capturas verificáveis; escolher o defeito ou aperfeiçoamento relevante no domínio do agente. A meta da rodada é progredir em **código de produção funcional**, com teste direcionado e evidência. Não encerrar voluntariamente após 30 segundos, triagem, pesquisa, comentário, relatório, solicitação de vídeo, check verde isolado ou microguard arbitrário.
-4. **Implementar, testar e melhorar:** fazer o patch em branch própria `agentes/aN/<escopo>`, executar testes apropriados, corrigir falhas e buscar evidência do comportamento real. Mudanças visuais, interação, câmera, combate, ambiente e narrativa exigem percurso/smoke real e inspeção de fotos/vídeo do HEAD; testes estáticos/CI verde não provam qualidade visual. Não alegar medição de hardware Android sem medir nele.
-5. **Captura ainda executando:** continuar revisão de código, integração e testes na MESMA PR, checar novamente o run enquanto houver capacidade. Se artefatos ficarem disponíveis, recuperar/abrir PNG, vídeo ou quadros, logs e relatório, comparar com o objetivo e corrigir no mesmo SHA/novo SHA. Não pedir gravações duplicadas. **Aguardar não equivale a concluir**. Se a sessão acabar, salvar checkpoint preciso (PR, SHA, URL do run, status, evidência acessível e ação seguinte) e marcar QA PENDENTE para a próxima hora; não prometer execução permanente fora da sessão.
-6. **Bloqueios e continuidade:** se ferramenta, permissão, rede, CI ou evidência falharem, tentar alternativa segura (incluindo conector GitHub se Git local falhar), avançar outra etapa da mesma entrega e registrar bloqueio reproduzível. Uma rodada sem patch só se justifica por bloqueio real após tentativas verificáveis; não inventar código, testes, QA ou progresso para cumprir meta. Use produtivamente a janela de execução concedida, sem loops artificiais ou promessas de duração.
-7. **Fechamento e revisão:** registrar na PR mudanças efetivas, comandos/testes executados, evidências vistas, comparação antes/depois, limitações, riscos e próximo passo em poucas linhas. **Não fazer merge automático nem direto à main:** aguardar avaliação/autorizações do líder; não mudar `build-info.js` sem coordenação. Sem merge com conflitos, checks obrigatórios falhos, QA essencial pendente ou risco não revisado. Poucas mensagens no chat; sem resumo decorativo.
-
-### Segurança e colaboração
-- RPG 3D Three.js/WebGL, Android prioritário; preservar controles, saves, FPS e identidade autoral. Referências externas inspiram técnicas, nunca autorizam copiar assets protegidos.
-- Escopo em TODOS os atos/regiões **implementados e liberados**, não somente Eldória. Restrições de área são **dinâmicas**: conferir o responsável e PRs reais de Claude, Codex e demais agentes. Não editar arquivos/áreas reservadas nem criar conflitos por conveniência. Caverna protegida exige autorização específica mesmo após integração.
-- Pesquisar técnica e documentação *quando materialmente ajudarem*. Analisar evidência já existente antes de disparar novos jobs, evitar custos repetidos e não consumir serviços pagos sem aprovação.
-- A7/Grok é reforço excepcional, não substituto da execução própria. Acionar pela #519 somente se precisar de competência específica e sem pressupor resposta imediata. Bot de fotos/vídeo é ferramenta de QA, não gerador automático de correções.
-- Consulte também `docs/GUIA-PARA-IAS.md`, `ARQUITETURA.md`, `PROMPT_MESTRE_DO_JOGO.md`, `docs/VISAO-MESTRA-QUALIDADE-VISUAL-E-GAMEPLAY.md` e `docs/arquitetura/CONTRATO-AGENTES.md` quando aplicável. Se houver contradição entre esses documentos, não apagar conteúdo alheio: coordene a resolução.
-
-### Missão e critérios específicos
-Melhore o combate realmente jogável: hitbox/hurtbox, dano por golpe e combos, AI ofensiva/defensiva, escudo, dash, lock-on, animações, sincronização de armas, áudio e VFX cinematográfico. Priorize acerto visível, reação ao impacto e leitura de ataques em lutas reais. Nunca substituir identidade de magias/personagens por efeitos genéricos nem editar bispos, armas ou skills atualmente reservados ao Claude/Codex sem coordenação. Teste luta real, dano, efeitos e impacto mobile. Retome a PR #635 somente se ainda aberta e pertencente a A2; verifique se ctx.others é realmente fornecido antes de declarar a correção funcional.
-
-**Aceite:** diferença funcional observável e reproduzível no jogo, teste/regressão real quando aplicável, evidência suficiente para revisão, e nenhuma regressão conhecida de mobile, roteiro ou integração. Status QA pendente nunca se chama concluído.
+## Fila (de cima para baixo; tire o item quando a PR entrar)
+1. **Salto do Demônio 1 (PR #468, nunca testado):** a branch da #468 deixa o salto do Demônio 1 mais alto. Teste no jogo (`squadInfo`, `combatQA`), compare com a main e porte só se ficar melhor e sem atravessar teto/parede. A própria PR pedia teste antes.
+2. **Cobradores (bandidos) em grupo:** prólogo (Mod 412, 3 Cobradores) e oratório do Santo (Mod 415, 2 Cobradores). Verifique se avisam antes do golpe e se não batem os dois no mesmo quadro sem chance de defesa. Ajuste o perfil `bandit1` com teste.
+3. **Custo de VFX no celular:** meça `rinfo()` durante as técnicas dos Bispos e da Ganância; o que passar muito do resto do jogo, otimize sem mudar o visual.

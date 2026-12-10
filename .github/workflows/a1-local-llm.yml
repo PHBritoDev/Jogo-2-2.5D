@@ -29,7 +29,7 @@ on:
   issues:
     types: [labeled]
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '17 10 * * *'
 
 permissions:
   contents: read

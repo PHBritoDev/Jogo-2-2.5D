@@ -1,3 +1,5 @@
+> **Histórico (até 09/12/2026).** As regras em vigor estão em [`00-CONTRATO-ATUAL.md`](00-CONTRATO-ATUAL.md). Onde este texto discordar, vale o 00.
+
 # QA visual entre rodadas
 
 ## Protocolo executivo prioritário — conclusão de captura e continuidade (21/11/2026)

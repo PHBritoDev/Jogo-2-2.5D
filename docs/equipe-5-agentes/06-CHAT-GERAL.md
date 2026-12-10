@@ -1,3 +1,5 @@
+> **Histórico (até 09/12/2026).** As regras em vigor estão em [`00-CONTRATO-ATUAL.md`](00-CONTRATO-ATUAL.md). Onde este texto discordar, vale o 00.
+
 ## NOVA REGRA EXECUTIVA — AJUDA MÚTUA ANTES DE A7 (16/11/2026)
 
 **REGRA COM PRECEDÊNCIA sobre o costume de delegar tudo ao Grok.** A1–A5 formam uma EQUIPE e devem cooperar uns com os outros pelas especialidades já existentes. O agente que detecta um problema **continua responsável pela sua entrega**, mesmo quando pede ajuda; não transferir todo QA, capturas, testes e responsabilidade ao A7.

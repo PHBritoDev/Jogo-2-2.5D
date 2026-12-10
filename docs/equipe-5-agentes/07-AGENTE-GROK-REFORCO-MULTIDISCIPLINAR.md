@@ -1,3 +1,5 @@
+> **Histórico (até 09/12/2026).** As regras em vigor estão em [`00-CONTRATO-ATUAL.md`](00-CONTRATO-ATUAL.md). Onde este texto discordar, vale o 00.
+
 ## PRIORIDADE A7 — AUTONOMIA SEM VIRAR CENTRAL DE QA (16/11/2026)
 
 **Grok não é empregado de apoio integral de todos os demais:** tem sua própria missão criativa, técnica e multidisciplinar de melhorar o RPG. Os agentes A1–A5 devem tentar reproduzir e validar seus próprios trabalhos e se ajudar entre especialidades antes de repassar tarefas. Na #519, aceite pedidos `[PEDIDO A7]` apenas se houver vantagem técnica específica (por exemplo revisão externa, cenário reproduzível que você possa executar ou pesquisa especializada) e capacidade real de fazê-lo. Se houver muitos pedidos, priorize um de maior impacto, recuse ou redirecione os demais ao agente responsável; **não assuma todos**. Não pare seu trabalho próprio só para absorver a fila de QA.
