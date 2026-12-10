@@ -71,8 +71,17 @@ export function pointAt(s, off = 0) {
 }
 const BOX = { x0: -1130, x1: 690, z0: -400, z1: 1180 };
 /** Projeção no eixo: d = distância, s = comprimento, hw = meia largura, ws = entrada (0 perto de Invernália), W = peso. */
+/* Grade grossa de rejeição: o relevo do jogo inteiro (Eldória incluída, que fica dentro da caixa) chama cartasQuery a cada
+   consulta de altura/colisão. Célula sem nenhum trecho a menos de (meia-largura máxima + OUTER) devolve null sem varrer
+   os 17 segmentos. */
+const GRID_C = 40, GNX = Math.ceil((BOX.x1 - BOX.x0) / GRID_C), GNZ = Math.ceil((BOX.z1 - BOX.z0) / GRID_C);
+const NEAR_GRID = (() => { const half = GRID_C * .7072, g = new Uint8Array(GNX * GNZ);
+  for (let j = 0; j < GNZ; j++) for (let i = 0; i < GNX; i++) { const x = BOX.x0 + (i + .5) * GRID_C, z = BOX.z0 + (j + .5) * GRID_C;
+    for (const s of SEG) { const t = clamp(((x - s.a.x) * s.dx + (z - s.a.z) * s.dz) / s.L2, 0, 1); if (Math.hypot(x - s.a.x - s.dx * t, z - s.a.z - s.dz * t) < halfWidth(s.s0 + t * s.L) + OUTER + half + 4) { g[j * GNX + i] = 1; break; } } }
+  return g; })();
 export function cartasQuery(x, z) {
   if (x < BOX.x0 || x > BOX.x1 || z < BOX.z0 || z > BOX.z1) return null;
+  { const i = Math.min(GNX - 1, (x - BOX.x0) / GRID_C | 0), j = Math.min(GNZ - 1, (z - BOX.z0) / GRID_C | 0); if (!NEAR_GRID[j * GNX + i]) return null; }
   let best = 1e18, bs = 0;
   for (const g of SEG) { const t = clamp(((x - g.a.x) * g.dx + (z - g.a.z) * g.dz) / g.L2, 0, 1), ex = x - g.a.x - g.dx * t, ez = z - g.a.z - g.dz * t, d2 = ex * ex + ez * ez; if (d2 < best) { best = d2; bs = g.s0 + t * g.L; } }
   const d = Math.sqrt(best), hw = halfWidth(bs), ws = smooth(40, 120, bs), wout = 1 - smooth(hw + OUTER - 60, hw + OUTER, d);
