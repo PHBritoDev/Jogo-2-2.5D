@@ -119,3 +119,6 @@ irmão. Aethraziel ouve uma voz que só ele escuta: **"Um de sete."** A corrente
 - **Pedidos da vila (Mod 411):** a moradora do balde quer água sem dono do Remanso para o selo na unha do filho; o
   carregador junta o trigo do Edrik para a dívida não passar à Nyra; o morador da praça pede o nome do Edrik na laje do
   Círculo de Pedras, e lá o herói acha o próprio nome, escrito pelo morador na noite do enterro.
+- **Prólogo jogável (Mod 412):** a noite da cobrança é jogada na Rua da Entrada. O herói enfrenta três Cobradores
+  enquanto o chefe arrasta a Lira para fora da vila; ao derrubar o último, a Lira grita "Atrás de você!", ele grita
+  "Corre, Lira!" e cai com o golpe pelas costas. O céu começa no escuro, só com "…Irmão?".
