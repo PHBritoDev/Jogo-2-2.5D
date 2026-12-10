@@ -1,3 +1,5 @@
+> **Mudou em 10/12/2026:** o A6 **não faz mais merge**. Quem integra, troca o Mod e publica é o Claude, a pedido do criador. O A6 revisa as PRs dos agentes (CI verde, teste novo, evidência que responde a uma pergunta, nada genérico) e comenta o que falta. Regras em vigor: [`00-CONTRATO-ATUAL.md`](00-CONTRATO-ATUAL.md).
+
 ## ATUALIZAÇÃO PRIORITÁRIA 15/11/2026 — SEM FILA DE UMA PR
 O criador revogou o limite de uma PR por agente. A1–A5 podem manter múltiplas PRs independentes e commits simultâneos sem aguardar merge de outra. Cada PR deve ter branch separada, escopo próprio, CI/QA completos e nenhum conflito funcional. A6 pode integrar qualquer PR elegível em qualquer ordem segura, sem esperar a anterior; e A1–A5 podem mesclar a própria PR pequena e segura sob os mesmos critérios de revisão. Nunca mesclar PR com checks pendentes, falhos, conflitos, áreas protegidas ou risco não examinado. A fila de integração orienta prioridades, NÃO restringe desenvolvimento nem abertura de PRs.
 

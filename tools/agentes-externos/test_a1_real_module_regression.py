@@ -20,8 +20,8 @@ spec.loader.exec_module(pipeline)
 
 class ActualModuleRegression(unittest.TestCase):
     def test_real_hearts_timer_mutation_is_repaired_and_tests_turn_green(self):
-        fixed_expression = "return Math.max(0, HEARTS.regenMs - Math.max(0, now - since))"
-        broken_expression = "return Math.min(0, HEARTS.regenMs - Math.max(0, now - since))"
+        fixed_expression = "Math.max(0, now - safeSince) / HEARTS.regenMs"
+        broken_expression = "Math.min(0, now - safeSince) / HEARTS.regenMs"
         actual = (repo / "hearts3d.js").read_text(encoding="utf-8")
         if actual.count(fixed_expression) != 1:
             self.fail("Real timer implementation changed; inspect the target, do not silently skip")
@@ -34,7 +34,7 @@ class ActualModuleRegression(unittest.TestCase):
                               return_value=fixed_expression) as model:
                 result = pipeline.run(
                     root, broken_expression,
-                    "Cronômetro nunca negativo. Com 1 minuto decorrido, faltam 2 minutos.",
+                    "Corações regeneram com o tempo decorrido; nunca com tempo negativo.",
                     "llama", "model",
                 )
             self.assertEqual(result["result"], "verified_candidate")

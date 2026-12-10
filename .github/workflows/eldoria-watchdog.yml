@@ -1,8 +1,8 @@
-name: Eldoria — auditoria recorrente de possiveis bugs (fotos)
+name: Vigia diário do mapa (todos os pontos e abrigos)
 on:
   schedule:
-    # A cada 6 horas: controle de custo do Actions/Playwright, sem poluir o chat.
-    - cron: '23 */6 * * *'
+    # Uma vez por dia na main; falha (e avisa numa issue) só quando acha problema de verdade.
+    - cron: '23 11 * * *'
   workflow_dispatch:
   pull_request:
     paths:
@@ -10,6 +10,7 @@ on:
       - '.github/workflows/eldoria-watchdog.yml'
 permissions:
   contents: read
+  issues: write
 concurrency:
   group: eldoria-watchdog-${{ github.ref }}
   cancel-in-progress: true
@@ -35,7 +36,7 @@ jobs:
           done
           cat /tmp/watchdog-http.log
           exit 1
-      - name: Inspecionar locais suspeitos e registrar apenas fotos e diagnostico objetivo
+      - name: Percorrer todos os pontos do mapa e abrigos (foto só onde há problema)
         run: NODE_PATH=./tools/visual-lab/node_modules node tools/visual-lab/eldoria-watchdog.cjs
       - name: Evidencias (sem alterar o jogo)
         if: always()
@@ -45,3 +46,14 @@ jobs:
           path: visual-lab-results/eldoria-watchdog/
           retention-days: 10
           if-no-files-found: warn
+      - name: Avisar numa issue só quando a main tem problema
+        if: failure() && github.event_name != 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs=require('fs');const {owner,repo}=context.repo;const title='[vigia do mapa] problema encontrado';
+            let md='(sem resumo)';try{md=fs.readFileSync('visual-lab-results/eldoria-watchdog/resumo.md','utf8').split('\n').filter(l=>!/\| — \|$/.test(l)).join('\n');}catch(e){}
+            const body=md+'\n\nFotos dos pontos com problema: artefato eldoria-watchdog-'+context.runNumber+' em https://github.com/'+owner+'/'+repo+'/actions/runs/'+context.runId;
+            const open=await github.paginate(github.rest.issues.listForRepo,{owner,repo,state:'open',per_page:100});
+            const old=open.find(i=>!i.pull_request&&i.title===title);
+            if(old)await github.rest.issues.createComment({owner,repo,issue_number:old.number,body});else await github.rest.issues.create({owner,repo,title,body});

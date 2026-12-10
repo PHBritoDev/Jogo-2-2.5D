@@ -912,7 +912,7 @@ function serraForestFree(x,z,r){
  return !treeObstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.radius+2.5+r);
 }
 const serraForestPlan=(()=>{const a=SERRA_FOREST_AREA,south=southernForestPlan.filter(t=>t.z<a.z1+8);
- return planTropicalBelt({areas:[a,{x0:-76,x1:-2,z0:-266,z1:-200},{x0:-36,x1:4,z0:-212,z1:-152}],seed:30519,density:terrainLowSpec?.85:1.12,isFree:(x,z,r)=>serraForestFree(x,z,r)&&!south.some(t=>Math.hypot(t.x-x,t.z-z)<(t.gap||6)*.55)})
+ return planTropicalBelt({areas:[a,{x0:-76,x1:-2,z0:-266,z1:-200},{x0:-36,x1:4,z0:-212,z1:-152}],seed:30519,density:terrainLowSpec?.85:1.12,isFree:(x,z,r)=>serraForestFree(x,z,r)&&!WAYSTONES.some(w=>Math.hypot(x-w.x,z-w.z)<5+r)/* Mod 416: árvore nascia no centro do Abrigo da Fronteira (viagem rápida caía dentro do tronco) */&&!south.some(t=>Math.hypot(t.x-x,t.z-z)<(t.gap||6)*.55)})
   .map(t=>({...t,y:groundHeightAt(t.x,t.z)-.12*t.s,towerSite:Math.hypot(t.x-SERRA_TOWER_SITE.x,t.z-SERRA_TOWER_SITE.z)<SERRA_TOWER_SITE.r+(t.gap||6)*.4}));})();
 window.SevenSinsSerraForest={trees:serraForestPlan.length,pts:serraForestPlan.map(t=>[+t.x.toFixed(1),+t.z.toFixed(1),t.sp[0]])};
 // One shared library and one family of materials/LODs for jungle AND expanded town belt.

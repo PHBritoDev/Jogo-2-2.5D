@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 415;
-export const BUILD = 'mod415-santo-do-pau-oco';
-export const DESCRIPTION = 'Mod 415: colinas entre a mina e o esgoto ganham história — um mineiro sentado na trilha pede o santo oco do oratório do morro leste, onde dois Cobradores reviram o nicho atrás do ouro escondido (luta, santo para pegar e entrega com pista da Mira).';
+export const MOD = 416;
+export const BUILD = 'mod416-agentes-e-robos';
+export const DESCRIPTION = 'Mod 416: robôs e agentes revistos — a suíte inteira de testes passa a rodar em toda PR, o vigia diário percorre todos os pontos e abrigos do mapa e só avisa quando acha problema, triagem de PR que falhava desde 03/12 corrigida, robôs de 5 e 15 minutos viram diários, instruções dos agentes atualizadas com a Bíblia e filas de tarefas reais, e árvore tirada do centro do Abrigo da Fronteira (a viagem rápida caía dentro do tronco).';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

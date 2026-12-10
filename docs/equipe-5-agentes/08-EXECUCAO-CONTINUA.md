@@ -1,3 +1,5 @@
+> **Histórico (até 09/12/2026).** As regras em vigor estão em [`00-CONTRATO-ATUAL.md`](00-CONTRATO-ATUAL.md). Onde este texto discordar, vale o 00.
+
 # Execução contínua dos agentes — arquitetura recomendada (proposta técnica, não ativada)
 
 **Estado em 14/11/2026:** A1–A6 têm agendamentos ChatGPT horários independentes. O GitHub possui um roteador por eventos em `.github/workflows/equipe-5-agentes-roteador.yml`, que **apenas transforma pedidos da central #519 em Issues e registra merges**. Isso **não invoca um modelo**, não acorda chats, não implementa código e não cria execução contínua.
