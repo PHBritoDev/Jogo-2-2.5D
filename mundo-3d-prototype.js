@@ -120,6 +120,7 @@ import { buildDimensionArena, buildDimensionPortal } from './dimension-arenas3d.
 import { createDirector, heavenScene, awakeningScene, wingsScene, MISSION_ACT1, MISSION_PROLOGUE, GUIDE_NAME, GUIDE_PUBLIC_NAME } from './prologue-flow.js';
 import { SIDE_QUESTS, createSideState, refreshSide, acceptSide, collectSide, turnInSide, settleSideReward, questForGiver, activeSideLines } from './sidequests3d.js';
 import { buildVillageRequests, REQUEST_GIVERS, requestPickupLine } from './village-requests3d.js';
+import { buildOratory, HILL_MINER, ORATORY, ORATORY_FOES, ORATORY_TRIGGER, ORATORY_BARK, ORATORY_PICKUP, minerVisible, loadOratoryCleared, saveOratoryCleared } from './hill-oratory3d.js'; // Mod 415
 import { buildLookout, loadLookout, saveLookout, lookoutActive, nearLookout, LOOKOUT, LOOKOUT_LINES } from './act1-lookout3d.js';
 import { NIGHT_FIGHT, NIGHT_INTRO, NIGHT_LAST, nightBark, dragAlong, nightPages } from './prologue-night3d.js';
 import { HEARTS, normalizeHearts, tickHearts, loseHeart, msToNextHeart, canChallengeBishop, formatTimer } from './hearts3d.js';
@@ -1984,7 +1985,7 @@ addEventListener('keydown',e=>{if(!dialogueOpen||e.repeat)return;const m=/^(?:Di
 function startPortalPull(){if(!portalPull)portalPull={t:0};}
 function updatePortalPull(dt){if(!portalPull||handoffSent)return;portalPull.t+=dt;const T=inSewer?sewerLocal(SEWER.portal):PORTAL,tz=T.z+(inSewer?1.2:2.4);player.position.x+=(T.x-player.position.x)*Math.min(1,dt*2.1);player.position.z+=(tz-player.position.z)*Math.min(1,dt*2.1);player.position.y=terrainHeightAt(player.position.x,player.position.z);const yaw=Math.atan2(T.x-player.position.x,T.z-player.position.z);player.rotation.y=yaw;playerYaw=yaw;if(portalPull.t>1.2)requestVhazraelHandoff();}
 function openVhazraelPortal(){if(dialogueOpen||namePromptOpen||awakeningActive||portalPull||cineActive)return;if(questStep>=8){status.textContent='O portal se fechou. O selo de VHAZRAEL foi quebrado.';return;}updateHeartsHud(true);if(!canChallengeBishop(heartState)){status.textContent='Sem corações. O próximo volta em '+formatTimer(msToNextHeart(heartState))+'.';showDialogue([{who:'Anjo-Guia',text:'Não atravesse de peito vazio. Espere um coração voltar.'}]);return;}if(questStep===6){if(!portalRewardClaimed){coins+=ACT1.portalReward;portalRewardClaimed=true;}questStep=7;portalOpened=true;save3DProgress();updateQuestHud();act1Toast('A DIMENSÃO DE VHAZRAEL SE ABRE');}if(questStep===7){status.textContent='O portal puxa você.';worldAudio.portalEnter();startPortalPull();}}
-function tryInteract(){if(whiteLease.locked)return;if(cineActive)return;if(namePromptOpen||awakeningActive||portalPull||shopOpen)return;if(dialogueOpen)return;if(roadInteract())return;if(act1Interact())return;if(act2StoryInteract())return;if(act3Ready&&act3Interact())return;if(act3Ready&&act4Interact())return;if(act3Ready&&act6Interact())return;if(act2Interact())return;if(finaleReady&&finaleInteract())return;if(lateSystemsReady&&lateInteract())return;const guideDistance=Math.hypot(guide.position.x-player.position.x,guide.position.z-player.position.z);if(questStep===0&&guideDistance<=2.7){talkToGuide();return;}{const st=nearMarketStall();if(st){talkToStall(st);return;}}if(nearShopDoor()){openShop();return;}const stone=nearestWaystone();if(stone){useWaystone(stone);return;}const vendor=nearestVillageVendor();if(vendor){talkToVillageVendor(vendor);return;}const talker=nearestVillageTalker();if(talker){if(REQUEST_GIVERS[talker.id]&&trySideQuestTalk(REQUEST_GIVERS[talker.id]))return;startVillageConversation(talker.id,talker.c);}}
+function tryInteract(){if(whiteLease.locked)return;if(cineActive)return;if(namePromptOpen||awakeningActive||portalPull||shopOpen)return;if(dialogueOpen)return;if(roadInteract())return;if(act1Interact())return;if(act2StoryInteract())return;if(act3Ready&&act3Interact())return;if(act3Ready&&act4Interact())return;if(act3Ready&&act6Interact())return;if(act2Interact())return;if(finaleReady&&finaleInteract())return;if(lateSystemsReady&&lateInteract())return;const guideDistance=Math.hypot(guide.position.x-player.position.x,guide.position.z-player.position.z);if(questStep===0&&guideDistance<=2.7){talkToGuide();return;}{const st=nearMarketStall();if(st){talkToStall(st);return;}}if(nearShopDoor()){openShop();return;}const stone=nearestWaystone();if(stone){useWaystone(stone);return;}const vendor=nearestVillageVendor();if(vendor){talkToVillageVendor(vendor);return;}if(hillMinerNear()&&trySideQuestTalk(HILL_MINER.giver))return;const talker=nearestVillageTalker();if(talker){if(REQUEST_GIVERS[talker.id]&&trySideQuestTalk(REQUEST_GIVERS[talker.id]))return;startVillageConversation(talker.id,talker.c);}}
 bindInstantTap(document.getElementById('talk-button'),tryInteract);
 const skipAwakening=document.getElementById('skip-awakening');if(skipAwakening){if(awakeningActive)skipAwakening.classList.remove('hidden');skipAwakening.classList.add('hidden');}
 
@@ -3219,8 +3220,8 @@ function animate(){requestAnimationFrame(animate);const forestFrameStart=forestP
  const portalDistance=Math.hypot(PORTAL.x-player.position.x,PORTAL.z-player.position.z);
  const talkButton=document.getElementById('talk-button');
  const nearbyVendor=nearestVillageVendor();
- const fightingNow=enemy.visible&&enemyAlive;const nearStone=nearestWaystone(),atShop=nearShopDoor(),marketNear=nearMarketStall(),act1Label=roadTalkLabel()||act1TalkLabel()||act2StoryLabel()||(act3Ready?act3Label()||act4Label()||act6Label():''),act2Label=act2TalkLabel()||(finaleReady?finaleTalkLabel():'')||(lateSystemsReady?lateTalkLabel():'');const nearbyTalker=nearbyVendor?null:nearestVillageTalker();const canTalk=!!act1Label||!!act2Label||atShop||!!nearStone||(questStep===0&&guideDistance<=2.7)||!!nearbyVendor||!!nearbyTalker;
- if(talkButton){const label=act1Label?act1Label:act2Label?act2Label:atShop?'LOJA CENTRAL':marketNear?'FEIRA · '+marketNear.s.vendor.toUpperCase():nearStone?(mapState.waystones.has(nearStone.id)?'ABRIGO · VIAJAR':'REGISTRAR ESTE ABRIGO'):nearbyVendor?'CONVERSAR · '+nearbyVendor.name.split(' ·')[0].toUpperCase():nearbyTalker?'CONVERSAR · '+VILLAGE_TALK[nearbyTalker.id].name.split(' ')[0].toUpperCase():'FALAR';talkButton.textContent=label;talkButton.classList.toggle('hidden',!canTalk||dialogueOpen||namePromptOpen||awakeningActive||!!portalPull||cineActive);}
+ const fightingNow=enemy.visible&&enemyAlive;const nearStone=nearestWaystone(),atShop=nearShopDoor(),marketNear=nearMarketStall(),act1Label=roadTalkLabel()||act1TalkLabel()||act2StoryLabel()||(act3Ready?act3Label()||act4Label()||act6Label():''),act2Label=act2TalkLabel()||(finaleReady?finaleTalkLabel():'')||(lateSystemsReady?lateTalkLabel():'');const nearbyTalker=nearbyVendor?null:nearestVillageTalker();const minerTalk=!nearbyTalker&&hillMinerNear()&&!!questForGiver(sideState,HILL_MINER.giver.shortName);const canTalk=minerTalk||!!act1Label||!!act2Label||atShop||!!nearStone||(questStep===0&&guideDistance<=2.7)||!!nearbyVendor||!!nearbyTalker;
+ if(talkButton){const label=act1Label?act1Label:act2Label?act2Label:atShop?'LOJA CENTRAL':marketNear?'FEIRA · '+marketNear.s.vendor.toUpperCase():nearStone?(mapState.waystones.has(nearStone.id)?'ABRIGO · VIAJAR':'REGISTRAR ESTE ABRIGO'):nearbyVendor?'CONVERSAR · '+nearbyVendor.name.split(' ·')[0].toUpperCase():nearbyTalker?'CONVERSAR · '+VILLAGE_TALK[nearbyTalker.id].name.split(' ')[0].toUpperCase():minerTalk?'CONVERSAR · MINEIRO':'FALAR';talkButton.textContent=label;talkButton.classList.toggle('hidden',!canTalk||dialogueOpen||namePromptOpen||awakeningActive||!!portalPull||cineActive);}
  questMarker.visible=(questStep<15||isAct3Step(questStep)||isAct4Step(questStep)||questStep===ACT5N.step||isAct6Step(questStep))&&!portalPull&&(!voidMode||inSewer||inVolcano||!!act3Void||inTower)&&!cineActive;
  if(questStep===0)questMarker.position.set(guide.position.x,terrainHeightAt(guide.position.x,guide.position.z)+.06,guide.position.z);
  if(!admFreezeNearby&&!zarkSword?.holdBoss&&!zarkUltBossLock&&combatStepNow()&&enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<6.5)enemy.rotation.y=Math.atan2(player.position.x-enemy.position.x,player.position.z-enemy.position.z);
@@ -4721,10 +4722,13 @@ const SIDE_ITEMS=[];
 // Mod 411 — pedidos dos moradores: olho-d'água do Remanso, trigo do Edrik, laje do Círculo (village-requests3d.js)
 const villageRequests=buildVillageRequests(THREE,{scene,groundHeightAt,softDot,freeSpot:(x0,z0)=>{let x=x0,z=z0;for(let k=0;k<20&&!(dryGround(x,z)&&!treeObstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.radius+.9));k++){x=x0+Math.sin(k*2.4)*(1+k*.25);z=z0+Math.cos(k*2.4)*(1+k*.25);}return[x,z];}});
 SIDE_ITEMS.push(...villageRequests.items);
+const oratory=buildOratory(THREE,{scene,groundHeightAt,softDot});SIDE_ITEMS.push(oratory.item); // Mod 415: O Santo do Pau Oco
+let oratoryCleared=loadOratoryCleared(localStorage),oratoryFight=0,hillMiner=null,hillMinerLoading=false;
 // Itens já entregues/coletados não reaparecem.
 {const taken={};for(const q of SIDE_QUESTS)if(q.goal.type==='collect')taken[q.goal.item]=sideState[q.id].progress+(sideState[q.id].state==='done'?99:0);for(const it of SIDE_ITEMS){if(taken[it.item]>0){it.taken=true;taken[it.item]--;}}}
 function syncSideItems(){for(const it of SIDE_ITEMS){const q=SIDE_QUESTS.find(x=>x.goal.item===it.item);it.group.visible=!it.taken&&sideState[q.id].state==='active';}
  const away=!!(voidMode||(dimBattle&&dimBattle.active));if(away)for(const it of villageRequests.items)it.group.visible=false; // nas arenas nada disso entra no compile da cena
+ oratory.group.visible=!away;oratory.saint.visible=!oratory.item.taken&&sideState.santo.state!=='done';if(away||!oratoryCleared)oratory.item.group.visible=false;if(hillMiner)hillMiner.holder.visible=!away&&minerVisible(questStep,act1Sub);
  villageRequests.sacks.visible=!away&&questStep>=1&&sideState.graos.state!=='done';villageRequests.carved.visible=!away&&(sideState.nomes.state==='ready'||sideState.nomes.state==='done');syncRequestMarks();}
 /** Mod 411 — "!" dourado sobre quem tem pedido para oferecer ou entregar (moradora, carregador, morador, vendedores). */
 const requestMarks=[];
@@ -4732,6 +4736,7 @@ function requestMarkTexture(){const c=document.createElement('canvas');c.width=c
 let requestMarkTex=null;
 function requestGiverHolder(giver){
  const vi=villageVendors.findIndex(v=>v.shortName===giver);if(vi>=0)return vendorRoots[vi]||null;
+ if(giver===HILL_MINER.giver.shortName)return hillMiner&&hillMiner.holder.visible?hillMiner.holder:null;
  const id=Object.keys(REQUEST_GIVERS).find(k=>REQUEST_GIVERS[k].shortName===giver);if(!id)return null;
  if(id==='carregador')return cityPorter?cityPorter.c.holder:null;const d=villageDrivers.find(v=>v.id===id);return d?d.c.holder:null;}
 function syncRequestMarks(){for(const m of requestMarks)m.want=false;
@@ -4741,13 +4746,25 @@ function syncRequestMarks(){for(const m of requestMarks)m.want=false;
 let requestMarkSyncAt=0;
 function updateRequestMarks(now){if(now>requestMarkSyncAt){requestMarkSyncAt=now+1000;syncRequestMarks();}for(const m of requestMarks){if(!m.want)continue;const h=m.holder,on=h.visible&&!voidMode&&!(dimBattle&&dimBattle.active)&&Math.hypot(h.position.x-player.position.x,h.position.z-player.position.z)<40;m.sprite.visible=on;if(on)m.sprite.position.set(h.position.x,h.position.y+2.15+Math.sin(now*.003)*.06,h.position.z);}}
 function refreshSideQuests(){refreshSide(sideState,{questStep,waystones:mapState.waystones});syncSideItems();const box=document.getElementById('side-lines');if(box){const lines=activeSideLines(sideState);box.innerHTML=lines.map(l=>'<div>◇ '+l+'</div>').join('');box.hidden=!lines.length;}}
+/** Mod 415 — mineiro sentado na trilha (aparece depois da cobrança) e os dois Cobradores que reviram o morro. */
+function hillMinerNear(){return !!(hillMiner&&hillMiner.holder.visible&&Math.hypot(hillMiner.holder.position.x-player.position.x,hillMiner.holder.position.z-player.position.z)<3.0);}
+function updateHillOratory(now){
+ const away=!!(voidMode||(dimBattle&&dimBattle.active)),want=!away&&minerVisible(questStep,act1Sub)&&Math.hypot(HILL_MINER.x-player.position.x,HILL_MINER.z-player.position.z)<70;
+ if(want&&!hillMiner&&!hillMinerLoading){hillMinerLoading=true;npcFactory.create({sex:'man',role:'sit',x:HILL_MINER.x,z:HILL_MINER.z,yaw:HILL_MINER.yaw,look:{outfit:3}}).then(c=>{hillMiner=c;c.holder.name='mineiro-da-trilha';scene.add(c.holder);syncSideItems();}).catch(()=>{hillMinerLoading=false;});}
+ // se o herói cair ou fugir para longe no meio da luta, a esquadra some; o morro volta a ser revirado na próxima aproximação
+ if(oratoryFight&&!oratoryCleared&&!pack&&!squadOn&&!dialogueOpen&&performance.now()-oratoryFight>8000&&Math.hypot(ORATORY.x-player.position.x,ORATORY.z-player.position.z)>ORATORY_TRIGGER+20)oratoryFight=0;
+ if(oratoryCleared||oratoryFight||away||sideState.santo.state!=='active'||cineActive||dialogueOpen||pack||squadOn)return;
+ if(Math.hypot(ORATORY.x-player.position.x,ORATORY.z-player.position.z)>ORATORY_TRIGGER)return;
+ oratoryFight=performance.now();status.textContent='Dois Cobradores reviram o oratório.';
+ showDialogue(ORATORY_BARK,()=>{if(oratoryCleared)return;oratoryFight=performance.now();startPack({rig:'bandit',profile:'bandit1',hp:ROAD.banditHp,spots:ORATORY_FOES.map(([x,z])=>({x,z})),onDone:()=>{oratoryFight=0;oratoryCleared=true;saveOratoryCleared(localStorage);syncSideItems();status.textContent='O morro ficou quieto. Pegue o santo no nicho.';}});});
+}
 let sideAway=false;
 function updateSideItems(dt,now){
  {const away=!!(voidMode||(dimBattle&&dimBattle.active));if(away!==sideAway){sideAway=away;syncSideItems();}}
- updateRequestMarks(now);villageRequests.update(now*.001);
+ updateRequestMarks(now);villageRequests.update(now*.001);updateHillOratory(now);
  for(const it of SIDE_ITEMS){if(!it.group.visible)continue;it.glow.material.opacity=.5+Math.sin(now*.004+it.group.position.x)*.25;
   if(Math.hypot(it.group.position.x-player.position.x,it.group.position.z-player.position.z)<1.5){if(dialogueOpen||cineActive)continue;const q=collectSide(sideState,it.item);if(!q)continue;it.taken=true;it.group.visible=false;saveSide();worldAudio.reveal();showRewardPop(q.title+' · '+sideState[q.id].progress+'/'+q.goal.count);refreshSideQuests();
-   const line=requestPickupLine(it.item,playerName);if(line)showDialogue([{who:playerName||'Você',text:line}]);}}
+   const line=it.item==='santo'?ORATORY_PICKUP:requestPickupLine(it.item,playerName);if(it.item==='santo')syncSideItems();if(line)showDialogue([{who:playerName||'Você',text:line}]);}}
 }
 /** Conversa nas bancas: oferta, lembrete ou entrega da missão opcional daquele vendedor. */
 function trySideQuestTalk(vendor){
@@ -10051,6 +10068,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  voidTest(){enterVoid();},
  setHearts(n){heartState.hearts=n;updateHeartsHud(true);},
  killPlayer(){playerInvulnerableUntil=0;playerHP=1;defending=false;damagePlayerFromEnemyAttack(999);},
+ oratoryQA(){/* Mod 415 */return{miner:hillMiner?{vis:hillMiner.holder.visible,x:+hillMiner.holder.position.x.toFixed(1),z:+hillMiner.holder.position.z.toFixed(1)}:null,cleared:oratoryCleared,fight:!!oratoryFight,item:{vis:oratory.item.group.visible,taken:!!oratory.item.taken,x:+oratory.item.group.position.x.toFixed(2),z:+oratory.item.group.position.z.toFixed(2)},santo:sideState.santo,pack:!!pack,squad:!!squadOn,coins,dlg:dialogueOpen,first:dialogueOpen?String(dialoguePages[0]&&(dialoguePages[0].text||dialoguePages[0])).slice(0,60):"",page:dialogueOpen?(dialogueIndex+1)+"/"+dialoguePages.length:""};},
  nightFightQA(){const N=nightFight;return N?{phase:N.phase,t:+N.t.toFixed(1),chief:!!N.chief,lira:!!N.lira,hp:playerHP,squad:squadOn,hidden:N.hidden.length,cine:cineActive}:null;},nightFightEnd(){nightFightDown();},
  cullInfo(){return instanceCullers.map(c=>({n:c.n,count:c.mesh.count,verts:c.mesh.geometry.attributes.position.count,min:Math.sqrt(c.min2),max:Math.sqrt(c.r2)}));},
  villageMeshes(){const agg={};villageGroup.traverse(o=>{if(!o.isMesh)return;let path=[],q=o.parent;while(q&&q!==villageGroup){path.push(q.name||q.type);q=q.parent;}const k=path.slice(-2).join('<')+'|'+(o.geometry.type)+'|'+(o.material&&o.material.map?'tex':'col');agg[k]=(agg[k]||0)+1;});return Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,30);},

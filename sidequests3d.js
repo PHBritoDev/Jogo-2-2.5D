@@ -92,6 +92,23 @@ SIDE_QUESTS.push(
       { who: 'Morador da praça', text: 'O seu nome tava lá? …Fui eu que escrevi. Na noite do seu enterro.' },
       { who: 'Morador da praça', text: 'Acho que vou ter que riscar. Ou deixar. Ainda não sei.' }
     ]
+  },
+  {
+    // Mod 415 — morros entre a mina e o esgoto (hill-oratory3d.js). "Santo do pau oco": ouro escondido do imposto.
+    id: 'santo', giver: 'MINEIRO', title: 'O Santo do Pau Oco', minStep: 4, returnTo: 'volte ao mineiro da trilha',
+    goal: { type: 'collect', item: 'santo', count: 1 },
+    reward: { coins: 4, xp: 45 },
+    offer: [
+      { who: 'Mineiro da trilha', text: 'Levaram tudo da mina. Quase tudo.' },
+      { who: 'Mineiro da trilha', text: 'O ouro do mês tá dentro do santo do oratório, no morro do leste. O santo é oco. Meu avô fazia assim no tempo do quinto.' },
+      { who: 'Mineiro da trilha', text: 'Os Cobradores tão revirando o morro atrás disso. Se acharem, a minha menina vai pra gaiola. Traz o santo antes deles.' }
+    ],
+    progressLine: 'Traga o santo oco do oratório no morro leste',
+    turnIn: [
+      { who: 'Mineiro da trilha', text: 'Ainda tá pesado. Graças.' },
+      { who: 'Mineiro da trilha', text: 'Não é pra pagar dívida. É pão pra semana. Se eu pagar, eles inventam outra.' },
+      { who: 'Mineiro da trilha', text: 'Ontem arrastaram uma menina por essa trilha. Ela gritava "irmão" e olhava pra trás.' }
+    ]
   }
 );
 
@@ -251,7 +268,7 @@ export function questForGiver(state, giver) {
 // Categorias expostas pelos vendedores que já têm interação ativa na vila.
 // Isso não associa missões a personagens: apenas evita mandar o jogador falar com
 // um giver que ainda não existe no runtime. Novos givers devem ser passados pelo call-site.
-const ACTIVE_VILLAGE_VENDOR_CATEGORIES = Object.freeze(['ALIMENTOS', 'PROVISÕES', 'FRUTAS', 'MORADORA', 'CARREGADOR', 'MORADOR']);
+const ACTIVE_VILLAGE_VENDOR_CATEGORIES = Object.freeze(['ALIMENTOS', 'PROVISÕES', 'FRUTAS', 'MORADORA', 'CARREGADOR', 'MORADOR', 'MINEIRO']);
 
 export function activeSideLines(state, availableGivers = ACTIVE_VILLAGE_VENDOR_CATEGORIES) {
   const activeGivers = availableGivers instanceof Set
