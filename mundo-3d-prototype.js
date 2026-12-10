@@ -171,7 +171,8 @@ import { ACT5N, ROUNDS, SPEAKERS5, roundForSub, subForRound, act5Presentation, b
 import { COLOSSEUM_REGION, COLOSSEUM_PASS, COLOSSEUM, colosseumColliders, inArena } from './coliseum3d.js';
 import { buildColiseum, buildStall, MARKET_STALLS, stallPlace, pennantPoles } from './coliseum-build3d.js'; // MOD 394: coliseu novo e feira do portão
 import { ACT4N, FLOORS, SPEAKERS4, act4Presentation, isAct4Step, floorFoes, nextFloor, scrollMultiplier, afterVeraxion, banditScene4, rivalReturnScene, towerViewScene, floorIntroScene, floorClearScene, restScene, leaderDefeatScene, veraxionIntroScene, veraxionDefeatScene, towerFallScene, rivalRevealScene } from './act4-flow.js';
-import { TOWER, TOWER_HALL, towerWalkable, floorTint } from './tower3d.js';
+import { TOWER, TOWER_HALL, LEGACY_TOWER, towerWalkable, floorTint } from './tower3d.js';
+import { cartasQuery, cartasGround, cartasFree, cartasGuide, createCartasWorld, CARTAS_EVENTS, CARTAS_LETTERS, CARTAS_CHECKPOINTS, CAIXA_NOTEBOOK, CELESTE_LINES, CELESTE_REWARD, LETTER_COINS, ESPERA, CAIXA, CARTAS_ROUTE, pointAt as cartasPoint } from './estrada-cartas3d.js'; // Mod 417: Ato IV · a Estrada das Cartas
 import { MEMORIAL, FLOOR_ECHOES, towerProximity, createTowerVortex, createMemorial, buildFloorEcho } from './act4-approach3d.js';
 import { ACT3N, SPEAKERS3, act3Presentation, isAct3Step, buyCoat, afterZarkhael, coatOfferScene, coatAcceptScene, coatRefuseScene, coatNoMoneyScene, COLD_LINE, snowArrivalScene, fisherScene, villagerScene, innScene, bedScene, cellarScene, cellarDefeatScene, raidScene, guillotineScene, caveArrivalScene, caveEndScene, distortedScene, distortedDefeatScene, zarkhaelIntroScene, zarkhaelDefeatScene, angelQuestionScene, angelTruthScene } from './act3-flow.js';
 import { SNOW_CITY, inSnowCity, INN, innWalkable, innFloor, innCeil, ICE_CAVE, iceCaveWalkable, DISTORTED, distortedWalkable, COAT, climate } from './snow3d.js';
@@ -337,6 +338,14 @@ var sakuraWorld=null;
  terrain3D.boundaryDistance=(x,z)=>inDeep(x,z)?deepBoundary(x,z):edge(x,z);
  terrain3D.walkable=(x,z)=>inDeep(x,z)?deepBoundary(x,z)<=45:walk(x,z);
  terrain3D.waterDepth=(x,z)=>inDeep(x,z)?-1:water(x,z);}
+/* Mod 417 — Ato IV: a Estrada das Cartas (estrada-cartas3d.js) corta a serra ao sul de Invernália num vale de ~1,7 km até
+   a torre de VÉRAXION. Fora do vale nada muda; na entrada (perto de Invernália) o relevo antigo se mistura aos poucos. */
+{const old=terrain3D.height,edge=terrain3D.boundaryDistance,water=terrain3D.waterDepth,walk=terrain3D.walkable;
+ terrain3D.height=(x,z)=>{const q=cartasQuery(x,z);if(!q||q.W<=0)return old(x,z);const m=cartasGround(x,z,q);if(q.W>=1)return m;const o=old(x,z);return o+(m-o)*q.W;};
+ terrain3D.boundaryDistance=(x,z)=>{const q=cartasQuery(x,z);if(!q||q.W<=0)return edge(x,z);const m=q.d-q.hw;return q.W>=1?m:Math.min(edge(x,z),m);};
+ terrain3D.walkable=(x,z)=>{const q=cartasQuery(x,z);if(q&&q.W>0&&q.d<q.hw-1)return true;return q&&q.W>=.5?false:walk(x,z);};
+ terrain3D.waterDepth=(x,z)=>{const q=cartasQuery(x,z);return q&&q.W>.5?-1:water(x,z);};}
+var cartasWorld=null; // Mod 417: malhas da Estrada das Cartas (montadas a partir do Ato IV ou quando o herói chega perto)
 var voidSpec={x:VOID.x,z:VOID.z,y:VOID.y,radius:VOID.radius},dimBattle=null,vsOpen=false,dimKey=null;
 /* RENASCIMENTO F2 — som do rio: distância à linha d'água (correnteza) e proximidade do vau (marulho nas pedras). */
 function riverAudioAt(x,z){const q=riverQuery.nearest(x,z);if(!q)return{riverDistance:99,fordNear:0};const d=Math.max(0,q.d-2.6);return{riverDistance:d,fordNear:riverBankOpts.fordS!==undefined?fordMask(q,riverBankOpts.fordS)*Math.max(0,1-d/12):0};}
@@ -376,7 +385,7 @@ const terrainMesh=(()=>{
 })();
 // The old coarse apron reaches Invernália. Its interpolated triangles can
 // rise above the nave and stairs even when the shared floor samples are correct.
-const originalTerrainIndices=terrainMesh.geometry.index;
+let originalTerrainIndices=terrainMesh.geometry.index; // Mod 417: perde os triângulos cobertos pela Estrada das Cartas quando ela é montada
 let valleyTerrainIndices=null;
 function useJourneyTerrain(active){
  if(!active){if(terrainMesh.geometry.index!==originalTerrainIndices)terrainMesh.geometry.setIndex(originalTerrainIndices);return;}
@@ -882,12 +891,13 @@ const beltBlocks=(()=>{const out=[];const L=VILLAGE_CENTER;
  for(const w of WAYSTONES)out.push({x:w.x,z:w.z,r:5});return out;})();
 // MOD 305: clareiras e caminhos preservados dentro da nova mata da serra (gaiolas, torre/caminho do Ato IV, bandidos).
 /* A torre do Ato IV só existe a partir do Ato IV: até lá o lugar dela é mata; buildAct4World retira essas árvores. */
-const SERRA_TOWER_SITE={x:TOWER.base.x,z:(TOWER.base.z+TOWER.door.z)/2,r:TOWER.radius+7};
-const serraClearings=[{x:CAGE_CLEARING.x,z:CAGE_CLEARING.z,r:9.5},{x:TOWER.view.x,z:TOWER.view.z,r:6},{x:TOWER.rivalMeet.x,z:TOWER.rivalMeet.z,r:6},...TOWER.bandits.map(b=>({x:b.x,z:b.z,r:5})),...JOURNEY_ENEMIES.map(e=>({x:e.x,z:e.z,r:3.5})),{x:MEMORIAL.x,z:MEMORIAL.z,r:MEMORIAL.r+1}/* MOD 394: memorial da estrada */,{x:SERRA_CLEFT.x+6.5,z:SERRA_CLEFT.z-1,r:7.5}/* Caverna C5: clareira diante da fenda da serra (legível de fora) */];
-const serraPaths=[TOWER.rivalPath];
+/* Mod 417: a torre foi para o fim da Estrada das Cartas; a clareira antiga (LEGACY_TOWER) continua aberta como antes. */
+const SERRA_TOWER_SITE={x:LEGACY_TOWER.base.x,z:(LEGACY_TOWER.base.z+LEGACY_TOWER.door.z)/2,r:LEGACY_TOWER.radius+7};
+const serraClearings=[{x:CAGE_CLEARING.x,z:CAGE_CLEARING.z,r:9.5},{x:LEGACY_TOWER.view.x,z:LEGACY_TOWER.view.z,r:6},{x:LEGACY_TOWER.rivalMeet.x,z:LEGACY_TOWER.rivalMeet.z,r:6},...LEGACY_TOWER.bandits.map(b=>({x:b.x,z:b.z,r:5})),...JOURNEY_ENEMIES.map(e=>({x:e.x,z:e.z,r:3.5})),{x:-26.2,z:-213.5,r:4.2}/* MOD 394: lugar do antigo memorial */,{x:SERRA_CLEFT.x+6.5,z:SERRA_CLEFT.z-1,r:7.5}/* Caverna C5: clareira diante da fenda da serra (legível de fora) */];
+const serraPaths=[LEGACY_TOWER.rivalPath];
 function beltFree(x,z,r){
  if(!dryGround(x,z)||terrain3D.boundaryDistance(x,z)>-6||insideMeadow(x,z,6)||bridgeDeck(x,z))return false;
- if(z<-149&&(serraClearings.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+r)||Math.hypot(x-TOWER.base.x,z-TOWER.base.z)<TOWER.radius+2+r||serraPaths.some(p=>closeToPolyline(x,z,p,2.2+r))))return false;
+ if(z<-149&&(serraClearings.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+r)||Math.hypot(x-LEGACY_TOWER.base.x,z-LEGACY_TOWER.base.z)<LEGACY_TOWER.radius+2+r||serraPaths.some(p=>closeToPolyline(x,z,p,2.2+r))))return false;
  if(beltBlocks.some(b=>Math.hypot(x-b.x,z-b.z)<b.r+r))return false;
  if(closeToPolyline(x,z,RIVER_POINTS,RIVER.width*.5+2.6+r))return false;
  // corredor de chegada mais largo: da trilha inicial até a ponte (a mata emoldura, não fecha)
@@ -2087,7 +2097,7 @@ new GLTFLoader().load(heroURL,gltf=>{
  window.ProtagonistAnimationReport=clips.map(c=>c.name);setupHeroKit();console.info('Protagonista.glb animações:',window.ProtagonistAnimationReport);
  }
  fitGuideModel();addVillageVendors();
- player.userData.ready=true;finishWorldPrep();spawnAct1Children();status.textContent=questStep===0?'Ato I · o Anjo-Guia espera no começo da trilha':(finalePresentationFor(questStep)||act3Presentation(questStep,act1Sub)||latePresentation(questStep)||act2Presentation(questStep)||questPresentation(questStep,act1Sub)).objective;
+ player.userData.ready=true;finishWorldPrep();spawnAct1Children();status.textContent=questStep===0?'Ato I · o Anjo-Guia espera no começo da trilha':(finalePresentationFor(questStep)||act3Presentation(questStep,act1Sub)||(isAct4Step(questStep)&&act4Presentation(questStep,act1Sub))||latePresentation(questStep)||act2Presentation(questStep)||questPresentation(questStep,act1Sub)).objective;
 },undefined,err=>{console.error(err);loading.textContent='Não foi possível carregar '+(newHero?'Prota_otimizado_2K.glb':'Protagonista.glb')+'. ';const fallback=document.createElement('a');fallback.href=heroFallbackURL;fallback.textContent='Usar protagonista antigo';loading.append(fallback);status.textContent='Falha ao carregar modelo';});
 import { acceptsGameKey, bindMovementKeys } from './desktop-movement.js';
 /* Mod 395 (QA): ?debug3d=1&rafBg=1 mantém o laço rodando com a aba oculta (agentes testando sem a janela à vista). Nunca no jogo normal. */
@@ -2540,6 +2550,10 @@ function blockedAt(x,z,skipRocks=false,feet=player.position.y,hero=false){
   if((ascKey||inVolcano)&&voidSpec.hazard?.(lx,lz))return inVolcano&&caveWall(lx,player.position.y-voidSpec.y+.8,lz);
   return voidSpec.walk?!voidSpec.walk(lx,lz):Math.hypot(lx,lz)>voidSpec.radius;
  }
+ {const c4=cartasQuery(x,z);/* Mod 417: Estrada das Cartas — o chão do vale é livre; fora dele, só o relevo antigo decide (entrada) */
+  if(c4&&c4.W>0&&(c4.d<c4.hw+2||c4.W>=.5)){if(c4.d>=c4.hw+2)return true;if(cartasWorld&&cartasWorld.solidAt(x,z))return true;
+   for(const o of marketObstacles){if(o.height!==undefined&&o.height<=.68)continue;const dx=x-o.x,dz=z-o.z;if(o.shape==='box'?Math.abs(dx)<o.halfX&&Math.abs(dz)<o.halfZ:dx*dx+dz*dz<o.radius*o.radius)return true;}
+   return false;}}
  const road=sampleRoad(x,z);
  if(road&&(leavesVolcano(z,road)||regionWeight(x,z,road)>.15)){return roadBlocked(x,z,road,!(hero&&heroSwimOk(x,z)))||!!sakuraWorld?.solidAt(x,z,feet,grounded ? undefined : .025)||road.d>164||!!act3World&&act3ObstacleAt(x,z)||relicSolid(x,z);}
  // MOD 223 — mundo aberto: dá para andar até 45 m além da borda antiga (encostas e morros), só a água funda bloqueia.
@@ -4353,7 +4367,7 @@ function cineDo(id,args){
 }
 function cineAsk(id){
  if(id==='nome'){openNamePrompt(()=>cineDirector.resume());return;}
- if(id==='pergaminho'){const c=cineEl('choice-card');if(c){choiceMode='pergaminho';c.querySelector('.mc-kicker').textContent='PESSOA MISTERIOSA';c.querySelector('h2').textContent='Pergaminho de Encantamento';cineEl('choice-text').textContent='Encanta a sua espada: +20% de dano.';cineEl('choice-yes').textContent='RECEBER';cineEl('choice-no').hidden=true;c.hidden=false;}else{scrollOwned=true;cineDirector.resume();}return;}
+ if(id==='pergaminho'){const c=cineEl('choice-card');if(c){choiceMode='pergaminho';c.querySelector('.mc-kicker').textContent='MIRA';c.querySelector('h2').textContent='Selo de Lâmina';cineEl('choice-text').textContent='Raspado de um contrato da Ganância: a sua espada corta 20% mais fundo.';cineEl('choice-yes').textContent='RECEBER';cineEl('choice-no').hidden=true;c.hidden=false;}else{scrollOwned=true;cineDirector.resume();}return;}
  if(id==='casaco'){const c=cineEl('choice-card');if(c){choiceMode='casaco';c.querySelector('.mc-kicker').textContent='VENDEDOR DE CASACOS';c.querySelector('h2').textContent='Comprar o casaco?';cineEl('choice-yes').textContent='COMPRAR';cineEl('choice-no').hidden=false;cineEl('choice-text').textContent='Casaco de Pele · '+COAT.price+' moedas (você tem '+coins+').';c.hidden=false;}else cineDirector.resume();return;}
  if(id==='bandidos-escolha'){const c=cineEl('choice-card');if(c){choiceMode='bandidos';c.querySelector('.mc-kicker').textContent='MARCO DO DÍZIMO';c.querySelector('h2').textContent='O ouro está tomando Edrik';cineEl('choice-text').textContent='Não dá para salvá-lo. Escolha com quem você fica agora.';cineEl('choice-yes').textContent='SEGURAR A MÃO DELE';cineEl('choice-no').textContent='LEVAR NYRA PARA LONGE';cineEl('choice-no').hidden=false;c.hidden=false;}else{road.choice=false;cineDirector.resume();}return;}
  if(id==='aceitar-missao'){const M=cineDirector.scene==='despertar'?MISSION_PROLOGUE:MISSION_ACT1;cineEl('mission-kicker').textContent=M.kicker;cineEl('mission-title').textContent=M.title;cineEl('mission-objective').textContent=M.objective;cineEl('mission-card').hidden=false;return;}
@@ -4920,13 +4934,16 @@ function updateJourney(dt,now){
   wantFar=polar.i>34?Math.max(760,Math.min(2350,Math.hypot(P.x-CASTLE.x,P.z-CASTLE.z)+175)):760;
   wantFar=Math.ceil(wantFar/96)*96;
  }
+ /* MOD 417 — na Estrada das Cartas as paredes do vale fecham a vista: o plano de corte volta a 760 m (Eldória e a
+    jornada do oeste, a ~1 km, saíam do frustum só pela névoa e ainda custavam ~250 chamadas). A torre de longe é impostor. */
+ if(!voidMode&&wantFar>760){const cq=cartasQuery(P.x,P.z);if(cq&&cq.W>.5)wantFar=760;}
  if(camera.far!==wantFar){camera.far=wantFar;camera.updateProjectionMatrix();}
  journeyWorld.update(dt,{px:P.x,pz:P.z,camera,night:dayNightState.t,fog:scene.fog.color,hidden:voidMode||((P.z < -775 || P.x > 318)&&travelWeight>.25),eruption:typeof eruption==='number'?eruption:0});
  updateCityFolk(dt);
- if(!sakuraWorld&&travelWeight>.002)sakuraWorld=createSakuraWorld(THREE,scene,{ground:groundHeightAt,low:terrainLowSpec});
+ if(!sakuraWorld&&travelWeight>.002)sakuraWorld=createSakuraWorld(THREE,scene,{ground:groundHeightAt,low:terrainLowSpec,exclude:(x,z)=>{const q=cartasQuery(x,z);return !!q&&q.d<q.hw+9;},cut:(x,z)=>{const q=cartasQuery(x,z);return !!q&&q.W>.02;}});
  if(sakuraWorld)sakuraWorld.update(dt,now,P,camera,scene.fog,dayNightState.t,voidMode);
  if(sakuraWorld)updateSakuraRelics(dt,now,P);
- updateDeepDesert(dt,now,P);
+ updateDeepDesert(dt,now,P);updateCartas(dt,now,P); // Mod 417
  useJourneyTerrain(!!sakuraWorld?.root.visible);
  if(inVolcano&&voidMode&&grounded&&playerHP>0){const rest=nearestRest(P.x-voidSpec.x,P.z-voidSpec.z);if(rest){checkpointX=voidSpec.x+rest[0];checkpointZ=voidSpec.z+rest[1];}}
  updateLavaContact(dt,P);/* MOD 326-B: também dentro do vulcão (respiradouros do Salão de Magma) */
@@ -5013,7 +5030,7 @@ function jumpAct4(step,sub=0){
   if(inSewer)leaveSewer();if(inVolcano)leaveVolcano();if(act3Void)leaveAct3Void({x:0,z:-60});if(inTower)leaveTower();rivalRun=null;if(act4Rival){disposeClone(act4Rival);act4Rival=null;}
   questStep=step;act1Sub=sub;act2Abyss=true;if(coins<40)coins=40;bishopsDefeated=Math.max(3,bishopsDefeated);vhazraelRewardClaimed=true;vorgazhekRewardClaimed=true;zarkhaelClaimed=true;save3DProgress();updateQuestHud();buildAct3World();buildAct4World();act4World.met=false;act4World.arrived=false;act4World.resumed=true;act4World.fell=false;syncAct4World();setGameHour(11);
   const go=(x,z)=>player.position.set(x,terrainHeightAt(x,z),z);
-  if(step===21&&sub===0)go(-4,-140);else if(step===21&&sub===1)go(TOWER.rivalMeet.x,TOWER.rivalMeet.z+12);else if(step===21)go(TOWER.door.x,TOWER.door.z+8);
+  if(step===21&&sub===0){const p=cartasPoint(20);go(p.x,p.z);}else if(step===21&&sub===1){const p=cartasPoint(640);go(p.x,p.z);}else if(step===21)go(TOWER.door.x,TOWER.door.z+8); // Mod 417: Estrada das Cartas
   else if(step===22){enterTower(Math.max(1,sub));}else if(step===23){enterTower(7);act4World.floorStarted=true;}else go(TOWER.view.x,TOWER.view.z+6);
 }
 function jumpAct5(sub=0){
@@ -5053,7 +5070,7 @@ function admTeleportRaw(key){
  if(key==='caverna2'){enterVolcano();return 'TP: Caverna do Ato 2 (interior do vulcão).';}
  if(key==='vale'||key==='cinzaria'){if(enemy.visible&&enemyAlive&&!squadOn){enemy.visible=false;}return journeyTeleport(key)?'TP: '+SAFE_SPOTS[key].name+'.':'TP indisponível agora.';}
  if(key==='ato3'){jumpAct3(15,0);const n=FROM_CITY[0];admPlace(n.x,n.z,Math.PI);status.textContent='Ato III · Caminho das Pétalas';return 'Ato III: início da jornada (saída de Cinzária rumo às cerejeiras).';}
- if(key==='ato4'){jumpAct4(21,0);status.textContent='Ato IV · Estrada da Serra';return 'Ato IV: estrada da serra rumo à torre de VÉRAXION.';}
+ if(key==='ato4'){jumpAct4(21,0);status.textContent='Ato IV · Estrada das Cartas';return 'Ato IV: início da Estrada das Cartas, ao sul de Invernália.';}
  if(key==='torre'){jumpAct4(21,2);status.textContent='Ato IV · Porta da Torre';return 'Ato IV: diante da porta da torre.';}
  if(key==='ato5'){jumpAct5(0);status.textContent='Ato V · Rumo ao Coliseu';return 'Ato V: estrada do coliseu e a feira.';}
  if(key==='coliseu'){jumpAct5(1);status.textContent='Ato V · Portão do Coliseu';return 'Ato V: portão oeste do coliseu.';}
@@ -7461,7 +7478,7 @@ function angelDown(){
 function finishAct3(){
  guidePinned=false;guide.visible=false;if(greedClone){disposeClone(greedClone);greedClone=null;}
  // O Ato IV do roteiro é o próximo marco; até lá, o jogo segue para o Ato IV atual (a Serra), sem a conversa com o Anjo.
- questStep=ACT3N.next;act1Sub=0;save3DProgress();updateQuestHud();syncAct3World();setCineFade(0,1.2,false);status.textContent='O Anjo foi levado pela Ganância. Siga para a próxima cidade.';
+ questStep=ACT3N.next;act1Sub=0;save3DProgress();updateQuestHud();syncAct3World();setCineFade(0,1.2,false);status.textContent='O Anjo foi levado pela Ganância. Ao sul de Invernália, uma torre escura gira o céu: siga a Estrada das Cartas.';
 }
 function distortControls(on){distorted=!!on;}
 var distorted=false;
@@ -7634,20 +7651,20 @@ function updateAct4(dt,now){
  }
  const q=questStep,s=act1Sub;
  if(q===ACT4N.road){
-  if(s===0){const B=TOWER.bandits[0];mark(B);if(near(B,10)&&!act1Busy()&&!pack){act1Lock=true;startPack({rig:'rival',profile:'bandit4',hp:ACT4N.banditHp,spots:TOWER.bandits,hold:true,onDone:()=>{act1Advance(ACT4N.road,1);status.textContent='Siga pela estrada da serra.';}});
+  if(s===0){const B=TOWER.bandits[0];mark(near(B,70)?B:cartasGuide(px,pz));if(!rigLoads.bandit)loadRig('bandit').catch(()=>{});if(near(B,10)&&rigs.bandit&&!act1Busy()&&!pack){act1Lock=true;startPack({rig:'bandit',profile:'bandit4',hp:ACT4N.banditHp,spots:TOWER.bandits,hold:true,onDone:()=>{act1Advance(ACT4N.road,1);status.textContent='O Posto da Muda ficou quieto. Siga a estrada até o Mirante do Correio.';}});
     storyAnchors.bandit={...TOWER.bandits[0],yaw:0};playStory('bandidos4',banditScene4(),{focus:'bandit',done:()=>{act1Lock=false;releasePack();}});}}
-  else if(s===1){const M=TOWER.rivalMeet;mark(M);
-   if(!act4Rival&&rigs.rival){act4Rival=makeFoeClone('rival',M,{role:'idle'});}
+  else if(s===1){const M=TOWER.rivalMeet;if(!act4World.met)mark(near(M,70)?M:cartasGuide(px,pz));
+   if(!act4Rival&&rigs.rival&&near(M,160)){act4Rival=makeFoeClone('rival',M,{role:'idle'});}
    if(act4Rival&&near(M,8)&&!act1Busy()&&!rivalRun&&!act4World.met){act4World.met=true;act1Lock=true;faceTo(act4Rival.holder,player.position);faceTo(player,M);
-    playStory('reencontro',rivalReturnScene(),{focus:'rival',face:'rival',done:()=>{act1Lock=false;rivalRun={path:TOWER.rivalPath.map(([x,z])=>({x,z})),i:0,speed:3.6};status.textContent='Siga a pessoa misteriosa.';}});}
-   if(rivalRun===null&&act4World.met&&act4World.arrived&&!act1Busy()&&near(TOWER.view,8)){act1Lock=true;faceTo(player,TOWER.base);playStory('torre',towerViewScene(),{focus:'rival',done:()=>{act1Lock=false;act1Advance(ACT4N.road,2);status.textContent='Entre na torre.';}});}
-   else if(act4World.arrived)mark(TOWER.view);
+    playStory('reencontro',rivalReturnScene(),{focus:'rival',face:'rival',done:()=>{act1Lock=false;rivalRun={path:TOWER.rivalPath.map(([x,z])=>({x,z})),i:0,speed:3.6};status.textContent='Siga a Mira até a beirada do mirante.';}});}
+   if(rivalRun===null&&act4World.met&&act4World.arrived&&!act1Busy()&&near(TOWER.overlook,8)){act1Lock=true;faceTo(player,TOWER.base);playStory('torre',towerViewScene(),{focus:'rival',done:()=>{act1Lock=false;act1Advance(ACT4N.road,2);status.textContent='Desça o vale pela Estrada das Cartas até a torre.';}});}
+   else if(act4World.arrived)mark(TOWER.overlook);
   }
-  else mark(TOWER.door);
+  else mark(near(TOWER.door,70)?TOWER.door:cartasGuide(px,pz));
   return;
  }
  if(q===ACT4N.tower){
-  if(!inTower){mark(TOWER.door);return;}
+  if(!inTower){mark(near(TOWER.door,70)?TOWER.door:cartasGuide(px,pz));return;}
   if(!act4World.floorStarted&&!act1Busy()&&!pack)startFloor(Math.max(1,s));
   if(act4World.floorDone||(FLOORS[s]&&FLOORS[s].rest&&act4World.rested)){if(!towerPortal||!towerPortal.visible)floorPortal();mark(towerLocal(TOWER_HALL.center));}
   else if(FLOORS[s]&&FLOORS[s].rest)mark(towerLocal(TOWER_HALL.restSpot));
@@ -8171,6 +8188,64 @@ function updateDeepDesert(dt,now,P){
  for(const e of DEEP_EVENTS){if(deepSeen.has(e.id)||Math.hypot(P.x-e.x,P.z-e.z)>e.r)continue;deepSeen.add(e.id);try{localStorage.setItem('seven-sins-3d-deserto-'+e.id,'1');}catch(_){}
   worldAudio.discovery&&worldAudio.discovery();const t=document.getElementById('quest-toast');if(t&&!dialogueOpen){t.textContent=e.title;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),3000);}status.textContent=e.line;break;}
 }
+/* Mod 417 — Ato IV · a Estrada das Cartas (estrada-cartas3d.js): o chão é montado aos poucos (um bloco por quadro), os
+   triângulos da malha antiga que ele cobre saem, e a estrada ganha eventos únicos, seis cartas perdidas, a Celeste no Marco da
+   Espera (quer saber se o Joaquim escreveu), a Caixa do Vento e pontos de retorno. Tudo salvo neste aparelho. */
+const CARTAS_STORE='seven-sins-3d-cartas-v1';let cartasState=null,cartasCheckAt=0,celeste=null,celesteLoading=false,cartasCpAt=0;
+function loadCartasState(){if(cartasState)return cartasState;cartasState={ev:[],let:[],celeste:0,caixa:0};
+ try{const v=JSON.parse(localStorage.getItem(CARTAS_STORE)||'null');if(v&&typeof v==='object'){if(Array.isArray(v.ev))cartasState.ev=v.ev.filter(x=>CARTAS_EVENTS.some(e=>e.id===x));if(Array.isArray(v.let))cartasState.let=v.let.filter(x=>CARTAS_LETTERS.some(l=>l.id===x));cartasState.celeste=Math.max(0,Math.min(2,v.celeste|0));cartasState.caixa=v.caixa?1:0;}}catch(_){}
+ return cartasState;}
+function saveCartasState(){try{localStorage.setItem(CARTAS_STORE,JSON.stringify(cartasState));}catch(_){}}
+const cartasPages=lines=>lines.map(l=>({who:l.who==='heroi'?(playerName||'Você'):l.who,text:l.text}));
+function cutOldTerrainForCartas(){
+ const g=terrainMesh.geometry,v=g.attributes.position,inside=new Uint8Array(v.count);
+ for(let i=0;i<v.count;i++){const q=cartasQuery(v.getX(i),v.getZ(i));if(q&&q.W>.02)inside[i]=1;}
+ const src=originalTerrainIndices.array,kept=[];for(let i=0;i<src.length;i+=3){const a=src[i],b=src[i+1],c=src[i+2];if(!(inside[a]&&inside[b]&&inside[c]))kept.push(a,b,c);}
+ if(kept.length===src.length)return;const valley=!!valleyTerrainIndices&&g.index===valleyTerrainIndices;
+ originalTerrainIndices=new THREE.BufferAttribute(new src.constructor(kept),1);valleyTerrainIndices=null;g.setIndex(originalTerrainIndices);if(valley)useJourneyTerrain(true);}
+function cartasApron(){const G=oldTerrainGrid;return G?{x0:G.ax[0],x1:G.ax[G.ax.length-1],z0:G.az[0],z1:G.az[G.az.length-1]}:null;}
+function updateCartas(dt,now,P){
+ const q=voidMode?null:cartasQuery(P.x,P.z),inRegion=!!q&&q.W>0;
+ if(!cartasWorld){if(now<cartasCheckAt)return;cartasCheckAt=now+1000;
+  if(!(questStep>=ACT3N.next||inRegion||(q&&q.d<q.hw+260)))return;
+  cartasWorld=createCartasWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,softDot,near:{x:P.x,z:P.z},apron:cartasApron()});
+  scene.add(cartasWorld.root);loadCartasState();for(const id of cartasState.let)cartasWorld.setLetterTaken(id,true);}
+ if(!cartasWorld.built&&cartasWorld.buildStep(inRegion?12:5)){cartasWorld.built=true;cutOldTerrainForCartas();window.SevenSinsCartas=cartasWorld.stats();}
+ const vis=!voidMode;cartasWorld.root.visible=vis;
+ const fell=!!(act4World&&(act4World.falling||act4World.fell))||questStep>ACT4N.after,live=questStep>=ACT4N.road&&questStep<=ACT4N.boss&&!fell;
+ cartasWorld.update(dt,now*.001,P,{camera,showFar:vis&&live&&!inTower,towerLive:!fell,fogColor:scene.fog&&scene.fog.color,roadWeight:inRegion&&q.d<q.hw+4?q.W:0});
+ updateCeleste(P,vis&&inRegion);
+ if(!vis||!inRegion||playerHP<=0)return;
+ const st=loadCartasState();
+ // pontos de retorno ao longo da estrada (como os da jornada)
+ if(grounded&&now>cartasCpAt){cartasCpAt=now+400;for(const c of CARTAS_CHECKPOINTS)if(Math.hypot(P.x-c.x,P.z-c.z)<9&&(checkpointX!==c.x||checkpointZ!==c.z)){checkpointX=c.x;checkpointZ=c.z;}}
+ if(cineActive||dialogueOpen||act1Busy())return;
+ // cartas perdidas: pegar ao passar por cima
+ for(const L of cartasWorld.letterItems){if(L.taken||Math.hypot(P.x-L.x,P.z-L.z)>1.6||Math.abs(P.y-L.group.position.y)>2.4)continue;
+  cartasWorld.setLetterTaken(L.id,true);if(!st.let.includes(L.id))st.let.push(L.id);saveCartasState();coins+=LETTER_COINS;save3DProgress();updateQuestHud();worldAudio.reveal();
+  const d=CARTAS_LETTERS.find(x=>x.id===L.id);showRewardPop('CARTA PERDIDA · '+st.let.length+'/'+CARTAS_LETTERS.length+' · +'+LETTER_COINS+' MOEDAS');
+  showDialogue(cartasPages([{who:'Envelope',text:d.env},{who:'heroi',text:d.line}]));return;}
+ // a Caixa do Vento: o caderno (uma vez)
+ if(!st.caixa&&Math.hypot(P.x-CAIXA.x,P.z-CAIXA.z)<3.2){st.caixa=1;if(!st.ev.includes('caixa'))st.ev.push('caixa');saveCartasState();bumpStat('ruins');gainXp(XP_REWARDS.ruin);save3DProgress();
+  act1Toast('A CAIXA DO VENTO');showDialogue(cartasPages(CAIXA_NOTEBOOK));return;}
+ // eventos de descoberta
+ for(const e of CARTAS_EVENTS){if(st.ev.includes(e.id)||Math.hypot(P.x-e.x,P.z-e.z)>e.r)continue;
+  if(e.after==='posto'&&questStep===ACT4N.road&&act1Sub===0)continue;if(e.id==='caixa')continue;
+  st.ev.push(e.id);saveCartasState();worldAudio.discovery&&worldAudio.discovery();act1Toast(e.title);status.textContent=e.line;break;}
+}
+/** Celeste: sentada no banco do Marco da Espera. Some depois de receber a carta do Joaquim. */
+function celesteNear(){return !!(celeste&&celeste.holder.visible&&Math.hypot(celeste.holder.position.x-player.position.x,celeste.holder.position.z-player.position.z)<3.2);}
+function updateCeleste(P,inRegion){
+ const st=loadCartasState(),want=inRegion&&st.celeste<2&&Math.hypot(ESPERA.celeste.x-P.x,ESPERA.celeste.z-P.z)<160;
+ if(want&&!celeste&&!celesteLoading){celesteLoading=true;npcFactory.create({sex:'woman',role:'sit',x:ESPERA.celeste.x,z:ESPERA.celeste.z,yaw:ESPERA.celeste.yaw-Math.PI/2,look:{outfit:2}}).then(c=>{celeste=c;c.holder.name='celeste-marco-da-espera';c.holder.position.y=terrain3D.height(ESPERA.celeste.x,ESPERA.celeste.z);scene.add(c.holder);}).catch(()=>{celesteLoading=false;});}
+ if(celeste){celeste.holder.visible=!!want||(!!celeste.leaving);if(celeste.leaving){celeste.leaving-=1/60;celeste.holder.position.y-=.012;if(celeste.leaving<=0){celeste.leaving=0;celeste.holder.visible=false;}}}
+ if(!celeste||!want||cineActive||dialogueOpen||act1Busy()||!celesteNear())return;
+ if(celeste.talkCd&&performance.now()<celeste.talkCd)return;celeste.talkCd=performance.now()+6000;faceTo(player,celeste.holder.position);
+ if(st.let.includes('joaquim')){showDialogue(cartasPages(CELESTE_LINES.deliver),()=>{st.celeste=2;saveCartasState();coins+=CELESTE_REWARD.coins;gainXp(CELESTE_REWARD.xp);bumpStat('ruins');save3DProgress();updateQuestHud();
+   showRewardPop('CELESTE · O APITO DO ESTAFETA · +'+CELESTE_REWARD.coins+' MOEDAS');act1Toast('A CARTA CHEGOU');celeste.leaving=1.2;});return;}
+ if(st.celeste===0){showDialogue(cartasPages(CELESTE_LINES.first),()=>{st.celeste=1;saveCartasState();status.textContent='Celeste espera uma carta do Joaquim. Alguém deixou malas no Posto da Muda.';});return;}
+ showDialogue(cartasPages(CELESTE_LINES.remind));
+}
 /* MOD 394 — areia pesada: subir duna cansa, descer embala, fora da trilha afunda o passo, encosta íngreme escorrega. */
 let sandworm=null,wormLoading=false;const wormPush={x:0,z:0};
 function sandGrad(x,z){return [(deepHeight(x+1,z)-deepHeight(x-1,z))/2,(deepHeight(x,z+1)-deepHeight(x,z-1))/2];}
@@ -8330,7 +8405,7 @@ const lateProps=(()=>{
 function updateLateWeather(dt){
  const act=lateActFor(questStep);
  if(act===ACT3&&questStep<15){const inValley=Math.hypot(player.position.x-ALTAR_VALLEY.cx,player.position.z-ALTAR_VALLEY.cz)<70;const k=inValley?1:.35;scene.fog.color.lerp(new THREE.Color(0xc8bfae),.35*k);scene.fog.near=Math.min(scene.fog.near,THREE.MathUtils.lerp(scene.fog.near,6,k));scene.fog.far=Math.min(scene.fog.far,THREE.MathUtils.lerp(scene.fog.far,85,k));}
- if(act===ACT4){const inSerra=Math.hypot(player.position.x-SERRA.cx,player.position.z-SERRA.cz)<80;if(inSerra&&dayNightState.t>.5){hemiLight.intensity+=.45;hemiLight.color.lerp(new THREE.Color(0x8aa6d8),.4);}}
+ if(act===ACT4){const c4=cartasQuery(player.position.x,player.position.z),inSerra=!!c4&&c4.W>.5;/* Mod 417: noite azulada na Estrada das Cartas */if(inSerra&&dayNightState.t>.5){hemiLight.intensity+=.45;hemiLight.color.lerp(new THREE.Color(0x8aa6d8),.4);}}
 }
 // ---------- Etapas ----------
 function lateInteract(){
@@ -10207,6 +10282,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
   jumpAct4(step,sub);
   return this.storyState();
  },
+ act4State(){/* Mod 417 QA: Mira, mirante e torre */const W=act4World,h=act4Rival&&act4Rival.holder;return W?{met:!!W.met,arrived:!!W.arrived,run:rivalRun?{i:rivalRun.i,n:rivalRun.path.length}:null,mira:h?[+h.position.x.toFixed(1),+h.position.z.toFixed(1)]:null,tower:!!W.tower,inTower}:null;},
  worm(mode='under'){if(!sandworm)return 'carregando';sandworm.force(player.position,mode);return sandworm.state();},wormState(){return sandworm?{...sandworm.state(),held:wormHeld,hy:+player.position.y.toFixed(1),push:[+wormPush.x.toFixed(2),+wormPush.z.toFixed(2)],hp:playerHP,vy:+verticalVelocity.toFixed(2),grounded}:null;},sandMul(x,z){return sandMul(x,z);},
  act1Ally(){const A=a1Ally;if(!A)return null;const p=A.c.holder.position;window.__a1AllyHolder=A.c.holder;return{x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),anim:A.anim,hits:A.hits,busy:+A.busy.toFixed(2),kit:Object.keys(sandraKit||{}),vfx:sandraVFX?sandraVFX.stats():null};},
  sandra5(){return act5Sandra?[act5Sandra.holder.position.x,act5Sandra.holder.position.z]:null;},

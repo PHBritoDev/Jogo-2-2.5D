@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 416;
-export const BUILD = 'mod416-agentes-e-robos';
-export const DESCRIPTION = 'Mod 416: robôs e agentes revistos — a suíte inteira de testes passa a rodar em toda PR, o vigia diário percorre todos os pontos e abrigos do mapa e só avisa quando acha problema, triagem de PR que falhava desde 03/12 corrigida, robôs de 5 e 15 minutos viram diários, instruções dos agentes atualizadas com a Bíblia e filas de tarefas reais, e árvore tirada do centro do Abrigo da Fronteira (a viagem rápida caía dentro do tronco).';
+export const MOD = 417;
+export const BUILD = 'mod417-estrada-das-cartas';
+export const DESCRIPTION = 'Mod 417: Ato IV · a Estrada das Cartas — a torre de VÉRAXION saiu da floresta de Eldória e agora fica no fim de uma estrada de correio de 1,7 km ao sul de Invernália (Marco do Correio, Garganta do Estafeta, Posto da Muda assaltado, Mirante, Árvore das Cartas, Celeste esperando na légua nove, Caixa do Vento), com seis cartas perdidas para achar, três abrigos novos, a torre vista de longe e todas as falas do ato reescritas pela Bíblia: Mira, o carteiro-mor e a carta da Lira.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

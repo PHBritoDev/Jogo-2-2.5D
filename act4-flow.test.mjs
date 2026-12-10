@@ -24,13 +24,12 @@ test('os números do roteiro: 1, 2, 3 e 4 guardiões; descanso no 5º; mini-chef
 
 test('falas essenciais do roteiro estão presentes, sem nome fixo', () => {
   const t = text();
-  for (const re of [/Fiquei sabendo das suas conquistas/, /Você de novo/, /Você quer saber onde o Quarto Bispo está/, /Me siga/, /aquela torre gigante/, /precisa subir a torre/, /quanto mais você sobe/, /Leve isto aqui/,
-    /prometo que vou derrotá-lo/, /Estarei torcendo por você/, /Você será o meu oponente/, /brincando comigo/, /o Anjo está em perigo/, /Daqui você não vai passar/, /Tenha piedadeee/, /O que é isso/,
-    /até onde a sua determinação/, /cada vez mais difícil/, /meros vermes/, /vários dias sem dormir/, /sala de descanso/, /Agora que eu descansei/, /comer a sua carne e beber o seu sangue/, /Salve-nos/,
-    /agem como se fossem humanos/, /nem o meu subordinado mais forte/, /o nosso fim/, /na verdade, eram humanos/, /milhões e milhões de almas/, /não vejo muitos humanos/, /entre no portal e venha me enfrentar/,
-    /finalmente, vamos acabar com isso/, /pode vencer um deus/, /derrotado por um humano/, /não sou completamente humano/, /planeta Terra/, /meteoro/, /minha mãe foi assassinada/, /pagaram para sair da cadeia/,
-    /justiça comprada pelo dinheiro/, /quero a sua alma/, /Abra mão da sua humanidade/, /primeiro Bispo a ser criado/, /não mereço viver/, /três transformações/, /Venha derrotar a Ganância comigo/, /Adeus/,
-    /lutando contra humanos/, /destruí-la por completo/, /saiu vitorioso de novo/, /quinto Bispo/, /Essa era eu/, /ainda não é a hora/, /continente inteiro/, /Fugir\?/, /lugar perfeito para te deixar preparado/])
+  // Mod 417 — falas reescritas pela BÍBLIA v2 (a Estrada das Cartas, Mira, VÉRAXION carteiro-mor, a carta de Lira).
+  for (const re of [/O que vale é o que vem dentro/, /Larga a mala/, /floresta de Eldória/, /Escondeu rápido demais/, /é de papel/, /Cada pedra é um envelope/, /A do meu irmão/,
+    /Raspei de um contrato da Ganância/, /traz pra mim/, /Sonhei com o sino de Eldória/, /Eram gente/, /Prendi o choro/, /uma carta aqui com o seu nome/, /Eu li todas as cartas desta torre/,
+    /carteiro-mor do sul/, /Na peste/, /Era só cuidado/, /traga-o de volta/, /Ele não te salvou, menino\. Ele te buscou/, /deixa as cartas chegarem/, /Guardei a metade maior do pão\. Lira/,
+    /Eu contei pra VÉRAXION que você vinha/, /não espera o degelo pra viver/, /alguém mente pra você/, /Antes da Ganância tem o Coliseu/, /Ninguém sobe\. Ninguém lê/, /Aqui ninguém se machuca/,
+    /Ainda dá tempo de não saber/])
     assert.match(t, re);
   assert.doesNotMatch(t, /Paulo/);
 });

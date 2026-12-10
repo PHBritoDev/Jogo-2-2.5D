@@ -126,3 +126,33 @@ irmão. Aethraziel ouve uma voz que só ele escuta: **"Um de sete."** A corrente
 - **Prólogo jogável (Mod 412):** a noite da cobrança é jogada na Rua da Entrada. O herói enfrenta três Cobradores
   enquanto o chefe arrasta a Lira para fora da vila; ao derrubar o último, a Lira grita "Atrás de você!", ele grita
   "Corre, Lira!" e cai com o golpe pelas costas. O céu começa no escuro, só com "…Irmão?".
+
+## 6. Ato IV · A Carta (como foi construído, Mod 417)
+**Pesquisa usada (nada inventado no vazio):**
+- **Dead Letter Office** (correio dos EUA, desde 1825): as cartas sem destino eram abertas só para achar valores ou o
+  dono, e as que sobravam eram queimadas. As fotos da Guerra Civil que ninguém buscou viraram um memorial informal.
+  Daí a torre: VÉRAXION é o "carteiro-mor do sul" que, na peste, parou de entregar as cartas que traziam morte.
+- **Kaze no denwa** (o telefone do vento de Itaru Sasaki, em Ōtsuchi): um telefone desligado num jardim, com um caderno,
+  onde as pessoas falam com quem morreu. Daí a **Caixa do Vento** ("SEM ENDEREÇO · O VENTO ENTREGA") e o caderno dela.
+- **Correio colonial brasileiro:** o Correio-Mor, os condutores com malotes e os postos de muda onde se trocava o cavalo.
+  Daí o **Posto da Muda** (assaltado), o livro da muda, os marcos de pedra caiados ao longo da estrada e a légua nove.
+- **Desenho de mapa (regra do triângulo, CEDEC 2017):** de cada trecho se vê o próximo marco (o mirante mostra a torre;
+  a árvore mostra a caixa; a torre se vê de longe com a coluna de cartas e o vórtice).
+
+**A estrada (de Invernália até a torre):** Marco do Correio ("Daqui pra frente, nenhuma carta volta") → Garganta do
+Estafeta (ferraduras pregadas na rocha; "J. — volto antes da festa") → Posto da Muda (Salteadores de Malas abrem as
+malas atrás de dinheiro; luta; depois o Livro da Muda: "Mala 1.204 seguiu para a torre com o estafeta Joaquim") →
+Mirante (Mira; a torre aparece pela primeira vez) → Árvore das Cartas (o vento corre todo para a torre; o que escapa fica
+preso nos galhos) → Légua Nove (Celeste espera o noivo Joaquim há trinta anos; a carta dele está no Posto da Muda) →
+Caixa do Vento → memorial → praça da torre. Três abrigos novos: Posto da Muda, Légua Nove e Praça da Torre.
+
+**Seis cartas perdidas** pela estrada, cada uma com destinatário: Ana (o soldo escondido no pão), Joaquim → Celeste,
+a menina do vestido amarelo de Cinzária, Hilda de Invernália, "para o céu" (o cachorro Pipoca), e a da **Lira**, com lacre
+de ouro que não abre — só abre quando a torre cai.
+
+**Falas reescritas (todas):** Mira esconde uma carta e quer a do irmão; a torre "é de papel"; os demônios dos pisos eram
+gente que veio buscar uma carta; VÉRAXION conta a peste e o pacto ("Eu aceitei. Era só cuidado."), lê a ordem do céu para o
+anjo ("traga-o de volta" — "Ele não te salvou, menino. Ele te buscou.") e pede "deixa as cartas chegarem". A torre cai, o
+vento leva as cartas para casa e a carta da Lira abre: "Irmão. Disseram que você morreu. Eu não acreditei. Guardei a
+metade maior do pão. Lira." Mira confessa a traição (a carta do irmão: "Mira, não espera o degelo pra viver") e avisa do
+Coliseu: "Lá eles prometem devolver o que você perdeu. Não aceita."

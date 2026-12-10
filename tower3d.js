@@ -1,9 +1,20 @@
 /**
  * MOD 207 — Marco 5: a torre de VÉRAXION (Ato IV; docs/roteiro/M5-ATO4.md). Só dados e colisão.
- *  TOWER       onde a torre fica no mundo (a antiga Serra sem Ecos), a porta, a estrada e os pontos das cenas.
+ *  TOWER       onde a torre fica no mundo (fim da Estrada das Cartas, Mod 417), a porta, a estrada e os pontos das cenas.
  *  TOWER_HALL  o interior de cada piso (área abaixo do mundo, tema "tower"): salão redondo com o portal no centro.
  */
 export const TOWER = {
+  base: { x: -880, z: 882 }, door: { x: -880, z: 893.6 }, radius: 11.8,
+  // Mod 417: a torre saiu de perto de Eldória (-36, -256) para o fim da Estrada das Cartas (estrada-cartas3d.js).
+  // Salteadores no Posto da Muda; Mira no Mirante do Correio (~1 km antes da torre); `view` é a praça diante da porta.
+  bandits: [{ x: 340.2, z: 278.5 }, { x: 340.9, z: 283.8 }, { x: 336.6, z: 280.6 }],
+  rivalMeet: { x: 93.7, z: 443.7 },
+  rivalPath: [[84.5, 447.7], [74.5, 449.8], [66.4, 451.1], [59.4, 452]],
+  overlook: { x: 59.4, z: 452 },
+  view: { x: -878, z: 910 }
+};
+/** Onde a torre ficava até o Mod 416 (clareira da antiga Serra, perto de Eldória): a mata continua aberta ali. */
+export const LEGACY_TOWER = {
   base: { x: -36, z: -256 }, door: { x: -36, z: -244.4 }, radius: 11.8,
   bandits: [{ x: -9, z: -160 }, { x: -5, z: -163 }, { x: -12, z: -164 }],
   rivalMeet: { x: -22, z: -190 },

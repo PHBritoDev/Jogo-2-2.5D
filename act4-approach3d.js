@@ -10,7 +10,7 @@
 import { TOWER } from './tower3d.js';
 
 /** Memorial ao lado da estrada da serra, entre o reencontro e o mirante da torre (fora da linha de caminhada). */
-export const MEMORIAL = Object.freeze({ x: -26.2, z: -213.5, r: 3.2, hintR: 18,
+export const MEMORIAL = Object.freeze({ x: -806.5, z: 847.9, r: 3.2, hintR: 18, // Mod 417: na Estrada das Cartas, antes da praça da torre
   line: 'Pedras empilhadas, uma para cada pessoa que subiu a torre. Algumas têm nomes riscados; outras, só um desenho de criança. As velas ainda queimam — alguém continua voltando aqui.' });
 
 /** Um eco por piso (1–7): cor da luz de destaque, o que sobrou ali e o que está escrito na parede. */
@@ -25,7 +25,7 @@ export const FLOOR_ECHOES = Object.freeze({
 });
 
 /** Quanto do clima da torre pesa no ponto (0–1): longe = nada, ao pé da torre = tudo. */
-export function towerProximity(x, z, near = 40, far = 150) {
+export function towerProximity(x, z, near = 40, far = 260) {
   const d = Math.hypot(x - TOWER.base.x, z - TOWER.base.z);
   const t = Math.max(0, Math.min(1, (far - d) / (far - near)));
   return t * t * (3 - 2 * t);

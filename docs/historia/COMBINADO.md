@@ -51,3 +51,11 @@
 - [x] Pedidos dos moradores (Mod 411): moradora do balde (água sem dono no Remanso), carregador (trigo do Edrik na Reserva Oeste, para a Nyra não herdar a dívida), morador da praça (nome do Edrik na laje do Círculo, onde já está o nome do herói). "!" dourado sobre quem pede. Maren (frutas) mantém o pingente do neto.
 - [x] Rastros da Lira (Mod 410): fita, casca de pão, boneca, sapato e desenho a carvão com seta pro oeste, +2 moedas cada
 - 10/12 (Mod 416): agentes e robôs revistos. A1–A5 pararam de entregar em 02/12; 24 das 25 PRs eram só QA/relatório. Novo contrato `docs/equipe-5-agentes/00-CONTRATO-ATUAL.md` (Bíblia como fonte, entrega = mudança no jogo, como testar com `SevenSinsDebug3D`, filas reais por agente). CI nova roda a suíte inteira em toda PR; vigia diário percorre todos os pontos/abrigos e só avisa com problema; robôs de 5/15 min viraram diários; triagem de PR consertada. O vigia achou árvore no centro do Abrigo da Fronteira (corrigido).
+
+## Atos longe um do outro (pedido de 10/12/2026)
+- O criador pediu: atos IV, V e VI **muito longe** do Ato I, com uma **jornada** até cada um (expectativa, mistério, emoção),
+  e "sempre pesquise bem, nada genérico sem profundidade".
+- [x] Ato IV (Mod 417): a torre saiu da floresta de Eldória. Agora fica no fim da **Estrada das Cartas** (~1,7 km ao sul de
+      Invernália). Detalhes e pesquisa na BIBLIA ("Ato IV como foi construído").
+- [ ] Ato V: o Coliseu longe, com jornada própria.
+- [ ] Ato VI: travessia a pé até o deserto profundo.
