@@ -48,7 +48,10 @@ async function prologue(browser, name, viewport, mobile) {
     await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.SevenSinsDebug3D?.riteState?.().ready, null, { timeout: 240000 });
     await page.evaluate(() => window.SevenSinsDebug3D.cine('despertar')); await wait(1300); await H.snap('2-despertar-palpebras'); await wait(2400); await H.snap('2-despertar-ceu-pov');
     await H.tapUntil(s => s.shot === 'levantar' && s.u > .35, 120); await H.snap('2-levantando'); await H.tapUntil(s => s.shot !== 'levantar' || s.u > .95, 160); await wait(600); await H.snap('2-de-pe-anjo-presente');
-    await H.tapUntil(s => s.waitingAsk, 30); if (await page.$('#name-input')) { await page.fill('#name-input', 'Davi').catch(() => {}); await page.click('#name-confirm').catch(() => {}); }
+    // Pergunta do nome: no desktop com SwiftShader ela chega depois de 30 toques (CI parou em "levantar" com waitingAsk=true).
+    // Espera a pergunta e o campo visível de verdade antes de responder.
+    await H.tapUntil(s => s.waitingAsk, 140); await page.waitForSelector('#name-input', { state: 'visible', timeout: 60000 }).catch(() => {});
+    if (await page.$('#name-input')) { await page.fill('#name-input', 'Davi').catch(() => {}); await page.click('#name-confirm').catch(() => {}); }
     await H.tapUntil(s => s.shot === 'olhar-em-volta'); await wait(1800); await H.snap('2-olhar-garganta');
     // Pergunta da missão: no desktop com SwiftShader a cena chega à pergunta bem depois de 30 toques. Espera a pergunta
     // e o botão de verdade (o diagnóstico do CI mostrou a cena parada em "olhar-em-volta" com waitingAsk=true e q=0).

@@ -5,7 +5,7 @@
  *  - Recanto do Remanso (calma): tronco caído que serve de banco e pedras de beira.
  * Pedras altas viram obstáculos (rockObstacles do jogo); o tronco é baixo e pisável.
  */
-import { FOREST_CLEARINGS } from './act1-world-layout.js';
+import { FOREST_CLEARINGS, FOREST_TRAILS } from './act1-world-layout.js';
 
 const hash = (i, s) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -45,8 +45,12 @@ export function buildForestPlaces(THREE, { ground, obstacles = [], lowSpec = fal
   const altar = { x: circle.x, z: circle.z, y: ground(circle.x, circle.z) - .05, sx: 1.5, sy: .32, sz: 1.1, yaw: .4, tilt: 0, moss: .55 };
   stones.push(altar);
   // Mirante: mureta em arco voltada para oeste (borda do planalto)
+  // Mod 413: a mureta abre passagem onde a Subida do Mirante e a Borda do Planalto chegam (antes fechava as duas)
+  const segDist = (x, z, pts) => { let best = Infinity; for (let k = 0; k < pts.length - 1; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)); best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return best; };
+  const gates = FOREST_TRAILS.filter(t => t.id === 'mirante' || t.id === 'borda').map(t => t.points);
   for (let i = 0; i < 9; i++) {
     const a = Math.PI * (.62 + i / 8 * .78), R = 4.2, x = mir.x + Math.cos(a) * R, z = mir.z + Math.sin(a) * R;
+    if (gates.some(pts => segDist(x, z, pts) < 1.3)) continue;
     stones.push({ x, z, y: ground(x, z) - .1, sx: .85, sy: .62 + hash(i, 6) * .18, sz: .5, yaw: a + Math.PI / 2, tilt: (hash(i, 7) - .5) * .08, moss: .35 });
     obstacles.push({ x, z, radius: .95, height: .9, base: ground(x, z) });
   }

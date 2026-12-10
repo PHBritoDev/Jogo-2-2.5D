@@ -13,8 +13,15 @@ export const SPEAKERS = { god: 'A Voz', guide: 'Anjo-Guia' }; // no prólogo o g
  * Só se ouve: os Cobradores levando a menina como garantia da dívida do pão, o herói, o golpe. Depois o Reino Celestial:
  * uma Voz (nunca nomeada) diz "Ainda não." e manda o herói de volta. O porquê fica escondido (é o segredo da série).
  */
-export function heavenScene() {
-  return [
+export function heavenScene(opts = {}) {
+  // Mod 412: depois da luta jogável na vila, o céu começa no escuro só com a Lira (a briga já aconteceu de verdade).
+  const opening = opts.fought ? [
+    { type: 'do', id: 'noite-escura' },
+    { type: 'wait', dur: 1.2 },
+    { type: 'say', who: 'Lira', text: '…Irmão?' },
+    { type: 'wait', dur: 1.4 }
+  ] : null;
+  const scene = [
     { type: 'do', id: 'noite-escura' },
     { type: 'say', who: 'Lira', text: 'Solta! Solta, eu não fiz nada!' },
     { type: 'say', who: 'Cobrador', text: 'A dívida do pão da sua casa venceu. Você é a garantia.' },
@@ -41,6 +48,7 @@ export function heavenScene() {
     { type: 'say', who: 'heroi', text: 'Eu só quero a minha irmã.' },
     { type: 'shot', id: 'ceu-luz', dur: 2.4, with: [{ id: 'clarão' }] }
   ];
+  return opening ? opening.concat(scene.slice(scene.findIndex(x => x.type === 'shot'))) : scene;
 }
 
 /**
