@@ -3,6 +3,7 @@ import { JOURNEY_POIS } from './jornada3d.js';
 import { CARTAS_POIS, CARTAS_SHELTERS } from './estrada-cartas3d.js'; // Mod 417: Ato IV · Estrada das Cartas
 import { TOWER } from './tower3d.js';
 import { VIA_POIS, VIA_SHELTERS } from './via-contratados3d.js'; // Mod 418: Ato V · Via dos Contratados
+import { RIO_POIS, RIO_SHELTERS } from './rio-vendido3d.js'; // Mod 419: Ato VI · o Rio Vendido
 import { COLOSSEUM } from './coliseum3d.js';
 /**
  * MOD 186 — Mapa com névoa de guerra e abrigos de viagem rápida (regras puras, testadas em map3d.test.mjs).
@@ -38,6 +39,7 @@ export const MAP_POIS = [
   { id: 'serra', name: 'Torre de VÉRAXION', x: TOWER.view.x, z: TOWER.view.z, kind: 'village', revealRadius: 40 }, // MOD 207 · Mod 417: no fim da Estrada das Cartas
   ...CARTAS_POIS,
   ...VIA_POIS,
+  ...RIO_POIS,
   { id: 'coliseu', name: 'Coliseu da Ascensão', x: COLOSSEUM.center.x, z: COLOSSEUM.center.z, kind: 'village', revealRadius: 40 }, // MOD 208 · Mod 418: no fim da Via dos Contratados
   { id: 'deserto', name: 'Deserto dos Fragmentos', x: 152, z: -124, kind: 'village', revealRadius: 30 }, // MOD 209
   { id: 'arena-vale', name: 'Arena do Vale', x: 168, z: -70, kind: 'danger' }
@@ -56,7 +58,8 @@ export const WAYSTONES = [
   { id: 'abrigo-cinzaria', name: 'Abrigo de Cinzária', x: -1228, z: -74 },
   ...SHELTERS,
   ...CARTAS_SHELTERS,
-  ...VIA_SHELTERS
+  ...VIA_SHELTERS,
+  ...RIO_SHELTERS
 ];
 export const WAYSTONE_ALIASES = Object.freeze({ 'abrigo-sope': 'abrigo-mata' });
 /** Mod 321 — POIs da Cidade 2 antiga: quem já tinha o Distrito descoberto ganha Cinzária; Mina/Canal deixam de existir. */

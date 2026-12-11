@@ -16,7 +16,8 @@ test('deserto profundo: chegada, rota e cenas ficam dentro, andáveis e com chã
   for (const [x, z] of DEEP_PATH) { assert.ok(inDeep(x, z), `${x},${z}`); assert.ok(deepBoundary(x, z) <= 45, `rota livre em ${x},${z}`); assert.ok(Number.isFinite(deepHeight(x, z))); }
   for (const k of ['statue']) assert.ok(inDeep(DEEP_SITES[k].x, DEEP_SITES[k].z));
   assert.ok(DEEP_EVENTS.length >= 5 && new Set(DEEP_EVENTS.map(e => e.id)).size === DEEP_EVENTS.length);
-  assert.ok(deepBoundary(DEEP.x0 + 2, (DEEP.z0 + DEEP.z1) / 2) > 45, 'borda bloqueia');
+  assert.ok(deepBoundary(DEEP.x0 + 2, (DEEP.z0 + DEEP.z1) / 2 + 600) > 45, 'borda bloqueia');
+  assert.ok(deepBoundary(DEEP.x0 + 2, 538) <= 45, 'Mod 419: o gassi abre o paredão oeste');
   assert.equal(inDesert(DEEP_ARRIVAL.x, DEEP_ARRIVAL.z), true);
   assert.ok(Math.abs(DESERT_GATE.x - DESERT_GATE_REGION.cx) < DESERT_GATE_REGION.hx && Math.abs(DESERT_GATE.z - DESERT_GATE_REGION.cz) < DESERT_GATE_REGION.hz + 6, 'portão no vale');
   assert.ok(DESERT_PASS.length >= 3);

@@ -192,3 +192,31 @@ Quem perde vira ouro e afunda na areia: a arquibancada é feita dos que perderam
 arquibancada e joga a página com o nome do herói ("Tirei do livro antes de ele fechar. Sem página, ninguém te cobra."
 · "Ela vai saber que fui eu. Tudo bem."). É isso que a Ganância cobra dela no Ato VI. O Coliseu cai e a porta do leste
 leva ao deserto.
+
+## 8. Ato VI · A Raiz: a travessia (como foi construída, Mod 419)
+**A ideia:** o deserto do Ato VI é o fundo de um mar que secou. "O deserto é o que sobra quando tudo é guardado": o rio que
+enchia esse mar foi guardado, parte por parte, até não sobrar nada. A travessia desce o vale desse rio.
+
+**Pesquisa usada (nada inventado no vazio):**
+- **Mar de Aral:** os rios foram desviados para o algodão, o "ouro branco"; o fundo seco virou o **Aralkum**, o deserto
+  mais novo do mundo, e em **Moynaq** (porto com fábrica de conservas) os barcos ficaram encalhados na areia. Daí o
+  **Açude do Ceifador** (o rio desviado para o trigo dourado de VHAZRAEL; "pagamos com o mar") e o **Cemitério dos Barcos**.
+- **Foggaras do Touat e do Gourara** (UNESCO, salvaguarda urgente, 2018): a água sai de um túnel e é repartida na
+  **kasria**, um pente de pedra; o medidor (*kial el ma*) mede cada parte com o **louh**, placa de cobre com furos, e as
+  partes ficam no **zemmam**. As partes se compram e se vendem. Daí a **Kasria do Abel**.
+- **Árvore do Ténéré:** uma acácia sozinha; o poço cavado ao lado em 1939 achou água a ~35 m, onde já estavam as raízes.
+  Os caravaneiros nunca a cortaram. Daí a **Árvore Sozinha**, o poço de 35 m e o poste "QUEM PASSA NÃO CORTA".
+- **Gassi** (Grande Erg Oriental): corredor de chão duro entre serras de areia; o Gassi Touil segue o leito antigo do
+  Oued Igharghar. Daí a entrada: o rio morto continua, como gassi, pelo paredão de dunas.
+
+**O caminho (portão leste → chegada do deserto):** Grade do Leste ("SÓ SAI PELO LESTE QUEM GANHA", afunda quando o Coliseu
+cai) → Açude do Ceifador → Kasria do Abel → Árvore Sozinha (a Mira) → Cemitério dos Barcos (os Cobradores da Água; luta)
+→ Boca do Gassi → deserto profundo. Dois abrigos novos: Kasria e Barcos.
+
+**Abel** (o medidor) pede uma coisa pequena: que o herói leia no zemmam a parte da neta, **Zaira**. Estava vendida, por
+ele, no ano da seca: "Eu vendi pra guardar ouro pra ela. Ouro não seca, eu pensava." Ele dá o louh: "mede direito. E não
+vende." Na cisterna dos Cobradores, um jarro marcado "Zaira — 3 habbas": a água dela acabou ali.
+
+**A pergunta do ato na árvore** (sem dizer a pergunta): o herói lembra que os Bispos só queriam guardar alguém (o pão, os
+mortos, uma noite, as cartas). A Mira: "E você quer guardar a Lira." Depois: "A Ganância já sabe da página que eu tirei
+do livro. Tudo bem. Anda." É o caminho para o sacrifício dela.

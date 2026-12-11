@@ -60,5 +60,9 @@
 - [x] Ato V (Mod 418): o Coliseu saiu de perto de Eldória. Agora fica no fim da **Via dos Contratados** (~1,5 km ao sul
       da praça da torre). Seis contratados com nome, a sombra do herói, o prêmio recusado e a página que a Mira rouba.
       Detalhes e pesquisa na BIBLIA ("Ato V como foi construído").
-- [ ] Ato VI: travessia a pé até o deserto profundo (hoje começa na porta do leste do Coliseu caído e ainda usa a
-      viagem rápida até o deserto).
+- [x] Ato VI (Mod 419): a viagem rápida até o deserto saiu. Do portão leste do Coliseu caído o herói desce a pé, com a
+      Mira, o **Rio Vendido** (~1 km) e entra no deserto pelo **gassi**. Detalhes e pesquisa na BIBLIA ("Ato VI · a
+      travessia").
+- [ ] Ato VI · cenas do deserto profundo (estátua, fragmentos, revanche dos Bispos, Ganância, epílogo) ainda seguem o
+      roteiro antigo ("Pessoa Misteriosa", "Sandra", "Anjo-Guia"). Reescrever pela BIBLIA: a Mira se sacrifica para abrir
+      o caminho da Raiz; memória: o herói lembra como morreu, e que a Lira viu.
