@@ -3,35 +3,54 @@ import assert from 'node:assert/strict';
 import { createTerrain } from './world3d-terrain.js';
 import * as A from './act2-flow.js';
 const { ACT2, DISTRICT, DISTRICT_PASS, PASS_RADIUS, DISTRICT_SPOTS, act2Presentation, afterVorgazhek, bossPhase } = A;
-const SCENES = ['cityArrivalScene', 'banditScene', 'rivalScene', 'rivalDefeatScene', 'gateScene', 'gateDefeatScene', 'labScene', 'keyScene', 'goldScene', 'hallScene', 'hallDefeatScene', 'throneScene', 'minibossDefeatScene', 'vorgazhekIntroScene', 'vorgazhekDefeatScene', 'afterVorgazhekScene'];
-const all = () => SCENES.flatMap(n => A[n]());
-const text = () => all().filter(s => s.type === 'say').map(s => s.text).join(' \n ');
+const SCENES = ['cityArrivalScene', 'gateScene', 'gateDefeatScene', 'cellsScene', 'labScene', 'keyScene', 'goldScene', 'hallScene', 'hallDefeatScene', 'throneScene', 'minibossDefeatScene', 'vorgazhekIntroScene', 'vorgazhekDefeatScene', 'afterVorgazhekScene'];
+const all = (o = { socorro: true, familia: true }) => SCENES.flatMap(n => A[n](o));
+const text = o => all(o).filter(s => s.type === 'say').map(s => s.text).join(' \n ');
+const ids = s => s.flatMap(x => [x.id, ...(x.with || []).map(w => w.id)]).filter(Boolean);
 
 test('cada passo e sub-etapa do Ato II tem objetivo', () => {
   for (let s = ACT2.start; s <= ACT2.done; s++) assert.ok(act2Presentation(s), 'passo ' + s);
   for (let k = 0; k <= 4; k++) assert.ok(act2Presentation(ACT2.volcano, k).objective.length > 8);
-  assert.match(act2Presentation(ACT2.boss).title, /VORGAZHEK/);
-  assert.match(act2Presentation(ACT2.done).objective, /cidade de neve/);
+  assert.match(act2Presentation(ACT2.boss).title, /VORGAZHEK, O ARAUTO/);
+  assert.match(act2Presentation(ACT2.done).objective, /toque o sino da torre/);
 });
 
-test('falas essenciais do roteiro estão presentes, sem nome fixo', () => {
+test('Mod 421 — falas pela BIBLIA: o Arauto, os de cinza, a pergunta, a perda e o gancho', () => {
   const t = text();
-  for (const re of [/Uma cidade em um vulcão/, /erupção a qualquer momento/, /tirar esse povo daqui/, /sendo seguido/, /regras desta cidade/, /lutando entre si/, /levou todo o dinheiro/, /saco de moedas e sumam/,
-    /Eu sei onde ele está/, /se eu ganhar, quero a sua espada/i, /vulcão falso/, /dois demônios de guarda/, /me dizer o seu nome/, /Não se esqueça: sou \{nome\}/, /pode ser uma armadilha/, /Mesmo que seja, eu preciso ir/,
-    /brincar um pouco com você/, /enviado de Deus/, /mero humano/, /VHAZRAEL foi derrotado/, /piedade dessas pobres almas/, /Purificação\./, /cadê os corpos/, /predestinadas a morrer/, /Matem ele/,
-    /chave deve abrir/, /ouro estava escondido/, /devolver esse ouro/, /Peguem ele/, /Arcanjo de alto nível/, /recém-nomeado/, /honrado de morrer/, /obstáculo/, /Sinta o desespero/,
-    /Cada dimensão foi criada pelos próprios Bispos/, /rebaixado de classe/, /Te aguardo no inferno/, /Não terei piedade/, /entrou em erupção/, /com os seus próprios olhos/, /terá que me derrotar/,
-    /segunda fase/, /ZAR'KHAEL/, /trágico destino/, /fugir a tempo/, /o que é aquilo no céu/, /VÉRAXION/, /Fogo do abismo/, /Fujaaaa/, /Saia daquiii/, /Cadê o Anjo/, /cidade de neve/])
+  for (const re of [/ninguém está fugindo/, /Ela é de cinza\. E piscou/, /trinta anos que o sino daquela torre não toca/, /olhando pra minha mão/,
+    /Vela acesa ou vela paga/, /cheiro de cova/, /de costas pro fogo/, /grilhão pequeno, de criança/, /Vivos não\. Acesos/, /Damião\. Da rua dos oleiros/,
+    /Os que não foram chamados/, /Isaura, esposa do Arauto/, /Joana, da casa da estalagem/, /Não está\./, /O dela ele mandou calar/, /Eu também tinha mãe/,
+    /Quem te tirou de lá sem eu chamar/, /O vulcão também está esperando o sino/, /Ela não\./, /Ela nunca me pediu isso/, /Viva\. Eu ouvi o coração dela/,
+    /fala o nome dela direito: Isaura/, /quem chamou foi o sino/, /Benta\. Vó Benta/, /Eu te alcanço no frio/, /Repassada ao norte, a ZAR'KHAEL\. Invernália/, /Meu irmão está lá/])
     assert.match(t, re);
   assert.doesNotMatch(JSON.stringify(all()), /Paulo/);
+  // o roteiro antigo saiu: nada de enviado de Deus, Arcanjo, buraco negro de VÉRAXION, saco de moedas
+  for (const re of [/enviado de Deus/, /Arcanjo/, /VÉRAXION/, /Fogo do abismo/, /saco de moedas/, /Purificação/, /Anjo-Guia/, /Te aguardo no inferno/]) assert.doesNotMatch(t, re);
+  assert.equal(A.SPEAKERS2.guide, 'Aethraziel');
 });
 
-test('ordem do roteiro nas cenas', () => {
-  const ids = s => s.flatMap(x => [x.id, ...(x.with || []).map(w => w.id)]).filter(Boolean);
-  const l = ids(A.labScene()); assert.ok(l.indexOf('circulo-magico') < l.indexOf('purificar') && l.indexOf('purificar') < l.indexOf('surgir-tres'));
-  const v = ids(A.afterVorgazhekScene());
-  for (const [a, b] of [['ato-3', 'sombra-no-ceu'], ['sombra-no-ceu', 'feitico'], ['feitico', 'buraco-negro'], ['buraco-negro', 'explosao'], ['explosao', 'acordar'], ['abismo', 'bilhete']]) assert.ok(v.indexOf(a) < v.indexOf(b), a + ' < ' + b);
+test('Mod 421 — falas que dependem do que o jogador fez (Socorro, família)', () => {
+  assert.doesNotMatch(A.goldScene({}).map(s => s.text || '').join(' '), /Joana/);
+  assert.doesNotMatch(A.afterVorgazhekScene({}).map(s => s.text || '').join(' '), /Benta|Vai, mãe/);
+  assert.match(A.afterVorgazhekScene({ familia: true, socorro: true }).map(s => s.text || '').join(' '), /Benta[\s\S]*|Vai, mãe/);
+});
+
+test('ordem das cenas', () => {
+  const l = ids(A.labScene()); assert.ok(l.indexOf('velas-acendem') < l.indexOf('apagar-velas') && l.indexOf('apagar-velas') < l.indexOf('surgir-tres'));
+  const v = ids(A.afterVorgazhekScene({ familia: true }));
+  for (const [a, b] of [['badalo-posto', 'sino'], ['sino', 'cinza-descansa'], ['cinza-descansa', 'vulcao-acorda'], ['vulcao-acorda', 'engolir'], ['engolir', 'anjo-cura'], ['anjo-cura', 'anjo-vai-na-frente'], ['anjo-vai-na-frente', 'mira-chega'], ['mira-chega', 'bilhete'], ['bilhete', 'mira-parte']]) assert.ok(v.indexOf(a) >= 0 && v.indexOf(a) < v.indexOf(b), a + ' < ' + b);
   const i = ids(A.vorgazhekIntroScene()); assert.ok(i.indexOf('visao-inicio') < i.indexOf('visao-fim'));
+  assert.ok(ids(A.minibossDefeatScene()).indexOf('badalo') < ids(A.minibossDefeatScene()).indexOf('portal-surge'));
+  assert.ok(ids(A.goldScene()).includes('livro'));
+});
+
+test('ações de cena do Ato II existem no mundo e não colidem com as de outros atos', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('./mundo-3d-prototype.js', import.meta.url), 'utf8');
+  const all2 = new Set(SCENES.flatMap(n => ids(A[n]({ familia: true, socorro: true }))).filter(id => !/^(titulo|som-descoberta|anjo-aparece|anjo-parte)$/.test(id)));
+  const shots = new Set(SCENES.flatMap(n => A[n]({ familia: true, socorro: true }).filter(s => s.type === 'shot').map(s => s.id)));
+  for (const id of all2) { if (shots.has(id) && !src.includes("case '" + id + "'")) continue; assert.ok(src.includes("case '" + id + "'"), 'falta a ação ' + id); }
+  for (const id of ['cinza-descansa', 'anjo-vai-na-frente', 'sino', 'livro', 'engolir', 'mira-chega']) assert.equal(src.split("case '" + id + "'").length - 1, 1, 'ação repetida: ' + id);
 });
 
 test('contagens de inimigos do roteiro', () => {
@@ -71,5 +90,5 @@ test('objetivos do vulcão permanecem legíveis com subetapa de save inválida',
   for (const bad of [NaN, Infinity, -Infinity, undefined, 'inválido', {}]) {
     assert.deepEqual(act2Presentation(ACT2.volcano, bad), baseline);
   }
-  assert.match(act2Presentation(ACT2.volcano, 4).objective, /guardião do trono/);
+  assert.match(act2Presentation(ACT2.volcano, 4).objective, /Fundidor/);
 });

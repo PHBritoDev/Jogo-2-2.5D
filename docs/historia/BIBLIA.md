@@ -247,3 +247,49 @@ do livro. Tudo bem. Anda." É o caminho para o sacrifício dela.
   (o primeiro pecado absorvido) e **A Voz** diz "Um de sete." O Aethraziel ouve e, no epílogo, mente: "Vento."
 - **O que fica (epílogo):** "Ela não volta." O rio volta a descer. A garantia da Lira caiu com o livro: ela voltou para
   Eldória. O Aethraziel leva o herói "pra casa" (o Ato VII, *O Que Fica*, ainda não foi construído).
+
+## 10. Ato II · A Brasa (como foi construído, Mod 421)
+**A ideia:** VORGAZHEK era o **Arauto** de Cinzária: andava com uma sineta dizendo o nome de quem tinha morrido. Quando foi
+a vez da esposa, a **Isaura**, a mão não tocou. Fez o pacto, tirou o badalo do sino da torre e, desde então, ninguém em
+Cinzária morre: os velhos viram estátuas de cinza acordadas, sentadas nas portas. As famílias pagam a **vela do mês** para
+eles "não irem". O ato termina quando o sino toca de novo e os mortos finalmente descansam.
+
+**Pesquisa usada (nada inventado no vazio):**
+- **Crieur des morts / clocheteur des trépassés** (França medieval; Normandia até a Revolução) e o *dead bell* britânico:
+  um homem pago anunciava pelas ruas, com sineta, o nome do morto e a hora do enterro. Daí o Arauto.
+- **Batismo dos sinos:** cada sino recebe um nome, gravado na borda de baixo. Daí a **Forja dos Sinos** na estrada (moldes
+  quebrados: São Brás, Bendita, a Pequena; o maior, inteiro, diz "ISAURA").
+- **Toraja** (Sulawesi): o morto é *to makula'*, "o doente", e fica em casa até o enterro. Daí os velhos nas portas.
+- **Moldes de Pompeia** (Fiorelli, 1863): o corpo de cinza que cai aos pedaços (o joelho do Anselmo na estrada).
+- **Cruzes de beira de estrada** (alminhas, capelinhas; Câmara Cascudo): muitas até trinta anos atrás, depois nenhuma.
+- **Carpideiras e incelências:** a **Socorro**, carpideira sem trabalho há trinta anos, que só lembra o começo de uma.
+- **Sakurajima:** a cinza que cai vai para sacos amarelos. Daí o **Tito**, que junta a avó num saco amarelo.
+- **Saint-Pierre, 1902** (Ludger Sylbaris): a cela de paredes grossas virada de costas para o fogo, dentro do vulcão.
+- **Heimaey, 1973:** a cidade inteira saiu de noite pela estrada. Daí a fuga para o leste quando o vulcão engole Cinzária.
+- **Compadre de fogueira** (São João): de mãos dadas, pular a fogueira três vezes "é como escolher um irmão". Daí a
+  memória da Lira com medo do fogo.
+
+**A estrada (Garganta → Cinzária, ~1,3 km):** as **Cruzes** (nenhuma nos últimos trinta anos) → a **cadeira de arruar**:
+Dário e a filha Bela levam a avó Benta, de cinza, para o leste, "onde ainda tem sino"; os **Cobradores da Vela** fecham a
+estrada (luta); depois a família volta para a cidade, para estar perto quando o sino tocar → a **Mira** no mirante ("A Lira
+está viva?" / "Em Cinzária, todo mundo está.") → a **Forja dos Sinos** (a fita amarela da Lira na bigorna; a memória da
+fogueira: "Eu não vou. Queima." / "Eu já sou tua irmã, bobo.") → o **Marco** com a palavra riscada e o **Anselmo**, 140
+anos, que vai para o sul pedir ao Coliseu "deitar e não acordar" (é ele que o herói reencontra no Ato V) → Cinzária.
+
+**A cidade:** seis de cinza nas portas, cada um com a vela acesa e virado para a fonte (Joana, Lurdes, Bertoldo, Cândida,
+Inácio, Quitéria). O sino da torre está lá em cima, sem badalo; ao pé da torre, o quadro do Arauto ("VELA DO MÊS").
+- **Socorro** pede para o herói olhar no livro do Arauto, dentro do vulcão, se o nome da mãe (Joana) está lá. Está: na sala
+  do ouro, o primeiro nome é "Isaura, esposa do Arauto"; a Lira não está no livro (a página foi arrancada).
+- **Tito** perdeu um saco amarelo (a mão esquerda da avó, "a que fazia carinho") na trilha das pegadas. Quando o herói
+  devolve, ele conta da menina da fita: os Cobradores pararam com ela na forja da estrada.
+
+**O vulcão:** a sala das velas (o herói apaga as velas), a cela virada de costas para o fogo, o livro, a galeria e
+**o Fundidor**, que guardava o **badalo**. VORGAZHEK: "Quem te tirou de lá sem eu chamar?" Ao cair: "Toca o sino. E fala o
+nome dela direito: Isaura."
+
+**O fim (TOCAR O SINO, na torre):** o herói põe o badalo e diz "Isaura." Socorro canta a incelência; os de cinza viram
+pó e luz, um por um (a Benta também, se a família voltou; "Vai, mãe. Eu lembrei o resto." se a Socorro pediu). O vulcão
+acorda ("Ele também estava esperando."), o povo foge para o leste e **Cinzária fica enterrada** sob uma crosta de lava
+(é o que o Ato VII vai encontrar). Na estrada, Aethraziel cura o herói e vai na frente, para o norte. A Mira traz a página
+do livro de garantias: **"Garantia: Lira. Repassada ao norte, a ZAR'KHAEL. Invernália."** — "Meu irmão está lá.
+Congelado há cem anos." O Ato III começa pelas costas do vulcão.
