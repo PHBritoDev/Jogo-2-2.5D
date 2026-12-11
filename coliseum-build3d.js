@@ -16,12 +16,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** Barracas da feira: lado da estrada (-1/1), distância ao portão ao longo da estrada (m), tipo e mercador. */
 export const MARKET_STALLS = Object.freeze([
-  { id: 'armeiro', side: -1, back: 14, name: 'Armas de Ferro-Rubro', vendor: 'Brann, o armeiro', sex: 'man', cloth: 0x8c2a22, goods: 'swords', line: 'Lâminas temperadas no sangue do vulcão! Quem entra na arena sem uma boa espada sai carregado.' },
+  { id: 'armeiro', side: -1, back: 14, name: 'Armas de Ferro-Rubro', vendor: 'Brann, o armeiro', sex: 'man', cloth: 0x8c2a22, goods: 'swords', line: 'Lâminas temperadas no vulcão de Cinzária. Espada boa não devolve ninguém, mas segura você de pé até a sétima luta.' },
   { id: 'curandeira', side: 1, back: 16, name: 'Unguentos de Selene', vendor: 'Selene, a curandeira', sex: 'woman', cloth: 0x2f6a4e, goods: 'potions', line: 'Ervas da serra e água de fonte benta. Uma gota antes da luta, outra depois — se houver depois.' },
-  { id: 'escudos', side: -1, back: 27, name: 'Escudos do Bastião', vendor: 'Oduya, o escudeiro', sex: 'man', cloth: 0x284a7a, goods: 'shields', line: 'Mil e quinhentos demônios gritando lá dentro. Um escudo não cala ninguém, mas segura muita coisa.' },
+  { id: 'escudos', side: -1, back: 27, name: 'Escudos do Bastião', vendor: 'Oduya, o escudeiro', sex: 'man', cloth: 0x284a7a, goods: 'shields', line: 'Lá dentro ninguém grita. A arquibancada é de quem perdeu. Um escudo não muda isso, mas segura muita coisa.' },
   { id: 'couracas', side: 1, back: 29, name: 'Couraças de Varn', vendor: 'Mestra Varn', sex: 'woman', cloth: 0x6b4a2a, goods: 'armor', line: 'Couro fervido e placas rebitadas à mão. Experimente — os campeões de ontem já não precisam.' },
   { id: 'arqueiro', side: -1, back: 40, name: 'Flechas do Vale', vendor: 'Ilo, o flecheiro', sex: 'man', cloth: 0x6a6a2a, goods: 'bows', line: 'Na arena só vale espada, dizem. Mas a estrada de volta é longa, amigo.' },
-  { id: 'reliquias', side: 1, back: 42, name: 'Relíquias e Amuletos', vendor: 'Velha Ama', sex: 'woman', cloth: 0x5a2a6a, goods: 'relics', line: 'Este amuleto já viu sete campeões. Cinco voltaram. Os outros dois... ah, isso é outra história.' }
+  { id: 'reliquias', side: 1, back: 42, name: 'Relíquias e Amuletos', vendor: 'Velha Ama', sex: 'woman', cloth: 0x5a2a6a, goods: 'relics', line: 'Este amuleto era de um contratado. Ele assinou, lutou e foi sentar lá em cima. Nunca voltou pra buscar.' }
 ]);
 
 /** Ponto e rumo da estrada a `back` metros antes do portão (pela polilinha COLOSSEUM_PASS → portão). */

@@ -52,6 +52,8 @@ export const CARTAS_SITES = Object.freeze([
   { id: 'caixa', i: 14, w: 30, span: 50 }, { id: 'memorial', i: 16, w: 26, span: 40 }, { id: 'praca', i: 17, w: 48, span: 70 }
 ].map(o => Object.freeze({ ...o, s: CARTAS_LENGTHS[o.i] })));
 const BASE_HW = 20, OUTER = 210;
+/** Caixa jogável de Eldória (Ato I e arredores): o relevo de lá fica intocado pela estrada. */
+const ELDORIA = Object.freeze({ x0: -215, x1: 215, z0: -290, z1: 235 });
 export function halfWidth(s) {
   let hw = BASE_HW, lo = BASE_HW;
   for (const o of CARTAS_SITES) { const k0 = Math.max(0, 1 - Math.abs(s - o.s) / o.span), k = k0 * k0 * (3 - 2 * k0), v = BASE_HW + (o.w - BASE_HW) * k; if (o.w > BASE_HW) hw = Math.max(hw, v); else lo = Math.min(lo, v); }
@@ -85,7 +87,9 @@ export function cartasQuery(x, z) {
   let best = 1e18, bs = 0;
   for (const g of SEG) { const t = clamp(((x - g.a.x) * g.dx + (z - g.a.z) * g.dz) / g.L2, 0, 1), ex = x - g.a.x - g.dx * t, ez = z - g.a.z - g.dz * t, d2 = ex * ex + ez * ez; if (d2 < best) { best = d2; bs = g.s0 + t * g.L; } }
   const d = Math.sqrt(best), hw = halfWidth(bs), ws = smooth(40, 120, bs), wout = 1 - smooth(hw + OUTER - 60, hw + OUTER, d);
-  return { d, s: bs, hw, ws, W: ws * wout };
+  // a borda larga do vale não pode entrar em Eldória (Ato I): fora da caixa de Eldória a mistura sobe em 50 m
+  const ex = Math.max(ELDORIA.x0 - x, 0, x - ELDORIA.x1), ez = Math.max(ELDORIA.z0 - z, 0, z - ELDORIA.z1), we = smooth(10, 60, Math.hypot(ex, ez));
+  return { d, s: bs, hw, ws, W: ws * wout * we };
 }
 /** Relevo próprio do vale (sem mistura): chão da estrada, encostas e serras de alturas variadas. */
 export function cartasGround(x, z, q = cartasQuery(x, z)) {
@@ -214,7 +218,7 @@ function swirlTexture(THREE) {
  * Constrói o mundo da estrada. `heightAt` = relevo final do jogo (já misturado). O chão é montado aos poucos
  * (`buildStep`, um bloco por quadro, do mais perto para o mais longe) para não travar o jogo.
  */
-export function createCartasWorld(THREE, { heightAt, low = false, detail = null, softDot = null, near = { x: CARTAS_ROUTE[0].x, z: CARTAS_ROUTE[0].z }, apron = null } = {}) {
+export function createCartasWorld(THREE, { heightAt, low = false, detail = null, softDot = null, near = { x: CARTAS_ROUTE[0].x, z: CARTAS_ROUTE[0].z }, apron = null, skipTile = null, skipHorizon = null } = {}) {
   const root = new THREE.Group(); root.name = 'estrada-das-cartas';
   const R = rng(1417), cell = low ? 7 : 5, X0 = -1130, Z0 = -20, NX = Math.ceil((690 - X0) / cell) + 1, NZ = Math.ceil((1180 - Z0) / cell) + 1, TILE = 40;
   const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0, map: detail || null, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, emissive: 0x1b1f16, emissiveIntensity: 1 });
@@ -231,7 +235,8 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = X0 + (t.ti + i) * cell, z = Z0 + (t.tj + j) * cell, q = cartasQuery(x, z); qs[j * w + i] = q && q.W > 0 ? q : null; if (q && q.W > 0) any = true; }
     if (!any) return;
     // células: pelo menos um canto dentro da região
-    const keep = []; for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) { const a = j * w + i; if (qs[a] || qs[a + 1] || qs[a + w] || qs[a + w + 1]) keep.push(a); }
+    const keep = []; for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) { const a = j * w + i; if (!(qs[a] || qs[a + 1] || qs[a + w] || qs[a + w + 1])) continue;
+      if (skipTile && skipTile(X0 + (t.ti + i + .5) * cell, Z0 + (t.tj + j + .5) * cell)) continue; keep.push(a); } // Mod 418: a Via dos Contratados cobre a saída sul da praça
     if (!keep.length) return;
     for (let j = 0; j < H2; j++) for (let i = 0; i < W2; i++) { const x = X0 + (t.ti + i - 1) * cell, z = Z0 + (t.tj + j - 1) * cell; hs[j * W2 + i] = heightAt(x, z); }
     const P = new Float32Array(w * h * 3), N = new Float32Array(w * h * 3), Cc = new Float32Array(w * h * 3), UV = new Float32Array(w * h * 2);
@@ -267,7 +272,7 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
     for (let j = 0; j < mz; j++) for (let i = 0; i < mx; i++) { const x = HX0 + i * c2, z = HZ0 + j * c2, y = heightAt(x, z) + 10 * ridge(x * .003, z * .003, 5); p.push(x, y, z); const k = .82 + .18 * fbm(x * .01, z * .01, 2, 2), sn = smooth(150, 230, y); col.push((C.far[0] + (C.snow[0] - C.far[0]) * sn) * k, (C.far[1] + (C.snow[1] - C.far[1]) * sn) * k, (C.far[2] + (C.snow[2] - C.far[2]) * sn) * k); }
     const covered = (x, z) => apron && x > apron.x0 && x < apron.x1 && z > apron.z0 && z < apron.z1 && !(x < -118 && z > -175);
     for (let j = 0; j < mz - 1; j++) for (let i = 0; i < mx - 1; i++) { const x = HX0 + (i + .5) * c2, z = HZ0 + (j + .5) * c2, q = cartasQuery(x, z);
-      if (q && q.W >= 1) continue; if (covered(x, z) || (x < -112 && z < 300) || x > 990) continue;
+      if (q && q.W >= 1) continue; if (covered(x, z) || (x < -112 && z < 300) || x > 990 || (skipHorizon && skipHorizon(x, z))) continue;
       const a = j * mx + i, b = a + 1, c = a + mx, d = c + 1; idx.push(a, c, b, b, c, d); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 6 })); m.name = 'estrada-horizonte'; m.frustumCulled = false; root.add(m); return idx.length / 3;

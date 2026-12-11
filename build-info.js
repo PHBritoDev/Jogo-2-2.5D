@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 417;
-export const BUILD = 'mod417-estrada-das-cartas';
-export const DESCRIPTION = 'Mod 417: Ato IV · a Estrada das Cartas — a torre de VÉRAXION saiu da floresta de Eldória e agora fica no fim de uma estrada de correio de 1,7 km ao sul de Invernália (Marco do Correio, Garganta do Estafeta, Posto da Muda assaltado, Mirante, Árvore das Cartas, Celeste esperando na légua nove, Caixa do Vento), com seis cartas perdidas para achar, três abrigos novos, a torre vista de longe e todas as falas do ato reescritas pela Bíblia: Mira, o carteiro-mor e a carta da Lira.';
+export const MOD = 418;
+export const BUILD = 'mod418-via-dos-contratados';
+export const DESCRIPTION = 'Mod 418: Ato V · O Prêmio — o Coliseu saiu de perto de Eldória e fica no fim da Via dos Contratados, 1,5 km ao sul da praça da torre (escola de gladiadores vazia, muro com desenhos das crianças, carroça das fichas, via dos túmulos, o desertor e o veterano Vero). Na festa da véspera o herói conhece seis contratados com nome e pedido; assina com o Editor; luta contra eles e contra a própria sombra; larga a espada (stans missus) e a Mira joga a página do contrato dele: o Coliseu cai e a porta do leste leva ao deserto do Ato VI.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

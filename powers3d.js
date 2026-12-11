@@ -21,10 +21,11 @@ export const FAMILY = {
   demon4: 'guardiao', leader4: 'guardiao', miniboss3: 'guardiao', hollow: 'guardiao', elite4: 'guardiao',
   vhazrael: 'vhazrael', fallen1: 'vhazrael', vorgazhek: 'vorgazhek', fallen2: 'vorgazhek',
   zarkhael: 'zarkhael', fallen3: 'zarkhael', veraxion: 'veraxion', fallen4: 'veraxion',
-  greed1: 'greed1', greed2: 'greed2', greed3: 'greed3'
+  greed1: 'greed1', greed2: 'greed2', greed3: 'greed3',
+  sombra: 'sombra' // Mod 418: a sombra do herói (Ato V, última luta do Coliseu)
 };
 const BOSSES = new Set(['vhazrael', 'vorgazhek', 'zarkhael', 'veraxion', 'greed1', 'greed2', 'greed3', 'fallen1', 'fallen2', 'fallen3', 'fallen4']);
-const ELITES = new Set(['warden', 'leader4', 'miniboss2', 'miniboss3', 'miniboss4', 'elite1', 'elite2', 'elite3', 'elite4']);
+const ELITES = new Set(['sombra', 'warden', 'leader4', 'miniboss2', 'miniboss3', 'miniboss4', 'elite1', 'elite2', 'elite3', 'elite4']);
 export function tierOf(profile) { return BOSSES.has(profile) ? 'boss' : ELITES.has(profile) ? 'elite' : FAMILY[profile] ? 'common' : null; }
 /** Multiplicadores por nível: comuns batem menos e soltam poderes com menos frequência. */
 export const TIER = {
@@ -58,6 +59,14 @@ export const KITS = {
     S('s3', 'Pulso do Bastião', 'ring', { dmg: 13, cd: 9, r: 6.5 })],
     sword: S('sw', 'Varrida', 'cone', { dmg: 14, cd: 6, r: 4.5, arc: 1.6 }),
     ult: S('ult', 'BASTIÃO DAS SOMBRAS', 'barrage', { dmg: 30 }) },
+  /* Mod 418 — a sombra do herói luta com o que ele tem: o passo do dash, o corte em lua, o anel da marca dourada; a
+     ultimate repete o golpe pelas costas que o matou no prólogo. */
+  sombra: { color: 0xffd36a, color2: 0x0a0806, book: false, skills: [
+    S('s1', 'Passo da Sombra', 'dash', { dmg: 15, cd: 6, len: 9 }),
+    S('s2', 'Corte do Herói', 'wave', { n: 2, dmg: 13, cd: 8 }),
+    S('s3', 'Anel da Marca', 'ring', { dmg: 14, cd: 10, r: 6.5 })],
+    sword: S('sw', 'Golpe Espelhado', 'cone', { dmg: 15, cd: 5, r: 4.5, arc: 1.5 }),
+    ult: S('ult', 'O GOLPE PELAS COSTAS', 'execution', { dmg: 32 }) },
   vhazrael: { color: 0x9d4dff, color2: 0x120018, book: true, skills: [
     S('s1', 'Mãos do Contrato', 'grab', { n: 3, dmg: 14, cd: 8, r: 1.7, root: 1.3 }),
     S('s2', 'Orbes das Almas', 'orbs', { n: 6, dmg: 11, cd: 9, speed: 7.5 }),
