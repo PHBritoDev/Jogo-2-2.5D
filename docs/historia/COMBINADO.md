@@ -63,6 +63,8 @@
 - [x] Ato VI (Mod 419): a viagem rápida até o deserto saiu. Do portão leste do Coliseu caído o herói desce a pé, com a
       Mira, o **Rio Vendido** (~1 km) e entra no deserto pelo **gassi**. Detalhes e pesquisa na BIBLIA ("Ato VI · a
       travessia").
-- [ ] Ato VI · cenas do deserto profundo (estátua, fragmentos, revanche dos Bispos, Ganância, epílogo) ainda seguem o
-      roteiro antigo ("Pessoa Misteriosa", "Sandra", "Anjo-Guia"). Reescrever pela BIBLIA: a Mira se sacrifica para abrir
-      o caminho da Raiz; memória: o herói lembra como morreu, e que a Lira viu.
+- [x] Ato VI · cenas do deserto profundo (Mod 420): reescritas pela BIBLIA. Os pactos dos Bispos na esfera, a Mira paga a
+      página do herói, os Bispos soltam o pacto, a memória da noite da cobrança, o ouro na marca e "Um de sete". Saíram a
+      Pessoa Misteriosa, a Sandra, a Inveja e o portal para o próximo mundo. Detalhes na BIBLIA ("Ato VI · as cenas do deserto").
+- [ ] Ato VII · O Que Fica (Eldória, Cinzária e Invernália depois; a Lira com medo da marca) ainda não existe. Hoje o fim
+      do Ato VI libera a Galáxia 2, como antes.

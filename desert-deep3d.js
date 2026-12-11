@@ -35,7 +35,7 @@ export const DEEP_PATH = Object.freeze([
 
 /** Lugares da travessia: cada um conta algo (uma vez por aparelho). r = raio de descoberta. */
 export const DEEP_EVENTS = Object.freeze([
-  { id: 'chegada', x: mx(1100), z: mz(470), r: 14, title: 'O DESERTO DOS FRAGMENTOS', line: 'O ar treme sobre a areia. Daqui até a estátua, só o sol e o vento — e o que eles não conseguiram apagar.' },
+  { id: 'chegada', x: mx(1100), z: mz(470), r: 14, title: 'O MAR QUE FOI GUARDADO', line: 'Aqui era fundo de mar. O rio que enchia ele foi vendido parte por parte. Lá no fundo, o Guardador.' },
   { id: 'caravana', x: mx(1262), z: mz(500), r: 16, title: 'CARAVANA PERDIDA', line: 'Uma carroça meio enterrada. No diário do condutor: "Dia 9. A água acabou. Se alguém achar isto, diga à minha filha que eu tentei voltar."' },
   { id: 'miragem', x: mx(1395), z: mz(380), r: 30, title: 'MIRAGEM', line: 'O lago some quando você chega perto. Só areia quente — o deserto mostra o que a sede quer ver.' },
   { id: 'colosso', x: mx(1532), z: mz(528), r: 22, title: 'OSSADA DO COLOSSO', line: 'Costelas do tamanho de torres. Algo enorme morreu aqui muito antes dos Bispos — e o deserto ainda guarda a forma dele.' },

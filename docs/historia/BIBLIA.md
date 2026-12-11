@@ -220,3 +220,30 @@ vende." Na cisterna dos Cobradores, um jarro marcado "Zaira — 3 habbas": a ág
 **A pergunta do ato na árvore** (sem dizer a pergunta): o herói lembra que os Bispos só queriam guardar alguém (o pão, os
 mortos, uma noite, as cartas). A Mira: "E você quer guardar a Lira." Depois: "A Ganância já sabe da página que eu tirei
 do livro. Tudo bem. Anda." É o caminho para o sacrifício dela.
+
+## 9. Ato VI · A Raiz: as cenas do deserto (como foram construídas, Mod 420)
+**Pesquisa usada:**
+- **Midas** (Ovídio, *Metamorfoses* XI): pediu que tudo que tocasse virasse ouro, quase morreu de fome e só se livrou
+  lavando as mãos na nascente do Pactolo; o ouro passou para a areia do rio. Daí a **Raiz**: a nascente do Rio Vendido,
+  guardada pela Ganância embaixo do Guardador, e a água que volta a descer quando ela cai.
+- **Os pactos dos Bispos** (Atos I–IV): cada um aceitou o pacto por cuidado ("Eu aceitei. Era só cuidado."). Os quatro
+  encaixes da esfera do Guardador são esses pactos. Na revanche, cada Bispo não perde o pacto: **solta**.
+
+**O que acontece:**
+- **O Guardador** (a estátua encapuzada com a esfera): a Mira conta que toda coisa vendida tem página, e que as páginas
+  descem para a raiz, "onde o rio nascia". O herói põe os quatro pactos na esfera.
+- **A página que falta (a perda do ato):** a Ganância diz "Quatro pactos. Falta uma página." — a página do herói, que a
+  Mira tirou do livro no Coliseu. "Quem tirou, devolve. Ou paga no lugar." A Mira: "Sem página, ninguém te cobra.
+  Comigo é diferente. Eu sou ladra: eu sei pagar." e "Abre a raiz pra ele. Eu fico." A esfera leva a Mira.
+- **A boca da Raiz:** "Caíram. Não soltaram." Os quatro Bispos estão de pé de novo, cada um dentro do que não soltou:
+  VHAZRAEL com os celeiros cheios onde ninguém come; VORGAZHEK com a esposa acordada e de cinza; ZAR'KHAEL com a festa que
+  não amanhece; VÉRAXION com a torre onde nenhuma carta sai ("A da Lira chegou."). Cada um, ao cair, solta o pacto.
+- **A Ganância** (três formas): "Guardada. Como tudo." · "Eu era o cuidado. Vocês me pediram pra guardar. Eu só não
+  soltei." · "Me deixa guardar a Lira." (a pergunta do ato).
+- **A memória:** "Quer ver o que eu guardei de você?" A noite da cobrança volta: a Rua da Entrada, três Cobradores, o
+  golpe pelas costas. "Atrás de você." — **a Lira viu ele morrer.** O herói responde à pergunta do ato: "Foi assim que
+  vocês todos começaram." Só o Aethraziel chega para a última forma (a Mira ficou na esfera).
+- **O fim:** "Se eu soltar… o que fica?" — "O resto. O que vocês nunca deixaram andar." O ouro dela entra na mão do herói
+  (o primeiro pecado absorvido) e **A Voz** diz "Um de sete." O Aethraziel ouve e, no epílogo, mente: "Vento."
+- **O que fica (epílogo):** "Ela não volta." O rio volta a descer. A garantia da Lira caiu com o livro: ela voltou para
+  Eldória. O Aethraziel leva o herói "pra casa" (o Ato VII, *O Que Fica*, ainda não foi construído).
