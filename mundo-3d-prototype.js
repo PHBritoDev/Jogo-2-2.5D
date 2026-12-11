@@ -174,6 +174,7 @@ import { ACT4N, FLOORS, SPEAKERS4, act4Presentation, isAct4Step, floorFoes, next
 import { TOWER, TOWER_HALL, LEGACY_TOWER, towerWalkable, floorTint } from './tower3d.js';
 import { cartasQuery, cartasGround, cartasFree, cartasGuide, createCartasWorld, CARTAS_EVENTS, CARTAS_LETTERS, CARTAS_CHECKPOINTS, CAIXA_NOTEBOOK, CELESTE_LINES, CELESTE_REWARD, LETTER_COINS, ESPERA, CAIXA, CARTAS_ROUTE, pointAt as cartasPoint } from './estrada-cartas3d.js'; // Mod 417: Ato IV · a Estrada das Cartas
 import { viaQuery, viaGround, viaFree, viaGuide, viaPoint, createViaWorld, VIA_EVENTS, VIA_READABLES, VIA_CHECKPOINTS, VIA_GATE_S, VIA_TOTAL, LUDUS, MURO, MISSILIA, DESERTOR, VETERANO, FESTA, CONTRATADOS_SEATS, TOMBS } from './via-contratados3d.js'; // Mod 418: Ato V · a Via dos Contratados
+import { rioQuery, rioGround, rioGuide, createRioWorld, RIO_EVENTS, RIO_READABLES, RIO_CHECKPOINTS, RIO_WALK, GRADE, KASRIA, ARVORE, BARCOS, ABEL_LINES, ABEL_REWARD, miraTreeLines, aguaBarkLines, aguaAfterLine } from './rio-vendido3d.js'; // Mod 419: Ato VI · o Rio Vendido
 import { MEMORIAL, FLOOR_ECHOES, towerProximity, createTowerVortex, createMemorial, buildFloorEcho } from './act4-approach3d.js';
 import { ACT3N, SPEAKERS3, act3Presentation, isAct3Step, buyCoat, afterZarkhael, coatOfferScene, coatAcceptScene, coatRefuseScene, coatNoMoneyScene, COLD_LINE, snowArrivalScene, fisherScene, villagerScene, innScene, bedScene, cellarScene, cellarDefeatScene, raidScene, guillotineScene, caveArrivalScene, caveEndScene, distortedScene, distortedDefeatScene, zarkhaelIntroScene, zarkhaelDefeatScene, angelQuestionScene, angelTruthScene } from './act3-flow.js';
 import { SNOW_CITY, inSnowCity, INN, innWalkable, innFloor, innCeil, ICE_CAVE, iceCaveWalkable, DISTORTED, distortedWalkable, COAT, climate } from './snow3d.js';
@@ -353,6 +354,14 @@ var sakuraWorld=null;
  terrain3D.boundaryDistance=(x,z)=>{const q=viaQuery(x,z);if(!q)return edge(x,z);const m=q.d-q.hw,cq=cartasQuery(x,z);if(q.W>=1&&!(cq&&cq.W>0))return m;return Math.min(edge(x,z),m);};
  terrain3D.walkable=(x,z)=>{const q=viaQuery(x,z);if(q&&q.d<q.hw-1)return true;const cq=cartasQuery(x,z);if(cq&&cq.W>0)return walk(x,z);return q&&q.W>=.5?false:walk(x,z);};
  terrain3D.waterDepth=(x,z)=>{const q=viaQuery(x,z);return q&&q.W>.5?-1:water(x,z);};}
+/* Mod 419 — Ato VI: o Rio Vendido (rio-vendido3d.js) desce do portão leste do Coliseu até a boca do gassi. Onde encosta
+   na Via dos Contratados (em volta do Coliseu) vale o chão mais baixo dos dois; perto do erg o vale vira o chão do deserto. */
+{const old=terrain3D.height,edge=terrain3D.boundaryDistance,water=terrain3D.waterDepth,walk=terrain3D.walkable;
+ terrain3D.height=(x,z)=>{const q=rioQuery(x,z);if(!q)return old(x,z);const m=rioGround(x,z,q),o=old(x,z),vq=viaQuery(x,z);if(vq&&vq.W>.02)return Math.min(o,o+(m-o)*q.W);if(q.W>=1)return m;return o+(m-o)*q.W;};
+ terrain3D.boundaryDistance=(x,z)=>{const q=rioQuery(x,z);if(!q)return edge(x,z);const m=q.d-q.hw;if(m<0)return m;const vq=viaQuery(x,z);if(vq&&vq.d<vq.hw)return edge(x,z);return q.W>=1?m:Math.min(edge(x,z),m);};
+ terrain3D.walkable=(x,z)=>{const q=rioQuery(x,z);if(q&&q.d<q.hw-1)return true;const vq=viaQuery(x,z);if(vq&&vq.d<vq.hw-1)return walk(x,z);return q&&q.W>=.5?false:walk(x,z);};
+ terrain3D.waterDepth=(x,z)=>{const q=rioQuery(x,z);return q&&q.W>.5?-1:water(x,z);};}
+var rioWorld=null; // Mod 419: malhas do Rio Vendido
 var viaWorld=null; // Mod 418: malhas da Via dos Contratados
 var cartasWorld=null; // Mod 417: malhas da Estrada das Cartas (montadas a partir do Ato IV ou quando o herói chega perto)
 var voidSpec={x:VOID.x,z:VOID.z,y:VOID.y,radius:VOID.radius},dimBattle=null,vsOpen=false,dimKey=null;
@@ -1180,7 +1189,7 @@ let grassRefresh=null;
 function scatterGrassTufts(geometry){
  const lowSpec=terrainLowSpec,CHUNK=10,R=lowSpec?2:3,PER=lowSpec?22:26,cap=(2*R+1)*(2*R+1)*PER;
  const mesh=new THREE.InstancedMesh(geometry,grassMaterial,cap),dummy=new THREE.Object3D(),cache=new Map();
- const blocked=(x,z)=>{if(regionWeight(x,z)>.05 || !dryGround(x,z))return true;if(Math.abs(x-ALTAR_VALLEY.cx)<ALTAR_VALLEY.hx+8&&Math.abs(z-ALTAR_VALLEY.cz)<ALTAR_VALLEY.hz+8)return true;if(Math.hypot(x-LEGACY_COLOSSEUM.center.x,z-LEGACY_COLOSSEUM.center.z)<38||inDesert(x,z))return true; // MOD 206 — sem capim na neve
+ const blocked=(x,z)=>{if(regionWeight(x,z)>.05 || !dryGround(x,z))return true;if(Math.abs(x-ALTAR_VALLEY.cx)<ALTAR_VALLEY.hx+8&&Math.abs(z-ALTAR_VALLEY.cz)<ALTAR_VALLEY.hz+8)return true;if(Math.hypot(x-LEGACY_COLOSSEUM.center.x,z-LEGACY_COLOSSEUM.center.z)<38||inDesert(x,z))return true;{const r6=rioQuery(x,z);if(r6&&r6.W>.3&&(r6.s>70||r6.d>r6.hw))return true;} // MOD 206 — sem capim na neve · Mod 419: leito seco sem capim
 if(Math.abs(x-DISTRICT.cx)<DISTRICT.hx-2&&Math.abs(z-DISTRICT.cz)<DISTRICT.hz-2&&((x*7.3+z*3.1)%5+5)%5>1.2)return true;if(Math.hypot(x,z-4)<5.8||Math.hypot(x-CLEARING.x,z-CLEARING.z)<6.8||Math.hypot(x-VILLAGE_CENTER.x,z-VILLAGE_CENTER.z)<VILLAGE_CLEAR_RADIUS+1.6)return true;if(trailRoutes.some(route=>closeToPolyline(x,z,route.points,route.width*.5+.6)))return true;if(treeObstacles.some(o=>Math.abs(x-o.x)<o.radius+.5&&Math.hypot(x-o.x,z-o.z)<o.radius+.5))return true;if(rockObstacles.some(o=>Math.abs(x-o.x)<o.radius+.32&&Math.hypot(x-o.x,z-o.z)<o.radius+.32))return true;return marketObstacles.some(o=>o.shape==='box'?Math.abs(x-o.x)<o.halfX+.35&&Math.abs(z-o.z)<o.halfZ+.35:Math.hypot(x-o.x,z-o.z)<o.radius+.35);};
  function chunk(cx,cz){const key=cx+','+cz;let list=cache.get(key);if(list)return list;list=[];let seed=((cx*73856093)^(cz*19349663))>>>0||1;const next=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   for(let i=0;i<PER*2&&list.length<PER;i++){const x=(cx+next())*CHUNK,z=(cz+next())*CHUNK;
@@ -2004,7 +2013,7 @@ addEventListener('keydown',e=>{if(!dialogueOpen||e.repeat)return;const m=/^(?:Di
 function startPortalPull(){if(!portalPull)portalPull={t:0};}
 function updatePortalPull(dt){if(!portalPull||handoffSent)return;portalPull.t+=dt;const T=inSewer?sewerLocal(SEWER.portal):PORTAL,tz=T.z+(inSewer?1.2:2.4);player.position.x+=(T.x-player.position.x)*Math.min(1,dt*2.1);player.position.z+=(tz-player.position.z)*Math.min(1,dt*2.1);player.position.y=terrainHeightAt(player.position.x,player.position.z);const yaw=Math.atan2(T.x-player.position.x,T.z-player.position.z);player.rotation.y=yaw;playerYaw=yaw;if(portalPull.t>1.2)requestVhazraelHandoff();}
 function openVhazraelPortal(){if(dialogueOpen||namePromptOpen||awakeningActive||portalPull||cineActive)return;if(questStep>=8){status.textContent='O portal se fechou. O selo de VHAZRAEL foi quebrado.';return;}updateHeartsHud(true);if(!canChallengeBishop(heartState)){status.textContent='Sem corações. O próximo volta em '+formatTimer(msToNextHeart(heartState))+'.';showDialogue([{who:'Anjo-Guia',text:'Não atravesse de peito vazio. Espere um coração voltar.'}]);return;}if(questStep===6){if(!portalRewardClaimed){coins+=ACT1.portalReward;portalRewardClaimed=true;}questStep=7;portalOpened=true;save3DProgress();updateQuestHud();act1Toast('A DIMENSÃO DE VHAZRAEL SE ABRE');}if(questStep===7){status.textContent='O portal puxa você.';worldAudio.portalEnter();startPortalPull();}}
-function tryInteract(){if(whiteLease.locked)return;if(cineActive)return;if(namePromptOpen||awakeningActive||portalPull||shopOpen)return;if(dialogueOpen)return;if(roadInteract())return;if(act1Interact())return;if(act2StoryInteract())return;if(act3Ready&&act3Interact())return;if(act3Ready&&act4Interact())return;if(act3Ready&&act5Interact())return;if(act3Ready&&act6Interact())return;if(act2Interact())return;if(finaleReady&&finaleInteract())return;if(lateSystemsReady&&lateInteract())return;const guideDistance=Math.hypot(guide.position.x-player.position.x,guide.position.z-player.position.z);if(questStep===0&&guideDistance<=2.7){talkToGuide();return;}{const st=nearMarketStall();if(st){talkToStall(st);return;}}if(nearShopDoor()){openShop();return;}const stone=nearestWaystone();if(stone){useWaystone(stone);return;}const vendor=nearestVillageVendor();if(vendor){talkToVillageVendor(vendor);return;}if(hillMinerNear()&&trySideQuestTalk(HILL_MINER.giver))return;const talker=nearestVillageTalker();if(talker){if(REQUEST_GIVERS[talker.id]&&trySideQuestTalk(REQUEST_GIVERS[talker.id]))return;startVillageConversation(talker.id,talker.c);}}
+function tryInteract(){if(whiteLease.locked)return;if(cineActive)return;if(namePromptOpen||awakeningActive||portalPull||shopOpen)return;if(dialogueOpen)return;if(roadInteract())return;if(act1Interact())return;if(act2StoryInteract())return;if(act3Ready&&act3Interact())return;if(act3Ready&&act4Interact())return;if(act3Ready&&act5Interact())return;if(act3Ready&&act6Interact())return;if(act3Ready&&rioInteract())return;if(act2Interact())return;if(finaleReady&&finaleInteract())return;if(lateSystemsReady&&lateInteract())return;const guideDistance=Math.hypot(guide.position.x-player.position.x,guide.position.z-player.position.z);if(questStep===0&&guideDistance<=2.7){talkToGuide();return;}{const st=nearMarketStall();if(st){talkToStall(st);return;}}if(nearShopDoor()){openShop();return;}const stone=nearestWaystone();if(stone){useWaystone(stone);return;}const vendor=nearestVillageVendor();if(vendor){talkToVillageVendor(vendor);return;}if(hillMinerNear()&&trySideQuestTalk(HILL_MINER.giver))return;const talker=nearestVillageTalker();if(talker){if(REQUEST_GIVERS[talker.id]&&trySideQuestTalk(REQUEST_GIVERS[talker.id]))return;startVillageConversation(talker.id,talker.c);}}
 bindInstantTap(document.getElementById('talk-button'),tryInteract);
 const skipAwakening=document.getElementById('skip-awakening');if(skipAwakening){if(awakeningActive)skipAwakening.classList.remove('hidden');skipAwakening.classList.add('hidden');}
 
@@ -2559,6 +2568,12 @@ function blockedAt(x,z,skipRocks=false,feet=player.position.y,hero=false){
   if((ascKey||inVolcano)&&voidSpec.hazard?.(lx,lz))return inVolcano&&caveWall(lx,player.position.y-voidSpec.y+.8,lz);
   return voidSpec.walk?!voidSpec.walk(lx,lz):Math.hypot(lx,lz)>voidSpec.radius;
  }
+ {const r6=rioQuery(x,z);/* Mod 419: Rio Vendido — o chão do vale é livre (a grade do leste fecha até o Coliseu cair); nas encostas, bloqueia */
+  if(r6){const v6=viaQuery(x,z),onVia=!!v6&&v6.d<v6.hw+2;
+   if(r6.d<r6.hw+2||r6.W>=.5&&!onVia){if(r6.d>=r6.hw+2)return true;
+    if(rioWorld){if(rioWorld.solidAt(x,z)||rioWorld.gradeBlocks(x,z))return true;}else if(questStep<ACT6N.desert&&Math.abs(r6.s-GRADE.s)<1.2)return true;
+    for(const o of marketObstacles){if(o.height!==undefined&&o.height<=.68)continue;const dx=x-o.x,dz=z-o.z;if(o.shape==='box'?Math.abs(dx)<o.halfX&&Math.abs(dz)<o.halfZ:dx*dx+dz*dz<o.radius*o.radius)return true;}
+    return false;}}}
  {const v5=viaQuery(x,z);/* Mod 418: Via dos Contratados — o chão do vale é livre; nas encostas, bloqueia (a não ser que a Estrada das Cartas decida) */
   if(v5&&(v5.d<v5.hw+2||v5.W>=.5&&!(cartasQuery(x,z)?.W>0))){if(v5.d>=v5.hw+2)return true;if(viaWorld&&viaWorld.solidAt(x,z))return true;if(cartasWorld&&cartasWorld.solidAt(x,z))return true;
    for(const o of marketObstacles){if(o.height!==undefined&&o.height<=.68)continue;const dx=x-o.x,dz=z-o.z;if(o.shape==='box'?Math.abs(dx)<o.halfX&&Math.abs(dz)<o.halfZ:dx*dx+dz*dz<o.radius*o.radius)return true;}
@@ -3247,7 +3262,7 @@ function animate(){requestAnimationFrame(animate);const forestFrameStart=forestP
  const portalDistance=Math.hypot(PORTAL.x-player.position.x,PORTAL.z-player.position.z);
  const talkButton=document.getElementById('talk-button');
  const nearbyVendor=nearestVillageVendor();
- const fightingNow=enemy.visible&&enemyAlive;const nearStone=nearestWaystone(),atShop=nearShopDoor(),marketNear=nearMarketStall(),act1Label=roadTalkLabel()||act1TalkLabel()||act2StoryLabel()||(act3Ready?act3Label()||act4Label()||act5Label()||act6Label():''),act2Label=act2TalkLabel()||(finaleReady?finaleTalkLabel():'')||(lateSystemsReady?lateTalkLabel():'');const nearbyTalker=nearbyVendor?null:nearestVillageTalker();const minerTalk=!nearbyTalker&&hillMinerNear()&&!!questForGiver(sideState,HILL_MINER.giver.shortName);const canTalk=minerTalk||!!act1Label||!!act2Label||atShop||!!nearStone||(questStep===0&&guideDistance<=2.7)||!!nearbyVendor||!!nearbyTalker;
+ const fightingNow=enemy.visible&&enemyAlive;const nearStone=nearestWaystone(),atShop=nearShopDoor(),marketNear=nearMarketStall(),act1Label=roadTalkLabel()||act1TalkLabel()||act2StoryLabel()||(act3Ready?act3Label()||act4Label()||act5Label()||act6Label()||rioLabel():''),act2Label=act2TalkLabel()||(finaleReady?finaleTalkLabel():'')||(lateSystemsReady?lateTalkLabel():'');const nearbyTalker=nearbyVendor?null:nearestVillageTalker();const minerTalk=!nearbyTalker&&hillMinerNear()&&!!questForGiver(sideState,HILL_MINER.giver.shortName);const canTalk=minerTalk||!!act1Label||!!act2Label||atShop||!!nearStone||(questStep===0&&guideDistance<=2.7)||!!nearbyVendor||!!nearbyTalker;
  if(talkButton){const label=act1Label?act1Label:act2Label?act2Label:atShop?'LOJA CENTRAL':marketNear?'FEIRA · '+marketNear.s.vendor.toUpperCase():nearStone?(mapState.waystones.has(nearStone.id)?'ABRIGO · VIAJAR':'REGISTRAR ESTE ABRIGO'):nearbyVendor?'CONVERSAR · '+nearbyVendor.name.split(' ·')[0].toUpperCase():nearbyTalker?'CONVERSAR · '+VILLAGE_TALK[nearbyTalker.id].name.split(' ')[0].toUpperCase():minerTalk?'CONVERSAR · MINEIRO':'FALAR';talkButton.textContent=label;talkButton.classList.toggle('hidden',!canTalk||dialogueOpen||namePromptOpen||awakeningActive||!!portalPull||cineActive);}
  questMarker.visible=(questStep<15||isAct3Step(questStep)||isAct4Step(questStep)||questStep===ACT5N.step||isAct6Step(questStep))&&!portalPull&&(!voidMode||inSewer||inVolcano||!!act3Void||inTower)&&!cineActive;
  if(questStep===0)questMarker.position.set(guide.position.x,terrainHeightAt(guide.position.x,guide.position.z)+.06,guide.position.z);
@@ -4950,14 +4965,14 @@ function updateJourney(dt,now){
  }
  /* MOD 417 — na Estrada das Cartas as paredes do vale fecham a vista: o plano de corte volta a 760 m (Eldória e a
     jornada do oeste, a ~1 km, saíam do frustum só pela névoa e ainda custavam ~250 chamadas). A torre de longe é impostor. */
- if(!voidMode&&wantFar>760){const cq=cartasQuery(P.x,P.z),vq=viaQuery(P.x,P.z);if(cq&&cq.W>.5||vq&&vq.W>.5)wantFar=760;}
+ if(!voidMode&&wantFar>760){const cq=cartasQuery(P.x,P.z),vq=viaQuery(P.x,P.z);if(cq&&cq.W>.5||vq&&vq.W>.5||rioQuery(P.x,P.z)?.W>.5)wantFar=760;}
  if(camera.far!==wantFar){camera.far=wantFar;camera.updateProjectionMatrix();}
  journeyWorld.update(dt,{px:P.x,pz:P.z,camera,night:dayNightState.t,fog:scene.fog.color,hidden:voidMode||((P.z < -775 || P.x > 318)&&travelWeight>.25),eruption:typeof eruption==='number'?eruption:0});
  updateCityFolk(dt);
  if(!sakuraWorld&&travelWeight>.002)sakuraWorld=createSakuraWorld(THREE,scene,{ground:groundHeightAt,low:terrainLowSpec,exclude:(x,z)=>{const q=cartasQuery(x,z);return !!q&&q.d<q.hw+9;},cut:(x,z)=>{const q=cartasQuery(x,z);return !!q&&q.W>.02;}});
  if(sakuraWorld)sakuraWorld.update(dt,now,P,camera,scene.fog,dayNightState.t,voidMode);
  if(sakuraWorld)updateSakuraRelics(dt,now,P);
- updateDeepDesert(dt,now,P);updateCartas(dt,now,P);updateVia(dt,now,P); // Mod 417 · Mod 418
+ updateDeepDesert(dt,now,P);updateCartas(dt,now,P);updateVia(dt,now,P);updateRio(dt,now,P); // Mod 417 · Mod 418 · Mod 419
  useJourneyTerrain(!!sakuraWorld?.root.visible);
  if(inVolcano&&voidMode&&grounded&&playerHP>0){const rest=nearestRest(P.x-voidSpec.x,P.z-voidSpec.z);if(rest){checkpointX=voidSpec.x+rest[0];checkpointZ=voidSpec.z+rest[1];}}
  updateLavaContact(dt,P);/* MOD 326-B: também dentro do vulcão (respiradouros do Salão de Magma) */
@@ -8256,8 +8271,8 @@ function updateAct6(dt,now){
  const q=questStep,s=act1Sub;
  if(q===ACT6N.desert){
    if(s===0){const deep=inDesert(px,pz);/* MOD 394: 1ª perna do coliseu ao Portão do Deserto; 2ª dentro do deserto profundo */
-    if(!act6Sandra&&rigs.rival){act6Sandra=makeFoeClone('rival',{x:px+2.2,z:pz+1},{role:'idle'});if(act6Sandra){act6Sandra.rig='rival';act6World.sandraArrived=false;act6SandraRun={path:deep?DESERT_PASS.map(([x,z])=>({x,z})).concat([DS.sandraStop]):act6EastLeg(),i:0,speed:5};}}
-    if(!deep){const E=act6EastExit();mark(act6Sandra?act6Sandra.holder.position:E);if(near(E,11)&&!act1Busy())travelToDeepDesert();return;}
+    if(!act6Sandra&&rigs.rival){act6Sandra=makeFoeClone('rival',{x:px+2.2,z:pz+1},{role:'idle'});if(act6Sandra){act6Sandra.rig='rival';act6World.sandraArrived=false;act6SandraRun={path:(deep?[]:act6EastLeg().concat(RIO_WALK.map(p=>({x:p.x,z:p.z})))).concat(DESERT_PASS.map(([x,z])=>({x,z})),[DS.sandraStop]),i:0,speed:5};}}
+    if(!deep){mark(act6Sandra?act6Sandra.holder.position:rioQuery(px,pz)?rioGuide(px,pz):act6EastExit());return;} /* Mod 419: a pé, pelo Rio Vendido e pelo gassi */
    if(act6Sandra)mark(act6Sandra.holder.position);else mark(DS.offer);
    if(act6World.sandraArrived&&near(DS.sandraStop,14)&&!act1Busy()){act1Lock=true;faceTo(player,DS.statue);playStory('deserto',desertArrivalScene(),{focus:'rival',done:()=>{act1Lock=false;act1Advance(ACT6N.desert,1);status.textContent='Coloque os fragmentos na estátua.';}});}
    return;}
@@ -8269,27 +8284,12 @@ function updateAct6(dt,now){
  if(q===ACT6N.greed&&s===0&&!dimBattle)mark(DS.offer);
  if(q===ACT6N.greed&&s===1&&!act1Busy()&&!dimBattle)playEpilogue();
 }
-/* MOD 394 — A6-01 "jornada caótica até o deserto": a travessia acontece no Portão; o herói chega à borda oeste do deserto
-   profundo e segue a pessoa misteriosa ~1 km pela rota da caravana até a estátua. */
-let deepTravel=false;
-function travelToDeepDesert(){
- if(deepTravel)return;deepTravel=true;act1Lock=true;moveVX=moveVZ=0;dashRemaining=0;
- const el=cineEl('cine-fade');el.classList.remove('white');el.style.background='#3a2414';el.style.transition='opacity .9s';el.style.opacity='1';
- worldAudio.whoosh&&worldAudio.whoosh();
- setTimeout(()=>{
-  const A=DEEP_ARRIVAL,y=terrainHeightAt(A.x,A.z);player.position.set(A.x,y,A.z);playerYaw=A.yaw;player.rotation.y=playerYaw;cameraYaw=A.yaw+Math.PI;verticalVelocity=0;grounded=true;checkpointX=A.x;checkpointZ=A.z;
-  if(act6Sandra){const h=act6Sandra.holder;h.position.set(A.x+5,terrainHeightAt(A.x+5,A.z+1.5),A.z+1.5);act6World.sandraArrived=false;act6SandraRun={path:DESERT_PASS.map(([x,z])=>({x,z})).concat([DS.sandraStop]),i:0,speed:5};}
-  try{setGameHour(16.2);}catch(_){} // tarde quente: sol baixo desenha as cristas das dunas
-  for(let i=0;i<10;i++)updatePlayerCamera(1);
-  const t=document.getElementById('quest-toast');if(t){t.textContent='ATO VI · A TRAVESSIA';t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),3200);}
-  status.textContent='Dias de areia, sede e vento depois… o deserto se abre até onde a vista alcança. Siga a pessoa misteriosa.';
-  el.style.transition='opacity 1.6s';el.style.opacity='0';setTimeout(()=>{act1Lock=false;deepTravel=false;},900);
- },1000);
-}
+/* Mod 419: a travessia para o deserto profundo é a pé (Rio Vendido + gassi); a viagem rápida do Mod 394 saiu. */
+const deepTravel=false;
 let deepDesert=null,deepSeen=null,deepWeatherAt=0;
 function updateDeepDesert(dt,now,P){
  const near=!voidMode&&inDeep(P.x,P.z,450);
- if(!deepDesert){if(!near&&!(questStep>=26&&questStep<=29))return;deepDesert=createDeepDesert(THREE,{low:terrainLowSpec});scene.add(deepDesert.root);window.SevenSinsDeepDesert=deepDesert.stats();}
+ if(!deepDesert){if(!near&&!(questStep>=26&&questStep<=29))return;deepDesert=createDeepDesert(THREE,{low:terrainLowSpec,skipHorizon:(x,z)=>{const r=rioQuery(x,z);return !!r&&r.d<r.hw+150;}});scene.add(deepDesert.root);window.SevenSinsDeepDesert=deepDesert.stats();}
  deepDesert.update(dt,now*.001,P,near);updateSandworm(dt,now,P);if(near)updateSandPhysics(dt);if(!near||cineActive)return;
  if(eldoriaWeather&&now>deepWeatherAt&&(typeof act6Chaos==='undefined'||act6Chaos<.5)&&inDeep(P.x,P.z)){deepWeatherAt=now+5000;eldoriaWeather.setState('limpo',600);} // chuva comum não cai no deserto (o caos do ritual continua)
  if(!deepSeen){deepSeen=new Set();try{for(const e of DEEP_EVENTS)if(localStorage.getItem('seven-sins-3d-deserto-'+e.id)==='1')deepSeen.add(e.id);}catch(_){}}
@@ -8362,7 +8362,7 @@ function updateVia(dt,now,P){
  const q=voidMode?null:viaQuery(P.x,P.z),inRegion=!!q;
  if(!viaWorld){if(now<viaCheckAt)return;viaCheckAt=now+1000;
   if(!(questStep>=ACT4N.road||inRegion))return;
-  viaWorld=createViaWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,softDot,near:{x:P.x,z:P.z},skipTile:(x,z)=>{const c=cartasQuery(x,z);return !!c&&c.W>0&&!viaOwnsCell(x,z);}});
+  viaWorld=createViaWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,softDot,near:{x:P.x,z:P.z},skipTile:(x,z)=>{const c=cartasQuery(x,z);if(c&&c.W>0&&!viaOwnsCell(x,z))return true;return rioOwnsCell(x,z);}});
   scene.add(viaWorld.root);const st=loadViaState();viaWorld.token.visible=!st.nico;}
  if(!viaWorld.built&&viaWorld.buildStep(inRegion?12:5)){viaWorld.built=true;cutOldTerrainForVia();window.SevenSinsVia=viaWorld.stats();}
  const vis=!voidMode;viaWorld.root.visible=vis;viaWorld.update(dt,now*.001,P,{night:viaNight()});
@@ -8376,6 +8376,69 @@ function updateVia(dt,now,P){
  // o muro das crianças: a memória da Lira (uma vez)
  if(!st.lira&&Math.hypot(P.x-MURO.x,P.z-MURO.z)<8){st.lira=1;if(!st.ev.includes('muro'))st.ev.push('muro');saveViaState();bumpStat('ruins');gainXp(XP_REWARDS.ruin);save3DProgress();worldAudio.discovery&&worldAudio.discovery();act1Toast('MEMÓRIA DA LIRA');showDialogue(cartasPages(liraWallLines()));return;}
  for(const e of VIA_EVENTS){if(st.ev.includes(e.id)||Math.hypot(P.x-e.x,P.z-e.z)>e.r)continue;st.ev.push(e.id);saveViaState();worldAudio.discovery&&worldAudio.discovery();act1Toast(e.title);status.textContent=e.line;break;}
+}
+/* Mod 419 — Ato VI · o Rio Vendido (rio-vendido3d.js): chão montado aos poucos (divide a volta do Coliseu com a Via: cada
+   célula fica com o vale cujo chão está mais perto), triângulos antigos cobertos saem, a grade do leste afunda quando o
+   Coliseu cai, eventos únicos, textos para ler, o Abel na kasria (a parte da Zaira), a Mira na árvore sozinha e os
+   Cobradores da Água no cemitério dos barcos. */
+const RIO_STORE='seven-sins-3d-rio-v1';let rioState=null,rioCheckAt=0,rioCpAt=0,abel=null,abelLoading=false;
+function loadRioState(){if(rioState)return rioState;rioState={ev:[],read:[],abel:0,mira:0,agua:0};
+ try{const v=JSON.parse(localStorage.getItem(RIO_STORE)||'null');if(v&&typeof v==='object'){for(const k of ['ev','read'])if(Array.isArray(v[k]))rioState[k]=v[k].filter(x=>typeof x==='string').slice(0,40);for(const k of ['abel','mira','agua'])rioState[k]=Math.max(0,Math.min(3,v[k]|0));}}catch(_){}
+ return rioState;}
+function saveRioState(){try{localStorage.setItem(RIO_STORE,JSON.stringify(rioState));}catch(_){}}
+function rioOwnsCell(x,z){const r=rioQuery(x,z);if(!r)return false;const v=viaQuery(x,z);if(!v||v.W<=.02)return true;return r.d-r.hw<v.d-v.hw;}
+function cutOldTerrainForRio(){
+ const g=terrainMesh.geometry,v=g.attributes.position,inside=new Uint8Array(v.count);
+ for(let i=0;i<v.count;i++){const q=rioQuery(v.getX(i),v.getZ(i));if(q&&q.W>.02)inside[i]=1;}
+ const src=originalTerrainIndices.array,kept=[];for(let i=0;i<src.length;i+=3){const a=src[i],b=src[i+1],c=src[i+2];if(!(inside[a]&&inside[b]&&inside[c]))kept.push(a,b,c);}
+ if(kept.length===src.length)return;const valley=!!valleyTerrainIndices&&g.index===valleyTerrainIndices;
+ originalTerrainIndices=new THREE.BufferAttribute(new src.constructor(kept),1);valleyTerrainIndices=null;g.setIndex(originalTerrainIndices);if(valley)useJourneyTerrain(true);}
+function nearRioReadable(){if(!rioWorld||voidMode)return null;const P=player.position;for(const r of RIO_READABLES)if(Math.hypot(P.x-r.x,P.z-r.z)<r.r)return r;return null;}
+function abelNear(r=3.2){return !!(abel&&abel.holder.visible&&Math.hypot(abel.holder.position.x-player.position.x,abel.holder.position.z-player.position.z)<r);}
+function updateAbel(P,inRegion){
+ const want=inRegion&&questStep>=ACT6N.desert&&Math.hypot(KASRIA.abel.x-P.x,KASRIA.abel.z-P.z)<170;
+ if(want&&!abel&&!abelLoading){abelLoading=true;npcFactory.create({sex:'man',age:'elder',role:'sit',x:KASRIA.abel.x,z:KASRIA.abel.z,yaw:0,look:{outfit:3}}).then(c=>{abel=c;abelLoading=false;c.holder.name='abel-medidor';
+   c.holder.position.set(KASRIA.abel.x,terrain3D.height(KASRIA.abel.x,KASRIA.abel.z),KASRIA.abel.z);faceTo(c.holder,{x:KASRIA.zemmam.x,z:KASRIA.zemmam.z});scene.add(c.holder);}).catch(()=>{abelLoading=false;});}
+ if(abel)abel.holder.visible=!!want;
+}
+function rioLabel(){
+ if(cineActive||voidMode||!rioWorld)return '';
+ if(abelNear())return 'FALAR · ABEL';
+ if(nearRioReadable())return 'LER';
+ return '';
+}
+function rioInteract(){
+ const l=rioLabel();if(!l)return false;const st=loadRioState();
+ if(l==='LER'){const r=nearRioReadable();if(!st.read.includes(r.id)){st.read.push(r.id);saveRioState();}
+  if(r.id==='zemmam'&&st.abel===1){st.abel=2;saveRioState();status.textContent='Volte ao Abel, ao lado do pente de pedra.';}
+  showDialogue([{who:r.who,text:r.text}]);return true;}
+ if(l==='FALAR · ABEL'){
+  if(st.abel===0){st.abel=1;saveRioState();showDialogue(cartasPages(ABEL_LINES.ask));status.textContent='O zemmam fica do outro lado do pente.';return true;}
+  if(st.abel===1){showDialogue(cartasPages(ABEL_LINES.remind));return true;}
+  if(st.abel===2){showDialogue(cartasPages(ABEL_LINES.tell),()=>{st.abel=3;saveRioState();coins+=ABEL_REWARD.coins;gainXp(ABEL_REWARD.xp);bumpStat('ruins');save3DProgress();updateQuestHud();showRewardPop('ABEL · O LOUH DO MEDIDOR · +'+ABEL_REWARD.coins+' MOEDAS');act1Toast('A PARTE DA ZAIRA');});return true;}
+  showDialogue(cartasPages(ABEL_LINES.after));return true;}
+ return false;
+}
+function updateRio(dt,now,P){
+ const q=voidMode?null:rioQuery(P.x,P.z),inRegion=!!q;
+ if(!rioWorld){if(now<rioCheckAt)return;rioCheckAt=now+1000;
+  if(!(questStep>=ACT5N.step||inRegion))return;
+  rioWorld=createRioWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,near:{x:P.x,z:P.z},skipTile:(x,z)=>!rioOwnsCell(x,z)});
+  scene.add(rioWorld.root);rioWorld.setGradeOpen(questStep>=ACT6N.desert,true);}
+ if(!rioWorld.built&&rioWorld.buildStep(inRegion?12:4)){rioWorld.built=true;cutOldTerrainForRio();window.SevenSinsRio=rioWorld.stats();}
+ const vis=!voidMode;rioWorld.root.visible=vis;rioWorld.setGradeOpen(questStep>=ACT6N.desert);rioWorld.update(dt,now*.001,P);
+ updateAbel(P,vis&&inRegion);
+ if(!vis||!inRegion||playerHP<=0)return;
+ const st=loadRioState();
+ if(grounded&&now>rioCpAt){rioCpAt=now+400;for(const c of RIO_CHECKPOINTS)if(Math.hypot(P.x-c.x,P.z-c.z)<9&&(checkpointX!==c.x||checkpointZ!==c.z)){checkpointX=c.x;checkpointZ=c.z;}}
+ if(cineActive||dialogueOpen||act1Busy())return;
+ const walking=questStep===ACT6N.desert&&act1Sub===0&&!!act6Sandra;
+ // a Mira na árvore sozinha: a pergunta do ato (uma vez)
+ if(walking&&!st.mira&&Math.hypot(P.x-ARVORE.x,P.z-ARVORE.z)<15){const h=act6Sandra.holder;if(Math.hypot(h.position.x-ARVORE.x,h.position.z-ARVORE.z)<22){st.mira=1;saveRioState();faceTo(player,h.position);faceTo(h,player.position);act1Toast('A PERGUNTA DO ATO');showDialogue(cartasPages(miraTreeLines()));return;}}
+ // os Cobradores da Água no cemitério dos barcos (luta uma vez)
+ if(walking&&!st.agua&&!pack&&Math.hypot(P.x-BARCOS.center.x,P.z-BARCOS.center.z)<34){if(!rigLoads.bandit)loadRig('bandit').catch(()=>{});
+  if(rigs.bandit){act1Lock=true;showDialogue(cartasPages(aguaBarkLines()),()=>{act1Lock=false;startPack({rig:'bandit',profile:'bandit1',hp:ROAD.banditHp,spots:BARCOS.guards,intro:'Os Cobradores da Água fecham a boca do leito.',onDone:()=>{st.agua=1;saveRioState();gainXp(XP_REWARDS.rescue);save3DProgress();status.textContent=aguaAfterLine();}});});return;}}
+ for(const e of RIO_EVENTS){if(st.ev.includes(e.id)||Math.hypot(P.x-e.x,P.z-e.z)>e.r)continue;st.ev.push(e.id);saveRioState();worldAudio.discovery&&worldAudio.discovery();act1Toast(e.title);status.textContent=e.line;break;}
 }
 /** Celeste: sentada no banco do Marco da Espera. Some depois de receber a carta do Joaquim. */
 function celesteNear(){return !!(celeste&&celeste.holder.visible&&Math.hypot(celeste.holder.position.x-player.position.x,celeste.holder.position.z-player.position.z)<3.2);}
@@ -10407,7 +10470,8 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  road(stage=0){this.act1(1,0);roadStage=stage;road.met=stage>0;try{localStorage.setItem(ROAD_STORE,String(stage));}catch(_){}ensureRoadProps();placeRoadCart(stage>=2?RIDE.ambush:RIDE.start,true);const c=road.cart.position,x=stage===0?FALL_SPOT.x:c.x+2.6,z=stage===0?FALL_SPOT.z:c.z;player.position.set(x,terrainHeightAt(x,z),z);updateQuestHud();return this.roadState();},
  roadState(){return{guide:guide?{x:+guide.position.x.toFixed(1),z:+guide.position.z.toFixed(1),vis:guide.visible,mv:!!(guideModel&&guideModel.visible),wings:!guideWingsHidden}:null,why:{cine:!!cineActive,q:questStep,sub:act1Sub,stage:roadStage,group:!!road.group,pack:!!pack,enemy:!!enemy.visible},label:roadTalkLabel(),met:road.met,pd:road.cart?+Math.hypot(road.cart.position.x-player.position.x,road.cart.position.z-player.position.z).toFixed(2):null,s:+road.s.toFixed(1),arrived:road.arrived,approach:road.approach,seated:seatedNow,teren:!!(road.teren&&road.teren.seat),stage:roadStage,visible:player.visible,yaw:road.yaw,horse:road.horse?(()=>{const b=new THREE.Box3().setFromObject(road.horse);return{min:b.min.toArray().map(v=>+v.toFixed(2)),max:b.max.toArray().map(v=>+v.toFixed(2))};})():null,met:road.met,s:+road.s.toFixed(1),ride:road.ride,cart:road.cart?{x:+road.cart.position.x.toFixed(1),z:+road.cart.position.z.toFixed(1)}:null,cartModel:!!road.cartModel,teren:!!road.teren,bandits:road.bandits.length,label:roadTalkLabel(),hour:+gameClock.hour.toFixed(2),pack:pack?{i:pack.index,n:pack.spots.length,active:pack.active,rig:pack.rig}:null,enemy:enemy.visible,profile:encounterProfile,hp:enemyHP,scene:cineActive?cineDirector.scene:null,choice:!cineEl('choice-card').hidden,player:{x:+player.position.x.toFixed(1),z:+player.position.z.toFixed(1)},q:questStep,sub:act1Sub,objective:(document.getElementById('quest-objective')||{}).textContent};},
  interact(){tryInteract();return this.roadState();},
- act5State(){const W=act5World;return{via:!!(viaWorld&&viaWorld.built),st:loadViaState(),label:act5Label(),people:Object.keys(act5People),round:act5Round&&act5Round.n,prize:W&&W.prizeChoice,miraDown:!!(W&&W.miraDown),fell:!!(W&&W.fell),sombra:!!rigs.sombra,mira:act5Sandra?[act5Sandra.holder.position.x,act5Sandra.holder.position.y,act5Sandra.holder.position.z]:null,p:[player.position.x,player.position.y,player.position.z]};}, // Mod 418
+ rioState(){const st=loadRioState();return{built:!!(rioWorld&&rioWorld.built),stats:rioWorld&&rioWorld.stats(),st,label:rioLabel(),abel:!!abel,grade:rioWorld?rioWorld.grade.visible:null,q:rioQuery(player.position.x,player.position.z),sandra:act6Sandra?[act6Sandra.holder.position.x,act6Sandra.holder.position.z]:null,run:act6SandraRun?act6SandraRun.i:null,p:[player.position.x,player.position.y,player.position.z]};}, // Mod 419
+  act5State(){const W=act5World;return{via:!!(viaWorld&&viaWorld.built),st:loadViaState(),label:act5Label(),people:Object.keys(act5People),round:act5Round&&act5Round.n,prize:W&&W.prizeChoice,miraDown:!!(W&&W.miraDown),fell:!!(W&&W.fell),sombra:!!rigs.sombra,mira:act5Sandra?[act5Sandra.holder.position.x,act5Sandra.holder.position.y,act5Sandra.holder.position.z]:null,p:[player.position.x,player.position.y,player.position.z]};}, // Mod 418
  act1(step,sub=0){
   if(cineActive)cineDirector.skip();clearPack();for(const c of hordeClones.splice(0))disposeClone(c);enemy.visible=false;
   awakeningActive=false;awakeningSeen=true;if(!playerName)playerName='Davi';

@@ -42,6 +42,21 @@ export const DEEP_EVENTS = Object.freeze([
   { id: 'cidade', x: mx(1700), z: mz(590), r: 24, title: 'A CIDADE ENGOLIDA', line: 'Colunas e um arco quebrado saem da duna. Gravado na pedra: "Trocamos o rio por ouro. O ouro ficou; o rio, não."' },
   { id: 'obeliscos', x: mx(1880), z: mz(606), r: 20, title: 'O CAMINHO DOS OBELISCOS', line: 'As runas acendem uma a uma enquanto você passa. A estátua já sabe que você chegou.' }
 ]);
+/** Mod 419 — o GASSI: corredor de chão duro entre as serras de areia do erg (como o Gassi Touil, no Grande Erg Oriental,
+ * que segue o leito antigo do Oued Igharghar). É por ele que a travessia a pé (rio-vendido3d.js) entra no deserto: começa
+ * fora da caixa, atravessa o paredão oeste e termina na chegada. GASSI_Y0/1 = cota do chão (mundo) no começo e no fim. */
+export const DEEP_GASSI = Object.freeze([[958, 600], [1000, 540], [1080, 495], [DEEP_ARRIVAL.x, DEEP_ARRIVAL.z]].map(p => Object.freeze(p)));
+export const GASSI_HW = 30, GASSI_Y0 = 22, GASSI_Y1 = DEEP.base + 3.5;
+const GSEG = DEEP_GASSI.slice(1).map((b, k) => { const a = DEEP_GASSI[k], dx = b[0] - a[0], dz = b[1] - a[1]; return { a, dx, dz, L2: dx * dx + dz * dz, L: Math.hypot(dx, dz) }; });
+export const GASSI_LEN = GSEG.reduce((t, g) => t + g.L, 0);
+/** Distância até o eixo do gassi e posição ao longo dele (s em metros, 0 = boca oeste). */
+export function gassiQuery(x, z) {
+  let best = Infinity, s = 0, acc = 0;
+  for (const g of GSEG) { const t = clamp(((x - g.a[0]) * g.dx + (z - g.a[1]) * g.dz) / g.L2, 0, 1), d = Math.hypot(x - g.a[0] - g.dx * t, z - g.a[1] - g.dz * t); if (d < best) { best = d; s = acc + t * g.L; } acc += g.L; }
+  return { d: best, s };
+}
+/** Cota do chão do gassi (mundo): desce suave da boca oeste até a chegada. */
+export function gassiFloor(s) { const t = clamp(s / GASSI_LEN, 0, 1), u = t * t * (3 - 2 * t); return GASSI_Y0 + (GASSI_Y1 - GASSI_Y0) * u; }
 export const MIRAGE = Object.freeze({ x: mx(1395), z: mz(360), r: 34 });
 export const COLOSSUS = Object.freeze({ x: mx(1540), z: mz(540), yaw: .55, len: 62 });
 export const RUINS = Object.freeze({ x: mx(1702), z: mz(606) });
@@ -89,10 +104,13 @@ export function deepHeight(x, z) {
   // erg: paredões de areia fechando o horizonte
   const e = edgeIn(x, z), wall = 1 - smooth(0, 190, e);
   h += 78 * wall * wall + 14 * wall * ridge(x * .013 + z * .009);
+  // Mod 419: o gassi corta o paredão oeste (chão de reg duro; as encostas são as faces das dunas, ~35°)
+  if (x < DEEP_ARRIVAL.x + 160) { const g = gassiQuery(x, z), k = 1 - Math.pow(smooth(GASSI_HW - 6, GASSI_HW + 100, g.d), .6);
+    if (k > 0) { const f = gassiFloor(g.s) - DEEP.base + .5 * Math.sin(g.s * .05) * smooth(GASSI_HW, 6, g.d); h += (f - h) * k; } }
   return DEEP.base + h;
 }
-/** Contrato de terrain3D.boundaryDistance: > 45 bloqueia (a 25 m da borda, já no alto do erg). */
-export function deepBoundary(x, z) { return 70 - edgeIn(x, z); }
+/** Contrato de terrain3D.boundaryDistance: > 45 bloqueia (a 25 m da borda, já no alto do erg). No gassi, livre. */
+export function deepBoundary(x, z) { const b = 70 - edgeIn(x, z); if (b <= 44 || x > DEEP_ARRIVAL.x + 40) return b; const g = gassiQuery(x, z); return g.d < GASSI_HW + 8 ? Math.min(b, 30 + g.d * .3) : b; }
 
 /* ===================== MALHAS ===================== */
 function mergeGeos(THREE, parts) {
@@ -107,7 +125,7 @@ function mergeGeos(THREE, parts) {
 }
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
-export function createDeepDesert(THREE, { low = false } = {}) {
+export function createDeepDesert(THREE, { low = false, skipHorizon = null } = {}) {
   const root = new THREE.Group(); root.name = 'deserto-profundo';
   const R = rng(394), cell = low ? 22 : 15, hash = (x, z) => { const v = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return v - Math.floor(v); };
   /* --- chão --- */
@@ -147,13 +165,13 @@ export function createDeepDesert(THREE, { low = false } = {}) {
     const p2 = [], c2a = [], i2 = [];
     for (let j = 0; j < mz; j++) for (let i = 0; i < mx; i++) { const x = X0 + i * c2, z = Z0 + j * c2, e = -edgeIn(x, z), out = smooth(-40, 500, e);
       const h = DEEP.base + 70 + out * (60 + 70 * ridge(x * .0031 + z * .0022)) - (e < 0 ? 40 : 0); p2.push(x, h, z); const t = .8 + .2 * out; c2a.push(.93 * t, .76 * t, .54 * t); }
-    for (let j = 0; j < mz - 1; j++) for (let i = 0; i < mx - 1; i++) { const x = X0 + (i + .5) * c2, z = Z0 + (j + .5) * c2; if (edgeIn(x, z) > c2 * .6 || x < 720) continue; /* Mod 395: o avental não invade Eldória (cortava os morros como uma laje de areia) */ const a = j * mx + i, b = a + 1, c = a + mx, d = c + 1; i2.push(a, c, b, b, c, d); }
+    for (let j = 0; j < mz - 1; j++) for (let i = 0; i < mx - 1; i++) { const x = X0 + (i + .5) * c2, z = Z0 + (j + .5) * c2; if (edgeIn(x, z) > c2 * .6 || x < 720 || skipHorizon && skipHorizon(x, z)) continue; /* Mod 395: o avental não invade Eldória (cortava os morros como uma laje de areia) */ const a = j * mx + i, b = a + 1, c = a + mx, d = c + 1; i2.push(a, c, b, b, c, d); }
     const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(p2, 3)); hg.setAttribute('color', new THREE.Float32BufferAttribute(c2a, 3)); hg.setIndex(i2); hg.computeVertexNormals();
     const hz = new THREE.Mesh(hg, new THREE.MeshLambertMaterial({ vertexColors: true })); hz.name = 'deserto-horizonte'; hz.frustumCulled = false; root.add(hz); }
   /* --- rochas (arenito) --- */
   const rockGeo = new THREE.IcosahedronGeometry(1, 1); { const p = rockGeo.attributes.position; for (let i = 0; i < p.count; i++) { const v = 1 + .18 * Math.sin(p.getX(i) * 5.1 + p.getZ(i) * 3.7); p.setXYZ(i, p.getX(i) * v, p.getY(i) * .62 * v, p.getZ(i) * v); } rockGeo.computeVertexNormals(); }
   const rockMat = new THREE.MeshStandardMaterial({ color: 0xa86f48, roughness: .95, flatShading: true });
-  const rocks = []; for (let i = 0; i < 1400 && rocks.length < (low ? 110 : 180); i++) { const x = DEEP.x0 + 60 + R() * (DEEP.x1 - DEEP.x0 - 120), z = DEEP.z0 + 60 + R() * (DEEP.z1 - DEEP.z0 - 120); if (pathQuery(x, z).d < 16 || Math.hypot(x - S.x, z - S.z) < 70 || Math.hypot(x - MIRAGE.x, z - MIRAGE.z) < 40) continue; rocks.push({ x, z, s: 1.5 + R() * R() * 7, yaw: R() * 6.28 }); }
+  const rocks = []; for (let i = 0; i < 1400 && rocks.length < (low ? 110 : 180); i++) { const x = DEEP.x0 + 60 + R() * (DEEP.x1 - DEEP.x0 - 120), z = DEEP.z0 + 60 + R() * (DEEP.z1 - DEEP.z0 - 120); if (pathQuery(x, z).d < 16 || gassiQuery(x, z).d < GASSI_HW + 14 || Math.hypot(x - S.x, z - S.z) < 70 || Math.hypot(x - MIRAGE.x, z - MIRAGE.z) < 40) continue; rocks.push({ x, z, s: 1.5 + R() * R() * 7, yaw: R() * 6.28 }); }
   const rockIM = new THREE.InstancedMesh(rockGeo, rockMat, rocks.length), d = new THREE.Object3D();
   rocks.forEach((r, i) => { d.position.set(r.x, deepHeight(r.x, r.z) - r.s * .25, r.z); d.rotation.set(0, r.yaw, 0); d.scale.set(r.s * 1.3, r.s, r.s); d.updateMatrix(); rockIM.setMatrixAt(i, d.matrix); });
   rockIM.castShadow = true; rockIM.receiveShadow = true; rockIM.name = 'deserto-rochas'; root.add(rockIM);

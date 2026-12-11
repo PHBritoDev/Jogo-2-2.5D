@@ -21,7 +21,7 @@ export const GREED_FORMS = [
   { rig: 'greed3', profile: 'greed3', name: 'GANÂNCIA · FORMA FINAL', hp: 900 }
 ];
 export function act6Presentation(step, sub = 0) {
-  if (step === 27) return [{ title: 'ATO VI · O DESERTO', objective: 'Acompanhe a pessoa misteriosa até o deserto' }, { title: 'ATO VI · A ESTÁTUA', objective: 'Coloque os quatro fragmentos espaciais na estátua' },
+  if (step === 27) return [{ title: 'ATO VI · O DESERTO', objective: 'Desça o Rio Vendido com a Mira até o deserto' }, { title: 'ATO VI · A ESTÁTUA', objective: 'Coloque os quatro fragmentos espaciais na estátua' },
     { title: 'ATO VI · O PORTAL FECHOU', objective: 'Vá até a estátua' }, { title: 'ATO VI · O PORTAL MISTERIOSO', objective: 'Encontre um portal misterioso no deserto' }][Math.max(0, Math.min(3, sub))];
   if (step === 28) return { title: 'ATO VI · A REVANCHE (' + Math.min(4, sub) + '/4)', objective: sub >= 4 ? 'Volte à estátua' : 'Derrote de novo os quatro Bispos' };
   if (step === 29) return sub >= 1 ? { title: 'ATO VI · O PRÓXIMO MUNDO', objective: 'Siga com o Anjo e Sandra' } : { title: 'ATO VI · A GANÂNCIA', objective: 'Coloque os fragmentos na estátua e enfrente a Ganância' };
