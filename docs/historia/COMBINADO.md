@@ -74,5 +74,8 @@
       a guilhotina, a luta contra o Anjo e as falas antigas. Entraram a Mira e o Leif, os romeiros, a galeria das cerejeiras,
       a Pedra da Peste, o corte do gelo, a noite do vigia, a pergunta do ato na muralha ("Fui eu."), o molde da Lira, a
       Sunniva e as luvas, o espelho do vigia e o amanhecer na escada. Detalhes e pesquisa na BIBLIA ("Ato III como foi construído").
-- [ ] Ato VII · O Que Fica (Eldória, Cinzária e Invernália depois; a Lira com medo da marca) ainda não existe. Hoje o fim
-      do Ato VI libera a Galáxia 2, como antes.
+- [x] Ato VII · O Que Fica (Mod 423): a volta a Eldória (o ouro saiu de todo mundo, o Bento enterrado), a Lira com medo
+      da marca, o rastro de ouro até o Marco do Dízimo e o prado. A pedido do criador o ato ganhou um chefe: o **dragão do
+      Tripo** é o **Gaspar**, o Cobrador do Dízimo, que engoliu o selo do VHAZRAEL. Voo e poderes próprios de ouro (sopro
+      que vira poça e prende, rasante, asa, núcleo que bebe as poças). O herói recusa o ouro ("Fica na terra.") e a Lira
+      guarda a metade maior do pão. O fim do Ato VII libera a Galáxia 2. Detalhes e pesquisa na BIBLIA ("Ato VII").

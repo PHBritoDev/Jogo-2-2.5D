@@ -71,7 +71,7 @@ pacto com a Ganância por um motivo bom e foram comidas pelo ouro aos poucos.
 | IV · A Carta | Serra do sul, a torre | **VÉRAXION**, o Guardião das Promessas | **A verdade.** Guarda as cartas nunca entregues, para ninguém se magoar. A torre é feita delas. | O que o anjo esconde? | A confiança: VÉRAXION lê a ordem do céu, "traga-o de volta". Mira trai o herói pela carta do irmão. | A carta da Lira que nunca chegou. |
 | V · O Prêmio | Coliseu | **A sombra do herói** | **A vitória.** O Coliseu promete devolver a vida antiga do herói, sem marca e sem morte, se ele vencer todas as rodadas. | Eu faria o mesmo que eles? | O prêmio: o herói tem que recusar para vencer a rodada final. | "Eu não quero um herói. Quero meu irmão." |
 | VI · A Raiz | O deserto | **A Ganância** | **Tudo.** O deserto é o que sobra quando tudo é guardado. | Dá para salvar a Lira sem virar o que eles viraram? | Mira se sacrifica para abrir o caminho da Raiz. | O herói lembra como morreu, e que a Lira viu. |
-| VII · O Que Fica | Eldória, Cinzária e Invernália depois | Sem chefe | A Lira | O que sobrou de mim? | A Lira tem medo da marca dele. | O reencontro. |
+| VII · O Que Fica | Eldória, Cinzária e Invernália depois | **GASPAR, o que ficou** (dragão; pedido do criador, Mod 423) | **O ouro sem dono.** Ficou com o selo do VHAZRAEL; todo ouro que o selo marcou corre até ele. | O que sobrou de mim? | A Lira tem medo da marca dele. | O reencontro. |
 
 **Final da G1:** a Ganância cai, e o ouro dela entra na marca do herói: **o primeiro pecado absorvido**. Os mundos da G1
 voltam a se mover: o pão é dividido, os mortos descansam, o gelo derrete. A Lira está salva, mas recua quando vê a mão do
@@ -339,3 +339,52 @@ Promessas" e **"Vira o espelho."**
 desce para a Baixa. O **Leif** degela e envelhece cem anos em segundos: "Mira…? Você está igual." / "Ficaram. Comigo." /
 "Você recebeu a minha carta?" — "Que carta?" Ele vira luz. A Mira desce para o sul atrás da carta. Cai a primeira pétala
 do galho da Mestra. Aethraziel espera na escada: "Então a gente desce a estrada das cartas." (Ato IV.)
+
+## 12. Ato VII · O Que Fica (como foi construído, Mod 423)
+**Mudança pedida pelo criador (11/12/2026):** a Bíblia previa o Ato VII sem chefe. O criador fez um dragão no Tripo e pediu
+para lutar contra ele "em algum Ato", com voo e poderes próprios. O Ato VII ganhou o chefe **GASPAR, O QUE FICOU**. A
+pergunta ("O que sobrou de mim?"), a perda (a Lira tem medo da marca) e a memória (o reencontro) continuam as mesmas.
+
+**Quem é o dragão:** Gaspar, o **Cobrador do Dízimo**, o chefe que leu a dívida no Marco, arrastou a Lira na noite da
+cobrança e deu no herói o golpe pelas costas. Quando o VHAZRAEL caiu, ele ficou com o **selo do Bispo** (o carimbo que
+dourava quem comia sem pagar). Quando a Ganância caiu, o ouro saiu dos Dourados e ficou sem dono, e todo ouro que o selo
+marcou desceu a estrada até quem segura o selo. Ele engole o selo no prado onde o herói acordou e vira o que guarda o tesouro.
+
+**Pesquisa usada:**
+- **Fáfnir** (Saga dos Volsungos; "Fáfnismál"): o homem que matou pelo ouro, foi para o ermo e virou dragão deitado no
+  tesouro, envenenando a charneca. Daí o homem que vira dragão pelo que guardou e o sopro que estraga o chão (aqui, ouro
+  derretido que endurece e prende).
+- **Smaug** e o dragão de **Beowulf**: o dragão conhece cada peça do tesouro e acorda quando falta uma taça. Daí o
+  **núcleo**: na última fase ele chama de volta todas as poças da arena; quanto mais ouro bebe, mais anéis derrama.
+- **Dízimo** (a décima parte da colheita; no Brasil colonial, arrematado por contratadores que cobravam com violência):
+  o Cobrador com o livro e o "tudo anotado".
+- **O pão partido** (Ato I): a Lira dava a metade maior ao irmão. O ato termina nela.
+
+**O caminho (questStep 31–34):**
+1. **A volta (31):** o herói entra em Eldória. O Téo conta que o ouro saiu de todo mundo, que o Bento voltou a ser gente e
+   foi enterrado com pão no bolso, e que o ouro "desceu a rua sozinho". Notícias do oeste (Cinzária embaixo da pedra, o povo
+   vivo) e do norte (em Invernália o sol não se pôs por três dias). A **Lira** está na banca do Bento, dividindo o pão dele.
+   Ela vê a marca e recua: "Eu sei que é você. Só não chega mais perto. Ainda não." O ouro volta a correr: "É o Gaspar."
+2. **O ouro na estrada (32):** um rastro de poças de ouro sai pela Rua da Entrada, atravessa a ponte e sobe a estrada até o
+   **Marco do Dízimo** (a **Nyra**, que perdeu as sacas na cobrança) e daí até o prado.
+3. **O prado (33):** o Gaspar espera onde o herói acordou: "Fui eu que te acertei pelas costas. Você voltou. Então deve."
+   Engole o selo e se transforma. Luta (abaixo). Ao cair: "E ninguém nunca me deu a metade de nada." / "A Lira dava." O ouro
+   tenta entrar na marca do herói e ele recusa: **"Não. Fica na terra."** O ouro afunda no prado.
+4. **A metade (34):** de volta à banca, a Lira guarda a metade maior do pão: "Come. Do outro lado da banca, tá?" O herói
+   pergunta ao guia: "O que sobrou de mim?" — "O bastante pra ela guardar a metade." A Galáxia 2 se liberta (35).
+
+**O dragão (modelo do criador, sem gastar créditos):** o GLB do Tripo foi mantido (13.821 vértices) com a textura 8K
+reduzida para 4K (PC) e 2K (celular). O esqueleto (35 ossos: coluna, pescoço, mandíbula, asas, cauda e patas) e os pesos
+foram feitos por código (`dragao-rig3d.js`), com voo, batida de asa, inclinação nas curvas e mergulho.
+
+**O kit (identidade própria: ouro, cobrança e tesouro; nada de fogo):**
+- **Sopro de ouro derretido** (`breath`): um jorro que cai no chão e vira **poça**: queima enquanto está líquida, depois
+  endurece em ouro e **prende** quem pisa (o dash solta). Quem está no ar não é preso.
+- **Rasante da cobrança** (`strafe`): ele marca uma faixa no chão e mergulha por ela.
+- **Asa** (`gust`): leque de vento que empurra para longe; **chicote da cauda** (`lash`), **pouso** com poeira,
+  **mordida** e **garra** quando está no chão.
+- **Asa ferida:** a cada 12% da vida tirada enquanto ele voa, ele cai no chão por 4 segundos.
+- **Núcleo do tesouro** (35% da vida): ele desce até o centro, abre o peito e **bebe todas as poças** da arena. Se o herói
+  quebrar o núcleo a tempo, ele tomba e leva dano maior (×1,6). Se não, derrama **anéis de ouro** pelo chão: pular escapa,
+  ficar parado prende.
+- Na queda final ele despenca do céu.
