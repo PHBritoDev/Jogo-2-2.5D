@@ -80,6 +80,9 @@ test('Mod 422: props do Ato III — os sólidos não fecham a estrada e o amanhe
   W.setDawn(1); assert.equal(W.beam.visible, false, 'o raio apaga no dia'); assert.ok(W.mirror.material.emissiveIntensity < 1, 'o espelho para de ofuscar');
   W.update(.016, 1, { night: 1 });
   assert.ok(W.root.getObjectByName('lanterna-da-mira') && W.root.getObjectByName('trompa-do-leif') && W.root.getObjectByName('quadro-do-degelo') && W.root.getObjectByName('molde-da-lira'));
+  assert.ok(W.warm && W.warm.isPointLight, 'a lanterna da Mira tem luz');
+  let inRoot = false; W.root.traverse(o => { if (o.isLight) inRoot = true; });
+  assert.equal(inRoot, false, 'nenhuma luz dentro do root (o root some nas dimensões; mudar o número de luzes recompila todo shader)');
   delete globalThis.document;
 });
 
@@ -96,4 +99,6 @@ test('Mod 422: o jogo liga o Ato III novo (sem guilhotina, sem a luta do Anjo; n
   for (const id of ['heroi-escada', 'virar-espelho', 'degelo', 'arne-levanta', 'arne-desce', 'leif-envelhece', 'leif-parte', 'petala-cai', 'anjo-escada'])
     assert.match(src, new RegExp("case '" + id + "'"), id);
   assert.match(src, /geloWorld&&geloWorld\.solidAt\(x,z\)/, 'os props do gelo têm colisão');
+  assert.match(src, /scene\.add\(geloWorld\.warm\)/, 'a luz da lanterna vai direto na cena');
+  assert.match(src, /if\(voidMode\)\{geloVoidHide\(true\);return;\}/, 'nas dimensões os NPCs do gelo somem');
 });

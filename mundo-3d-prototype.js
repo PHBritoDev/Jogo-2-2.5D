@@ -7254,6 +7254,10 @@ function loadGeloState(){if(geloSt)return geloSt;geloSt={ev:[],read:[],mira:0,ro
  return geloSt;}
 function saveGeloState(){try{localStorage.setItem(GELO_STORE,JSON.stringify(geloSt));}catch(_){}}
 /** cria um NPC (uma vez); ice = estátua de gelo (pose parada, material de gelo; o original fica guardado para o degelo) */
+/** Nas dimensões (voidMode) os NPCs do gelo e a Mira somem (desenho a menos); na volta, reaparecem os que foram escondidos aqui. */
+function geloVoidHide(on){const list=Object.values(geloNpc);if(geloMira)list.push(geloMira);
+ for(const c of list){const h=c.holder;if(on){if(h.visible){h.visible=false;h.userData.voidHid=true;}}else if(h.userData.voidHid){h.visible=true;h.userData.voidHid=false;}}
+ if(geloWorld&&geloWorld.warm)geloWorld.warm.intensity=on?0:geloWorld.warm.intensity;}
 function geloSpawn(key,spec,{ice=false}={}){
  if(geloNpc[key])return geloNpc[key];if(geloLoading[key])return null;geloLoading[key]=true;
  npcFactory.create({...spec,yaw:spec.yaw||0}).then(c=>{geloNpc[key]=c;c.holder.name='gelo-'+key;
@@ -7285,13 +7289,14 @@ function geloKneelSync(P){
 function geloStairsReady(){const ok=!!(geloNpc['k-leif']&&geloMira&&geloMira.tag==='escada');if(ok)return true;const now=performance.now();if(!geloStairsAt)geloStairsAt=now;return now-geloStairsAt>9000;}
 function updateGelo(dt,now){
  const P=player.position,q=questStep;
- if(!geloWorld){if(q<ACT3N.road)return;geloWorld=createGeloProps(THREE,{heightAt:(x,z)=>groundHeightAt(x,z),low:terrainLowSpec});scene.add(geloWorld.root);if(q>ACT3N.boss)geloWorld.setDawn(1);}
+ if(!geloWorld){if(q<ACT3N.road)return;geloWorld=createGeloProps(THREE,{heightAt:(x,z)=>groundHeightAt(x,z),low:terrainLowSpec});scene.add(geloWorld.root);if(geloWorld.warm)scene.add(geloWorld.warm);if(q>ACT3N.boss)geloWorld.setDawn(1);}
  geloWorld.root.visible=!voidMode;
  // a noite do vigia: do Ponte da Vigia até a cidadela e a vila (e o amanhecer depois de ZAR'KHAEL)
  if(geloDawnT>=0){geloDawnT+=dt;const k=Math.min(1,geloDawnT/8);geloWorld.setDawn(k);setGameHour(NIGHT_HOUR+7.4*k);geloNight=0;}
  else if(geloActive()&&!voidMode){const road=sampleRoad(P.x,P.z);geloNight=nightWeight(road?road.i:-1,inSnowCity(P.x,P.z)||Math.hypot(P.x-CASTLE.x,P.z-CASTLE.z)<140);}
  else geloNight=0;
- if(voidMode)return;
+ if(voidMode){geloVoidHide(true);return;}
+ geloVoidHide(false);
  geloWorld.update(dt,now*.001,{night:geloActive()&&geloDawnT<0?geloNight:0});
  const st=loadGeloState();
  geloKneelSync(P);

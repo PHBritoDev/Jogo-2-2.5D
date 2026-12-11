@@ -327,7 +327,7 @@ export function createGeloProps(THREE, { heightAt, low = false } = {}) {
     lt.add(new THREE.Mesh(new THREE.BoxGeometry(.24, .3, .24), iron));
     const flame = new THREE.Mesh(new THREE.SphereGeometry(.075, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc070, transparent: true, opacity: .85 })); flame.position.y = .02; lt.add(flame); lamps.push(flame);
     const lx = LEIF.x - 1.1, lz = LEIF.z - .9; lt.position.set(lx, stairY(lz) + .15, lz); escada.add(lt);
-    warm = new THREE.PointLight(0xffb060, 0, 9, 1.6); warm.position.set(lx, stairY(lz) + .9, lz); escada.add(warm); }
+    warm = new THREE.PointLight(0xffb060, 0, 9, 1.6); warm.position.set(lx, stairY(lz) + .9, lz); warm.name = 'luz-da-lanterna'; }
 
   /* O molde da Lira: bloco de gelo com a silhueta escura de uma menina de trança por dentro. */
   { const g = new THREE.Group(), block = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.8, .9), ice); block.position.y = .9; g.add(block);
@@ -371,6 +371,8 @@ export function createGeloProps(THREE, { heightAt, low = false } = {}) {
   function solidAt(x, z, pad = .3) { for (const o of solids) { const dx = x - o.x, dz = z - o.z, r = o.r + pad; if (dx * dx + dz * dz < r * r) return true; } return false; }
   return {
     root, solids, solidAt, moon, beam, mirror, escada, iceMat: ice,
+    /** A luz da lanterna fica FORA do root: o root some nas dimensões e mudar o número de luzes recompila todo shader. */
+    warm,
     /** k de 0 (noite do vigia) a 1 (dia): a Foice some, o raio acende e apaga, o fogo de gelo derrete. */
     setDawn(k) { dawn = Math.max(0, Math.min(1, k)); moon.material.opacity = 1 - Math.min(1, dawn * 1.6); moon.visible = moon.material.opacity > .01;
       beamMat.opacity = Math.sin(Math.min(1, dawn) * Math.PI) * .55; beam.visible = beamMat.opacity > .01;
