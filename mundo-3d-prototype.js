@@ -2115,7 +2115,7 @@ new GLTFLoader().load(heroURL,gltf=>{
  window.ProtagonistAnimationReport=clips.map(c=>c.name);setupHeroKit();console.info('Protagonista.glb animações:',window.ProtagonistAnimationReport);
  }
  fitGuideModel();addVillageVendors();
- player.userData.ready=true;finishWorldPrep();spawnAct1Children();status.textContent=questStep===0?'Ato I · o Anjo-Guia espera no começo da trilha':(finalePresentationFor(questStep)||act3Presentation(questStep,act1Sub)||(isAct4Step(questStep)&&act4Presentation(questStep,act1Sub))||latePresentation(questStep)||act2Presentation(questStep)||questPresentation(questStep,act1Sub)).objective;
+ player.userData.ready=true;finishWorldPrep();spawnAct1Children();status.textContent=questStep===0?'Ato I · o Anjo-Guia espera no começo da trilha':((isAct6Step(questStep)&&act6Presentation(questStep,act1Sub))||finalePresentationFor(questStep)||act3Presentation(questStep,act1Sub)||(isAct4Step(questStep)&&act4Presentation(questStep,act1Sub))||latePresentation(questStep)||act2Presentation(questStep)||questPresentation(questStep,act1Sub)).objective;
 },undefined,err=>{console.error(err);loading.textContent='Não foi possível carregar '+(newHero?'Prota_otimizado_2K.glb':'Protagonista.glb')+'. ';const fallback=document.createElement('a');fallback.href=heroFallbackURL;fallback.textContent='Usar protagonista antigo';loading.append(fallback);status.textContent='Falha ao carregar modelo';});
 import { acceptsGameKey, bindMovementKeys } from './desktop-movement.js';
 /* Mod 395 (QA): ?debug3d=1&rafBg=1 mantém o laço rodando com a aba oculta (agentes testando sem a janela à vista). Nunca no jogo normal. */
@@ -8097,7 +8097,7 @@ function renderInventory(){
  const best=bestSword(SWORDS,ownedItems);head('ESPADAS');
  for(const id of Object.keys(SWORDS)){if(id!=='prota'&&!ownedItems.has(id))continue;const s=SWORDS[id],dmg=Math.round(s.damage*scrollMul());row(s.name+(id===best?' ★':''),id===best?'A melhor que você tem':'Espada',(scrollOwned?'<b>'+dmg+'</b> dano <small>(+20% pergaminho)</small>':'<b>'+dmg+'</b> dano')+' · alcance '+s.reach.toFixed(1),btn(equippedSword===id?'EQUIPADA':'EQUIPAR',equippedSword===id,()=>equipSword(id)),equippedSword===id);}
  if(coatOwned||scrollOwned){head('ROUPA E ENCANTAMENTOS');if(coatOwned)row('Casaco de Pele','Protege do frio','+15 vida · +10% mana',btn(coatOn?'DESEQUIPAR':'EQUIPAR',false,()=>setCoat(!coatOn)),coatOn);if(scrollOwned)row('Pergaminho de Encantamento','Sempre ativo','+20% dano da espada',null,true);}
- {const fr=questStep<ACT6N.desert?Math.min(4,bishopsDefeated):fragmentsHeld(questStep,act1Sub);if(bishopsDefeated>0&&questStep<ACT6N.done){head('FRAGMENTOS');row('Fragmentos espaciais','Caem dos Bispos; abrem o portal da Ganância','<b>'+fr+'</b> / 4',null,fr>=4);}}
+ {const fr=questStep<ACT6N.desert?Math.min(4,bishopsDefeated):fragmentsHeld(questStep,act1Sub);if(bishopsDefeated>0&&questStep<ACT6N.done){head('PACTOS');row('Pactos dos Bispos','Ficam quando um Bispo cai; a esfera do Guardador pede os quatro','<b>'+fr+'</b> / 4',null,fr>=4);}}
  {// MOD 233 — PALAVRAS EQUIPADAS: escolher qual Palavra comprada ocupa cada um dos três espaços (fora de combate)
   const opts=ownedSlotSkills({owned:ownedItems,testAll:testAllSkills||ADM_MODE});
   if(opts.length){head('PALAVRAS EQUIPADAS');const inCombat=enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<30,busy=Object.values(EXTRA_RUN).some(r=>r.active)||siege.active||starfall.active||phoenix.active||whiteLease.locked;
@@ -8109,18 +8109,18 @@ function renderInventory(){
  if(!any){const p=document.createElement('p');p.className='inv-empty';p.textContent='Nenhum poder ainda. Compre na Loja.';body.appendChild(p);}
 }
 (function bindInventory(){const b=document.getElementById('inventory-btn'),c=document.getElementById('inv-close'),best=document.getElementById('inv-best');bindInstantTap(b,()=>{if(inventoryOpen)closeInventory();else openInventory();});bindInstantTap(c,closeInventory);bindInstantTap(best,equipBest);addEventListener('keydown',e=>{if((e.key==='i'||e.key==='I')&&!dialogueOpen&&!cineActive&&!(e.target&&/input/i.test(e.target.tagName))){if(inventoryOpen)closeInventory();else openInventory();}});})();
-/* MOD 209 — Marco 7: Ato VI como no roteiro original (docs/roteiro/M7-ATO6.md). Substitui o arco final antigo nos
-   passos 27–29: o deserto e a estátua dos fragmentos, o caos do ritual, a revanche dos quatro Bispos (tela de seleção com
-   X), a Ganância em três formas (com o Anjo e Sandra lutando junto na última), a Inveja e o epílogo. Modelos novos do
-   Blender: DesertoKit.glb (estátua, fragmento, portais, deserto) e Sandra-rig.glb (Sandra revelada). */
-var act6World=null,act6Sandra=null,act6SandraRun=null,act6Allies=[],act6Fx=[],act6Form=0,greedClaimed=!!saved3DProgress.finaleClaimed,act6Chaos=0,act6Envy=null;
+/* MOD 209 — Marco 7: Ato VI (passos 27–29): a estátua, o caos, a revanche dos quatro Bispos (tela de seleção com X) e a
+   Ganância em três formas. Mod 420: sentido e falas pela BIBLIA.md (act6-flow.js): os pactos dos Bispos na esfera, a Mira
+   paga a página do herói, os Bispos soltam o pacto, a memória da noite da cobrança, o ouro na marca e o epílogo com o
+   Aethraziel. Modelos do Blender: DesertoKit.glb (estátua, pacto, portais, deserto). */
+var act6World=null,act6Sandra=null,act6SandraRun=null,act6Allies=[],act6Fx=[],act6Form=0,greedClaimed=!!saved3DProgress.finaleClaimed,act6Chaos=0;
 // MOD 217 — vítimas do vulcão (tools/blender/m12_anjo.py com ANJO_VARIANTE=vitima): homens de Cinzária, sem camisa.
 /* MOD 291 — bandidos humanos da estrada: morador Npc-lod2 + golpes emprestados do mesmo esqueleto humanoide (Anjo-rig). */
 RIG_DEFS.bandit={file:'./Npc-lod2.glb?v=mod202',extra:'./Anjo-rig.glb?v=mod215-anjo',height:1.0,roles:{idle:'Alert',walk:'Walking',run:'Running',attack:'Attack',cast:'Triple_Combo_Attack',dash:'_01a15ab0_deed_76a9_818c_47f5fc81ba40',death:'Dead'},inPlace:['attack','cast','dash','death']};
 RIG_DEFS.vitima={file:'./Vitima-rig.glb?v=mod217',height:1.0,roles:{idle:'Idle',death:'Dead'},inPlace:['death']};
 RIG_DEFS.sandra={file:'./Sandra-rig.glb?v=mod214-sandra',height:1.04,roles:RIG_DEFS.rival.roles,inPlace:RIG_DEFS.rival.inPlace};
-Object.assign(SPEAKER_ACTOR,{[SPEAKERS6.sandra]:'rival',[SPEAKERS6.greed]:'enemy',[SPEAKERS6.greedSky]:'sky',[SPEAKERS6.envy]:'envy',[SPEAKERS6.b1]:'enemy',[SPEAKERS6.b2]:'enemy',[SPEAKERS6.b3]:'enemy',[SPEAKERS6.b4]:'enemy'});
-Object.assign(STORY_EYE,{statue:20,angels:10,envy:3});
+Object.assign(SPEAKER_ACTOR,{[SPEAKERS6.greed]:'enemy',[SPEAKERS6.greedSky]:'sky',[SPEAKERS6.b1]:'enemy',[SPEAKERS6.b2]:'enemy',[SPEAKERS6.b3]:'enemy',[SPEAKERS6.b4]:'enemy'});
+Object.assign(STORY_EYE,{statue:20,angels:10});
 const DS=DESERT;
 function buildAct6World(){
  const r6=(seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;})(209);// mesmo deserto a cada visita
@@ -8175,7 +8175,7 @@ function updateAct6World(dt,now){
  else for(const tr of W.tornados)tr.m.visible=false;
  if(W.mysteryDisc)W.mysteryDisc.rotation.z+=dt*.7;
  for(let i=act6Fx.length-1;i>=0;i--){const f=act6Fx[i];f.t+=dt;if(f.tick(f.t,dt)===false)act6Fx.splice(i,1);}
- if(act6Sandra)act6Sandra.mixer.update(dt);if(act6Envy&&act6Envy.mixer)act6Envy.mixer.update(dt);
+ if(act6Sandra)act6Sandra.mixer.update(dt);
  for(const a of act6Allies)a.tick(dt);
 }
 /* ---------- Fragmentos voando até a esfera ---------- */
@@ -8195,12 +8195,7 @@ function startAllies6(){
   this.cd-=dt;if(this.cd>0)return;this.cd=3+Math.random();const beam=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.2,30,16,1,true),new THREE.MeshBasicMaterial({color:0xfff4d0,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));beam.position.set(p.x,p.y+15,p.z);scene.add(beam);worldAudio.magic&&worldAudio.magic('magic3');
   act6Fx.push({t:0,tick(t){beam.material.opacity=Math.max(0,.75-t*.9);beam.scale.x=beam.scale.z=1+t*.6;if(t>.85){scene.remove(beam);return false;}}});
   setTimeout(()=>{if(!enemy.visible||!enemyAlive)return;enemyHP=Math.max(0,enemyHP-18);const q=enemy.position.clone();q.y+=2;damageNumber(q,'18','');burstSparks(q,0xfff0b8);},260);}});
- // Sandra: cortes cruzados e ilusões.
- act6Allies.push({cd:1.4,hits:0,tick(dt){const s=act6Sandra,p=e();if(!s||!p||cineActive)return;const h=s.holder,src=rigSource(s.rig||'rival');const dx=p.x-h.position.x,dz=p.z-h.position.z,d=Math.hypot(dx,dz);h.rotation.y=Math.atan2(dx,dz);h.position.y=voidSpec.y;
-  if(d>2.8){h.position.x+=dx/d*dt*5.5;h.position.z+=dz/d*dt*5.5;return;}this.cd-=dt;if(this.cd>0)return;this.cd=2+Math.random()*.8;this.hits++;
-  if(src&&src.actions.attack){s.mixer.stopAllAction();const a=s.mixer.clipAction(src.actions.attack.getClip());a.reset();a.setLoop(THREE.LoopOnce,1);a.play();}
-  const big=this.hits%3===0;for(let k=0;k<(big?2:1);k++){const x=glowSprite(0xff2a5a,.95,big?5:3);x.position.set(p.x,p.y+1.6,p.z);x.scale.set(big?6:4,.35,1);x.material.rotation=k?-.8:.8;scene.add(x);act6Fx.push({t:0,tick(t){x.material.opacity=Math.max(0,.95-t*2);if(t>.5){scene.remove(x);return false;}}});}
-  setTimeout(()=>{if(!enemy.visible||!enemyAlive)return;const dmg=big?24:12;enemyHP=Math.max(0,enemyHP-dmg);const q=enemy.position.clone();q.y+=1.8;damageNumber(q,String(dmg),big?'crit':'');burstSparks(q,0xff4a7a);worldAudio.hit();},300);}});
+ // Mod 420: a Mira não luta aqui (ela ficou na esfera); só o Aethraziel chega na última forma.
 }
 function stopAllies6(){act6Allies.length=0;}
 /* ---------- A revanche: tela de seleção com X ---------- */
@@ -8212,17 +8207,17 @@ function openRematch(){
 function closeRematch(){const p=document.getElementById('rematch-panel');if(p)p.hidden=true;}
 function rematchGo(){
  closeRematch();const r=nextRematch(act1Sub);
- if(!r){act1Advance(ACT6N.rematch,4);status.textContent='Os quatro caíram de novo. Volte à estátua com os fragmentos.';return;}
+ if(!r){act1Advance(ACT6N.rematch,4);status.textContent='Os quatro soltaram o pacto. Volte à estátua.';return;}
  updateHeartsHud(true);if(!canChallengeBishop(heartState)){showDialogue([{who:playerName||'Herói',text:'Meus corações se apagaram. Preciso esperar um voltar — '+formatTimer(msToNextHeart(heartState))+'.'}]);return;}
  delete storyAnchors.enemy;delete storyAnchors.sky;
- startDimensionBattle(r.key,{hp:r.hp,returnTo:{x:DS.mystery.x-8,z:DS.mystery.z},onVictory:()=>{act1Advance(ACT6N.rematch,act1Sub+1);setTimeout(openRematch,700);},onAbort:()=>{status.textContent='Sem corações. Recupere um e entre de novo no portal misterioso.';}});
+ startDimensionBattle(r.key,{hp:r.hp,returnTo:{x:DS.mystery.x-8,z:DS.mystery.z},onVictory:()=>{act1Advance(ACT6N.rematch,act1Sub+1);setTimeout(openRematch,700);},onAbort:()=>{status.textContent='Sem corações. Recupere um e entre de novo na boca da Raiz.';}});
 }
 function rematchIntro(){const r=nextRematch(act1Sub);if(!dimBattle||questStep!==ACT6N.rematch||!r||dimBattle.key!==r.key)return;playStory('revanche',rematchIntroScene(r.key),{focus:'enemy',face:'enemy'});}
 /* ---------- A Ganância: três formas no mesmo combate ---------- */
 function startGreedBattle(){
  updateHeartsHud(true);if(!canChallengeBishop(heartState)){showDialogue([{who:playerName||'Herói',text:'Meus corações se apagaram. Preciso esperar um voltar — '+formatTimer(msToNextHeart(heartState))+'.'}]);return;}
  act6Form=0;act6Chaos=0;delete storyAnchors.enemy;delete storyAnchors.sky;
- startDimensionBattle('greed',{hp:GREED_FORMS[0].hp,returnTo:{x:DS.offer.x-18,z:DS.offer.z+4},onVictory:greedVictory,onAbort:()=>{stopAllies6();if(act6Sandra){disposeClone(act6Sandra);act6Sandra=null;}guidePinned=false;status.textContent='Sem corações. Recupere um e coloque os fragmentos na estátua de novo.';}});
+ startDimensionBattle('greed',{hp:GREED_FORMS[0].hp,returnTo:{x:DS.offer.x-18,z:DS.offer.z+4},onVictory:greedVictory,onAbort:()=>{stopAllies6();if(act6Sandra){disposeClone(act6Sandra);act6Sandra=null;}guidePinned=false;status.textContent='Sem corações. Recupere um e coloque os pactos na esfera de novo.';}});
 }
 function greedIntro(){if(!dimBattle||dimBattle.key!=='greed'||questStep!==ACT6N.greed)return;playStory('ganancia',greedIntroScene(),{focus:'enemy',face:'enemy'});}
 function revealGreedForm(i){const battle=dimBattle,f=GREED_FORMS[i],sp=arenaSpots('greed').boss;loadRig(f.rig).then(()=>{
@@ -8246,12 +8241,9 @@ function greedVictory(){
 }
 function playEpilogue(){
  const P=player.position,ex=DS.offer.x-18,ez=DS.offer.z+4;P.set(ex,terrainHeightAt(ex,ez),ez);act1Lock=true;guide.visible=true;guidePinned=true;guide.position.set(P.x+2.4,terrainHeightAt(P.x+2.4,P.z+1),P.z+1);faceTo(guide,P);
- const go=()=>{// os dois modelos carregam antes (ao continuar um jogo salvo aqui, a pessoa misteriosa ainda não existe)
-  if(act6Sandra){disposeClone(act6Sandra);act6Sandra=null;}const sx=P.x-2.2,sz=P.z+1.2;if(rigs.rival)act6Sandra=makeFoeClone('rival',{x:sx,z:sz},{role:'idle'});if(act6Sandra){act6Sandra.rig='rival';faceTo(act6Sandra.holder,P);}
-  storyAnchors.rival={x:sx,z:sz,yaw:Math.atan2(P.x-sx,P.z-sz)};storyAnchors.angels={x:DS.angels.x,z:DS.angels.z,yaw:-Math.PI/2};faceTo(player,guide.position);
-  playStory('epilogo',epilogueScene(),{focus:'guide',face:'guide',done:()=>{act1Lock=false;finishAct6();}});
- };
- Promise.all([loadRig('rival'),loadRig('sandra')]).then(go,go);
+ // Mod 420: a Mira não volta (ela pagou a página do herói na esfera); o epílogo é só o herói e o Aethraziel.
+ if(act6Sandra){disposeClone(act6Sandra);act6Sandra=null;}storyAnchors.angels={x:DS.angels.x,z:DS.angels.z,yaw:-Math.PI/2};faceTo(player,guide.position);
+ playStory('epilogo',epilogueScene(),{focus:'guide',face:'guide',done:()=>{act1Lock=false;finishAct6();}});
 }
 function finishAct6(){
  guidePinned=false;guide.visible=false;if(act6Sandra){disposeClone(act6Sandra);act6Sandra=null;}act6World.angelsOn=false;syncAct6World();
@@ -8274,9 +8266,10 @@ function updateAct6(dt,now){
     if(!act6Sandra&&rigs.rival){act6Sandra=makeFoeClone('rival',{x:px+2.2,z:pz+1},{role:'idle'});if(act6Sandra){act6Sandra.rig='rival';act6World.sandraArrived=false;act6SandraRun={path:(deep?[]:act6EastLeg().concat(RIO_WALK.map(p=>({x:p.x,z:p.z})))).concat(DESERT_PASS.map(([x,z])=>({x,z})),[DS.sandraStop]),i:0,speed:5};}}
     if(!deep){mark(act6Sandra?act6Sandra.holder.position:rioQuery(px,pz)?rioGuide(px,pz):act6EastExit());return;} /* Mod 419: a pé, pelo Rio Vendido e pelo gassi */
    if(act6Sandra)mark(act6Sandra.holder.position);else mark(DS.offer);
-   if(act6World.sandraArrived&&near(DS.sandraStop,14)&&!act1Busy()){act1Lock=true;faceTo(player,DS.statue);playStory('deserto',desertArrivalScene(),{focus:'rival',done:()=>{act1Lock=false;act1Advance(ACT6N.desert,1);status.textContent='Coloque os fragmentos na estátua.';}});}
+   if(act6World.sandraArrived&&near(DS.sandraStop,14)&&!act1Busy()){act1Lock=true;faceTo(player,DS.statue);playStory('deserto',desertArrivalScene(),{focus:'rival',done:()=>{act1Lock=false;act1Advance(ACT6N.desert,1);status.textContent='Coloque os quatro pactos na esfera.';}});}
    return;}
-  if(s===1){mark(DS.offer);return;}
+  if(s===1){mark(DS.offer);/* Mod 420: a Mira fala e paga na cena da esfera; ao continuar um jogo salvo aqui, ela espera perto da estátua */
+   if(!act6Sandra&&rigs.rival){const p=DS.sandraStop;act6Sandra=makeFoeClone('rival',{x:p.x,z:p.z},{role:'idle'});if(act6Sandra){act6Sandra.rig='rival';faceTo(act6Sandra.holder,player.position);}}return;}
   if(s===2){mark(DS.offer);if(near(DS.offer,7)&&!act1Busy()){act1Lock=true;playStory('portal-fechado',closedPortalScene(),{focus:'hero',done:()=>{act1Lock=false;act1Advance(ACT6N.desert,3);}});}return;}
   if(s===3){mark(DS.mystery);return;}
  }
@@ -8494,17 +8487,17 @@ function stepSandra6(dt){
 }
 function act6Label(){
  if(cineActive||!isAct6Step(questStep)||voidMode)return '';const px=player.position.x,pz=player.position.z,d=(p,r)=>Math.hypot(p.x-px,p.z-pz)<=r,q=questStep,s=act1Sub;
- if(((q===ACT6N.desert&&s===1)||(q===ACT6N.rematch&&s>=4)||(q===ACT6N.greed&&s===0))&&d(DS.offer,6))return 'COLOCAR OS FRAGMENTOS';
- if(((q===ACT6N.desert&&s===3)||(q===ACT6N.rematch&&s<4))&&d(DS.mystery,7))return 'ENTRAR NO PORTAL';
+ if(((q===ACT6N.desert&&s===1)||(q===ACT6N.rematch&&s>=4)||(q===ACT6N.greed&&s===0))&&d(DS.offer,6))return 'COLOCAR OS PACTOS';
+ if(((q===ACT6N.desert&&s===3)||(q===ACT6N.rematch&&s<4))&&d(DS.mystery,7))return 'ENTRAR NA BOCA DA RAIZ';
  return '';
 }
 function act6Interact(){
  const l=act6Label();if(!l)return false;const q=questStep;
- if(l==='COLOCAR OS FRAGMENTOS'){act1Lock=true;faceTo(player,DS.statue);
+ if(l==='COLOCAR OS PACTOS'){act1Lock=true;faceTo(player,DS.statue);
   if(q===ACT6N.desert){storyAnchors.greed={x:DS.statue.x,z:DS.offer.z+2,yaw:Math.PI};playStory('estatua',statueScene(),{focus:'hero',done:()=>{act1Lock=false;act1Advance(ACT6N.desert,2);status.textContent='Vá até a estátua.';}});}
   else{act1Advance(ACT6N.greed,0);playStory('estatua-2',returnStatueScene(),{focus:'hero',done:()=>{act1Lock=false;act6Chaos=0;if(act6World)act6World.vortexOn=false;clearFragments();startGreedBattle();}});}
   return true;}
- if(l==='ENTRAR NO PORTAL'){
+ if(l==='ENTRAR NA BOCA DA RAIZ'){
   if(q===ACT6N.desert){act1Lock=true;faceTo(player,DS.mystery);playStory('portal-misterioso',mysteryPortalScene(),{focus:'hero',done:()=>{act1Lock=false;act1Advance(ACT6N.rematch,0);storyFlash('#200030',600);worldAudio.portalEnter();setTimeout(openRematch,500);}});}
   else openRematch();
   return true;}
@@ -8522,37 +8515,26 @@ function storyDo6(id,args){
   case 'ganancia-aparece':{const g=storyAnchors.greed;loadRig('greed1').then(()=>{const c=makeFoeClone('greed1',{x:g.x,z:g.z},{role:'idle',scale:1.4});if(c){faceTo(c.holder,P);W.greedClone=c;act6Fx.push({t:0,tick(){c.mixer.update(.016);if(!W.greedClone)return false;}});}},()=>{});storyFlash('#400000',700);worldAudio.corrupt();return true;}
   case 'ganancia-some':{const c=W.greedClone;W.greedClone=null;if(c)act6Fx.push({t:0,tick(t){c.holder.scale.setScalar(Math.max(.01,1.4*(1-t)));if(t>1){disposeClone(c);return false;}}});storyFlash('#200000',500);return true;}
   case 'calma':act6Chaos=0;if(W)W.vortexOn=false;clearFragments();if(act6Sandra){disposeClone(act6Sandra);act6Sandra=null;}setGameHour(15);return true;
-  case 'aviso-fragmentos':{const t=document.getElementById('quest-toast');if(t){t.textContent='Os fragmentos já foram usados. Para abrir um novo portal, junte de novo os 4 fragmentos espaciais.';t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),4200);}worldAudio.block&&worldAudio.block();storyAnchors.sky={x:DS.statue.x,z:DS.statue.z,y:groundHeightAt(DS.statue.x,DS.statue.z)+24,yaw:0};return true;}
-  case 'encontre-portal':{const t=document.getElementById('quest-toast');if(t){t.textContent='ENCONTRE UM PORTAL MISTERIOSO';t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),3200);}worldAudio.chapter();return true;}
-  case 'fragmento-cai':{const e=enemy.position,s=glowSprite(0xc070ff,.95,2.6);s.position.set(e.x,e.y+1.5,e.z);scene.add(s);act6Fx.push({t:0,tick(t){s.position.lerp(P.clone().setY(P.y+1.2),.06);s.material.opacity=Math.max(0,.95-t*.5);if(t>1.8){scene.remove(s);return false;}}});showRewardPop('+1 FRAGMENTO ESPACIAL · '+Math.min(4,act1Sub+1)+'/4');worldAudio.reveal();return true;}
+  case 'aviso-fragmentos':{const t=document.getElementById('quest-toast');if(t){t.textContent='A ESFERA FICOU COM OS QUATRO PACTOS';t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),4200);}worldAudio.block&&worldAudio.block();storyAnchors.sky={x:DS.statue.x,z:DS.statue.z,y:groundHeightAt(DS.statue.x,DS.statue.z)+24,yaw:0};return true;}
+  case 'encontre-portal':{const t=document.getElementById('quest-toast');if(t){t.textContent='A BOCA DA RAIZ SE ABRIU';t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),3200);}worldAudio.chapter();return true;}
+  case 'fragmento-cai':{const e=enemy.position,s=glowSprite(0xc070ff,.95,2.6);s.position.set(e.x,e.y+1.5,e.z);scene.add(s);act6Fx.push({t:0,tick(t){s.position.lerp(P.clone().setY(P.y+1.2),.06);s.material.opacity=Math.max(0,.95-t*.5);if(t>1.8){scene.remove(s);return false;}}});showRewardPop('PACTO SOLTO · '+Math.min(4,act1Sub+1)+'/4');worldAudio.reveal();return true;}
   case 'transformar':{storyFlash('#500000',900);cameraShake(.6);vibrate(140);worldAudio.corrupt();revealGreedForm(act6Form);return true;}
-  case 'aliados-chegam':{storyFlash('white',800);worldAudio.celestial&&worldAudio.celestial();guide.visible=true;guidePinned=true;guide.position.set(P.x+2.4,voidSpec.y,P.z+1.2);faceTo(guide,enemy.position);
-   if(act6Sandra){disposeClone(act6Sandra);act6Sandra=null;}if(rigs.rival){act6Sandra=makeFoeClone('rival',{x:P.x-2.4,z:P.z+1.2},{role:'idle'});if(act6Sandra){act6Sandra.rig='rival';act6Sandra.holder.position.y=voidSpec.y;faceTo(act6Sandra.holder,enemy.position);storyAnchors.rival={x:P.x-2.4,z:P.z+1.2,y:voidSpec.y,yaw:0};}}return true;}
+  case 'aliados-chegam':{storyFlash('white',800);worldAudio.celestial&&worldAudio.celestial();guide.visible=true;guidePinned=true;guide.position.set(P.x+2.4,voidSpec.y,P.z+1.2);faceTo(guide,enemy.position);return true;} // Mod 420: só o anjo; a Mira ficou na esfera
   case 'ultimate-heroi':{faceTo(player,enemy.position);castDivineJudgment();if(ultimateFx){ultimateFx.g.position.set(enemy.position.x,voidSpec.y,enemy.position.z);ultimateFx.target.set(enemy.position.x,voidSpec.y,enemy.position.z);}return true;}
   case 'ultimate-anjo':{const e=enemy.position,g=new THREE.Group();g.position.set(e.x,voidSpec.y,e.z);scene.add(g);for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.RingGeometry(2+i*1.6,2.3+i*1.6,64),new THREE.MeshBasicMaterial({color:0xfff4d0,transparent:true,opacity:.9,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));r.rotation.x=-Math.PI/2;r.position.y=.1+i*.05;g.add(r);}
    const col=new THREE.Mesh(new THREE.CylinderGeometry(2.4,3.2,60,24,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.0,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));col.position.y=30;g.add(col);worldAudio.celestial&&worldAudio.celestial();
    act6Fx.push({t:0,tick(t){g.children.forEach((c,i)=>{if(c!==col)c.rotation.z+=.02*(i%2?1:-1);});col.material.opacity=Math.min(.85,t*.8);col.scale.x=col.scale.z=1+t*.5;cameraShake(.05);if(t>2.6){scene.remove(g);return false;}}});return true;}
-  case 'ultimate-sandra':{// MOD 210 — a cruz demoníaca da referência: surge no alto, gira e crava na Ganância; depois os cortes vermelhos
-   const e=enemy.position,g=new THREE.Group(),red=new THREE.MeshStandardMaterial({color:0x2a0006,emissive:0xff1030,emissiveIntensity:1.6,metalness:.4,roughness:.3}),dark=new THREE.MeshStandardMaterial({color:0x0a0a0e,metalness:.5,roughness:.35});
-   g.add(new THREE.Mesh(new THREE.BoxGeometry(.6,8,.4),red),new THREE.Mesh(new THREE.BoxGeometry(4.4,.6,.4),red).translateY(2.2),new THREE.Mesh(new THREE.BoxGeometry(.9,9,.2),dark).translateZ(-.12));
-   for(const [x,y,r] of [[0,4.6,0],[0,-4.6,Math.PI],[2.5,2.2,-Math.PI/2],[-2.5,2.2,Math.PI/2]]){const sp=new THREE.Mesh(new THREE.ConeGeometry(.42,1.4,4),red);sp.position.set(x,y,0);sp.rotation.z=r;g.add(sp);}
-   const gem=glowSprite(0xff2040,1,3.4);gem.position.y=2.2;g.add(gem);g.position.set(e.x,e.y+16,e.z);scene.add(g);worldAudio.whoosh();worldAudio.corrupt();
-   act6Fx.push({t:0,tick(t){g.rotation.y+=.25*(t<1?1:.2);if(t<.7)g.position.y=e.y+16-2*t;else if(t<1.05){const k=(t-.7)/.35;g.position.y=e.y+14.6-11*k*k;}else if(!g.userData.hit){g.userData.hit=true;g.position.y=e.y+3.6;cameraShake(.5);burstSparks(e.clone().setY(e.y+1),0xff2040);vibrate(120);
-     for(let k=0;k<6;k++){const sl=glowSprite(0xff1a4a,.95,7);sl.position.set(e.x,e.y+2,e.z);sl.scale.set(10,.5,1);sl.material.rotation=k*Math.PI/6;scene.add(sl);act6Fx.push({t:0,tick(t2){const v=t2-k*.08;sl.material.opacity=v>0?Math.max(0,.95-v*1.2):0;if(t2>1.5){scene.remove(sl);return false;}}});}}
-     if(t>1.05)g.traverse(o=>{if(o.material&&o.material.emissiveIntensity!==undefined)o.material.emissiveIntensity=Math.max(.2,1.6-(t-1.05)*2);});
-     if(t>2.2){scene.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});return false;}}});return true;}
   case 'tudo-branco':setCineFade(1,.6,true);storyFlash('white',1600);setTimeout(()=>setCineFade(0,1.2,true),1000);return true;
   case 'ganancia-caida':enemy.visible=true;playEnemyAnimation('death',.1,true);return true;
-  case 'rachadura':{const e=enemy.position,c=document.createElement('canvas');c.width=128;c.height=512;const x=c.getContext('2d');x.fillStyle='#000';x.beginPath();x.moveTo(64,0);for(let i=1;i<=16;i++)x.lineTo(64+(Math.random()-.5)*(60-Math.abs(i-8)*6),i*32);for(let i=16;i>=0;i--)x.lineTo(64+(Math.random()-.5)*20,i*32);x.fill();x.strokeStyle='#9a4aff';x.lineWidth=4;x.stroke();
-   const m=new THREE.Mesh(new THREE.PlaneGeometry(4,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,side:THREE.DoubleSide}));m.position.set(e.x+5,voidSpec.y+8,e.z+2);faceTo(m,P);scene.add(m);storyAnchors.envy={x:e.x+5,z:e.z+2,y:voidSpec.y,yaw:Math.atan2(P.x-e.x-5,P.z-e.z-2)};act6World.crack=m;act6Fx.push({t:0,tick(t){m.scale.y=Math.min(1,t*2);if(!act6World.crack)return false;}});cameraShake(.5);worldAudio.corrupt();return true;}
-  case 'inveja-surge':{const a=storyAnchors.envy;loadRig('enemy4').then(()=>{const c=makeFoeClone('enemy4',{x:a.x,z:a.z},{role:'idle',scale:2.4});if(!c)return;c.holder.position.y=voidSpec.y;c.holder.rotation.y=a.yaw;c.holder.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0x010203});});
-   for(const sx of [-.12,.12]){const ey=glowSprite(0x6aff8a,.95,.5);ey.position.set(sx*2.4,1.9*2.4*.42,.35);c.holder.add(ey);}const rim=glowSprite(0x2a8a4a,.35,9);rim.position.y=3;c.holder.add(rim);act6Envy=c;},()=>{});storyFlash('#002010',700);return true;}
-  case 'roubar-alma':{const e=enemy.position.clone(),a=storyAnchors.envy,soul=glowSprite(0xffd060,.95,2.4);soul.position.set(e.x,e.y+1.5,e.z);scene.add(soul);worldAudio.corrupt();
-   act6Fx.push({t:0,tick(t){const k=Math.min(1,t/2);soul.position.set(e.x+(a.x-e.x)*k,e.y+1.5+Math.sin(k*Math.PI)*3+k*2,e.z+(a.z-e.z)*k);soul.material.color.lerp(new THREE.Color(0x6aff8a),.03);if(enemyModel)enemyModel.traverse(o=>{if(o.isMesh){o.material.transparent=true;o.material.opacity=Math.max(0,1-t*.6);}});if(t>2.2){scene.remove(soul);enemy.visible=false;return false;}}});return true;}
-  case 'inveja-some':{const c=act6Envy;act6Envy=null;if(c)act6Fx.push({t:0,tick(t){c.holder.scale.setScalar(Math.max(.01,2.4*(1-t)));if(t>1){disposeClone(c);return false;}}});if(act6World.crack){scene.remove(act6World.crack);act6World.crack=null;}storyFlash('white',900);
-   if(enemyModel)enemyModel.traverse(o=>{if(o.isMesh&&o.material){o.material.opacity=1;o.material.transparent=false;}});return true;}
-  case 'sandra-revela':{const c=act6Sandra;if(!c)return true;const p={x:c.holder.position.x,z:c.holder.position.z},yaw=c.holder.rotation.y;storyFlash('#ff3050',700);worldAudio.reveal();
-   loadRig('sandra').then(()=>{disposeClone(c);act6Sandra=makeFoeClone('sandra',p,{role:'idle'});if(act6Sandra){act6Sandra.rig='sandra';act6Sandra.holder.rotation.y=yaw;}},()=>{});return true;}
+  /* Mod 420 — a memória do Ato VI: a noite da cobrança volta por um instante (o herói lembra como morreu e que a Lira viu). */
+  case 'memoria':{setCineFade(1,.35,true);storyFlash('#2a0000',1200);cameraShake(.35);worldAudio.corrupt();act1Toast('A NOITE DA COBRANÇA');setTimeout(()=>setCineFade(0,1.1,true),1100);return true;}
+  /* O ouro da Ganância sai do corpo dela e entra na mão do herói: o primeiro pecado absorvido (BIBLIA, final da G1). */
+  case 'absorver':{const e=enemy.position.clone(),soul=glowSprite(0xffd060,.95,2.4);soul.position.set(e.x,e.y+1.5,e.z);scene.add(soul);worldAudio.corrupt();
+   act6Fx.push({t:0,tick(t){const k=Math.min(1,t/2),hx=P.x+.35,hy=P.y+1.05,hz=P.z;soul.position.set(e.x+(hx-e.x)*k,e.y+1.5+(hy-e.y-1.5)*k+Math.sin(k*Math.PI)*2.5,e.z+(hz-e.z)*k);if(enemyModel)enemyModel.traverse(o=>{if(o.isMesh&&o.material){o.material.transparent=true;o.material.opacity=Math.max(0,1-t*.6);}});
+    if(t>2.1&&!soul.userData.in){soul.userData.in=true;storyFlash('#ffd060',700);vibrate(160);worldAudio.reveal();act1Toast('UM DE SETE · A GANÂNCIA NA MARCA');}
+    if(t>2.3){scene.remove(soul);soul.material.dispose();enemy.visible=false;if(enemyModel)enemyModel.traverse(o=>{if(o.isMesh&&o.material){o.material.opacity=1;o.material.transparent=false;}});return false;}}});return true;}
+  case 'anjo-ouve':{if(guide.visible){faceTo(guide,P);guideGesture&&guideGesture('Listen');}return true;}
+  case 'agua-volta':{act1Toast('O RIO VENDIDO VOLTA A DESCER');worldAudio.splash&&worldAudio.splash(.8);return true;}
   case 'portal-anjos':{act6World.angelsOn=true;syncAct6World();if(act6World.angels&&!act6World.angelsSwirl){const d=new THREE.Mesh(new THREE.CircleGeometry(8.6,48),new THREE.MeshBasicMaterial({color:0xfff2d8,transparent:true,opacity:.0,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));d.position.set(9,13,0);act6World.angels.add(d);act6World.angelsSwirl=d;}
    const d=act6World.angelsSwirl;if(d)act6Fx.push({t:0,tick(t){d.material.opacity=Math.min(.85,t*.4);d.rotation.z+=.01;if(!act6World.angelsOn)return false;}});storyFlash('white',900);worldAudio.celestial&&worldAudio.celestial();worldAudio.portalEnter();return true;}
   case 'entrar-portal':{const A=DS.angels;storyMove={from:{x:P.x,z:P.z},to:{x:A.x+3,z:A.z},t:0,dur:3,done:()=>{}};if(actions.walk)play('walk',.2);
@@ -10503,6 +10485,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
   jumpAct6(step,sub);
   return this.storyState();
  },
+ act6Scene(name){/* Mod 420 — QA: toca uma cena do Ato VI (act6-flow.js) direto, para conferir falas e passos novos */const f={desertArrivalScene,statueScene,closedPortalScene,mysteryPortalScene,returnStatueScene,greedIntroScene,greedPhase2Scene,greedPhase3Scene,greedFallScene,epilogueScene}[name];if(!f)return false;playStory('qa-'+name,f(),{focus:'hero'});return true;},
  coat(on){coatOwned=true;setCoat(on!==false);return{coatOwned,coatOn,maxHP:playerMaxHP};},
  act2(step,sub=0){
   if(cineActive)cineDirector.skip();clearPack();for(const c of hordeClones.splice(0))disposeClone(c);enemy.visible=false;awakeningActive=false;awakeningSeen=true;if(!playerName)playerName='Davi';

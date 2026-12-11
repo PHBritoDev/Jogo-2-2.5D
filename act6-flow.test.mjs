@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as A from './act6-flow.js';
 import { DESERT, DESERT_REGION, inDesert, fragmentsHeld } from './desert3d.js';
 const { ACT6N, REMATCH, GREED_FORMS, act6Presentation, isAct6Step, nextRematch, greedReward } = A;
@@ -31,20 +32,30 @@ test('fragmentos: quatro na estátua, zero depois do caos, um por Bispo na revan
   assert.ok(!inDesert(DESERT_REGION.cx + DESERT_REGION.hx + 1, DESERT_REGION.cz));
 });
 
-test('falas essenciais do roteiro estão presentes, sem nome fixo', () => {
+test('Mod 420: falas do Ato VI pela BIBLIA (pacto, a Mira paga, a memória, o ouro na marca), sem o roteiro antigo', () => {
   const t = text();
-  for (const re of [/A estátua gigante que eu vi/, /quatro encaixes/, /prove-me que é digno/, /Eu os revivi/, /Um portal no meio do deserto/, /mais uma chance da Ganância/, /brincar com as almas dos mortos/,
-    /Salve as nossas almas/, /me sinto mais forte/, /nunca vou te vencer/, /vitória é garantida/, /Pegue o meu fragmento espacial/, /não posso deixar você passar/, /humanos imundos/,
-    /Cadê os meus companheiros/, /vença-me primeiro/, /batalha de verdade começa/, /segunda pessoa que me obriga/, /Não desista/, /lutar até o fim/, /Como vocês escaparam da cela/,
-    /anjos de baixo escalão/, /um simples Bispo que eu descartei/, /graças a vocês/, /e os outros seis/, /Pecado da Inveja/, /Existem outros Pecados/, /Temos que fugir/, /roubar a sua alma/, /Desapareça/,
-    /Espero vocês no meu mundo/, /Existem sete mundos/, /anjos enviados por Deus/, /eu me chamo Sandra/, /você era mulher/, /posso ir com vocês/, /posso fazer várias estratégias/, /Então vamos/])
+  for (const re of [/O Guardador/, /quatro encaixes/, /Quatro pactos/, /Falta uma página/, /Fui eu/, /Sem página, ninguém te cobra/, /Eu sou ladra: eu sei pagar/,
+    /Caíram\. Não soltaram/, /Foi ela que abriu isso/, /ninguém passa fome/, /Eu deixo ela ir/, /Deixa amanhecer/, /não deixa ela te chamar pelo nome/,
+    /Cadê a Mira/, /Eu era o cuidado/, /Me deixa guardar a Lira/, /O golpe veio pelas costas/, /A Lira me viu morrer/, /Foi assim que vocês todos começaram/,
+    /Um de sete/, /Ela não volta/, /Voltou a descer/, /Ela voltou pra casa/, /Vento\./])
     assert.match(t, re);
-  assert.doesNotMatch(t, /Paulo/);
+  for (const re of [/Sandra/, /Pessoa Misteriosa/, /Inveja/, /fragmento espacial/i, /anjos de baixo escalão/, /humanos imundos/, /Paulo/]) assert.doesNotMatch(t, re);
+  const who = new Set(all().filter(s => s.type === 'say').map(s => s.who));
+  assert.ok(who.has('Mira') && who.has('Aethraziel') && who.has('A Voz') && !who.has('Anjo-Guia'));
+  // a Mira só fala até ser levada pela esfera; no epílogo ela não aparece
+  assert.ok(!A.epilogueScene().some(s => s.who === 'Mira') && !A.greedFallScene().some(s => s.who === 'Mira'));
+  // a memória do ato vem antes do anjo chegar; o ouro entra na marca antes de "Um de sete"
+  const p3 = A.greedPhase3Scene().map(s => s.id || s.text), fall = A.greedFallScene().map(s => s.id || s.text);
+  assert.ok(p3.indexOf('memoria') < p3.indexOf('aliados-chegam'));
+  assert.ok(fall.indexOf('absorver') >= 0 && fall.indexOf('absorver') < fall.indexOf('Um de sete.'));
 });
 
 test('cada cena só usa passos conhecidos do diretor', () => {
   for (const s of all()) assert.ok(['say', 'shot', 'do', 'ask', 'wait'].includes(s.type), JSON.stringify(s));
-  const ids = all().filter(s => s.type === 'do').map(s => s.id);
-  for (const id of ['fragmentos', 'caos', 'puxar-misteriosa', 'puxar-heroi', 'transformar', 'aliados-chegam', 'roubar-alma', 'sandra-revela', 'portal-anjos', 'entrar-portal'])
-    assert.ok(ids.includes(id) || all().some(s => (s.with || []).some(w => w.id === id)), id);
+  const ids = all().filter(s => s.type === 'do').map(s => s.id).concat(all().flatMap(s => (s.with || []).map(w => w.id)));
+  for (const id of ['fragmentos', 'caos', 'puxar-misteriosa', 'puxar-heroi', 'transformar', 'aliados-chegam', 'memoria', 'absorver', 'anjo-ouve', 'agua-volta', 'portal-anjos', 'entrar-portal'])
+    assert.ok(ids.includes(id), id);
+  for (const id of ['roubar-alma', 'sandra-revela', 'inveja-surge', 'ultimate-sandra']) assert.ok(!ids.includes(id), id);
+  const world = readFileSync(new URL('./mundo-3d-prototype.js', import.meta.url), 'utf8');
+  for (const id of new Set(ids)) assert.ok(world.includes("case '" + id + "'"), 'diretor sem ' + id);
 });

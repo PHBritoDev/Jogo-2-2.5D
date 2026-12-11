@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 419;
-export const BUILD = 'mod419-rio-vendido';
-export const DESCRIPTION = 'Mod 419: Ato VI · O Rio Vendido — a viagem rápida até o deserto saiu: do portão leste do Coliseu caído o herói desce a pé, com a Mira, ~1 km pelo vale do rio que enchia o mar que virou o deserto (açude do Ceifador, kasria do Abel e a parte da neta que ele vendeu, a árvore sozinha e o poço de 35 m, o cemitério dos barcos e os Cobradores da Água) e entra no deserto pelo gassi, um corredor aberto no paredão de dunas.';
+export const MOD = 420;
+export const BUILD = 'mod420-a-raiz';
+export const DESCRIPTION = 'Mod 420: Ato VI · A Raiz — as cenas do deserto foram reescritas pela Bíblia: os quatro pactos dos Bispos na esfera do Guardador, a Mira paga a página do herói e abre a Raiz, os Bispos soltam o pacto na revanche, a Ganância mostra a noite em que o herói morreu (a Lira viu), o ouro dela entra na marca ("Um de sete") e o rio volta a descer. Saíram a Pessoa Misteriosa, a Sandra e a Inveja roubando a alma.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);
