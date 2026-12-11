@@ -33,6 +33,7 @@ const want = new Set((process.argv[2] || 'volta,lira,marco,prado,luta,fim').spli
     await G(() => SevenSinsDebug3D.ato7(31, 1));
     await wait(() => SevenSinsDebug3D.act7State().lira, null, 60000);
     await page.waitForTimeout(800);
+    { const f = (await st()).stall; await G(([x, z]) => SevenSinsDebug3D.teleport(x + .6, z + 2.2, Math.PI), f); }
     await wait(() => SevenSinsDebug3D.cineState().scene === 'ato7-lira', null, 30000).catch(async () => { console.log('aproximando da banca'); });
     if (!(await G(() => SevenSinsDebug3D.cineState().scene === 'ato7-lira'))) throw new Error('cena da Lira não começou: ' + JSON.stringify(await st()));
     await page.waitForTimeout(2200); await shot('02-lira');
