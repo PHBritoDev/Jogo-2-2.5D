@@ -81,8 +81,10 @@ const want = new Set((process.argv[2] || 'volta,lira,marco,prado,luta,fim').spli
   }
   if (want.has('fim')) {
     if (!(await G(() => SevenSinsDebug3D.dragonState()))) { await G(() => SevenSinsDebug3D.ato7(33, 0)); await G(() => SevenSinsDebug3D.dragonStart()); await page.waitForTimeout(3000); }
+    await G(() => SevenSinsDebug3D.speed(3)); await wait(() => SevenSinsDebug3D.dragonState().act !== 'intro', null, 90000); // na entrada ele não sofre dano
     await G(() => SevenSinsDebug3D.dragonHurt(99999));
-    await wait(() => SevenSinsDebug3D.cineState().scene === 'ato7-gaspar-cai', null, 30000);
+    await wait(() => SevenSinsDebug3D.cineState().scene === 'ato7-gaspar-cai', null, 120000).catch(async e => { console.log('estado', JSON.stringify(await G(() => SevenSinsDebug3D.dragonState()))); throw e; });
+    await G(() => SevenSinsDebug3D.speed(1));
     await page.waitForTimeout(2600); await shot('14-queda');
     await skipAll(); await wait(() => SevenSinsDebug3D.act7State().questStep === 34, null, 30000);
     await G(() => SevenSinsDebug3D.ato7(34, 0)); await wait(() => SevenSinsDebug3D.act7State().lira, null, 60000);
