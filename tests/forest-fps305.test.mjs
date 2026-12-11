@@ -42,7 +42,7 @@ test('Mod 305/311: gaiolas e Demônio 1 numa clareira da mata (Mod 311: longe da
 test('Mod 305: mata contínua na serra no mesmo pipeline LOD, torre do Ato IV preservada',()=>{
  assert.match(src,/const tropicalPlan=\[\.\.\.southernForestPlan,\.\.\.villageBeltPlan\]\.concat\(serraForestPlan(?:,valleyPlan)?\)/);
  assert.match(src,/function clearSerraTowerSite\(\)/);assert.match(src,/clearSerraTowerSite\(\);/);
- assert.match(src,/serraPaths=\[TOWER\.rivalPath/);
+ assert.match(src,/serraPaths=\[LEGACY_TOWER\.rivalPath/);
  assert.match(src,/lightBudget\.update\(camera,frameDelta\);updateInstanceCulling\(\)/);
  assert.match(src,/addUpdateRange\(first\*16,\(k-first\)\*16\)/,'upload parcial das instâncias visíveis');
 });

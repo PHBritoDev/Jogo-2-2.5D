@@ -12,7 +12,9 @@ import {buildInvernalia,nordicHouse,chimneySmoke} from './invernalia-art3d.js';
 const TILE=96, key=(i,j)=>i+128*j;
 const springColors=[0x756060,0x8e8168,0xa99a86,0x957882],snowColors=[0xc8d3dc,0xafc2cd,0xe6e6e2,0x8497a6];
 const near=(x,z,p,d)=>Math.hypot(x-p.x,z-p.z)<d;
-export function createSakuraWorld(T,scene,{ground,low}){
+export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
+ /* MOD 417 — exclude(x,z): faixas de outros atos (Estrada das Cartas) onde a jornada não planta árvore nem pedra. */
+ const keepOut=typeof exclude==='function'?exclude:()=>false,cutGround=typeof cut==='function'?cut:()=>false;
  const root=new T.Group();root.name='Ato III · Dojo da Lua e Invernália';root.visible=false;scene.add(root);
  const {lib,solid,wind}=treeLibrary(T), terrainMat=underfoot(T);
  const focus={value:new T.Vector2(1e5,1e5)},middleRadius=low?62:91,farGrove=distantGrove(T,focus,middleRadius);
@@ -205,7 +207,7 @@ export function createSakuraWorld(T,scene,{ground,low}){
    mix.push(flower*(.50+.5*ns),cold*(1-rock*.85),road);c.multiplyScalar(.91+.23*n2);h.push(x,y-.12,z);colors.push(c.r,c.g,c.b);uv.push(x*.15,z*.15);
    if(i&&j){const a=j*n+i-n-1,b=a+1,d=a+n,e=d+1;
     const cx=x-TILE/(2*steps),cz=z-TILE/(2*steps),q=sampleRoad(cx,cz);
-    if(q&&regionWeight(cx,cz,q)>.004)idx.push(a,d,b,b,d,e);}
+    if(q&&regionWeight(cx,cz,q)>.004&&!cutGround(cx,cz))idx.push(a,d,b,b,d,e);}
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(h,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('groundMix',new T.Float32BufferAttribute(mix,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
   return new T.Mesh(g,terrainMat);
@@ -238,7 +240,7 @@ export function createSakuraWorld(T,scene,{ground,low}){
    }
   }
   for(let j=0;j<(low?60:80);j++){const x=px+r()*TILE,z=pz+r()*TILE,p=sampleRoad(x,z);
-   if(!p||p.d<(p.i<26?6.8:p.i>32?6.1:5.2)||regionWeight(x,z,p)<.05||reserve(x,z)||ellipse(x,z,ICE_LAKE)<1.03||ellipse(x,z,SPRING_LAKE)<1.035||lakeDepth(x,z)>0)continue;
+   if(!p||p.d<(p.i<26?6.8:p.i>32?6.1:5.2)||regionWeight(x,z,p)<.05||reserve(x,z)||keepOut(x,z)||ellipse(x,z,ICE_LAKE)<1.03||ellipse(x,z,SPRING_LAKE)<1.035||lakeDepth(x,z)>0)continue;
    const bloom=bloomAt(p.i),cold=snowAt(p.i);if(p.i>37&&p.i<56&&r()<.60||p.i<3&&r()<.7)continue;
    const type=bloom>r()&&p.i<33?Math.floor(r()*4):(cold<.42?7:4+Math.floor(r()*3));
    const size=(.60+r()*.70)*(p.i<5?.70:1)*(p.d<17?1.08:1),y=physical(x,z,p)-.12;
@@ -250,7 +252,7 @@ export function createSakuraWorld(T,scene,{ground,low}){
   // Ground cover shares the pebble batch. Patches gather along damp banks and
   // under the outer canopy, leaving the walked centre and architectural floors clear.
   for(let j=0;j<(low?48:78);j++){const x=px+r()*TILE,z=pz+r()*TILE,q=sampleRoad(x,z);
-   if(!q||q.d<3.5||q.d>58||!bloomAt(q.i)||reserve(x,z)||regionWeight(x,z,q)<.3)continue;
+   if(!q||q.d<3.5||q.d>58||!bloomAt(q.i)||reserve(x,z)||keepOut(x,z)||regionWeight(x,z,q)<.3)continue;
    const edge=ellipse(x,z,SPRING_LAKE);if(edge<1.003||snowAt(q.i)>.5)continue;
    const damp=edge<1.13,shade=noise(x*.065,z*.065);if(!damp&&shade<.39)continue;
    const base=physical(x,z,q)-.06;
