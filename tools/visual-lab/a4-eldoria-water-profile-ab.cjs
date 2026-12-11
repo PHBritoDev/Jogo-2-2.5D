@@ -48,6 +48,35 @@ const report = {
   renderer: 'Chromium/WebGL SwiftShader 852x480 — não Android físico',
   profiles, scenes, cases: [], comparisons: [], motion: {}, errors: [], warnings: [], baselineRouteHits: { world: 0, aurora: 0, water: 0, sky: 0 }
 };
+/* A baseline usa a main inteira em JS: um módulo da PR que mudou exports (ex.: act5-flow.js no Mod 418) não pode
+   quebrar o mundo da main. Os quatro módulos acima continuam contados à parte (prova de que a rota pegou). */
+const baseJsCache = new Map();
+function baseJs(rel) {
+  if (baseJsCache.has(rel)) return baseJsCache.get(rel);
+  let body = null;
+  try { body = execFileSync('git', ['show', baseSha + ':' + rel], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { body = null; }
+  baseJsCache.set(rel, body); return body;
+}
+async function routeBaseline(page, counted) {
+  await page.route(/\.js(?:\?.*)?$/, async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== new URL(baseUrl).origin) return route.continue();
+    const rel = url.pathname.replace(/^\/+/, ''), name = path.basename(rel);
+    if (baseModules[name] !== undefined && rel === name) {
+      counted(name);
+      return route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: baseModules[name] });
+    }
+    const body = baseJs(rel);
+    if (body === null) return route.continue();
+    return route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body });
+  });
+}
+const countBaselineHit = name => {
+  if (name === 'mundo-3d-prototype.js') report.baselineRouteHits.world++;
+  if (name === 'aurora-luz3d.js') report.baselineRouteHits.aurora++;
+  if (name === 'eldoria-water.js') report.baselineRouteHits.water++;
+  if (name === 'ceu-atmosfera3d.js') report.baselineRouteHits.sky++;
+};
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function captureSide(browser, side, baseline) {
@@ -72,17 +101,7 @@ async function captureSide(browser, side, baseline) {
         report.errors.push(side + ' HTTP ' + r.status() + ' ' + r.url().slice(0, 220));
     });
     if (baseline) {
-      await page.route(/\/(?:mundo-3d-prototype|aurora-luz3d|eldoria-water|ceu-atmosfera3d)\.js(?:\?.*)?$/, async route => {
-        const name = path.basename(new URL(route.request().url()).pathname);
-        if (name === 'mundo-3d-prototype.js') report.baselineRouteHits.world++;
-        if (name === 'aurora-luz3d.js') report.baselineRouteHits.aurora++;
-        if (name === 'eldoria-water.js') report.baselineRouteHits.water++;
-        if (name === 'ceu-atmosfera3d.js') report.baselineRouteHits.sky++;
-        await route.fulfill({
-          status: 200, contentType: 'text/javascript; charset=utf-8',
-          body: baseModules[name]
-        });
-      });
+      await routeBaseline(page, countBaselineHit);
     }
     try {
       await page.goto(baseUrl + '/mundo-3d-prototype.html?debug3d=1&a4WaterAB=' + side + '-' + profile, {
@@ -302,16 +321,7 @@ async function captureAuroraMotion(browser, side, baseline) {
     if (r.status() >= 400 && /\.(?:glb|js)(?:\?|$)/i.test(r.url()))
       report.errors.push(side + ' motion HTTP ' + r.status() + ' ' + r.url().slice(0, 220));
   });
-  if (baseline) {
-    await page.route(/\/(?:mundo-3d-prototype|aurora-luz3d|eldoria-water|ceu-atmosfera3d)\.js(?:\?.*)?$/, async route => {
-      const name = path.basename(new URL(route.request().url()).pathname);
-      if (name === 'mundo-3d-prototype.js') report.baselineRouteHits.world++;
-      if (name === 'aurora-luz3d.js') report.baselineRouteHits.aurora++;
-      if (name === 'eldoria-water.js') report.baselineRouteHits.water++;
-      if (name === 'ceu-atmosfera3d.js') report.baselineRouteHits.sky++;
-      await route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: baseModules[name] });
-    });
-  }
+  if (baseline) await routeBaseline(page, countBaselineHit);
   let contextClosed = false;
   try {
     await page.goto(baseUrl + '/mundo-3d-prototype.html?debug3d=1&a4AuroraMotion=' + side, {

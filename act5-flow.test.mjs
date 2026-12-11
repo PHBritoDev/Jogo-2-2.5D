@@ -4,29 +4,29 @@ import * as A from './act5-flow.js';
 import { SWORDS, SHOP_ITEMS } from './progression3d.js';
 import { COLOSSEUM, colosseumColliders, inArena, COLOSSEUM_REGION } from './coliseum3d.js';
 const { ACT5N, ROUNDS, roundForSub, subForRound, act5Presentation, bestSword } = A;
-const all = () => ['journeyScene', 'arrivalScene', 'finalScene'].flatMap(n => A[n]()).concat([1, 2, 3, 4, 5, 6, 7, 8].flatMap(n => A.roundIntroScene(n).concat(A.roundOutroScene(n))));
-const text = () => all().filter(s => s.type === 'say').map(s => s.text).join(' \n ');
+const all = () => ['signScene', 'gateScene', 'prizeScene', 'takePrizeScene', 'dropSwordScene', 'viaStartLines', 'liraWallLines', 'desertorBarkLines', 'desertorLines', 'veteranLines', 'questionLines'].flatMap(n => A[n]())
+  .concat([1, 2, 3, 4, 5, 6, 7].flatMap(n => A.roundIntroScene(n).concat(A.roundOutroScene(n))), Object.values(A.NICO_LINES).flat(), A.CONTRATADOS.flatMap(c => c.feast.map(([who, text]) => ({ type: 'say', who, text }))));
+const text = () => all().filter(s => s.type === 'say' || (s.who && s.text)).map(s => s.text).join(' \n ');
 
-test('oito rounds na ordem do roteiro; o último com as quatro elites e a aliada', () => {
-  assert.equal(ROUNDS.length, 8);
-  assert.deepEqual(ROUNDS.slice(0, 7).map(r => r.foes[0].rig), ['enemy1', 'demonio2', 'demonio3', 'enemy1', 'demonio2', 'demonio3', 'enemy4']);
-  assert.equal(ROUNDS[7].foes.length, 4); assert.ok(ROUNDS[7].ally);
-  for (let n = 1; n <= 8; n++) { assert.equal(roundForSub(subForRound(n)).n, n); assert.match(act5Presentation(subForRound(n)).title, new RegExp('ROUND ' + n)); }
-  assert.ok(act5Presentation(0) && act5Presentation(1));
-  for (const r of ROUNDS) for (const f of r.foes) assert.ok(f.hp >= 200);
+test('Mod 418: seis contratados com nome e pedido, e a sombra do herói na sétima luta', () => {
+  assert.equal(ROUNDS.length, 7);
+  assert.deepEqual(A.CONTRATADOS.map(c => c.id), ['ivo', 'marta', 'anselmo', 'gero', 'dalva', 'caetano']);
+  for (const c of A.CONTRATADOS) { assert.ok(c.wants && c.feast.length >= 3 && c.intro.length && c.outro.length, c.id); assert.ok(c.hp >= 200); }
+  assert.equal(ROUNDS[6].id, 'sombra'); assert.equal(ROUNDS[6].foes[0].rig, 'sombra'); assert.equal(ROUNDS[6].foes[0].hp, 'hero');
+  for (let n = 1; n <= 7; n++) { assert.equal(roundForSub(subForRound(n)).n, n); assert.match(act5Presentation(subForRound(n)).title, new RegExp('LUTA ' + n + ' DE 7')); }
+  for (const sub of [ACT5N.via, ACT5N.feast, ACT5N.arena]) assert.ok(act5Presentation(sub).objective);
+  // o cartão de escolha: a cena do prêmio pergunta; a de pegar não pergunta de novo (o laço do jogo pergunta)
+  assert.equal(A.prizeScene().at(-1).type, 'ask'); assert.ok(!A.takePrizeScene().some(s => s.type === 'ask'));
+  const drop = A.dropSwordScene().flatMap(s => [s].concat(s.with || [])).filter(s => s.type === 'do').map(s => s.id);
+  for (const id of ['largar-espada', 'contratos-caem', 'mira-desce', 'pagina', 'coliseu-cai', 'ato-6']) assert.ok(drop.includes(id), id);
 });
 
-test('falas essenciais do roteiro estão presentes, sem nome fixo', () => {
+test('falas da BIBLIA no Ato V: a pergunta, a memória da Lira, stans missus e a página da Mira', () => {
   const t = text();
-  for (const re of [/Que lugar é este/, /próximo Bispo/, /demônios de baixo escalão/, /recompensa deste ano/, /relíquia perdida/, /Espada Celestial que caiu do céu/, /desintegrado na hora/, /usando a espada para te atrair/,
-    /torcendo por você no palco/, /se sentar com eles/, /me transformar em um demônio/, /me tornar um Bispo/, /por vontade própria/, /em troca da alma/, /o quanto as suas almas valem/, /te esperando no inferno/,
-    /mais do que todos/, /desesperados para me matar/, /cargo de Bispo era para ser meu/, /humano orgulhoso/, /insetos falando em me derrotar/, /ainda não quero morrer/, /aceite as consequências/,
-    /Não ouse me comparar/, /destino trágico/, /Ele trapaceou/, /Apenas desapareça/, /agradeço por estar vivo/, /mesma conversa/, /Eu fui manipulado/, /Apenas pereça/, /centenas de almas/, /essa sua confiança/,
-    /seu subordinado/, /pediram misericórdia/, /uma mosca ou um dragão/, /demônio inteligente/, /Me mate logo/, /único golpe/, /Quatro contra um/, /trapaça para ter vencido os nossos irmãos/, /matado o meu irmão/,
-    /banquete com a sua carne/, /quatro Elites ao mesmo tempo/, /juntar os quatro/, /me juntar a essa batalha/, /O que você está fazendo aqui/, /apenas humanos/, /se segurou de propósito/, /te testando/,
-    /está tudo desmoronando/, /O que faremos agora/, /salvar o seu amigo/, /estátua gigante em um deserto/, /Não podemos perder muito tempo/])
+  for (const re of [/Eu faria o mesmo que eles\?/, /Eu não quero um herói\. Quero meu irmão\./, /Stans missus/, /Ela vai saber que fui eu/, /Procurando isto\?/,
+    /queimado, amarrado, ferido e morto pelo ferro/, /A porta do leste/, /A Nina tem quatro anos/, /Caio/, /Cinzária/, /Invernália/, /figueira/, /Bia/])
     assert.match(t, re);
-  assert.doesNotMatch(t, /Paulo/);
+  assert.doesNotMatch(t, /Paulo|pessoa misteriosa|demônios de baixo escalão/);
 });
 
 test('inventário: "equipar melhor" escolhe a espada de maior dano que o jogador tem', () => {

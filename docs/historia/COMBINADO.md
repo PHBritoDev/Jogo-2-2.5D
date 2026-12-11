@@ -57,5 +57,8 @@
   e "sempre pesquise bem, nada genérico sem profundidade".
 - [x] Ato IV (Mod 417): a torre saiu da floresta de Eldória. Agora fica no fim da **Estrada das Cartas** (~1,7 km ao sul de
       Invernália). Detalhes e pesquisa na BIBLIA ("Ato IV como foi construído").
-- [ ] Ato V: o Coliseu longe, com jornada própria.
-- [ ] Ato VI: travessia a pé até o deserto profundo.
+- [x] Ato V (Mod 418): o Coliseu saiu de perto de Eldória. Agora fica no fim da **Via dos Contratados** (~1,5 km ao sul
+      da praça da torre). Seis contratados com nome, a sombra do herói, o prêmio recusado e a página que a Mira rouba.
+      Detalhes e pesquisa na BIBLIA ("Ato V como foi construído").
+- [ ] Ato VI: travessia a pé até o deserto profundo (hoje começa na porta do leste do Coliseu caído e ainda usa a
+      viagem rápida até o deserto).

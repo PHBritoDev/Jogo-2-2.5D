@@ -85,7 +85,8 @@ test('Gate 8 — abrigos: poucos, plataforma ritual autoral caminhável, registr
   // Mod 321: os três de Eldória continuam; a jornada ganha um por macro-região (vale, antes da ponte, Cinzária)
   assert.deepEqual(WAYSTONES.map(w => w.id), ['abrigo-vila', 'abrigo-mata', 'abrigo-caverna', 'abrigo-vale', 'abrigo-serra', 'abrigo-cinzaria',
     'abrigo-ato3-5', 'abrigo-ato3-13', 'abrigo-ato3-22', 'abrigo-ato3-34', 'abrigo-ato3-43', 'abrigo-ato3-56',
-    'abrigo-cartas-muda', 'abrigo-cartas-espera', 'abrigo-cartas-torre']); // Mod 417: Estrada das Cartas
+    'abrigo-cartas-muda', 'abrigo-cartas-espera', 'abrigo-cartas-torre',
+    'abrigo-via-escola', 'abrigo-via-coliseu']); // Mod 418: Via dos Contratados // Mod 417: Estrada das Cartas
   const st = createMapState({ waystones: ['abrigo-sope', 'abrigo-vila'] }); assert.ok(st.waystones.has('abrigo-mata') && st.waystones.has('abrigo-vila'), 'save antigo preservado');
   assert.equal(WAYSTONE_ALIASES['abrigo-sope'], 'abrigo-mata');
   const w = createWalkables(); const shelter = read('eldoria-shelter3d.js');
