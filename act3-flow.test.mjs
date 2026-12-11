@@ -3,35 +3,47 @@ import assert from 'node:assert/strict';
 import * as A from './act3-flow.js';
 import { SNOW_CITY, inSnowCity, INN, innWalkable, ICE_CAVE, iceCaveWalkable, DISTORTED, distortedWalkable, invertAxes, climate, COAT, COLD } from './snow3d.js';
 const { ACT3N, act3Presentation, buyCoat, afterZarkhael } = A;
-const SCENES = ['coatOfferScene', 'coatAcceptScene', 'coatRefuseScene', 'coatNoMoneyScene', 'snowArrivalScene', 'fisherScene', 'villagerScene', 'innScene', 'bedScene', 'cellarScene', 'cellarDefeatScene', 'raidScene',
-  'guillotineScene', 'caveArrivalScene', 'caveEndScene', 'distortedScene', 'distortedDefeatScene', 'zarkhaelIntroScene', 'zarkhaelDefeatScene', 'angelQuestionScene', 'angelTruthScene'];
-const all = () => SCENES.flatMap(n => A[n]());
+const SCENES = ['coatOfferScene', 'coatAcceptScene', 'coatRefuseScene', 'coatNoMoneyScene', 'stairsScene', 'snowArrivalScene', 'fisherScene', 'villagerScene', 'innScene', 'bedScene', 'cellarScene', 'cellarDefeatScene', 'raidScene',
+  'angelReturnScene', 'caveArrivalScene', 'caveEndScene', 'distortedScene', 'distortedDefeatScene', 'zarkhaelIntroScene', 'zarkhaelDefeatScene', 'dawnScene'];
+const all = () => [...SCENES.flatMap(n => A[n]()), ...A.dawnScene(true)];
 const text = () => all().filter(s => s.type === 'say').map(s => s.text).join(' \n ') + ' \n ' + A.COLD_LINE;
 
 test('cada passo e sub-etapa do Ato III tem objetivo', () => {
   for (let s = ACT3N.road; s <= ACT3N.boss; s++) assert.ok(act3Presentation(s), 'passo ' + s);
+  for (let k = 0; k <= 3; k++) assert.ok(act3Presentation(ACT3N.road, k).objective.length > 8);
   for (let k = 0; k <= 4; k++) assert.ok(act3Presentation(ACT3N.city, k).objective.length > 8);
   for (let k = 0; k <= 3; k++) assert.ok(act3Presentation(ACT3N.trap, k).objective.length > 5);
   for (let k = 0; k <= 3; k++) assert.ok(act3Presentation(ACT3N.cave, k).objective.length > 5);
   assert.match(act3Presentation(ACT3N.boss).title, /ZAR'KHAEL/);
+  assert.match(act3Presentation(ACT3N.boss, 1).title, /AMANHECER/);
+  assert.match(act3Presentation(ACT3N.road, 2).title, /ESCADA DO SOL/);
   assert.equal(act3Presentation(20), null);
   assert.ok(A.isAct3Step(15) && A.isAct3Step(19) && !A.isAct3Step(14) && !A.isAct3Step(21));
 });
 
-test('falas essenciais do roteiro estão presentes, sem nome fixo', () => {
+test('Mod 422: o roteiro novo do Ato III (BIBLIA): a noite mais feliz, a escada, o Leif, a carta', () => {
   const t = text();
-  for (const re of [/sem nenhum casaco/, /morreu de frio mesmo estando bem vestida/, /Fez a escolha certa/, /área de equipamentos/, /pode custar a sua vida/, /muito frio/, /voltar para comprar o casaco/,
-    /homem com asas/, /esse frio está te fazendo delirar/, /Você é novo por aqui/, /Pelas suas vestes/, /o mundo não está em caos/, /a nossa cidade não foi afetada/, /Logo vai anoitecer/, /coisas muito esquisitas acontecem/,
-    /escondendo alguma coisa/, /hospedagem está de graça/, /cheirando mal/, /preciso descansar/, /Eu não estava na cama/, /soltar a minha filha/, /Quem você pensa que é para me dar ordens/, /bom demais para ser verdade/,
-    /VHAZRAEL e VORGAZHEK/, /Cadê o Anjo-Guia/, /neste porão/, /previu a sua chegada/, /Experimentos\?/, /transformar novas pessoas num novo Bispo/, /exterminar todos vocês/, /Não faça issoooo/,
-    /O que vocês estão fazendo com esta cidade/, /não é digno de saber/, /O que aconteceu/, /Morra\./, /Nãooooo/, /Pensei que tinha morrido/, /Esqueceu quem eu sou/, /Me siga/,
-    /Chegamos/, /fingi a minha própria morte/, /segui VÉRAXION/, /muito arriscado/, /Bispo mais difícil de encontrar/, /não tem nada nesta caverna/, /Olhe para trás/, /nós não viemos por aí/, /dimensão distorcida/,
-    /Adeus/, /percepção parece distorcida/, /comer os seus ossos/, /fantoches por ZAR'KHAEL/, /Se ama a sua vida, então fuja/, /salvar este planeta/, /Você falou demais/, /próprios aliados/, /demônios de baixo nível/,
-    /perdendo só para dois/, /mosca no meu caminho/, /Quem é você/, /últimas palavras/, /aberração divina/, /desafiar a Ganância/, /Sou \{nome\}, um dos anjos de Deus/, /sete mundos/, /não seja completamente um anjo/,
-    /Como assim\?/, /não temos tempo a perder/, /mais baixos da hierarquia/, /demônio imundo/, /Não minta para mim/, /cinco por cento/, /já foi humano/, /nascemos em espírito/, /simples humano derrotar os Bispos/,
-    /O que a Ganância está fazendo aqui/, /Corra/, /Anjoooooooo/, /Se quiser ele de volta, venha até mim/])
+  for (const re of [/noite mais feliz/, /Escada|escada/, /Leif/, /trompa/, /Você está igual/, /Ficaram\. Comigo\./, /Você recebeu a minha carta\?/, /Que carta\?/,
+    /Halvard/, /peste/, /estrada do sul/, /Vira o espelho/, /Guardião das Promessas/, /O sol! O sol voltou!/, /Sunniva/, /cento e três anos/,
+    /Gero/, /senhor/, /Elin/, /mão acesa/, /Quem te trouxe de volta/, /primeira coisa que caiu em Invernália/, /estrada das cartas/, /casaco pequeno/, /menina de trança/])
     assert.match(t, re);
+  for (const re of [/guilhotina/i, /Ganância está fazendo aqui/, /cinco por cento/, /Anjoooo/, /fingi a minha própria morte/, /Experimentos/])
+    assert.doesNotMatch(t, re, 'o roteiro antigo saiu: ' + re);
   assert.doesNotMatch(t, /Paulo/);
+});
+
+test('Mod 422: as luvas da Sunniva mudam o fim (o Arne reconhece o ponto da filha)', () => {
+  const said = l => l.filter(s => s.type === 'say').map(s => s.text).join(' ');
+  assert.match(said(A.dawnScene(true)), /ponto da minha mulher/);
+  assert.doesNotMatch(said(A.dawnScene(false)), /ponto da minha mulher/);
+  assert.match(said(A.dawnScene(false)), /Ela te espera/);
+  const ids = A.dawnScene(true).flatMap(s => s.type === 'do' ? [s.id] : (s.with || []).map(x => x.id));
+  for (const id of ['amanhecer', 'virar-espelho', 'degelo', 'arne-levanta', 'arne-desce', 'leif-envelhece', 'leif-parte', 'mira-parte', 'petala-cai', 'anjo-escada', 'ato-4'])
+    assert.ok(ids.includes(id), id);
+});
+
+test('falas curtas (cabem em duas linhas de legenda)', () => {
+  for (const s of all()) if (s.type === 'say') assert.ok(s.text.length <= 170, s.text);
 });
 
 test('os números de inimigos do roteiro (3 no porão, 4 na cidade, guardião + 2) estão nos dados', () => {

@@ -12,7 +12,7 @@ test('encontros Enemy1 viram esquadra simultânea; outros tipos seguem o pacote 
   assert.match(src, /if\(pack\.squad\)return true;/, 'packHandleDefeat não fecha o encontro por inimigo');
   assert.match(src, /function finishSquad\(\)[\s\S]{0,900}const done=P&&P\.onDone;pack=null;packFinishing=true;/, 'onDone só depois de todos caírem');
   assert.match(src, /P\.index\+\+;if\(P\.onEach\)P\.onEach\(P\.index\)/, 'onEach por inimigo derrotado');
-  for (const rig of ['demonio3', 'enemy4', 'bandit', 'anjo']) assert.match(src, new RegExp(`startPack\\(\\{rig:'${rig}'`));
+  for (const rig of ['demonio3', 'enemy4', 'bandit']) assert.match(src, new RegExp(`startPack\\(\\{rig:'${rig}'`));
 });
 
 test('o inimigo legado vira procurador do foco: IA e kit antigos desligados, dano repassado', () => {

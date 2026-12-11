@@ -68,7 +68,7 @@ export function rivalReturnScene() {
     say(S.rival, 'Nada que seja seu.', { actor: 'rival' }),
     say(S.hero, 'Escondeu rápido demais.'),
     say(S.rival, 'Hábito de ladra.', { actor: 'rival' }),
-    say(S.hero, 'Você sumiu desde a floresta de Eldória. Agora aparece aqui.'),
+    say(S.hero, 'Você saiu da escada sem falar com ninguém. Agora aparece aqui.'),
     say(S.rival, 'Eu vou aonde tem página roubada. E a torre lá embaixo é feita disso. Vem, a vista é melhor da beirada.', { actor: 'rival' })
   ];
 }
