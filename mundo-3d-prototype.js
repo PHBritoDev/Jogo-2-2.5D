@@ -8493,7 +8493,7 @@ function startDragonFight(o={}){
  return dragonStarting=loadDragonAsset().then(a=>{dragonStarting=null;
   if(!dragonRig){dragonRig=buildDragonRig(THREE,a.scene);dragonRig.mesh.castShadow=!terrainLowSpec;}
   if(!dragonVfx)dragonVfx=createGasparVFX(THREE,scene,{ground:(x,z)=>terrainHeightAt(x,z),low:terrainLowSpec||graphics3DIsLow()});
-  const mat=dragonRig.mesh.material;mat.transparent=false;mat.opacity=1;mat.depthWrite=true;
+  const mat=dragonRig.mesh.material;mat.transparent=false;mat.opacity=1;mat.depthWrite=true;if(mat.map&&!mat.emissiveMap){mat.emissiveMap=mat.map;mat.emissive=new THREE.Color(0x5a3a26);mat.emissiveIntensity=.45;mat.needsUpdate=true;} // no fim da tarde a silhueta não some no escuro
   scene.add(dragonRig.root);dragonRig.root.visible=true;dragonVfx.clear();
   const F=createDragonFight({center:{x:ARENA7.x,z:ARENA7.z},radius:ARENA7.r,seed:423+(dragonTries++),hp:GASPAR.hp,ground:(x,z)=>terrainHeightAt(x,z)});
   if(o.from){F.s.x=o.from.x;F.s.z=o.from.z;F.s.alt=.2;F.s.yaw=Math.atan2(player.position.x-o.from.x,player.position.z-o.from.z);}
@@ -8502,6 +8502,7 @@ function startDragonFight(o={}){
   const hud=document.getElementById('enemy-hud');if(hud){hud.style.display='';hud.classList.add('boss');}syncEnemyLabel();
   const e=trailPoint(ACT7_TRAIL,trailLength(ACT7_TRAIL)-22);checkpointX=e.x;checkpointZ=e.z;
   status.textContent='Ato VII · o Gaspar voa: pule e golpeie quando ele descer; não pise no ouro que esfria.';
+  if(!o.cine&&act7&&act7.gaspar){scene.remove(act7.gaspar.holder);act7.transformed=true;} // revanche/atalho: o homem já virou dragão
   if(!o.cine){cameraYaw=Math.atan2(-(F.s.x-player.position.x),-(F.s.z-player.position.z));lastLookInputAt=0;}
   return dragonFight;
  },e=>{dragonStarting=null;throw e;});
