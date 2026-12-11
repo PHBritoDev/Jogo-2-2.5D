@@ -70,5 +70,9 @@
       da cidade, a Mira armada, a Purificação, o Anjo-Guia, a sombra de VÉRAXION e o buraco negro. Entraram as cruzes, a
       família da cadeira de arruar, a forja dos sinos (memória da Lira), o Anselmo, os de cinza nas portas, a Socorro, o
       Tito e o sino que toca no fim e enterra a cidade. Detalhes e pesquisa na BIBLIA ("Ato II como foi construído").
+- [x] Ato III · O Gelo (Mod 422): o caminho das pétalas, a Escada do Sol e a Invernália Baixa refeitos pela BIBLIA. Saíram
+      a guilhotina, a luta contra o Anjo e as falas antigas. Entraram a Mira e o Leif, os romeiros, a galeria das cerejeiras,
+      a Pedra da Peste, o corte do gelo, a noite do vigia, a pergunta do ato na muralha ("Fui eu."), o molde da Lira, a
+      Sunniva e as luvas, o espelho do vigia e o amanhecer na escada. Detalhes e pesquisa na BIBLIA ("Ato III como foi construído").
 - [ ] Ato VII · O Que Fica (Eldória, Cinzária e Invernália depois; a Lira com medo da marca) ainda não existe. Hoje o fim
       do Ato VI libera a Galáxia 2, como antes.

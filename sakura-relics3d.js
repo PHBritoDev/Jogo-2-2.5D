@@ -1,7 +1,7 @@
 /**
  * MOD 394 — Ato III: os desvios levavam a lugares bonitos, mas vazios ("caminhos que não levam a nada").
  * Cada desvio agora termina num RELICÁRIO dos peregrinos: brilha de longe (chamariz), dá moedas/XP uma única vez
- * e conta um fragmento do que aconteceu com a Primavera — narrativa ambiental, sem mudar o roteiro principal.
+ * e conta um fragmento da história do ato (Mod 422: o vigia do sol e a festa na escada) — narrativa ambiental.
  * Malha própria e leve (8 caixas por relicário, materiais compartilhados), nenhum download.
  */
 import { DETOURS, TRAIL_SITES } from './sakura-route3d.js';
@@ -10,15 +10,16 @@ export const RELIC_STORE = 'seven-sins-3d-relicario-ato3-';
 
 /** Um relicário por desvio, na clareira do marco do desvio (gruta, torre, mirante…), entre o marco e a trilha. */
 export const SAKURA_RELICS = Object.freeze([
-  { coins: 8, line: 'Um amuleto de raiz trançada. "Plantamos uma árvore para cada criança que partiu para o norte. Nenhuma voltou para vê-las florir."' },
-  { coins: 9, line: 'Um espelho de prata voltado para a lua. Atrás dele, riscado: "Ela vinha olhar a lua aqui todas as noites — até a noite em que o céu ficou sem ela."' },
-  { coins: 8, line: 'Lanternas apagadas, uma ainda morna. "Acendemos uma por quem se perdeu no inverno. Este ano faltou óleo para tantas."' },
-  { coins: 10, line: 'Penas de andorinha num ninho de seda. "Elas sabem quando o frio vem. Partiram três semanas antes do Bispo atravessar a ponte."' },
-  { coins: 10, line: 'Uma flor de cerejeira prensada num livro de orações. "A última flor da estação. Quem a guardar vai lembrar como era a primavera."' },
-  { coins: 9, line: 'Um machado cravado num toco e um cobertor dobrado. "Lenha para quem subir. Ninguém deveria morrer de frio no caminho do Trono."' },
-  { coins: 12, line: 'Cristais que guardam a luz do dia por horas. Gravado na rocha: "O gelo não mata o que é lembrado."' },
-  { coins: 11, line: 'Registros dos vigias, folhas presas por gelo. A última anotação: "Sete sombras passaram sem pegadas na neve. Fechamos a ponte tarde demais."' },
-  { coins: 12, line: 'Uma luneta apontada para o poente e um bilhete: "Daqui se vê a cidade inteira. Se a vir acesa de novo, alguém venceu."' }
+  // Mod 422: os fragmentos contam a história nova do Ato III (o vigia do sol, a festa na escada, os romeiros da Baixa).
+  { coins: 8, line: 'Um amuleto de raiz trançada. "Os romeiros da Baixa plantam uma cerejeira para cada criança que viu o sol pela primeira vez aqui embaixo."' },
+  { coins: 9, line: 'Um espelho de mão, de prata, virado para o norte. Atrás, riscado: "A lua lá em cima não anda faz cem anos. Daqui se vê a ponta dela, fina como uma foice."' },
+  { coins: 8, line: 'Lanternas de papel apagadas, uma ainda morna. "Uma por quem ficou na escada. Este ano a Ragna trouxe óleo para trinta e duas."' },
+  { coins: 10, line: 'Penas de andorinha num ninho velho. "Elas descem para o sul três dias antes da festa do sol, todo ano. Naquele ano, não houve para onde voltar."' },
+  { coins: 10, line: 'Uma flor de cerejeira prensada num livro de rezas. "A Mestra diz: guarda a flor no livro, nunca a árvore no gelo."' },
+  { coins: 9, line: 'Um machado cravado num toco e um cobertor dobrado. "Lenha para quem sobe. Ninguém deveria morrer de frio no caminho da escada."' },
+  { coins: 12, line: 'Cristais que guardam a luz do dia por horas. Gravado na rocha: "O ajudante do vigia polia o espelho da torre com o pó destas pedras."' },
+  { coins: 11, line: 'Registros da vigia, as folhas presas no gelo. A última anotação: "Dia 21. Carroças de bandeira preta na estrada do sul. Avisar o vigia antes do raio."' },
+  { coins: 12, line: 'Uma luneta apontada para a cidadela e um bilhete: "Daqui se vê a escada inteira. Se um dia ela brilhar, o sol voltou."' }
 ].map((r, i) => {
   const d = DETOURS[i], site = TRAIL_SITES[i], pts = d.points;
   let bx = pts[0].x, bz = pts[0].z, bd = Infinity;

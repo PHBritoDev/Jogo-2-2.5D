@@ -25,7 +25,7 @@ test('os números do roteiro: 1, 2, 3 e 4 guardiões; descanso no 5º; mini-chef
 test('falas essenciais do roteiro estão presentes, sem nome fixo', () => {
   const t = text();
   // Mod 417 — falas reescritas pela BÍBLIA v2 (a Estrada das Cartas, Mira, VÉRAXION carteiro-mor, a carta de Lira).
-  for (const re of [/O que vale é o que vem dentro/, /Larga a mala/, /floresta de Eldória/, /Escondeu rápido demais/, /é de papel/, /Cada pedra é um envelope/, /A do meu irmão/,
+  for (const re of [/O que vale é o que vem dentro/, /Larga a mala/, /saiu da escada sem falar/, /Escondeu rápido demais/, /é de papel/, /Cada pedra é um envelope/, /A do meu irmão/,
     /Raspei de um contrato da Ganância/, /traz pra mim/, /Sonhei com o sino de Eldória/, /Eram gente/, /Prendi o choro/, /uma carta aqui com o seu nome/, /Eu li todas as cartas desta torre/,
     /carteiro-mor do sul/, /Na peste/, /Era só cuidado/, /traga-o de volta/, /Ele não te salvou, menino\. Ele te buscou/, /deixa as cartas chegarem/, /Guardei a metade maior do pão\. Lira/,
     /Eu contei pra VÉRAXION que você vinha/, /não espera o degelo pra viver/, /alguém mente pra você/, /Antes da Ganância tem o Coliseu/, /Ninguém sobe\. Ninguém lê/, /Aqui ninguém se machuca/,

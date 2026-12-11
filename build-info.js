@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 421;
-export const BUILD = 'mod421-a-brasa';
-export const DESCRIPTION = 'Mod 421: Ato II · A Brasa — a estrada até Cinzária e as cenas do vulcão foram refeitas pela Bíblia: as cruzes da estrada, a família da cadeira de arruar contra os Cobradores da Vela, a Mira no mirante, a forja dos sinos com a memória da Lira, o Anselmo no marco, os de cinza nas portas, a Socorro e o livro do Arauto, o Tito e o saco amarelo, o Fundidor e o badalo. No fim o herói toca o sino, os mortos descansam e o vulcão enterra Cinzária; a página da Mira aponta Invernália.';
+export const MOD = 422;
+export const BUILD = 'mod422-o-gelo';
+export const DESCRIPTION = 'Mod 422: Ato III · O Gelo — o caminho das pétalas e Invernália refeitos pela Bíblia: a Mira e o irmão Leif, os romeiros do sol, os Cobradores da Foice na galeria das cerejeiras e no corte do gelo, a Pedra da Peste, a noite do vigia, a muralha ("Fui eu."), o molde da Lira no trono, a Sunniva e as luvas do pai, e o amanhecer na Escada do Sol: o espelho vira, o povo degela e o Leif envelhece cem anos. A Mira desce para o sul atrás da carta.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

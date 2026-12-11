@@ -293,3 +293,49 @@ acorda ("Ele também estava esperando."), o povo foge para o leste e **Cinzária
 (é o que o Ato VII vai encontrar). Na estrada, Aethraziel cura o herói e vai na frente, para o norte. A Mira traz a página
 do livro de garantias: **"Garantia: Lira. Repassada ao norte, a ZAR'KHAEL. Invernália."** — "Meu irmão está lá.
 Congelado há cem anos." O Ato III começa pelas costas do vulcão.
+
+## 11. Ato III · O Gelo (como foi construído, Mod 422)
+**A ideia:** ZAR'KHAEL, a Foice, era **Halvard, o vigia do sol** de Invernália. Na festa da volta do sol, com a cidade
+inteira ajoelhada na **Escada do Sol** da cidadela esperando o primeiro raio, ele viu da torre as carroças de bandeira preta
+da peste subindo a estrada do sul. Fez o pacto: a noite não acaba. O povo está ajoelhado no gelo há cem anos, na noite mais
+feliz da vida dele, e a lua fina parada no céu é a Foice. O ato termina quando o espelho do vigia vira e o sol desce a escada.
+
+**Pesquisa usada (nada inventado no vazio):**
+- **Solfest de Longyearbyen** (Svalbard): o sol é "declarado de volta" quando o primeiro raio toca a escada do velho
+  hospital, com a cidade nos degraus. Daí a Escada do Sol e o povo ajoelhado nela, virado escada abaixo, para o vale.
+- **Soldagen de Tromsø** (21 de janeiro) e os **solboller** (pão de sol com creme amarelo). Daí o pão de sol nas cestas e
+  na mão do Bo, e o cartaz da vigia "O SOL VOLTA DIA 21".
+- **Rjukan** (Noruega): a cidade fica na sombra de setembro a março; Sam Eyde propôs espelhos em 1913, o teleférico veio em
+  1928, os espelhos (solspeil) em 2013. Daí o **espelho do vigia** no alto da torre e os romeiros que descem para ver o sol.
+- **Comércio de gelo natural da Noruega** (Oppegård; serrotes, trenós): os Cobradores serram blocos do lago para trocar o
+  gelo que derrete no degrau de baixo ("Se derrete, acorda. Foi assim com o Gero.").
+- **Eyam, 1665–66:** a pedra da fronteira com seis furos, moedas no vinagre e comida deixada pelos vizinhos. Daí a **Pedra
+  da Peste** no pinhal.
+- **Hanami / yozakura** (bonbori, a flor bonita porque cai): a **Mestra Chiyo**, que recusou ensinar o vigia a guardar uma
+  flor, e o galho cuja primeira pétala cai no fim.
+- **Näverlur** (trompa de casca de bétula que chamava o povo): a trompa do **Leif**.
+
+**A estrada (costas do vulcão → Escada do Sol):** a **Mira** pelo atalho (o irmão é o Leif; ela tem 117 anos) → os
+**romeiros** Ragna e Bo, da Baixa, que descem uma vez por ano para ver o sol (pão de sol) → a **galeria das cerejeiras**,
+onde os Cobradores da Foice cortam galhos "porque a festa tem que ter flor" (luta) → a **lanterna riscada** com o desenho
+da Lira ("VOLTA") → o dojo da **Mestra Chiyo** (o galho) → o casaco do **Eskil** (Cobradores compraram um casaco pequeno
+"pra uma menina de trança") → a **Pedra da Peste** → o **Corte do Gelo** no lago (luta) → a **vigia** (a noite cai a partir
+daqui e o relógio fica parado em 23h24) → a **muralha**, onde Aethraziel responde a pergunta do ato: "Quem me trouxe de
+volta?" — **"Fui eu."** → a **Escada do Sol**: 20 ajoelhados de gelo, famílias juntas, um corredor livre no meio; a Mira
+fica com o Leif, com a lanterna dela no degrau → no trono, o **molde da Lira** no gelo (memória: "Você sempre volta.").
+
+**A Invernália Baixa:** no lugar da guilhotina, o **quadro do degelo** ("DEGELO DE UM DEGRAU: CEM MOEDAS"; só o Gero foi
+pago). **Sunniva**, 103 anos, tricota o centésimo par de luvas para o pai, **Arne**, ajoelhado embaixo, à esquerda de quem
+sobe; o herói pode pôr as luvas nele. O pescador **Haldor** viu o Anjo ir para a gruta do morro leste; o sino das nove
+manda todo mundo entrar. A estalagem do **Bjørn** é a armadilha (a filha dele, Elin, está no degrau de baixo); no porão,
+o demônio conta que a Lira foi "repassada" pela estrada do correio. O Anjo volta e cura.
+
+**A gruta e a torre:** o Capataz do Gelo; Halvard na torre. ZAR'KHAEL: "Quem te trouxe de volta sabia o que estava
+guardando?" Ao cair: as carroças da peste, "a menina de trança eu repassei ao sul, pelo correio, para o Guardião das
+Promessas" e **"Vira o espelho."**
+
+**O fim (o amanhecer, na escada):** o espelho vira e o primeiro raio desce os degraus; o povo degela de baixo para cima
+("O sol! O sol voltou!"). O Arne se levanta (com as luvas: "Isso é ponto da minha mulher." / "Ela fez luva pra mim.") e
+desce para a Baixa. O **Leif** degela e envelhece cem anos em segundos: "Mira…? Você está igual." / "Ficaram. Comigo." /
+"Você recebeu a minha carta?" — "Que carta?" Ele vira luz. A Mira desce para o sul atrás da carta. Cai a primeira pétala
+do galho da Mestra. Aethraziel espera na escada: "Então a gente desce a estrada das cartas." (Ato IV.)
