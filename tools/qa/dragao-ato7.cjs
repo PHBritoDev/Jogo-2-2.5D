@@ -47,7 +47,8 @@ const want = new Set((process.argv[2] || 'volta,lira,marco,prado,luta,fim').spli
     await wait(() => SevenSinsDebug3D.act7State().nyra, null, 60000);
     await G(() => SevenSinsDebug3D.teleport(73.6, 94, Math.PI));
     await page.waitForTimeout(1500); await shot('04-marco');
-    for (let i = 0; i < 6 && (await st()).act1Sub === 0; i++) { await G(() => SevenSinsDebug3D.dialogNext && SevenSinsDebug3D.dialogNext()); await page.keyboard.press('Enter'); await page.waitForTimeout(400); }
+    for (let i = 0; i < 10 && (await st()).act1Sub === 0; i++) { await G(() => document.getElementById('dialog-continue')?.click()); await page.waitForTimeout(500); }
+    assert.equal((await st()).act1Sub, 1, 'a fala da Nyra não terminou');
     console.log('marco', JSON.stringify(await st()));
   }
   if (want.has('prado')) {
