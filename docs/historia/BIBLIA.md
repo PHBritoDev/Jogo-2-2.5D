@@ -220,4 +220,3 @@ vende." Na cisterna dos Cobradores, um jarro marcado "Zaira — 3 habbas": a ág
 **A pergunta do ato na árvore** (sem dizer a pergunta): o herói lembra que os Bispos só queriam guardar alguém (o pão, os
 mortos, uma noite, as cartas). A Mira: "E você quer guardar a Lira." Depois: "A Ganância já sabe da página que eu tirei
 do livro. Tudo bem. Anda." É o caminho para o sacrifício dela.
-
