@@ -66,5 +66,9 @@
 - [x] Ato VI · cenas do deserto profundo (Mod 420): reescritas pela BIBLIA. Os pactos dos Bispos na esfera, a Mira paga a
       página do herói, os Bispos soltam o pacto, a memória da noite da cobrança, o ouro na marca e "Um de sete". Saíram a
       Pessoa Misteriosa, a Sandra, a Inveja e o portal para o próximo mundo. Detalhes na BIBLIA ("Ato VI · as cenas do deserto").
+- [x] Ato II · A Brasa (Mod 421): a estrada até Cinzária e as cenas do vulcão refeitas pela BIBLIA. Saíram os bandidos
+      da cidade, a Mira armada, a Purificação, o Anjo-Guia, a sombra de VÉRAXION e o buraco negro. Entraram as cruzes, a
+      família da cadeira de arruar, a forja dos sinos (memória da Lira), o Anselmo, os de cinza nas portas, a Socorro, o
+      Tito e o sino que toca no fim e enterra a cidade. Detalhes e pesquisa na BIBLIA ("Ato II como foi construído").
 - [ ] Ato VII · O Que Fica (Eldória, Cinzária e Invernália depois; a Lira com medo da marca) ainda não existe. Hoje o fim
       do Ato VI libera a Galáxia 2, como antes.

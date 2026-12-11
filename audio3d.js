@@ -313,6 +313,9 @@ export function createWorldAudio() {
     chapter() { if (!ready) return; tone('sine', 110, 42, .5, 1.6); burst('lowpass', 180, .8, .35, 1.4); [146.8, 220, 293.7, 440].forEach((f, i) => pad(f, .06, 1.1, 1.2, 1.6, .15 + i * .05, i % 2 ? 'triangle' : 'sine')); [1174.7, 1568, 2349].forEach((f, i) => tone('sine', f, 0, .04, 1.2, sfxBus, 1.3 + i * .08)); },
     /** MOD 204 — som de descoberta/conquista (chegada a uma cidade, algo novo): fanfarra curta de metais e sino. */
     discovery() { if (!ready) return; [[392, 0], [523.3, .18], [659.3, .36], [784, .54]].forEach(([f, d]) => { tone('sawtooth', f, f * 1.002, .035, .55, sfxBus, d); tone('sine', f * 2, 0, .03, .7, sfxBus, d); }); pad(523.3, .05, .5, .9, 1.4, .7); pad(659.3, .04, .5, .9, 1.4, .72, 'triangle'); pad(784, .035, .5, .9, 1.4, .74); tone('sine', 1568, 0, .05, 1.8, sfxBus, 1.1); },
+    /** Mod 421 — sino de bronze batido (sino da torre de Cinzária; também o sino do Marco no Ato I): parciais
+     *  inarmônicas de sino de igreja (hum, prime, terça menor, quinta, nominal), cada uma morrendo no seu tempo. k = força. */
+    bell(k = 1) { if (!ready) return; const g = Math.max(.15, Math.min(1, k)), f = 196; [[.5, .07, 6.5], [1, .09, 5], [1.2, .05, 3.6], [1.5, .04, 3], [2, .05, 2.4], [2.66, .025, 1.6], [3.01, .02, 1.2]].forEach(([m, p, d]) => tone('sine', f * m, 0, p * g, d, sfxBus)); burst('bandpass', 2400, 3, .05 * g, .12); },
     /** Saco de moedas trocando de mão. */
     coins() { if (!ready) return; if (bank && bank.play('coins', sfxBus, { gain: .7 })) return; for (let i = 0; i < 7; i++) tone('triangle', 2600 + Math.random() * 1400, 0, .03, .12, sfxBus, i * .06 + Math.random() * .03); burst('bandpass', 3400, 2, .05, .25); },
     /** Choro de criança ao longe (soluços em glissando, abafados). */

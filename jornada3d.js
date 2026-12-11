@@ -10,7 +10,7 @@
  *   4 Terras de Cinza     x -930 … -1205 rocha vulcânica e cinza, o vulcão crescendo no horizonte
  *   5 Cinzária            centro (-1262, -66)  cidade medieval habitável, praça térrea, bairros e ruas reais
  *   6 Sopé do vulcão      portão em (-1336, -66), dois guardas Enemy2 e a caverna (interior em volcano3d.js)
- * Nomes de lugares são provisórios: a narrativa nova do Ato II será escrita depois (ver docs/jornada/README.md).
+ * Mod 421: a narrativa do Ato II (A Brasa) está em brasa3d.js e act2-flow.js; o plano e a pesquisa, na docs/historia/BIBLIA.md (seção 10).
  */
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
