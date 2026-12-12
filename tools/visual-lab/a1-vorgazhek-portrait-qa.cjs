@@ -89,6 +89,12 @@ async function openBattle(browser, url, stage, viewport) {
       SevenSinsDebug3D.speed(1);
     });
     await page.waitForTimeout(7600);
+    // Mod 424: o diretor de batalha faz o VORGAZHEK dar dashes laterais sem parar; para medir o ENQUADRAMENTO (HUD,
+    // câmera oblíqua, zoom) o chefe fica parado onde a luta o deixou e a câmera assenta. Na base (sem bossHold) nada muda.
+    if (await page.evaluate(() => !!(window.SevenSinsDebug3D && window.SevenSinsDebug3D.bossHold))) {
+      await page.evaluate(() => window.SevenSinsDebug3D.bossHold(true));
+      await page.waitForTimeout(1800);
+    }
     await page.addStyleTag({ content: '#dim-test-panel,#admin-panel,#adm-panel,[id^="adm-"],[id^="admin-"]{display:none!important}' });
     return { context, page, vsCard };
   } catch (err) {
@@ -156,7 +162,19 @@ function assertVsPortrait(state, label) {
 }
 
 async function inspect(page) {
-  return page.evaluate(() => {
+  // Mod 424: o chefe agora dá dashes laterais o tempo todo; a obliquidade é medida em relação à LINHA herói→chefe
+  // (distância da câmera a essa linha), em 6 amostras de 250 ms, em vez do eixo X fixo do mundo.
+  const oblique = await page.evaluate(async () => {
+    const d = window.SevenSinsDebug3D, out = [];
+    for (let i = 0; i < 6; i++) {
+      const c = d && d.cam ? d.cam() : null, p = d && d.state ? d.state() : null, s = d && d.squadRaw ? d.squadRaw() : null;
+      const f = s && s.actors ? s.actors.find(x => x.alive && x.T && x.T.boss) : null;
+      if (c && p && f) { const lx = f.x - p.x, lz = f.z - p.z, L = Math.hypot(lx, lz) || 1; out.push(+Math.abs(((c[0] - p.x) * lz - (c[2] - p.z) * lx) / L).toFixed(3)); }
+      await new Promise(r => setTimeout(r, 250));
+    }
+    return out;
+  });
+  const state = await page.evaluate(() => {
     const rect = selector => {
       const el = document.querySelector(selector);
       if (!el) return null;
@@ -209,6 +227,8 @@ async function inspect(page) {
       }
     };
   });
+  state.oblique = oblique;
+  return state;
 }
 
 async function shot(page, name) {
@@ -259,7 +279,8 @@ function assertPortrait(state, label) {
   assert.ok(h.pauseControls?.graphics?.display !== 'none' && h.pauseControls?.daynight?.display !== 'none', label + ': ajustes continuam acessíveis no menu de pausa');
   assert.ok(!overlaps(h.topRight, h.playerHp), label + ': botões do topo não cobrem a barra de vida');
   assert.ok(h.topRight.right <= w + 1, label + ': menu dentro do viewport');
-  assert.ok(Array.isArray(state.camera) && Number.isFinite(state.player?.x) && Math.abs(state.camera[0] - state.player.x) >= 1.1, label + ': câmera oblíqua separa os atores em retrato');
+  const oblique = Array.isArray(state.oblique) && state.oblique.length ? Math.max(...state.oblique) : (Array.isArray(state.camera) && Number.isFinite(state.player?.x) ? Math.abs(state.camera[0] - state.player.x) : 0);
+  assert.ok(oblique >= 1.1, label + ': câmera oblíqua separa os atores em retrato (distância à linha herói→chefe ' + JSON.stringify(state.oblique) + ')');
   assert.equal(state.actors?.enemy?.source, 'squad-body', label + ': projeção usa o corpo real do alvo da esquadra');
   assert.ok(state.actors?.cameraState?.portraitFit, `${label}: fit de VORGAZHEK ativo; camera=${JSON.stringify(state.actors?.cameraState)}`);
   assert.equal(state.actors?.cameraState?.autoCamera, true, label + ': auto-câmera padrão ativa no cenário isolado');
