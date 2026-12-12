@@ -11,7 +11,7 @@ const source=readFileSync(new URL('./mundo-3d-prototype.js',import.meta.url),'ut
 function handler(name){const start=source.indexOf('function '+name+'(');const end=source.indexOf('\n}\n',start+10)+2;return source.slice(start,end);}
 test('ação do guardião do Ato I não inicia o grupo nem a dimensão do Ato III',()=>{
  const calls=[];
- const sandbox={player:{position:{}},storyDo2:()=>false,storyDo4:()=>false,storyDo5:()=>false,storyDo6:()=>false,
+ const sandbox={player:{position:{}},storyDo2:()=>false,storyDo4:()=>false,storyDo5:()=>false,storyDo6:()=>false,storyDo7:()=>false,
   storyFlash:()=>calls.push('flash'),worldAudio:{corrupt:()=>calls.push('sound')},pack:{clones:[{holder:{position:{x:-760,y:-2000,z:-79},rotation:{y:0}}}]},storyAnchors:{},distortControls:()=>{throw Error('Ato III invadiu o Ato I');}};
  vm.createContext(sandbox);vm.runInContext(handler('storyDo3')+'\n'+handler('storyDo')+"\nstoryDo('surgir-guardiao',{});",sandbox);
  assert.equal(sandbox.storyAnchors.enemy.x,-760);assert.equal(sandbox.storyAnchors.enemy.z,-79);assert.deepEqual(calls,['flash','sound']);

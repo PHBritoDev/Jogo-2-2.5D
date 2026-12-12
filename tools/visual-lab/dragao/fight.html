@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Laboratório da luta do dragão</title></head><body style="margin:0;background:#202630">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+// Mod 423 — laboratório: lógica (dragao-boss3d) + rig (dragao-rig3d) + VFX (dragao-vfx3d) num prado plano com um herói-boneco.
+// window.sim(seg, {act, hero}) avança a luta; window.shot(az, el, dist, alvo) fotografa; window.F expõe a luta.
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {buildDragonRig,placeDragon} from '../../../dragao-rig3d.js';import {createDragonFight,DG} from '../../../dragao-boss3d.js';import {createDragonVFX} from '../../../dragao-vfx3d.js';
+const q=new URLSearchParams(location.search),W=+q.get('w')||1280,H=+q.get('h')||720;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.appendChild(r.domElement);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;
+const s=new THREE.Scene();s.background=new THREE.Color(0x8fa6bf);s.fog=new THREE.Fog(0x8fa6bf,60,160);s.add(new THREE.HemisphereLight(0xdfe8ff,0x4a5530,1.6));const sun=new THREE.DirectionalLight(0xfff0d8,2.4);sun.position.set(30,50,20);s.add(sun);
+const C={x:60,z:152},ground=()=>0;
+const g=new THREE.Mesh(new THREE.CircleGeometry(60,64).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x5d7a3a,roughness:1}));g.position.set(C.x,0,C.z);s.add(g);
+const heroM=new THREE.Mesh(new THREE.CapsuleGeometry(.35,1.1,4,8).translate(0,.9,0),new THREE.MeshStandardMaterial({color:0x2a5fd0}));s.add(heroM);
+const cam=new THREE.PerspectiveCamera(50,W/H,.1,400);
+const F=createDragonFight({center:C,radius:34,seed:+q.get('seed')||423});window.F=F;window.DG=DG;
+const vfx=createDragonVFX(THREE,s,{ground,low:q.get('low')==='1'});window.vfx=vfx;
+const hero={x:60,y:0,z:140,ground:0,alive:true,dashing:false};window.hero=hero;
+let rig=null,anchors=null;
+new GLTFLoader().load('../../../'+(q.get('f')||'Dragao.glb'),gl=>{rig=buildDragonRig(THREE,gl.scene);s.add(rig.root);rig.mesh.castShadow=false;window.rig=rig;frame(1/60);window.ready=true;});
+function frame(dt){const ev=F.step(dt,hero);anchors=placeDragon(THREE,rig,F.s,ground(F.s.x,F.s.z),DG.scale,dt);for(const e of ev){vfx.event(e,F.s,{chest:anchors.chest});if(e.type==='heroRoot')vfx.rootAt(hero.x,0,hero.z,e.t);}vfx.update(dt,F.s,{mouth:anchors.mouth,chest:anchors.chest,camera:cam,coreScale:1.1});heroM.position.set(hero.x,hero.y,hero.z);}
+window.sim=(sec,o={})=>{if(o.act)F.forceAct(o.act);if(o.hero)Object.assign(hero,o.hero);const n=Math.round(sec*60);for(let i=0;i<n;i++){if(o.walk){hero.x+=o.walk[0]/60;hero.z+=o.walk[1]/60;}frame(1/60);if(o.until&&o.until(F))break;}return {act:F.s.act.type,ph:F.s.act.phase,alt:+F.s.alt.toFixed(2),x:+F.s.x.toFixed(1),z:+F.s.z.toFixed(1),pools:F.s.pools.length,core:F.s.coreOpen};};
+window.shot=(az,el,dist,tgt)=>{const t=tgt==='hero'?new THREE.Vector3(hero.x,1,hero.z):tgt==='mid'?new THREE.Vector3((hero.x+F.s.x)/2,3,(hero.z+F.s.z)/2):new THREE.Vector3(F.s.x,F.s.alt+4,F.s.z);cam.position.set(t.x+dist*Math.cos(el)*Math.sin(az),t.y+dist*Math.sin(el),t.z+dist*Math.cos(el)*Math.cos(az));cam.lookAt(t);r.render(s,cam);};
+window.behind=(dist=9,h=3.2)=>{const dx=F.s.x-hero.x,dz=F.s.z-hero.z,L=Math.hypot(dx,dz)||1;cam.position.set(hero.x-dx/L*dist,h,hero.z-dz/L*dist);cam.lookAt((hero.x+F.s.x)/2,2.5+F.s.alt*.5,(hero.z+F.s.z)/2);r.render(s,cam);};
+</script></body></html>

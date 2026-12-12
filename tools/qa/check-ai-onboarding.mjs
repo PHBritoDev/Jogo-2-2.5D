@@ -8,7 +8,7 @@ const important=[
  'README.md','AGENTS.md','PROMPT_MESTRE_DO_JOGO.md','ARQUITETURA.md',
  'index.html','mundo-3d-prototype.html','mundo-3d-prototype.js','mod181-loader.js',
  'powers3d.js','skills3d.js','dimensions3d.js','hud3d.css',
- 'act1-flow.js','act2-flow.js','act3-flow.js','act4-flow.js','act5-flow.js','act6-flow.js',
+ 'act1-flow.js','act2-flow.js','act3-flow.js','act4-flow.js','act5-flow.js','act6-flow.js','act7-flow.js','dragao-boss3d.js',
  'enemy1-squad-runtime3d.js','zarkhael-hydra3d.js','veraxion-lunar-ultimate3d.js',
  'tools/visual-lab/README.md','.github/workflows/laboratorio-visual.yml',
  'docs/GUIA-PARA-IAS.md','docs/VISAO-MESTRA-QUALIDADE-VISUAL-E-GAMEPLAY.md',

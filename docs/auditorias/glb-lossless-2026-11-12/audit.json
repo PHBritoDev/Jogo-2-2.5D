@@ -832,7 +832,8 @@
       "mundo-3d-prototype.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Commit e9c419c8 (rig atual de VORGAZHEK): modelo antigo do Bispo 2 e a espada dele saíram do runtime"
   },
   {
     "file": "Bispo2.glb",
@@ -2390,7 +2391,8 @@
       "powers3d.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Commit e9c419c8 (rig atual de VORGAZHEK): modelo antigo do Bispo 2 e a espada dele saíram do runtime"
   },
   {
     "file": "EspadaBispo3.glb",

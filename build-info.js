@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 422;
-export const BUILD = 'mod422-o-gelo';
-export const DESCRIPTION = 'Mod 422: Ato III · O Gelo — o caminho das pétalas e Invernália refeitos pela Bíblia: a Mira e o irmão Leif, os romeiros do sol, os Cobradores da Foice na galeria das cerejeiras e no corte do gelo, a Pedra da Peste, a noite do vigia, a muralha ("Fui eu."), o molde da Lira no trono, a Sunniva e as luvas do pai, e o amanhecer na Escada do Sol: o espelho vira, o povo degela e o Leif envelhece cem anos. A Mira desce para o sul atrás da carta.';
+export const MOD = 423;
+export const BUILD = 'mod423-o-que-fica';
+export const DESCRIPTION = 'Mod 423: Ato VII · O Que Fica — a volta a Eldória (o ouro saiu de todo mundo, o Bento enterrado), a Lira com medo da marca, o rastro de ouro até o Marco do Dízimo e o prado onde o herói acordou. O dragão do criador (Tripo) é o Gaspar, o Cobrador do Dízimo que engoliu o selo do VHAZRAEL: voa, sopra ouro derretido que vira poça e prende, faz o rasante da cobrança, bate a asa e, no fim, abre o núcleo e bebe as poças da arena. "Não. Fica na terra." A Lira guarda a metade maior do pão e a Galáxia 2 se liberta.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);
