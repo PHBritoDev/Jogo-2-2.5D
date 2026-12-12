@@ -33,4 +33,4 @@ Pode ser integrado a agentes que produzem capturas de sites, apps e outros motor
 - `approvedTechnical` não significa que a cinematografia está aprovada.
 
 ## Limites e segurança
-O agente não gera conteúdo pago nem modifica modelos 3D: apenas lê imagens da cena testada. Respeitar a ordem do criador de **não alterar o Devorador Lunar** até futura substituição por modelo Meshy. Não fazer merge só por testes verdes.
+O agente não gera conteúdo pago nem modifica modelos 3D: apenas lê imagens da cena testada. O Devorador Lunar já é o modelo Meshy feito da referência a nanquim do criador (12/12/2026); a trava de arquivo protegido foi retirada a pedido do criador. Não fazer merge só por testes verdes.

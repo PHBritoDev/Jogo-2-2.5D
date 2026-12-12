@@ -1,12 +1,14 @@
 /**
  * BISPO 4 (VÉRAXION) · ULTIMATE — cena cósmica separada, com escala artística (não altera o mundo do jogo).
  * Sistema solar estilizado (Sol com granulação e coroa, planetas com bandas/anéis/terminador, nebulosa e estrelas em
- * camadas), Lua com crateras em relevo e Terra no céu, o DEVORADOR LUNAR (DevoradorLunar.glb, com esqueleto) com shader
+ * camadas), Lua com crateras em relevo e Terra no céu, o DEVORADOR LUNAR (desde 12/12/2026 DevoradorLunarMeshy.glb, da referência a nanquim do criador, animado em veraxion-lunar-devorador3d.js;
+ * o antigo DevoradorLunar.glb com esqueleto segue como reserva) com shader
  * de gravura (hachuras lilás, borda rosa), buraco negro (núcleo que recorta, disco de acreção em 3 camadas, halo de
  * lente, matéria sugada), travessia Lua → Terra e a explosão em domo sobre a superfície curva da Terra com anel de
  * choque que corre pela esfera. Tudo criado uma vez (pool); a câmera é guiada pelo relógio de veraxion-lunar-ultimate3d.js.
  */
 import { enhanceLunarMonster } from './veraxion-lunar-facial3d.js';
+import { createMeshyDevorador, DEVORADOR_ANCHORS } from './veraxion-lunar-devorador3d.js';
 export const LUNAR_COSMOS_BUILD = '289-colossal-horror-gravity';
 const clamp01 = x => Math.max(0, Math.min(1, x)), sm = x => { x = clamp01(x); return x * x * (3 - 2 * x); }, lerp = (a, b, k) => a + (b - a) * k;
 const R3 = i => { const s = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return s - Math.floor(s); };
@@ -144,7 +146,7 @@ const SHELL_F = `${NOISE} uniform float uTheta,uA,uW,time; uniform vec3 uImp; va
 function strip(T, N) { const g = new T.BufferGeometry(), P = new Float32Array(N * 2 * 3), A = new Float32Array(N * 2 * 2), I = []; for (let j = 0; j < N; j++) { A.set([0, j / (N - 1), 1, j / (N - 1)], j * 4); if (j < N - 1) { const a = j * 2; I.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
   g.setAttribute('position', new T.BufferAttribute(P, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('aT', new T.BufferAttribute(A, 2)); g.setIndex(I); return g; }
 
-/** opts { monsterGLTF (resultado do GLTFLoader de DevoradorLunar.glb), low } */
+/** opts { monsterGLTF (GLTFLoader de DevoradorLunarMeshy.glb — ou do antigo DevoradorLunar.glb com esqueleto), low } */
 export function createLunarCosmos(T, opts = {}) {
   const low = !!opts.low, scene = new T.Scene(), camera = new T.PerspectiveCamera(55, 16 / 9, .1, 6000), geos = [], mats = [], uTime = { value: 0 };
   // Apenas o rosto materializado recebe luz: materiais de planetas/GLB permanecem shaders próprios.
@@ -180,16 +182,19 @@ export function createLunarCosmos(T, opts = {}) {
   const ATM_F = `uniform float uA; uniform vec3 uCol; varying vec2 vU; void main(){ float r=length(vU); float a=uA*exp(-pow((r-.86)/.07,2.)); if(a<.004) discard; gl_FragColor=vec4(uCol*a,1.); }`;
   const atm = new T.Mesh(quad, mat({ vertexShader: GLOWB_V, fragmentShader: ATM_F, transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: atmU })); atm.frustumCulled = false; scene.add(atm);
   /* o Devorador */
-  const monster = new T.Group(); scene.add(monster); let monsterRoot = null, mixer = null, clips = {}, jawBone = null, headBone = null, monMat = null, acts = {}, facial = null;
+  const monster = new T.Group(); scene.add(monster); let monsterRoot = null, mixer = null, clips = {}, jawBone = null, headBone = null, monMat = null, acts = {}, facial = null, dev = null;
   const dirE = new T.Vector3().subVectors(EARTH, new T.Vector3(0, 0, 0)).setY(0).normalize(); monster.rotation.y = Math.atan2(dirE.x, dirE.z); monster.position.set(0, craterH(0, 0) - .15, 0); monster.scale.setScalar(3.65);
-  if (opts.monsterGLTF) { monsterRoot = opts.monsterGLTF.scene; monMat = monsterMaterial(T); mats.push(monMat); monsterRoot.traverse(o => { if (o.isSkinnedMesh) { o.material = monMat; o.frustumCulled = false; } if (o.isBone && o.name === 'jaw') jawBone = o; if (o.isBone && o.name === 'head') headBone = o; });
+  /* 12/12/2026: o Devorador da referência a nanquim (Meshy, sem esqueleto) — o GLB antigo com ossos segue como reserva */
+  let skinned = false; if (opts.monsterGLTF) opts.monsterGLTF.scene.traverse(o => { if (o.isSkinnedMesh) skinned = true; });
+  if (opts.monsterGLTF && !skinned) { dev = createMeshyDevorador(T, opts.monsterGLTF, { low }); monsterRoot = dev.root; monMat = dev.mat; mats.push(monMat); monster.add(monsterRoot); }
+  else if (opts.monsterGLTF) { monsterRoot = opts.monsterGLTF.scene; monMat = monsterMaterial(T); mats.push(monMat); monsterRoot.traverse(o => { if (o.isSkinnedMesh) { o.material = monMat; o.frustumCulled = false; } if (o.isBone && o.name === 'jaw') jawBone = o; if (o.isBone && o.name === 'head') headBone = o; });
     monster.add(monsterRoot); facial=enhanceLunarMonster(T,monsterRoot,{low}); mixer = new T.AnimationMixer(monsterRoot); for (const c of opts.monsterGLTF.animations) { clips[c.name] = c; acts[c.name] = mixer.clipAction(c); } }
   moonU.uMon.value.copy(monster.position);
    // Névoa violeta colossal, atrás dos chifres e em volta dos ombros, sem tela inteira chapada.
    const hauntU={uC:{value:new T.Vector3(0,13,0)},uS:{value:62},uA:{value:.38},uCol:{value:new T.Color(.43,.10,.85)}};
    const haunt=new T.Mesh(quad,mat({vertexShader:GLOWB_V,fragmentShader:CORONA_F,transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:hauntU}));
    haunt.frustumCulled=false;haunt.renderOrder=0;scene.add(haunt);
-  const shadow = new T.Mesh(g(new T.CircleGeometry(1, 40).rotateX(-Math.PI / 2)), new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: .55, depthWrite: false })); mats.push(shadow.material); shadow.scale.set(13, 1, 17); shadow.position.set(0, craterH(0, 0) + .25, 0); shadow.rotation.y = monster.rotation.y; scene.add(shadow);
+  const shadow = new T.Mesh(g(new T.CircleGeometry(1, 40).rotateX(-Math.PI / 2)), new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: .55, depthWrite: false })); mats.push(shadow.material); shadow.scale.set(dev ? 12 : 13, 1, dev ? 12 : 17); if (dev) shadow.material.opacity = .42; shadow.position.set(0, craterH(0, 0) + .25, 0); shadow.rotation.y = monster.rotation.y; scene.add(shadow);
   /* poeira lilás em volta do monstro e partículas gerais */
   const PN = low ? 650 : 1200, pP = new Float32Array(PN * 3), pC = new Float32Array(PN * 4), pV = new Float32Array(PN * 3), pL = new Float32Array(PN * 2), ptG = g(new T.BufferGeometry());
   ptG.setAttribute('position', new T.BufferAttribute(pP, 3).setUsage(T.DynamicDrawUsage)); ptG.setAttribute('aC', new T.BufferAttribute(pC, 4).setUsage(T.DynamicDrawUsage)); const pts = new T.Points(ptG, mat({ vertexShader: PT_V, fragmentShader: PT_F, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); pts.frustumCulled = false; scene.add(pts); let pI = 0;
@@ -218,22 +223,24 @@ export function createLunarCosmos(T, opts = {}) {
   const E1 = new T.Vector3(), E2 = new T.Vector3(), M4 = new T.Matrix4(), Q = new T.Quaternion(), V1 = new T.Vector3(), V2 = new T.Vector3(), V3 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), mouth = new T.Vector3(), look = new T.Vector3();
   for (let i = 0; i < DL; i++) { M4.makeScale(0, 0, 0); dome.setMatrixAt(i, M4); } for (let i = 0; i < PF; i++) puffs.setMatrixAt(i, M4);
   let time = 0, lastClip = '', bhPos = new T.Vector3(), launchFrom = new T.Vector3(), impactN = new T.Vector3(), impactP = new T.Vector3();
-  const playClip = (name, fade = .35, once = false) => { if (!mixer || lastClip === name || !acts[name]) return; const a = acts[name]; a.reset(); a.setLoop(once ? T.LoopOnce : T.LoopRepeat, Infinity); a.clampWhenFinished = once; if (lastClip && acts[lastClip]) a.crossFadeFrom(acts[lastClip], fade, false); a.play(); lastClip = name; };
+  const playClip = (name, fade = .35, once = false) => { if (dev) { dev.play(name); lastClip = name; return; } if (!mixer || lastClip === name || !acts[name]) return; const a = acts[name]; a.reset(); a.setLoop(once ? T.LoopOnce : T.LoopRepeat, Infinity); a.clampWhenFinished = once; if (lastClip && acts[lastClip]) a.crossFadeFrom(acts[lastClip], fade, false); a.play(); lastClip = name; };
   const camAt = (px, py, pz, lx, ly, lz, fov) => { camera.position.set(px, py, pz); look.set(lx, ly, lz); camera.lookAt(look); if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); } };
   const M = (x, y, z) => monster.localToWorld(V3.set(x, y, z)).clone();
-  function mouthWorld() { if (jawBone) { jawBone.updateWorldMatrix(true, false); jawBone.getWorldPosition(mouth); const hd = M(0, 1.6, 4.65); mouth.lerp(hd, .72); } else mouth.copy(M(0, 1.7, 4.6)); return mouth; }
+  const OLD_A = { rev1: [0, 4.7, .4], rev2: [0, 4.45, 1.8], haunt: [0, 4.7, 0], mouth: [0, 1.7, 4.6], up: [0, 7, 2], eye: [0, 3.3, 3.65] };
+  const A = dev ? DEVORADOR_ANCHORS : OLD_A, MA = k => M(A[k][0], A[k][1], A[k][2]);
+  function mouthWorld() { if (dev) { dev.eyeWorld(mouth); mouth.lerp(MA('mouth'), .35); return mouth; } if (jawBone) { jawBone.updateWorldMatrix(true, false); jawBone.getWorldPosition(mouth); const hd = M(0, 1.6, 4.65); mouth.lerp(hd, .72); } else mouth.copy(MA('mouth')); return mouth; }
   const api = {
     scene, camera, get ready() { return !!monsterRoot; }, playClip,
     /** t = tempo da ultimate; T = tabela de tempos; aspect da tela */
     update(t, T2, dt, aspect) {
       time += dt; uTime.value = time; if (Math.abs(camera.aspect - aspect) > 1e-3) { camera.aspect = aspect; camera.updateProjectionMatrix(); } const portrait = aspect < 1, pf = portrait ? 1.35 : 1;
-      if (mixer) mixer.update(dt);
+      if (mixer) mixer.update(dt); if (dev) dev.update(dt, time);
        // O Devorador encara o espectador na revelação, expondo os olhos e o sorriso abaixo do focinho.
        if(headBone&&t>=T2.moon&&t<T2.mouth)headBone.rotation.x-=.22*sm((t-T2.moon)/.75);
        if (monMat) monMat.uniforms.time.value = time;
        if (facial) facial.update(time,t>=T2.mouth?Math.min(1,(t-T2.mouth)/3):0);
        haunt.visible=t>=T2.moon&&t<T2.launch;hauntU.uA.value=haunt.visible?.33+.10*Math.sin(time*1.8):0;
-       if (haunt.visible) {hauntU.uC.value.copy(M(0,4.7,0));hauntU.uS.value=62+5*Math.sin(time*1.3);}
+       if (haunt.visible) {hauntU.uC.value.copy(MA('haunt'));hauntU.uS.value=62+5*Math.sin(time*1.3);}
       moon.visible = monster.visible = shadow.visible = t >= T2.moon && t < T2.impact; bh.visible = false; lens.visible = false; trail.visible = false; dome.visible = puffs.visible = shell.visible = flash.visible = cap.visible = false; skyU.uTint.value.x = 1;
       // ---- Plano 2: o cosmos (Sol e planetas) ----
       if (t < T2.moon) { const k = clamp01((t - T2.cosmos) / (T2.moon - T2.cosmos)), e = sm(k);
@@ -250,15 +257,15 @@ export function createLunarCosmos(T, opts = {}) {
         const tm = t - T2.moon;
         if (t < T2.mouth) { /* revelação: câmera rasante que sobe da cratera e circula até o 3/4 frontal */ const k = clamp01(tm / (T2.mouth - T2.moon)), e = sm(k); playClip('lunar_idle');
           const fwd = monster.rotation.y;
-          if (k < .45) { /* rasante atrás da crista, olhando para a Terra: a silhueta se ergue contra o céu */ const kk = sm(k / .45); const ang = Math.PI - .42 + .18 * kk, rad = lerp(74, 62, kk) * pf; camera.position.set(Math.sin(fwd + ang) * rad, 2.2 + craterH(Math.sin(fwd + ang) * rad, Math.cos(fwd + ang) * rad) + 1.5 * kk, Math.cos(fwd + ang) * rad); look.copy(M(0, 4.7, .4)); }
-          else { const kk = sm((k - .45) / .55), ang = lerp(-.95, -.35, kk), rad = lerp(58, 45, kk) * pf; camera.position.set(Math.sin(fwd + ang) * rad, lerp(4, 9, kk) + craterH(0, 0), Math.cos(fwd + ang) * rad); look.copy(M(0, 4.45, 1.8)); }
+          if (k < .45) { /* rasante atrás da crista, olhando para a Terra: a silhueta se ergue contra o céu */ const kk = sm(k / .45); const ang = Math.PI - .42 + .18 * kk, rad = lerp(74, 62, kk) * pf; camera.position.set(Math.sin(fwd + ang) * rad, 2.2 + craterH(Math.sin(fwd + ang) * rad, Math.cos(fwd + ang) * rad) + 1.5 * kk, Math.cos(fwd + ang) * rad); look.copy(MA('rev1')); }
+          else { const kk = sm((k - .45) / .55), ang = lerp(-.95, -.35, kk), rad = lerp(58, 45, kk) * pf; camera.position.set(Math.sin(fwd + ang) * rad, lerp(4, 9, kk) + craterH(0, 0), Math.cos(fwd + ang) * rad); look.copy(MA('rev2')); }
           camera.lookAt(look); camera.fov = lerp(48, 43, e) * (portrait ? 1.3 : 1); camera.updateProjectionMatrix(); if (monMat) monMat.uniforms.uReveal.value = lerp(-2, 40, sm(k / .55)); }
         else if (t < T2.launch) { /* boca abre; núcleo negro nasce e cresce */ const k = clamp01((t - T2.mouth) / (T2.launch - T2.mouth)); if (monMat) monMat.uniforms.uReveal.value = 99; playClip('jaw_charge', .4, true); if (monMat) monMat.uniforms.uGlow.value = .6 * k;
-          const fwd = monster.rotation.y, ang = lerp(-.35, -.9, sm(k)), rad = lerp(23, 27, sm(k)) * pf; const m = mouthWorld(); camera.position.set(m.x + Math.sin(fwd + ang) * rad, m.y + lerp(3, 6, k), m.z + Math.cos(fwd + ang) * rad); look.copy(m).lerp(M(0, 7, 2), .3).lerp(EARTH, .06 * k); camera.lookAt(look); /* a câmera sai da frente para o 3/4: boca, chifres e a Terra ao fundo */ camera.fov = (46 - 4 * k) * (portrait ? 1.3 : 1); camera.updateProjectionMatrix();
+          const fwd = monster.rotation.y, ang = lerp(-.35, -.9, sm(k)), rad = lerp(23, 27, sm(k)) * pf; const m = mouthWorld(); camera.position.set(m.x + Math.sin(fwd + ang) * rad, m.y + lerp(3, 6, k), m.z + Math.cos(fwd + ang) * rad); look.copy(m).lerp(MA('up'), .3).lerp(EARTH, .06 * k); camera.lookAt(look); /* a câmera sai da frente para o 3/4: boca, chifres e a Terra ao fundo */ camera.fov = (46 - 4 * k) * (portrait ? 1.3 : 1); camera.updateProjectionMatrix();
           const s = .18 + 2.55 * Math.pow(k, 1.5); /* recuo elegante do monstro; disco de acreção rotaciona à frente da boca */
            placeBH(V1.copy(m).add(V2.set(Math.sin(fwd), 0, Math.cos(fwd)).multiplyScalar(1.5 + s * .9)), s, k); bhPos.copy(bh.position);
            // Enquadrar pelo núcleo e olho, jamais deixar o buraco negro desaparecer fora da lateral da tela.
-           look.copy(bh.position).lerp(M(0,3.3,3.65),.13*(1-k));camera.lookAt(look);
+           look.copy(bh.position).lerp(MA('eye'),.13*(1-k));camera.lookAt(look);
           for (let q = 0; q < (low ? 3 : 6); q++) { const a = R3(time * 17 + q) * 6.283, r = 18 + R3(time * 5 + q) * 30, y = R3(time * 9 + q) * 10; emit(bh.position.x + Math.cos(a) * r, bh.position.y + y - 3, bh.position.z + Math.sin(a) * r, 0, 0, 0, .75, .4, 1, -1); } }
         else { /* lançamento e travessia Lua → Terra */ const k = clamp01((t - T2.launch) / (T2.impact - T2.launch)); if (monMat) monMat.uniforms.uGlow.value = .6 * (1 - k); playClip(k < .25 ? 'launch' : 'recoil', .12, true);
           if (k < .02) launchFrom.copy(bhPos); const e = Math.pow(k, 1.35), target = V2.copy(EARTH).add(V3.subVectors(launchFrom, EARTH).normalize().multiplyScalar(earthR * .98)); bh.position.lerpVectors(launchFrom, target, e); placeBH(bh.position, 2.73 + 4.2 * k, 1);
