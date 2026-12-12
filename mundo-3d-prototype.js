@@ -10176,7 +10176,7 @@ function updateVeraxionCyclone(dt){
    (nada de dano, recarga ou IA). Ao voltar, um aviso de 0,9 s sob o herói antecede UM golpe capado (pHit: dash/i-frames/defesa evitam). */
 let lunarTestWait=0,lunarUlt=null,lunarCosmos=null,lunarBossFx=null,lunarCam=null,lunarGLTF=null,lunarLoad=null,lunarRing=null,lunarShake=null,lunarTestFired=false,lunarImpact=null,lunarImpactStarted=false;
 const LUNAR_TEST=new URLSearchParams(location.search).has('testUltBispo4');
-function lunarCosmosReady(){if(!lunarLoad)lunarLoad=new Promise(res=>new GLTFLoader().load('./DevoradorLunarMeshy.glb?v=devorador-meshy-1',g=>{lunarGLTF=g;res(g);},undefined,e=>{console.error('DevoradorLunarMeshy.glb não carregou',e);lunarLoad=null;res(null);}));return !!lunarGLTF;}
+function lunarCosmosReady(){if(!lunarLoad)lunarLoad=new Promise(res=>new GLTFLoader().load('./DevoradorLunarMeshy.glb?v=devorador-meshy-3',g=>{lunarGLTF=g;res(g);},undefined,e=>{console.error('DevoradorLunarMeshy.glb não carregou',e);lunarLoad=null;res(null);}));return !!lunarGLTF;}
 function lunarVeil(a,col){const v=document.getElementById('lunar-veil');if(v){v.style.opacity=String(Math.max(0,Math.min(1,a)));if(col)v.style.background=col;}}
 function startLunarUlt(){
  if(lunarUlt||!lunarGLTF||!isVeraxionProfile(encounterProfile)||!enemy.visible||!enemyAlive||!dimBattle?.active||vxSwords||cySkill||cineActive||bossUlt.kind)return false;

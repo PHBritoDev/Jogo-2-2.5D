@@ -1,14 +1,18 @@
 #!/usr/bin/env node
 /**
- * Devorador Lunar (Bispo 4 · VÉRAXION) — prepara o GLB gerado no Meshy a partir da folha de conceito do criador
- * (12/12/2026: frente, costas e lados; geometria Meshy, sem textura). Uso:
+ * Devorador Lunar (Bispo 4 · VÉRAXION) — prepara o GLB gerado no Meshy a partir da referência a nanquim do criador
+ * (12/12/2026: quadrúpede de pernas finas, cabeça baixa com focinho de agulhas, chifres em meia-lua que fecham um
+ * círculo, cauda enrolada; geometria Meshy, sem textura). Uso:
  *   node tools/glb/bake-devorador-lunar.mjs <meshy.glb> DevoradorLunarMeshy.glb
- * Mantém só POSITION, NORMAL (int8, KHR_mesh_quantization) e COLOR_0 (uint8) com as partes para o shader de gravura:
- *   R = parte (0 corpo, 85 chifre, 170 anel cósmico) · G = peso de tentáculo (0 no tronco → 1 na ponta)
- *   B = fase em volta do eixo (atan2) · A = altura normalizada (0 pé → 1 topo dos chifres).
- * Frente em +Z, altura ~1,9 (y −0,95…0,95), centro no tronco. Determinístico.
+ * Mantém só POSITION, NORMAL (int8, KHR_mesh_quantization) e COLOR_0 (uint8) para o shader de gravura e a animação:
+ *   R = parte (0 corpo, 85 chifre) · G = peso da cauda (0 no quadril → 1 na ponta)
+ *   B = peso da mandíbula (1 no queixo) · A = peso da cabeça (1 na cabeça e chifres, 0 no tronco).
+ * Saída: rosto em +Z, centrado no x da cabeça, patas em y = 0 (altura ~1,37). Determinístico.
  */
 import fs from 'node:fs';
+
+/** deslocamento aplicado ao GLB bruto do Meshy (cabeça no x = 0, patas no chão) */
+export const DEVORADOR_SHIFT = [.35, .685, 0];
 
 export function readGLB(buf) {
   const len = buf.readUInt32LE(12), json = JSON.parse(buf.subarray(20, 20 + len).toString('utf8'));
@@ -21,17 +25,23 @@ export function readGLB(buf) {
   return { P: acc(p.attributes.POSITION), N: acc(p.attributes.NORMAL), I: acc(p.indices) };
 }
 
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** P já deslocado (DEVORADOR_SHIFT). Regiões medidas no modelo do Meshy (boca ~ (0, .585, .66), olhos ~ y .665, raiz dos chifres ~ y .74,
+ * círculo dos chifres centrado em (−.08, .97) no plano z ≈ .42–.6, raiz da cauda ~ (.72, .85)) */
 export function partsOf(P) {
-  const n = P.length / 3, C = new Uint8Array(n * 4); let y0 = Infinity, y1 = -Infinity;
-  for (let i = 0; i < n; i++) { y0 = Math.min(y0, P[i * 3 + 1]); y1 = Math.max(y1, P[i * 3 + 1]); }
+  const n = P.length / 3, C = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
-    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], r = Math.hypot(x, z);
-    const ring = y > .165 && y < .31 && r > .52 && r < .74;
-    const horn = !ring && y > .5 && (r > .2 || y > .62);
-    C[i * 4] = ring ? 170 : horn ? 85 : 0;
-    C[i * 4 + 1] = ring ? 0 : Math.round(255 * Math.min(1, Math.max(0, (.02 - y) / .97)));
-    C[i * 4 + 2] = Math.round(255 * (Math.atan2(x, z) / (2 * Math.PI) + .5)) & 255;
-    C[i * 4 + 3] = Math.round(255 * (y - y0) / (y1 - y0));
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+    const ringD = Math.abs(Math.hypot(x + .08, y - .97) - .4); /* os chifres desenham um círculo de raio ~.4 na frente da cabeça */
+    const root = y < .86 && Math.abs(x) > .17 && Math.abs(x) < .5; /* raízes: saem dos lados da cabeça */
+    const horn = z > .43 && y > .69 && (ringD < .13 || root) && !(Math.abs(x) < .17 && y < 1);
+    const head = horn ? 1 : sm(.36, .5, z) * sm(.38, .5, y) * (1 - sm(.2, .3, Math.abs(x))) * (1 - sm(.86, .96, y));
+    const jaw = sm(.5, .66, z) * (1 - sm(.545, .58, y)) * (Math.abs(x) < .16 ? 1 : 0) * sm(.3, .45, y);
+    const tail = sm(.74, 1.12, x) * Math.max(sm(.47, .56, y), sm(.86, .92, x)) * sm(.26, .3, y);
+    C[i * 4] = horn ? 85 : 0;
+    C[i * 4 + 1] = Math.round(255 * tail);
+    C[i * 4 + 2] = Math.round(255 * jaw);
+    C[i * 4 + 3] = Math.round(255 * head);
   }
   return C;
 }
@@ -61,7 +71,7 @@ export function writeGLB({ P, N, I, C }) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [src, out] = process.argv.slice(2); if (!src || !out) { console.error('uso: bake-devorador-lunar.mjs <meshy.glb> <saida.glb>'); process.exit(1); }
-  const g = readGLB(fs.readFileSync(src)); const C = partsOf(g.P); const glb = writeGLB({ ...g, C }); fs.writeFileSync(out, glb);
-  const cnt = [0, 85, 170].map(v => { let k = 0; for (let i = 0; i < C.length; i += 4) if (C[i] === v) k++; return k; });
-  console.log(`[devorador] ${out}: ${(glb.length / 1024).toFixed(0)} KB, ${g.P.length / 3} vértices, ${g.I.length / 3} triângulos, corpo/chifre/anel=${cnt.join('/')}`);
+  const g = readGLB(fs.readFileSync(src)); for (let i = 0; i < g.P.length; i++) g.P[i] += DEVORADOR_SHIFT[i % 3]; const C = partsOf(g.P); const glb = writeGLB({ ...g, C }); fs.writeFileSync(out, glb);
+  const cnt = [0, 85].map(v => { let k = 0; for (let i = 0; i < C.length; i += 4) if (C[i] === v) k++; return k; });
+  console.log(`[devorador] ${out}: ${(glb.length / 1024).toFixed(0)} KB, ${g.P.length / 3} vértices, ${g.I.length / 3} triângulos, corpo/chifre=${cnt.join('/')}`);
 }

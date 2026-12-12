@@ -113,3 +113,16 @@ estourando o tempo só porque o navegador do GitHub roda o jogo a 1–8 FPS sem 
 - **Uma vez por dia na main e à mão:** `qa-diario.yml` dispara os pesados às 08:47 UTC e junta as falhas da véspera
   numa única issue "[qa diário] falhas". Desempenho e capturas visuais não bloqueiam mais o merge.
 - Teste que guarda essa regra: `tests/ci-enxuto.test.mjs`.
+## Devorador Lunar igual à referência a nanquim (pedido de 12/12/2026)
+O criador rejeitou o bicho de tentáculos ("não tem boca, não tem olho, o chifre tá pequeno, o tamanho tá pequeno") e
+mandou de novo a referência a nanquim: **essa é a referência que vale** para o Devorador da ultimate A Queda do Devorador
+Lunar (VÉRAXION).
+- [x] Quadrúpede de pernas longas e finas, dorso curvado, cabeça baixa com focinho pontudo e mandíbula de agulhas, olhos
+      pequenos acesos, dois chifres enormes em meia-lua fechando um círculo em volta de uma pequena lua com anel, cauda
+      longa enrolada. Gravura violeta/rosa.
+- [x] Modelo: a referência foi limpa no Meshy (image-to-image) e virou geometria (image-to-3d, sem textura); preparado
+      por `tools/glb/bake-devorador-lunar.mjs` → `DevoradorLunarMeshy.glb`. Gasto total no Devorador: 49 das 100 moedas
+      autorizadas. Tripo não foi usado.
+- [x] Animação procedural em `veraxion-lunar-devorador3d.js` (sem rig pago): respira, acena a cabeça, balança a cauda;
+      na carga ergue o peito e a cabeça e escancara a boca com a goela acesa; no arremesso estoca a cabeça.
+- [x] Tamanho em cena ~47 m (antes o rascunho ficava pequeno).

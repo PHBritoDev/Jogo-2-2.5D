@@ -1,7 +1,7 @@
 /**
  * BISPO 4 (VÉRAXION) · ULTIMATE — cena cósmica separada, com escala artística (não altera o mundo do jogo).
  * Sistema solar estilizado (Sol com granulação e coroa, planetas com bandas/anéis/terminador, nebulosa e estrelas em
- * camadas), Lua com crateras em relevo e Terra no céu, o DEVORADOR LUNAR (desde 12/12/2026 DevoradorLunarMeshy.glb, da folha de conceito, animado em veraxion-lunar-devorador3d.js;
+ * camadas), Lua com crateras em relevo e Terra no céu, o DEVORADOR LUNAR (desde 12/12/2026 DevoradorLunarMeshy.glb, da referência a nanquim do criador, animado em veraxion-lunar-devorador3d.js;
  * o antigo DevoradorLunar.glb com esqueleto segue como reserva) com shader
  * de gravura (hachuras lilás, borda rosa), buraco negro (núcleo que recorta, disco de acreção em 3 camadas, halo de
  * lente, matéria sugada), travessia Lua → Terra e a explosão em domo sobre a superfície curva da Terra com anel de
@@ -184,7 +184,7 @@ export function createLunarCosmos(T, opts = {}) {
   /* o Devorador */
   const monster = new T.Group(); scene.add(monster); let monsterRoot = null, mixer = null, clips = {}, jawBone = null, headBone = null, monMat = null, acts = {}, facial = null, dev = null;
   const dirE = new T.Vector3().subVectors(EARTH, new T.Vector3(0, 0, 0)).setY(0).normalize(); monster.rotation.y = Math.atan2(dirE.x, dirE.z); monster.position.set(0, craterH(0, 0) - .15, 0); monster.scale.setScalar(3.65);
-  /* 12/12/2026: o Devorador da folha de conceito (Meshy, sem esqueleto) — o GLB antigo com ossos segue como reserva */
+  /* 12/12/2026: o Devorador da referência a nanquim (Meshy, sem esqueleto) — o GLB antigo com ossos segue como reserva */
   let skinned = false; if (opts.monsterGLTF) opts.monsterGLTF.scene.traverse(o => { if (o.isSkinnedMesh) skinned = true; });
   if (opts.monsterGLTF && !skinned) { dev = createMeshyDevorador(T, opts.monsterGLTF, { low }); monsterRoot = dev.root; monMat = dev.mat; mats.push(monMat); monster.add(monsterRoot); }
   else if (opts.monsterGLTF) { monsterRoot = opts.monsterGLTF.scene; monMat = monsterMaterial(T); mats.push(monMat); monsterRoot.traverse(o => { if (o.isSkinnedMesh) { o.material = monMat; o.frustumCulled = false; } if (o.isBone && o.name === 'jaw') jawBone = o; if (o.isBone && o.name === 'head') headBone = o; });
