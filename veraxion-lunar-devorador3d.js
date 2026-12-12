@@ -2,8 +2,8 @@
  * BISPO 4 (VÉRAXION) · ULTIMATE — O DEVORADOR LUNAR a partir do modelo Meshy (DevoradorLunarMeshy.glb).
  * Pedido do criador (12/12/2026): o bicho tem de ficar IGUAL à referência a nanquim — quadrúpede de pernas longas e
  * finas com cotovelos para fora, dorso curvado, cabeça baixa entre as patas da frente, focinho pontudo com mandíbula
- * de agulhas, olhos pequenos acesos, dois chifres enormes em meia-lua que fecham um círculo em volta de uma pequena
- * lua com anel, cauda longa enrolada; gravura em violeta/rosa. A referência foi limpa no Meshy (image-to-image) e
+ * de agulhas, olhos pequenos acesos, dois chifres enormes em meia-lua que quase fecham um círculo, com uma pequena
+ * lua de anel entre as pontas, cauda longa enrolada; gravura em violeta/rosa. A referência foi limpa no Meshy (image-to-image) e
  * virou geometria (image-to-3d, sem textura); tools/glb/bake-devorador-lunar.mjs grava em COLOR_0:
  *   R parte (0 corpo, 85 chifre) · G peso da cauda · B peso da mandíbula · A peso da cabeça.
  * Sem esqueleto: tudo procedural no vertex shader (respira, cabeça acena, mandíbula abre, cauda balança) e no grupo
@@ -13,7 +13,7 @@ export const DEVORADOR_BUILD = 'devorador-meshy-3';
 /** tamanho no grupo `monster` de veraxion-lunar-cosmos3d.js (escala 3,65): ~13 de altura × ~18 de comprimento (≈47 m) */
 export const DEVORADOR_SCALE = 9.5, DEVORADOR_HOVER = 0;
 /* pontos medidos no modelo (unidades do GLB preparado) */
-const MOUTH = [-.01, .578, .665], MOON = [-.06, 1, .5], NECK = [0, .7, .3], HINGE = [0, .6, .5];
+const MOUTH = [-.01, .578, .665], MOON = [-.035, 1.39, .46], NECK = [0, .7, .3], HINGE = [0, .6, .5];
 const EYE_L = [-.052, .648, .652], EYE_R = [.026, .65, .66]; /* a cabeça do modelo vem levemente virada (pose 3/4 da referência) */
 const S = v => v.map(c => +(c * DEVORADOR_SCALE).toFixed(3));
 /** pontos do enquadramento no espaço local do grupo `monster` */
@@ -120,9 +120,9 @@ export function createMeshyDevorador(T, gltf, opts = {}) {
   const maw = add(new T.Mesh(new T.CircleGeometry(1, 32), new T.ShaderMaterial({ vertexShader: SPR_V, fragmentShader: MAW_F, uniforms: mawU, toneMapped: false, side: T.DoubleSide })), gapIn, [MOUTH[0], MOUTH[1] - .008, MOUTH[2] - .075], 2);
   eye.onBeforeRender = (r, s, cam) => { eye.parent.getWorldQuaternion(Q1); eye.quaternion.copy(Q1.invert()).multiply(cam.quaternion); };
   const moonU = { uA: { value: 1 } }, moon = new T.Group(); moon.position.set(...MOON); headG.add(moon);
-  const ball = new T.Mesh(new T.IcosahedronGeometry(.062, opts.low ? 3 : 4), new T.ShaderMaterial({ vertexShader: MOON_V, fragmentShader: MOON_F, uniforms: moonU, toneMapped: false, fog: false })); ball.frustumCulled = false; moon.add(ball);
+  const ball = new T.Mesh(new T.IcosahedronGeometry(.045, opts.low ? 3 : 4), new T.ShaderMaterial({ vertexShader: MOON_V, fragmentShader: MOON_F, uniforms: moonU, toneMapped: false, fog: false })); ball.frustumCulled = false; moon.add(ball);
   const ring = new T.Mesh(plane, sprite(SPR_V, RING_F, moonU)); ring.material.side = T.DoubleSide;
-  ring.scale.setScalar(.2); ring.rotation.set(-1.25, .25, .35); ring.frustumCulled = false; ring.renderOrder = 3; moon.add(ring);
+  ring.scale.setScalar(.15); ring.rotation.set(-1.25, .25, .35); ring.frustumCulled = false; ring.renderOrder = 3; moon.add(ring);
   let clip = 'lunar_idle', clipT = 0, charge = 0, lean = 0, push = 0, nod = 0, open = 0;
   const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
   return {

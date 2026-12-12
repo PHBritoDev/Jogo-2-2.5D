@@ -118,7 +118,7 @@ O criador rejeitou o bicho de tentáculos ("não tem boca, não tem olho, o chif
 mandou de novo a referência a nanquim: **essa é a referência que vale** para o Devorador da ultimate A Queda do Devorador
 Lunar (VÉRAXION).
 - [x] Quadrúpede de pernas longas e finas, dorso curvado, cabeça baixa com focinho pontudo e mandíbula de agulhas, olhos
-      pequenos acesos, dois chifres enormes em meia-lua fechando um círculo em volta de uma pequena lua com anel, cauda
+      pequenos acesos, dois chifres enormes em meia-lua quase fechando um círculo, com uma pequena lua de anel entre as pontas, cauda
       longa enrolada. Gravura violeta/rosa.
 - [x] Modelo: a referência foi limpa no Meshy (image-to-image) e virou geometria (image-to-3d, sem textura); preparado
       por `tools/glb/bake-devorador-lunar.mjs` → `DevoradorLunarMeshy.glb`. Gasto total no Devorador: 49 das 100 moedas
