@@ -4,7 +4,6 @@ on:
     paths:
       - 'zarkhael-dimension*'
       - 'zarkhael-six-seals-ultimate3d.js'
-      - 'mundo-3d-prototype.js'
       - 'tests/bispo3-runtime-qa.test.mjs'
       - 'dimension-arenas3d.js'
       - 'tools/visual-lab/bispo3-*'

@@ -3,7 +3,6 @@ on:
   pull_request:
     paths:
       - 'world3d-terrain.js'
-      - 'mundo-3d-prototype.js'
       - 'world3d-terrain.test.mjs'
       - 'tools/visual-lab/water-wade-qa.cjs'
       - '.github/workflows/water-wade-qa.yml'

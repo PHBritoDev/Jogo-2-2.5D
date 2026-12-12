@@ -102,3 +102,14 @@
       **Nunca dizer que um Bispo "não tem poderes"**: o kit vazio da esquadra era só o treino temporário.
 - [x] VFX: as asas do Trono não aparecem mais cinzas e translúcidas. Surgem por dissolve com borda carmim e ficam
       opacas, negro-violeta. A Lâmina Crescente é uma lâmina nítida com contorno escuro, sem fumaça.
+## CI enxuto (pedido de 12/12/2026)
+O criador aprovou cortar a espera e as falhas falsas do CI (antes eram ~36 checks por PR, mais de 1 hora, muitos
+estourando o tempo só porque o navegador do GitHub roda o jogo a 1–8 FPS sem placa de vídeo).
+- **Sempre, em toda PR:** a suíte inteira (`node --test tests/*.test.mjs *.test.mjs`) e uma única fumaça de boot no
+  navegador (`tools/visual-lab/smoke-boot.cjs`: o jogo abre e o combate fica pronto sem erro de página, shader ou asset).
+  As duas ficam em `testes-completos.yml`.
+- **Só quando a PR mexe nos arquivos daquela área:** os QAs pesados de navegador (combate, Bispos, Eldória, água,
+  floresta etc.). Mexer só no `mundo-3d-prototype.js` ou `.html` **não** dispara mais todos eles.
+- **Uma vez por dia na main e à mão:** `qa-diario.yml` dispara os pesados às 08:47 UTC e junta as falhas da véspera
+  numa única issue "[qa diário] falhas". Desempenho e capturas visuais não bloqueiam mais o merge.
+- Teste que guarda essa regra: `tests/ci-enxuto.test.mjs`.

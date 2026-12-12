@@ -7,7 +7,6 @@ on:
       - 'aurora-luz3d.js'
       - 'ceu-atmosfera3d.js'
       - 'eldoria-water.js'
-      - 'mundo-3d-prototype.js'
       - 'tests/mod327.test.mjs'
       - 'tools/visual-lab/a4-eldoria-water-profile-ab.cjs'
       - '.github/workflows/a4-eldoria-water-profile-ab.yml'

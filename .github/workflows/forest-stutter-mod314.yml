@@ -3,7 +3,6 @@ on:
   pull_request:
     paths:
       - 'tools/visual-lab/forest-stutter-mod314.cjs'
-      - 'mundo-3d-prototype.js'
       - '.github/workflows/forest-stutter-mod314.yml'
   workflow_dispatch:
 permissions:
