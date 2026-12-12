@@ -8,6 +8,9 @@ import { ZARK, ZK_MOVES, ZK_ROLES, ZK_FILE, ZK_DASH, ZK_SPIRAL, zkStartSpiral, z
 import { BOSS_MOVES } from '../boss-choreography3d.js';
 import '../vorgazhek3d.js';
 import '../vhazrael3d.js';
+// Mod 424: estes testes medem o CÉREBRO PRÓPRIO da espécie isolado; o diretor de batalha (spam de dash, cadeias longas,
+// escudo em sequência) tem testes próprios em tests/boss-director-mod424.test.mjs.
+Enemy1Squad.prototype.directorOff = true;
 
 let THREE = null, DIR = null;
 for (const dir of [process.env.COMBAT_THREE_DIR, process.env.AERIAL_THREE_DIR, new URL('../node_modules/three', import.meta.url).pathname]) {

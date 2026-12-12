@@ -22,6 +22,13 @@ export const SHIELD_SPECS = Object.freeze({
   // mais que o do Demônio1, porém dura menos, recarrega devagar e rompe com golpe pesado (vulnerável depois).
   vhazrael: Object.freeze({ id: 'vhazrael', duration: 2.1, cooldown: 11, durability: 140, mitigation: .7, drain: 1, areaDrain: .5, areaTick: .3, breakAt: 40, radiusK: .62, skin: 'obsidiana',
     colors: { core: 0x0b0608, edge: 0xc4162e, glow: 0x6a0614, crack: 0xff3a2a } }),
+  // Mod 424: Bispos 3 e 4 e a Ganância ganham escudo (o diretor de batalha o usa em sequência sob pressão)
+  zarkhael: Object.freeze({ id: 'zarkhael', duration: 1.6, cooldown: 7, durability: 120, mitigation: .72, drain: 1, areaDrain: .5, areaTick: .3, breakAt: 38, radiusK: .6, skin: 'foice',
+    colors: { core: 0x0c0204, edge: 0xff3b2f, glow: 0x5a0a06, crack: 0xffd0a0 } }),
+  veraxion: Object.freeze({ id: 'veraxion', duration: 1.5, cooldown: 6.5, durability: 110, mitigation: .74, drain: 1, areaDrain: .5, areaTick: .3, breakAt: 36, radiusK: .6, skin: 'lua',
+    colors: { core: 0x0a1630, edge: 0xcfe6ff, glow: 0x3a6cff, crack: 0xffffff } }),
+  greed: Object.freeze({ id: 'greed', duration: 1.7, cooldown: 7.5, durability: 150, mitigation: .7, drain: 1, areaDrain: .5, areaTick: .3, breakAt: 44, radiusK: .58, skin: 'ouro',
+    colors: { core: 0x1a0f02, edge: 0xffd36a, glow: 0x8a5a08, crack: 0xfff3c0 } }),
   demon1: Object.freeze({ id: 'demon1', duration: 2.7, cooldown: 9.5, durability: 70, mitigation: .75, drain: 1.1, areaDrain: .6, areaTick: .3, breakAt: 38, radiusK: .6, skin: 'abismo',
     colors: { core: 0x2a0b3d, edge: 0xb04dff, glow: 0x7a2cff, crack: 0xe6b3ff } }),
 });

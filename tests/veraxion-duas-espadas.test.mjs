@@ -7,6 +7,9 @@ import { Enemy1Squad, KINDS } from '../enemy1-squad3d.js';
 import { VERAX, VX_MOVES, VX_ROLES, VX_FILE, VX_DASH, VX_THROW, vxStartThrow, vxCancel } from '../veraxion-squad3d.js';
 import { BOSS_MOVES } from '../boss-choreography3d.js';
 import '../zarkhael-squad3d.js';
+// Mod 424: estes testes medem o CÉREBRO PRÓPRIO da espécie isolado; o diretor de batalha (spam de dash, cadeias longas,
+// escudo em sequência) tem testes próprios em tests/boss-director-mod424.test.mjs.
+Enemy1Squad.prototype.directorOff = true;
 
 let THREE = null, DIR = null;
 for (const dir of [process.env.COMBAT_THREE_DIR, process.env.AERIAL_THREE_DIR, new URL('../node_modules/three', import.meta.url).pathname]) {

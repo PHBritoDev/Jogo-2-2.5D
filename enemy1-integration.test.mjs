@@ -20,7 +20,7 @@ test('o inimigo legado vira procurador do foco: IA e kit antigos desligados, dan
   assert.match(src, /function updateFoeKit\(dt\)\{\n if\(swordTraining\|\|squadOn\)return;/);
   assert.match(src, /const lost=squadProxy\.hp-enemyHP;/);
   assert.match(src, /function advanceAfterEnemyDefeat\(\)\{if\(squadOn\|\|performance\.now\(\)<squadSwallowUntil\)return;/);
-  assert.match(src, /updateSquadCombat\(dt,now\);admBossPowersTick\(dt\);if\(!admFreezeNearby\)updateEnemy1Lab\(dt\);if\(!admFreezeNearby\)updateEnemyAI\(dt\);/);
+  assert.match(src, /updateSquadCombat\(dt,now\);updateKitHold\(dt\);admBossPowersTick\(dt\);if\(!admFreezeNearby\)updateEnemy1Lab\(dt\);if\(!admFreezeNearby\)updateEnemyAI\(dt\);/);
 });
 
 test('golpe, projéteis e magias em área alcançam os outros atores; colisão com o herói', () => {
@@ -59,7 +59,7 @@ test('Mod 238: Enemy2 do Ato II em esquadra, mini-chefe com foice, ultimate gen�
   const ult=src.slice(ultStart,ultEnd);
   assert.match(ult,/tickTransientFx\(dt\);/);
   assert.match(ult,/const squadZarkUlt=bossUlt\.kind==='zarkhael6'&&!!zarkUlt&&isZarkhaelProfile\(encounterProfile\);/);
-  assert.match(ult,/if\(squadOn&&!squadZarkUlt\)\{if\(bossUlt\.kind\)endBossUlt\(\);return;\}/);
+  assert.match(ult,/if\(squadOn&&!squadZarkUlt&&!kitSquadBishop\(\)\)\{if\(bossUlt\.kind\)endBossUlt\(\);return;\}/); // Mod 424: só os Bispos 2–4 (ultimates autorais) passam
   assert.match(src, /air:Math\.max\(0,player\.position\.y-terrainHeightAt/, 'salto sobre a onda do Colapso');
   for (const k of ["case 'surgir-tres':startPack({rig:'demonio2'", "case 'surgir-cinco':startPack({rig:'demonio2'", "case 'surgir-mini-chefe':startPack({rig:'demonio2',profile:'miniboss2'"]) assert.ok(src.includes(k), k);
   const rt = fs.readFileSync(new URL('./enemy1-squad-runtime3d.js', import.meta.url), 'utf8');

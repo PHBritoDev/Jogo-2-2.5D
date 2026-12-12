@@ -64,12 +64,16 @@ async function main(){
     });
     if(launch.diagnostics.bossUltKind!=="zarkhael6")
      throw Error("Ultimate foi criada, mas o update central já limpou bossUlt: "+JSON.stringify(launch.diagnostics));
+    // O 1º tique só prova que o relógio da ultimate anda: em velocidade normal ele não depende do FPS do runner
+    // (a 0,1 o SwiftShader precisava de ~20 quadros); a captura volta ao relógio lento logo depois.
+    await page.evaluate(()=>window.SevenSinsDebug3D.speed(1));
     const firstTick=await page.waitForFunction(()=>{
      const s=window.SevenSinsDebug3D.dimState();
      return s.cinematic?.t>.08&&s.bossUltKind==="zarkhael6"&&s.bossUltTime>.08
       ?{phase:s.cinematic.phase,t:s.cinematic.t,bossUltTime:s.bossUltTime,squad:s.squad,dtScale:s.dtScale}:null;
     },null,{timeout:12000,polling:125});
     data.firstTick=await firstTick.jsonValue();
+    await page.evaluate(k=>window.SevenSinsDebug3D.speed(k),setup.timeScale);
     let launchState=launch.cine;
     if(!launchState||launchState.phase!=="aura"){
      const h=await page.waitForFunction(()=>{

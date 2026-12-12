@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 423;
-export const BUILD = 'mod423-o-que-fica';
-export const DESCRIPTION = 'Mod 423: Ato VII · O Que Fica — a volta a Eldória (o ouro saiu de todo mundo, o Bento enterrado), a Lira com medo da marca, o rastro de ouro até o Marco do Dízimo e o prado onde o herói acordou. O dragão do criador (Tripo) é o Gaspar, o Cobrador do Dízimo que engoliu o selo do VHAZRAEL: voa, sopra ouro derretido que vira poça e prende, faz o rasante da cobrança, bate a asa e, no fim, abre o núcleo e bebe as poças da arena. "Não. Fica na terra." A Lira guarda a metade maior do pão e a Galáxia 2 se liberta.';
+export const MOD = 424;
+export const BUILD = 'mod424-batalha-dos-bispos';
+export const DESCRIPTION = 'Mod 424: batalhas dos Bispos e da Ganância — diretor de batalha comum: dash em sequência (persegue quando o herói recua, recua quando ele avança), cordas de 4–5 golpes, corte → recuo → poder → volta, sem ficar parado, escudo em sequência sob pressão. Os poderes autorais dos Bispos 2–4 (Vórtices, Lâminas Endividadas, Eclipse, Hidra, Chamas Negras, Sentença, Quatro Sentenças, Quatro Vórtices) e as ultimates voltaram na luta. VORGAZHEK também ganha a Lâmina Crescente (1/2/3 lâminas por fase) e as asas do Trono do VHAZRAEL deixam de ser cinzas e translúcidas.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

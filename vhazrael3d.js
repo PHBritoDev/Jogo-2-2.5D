@@ -1,4 +1,5 @@
 import { withAerial } from './bishop-aerial3d.js';
+import { withDirector, registerBossPowers } from './boss-director3d.js';
 import { TEMP_MELEE_ONLY_TEST, BISHOP_DUEL_ONLY } from './combat-melee-test-mode.js?v=mod329-export-bishop-duel';
 import { orbitalPath, orbitalMeteorAt, segSegDist, orbitalBlastR } from './vhazrael-orbital-path.js';
 import { registerKind, registerSkill, E1 } from './enemy1-squad3d.js';
@@ -124,7 +125,7 @@ const VHAZ = {
   stepJudgment: judgment, leap: VZ_LEAP, shield: SHIELD_SPECS.vhazrael, shieldAI: { react: .22, chanceVsCast: .5, chanceVsMelee: .26, minGap: 1.1, maxGap: 10, gap: 2.4 },
   decide: [.16, .26], gap: .42, spellGap: VZ_MIX.minSpellGap, maxBig: 1, interrupt: !VHAZRAEL_SWORD_ONLY_TEST, feint: VHAZRAEL_SWORD_ONLY_TEST ? null : 'throne',
   kit: VHAZRAEL_SWORD_ONLY_TEST ? [] : ['throne', 'thorns', 'bombard'] /* Mod 395: sem a Extinção Orbital (12 s sem controle) */, throne: THRONE, thorns: THORNS, bombard: BOMBARD, orbital: ORBITAL,
-  brain: withAerial(vhazraelBrain), // Mod 389: investida aérea com penas
+  brain: withDirector(withAerial(vhazraelBrain)), // Mod 389: investida aérea com penas · Mod 424: diretor de batalha
   pickMove: vhazraelPickMove, holdDeath: (sq, a) => orbitalHoldsDeath(sq, a)
 };
 /* Mod 320 — golpes de espada NATIVOS do VHAZRAEL.glb (vhazrael-rig3d.js): clipes reais, janelas nos picos medidos da
@@ -158,6 +159,13 @@ export function vhazraelPickMove(sq, a, t, pool) {
   recent.push(best.id); if (recent.length > 3) recent.shift(); a.lastMoveAt = sq.time; return best;
 }
 export const VZ = Object.freeze({ boss: registerKind('vhazrael', VHAZ) });
+/* Mod 424: poderes que o diretor tece entre as cadeias de espada (o Trono, canal longo, só na fúria e raro) */
+const vzCast = id => (sq, a, t) => { if (!a.T.kit || !a.T.kit.includes(id)) return false; delete a.cds.spellGap; sq.startCast(a, t, id); return true; };
+registerBossPowers('vhazrael', [
+  { id: 'thorns', gap: [1.5, 17], cd: 7, weight: 1.2, ok: (sq, a) => !a.cds.thorns, start: vzCast('thorns') },
+  { id: 'bombard', gap: [3, 24], cd: 9, weight: 1, ok: (sq, a) => !a.cds.bombard, start: vzCast('bombard') },
+  { id: 'throne', gap: [4, 26], cd: 40, minPhase: 2, weight: .35, ok: (sq, a) => !a.cds.throne && !sq.spells.some(s => s.owner === a.id && s.type === 'throne'), start: vzCast('throne') }
+]);
 
 /* ---------- cérebro adaptativo ---------- */
 /** Estilo observado (médias que decaem em ~8 s) e adaptação limitada dos parâmetros do PRÓPRIO bispo. */

@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { Enemy1Squad, KINDS } from './enemy1-squad3d.js';
 import { VZ, orbitalSpell } from './vhazrael3d.js';
 import './enemy2-squad3d.js'; import './enemy3-squad3d.js'; import './enemy4-squad3d.js';
+// Mod 424: estes testes medem o CÉREBRO PRÓPRIO da espécie isolado; o diretor de batalha (spam de dash, cadeias longas,
+// escudo em sequência) tem testes próprios em tests/boss-director-mod424.test.mjs.
+Enemy1Squad.prototype.directorOff = true;
 
 const hero = (o = {}) => ({ id: 'hero', team: 'hero', x: 0, y: 0, z: 0, vx: 0, vz: 0, radius: .42, height: 1.8, alive: true, priority: 1, iframes: false, air: 0, ...o });
 function world(o = {}) { const log = [], dmg = []; const sq = new Enemy1Squad({ seed: o.seed || 3, blocked: o.blocked || (() => false), damageTarget: (id, n, info) => { dmg.push({ id, n, ...info }); return 'hit'; }, event: (type, d) => log.push({ type, ...d }) }); return { sq, log, dmg }; }

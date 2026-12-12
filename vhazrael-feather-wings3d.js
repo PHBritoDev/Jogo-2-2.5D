@@ -129,17 +129,32 @@ void main(){
  p.z+=.065*sin(p.x*.28+p.y*.31+time*.75)*sin(uv.y*3.14159);
  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`;
+/* Mod 424: as asas não "aparecem" mais por transparência (preto meio-transparente sobre o brilho virava cinza
+   translúcido e genérico). Agora surgem por DISSOLVE em ruído com borda carmim-quente, ficam OPACAS, com
+   bainha violeta nas bordas, nervura central e brasa branco-carmim nas pontas das primárias. */
 const FEATHER_F=String.raw`
-uniform float opacity;
+uniform float opacity,kind,time;
 varying vec3 vColor;
 varying vec2 vUv;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){
- float rib=pow(max(0.,1.-abs(vUv.x*2.-1.)),15.);
- float scratches=.035*max(0.,sin(vUv.y*34.+vUv.x*11.));
- vec3 col=vColor+vec3(.028,.008,.049)*rib+vec3(scratches*.2,scratches*.1,scratches*.6);
- float alpha=opacity*(.97-.07*abs(vUv.x*2.-1.));
- if(alpha<.012)discard;
- gl_FragColor=vec4(col,alpha);
+ float across=kind>.5?abs(vUv.x*2.-1.):vUv.y, along=kind>.5?vUv.y:vUv.x;
+ float n=n2(vec2(along*9.+kind*3.,across*4.))*.62+n2(vec2(along*23.,across*11.+time*.4))*.38;
+ float grow=kind>.5?along*.55:(1.-across)*.25+abs(along-.35)*.4;
+ float th=opacity*1.75-grow;
+ float d=th-n;
+ if(d<0.)discard;
+ float burn=1.-smoothstep(0.,.075,d);
+ float rib=pow(max(0.,1.-abs(vUv.x*2.-1.)),15.)*step(.5,kind);
+ float sheath=kind>.5?smoothstep(.55,1.,across):(1.-smoothstep(0.,.2,across))*.8+smoothstep(.86,1.,across);
+ float tip=kind>.5?smoothstep(.8,1.,along):0.;
+ float pulse=.75+.25*sin(time*6.+along*14.);
+ vec3 col=vColor*.9+vec3(.03,.008,.05)*rib;
+ col+=vec3(.36,.12,.78)*sheath*.55;
+ col+=mix(vec3(.9,.05,.16),vec3(1.,.82,.86),tip*tip)*tip*pulse*1.3;
+ col=mix(col,vec3(1.,.28,.32),burn)+vec3(1.,.75,.7)*burn*burn*.8;
+ gl_FragColor=vec4(col,1.);
 }`;
 /**
  * Renderização por lado = 1 malha corpórea + 1 malha agrupando TODAS as penas,
@@ -150,11 +165,12 @@ export function createVhazraelFeatherWings(T,parent){
  const root=new T.Group();root.name='VhazraelFeatherWings276';parent.add(root);
  const geo=[],mat=[],models={high:[],low:[]};
  const Utime={value:0},Uopacity={value:0};
- const plumeMat=new T.ShaderMaterial({vertexShader:FEATHER_V,fragmentShader:FEATHER_F,
-   uniforms:{time:Utime,opacity:Uopacity},transparent:true,
-   depthTest:true,depthWrite:false,side:T.DoubleSide,toneMapped:false});
- mat.push(plumeMat);
- const rim=new T.MeshBasicMaterial({color:0x6632b6,transparent:true,opacity:0,
+ const mk=kind=>new T.ShaderMaterial({vertexShader:FEATHER_V,fragmentShader:FEATHER_F,
+   uniforms:{time:Utime,opacity:Uopacity,kind:{value:kind}},transparent:false,
+   depthTest:true,depthWrite:true,side:T.DoubleSide,toneMapped:false});
+ const plumeMat=mk(0),featherMat=mk(1);
+ mat.push(plumeMat,featherMat);
+ const rim=new T.MeshBasicMaterial({color:0x8a46ff,toneMapped:false,transparent:true,opacity:0,
    depthWrite:false,depthTest:true});mat.push(rim);
  const rimSoft=new T.MeshBasicMaterial({color:0x4d247d,transparent:true,opacity:0,
    depthWrite:false,depthTest:true});mat.push(rimSoft);
@@ -163,7 +179,7 @@ export function createVhazraelFeatherWings(T,parent){
   const body=new T.Mesh(bodyGeo,plumeMat);body.name='PenaOssatura'+side;
   body.frustumCulled=false;body.renderOrder=5;root.add(body);models[quality].push(body);
   const featherGeo=featherCluster(T,side,quality);geo.push(featherGeo);
-  const feathers=new T.Mesh(featherGeo,plumeMat);feathers.name='PenasPrimariasLongas'+side;
+  const feathers=new T.Mesh(featherGeo,featherMat);feathers.name='PenasPrimariasLongas'+side;
   feathers.frustumCulled=false;feathers.renderOrder=6;root.add(feathers);models[quality].push(feathers);
   const pts=[];
   for(let i=0;i<=24;i++){
@@ -187,8 +203,8 @@ export function createVhazraelFeatherWings(T,parent){
   root.visible=visible;
   Utime.value=Math.max(0,t||0);
   Uopacity.value=sat(alpha);
-  rim.opacity=sat(alpha)*.65;
-  rimSoft.opacity=sat(alpha)*.16;
+  rim.opacity=sat(alpha*1.6)*.9;
+  rimSoft.opacity=sat(alpha)*.22;
   for(const quality of ['high','low'])for(const m of models[quality])
     m.visible=visible && quality===(low?'low':'high');
  }

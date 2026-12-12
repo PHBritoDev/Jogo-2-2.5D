@@ -15,7 +15,9 @@
  *  1. Arremesso Voraz → teleporte (pose do Idle_14, espada B desacopla e voa; acerto → atrás do herói; erro → ao fim do voo);
  *  2. Corte Ascendente Carregado (clipe original) → lâmina de corte em meia-lua que viaja em linha travada.
  */
-import { withAerial } from './bishop-aerial3d.js';
+import { withAerial, bpAirStart } from './bishop-aerial3d.js';
+import { withDirector, registerBossPowers } from './boss-director3d.js';
+import { SHIELD_SPECS } from './combat-defense3d.js';
 import { registerKind, E1 } from './enemy1-squad3d.js';
 import { BOSS_MOVES } from './boss-choreography3d.js';
 import { vgAim } from './vorgazhek3d.js';
@@ -132,12 +134,18 @@ const VX = {
   speed: { walk: 2.8, run: 6.2, strafe: 3.2, back: 2.2, turn: 10 },
   melee: { max: 2.8, reach: 2.6, arc: .1, windup: .4, hits: [.4], dur: 1, dmg: 12, cd: 1, knock: .45 }, aimWarp: { warp: 2, warpSpeed: 7 },
   dash: VX_DASH, block: { chance: .18, dur: VX_GUARD.dur, cd: VX_GUARD.cd, cost: 14, reduce: .85 }, dodge: { chance: .28, cd: VX_DASH.cd },
-  counter: { ...E1.common.counter, chance: 0, cd: 99 }, leap: null, shield: null,
+  counter: { ...E1.common.counter, chance: 0, cd: 99 }, leap: null, shield: SHIELD_SPECS.veraxion, shieldAI: { react: .14, chanceVsCast: .5, chanceVsMelee: .3, minGap: .8, maxGap: 9, gap: 2 }, // Mod 424: escudo próprio
+
   decide: [.14, .24], gap: .38, kit: [], interrupt: true, feint: null, maxBig: 1,
-  brain: withAerial(vxBrain), // Mod 389: investida aérea com penas
+  brain: withDirector(withAerial(vxBrain)), bdAir: bpAirStart, bdDash: VX_TIME.dash, // Mod 389: investida aérea com penas · Mod 424: diretor de batalha
   pickMove: vxPickMove, moveAim: vxAim
 };
 export const VERAX = Object.freeze({ boss: registerKind('veraxion', VX) });
+/* Mod 424: técnicas tecidas pelo diretor (arremesso → teleporte e o Florescer Abissal) */
+registerBossPowers('veraxion', [
+  { id: 'arremesso', gap: [2.2, 11], cd: 6, weight: 1, ok: (sq, a, t) => sq.los(a.x, a.z, t.x, t.z), start: (sq, a, t) => { vxStartThrow(sq, a, t); return true; } },
+  { id: 'florescer', gap: [0, 9], cd: 7.5, weight: 1, ok: (sq, a, t) => sq.los(a.x, a.z, t.x, t.z), start: (sq, a, t) => { vxStartBloom(sq, a, t); return true; } }
+]);
 
 export function vxPickMove(sq, a, t, pool) {
   if (!pool.length) return null; const recent = a.vxMoveHistory || (a.vxMoveHistory = []), st = sq.study(t.id).rates;

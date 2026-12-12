@@ -128,6 +128,7 @@ export function createGreedAtomicEncounter(ritual) {
       if(!spent && armed && ritual.start(encounter))spent=true;
       ritual.update(dt,hero);
     },
+    get pending(){return armed && !spent;},
     end(){ritual.cancel();owner=null;spent=false;armed=false;}
   };
 }

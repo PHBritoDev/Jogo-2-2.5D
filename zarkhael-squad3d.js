@@ -1,7 +1,7 @@
 /**
  * MISSÃO 20/11 — ZAR'KHAEL, “O Carrasco do Juízo Eterno” (Bispo 3), no motor da esquadra com o corpo NOVO `NewBispo3.glb`
- * e a FOICE própria. Só no treino dos Bispos (BISHOP_DUEL_ONLY, padrão); ?bisposComPoderes=1 mantém o Bispo 3 clássico com
- * Hidra, Chamas da Lua Negra, Espada Circular e Seis Selos intactos.
+ * e a FOICE própria. Mod 424: a Hidra, as Chamas Negras, a Sentença Omnidirecional e os Seis Selos (autorais) voltam
+ * nesta luta pelo diretor de batalha (boss-director3d.js → ponte no jogo); o treino temporário de 19/11 acabou.
  *
  * Asset real (inspeção do GLB): 1 malha skinned (31 084 tri), 83 ossos (com dedos médios), 3 texturas WebP e 15 clipes:
  * Running .63 · Walking 1.03 · Attack 2.80 · Axe_Spin_Attack 2.50 · Charged_Upward_Slash 3.17 · Dead 2.97 ·
@@ -12,7 +12,9 @@
  * Nenhum clipe tem 3–5 voltas: a Espiral do Carrasco usa o trecho de UMA volta exata do quadril do Skill_02 (quadros
  * 4→23) em laço com ritmo crescente, mais a entrada e a saída do mesmo clipe → ~3,9 voltas reais com as duas mãos.
  */
-import { withAerial } from './bishop-aerial3d.js';
+import { withAerial, bpAirStart } from './bishop-aerial3d.js';
+import { withDirector, registerBossPowers } from './boss-director3d.js';
+import { SHIELD_SPECS } from './combat-defense3d.js';
 import { registerKind, E1 } from './enemy1-squad3d.js';
 import { BOSS_MOVES } from './boss-choreography3d.js';
 import { vgAnchorRoot, vgAim } from './vorgazhek3d.js';
@@ -75,12 +77,17 @@ const ZK = {
   speed: { walk: 2.7, run: 6.0, strafe: 3, back: 3.4, turn: 10 },
   melee: { max: 2.9, reach: 2.8, arc: .1, windup: .45, hits: [.45], dur: 1, dmg: 13, cd: 1, knock: .5 }, aimWarp: { warp: 2.4, warpSpeed: 8 }, // empurrão curto: o combo segue legível; passo de encurtamento maior (foice longa)
   dash: ZK_DASH, block: { chance: .2, dur: .5, cd: 1.6, cost: 12, reduce: .75 }, dodge: { chance: .3, cd: ZK_DASH.cd },
-  counter: { ...E1.common.counter, chance: 0, cd: 99 }, leap: null, shield: null,
+  counter: { ...E1.common.counter, chance: 0, cd: 99 }, leap: null, shield: SHIELD_SPECS.zarkhael, shieldAI: { react: .14, chanceVsCast: .5, chanceVsMelee: .3, minGap: .8, maxGap: 9, gap: 2 }, // Mod 424: escudo próprio
+
   decide: [.14, .24], gap: .4, kit: [], interrupt: true, feint: null, maxBig: 1,
-  brain: withAerial(zkBrain), // Mod 389: investida aérea com penas
+  brain: withDirector(withAerial(zkBrain)), bdAir: bpAirStart, bdDash: ZK_TIME.dash, // Mod 389: investida aérea com penas · Mod 424: diretor de batalha
   pickMove: zkPickMove, moveAim: vgAim
 };
 export const ZARK = Object.freeze({ boss: registerKind('zarkhael', ZK) });
+/* Mod 424: poder tecido pelo diretor entre as cadeias da foice (a Espiral chama a Fera dos Mil Olhos na soltura) */
+registerBossPowers('zarkhael', [
+  { id: 'espiral', gap: [3.2, 13.5], cd: 6.5, weight: 1, ok: (sq, a) => !(a.act && a.act.type === 'zkSpiral'), start: (sq, a, t) => { zkStartSpiral(sq, a, t); return true; } }
+]);
 
 export function zkPickMove(sq, a, t, pool) {
   if (!pool.length) return null; const recent = a.recentMoves || (a.recentMoves = []), st = sq.study(t.id).rates;
