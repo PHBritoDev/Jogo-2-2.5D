@@ -168,3 +168,14 @@ test('Mod 424: poderes autorais do kit clássico (Bispos 2–4) entram no ritmo 
   assert.ok(m.includes('const squadKitBridge=') && m.includes('runFoeMove(powerStats(encounterProfile,m),kitFor(encounterProfile))'), 'a ponte chama o poder ORIGINAL do kit');
   assert.ok(/if\(squadOn&&!squadZarkUlt&&!kitSquadBishop\(\)\)/.test(m), 'ultimates autorais voltam nas lutas dos Bispos 2–4');
 });
+
+test('Mod 424: o diretor dá a vez quando o jogo pede (ultimate da Ganância armada espera o chefe livre)', () => {
+  const sq = new Enemy1Squad({ seed: 3, damageTarget: () => 'hit', event: () => {} });
+  const a = sq.spawn([{ x: 0, z: 7, kind: 'greedA' }])[0]; a.alert = 0; const h = hero(); sq.setTargets([h]);
+  for (let i = 0; i < 300; i++) sq.update(1 / 60);
+  const before = bdStats(a).chains + bdStats(a).power;
+  a.bdYield = true; for (let i = 0; i < 600; i++) sq.update(1 / 60);
+  assert.equal(bdStats(a).chains + bdStats(a).power, before, 'nenhuma cadeia ou poder do diretor enquanto cede a vez');
+  const src = fs.readFileSync(new URL('../greed-ultimate-campaign3d.js', import.meta.url), 'utf8');
+  assert.ok(/a\.bdYield=!!\(driver\.pending\|\|forceQueued\)/.test(src), 'a ultimate armada pede a vez');
+});

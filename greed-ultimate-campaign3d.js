@@ -55,7 +55,7 @@ export function createGreedCampaignUltimate(T,scene,{arenaCenterWorld:center,rad
    }});
  const driver=createGreedAtomicEncounter(ultimate);
  function inactive(){return ultimate.getState().phase==='idle';}
- function clear(){
+ function clear(){if(actor)actor.bdYield=false;
    driver.end();detached=false;forceQueued=false;giveBack();
    blade=null;actor=null;body=null;camera(null);
    corona.update(ultimate.getState(),elapsed,anchor);
@@ -75,6 +75,7 @@ export function createGreedCampaignUltimate(T,scene,{arenaCenterWorld:center,rad
      const was=ultimate.getState().phase;
      const encounter={id:a.id,phase:a.gk.phase,grounded:a.airY<=.25,busy,hpRatio:forceQueued?.4:a.hp/Math.max(1,a.maxHp),alive:a.alive};
      if(!paused)driver.tick(dt,encounter,local);
+     a.bdYield=!!(driver.pending||forceQueued)&&ultimate.getState().phase==='idle'; // Mod 424: o diretor de batalha dá a vez para a ultimate começar
      if(forceQueued&&ultimate.getState().phase!=='idle')forceQueued=false;
      const st=ultimate.getState();
      if(st.phase!=='idle'){

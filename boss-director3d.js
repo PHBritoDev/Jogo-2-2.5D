@@ -252,10 +252,12 @@ export function directBoss(sq, a, dt, t, brain) {
   const live = t && t.alive !== false && !a.pendingDeath && a.alert <= 0;
   if (live) perceive(sq, a, t, dt, B);
   // cadeia do diretor tem prioridade enquanto viva (o cérebro da espécie não a corta no meio)
-  if (live && !a.act && B.chain) stepChain(sq, a, t, B);
+  if (live && !a.act && B.chain && !a.bdYield) stepChain(sq, a, t, B);
   brain(sq, a, dt, t);
   if (!live) { B.chain = null; B.plan.length = 0; return; }
   shieldLogic(sq, a, t, B);
+  // o jogo pede a vez (ex.: ultimate da Ganância armada espera o chefe no chão e livre): o diretor não começa nada novo
+  if (a.bdYield) { B.chain = null; B.plan.length = 0; B.prev = a.act; return; }
   // fim de ato → conta a cadeia de golpes
   if (a.act !== B.prev) {
     if (B.prev && B.prev.type === 'melee') { B.str++; B.stats.string++; B.stats.maxString = Math.max(B.stats.maxString, B.str); }
