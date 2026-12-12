@@ -127,7 +127,7 @@ export function gasparFallScene() {
 /** 34·0 — a metade (fim da G1): a Lira guarda a metade maior, mas não pega na mão dele. */
 export function halfScene() {
   return [
-    shot('a-metade', 3.4, { cam: 'two', a: 'hero', b: 'lira', side: -1, dist: 4.2 }, { with: [act('pao-metade')] }),
+    shot('a-metade', 3.4, { cam: 'two', a: 'hero', b: 'lira', side: -1, dist: 5.2 }, { with: [act('pao-metade')] }),
     say(S.lira, 'Guardei a metade maior. É sua. Sempre foi.', { actor: 'lira' }),
     say(S.hero, 'Lira…'),
     say(S.lira, 'Come. Do outro lado da banca, tá?', { actor: 'lira' }),
