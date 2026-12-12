@@ -10,7 +10,6 @@ on:
       - 'tools/eldoria/trees/build-trees.mjs'
       - 'eldoria-prologue-meadow.js'
       - 'act1-world-layout.js'
-      - 'mundo-3d-prototype.js'
       - 'tests/a3-tropical-vines-path-clearance.test.mjs'
       - 'tests/a3-prologue-meadow-visibility.test.mjs'
       - 'eldoria-mod291.test.mjs'

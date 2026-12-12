@@ -8,8 +8,6 @@ on:
       - "tools/visual-lab/package.json"
       - "docs/agent-memory/**"
       - ".github/workflows/agent-v5.yml"
-      - "*.js"
-      - "*.html"
       - "*.glb"
 permissions:
   contents: read

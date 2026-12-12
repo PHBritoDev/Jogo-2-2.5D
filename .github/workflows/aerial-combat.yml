@@ -8,7 +8,6 @@ on:
       - 'experiments/aerial-combat/**'
       - '.github/workflows/aerial-combat.yml'
       - 'protagonist-aerial3d.js'
-      - 'mundo-3d-prototype.js'
 permissions:
   contents: read
 concurrency:

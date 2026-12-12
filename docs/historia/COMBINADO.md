@@ -79,3 +79,15 @@
       Tripo** é o **Gaspar**, o Cobrador do Dízimo, que engoliu o selo do VHAZRAEL. Voo e poderes próprios de ouro (sopro
       que vira poça e prende, rasante, asa, núcleo que bebe as poças). O herói recusa o ouro ("Fica na terra.") e a Lira
       guarda a metade maior do pão. O fim do Ato VII libera a Galáxia 2. Detalhes e pesquisa na BIBLIA ("Ato VII").
+
+## CI enxuto (pedido de 12/12/2026)
+O criador aprovou cortar a espera e as falhas falsas do CI (antes eram ~36 checks por PR, mais de 1 hora, muitos
+estourando o tempo só porque o navegador do GitHub roda o jogo a 1–8 FPS sem placa de vídeo).
+- **Sempre, em toda PR:** a suíte inteira (`node --test tests/*.test.mjs *.test.mjs`) e uma única fumaça de boot no
+  navegador (`tools/visual-lab/smoke-boot.cjs`: o jogo abre e o combate fica pronto sem erro de página, shader ou asset).
+  As duas ficam em `testes-completos.yml`.
+- **Só quando a PR mexe nos arquivos daquela área:** os QAs pesados de navegador (combate, Bispos, Eldória, água,
+  floresta etc.). Mexer só no `mundo-3d-prototype.js` ou `.html` **não** dispara mais todos eles.
+- **Uma vez por dia na main e à mão:** `qa-diario.yml` dispara os pesados às 08:47 UTC e junta as falhas da véspera
+  numa única issue "[qa diário] falhas". Desempenho e capturas visuais não bloqueiam mais o merge.
+- Teste que guarda essa regra: `tests/ci-enxuto.test.mjs`.

@@ -3,7 +3,6 @@ on:
   pull_request:
     paths:
       - 'ascension-*.js'
-      - 'mundo-3d-prototype.js'
       - 'tests/ascension311.test.mjs'
       - 'tests/mod312-spatial.test.mjs'
       - 'tools/visual-lab/ascension-zone-sweep.cjs'

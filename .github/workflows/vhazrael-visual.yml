@@ -4,7 +4,6 @@ on:
   pull_request:
     paths:
       - 'bishop1-golden-meadow3d.js'
-      - 'mundo-3d-prototype.js'
       - 'dimension-arenas3d.js'
       - 'tools/qa/vhazrael-visual.cjs'
       - '.github/workflows/vhazrael-visual.yml'

@@ -2,7 +2,6 @@ name: QA HUD — ESCUDO no lugar de DEF
 on:
   pull_request:
     paths:
-      - 'mundo-3d-prototype.html'
       - 'hud-shield-position.test.mjs'
       - 'tools/visual-lab/hud-shield-position.cjs'
       - '.github/workflows/hud-shield-position.yml'

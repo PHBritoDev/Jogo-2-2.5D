@@ -14,7 +14,6 @@ on:
       - "galaxies-gothic-depth.js"
       - "galaxies-infernal-art.js"
       - "galaxies-infernal-reference.css"
-      - "mundo-3d-prototype.html"
       - "tools/visual-lab/galaxy-menu-*"
       - ".github/workflows/galaxies-infernal-qa.yml"
   workflow_dispatch:
