@@ -80,6 +80,7 @@ const want = new Set((process.argv[2] || 'volta,lira,marco,prado,luta,fim').spli
     const hp1 = await G(() => SevenSinsDebug3D.dragonState().hp); assert.ok(hp1 < hp0, 'o dano do procurador não chegou ao dragão');
   }
   if (want.has('fim')) {
+    if (process.env.SKIP_LUTA_FIM) { await G(() => SevenSinsDebug3D.ato7(34, 0)); } else {
     if (!(await G(() => SevenSinsDebug3D.dragonState()))) { await G(() => SevenSinsDebug3D.ato7(33, 0)); await G(() => SevenSinsDebug3D.dragonStart()); await page.waitForTimeout(3000); }
     await G(() => SevenSinsDebug3D.speed(3)); await wait(() => SevenSinsDebug3D.dragonState().act !== 'intro', null, 90000); // na entrada ele não sofre dano
     await G(() => SevenSinsDebug3D.dragonHurt(99999));
@@ -87,7 +88,9 @@ const want = new Set((process.argv[2] || 'volta,lira,marco,prado,luta,fim').spli
     await G(() => SevenSinsDebug3D.speed(1));
     await page.waitForTimeout(2600); await shot('14-queda');
     await skipAll(); await wait(() => SevenSinsDebug3D.act7State().questStep === 34, null, 30000);
+    }
     await G(() => SevenSinsDebug3D.ato7(34, 0)); await wait(() => SevenSinsDebug3D.act7State().lira, null, 60000);
+    { const f = (await st()).stall; await G(([x, z]) => SevenSinsDebug3D.teleport(x + .6, z + 2.2, Math.PI), f); }
     await wait(() => SevenSinsDebug3D.cineState().scene === 'ato7-metade', null, 30000);
     await page.waitForTimeout(2600); await shot('15-metade');
     await skipAll(); await wait(() => SevenSinsDebug3D.act7State().questStep === 35, null, 30000);
