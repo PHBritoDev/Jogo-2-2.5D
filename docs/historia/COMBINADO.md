@@ -126,3 +126,5 @@ Lunar (VÉRAXION).
 - [x] Animação procedural em `veraxion-lunar-devorador3d.js` (sem rig pago): respira, acena a cabeça, balança a cauda;
       na carga ergue o peito e a cabeça e escancara a boca com a goela acesa; no arremesso estoca a cabeça.
 - [x] Tamanho em cena ~47 m (antes o rascunho ficava pequeno).
+- [x] A trava do CI que barrava mudanças no Devorador (`PROTECTED_FILE_CHANGED` do Agente V5) foi retirada a pedido do
+      criador (12/12/2026).
