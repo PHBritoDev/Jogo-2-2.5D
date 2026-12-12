@@ -2,7 +2,6 @@ name: Mod 316 — Eldória luz nostálgica, águas, expansão e correções (evi
 on:
   pull_request:
     paths:
-      - 'mundo-3d-prototype.js'
       - 'eldoria-nostalgic-light.js'
       - 'eldoria-water.js'
       - 'eldoria-waterfall3d.js'

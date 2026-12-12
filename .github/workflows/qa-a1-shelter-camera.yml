@@ -3,13 +3,11 @@ on:
   pull_request:
     paths:
       - '.github/workflows/qa-a1-shelter-camera.yml'
-      - 'mundo-3d-prototype.js'
       - 'follow-camera-clearance3d.js'
       - 'tests/follow-camera-clearance3d.test.mjs'
       - 'tools/qa/a1-shelter-camera-qa.cjs'
       - 'eldoria-walkable.js'
       - 'eldoria-shelter3d.js'
-      - 'build-info.js'
   workflow_dispatch:
 permissions:
   contents: read

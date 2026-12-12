@@ -2,7 +2,6 @@ name: QA PC — movimento fantasma Alt-Tab
 on:
   pull_request:
     paths:
-      - 'mundo-3d-prototype.js'
       - 'desktop-movement.js'
       - 'tests/a1-pointer-lock-movement.test.mjs'
       - 'pc-input-focus.test.mjs'

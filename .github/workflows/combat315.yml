@@ -1,8 +1,29 @@
 name: Combate cinematográfico (Mod 315)
 on:
+  # CI enxuto (12/12/2026): só roda quando a PR mexe no combate; na main roda sempre e o QA diário também dispara.
   pull_request:
+    paths:
+      - 'combat*.js'
+      - 'enemy*.js'
+      - 'prota-*.js'
+      - 'sword-*.js'
+      - 'greed-*.js'
+      - 'boss-*.js'
+      - 'shield-*.js'
+      - 'vorgazhek*.js'
+      - 'zarkhael*.js'
+      - 'veraxion*.js'
+      - 'vhazrael*.js'
+      - 'tests/combat315.test.mjs'
+      - 'tests/ganancia-*.test.mjs'
+      - 'tools/visual-lab/combat315-qa.cjs'
+      - 'tools/visual-lab/ganancia-atomic-campaign-qa.cjs'
+      - 'tools/visual-lab/adm-panel-qa.cjs'
+      - 'tools/visual-lab/combat-multitarget-qa.cjs'
+      - '.github/workflows/combat315.yml'
   push:
     branches: [main]
+  workflow_dispatch:
 jobs:
   combat315:
     runs-on: ubuntu-24.04

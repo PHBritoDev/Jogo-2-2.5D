@@ -1,13 +1,13 @@
 name: Bispo 1 - Ruptura referencia Mod 275
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths:
       - "vhazrael*.js"
       - "vhazrael*.html"
       - "tests/vhazrael-*.test.mjs"
-      - "mundo-3d-prototype.js"
       - "VHAZRAEL.glb"
       - "enemy1-squad-runtime3d.js"
       - "tools/visual-lab/vhazrael-reference-qa.cjs"

@@ -8,8 +8,6 @@ on:
       - synchronize
       - reopened
     paths:
-      - 'mundo-3d-prototype.js'
-      - 'mundo-3d-prototype.html'
       - 'map3d.test.mjs'
       - 'map3d.js'
       - 'tests/a3-map-save-retry.test.mjs'

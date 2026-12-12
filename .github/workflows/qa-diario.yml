@@ -1,0 +1,56 @@
+name: QA diário (testes pesados na main)
+# CI enxuto (12/12/2026): os QAs pesados de navegador (visuais, desempenho, varreduras) saíram de toda PR.
+# Toda PR roda a suíte inteira + a fumaça de boot (testes-completos.yml); cada QA pesado roda na PR só quando
+# ela mexe nos arquivos dele. Este robô dispara todos uma vez por dia na main e, na rodada seguinte,
+# junta as falhas da véspera numa única issue "[qa diário] falhas". Também dá para disparar à mão.
+on:
+  schedule:
+    - cron: '47 8 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+  issues: write
+concurrency:
+  group: qa-diario
+  cancel-in-progress: false
+jobs:
+  diario:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            const lista=['combat315.yml','agent-v5.yml','renascimento-f1-qa.yml','forest-stutter-mod314.yml',
+              'eldoria-city-sweep.yml','eldoria-mod316-evidence.yml','eldoria-preview-qa.yml','prologue-mod317-evidence.yml',
+              'qa-a5-save-campaign.yml','qa-a1-shelter-camera.yml','qa-hearts-save.yml','child-npc-qa.yml',
+              'focus-movement-qa.yml','water-wade-qa.yml','a3-map-save-retry.yml','ascension-zone-sweep.yml',
+              'bispo3-dimension-qa.yml','galaxies-infernal-qa.yml','hud-shield-position.yml',
+              'vhazrael-visual.yml','vhazrael-rupture-reference.yml'];
+            // 1) falhas da rodada anterior (último disparo manual/diário de cada workflow)
+            const falhas=[];
+            for(const wf of lista){
+              try{
+                const {data}=await github.rest.actions.listWorkflowRuns({owner,repo,workflow_id:wf,event:'workflow_dispatch',branch:'main',per_page:1});
+                const run=data.workflow_runs[0];
+                if(run&&run.status==='completed'&&!['success','skipped','cancelled'].includes(run.conclusion))falhas.push('- '+wf+': '+run.conclusion+' — '+run.html_url);
+              }catch(e){falhas.push('- '+wf+': não consegui ler ('+e.status+')');}
+            }
+            const title='[qa diário] falhas';
+            const open=await github.paginate(github.rest.issues.listForRepo,{owner,repo,state:'open',per_page:100});
+            const old=open.find(i=>!i.pull_request&&i.title===title);
+            if(falhas.length){
+              const body='QAs pesados que falharam na última rodada diária da main:\n\n'+falhas.join('\n')+'\n\nAntes de culpar o código, veja se foi tempo esgotado do runner (SwiftShader a poucos FPS).';
+              if(old)await github.rest.issues.createComment({owner,repo,issue_number:old.number,body});
+              else await github.rest.issues.create({owner,repo,title,body});
+            }else if(old){
+              await github.rest.issues.createComment({owner,repo,issue_number:old.number,body:'Rodada diária toda verde.'});
+              await github.rest.issues.update({owner,repo,issue_number:old.number,state:'closed'});
+            }
+            // 2) nova rodada na main
+            for(const wf of lista){
+              try{await github.rest.actions.createWorkflowDispatch({owner,repo,workflow_id:wf,ref:'main'});core.info('disparado '+wf);}
+              catch(e){core.warning(wf+': '+e.message);}
+            }

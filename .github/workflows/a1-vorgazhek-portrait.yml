@@ -3,9 +3,7 @@ name: A1 — VORGAZHEK portrait and landscape
 on:
   pull_request:
     paths:
-      - 'mundo-3d-prototype.js'
       - 'portrait-camera-fit.js'
-      - 'mundo-3d-prototype.html'
       - 'hud3d.css'
       - 'tests/vorgazhek-portrait-framing.test.mjs'
       - 'tools/visual-lab/a1-vorgazhek-portrait-qa.cjs'

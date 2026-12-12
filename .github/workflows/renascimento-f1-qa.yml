@@ -2,7 +2,6 @@ name: Renascimento — navegação, clima, Vale do Despertar e ângulos fixos (Q
 on:
   pull_request:
     paths:
-      - 'mundo-3d-prototype.js'
       - 'eldoria-weather.js'
       - 'eldoria-weather3d.js'
       - 'eldoria-rock-collider.js'
