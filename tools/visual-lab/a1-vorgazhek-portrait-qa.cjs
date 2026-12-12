@@ -90,10 +90,10 @@ async function openBattle(browser, url, stage, viewport) {
     });
     await page.waitForTimeout(7600);
     // Mod 424: o diretor de batalha faz o VORGAZHEK dar dashes laterais sem parar; para medir o ENQUADRAMENTO (HUD,
-    // câmera oblíqua, zoom) o chefe fica parado onde a luta o deixou e a câmera assenta. Na base (sem bossHold) nada muda.
+    // câmera oblíqua, zoom) o chefe fica parado na direção em que a luta o deixou, a 4,5 m do herói, e a câmera assenta. Na base (sem bossHold) nada muda.
     if (await page.evaluate(() => !!(window.SevenSinsDebug3D && window.SevenSinsDebug3D.bossHold))) {
       await page.evaluate(() => window.SevenSinsDebug3D.bossHold(true));
-      await page.waitForTimeout(1800);
+      await page.waitForTimeout(3000);
     }
     await page.addStyleTag({ content: '#dim-test-panel,#admin-panel,#adm-panel,[id^="adm-"],[id^="admin-"]{display:none!important}' });
     return { context, page, vsCard };
