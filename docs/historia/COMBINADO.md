@@ -79,3 +79,26 @@
       Tripo** é o **Gaspar**, o Cobrador do Dízimo, que engoliu o selo do VHAZRAEL. Voo e poderes próprios de ouro (sopro
       que vira poça e prende, rasante, asa, núcleo que bebe as poças). O herói recusa o ouro ("Fica na terra.") e a Lira
       guarda a metade maior do pão. O fim do Ato VII libera a Galáxia 2. Detalhes e pesquisa na BIBLIA ("Ato VII").
+
+## Batalhas dos Bispos e da Ganância (pedido de 12/12/2026, Mod 424)
+- [x] IA mais agressiva para VHAZRAEL, VORGAZHEK, ZAR'KHAEL, VÉRAXION e Ganância: um **diretor de batalha** comum
+      (`boss-director3d.js`) por cima do cérebro de cada um. Dash em sequência: persegue com dashes quando o herói recua e
+      recua com dash quando ele avança. Cordas de 4–5 golpes colados e ritmo de corte → recuo → poder → volta → corte.
+      Nada de "2 golpes e recua" nem de ficar parado depois de uma habilidade. O escudo volta em sequência quando o herói
+      ataca ou usa poderes demais.
+- [x] **Regra nova do dash:** o piso antigo de 0,5–0,6 s entre dashes dos Bispos (regra de 20/11) foi trocado pelo pedido
+      de spam. O diretor deixa no mínimo 0,2 s entre o começo de um dash e o do próximo. Os testes de cada espécie
+      continuam medindo o cérebro próprio (com o diretor desligado).
+- [x] **Os poderes autorais dos Bispos voltaram.** O "treino dos Bispos" de 19/11 (`BISHOP_DUEL_ONLY`) era só
+      temporário. Agora a luta da esquadra usa os poderes originais do criador pelo diretor, com as ultimates nos limiares
+      de vida:
+      - VORGAZHEK: Vórtices do Pacto Escarlate, Domínio das Lâminas Endividadas, Eclipse da Dívida e O Juízo da Espada
+        Cósmica.
+      - ZAR'KHAEL: Hidra do Juízo, Chamas Negras, Sentença Omnidirecional e Os Seis Selos.
+      - VÉRAXION: Quatro Sentenças do Abismo, Quatro Vórtices do Juízo Azul e A Queda do Devorador Lunar.
+      Junto deles seguem as técnicas da esquadra: VHAZRAEL (espinhos, bombardeio, Trono), ZAR'KHAEL (espiral), VÉRAXION
+      (arremesso, florescer) e Ganância (foices, lança, portais, vórtice, selos, sóis). O VORGAZHEK também ficou com a
+      Lâmina Crescente nova (o criador mandou manter) e a Maré. Escudos com pele própria: foice, lua e ouro.
+      **Nunca dizer que um Bispo "não tem poderes"**: o kit vazio da esquadra era só o treino temporário.
+- [x] VFX: as asas do Trono não aparecem mais cinzas e translúcidas. Surgem por dissolve com borda carmim e ficam
+      opacas, negro-violeta. A Lâmina Crescente é uma lâmina nítida com contorno escuro, sem fumaça.

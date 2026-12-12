@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Crescente do Eclipse</title></head><body style="margin:0;background:#101018">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+// Mod 424 — prévia isolada do Crescente do Eclipse (VORGAZHEK): window.step(t) avança a lógica falsa e desenha.
+import * as THREE from 'three';
+import { createCrescentVFX } from '../../../vorgazhek-crescent-vfx3d.js';
+import { VG_CRESCENT } from '../../../vorgazhek-crescent3d.js';
+const q=new URLSearchParams(location.search),W=+q.get('w')||1000,H=+q.get('h')||600,bg=q.get('bg')||'dark';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.appendChild(r.domElement);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;
+const s=new THREE.Scene();s.background=new THREE.Color(bg==='light'?0xd9c38a:0x0b0d16);s.add(new THREE.HemisphereLight(0xffffff,0x30303a,1.5));
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:bg==='light'?0xb59a5c:0x1a1c26,roughness:.9}));floor.rotation.x=-Math.PI/2;s.add(floor);
+const c=new THREE.PerspectiveCamera(45,W/H,.05,200);c.position.set(5.5,2.6,7);c.lookAt(0,1,-2);
+const fx=createCrescentVFX(THREE,s);const spells=[];
+const mk=(i,n)=>({id:i+1,type:'vgCrescent',T:VG_CRESCENT,t:0,n:i,of:n,phase:i?'wait':'fly',wait:i*VG_CRESCENT.every,tilt:VG_CRESCENT.tilts[i],x:(i-1)*.4,y:VG_CRESCENT.lift,z:4,dx:0,dz:-1,dist:0,speed:VG_CRESCENT.speed,seed:i*3.1});
+const n=+q.get('n')||3;for(let i=0;i<n;i++)spells.push(mk(i,n));
+let T=0;
+window.step=(t)=>{const dt=1/60;while(T<t){T+=dt;for(const sp of spells){sp.t+=dt;if(sp.phase==='wait'&&sp.t>=sp.wait){sp.phase='fly';sp.t=0;fx.event('vgCrescent',{phase:'fly',spell:sp});}
+  else if(sp.phase==='fly'){sp.z+=sp.dz*sp.speed*dt;sp.dist+=sp.speed*dt;if(sp.dist>(+q.get('stop')||5)){sp.phase='burst';sp.t=0;fx.event('vgCrescent',{phase:'hit',spell:sp,x:sp.x,y:sp.y,z:sp.z});}}
+  else if(sp.phase==='burst'&&sp.t>.42)sp.phase='dead';}
+  fx.update(dt,c,spells.filter(x=>x.phase!=='dead'),2,()=>0);}
+ r.render(s,c);return fx.stats();};
+fx.event('vgCrescent',{phase:'release',spell:spells[0]});window.ready=true;window.cam=(x,y,z,tx,ty,tz)=>{c.position.set(x,y,z);c.lookAt(tx,ty,tz);};
+</script></body></html>

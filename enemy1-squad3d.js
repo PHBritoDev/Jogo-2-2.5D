@@ -1,7 +1,7 @@
 import { TEMP_MELEE_ONLY_TEST } from './combat-melee-test-mode.js?v=mod329-export-bishop-duel';
 import {BOSS_MOVES,bossTravel,bossLift} from './boss-choreography3d.js';
 /** CLAUDE (P3): pausa entre golpes de chefe — cadeia de 3–4 golpes quase colados, depois uma respiração tática curta. */
-export function bossGap(a){a.bossChain=(a.bossChain||0)+1;if(a.bossChain>=3+((a.bossChain*7+(a.id||'').length)%2)){a.bossChain=0;return .85;}return .12;}
+export function bossGap(a){a.bossChain=(a.bossChain||0)+1;if(a.bossChain>=4+((a.bossChain*7+(a.id||"").length)%2)){a.bossChain=0;return .62;}return .1;} /* Mod 424: cordas de 4–5 golpes colados, respiro curto (era 3–4 e .85 s) */
 import { EnergyShield, SHIELD_SPECS } from './combat-defense3d.js';
 import { MOBILITY } from './combat-mobility3d.js';
 import { DEMON1_MOVES, DEMON1_COMBOS, DEMON1_LEAP, DEMON1_SHIELD, DEMON1_TACTICS, demon1Tactics, clawReaches } from './demon1-combat3d.js';

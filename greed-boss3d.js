@@ -15,6 +15,8 @@
  *  • esfera do abismo: idem (impacto direto OU explosão), primeira aos ~34 s da fase III, depois 36 → 22 s com a vida.
  */
 import { registerKind, E1, SKILLS } from './enemy1-squad3d.js';
+import { withDirector, registerBossPowers } from './boss-director3d.js';
+import { SHIELD_SPECS } from './combat-defense3d.js';
 import { GA, arcanaLive, arcanaCd } from './greed-arcana3d.js'; // Mod 389: vórtice, selos e portais
 import { BOSS_MOVES } from './boss-choreography3d.js';
 import { bladeContact } from './sword-rites3d.js';
@@ -589,6 +591,15 @@ export function gkCancel(sq, a) { const g = a.gk; if (!g) return; endArcana(sq, 
 const BASE = { ...E1.common, radius: .5, height: 2.2, poise: 80, flinch: 99, stamina: 180, sight: 44, leash: 70, boss: true, pref: [1.4, 2.6], phase2: -1, furyCd: .82, staggerArmor: 2,
   speed: { walk: 2.9, run: 6.4, strafe: 3.3, back: 2.4, turn: 10 }, melee: { max: 3, reach: 2.8, arc: .1, windup: .4, hits: [.4], dur: 1, dmg: 13, cd: 1, knock: .45 }, aimWarp: { warp: 2, warpSpeed: 7 },
   dash: { speed: GK.dash.speed, time: GK.dash.time, cd: GK.dash.cd }, block: { chance: .14, dur: .5, cd: 3.4, cost: 14, reduce: .8 }, dodge: { chance: .24, cd: GK.dash.cd },
-  counter: { ...E1.common.counter, chance: 0, cd: 99 }, leap: null, shield: null, decide: [.1, .2], gap: .3, kit: [], interrupt: true, feint: null, maxBig: 1,
-  brain: gkBrain, pickMove: gkPickMove, moveAim: vxAim, holdDeath: gkHoldDeath };
+  counter: { ...E1.common.counter, chance: 0, cd: 99 }, leap: null, shield: SHIELD_SPECS.greed, shieldAI: { react: .14, chanceVsCast: .5, chanceVsMelee: .28, minGap: .8, maxGap: 10, gap: 2.2 }, // Mod 424: escudo de ouro
+  decide: [.1, .2], gap: .3, kit: [], interrupt: true, feint: null, maxBig: 1,
+  brain: withDirector(gkBrain), pickMove: gkPickMove, moveAim: vxAim, holdDeath: gkHoldDeath };
 export const GREED = Object.freeze({ A: registerKind('greedA', { ...BASE, hp: 2300 }), B: registerKind('greedB', { ...BASE, hp: 2600, melee: { ...BASE.melee, dmg: 14 } }) });
+/* Mod 424: técnicas da Ganância tecidas pelo diretor (cada uma só quando a forma/fase permite — gkForceTech recusa o resto) */
+const gkP = (id, gap, cd, ok) => ({ id, gap, cd, weight: 1, ok: (sq, a, t) => !a.gk || !(ok && !ok(sq, a, t)), start: (sq, a, t) => gkForceTech(sq, a, t, id) });
+const GK_POWERS = [
+  gkP('foices', [1, 12], 5.5, (sq, a) => !a.cds.gkThrow && a.gk.phase < 3), gkP('lanca', [2, 16], 6.5, (sq, a) => !a.cds.gkSpear && !a.gk.spear),
+  gkP('portais', [3, 20], 9, (sq, a) => !a.cds.gkPortals && !arcanaLive(sq, a)), gkP('vortice', [2.2, 18], 9, (sq, a) => !a.cds.gkVortex && a.gk.phase >= 2 && !arcanaLive(sq, a)),
+  gkP('selos', [3.5, 17], 11, (sq, a) => !a.cds.gkSeals && a.gk.phase >= 3 && !arcanaLive(sq, a)), gkP('sois', [3, 16], 14, (sq, a) => !a.cds.gkSuns && a.gk.phase >= 2 && !a.gk.suns.length)
+];
+registerBossPowers('greedA', GK_POWERS); registerBossPowers('greedB', GK_POWERS);
