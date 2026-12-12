@@ -7,7 +7,7 @@ import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLo
 import {createLunarCosmos} from './veraxion-lunar-cosmos3d.js';import {LU} from './veraxion-lunar-ultimate3d.js';
 const q=new URLSearchParams(location.search),freeze=q.has('t')?+q.get('t'):null,low=q.has('low');
 const r=new T.WebGLRenderer({antialias:!low});r.setPixelRatio(1);r.setSize(innerWidth,innerHeight);r.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(r.domElement);
-const g=await new GLTFLoader().loadAsync('./DevoradorLunar.glb?v=mod288');const C=createLunarCosmos(T,{monsterGLTF:g,low});
+const g=await new GLTFLoader().loadAsync(q.has('antigo')?'./DevoradorLunar.glb?v=mod288':'./DevoradorLunarMeshy.glb?v=devorador-meshy-1');const C=createLunarCosmos(T,{monsterGLTF:g,low});
 let t=LU.cosmos;const info=()=>`t ${t.toFixed(2)} draw ${r.info.render.calls} tri ${r.info.render.triangles}`;
 window.__shot=tt=>{t=LU.cosmos;const dt=1/30;while(t<tt-1e-9){const d=Math.min(dt,tt-t);t+=d;C.update(t,LU,d,innerWidth/innerHeight);}C.update(t,LU,0,innerWidth/innerHeight);r.render(C.scene,C.camera);document.getElementById('i').textContent=info();return info();};
 if(freeze!==null){window.__shot(freeze);window.__ready=1;}

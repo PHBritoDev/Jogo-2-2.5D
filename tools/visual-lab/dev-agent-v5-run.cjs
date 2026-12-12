@@ -5,7 +5,7 @@ const A=require("./dev-agent-v5-core.cjs");
 const root=path.resolve(process.env.VISUAL_OUTPUT||"visual-lab-results","agentes-v5");
 const repoRoot=path.resolve(__dirname,"../..");
 const out=(name,v)=>A.writeJsonAtomic(path.join(root,name+".json"),v);
-const protectedPaths=["DevoradorLunar.glb","veraxion-lunar-monster-model3d.js","veraxion-lunar-facial3d.js"];
+const protectedPaths=["DevoradorLunar.glb","DevoradorLunarMeshy.glb","veraxion-lunar-devorador3d.js","veraxion-lunar-monster-model3d.js","veraxion-lunar-facial3d.js"];
 const requiredPaths=["mundo-3d-prototype.html","mundo-3d-prototype.js","tools/visual-lab/agent-run.cjs","veraxion-lunar-ultimate3d.js"];
 function changedFiles(){
  try{
