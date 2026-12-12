@@ -8633,7 +8633,8 @@ function updateAct7(dt,now){
   }
   return;}
  if(q===34){
-  if(!W.lira)act7Lira(st.inside,st.front);if(W.lira&&!cineActive){const h=W.lira.holder;h.position.set(st.inside.x,groundHeightAt(st.inside.x,st.inside.z),st.inside.z);}
+  const lp={x:st.m.x+st.fx*1.3-st.fz*2.3,z:st.m.z+st.fz*1.3+st.fx*2.3}; // na ponta da banca, à vista (atrás do balcão ela some, é pequena)
+  if(!W.lira)act7Lira(lp,st.front);if(W.lira&&!cineActive){const h=W.lira.holder;h.position.set(lp.x,groundHeightAt(lp.x,lp.z),lp.z);}
   mark(st.front);if(W.lira&&!act1Busy()&&near(st.front,4.5)){act1Lock=true;guide.visible=true;guidePinned=true;guide.position.set(st.front.x+st.fz*2.6+st.fx*1.8,terrainHeightAt(st.front.x,st.front.z),st.front.z-st.fx*2.6+st.fz*1.8);faceTo(guide,P);faceTo(W.lira.holder,P);faceTo(player,W.lira.holder.position);
    playStory('ato7-metade',halfScene(),{focus:'lira',done:()=>{act1Lock=false;finishAct7();}});}
  }
