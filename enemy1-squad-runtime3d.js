@@ -30,6 +30,7 @@ import { createGreedRuntime } from './greed-runtime3d.js?v=mod342'; // 21/11: Ga
 import { createZarkhaelSpiralVFX } from './zarkhael-spiral-vfx3d.js?v=mod332';
 import { createZarkhaelBeastVFX } from './zarkhael-beast-vfx3d.js?v=mod336'; // 21/11: Fera dos Mil Olhos + cúpula rasgada
 import { createVorgazhekVFX } from './vorgazhek-vfx3d.js?v=mod331';
+import { createCrescentVFX } from './vorgazhek-crescent-vfx3d.js'; // Mod 424: Crescente do Eclipse (poder do Bispo 2)
 import { attachAfterimages, tickAfterimages, clearAfterimages, disposeAfterimages, afterimageStats } from './vhazrael-afterimage3d.js';
 import { clawMask, clawHeatMaterial, clawHeat } from './demonio3-vfx3d.js';
 import { spinAngle } from './demonio2-combat3d.js';
@@ -56,7 +57,7 @@ export function createEnemy1SquadRuntime(ctx) {
   const T = ctx.T, scene = ctx.scene;
   const vfx = createDarkPowersVFX(T, scene, { ground: ctx.ground }), chaos = createChaosVFX(T, scene, { ground: ctx.ground });
   const _sock = new T.Vector3(); // MOD 377: soquete real (mão) para a origem dos projéteis
-  const BOSSES = { warden: 1, e2boss: 1, e3boss: 1, e4boss: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 }, E3K = { e3: 1, e3boss: 1, e4: 1, e4boss: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1 }, vgfx = createVorgazhekVFX(T, scene), zkfx = createZarkhaelSpiralVFX(T, scene), zbfx = createZarkhaelBeastVFX(T, scene), vbfx = createVeraxionBloomVFX(T, scene), gkRT = createGreedRuntime(T, scene, { ground: (x, z) => ctx.ground(x, z), actors: () => squad ? squad.actors : [], calm: () => !!ctx.calm?.() }), vxfx = createVeraxionVFX(T, scene), vzfx = createVhazraelVFX(T, scene, { ground: ctx.ground }), abyss = createAbyssVFX(T, scene, { ground: ctx.ground }), ruin = createEnemy4VFX(T, scene, { ground: ctx.ground }), arcana = createGreedArcanaVFX(T, scene, { ground: ctx.ground }), dashFx = createDashStreaks(T, scene), d4rt = createD4Runtime(T);
+  const BOSSES = { warden: 1, e2boss: 1, e3boss: 1, e4boss: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 }, E3K = { e3: 1, e3boss: 1, e4: 1, e4boss: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1 }, vgfx = createVorgazhekVFX(T, scene), vgCres = createCrescentVFX(T, scene), zkfx = createZarkhaelSpiralVFX(T, scene), zbfx = createZarkhaelBeastVFX(T, scene), vbfx = createVeraxionBloomVFX(T, scene), gkRT = createGreedRuntime(T, scene, { ground: (x, z) => ctx.ground(x, z), actors: () => squad ? squad.actors : [], calm: () => !!ctx.calm?.() }), vxfx = createVeraxionVFX(T, scene), vzfx = createVhazraelVFX(T, scene, { ground: ctx.ground }), abyss = createAbyssVFX(T, scene, { ground: ctx.ground }), ruin = createEnemy4VFX(T, scene, { ground: ctx.ground }), arcana = createGreedArcanaVFX(T, scene, { ground: ctx.ground }), dashFx = createDashStreaks(T, scene), d4rt = createD4Runtime(T);
   // impacto sakuga do Enemy2: casca agressiva, anéis irregulares, rachaduras no terreno ao longo do golpe, placas e pedras
   const sak = createSakugaImpacts(T, scene, { ground: ctx.ground, capacity: 8 });
   // VFX Engine 2.0 (Mod 236): impactos autoritativos (pressão, fragmentos, fissuras, poeira) e rastro volumétrico da espiral
@@ -323,12 +324,13 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
       if (type === 'jump' && d.n === 2) { const a = d.actor; ctx.slash.impact({ x: a.x, y: a.y + .1, z: a.z }, { x: 0, y: -1, z: 0 }, { style: 'demon', power: .2 }); }
     }
     if (type === 'judgmentBlast') { const s = d.spell; impacts.emit({ id: 'e1j' + s.id, time, point: { x: s.mx, y: s.my + .6, z: s.mz }, size: s.r * 1.05, preset: 'violet', kind: 'ball', dir: { x: 0, y: 1, z: 0 } }); }
+    if (type === 'vgCrescent') vgCres.event(type, d); // Mod 424
     ctx.event(type, d);
   }
   function stop() {
     for (const b of bodies.values()) { ctx.ash?.cancel(b.holder); disposeAfterimages(b); if (b.gk) gkRT.detach(b); b.mixer.stopAllAction();b.mixer.uncacheRoot(b.model);b.model.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose();});/* textura de ossos do clone */ for(const c of b.claws||[]){scene.remove(c.root);c.root.traverse(o=>o.geometry?.dispose());c.mat.dispose();}b.seal?.dispose();if(b.tell){b.tell.geometry.dispose();b.tell.material.dispose();} scene.remove(b.holder); for (const m of b.mats) m.dispose(); if (b.weapon) { b.weapon.userData.dispose(); scene.remove(b.weaponRoot); if (b.weapon.userData.fx) scene.remove(b.weapon.userData.fx); } if (b.weapon2) { b.weapon2.userData.dispose(); scene.remove(b.weaponRoot2); } if (b.proc) b.proc.dispose(); }
     if (squad && ctx.shields) for (const a of squad.actors) ctx.shields.release(a.id);
-    bodies.clear(); if (squad) { squad.clear(); squad.spells.length = 0; } squad = null; vfx.clear(); chaos.clear(); abyss.clear(); ruin.clear(); arcana.clear(); dashFx.clear(); vzfx.clear(); vgfx.clear(); zkfx.clear(); zbfx.clear(); vbfx.clear(); gkRT.clear(); vxfx.clear(); impacts.clear(); orbit = null; sak.clear(); for (const t of trails) { t.trail.clear(); t.id = null; } vfx.update(0, { position: _v.set(0, 0, 0) }, [], [], 1);
+    bodies.clear(); if (squad) { squad.clear(); squad.spells.length = 0; } squad = null; vfx.clear(); chaos.clear(); abyss.clear(); ruin.clear(); arcana.clear(); dashFx.clear(); vzfx.clear(); vgfx.clear(); vgCres.clear(); zkfx.clear(); zbfx.clear(); vbfx.clear(); gkRT.clear(); vxfx.clear(); impacts.clear(); orbit = null; sak.clear(); for (const t of trails) { t.trail.clear(); t.id = null; } vfx.update(0, { position: _v.set(0, 0, 0) }, [], [], 1);
   }
   return {
     vfx,
@@ -440,7 +442,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
       for (const s of squad.spells) if (s.type === 'spiral' && s.phase === 'fly' && !trails.some(t => t.id === s.id)) { const free = trails.find(t => t.id === null); if (free) { free.id = s.id; free.trail.clear(); } }
       for (const t of trails) { const s = t.id !== null && squad.spells.find(o => o.id === t.id); t.trail.update(time, s ? _tp.set(s.x, s.y, s.z) : _tp, !!(s && s.phase === 'fly'), quality); }
       impacts.update(time, quality); if (camera) sak.update(time, camera, quality);
-      vgfx.update(dt, quality); zkfx.update(dt, quality); vxfx.update(dt, quality, camera);
+      vgfx.update(dt, quality); if (camera) vgCres.update(dt, camera, squad.spells, quality, ctx.ground); zkfx.update(dt, quality); vxfx.update(dt, quality, camera);
       zbfx.update(dt, quality, camera); vbfx.update(dt, quality); gkRT.update(dt, quality, camera); for (const a of squad.actors) if (a.kind === 'zarkhael') zbfx.sync(a.zkBeast || null, a.alive, dt, camera); // 21/11: fera lê o estado lógico
       const info = camera ? vfx.update(dt, camera, squad.spells, charges, quality) : null;
       if (camera) chaos.update(dt, camera, squad.spells, charges, quality);

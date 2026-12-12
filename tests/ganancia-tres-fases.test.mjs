@@ -2,8 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+// Mod 424: estes testes medem o CÉREBRO PRÓPRIO da espécie isolado; o diretor de batalha (spam de dash, cadeias longas,
+// escudo em sequência) tem testes próprios em tests/boss-director-mod424.test.mjs.
 const R = new URL('../', import.meta.url), read = f => fs.readFileSync(new URL(f, R), 'utf8');
 const { Enemy1Squad } = await import(new URL('enemy1-squad3d.js', R));
+Enemy1Squad.prototype.directorOff = true;
 const G = await import(new URL('greed-boss3d.js', R));
 
 function sim({ kind = 'greedA', hp = 1000, ceil = 14, seed = 3, hero = {} } = {}) {

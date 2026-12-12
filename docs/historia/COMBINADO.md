@@ -79,3 +79,18 @@
       Tripo** é o **Gaspar**, o Cobrador do Dízimo, que engoliu o selo do VHAZRAEL. Voo e poderes próprios de ouro (sopro
       que vira poça e prende, rasante, asa, núcleo que bebe as poças). O herói recusa o ouro ("Fica na terra.") e a Lira
       guarda a metade maior do pão. O fim do Ato VII libera a Galáxia 2. Detalhes e pesquisa na BIBLIA ("Ato VII").
+
+## Batalhas dos Bispos e da Ganância (pedido de 12/12/2026, Mod 424)
+- [x] IA mais agressiva para VHAZRAEL, VORGAZHEK, ZAR'KHAEL, VÉRAXION e Ganância: um **diretor de batalha** comum
+      (`boss-director3d.js`) por cima do cérebro de cada um. Dash em sequência: persegue com dashes quando o herói recua e
+      recua com dash quando ele avança. Cordas de 4–5 golpes colados e ritmo de corte → recuo → poder → volta → corte.
+      Nada de "2 golpes e recua" nem de ficar parado depois de uma habilidade. O escudo volta em sequência quando o herói
+      ataca ou usa poderes demais.
+- [x] **Regra nova do dash:** o piso antigo de 0,5–0,6 s entre dashes dos Bispos (regra de 20/11) foi trocado pelo pedido
+      de spam. O diretor deixa no mínimo 0,2 s entre o começo de um dash e o do próximo. Os testes de cada espécie
+      continuam medindo o cérebro próprio (com o diretor desligado).
+- [x] Poderes ligados em todos: VHAZRAEL (espinhos, bombardeio, Trono), VORGAZHEK (Lâmina Crescente nova, 1/2/3 lâminas
+      por fase, e Maré), ZAR'KHAEL (espiral), VÉRAXION (arremesso, florescer) e Ganância (foices, lança, portais, vórtice,
+      selos, sóis). Escudos com pele própria: foice, lua e ouro.
+- [x] VFX: as asas do Trono não aparecem mais cinzas e translúcidas. Surgem por dissolve com borda carmim e ficam
+      opacas, negro-violeta. A Lâmina Crescente é uma lâmina nítida com contorno escuro, sem fumaça.

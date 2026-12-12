@@ -16,6 +16,8 @@
  * só disparam quando houver kit (?bisposComPoderes=1 mantém o Bispo 2 clássico com todos os poderes originais).
  */
 import { withAerial } from './bishop-aerial3d.js';
+import { withDirector, registerBossPowers } from './boss-director3d.js';
+import { VG_CRESCENT, vgStartCrescent } from './vorgazhek-crescent3d.js';
 import { registerKind, E1 } from './enemy1-squad3d.js';
 import { BOSS_MOVES } from './boss-choreography3d.js';
 
@@ -173,11 +175,16 @@ const VG = {
   dash: VG_DASH, block: { chance: .22, dur: .45, cd: 1.4, cost: 12, reduce: .78 }, dodge: { chance: .34, cd: VG_DASH.cd },
   counter: { ...E1.common.counter, chance: 0, cd: 99 }, leap: VG_LEAP, shield: VG_SHIELD,
   shieldAI: { react: .16, chanceVsCast: .45, chanceVsMelee: .3, minGap: .8, maxGap: 9, gap: 2.2 },
-  decide: [.14, .24], gap: .38, kit: [], interrupt: true, feint: null, maxBig: 1,
-  brain: withAerial(vorgBrain), // Mod 389: investida aérea com penas
+  decide: [.14, .24], gap: .38, kit: [], interrupt: true, feint: null, maxBig: 1, vgCrescent: VG_CRESCENT, // Mod 424: Crescente do Eclipse (o poder que faltava)
+  brain: withDirector(withAerial(vorgBrain)), // Mod 389: investida aérea com penas · Mod 424: diretor de batalha
   pickMove: vorgPickMove, moveAim: vgAim, stepRise: vgStepRise
 };
 export const VORG = Object.freeze({ boss: registerKind('vorgazhek', VG) });
+/* Mod 424: poderes tecidos pelo diretor — Crescente do Eclipse (lâminas de vazio rente ao chão) e a Ascensão da Maré Abissal */
+registerBossPowers('vorgazhek', [
+  { id: 'crescente', gap: [2.4, 16], cd: 6.5, weight: 1.3, ok: (sq, a, t) => sq.los(a.x, a.z, t.x, t.z), start: (sq, a, t) => vgStartCrescent(sq, a, t) },
+  { id: 'mare', gap: [VG_RISE.gap[0], VG_RISE.gap[1]], cd: 8, weight: .8, ok: (sq, a) => !a.cds.vgRise && !a.airY, start: (sq, a, t) => { vgStartRise(sq, a, t); return true; } }
+]);
 
 /** Escolha do golpe: não repete, guarda → pesado, herói de lado → giro, herói avançando colado → Órbita recuando. */
 export function vorgPickMove(sq, a, t, pool) {
@@ -237,6 +244,7 @@ export function vorgBrain(sq, a, dt, t) {
   // estilo observado do herói (decai em ~6 s)
   const st = sq.study(t.id), k = Math.exp(-dt / 6); a.vgHeroDash = (a.vgHeroDash || 0) * k + (t.dashing && !a.vgSawDash ? 1 : 0); a.vgSawDash = !!t.dashing;
   a.vgPress = (a.vgPress || 0) * k + (t.attacking && Math.hypot(t.x - a.x, t.z - a.z) < 3.2 ? dt : 0);
+  if (a.act && a.act.goal === 'crescente') { const ac = a.act; ac.glow = ac.released ? Math.max(0, (ac.glow || 0) - dt * 4) : Math.min(1, ac.t / Math.max(.05, ac.release)); }
   if (a.act && a.act.type === 'run') { vorgStepRun(sq, a, t, dt); return; }
   if (a.vgRun && !a.act) { a.vgRun = false; if (sq.canAttack(a, 'melee', t.id)) { a.cds.melee = 0; sq.startMelee(a, t, 'Investida_Corrompida'); if (a.act) a.act.goal = 'investida'; } return; }
   if (a.vgRiposte && !a.act) { a.vgRiposte = false; if (sq.canAttack(a, 'melee', t.id)) { a.cds.melee = 0; sq.startMelee(a, t, 'Orbita_Recuo'); if (a.act) a.act.goal = 'fenda-resposta'; sq.event('vzRiposte', { actor: a }); } return; }
