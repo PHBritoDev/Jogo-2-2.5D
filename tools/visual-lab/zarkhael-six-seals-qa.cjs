@@ -68,7 +68,7 @@ async function main(){
      const s=window.SevenSinsDebug3D.dimState();
      return s.cinematic?.t>.08&&s.bossUltKind==="zarkhael6"&&s.bossUltTime>.08
       ?{phase:s.cinematic.phase,t:s.cinematic.t,bossUltTime:s.bossUltTime,squad:s.squad,dtScale:s.dtScale}:null;
-    },null,{timeout:12000,polling:125});
+    },null,{timeout:45000,polling:125}); // Mod 424: a 0,1× e com dt limitado em SwiftShader, 0,08 s de jogo levava >12 s reais às vezes (falhava também em ramos sem relação)
     data.firstTick=await firstTick.jsonValue();
     let launchState=launch.cine;
     if(!launchState||launchState.phase!=="aura"){
