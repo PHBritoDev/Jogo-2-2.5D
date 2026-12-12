@@ -5591,7 +5591,7 @@ function kitSquadBishop(){return squadOn&&!!dimBattle&&dimBattle.active&&(isVorg
 function kitPowerBusy(){return !!(tornadoRitual||portalSwords||eclipseSword||zarkSword||hydraSkill||moonFlames||vxSwords||cySkill||bossUlt.kind||lunarUlt||zarkUlt||cosmicUlt||blackHole.active);}
 function kitMoveOf(id){const k=kitFor(encounterProfile);if(!k)return null;const m=id==='sw'?k.sword:k.skills.find(x=>x.id===id);return m&&!m.disabled?m:null;}
 const squadKitBridge={
- ready(sq,a,id){return kitSquadBishop()&&!kitPowerBusy()&&!cineActive&&!dialogueOpen&&playerHP>0&&!!kitMoveOf(id);},
+ ready(sq,a,id){return kitSquadBishop()&&!(window.SevenSinsDebug3D&&window.__qaManualBossSkills===true)/* QA manual: sem auto-cast, como updateFoeKit */&&!kitPowerBusy()&&!cineActive&&!dialogueOpen&&playerHP>0&&!!kitMoveOf(id);},
  fire(sq,a,id){if(!this.ready(sq,a,id))return false;const m=kitMoveOf(id);squadFocus=a;writeSquadProxy();runFoeMove(powerStats(encounterProfile,m),kitFor(encounterProfile));kitStats[id]=(kitStats[id]||0)+1;return true;}
 };
 const kitStats={};let kitHoldT=0;
