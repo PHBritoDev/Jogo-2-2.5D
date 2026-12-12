@@ -18,6 +18,7 @@
  * golpes sem pausa morta, (4) lê recuo/avanço com cadeias de dash, (5) tece golpe → recuo → poder → volta e (6) nunca
  * deixa o chefe parado mais que um instante.
  */
+import { registerSkill } from './enemy1-squad3d.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 export const BD = Object.freeze({
@@ -44,7 +45,30 @@ export const BD = Object.freeze({
 export const DIRECTED = Object.freeze({ vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 });
 /** Poderes por espécie: [{ id, gap:[lo,hi], cd, minPhase?, weight?, ok?(sq,a,t), start(sq,a,t) }] */
 export const BOSS_POWERS = {};
-export function registerBossPowers(kind, list) { BOSS_POWERS[kind] = list; return list; }
+/**
+ * Mod 424 — PODERES AUTORAIS DO KIT CLÁSSICO de volta (o "treino dos Bispos" de 19/11 era temporário, pedido do criador).
+ * VORGAZHEK: Vórtices do Pacto Escarlate (s1), Domínio das Lâminas Endividadas (s3), Eclipse da Dívida (sw).
+ * ZAR'KHAEL: Hidra do Juízo (s1), Chamas Negras (s2), Sentença Omnidirecional (sw).
+ * VÉRAXION: Quatro Sentenças do Abismo (s1), Quatro Vórtices do Juízo Azul (s2).
+ * Os módulos desses poderes vivem no jogo (mundo-3d-prototype.js); aqui só entram no ritmo do diretor. O chefe arma o
+ * gesto (cast 'bdKit') e, na soltura, `sq.kitBridge.fire` chama o poder original. Sem ponte (testes puros) nada nasce.
+ * As ultimates (Juízo da Espada Cósmica, Seis Selos, Devorador Lunar) saem nos limiares de vida do próprio jogo.
+ */
+export const KIT_CAST = Object.freeze({ cast: .8, release: .5, cd: 0, anim: 'cast' });
+export const KIT_POWERS = Object.freeze({
+  vorgazhek: [['s1', [1.5, 20], 16, 1.5], ['s3', [2, 24], 22, 1.3], ['sw', [3, 25], 20, 1.4]],
+  zarkhael: [['s1', [5, 23], 24, 1.4], ['s2', [4, 27], 32, 1.2], ['sw', [3, 22], 22, 1.4]],
+  veraxion: [['s1', [1.5, 22], 16, 1.5], ['s2', [1.5, 22], 24, 1.3]]
+});
+registerSkill('bdKit', { spawn(sq, a) { const id = a.bdKitId; a.bdKitId = null; if (id && sq.kitBridge) sq.kitBridge.fire(sq, a, id); return null; }, step() {} });
+export function kitStart(sq, a, t, id) {
+  const K = sq.kitBridge; if (!K || !K.ready(sq, a, id)) return false;
+  if (!a.T.bdKit) a.T = { ...a.T, bdKit: KIT_CAST };
+  delete a.cds.bdKit; delete a.cds.spellGap; a.bdKitId = id; sq.startCast(a, t, 'bdKit'); if (a.act) a.act.goal = 'kit:' + id;
+  return !!a.act;
+}
+export const kitPowersOf = kind => (KIT_POWERS[kind] || []).map(([id, gap, cd, weight]) => ({ id: 'kit_' + id, kit: id, gap, cd, weight, start: (sq, a, t) => kitStart(sq, a, t, id) }));
+export function registerBossPowers(kind, list) { BOSS_POWERS[kind] = [...list, ...kitPowersOf(kind)]; return BOSS_POWERS[kind]; }
 
 export const bdPhase = a => { const k = a.hp / Math.max(1, a.maxHp); return k > .7 ? 0 : k > .4 ? 1 : k > .15 ? 2 : 3; };
 const gapOf = (a, t) => Math.hypot(t.x - a.x, t.z - a.z) - (t.radius || .4) - (a.T.radius || .5);

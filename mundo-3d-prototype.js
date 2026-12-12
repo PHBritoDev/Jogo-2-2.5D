@@ -3279,7 +3279,7 @@ function animate(){requestAnimationFrame(animate);const forestFrameStart=forestP
  if(!admFreezeNearby&&!zarkSword?.holdBoss&&!zarkUltBossLock&&combatStepNow()&&enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<6.5)enemy.rotation.y=Math.atan2(player.position.x-enemy.position.x,player.position.z-enemy.position.z);
  if(dialogueOpen&&actions.idle&&now>actionUntil)play('idle',.08);
 updatePlayerMovement(dt,now);applyTornadoSuction(dt);applyCycloneSuction(dt);
-updateSquadCombat(dt,now);admBossPowersTick(dt);if(!admFreezeNearby)updateEnemy1Lab(dt);if(!admFreezeNearby)updateEnemyAI(dt);updateDragonFight(dt,now);updateEnemyHud();if(admGod&&playerHP>0&&playerHP<playerMaxHP)playerHP=playerMaxHP;updatePlayerHud();playerMana=regenMana(playerMana,dt*act3ManaMul(),combatStepNow()&&enemy.visible&&enemyAlive);updateSkillHud(now);updateDayNight(dt);applySquadDim();for(const ts of torchSets)ts.update(now*.001,dayNightState.t);applyVzTint();vzUpdateLock();updateZoneStreaming();updateEldoriaWater(now);checkSecretRuin();checkVigiaRuin(now);checkLiraTrail(now);checkLookout(now);
+updateSquadCombat(dt,now);updateKitHold(dt);admBossPowersTick(dt);if(!admFreezeNearby)updateEnemy1Lab(dt);if(!admFreezeNearby)updateEnemyAI(dt);updateDragonFight(dt,now);updateEnemyHud();if(admGod&&playerHP>0&&playerHP<playerMaxHP)playerHP=playerMaxHP;updatePlayerHud();playerMana=regenMana(playerMana,dt*act3ManaMul(),combatStepNow()&&enemy.visible&&enemyAlive);updateSkillHud(now);updateDayNight(dt);applySquadDim();for(const ts of torchSets)ts.update(now*.001,dayNightState.t);applyVzTint();vzUpdateLock();updateZoneStreaming();updateEldoriaWater(now);checkSecretRuin();checkVigiaRuin(now);checkLiraTrail(now);checkLookout(now);
  undoCyShake();undoVxShake();undoBfShake();undoHydraShake();undoCosmicShake();updatePlayerCamera(dt);
 updatePoses(dt);updateTraversalPoses(dt);updatePlayerSwordMount();updateFirstPerson(dt,now);updateRites(dt);
 // Vegetação instanciada permanece imóvel; evita rotações por quadro de centenas de instâncias.
@@ -5583,6 +5583,25 @@ function startSquadPack(){
  if(n>1&&!P.lab&&!P.dim)showCombatCallout(n+(rigN==='bandit'?' BANDIDOS FAMINTOS':rigN==='demonio2'?' DEMÔNIOS':rigN==='demonio3'?' DEMÔNIOS ABISSAIS':rigN==='enemy4'?' DEMÔNIOS DA TORRE':' SEGUIDORES')+' ATACAM JUNTOS');
 }
 function squadAbort(){greedAtomicEnd();if(!squadRT)return;squadOn=false;squadFocus=null;squadRT.stop();for(const al of squadAllies.splice(0))disposeClone(al.c);enemyModelRoot.visible=true;enemyGroundShadow.visible=true;}
+/** Mod 424 — PONTE DOS PODERES AUTORAIS (Bispos 2–4) na luta da esquadra. O "treino dos Bispos" de 19/11 desligava os
+ *  poderes temporariamente; agora o diretor de batalha (boss-director3d.js) arma o gesto e, na soltura, chama aqui o
+ *  poder ORIGINAL do kit (runFoeMove → Vórtices, Lâminas Endividadas, Eclipse, Hidra, Chamas Negras, Sentença,
+ *  Quatro Sentenças, Quatro Vórtices). Enquanto uma ultimate ou um especial de espada roda, o chefe da esquadra segura. */
+function kitSquadBishop(){return squadOn&&!!dimBattle&&dimBattle.active&&(isVorgazhekProfile(encounterProfile)||isZarkhaelProfile(encounterProfile)||isVeraxionProfile(encounterProfile))&&!meleeOnlyProfile(encounterProfile);}
+function kitPowerBusy(){return !!(tornadoRitual||portalSwords||eclipseSword||zarkSword||hydraSkill||moonFlames||vxSwords||cySkill||bossUlt.kind||lunarUlt||zarkUlt||cosmicUlt||blackHole.active);}
+function kitMoveOf(id){const k=kitFor(encounterProfile);if(!k)return null;const m=id==='sw'?k.sword:k.skills.find(x=>x.id===id);return m&&!m.disabled?m:null;}
+const squadKitBridge={
+ ready(sq,a,id){return kitSquadBishop()&&!kitPowerBusy()&&!cineActive&&!dialogueOpen&&playerHP>0&&!!kitMoveOf(id);},
+ fire(sq,a,id){if(!this.ready(sq,a,id))return false;const m=kitMoveOf(id);squadFocus=a;writeSquadProxy();runFoeMove(powerStats(encounterProfile,m),kitFor(encounterProfile));kitStats[id]=(kitStats[id]||0)+1;return true;}
+};
+const kitStats={};let kitHoldT=0;
+function updateKitHold(dt){
+ if(!kitSquadBishop())return;const s=squadSq();if(!s)return;s.kitBridge=squadKitBridge;
+ const a=s.actors.find(x=>x.alive&&x.T.boss);if(!a)return;
+ const hold=!!(bossUlt.kind||lunarUlt||zarkUlt||cosmicUlt||zarkSword||eclipseSword||hydraSkill);
+ if(hold&&!a.pendingDeath){kitHoldT+=dt;if(kitHoldT<30&&!(a.act&&a.act.bdHold)){s.begin(a,{type:'held',held:true,bdHold:true,dur:1e9,anim:'cast'});a.vx=a.vz=0;}if(kitHoldT>=30&&a.act&&a.act.bdHold)a.act=null;}
+ else{kitHoldT=0;if(a.act&&a.act.bdHold)a.act=null;}
+}
 function hideSquadProxy(){enemyModelRoot.visible=false;enemySprite.visible=false;enemyGroundShadow.visible=false;wardenRing.visible=false;}
 function writeSquadProxy(){
  const f=squadFocus;if(!f)return;hideSquadProxy();
@@ -9391,7 +9410,8 @@ function updateBossUltimates(dt,now){
  // limiares de vida do procurador do foco, junto com os poderes novos. A esquadra usa só o próprio kit.
  // Enemy1/Enemy2 squads keep their own kit; ZAR'KHAEL's bespoke six-seals ultimate must still tick.
  const squadZarkUlt=bossUlt.kind==='zarkhael6'&&!!zarkUlt&&isZarkhaelProfile(encounterProfile);
- if(squadOn&&!squadZarkUlt){if(bossUlt.kind)endBossUlt();return;}
+ /* Mod 424: nas lutas dos Bispos 2–4 (esquadra) as ultimates autorais voltam nos limiares de vida do jogo */
+ if(squadOn&&!squadZarkUlt&&!kitSquadBishop()){if(bossUlt.kind)endBossUlt();return;}
  if(meleeOnlyProfile(encounterProfile)){if(bossUlt.kind)endBossUlt();return;}
  const fight=encounterProfile+':'+enemyMaxHP;if(fight!==bossUlt.fight){bossUlt.fight=fight;bossUlt.used={};}
  const live=combatStepNow()&&enemy.visible&&enemyAlive&&playerHP>0;
@@ -10657,6 +10677,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  gk(cmd){/* QA (21/11, Ganância): estado; 'kill' leva à próxima fase; nome de técnica força a técnica */const s=squadSq(),a=s&&s.actors.find(x=>x.alive&&(x.kind==='greedA'||x.kind==='greedB')),t=s&&s.targets.find(x=>x.alive);if(!a)return null;if(cmd==='kill'){s.damageActor(a,99999,{x:a.x,z:a.z,by:'hero'});return gkStateOf(a);}if(cmd==='usura'){/* QA: forca ultimate real depois da transformacao, sem tocar no script do boss */if(a.gk?.phase!==3)return false;a.hp=Math.max(1,Math.floor(a.maxHp*.44));a.act=null;a.alert=0;a.airY=0;return{phase:3,hp:a.hp};}if(cmd==='hold'){/* QA: chefe parado (retrato da silhueta) */a.alert=a.alert>1e5?0:1e9;a.act=null;return a.alert;}if(cmd==='ceilscan'){/* QA: superfícies reais alcançáveis (teto/arcada) a 7–22 m do chão */const o=[];for(let x=-48;x<=48;x+=2)for(let z=-56;z<=48;z+=2){const c=greedCeilingAt(voidSpec.x+x,voidSpec.z+z);if(c==null)continue;const h=c-fxGy(voidSpec.x+x,voidSpec.z+z);if(h>=7&&h<=22)o.push([x,z,+h.toFixed(1),+Math.hypot(x,z).toFixed(1)]);}o.sort((p,q)=>p[3]-q[3]);return{n:o.length,R:voidSpec.radius,anc:greedAbyssAnchor()&&[+(greedAbyssAnchor().x-voidSpec.x).toFixed(1),+(greedAbyssAnchor().y-voidSpec.y).toFixed(1),+(greedAbyssAnchor().z-voidSpec.z).toFixed(1)],o:o.slice(0,60)};}if(cmd==='ceil'){const c=[];for(const [dx,dz] of [[0,0],[6,0],[-6,0],[0,6],[0,-6],[12,8],[-12,-8]])c.push([dx,dz,greedCeilingAt(a.x+dx,a.z+dz),+fxGy(a.x+dx,a.z+dz).toFixed(2)]);return c;}if(cmd)return gkForceTech(s,a,t,cmd);return{...gkStateOf(a),fx:squadRT?.greedRT?.stats(),body:squadRT?.bodyInfo?.(a.id)};},
  zkBeast(){/* QA (21/11): estado público da Fera e do debuff */const s=squadSq(),L=s&&zkBeastOf(s);return{beast:L?{phase:L.b.phase,x:+L.b.x.toFixed(2),z:+L.b.z.toFixed(2),jaw:+L.b.jaw.toFixed(2),result:L.b.result}:null,debuff:s?+zkHeroDebuffLeft(s).toFixed(1):0,stats:s?.actors.find(a=>a.kind==='zarkhael')?.zkStats||null,aim:!!zkBeastAim()};},
  zkSpiral(){/* QA (teste isolado, não conta como luta orgânica): força a Espiral do Carrasco */const s=squadSq(),a=s&&s.actors.find(x=>x.alive&&x.kind==='zarkhael'),t=s&&s.targets.find(x=>x.alive);if(!a||!t||a.act)return false;zkStartSpiral(s,a,t);return true;},
+ kitPowers(){return {...kitStats,bridge:kitSquadBishop(),busy:kitPowerBusy()};},
  squadRaw(){/* Mod 424 (QA): a esquadra viva (lógica pura) — forçar poderes/diretor em testes */return squadSq()||null;},
  bossActor(){/* QA: estado cru do chefe da esquadra */const s=squadSq(),a=s&&s.actors.find(x=>x.alive&&x.T?.boss);if(!a)return null;return{kind:a.kind,alert:a.alert,act:a.act&&{type:a.act.type,goal:a.act.goal,t:+a.act.t.toFixed(2)},react:a.react,cds:Object.fromEntries(Object.entries(a.cds).map(([k,v])=>[k,+v.toFixed(2)])),tac:a.vgTacT,intent:a.intent?.mode,x:+a.x.toFixed(2),z:+a.z.toFixed(2),hp:a.hp,chain:a.vgChain?a.vgChain.goal:null,stats:a.vgStats,target:a.targetId};},vzAudit(){return{...vzA,_rev:undefined,_act:undefined,t:+vzA.t.toFixed(2),passive:+vzA.passive.toFixed(2),passiveMax:+vzA.passiveMax.toFixed(2),dist:vzA.dist.map(x=>+x.toFixed(1))};},vzAuditReset(){vzAuditReset();return true;},vzPoseQA(role='walk',step=0,actType=null){/* QA (missão 19/11): força o papel de locomoção do VHAZRAEL e anda 'step' m por passo, sem IA */const s=squadSq();if(!s)return null;const a=s.actors.find(x=>x.alive&&(x.kind==='vhazrael'||x.kind==='vorgazhek'));if(!a)return null;a.alert=1e9;a.decideT=1e9;a.react=null;a.act=actType?{type:actType,t:0,dur:99,dx:Math.sin(a.yaw),dz:Math.cos(a.yaw),face:false}:null;if(a.anim.role!==role||a.anim.once)a.anim={role,once:false,speed:1,rev:a.anim.rev+1};if(step){a.x+=Math.sin(a.yaw)*step;a.z+=Math.cos(a.yaw)*step;a.y=terrainHeightAt(a.x,a.z);}return{x:a.x,z:a.z,yaw:a.yaw,role:a.anim.role};},
  vzBladeClearance(){/* QA: menor distância entre a lâmina do VHAZRAEL e o corpo (esferas nos ossos, exceto braço/mão direitos) */const s=squadSq(),a=s&&s.actors.find(x=>x.alive&&(x.kind==='vhazrael'||x.kind==='vorgazhek'||x.kind==='zarkhael'||x.kind==='veraxion')),b=a&&squadRT.body(a.id);if(!b||!b.weaponRoot||!b.weapon)return null;b.model.updateMatrixWorld(true);b.weaponRoot.updateMatrixWorld(true);

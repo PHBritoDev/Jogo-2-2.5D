@@ -89,8 +89,16 @@
 - [x] **Regra nova do dash:** o piso antigo de 0,5–0,6 s entre dashes dos Bispos (regra de 20/11) foi trocado pelo pedido
       de spam. O diretor deixa no mínimo 0,2 s entre o começo de um dash e o do próximo. Os testes de cada espécie
       continuam medindo o cérebro próprio (com o diretor desligado).
-- [x] Poderes ligados em todos: VHAZRAEL (espinhos, bombardeio, Trono), VORGAZHEK (Lâmina Crescente nova, 1/2/3 lâminas
-      por fase, e Maré), ZAR'KHAEL (espiral), VÉRAXION (arremesso, florescer) e Ganância (foices, lança, portais, vórtice,
-      selos, sóis). Escudos com pele própria: foice, lua e ouro.
+- [x] **Os poderes autorais dos Bispos voltaram.** O "treino dos Bispos" de 19/11 (`BISHOP_DUEL_ONLY`) era só
+      temporário. Agora a luta da esquadra usa os poderes originais do criador pelo diretor, com as ultimates nos limiares
+      de vida:
+      - VORGAZHEK: Vórtices do Pacto Escarlate, Domínio das Lâminas Endividadas, Eclipse da Dívida e O Juízo da Espada
+        Cósmica.
+      - ZAR'KHAEL: Hidra do Juízo, Chamas Negras, Sentença Omnidirecional e Os Seis Selos.
+      - VÉRAXION: Quatro Sentenças do Abismo, Quatro Vórtices do Juízo Azul e A Queda do Devorador Lunar.
+      Junto deles seguem as técnicas da esquadra: VHAZRAEL (espinhos, bombardeio, Trono), ZAR'KHAEL (espiral), VÉRAXION
+      (arremesso, florescer) e Ganância (foices, lança, portais, vórtice, selos, sóis). O VORGAZHEK também ficou com a
+      Lâmina Crescente nova (o criador mandou manter) e a Maré. Escudos com pele própria: foice, lua e ouro.
+      **Nunca dizer que um Bispo "não tem poderes"**: o kit vazio da esquadra era só o treino temporário.
 - [x] VFX: as asas do Trono não aparecem mais cinzas e translúcidas. Surgem por dissolve com borda carmim e ficam
       opacas, negro-violeta. A Lâmina Crescente é uma lâmina nítida com contorno escuro, sem fumaça.

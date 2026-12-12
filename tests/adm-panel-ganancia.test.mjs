@@ -66,7 +66,7 @@ test('Poderes: alterna por inimigo no alcance, restaura o kit original e ignora 
   assert.deepEqual(far.T.kit, [], 'fora do alcance não muda');
   assert.match(world, /onPowers:admPowers/); assert.match(world, /togglePowersInRange\(squadSq\(\)\.actors\.filter\(a=>!ADM_BOSS_KINDS\.has\(a\.kind\)\),P\.x,P\.z,ADM_RANGE\)/);
   assert.match(world, /const ADM_BOSS_KINDS=new Set\(\['vorgazhek','zarkhael','veraxion','greedA','greedB'\]\)/, 'Bispos 2–4 e Ganância: poderes próprios (técnicas e ultimates) ligados pelo ADM');
-  assert.match(world, /if\(gkForceTech\(s,a,t,n\)\)return true/); assert.match(world, /zkStartSpiral\(s,a,t\)/); assert.match(world, /vxStartThrow\(s,a,t\)/); assert.match(world, /updateSquadCombat\(dt,now\);admBossPowersTick\(dt\);/);
+  assert.match(world, /if\(gkForceTech\(s,a,t,n\)\)return true/); assert.match(world, /zkStartSpiral\(s,a,t\)/); assert.match(world, /vxStartThrow\(s,a,t\)/); assert.match(world, /updateSquadCombat\(dt,now\);updateKitHold\(dt\);admBossPowersTick\(dt\);/);
 });
 
 test('abertura cinematográfica: toca toda vez que se entra no jogo', () => {

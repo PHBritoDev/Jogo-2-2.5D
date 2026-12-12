@@ -12,8 +12,8 @@
  * último em arco), Retirada do Crepúsculo (2–3 tempos de recuo/lateral contra quem encadeia dashes), Órbita do Vazio
  * (corta ENQUANTO recua ou avança), Investida Corrompida (corrida → estocada), Atravessamento Aéreo (salto → dash aéreo
  * lateral → pouso em corte), Guarda da Fenda (escudo/guarda temporizados com recarga) e Sentença de Dois Tempos.
- * No treino dos Bispos (BISHOP_DUEL_ONLY) nenhuma magia nasce: o kit fica vazio e os ganchos de reposicionar→conjurar
- * só disparam quando houver kit (?bisposComPoderes=1 mantém o Bispo 2 clássico com todos os poderes originais).
+ * Mod 424: o treino temporário de 19/11 acabou — os poderes autorais (Vórtices, Lâminas Endividadas, Eclipse da Dívida e
+ * o Juízo da Espada Cósmica) voltam na luta da esquadra pelo diretor de batalha (boss-director3d.js → ponte no jogo).
  */
 import { withAerial } from './bishop-aerial3d.js';
 import { withDirector, registerBossPowers } from './boss-director3d.js';

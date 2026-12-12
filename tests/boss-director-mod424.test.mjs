@@ -142,3 +142,29 @@ test('Mod 424: VFX da crescente roda com three.js real (sem alocar por quadro)',
   assert.equal(scene.children.length, before, 'sem criar objetos por quadro');
   fx.clear(); fx.dispose();
 });
+
+test('Mod 424: poderes autorais do kit clássico (Bispos 2–4) entram no ritmo do diretor pela ponte do jogo', async () => {
+  const { KIT_POWERS, kitStart } = await import('../boss-director3d.js');
+  assert.deepEqual(KIT_POWERS.vorgazhek.map(p => p[0]), ['s1', 's3', 'sw'], 'Vórtices, Lâminas Endividadas, Eclipse');
+  assert.deepEqual(KIT_POWERS.zarkhael.map(p => p[0]), ['s1', 's2', 'sw'], 'Hidra, Chamas Negras, Sentença');
+  assert.deepEqual(KIT_POWERS.veraxion.map(p => p[0]), ['s1', 's2'], 'Quatro Sentenças, Quatro Vórtices');
+  for (const k of ['vorgazhek', 'zarkhael', 'veraxion']) {
+    const fired = []; let busyUntil = -1;
+    const r = (() => {
+      const ev = []; const sq = new Enemy1Squad({ seed: 5, damageTarget: () => 'hit', event: (type, d) => ev.push({ type, ...d }) });
+      sq.kitBridge = { ready: s => s.time > busyUntil, fire: (s, a, id) => { fired.push(id); busyUntil = s.time + 4; return true; } };
+      const a = sq.spawn([{ x: 0, z: 7, yaw: Math.PI, kind: k }])[0]; a.alert = 0; const h = hero(); sq.setTargets([h]);
+      for (let i = 0; i < 60 * 60; i++) { const t = i / 60; const dx = a.x - h.x, dz = a.z - h.z, d = Math.hypot(dx, dz) || 1; const sp = Math.floor(t / 4) % 2 ? 4 : -4.5; h.vx = dx / d * sp; h.vz = dz / d * sp; if (d > 1.2 || sp < 0) { h.x += h.vx / 60; h.z += h.vz / 60; } sq.update(1 / 60); }
+      return a;
+    })();
+    assert.ok(fired.length >= 2, `${k}: poderes originais disparados pela ponte (${fired.join(',')})`);
+    assert.ok(new Set(fired).size >= 2, `${k}: alterna entre poderes diferentes (${fired.join(',')})`);
+    assert.ok(r.alive);
+  }
+  // sem ponte (teste puro), nada nasce e o diretor segue para outro poder
+  const sq = new Enemy1Squad({ seed: 1, damageTarget: () => 'hit', event: () => {} }); const a = sq.spawn([{ x: 0, z: 6, kind: 'zarkhael' }])[0];
+  assert.equal(kitStart(sq, a, hero(), 's1'), false);
+  const m = fs.readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
+  assert.ok(m.includes('const squadKitBridge=') && m.includes('runFoeMove(powerStats(encounterProfile,m),kitFor(encounterProfile))'), 'a ponte chama o poder ORIGINAL do kit');
+  assert.ok(/if\(squadOn&&!squadZarkUlt&&!kitSquadBishop\(\)\)/.test(m), 'ultimates autorais voltam nas lutas dos Bispos 2–4');
+});

@@ -129,7 +129,7 @@ test('ZAR’KHAEL six-seals ultimate continues ticking in the mandatory squad en
   assert.ok(start >= 0 && end > start, 'scheduler central de ultimates precisa existir');
   const scheduler = world.slice(start, end);
   assert.match(scheduler, /const squadZarkUlt=bossUlt\.kind==='zarkhael6'&&!!zarkUlt&&isZarkhaelProfile\(encounterProfile\)/);
-  assert.match(scheduler, /if\(squadOn&&!squadZarkUlt\)\{if\(bossUlt\.kind\)endBossUlt\(\);return;\}/,
+  assert.match(scheduler, /if\(squadOn&&!squadZarkUlt&&!kitSquadBishop\(\)\)\{if\(bossUlt\.kind\)endBossUlt\(\);return;\}/, // Mod 424: Bispos 2–4 com ultimates autorais
     'ultimates genéricas continuam bloqueadas para esquadras');
   assert.match(scheduler, /bossUlt\.kind==='zarkhael6'\?tickZarkUlt/,
     'a ultimate autoral do ZAR’KHAEL precisa chegar ao seu relógio de atualização');

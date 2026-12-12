@@ -1,7 +1,7 @@
 /**
  * MISSÃO 20/11 — ZAR'KHAEL, “O Carrasco do Juízo Eterno” (Bispo 3), no motor da esquadra com o corpo NOVO `NewBispo3.glb`
- * e a FOICE própria. Só no treino dos Bispos (BISHOP_DUEL_ONLY, padrão); ?bisposComPoderes=1 mantém o Bispo 3 clássico com
- * Hidra, Chamas da Lua Negra, Espada Circular e Seis Selos intactos.
+ * e a FOICE própria. Mod 424: a Hidra, as Chamas Negras, a Sentença Omnidirecional e os Seis Selos (autorais) voltam
+ * nesta luta pelo diretor de batalha (boss-director3d.js → ponte no jogo); o treino temporário de 19/11 acabou.
  *
  * Asset real (inspeção do GLB): 1 malha skinned (31 084 tri), 83 ossos (com dedos médios), 3 texturas WebP e 15 clipes:
  * Running .63 · Walking 1.03 · Attack 2.80 · Axe_Spin_Attack 2.50 · Charged_Upward_Slash 3.17 · Dead 2.97 ·
