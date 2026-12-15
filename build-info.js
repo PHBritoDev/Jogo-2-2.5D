@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 425;
-export const BUILD = 'mod425-devorador-lunar';
-export const DESCRIPTION = 'Mod 425: o Devorador Lunar da ultimate de VÉRAXION refeito igual à referência a nanquim do criador — quadrúpede de pernas longas e finas, cabeça baixa com focinho de agulhas e olhos acesos, chifres enormes em meia-lua quase fechando um círculo, com uma pequena lua de anel entre as pontas, cauda enrolada, gravura violeta; maior em cena (~47 m), respira, acena a cabeça, abre a mandíbula na carga e estoca no arremesso.';
+export const MOD = 426;
+export const BUILD = 'mod426-sandra-meshy';
+export const DESCRIPTION = 'Mod 426: a Sandra/Mira agora é o modelo que o criador fez no Meshy — cabelo vermelho comprido, coroa escura, vestido gótico preto e vermelho — em todos os atos, com rig e animações do Meshy (parada, andar, correr, ataque, combo, magia, esquiva, golpe e morte) e cabelo, saia e mangas que balançam com o movimento; a Misteriosa encapuzada e a Sandra feita a código saíram do jogo.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

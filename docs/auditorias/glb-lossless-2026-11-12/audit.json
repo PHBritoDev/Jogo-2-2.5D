@@ -3402,6 +3402,7 @@
   },
   {
     "file": "Misteriosa-rig.glb",
+    "removedBy": "Mod 426 (15/12/2026): o criador pediu para tirar este modelo do jogo; a Sandra/Mira usa Sandra-meshy.glb, o modelo que ele fez no Meshy",
     "before": 1882012,
     "sha256Before": "c9ed36ffcae3ecedfef33439ed9fbb0dbfe04ebf6e849730240c8fa849cd2e9a",
     "triangles": 8400,
@@ -4876,6 +4877,7 @@
   },
   {
     "file": "Sandra-rig.glb",
+    "removedBy": "Mod 426 (15/12/2026): o criador pediu para tirar este modelo do jogo; a Sandra/Mira usa Sandra-meshy.glb, o modelo que ele fez no Meshy",
     "before": 7054052,
     "sha256Before": "2a82c58f7ab01da2674c03a389f988a52d04c4113066204a2b871f8dc0f31bb0",
     "triangles": 110708,
