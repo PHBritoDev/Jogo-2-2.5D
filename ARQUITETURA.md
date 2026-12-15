@@ -43,7 +43,7 @@ abismo, terras de cinza, a nova Cinzária e o vulcão (`jornada3d.js` regras, `j
 Depois de VORGAZHEK a praça nova vira ruína e abismo (`act2Abyss`, bloqueado).
 O interior do vulcão é uma área abaixo do mundo (dimensão `vulcao`, tema `volcano`, colisão por `volcanoWalkable`,
 porta liberada pela chave) com laboratório, sala do ouro, salão, trono e o portal de VORGAZHEK. A visão da erupção
-mostra o mundo por alguns segundos no meio da luta (`visao-inicio`/`visao-fim`). Modelo novo: `Misteriosa-rig.glb`.
+mostra o mundo por alguns segundos no meio da luta (`visao-inicio`/`visao-fim`). Mira/Sandra: `Sandra-meshy.glb` (Mod 426, ver abaixo).
 
 ## Ato III (Mod 206)
 
@@ -75,12 +75,13 @@ Roteiro do autor em `docs/roteiro/M7-ATO6.md`. Cenas em `act6-flow.js` (etapas 2
 colisão e contagem de fragmentos em `desert3d.js` (deserto entre o coliseu e a neve). Revanche: painel `#rematch-panel`
 (X em quem caiu) e as dimensões antigas dos Bispos. Ganância em três formas (`act6GreedDefeat` encadeia as fases);
 aliados em `startAllies6`. O arco final antigo (`finale-flow.js`) fica desligado de 25 a 29. Modelos: `DesertoKit.glb`
-(estátua, portais, rochas) e `Sandra-rig.glb` (scripts `tools/blender/m7_*.py`).
+(estátua, portais, rochas; scripts `tools/blender/m7_*.py`) e `Sandra-meshy.glb`.
 
 ## Marco 8 — polimento (Mod 210)
 
-Notas em `docs/roteiro/M8-POLIMENTO.md`. Sandra nova (`Sandra-rig.glb`, `tools/blender/m8_sandra.py`): corpo do MakeHuman
-(MPFB2, CC0) ajustado ao esqueleto da Misteriosa, então usa os mesmos clipes. Ultimates dos chefes: regras em `ultimates3d.js`
+Notas em `docs/roteiro/M8-POLIMENTO.md`. Sandra/Mira (Mod 426): `Sandra-meshy.glb`, o modelo que o criador fez
+no Meshy, com rig e clipes do Meshy montados por `tools/glb/bake-sandra-meshy.mjs`; cabelo, saia e mangas balançam no shader
+(`sandra-meshy3d.js`). A Misteriosa encapuzada e a Sandra do MakeHuman saíram do jogo. Ultimates dos chefes: regras em `ultimates3d.js`
 (quando cada uma sai); efeitos em `startVoidUlt`/`startSupernova` (`updateBossUltimates`), câmera dramática em
 `applyUltCam` (mesmo giro, volta suave), câmera lenta curta (`slowMo`). Luz da ultimate criada uma vez (`ultLight`).
 

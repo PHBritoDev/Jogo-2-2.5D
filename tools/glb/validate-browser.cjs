@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 (async()=>{
  const out=path.resolve(process.env.GLB_QA_OUT||'evidence');fs.mkdirSync(out,{recursive:true});
  const manifest=JSON.parse(fs.readFileSync('optimized/report.json'));
- const save=new Set(['Asas.glb','AnjoGuiador-otimizado.glb','AsasAnjo_leve.glb','Prota_otimizado_2K.glb','Demonio1.glb','Sandra-rig.glb','NpcEspecial-otimizado.glb','Cavalo.glb','ArvoreAncestralEldoria.glb']);
+ const save=new Set(['Asas.glb','AnjoGuiador-otimizado.glb','AsasAnjo_leve.glb','Prota_otimizado_2K.glb','Demonio1.glb','Sandra-meshy.glb','NpcEspecial-otimizado.glb','Cavalo.glb','ArvoreAncestralEldoria.glb']);
  const report={platform:'Chromium SwiftShader desktop + touch viewport; no physical Android',errors:[],assets:[],status:'running'};
  const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{

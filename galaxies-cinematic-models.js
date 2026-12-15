@@ -9,7 +9,7 @@ import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
 
 const ASSETS=Object.freeze({
  guardian:['./AnjoGuia396.glb','./AnjoGuiador-otimizado.glb','./AnjoGuia-lod.glb','./Anjo-rig.glb'],
- mysterious:'./Misteriosa-rig.glb'
+ mysterious:'./Sandra-meshy.glb?v=mod426'
 });
 function disposeModel(model){const geometries=new Set(),materials=new Set(),textures=new Set(),skeletons=new Set();model.traverse(o=>{if(o.skeleton)skeletons.add(o.skeleton);if(o.geometry)geometries.add(o.geometry);for(const m of (Array.isArray(o.material)?o.material:[o.material]))if(m?.isMaterial)materials.add(m);});materials.forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)textures.add(v);});m.dispose();});textures.forEach(t=>t.dispose());geometries.forEach(g=>g.dispose());skeletons.forEach(s=>s.dispose());}
 function fitModel(object,height){

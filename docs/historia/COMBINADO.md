@@ -128,3 +128,20 @@ Lunar (VÉRAXION).
 - [x] Tamanho em cena ~47 m (antes o rascunho ficava pequeno).
 - [x] A trava do CI que barrava mudanças no Devorador (`PROTECTED_FILE_CHANGED` do Agente V5) foi retirada a pedido do
       criador (12/12/2026).
+
+## Sandra/Mira com o modelo Meshy do criador (pedido de 15/12/2026, Mod 426)
+O criador disse que os dois modelos antigos estavam errados — a Misteriosa encapuzada (`Misteriosa-rig.glb`) e a Sandra
+feita a código no Blender (`Sandra-rig.glb`) — e mandou trocá-los pelo modelo que ele fez no Meshy: a mulher gótica de
+cabelo vermelho comprido, coroa escura e vestido preto e vermelho (tarefa Meshy 01a1c87d).
+- [x] Os dois modelos antigos saíram do jogo e do repositório (com `sandra-materials.js`, `sandra-test.html` e os
+      scripts do Blender só da Sandra). A Mira de todos os atos (Ato I ao VI) e o vulto do planeta da Luxúria no menu usam
+      `Sandra-meshy.glb`.
+- [x] Rig e clipes feitos no próprio Meshy (rig 5 + 7 animações × 3 = 26 moedas): parada, andar, correr, ataque, combo
+      triplo, magia, esquiva, levar golpe e morte. Montados por `tools/glb/bake-sandra-meshy.mjs` num GLB só (~4 MB,
+      texturas JPEG para celular, ossos com os nomes humanoides que o jogo já usa). Tripo não foi usado.
+- [x] Movimento fluido: cabelo, saia e mangas balançam (`sandra-meshy3d.js`) — ficam para trás quando ela corre ou golpeia,
+      voltam com uma mola suave quando ela para, ondulam com um vento leve e nunca atravessam o chão; corpo, rosto e pernas
+      não se deformam.
+- [x] Os golpes emprestados do kit de animação (chute, voadora, selo) continuam valendo na luta do esgoto do Ato I.
+- Scripts antigos do Blender que ainda citam `Misteriosa-rig.glb` (corrida/Anjo/moradores) são históricos: o arquivo não
+  existe mais e eles não fazem parte do jogo.

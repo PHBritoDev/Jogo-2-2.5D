@@ -106,7 +106,7 @@ import {buildBridge,planRiverRocks,buildRiverRocks} from './eldoria-river-props.
 import {buildUndergrowth,buildTropical} from './eldoria-undergrowth.js';
 // Heavy ArvoreFloresta01.glb retired; its territory now uses the same optimized tropical LOD system.
 import {ROAD,ROAD_STORE,ROAD_SPEAKERS,RIDE,initialRoadStage,roadPresentation,cartRestS,titheScene,titheAftermathScene,titheChoiceScene,TITHE_SPOT,dawnHourAt} from './prologue-road-flow.js';
-import {prepareSandraMaterials} from './sandra-materials.js';
+import {prepareSandraMeshy} from './sandra-meshy3d.js';
 import {demoScript,dueSteps,snapshotDemo} from './shop-demo3d.js?v=mod395';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -5218,20 +5218,6 @@ const RIG_DEFS={
  enemy4:{file:'./Demonio4.glb?v=mod389',height:1.12,roles:D4_ROLES,...(()=>{const r=createDemonio4Rig();return{prepare:r.prepare,synth:r.synth};})()} // Mod 389: Demônio 4 — rig completado no carregamento (cauda, mandíbula, boca abdominal, olhos) e clipes de gameplay sintetizados
 };
 const rigs={},rigLoads={};let enemy1Rig=null,activeRig='enemy1';
-/** MOD 210 — pista discreta de quem é a pessoa misteriosa (documento mestre): mechas vermelhas escapam do capuz.
- *  Presas ao osso da cabeça, seguem as animações e entram nos clones. */
-function addSandraClue(model){
- model.updateMatrixWorld(true);const head=model.getObjectByName('Head'),front=model.getObjectByName('headfront');if(!head||!front)return;
- const h=head.getWorldPosition(new THREE.Vector3()),f=front.getWorldPosition(new THREE.Vector3()),S=h.distanceTo(f)/.115,fw=f.clone().sub(h).setY(0).normalize(),right=new THREE.Vector3().crossVectors(fw,new THREE.Vector3(0,1,0)).normalize();
- const mat=new THREE.MeshStandardMaterial({color:0x5a0410,emissive:0x1a0003,roughness:.5});
- for(const [side,len,dx,w] of [[-1,.15,.042,.01],[-1,.11,.03,.007],[1,.13,.04,.009]]){// mechas dentro do capuz, emoldurando o rosto escuro
-  const r0=h.clone().addScaledVector(fw,.112*S).addScaledVector(right,side*dx*S).add(new THREE.Vector3(0,.035*S,0));
-  const curve=new THREE.CatmullRomCurve3([0,.25,.5,.75,1].map(t=>r0.clone().addScaledVector(fw,(.012*t+.004*Math.sin(t*9))*S).addScaledVector(right,side*(.012*t+.006*Math.sin(t*7))*S).add(new THREE.Vector3(0,-len*S*t,0))));
-  const TS=14,RS=5,geo=new THREE.TubeGeometry(curve,TS,w*S,RS,false),pos=geo.attributes.position,v=new THREE.Vector3();
-  for(let a=0;a<=TS;a++){const c=curve.getPointAt(a/TS),k=1-.85*a/TS;for(let b=0;b<=RS;b++){const n=a*(RS+1)+b;v.fromBufferAttribute(pos,n).sub(c);const along=v.dot(right),depth=v.dot(fw);v.copy(c).addScaledVector(right,along*k*1.5).addScaledVector(fw,depth*k*.45).add(new THREE.Vector3(0,v.y-c.y,0).multiplyScalar(0));pos.setXYZ(n,v.x,c.y+(pos.getY(n)-c.y)*k,v.z);}}
-  geo.computeVertexNormals();const m=new THREE.Mesh(geo,mat);head.attach(m);m.castShadow=false;
- }
-}
 function loadRig(name){
  const canonicalName=name==='bishop2'?'bishop2n':name;
  if(rigLoads[name])return rigLoads[name];
@@ -5239,12 +5225,11 @@ function loadRig(name){
  const def=RIG_DEFS[canonicalName];
  rigLoads[canonicalName]=new Promise((resolve,reject)=>rigExtraClips(def).then(extra=>new GLTFLoader().load(def.file,gltf=>{
   const model=gltf.scene;const known=canonicalName==='bandit'?new Set():null;if(known)model.traverse(o=>known.add(o.name));const rawClips=(gltf.animations||[]).concat(known?extra.map(c=>{const k=c.clone();k.tracks=k.tracks.filter(t=>known.has(t.name.split('.')[0]));return k;}):extra),clips=['demonio2','rival','anjo','sandra','bandit'].includes(canonicalName)?repairHumanoidLocomotion(THREE,model,rawClips):rawClips,by=n=>clips.find(c=>c.name===n);
-  if(canonicalName==='sandra')prepareSandraMaterials(model);
+  if(canonicalName==='rival'||canonicalName==='sandra')prepareSandraMeshy(model); // Mod 426: modelo Meshy do criador + cabelo/saia/mangas com movimento secundário
   if(canonicalName==='bandit'){model.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color.multiply(new THREE.Color(0x8a7a6a));o.material.metalness=0;o.material.metalnessMap=null;if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive=new THREE.Color(0x4a3e36);o.material.emissiveIntensity=.7;}}});dressTownsfolk(model,new THREE.Group(),{bandit:true});attachBanditBlade(model);}
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;for(const m of [].concat(o.material))if(m&&!enemyMaterials.includes(m)){m.metalness=Math.min(m.metalness||0,.35);enemyMaterials.push(m);}}});
   const box=measureModelBounds(model),size=box.getSize(new THREE.Vector3()),scale=size.y>.01?(playerReferenceHeight*def.height)/size.y:1;
   model.scale.setScalar(scale);model.position.set(0,-box.min.y*scale,0);model.visible=false;enemyModelRoot.add(model);
-  if(canonicalName==='rival')addSandraClue(model);
    if(canonicalName==='bishop2n')attachCosmicSword(model); // MOD 400: espada cósmica nos dois fluxos do mesmo rig
   if(def.prepare)def.prepare(THREE,model,clips);
   if(def.synth)for(const c of def.synth(THREE,clips))clips.push(c);
@@ -5376,7 +5361,7 @@ RIG_DEFS.demonio2={file:'./Demonio2.glb?v=d2-trindade',height:1.12,roles:{idle:'
 function rigSource(name){if(name==='enemy1'){if(enemy1Rig)return enemy1Rig;if(activeRig==='enemy1'&&enemyModel)return{model:enemyModel,actions:enemyActions};return null;}return rigs[name]||null;}
 function makeFoeClone(rigName,spot,opts){
  const src=rigSource(rigName);if(!src||!src.model)return null;
- const c=cloneSkinned(src.model);c.visible=true;c.traverse(o=>{if(o.isMesh){o.castShadow=false;o.frustumCulled=false;}});
+ const c=cloneSkinned(src.model);if(src.model.userData.onFoeClone)src.model.userData.onFoeClone(c);c.visible=true;c.traverse(o=>{if(o.isMesh){o.castShadow=false;o.frustumCulled=false;}});
  const holder=new THREE.Group(),inner=new THREE.Group();inner.scale.copy(enemyModelRoot.scale);inner.add(c);holder.add(inner);
  holder.position.set(spot.x,terrainHeightAt(spot.x,spot.z),spot.z);if(opts&&opts.scale)holder.scale.setScalar(opts.scale);scene.add(holder);
  const mixer=new THREE.AnimationMixer(c),role=(opts&&opts.role)||'idle',act=src.actions[role]||src.actions.idle;
@@ -6833,7 +6818,7 @@ function afterVhazraelStory(){
    distrito; o interior do vulcão é uma área abaixo do mundo (tema "volcano", layout em volcano3d.js), como o esgoto.
    Usa o mesmo diretor de cenas, lutas em grupo e câmera do Ato I. */
 var inVolcano=false,volcanoArena=null,act2World=null,act2Bandits=[],guidePinned=false,visionSave=null,act2Abyss=questStep>=15;
-RIG_DEFS.rival={file:'./Misteriosa-rig.glb?v=mod205',height:1.0,roles:{idle:'_01a15ab5_eeba_71ae_a438_b85a938940fc',walk:'Walking',run:'Running',attack:'Attack',cast:'Triple_Combo_Attack',dash:'_01a15ab0_deed_76a9_818c_47f5fc81ba40',death:'Dead'},inPlace:['attack','cast','dash','death']};
+RIG_DEFS.rival={file:'./Sandra-meshy.glb?v=mod426',height:1.04,roles:{idle:'idle',walk:'walk',run:'run',attack:'attack',cast:'combo',spell:'cast',dash:'dodge',hit:'hit',death:'dead'},inPlace:['attack','cast','spell','dash','hit','death']}; // Mod 426: Sandra/Mira = modelo que o criador fez no Meshy (tools/glb/bake-sandra-meshy.mjs)
 Object.assign(SPEAKER_ACTOR,{[SPEAKERS2.victim]:'victim',[SPEAKERS2.rival]:'rival',[SPEAKERS2.demon]:'enemy',[SPEAKERS2.miniboss]:'enemy',[SPEAKERS2.boss]:'enemy',[SPEAKERS2.socorro]:'socorro',[SPEAKERS2.dario]:'familia',[SPEAKERS2.note]:'hero'});
 Object.assign(STORY_EYE,{bandit:1.5,rival:1.5,sky:0,lab:1,door:2,gold:1,portal:3,city:2,statue:.9,tower:0,socorro:1.5,familia:1.4});
 function volcanoLocal(p){return{x:p.x+DIMENSIONS.vulcao.center.x,z:p.z+DIMENSIONS.vulcao.center.z};}
@@ -8362,7 +8347,7 @@ var act6World=null,act6Sandra=null,act6SandraRun=null,act6Allies=[],act6Fx=[],ac
 /* MOD 291 — bandidos humanos da estrada: morador Npc-lod2 + golpes emprestados do mesmo esqueleto humanoide (Anjo-rig). */
 RIG_DEFS.bandit={file:'./Npc-lod2.glb?v=mod202',extra:'./Anjo-rig.glb?v=mod215-anjo',height:1.0,roles:{idle:'Alert',walk:'Walking',run:'Running',attack:'Attack',cast:'Triple_Combo_Attack',dash:'_01a15ab0_deed_76a9_818c_47f5fc81ba40',death:'Dead'},inPlace:['attack','cast','dash','death']};
 RIG_DEFS.vitima={file:'./Vitima-rig.glb?v=mod217',height:1.0,roles:{idle:'Idle',death:'Dead'},inPlace:['death']};
-RIG_DEFS.sandra={file:'./Sandra-rig.glb?v=mod214-sandra',height:1.04,roles:RIG_DEFS.rival.roles,inPlace:RIG_DEFS.rival.inPlace};
+RIG_DEFS.sandra=RIG_DEFS.rival;
 Object.assign(SPEAKER_ACTOR,{[SPEAKERS6.greed]:'enemy',[SPEAKERS6.greedSky]:'sky',[SPEAKERS6.b1]:'enemy',[SPEAKERS6.b2]:'enemy',[SPEAKERS6.b3]:'enemy',[SPEAKERS6.b4]:'enemy'});
 Object.assign(STORY_EYE,{statue:20,angels:10});
 const DS=DESERT;
