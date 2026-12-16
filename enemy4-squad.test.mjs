@@ -9,7 +9,7 @@ import { E3 } from './enemy3-squad3d.js';
 import { D4_TAIL, D4_TAIL_BONES, D4_ROLES, D4_CLIPS, D4_POSES } from './demonio4-rig3d.js';
 
 const hero = (o = {}) => ({ id: 'hero', team: 'hero', x: 0, y: 0, z: 0, vx: 0, vz: 0, radius: .42, height: 1.8, alive: true, priority: 1, iframes: false, air: 0, ...o });
-function world(o = {}) { const log = [], dmg = []; const sq = new Enemy1Squad({ seed: o.seed || 4, blocked: o.blocked || (() => false), ground: o.ground || (() => 0), damageTarget: (id, n, info) => { dmg.push({ id, n, ...info }); return 'hit'; }, event: (type, d) => log.push({ type, ...d }) }); return { sq, log, dmg }; }
+function world(o = {}) { const log = [], dmg = []; const sq = new Enemy1Squad({ seed: o.seed || 4, blocked: o.blocked || (() => false), wallBlocked: o.wallBlocked || null, ground: o.ground || (() => 0), damageTarget: (id, n, info) => { dmg.push({ id, n, ...info }); return 'hit'; }, event: (type, d) => log.push({ type, ...d }) }); return { sq, log, dmg }; }
 const run = (sq, secs, dt = 1 / 60, each) => { for (let i = 0; i < Math.round(secs / dt); i++) { if (each) each(i * dt); sq.update(dt); } };
 const idle = a => { a.alert = 1e9; a.decideT = 1e9; return a; };
 const cast = (sq, a, t, id) => { a.cds[id] = 0; sq.startCast(a, t, id); return () => sq.spells.find(s => s.type === id); };
@@ -59,6 +59,22 @@ test('Fauce do Ventre: trava, dispara em linha, para no primeiro obstáculo, exp
     assert.equal(dmg.filter(d => d.kind === 'd4belly').length, 0, 'saiu da faixa travada'); void get; }
   { const { sq, dmg } = world({ blocked: (x, z) => z < 4 && z > 3.4 }); const h = hero({ z: 0 }); sq.setTargets([h]); const a = spawn(sq, 'e4', 8); const get = cast(sq, a, h, 'd4belly'); run(sq, 1.5);
     const s = get(); assert.ok(s.len < 5, 'descarga para no obstáculo: ' + s.len); run(sq, 1); assert.equal(dmg.filter(d => d.kind === 'd4belly').length, 0, 'não atravessa a parede'); }
+});
+
+test('Fauce do Ventre: parede de 1 cm, invisível no passo e no cache de 25 cm, não fere quem está atrás', () => {
+  // Boca em z≈7,39 (ator z=8, raio 0,46 + 0,15). Amostras de 25 cm caem em 6,14 e 5,89 — a laje fica no vão.
+  const slab = (x, z) => Math.abs(x) < 2 && z < 6.01 && z > 6.00;
+  const mouth = 8 - (0.46 + 0.15);
+  for (let d = 0.25; d <= 15; d += 0.25) assert.equal(slab(0, mouth - d), false, 'passo de 25 cm não pisa na parede: ' + d);
+  const cache = new Map();
+  const coarse = (x, z) => { const k = Math.round(x * 4) + ':' + Math.round(z * 4); let v = cache.get(k); if (v === undefined) { v = slab(x, z); cache.set(k, v); } return v; };
+  const heroZ = 5.70; // 30 cm atrás da laje: a cápsula de 0,55 m e a explosão (raio 2,1) alcançariam sem o corte
+  const { sq, dmg } = world({ blocked: coarse, wallBlocked: slab });
+  const h = hero({ z: heroZ }); sq.setTargets([h]); const a = spawn(sq, 'e4', 8); const get = cast(sq, a, h, 'd4belly');
+  run(sq, 2.0); const s = get();
+  assert.ok(s && s.len > 1 && s.len < mouth - 6.01 + 0.05, 'a linha trava na laje, não no herói: ' + (s && s.len));
+  assert.equal(dmg.length, 0, 'feixe e explosão não atravessam 1 cm: ' + dmg.map(d => d.kind).join(','));
+  assert.equal(coarse(0, 6.005), true, 'a consulta exata vê a laje que o cache grosso não amostrou');
 });
 
 test('Mordida Colossal: ponto travado, quem fica é mordido, quem sai escapa; erro morde o chão (evento de impacto)', () => {

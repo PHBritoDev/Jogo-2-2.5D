@@ -2,6 +2,7 @@ import { TEMP_MELEE_ONLY_TEST } from './combat-melee-test-mode.js?v=mod329-expor
 import { registerKind, registerSkill, E1 } from './enemy1-squad3d.js';
 import { DEMON4_MOVES, DEMON4_BOSS_MOVES, DEMON4_COMBOS, DEMON4_TACTICS, pickDemon4Combo } from './demonio4-combat3d.js';
 import { demon3Tactics } from './demonio3-combat3d.js';
+import { projectileWallFraction } from './projectile-occlusion3d.js';
 /**
  * Mod 389 — DEMÔNIO 4 (Demonio4.glb, rig completado em demonio4-rig3d.js). Perfis demon4 (e4) e mini-chefe (e4boss).
  * Lógica pura sobre a esquadra (120 Hz, semente). Toda área de perigo é travada no telegraph e nunca re-apontada.
@@ -31,8 +32,19 @@ const mark = (a, id) => { a.prevSkill = a.lastSkill; a.lastSkill = id; };
 function segDist(px, pz, x0, z0, x1, z1) { const dx = x1 - x0, dz = z1 - z0, l2 = dx * dx + dz * dz || 1; const k = clamp(((px - x0) * dx + (pz - z0) * dz) / l2, 0, 1); return [Math.hypot(px - x0 - dx * k, pz - z0 - dz * k), k]; }
 /** avança o ator sem atravessar obstáculo, degrau grande ou o alvo */
 function shove(sq, a, dx, dz, dist) { const n = Math.max(1, Math.ceil(dist / .12)); for (let i = 0; i < n; i++) { const x = a.x + dx * dist / n, z = a.z + dz * dist / n, f = sq.ground(x, z); if (!Number.isFinite(f) || Math.abs(f - sq.ground(a.x, a.z)) > .45 || sq.blocked(x, z)) return false; sq.move(a, dx * dist / n, dz * dist / n); } return true; }
-/** alcance livre de uma linha: anda até bater em obstáculo/degrau (passo de 0,25 m) */
-function rayLen(sq, x, z, dx, dz, max) { const y0 = sq.ground(x, z); for (let d = .25; d <= max; d += .25) { const px = x + dx * d, pz = z + dz * d; if (sq.blocked(px, pz) || sq.ground(px, pz) - y0 > 1.4) return Math.max(.5, d - .25); } return max; }
+/** Alcance livre de uma linha. A Fauce (e a cauda/mordida) travam aqui uma vez.
+ *  O passo de 25 cm em `blocked` pula uma parede de 1 cm — e o cache da locomoção
+ *  devolve o mesmo sim/não para o quadrado inteiro. A parede usa `wallBlocked`
+ *  (consulta exata, 8 mm). O degrau de chão (>1,4 m) continua a cada 25 cm. */
+function rayLen(sq, x, z, dx, dz, max) {
+  const y0 = sq.ground(x, z), wall = sq.wallBlocked || sq.blocked;
+  const hit = projectileWallFraction(x, z, x + dx * max, z + dz * max, wall);
+  let limit = hit == null ? max : Math.max(.04, hit * max);
+  for (let d = .25; d <= limit + 1e-4; d += .25) if (sq.ground(x + dx * d, z + dz * d) - y0 > 1.4) return Math.max(.04, d - .25);
+  return limit;
+}
+/** true se há parede entre o ponto do golpe e o alvo (a cápsula não fura 1 cm). */
+function wallBetween(sq, ax, az, bx, bz) { return projectileWallFraction(ax, az, bx, bz, sq.wallBlocked || sq.blocked) != null; }
 
 export const TAIL = { min: 1.6, max: 5.4, cast: 1.5, release: 0, cd: 6.5, anim: 'tail', channel: true, track: .56, lock: .62, hit: [.7, .84], end: 1.46, turn: 2.6, reach: 3.3, w: .62, lunge: 1.25, dmg: 10, knock: 1.7 };
 export const SWEEP = { min: 0, max: 2.8, cast: 1.2, release: 0, cd: 7.5, anim: 'tailspin', channel: true, warn: .3, spin: [.3, .78], turns: .92, R: 2.55, dmg: 9, knock: 2.1 };
@@ -89,7 +101,8 @@ registerSkill('d4tail', {
       if (s.t >= T.hit[0] && s.phase === 'lock') { s.phase = 'strike'; sq.event('d4tailStrike', { spell: s }); }
       if (s.phase === 'strike') { const k = clamp((s.t - T.hit[0]) / (T.hit[1] - T.hit[0]), 0, 1), want = T.lunge * Math.min(1, k * 1.6); if (want > (s.moved || 0)) { const d = want - (s.moved || 0); if (shove(sq, o, s.dx, s.dz, d)) s.moved = want; }
         const ex = s.x0 + s.dx * s.len, ez = s.z0 + s.dz * s.len;
-        for (const tg of live(sq)) { if (s.hit.has(tg.id) || tg.iframes || (tg.air || 0) > 2.4) continue; const [dd] = segDist(tg.x, tg.z, s.x0 + s.dx * .4, s.z0 + s.dz * .4, ex, ez); if (dd > T.w + tg.radius * .5) continue;
+        for (const tg of live(sq)) { if (s.hit.has(tg.id) || tg.iframes || (tg.air || 0) > 2.4) continue; const xA = s.x0 + s.dx * .4, zA = s.z0 + s.dz * .4, [dd, k] = segDist(tg.x, tg.z, xA, zA, ex, ez); if (dd > T.w + tg.radius * .5) continue;
+          if (wallBetween(sq, xA + (ex - xA) * k, zA + (ez - zA) * k, tg.x, tg.z)) continue;
           s.hit.add(tg.id); const r = sq.damageTarget(tg.id, T.dmg, { kind: 'd4tail', spell: s.id, x: o.x, z: o.z, knock: T.knock }); sq.event('d4tailHit', { spell: s, target: tg.id, x: tg.x, z: tg.z, result: r }); }
         if (s.t >= T.hit[1]) { s.phase = 'recover'; sq.event('d4tailRecover', { spell: s, landed: s.hit.size > 0 }); } }
       return; }
@@ -137,14 +150,15 @@ registerSkill('d4belly', {
     if (s.phase === 'lock' && s.t >= T.fire) { s.phase = 'fire'; s.ft = 0; sq.event('d4bellyFire', { spell: s }); }
     if (s.phase === 'fire') { s.ft += dt; s.front = Math.min(s.len, s.ft * T.speed);
       for (const tg of live(sq)) { if (s.hit.has(tg.id) || tg.iframes || (tg.air || 0) > 2.6) continue; const [dd, k] = segDist(tg.x, tg.z, s.x0, s.z0, s.x0 + s.dx * s.front, s.z0 + s.dz * s.front); if (dd > T.w + tg.radius * .6) continue;
+        const hx = s.x0 + s.dx * s.front * k, hz = s.z0 + s.dz * s.front * k; if (wallBetween(sq, hx, hz, tg.x, tg.z)) continue;
         s.hit.add(tg.id); { const cut = Math.min(s.len, s.front * k + .2); s.front = Math.min(s.front, cut); s.len = Math.max(.5, cut); } /* k é a fração do trecho atual (até s.front): a descarga para no corpo atingido */
         const r = sq.damageTarget(tg.id, T.dmg, { kind: 'd4belly', spell: s.id, x: s.x0, z: s.z0, knock: 1.2 }); sq.event('d4bellyHit', { spell: s, target: tg.id, result: r }); }
       if (s.front >= s.len && !s.boomed) { s.boomed = true; s.bx = s.x0 + s.dx * s.len; s.bz = s.z0 + s.dz * s.len; s.by = sq.ground(s.bx, s.bz); sq.event('d4bellyBlast', { spell: s, x: s.bx, z: s.bz });
-        for (const tg of live(sq)) { if (s.hit.has(tg.id) || tg.iframes || Math.hypot(tg.x - s.bx, tg.z - s.bz) > T.blastR + tg.radius * .5) continue; s.hit.add(tg.id); sq.damageTarget(tg.id, T.blastDmg, { kind: 'd4bellyBlast', spell: s.id, x: s.bx, z: s.bz, knock: 1 }); }
+        for (const tg of live(sq)) { if (s.hit.has(tg.id) || tg.iframes || Math.hypot(tg.x - s.bx, tg.z - s.bz) > T.blastR + tg.radius * .5 || wallBetween(sq, s.bx, s.bz, tg.x, tg.z)) continue; s.hit.add(tg.id); sq.damageTarget(tg.id, T.blastDmg, { kind: 'd4bellyBlast', spell: s.id, x: s.bx, z: s.bz, knock: 1 }); }
         if (T.side) for (const sd of [-1, 1]) { const ang = Math.atan2(s.dx, s.dz) + sd * .42, dx = Math.sin(ang), dz = Math.cos(ang); s.side.push({ x: s.x0, z: s.z0, dx, dz, d: 0, max: rayLen(sq, s.x0, s.z0, dx, dz, 9), done: false, hit: new Set() }); } }
       if (s.ft >= T.beam + .1) { s.phase = 'fade'; s.t = 0; } }
     for (const b of s.side) { if (b.done) continue; b.d += dt * 24; const x = b.x + b.dx * b.d, z = b.z + b.dz * b.d;
-      for (const tg of live(sq)) if (!b.hit.has(tg.id) && !tg.iframes && Math.hypot(tg.x - x, tg.z - z) < .55 + tg.radius) { b.hit.add(tg.id); sq.damageTarget(tg.id, 9, { kind: 'd4bellyBolt', spell: s.id, x, z, knock: .7 }); b.done = true; b.ex = x; b.ez = z; }
+      for (const tg of live(sq)) if (!b.hit.has(tg.id) && !tg.iframes && Math.hypot(tg.x - x, tg.z - z) < .55 + tg.radius && !wallBetween(sq, x, z, tg.x, tg.z)) { b.hit.add(tg.id); sq.damageTarget(tg.id, 9, { kind: 'd4bellyBolt', spell: s.id, x, z, knock: .7 }); b.done = true; b.ex = x; b.ez = z; }
       if (b.d >= b.max) { b.done = true; b.ex = x; b.ez = z; } if (b.done) sq.event('d4bellyBolt', { spell: s, x: b.ex, z: b.ez }); }
     if (s.phase === 'fade' && s.t >= .9 && s.side.every(b => b.done)) s.dead = true;
   },
@@ -166,7 +180,7 @@ registerSkill('d4bite', {
       return; }
     if (s.phase === 'lock' && s.t >= T.snap) { s.phase = 'snap'; s.st = 0;
       const dx = s.px - o.x, dz = s.pz - o.z, l = Math.hypot(dx, dz) || 1; shove(sq, o, dx / l, dz / l, Math.max(0, l - T.R * .9) * T.lunge);
-      for (const tg of live(sq)) { if (s.hit.has(tg.id) || tg.iframes || (tg.air || 0) > T.airMax || Math.hypot(tg.x - s.px, tg.z - s.pz) > T.R + tg.radius * .5) continue; s.hit.add(tg.id);
+      for (const tg of live(sq)) { if (s.hit.has(tg.id) || tg.iframes || (tg.air || 0) > T.airMax || Math.hypot(tg.x - s.px, tg.z - s.pz) > T.R + tg.radius * .5 || wallBetween(sq, s.px, s.pz, tg.x, tg.z)) continue; s.hit.add(tg.id);
         const r = sq.damageTarget(tg.id, T.dmg, { kind: 'd4bite', spell: s.id, x: s.px, z: s.pz, knock: T.knock }); sq.event('d4biteHit', { spell: s, target: tg.id, result: r }); }
       s.miss = !s.hit.size; sq.event('d4biteSnap', { spell: s, miss: s.miss }); return; }
     if (s.phase === 'snap') { s.st += dt; if (s.st >= .9) { s.phase = 'fade'; s.t = 0; } }
