@@ -1,5 +1,7 @@
 # Instruções para agentes de IA e colaboradores
 
+**CLAUDE NO PC DO CRIADOR:** comece por [docs/PASSAGEM-PC.md](docs/PASSAGEM-PC.md) (fechamento da Galáxia 1, um item por vez).
+
 **PORTA DE ENTRADA:** [README.md](README.md) e [GUIA-PARA-IAS.md](docs/GUIA-PARA-IAS.md) mostram os sistemas, os caminhos reais e o fluxo de testes/PR. **Não inicie uma migração 2D**: ela é histórica; o runtime atual é 3D. Antes de editar, confira branch, commit e PRs pendentes. Não mova GLBs ou módulos sem auditoria dos imports e URLs do loader.
 
 **Agentes A1–A7 (ChatGPT/Grok agendados):** comecem por **[docs/equipe-5-agentes/00-CONTRATO-ATUAL.md](docs/equipe-5-agentes/00-CONTRATO-ATUAL.md)** e pelo arquivo do seu papel. Entrega é mudança no jogo com teste, não relatório nem foto.

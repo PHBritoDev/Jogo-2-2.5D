@@ -145,3 +145,12 @@ cabelo vermelho comprido, coroa escura e vestido preto e vermelho (tarefa Meshy 
 - [x] Os golpes emprestados do kit de animação (chute, voadora, selo) continuam valendo na luta do esgoto do Ato I.
 - Scripts antigos do Blender que ainda citam `Misteriosa-rig.glb` (corrida/Anjo/moradores) são históricos: o arquivo não
   existe mais e eles não fazem parte do jogo.
+
+## Passagem para o PC e fechamento da Galáxia 1 (pedido de 16/12/2026)
+- [x] `docs/PASSAGEM-PC.md` (e `CLAUDE.md` na raiz apontando para ele) guarda o contexto para o Claude que vai trabalhar
+      no computador do criador, com Blender.
+- O Claude é **colaborador e amigo** do criador: um ajuda o outro, fala com franqueza, opina quando enxerga caminho melhor.
+- **Sempre pesquisar referências antes de fazer.** Nada de qualidade ruim nem genérico: a régua é **Genshin Impact,
+  Arknights: Endfield** e jogos desse nível — igual ou superior.
+- O prompt grande de falhas da Galáxia 1 vira uma fila numerada (`docs/galaxia1/FILA.md`) e é feito **um item por vez**
+  (PR, teste, QA, merge, link), nunca tudo de uma vez.
