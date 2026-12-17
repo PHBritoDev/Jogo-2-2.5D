@@ -102,7 +102,7 @@ export const GK = Object.freeze({
   wall: { alt: [4.2, 8.5], minD: 7, maxD: 44, approach: 13, flare: 3.2, perch: .78, cd: 16, foot: .22 },
   abyss: { first: [32, 38], slow: 25, fast: 20, charge: 4.2, speed: 24, radius: 2.6, boom: 6.5, direct: 24, area: 12 }, // 22/11 (Etapa 6): carga gradual dentro da garganta, ~2,5× mais rápida, ~3× maior
   tele: { duel: [6, 8], orbitR: 1.7 },
-  phase: { fall: 2.6, arise: 1.9, revive: { die: 2.2, hold: .8, charge: RITE.charge, rise: RITE.rise, burst: RITE.burst, reveal: RITE.reveal } } // MOD 377: diretor II→III com o Rito do Olho (~15,5 s; HP/fases/hitboxes inalterados, i-frames em todo o rito)
+  phase: { fall: 2.6, vanish: 2.5 /* Mod 430: o corpo da fase I vira cinza ANTES do corpo da fase II surgir (nunca dois corpos juntos) */, arise: 1.9, revive: { die: 2.2, hold: .8, charge: RITE.charge, rise: RITE.rise, burst: RITE.burst, reveal: RITE.reveal } } // MOD 377: diretor II→III com o Rito do Olho (~15,5 s; HP/fases/hitboxes inalterados, i-frames em todo o rito)
 });
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = x => Math.atan2(Math.sin(x), Math.cos(x)), ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const SETS = { scythes: { R: 'B', L: 'A' }, spearblade: { R: 'C', L: 'D' } };
@@ -471,7 +471,8 @@ function startRevive(sq, a) { // fase II → III: morte real, pausa, levante len
 function vanishAll(sq, a, keep) { const g = a.gk; endArcana(sq, a); for (const e of g.ents) if (e.mode !== 'gone' && e.mode !== 'fall') { e.mode = keep ? 'return' : 'fall'; e.fallAt = e.t; e.vy = 1; } if (g.spear && g.spear.alive) { g.spear.alive = false; g.spear.end = 'phase'; sq.event('gkSpear', { actor: a, spear: g.spear, phase: 'end', end: 'phase' }); } for (const s of g.suns) s.state = 'done'; g.suns = []; }
 function stepPhase(sq, a, dt) {
   const act = a.act, P = GK.phase, R = P.revive; act.st = (act.st || 0) + dt;
-  if (a.kind === 'greedA') { if (act.t >= P.fall - .05 && !act.spawned) { act.spawned = true; const hp = a.gkNextHp || Math.round(a.maxHp * 1.15);
+  if (a.kind === 'greedA') { if (act.t >= P.fall - .05 && act.stage === 'fall') { act.stage = 'vanish'; act.st = 0; act.dur = 99; sq.event('gkPhase', { actor: a, from: 1, to: 2, stage: 'vanish' }); return; }
+    if (act.stage === 'vanish' && act.st >= P.vanish && !act.spawned) { act.spawned = true; const hp = a.gkNextHp || Math.round(a.maxHp * 1.15);
       const [b] = sq.spawn([{ x: a.x, z: a.z, yaw: a.yaw, kind: 'greedB', hp }]); b.alert = 0; b.gk = null; gkInit(sq, b); b.gk.phase = 2; b.targetId = a.targetId;
       sq.begin(b, { type: 'gkPhase', dur: P.arise, anim: 'arise', iframes: true, armor: true, stage: 'arise', face: true });
       sq.event('gkPhase', { actor: b, from: 1, to: 2, stage: 'arise', prev: a }); a.gkFalling = false; sq.kill(a); } return; }

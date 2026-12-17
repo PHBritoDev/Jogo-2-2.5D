@@ -383,6 +383,9 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
           if (!ctx.ash && b.dead > 2.6) b.holder.position.y = a.y - (b.dead - 2.6) * .55;
           b.holder.visible = ctx.ash ? !b.ashDone && b.dead < 7 : b.dead < 4.4; if (b.dead < 1 && !nativeDeath) b.mixer.update(dt * .5); if (b.katana) poseKatana(T, b, a, dt, time, quality === 0); else if (b.weaponRoot) poseScythe(b, a, dt);poseClaws(b);if(b.tell)b.tell.visible=false;b.seal?.update(a);continue;
         }
+        if (a.act && a.act.type === 'gkPhase' && a.act.stage === 'vanish') { // Mod 430: a Ganância I vira cinza antes da II surgir
+          if (!b.ashed) { b.ashed = true; if (ctx.ash) ctx.ash.start(b.holder, 'boss', { onDone: () => { b.ashDone = true; } }); else b.ashDone = true; }
+          b.holder.visible = !b.ashDone; b.mixer.update(0); continue; }
         if (a.anim.rev !== b.rev) { b.rev = a.anim.rev; play(b, a.anim.role, a.anim.once && a.anim.role !== 'idle', a.anim.speed, .1, a.anim.from || 0); } // Idle sempre em loop: base estável para as camadas procedurais longas
         else if (!a.anim.once && b.cur) b.cur.setEffectiveTimeScale((ROLE_SPEED[a.anim.role] || 1) * a.anim.speed);
         if(a.act?.move&&b.cur){b.cur.time=a.act.t;if(a.kind==='vhazrael')b.cur.time=Math.min(b.cur.time,b.cur.getClip().duration);b.cur.paused=true;}else if(b.cur)b.cur.paused=false;
