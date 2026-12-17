@@ -194,3 +194,15 @@ test('janela anti-graça: golpe 2 e 3 do MESMO combo têm dano; dash, esquiva e 
   assert.match(main, /info\?\.vxComboFollowup/);
   assert.match(main, /if\(res===true&&(?:\()?info\.kind==='melee'&&info\.attackToken(?:\|\|info\.gkSrc\))?\)/); // MOD 342: Ganância registra também fontes independentes (gkSrc)
 });
+
+test('Mod 428: o teleporte do Arremesso nunca deixa o VÉRAXION dentro do herói (parede atrás dele ou espada esquivada que para no herói)', async () => {
+  const { VX_TP_CLEAR } = await import('../veraxion-squad3d.js');
+  // parede logo atrás do herói: antes o ponto "atrás" encolhia até cair em cima dele
+  { const wall = (x, z) => z < -.5; const { sq, ev } = world(11, () => 'hit', wall), a = boss(sq, 8), h = hero(); sq.setTargets([h]); vxStartThrow(sq, a, h);
+    for (let i = 0; i < 60 * 3; i++) sq.update(1 / 60); const tp = ev.find(e => e.type === 'vxThrow' && e.phase === 'teleport');
+    assert.ok(tp, 'teleportou'); assert.ok(Math.hypot(tp.to.x - h.x, tp.to.z - h.z) >= VX_TP_CLEAR, 'longe do herói: ' + JSON.stringify(tp.to)); }
+  // herói esquiva e a espada termina o voo bem onde ele está
+  { const { sq, ev } = world(12, () => 'evaded'), a = boss(sq, 8), h = hero({ iframes: true }); h.z = 8 - .8 - VX_THROW.range + .3; sq.setTargets([h]); vxStartThrow(sq, a, h);
+    for (let i = 0; i < 60 * 3; i++) sq.update(1 / 60); const tp = ev.find(e => e.type === 'vxThrow' && e.phase === 'teleport');
+    assert.ok(tp, 'teleportou'); assert.ok(Math.hypot(tp.to.x - h.x, tp.to.z - h.z) >= VX_TP_CLEAR, 'longe do herói: ' + JSON.stringify(tp.to)); }
+});

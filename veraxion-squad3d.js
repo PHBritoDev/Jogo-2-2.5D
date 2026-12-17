@@ -192,8 +192,12 @@ export function vxStartThrow(sq, a, t) {
   sq.begin(a, { type: 'vxThrow', dur: 4, anim: 'vx_throw', token: 'melee', tid: t.id, face: true, phase: 'pose', glow: 0 });
   sq.event('vxThrow', { actor: a, phase: 'pose' }); a.vxStats.throws = (a.vxStats.throws || 0) + 1;
 }
-function freeNear(sq, x, z, fx, fz) { // ponto navegável mais próximo (encolhe ao longo de fx,fz e tenta os lados)
-  for (const k of [1, .8, .6, .4, .2, 0]) for (const s of [0, .6, -.6]) { const px = x - fx * (1 - k) * 2 + fz * s, pz = z - fz * (1 - k) * 2 - fx * s; if (!sq.blocked(px, pz)) return { x: px, z: pz }; }
+/** Mod 428: folga mínima entre o VÉRAXION e qualquer alvo depois do teleporte (antes ele podia surgir dentro do herói). */
+export const VX_TP_CLEAR = 1.5;
+function roomy(sq, px, pz, a) { for (const tg of sq.enemyTargets()) { if (tg.alive === false) continue; if (Math.hypot(tg.x - px, tg.z - pz) < VX_TP_CLEAR + (tg.radius || .4) + ((a && a.radius) || .5) * .5) return false; } return true; }
+function freeNear(sq, x, z, fx, fz, a) { // ponto navegável mais próximo (encolhe ao longo de fx,fz e tenta os lados), nunca colado num alvo
+  for (const k of [1, .8, .6, .4, .2, 0]) for (const s of [0, .6, -.6, 1.4, -1.4]) { const px = x - fx * (1 - k) * 2 + fz * s, pz = z - fz * (1 - k) * 2 - fx * s; if (!sq.blocked(px, pz) && roomy(sq, px, pz, a)) return { x: px, z: pz }; }
+  for (const k of [1, 1.6, 2.2]) for (const s of [0, 1, -1]) { const px = x + fx * k * 1.5 + fz * s * 1.5, pz = z + fz * k * 1.5 - fx * s * 1.5; if (!sq.blocked(px, pz) && roomy(sq, px, pz, a)) return { x: px, z: pz }; }
   return null;
 }
 function stepThrow(sq, a, t, dt) {
@@ -214,8 +218,8 @@ function stepThrow(sq, a, t, dt) {
     return; }
   if (act.phase === 'beat') { act.beatT += dt; if (act.beatT < S.beat) return;
     const s = act.sword; let to = null;
-    if (act.end === 'hit' && act.victim) { const v = act.victim, bx = v.x - a.x, bz = v.z - a.z, l = Math.hypot(bx, bz) || 1; to = freeNear(sq, v.x + bx / l * S.behind, v.z + bz / l * S.behind, bx / l, bz / l); }
-    else to = freeNear(sq, s.x - s.dx * .6, s.z - s.dz * .6, s.dx, s.dz);
+    if (act.end === 'hit' && act.victim) { const v = act.victim, bx = v.x - a.x, bz = v.z - a.z, l = Math.hypot(bx, bz) || 1; to = freeNear(sq, v.x + bx / l * S.behind, v.z + bz / l * S.behind, bx / l, bz / l, a); }
+    else to = freeNear(sq, s.x - s.dx * .6, s.z - s.dz * .6, s.dx, s.dz, a);
     const from = { x: a.x, z: a.z };
     if (to) { a.x = to.x; a.z = to.z; a.y = sq.ground(a.x, a.z); a.vxStats.tp++; }
     const tg = act.victim || t; if (tg) a.yaw = Math.atan2(tg.x - a.x, tg.z - a.z);

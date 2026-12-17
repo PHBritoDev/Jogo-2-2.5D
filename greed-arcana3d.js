@@ -18,7 +18,7 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const GA = Object.freeze({
   vortex: { cast: 1.05, form: 1.55, drop: .28, active: 2.4, fade: .8, H: 8.5, R: 2.5, tick: .45, dmg: 7, pullR: 7, pull: .95, chase: 0, cd: 17,
     p3: { form: 1.25, active: 3.3, R: 2.9, dmg: 8, chase: 1.7, pull: 1.15, cd: 13 } },
-  seals: { cast: 2.15, lock: 1.55, fire: 2.3, fade: 1.1, len: 24, w: .85, dmg: 30, satW: .38, satDmg: 12, fan: .26, fwd: 1.9, up: 2.4, cd: 21, knock: 1.5,
+  seals: { cast: 2.15, lock: 1.55, fire: 2.3, fade: 1.1, len: 24, w: .85, dmg: 30, satW: .38, satDmg: 12, fan: .26, fwd: 1.9, up: 2.4, cd: 21, knock: 0, /* Mod 428: feixe contínuo não empurra (pedido do criador): o herói fica no raio e leva os pulsos */
     /* MOD 391: feixe SUSTENTADO (pulsos), explosão no ponto de impacto e detonação em cadeia ao longo da faixa no fim */
     tick: .38, tickDmg: 6, blastR: 2.9, blastDmg: 16, det: .42, chain: 5, chainR: 1.5, chainDmg: 9 },
   portals: { open: .45, stagger: .13, gap: .2, salvo: [3, 3, 4], speed: 23, life: 2.2, shotR: .32, dmg: 7, r1: 1.15, collapse: 2, r2: 2.05, dmg2: 14, H2: 10,
@@ -66,13 +66,13 @@ registerSkill('gkSeals', {
     if (s.phase === 'form') { s.k = clamp(s.t / T.lock, 0, 1); aimTo(); if (o && tg) o.yaw = Math.atan2(tg.x - o.x, tg.z - o.z); if (s.t >= T.lock) { s.phase = 'lock'; s.t = 0; aimTo(); s.len = rayLen(sq, s, s.dx, s.dz); sq.event('gkSeals', { spell: s, phase: 'lock' }); } return; }
     if (s.phase === 'lock') { s.k = 1; if (s.t >= T.cast - T.lock) { s.phase = 'fire'; s.t = 0; s.sat = [-1, 1].map(sg => { const c = Math.cos(T.fan * sg), n = Math.sin(T.fan * sg), dx = s.dx * c + s.dz * n, dz = -s.dx * n + s.dz * c; return { dx, dz, len: rayLen(sq, s, dx, dz), hit: new Set() }; });
         sq.event('gkSeals', { spell: s, phase: 'fire' }); beam(sq, s, s.dx, s.dz, s.len, T.w, T.dmg, s.hit, 'gkSeal', T.knock); } return; }
-    if (s.phase === 'fire') { if (s.t >= .22 && !s.satFired) { s.satFired = true; for (const q of s.sat) beam(sq, s, q.dx, q.dz, q.len, T.satW, T.satDmg, q.hit, 'gkSealSat', .6); sq.event('gkSeals', { spell: s, phase: 'sat' }); }
+    if (s.phase === 'fire') { if (s.t >= .22 && !s.satFired) { s.satFired = true; for (const q of s.sat) beam(sq, s, q.dx, q.dz, q.len, T.satW, T.satDmg, q.hit, 'gkSealSat', 0); sq.event('gkSeals', { spell: s, phase: 'sat' }); }
       if (s.ex === undefined) { s.ex = s.ox + s.dx * s.len; s.ez = s.oz + s.dz * s.len; s.ey = sq.ground(s.ex, s.ez); s.tickN = 0; s.tickHit = new Set();
-        area(sq, s, s.ex, s.ez, T.blastR, T.blastDmg, new Set(s.hit), 'gkSealBlast', 1.2); sq.event('gkSeals', { spell: s, phase: 'impact', x: s.ex, y: s.ey, z: s.ez }); } // explosão no ponto onde o feixe toca
-      const n = Math.floor(s.t / T.tick); if (n > s.tickN && s.t < T.fire - T.det) { s.tickN = n; s.tickHit.clear(); beam(sq, s, s.dx, s.dz, s.len, T.w, T.tickDmg, s.tickHit, 'gkSealTick', .25); } // pulsos enquanto o feixe queima
+        area(sq, s, s.ex, s.ez, T.blastR, T.blastDmg, new Set(s.hit), 'gkSealBlast', 0); sq.event('gkSeals', { spell: s, phase: 'impact', x: s.ex, y: s.ey, z: s.ez }); } // explosão no ponto onde o feixe toca
+      const n = Math.floor(s.t / T.tick); if (n > s.tickN && s.t < T.fire - T.det) { s.tickN = n; s.tickHit.clear(); beam(sq, s, s.dx, s.dz, s.len, T.w, T.tickDmg, s.tickHit, 'gkSealTick', 0); } // pulsos enquanto o feixe queima
       if (!s.detonated && s.t >= T.fire - T.det) { s.detonated = true; const hit = new Set(); s.chainAt = [];
-        for (let i = 1; i <= T.chain; i++) { const u = s.len * i / (T.chain + 1), x = s.ox + s.dx * u, z = s.oz + s.dz * u; s.chainAt.push({ x, z, y: sq.ground(x, z), d: i / T.chain * .22 }); area(sq, s, x, z, T.chainR, T.chainDmg, hit, 'gkSealChain', .7); }
-        area(sq, s, s.ex, s.ez, T.blastR * 1.15, T.blastDmg, hit, 'gkSealBlast', 1.6); sq.event('gkSeals', { spell: s, phase: 'detonate', x: s.ex, y: s.ey, z: s.ez }); } // a faixa inteira detona em cadeia
+        for (let i = 1; i <= T.chain; i++) { const u = s.len * i / (T.chain + 1), x = s.ox + s.dx * u, z = s.oz + s.dz * u; s.chainAt.push({ x, z, y: sq.ground(x, z), d: i / T.chain * .22 }); area(sq, s, x, z, T.chainR, T.chainDmg, hit, 'gkSealChain', .2); }
+        area(sq, s, s.ex, s.ez, T.blastR * 1.15, T.blastDmg, hit, 'gkSealBlast', .45); sq.event('gkSeals', { spell: s, phase: 'detonate', x: s.ex, y: s.ey, z: s.ez }); } // a faixa inteira detona em cadeia
       if (s.t >= T.fire) { s.phase = 'fade'; s.t = 0; sq.event('gkSeals', { spell: s, phase: 'end' }); } return; }
     if (s.phase === 'fade' && s.t >= T.fade) s.dead = true;
   },

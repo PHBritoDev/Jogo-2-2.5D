@@ -93,7 +93,7 @@ export const GK = Object.freeze({
   spear: { speed: 18, turn: 1.7, life: 5, radius: .55, dmg: 22, gap: [3.5, 16], cd: 9, release: 1.15 },
   throw: { release: 1.15, gap: [2, 12], cd: 8, phase2Release: .7, p1Dur: 1.6, p1Speed: 1.45 }, // 22/11: arremesso da fase I 45% mais rápido (o vídeo de 9 s mostrava ritmo lento)
   fly: { alt: 4.4, ceilMargin: 2.2, rise: 6, cruise: [1.4, 2.4], radius: 7, speed: 6.5, diveSpeed: 15, hang: 3.6, cd: 18, minCeil: 7.5, maxCeil: 22, spotSpeed: 11 },
-  suns: { n: 4, form: .55, hold: .35, gap: .42, speed: 13, radius: 1.7, boom: 4.6, direct: 14, area: 8, cd: 30 },
+  suns: { n: 4, form: .55, hold: .35, gap: .3, speed: 30, radius: 1.7, /* Mod 427→428: o criador achou os sóis lentos demais (13 m/s): 30 m/s, mira com antecipação; ainda dá para desviar no dash */ boom: 4.6, direct: 14, area: 8, cd: 30 },
   // MOD 377 — MERGULHO BALÍSTICO DE RUPTURA: do ponto de apoio válido, telegraph curto (fratura + linha de mira), impulso
   // de projétil rumo à posição REAL do herói (travada no fim da preparação), impacto concentrado e recuperação no chão.
   rupture: { chance: 1, cd: 18, brace: .62, speed: 34, radius: 1.35, dmg: 26, recover: .9, minDist: 5, maxDist: 34, slide: { v: 10, decay: 4.2, dur: .7, radius: 1.05, dmg: 9 } }, // Mod 389: SEMPRE após a rajada (se válido) + arrasto do impacto // 22/11 (Etapa 5): sóis ~4× maiores (raio 1,7 m) e área proporcional
@@ -307,7 +307,7 @@ function stepSuns(sq, a, dt, t) {
     if (s.state === 'forming') { s.r = clamp(s.t / U.form, 0, 1); const k = s.t <= 0 ? 0 : ease(s.r); s.x = a.x + (s.sx ?? s.ox) + (s.ox - (s.sx ?? s.ox)) * k; s.y = a.y + (s.sy ?? s.oy) + (s.oy - (s.sy ?? s.oy)) * k; s.z = a.z + (s.sz ?? s.oz) + (s.oz - (s.sz ?? s.oz)) * k; if (s.t >= U.form) { s.state = 'hold'; sq.event('gkSuns', { actor: a, phase: 'formed', sun: s }); } continue; }
     if (s.state === 'hold') { s.x = a.x + s.ox; s.z = a.z + s.oz; s.y = a.y + s.oy + Math.sin(sq.time * 3 + s.i) * .06; const since = s.t + s.i * U.form;
       if (since >= s.launchAt && tgt) { // predição moderada + separação: cada sol mira um ponto próprio ao redor do herói
-        const lead = .45 + s.i * .08, px = tgt.x + (tgt.vx || 0) * lead, pz = tgt.z + (tgt.vz || 0) * lead, ang = s.i * Math.PI / 2 + sq.rand() * .6, spread = s.i === 0 ? 0 : .9 + sq.rand() * .7;
+        const lead = .3 + s.i * .1, px = tgt.x + (tgt.vx || 0) * lead, pz = tgt.z + (tgt.vz || 0) * lead, ang = s.i * Math.PI / 2 + sq.rand() * .6, spread = s.i === 0 ? 0 : .9 + sq.rand() * .7;
         let gx = px + Math.sin(ang) * spread, gz = pz + Math.cos(ang) * spread; if (!clear3(sq, s.x, s.y, s.z, gx, sq.ground(gx, gz) + .9, gz, .4)) { gx = tgt.x; gz = tgt.z; } // linha de visada: sem ela, mira o herói direto
         if (!clear3(sq, s.x, s.y, s.z, gx, sq.ground(gx, gz) + .9, gz, .4)) { s.blockT = (s.blockT || 0) + dt; if (s.blockT > 1.2) { s.state = 'done'; sq.event('gkSuns', { actor: a, phase: 'fizzle', sun: s }); } continue; } // bloqueado: segura e se desfaz (não explode na parede)
         const gy = sq.ground(gx, gz) + .35, dx = gx - s.x, dy = gy - s.y, dz = gz - s.z, d = Math.hypot(dx, dy, dz) || 1;
