@@ -69,12 +69,12 @@
   "quando eu dou muita sequência de golpe no inimigo, ou quando o inimigo dá muita sequência de golpe em mim, meu personagem, tipo, ele trava ou eu travo. Por exemplo, eu não consigo atacar quando ele me ataca de forma repetitiva. Eu não consigo atacar de forma nenhuma. A mesma coisa acontece com o inimigo."
   Pesquisa: janelas de cancelamento, *poise*/superarmor, invencibilidade curta depois de N golpes (Genshin, Elden Ring).
   Pronto: depois de uma sequência os dois lados têm saída (dash, contra-golpe ou poise).
-- [ ] **B5 · Bispo 4 gruda dentro do herói depois do teleporte** · P · baixo
+- [x] **B5 · Bispo 4 gruda dentro do herói depois do teleporte** · P · baixo
   "Ele tem uma habilidade de teleportar quando ele joga lá no inimigo. Quando isso acontece, ele fica praticamente grudado dentro de mim. Pra mim sair, eu preciso dar um dash pra mim sair dele."
-  Arquivos: `veraxion-squad3d.js`, `veraxion-combo-damage3d.js`. Pronto: chegada a uma distância mínima, sem sobrepor.
-- [ ] **B6 · A câmera fica nos poderes e perde o herói** · P · médio
+  Feito (Mod 428): `freeNear` encolhia o ponto "atrás do herói" até cair em cima dele (parede atrás ou espada esquivada que parava no herói). Agora exige folga de 1,5 m de qualquer alvo; teste novo falha sem a correção e passa com ela.
+- [x] **B6 · A câmera fica nos poderes e perde o herói** · P · médio
   "tem ataques de poderes deles que eles usam poder, aí a câmera fica focada nesse poder. Aí meu personagem sai da câmera, eu fico andando, mas a câmera não fica focada em meu personagem, ela fica focada no poder até esse poder acabar [...] A câmera tem que ficar sempre focada em meu personagem, casos excessivos [...] só uma personagem ultimate."
-  Pronto: só ultimate usa câmera de cena (`CinematicLease`); poderes comuns nunca tiram o herói do quadro.
+  Feito (Mod 428): Eclipse (Bispo 2), Quatro Sentenças e Quatro Vórtices (Bispo 4) pediam a câmera como se fossem ultimate. Agora pedem como `power`, que o `camClaim` recusa. Não achei câmera própria nos poderes do Bispo 3; conferir no jogo no C4.
 - [ ] **B7 · Poderes do herói não chegam em quem voa** · M · médio
   "quando eu uso um poder que eu tenho atualmente, ele tipo não chega até personagens que sabem voar. Por exemplo, tem um poder aqui na ganância e no dragão que voam, meu poder não chega até eles."
   Pronto: cada poder tem mira em altura ou área vertical; teste contra a Ganância e o Gaspar no ar.
@@ -234,14 +234,16 @@
   "Tem um ataque onde ele gira e causa uma onda de choque, correto? Só que essa onda de choque tá muito exagerada, tipo ela aparece três vezes seguidas, algo do tipo. Corrija isso pra nós, deixe melhor, menos genérica"
 - [ ] **G4 · Alcance das ultimates** · P · baixo
   "Eu quero que você aumente também o alcance da ultimate do Bispo 1. A ultimate do Bispo 2 e a ultimate do Bispo 3. A ultimate da ganância não precisa porque já tá muito grande. Mas a do Bispo 4 veja se não tá muito grande, se não tiver bem pequena também o alcance da ultimate, você pode aumentar também."
-- [ ] **G5 · Ganância: sóis mais rápidos** · P · baixo
+- [x] **G5 · Ganância: sóis mais rápidos** · P · baixo
   "esses poderes estão muito lentos, eles estão vindo pra mim de forma muito lenta. Aí fica muito fácil pro jogador desviar facilmente. Aumente muito a velocidade desse poder, mas de forma balanceada, que não seja impossível também de escapar, mas que seja muito difícil de escapar"
+  Feito (Mod 428): 13 → 30 m/s, intervalo entre sóis 0,42 → 0,3 s, antecipação da mira menor (o aviso no chão continua). Testar a sensação no jogo no C4.
 - [ ] **G6 · Ganância: voo e pouso** · M · médio
   "a ganância tá voando de maneira muito estranha, muito errada. E quando a ganância, ela pousa, ela pousa ao contrário, tipo de cabeça pra baixo. [...] Quero animações realmente boas de voo"
 - [ ] **G7 · Ganância: o raio da boca do monstro (supernova)** · M · médio
   "Tem um poder que sai da boca dele, correto? Esse poder, ele tá muito, muito, muito genérico. A explosão dele tá muito genérica. E esse poder tá vindo muito lento também. Eu quero que ele venha mais rápido e coloque esse poder com a explosão melhor, tipo uma explosão de uma estrela, uma supernova [...] Eu não quero de jeito nenhum uma explosão cilíndrica, uma explosão com forma geométrica, uma explosão pontiaguda, explosão efeito fumaça sem núcleo."
-- [ ] **G8 · Ganância: o raio contínuo não empurra** · P · baixo
+- [x] **G8 · Ganância: o raio contínuo não empurra** · P · baixo
   "esse ataque é contínuo. Se ele me acertar e me tacar pra longe, não faz sentido porque ele é contínuo, ele é constante esse ataque. [...] Então esse ataque não pode me jogar pra longe"
+  Feito (Mod 428): é o feixe dos Selos do Juízo (`greed-arcana3d.js`). Primeiro toque, satélites, explosão no ponto e pulsos sem empurrão; só a detonação final empurra de leve (0,45).
 - [ ] **G9 · Ganância: um corpo por vez entre as fases** · P · médio
   "quando eu mato a galáxia 1, o corpo dela cai no chão, enquanto o corpo dela tá no chão morto, já aparece a ganância 2. Isso não pode de jeito nenhum [...] Primeiramente tem que aparecer o corpo da ganância 1, tipo sendo evaporizado, ele desaparece e depois aparece o corpo novo da ganância 2. A mesma coisa na fase 3."
   (O criador escreveu "galáxia 1" querendo dizer Ganância 1.) Arquivo: `greed-runtime3d.js`, `cinzas3d.js` (dissolve).
@@ -307,3 +309,4 @@
 - 17/12/2026: fila criada a partir do prompt semifinal. Nenhum código mudou.
 - 17/12/2026: o criador decidiu a Mira (ressuscitada pela Ganância, morre com ela) e liberou: sem link a cada entrega e seguir sem esperar o CI ficar verde (se ficar vermelho, corrigir).
 - 17/12/2026: Mod 427 — B9, B15, B16, B17.
+- 17/12/2026: Mod 428 — B5, B6, G5, G8.

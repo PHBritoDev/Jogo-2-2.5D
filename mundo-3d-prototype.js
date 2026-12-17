@@ -9368,7 +9368,7 @@ let slowMoUntil=0,slowMoK=1;function slowMo(ms,k){slowMoUntil=performance.now()+
 const ultCam={w:0,want:0,height:5,dist:13,look:new THREE.Vector3()};
 /** Mod 389 — CONTRATO DE CÂMERA: só ultimates declaradas ('ultimate') e cenas de fase/história ('phase') podem mover a câmera
  *  de gameplay. Skills comuns ('skill') nunca a tomam — o protagonista segue visível e controlável. Toda tomada passa aqui. */
-const CAM_ALLOWED=Object.freeze(['ultimate','phase']);
+const CAM_ALLOWED=Object.freeze(['ultimate','phase']); /* Mod 428 (regra do criador): poder comum ('power') nunca tira a câmera do herói; só ultimate e troca de fase */
 function camClaim(kind,cfg,look){if(!CAM_ALLOWED.includes(kind))return false;Object.assign(ultCam,cfg);if(look)ultCam.look.copy(look);return true;}
 function applyUltCam(dt,target){
  /* MOD 377: Rito do Olho (transição II → III da Ganância) — câmera autoral por batida tem prioridade enquanto o rito corre */
@@ -9678,7 +9678,7 @@ function startEclipseSword(m){
  loadEclipseSwordModel();if(!eclipseVfx){eclipseVfx=createEclipseVFX(THREE,scene);if(eclipseSwordModel)eclipseVfx.setSwordModel(eclipseSwordModel,1.15,{own:true,grip:0,tip:COSMIC_SWORD.blade+COSMIC_SWORD.guardY+.05});}
  eclipseSword=createEclipseSword({dmg:m.dmg,ground:(x,z)=>fxGy(x,z),blocked:(x,z)=>blockedAt(x,z)}).start();
  showCombatCallout(m.name);status.textContent='VORGAZHEK ergue a espada sob o eclipse — saia da linha do corte!';
- if(!fpWasActive){camClaim('ultimate',{want:.55,height:1.5,dist:9.5},new THREE.Vector3(enemy.position.x,enemy.position.y+3.4,enemy.position.z));} /* introdução curta, sem tirar o controle */
+ if(!fpWasActive){camClaim('power',{want:.55,height:1.5,dist:9.5},new THREE.Vector3(enemy.position.x,enemy.position.y+3.4,enemy.position.z));} /* Mod 428: o Eclipse é poder comum: a câmera fica no herói */ /* introdução curta, sem tirar o controle */
  worldAudio.abyss3&&worldAudio.abyss3('thunder',.7);worldAudio.abyss3&&worldAudio.abyss3('gravity',.9);
 }
 function stopEclipseSword(){eclipseSword=null;if(eclipseVfx)eclipseVfx.clear(eclipseOldMoon());}
@@ -10095,7 +10095,7 @@ function updateVeraxionSwords(dt){
   else if(ev.type==='explode'){worldAudio.abyss3&&worldAudio.abyss3('boom',ev.first?1:.7);worldAudio.abyss3&&worldAudio.abyss3('heavy',ev.first?.9:.5);if(ev.first&&Math.hypot(ev.x-player.position.x,ev.z-player.position.z)<22){hitStop(70);vxFovAdd=-4;vibrate(120);}}
  }
  /* plano 3/4 leve que mostra o bispo e as quatro espadas (mesmo yaw: os controles não mudam) */
- if(!fpWasActive){const e=enemy.position;if(!s.st.aborted&&s.st.released<0&&s.st.t>.45){camClaim('ultimate',{want:.3,height:4.2,dist:12});ultCam.look.set(e.x,e.y+s.st.L*.65,e.z);s._cam=true;}else if(s._cam){ultCam.want=0;s._cam=false;}}
+ if(!fpWasActive){const e=enemy.position;if(!s.st.aborted&&s.st.released<0&&s.st.t>.45){if(camClaim('power',{want:.3,height:4.2,dist:12})){ultCam.look.set(e.x,e.y+s.st.L*.65,e.z);s._cam=true;}} /* Mod 428: poder comum não tira a câmera do herói (só ultimate) */else if(s._cam){ultCam.want=0;s._cam=false;}}
  if(vxVfx){const e=enemy.position;vxVfx.update(s,{camera,boss:{x:e.x,y:fxGy(e.x,e.z),z:e.z,yaw:enemy.rotation.y,h:s.st.boss.h},low:graphics3DIsLow()},dt);}
  if(!userSettings.reduceShake&&s.st.trauma>.001){const k=shakeAt(s.st.trauma,s.st.t,s.st.kickT,{amp:fpWasActive?.08:.22,kick:.3});_csA.set(0,0,1).applyQuaternion(camera.quaternion);vxShake=new THREE.Vector3(k.x,k.y,k.z).addScaledVector(_csA,k.back*.5);camera.position.add(vxShake);}
  if(s.done){if(s._cam)ultCam.want=0;vxSwords=null;if(vxVfx){vxVfx.clear();vxVfx.detachBoss();}kitState.t=Math.max(kitState.t,1.6);if(VX4_TEST)delete kitState.cds.s1;}
@@ -10145,7 +10145,7 @@ function updateVeraxionCyclone(dt){
   else if(ev.type==='burn'&&ev.res==='start')status.textContent='O fogo azul te queima ('+ev.stacks+'×) — saia das chamas!';
  }
  /* câmera: plano aberto e leve para ler o círculo e os tornados (mesmo yaw; joystick e câmera livres) */
- if(!fpWasActive){const p0=s.st.p0;if(!s.st.aborted&&s.st.t>.4&&s.st.t<s.T.blastAt+1.2){const drawing=s.st.t<s.T.spawnAt,mk=Math.min(1,s.st.mega.scale/s.T.megaScale)*s.st.mega.alpha;camClaim('ultimate',drawing?{want:.4,height:12,dist:11}:{want:.5,height:6+4*mk,dist:15+6*mk});ultCam.look.set(p0.x,p0.y+(drawing?0:2.5+6*mk),p0.z);s._cam=true;} /* plano aberto: círculo visto de cima, depois tornados e mega vórtice inteiros */else if(s._cam){ultCam.want=0;s._cam=false;}}
+ if(!fpWasActive){const p0=s.st.p0;if(!s.st.aborted&&s.st.t>.4&&s.st.t<s.T.blastAt+1.2){const drawing=s.st.t<s.T.spawnAt,mk=Math.min(1,s.st.mega.scale/s.T.megaScale)*s.st.mega.alpha;if(camClaim('power',drawing?{want:.4,height:12,dist:11}:{want:.5,height:6+4*mk,dist:15+6*mk})){ultCam.look.set(p0.x,p0.y+(drawing?0:2.5+6*mk),p0.z);s._cam=true;}} /* Mod 428: poder comum não tira a câmera do herói (só ultimate) */ /* plano aberto: círculo visto de cima, depois tornados e mega vórtice inteiros */else if(s._cam){ultCam.want=0;s._cam=false;}}
  /* Mod 287: fogo azul realmente aderido ao protagonista, em braços, pernas e tronco,
     apenas enquanto o status BURN existe (3,7 s renováveis); movimento, dash e
     animações do GLB não interrompem o efeito. Sem cones/coplas genéricos. */

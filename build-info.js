@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 427;
-export const BUILD = 'mod427-fundacao';
-export const DESCRIPTION = 'Mod 427: sem primeira pessoa (o botão de câmera alterna perto/longe), sem casaco e sem penalidade de frio em Invernália, dash no Q (ultimate no 4 e no V) e a crosta de Cinzária engolida segue o relevo (o herói não afunda mais no magma atrás do vulcão).';
+export const MOD = 428;
+export const BUILD = 'mod428-ganancia-bispo4';
+export const DESCRIPTION = 'Mod 428: os sóis da Ganância voam a 30 m/s (antes 13), o feixe contínuo dos Selos não empurra mais o herói, o VÉRAXION não surge mais dentro do herói depois do teleporte do Arremesso e os poderes comuns dos Bispos (Eclipse, Quatro Sentenças, Quatro Vórtices) não tiram mais a câmera do herói — só as ultimates.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);
