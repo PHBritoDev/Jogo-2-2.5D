@@ -80,7 +80,7 @@ test('sintaxe ESM real dos módulos do Mod 377 (o carregador do navegador aceita
   const { spawnSync } = await import('node:child_process');
   const files = ['eye-sockets3d.js', 'greed-eye-rite3d.js', 'loading-kit3d.js', 'loading-cinematic3d.js', 'loading-battle3d.js', 'loading-waves3d.js', 'loading-fx3d.js', 'greed-boss3d.js', 'greed-vfx3d.js', 'greed-runtime3d.js', 'enemy1-squad-runtime3d.js', 'mundo-3d-prototype.js'];
   const code = `const vm=require('vm'),fs=require('fs');let bad=[];for(const f of ${JSON.stringify(files)}){try{new vm.SourceTextModule(fs.readFileSync(f,'utf8'))}catch(e){bad.push(f+': '+e.message)}}console.log(JSON.stringify(bad))`;
-  const r = spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', '-e', code], { cwd: new URL('../', import.meta.url).pathname, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', '-e', code], { cwd: (await import('node:url')).fileURLToPath(new URL('../', import.meta.url)), encoding: 'utf8' });
   assert.deepEqual(JSON.parse(r.stdout.trim() || '["sem saída: ' + r.stderr.replace(/"/g, "'") + '"]'), []);
 });
 

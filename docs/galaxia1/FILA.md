@@ -27,10 +27,6 @@
 - [?] **Referências das 4 espadas do jogador** (G23). O criador manda quando chegar a hora.
 - [?] **Referência do ciclone da torre** (E5).
 - [?] **Fotos do lugar final do deserto:** como está e como deve ficar, com as estátuas (E6).
-- [?] **Print de Cinzária** com o "magma" onde o herói afunda (B9): não veio anexado. Procurar no jogo enquanto isso.
-- [?] **Decisão: a Mira vive?** (N8). A BÍBLIA mata a Mira no Ato VI, mas o criador quer que ela seja a recepcionista da
-  loja e lute na fase 3 da Ganância. Recomendação: a esfera prende a Mira no Ato VI (a perda continua) e, na fase 3,
-  quando a Ganância enfraquece, a esfera racha e ela volta para lutar ao lado do herói e do anjo.
 
 ---
 
@@ -86,9 +82,9 @@
   "quando eu caio de um lugar alto em alguma dimensão, algo do tipo, minha câmera fica tipo lá em cima, preso meu boneco cai sozinho lá embaixo. Aí morre de forma, sei lá, muito genérica. Tente adicionar algum efeito de morte, alguma coisa tipo na tela de morte. [...] E não é só em uma dimensão, é em todo o jogo."
   Arquivos: `hero-traversal3d.js` (já tem `followFocusY`), tela de morte. Pronto: em todo mapa a câmera acompanha a
   queda; morte com animação, efeito e tela própria, igual em todo lugar.
-- [ ] **B9 · Cinzária: "magma" onde o herói afunda** · P · baixo
+- [x] **B9 · Cinzária: "magma" onde o herói afunda** · P · baixo
   "Agora que falando da cidade de Cinzaria, te mandei até um print porque que diabo é isso? Tem sei lá, um negócio de magma, algo que eu tô afundando aqui dentro."
-  O print não chegou: achar pela varredura A1. Arquivos: `brasa3d.js`, `volcano3d.js`.
+  Feito (Mod 427): era a crosta de Cinzária engolida (`brasa3d.js`). `CircleGeometry` só tem centro e borda, então o miolo era um cone liso acima do chão e o herói parecia afundar. Agora anéis radiais seguem o relevo. Conferido no jogo, antes e depois, no início do Ato III.
 - [ ] **B10 · Castelo de Invernália** · G · médio
   "Ele tá praticamente flutuando. Tem vários objetos flutuando ao redor dele. Tem umas casas coladas meio aleatória dentro, ao lado do castelo ali. Tem algumas árvores bugadas ali. Tem várias coisas flutuando, tem lugares que afundam, tem lugares que eu atravesso. Tem dentro do castelo tem parede, parede invisível, assim, em lugares aleatórios."
   Arquivos: `invernalia-town3d.js`, `invernalia-art3d.js`, `gelo3d.js`, `sakura-masonry3d.js`. Pronto: varredura A1 da área com zero erros e capturas.
@@ -108,16 +104,16 @@
   "eu entrei na caverna do mundo 1. Eu achei algo estranho. Eu acho que é porque eu acho que tá usando a caverna errado, porque eu me lembro de ter tirado essa caverna. Eu coloquei outra caverna melhor, onde tem até mesmo, tipo, outra dimensão dentro dessa caverna, onde tem uma escada gigante. Nessa escada lá em cima tem outro lugar enorme lá que era pra ser a batalha final contra o mini boss pra depois enfrentar o boss final. Quero que você procure se ainda existe e coloque no lugar"
   Pista: a caverna da subida existe no código (`ascension-cave3d.js`, `ascension-ascent3d.js`, `ascension-layout.js`).
   Conferir qual caverna o Ato I usa hoje e ligar a certa. Pronto: entrar pela trilha do Ato I leva à caverna da escada.
-- [ ] **B15 · Tirar a primeira pessoa** · P · baixo
+- [x] **B15 · Tirar a primeira pessoa** · P · baixo
   "Peça também que tire esse modo de primeira pessoa, não quero mais esse modo de primeira pessoa. Tire ele, deixe apenas os outros modos, tipo de terceira pessoa e tal."
-  Arquivo: `mundo-3d-prototype.js` (`cameraToggle3D`, `cameraDistance<1.05`).
-- [ ] **B16 · Tirar casaco e penalidade de frio** · P · baixo
+  Feito (Mod 427): a distância mínima da câmera é 2,2 m e o botão de câmera alterna perto/longe.
+- [x] **B16 · Tirar casaco e penalidade de frio** · P · baixo
   "quero que tire esse negócio de comprar casaco sim ou não e negócio de frio, 15% de atividade perdida, 10% de mana perdida, 0,1% de vida. Tira isso."
-  Arquivos: `snow3d.js`, `gelo3d.js`, `sakura-route3d.js` (`COAT_STALL`), `shop-demo3d.js`, `act3-flow.js`.
-- [ ] **B17 · Teclas** · P · baixo
+  Feito (Mod 427): `climate()` não tira mais nada; o Eskil só conta a pista da Lira (o casaco pequeno da menina de trança), sem venda.
+- [x] **B17 · Teclas** · P · baixo
   "Em questão das teclas, os buttons, eu recomendo que você dê uma pesquisada ali como que os jogos definem as teclas do button [...] coloca umas teclas que realmente fazem sentido ali no golpe de ataque, de teste, correr."
   "eu queria que você deixasse o Dash aí com a tecla Q pra ser mais confortável pra nós. Mas se você ver que tem outra tecla que deixa mais confortável ainda, você me avisa"
-  Arquivos: `desktop-movement.js`, tela de teclas. Pesquisa: layout PC de Genshin, Wuthering Waves e ZZZ. Pronto: tabela proposta + dash no Q.
+  Feito (Mod 427): dash no Q (o Shift continua), ultimate no 4 e no V. Mantido do padrão de ação (Genshin/WuWa): WASD, Espaço pula, clique golpeia, E/F interagem, Tab troca alvo, 1–3 magias, R habilidade da espada. Revisar o resto junto com o C1.
 
 ## ETAPA 3 · Combate e IA
 - [ ] **C1 · Combate do herói no mundo: golpes, ar, dash, pulo** · G · alto
@@ -200,6 +196,8 @@
   Arquivos: `desert-deep3d.js`, `act6-flow.js`.
 
 ## ETAPA 6 · Narrativa e progressão
+
+**Decisão do criador sobre a Mira (17/12/2026):** "minha ideia seria que ganancia recusitasse ela por algum motivo ai vc profunda esa historia e quando ganancia morrer ela morre tbm". Proposta (entra no N1/N8): a Mira paga a página do herói no Ato VI e a esfera a leva. A Ganância não solta o que foi pago a ela: devolve a Mira viva, mas como coisa guardada, presa a ela. Na fase 3 a Mira luta ao lado do herói e do anjo sabendo que, se a Ganância cair, ela cai junto. Ela escolhe que a soltem. Quando a Ganância morre, a Mira vira luz. É o tema da galáxia (cuidado que não aceita soltar) na pessoa mais próxima do herói.
 - [ ] **N1 · Falas do jogo inteiro: naturais, sem exagero, com ritmo** · G · alto · proposta antes
   "eu tô achando essa história muito, muito, muito genérica e muito superficial e muito tipo exagerada. Por exemplo, do nada no início do jogo, eu tô achando também tá muito acelerada, tipo do nada aparecem os NPC com a skin tudo igual. Aí acontece algum ataque ali. Aí você fala que vai segurar a mão do NPC, etc. Aí fala que ele morreu, tipo as fala tá muito curta, exagerada demais. Queria que você mudasse isso de todo, em todo o jogo [...] queria falas mais normais, menos exageradas, que fazem sentido, mais simples ou que causem mais emoções. Aí você pesquisa certinho a linguagem de outros jogos"
   "se você quiser remodelar a história por completa, fazer, pode fazer tudo que você quiser. Só eu quero uma história melhor, sem exagerada"
@@ -215,7 +213,7 @@
 - [ ] **N5 · Progressão: nível, mana, vida, poderes e espadas** · G · alto
   "O jogador começa a jornada ali só com a espada e a esgrima dele. Aí a partir que ele vai evoluindo, ele vai alcançando níveis. Quando ele chega, tipo, em certo nívels, ele desbloqueia poderes. Aí desbloqueando os poderes ele pode comprar com o dinheiro que ele conseguiu [...] cada poder ele é desbloqueado em um certo nível e cada espada também é desbloqueada em um certo nível. Aí eu quero tipo que apareça, né? Que ele pode comprar novo poder, que ele desbloqueou novo poder, nova conquista ali. Aí tipo aparece uma setinha pra ele teleportar lá pra loja. Aí na loja lá ensina direitinho como é que funcionam os poderes [...] E a partir que o nível dele vai aumentando, ele vai ficando com mais mana, com mais vida, tudo balanceado."
   Arquivos: `progression3d.js`, `powers3d.js`, `skills3d.js`, `shop-demo3d.js`.
-- [ ] **N6 · Loja num lugar próprio, com a Mira** · G · médio (depende de N8)
+- [ ] **N6 · Loja num lugar próprio, com a Mira** · G · médio (depois da morte dela no fim do Ato VI, quem cuida da loja? Decidir no N1.)
   "Eu não quero essa loja de equipamento na minha opinião, eu não prefiro que coloque essa loja de equipamento na cidade 1. Prefiro que você coloque em um lugar próprio pra essa loja [...] Nessa loja vai ter tipo aquela mulher lá de cabelo vermelho que tá no nosso jogo. [...] Eu quero tipo ela como recepcionista. Tipo ela vende as espadas pra mim, vende poderes [...] melhore o visual dessa loja. Tá muito genérica. Coloque mais cores, mais VFX, mais bonita [...] E não quero nada de ícones genéricos em nossa espada, em ícones genéricos em nossos poderes."
   Arquivos: `shop-demo3d.js`, `shop-icons3d.js`.
 - [ ] **N7 · Balanceamento geral** · G · médio (no fim da etapa 3, revisado na 8)
@@ -223,7 +221,7 @@
   "na batalha contra os bispos, eu não quero nada de vida pouca pra eles não, viu? Eu quero uma vida realmente muito grande, absurda ali"
   "Não quero nada fácil demais e nada impossível demais."
   Pronto: tabela única de números em `docs/galaxia1/BALANCEAMENTO.md` + teste que confere o código contra ela.
-- [?] **N8 · Ganância fase 3: herói + Anjo + Mira** · G · alto · aguarda decisão da Mira
+- [ ] **N8 · Ganância fase 3: herói + Anjo + Mira** · G · alto
   "quando ele chegasse na fase 3, que é a fase mais forte da ganância, eu queria que o anjo guia e aquela mulher de cabelo vermelho, que é uma das principais do jogo, eu queria que juntasse nós três pra batalhar contra a ganância [...] eu quero poderes próprios pra eles. Por exemplo, o anjo guia, quero poderes próprios pro anjo guia. Quero poderes próprios pra aquela mulher de cabelo vermelho, tudo de acordo com a identidade deles. Você pode fazer uma arma de personalidade própria pra eles. [...] a arma daquela menina estivesse pegando fogo, porque o cabelo dela é vermelho"
   Arquivos: `greed-runtime3d.js`, `sandra-ally-vfx3d.js`, `sandra-meshy3d.js`. Gasto possível: 2 armas no Meshy.
 
@@ -307,3 +305,5 @@
 
 ## Log
 - 17/12/2026: fila criada a partir do prompt semifinal. Nenhum código mudou.
+- 17/12/2026: o criador decidiu a Mira (ressuscitada pela Ganância, morre com ela) e liberou: sem link a cada entrega e seguir sem esperar o CI ficar verde (se ficar vermelho, corrigir).
+- 17/12/2026: Mod 427 — B9, B15, B16, B17.

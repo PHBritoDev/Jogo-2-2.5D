@@ -396,16 +396,12 @@ async function assertManualZoom(page, label) {
   assert.ok(afterWheel.distance <= afterPinch.distance - 1.6, label + ': câmera acompanha a roda após interpolação');
 
   await page.locator('#camera-toggle-3d').click();
-  await page.waitForTimeout(350);
-  const firstPerson = await page.evaluate(() => window.SevenSinsDebug3D.actorScreen());
-  assert.ok(firstPerson.requestedDistance < 1.05, label + ': alternância entrou em primeira pessoa');
-  await page.locator('#camera-toggle-3d').click();
   await page.waitForTimeout(2000);
   const afterReturn = await page.evaluate(() => window.SevenSinsDebug3D.actorScreen());
   assert.equal(afterReturn.manualZoomOverride, false, label + ': retorno limpa o override antigo');
-  assert.equal(afterReturn.requestedDistance, 8.5, label + ': terceira pessoa restaura a distância-base solicitada');
+  assert.equal(afterReturn.requestedDistance, 8.5, label + ': o botão de câmera restaura a distância-base solicitada');
   assert.ok(afterReturn.distance >= 10.2, label + ': fit adaptativo volta a afastar a câmera no duelo');
-  return { pitch: { before: pitchBefore, after: afterTilt }, before, afterPinch, afterWheel, perspectiveRoundTrip: { firstPerson, afterReturn } };
+  return { pitch: { before: pitchBefore, after: afterTilt }, before, afterPinch, afterWheel, cameraButton: { afterReturn } };
 }
 
 async function runFreshPortrait(browser, url, stage) {

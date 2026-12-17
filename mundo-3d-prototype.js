@@ -1920,7 +1920,7 @@ const skillButtons={};
 /* MOD 233 — cada botão 1–3 é um ESPAÇO: mostra a Palavra equipada nele (ícone, nome, custo); a ultimate fica no 4. */
 function renderSkillSlot(slotId){const ui=skillButtons[slotId];if(!ui)return;const id=slotSkill(slotId),k=SKILLS[slotId].key;ui.skill=id;ui.el.innerHTML='<span class="btn-icon skill-art">'+iconSvg(id,{size:48})+'</span><span class="btn-label" data-key="'+k+'">'+(SKILL_LABELS[id]||id)+'</span><span class="skill-cost">'+SKILLS[id].mana+'</span>';ui.el.dataset.key=k;ui.el.dataset.skill=id;ui.el.setAttribute('aria-label',SKILLS[id].name+' — '+SKILLS[id].mana+' de mana');ui.cost=ui.el.querySelector('.skill-cost');ui.cd=-1;ui.state='';}
 for(const id of SKILL_ORDER){const b=document.getElementById(id);if(!b)continue;if(SKILLS[id].disabled){b.hidden=true;b.classList.add('skill-locked');b.setAttribute('aria-label','Em desenvolvimento');continue;}skillButtons[id]={el:b,cost:null,cd:-1,state:'',skill:id};renderSkillSlot(id);}
-for(const [id,key] of [['attack','J'],['jump','␣'],['dash','⇧'],['defend','K'],['aim','Q']]){const b=document.getElementById(id);if(b){b.dataset.key=key;const l=b.querySelector('.btn-label');if(l)l.dataset.key=key;}}
+for(const [id,key] of [['attack','J'],['jump','␣'],['dash','Q'],['defend','K'],['aim','T']]){const b=document.getElementById(id);if(b){b.dataset.key=key;const l=b.querySelector('.btn-label');if(l)l.dataset.key=key;}}
 function refreshSkillUnlocks(){
  const next=unlockedSkills({owned:ownedItems,testAll:testAllSkills||ADM_MODE});for(const id of ownedSlotSkills({owned:ownedItems,testAll:testAllSkills||ADM_MODE}))if(EXTRA_SKILLS.includes(id))next.add(id);
  const fresh=skillSet?[...next].filter(id=>!skillSet.has(id)&&SKILL_ORDER.includes(id)):[];
@@ -2130,7 +2130,7 @@ import { acceptsGameKey, bindMovementKeys } from './desktop-movement.js';
 const RAF_BG=new URLSearchParams(location.search).has('rafBg')&&new URLSearchParams(location.search).has('debug3d');
 if(RAF_BG){const ch=new MessageChannel();let q=[],next=0;ch.port1.onmessage=()=>{const now=performance.now();if(now<next){ch.port2.postMessage(0);return;}next=now+16.6;const cbs=q;q=[];for(const cb of cbs){try{cb(now);}catch(e){console.error(e);}}if(q.length)ch.port2.postMessage(0);};window.requestAnimationFrame=cb=>{q.push(cb);if(q.length===1)ch.port2.postMessage(0);return q.length;};}
 const keys = bindMovementKeys(window, document);
-addEventListener('keydown',e=>{if(e.repeat || !acceptsGameKey(e))return;if(e.code==='KeyR'){action('sword-skill');return;}if(e.code==='KeyX'){action('attack');return;}/* MOD 402 (padrão dos jogos de ação no PC): Shift esquiva · F/E interagem · Q especial · Tab troca alvo · Ctrl/C corrida */if(e.code==='ShiftLeft'||e.code==='ShiftRight'){action('dash');return;}if(e.code==='KeyQ'){action('ultimate');return;}if(e.code==='ControlLeft'){toggleSprint();return;}/* MOD 391 (PC, padrão de ação em 3ª pessoa): Shift = esquiva na hora; segurar continua em corrida */if(e.code==='KeyC'){toggleSprint();return;}if(e.code==='KeyT'){toggleLockOn();return;}if(e.code==='KeyH'||e.code==='F1'){e.preventDefault();toggleControlsHelp();return;}if(e.code==='KeyG'){action('shield');return;}if(e.code==='Digit1'||e.code==='Numpad1'){action('magic');return;}if(e.code==='Digit2'||e.code==='Numpad2'){action('magic2');return;}if(e.code==='Digit3'||e.code==='Numpad3'){action('magic3');return;}if(e.code==='Digit4'||e.code==='Numpad4'){action('ultimate');return;}if(e.code==='Space'){e.preventDefault();action('jump');return;}if(e.code==='KeyE'||e.code==='KeyF'||e.key==='Enter')tryInteract();});
+addEventListener('keydown',e=>{if(e.repeat || !acceptsGameKey(e))return;if(e.code==='KeyR'){action('sword-skill');return;}if(e.code==='KeyX'){action('attack');return;}/* MOD 402 (padrão dos jogos de ação no PC): Shift esquiva · F/E interagem · Q especial · Tab troca alvo · Ctrl/C corrida */if(e.code==='ShiftLeft'||e.code==='ShiftRight'){action('dash');return;}if(e.code==='KeyQ'){action('dash');return;}/* Mod 427: dash no Q (pedido do criador); a ultimate fica no 4 e no V */if(e.code==='KeyV'){action('ultimate');return;}if(e.code==='ControlLeft'){toggleSprint();return;}/* MOD 391 (PC, padrão de ação em 3ª pessoa): Shift = esquiva na hora; segurar continua em corrida */if(e.code==='KeyC'){toggleSprint();return;}if(e.code==='KeyT'){toggleLockOn();return;}if(e.code==='KeyH'||e.code==='F1'){e.preventDefault();toggleControlsHelp();return;}if(e.code==='KeyG'){action('shield');return;}if(e.code==='Digit1'||e.code==='Numpad1'){action('magic');return;}if(e.code==='Digit2'||e.code==='Numpad2'){action('magic2');return;}if(e.code==='Digit3'||e.code==='Numpad3'){action('magic3');return;}if(e.code==='Digit4'||e.code==='Numpad4'){action('ultimate');return;}if(e.code==='Space'){e.preventDefault();action('jump');return;}if(e.code==='KeyE'||e.code==='KeyF'||e.key==='Enter')tryInteract();});
 let joyX=0,joyY=0,joyActive=false,joyPointerId=null;const stick=document.getElementById('stick'),knob=document.getElementById('knob');
 function setJoy(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.32;const d=Math.hypot(dx,dy);if(d>max){dx=dx/d*max;dy=dy/d*max;}joyX=dx/max;joyY=dy/max;knob.style.transform='translate('+dx+'px,'+dy+'px)';}
 // Only the finger that started the joystick may steer or release it; other fingers remain free for combat.
@@ -2485,26 +2485,26 @@ jumpButton.addEventListener('pointerdown',e=>{e.preventDefault();action('jump');
 for(const id of ['magic','magic2','magic3','ultimate'])bindInstantAction(id,id);
 // MOD 186 — atalhos unificados no listener de teclado acima (antes havia dois listeners para J/X/Espaço).
 let lastMove=0,moveVX=0,moveVZ=0,playerYaw=Math.PI;
-let cameraYaw=0,cameraPitch=.16,cameraDistance=8.5;
+let cameraYaw=0,cameraPitch=.16,cameraDistance=8.5;const CAMERA_MIN_DIST=2.2; // Mod 427: a primeira pessoa saiu do jogo
 const lookArea=document.getElementById('look-area');
 const cameraToggle3D=document.getElementById('camera-toggle-3d');
 function syncCameraToggle3D(){
  const firstPerson=cameraDistance<1.05;
  if(cameraToggle3D){
-  cameraToggle3D.textContent=firstPerson?'3ª PESSOA':'1ª PESSOA';
-  cameraToggle3D.setAttribute('aria-pressed',String(firstPerson));
-  cameraToggle3D.setAttribute('aria-label',firstPerson?'Mudar para terceira pessoa':'Mudar para primeira pessoa');
-  cameraToggle3D.title=firstPerson?'Mudar para terceira pessoa':'Mudar para primeira pessoa';
+  cameraToggle3D.textContent=cameraDistance<6?'CÂMERA LONGE':'CÂMERA PERTO';
+  cameraToggle3D.setAttribute('aria-pressed',String(cameraDistance<6));
+  cameraToggle3D.setAttribute('aria-label',cameraDistance<6?'Afastar a câmera':'Aproximar a câmera');
+  cameraToggle3D.title=cameraDistance<6?'Afastar a câmera':'Aproximar a câmera';
  }
 }
 if(cameraToggle3D)bindInstantTap(cameraToggle3D,()=>{
- cameraDistance=cameraDistance<1.05?8.5:.72;
+ cameraDistance=Math.abs(cameraDistance-8.5)<.01?4.6:8.5; // Mod 427: sem primeira pessoa (pedido do criador); o botão alterna perto/longe
   // O retorno à terceira pessoa reativa o fit automático do duelo em retrato.
   portraitZoomOverride=false;
  cameraPitch=THREE.MathUtils.clamp(cameraPitch,-1.05,1.05);
  syncCameraToggle3D();
  const status=document.getElementById('status');
- if(status)status.textContent=cameraDistance<1.05?'Câmera em primeira pessoa. Arraste para olhar ao redor.':'Câmera em terceira pessoa. Arraste para olhar e use dois dedos para ajustar a distância.';
+ if(status)status.textContent=cameraDistance<6?'Câmera perto.':'Câmera longe.';
 });
 const lookPointers=new Map();let lastPinchDistance=0;
 function pinchDistance(){const pts=Array.from(lookPointers.values());return pts.length<2?0:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);}
@@ -2537,7 +2537,7 @@ lookArea.addEventListener('pointerdown',e=>{
  try{lookArea.setPointerCapture(e.pointerId);}catch(_){}
  if(lookPointers.size===2){lastPinchDistance=pinchDistance();return;}
 });
-lookArea.addEventListener('pointermove',e=>{if(!lookPointers.has(e.pointerId))return;const prev=lookPointers.get(e.pointerId);lookPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(lookPointers.size>=2){const d=pinchDistance();if(lastPinchDistance>0&&d>0){const next=THREE.MathUtils.clamp(cameraDistance+(lastPinchDistance-d)*.025,.72,15);if(next!==cameraDistance){cameraDistance=next;if(newHero&&dimBattle?.active&&combatStepNow()&&dimKey==='bishop2'&&camera.aspect<.78)portraitZoomOverride=true;}lastLookInputAt=performance.now();syncCameraToggle3D(); }lastPinchDistance=d;return;}const dx=e.clientX-prev.x,dy=e.clientY-prev.y;const firstPersonLook=cameraDistance<1.05;lastLookInputAt=performance.now();
+lookArea.addEventListener('pointermove',e=>{if(!lookPointers.has(e.pointerId))return;const prev=lookPointers.get(e.pointerId);lookPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(lookPointers.size>=2){const d=pinchDistance();if(lastPinchDistance>0&&d>0){const next=THREE.MathUtils.clamp(cameraDistance+(lastPinchDistance-d)*.025,CAMERA_MIN_DIST,15);if(next!==cameraDistance){cameraDistance=next;if(newHero&&dimBattle?.active&&combatStepNow()&&dimKey==='bishop2'&&camera.aspect<.78)portraitZoomOverride=true;}lastLookInputAt=performance.now();syncCameraToggle3D(); }lastPinchDistance=d;return;}const dx=e.clientX-prev.x,dy=e.clientY-prev.y;const firstPersonLook=cameraDistance<1.05;lastLookInputAt=performance.now();
 if(mouseLocked&&e.pointerType==='mouse')return; // com o ponteiro travado o olhar vem do movementX/Y (sem limite da borda da tela)
 lookDelta(dx,dy);});
 /* CLAUDE combate/câmera — PC: antes o olhar era "arrastar" e parava na borda da janela (yaw limitado pela tela).
@@ -2548,7 +2548,7 @@ let mouseLocked=false;
 
 /* MOD 391 — mapa de controles do PC (H / F1) e dica única na primeira captura do mouse. Padrão de ação em 3ª pessoa:
    mouse = câmera/golpe/escudo, Shift = esquiva (segurar = correr), Espaço = pulo; nada de tecla escondida. */
-const PC_CONTROLS=[['Mover','W A S D · setas'],['Câmera','Mouse (clique no mundo para capturar · Esc solta)'],['Golpe','Clique esquerdo · X'],['Escudo de energia','Clique direito · G'],['Esquiva','Shift · botões laterais do mouse'],['Correr','Segurar Shift · Ctrl/C liga/desliga'],['Pulo / pulo duplo','Espaço'],['Habilidade da espada','R'],['Magias','1 · 2 · 3'],['Ultimate','Q · 4'],['Travar alvo','T · botão do meio · Tab troca'],['Interagir','E · F'],['Mapa · Pausa','M · Esc/P'],['Controles','H · F1']];
+const PC_CONTROLS=[['Mover','W A S D · setas'],['Câmera','Mouse (clique no mundo para capturar · Esc solta)'],['Golpe','Clique esquerdo · X'],['Escudo de energia','Clique direito · G'],['Esquiva (dash)','Q · Shift · botões laterais do mouse'],['Correr','Segurar Shift · Ctrl/C liga/desliga'],['Pulo / pulo duplo','Espaço'],['Habilidade da espada','R'],['Magias','1 · 2 · 3'],['Ultimate','4 · V'],['Travar alvo','T · botão do meio · Tab troca'],['Interagir','E · F'],['Mapa · Pausa','M · Esc/P'],['Controles','H · F1']];
 let controlsHelpEl=null,controlsHintShown=false;
 function toggleControlsHelp(force){if(!controlsHelpEl){controlsHelpEl=document.createElement('div');controlsHelpEl.id='pc-controls';controlsHelpEl.setAttribute('role','dialog');controlsHelpEl.setAttribute('aria-label','Controles do PC');
   controlsHelpEl.style.cssText='position:fixed;right:16px;top:64px;z-index:60;background:rgba(10,8,14,.88);border:1px solid rgba(231,207,140,.45);border-radius:10px;padding:10px 14px;color:#efe6cf;font:600 12px/1.5 system-ui,sans-serif;max-width:min(360px,calc(100vw - 32px));pointer-events:none;display:none';
@@ -2559,7 +2559,7 @@ document.addEventListener('pointerlockchange',()=>{mouseLocked=document.pointerL
 document.addEventListener('mousemove',e=>{if(!mouseLocked)return;if(cineActive||dialogueOpen||namePromptOpen||gamePaused||menuGate){try{document.exitPointerLock();}catch(_){}return;}const dx=Math.max(-240,Math.min(240,e.movementX||0)),dy=Math.max(-240,Math.min(240,e.movementY||0));lookDelta(dx,dy);});
 function endLook(e){const tap=touchTapStart.get(e.pointerId);touchTapStart.delete(e.pointerId);if(tap&&e.type==='pointerup'&&lookPointers.size<=1&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<14&&e.timeStamp-tap.t<320)tapLock(e.clientX,e.clientY);mouseLookStart=null;lookPointers.delete(e.pointerId);lastPinchDistance=pinchDistance();}
 lookArea.addEventListener('pointerup',endLook);lookArea.addEventListener('pointercancel',endLook);lookArea.addEventListener('lostpointercapture',endLook);
-lookArea.addEventListener('wheel',e=>{const next=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.008,.72,15);if(next!==cameraDistance){cameraDistance=next;if(newHero&&dimBattle?.active&&combatStepNow()&&dimKey==='bishop2'&&camera.aspect<.78)portraitZoomOverride=true;}lastLookInputAt=performance.now();syncCameraToggle3D();},{passive:true});
+lookArea.addEventListener('wheel',e=>{const next=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.008,CAMERA_MIN_DIST,15);if(next!==cameraDistance){cameraDistance=next;if(newHero&&dimBattle?.active&&combatStepNow()&&dimKey==='bishop2'&&camera.aspect<.78)portraitZoomOverride=true;}lastLookInputAt=performance.now();syncCameraToggle3D();},{passive:true});
 function resetInterruptedControls(){lookPointers.clear();mouseLookStart=null;lastPinchDistance=0;for(const key of Object.keys(keys))keys[key]=false;endJoy();moveVX=moveVZ=0;setDefending(false);}
 addEventListener('blur',resetInterruptedControls);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInterruptedControls();});
@@ -7559,7 +7559,7 @@ function updateAct3(dt,now){updateCaveWalk(dt);
    if(i>=0&&i<SAKURA_ROAD.length&&(i%3===0||i===22||i===61)&&i!==sakuraRest&&near(SAKURA_ROAD[i],6)){
     sakuraRest=i;checkpointX=SAKURA_ROAD[i].x;checkpointZ=SAKURA_ROAD[i].z;save3DProgress();}
   }
-  if(!coatOwned&&!act3World.sellerMet){if(near(SC.seller,7)&&!act1Busy()){act3World.sellerMet=true;offerCoat();return;}}
+  if(!act3World.sellerMet){if(near(SC.seller,7)&&!act1Busy()){act3World.sellerMet=true;offerCoat();return;}}
   // Mod 422: dojo → Escada do Sol (os ajoelhados, o Leif) → trono (o molde da Lira, em updateGelo) → Invernália Baixa
   const guidepost=nextGuide(px,pz,s>=3?2:Math.min(s,1));
   mark(s===0&&near(MASTER,24)?MASTER:s===1&&near(ESCADA.foot,45)?ESCADA.foot:s===2?MOLDE:guidepost);
@@ -7622,8 +7622,7 @@ function act3Label(){
  if(dialogueOpen||namePromptOpen||cineActive||questStep<ACT3N.road||questStep>ACT3N.boss)return '';const px=player.position.x,pz=player.position.z,q=questStep,s=act1Sub,d=(p,r)=>Math.hypot(p.x-px,p.z-pz)<=r;
  {const g=geloLabel();if(g)return g;}
  if(!voidMode&&q===ACT3N.road&&act3Npcs.sensei&&d(MASTER,3.9))return 'FALAR COM A MESTRA';
- if(q===ACT3N.road&&!coatOwned&&act3World&&act3World.sellerMet&&act3Npcs.seller&&d(SC.seller,3.2))return 'COMPRAR CASACO';
- if(q>=ACT3N.city&&q<=ACT3N.boss&&!coatOwned&&!act3Void&&act3Npcs.seller&&d(SC.seller,3.2))return 'COMPRAR CASACO';
+ if(q===ACT3N.road&&act3World&&act3World.sellerMet&&act3Npcs.seller&&d(SC.seller,3.2))return 'FALAR COM O ESKIL'; // Mod 427: sem venda de casaco
  if(!act3Void){
   if(q===ACT3N.city&&s>=2&&d(SC.inn.door,3.4))return 'ENTRAR NA ESTALAGEM';
   if((q===ACT3N.cave||(q===ACT3N.trap&&s===3&&!guideRun))&&d(SC.cave,5))return 'ENTRAR NA CAVERNA';
@@ -7646,7 +7645,7 @@ function act3Interact(){
   // Mod 422: a Mestra Chiyo — a flor é bonita porque cai; o vigia quis aprender a guardar uma (gelo3d.js)
   showDialogue(cartasPages(mestraLines(loadGeloState().galeria>=2)),()=>{act1Lock=false;if(act1Sub===0){sakuraRest=23;act1Advance(15,1);act1Toast('O GALHO DA CEREJEIRA');status.textContent='Atravesse o pinhal e o lago. Depois da vigia, é noite.';}});return true;
  }
- if(l==='COMPRAR CASACO'){offerCoat();return true;}
+ if(l==='FALAR COM O ESKIL'){offerCoat();return true;}
  if(l==='ENTRAR NA ESTALAGEM'){travelVeil(()=>enterAct3Void('estalagem',INN.spawn.hall));return true;}
  if(l==='SAIR'){travelVeil(()=>leaveAct3Void({x:SC.inn.door.x,z:SC.inn.door.z-1.5}));return true;}
  if(l==='SUBIR AO QUARTO'){travelVeil(()=>{const p=act3Local('estalagem',INN.spawn.room);player.position.set(p.x,voidSpec.y,p.z);playerYaw=Math.PI;player.rotation.y=playerYaw;});return true;}

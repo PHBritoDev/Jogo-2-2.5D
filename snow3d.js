@@ -113,8 +113,7 @@ export function invertAxes(ax, az, on) { return on ? { x: -ax, z: -az } : { x: a
 export const COLD = { speed: .85, mana: .9, dps: .1 };
 /** Casaco equipado (roteiro: +10% recuperação de mana, +15 de vida, proteção contra o frio). */
 export const COAT = { price: 25, hp: 15, mana: 1.1 };
-export function climate(inCity, coatOn) {
-  if (coatOn) return { cold: false, speed: 1, mana: COAT.mana, dps: 0 };
-  if (inCity) return { cold: true, speed: COLD.speed, mana: COLD.mana, dps: COLD.dps };
+/** Mod 427: o criador tirou o frio e a compra do casaco. Invernália não tira agilidade, mana nem vida. */
+export function climate() {
   return { cold: false, speed: 1, mana: 1, dps: 0 };
 }

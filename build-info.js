@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 426;
-export const BUILD = 'mod426-sandra-meshy';
-export const DESCRIPTION = 'Mod 426: a Sandra/Mira agora é o modelo que o criador fez no Meshy — cabelo vermelho comprido, coroa escura, vestido gótico preto e vermelho — em todos os atos, com rig e animações do Meshy (parada, andar, correr, ataque, combo, magia, esquiva, golpe e morte) e cabelo, saia e mangas que balançam com o movimento; a Misteriosa encapuzada e a Sandra feita a código saíram do jogo.';
+export const MOD = 427;
+export const BUILD = 'mod427-fundacao';
+export const DESCRIPTION = 'Mod 427: sem primeira pessoa (o botão de câmera alterna perto/longe), sem casaco e sem penalidade de frio em Invernália, dash no Q (ultimate no 4 e no V) e a crosta de Cinzária engolida segue o relevo (o herói não afunda mais no magma atrás do vulcão).';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

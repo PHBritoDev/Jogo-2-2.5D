@@ -52,16 +52,13 @@ test('os números de inimigos do roteiro (3 no porão, 4 na cidade, guardião + 
   assert.equal(DISTORTED.foes.length, ACT3N.dimFoes);
 });
 
-test('o casaco: compra só com moedas e uma vez; efeitos e frio', () => {
-  assert.deepEqual(buyCoat(10, false, COAT.price), { ok: false, coins: 10, owned: false, reason: 'coins' });
-  assert.deepEqual(buyCoat(40, false, COAT.price), { ok: true, coins: 40 - COAT.price, owned: true });
-  assert.equal(buyCoat(40, true, COAT.price).ok, false);
-  assert.deepEqual(climate(true, false), { cold: true, speed: COLD.speed, mana: COLD.mana, dps: COLD.dps });
-  assert.equal(climate(true, true).cold, false);
-  assert.equal(climate(true, true).mana, COAT.mana);
-  assert.equal(climate(false, false).cold, false, 'o frio só vale dentro da cidade');
+test('Mod 427: sem frio e sem venda de casaco em Invernália (pedido do criador)', () => {
+  const neutral = { cold: false, speed: 1, mana: 1, dps: 0 };
+  assert.deepEqual(climate(true, false), neutral, 'dentro da cidade não tira agilidade, mana nem vida');
+  assert.deepEqual(climate(true, true), neutral);
+  assert.deepEqual(climate(false, false), neutral);
+  assert.ok(!A.coatOfferScene().some(s => s && s.type === 'ask'), 'o Eskil só dá a pista da Lira, sem pergunta de compra');
   assert.ok(inSnowCity(SNOW_CITY.plaza.x, SNOW_CITY.plaza.z));
-  assert.ok(!inSnowCity(SNOW_CITY.seller.x, SNOW_CITY.seller.z), 'o vendedor fica na estrada, fora do frio');
 });
 
 test('recompensa de ZAR\'KHAEL só uma vez', () => {
