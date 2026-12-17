@@ -207,7 +207,8 @@ scene.background=new THREE.Color(0xb8d4d7);
 scene.fog=new THREE.Fog(0xa6bfc4,46,340);const syncFogTone=createFogToneSync(THREE);
 const camera=new THREE.PerspectiveCamera(56,innerWidth/innerHeight,.1,760);
 camera.position.set(0,3.2,10);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+/* Mod 431 (W2): MSAA ligado. Sem antisserrilhado nenhum, bordas, folhas e cercas "chiavam" em qualquer nível — em GPU de celular (tile) o MSAA sai quase de graça, e no PC o automático baixa a resolução se faltar FPS. */
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
 renderer.setSize(innerWidth,innerHeight,false); /* CLAUDE combate/câmera: o CSS (#scene 100%) manda no tamanho na tela; antes o estilo ficava preso nos px iniciais */
 renderer.shadowMap.enabled=true;
@@ -1984,7 +1985,7 @@ function combatStepNow(){return debugCombat||dragonActive()||(dimBattle&&dimBatt
 function enemyHpPercent(){return Math.max(0,Math.min(100,enemyHP/Math.max(1,enemyMaxHP)*100));}
 function nextDashCooldown(){if(encounterProfile==='warden')return 2.15;if(encounterProfile==='sentry'&&mountainIndex>0)return 1.65;return 2.7;}
 function syncEnemyLabel(){const el=document.getElementById('enemy-name');if(!el)return;if(encounterProfile==='dragao'){el.textContent=GASPAR.name;return;}const dimInfo=dimensionForProfile(encounterProfile);el.textContent=dimBattle&&dimBattle.active&&dimInfo?dimInfo.name+' · '+(dimInfo.order<5?dimInfo.order+'º BISPO':'PECADO'):(finaleReady&&finaleNameFor(encounterProfile))?finaleNameFor(encounterProfile):encounterProfile==='vorgazhek'?'VORGAZHEK · SEGUNDO BISPO':encounterProfile==='arena'?'ARENA DO VALE':(lateSystemsReady&&lateDef()&&lateDef().profile===encounterProfile)?lateDef().name:encounterProfile==='warden'?'GUARDIÃO DO PORTAL':(encounterProfile==='demon2'||encounterProfile==='demon3')?'DEMÔNIO DA GANÂNCIA':encounterProfile==='miniboss3'?'GUARDIÃO DA DISTORÇÃO':ROUND_NAMES[encounterProfile]?ROUND_NAMES[encounterProfile]:encounterProfile==='angel'?'ANJO-GUIA':encounterProfile==='demon4'?'GUARDIÃO DA TORRE':encounterProfile==='miniboss4'?'GUARDIÃO DO 6º PISO':encounterProfile==='leader4'?'LÍDER DOS GUARDIÕES':encounterProfile==='bandit4'?'BANDIDO':encounterProfile==='rival'?'DESCONHECIDO':encounterProfile==='miniboss2'?'GUARDIÃO DO TRONO':encounterProfile==='sentry'?'SENTINELA DA SUBIDA':'SEGUIDOR DA GANÂNCIA';if(wardenRing)wardenRing.visible=encounterProfile==='warden'&&enemy.visible;}
-function revealEncounter(profile,spot,hp,intro){if(enemy.visible)return;siegeEpoch++;encounterProfile=profile;enemyMaxHP=hp;enemyHP=hp;enemyAlive=true;enemy.position.set(spot.x,terrainHeightAt(spot.x,spot.z),spot.z);enemy.rotation.set(0,0,0);enemy.scale.setScalar(1);enemyAttackElapsed=0;enemyAttackResolved=true;enemyAttackCooldown=.35;enemyKnockback=0;enemyDashRemaining=0;enemyCastResolved=true;wardenFanPending=false;if(profile!=='warden')wardenPhaseUsed=false;enemy.visible=true;checkpointX=spot.x;checkpointZ=profile==='bandit1'?spot.z+4:Math.min(12,spot.z+7.5);syncEnemyLabel();if(enemyActions.idle)playEnemyAnimation('idle',.05);status.textContent=intro;}
+function revealEncounter(profile,spot,hp,intro){if(enemy.visible)return;siegeEpoch++;encounterProfile=profile;enemyMaxHP=hp;enemyHP=hp;enemyAlive=true;enemy.position.set(spot.x,squadGroundAt(spot.x,spot.z,player.position.y),spot.z);enemy.rotation.set(0,0,0);enemy.scale.setScalar(1);enemyAttackElapsed=0;enemyAttackResolved=true;enemyAttackCooldown=.35;enemyKnockback=0;enemyDashRemaining=0;enemyCastResolved=true;wardenFanPending=false;if(profile!=='warden')wardenPhaseUsed=false;enemy.visible=true;checkpointX=spot.x;checkpointZ=profile==='bandit1'?spot.z+4:Math.min(12,spot.z+7.5);syncEnemyLabel();if(enemyActions.idle)playEnemyAnimation('idle',.05);status.textContent=intro;}
 function advanceAfterEnemyDefeat(){if(squadOn||performance.now()<squadSwallowUntil)return;if(dragonActive())return;/* Mod 423: a queda do dragão tem fluxo próprio */if(dimBattle&&dimBattle.active){if(dimBattle.test){dimensionVictory();return;}if(act6GreedDefeat())return;if(questStep===ACT6N.rematch&&!dimBattle.outro){const r=nextRematch(act1Sub);if(r&&r.key===dimBattle.key){dimBattle.outro=true;enemy.visible=true;playStory('revanche-cai',rematchOutroScene(r.key),{focus:'enemy',done:()=>dimensionVictory()});return;}}if(dimBattle.key==='bishop1'&&questStep<8&&!dimBattle.outro){dimBattle.outro=true;vhazraelOutro(()=>dimensionVictory());return;}if(dimBattle.key==='bishop2'&&questStep===ACT2.boss&&!dimBattle.outro){dimBattle.outro=true;playStory('vorgazhek-cai',vorgazhekDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}if(dimBattle.key==='bishop4'&&questStep===ACT4N.boss&&!dimBattle.outro){dimBattle.outro=true;enemy.visible=true;enemyAlive=true;playStory('veraxion-cai',veraxionDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}if(dimBattle.key==='bishop3'&&questStep===ACT3N.boss&&!dimBattle.outro){dimBattle.outro=true;enemy.visible=true;enemyAlive=true;playStory('zarkhael-cai',zarkhaelDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}dimensionVictory();return;}if(packHandleDefeat())return;if(finaleReady&&finaleHandleDefeat())return;if(lateSystemsReady&&lateHandleDefeat())return;if(encounterProfile==='vorgazhek'){registerEnemyDefeat('vorgazhek');act2Victory();return;}registerEnemyDefeat(encounterProfile);/* MOD 327: em vez de sumir de uma vez, o corpo vira cinza (uma vez) e só então some; chefes com cena de derrota não passam por aqui */{const reset=()=>{if(enemyAlive)return;enemy.visible=false;enemy.rotation.set(0,0,0);enemy.scale.setScalar(1);};if(!enemy.visible||!ashFx.start(enemy,/warden|boss|bispo|bishop/i.test(String(encounterProfile))?'boss':'demon',{onDone:reset}))reset();}enemyAttackCooldown=0;enemyAttackResolved=true;enemyDashRemaining=0;wardenFanPending=false;if(wardenRing)wardenRing.visible=false;}
 function nearestVillageVendor(){let nearest=null,best=3.3;for(const vendor of villageVendors){if(vendor===villageVendors[0]&&questStep>=ACT7N.volta)continue; /* Mod 423: o Bento foi enterrado */const distance=Math.hypot(vendor.x-player.position.x,vendor.z-player.position.z);if(distance<best){best=distance;nearest=vendor;}}return nearest;}
 function talkToVillageVendor(vendor){if(!vendor||dialogueOpen||namePromptOpen)return;const idx=villageVendors.indexOf(vendor),root=vendorRoots[idx];
@@ -3253,7 +3254,7 @@ function animate(){requestAnimationFrame(animate);const forestFrameStart=forestP
  const floorY=player.position.y;if(!model.userData.footBones){const fb=[];model.traverse(o=>{if(o.isBone&&/(left|right).*(foot|toe|ankle)|(foot|toe|ankle).*(left|right)/i.test(o.name||''))fb.push(o);});model.userData.footBones=fb;}let lowFoot=Infinity;for(const o of model.userData.footBones){footTmpVec.setFromMatrixPosition(o.matrixWorld);if(Number.isFinite(footTmpVec.y)&&footTmpVec.y<lowFoot)lowFoot=footTmpVec.y;}if(lowFoot<Infinity){model.position.y+=floorY-lowFoot;}}if(guideProceduralBreath){const breath=Math.sin(now*.00175);guideBreathingPivot.scale.set(1-breath*.008,1+breath*.022,1-breath*.008);guideBreathingPivot.position.y=.012+breath*.018;if(guideModel&&guideModel.userData.breathBones){for(const b of guideModel.userData.breathBones){b.bone.rotation.x=b.baseX+breath*.018;b.bone.scale.y=b.baseScaleY*(1+breath*.012);}}}if(enemyModel){
  // Reancora pelo ponto mais baixo dos ossos dos pés após cada atualização do rig.
  // MOD 186 — a raiz do inimigo acompanha o relevo; antes ficava em y=0 e, na subida, os golpes "passavam por cima".
- if(!zarkUltBossLock&&(enemyAlive||enemyHasDeathClip))enemy.position.y=terrainHeightAt(enemy.position.x,enemy.position.z);
+ if(!zarkUltBossLock&&(enemyAlive||enemyHasDeathClip))enemy.position.y=squadOn&&squadFocus?.alive?squadFocus.y:squadGroundAt(enemy.position.x,enemy.position.z,enemy.position.y); // Mod 431 (B2): mesmo chão do herói (deque, rocha, piso de Sakura); o portão de altura do golpe (1,05 m) compara com isto
  enemy.updateMatrixWorld(true);
  const floorY=terrainHeightAt(enemy.position.x,enemy.position.z),footPoints=[];
  enemyModel.traverse(o=>{if(o.isBone&&/(left|right).*(foot|toe|ankle)|(foot|toe|ankle).*(left|right)/i.test(o.name||'')){o.updateWorldMatrix(true,false);const p=o.getWorldPosition(new THREE.Vector3());if(Number.isFinite(p.y))footPoints.push(p.y);}});
@@ -3323,7 +3324,7 @@ function keepCameraAboveTerrain(){
    primeiro; modelos, texturas, NPCs e combate continuam carregados.
    O modo Auto usa o tempo de frame real, não o número mágico de pixels do aparelho. */
 const graphics3DProfiles={
- low:{scale:.56,shadows:false,shadowSize:256,foliage:false,clouds:false},
+ low:{scale:.72,shadows:false,shadowSize:256,foliage:false,clouds:false},
  medium:{scale:.82,shadows:true,shadowSize:384,foliage:true,clouds:true},
  high:{scale:1.10,shadows:true,shadowSize:512,foliage:true,clouds:true},
  max:{scale:1.4,shadows:true,shadowSize:1024,foliage:true,clouds:true}
@@ -3338,6 +3339,14 @@ const AUTO_GRAPHICS_STEPS=[
 let graphics3DLastUp=-1e9;const graphics3DTierBlock=[0,0,0,0];
 let graphics3DMode='auto',graphics3DAutoTier=2,graphics3DScale=.88,graphics3DFps=0,graphics3DSampleTime=0,graphics3DSampleFrames=0,graphics3DLowTime=0,graphics3DHighTime=0,graphics3DLastChange=0;
 let graphics3DLongFrameCount=0;
+/* Mod 431 (W2): "scale" era proporção de pixel ABSOLUTA — num celular DPR 3 o "Alto" (1.10) desenhava 37% da tela nativa e o
+   Baixo (.56) 19%: imagem esticada e chiada. Agora a escala multiplica a densidade da tela até 1,6 (teto de custo). Num
+   notebook DPR 1 nada muda; DPR 1,25/1,5 deixa de ficar abaixo do nativo. */
+const graphics3DDensity=Math.min(Math.max(devicePixelRatio||1,1),1.6);
+/* GPU dedicada / Apple M / Adreno 7xx+ começa no topo do automático; antes todo PC começava no nível 3 (88%) e só subia
+   depois de 16 s acima de 49 FPS — com vsync ou um tropeço de streaming, ficava borrado para sempre. */
+const graphics3DStrongGPU=(()=>{try{const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');const n=String(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)||'');return /RTX|GTX|Quadro|Radeon\s*(RX|Pro)|Arc\s*A|Apple\s*M\d|Adreno[^0-9]*[7-9]\d\d|Mali-G7[1-9]|Mali-G[7-9]\d\d|Immortalis/i.test(n)&&!/SwiftShader|llvmpipe|Basic Render/i.test(n);}catch(e){return false;}})();
+let graphics3DGraceUntil=performance.now()+12000; // carregamento/streaming do começo não conta como GPU fraca
 function graphics3DIsLow(){return graphics3DMode==='low'||(graphics3DMode==='auto'&&graphics3DAutoTier===0);}
 var autoShadowDecision=null;
 function autoShadowsDecision(){
@@ -3355,11 +3364,11 @@ function applyGraphics3D(mode,autoScale){
  graphics3DScale=auto?THREE.MathUtils.clamp(autoScale,.48,1.12):baseline.scale;
  const effective=auto?AUTO_GRAPHICS_STEPS[graphics3DAutoTier]:baseline;
  const shadowEnabled=auto?autoShadowsDecision():baseline.shadows;
- const shadowSize=auto?384:baseline.shadowSize;
+ const shadowSize=auto?[256,384,512,1024][graphics3DAutoTier]:baseline.shadowSize;
  // Previous code multiplied scale by devicePixelRatio then capped at 1.5;
  // on DPR 3 phones even .55 and .82 produced the SAME pixel resolution.
  // These are real pixel ratios, capped for GPU fill rate.
- const nextRatio=Math.min(devicePixelRatio||1,graphics3DScale);
+ const nextRatio=Math.min(devicePixelRatio||1,graphics3DScale*graphics3DDensity);
  if(Math.abs(renderer.getPixelRatio()-nextRatio)>.035){
   renderer.setPixelRatio(nextRatio);
   renderer.setSize(innerWidth,innerHeight,false);
@@ -3394,6 +3403,7 @@ function updateAutoGraphics3D(dt,now){
  if(graphics3DFps<28||stalls>=5){graphics3DLowTime+=elapsed;graphics3DHighTime=0;}
  else if(graphics3DFps>49&&stalls<=1){graphics3DHighTime+=elapsed;graphics3DLowTime=0;}
  else{graphics3DHighTime=0;graphics3DLowTime=0;}
+ if(now<graphics3DGraceUntil){graphics3DLowTime=0;graphics3DHighTime=0;return;}
  // Performance emergency: rapidly recover from 9 FPS with a large resolution/LOD step.
  if(graphics3DFps<17&&now-graphics3DLastChange>2600&&graphics3DAutoTier>0){
   if(now-graphics3DLastUp<40000)graphics3DTierBlock[graphics3DAutoTier]=now+150000;
@@ -3409,7 +3419,7 @@ function updateAutoGraphics3D(dt,now){
   applyGraphics3D('auto',AUTO_GRAPHICS_STEPS[graphics3DAutoTier].scale);
  }
  const status=document.getElementById('graphics-status-3d');
- if(status)status.textContent='Automático · '+Math.round(graphics3DScale*100)+'% resolução · nível '+(graphics3DAutoTier+1)+'/4 · '+Math.round(graphics3DFps)+' FPS';
+ if(status)status.textContent='Automático · '+Math.round(renderer.getPixelRatio()*100)+'% resolução · nível '+(graphics3DAutoTier+1)+'/4 · '+Math.round(graphics3DFps)+' FPS';
 }
 (function initAudioSettings(){
  const panel=document.getElementById('graphics-panel-3d');if(!panel)return;
@@ -3422,8 +3432,8 @@ function updateAutoGraphics3D(dt,now){
  const toggle=document.getElementById('graphics-toggle-3d'),panel=document.getElementById('graphics-panel-3d'),select=document.getElementById('graphics-profile-3d');
  if(toggle&&panel){bindInstantTap(toggle,()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));});}
  let saved='auto';try{const value=localStorage.getItem('seven-sins-3d-graphics');if(['auto','low','medium','high','max'].includes(value))saved=value;}catch(e){}
- if(select){select.value=saved;select.addEventListener('change',()=>{const mode=select.value;try{localStorage.setItem('seven-sins-3d-graphics',mode);}catch(e){};if(mode==='auto')graphics3DAutoTier=2;const initial=mode==='auto'?AUTO_GRAPHICS_STEPS[graphics3DAutoTier].scale:(graphics3DProfiles[mode]||graphics3DProfiles.high).scale;applyGraphics3D(mode,initial);});}
- graphics3DAutoTier=((navigator.deviceMemory&&navigator.deviceMemory<=4)||((navigator.hardwareConcurrency||8)<=4))?1:2;
+ if(select){select.value=saved;select.addEventListener('change',()=>{const mode=select.value;try{localStorage.setItem('seven-sins-3d-graphics',mode);}catch(e){};if(mode==='auto'){graphics3DAutoTier=graphics3DStrongGPU?3:2;graphics3DGraceUntil=performance.now()+8000;}const initial=mode==='auto'?AUTO_GRAPHICS_STEPS[graphics3DAutoTier].scale:(graphics3DProfiles[mode]||graphics3DProfiles.high).scale;applyGraphics3D(mode,initial);});}
+ graphics3DAutoTier=graphics3DStrongGPU?3:((navigator.deviceMemory&&navigator.deviceMemory<=4)||((navigator.hardwareConcurrency||8)<=4))?1:2;
  const initial=saved==='auto'?AUTO_GRAPHICS_STEPS[graphics3DAutoTier].scale:graphics3DProfiles[saved].scale;
  applyGraphics3D(saved,initial);
  syncCameraToggle3D();
@@ -5419,13 +5429,16 @@ var admFreezeNearby=false; // MOD 369: congela inimigos do encontro sem pausar o
 var admGod=false; // Mod 388: Modo ADM (vida infinita) — só alternável pelo painel ?adm=1
 var vzDuel=false,vzMeteorIframe=0,vzLocked=false,vzLockPos=null,squadSakugaCd=0,squadLabLoading=false,squadLabelN=0,squadCycleN=0,squadRT=null,squadOn=false,squadFocus=null,squadManual=false,squadProxy={hp:0,x:0,z:0},squadSwallowUntil=0,squadEndAt=0,squadStopAt=0,squadKnock=null,squadAllies=[],squadLab=null,squadProjN=0;
 const squadEdge={atk:0,dash:false,def:false,mana:0,castUntil:0},squadBlockCache=new Map();
+/** Mod 431 (B2): o bando pisa no mesmo chão do herói — relevo, deques/escadas/passarelas de Eldória e pisos de Sakura —
+    medido a partir dos pés do ator (ref). Antes só o relevo: em cima de um apoio o herói ficava acima do inimigo e o golpe passava por cima. */
+function squadGroundAt(x,z,ref){let y=terrainHeightAt(x,z);if(voidMode)return y;const f=Number.isFinite(ref)?ref:y;const sup=eldoriaWalk.supportAt(x,z,f+.05);if(sup&&sup.y>y)y=sup.y;const rs=rockSupportAt(rockObstacles,x,z,f+.05,terrainHeightAt);if(rs&&rs.y>y)y=rs.y;if(sakuraWorld?.root.visible)y=Math.max(y,sakuraWorld.heightAt(x,z,f+.55));return y;}
 function squadObstacle(x,z){return blockedAt(x,z)||(questStep>=2&&!childrenFreed&&CAGE_SPOTS.some(c=>Math.abs(x-c.x)<.72&&Math.abs(z-c.z)<.72));}
 function squadBlocked(x,z){const k=Math.round(x*4)+':'+Math.round(z*4);let v=squadBlockCache.get(k);if(v===undefined){v=squadObstacle(x,z);if(squadBlockCache.size>60000)squadBlockCache.clear();squadBlockCache.set(k,v);}return v;}
 /* A7: projétil não herda o cache de 25 cm. Locomoção e LOS continuam em squadBlocked; parede fina usa a consulta exata. */
 function squadBlockedExact(x,z){return squadObstacle(x,z);}
 function squadRuntime(){
  if(squadRT)return squadRT;
- squadRT=createEnemy1SquadRuntime({T:THREE,scene,ash:ashFx,ground:terrainHeightAt,ceilingAt:greedCeilingAt,hangSpot:greedHangSpot,segClear:greedSegClear,wallSpot:greedWallSpot,abyssAnchor:greedAbyssAnchor,blocked:squadBlocked,wallBlocked:squadBlockedExact,los:(ax,az,bx,bz)=>{const n=Math.min(10,Math.ceil(Math.hypot(bx-ax,bz-az)/1.5));for(let i=1;i<n;i++){const k=i/n;if(squadBlocked(ax+(bx-ax)*k,az+(bz-az)*k))return false;}return true;},
+ squadRT=createEnemy1SquadRuntime({T:THREE,scene,ash:ashFx,ground:squadGroundAt,ceilingAt:greedCeilingAt,hangSpot:greedHangSpot,segClear:greedSegClear,wallSpot:greedWallSpot,abyssAnchor:greedAbyssAnchor,blocked:squadBlocked,wallBlocked:squadBlockedExact,los:(ax,az,bx,bz)=>{const n=Math.min(10,Math.ceil(Math.hypot(bx-ax,bz-az)/1.5));for(let i=1;i<n;i++){const k=i/n;if(squadBlocked(ax+(bx-ax)*k,az+(bz-az)*k))return false;}return true;},
   source:k=>rigSource(k==='bandit'?'bandit':k==='e2'||k==='e2boss'?'demonio2':k==='e3'||k==='e3boss'?'demonio3':k==='e4'||k==='e4boss'?'enemy4':k==='vhazrael'?'bishop1':k==='vorgazhek'?'bishop2n':k==='zarkhael'?'bishop3n':k==='veraxion'?'bishop4n':k==='greedA'?'greed1n':k==='greedB'?'greed2n':'enemy1'),clone:cloneSkinned,measure:measureModelBounds,heroHeight:()=>playerReferenceHeight,damageTarget:squadDamageTarget,event:squadEvent,slash:slashVFX,shields:shieldVFX,pose:(root,kind,dur,yawFn)=>playPose(root,kind,dur,yawFn)});
  return squadRT;
 }
@@ -10668,6 +10681,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  ritePose(name,t){const c=riteClips[name];if(!c)return false;mixer.stopAllAction();const a=mixer.clipAction(c);a.reset().play();activeAction=a;actionUntil=Infinity;a.paused=true;a.time=t;mixer.update(0);restoreRiteScales();updatePlayerSwordMount();renderer.render(scene,camera);return this.riteState();},
  regressionState(){return{busy:act1Busy(),lock:act1Lock,packFinishing,profile:encounterProfile,clip:activeAction&&activeAction.getClip().name,speed:Math.hypot(moveVX,moveVZ),pos:player.position.toArray(),cast:window.SevenSinsVillagerReport,kids:(act1Props?.kids||[]).map(k=>({name:k.name,visible:k.visible})),seal:!!sewerArena?.refs.seal?.visible,vendors:vendorRoots.map(o=>({name:o.name,pos:o.position.toArray(),yaw:o.rotation.y})),walkers:villagerWalkers.map(w=>({pos:w.holder.position.toArray(),blocked:blockedAt(w.holder.position.x,w.holder.position.z)}))};},
  collisionAt(x,z){return playerBlockedAt(x,z);},
+ qaFloor(x,z,ref){return squadGroundAt(x,z,ref);}, /* Mod 431: chão real (relevo + apoios) para a varredura A1 e o bando */
  blockParts(x,z){return{journey:!!journeyBlocked(x,z,player.position.y),jw:!!(journeyWorld&&journeyWorld.solidAt(x,z,player.position.y)),frontier:!!frontierBlocked(x,z),edge:terrain3D.boundaryDistance(x,z)>45,water:terrain3D.waterDepth(x,z),tree:treeObstacles.filter(o=>Math.hypot(x-o.x,z-o.z)<o.radius).map(o=>[o.x,o.z,o.radius]),village:!!villageSolidAt(x,z),market:marketObstacles.some(o=>o.height===undefined||o.height>.68?(o.shape==='box'?Math.abs(x-o.x)<o.halfX&&Math.abs(z-o.z)<o.halfZ:Math.hypot(x-o.x,z-o.z)<o.radius):false),road:!!sampleRoad(x,z)};},
  rocksNear(x,z,r=3){return rockObstacles.filter(o=>Math.hypot(o.x-x,o.z-z)<r).map(o=>({x:+o.x.toFixed(2),z:+o.z.toFixed(2),r:+o.radius.toFixed(2),h:+(o.height||0).toFixed(2),tag:o.tag||o.name||''}));},
  /** MOD 214 — valida o mesmo carregador e os clipes usados pela Sandra na campanha. */

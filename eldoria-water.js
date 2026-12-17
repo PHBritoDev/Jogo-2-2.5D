@@ -26,7 +26,7 @@ void main(){
 const FRAG = /* glsl */`
 #include <common>
 #include <fog_pars_fragment>
-uniform float uTime, uFlow, uNight, uRadial, uAlpha, uFoamEnd, uWhite;
+uniform float uTime, uFlow, uNight, uRadial, uAlpha, uFoamEnd, uWhite, uDepth;
 uniform vec2 uLakeC;
 uniform vec3 uDeep, uShallow, uSky, uSkyNight, uSun, uFoam, uSkyZen, uSunCol;
 uniform vec4 uRipples[${WATER_MAX_RIPPLES}];
@@ -62,7 +62,17 @@ void main(){
   N = normalize(N);
   vec3 V = normalize(cameraPosition - vWorld);
   float fres = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 4.0) * .5 + .04;
-  vec3 body = mix(uDeep, uShallow, smoothstep(.15, .95, across) * .8 + (n0 - .5) * .25);
+  // Mod 431 (W1): profundidade de verdade. Antes a cor era quase toda a do raso e a opacidade fixa — uma placa turquesa
+  // leitosa por cima da grama. Agora: perfil do leito (canal fundo no meio, margem rasa), absorção de Beer-Lambert (o
+  // fundo some com a profundidade, a cor escurece), leito molhado com cáusticas no raso e opacidade que cresce com a
+  // coluna d'água. uDepth = profundidade real no canal (m). Sem render target: o custo é o mesmo de antes.
+  float prof = uRadial > .5 ? 1.0 - pow(across, 1.6) : 1.0 - pow(across, 2.4);
+  float depthM = uDepth * prof * (.9 + (n0 - .5) * .25);
+  float absorb = 1.0 - exp(-depthM * 3.0);
+  vec2 cp = vWorld.xz * 1.15; float cs = uTime * (.25 + uFlow * .12);
+  float caus = pow(1.0 - abs(vn(cp + vec2(cs, cs * .6)) - vn(cp * 1.37 - vec2(cs * .8, -cs * .5) + 3.7)), 7.0);
+  vec3 bed = vec3(.29, .27, .19) * (.8 + .4 * vn(vWorld.xz * .7)) + vec3(.5, .55, .42) * caus * .55 * (1.0 - uNight * .8);
+  vec3 body = mix(mix(bed, uShallow, .45), uDeep * .82, absorb) + (n0 - .5) * .05;
   // Renascimento F2 — vau: lâmina rasa sobre cascalho (cor de areia molhada, mais transparente, corredeira).
   float ford = uRadial > .5 ? 0.0 : uFord.w * smoothstep(uFord.x - uFord.z, uFord.x, vUv.x) * (1.0 - smoothstep(uFord.y, uFord.y + uFord.z, vUv.x));
   body = mix(body, vec3(.2, .27, .2) + (n0 - .5) * .08, ford * .66);
@@ -88,7 +98,7 @@ void main(){
   // Espuma: margens recortadas por ruído e riscos que descem com a correnteza.
   float streak = waterFbm(vec2(vUv.x * .9 - uTime * speed * 1.3, vUv.y * 5.0));
   float camDist = length(cameraPosition - vWorld), near = (1.0 - smoothstep(18.0, 70.0, camDist)); // longe: sem cintilar
-  float foam = smoothstep(.8, .99, across + (streak - .5) * .3 * near);
+  float foam = smoothstep(.87, 1.0, across + (streak - .5) * .3 * near) * .75; // Mod 431: fio de espuma na margem, não faixa branca (o raso mostra o leito)
   foam += smoothstep(.78, .93, streak) * .1 * (1.0 - across) * near;
   // Lago parado nao tem faixa de arrebentacao: preserve transparencia e reflexos suaves.
   // Rio mantem espuma de margem; lago recebe somente vestigios discretos de espuma.
@@ -105,7 +115,7 @@ void main(){
   // Mod 316 — água branca (cascata): riscos longos que descem com a correnteza + bolhas; uWhite = 0 no rio/lago.
   if (uWhite > 0.0) { float w = smoothstep(.38, .82, waterFbm(vec2(vUv.x * .55 - uTime * speed * 1.7, vUv.y * 3.2)) + (n0 - .5) * .35); foam = max(foam, uWhite * (.35 + .65 * w)); }
   col = mix(col, uFoam * (1.0 - uNight * .55), clamp(foam, 0.0, 1.0) * .85);
-  float alpha = mix(uAlpha, .97, clamp(foam, 0.0, 1.0)) * (1.0 - smoothstep(.97, 1.0, across) * .6);
+  float alpha = mix(mix(.34, max(uAlpha, .95), absorb), .97, clamp(foam, 0.0, 1.0)) * (1.0 - smoothstep(.97, 1.0, across) * .6);
   // Margem rasa do lago mais transparente (o fundo aparece): a água deixa de parecer uma placa sobreposta.
   if (uRadial > .5) alpha *= mix(1.0, .55, smoothstep(.7, 1.0, across));
   // Mod 316 — rio raso nas margens: absorção menor, o leito aparece (água translúcida como na referência).
@@ -123,7 +133,7 @@ export function setWaterAurora(u) { waterAurora = u; }
 export function createFlowWaterMaterial(THREE, o = {}) {
   const rocks = []; for (let i = 0; i < WATER_MAX_ROCKS; i++) rocks.push(new THREE.Vector4(0, 0, 0, 0));
   const uniforms = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
-    uTime: { value: 0 }, uFoamEnd: { value: 0 }, uLakeC: { value: new THREE.Vector2() }, uFlow: { value: o.flow ?? 1 }, uNight: { value: 0 }, uRadial: { value: o.radial ? 1 : 0 }, uAlpha: { value: o.alpha ?? .86 },
+    uTime: { value: 0 }, uFoamEnd: { value: 0 }, uDepth: { value: o.depth ?? 1.25 }, uLakeC: { value: new THREE.Vector2() }, uFlow: { value: o.flow ?? 1 }, uNight: { value: 0 }, uRadial: { value: o.radial ? 1 : 0 }, uAlpha: { value: o.alpha ?? .86 },
     uDeep: { value: new THREE.Color(o.deep ?? 0x0d4f55) }, uShallow: { value: new THREE.Color(o.shallow ?? 0x37a9a2) },
     uSky: { value: new THREE.Color(o.sky ?? 0xbfdbe0) }, uSkyNight: { value: new THREE.Color(0x24344e) },
     uSun: { value: new THREE.Vector3(.4, .8, .3) }, uFoam: { value: new THREE.Color(0xeef6f2) },
@@ -172,18 +182,18 @@ export function buildRiverMesh(THREE, points, o = {}) {
   const r = riverRibbon(points, o), g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(r.positions, 3)); g.setAttribute('uv', new THREE.BufferAttribute(r.uvs, 2)); g.setIndex(r.indices);
   g.computeVertexNormals(); g.computeBoundingSphere();
-  const material = createFlowWaterMaterial(THREE, { flow: o.flow ?? 1.15, white: o.white ?? 0, alpha: o.alpha, deep: o.deep, shallow: o.shallow });
+  const material = createFlowWaterMaterial(THREE, { flow: o.flow ?? 1.15, white: o.white ?? 0, alpha: o.alpha, deep: o.deep, shallow: o.shallow, depth: o.depth ?? (o.white ? .5 : 1.25) });
   material.uniforms.uFoamEnd.value = r.length;
   const mesh = new THREE.Mesh(g, material); mesh.name = 'eldoria-river-mod291'; mesh.renderOrder = 2; mesh.frustumCulled = true;
   return { mesh, material, ribbon: r };
 }
 
 /** Lago: disco com UV.y = raio normalizado (0 centro → 1 margem). */
-export function buildLakeMesh(THREE, { x, z, r, level }) {
+export function buildLakeMesh(THREE, { x, z, r, level, depth = 2 }) {
   const g = new THREE.CircleGeometry(r, 64, 0, Math.PI * 2); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < p.count; i++) { const d = Math.hypot(p.getX(i), p.getZ(i)) / r; uv.setXY(i, 0, d); }
-  const material = createFlowWaterMaterial(THREE, { radial: true, flow: .28, deep: 0x0b4a52, shallow: 0x3fb4ad, alpha: .9 });
+  const material = createFlowWaterMaterial(THREE, { radial: true, flow: .28, deep: 0x0b4a52, shallow: 0x3fb4ad, alpha: .9, depth });
   material.uniforms.uLakeC.value.set(x, z);
   const mesh = new THREE.Mesh(g, material); mesh.position.set(x, level, z); mesh.name = 'eldoria-lake-mod291'; mesh.renderOrder = 2;
   return { mesh, material };

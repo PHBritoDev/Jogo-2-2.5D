@@ -79,9 +79,9 @@ float sf=smoothstep(.2,.0,dep)*smoothstep(.38,.7,wn(p*1.6+fl*uT*.6+uT*.15))*shor
 vec2 fd=normalize(fl+1e-4);float strk=smoothstep(.7,.95,wn(vec2(dot(p,fd)*.45-uT*sp*.9,dot(p,vec2(-fd.y,fd.x))*1.3))*.6+wn(p*1.9-fl*uT)*.4)*smoothstep(.3,1.2,sp);
 wFoam=clamp(sf+rp.a*.9+impF+strk*.18,0.,1.);
 wN=normalize(vec3(-g.x,1.,-g.y));vec3 vd=normalize(cameraPosition-vWp);wFres=.03+.97*pow(1.-max(dot(wN,vd),0.),5.);
-vec3 wc=mix(uShallow,uDeep,1.-exp(-dep*.85));
+vec3 wc=mix(uShallow,uDeep,1.-exp(-dep*2.1)); /* Mod 431 (W1): absorção mais forte — o canal escurece de verdade, a margem continua mostrando o leito */
 diffuseColor.rgb=mix(wc,vec3(.93,.97,1.),wFoam);
-diffuseColor.a=shore*clamp(mix(.38,.9,1.-exp(-dep*1.3))+wFres*.45+wFoam*.6,0.,.97);}`)
+diffuseColor.a=shore*clamp(mix(.3,.95,1.-exp(-dep*2.4))+wFres*.45+wFoam*.6,0.,.97);}`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize((viewMatrix*vec4(wN,0.)).xyz);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uSky*wFres*.55*(1.-wFoam);' + (aurora ? '\n' + AURORA_WATER : ''));
   };

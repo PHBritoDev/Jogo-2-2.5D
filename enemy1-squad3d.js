@@ -113,7 +113,7 @@ export class Enemy1Squad {
   spawn(spots) {
     for (const s of spots) {
       const T = KINDS[s.kind] || DEMON1, hp = s.hp || T.hp;
-      this.actors.push({ id: 'e' + this.nextId++, kind: s.kind || 'common', T, x: s.x, z: s.z, y: this.ground(s.x, s.z), yaw: s.yaw || 0, vx: 0, vz: 0, kx: 0, kz: 0,
+      this.actors.push({ id: 'e' + this.nextId++, kind: s.kind || 'common', T, x: s.x, z: s.z, y: this.ground(s.x, s.z, s.y), yaw: s.yaw || 0, vx: 0, vz: 0, kx: 0, kz: 0,
         hp, maxHp: hp, alive: true, deadT: 0, role: 'aggressor', targetId: null, targetT: 0, act: null, cds: {}, stamina: T.stamina, poise: T.poise, poiseT: 0,
         intent: { mode: 'hold', side: this.rand() < .5 ? -1 : 1, score: 0 }, decideT: .2 + this.rand() * .4, react: null, phase2: false, home: { x: s.x, z: s.z },
         anim: { role: 'idle', once: false, speed: 1, rev: 0 }, speed: 0, alert: .5 + this.rand() * .4, hitBy: null, cdMul: 1, cast: null,
@@ -187,7 +187,7 @@ export class Enemy1Squad {
     a.stamina = Math.min(a.T.stamina, a.stamina + dt * 14); if ((a.poiseT -= dt) <= 0) a.poise = a.T.poise;
     if (a.alert > 0) a.alert -= dt;
     if (a.shield) a.shield.update(this.time);
-    if((a.airY>0||a.airV>0)&&!(a.act&&(a.act.type==='leap'||a.act.type==='bpAir'))){a.airV-=18*dt;a.airY=Math.max(0,a.airY+a.airV*dt);if(!a.airY){a.airV=0;a.jumps=0;}a.y=this.ground(a.x,a.z)+a.airY;}
+    if((a.airY>0||a.airV>0)&&!(a.act&&(a.act.type==='leap'||a.act.type==='bpAir'))){a.airV-=18*dt;a.airY=Math.max(0,a.airY+a.airV*dt);if(!a.airY){a.airV=0;a.jumps=0;}a.y=this.feet(a)+a.airY;}
     const tgt = this.pickTarget(a, dt);
     if (a.T.brain) a.T.brain(this, a, dt, tgt); // MOD 247: cérebro adaptativo opcional por espécie
     // reações rápidas (defesa, esquiva, contra-selo) agendadas com tempo de reação humano
@@ -366,7 +366,7 @@ export class Enemy1Squad {
     if (act.dashT > 0) { act.dashT -= dt; const gap = t ? Math.hypot(t.x - a.x, t.z - a.z) - t.radius - a.T.radius : 9; if (gap > .35) this.move(a, act.dx * L.dashSpeed * dt, act.dz * L.dashSpeed * dt); a.airV = Math.max(a.airV, -1); if (act.dashT <= 0) a.airV = L.fall; }
     else if (t && act.phase === 'rise') { const dx = t.x - a.x, dz = t.z - a.z, l = Math.hypot(dx, dz) || 1, gap = l - t.radius - a.T.radius; if (gap > .6) this.move(a, dx / l * 4.2 * dt, dz / l * 4.2 * dt); }
     a.airY = Math.max(0, a.airY + a.airV * dt);
-    const ground = this.ground(a.x, a.z); a.y = ground + a.airY;
+    const ground = this.feet(a); a.y = ground + a.airY;
     if ((a.airY <= 0 && a.airV < 0) || act.air > L.maxAir) {
       a.airY = 0; a.airV = 0; a.jumps = 0; a.y = ground; act.phase = 'land'; act.landAt = act.t;
       // garra descendente: área curta à frente no pouso
@@ -389,8 +389,8 @@ export class Enemy1Squad {
       const distance=Math.max(0,s)*dt, steps=Math.max(1,Math.ceil(distance/.15));
       for (let i=0;i<steps;i++) {
         const dx=act.dx*distance/steps,dz=act.dz*distance/steps;
-        const floor=this.ground(a.x+dx,a.z+dz);
-        if (!Number.isFinite(floor) || Math.abs(floor-this.ground(a.x,a.z))>.45 || this.blocked(a.x+dx,a.z+dz)) break;
+        const floor=this.ground(a.x+dx,a.z+dz,a.feetY ?? a.y);
+        if (!Number.isFinite(floor) || Math.abs(floor-this.feet(a))>.45 || this.blocked(a.x+dx,a.z+dz)) break;
         this.move(a,dx,dz);
       }
     } else this.move(a, act.dx * s * dt, act.dz * s * dt); }
@@ -522,8 +522,10 @@ export class Enemy1Squad {
   }
   move(a, dx, dz) {
     const nx = a.x + dx, nz = a.z + dz, ok = (x, z) => !this.blocked(x, z) && !this.targets.some(t => t.alive && Math.hypot(x - t.x, z - t.z) < t.radius + a.T.radius + .05 && Math.hypot(a.x - t.x, a.z - t.z) >= Math.hypot(x - t.x, z - t.z));
-    if (ok(nx, a.z)) a.x = nx; if (ok(a.x, nz)) a.z = nz; a.y = this.ground(a.x, a.z)+(a.act?.move?bossLift(a.act.move,a.act.t):(a.airY||0));
+    if (ok(nx, a.z)) a.x = nx; if (ok(a.x, nz)) a.z = nz; a.y = this.feet(a)+(a.act?.move?bossLift(a.act.move,a.act.t):(a.airY||0));
   }
+  /** Mod 431: chão sob os pés do ator, medido a partir da altura em que ele já está (deque, escada, terraço: o mesmo apoio do herói). */
+  feet(a) { const y = this.ground(a.x, a.z, a.feetY ?? a.y); a.feetY = y; return y; }
   face(a, x, z, dt, w = 1) { const want = Math.atan2(x - a.x, z - a.z); a.yaw = wrap(a.yaw + wrap(want - a.yaw) * Math.min(1, dt * a.T.speed.turn * w)); }
 
   /* ---------------- dano recebido ---------------- */
