@@ -187,7 +187,9 @@ export class Enemy1Squad {
     a.stamina = Math.min(a.T.stamina, a.stamina + dt * 14); if ((a.poiseT -= dt) <= 0) a.poise = a.T.poise;
     if (a.alert > 0) a.alert -= dt;
     if (a.shield) a.shield.update(this.time);
-    if((a.airY>0||a.airV>0)&&!(a.act&&(a.act.type==='leap'||a.act.type==='bpAir'))){a.airV-=18*dt;a.airY=Math.max(0,a.airY+a.airV*dt);if(!a.airY){a.airV=0;a.jumps=0;}a.y=this.feet(a)+a.airY;}
+    if((a.airY>0||a.airV>0)&&!(a.act&&(a.act.type==='leap'||a.act.type==='bpAir'))){a.airV-=(this.time<(a.juggleUntil||0)?8:18)*dt;/* Mod 436: lançado pelo herói cai devagar (janela do combo aéreo) */a.airY=Math.max(0,a.airY+a.airV*dt);if(!a.airY){a.airV=0;a.jumps=0;}a.y=this.feet(a)+a.airY;}
+    // Mod 436: lançado pelo herói (combo aéreo) não decide nem reage até tocar o chão — só termina a reação em curso
+    if (a.airY > 0 && this.time < (a.juggleUntil || 0) && !a.T.boss) { if (a.act && a.act.type === 'stagger') this.stepAction(a, dt, null); return; }
     const tgt = this.pickTarget(a, dt);
     if (a.T.brain) a.T.brain(this, a, dt, tgt); // MOD 247: cérebro adaptativo opcional por espécie
     // reações rápidas (defesa, esquiva, contra-selo) agendadas com tempo de reação humano
@@ -402,7 +404,11 @@ export class Enemy1Squad {
     else if (act.face !== false && t && (act.type !== 'melee' || act.t < (act.move?.open||a.T.melee.windup) * .65)) this.face(a, t.x, t.z, dt);
     if(act.move){
       const m=act.move;act.phase=act.t<m.open?'windup':act.t<=m.close?'active':'recovery';
-      let travel=bossTravel(m,act.t)-bossTravel(m,previous);if(t&&travel>0){const room=Math.hypot(t.x-a.x,t.z-a.z)-(a.radius||.5)-(t.radius||.4)-.05;travel=Math.max(0,Math.min(travel,room));} /* Mod 320: avanço longo (Estocada) para no contato, nunca atravessa o alvo */this.move(a,Math.sin(a.yaw)*travel,Math.cos(a.yaw)*travel);a.y=this.ground(a.x,a.z)+bossLift(m,act.t);
+      /* Mod 436: aproximação do golpe (motion warping, como o do herói): o chefe que começa o corte longe estica o avanço do
+         clipe até ~0,6 m do herói ANTES do 1º golpe (no máx. +2,2 m), em vez de cortar o ar — Bispo 1 abria o Corte Duplo a 2–3,4 m e errava */
+      if(act.warpX===undefined){act.warpX=0;if(t&&m.advance>0){const g=Math.hypot(t.x-a.x,t.z-a.z)-(a.radius||.5)-(t.radius||.4);act.warpX=Math.max(0,Math.min(2.2,g-.6-bossTravel(m,m.hits[0])));}}
+      const wu=x=>{const u=Math.max(0,Math.min(1,x/Math.max(.1,m.hits[0]-.06)));return u*u*(3-2*u)*act.warpX;};
+      let travel=bossTravel(m,act.t)-bossTravel(m,previous)+wu(act.t)-wu(previous);if(t&&travel>0){const room=Math.hypot(t.x-a.x,t.z-a.z)-(a.radius||.5)-(t.radius||.4)-.05;travel=Math.max(0,Math.min(travel,room));} /* Mod 320: avanço longo (Estocada) para no contato, nunca atravessa o alvo */this.move(a,Math.sin(a.yaw)*travel,Math.cos(a.yaw)*travel);a.y=this.ground(a.x,a.z)+bossLift(m,act.t);
       for(let n=0;n<m.hits.length;n++){
         const w=this.hitWindow?.(a,m,n),open=w?w[0]:m.hits[n]-.10,close=w?w[1]:m.hits[n]+.11; // Mod 432 (B3): janela do arco visível da lâmina
         if(previous<=close&&act.t>=open&&!act.contacts.has(n)&&t&&this.los(a.x,a.z,t.x,t.z)&&this.meleeTrace(a,act,t,Math.max(previous,open),Math.min(act.t,close))){
@@ -575,7 +581,7 @@ export class Enemy1Squad {
     // alguns segundos (só a quebra de guarda passa): o chefe não fica preso em cadeia de reações e volta a lutar.
     if (!broken && this.time < (a.staggerArmorUntil || 0)) { this.event('poiseHold', { actor: a }); return; }
     // Mod 433 (B4): todo inimigo — 4 cambaleios em 2,5 s dão 1,4 s de armadura de cambaleio (sai da cadeia e revida; quebra de guarda ainda passa)
-    if (!broken) { a.stgN = this.time - (a.stgT ?? -9) < 2.5 ? (a.stgN || 0) + 1 : 1; a.stgT = this.time; if (a.stgN >= 4) { a.stgN = 0; a.staggerArmorUntil = Math.max(a.staggerArmorUntil || 0, this.time + dur + 1.4); } }
+    if (!broken && !(a.airY > 0 && this.time < (a.juggleUntil || 0))) { a.stgN = this.time - (a.stgT ?? -9) < 2.5 ? (a.stgN || 0) + 1 : 1; a.stgT = this.time; if (a.stgN >= 4) { a.stgN = 0; a.staggerArmorUntil = Math.max(a.staggerArmorUntil || 0, this.time + dur + 1.4); } }
     a.act = null; a.guard = false; this.begin(a, { type: 'stagger', dur, anim: broken ? 'block' : 'hit', face: false }); a.cds.melee = Math.max(a.cds.melee || 0, .6);
     if (a.T.staggerArmor) a.staggerArmorUntil = this.time + dur + a.T.staggerArmor;
   }

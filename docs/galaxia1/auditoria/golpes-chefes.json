@@ -1,5 +1,5 @@
 {
- "data": "2026-12-17T21:36:52.257Z",
+ "data": "2026-12-17T23:02:25.013Z",
  "distancias": [
   1.2,
   1.6,
@@ -12,80 +12,53 @@
    "ev": [
     {
      "k": "Hit",
-     "mv": "salto-giratorio",
+     "mv": "Trono_Estocada",
+     "n": 1,
+     "res": "evaded",
+     "yaw": 0,
+     "d": 1.28,
+     "dy": 0,
+     "t": 10.78
+    },
+    {
+     "k": "Hit",
+     "mv": "Trono_Duplo",
+     "n": 1,
+     "res": "hit",
+     "yaw": 0,
+     "d": 1.15,
+     "dy": 0,
+     "t": 11.59
+    },
+    {
+     "k": "Hit",
+     "mv": "Trono_Riposta",
+     "n": 1,
+     "res": "hit",
+     "yaw": 0.01,
+     "d": 1.85,
+     "dy": 0,
+     "t": 12.53
+    },
+    {
+     "k": "Hit",
+     "mv": "Trono_Moinho",
      "n": 1,
      "res": "hit",
      "yaw": 0.03,
-     "d": 1.16,
+     "d": 1.55,
      "dy": 0,
-     "t": 11.87
-    },
-    {
-     "k": "Hit",
-     "mv": "Trono_Estocada",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0,
-     "d": 3.18,
-     "dy": 0,
-     "t": 12.76
-    },
-    {
-     "k": "Miss",
-     "mv": "Trono_Duplo",
-     "n": 1,
-     "yaw": -0.03,
-     "d": 2.2,
-     "dy": 0,
-     "t": 14.5
-    },
-    {
-     "k": "Miss",
-     "mv": "Trono_Duplo",
-     "n": 2,
-     "yaw": -0.04,
-     "d": 1.49,
-     "dy": 0,
-     "t": 14.88
+     "t": 13.84
     },
     {
      "k": "Hit",
      "mv": "Trono_Queda",
      "n": 1,
      "res": "hit",
-     "yaw": -0.01,
-     "d": 1.15,
-     "dy": 0,
-     "t": 15.79
-    },
-    {
-     "k": "Hit",
-     "mv": "Trono_Moinho",
-     "n": 1,
-     "res": "hit",
      "yaw": 0,
-     "d": 1.37,
+     "d": 1.39,
      "dy": 0,
-     "t": 17.67
-    },
-    {
-     "k": "Hit",
-     "mv": "Trono_Estocada",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0,
-     "d": 2.88,
-     "dy": 0,
-     "t": 19.68
-    },
-    {
-     "k": "Miss",
-     "mv": "Trono_Riposta",
-     "n": 1,
-     "yaw": 0,
-     "d": 3.09,
-     "dy": 0,
-     "t": 20.72
+     "t": 15.36
     },
     {
      "k": "Hit",
@@ -93,84 +66,46 @@
      "n": 1,
      "res": "hit",
      "yaw": 0.01,
-     "d": 1.28,
-     "dy": 0,
-     "t": 21.74
-    },
-    {
-     "k": "Hit",
-     "mv": "Trono_Duplo",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.02,
-     "d": 1.31,
-     "dy": 0,
-     "t": 22.07
-    },
-    {
-     "k": "Miss",
-     "mv": "Trono_Queda",
-     "n": 1,
-     "yaw": 0,
-     "d": 2.93,
-     "dy": 0,
-     "t": 23.5
-    },
-    {
-     "k": "Hit",
-     "mv": "Trono_Moinho",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0,
      "d": 1.15,
      "dy": 0,
-     "t": 26.46
-    },
-    {
-     "k": "Miss",
-     "mv": "Trono_Duplo",
-     "n": 1,
-     "yaw": 0,
-     "d": 3.19,
-     "dy": 0,
-     "t": 27.46
+     "t": 28.56
     },
     {
      "k": "Miss",
      "mv": "Trono_Duplo",
      "n": 2,
-     "yaw": 0,
-     "d": 2.48,
+     "yaw": 2.53,
+     "d": 4.74,
      "dy": 0,
-     "t": 27.84
+     "t": 29.03
     },
     {
      "k": "Hit",
      "mv": "Trono_Riposta",
      "n": 1,
      "res": "hit",
-     "yaw": 0,
-     "d": 2.37,
+     "yaw": 0.07,
+     "d": 1.47,
      "dy": 0,
-     "t": 28.03
+     "t": 29.72
     },
     {
      "k": "Miss",
      "mv": "Trono_Duplo",
      "n": 1,
-     "yaw": -0.03,
-     "d": 2.2,
+     "yaw": 0.26,
+     "d": 2.5,
      "dy": 0,
-     "t": 29.73
+     "t": 32.48
     },
     {
      "k": "Miss",
      "mv": "Trono_Duplo",
      "n": 2,
-     "yaw": -0.04,
-     "d": 1.48,
+     "yaw": 0.39,
+     "d": 2.81,
      "dy": 0,
-     "t": 30.12
+     "t": 32.87
     },
     {
      "k": "Hit",
@@ -178,217 +113,112 @@
      "n": 1,
      "res": "hit",
      "yaw": 0,
-     "d": 1.16,
+     "d": 1.54,
      "dy": 0,
-     "t": 31.02
-    },
-    {
-     "k": "Hit",
-     "mv": "Trono_Moinho",
-     "n": 1,
-     "res": "evaded",
-     "yaw": 0.67,
-     "d": 2.35,
-     "dy": 0,
-     "t": 34.29
+     "t": 34.51
     },
     {
      "k": "Hit",
      "mv": "Trono_Riposta",
      "n": 1,
-     "res": "hit",
-     "yaw": 0.28,
-     "d": 2.35,
+     "res": "evaded",
+     "yaw": 0.13,
+     "d": 1.67,
      "dy": 0,
-     "t": 34.57
+     "t": 35.17
     },
     {
-     "k": "Miss",
+     "k": "Hit",
      "mv": "Trono_Duplo",
      "n": 1,
+     "res": "hit",
      "yaw": 0.01,
-     "d": 1.78,
-     "dy": 0,
-     "t": 35.86
-    },
-    {
-     "k": "Hit",
-     "mv": "Trono_Duplo",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.02,
-     "d": 1.26,
-     "dy": 0,
-     "t": 36.1
-    },
-    {
-     "k": "Miss",
-     "mv": "Trono_Queda",
-     "n": 1,
-     "yaw": -0.01,
-     "d": 3.06,
-     "dy": 0,
-     "t": 39.29
-    },
-    {
-     "k": "Hit",
-     "mv": "Trono_Moinho",
-     "n": 1,
-     "res": "evaded",
-     "yaw": 0,
      "d": 1.15,
      "dy": 0,
-     "t": 42.4
-    },
-    {
-     "k": "Hit",
-     "mv": "Trono_Riposta",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0,
-     "d": 1.15,
-     "dy": 0,
-     "t": 42.67
-    },
-    {
-     "k": "Hit",
-     "mv": "Trono_Duplo",
-     "n": 1,
-     "res": "evaded",
-     "yaw": -0.02,
-     "d": 1.28,
-     "dy": 0,
-     "t": 43.81
-    },
-    {
-     "k": "Hit",
-     "mv": "Trono_Duplo",
-     "n": 2,
-     "res": "hit",
-     "yaw": -0.03,
-     "d": 1.15,
-     "dy": 0,
-     "t": 44.14
-    },
-    {
-     "k": "Hit",
-     "mv": "Trono_Queda",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.03,
-     "d": 1.15,
-     "dy": 0,
-     "t": 46.02
-    },
-    {
-     "k": "Hit",
-     "mv": "Trono_Estocada",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0,
-     "d": 3.11,
-     "dy": 0,
-     "t": 48.38
-    },
-    {
-     "k": "Miss",
-     "mv": "Trono_Moinho",
-     "n": 1,
-     "yaw": -0.38,
-     "d": 3.3,
-     "dy": 0,
-     "t": 49.92
-    },
-    {
-     "k": "Miss",
-     "mv": "Trono_Duplo",
-     "n": 1,
-     "yaw": -0.03,
-     "d": 2.94,
-     "dy": 0,
-     "t": 50.81
+     "t": 36.03
     },
     {
      "k": "Miss",
      "mv": "Trono_Duplo",
      "n": 2,
-     "yaw": -0.04,
-     "d": 2.23,
+     "yaw": -3.87,
+     "d": 4.8,
      "dy": 0,
-     "t": 51.19
-    },
-    {
-     "k": "Hit",
-     "mv": "Trono_Riposta",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.01,
-     "d": 2.15,
-     "dy": 0,
-     "t": 51.37
+     "t": 36.51
     }
    ],
+   "reac": {
+    "tries": 8,
+    "ok": 7,
+    "dashTries": 8,
+    "dashOk": 8,
+    "falhas": [
+     "golpe HitReaction>HitReaction"
+    ]
+   },
+   "bd": {
+    "dash": 4,
+    "chains": 4,
+    "chase": 3,
+    "kite": 1,
+    "evade": 0,
+    "shield": 1,
+    "power": 2,
+    "string": 11,
+    "maxString": 4,
+    "leap": 0,
+    "fills": 9,
+    "minDashGap": 0.208,
+    "powers": {
+     "thorns": 1,
+     "bombard": 1
+    }
+   },
    "dano": [
     {
      "k": "throne",
      "res": true,
-     "inv": -53898
+     "inv": -54312
     },
     {
      "k": "thorns",
      "res": true,
-     "inv": -2749
-    },
-    {
-     "k": "melee",
-     "res": true,
-     "inv": -550
+     "inv": -2777
     },
     {
      "k": "melee",
      "mv": "Trono_Estocada",
-     "res": true,
-     "inv": -50
+     "res": false,
+     "inv": 449
     },
     {
      "k": "melee",
-     "mv": "Trono_Queda",
+     "mv": "Trono_Duplo",
      "res": true,
-     "inv": -2200
+     "inv": -417
+    },
+    {
+     "k": "melee",
+     "mv": "Trono_Riposta",
+     "res": true,
+     "inv": -199
     },
     {
      "k": "melee",
      "mv": "Trono_Moinho",
      "res": true,
-     "inv": -1050
+     "inv": -234
     },
     {
      "k": "melee",
-     "mv": "Trono_Estocada",
+     "mv": "Trono_Queda",
      "res": true,
-     "inv": -1184
+     "inv": -666
     },
     {
      "k": "bombard",
      "res": true,
-     "inv": -217
-    },
-    {
-     "k": "melee",
-     "mv": "Trono_Duplo",
-     "res": true,
-     "inv": -150
-    },
-    {
-     "k": "melee",
-     "mv": "Trono_Duplo",
-     "res": true,
-     "inv": 500
-    },
-    {
-     "k": "bombardFire",
-     "res": true,
-     "inv": -251
+     "inv": -2201
     },
     {
      "k": "bombardFire",
@@ -401,70 +231,9 @@
      "inv": -17
     },
     {
-     "k": "bombardFire",
-     "res": true,
-     "inv": -16
-    },
-    {
-     "k": "melee",
-     "mv": "Trono_Moinho",
-     "res": true,
-     "inv": 149
-    },
-    {
-     "k": "melee",
-     "mv": "Trono_Riposta",
-     "res": true,
-     "inv": -732
-    },
-    {
-     "k": "melee",
-     "mv": "Trono_Queda",
-     "res": true,
-     "inv": -2166
-    },
-    {
-     "k": "thorns",
-     "res": true,
-     "inv": -1268
-    },
-    {
-     "k": "thorns",
-     "res": true,
-     "inv": -66
-    },
-    {
-     "k": "melee",
-     "mv": "Trono_Moinho",
-     "res": false,
-     "inv": 600
-    },
-    {
-     "k": "melee",
-     "mv": "Trono_Riposta",
-     "res": true,
-     "inv": 317
-    },
-    {
-     "k": "melee",
-     "mv": "Trono_Duplo",
-     "res": true,
-     "inv": -683
-    },
-    {
      "k": "bombard",
      "res": true,
-     "inv": -1468
-    },
-    {
-     "k": "bombard",
-     "res": true,
-     "inv": -99
-    },
-    {
-     "k": "bombard",
-     "res": true,
-     "inv": -266
+     "inv": -299
     },
     {
      "k": "bombardFire",
@@ -474,64 +243,52 @@
     {
      "k": "bombardFire",
      "res": true,
-     "inv": -17
+     "inv": -16
+    },
+    {
+     "k": "throne",
+     "res": true,
+     "inv": -2350
     },
     {
      "k": "melee",
-     "mv": "Trono_Moinho",
-     "res": false,
-     "inv": 633
+     "mv": "Trono_Duplo",
+     "res": true,
+     "inv": -1134
     },
     {
      "k": "melee",
      "mv": "Trono_Riposta",
      "res": true,
-     "inv": 350
+     "inv": -316
     },
     {
-     "k": "bombardFire",
+     "k": "thorns",
      "res": true,
-     "inv": -17
+     "inv": -1117
     },
     {
-     "k": "melee",
-     "mv": "Trono_Duplo",
-     "res": false,
-     "inv": 568
-    },
-    {
-     "k": "melee",
-     "mv": "Trono_Duplo",
+     "k": "thorns",
      "res": true,
-     "inv": 234
+     "inv": -34
     },
     {
      "k": "melee",
      "mv": "Trono_Queda",
      "res": true,
-     "inv": -1034
-    },
-    {
-     "k": "thorns",
-     "res": true,
-     "inv": -1100
-    },
-    {
-     "k": "melee",
-     "mv": "Trono_Estocada",
-     "res": true,
-     "inv": 417
-    },
-    {
-     "k": "thorns",
-     "res": true,
-     "inv": -251
+     "inv": -966
     },
     {
      "k": "melee",
      "mv": "Trono_Riposta",
+     "res": false,
+     "inv": 384
+    },
+    {
+     "k": "melee",
+     "mv": "Trono_Duplo",
      "res": true,
-     "inv": -1050
+     "inv": -483
     }
    ],
    "erros": []
@@ -540,56 +297,14 @@
    "kind": "vorgazhek",
    "ev": [
     {
-     "k": "Miss",
-     "mv": "Orbita_Recuo",
-     "n": 1,
-     "why": "fora-do-arco",
-     "err": 0.3,
-     "yaw": -0.43,
-     "d": 3.62,
-     "dy": 0,
-     "t": 5.42
-    },
-    {
-     "k": "Miss",
-     "mv": "Orbita_Recuo",
-     "n": 2,
-     "why": "longe",
-     "err": 0.6,
-     "yaw": -0.4,
-     "d": 4.69,
-     "dy": 0,
-     "t": 5.99
-    },
-    {
-     "k": "Hit",
-     "mv": "Investida_Corrompida",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.02,
-     "d": 0.97,
-     "dy": 0,
-     "t": 7.98
-    },
-    {
      "k": "Hit",
      "mv": "Eclipse_Duplo",
      "n": 1,
      "res": "hit",
      "yaw": 0.01,
-     "d": 1.65,
+     "d": 0.97,
      "dy": 0,
-     "t": 8.8
-    },
-    {
-     "k": "Hit",
-     "mv": "Eclipse_Duplo",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.1,
-     "d": 1.49,
-     "dy": 0,
-     "t": 9.13
+     "t": 4.21
     },
     {
      "k": "Hit",
@@ -597,367 +312,50 @@
      "n": 1,
      "res": "hit",
      "yaw": 0.14,
-     "d": 1.33,
+     "d": 1.11,
      "dy": 0,
-     "t": 10.38
+     "t": 5.87
+    },
+    {
+     "k": "Hit",
+     "mv": "Orbita_Recuo",
+     "n": 1,
+     "res": "hit",
+     "yaw": -0.38,
+     "d": 1.84,
+     "dy": 0,
+     "t": 7.32
     },
     {
      "k": "Hit",
      "mv": "Eclipse_Duplo",
      "n": 1,
-     "res": "hit",
-     "yaw": 0.01,
-     "d": 1.13,
-     "dy": 0,
-     "t": 12
-    },
-    {
-     "k": "Hit",
-     "mv": "Eclipse_Duplo",
-     "n": 2,
      "res": "hit",
      "yaw": 0.1,
-     "d": 1.01,
+     "d": 1.24,
      "dy": 0,
-     "t": 12.32
+     "t": 10.03
     },
     {
      "k": "Miss",
-     "mv": "Orbita_Recuo",
-     "n": 1,
-     "why": "esquiva",
-     "err": 0.3,
-     "yaw": -0.43,
-     "d": 3.08,
-     "dy": 0,
-     "t": 13.61
-    },
-    {
-     "k": "Miss",
-     "mv": "Orbita_Recuo",
-     "n": 2,
-     "why": "esquiva",
-     "err": 0.7,
-     "yaw": -0.4,
-     "d": 4.16,
-     "dy": 0,
-     "t": 14.18
-    },
-    {
-     "k": "Hit",
-     "mv": "Eclipse_Duplo",
-     "n": 1,
-     "res": "evaded",
-     "yaw": 0.01,
-     "d": 1.65,
-     "dy": 0,
-     "t": 15.05
-    },
-    {
-     "k": "Hit",
      "mv": "Eclipse_Duplo",
      "n": 2,
-     "res": "hit",
-     "yaw": 0.1,
-     "d": 0.97,
-     "dy": 0,
-     "t": 15.35
-    },
-    {
-     "k": "Miss",
-     "mv": "Orbita_Recuo",
-     "n": 1,
      "why": "esquiva",
-     "err": 0.3,
-     "yaw": -0.43,
-     "d": 3.03,
+     "err": 58.1,
+     "yaw": 1.3,
+     "d": 4.31,
      "dy": 0,
-     "t": 16.65
-    },
-    {
-     "k": "Miss",
-     "mv": "Orbita_Recuo",
-     "n": 2,
-     "why": "esquiva",
-     "err": 0.7,
-     "yaw": -0.4,
-     "d": 4.11,
-     "dy": 0,
-     "t": 17.22
-    },
-    {
-     "k": "Hit",
-     "mv": "Eclipse_Duplo",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.01,
-     "d": 1.45,
-     "dy": 0,
-     "t": 20.18
-    },
-    {
-     "k": "Hit",
-     "mv": "Eclipse_Duplo",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.1,
-     "d": 1.32,
-     "dy": 0,
-     "t": 20.5
+     "t": 10.54
     },
     {
      "k": "Hit",
      "mv": "Giro_Eclipse",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.15,
-     "d": 1.23,
-     "dy": 0,
-     "t": 21.53
-    },
-    {
-     "k": "Hit",
-     "mv": "Giro_Eclipse",
-     "n": 2,
-     "res": "hit",
-     "yaw": -0.48,
-     "d": 1.81,
-     "dy": 0,
-     "t": 22.13
-    },
-    {
-     "k": "Hit",
-     "mv": "Eclipse_Duplo",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.01,
-     "d": 1.65,
-     "dy": 0,
-     "t": 23.07
-    },
-    {
-     "k": "Hit",
-     "mv": "Eclipse_Duplo",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.1,
-     "d": 1.54,
-     "dy": 0,
-     "t": 23.4
-    },
-    {
-     "k": "Hit",
-     "mv": "salto",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0,
-     "d": 1.21,
-     "dy": 0,
-     "t": 24.87
-    },
-    {
-     "k": "Hit",
-     "mv": "Investida_Corrompida",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.02,
-     "d": 0.97,
-     "dy": 0,
-     "t": 25.86
-    },
-    {
-     "k": "Hit",
-     "mv": "Fenda_Queda",
      "n": 1,
      "res": "hit",
      "yaw": 0.14,
-     "d": 1.33,
+     "d": 0.92,
      "dy": 0,
-     "t": 27.06
-    },
-    {
-     "k": "Miss",
-     "mv": "Orbita_Recuo",
-     "n": 1,
-     "why": "fora-do-arco",
-     "err": 0.3,
-     "yaw": -0.43,
-     "d": 3.62,
-     "dy": 0,
-     "t": 28.49
-    },
-    {
-     "k": "Miss",
-     "mv": "Orbita_Recuo",
-     "n": 2,
-     "why": "longe",
-     "err": 0.6,
-     "yaw": -0.4,
-     "d": 4.7,
-     "dy": 0,
-     "t": 29.07
-    },
-    {
-     "k": "Hit",
-     "mv": "Eclipse_Duplo",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.01,
-     "d": 1.65,
-     "dy": 0,
-     "t": 30.35
-    },
-    {
-     "k": "Hit",
-     "mv": "Eclipse_Duplo",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.1,
-     "d": 1.49,
-     "dy": 0,
-     "t": 30.67
-    },
-    {
-     "k": "Hit",
-     "mv": "Giro_Eclipse",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.15,
-     "d": 1.39,
-     "dy": 0,
-     "t": 31.71
-    },
-    {
-     "k": "Hit",
-     "mv": "Giro_Eclipse",
-     "n": 2,
-     "res": "hit",
-     "yaw": -0.48,
-     "d": 2,
-     "dy": 0,
-     "t": 32.32
-    },
-    {
-     "k": "Hit",
-     "mv": "salto",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0,
-     "d": 1.16,
-     "dy": 0,
-     "t": 33.52
-    },
-    {
-     "k": "Hit",
-     "mv": "Investida_Corrompida",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.02,
-     "d": 0.97,
-     "dy": 0,
-     "t": 34.52
-    },
-    {
-     "k": "Hit",
-     "mv": "Fenda_Queda",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.14,
-     "d": 1.33,
-     "dy": 0,
-     "t": 35.72
-    },
-    {
-     "k": "Miss",
-     "mv": "Orbita_Recuo",
-     "n": 1,
-     "why": "fora-do-arco",
-     "err": 0.3,
-     "yaw": -0.43,
-     "d": 3.62,
-     "dy": 0,
-     "t": 37.15
-    },
-    {
-     "k": "Miss",
-     "mv": "Orbita_Recuo",
-     "n": 2,
-     "why": "longe",
-     "err": 0.6,
-     "yaw": -0.4,
-     "d": 4.69,
-     "dy": 0,
-     "t": 37.72
-    },
-    {
-     "k": "Hit",
-     "mv": "Eclipse_Duplo",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.01,
-     "d": 1.54,
-     "dy": 0,
-     "t": 40.48
-    },
-    {
-     "k": "Hit",
-     "mv": "Eclipse_Duplo",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.1,
-     "d": 1.41,
-     "dy": 0,
-     "t": 40.8
-    },
-    {
-     "k": "Hit",
-     "mv": "Giro_Eclipse",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.15,
-     "d": 1.3,
-     "dy": 0,
-     "t": 41.83
-    },
-    {
-     "k": "Hit",
-     "mv": "Giro_Eclipse",
-     "n": 2,
-     "res": "hit",
-     "yaw": -0.48,
-     "d": 1.9,
-     "dy": 0,
-     "t": 42.44
-    },
-    {
-     "k": "Hit",
-     "mv": "Eclipse_Duplo",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.01,
-     "d": 1.65,
-     "dy": 0,
-     "t": 43.37
-    },
-    {
-     "k": "Hit",
-     "mv": "Eclipse_Duplo",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.1,
-     "d": 1.5,
-     "dy": 0,
-     "t": 43.7
-    },
-    {
-     "k": "Hit",
-     "mv": "salto",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0,
-     "d": 1.25,
-     "dy": 0,
-     "t": 45.04
+     "t": 11.54
     },
     {
      "k": "Hit",
@@ -965,295 +363,342 @@
      "n": 1,
      "res": "hit",
      "yaw": 0,
-     "d": 1.45,
+     "d": 1.43,
      "dy": 1.01,
-     "t": 47.11
-    },
-    {
-     "k": "Hit",
-     "mv": "Investida_Corrompida",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.01,
-     "d": 0.97,
-     "dy": 0,
-     "t": 49.05
-    },
-    {
-     "k": "Miss",
-     "mv": "Orbita_Recuo",
-     "n": 1,
-     "why": "fora-do-arco",
-     "err": 0.3,
-     "yaw": -0.43,
-     "d": 3.22,
-     "dy": 0,
-     "t": 50.27
-    },
-    {
-     "k": "Miss",
-     "mv": "Orbita_Recuo",
-     "n": 2,
-     "why": "longe",
-     "err": 0.7,
-     "yaw": -0.4,
-     "d": 4.3,
-     "dy": 0,
-     "t": 50.84
+     "t": 14.57
     },
     {
      "k": "Hit",
      "mv": "Eclipse_Duplo",
      "n": 1,
-     "res": "hit",
-     "yaw": 0.01,
-     "d": 1.65,
+     "res": "evaded",
+     "yaw": 0.05,
+     "d": 1.08,
      "dy": 0,
-     "t": 51.71
+     "t": 16.6
     },
     {
      "k": "Hit",
      "mv": "Eclipse_Duplo",
      "n": 2,
-     "res": "hit",
-     "yaw": 0.1,
-     "d": 1.49,
+     "res": "evaded",
+     "yaw": 0.08,
+     "d": 0.92,
      "dy": 0,
-     "t": 52.03
+     "t": 16.9
     },
     {
      "k": "Hit",
      "mv": "Fenda_Queda",
      "n": 1,
      "res": "hit",
-     "yaw": 0.14,
-     "d": 1.33,
+     "yaw": 0.12,
+     "d": 0.92,
      "dy": 0,
-     "t": 53.29
+     "t": 18.18
+    },
+    {
+     "k": "Hit",
+     "mv": "Eclipse_Duplo",
+     "n": 1,
+     "res": "hit",
+     "yaw": 0.01,
+     "d": 0.98,
+     "dy": 0,
+     "t": 19.21
+    },
+    {
+     "k": "Miss",
+     "mv": "Eclipse_Duplo",
+     "n": 2,
+     "why": "esquiva",
+     "err": 94.1,
+     "yaw": -4.47,
+     "d": 4.38,
+     "dy": 0,
+     "t": 19.74
+    },
+    {
+     "k": "Hit",
+     "mv": "Investida_Corrompida",
+     "n": 1,
+     "res": "hit",
+     "yaw": 0.02,
+     "d": 0.97,
+     "dy": 0,
+     "t": 21.62
+    },
+    {
+     "k": "Miss",
+     "mv": "Orbita_Recuo",
+     "n": 1,
+     "why": "esquiva",
+     "err": 0.3,
+     "yaw": -0.43,
+     "d": 3.37,
+     "dy": 0,
+     "t": 24.82
+    },
+    {
+     "k": "Miss",
+     "mv": "Orbita_Recuo",
+     "n": 2,
+     "why": "esquiva",
+     "err": 0.7,
+     "yaw": -0.4,
+     "d": 4.44,
+     "dy": 0,
+     "t": 25.39
+    },
+    {
+     "k": "Hit",
+     "mv": "Eclipse_Duplo",
+     "n": 1,
+     "res": "evaded",
+     "yaw": 0.01,
+     "d": 1.15,
+     "dy": 0,
+     "t": 26.25
+    },
+    {
+     "k": "Hit",
+     "mv": "Eclipse_Duplo",
+     "n": 2,
+     "res": "evaded",
+     "yaw": 0.09,
+     "d": 0.97,
+     "dy": 0,
+     "t": 26.57
+    },
+    {
+     "k": "Hit",
+     "mv": "Fenda_Queda",
+     "n": 1,
+     "res": "hit",
+     "yaw": 0.12,
+     "d": 0.97,
+     "dy": 0,
+     "t": 28.02
+    },
+    {
+     "k": "Hit",
+     "mv": "salto",
+     "n": 1,
+     "res": "evaded",
+     "yaw": 0,
+     "d": 2.32,
+     "dy": 0,
+     "t": 29.52
+    },
+    {
+     "k": "Hit",
+     "mv": "Eclipse_Duplo",
+     "n": 1,
+     "res": "hit",
+     "yaw": 0.01,
+     "d": 1.09,
+     "dy": 0,
+     "t": 31.52
+    },
+    {
+     "k": "Hit",
+     "mv": "Eclipse_Duplo",
+     "n": 2,
+     "res": "evaded",
+     "yaw": 0.1,
+     "d": 0.97,
+     "dy": 0,
+     "t": 31.84
+    },
+    {
+     "k": "Hit",
+     "mv": "Orbita_Recuo",
+     "n": 1,
+     "res": "hit",
+     "yaw": -0.38,
+     "d": 1.04,
+     "dy": 0,
+     "t": 32.95
+    },
+    {
+     "k": "Miss",
+     "mv": "Orbita_Recuo",
+     "n": 2,
+     "why": "esquiva",
+     "err": 0.3,
+     "yaw": -0.42,
+     "d": 8.56,
+     "dy": 0,
+     "t": 33.71
+    },
+    {
+     "k": "Hit",
+     "mv": "Eclipse_Duplo",
+     "n": 1,
+     "res": "hit",
+     "yaw": 0.01,
+     "d": 1.11,
+     "dy": 0,
+     "t": 37.34
+    },
+    {
+     "k": "Miss",
+     "mv": "Eclipse_Duplo",
+     "n": 2,
+     "why": "esquiva",
+     "err": 0.4,
+     "yaw": 0.1,
+     "d": 5.58,
+     "dy": 0,
+     "t": 37.87
     }
    ],
+   "reac": {
+    "tries": 7,
+    "ok": 6,
+    "dashTries": 7,
+    "dashOk": 7,
+    "falhas": [
+     "golpe HitReaction>HitReaction"
+    ]
+   },
+   "bd": {
+    "dash": 14,
+    "chains": 9,
+    "chase": 7,
+    "kite": 2,
+    "evade": 0,
+    "shield": 2,
+    "power": 3,
+    "string": 16,
+    "maxString": 3,
+    "leap": 1,
+    "fills": 16,
+    "minDashGap": 0.208,
+    "powers": {
+     "kit_s1": 1,
+     "kit_s3": 1,
+     "crescente": 1
+    },
+    "dashLeap": 1
+   },
    "dano": [
     {
      "k": "melee",
-     "mv": "Investida_Corrompida",
-     "res": true,
-     "inv": -3316
-    },
-    {
-     "k": "melee",
      "mv": "Eclipse_Duplo",
      "res": true,
-     "inv": 0
-    },
-    {
-     "k": "melee",
-     "mv": "Eclipse_Duplo",
-     "res": true,
-     "inv": 517
+     "inv": 33
     },
     {
      "k": "melee",
      "mv": "Fenda_Queda",
      "res": true,
-     "inv": 453
+     "inv": -666
+    },
+    {
+     "k": "melee",
+     "mv": "Orbita_Recuo",
+     "res": true,
+     "inv": -616
     },
     {
      "k": "melee",
      "mv": "Eclipse_Duplo",
      "res": true,
-     "inv": 184
+     "inv": -2016
     },
     {
      "k": "melee",
-     "mv": "Eclipse_Duplo",
+     "mv": "Giro_Eclipse",
      "res": true,
-     "inv": 517
+     "inv": 167
+    },
+    {
+     "k": "melee",
+     "res": true,
+     "inv": -1182
     },
     {
      "k": "melee",
      "mv": "Eclipse_Duplo",
      "res": false,
-     "inv": 752
+     "inv": 801
+    },
+    {
+     "k": "melee",
+     "mv": "Eclipse_Duplo",
+     "res": false,
+     "inv": 501
+    },
+    {
+     "k": "melee",
+     "mv": "Fenda_Queda",
+     "res": true,
+     "inv": 68
     },
     {
      "k": "melee",
      "mv": "Eclipse_Duplo",
      "res": true,
-     "inv": 451
+     "inv": -234
     },
     {
-     "k": "spell",
+     "k": "melee",
+     "mv": "Investida_Corrompida",
      "res": true,
-     "inv": -415
+     "inv": -1449
     },
     {
      "k": "melee",
      "mv": "Eclipse_Duplo",
-     "res": true,
-     "inv": -1000
+     "res": false,
+     "inv": 1019
     },
     {
      "k": "melee",
      "mv": "Eclipse_Duplo",
-     "res": true,
-     "inv": 517
+     "res": false,
+     "inv": 701
     },
     {
      "k": "melee",
-     "mv": "Giro_Eclipse",
+     "mv": "Fenda_Queda",
      "res": true,
-     "inv": -200
+     "inv": 118
     },
     {
      "k": "melee",
-     "mv": "Giro_Eclipse",
+     "res": false,
+     "inv": 434
+    },
+    {
+     "k": "melee",
+     "mv": "Eclipse_Duplo",
      "res": true,
      "inv": 234
     },
     {
      "k": "melee",
      "mv": "Eclipse_Duplo",
-     "res": true,
-     "inv": -117
+     "res": false,
+     "inv": 767
     },
     {
      "k": "melee",
-     "mv": "Eclipse_Duplo",
+     "mv": "Orbita_Recuo",
      "res": true,
-     "inv": 518
-    },
-    {
-     "k": "melee",
-     "res": true,
-     "inv": -634
-    },
-    {
-     "k": "melee",
-     "mv": "Investida_Corrompida",
-     "res": true,
-     "inv": -151
-    },
-    {
-     "k": "melee",
-     "mv": "Fenda_Queda",
-     "res": true,
-     "inv": -367
-    },
-    {
-     "k": "melee",
-     "mv": "Eclipse_Duplo",
-     "res": true,
-     "inv": -2465
-    },
-    {
-     "k": "melee",
-     "mv": "Eclipse_Duplo",
-     "res": true,
-     "inv": 516
-    },
-    {
-     "k": "melee",
-     "mv": "Giro_Eclipse",
-     "res": true,
-     "inv": -201
-    },
-    {
-     "k": "melee",
-     "mv": "Giro_Eclipse",
-     "res": true,
-     "inv": 217
-    },
-    {
-     "k": "melee",
-     "res": true,
-     "inv": -367
-    },
-    {
-     "k": "melee",
-     "mv": "Investida_Corrompida",
-     "res": true,
-     "inv": -167
-    },
-    {
-     "k": "melee",
-     "mv": "Fenda_Queda",
-     "res": true,
-     "inv": -367
+     "inv": -334
     },
     {
      "k": "spell",
      "res": true,
-     "inv": -2300
+     "inv": -966
     },
     {
      "k": "melee",
      "mv": "Eclipse_Duplo",
      "res": true,
-     "inv": -783
-    },
-    {
-     "k": "melee",
-     "mv": "Eclipse_Duplo",
-     "res": true,
-     "inv": 517
-    },
-    {
-     "k": "melee",
-     "mv": "Giro_Eclipse",
-     "res": true,
-     "inv": -200
-    },
-    {
-     "k": "melee",
-     "mv": "Giro_Eclipse",
-     "res": true,
-     "inv": 234
-    },
-    {
-     "k": "melee",
-     "mv": "Eclipse_Duplo",
-     "res": true,
-     "inv": -102
-    },
-    {
-     "k": "melee",
-     "mv": "Eclipse_Duplo",
-     "res": true,
-     "inv": 502
-    },
-    {
-     "k": "melee",
-     "res": true,
-     "inv": -501
-    },
-    {
-     "k": "melee",
-     "res": true,
-     "inv": -1233
-    },
-    {
-     "k": "melee",
-     "mv": "Investida_Corrompida",
-     "res": true,
-     "inv": -1100
-    },
-    {
-     "k": "melee",
-     "mv": "Eclipse_Duplo",
-     "res": true,
-     "inv": -1834
-    },
-    {
-     "k": "melee",
-     "mv": "Eclipse_Duplo",
-     "res": true,
-     "inv": 518
-    },
-    {
-     "k": "melee",
-     "mv": "Fenda_Queda",
-     "res": true,
-     "inv": -434
+     "inv": -1750
     }
    ],
    "erros": []
@@ -1264,32 +709,123 @@
     {
      "k": "Hit",
      "mv": "Ceifa_Dupla",
-     "n": 2,
+     "n": 1,
      "res": "hit",
-     "yaw": 0.1,
-     "d": 1.3,
+     "yaw": -0.83,
+     "d": 1.67,
      "dy": 0,
-     "t": 3.13
+     "t": 3.21
+    },
+    {
+     "k": "Hit",
+     "mv": "Ceifa_Tripla",
+     "n": 1,
+     "res": "hit",
+     "yaw": -1.28,
+     "d": 1.68,
+     "dy": 0,
+     "t": 4.37
+    },
+    {
+     "k": "Hit",
+     "mv": "Ceifa_Tripla",
+     "n": 2,
+     "res": "evaded",
+     "yaw": 0.32,
+     "d": 1.8,
+     "dy": 0,
+     "t": 4.93
+    },
+    {
+     "k": "Hit",
+     "mv": "Ceifa_Tripla",
+     "n": 3,
+     "res": "evaded",
+     "yaw": 0.41,
+     "d": 1.35,
+     "dy": 0,
+     "t": 5.42
+    },
+    {
+     "k": "Hit",
+     "mv": "Corte_Sinistro",
+     "n": 1,
+     "res": "hit",
+     "yaw": -4.89,
+     "d": 1.12,
+     "dy": 0,
+     "t": 6.55
     },
     {
      "k": "Hit",
      "mv": "Juizo_Triplo",
      "n": 1,
      "res": "hit",
-     "yaw": 1.29,
-     "d": 2.26,
+     "yaw": -5,
+     "d": 1.2,
      "dy": 0,
-     "t": 4.53
+     "t": 8.01
+    },
+    {
+     "k": "Miss",
+     "mv": "Juizo_Triplo",
+     "n": 2,
+     "why": "esquiva",
+     "err": -67.6,
+     "yaw": -1.79,
+     "d": 3.37,
+     "dy": 0,
+     "t": 8.63
     },
     {
      "k": "Hit",
-     "mv": "Juizo_Triplo",
+     "mv": "Ceifa_Dupla",
+     "n": 1,
+     "res": "hit",
+     "yaw": -0.83,
+     "d": 1.6,
+     "dy": 0,
+     "t": 15.92
+    },
+    {
+     "k": "Hit",
+     "mv": "Ceifa_Tripla",
+     "n": 1,
+     "res": "hit",
+     "yaw": -1.29,
+     "d": 1.7,
+     "dy": 0,
+     "t": 17.12
+    },
+    {
+     "k": "Hit",
+     "mv": "Ceifa_Tripla",
      "n": 2,
      "res": "hit",
-     "yaw": 0.38,
-     "d": 1.43,
+     "yaw": 0.32,
+     "d": 1.82,
      "dy": 0,
-     "t": 4.96
+     "t": 17.67
+    },
+    {
+     "k": "Hit",
+     "mv": "Ceifa_Tripla",
+     "n": 3,
+     "res": "evaded",
+     "yaw": 0.4,
+     "d": 1.67,
+     "dy": 0,
+     "t": 18.17
+    },
+    {
+     "k": "Hit",
+     "mv": "Ceifa_Dupla",
+     "n": 1,
+     "res": "hit",
+     "yaw": 5.46,
+     "d": 1.51,
+     "dy": 0,
+     "t": 19.26
     },
     {
      "k": "Hit",
@@ -1299,147 +835,58 @@
      "yaw": 1.38,
      "d": 1.34,
      "dy": 0,
-     "t": 6.1
-    },
-    {
-     "k": "Hit",
-     "mv": "Juizo_Descendente",
-     "n": 1,
-     "res": "hit",
-     "yaw": 1.51,
-     "d": 1.16,
-     "dy": 0,
-     "t": 7.88
+     "t": 20.89
     },
     {
      "k": "Hit",
      "mv": "Ceifa_Dupla",
      "n": 1,
      "res": "hit",
-     "yaw": -0.83,
-     "d": 1.85,
+     "yaw": -0.85,
+     "d": 1.08,
      "dy": 0,
-     "t": 9.32
+     "t": 22.09
     },
     {
      "k": "Hit",
-     "mv": "Ceifa_Dupla",
-     "n": 2,
+     "mv": "mordida",
+     "n": 1,
      "res": "hit",
-     "yaw": 0.14,
-     "d": 1.46,
+     "yaw": -1.3,
+     "d": 1.91,
      "dy": 0,
-     "t": 9.68
+     "t": 26.15
     },
     {
      "k": "Hit",
      "mv": "Ceifa_Tripla",
      "n": 1,
-     "res": "hit",
-     "yaw": -1.27,
-     "d": 2.26,
+     "res": "evaded",
+     "yaw": -1.32,
+     "d": 1.76,
      "dy": 0,
-     "t": 10.39
+     "t": 26.16
     },
     {
-     "k": "Hit",
+     "k": "Miss",
      "mv": "Ceifa_Tripla",
      "n": 2,
-     "res": "hit",
-     "yaw": 0.32,
-     "d": 1.65,
-     "dy": 0,
-     "t": 10.9
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Tripla",
-     "n": 3,
-     "res": "hit",
-     "yaw": 0.4,
-     "d": 1.65,
-     "dy": 0,
-     "t": 11.39
-    },
-    {
-     "k": "Hit",
-     "mv": "Juizo_Triplo",
-     "n": 1,
-     "res": "hit",
-     "yaw": 1.29,
-     "d": 2.26,
-     "dy": 0,
-     "t": 12.74
-    },
-    {
-     "k": "Hit",
-     "mv": "Juizo_Triplo",
-     "n": 2,
-     "res": "hit",
+     "why": "esquiva",
+     "err": 0.4,
      "yaw": 0.38,
-     "d": 1.44,
+     "d": 2.52,
      "dy": 0,
-     "t": 13.17
-    },
-    {
-     "k": "Hit",
-     "mv": "Corte_Sinistro",
-     "n": 1,
-     "res": "hit",
-     "yaw": 1.39,
-     "d": 1.11,
-     "dy": 0,
-     "t": 15.93
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Dupla",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.83,
-     "d": 1.85,
-     "dy": 0,
-     "t": 17.19
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Dupla",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.14,
-     "d": 1.47,
-     "dy": 0,
-     "t": 17.56
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Tripla",
-     "n": 1,
-     "res": "hit",
-     "yaw": -1.27,
-     "d": 2.26,
-     "dy": 0,
-     "t": 18.27
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Tripla",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.32,
-     "d": 1.65,
-     "dy": 0,
-     "t": 18.77
+     "t": 26.95
     },
     {
      "k": "Hit",
      "mv": "Ceifa_Tripla",
      "n": 3,
      "res": "hit",
-     "yaw": 0.4,
-     "d": 1.65,
+     "yaw": 0.41,
+     "d": 2.26,
      "dy": 0,
-     "t": 19.27
+     "t": 27.33
     },
     {
      "k": "Hit",
@@ -1447,19 +894,20 @@
      "n": 1,
      "res": "hit",
      "yaw": 1.28,
-     "d": 1.2,
+     "d": 1.36,
      "dy": 0,
-     "t": 23.71
+     "t": 28.6
     },
     {
-     "k": "Hit",
+     "k": "Miss",
      "mv": "Juizo_Triplo",
      "n": 2,
-     "res": "hit",
-     "yaw": 0.56,
-     "d": 1.16,
+     "why": "esquiva",
+     "err": -81.9,
+     "yaw": -2.03,
+     "d": 3.62,
      "dy": 0,
-     "t": 24.17
+     "t": 29.22
     },
     {
      "k": "Hit",
@@ -1469,454 +917,216 @@
      "yaw": 1.38,
      "d": 1.34,
      "dy": 0,
-     "t": 25.32
+     "t": 30.37
     },
     {
      "k": "Hit",
      "mv": "Ceifa_Dupla",
      "n": 1,
      "res": "hit",
-     "yaw": 5.46,
-     "d": 1.85,
+     "yaw": -0.82,
+     "d": 1.27,
      "dy": 0,
-     "t": 26.56
+     "t": 31.67
     },
     {
-     "k": "Hit",
+     "k": "Miss",
      "mv": "Ceifa_Dupla",
      "n": 2,
-     "res": "hit",
-     "yaw": 0.14,
-     "d": 1.44,
+     "why": "esquiva",
+     "err": 15.8,
+     "yaw": 0.66,
+     "d": 2.4,
      "dy": 0,
-     "t": 26.92
+     "t": 32.29
     },
     {
      "k": "Hit",
-     "mv": "Juizo_Descendente",
+     "mv": "investida aérea",
      "n": 1,
      "res": "hit",
-     "yaw": 1.47,
-     "d": 1.99,
-     "dy": 0,
-     "t": 28.12
+     "yaw": 0.01,
+     "d": 1.31,
+     "dy": 1.39,
+     "t": 33.75
     },
     {
      "k": "Hit",
-     "mv": "Ceifa_Dupla",
+     "mv": "Salto_Ceifador",
      "n": 1,
      "res": "hit",
-     "yaw": 5.46,
-     "d": 1.85,
+     "yaw": 0.35,
+     "d": 1.72,
      "dy": 0,
-     "t": 35.87
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Dupla",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.14,
-     "d": 1.49,
-     "dy": 0,
-     "t": 36.24
+     "t": 35.6
     },
     {
      "k": "Hit",
      "mv": "Ceifa_Tripla",
      "n": 1,
      "res": "hit",
-     "yaw": 5.01,
-     "d": 2.26,
+     "yaw": -1.3,
+     "d": 1.81,
      "dy": 0,
-     "t": 36.95
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Tripla",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.32,
-     "d": 1.65,
-     "dy": 0,
-     "t": 37.46
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Tripla",
-     "n": 3,
-     "res": "hit",
-     "yaw": 0.4,
-     "d": 1.65,
-     "dy": 0,
-     "t": 37.95
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Dupla",
-     "n": 1,
-     "res": "hit",
-     "yaw": 5.46,
-     "d": 1.85,
-     "dy": 0,
-     "t": 39.06
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Dupla",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.14,
-     "d": 1.45,
-     "dy": 0,
-     "t": 39.42
-    },
-    {
-     "k": "Hit",
-     "mv": "mordida",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0,
-     "d": 3.1,
-     "dy": 0,
-     "t": 43.01
-    },
-    {
-     "k": "Hit",
-     "mv": "Corte_Sinistro",
-     "n": 1,
-     "res": "hit",
-     "yaw": 1.38,
-     "d": 1.34,
-     "dy": 0,
-     "t": 43.96
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Dupla",
-     "n": 1,
-     "res": "hit",
-     "yaw": 5.46,
-     "d": 1.85,
-     "dy": 0,
-     "t": 45.2
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Dupla",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.14,
-     "d": 1.48,
-     "dy": 0,
-     "t": 45.57
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Tripla",
-     "n": 1,
-     "res": "hit",
-     "yaw": 5.01,
-     "d": 2.26,
-     "dy": 0,
-     "t": 46.27
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Tripla",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.32,
-     "d": 1.66,
-     "dy": 0,
-     "t": 46.78
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Tripla",
-     "n": 3,
-     "res": "hit",
-     "yaw": 0.4,
-     "d": 1.66,
-     "dy": 0,
-     "t": 47.27
-    },
-    {
-     "k": "Hit",
-     "mv": "Juizo_Triplo",
-     "n": 1,
-     "res": "evaded",
-     "yaw": -5,
-     "d": 1.26,
-     "dy": 0,
-     "t": 50.25
-    },
-    {
-     "k": "Hit",
-     "mv": "Juizo_Triplo",
-     "n": 2,
-     "res": "hit",
-     "yaw": -5.64,
-     "d": 0.97,
-     "dy": 0,
-     "t": 50.7
-    },
-    {
-     "k": "Hit",
-     "mv": "Corte_Sinistro",
-     "n": 1,
-     "res": "hit",
-     "yaw": -4.91,
-     "d": 1.34,
-     "dy": 0,
-     "t": 51.86
+     "t": 36.64
     }
    ],
+   "reac": {
+    "tries": 9,
+    "ok": 9,
+    "dashTries": 8,
+    "dashOk": 8,
+    "falhas": []
+   },
+   "bd": {
+    "dash": 11,
+    "chains": 7,
+    "chase": 5,
+    "kite": 2,
+    "evade": 0,
+    "shield": 4,
+    "power": 2,
+    "string": 16,
+    "maxString": 4,
+    "leap": 1,
+    "fills": 12,
+    "minDashGap": 0.208,
+    "powers": {
+     "kit_sw": 1,
+     "espiral": 1
+    },
+    "dashLeap": 1
+   },
    "dano": [
     {
      "k": "melee",
      "mv": "Ceifa_Dupla",
      "res": true,
-     "inv": 468
-    },
-    {
-     "k": "melee",
-     "mv": "Juizo_Triplo",
-     "res": true,
-     "inv": -567
-    },
-    {
-     "k": "melee",
-     "mv": "Juizo_Triplo",
-     "res": true,
-     "inv": 400
-    },
-    {
-     "k": "melee",
-     "mv": "Corte_Sinistro",
-     "res": true,
-     "inv": -299
-    },
-    {
-     "k": "melee",
-     "mv": "Juizo_Descendente",
-     "res": true,
-     "inv": -950
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Dupla",
-     "res": true,
-     "inv": -601
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Dupla",
-     "res": true,
-     "inv": 468
+     "inv": -549
     },
     {
      "k": "melee",
      "mv": "Ceifa_Tripla",
-     "res": true,
-     "inv": 134
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Tripla",
-     "res": true,
-     "inv": 316
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Tripla",
-     "res": true,
-     "inv": 350
-    },
-    {
-     "k": "melee",
-     "mv": "Juizo_Triplo",
-     "res": true,
-     "inv": -517
-    },
-    {
-     "k": "melee",
-     "mv": "Juizo_Triplo",
-     "res": true,
-     "inv": 418
-    },
-    {
-     "k": "melee",
-     "mv": "Corte_Sinistro",
-     "res": true,
-     "inv": -2019
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Dupla",
-     "res": true,
-     "inv": 536
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Dupla",
-     "res": true,
-     "inv": 466
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Tripla",
-     "res": true,
-     "inv": 133
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Tripla",
-     "res": true,
-     "inv": 317
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Tripla",
-     "res": true,
-     "inv": 350
-    },
-    {
-     "k": "melee",
-     "mv": "Juizo_Triplo",
-     "res": true,
-     "inv": 185
-    },
-    {
-     "k": "melee",
-     "mv": "Juizo_Triplo",
-     "res": true,
-     "inv": 368
-    },
-    {
-     "k": "melee",
-     "mv": "Corte_Sinistro",
-     "res": true,
-     "inv": -317
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Dupla",
-     "res": true,
-     "inv": -401
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Dupla",
-     "res": true,
-     "inv": 468
-    },
-    {
-     "k": "melee",
-     "mv": "Juizo_Descendente",
-     "res": true,
-     "inv": -451
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Dupla",
-     "res": true,
-     "inv": -1483
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Dupla",
-     "res": true,
-     "inv": 467
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Tripla",
-     "res": true,
-     "inv": 132
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Tripla",
-     "res": true,
-     "inv": 316
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Tripla",
-     "res": true,
-     "inv": 351
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Dupla",
-     "res": true,
-     "inv": -266
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Dupla",
-     "res": true,
-     "inv": 467
-    },
-    {
-     "k": "bite",
-     "res": true,
-     "inv": -2750
-    },
-    {
-     "k": "melee",
-     "mv": "Corte_Sinistro",
-     "res": true,
-     "inv": -117
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Dupla",
      "res": true,
      "inv": -417
     },
     {
      "k": "melee",
-     "mv": "Ceifa_Dupla",
-     "res": true,
-     "inv": 484
-    },
-    {
-     "k": "melee",
      "mv": "Ceifa_Tripla",
-     "res": true,
-     "inv": 117
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Tripla",
-     "res": true,
-     "inv": 333
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Tripla",
-     "res": true,
-     "inv": 335
-    },
-    {
-     "k": "melee",
-     "mv": "Juizo_Triplo",
      "res": false,
-     "inv": 735
+     "inv": 534
     },
     {
      "k": "melee",
-     "mv": "Juizo_Triplo",
-     "res": true,
-     "inv": 286
+     "mv": "Ceifa_Tripla",
+     "res": false,
+     "inv": 34
     },
     {
      "k": "melee",
      "mv": "Corte_Sinistro",
      "res": true,
-     "inv": -334
+     "inv": -1100
+    },
+    {
+     "k": "melee",
+     "mv": "Juizo_Triplo",
+     "res": true,
+     "inv": -666
+    },
+    {
+     "k": "melee",
+     "mv": "Ceifa_Dupla",
+     "res": true,
+     "inv": -1466
+    },
+    {
+     "k": "melee",
+     "mv": "Ceifa_Tripla",
+     "res": true,
+     "inv": -449
+    },
+    {
+     "k": "melee",
+     "mv": "Ceifa_Tripla",
+     "res": true,
+     "inv": 283
+    },
+    {
+     "k": "melee",
+     "mv": "Ceifa_Tripla",
+     "res": false,
+     "inv": 584
+    },
+    {
+     "k": "melee",
+     "mv": "Ceifa_Dupla",
+     "res": true,
+     "inv": -500
+    },
+    {
+     "k": "melee",
+     "mv": "Corte_Sinistro",
+     "res": true,
+     "inv": -899
+    },
+    {
+     "k": "melee",
+     "mv": "Ceifa_Dupla",
+     "res": true,
+     "inv": -367
+    },
+    {
+     "k": "bite",
+     "res": true,
+     "inv": -3066
+    },
+    {
+     "k": "melee",
+     "mv": "Ceifa_Tripla",
+     "res": false,
+     "inv": 816
+    },
+    {
+     "k": "melee",
+     "mv": "Ceifa_Tripla",
+     "res": true,
+     "inv": -351
+    },
+    {
+     "k": "melee",
+     "mv": "Juizo_Triplo",
+     "res": true,
+     "inv": -484
+    },
+    {
+     "k": "melee",
+     "mv": "Corte_Sinistro",
+     "res": true,
+     "inv": -682
+    },
+    {
+     "k": "melee",
+     "mv": "Ceifa_Dupla",
+     "res": true,
+     "inv": -517
+    },
+    {
+     "k": "melee",
+     "res": true,
+     "inv": -1250
+    },
+    {
+     "k": "melee",
+     "mv": "Salto_Ceifador",
+     "res": true,
+     "inv": -1050
+    },
+    {
+     "k": "melee",
+     "mv": "Ceifa_Tripla",
+     "res": true,
+     "inv": -217
     }
    ],
    "erros": []
@@ -1930,201 +1140,9 @@
      "n": 1,
      "res": "hit",
      "yaw": -0.2,
-     "d": 1.37,
+     "d": 1.49,
      "dy": 0,
-     "t": 5.21
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_Sangrento",
-     "n": 2,
-     "res": "hit",
-     "yaw": -0.94,
-     "d": 1.11,
-     "dy": 0,
-     "t": 5.73
-    },
-    {
-     "k": "Hit",
-     "mv": "Mandibula_em_Cruz",
-     "n": 1,
-     "res": "hit",
-     "yaw": 5.97,
-     "d": 1.15,
-     "dy": 0,
-     "t": 6.43
-    },
-    {
-     "k": "Hit",
-     "mv": "Mandibula_em_Cruz",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.19,
-     "d": 1.4,
-     "dy": 0,
-     "t": 6.64
-    },
-    {
-     "k": "Hit",
-     "mv": "Sentenca_Rubra",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.21,
-     "d": 1.36,
-     "dy": 0,
-     "t": 7.63
-    },
-    {
-     "k": "Hit",
-     "mv": "Sentenca_Rubra",
-     "n": 2,
-     "res": "hit",
-     "yaw": -5.69,
-     "d": 1.05,
-     "dy": 0,
-     "t": 7.97
-    },
-    {
-     "k": "Hit",
-     "mv": "Rosa_de_Espinhos",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.6,
-     "d": 1.09,
-     "dy": 0,
-     "t": 9.83
-    },
-    {
-     "k": "Hit",
-     "mv": "Rosa_de_Espinhos",
-     "n": 2,
-     "res": "hit",
-     "yaw": -5.76,
-     "d": 0.97,
-     "dy": 0,
-     "t": 10.26
-    },
-    {
-     "k": "Hit",
-     "mv": "Rosa_de_Espinhos",
-     "n": 3,
-     "res": "hit",
-     "yaw": -4.94,
-     "d": 1.1,
-     "dy": 0,
-     "t": 10.46
-    },
-    {
-     "k": "Hit",
-     "mv": "Corte_Gemeo",
-     "n": 1,
-     "res": "hit",
-     "yaw": -4.92,
-     "d": 1.25,
-     "dy": 0,
-     "t": 11.87
-    },
-    {
-     "k": "Hit",
-     "mv": "Corte_Gemeo",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.44,
-     "d": 1.29,
-     "dy": 0,
-     "t": 12.29
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_Sangrento",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.2,
-     "d": 1.54,
-     "dy": 0,
-     "t": 13.19
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_Sangrento",
-     "n": 2,
-     "res": "hit",
-     "yaw": -0.94,
-     "d": 1.16,
-     "dy": 0,
-     "t": 13.7
-    },
-    {
-     "k": "Hit",
-     "mv": "florescer",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0,
-     "d": 2.25,
-     "dy": 0,
-     "t": 15.28
-    },
-    {
-     "k": "Miss",
-     "mv": "Estocada_Gemea",
-     "n": 1,
-     "why": "fora-do-arco",
-     "err": 0,
-     "yaw": 4.48,
-     "d": 2.71,
-     "dy": 0,
-     "t": 16.63
-    },
-    {
-     "k": "Miss",
-     "mv": "Estocada_Gemea",
-     "n": 2,
-     "why": "angulo",
-     "err": -124.8,
-     "yaw": 4.48,
-     "d": 2.71,
-     "dy": 0,
-     "t": 16.75
-    },
-    {
-     "k": "Hit",
-     "mv": "Sentenca_Rubra",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.05,
-     "d": 1.37,
-     "dy": 0,
-     "t": 17.21
-    },
-    {
-     "k": "Hit",
-     "mv": "Sentenca_Rubra",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.58,
-     "d": 1.03,
-     "dy": 0,
-     "t": 17.55
-    },
-    {
-     "k": "Hit",
-     "mv": "Mandibula_em_Cruz",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.07,
-     "d": 1.09,
-     "dy": 0,
-     "t": 18.24
-    },
-    {
-     "k": "Hit",
-     "mv": "Mandibula_em_Cruz",
-     "n": 2,
-     "res": "hit",
-     "yaw": -5.91,
-     "d": 1.34,
-     "dy": 0,
-     "t": 18.42
+     "t": 5.22
     },
     {
      "k": "Hit",
@@ -2132,79 +1150,29 @@
      "n": 1,
      "res": "hit",
      "yaw": 0,
-     "d": 5.29,
+     "d": 4.14,
      "dy": 0,
-     "t": 20.85
+     "t": 6.93
     },
     {
      "k": "Hit",
-     "mv": "Rosa_de_Espinhos",
+     "mv": "Sentenca_Rubra",
      "n": 1,
      "res": "hit",
-     "yaw": 5.69,
-     "d": 1.09,
-     "dy": 0,
-     "t": 22.96
-    },
-    {
-     "k": "Hit",
-     "mv": "Rosa_de_Espinhos",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.53,
+     "yaw": 0,
      "d": 0.97,
      "dy": 0,
-     "t": 23.38
+     "t": 8.47
     },
     {
      "k": "Hit",
-     "mv": "Rosa_de_Espinhos",
-     "n": 3,
-     "res": "hit",
-     "yaw": 1.35,
-     "d": 1.1,
-     "dy": 0,
-     "t": 23.58
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_Sangrento",
+     "mv": "florescer",
      "n": 1,
      "res": "hit",
-     "yaw": -0.2,
-     "d": 1.54,
+     "yaw": 0,
+     "d": 1.57,
      "dy": 0,
-     "t": 24.45
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_Sangrento",
-     "n": 2,
-     "res": "hit",
-     "yaw": 5.27,
-     "d": 1.05,
-     "dy": 0,
-     "t": 25.12
-    },
-    {
-     "k": "Hit",
-     "mv": "Corte_Gemeo",
-     "n": 1,
-     "res": "hit",
-     "yaw": 1.64,
-     "d": 1.59,
-     "dy": 0,
-     "t": 26.07
-    },
-    {
-     "k": "Hit",
-     "mv": "Corte_Gemeo",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.44,
-     "d": 1.37,
-     "dy": 0,
-     "t": 26.33
+     "t": 10.25
     },
     {
      "k": "Miss",
@@ -2212,21 +1180,177 @@
      "n": 1,
      "why": "fora-do-arco",
      "err": 0,
-     "yaw": 4.37,
-     "d": 2.09,
+     "yaw": 4.42,
+     "d": 2.38,
      "dy": 0,
-     "t": 28.13
+     "t": 12.39
     },
     {
      "k": "Miss",
      "mv": "Estocada_Gemea",
      "n": 2,
      "why": "angulo",
-     "err": -131.3,
-     "yaw": 4.37,
-     "d": 2.09,
+     "err": -128.3,
+     "yaw": 4.42,
+     "d": 2.38,
      "dy": 0,
-     "t": 28.25
+     "t": 12.51
+    },
+    {
+     "k": "Hit",
+     "mv": "Rosa_de_Espinhos",
+     "n": 1,
+     "res": "hit",
+     "yaw": -0.72,
+     "d": 0.97,
+     "dy": 0,
+     "t": 13.37
+    },
+    {
+     "k": "Hit",
+     "mv": "Mandibula_em_Cruz",
+     "n": 1,
+     "res": "hit",
+     "yaw": -0.07,
+     "d": 0.97,
+     "dy": 0,
+     "t": 16.35
+    },
+    {
+     "k": "Miss",
+     "mv": "Mandibula_em_Cruz",
+     "n": 2,
+     "why": "esquiva",
+     "err": 82.6,
+     "yaw": -4.03,
+     "d": 3.87,
+     "dy": 0,
+     "t": 16.75
+    },
+    {
+     "k": "Hit",
+     "mv": "Pendulo_Sangrento",
+     "n": 1,
+     "res": "evaded",
+     "yaw": -0.22,
+     "d": 1.44,
+     "dy": 0,
+     "t": 17.72
+    },
+    {
+     "k": "Hit",
+     "mv": "Pendulo_Sangrento",
+     "n": 2,
+     "res": "hit",
+     "yaw": -0.93,
+     "d": 0.97,
+     "dy": 0,
+     "t": 18.22
+    },
+    {
+     "k": "Hit",
+     "mv": "Sentenca_Rubra",
+     "n": 1,
+     "res": "hit",
+     "yaw": 0.01,
+     "d": 1.13,
+     "dy": 0,
+     "t": 19.48
+    },
+    {
+     "k": "Miss",
+     "mv": "Sentenca_Rubra",
+     "n": 2,
+     "why": "esquiva",
+     "err": 0,
+     "yaw": 0.7,
+     "d": 3.17,
+     "dy": 0,
+     "t": 19.97
+    },
+    {
+     "k": "Hit",
+     "mv": "Corte_Gemeo",
+     "n": 1,
+     "res": "hit",
+     "yaw": 1.69,
+     "d": 1.6,
+     "dy": 0,
+     "t": 20.92
+    },
+    {
+     "k": "Hit",
+     "mv": "Corte_Gemeo",
+     "n": 2,
+     "res": "hit",
+     "yaw": 0.74,
+     "d": 1.36,
+     "dy": 0,
+     "t": 21.17
+    },
+    {
+     "k": "Hit",
+     "mv": "florescer",
+     "n": 1,
+     "res": "hit",
+     "yaw": 0,
+     "d": 2.96,
+     "dy": 0,
+     "t": 22.82
+    },
+    {
+     "k": "Miss",
+     "mv": "Estocada_Gemea",
+     "n": 1,
+     "why": "fora-do-arco",
+     "err": 0,
+     "yaw": -2.1,
+     "d": 1.57,
+     "dy": 0,
+     "t": 24.17
+    },
+    {
+     "k": "Miss",
+     "mv": "Estocada_Gemea",
+     "n": 2,
+     "why": "angulo",
+     "err": -141.5,
+     "yaw": -2.1,
+     "d": 1.57,
+     "dy": 0,
+     "t": 24.28
+    },
+    {
+     "k": "Hit",
+     "mv": "arremesso",
+     "n": 1,
+     "res": "hit",
+     "yaw": 0,
+     "d": 4.09,
+     "dy": 0,
+     "t": 26.1
+    },
+    {
+     "k": "Miss",
+     "mv": "Estocada_Gemea",
+     "n": 1,
+     "why": "fora-do-arco",
+     "err": 0,
+     "yaw": 4.41,
+     "d": 2.29,
+     "dy": 0,
+     "t": 28.72
+    },
+    {
+     "k": "Miss",
+     "mv": "Estocada_Gemea",
+     "n": 2,
+     "why": "angulo",
+     "err": -129.1,
+     "yaw": 4.41,
+     "d": 2.29,
+     "dy": 0,
+     "t": 28.83
     },
     {
      "k": "Hit",
@@ -2234,59 +1358,60 @@
      "n": 1,
      "res": "hit",
      "yaw": -0.32,
-     "d": 1.14,
+     "d": 1.04,
      "dy": 0,
-     "t": 28.52
+     "t": 29.09
     },
     {
-     "k": "Hit",
+     "k": "Miss",
      "mv": "Mandibula_em_Cruz",
      "n": 2,
-     "res": "hit",
-     "yaw": 0.19,
-     "d": 1.41,
+     "why": "esquiva",
+     "err": -77.4,
+     "yaw": -1.75,
+     "d": 4.25,
      "dy": 0,
-     "t": 28.72
+     "t": 29.52
     },
     {
      "k": "Hit",
      "mv": "Rosa_de_Espinhos",
      "n": 1,
      "res": "hit",
-     "yaw": -0.6,
-     "d": 1.09,
-     "dy": 0,
-     "t": 30.13
-    },
-    {
-     "k": "Hit",
-     "mv": "Rosa_de_Espinhos",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.53,
+     "yaw": -0.7,
      "d": 0.97,
      "dy": 0,
-     "t": 30.56
+     "t": 30.87
     },
     {
      "k": "Hit",
-     "mv": "Rosa_de_Espinhos",
-     "n": 3,
-     "res": "hit",
-     "yaw": 1.35,
-     "d": 1.1,
-     "dy": 0,
-     "t": 30.76
-    },
-    {
-     "k": "Hit",
-     "mv": "investida aérea",
+     "mv": "Chute_de_Ruptura",
      "n": 1,
      "res": "hit",
-     "yaw": -0.01,
-     "d": 1.35,
-     "dy": 1.4,
-     "t": 32.46
+     "yaw": -0.23,
+     "d": 1.08,
+     "dy": 0,
+     "t": 31.9
+    },
+    {
+     "k": "Hit",
+     "mv": "Pendulo_Sangrento",
+     "n": 1,
+     "res": "hit",
+     "yaw": -0.21,
+     "d": 1.49,
+     "dy": 0,
+     "t": 33.17
+    },
+    {
+     "k": "Hit",
+     "mv": "Pendulo_Sangrento",
+     "n": 2,
+     "res": "hit",
+     "yaw": -0.76,
+     "d": 1.01,
+     "dy": 0,
+     "t": 33.66
     },
     {
      "k": "Hit",
@@ -2294,9 +1419,9 @@
      "n": 1,
      "res": "hit",
      "yaw": 0,
-     "d": 6.31,
+     "d": 2.05,
      "dy": 0,
-     "t": 35.46
+     "t": 35.25
     },
     {
      "k": "Hit",
@@ -2304,450 +1429,150 @@
      "n": 1,
      "res": "hit",
      "yaw": 0,
-     "d": 5.2,
+     "d": 4.96,
      "dy": 0,
-     "t": 37.72
-    },
-    {
-     "k": "Hit",
-     "mv": "Sentenca_Rubra",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.21,
-     "d": 1.36,
-     "dy": 0,
-     "t": 39.28
-    },
-    {
-     "k": "Hit",
-     "mv": "Sentenca_Rubra",
-     "n": 2,
-     "res": "hit",
-     "yaw": -5.69,
-     "d": 1.05,
-     "dy": 0,
-     "t": 39.62
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_Sangrento",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.2,
-     "d": 1.54,
-     "dy": 0,
-     "t": 41.17
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_Sangrento",
-     "n": 2,
-     "res": "hit",
-     "yaw": -0.94,
-     "d": 1.16,
-     "dy": 0,
-     "t": 41.68
-    },
-    {
-     "k": "Hit",
-     "mv": "Corte_Gemeo",
-     "n": 1,
-     "res": "hit",
-     "yaw": -4.64,
-     "d": 1.59,
-     "dy": 0,
-     "t": 42.78
-    },
-    {
-     "k": "Hit",
-     "mv": "Corte_Gemeo",
-     "n": 2,
-     "res": "hit",
-     "yaw": -5.84,
-     "d": 1.37,
-     "dy": 0,
-     "t": 43.05
-    },
-    {
-     "k": "Hit",
-     "mv": "Mandibula_em_Cruz",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.07,
-     "d": 1.23,
-     "dy": 0,
-     "t": 43.72
-    },
-    {
-     "k": "Hit",
-     "mv": "Mandibula_em_Cruz",
-     "n": 2,
-     "res": "hit",
-     "yaw": -5.9,
-     "d": 1.48,
-     "dy": 0,
-     "t": 43.9
-    },
-    {
-     "k": "Hit",
-     "mv": "Rosa_de_Espinhos",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.6,
-     "d": 1.09,
-     "dy": 0,
-     "t": 45.96
-    },
-    {
-     "k": "Hit",
-     "mv": "Rosa_de_Espinhos",
-     "n": 2,
-     "res": "hit",
-     "yaw": -5.76,
-     "d": 0.97,
-     "dy": 0,
-     "t": 46.38
-    },
-    {
-     "k": "Hit",
-     "mv": "Rosa_de_Espinhos",
-     "n": 3,
-     "res": "hit",
-     "yaw": -4.94,
-     "d": 1.08,
-     "dy": 0,
-     "t": 46.58
-    },
-    {
-     "k": "Hit",
-     "mv": "Sentenca_Rubra",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.05,
-     "d": 1.15,
-     "dy": 0,
-     "t": 49.01
-    },
-    {
-     "k": "Hit",
-     "mv": "Sentenca_Rubra",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.51,
-     "d": 0.97,
-     "dy": 0,
-     "t": 49.36
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_Sangrento",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.2,
-     "d": 1.54,
-     "dy": 0,
-     "t": 50.27
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_Sangrento",
-     "n": 2,
-     "res": "hit",
-     "yaw": -1.01,
-     "d": 1.07,
-     "dy": 0,
-     "t": 50.94
+     "t": 36.97
     }
    ],
+   "reac": {
+    "tries": 9,
+    "ok": 9,
+    "dashTries": 8,
+    "dashOk": 8,
+    "falhas": []
+   },
+   "bd": {
+    "dash": 10,
+    "chains": 8,
+    "chase": 5,
+    "kite": 3,
+    "evade": 0,
+    "shield": 3,
+    "power": 3,
+    "string": 14,
+    "maxString": 3,
+    "leap": 1,
+    "fills": 12,
+    "minDashGap": 0.208,
+    "powers": {
+     "arremesso": 2,
+     "kit_s1": 1
+    }
+   },
    "dano": [
     {
      "k": "melee",
      "mv": "Pendulo_Sangrento",
      "res": true,
-     "inv": -1867
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_Sangrento",
-     "res": true,
-     "inv": 318
-    },
-    {
-     "k": "melee",
-     "mv": "Mandibula_em_Cruz",
-     "res": true,
-     "inv": 116
-    },
-    {
-     "k": "melee",
-     "mv": "Mandibula_em_Cruz",
-     "res": true,
-     "inv": 633
-    },
-    {
-     "k": "melee",
-     "mv": "Sentenca_Rubra",
-     "res": true,
-     "inv": -150
-    },
-    {
-     "k": "melee",
-     "mv": "Sentenca_Rubra",
-     "res": true,
-     "inv": 498
-    },
-    {
-     "k": "melee",
-     "mv": "Rosa_de_Espinhos",
-     "res": true,
-     "inv": -1031
-    },
-    {
-     "k": "melee",
-     "mv": "Rosa_de_Espinhos",
-     "res": true,
-     "inv": 399
-    },
-    {
-     "k": "melee",
-     "mv": "Rosa_de_Espinhos",
-     "res": true,
-     "inv": 634
-    },
-    {
-     "k": "melee",
-     "mv": "Corte_Gemeo",
-     "res": true,
-     "inv": -567
-    },
-    {
-     "k": "melee",
-     "mv": "Corte_Gemeo",
-     "res": true,
-     "inv": 399
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_Sangrento",
-     "res": true,
-     "inv": -50
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_Sangrento",
-     "res": true,
-     "inv": 317
+     "inv": -1882
     },
     {
      "k": "spell",
      "res": true,
-     "inv": -749
+     "inv": -966
     },
     {
      "k": "melee",
      "mv": "Sentenca_Rubra",
      "res": true,
-     "inv": -1083
-    },
-    {
-     "k": "melee",
-     "mv": "Sentenca_Rubra",
-     "res": true,
-     "inv": 482
-    },
-    {
-     "k": "melee",
-     "mv": "Mandibula_em_Cruz",
-     "res": true,
-     "inv": 151
-    },
-    {
-     "k": "melee",
-     "mv": "Mandibula_em_Cruz",
-     "res": true,
-     "inv": 649
+     "inv": -700
     },
     {
      "k": "spell",
      "res": true,
-     "inv": -1599
+     "inv": -800
     },
     {
      "k": "melee",
      "mv": "Rosa_de_Espinhos",
      "res": true,
-     "inv": -1266
-    },
-    {
-     "k": "melee",
-     "mv": "Rosa_de_Espinhos",
-     "res": true,
-     "inv": 400
-    },
-    {
-     "k": "melee",
-     "mv": "Rosa_de_Espinhos",
-     "res": true,
-     "inv": 633
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_Sangrento",
-     "res": true,
-     "inv": -33
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_Sangrento",
-     "res": true,
-     "inv": 167
-    },
-    {
-     "k": "melee",
-     "mv": "Corte_Gemeo",
-     "res": true,
-     "inv": -116
-    },
-    {
-     "k": "melee",
-     "mv": "Corte_Gemeo",
-     "res": true,
-     "inv": 583
+     "inv": -2283
     },
     {
      "k": "melee",
      "mv": "Mandibula_em_Cruz",
      "res": true,
-     "inv": -1350
+     "inv": -2384
     },
     {
      "k": "melee",
-     "mv": "Mandibula_em_Cruz",
-     "res": true,
-     "inv": 617
+     "mv": "Pendulo_Sangrento",
+     "res": false,
+     "inv": 752
     },
     {
      "k": "melee",
-     "mv": "Rosa_de_Espinhos",
+     "mv": "Pendulo_Sangrento",
      "res": true,
-     "inv": -567
+     "inv": 219
     },
     {
      "k": "melee",
-     "mv": "Rosa_de_Espinhos",
+     "mv": "Sentenca_Rubra",
      "res": true,
-     "inv": 400
+     "inv": -284
     },
     {
      "k": "melee",
-     "mv": "Rosa_de_Espinhos",
+     "mv": "Corte_Gemeo",
      "res": true,
-     "inv": 634
+     "inv": -600
     },
     {
      "k": "melee",
+     "mv": "Corte_Gemeo",
      "res": true,
-     "inv": -867
+     "inv": 601
     },
     {
      "k": "spell",
      "res": true,
-     "inv": -2167
+     "inv": -667
     },
     {
      "k": "spell",
      "res": true,
-     "inv": -1416
-    },
-    {
-     "k": "melee",
-     "mv": "Sentenca_Rubra",
-     "res": true,
-     "inv": -733
-    },
-    {
-     "k": "melee",
-     "mv": "Sentenca_Rubra",
-     "res": true,
-     "inv": 499
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_Sangrento",
-     "res": true,
-     "inv": -717
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_Sangrento",
-     "res": true,
-     "inv": 318
-    },
-    {
-     "k": "melee",
-     "mv": "Corte_Gemeo",
-     "res": true,
-     "inv": -268
-    },
-    {
-     "k": "melee",
-     "mv": "Corte_Gemeo",
-     "res": true,
-     "inv": 568
+     "inv": -2450
     },
     {
      "k": "melee",
      "mv": "Mandibula_em_Cruz",
      "res": true,
-     "inv": 167
-    },
-    {
-     "k": "melee",
-     "mv": "Mandibula_em_Cruz",
-     "res": true,
-     "inv": 649
+     "inv": -2150
     },
     {
      "k": "melee",
      "mv": "Rosa_de_Espinhos",
      "res": true,
-     "inv": -1217
+     "inv": -950
     },
     {
      "k": "melee",
-     "mv": "Rosa_de_Espinhos",
+     "mv": "Chute_de_Ruptura",
      "res": true,
-     "inv": 400
-    },
-    {
-     "k": "melee",
-     "mv": "Rosa_de_Espinhos",
-     "res": true,
-     "inv": 649
-    },
-    {
-     "k": "melee",
-     "mv": "Sentenca_Rubra",
-     "res": true,
-     "inv": -1766
-    },
-    {
-     "k": "melee",
-     "mv": "Sentenca_Rubra",
-     "res": true,
-     "inv": 483
+     "inv": -283
     },
     {
      "k": "melee",
      "mv": "Pendulo_Sangrento",
      "res": true,
-     "inv": -113
+     "inv": -183
     },
     {
      "k": "melee",
      "mv": "Pendulo_Sangrento",
      "res": true,
-     "inv": 179
+     "inv": 249
+    },
+    {
+     "k": "spell",
+     "res": true,
+     "inv": -766
+    },
+    {
+     "k": "spell",
+     "res": true,
+     "inv": -633
     }
    ],
    "erros": []
@@ -2759,242 +1584,82 @@
      "k": "Hit",
      "mv": "Ceifa_Gemea",
      "n": 1,
-     "res": "hit",
-     "yaw": 0.61,
-     "d": 1.6,
+     "res": "evaded",
+     "yaw": 0.74,
+     "d": 1.24,
+     "dy": 0,
+     "t": 5.71
+    },
+    {
+     "k": "Hit",
+     "mv": "Ceifa_Gemea",
+     "n": 2,
+     "res": "evaded",
+     "yaw": 0.28,
+     "d": 0.97,
      "dy": 0,
      "t": 6.08
     },
     {
      "k": "Hit",
-     "mv": "Ceifa_Gemea",
-     "n": 2,
-     "res": "evaded",
-     "yaw": 0.33,
-     "d": 1.34,
-     "dy": 0,
-     "t": 6.46
-    },
-    {
-     "k": "Hit",
      "mv": "Corte_Avaro",
      "n": 1,
-     "res": "hit",
-     "yaw": 1.47,
-     "d": 1.13,
+     "res": "evaded",
+     "yaw": 1.28,
+     "d": 1.53,
      "dy": 0,
-     "t": 7.48
+     "t": 6.88
     },
     {
      "k": "Hit",
      "mv": "Corte_Avaro",
      "n": 2,
      "res": "hit",
-     "yaw": -0.02,
+     "yaw": -0.66,
      "d": 1.28,
      "dy": 0,
-     "t": 7.74
-    },
-    {
-     "k": "Hit",
-     "mv": "Tributo_Triplo",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.69,
-     "d": 1.17,
-     "dy": 0,
-     "t": 8.73
-    },
-    {
-     "k": "Hit",
-     "mv": "Tributo_Triplo",
-     "n": 2,
-     "res": "hit",
-     "yaw": -0.11,
-     "d": 0.97,
-     "dy": 0,
-     "t": 9.21
-    },
-    {
-     "k": "Hit",
-     "mv": "Tributo_Triplo",
-     "n": 3,
-     "res": "hit",
-     "yaw": 0.1,
-     "d": 0.97,
-     "dy": 0,
-     "t": 9.64
+     "t": 7.19
     },
     {
      "k": "Hit",
      "mv": "Usura_Cruzada",
      "n": 1,
      "res": "evaded",
-     "yaw": 0.73,
-     "d": 0.91,
-     "dy": 0,
-     "t": 12.47
-    },
-    {
-     "k": "Hit",
-     "mv": "Usura_Cruzada",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.21,
-     "d": 0.97,
-     "dy": 0,
-     "t": 12.98
-    },
-    {
-     "k": "Hit",
-     "mv": "Usura_Cruzada",
-     "n": 3,
-     "res": "hit",
-     "yaw": 1.66,
-     "d": 1.21,
-     "dy": 0,
-     "t": 13.69
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Gemea",
-     "n": 1,
-     "res": "hit",
      "yaw": 0.85,
-     "d": 1.7,
-     "dy": 0,
-     "t": 14.27
-    },
-    {
-     "k": "Hit",
-     "mv": "Ceifa_Gemea",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.3,
-     "d": 1.33,
-     "dy": 0,
-     "t": 14.64
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_do_Ouro",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.16,
      "d": 0.97,
      "dy": 0,
-     "t": 15.27
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_do_Ouro",
-     "n": 2,
-     "res": "hit",
-     "yaw": -0.91,
-     "d": 1.21,
-     "dy": 0,
-     "t": 16.05
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_do_Ouro",
-     "n": 3,
-     "res": "hit",
-     "yaw": -0.16,
-     "d": 1.12,
-     "dy": 0,
-     "t": 16.71
-    },
-    {
-     "k": "Hit",
-     "mv": "Tributo_Triplo",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.83,
-     "d": 0.91,
-     "dy": 0,
-     "t": 19.62
-    },
-    {
-     "k": "Hit",
-     "mv": "Tributo_Triplo",
-     "n": 2,
-     "res": "hit",
-     "yaw": -0.11,
-     "d": 0.97,
-     "dy": 0,
-     "t": 20.15
-    },
-    {
-     "k": "Hit",
-     "mv": "Tributo_Triplo",
-     "n": 3,
-     "res": "hit",
-     "yaw": 0.1,
-     "d": 0.97,
-     "dy": 0,
-     "t": 20.58
-    },
-    {
-     "k": "Hit",
-     "mv": "Usura_Cruzada",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.73,
-     "d": 1.13,
-     "dy": 0,
-     "t": 21.26
+     "t": 7.98
     },
     {
      "k": "Hit",
      "mv": "Usura_Cruzada",
      "n": 2,
      "res": "hit",
-     "yaw": 0.48,
-     "d": 1.24,
+     "yaw": 0.45,
+     "d": 0.97,
      "dy": 0,
-     "t": 21.77
-    },
-    {
-     "k": "Hit",
-     "mv": "Usura_Cruzada",
-     "n": 3,
-     "res": "hit",
-     "yaw": 1.65,
-     "d": 1.51,
-     "dy": 0,
-     "t": 22.47
+     "t": 8.48
     },
     {
      "k": "Miss",
-     "mv": "Corte_Avaro",
-     "n": 1,
+     "mv": "Usura_Cruzada",
+     "n": 3,
      "why": "esquiva",
      "err": 0,
-     "yaw": 1.58,
-     "d": 1.99,
+     "yaw": 1.44,
+     "d": 3.51,
      "dy": 0,
-     "t": 23.47
-    },
-    {
-     "k": "Hit",
-     "mv": "Corte_Avaro",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.17,
-     "d": 1.28,
-     "dy": 0,
-     "t": 23.62
+     "t": 9.29
     },
     {
      "k": "Hit",
      "mv": "Ceifa_Gemea",
      "n": 1,
      "res": "hit",
-     "yaw": 0.63,
-     "d": 1.17,
+     "yaw": 0.88,
+     "d": 1.22,
      "dy": 0,
-     "t": 25.09
+     "t": 11.57
     },
     {
      "k": "Miss",
@@ -3002,207 +1667,90 @@
      "n": 2,
      "why": "esquiva",
      "err": 0,
-     "yaw": 0.27,
-     "d": 0.97,
-     "dy": 0,
-     "t": 25.68
-    },
-    {
-     "k": "Miss",
-     "mv": "Usura_Cruzada",
-     "n": 1,
-     "why": "fora-do-arco",
-     "err": 0,
-     "yaw": 0.73,
-     "d": 0.97,
-     "dy": 0,
-     "t": 26.45
-    },
-    {
-     "k": "Miss",
-     "mv": "Usura_Cruzada",
-     "n": 2,
-     "why": "fora-do-arco",
-     "err": 0,
-     "yaw": 1.38,
-     "d": 0.97,
-     "dy": 0,
-     "t": 26.93
-    },
-    {
-     "k": "Miss",
-     "mv": "Usura_Cruzada",
-     "n": 3,
-     "why": "fora-do-arco",
-     "err": 0,
-     "yaw": 1.38,
-     "d": 0.97,
-     "dy": 0,
-     "t": 27.52
-    },
-    {
-     "k": "Miss",
-     "mv": "Ceifa_Gemea",
-     "n": 1,
-     "why": "fora-do-arco",
-     "err": 0,
-     "yaw": 0.81,
-     "d": 0.97,
-     "dy": 0,
-     "t": 28.14
-    },
-    {
-     "k": "Miss",
-     "mv": "Ceifa_Gemea",
-     "n": 2,
-     "why": "fora-do-arco",
-     "err": 0,
-     "yaw": 0.28,
-     "d": 0.97,
-     "dy": 0,
-     "t": 28.6
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_do_Ouro",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.16,
-     "d": 1.63,
-     "dy": 0,
-     "t": 29.19
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_do_Ouro",
-     "n": 2,
-     "res": "hit",
-     "yaw": -0.97,
-     "d": 1.21,
-     "dy": 0,
-     "t": 29.98
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_do_Ouro",
-     "n": 3,
-     "res": "hit",
-     "yaw": -0.16,
-     "d": 1,
-     "dy": 0,
-     "t": 30.62
-    },
-    {
-     "k": "Hit",
-     "mv": "Tributo_Triplo",
-     "n": 1,
-     "res": "hit",
      "yaw": -0.69,
-     "d": 1.17,
+     "d": 2.63,
      "dy": 0,
-     "t": 32.01
+     "t": 12.16
+    },
+    {
+     "k": "Hit",
+     "mv": "Pendulo_do_Ouro",
+     "n": 1,
+     "res": "evaded",
+     "yaw": -0.26,
+     "d": 0.97,
+     "dy": 0,
+     "t": 12.57
+    },
+    {
+     "k": "Hit",
+     "mv": "Pendulo_do_Ouro",
+     "n": 2,
+     "res": "hit",
+     "yaw": -0.74,
+     "d": 0.97,
+     "dy": 0,
+     "t": 13.31
+    },
+    {
+     "k": "Hit",
+     "mv": "Tributo_Triplo",
+     "n": 1,
+     "res": "hit",
+     "yaw": -0.67,
+     "d": 0.97,
+     "dy": 0,
+     "t": 18.5
     },
     {
      "k": "Hit",
      "mv": "Tributo_Triplo",
      "n": 2,
-     "res": "hit",
-     "yaw": -0.08,
-     "d": 0.97,
+     "res": "evaded",
+     "yaw": 0.14,
+     "d": 2.05,
      "dy": 0,
-     "t": 32.49
+     "t": 19.06
     },
     {
      "k": "Hit",
      "mv": "Tributo_Triplo",
      "n": 3,
-     "res": "hit",
+     "res": "evaded",
      "yaw": 0.18,
-     "d": 0.97,
+     "d": 1.57,
      "dy": 0,
-     "t": 32.92
+     "t": 19.45
     },
     {
      "k": "Hit",
      "mv": "Pendulo_do_Ouro",
      "n": 1,
-     "res": "evaded",
-     "yaw": -0.23,
-     "d": 0.86,
-     "dy": 0,
-     "t": 35.17
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_do_Ouro",
-     "n": 2,
      "res": "hit",
-     "yaw": -0.74,
-     "d": 0.86,
-     "dy": 0,
-     "t": 35.91
-    },
-    {
-     "k": "Miss",
-     "mv": "Pendulo_do_Ouro",
-     "n": 3,
-     "why": "esquiva",
-     "err": 0,
      "yaw": -0.16,
      "d": 0.97,
      "dy": 0,
-     "t": 36.72
+     "t": 20
     },
     {
-     "k": "Miss",
+     "k": "Hit",
      "mv": "Corte_Avaro",
      "n": 1,
-     "why": "fora-do-arco",
-     "err": 0,
-     "yaw": 0.93,
-     "d": 0.97,
+     "res": "evaded",
+     "yaw": 1.53,
+     "d": 1.04,
      "dy": 0,
-     "t": 37.65
+     "t": 22.71
     },
     {
      "k": "Hit",
      "mv": "Corte_Avaro",
      "n": 2,
      "res": "evaded",
-     "yaw": -0.61,
-     "d": 1.33,
+     "yaw": 0.16,
+     "d": 0.93,
      "dy": 0,
-     "t": 37.85
-    },
-    {
-     "k": "Hit",
-     "mv": "Tributo_Triplo",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.69,
-     "d": 1.17,
-     "dy": 0,
-     "t": 38.55
-    },
-    {
-     "k": "Hit",
-     "mv": "Tributo_Triplo",
-     "n": 2,
-     "res": "hit",
-     "yaw": -0.11,
-     "d": 0.97,
-     "dy": 0,
-     "t": 39.03
-    },
-    {
-     "k": "Hit",
-     "mv": "Tributo_Triplo",
-     "n": 3,
-     "res": "hit",
-     "yaw": 0.08,
-     "d": 0.97,
-     "dy": 0,
-     "t": 39.47
+     "t": 23
     },
     {
      "k": "Hit",
@@ -3210,39 +1758,83 @@
      "n": 1,
      "res": "hit",
      "yaw": 0.73,
-     "d": 0.97,
+     "d": 0.86,
      "dy": 0,
-     "t": 40.14
+     "t": 23.84
     },
     {
-     "k": "Hit",
+     "k": "Miss",
      "mv": "Usura_Cruzada",
      "n": 2,
-     "res": "hit",
-     "yaw": 0.45,
-     "d": 0.97,
+     "why": "esquiva",
+     "err": 0,
+     "yaw": 1.43,
+     "d": 2.71,
      "dy": 0,
-     "t": 40.64
+     "t": 24.56
+    },
+    {
+     "k": "Miss",
+     "mv": "Usura_Cruzada",
+     "n": 3,
+     "why": "fora-do-arco",
+     "err": 0,
+     "yaw": -4.67,
+     "d": 2.69,
+     "dy": 0,
+     "t": 25.15
     },
     {
      "k": "Hit",
-     "mv": "Usura_Cruzada",
-     "n": 3,
+     "mv": "Ceifa_Gemea",
+     "n": 1,
+     "res": "evaded",
+     "yaw": -5.64,
+     "d": 1.49,
+     "dy": 0,
+     "t": 25.62
+    },
+    {
+     "k": "Hit",
+     "mv": "Tributo_Triplo",
+     "n": 1,
      "res": "hit",
-     "yaw": 1.38,
+     "yaw": -0.89,
      "d": 0.97,
      "dy": 0,
-     "t": 41.18
+     "t": 26.86
+    },
+    {
+     "k": "Miss",
+     "mv": "Tributo_Triplo",
+     "n": 2,
+     "why": "esquiva",
+     "err": 0,
+     "yaw": 0.14,
+     "d": 3.72,
+     "dy": 0,
+     "t": 27.56
+    },
+    {
+     "k": "Miss",
+     "mv": "Tributo_Triplo",
+     "n": 3,
+     "why": "fora-do-arco",
+     "err": 0,
+     "yaw": 0.16,
+     "d": 3.29,
+     "dy": 0,
+     "t": 28
     },
     {
      "k": "Hit",
      "mv": "Ceifa_Gemea",
      "n": 1,
      "res": "hit",
-     "yaw": 0.81,
-     "d": 0.97,
+     "yaw": 0.83,
+     "d": 1.08,
      "dy": 0,
-     "t": 41.87
+     "t": 28.52
     },
     {
      "k": "Hit",
@@ -3252,292 +1844,122 @@
      "yaw": 0.28,
      "d": 0.97,
      "dy": 0,
-     "t": 42.29
-    },
-    {
-     "k": "Hit",
-     "mv": "Usura_Cruzada",
-     "n": 1,
-     "res": "hit",
-     "yaw": 0.73,
-     "d": 0.97,
-     "dy": 0,
-     "t": 45.22
-    },
-    {
-     "k": "Hit",
-     "mv": "Usura_Cruzada",
-     "n": 2,
-     "res": "hit",
-     "yaw": 0.45,
-     "d": 0.97,
-     "dy": 0,
-     "t": 45.72
-    },
-    {
-     "k": "Hit",
-     "mv": "Usura_Cruzada",
-     "n": 3,
-     "res": "hit",
-     "yaw": 1.38,
-     "d": 0.97,
-     "dy": 0,
-     "t": 46.26
-    },
-    {
-     "k": "Hit",
-     "mv": "Tributo_Triplo",
-     "n": 1,
-     "res": "hit",
-     "yaw": -0.65,
-     "d": 0.97,
-     "dy": 0,
-     "t": 47.16
-    },
-    {
-     "k": "Hit",
-     "mv": "Tributo_Triplo",
-     "n": 2,
-     "res": "hit",
-     "yaw": -0.11,
-     "d": 0.97,
-     "dy": 0,
-     "t": 47.67
-    },
-    {
-     "k": "Hit",
-     "mv": "Tributo_Triplo",
-     "n": 3,
-     "res": "hit",
-     "yaw": 0.08,
-     "d": 0.97,
-     "dy": 0,
-     "t": 48.11
+     "t": 28.95
     },
     {
      "k": "Hit",
      "mv": "Pendulo_do_Ouro",
      "n": 1,
      "res": "hit",
+     "yaw": -0.17,
+     "d": 0.97,
+     "dy": 0,
+     "t": 29.59
+    },
+    {
+     "k": "Miss",
+     "mv": "Pendulo_do_Ouro",
+     "n": 2,
+     "why": "esquiva",
+     "err": 0,
+     "yaw": -0.76,
+     "d": 3.24,
+     "dy": 0,
+     "t": 30.6
+    },
+    {
+     "k": "Miss",
+     "mv": "Pendulo_do_Ouro",
+     "n": 3,
+     "why": "fora-do-arco",
+     "err": 0,
      "yaw": -0.16,
-     "d": 0.97,
+     "d": 2.83,
      "dy": 0,
-     "t": 49.17
+     "t": 31.14
     },
     {
-     "k": "Hit",
-     "mv": "Pendulo_do_Ouro",
-     "n": 2,
-     "res": "hit",
-     "yaw": -0.74,
-     "d": 0.97,
-     "dy": 0,
-     "t": 49.91
-    },
-    {
-     "k": "Hit",
-     "mv": "Pendulo_do_Ouro",
-     "n": 3,
-     "res": "hit",
-     "yaw": -0.16,
-     "d": 0.97,
-     "dy": 0,
-     "t": 50.6
-    },
-    {
-     "k": "Hit",
-     "mv": "Corte_Avaro",
+     "k": "Miss",
+     "mv": "Tributo_Triplo",
      "n": 1,
-     "res": "hit",
-     "yaw": 1,
-     "d": 0.97,
+     "why": "esquiva",
+     "err": 0,
+     "yaw": 0.14,
+     "d": 2.68,
      "dy": 0,
-     "t": 51.38
+     "t": 35.85
     },
     {
      "k": "Hit",
-     "mv": "Corte_Avaro",
+     "mv": "Tributo_Triplo",
      "n": 2,
      "res": "hit",
-     "yaw": -0.8,
-     "d": 0.97,
+     "yaw": 0.14,
+     "d": 1.74,
      "dy": 0,
-     "t": 51.87
+     "t": 36.28
     }
    ],
+   "reac": {
+    "tries": 11,
+    "ok": 10,
+    "dashTries": 10,
+    "dashOk": 10,
+    "falhas": [
+     "golpe HitReaction>HitReaction"
+    ]
+   },
+   "bd": {
+    "dash": 16,
+    "chains": 9,
+    "chase": 5,
+    "kite": 4,
+    "evade": 0,
+    "shield": 2,
+    "power": 4,
+    "string": 15,
+    "maxString": 3,
+    "leap": 0,
+    "fills": 12,
+    "minDashGap": 0.2,
+    "powers": {
+     "lanca": 2,
+     "foices": 1,
+     "portais": 1
+    }
+   },
    "dano": [
     {
      "k": "gkBlade",
      "res": true,
-     "inv": -41206
+     "inv": -40448
     },
     {
      "k": "gkSpear",
      "res": true,
-     "inv": 100
+     "inv": 133
     },
     {
      "k": "gkBlade",
      "res": true,
-     "inv": 117
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Gemea",
-     "res": true,
-     "inv": -216
-    },
-    {
-     "k": "gkBlade",
-     "res": true,
-     "inv": 484
+     "inv": 68
     },
     {
      "k": "melee",
      "mv": "Ceifa_Gemea",
      "res": false,
-     "inv": 832
-    },
-    {
-     "k": "gkBlade",
-     "res": true,
-     "inv": 516
-    },
-    {
-     "k": "melee",
-     "mv": "Corte_Avaro",
-     "res": true,
-     "inv": 135
-    },
-    {
-     "k": "melee",
-     "mv": "Corte_Avaro",
-     "res": true,
-     "inv": 583
-    },
-    {
-     "k": "melee",
-     "mv": "Tributo_Triplo",
-     "res": true,
-     "inv": -152
-    },
-    {
-     "k": "melee",
-     "mv": "Tributo_Triplo",
-     "res": true,
-     "inv": 352
-    },
-    {
-     "k": "melee",
-     "mv": "Tributo_Triplo",
-     "res": true,
-     "inv": 400
-    },
-    {
-     "k": "gkBlade",
-     "res": true,
-     "inv": 217
-    },
-    {
-     "k": "gkBlade",
-     "res": true,
-     "inv": -1335
-    },
-    {
-     "k": "melee",
-     "mv": "Usura_Cruzada",
-     "res": false,
-     "inv": 818
-    },
-    {
-     "k": "melee",
-     "mv": "Usura_Cruzada",
-     "res": true,
-     "inv": 300
-    },
-    {
-     "k": "melee",
-     "mv": "Usura_Cruzada",
-     "res": true,
-     "inv": 134
-    },
-    {
-     "k": "gkBlade",
-     "res": false,
-     "inv": 751
+     "inv": 434
     },
     {
      "k": "melee",
      "mv": "Ceifa_Gemea",
-     "res": true,
-     "inv": 251
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Gemea",
-     "res": true,
-     "inv": 467
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_do_Ouro",
-     "res": true,
-     "inv": 199
-    },
-    {
-     "k": "gkBlade",
-     "res": true,
-     "inv": 584
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_do_Ouro",
-     "res": true,
-     "inv": 316
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_do_Ouro",
-     "res": true,
-     "inv": 184
-    },
-    {
-     "k": "gkBlade",
-     "res": true,
-     "inv": 348
-    },
-    {
-     "k": "gkBlade",
-     "res": true,
-     "inv": 451
-    },
-    {
-     "k": "gkBlade",
-     "res": true,
-     "inv": -649
-    },
-    {
-     "k": "melee",
-     "mv": "Tributo_Triplo",
-     "res": true,
-     "inv": 316
-    },
-    {
-     "k": "gkBlade",
      "res": false,
-     "inv": 750
+     "inv": 67
     },
     {
-     "k": "melee",
-     "mv": "Tributo_Triplo",
+     "k": "gkBlade",
      "res": true,
-     "inv": 317
-    },
-    {
-     "k": "melee",
-     "mv": "Tributo_Triplo",
-     "res": true,
-     "inv": 400
+     "inv": -300
     },
     {
      "k": "gkBlade",
@@ -3546,241 +1968,188 @@
     },
     {
      "k": "melee",
-     "mv": "Usura_Cruzada",
-     "res": true,
-     "inv": 482
-    },
-    {
-     "k": "gkBlade",
+     "mv": "Corte_Avaro",
      "res": false,
-     "inv": 634
-    },
-    {
-     "k": "melee",
-     "mv": "Usura_Cruzada",
-     "res": true,
-     "inv": 335
-    },
-    {
-     "k": "melee",
-     "mv": "Usura_Cruzada",
-     "res": true,
-     "inv": 117
-    },
-    {
-     "k": "gkBlade",
-     "res": true,
-     "inv": 416
-    },
-    {
-     "k": "gkBlade",
-     "res": true,
-     "inv": 516
+     "inv": 734
     },
     {
      "k": "melee",
      "mv": "Corte_Avaro",
      "res": true,
-     "inv": 451
+     "inv": 434
     },
     {
      "k": "melee",
-     "mv": "Ceifa_Gemea",
-     "res": true,
-     "inv": -634
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_do_Ouro",
-     "res": true,
-     "inv": -3250
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_do_Ouro",
-     "res": true,
-     "inv": 33
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_do_Ouro",
-     "res": true,
-     "inv": 200
-    },
-    {
-     "k": "melee",
-     "mv": "Tributo_Triplo",
-     "res": true,
-     "inv": -549
-    },
-    {
-     "k": "melee",
-     "mv": "Tributo_Triplo",
-     "res": true,
-     "inv": 350
-    },
-    {
-     "k": "melee",
-     "mv": "Tributo_Triplo",
-     "res": true,
-     "inv": 400
-    },
-    {
-     "k": "gkBlade",
-     "res": true,
-     "inv": -1233
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_do_Ouro",
+     "mv": "Usura_Cruzada",
      "res": false,
-     "inv": 667
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_do_Ouro",
-     "res": true,
-     "inv": -67
-    },
-    {
-     "k": "gkBlade",
-     "res": true,
-     "inv": 549
-    },
-    {
-     "k": "gkBlade",
-     "res": true,
-     "inv": -666
-    },
-    {
-     "k": "melee",
-     "mv": "Corte_Avaro",
-     "res": false,
-     "inv": 701
-    },
-    {
-     "k": "gkBlade",
-     "res": true,
-     "inv": 517
-    },
-    {
-     "k": "melee",
-     "mv": "Tributo_Triplo",
-     "res": true,
-     "inv": 332
-    },
-    {
-     "k": "melee",
-     "mv": "Tributo_Triplo",
-     "res": true,
-     "inv": 367
-    },
-    {
-     "k": "melee",
-     "mv": "Tributo_Triplo",
-     "res": true,
-     "inv": 401
-    },
-    {
-     "k": "melee",
-     "mv": "Usura_Cruzada",
-     "res": true,
-     "inv": 149
-    },
-    {
-     "k": "melee",
-     "mv": "Usura_Cruzada",
-     "res": true,
-     "inv": 333
-    },
-    {
-     "k": "melee",
-     "mv": "Usura_Cruzada",
-     "res": true,
-     "inv": 300
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Gemea",
-     "res": true,
-     "inv": 151
-    },
-    {
-     "k": "melee",
-     "mv": "Ceifa_Gemea",
-     "res": true,
-     "inv": 399
-    },
-    {
-     "k": "gkSpear",
-     "res": true,
-     "inv": -966
-    },
-    {
-     "k": "melee",
-     "mv": "Usura_Cruzada",
-     "res": true,
-     "inv": -266
-    },
-    {
-     "k": "melee",
-     "mv": "Usura_Cruzada",
-     "res": true,
-     "inv": 333
-    },
-    {
-     "k": "melee",
-     "mv": "Usura_Cruzada",
-     "res": true,
      "inv": 283
     },
     {
      "k": "melee",
-     "mv": "Tributo_Triplo",
+     "mv": "Usura_Cruzada",
      "res": true,
-     "inv": -49
+     "inv": -217
+    },
+    {
+     "k": "gkBlade",
+     "res": true,
+     "inv": -917
     },
     {
      "k": "melee",
-     "mv": "Tributo_Triplo",
+     "mv": "Ceifa_Gemea",
      "res": true,
-     "inv": 317
-    },
-    {
-     "k": "melee",
-     "mv": "Tributo_Triplo",
-     "res": true,
-     "inv": 400
-    },
-    {
-     "k": "melee",
-     "mv": "Pendulo_do_Ouro",
-     "res": true,
-     "inv": -233
+     "inv": -583
     },
     {
      "k": "melee",
      "mv": "Pendulo_do_Ouro",
-     "res": true,
+     "res": false,
      "inv": 99
     },
     {
      "k": "melee",
      "mv": "Pendulo_do_Ouro",
      "res": true,
-     "inv": 134
+     "inv": -650
+    },
+    {
+     "k": "gkBlade",
+     "res": true,
+     "inv": -2183
+    },
+    {
+     "k": "gkSpear",
+     "res": true,
+     "inv": -334
+    },
+    {
+     "k": "gkBlade",
+     "res": false,
+     "inv": 667
+    },
+    {
+     "k": "melee",
+     "mv": "Tributo_Triplo",
+     "res": true,
+     "inv": -232
+    },
+    {
+     "k": "melee",
+     "mv": "Tributo_Triplo",
+     "res": false,
+     "inv": 533
+    },
+    {
+     "k": "gkBlade",
+     "res": false,
+     "inv": 449
+    },
+    {
+     "k": "gkBlade",
+     "res": false,
+     "inv": 367
+    },
+    {
+     "k": "melee",
+     "mv": "Tributo_Triplo",
+     "res": false,
+     "inv": 133
+    },
+    {
+     "k": "melee",
+     "mv": "Pendulo_do_Ouro",
+     "res": true,
+     "inv": -418
+    },
+    {
+     "k": "gkBlade",
+     "res": true,
+     "inv": -483
+    },
+    {
+     "k": "gkPortalShot",
+     "res": true,
+     "inv": -284
+    },
+    {
+     "k": "gkPortalShot",
+     "res": false,
+     "inv": 750
     },
     {
      "k": "melee",
      "mv": "Corte_Avaro",
-     "res": true,
-     "inv": 66
+     "res": false,
+     "inv": 684
+    },
+    {
+     "k": "gkPortalShot",
+     "res": false,
+     "inv": 533
     },
     {
      "k": "melee",
      "mv": "Corte_Avaro",
+     "res": false,
+     "inv": 400
+    },
+    {
+     "k": "melee",
+     "mv": "Usura_Cruzada",
      "res": true,
-     "inv": 351
+     "inv": -450
+    },
+    {
+     "k": "gkBlade",
+     "res": true,
+     "inv": -815
+    },
+    {
+     "k": "melee",
+     "mv": "Ceifa_Gemea",
+     "res": false,
+     "inv": 715
+    },
+    {
+     "k": "melee",
+     "mv": "Tributo_Triplo",
+     "res": true,
+     "inv": -618
+    },
+    {
+     "k": "melee",
+     "mv": "Ceifa_Gemea",
+     "res": true,
+     "inv": -583
+    },
+    {
+     "k": "melee",
+     "mv": "Ceifa_Gemea",
+     "res": true,
+     "inv": 366
+    },
+    {
+     "k": "melee",
+     "mv": "Pendulo_do_Ouro",
+     "res": true,
+     "inv": 201
+    },
+    {
+     "k": "gkSpear",
+     "res": true,
+     "inv": -2150
+    },
+    {
+     "k": "gkBlade",
+     "res": true,
+     "inv": -1650
+    },
+    {
+     "k": "melee",
+     "mv": "Tributo_Triplo",
+     "res": true,
+     "inv": -117
     }
    ],
    "erros": []
