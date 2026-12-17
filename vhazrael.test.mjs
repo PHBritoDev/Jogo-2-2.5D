@@ -26,7 +26,7 @@ function styleRun(style, secs = 14, seed = 5) {
   const { sq, log } = world({ seed }); const h = hero(); sq.setTargets([h]); const a = boss(sq, 7); a.alert = 0; let side = 1;
   run(sq, secs, 1 / 60, tt => {
     h.dashing = false; h.blocking = false; h.attacking = false; h.vx = 0; h.vz = 0;
-    if (style === 'dash') { if (Math.floor(tt * 2) % 2 === 0 && (tt * 2) % 1 < .15) { h.dashing = true; h.vx = 8 * side; } h.x += h.vx / 60; }
+    if (style === 'dash') { if (Math.floor(tt * 2) % 2 === 0 && (tt * 2) % 1 < .15) { h.dashing = true; h.vx = 8 * side; } else if (h.x > 0) h.vx = -1.6; h.x += h.vx / 60; } // Mod 436: esquiva sempre para o mesmo lado e volta andando (o chefe agora se aproxima no golpe e não fica para trás na linha do dash)
     if (style === 'guard') h.blocking = true;
     if (style === 'aggr') { const d = Math.hypot(a.x - h.x, a.z - h.z); if (d > 2.2) { h.x += (a.x - h.x) / d * 4 / 60; h.z += (a.z - h.z) / d * 4 / 60; } h.attacking = (tt * 3) % 1 < .5; }
     if (style === 'kite') { const d = Math.hypot(a.x - h.x, a.z - h.z) || 1; if (d < 11) { h.x -= (a.x - h.x) / d * 5 / 60; h.z -= (a.z - h.z) / d * 5 / 60; h.vx = -(a.x - h.x) / d * 5; h.vz = -(a.z - h.z) / d * 5; } }

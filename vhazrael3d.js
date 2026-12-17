@@ -176,7 +176,7 @@ export function vhazraelBrain(sq, a, dt, t) {
   for (const key of ['dash', 'guard', 'aggr', 'far', 'cast', 'near']) S[key] *= k;
   if (t) {
     const dx = t.x - a.x, dz = t.z - a.z, d = Math.hypot(dx, dz) || 1, lat = ((t.vx || 0) * dz - (t.vz || 0) * dx) / d;
-    if (t.dashing && !a.sawDash) { a.sawDash = true; S.dash += 1; S.side = clamp(S.side * .8 + Math.sign(lat) * .2, -1, 1); } else if (!t.dashing) a.sawDash = false;
+    if (t.dashing && !a.sawDash) { a.sawDash = true; S.dash += 1; if (Math.abs(lat) > .5 * Math.hypot(t.vx || 0, t.vz || 0)) S.side = clamp(S.side * .8 + Math.sign(lat) * .2, -1, 1); } /* Mod 436: dash para longe/para perto do chefe não diz o lado preferido */ else if (!t.dashing) a.sawDash = false;
     S.guard += (t.blocking ? 1 : 0) * dt; S.aggr += (t.attacking && d < 3.5 ? 1 : 0) * dt; S.far += (d > 7 ? 1 : 0) * dt; S.near += (d < 3 ? 1 : 0) * dt; S.cast += (t.casting ? 1 : 0) * dt; S.samples += dt;
     // adaptação dentro de limites (nunca infalível): mais defesa contra quem ataca muito, espinhos que cortam o lado preferido
     const aggr = clamp(S.aggr / 4, 0, 1), guard = clamp(S.guard / 4, 0, 1);

@@ -42,3 +42,14 @@ test('corte novo fere dentro da graça de 850 ms; o mesmo corte, dash e cedo dem
   assert.equal(swingFollowupAllowed(last, { kind: 'melee', attackToken: tokB, combo: 1 }, { ...base, perfectDodge: true }), false, 'esquiva perfeita protege');
   assert.equal(swingFollowupAllowed(last, { kind: 'vortex', attackToken: tokB, combo: 1 }, base), false, 'só corpo a corpo');
 });
+
+test('Mod 436: chefe com o corpo dentro da célula bloqueada (encostado na borda) ainda acerta o herói colado', () => {
+  const tr = trace(t => { const a = -1.2 + t * 2.4; return [[[Math.sin(a) * .4, 1.2, Math.cos(a) * .4], [Math.sin(a) * 1.6, 1.1, Math.cos(a) * 1.6]]]; });
+  const actor = { x: 0, y: 0, z: 0, yaw: 0 }, hero = { x: 0, y: 0, z: 1.05, radius: .42, height: 1.9 };
+  const wallAtBoss = p => Math.hypot(p.x, p.z) < .45; // parede só onde o chefe está
+  let hit = false; for (let t = 0; t < 1; t += 1 / 60) hit ||= bossTraceContact(tr, t, t + 1 / 60, actor, hero, wallAtBoss);
+  assert.ok(hit);
+  const wallBetween = p => p.z > .62 && p.z < .66; // parede de verdade entre os dois
+  let through = false; for (let t = 0; t < 1; t += 1 / 60) through ||= bossTraceContact(tr, t, t + 1 / 60, actor, hero, wallBetween);
+  assert.equal(through, false, 'parede entre os dois continua bloqueando');
+});

@@ -111,9 +111,9 @@ export const PROTA_MOVES = Object.freeze({
   air: [
     { name: 'Arco aéreo', clip: 'Weapon_Combo_2', start: 2.60, end: 3.15, open: .10, close: .40, hit: 'hybrid', dmg: .9, warp: { max: 2.6, speed: 20 }, aim: { r: 1.6, ang: -1.22 }, hitstop: .045, glide: 1.6,
       energy: { kind: 'sector', at: .26, span: 2.2, roll: -.35, r0: .8, r1: 4.2, speed: 20, band: .9, half: .6, life: .32 }, ref: 'acf4e763 0:23 arcos no ar' },
-    { name: 'Crescente alto', clip: 'Weapon_Combo', start: 1.00, end: 1.52, open: .13, close: .33, hit: 'hybrid', dmg: .95, warp: { max: 2.4, speed: 20 }, aim: { r: 1.6, ang: .9 }, hitstop: .05, glide: 1.4, lift: 3.0,
+    { name: 'Crescente alto', clip: 'Triple_Combo_Attack', start: .50, end: 1.00, open: .13, close: .33, hit: 'hybrid', dmg: .95, warp: { max: 2.4, speed: 20 }, aim: { r: 1.5, ang: -.6 }, hitstop: .05, glide: 1.4, lift: 3.0,
       energy: { kind: 'wave', at: .23, roll: Math.PI / 2, radius: 1.3, speed: 16, range: 4.2, band: .7, life: .35 },
-      ref: 'mão a 7,1 m/s em 1,23 s, acima do quadril: corte ascendente' },
+      ref: 'mão a 10,1 m/s em 0,73 s: corte rápido (o recorte 1,00–1,52 do Weapon_Combo era a volta da arma e não acertava)' },
     { name: 'Roda no ar', clip: '_360_Power_Spin_Jump', start: .95, end: 1.45, open: .14, close: .30, hit: 'hybrid', dmg: 1.1, speed: 1.3, warp: { max: 2.6, speed: 22 }, aim: { r: 1.7, ang: -.44 }, hitstop: .06, glide: 2.0, lift: 2.6,
       energy: { kind: 'sector', at: .22, span: Math.PI * 2, roll: 0, r0: .8, r1: 4.0, speed: 18, band: 1, half: .6, life: .35 },
       ref: 'mão a 11,3 m/s em 1,17 s: giro completo que fecha o combo antes da Queda do julgamento' },
