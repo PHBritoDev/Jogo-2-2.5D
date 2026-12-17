@@ -31,7 +31,7 @@
 ---
 
 ## ETAPA 1 · Auditoria e ferramentas (antes de tudo)
-- [ ] **A1 · Varredura do mundo inteiro** · G · baixo
+- [x] **A1 · Varredura do mundo inteiro** · G · baixo — Mod 431: `node tools/qa/varredura-mundo.cjs [--atos ato1,...] [--fotos 4]` gera `docs/galaxia1/auditoria/VARREDURA.md`, `varredura.json` e fotos. Achados ainda abertos estão nos itens B10/B12 e no fim da fila.
   "Eu peço que dessa vez você realmente corrija tudo. Você teste manualmente, use algum mod de ADM, use alguma configuração aí, faça alguma configuração que faça você conseguir ver cada parte do mapa ali de forma mais fácil e corretamente pra você possa corrigir tudo, sem deixar nenhum mini detalhe errado ali."
   Ferramenta em `tools/qa/`: percorre cada área com `SevenSinsDebug3D` e acha objeto flutuando, afundado, sem colisão,
   parede invisível, buraco no terreno (céu ou fim de mapa aparecendo), NPC sem animação e modelo repetido. Gera lista com
@@ -49,12 +49,12 @@
   Pronto: luta com 4 demônios sem queda abaixo da meta, com números antes/depois.
 
 ## ETAPA 2 · Fundação: o que quebra o jogo ou a luta
-- [ ] **B1 · Paredes invisíveis na jornada e nas dimensões** · M · médio
+- [ ] **B1 · Paredes invisíveis na jornada e nas dimensões** · M · médio — parcial (Mod 431): em volta de Cinzária o limite era chão plano; agora há barranco visível onde o herói para (teste `jornada-borda-visivel-mod431`). Faltam as arenas dos Bispos 3–4 e da Ganância.
   "ao redor da jornada, várias e várias vezes, quando eu tentei fazer a jornada pelo mapa ali, tipo seguindo os atos, encontrei várias paredes invisíveis até mesmo na frente da jornada, tipo tinha aquele negócio lá, o círculo me indicando aonde que eu devo ir. Aí eu segui esse círculo e simplesmente me deparava com uma parede invisível."
   "na dimensão do Bispo 3 ao 4 e a ganância, quero que aumente um pouco a área ali de se como mover, de andar, porque tá meio curta ali, tem umas partes que tá que eu não consigo muito, parece que tem uma parede invisível ali no meio do mapa. Veja certinho isso. Faça eu atravessar os objetos, por favor."
   Arquivos: `jornada3d.js`, `sakura-route3d.js`, `zarkhael-dimension3d.js`, `veraxion-hall-dimension3d.js`, `greed-abyss3d.js`, `arena-collide3d.js`.
   Pronto: robô anda a rota guiada inteira sem travar; arenas dos Bispos 3–4 e da Ganância maiores, sem bloqueio no meio.
-- [ ] **B2 · Dano em lugar alto (montanha)** · P · médio
+- [x] **B2 · Dano em lugar alto (montanha)** · P · médio — Mod 431: inimigo e bando usam o mesmo chão do herói (`squadGroundAt`: rochas, deques, pisos de Sakura); teste `bando-chao-alto-mod431`.
   "quando eu subo em alguma montanha pra batalhar contra algum NPC, monstro, sei lá, parece que meus ataques não contam, porque parece que meu ataque ele tem algum limite de posição definido lá embaixo. Por exemplo, se eu atacar esse NPC lá embaixo, aí sim eu consigo causar dano nele. Mas se eu atacar ele em cima, parece que a posição do meu dano vai lá embaixo por estar na montanha."
   Investigado (Mod 429), não corrigido ainda: os inimigos do bando usam `terrainHeightAt` (relevo + rochas lisas), mas o herói também pisa nos apoios de `eldoriaWalk.supportAt` e `rockSupportAt`. Em cima desses apoios o herói fica mais alto que o Y do inimigo e o golpe passa por cima. Precisa repetir no jogo para achar a montanha exata antes de mudar o chão do bando. Pronto: teste com alvo em encosta alta acerta.
 - [ ] **B3 · Golpe dos chefes que pega e não dá dano; esgrima que volta ao lugar** · M · alto
@@ -294,6 +294,14 @@
 - [ ] **H1** · Revisar N7 com a jornada real: vida, dano, mana, recompensas e o nível de cada poder e espada. Testar as
   lutas dos chefes em níveis diferentes.
 
+## ETAPA 8b · Pedidos depois do prompt (17/12/2026)
+- [ ] **W1 · Água com profundidade** · M · médio — parcial (Mod 431): rio e lago de Eldória com perfil de leito, absorção pela profundidade, leito e cáusticas no raso, espuma de margem fina; rio da jornada escurece no canal. Falta: rio da jornada tem só ~0,55 m de lâmina (decidir se vira nadável) e ver os lagos de Sakura.
+  "as aguas estao muito superficial e tou achando que essas aguas que estao pelo mapa sao falsas pq nao tem profundidade ajeita isso ai depois"
+  Rios, lagos e poços parecem uma lâmina pintada. Pesquisa: Genshin/Wuthering Waves (cor por profundidade, borda de espuma, refração do fundo, leito escuro). Pronto: dá para ver que a água é funda no meio e rasa na margem, sem custo alto no celular.
+- [x] **W2 · Gráfico automático/baixo fica "chiado"** · M · alto — Mod 431: MSAA ligado; resolução acompanha a densidade da tela (celular DPR 3 deixa de desenhar 19–37% da tela); GPU forte começa no nível 4; carregamento dos primeiros 12 s não derruba o nível; Baixo 56%→72%; sombra do automático por nível.
+  "redenrize mapa sem destruir a qualidade do game e concerta esse grafico ai testei em alguns aparelhos forte incluindo nootbook qunado grafico fica no automatico ou no baixo a qualidade fica shiada"
+  Em aparelho forte o modo automático não deveria cair para baixo; e o baixo não pode ficar serrilhado/granulado (resolução interna, sombras, antisserrilhado). Pronto: automático escolhe alto em máquina boa; baixo fica limpo; capturas antes/depois.
+
 ## ETAPA 9 · Testes completos e relatório
 - [ ] **Z1** · Suíte inteira, jornada completa sem ADM (tempo real), FPS no PC e no celular.
 - [ ] **Z2** · Relatório final de 13 pontos em `docs/galaxia1/RELATORIO-FINAL.md` e a opinião honesta: pronto para
@@ -301,6 +309,7 @@
 
 ## Extras propostos pelo Claude (fora da lista, com motivo)
 - (vão entrando aqui conforme a auditoria A1/A2 achar coisas. Cada extra diz o porquê.)
+- [ ] **X1 · Achados da varredura A1 (Mod 431)** — ver `docs/galaxia1/auditoria/VARREDURA.md`. Reais a corrigir: troncos do cinturão tropical sem colisão em alguns pontos (Ato I), pontes da jornada afundadas (-802/-934, 60), pedras pequenas enterradas no Dojo da Lua (Ato III), céu visível por baixo do horizonte na origem da carroça (B12). A contagem "sem-colisão" do Ato III (Dojo) ainda mistura folhagem: refinar o detector antes de mexer.
 
 ---
 
@@ -316,3 +325,4 @@
 - 17/12/2026: Mod 428 — B5, B6, G5, G8.
 - 17/12/2026: Mod 429 — G3, G4, D4.
 - 17/12/2026: Mod 430 — G9. Visto no teste da dimensão: o cartão VS ainda usa as fotos antigas (G18).
+- 17/12/2026: Mod 431 — A1 (ferramenta de varredura), B2, W2; B1 e W1 parciais. Criador pediu W1/W2 no meio do trabalho.

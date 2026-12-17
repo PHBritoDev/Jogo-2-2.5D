@@ -156,7 +156,9 @@ function journeyHeight0(x, z) {
   const vr = Math.hypot(x - VOLCANO2.x, z - VOLCANO2.z); // planície de cinza em volta do cone; as serras voltam longe dele
   // Mod 323: as serras baixam perto das bordas do mapa da jornada (antes eram cortadas a pique: "paredes" planas no horizonte)
   const B = JOURNEY_BOUNDS, fadeB = sstep(0, 170, Math.min(x - B.x0, z - B.z0, B.z1 - z)); // (o canto da Ascensão a sudeste fica como estava: as serras escondem a muralha da fronteira)
-  let h = py + roll * (1 - city) + mountains(x, z, d) * sstep(VOLCANO2.r * 1.05, VOLCANO2.r * 1.75, vr) * fadeB;
+  // Mod 431 (B1): perto do vulcão as serras sumiam e o limite do corredor (d > 7) virava parede invisível na planície de cinza;
+  // agora a primeira subida (~7 m) da encosta existe em todo o limite: quem chega na borda vê o barranco que o segura.
+  let h = py + roll * (1 - city) + mountains(x, z, d) * Math.max(sstep(VOLCANO2.r * 1.05, VOLCANO2.r * 1.75, vr), sstep(-2, 6, d)) * fadeB;
   // o rio do vale: leito raso (≤ 0,7 m de água) que nasce na cachoeira e corre para leste
   const rv = polyProject(x, z, RIVER2, RIVER2_CUM).d; if (rv < 7) h -= 1.1 * sstep(7, 2.5, rv);
   const pd = Math.hypot(x - FALL_POOL.x, z - FALL_POOL.z); if (pd < FALL_POOL.r + 3) h = Math.min(h, py - .2 + 2.6 * sstep(FALL_POOL.r - 3, FALL_POOL.r + 3, pd) * (h - py + 1.8) / 2.6 - 1.1 * sstep(FALL_POOL.r, FALL_POOL.r - 3, pd));
