@@ -52,7 +52,7 @@ export const BOMBARD = { min: 3, max: 26, cast: .9, release: .45, cd: 18, anim: 
    Dano SÓ por contato: corpo do meteoro (esfera meteorR, teste contínuo do segmento percorrido contra a cápsula) e a
    explosão (domo que cresce de 0 a blastR em blastGrow s; altura blastH), no máximo 1 acerto de cada por alvo. */
 export const ORBITAL = { min: 0, max: 60, cast: 18, release: .05, cd: 999, anim: 'idle', channel: true, awaken: 3.2, orbit: 6.4, entry: 2.6, fall: 4.2, impact: 1.6, after: 2.4,
-  meteorR: 6.5, approach: 300, sink: .35, meteorDmg: 150, blastR: 15, blastH: 6, blastGrow: .95, blastDmg: 120, needSkills: 3, lowHp: .35 };
+  meteorR: 6.5, approach: 300, sink: .35, meteorDmg: 150, blastR: 19, blastH: 7.6, /* Mod 429: alcance maior (pedido do criador; antes 15 × 6) */ blastGrow: .95, blastDmg: 120, needSkills: 3, lowHp: .35 };
 
 /* Mod 320 — vida e fases. Baseline REAL da luta jogável = DIMENSIONS.bishop1.hp 260 × squadHp 2,5 = 650 (o 900 daqui
    nunca valia na dimensão). 4× → 2600 em jogo (DIMENSIONS 1040 × 2,5) e aqui. Fases pela vida: 0 ensino (>70 %), 1 técnica (70–40 %), 2 ritmo (40–15 %),

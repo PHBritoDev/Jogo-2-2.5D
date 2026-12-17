@@ -90,8 +90,7 @@ test('IA: olha o herói por um tempo e desvia; não gira para trás; gesto pedid
   const v = createVillagerBrain('lia', 9); const seen = new Set(); for (let i = 0; i < 4000; i++) seen.add(v.update(1 / 10, { heroDist: 50 }).state); assert.ok(seen.has('stock') && seen.has('work'));
 });
 
-test('saco do carregador: no ombro, preso ao osso, longe da cabeça (antes: esfera de 40 cm à altura da cabeça)', () => {
-  const f = src.slice(src.indexOf('function porterSack(c){'), src.indexOf('function updateVillagers(dt){'));
-  assert.match(f, /leftshoulder/i); assert.match(f, /sh\.attach\(sack\)/); assert.match(f, /headGap/);
-  assert.doesNotMatch(src, /SphereGeometry\(\.2,8,6\),new THREE\.MeshStandardMaterial\(\{color:0x8a7150/);
+test('Mod 429: o carregador anda sem o saco no ombro (o criador lia como um pão carregado)', () => {
+  assert.doesNotMatch(src, /function porterSack\(/);
+  assert.match(src, /cityPorter=\{c,sack:null,t:0\}/);
 });

@@ -7,7 +7,7 @@ export const ZARK_ULT_BUILD='282-single-eruption-stationary-bishop';
 export const ZARK_ULT=Object.freeze({
  aura:3.3, seals:6.7, explosions:5.5, total:15.5, count:6,
  radii:[1,.50,.38,.28,.21,.16], heights:[.11,6.5,13,19.5,26,32.5],
- safeArea:.20, burstAt:1.08, burstPeriod:5.5,
+ safeArea:.15, /* Mod 429: alcance maior (pedido do criador; antes 20% da arena era seguro) */ burstAt:1.08, burstPeriod:5.5,
  damage:54, sealGap:6.7/6, sealBuild:1.02,
  cameraBase:76, cameraTop:137, auraScale:7.2
 });

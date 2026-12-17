@@ -15,10 +15,10 @@ function run(step=1/60,position={x:1227,z:0},change=()=>{}){
  }
  return {s,ev,observations};
 }
-test('80% de área perigosa e 20% fora (área, não raio)',()=>{
+test('Mod 429: 85% de área perigosa e 15% fora (área, não raio)',()=>{
  const r=sixSealDangerRadius(30);
- assert.ok(Math.abs(r-26.832815729997478)<1e-6);
- assert.ok(Math.abs(1-(r*r)/(30*30)-.2)<1e-9);
+ assert.ok(Math.abs(r-30*Math.sqrt(.85))<1e-6);
+ assert.ok(Math.abs(1-(r*r)/(30*30)-.15)<1e-9);
  assert.equal(createZarkhaelSixSeals().start(boss,arena).st.seals.length,6);
 });
 test('3.3 s do close da aura; câmera frontal e aura não aparece de uma vez',()=>{
@@ -78,7 +78,7 @@ test('uma detonação cinematográfica única com expansão do núcleo até copa
  assert.equal(s.st.bursts.length,1);
 });
 test('jogador mantém dash e mobilidade: faixa externa continua segura durante a explosão',()=>{
- for(const p of [{x:1227,z:0},{x:1173,z:0},{x:1200,z:27},{x:1200,z:-27},{x:1219.2,z:19.2}]){
+ for(const p of [{x:1228.4,z:0},{x:1171.6,z:0},{x:1200,z:28.4},{x:1200,z:-28.4},{x:1220.1,z:20.1}]){
   const {ev}=run(1/60,p);
   assert.equal(ev.filter(e=>e.type==='hit').length,0);
   assert.equal(ev.filter(e=>e.type==='burst').length,1);
