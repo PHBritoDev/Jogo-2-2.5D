@@ -17,9 +17,10 @@ test('VÉRAXION não tem ultimate genérica (será autoral) e a Ganância não t
 test('cada ultimate sai uma vez por limiar, na ordem; comuns e elites só uma vez', () => {
   assert.equal(ultimateDue('veraxion', 0.5, 0), -1); assert.equal(ultimateDue('veraxion', 0.39, 0), 0); assert.equal(ultimateDue('veraxion', 0.1, 1), -1, 'Bispo 4: uma vez só');
   assert.equal(ultimateDue('zarkhael', 0.9, 0), -1);
-  assert.equal(ultimateDue('zarkhael', 0.59, 0), 0);
-  assert.equal(ultimateDue('zarkhael', 0.4, 1), -1);
-  assert.equal(ultimateDue('zarkhael', 0.2, 1), 1);
+  assert.equal(ultimateDue('zarkhael', 0.5, 0), -1, 'Mod 435: nunca com metade da vida ou mais');
+  assert.equal(ultimateDue('zarkhael', 0.49, 0), 0);
+  assert.equal(ultimateDue('zarkhael', 0.3, 1), -1);
+  assert.equal(ultimateDue('zarkhael', 0.19, 1), 1);
   assert.equal(ultimateDue('zarkhael', 0.05, 2), -1);
   assert.equal(ultimateDue('greed3', 0.1, 0), -1);
   assert.equal(ultimateDue('captor', 0.4, 0), -1);

@@ -555,6 +555,7 @@ function domeDist(c, cap, k) { const y = clamp(c.y, cap.a.y, cap.b.y), dy = (c.y
 registerSkill('orbital', {
   score(sq, a) {
     if (a.ultUsed || anyActive(sq, 'orbital') || a.pendingDeath) return null; const T = a.T.orbital;
+    if (a.hp >= a.maxHp * .5) return null; // Mod 435 (C4): ultimate de chefe só abaixo de 50 % da vida
     return showDistinct(a) >= T.needSkills || a.hp < a.maxHp * T.lowHp ? 1.8 : null; // só depois de mostrar o kit (ou progresso equivalente)
   },
   spawn(sq, a, t) {

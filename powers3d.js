@@ -31,7 +31,7 @@ export function tierOf(profile) { return BOSSES.has(profile) ? 'boss' : ELITES.h
 export const TIER = {
   common: { dmg: .55, cd: 1.4, ult: [.3] },
   elite: { dmg: .7, cd: 1.15, ult: [.5] },
-  boss: { dmg: .8, cd: 1, ult: [.6, .25] }
+  boss: { dmg: .8, cd: 1, ult: [.5, .2] } // Mod 435 (C4): ultimate de chefe só abaixo de 50 % da vida e no máximo 2 vezes
 };
 const S = (id, name, type, o) => Object.assign({ id, name, type }, o);
 export const KITS = {
