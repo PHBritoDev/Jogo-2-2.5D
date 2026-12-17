@@ -1,0 +1,309 @@
+# FILA da Galáxia 1: o prompt semifinal do criador (17/12/2026)
+
+> **Memória do trabalho.** Se a conversa for resumida, releia este arquivo, `docs/historia/COMBINADO.md` e a BÍBLIA, e
+> continue do próximo `[ ]`. Um item por vez: branch → pesquisa de referência → implementação → testes → QA no jogo
+> (captura) → PR → CI verde → merge → `[x]` com o número do PR → link do celular.
+>
+> O texto entre aspas em cada item é **literal** do criador (prompt de 17/12/2026). Não resumir o pedido dele.
+>
+> **Status:** `[ ]` a fazer · `[~]` em andamento · `[x]` feito (PR) · `[!]` bloqueado · `[?]` aguardando o criador.
+> **Tamanho:** P (horas) · M (1 dia) · G (vários dias). **Risco:** baixo / médio / alto.
+
+## Regras deste ciclo (do próprio prompt)
+- Régua visual: Genshin Impact, Arknights: Endfield, Wuthering Waves, Star Rail, Shadow Fight 2/3, Elden Ring, Black Myth:
+  Wukong. Narrativa e missões: The Witcher 3 e Cyberpunk 2077. Estudar a técnica e adaptar. Nunca copiar.
+- Pronto **não é** "o código ficou verde". Cada habilidade é avaliada em: antecipação, execução, impacto, reação do
+  adversário, VFX, som, recuperação e desempenho. Comparar com a referência em captura e refazer se não chegou lá.
+- Nada geométrico cru (cilindro, cone, pontiagudo), fumaça sem núcleo, ícone genérico ou animação dura.
+- **Meshy: no máximo 300 moedas no total deste ciclo, gastando o mínimo.** Reaproveitar antes de criar; um modelo por
+  objeto; variações de cabelo, roupa e material em vez de vários NPCs. Tabela de gastos no fim deste arquivo.
+  Passar do limite → parar e pedir autorização. Tripo: nunca, sem pedido explícito.
+- Merge autorizado quando tudo estiver verde e testado. Nada de código quebrado só para fechar etapa.
+- Mudança profunda de história, remoção de conteúdo importante ou mudança de arquitetura central → propor e pedir OK.
+- No fim: relatório honesto de 13 pontos (etapas, problemas, melhorias, sistemas refeitos, modelos, créditos, testes
+  automáticos e manuais, tempo real da jornada, pendências, branches/merges, situação final) e se o jogo está pronto.
+
+## Aguardando o criador
+- [?] **Referências das 4 espadas do jogador** (G23). O criador manda quando chegar a hora.
+- [?] **Referência do ciclone da torre** (E5).
+- [?] **Fotos do lugar final do deserto:** como está e como deve ficar, com as estátuas (E6).
+- [?] **Print de Cinzária** com o "magma" onde o herói afunda (B9): não veio anexado. Procurar no jogo enquanto isso.
+- [?] **Decisão: a Mira vive?** (N8). A BÍBLIA mata a Mira no Ato VI, mas o criador quer que ela seja a recepcionista da
+  loja e lute na fase 3 da Ganância. Recomendação: a esfera prende a Mira no Ato VI (a perda continua) e, na fase 3,
+  quando a Ganância enfraquece, a esfera racha e ela volta para lutar ao lado do herói e do anjo.
+
+---
+
+## ETAPA 1 · Auditoria e ferramentas (antes de tudo)
+- [ ] **A1 · Varredura do mundo inteiro** · G · baixo
+  "Eu peço que dessa vez você realmente corrija tudo. Você teste manualmente, use algum mod de ADM, use alguma configuração aí, faça alguma configuração que faça você conseguir ver cada parte do mapa ali de forma mais fácil e corretamente pra você possa corrigir tudo, sem deixar nenhum mini detalhe errado ali."
+  Ferramenta em `tools/qa/`: percorre cada área com `SevenSinsDebug3D` e acha objeto flutuando, afundado, sem colisão,
+  parede invisível, buraco no terreno (céu ou fim de mapa aparecendo), NPC sem animação e modelo repetido. Gera lista com
+  posição e foto. A lista alimenta os itens B9–B12 e D1.
+  Pronto: relatório em `docs/galaxia1/auditoria/` com contagens por área e capturas.
+- [ ] **A2 · Jornada real cronometrada** · G · baixo
+  "veja se a jornada tá, tipo, muito sem graça, tipo o jogador anda quilômetros e quilômetros sem, tipo, sem jornada, sem objetivo, sem missão nenhuma. Veja se isso tá acontecendo pra poder melhorar isso aí. Ou veja se as missões estão fazendo sentido, se as missões estão dando propósito ao jogo, se estão, se sentido fáceis demais ou muito chatas e genéricas"
+  "se quiser pode ate mesmo jogar o jogo testar ver oque falta ver enquanto tempo vc zera , se trm algo impossível etc"
+  Jogar da abertura ao fim do Ato VII: tempo por ato, trechos sem objetivo (> 3 min), missões confusas, bloqueios,
+  inimigos fáceis ou impossíveis, quedas de FPS. Uma passada com ADM para inspecionar e outra sem ADM.
+  Pronto: `docs/galaxia1/auditoria/JORNADA.md` com tempos e problemas. Onde parar, dizer onde e por quê.
+- [ ] **A3 · Desempenho do combate no mundo** · M · médio
+  "quando eu luto contra demônios pelo mapa, meu jogo trava demais, fica muito lagado, tipo, o combate tá muito lag, não tá nada fluido e tá muito ruim, horrível."
+  Medir FPS, chamadas de desenho e picos (shader compilado na hora, VFX, IA) nas lutas do mundo. Corrigir a causa.
+  Pronto: luta com 4 demônios sem queda abaixo da meta, com números antes/depois.
+
+## ETAPA 2 · Fundação: o que quebra o jogo ou a luta
+- [ ] **B1 · Paredes invisíveis na jornada e nas dimensões** · M · médio
+  "ao redor da jornada, várias e várias vezes, quando eu tentei fazer a jornada pelo mapa ali, tipo seguindo os atos, encontrei várias paredes invisíveis até mesmo na frente da jornada, tipo tinha aquele negócio lá, o círculo me indicando aonde que eu devo ir. Aí eu segui esse círculo e simplesmente me deparava com uma parede invisível."
+  "na dimensão do Bispo 3 ao 4 e a ganância, quero que aumente um pouco a área ali de se como mover, de andar, porque tá meio curta ali, tem umas partes que tá que eu não consigo muito, parece que tem uma parede invisível ali no meio do mapa. Veja certinho isso. Faça eu atravessar os objetos, por favor."
+  Arquivos: `jornada3d.js`, `sakura-route3d.js`, `zarkhael-dimension3d.js`, `veraxion-hall-dimension3d.js`, `greed-abyss3d.js`, `arena-collide3d.js`.
+  Pronto: robô anda a rota guiada inteira sem travar; arenas dos Bispos 3–4 e da Ganância maiores, sem bloqueio no meio.
+- [ ] **B2 · Dano em lugar alto (montanha)** · P · médio
+  "quando eu subo em alguma montanha pra batalhar contra algum NPC, monstro, sei lá, parece que meus ataques não contam, porque parece que meu ataque ele tem algum limite de posição definido lá embaixo. Por exemplo, se eu atacar esse NPC lá embaixo, aí sim eu consigo causar dano nele. Mas se eu atacar ele em cima, parece que a posição do meu dano vai lá embaixo por estar na montanha."
+  Provável: a altura do golpe usa um Y fixo em vez do chão real. Pronto: teste com alvo em encosta alta acerta.
+- [ ] **B3 · Golpe dos chefes que pega e não dá dano; esgrima que volta ao lugar** · M · alto
+  "tem alguns ataques dele que não tão, eu tô parado, ele vem e me ataca, só que a animação tipo reseta o lugar que ele tá. Ele faz, ele me ataca, ele erra o ataque mesmo estando colado em mim." (Bispo 1)
+  "Tá tipo resetando o lugar que ele tá e ele erra alguns ataques, tipo mesmo estando ao meu lado, tipo sem motivo nenhum. Ele ataca eu e mesmo assim o ataque parece me pegar, mas não me pega, não me causa dano." (Bispo 2)
+  "Não sei se a esgrima dele tá resetando no lugar que ele tá. Mas você confere pra nós" (Bispo 3)
+  "Bispo 4 também tá do mesmo jeito, tem alguns ataques deles que mesmo me acertando, mesmo pegando em mim, não conta o dano e parece que não me acertou, mesmo tendo me acertado. Então você corrigir isso em todos os bispos e provavelmente a ganância também tem esse bug."
+  Provável: o root motion do clipe anda e o corpo volta no fim, e o dano é medido na posição antiga. Arquivos:
+  `boss-choreography3d.js` (`bossTraceContact`), `vhazrael-choreo3d.js`, `*-squad3d.js`, `boss-director3d.js`.
+  Pronto: teste por chefe: golpe que encosta no herói sempre dá dano; o chefe termina o golpe onde a animação deixou.
+- [ ] **B4 · Ninguém consegue reagir sob sequência de golpes** · M · médio
+  "quando eu dou muita sequência de golpe no inimigo, ou quando o inimigo dá muita sequência de golpe em mim, meu personagem, tipo, ele trava ou eu travo. Por exemplo, eu não consigo atacar quando ele me ataca de forma repetitiva. Eu não consigo atacar de forma nenhuma. A mesma coisa acontece com o inimigo."
+  Pesquisa: janelas de cancelamento, *poise*/superarmor, invencibilidade curta depois de N golpes (Genshin, Elden Ring).
+  Pronto: depois de uma sequência os dois lados têm saída (dash, contra-golpe ou poise).
+- [ ] **B5 · Bispo 4 gruda dentro do herói depois do teleporte** · P · baixo
+  "Ele tem uma habilidade de teleportar quando ele joga lá no inimigo. Quando isso acontece, ele fica praticamente grudado dentro de mim. Pra mim sair, eu preciso dar um dash pra mim sair dele."
+  Arquivos: `veraxion-squad3d.js`, `veraxion-combo-damage3d.js`. Pronto: chegada a uma distância mínima, sem sobrepor.
+- [ ] **B6 · A câmera fica nos poderes e perde o herói** · P · médio
+  "tem ataques de poderes deles que eles usam poder, aí a câmera fica focada nesse poder. Aí meu personagem sai da câmera, eu fico andando, mas a câmera não fica focada em meu personagem, ela fica focada no poder até esse poder acabar [...] A câmera tem que ficar sempre focada em meu personagem, casos excessivos [...] só uma personagem ultimate."
+  Pronto: só ultimate usa câmera de cena (`CinematicLease`); poderes comuns nunca tiram o herói do quadro.
+- [ ] **B7 · Poderes do herói não chegam em quem voa** · M · médio
+  "quando eu uso um poder que eu tenho atualmente, ele tipo não chega até personagens que sabem voar. Por exemplo, tem um poder aqui na ganância e no dragão que voam, meu poder não chega até eles."
+  Pronto: cada poder tem mira em altura ou área vertical; teste contra a Ganância e o Gaspar no ar.
+- [ ] **B8 · Queda e morte no jogo inteiro** · M · médio
+  "quando eu caio de um lugar alto em alguma dimensão, algo do tipo, minha câmera fica tipo lá em cima, preso meu boneco cai sozinho lá embaixo. Aí morre de forma, sei lá, muito genérica. Tente adicionar algum efeito de morte, alguma coisa tipo na tela de morte. [...] E não é só em uma dimensão, é em todo o jogo."
+  Arquivos: `hero-traversal3d.js` (já tem `followFocusY`), tela de morte. Pronto: em todo mapa a câmera acompanha a
+  queda; morte com animação, efeito e tela própria, igual em todo lugar.
+- [ ] **B9 · Cinzária: "magma" onde o herói afunda** · P · baixo
+  "Agora que falando da cidade de Cinzaria, te mandei até um print porque que diabo é isso? Tem sei lá, um negócio de magma, algo que eu tô afundando aqui dentro."
+  O print não chegou: achar pela varredura A1. Arquivos: `brasa3d.js`, `volcano3d.js`.
+- [ ] **B10 · Castelo de Invernália** · G · médio
+  "Ele tá praticamente flutuando. Tem vários objetos flutuando ao redor dele. Tem umas casas coladas meio aleatória dentro, ao lado do castelo ali. Tem algumas árvores bugadas ali. Tem várias coisas flutuando, tem lugares que afundam, tem lugares que eu atravesso. Tem dentro do castelo tem parede, parede invisível, assim, em lugares aleatórios."
+  Arquivos: `invernalia-town3d.js`, `invernalia-art3d.js`, `gelo3d.js`, `sakura-masonry3d.js`. Pronto: varredura A1 da área com zero erros e capturas.
+- [ ] **B11 · Ato II: caverna do vulcão** · M · médio
+  "naquela caverna do subterrânea do vulcão. Então, queria que você visse se tá tudo certo, se as missões estão boas. Percebi também que tem alguns lugares que estão sem massa, sem matéria ali, consigo atravessar. Tem algumas falhas ali pelo mapa, vários objetos invisíveis ali, objetos em lugares que não faz sentido, objetos flutuando e várias coisas."
+  Arquivos: `volcano-cave-*.js`, `volcano3d.js`, `act2-flow.js`.
+- [ ] **B12 · Ato I: montanhas furadas e objetos flutuando** · M · médio
+  "Tem algumas montanhas no início do jogo, aquelas montanhas mais verdes. Algumas delas tem tipo um buraco branco, como se fosse a linha, tipo do mapa, do fim do mapa. [...] E tem algumas montanhas que estão com textura, uma qualidade bem ruim, bem superficial. Recomendo você melhorar essa qualidade nessas montanhas ou eu recomendo você fazer outra montanha e colocar no lugar dessas."
+  "no ato 1 ali também tem uns objetos meio flutuando. Por exemplo, tipo um negócio de sentar, sei lá"
+  Arquivos: `eldoria-far-ridges3d.js`, `eldoria-valley-landscape.js`, `MontanhaEldoria01.glb`, `seated-pose3d.js`.
+  Pronto: nenhuma fresta mostrando o fim do mapa; textura de rocha/grama no nível da régua.
+- [ ] **B13 · Pontos de renascer: um por cidade, com viagem rápida** · M · médio
+  "você colocou um monte de spawn ao redor de todo o mapa. Isso tá bem ruizinho, sabe? Eu queria que colocasse um ponto de spawn pra cada cidade. Cada cidade deve ter um ponto de spawn quando o jogador aperta pra definir os pontos lá. Aí ele nasce exatamente naquele lugar. E ele consegue se teleportar pelo mapa também pros lugares que ele já definiu com ponto de spawn. E tente colocar em lugares estratégicos também [...] pra não ficar afundando no mapa, né? Não ficar afundando nos pés do jogador"
+  Arquivos: `eldoria-shelter3d.js`, abrigos em `jornada3d.js`/`estrada-cartas3d.js`/`via-contratados3d.js`, `map3d.js`.
+  Pronto: um ponto por cidade (mais os estratégicos), base sólida, ativar → renascer ali → viajar pelo mapa.
+- [ ] **B14 · Caverna do Ato I: voltar a caverna da escada gigante** · M · médio
+  "eu entrei na caverna do mundo 1. Eu achei algo estranho. Eu acho que é porque eu acho que tá usando a caverna errado, porque eu me lembro de ter tirado essa caverna. Eu coloquei outra caverna melhor, onde tem até mesmo, tipo, outra dimensão dentro dessa caverna, onde tem uma escada gigante. Nessa escada lá em cima tem outro lugar enorme lá que era pra ser a batalha final contra o mini boss pra depois enfrentar o boss final. Quero que você procure se ainda existe e coloque no lugar"
+  Pista: a caverna da subida existe no código (`ascension-cave3d.js`, `ascension-ascent3d.js`, `ascension-layout.js`).
+  Conferir qual caverna o Ato I usa hoje e ligar a certa. Pronto: entrar pela trilha do Ato I leva à caverna da escada.
+- [ ] **B15 · Tirar a primeira pessoa** · P · baixo
+  "Peça também que tire esse modo de primeira pessoa, não quero mais esse modo de primeira pessoa. Tire ele, deixe apenas os outros modos, tipo de terceira pessoa e tal."
+  Arquivo: `mundo-3d-prototype.js` (`cameraToggle3D`, `cameraDistance<1.05`).
+- [ ] **B16 · Tirar casaco e penalidade de frio** · P · baixo
+  "quero que tire esse negócio de comprar casaco sim ou não e negócio de frio, 15% de atividade perdida, 10% de mana perdida, 0,1% de vida. Tira isso."
+  Arquivos: `snow3d.js`, `gelo3d.js`, `sakura-route3d.js` (`COAT_STALL`), `shop-demo3d.js`, `act3-flow.js`.
+- [ ] **B17 · Teclas** · P · baixo
+  "Em questão das teclas, os buttons, eu recomendo que você dê uma pesquisada ali como que os jogos definem as teclas do button [...] coloca umas teclas que realmente fazem sentido ali no golpe de ataque, de teste, correr."
+  "eu queria que você deixasse o Dash aí com a tecla Q pra ser mais confortável pra nós. Mas se você ver que tem outra tecla que deixa mais confortável ainda, você me avisa"
+  Arquivos: `desktop-movement.js`, tela de teclas. Pesquisa: layout PC de Genshin, Wuthering Waves e ZZZ. Pronto: tabela proposta + dash no Q.
+
+## ETAPA 3 · Combate e IA
+- [ ] **C1 · Combate do herói no mundo: golpes, ar, dash, pulo** · G · alto
+  "Meus golpes estão muito ruins, tipo fracos demais, genérico. Então melhore isso, melhore a jogabilidade do combate [...] O combate tá até que bom, só que ali no mundo real, ali no mundo mesmo do jogo tá uma bosta. E quando tenta colocar uns combos de ataque aéreo [...] meu personagem fica literalmente parado atacando. Uma bosta. Meu personagem fica todo turno parado atacando no ar, sem fazer nada. Então tente colocar animações ali no ar. Tente pegar referência de Genshin Impact ali em questão de animações, de combos de ataque"
+  Arquivos: `prota-combat3d.js`, `sword-rites3d.js`, `combat-mobility3d.js`, `protagonist-aerial3d.js`, `sakuga-impact3d.js`.
+  Pesquisa: *hitstop*, tremor de câmera, reação do alvo, combo aéreo (lançar → golpes no ar → golpe de queda).
+  Pronto: vídeo/capturas do combo de chão e do aéreo; alvo reage a cada golpe.
+- [ ] **C2 · IA dos Demônios 1–4** · G · alto
+  "peço que melhore mil vezes a IA do Demônio 1, 2, 3 e 4. Coloque uma IA muito melhor, por favor. Coloque IA vários combos. Ele sabe recuar, atacar, dar dash, tem combos aéreos também. Sabe atacar recuando, sabe usar esgrima e combinar com poderes que eles têm."
+  Arquivos: `demon1-combat3d.js`, `demonio2/3/4-combat3d.js`, `enemy*-squad3d.js`. Pesquisa: Utility AI, *token* de ataque
+  para grupo (não atacam todos juntos), *telegraph*.
+- [ ] **C3 · Esgrima e animações do Demônio 4** · G · médio
+  "O Demônio 4 tá com uma esgrima horrível. O Claude anterior colocou uma animação bosta nele de atacar com a garra e ficar parado. Ele literalmente dá dois tapas com a garra e fica parado, atacando parado lá. Você pode usar animações ali do Mesh ou pode fazer por conta própria no Blender. [...] eu quero animações realmente que façam sentido, que tenha identidade própria pra ele, sem copiar dos outros. E quero realmente ataques que façam sentido sem deformar o corpo."
+  Arquivos: `demonio4-rig3d.js`, `demonio4-runtime3d.js`, `Demonio4.glb`. Gasto possível: animações Meshy (3 por ação).
+- [ ] **C4 · IA dos Bispos 1–4 e da Ganância; poderes por fase de vida** · G · alto
+  "Eu quero que eles tenham IA muito inteligente, que eu já disse várias vezes. Eles sabem usar dash, podem usar vários dash pra recuar, pra avançar. Pode combar dash com jump e tal. [...] Eles sabem combar combos de esgrima com habilidade, poderes, sabem recuar pra usar poderes, avançar pra usar combate de esgrima. E quero que aplique isso em todos eles."
+  "Não quero que eles fiquem usando uma habilidade de forma aleatória. Eles vão usando habilidade ali normalmente com esgrima, só que a partir que a vida dele vai baixando, eles vão começando a usar mais habilidade ou mais esgrima, mais poderes, ficar mais furiosos [...] E a ultimate de cada bispo, ela só pode ser utilizada quando o boss tem menos de 50% de vida ali, né? [...] E cada boss pode usar no máximo, no máximo ali entre duas vezes a ultimate"
+  Arquivo central: `boss-director3d.js` (diretor de batalha do Mod 424). Pronto: teste do diretor: ultimate só < 50%,
+  no máximo 2; frequência de poder sobe com a vida baixando; dash + pulo combinados.
+- [ ] **C5 · Mini-chefes de verdade** · M · médio
+  "o mini boss é tipo a evolução dos inimigos, dos demônios. Então o mini boss deve ter uma aparência de mini boss, né? Tipo, eu quero ele mais forte, maior, com mais vida, com mais ataques. Eu quero uma barra de vida igual dos bispos"
+- [ ] **C6 · Abertura: os Bispos e a Ganância contra os NPCs** · G · alto
+  "pra começar a abertura do jogo. É a batalha dos Bispo e da ganância contra os NPC tá muito horrível. Os NPCs estão sem textura nenhuma e muito feios. E as espadas dele também estão muito feias e genéricas. [...] Os inimigos, só que os inimigos parece que não estão fazendo nenhum. Eles levam o ataque, só que eles parecem que não estão fazendo nenhum e os inimigos não conseguem simplesmente bater de volta [...] os bispos eles só, literalmente fica parado batendo, usa um dash e fica parado batendo. Peço que você diminua a quantidade de NPCs pra cada bispo e pra ganância. [...] E eu quero uma batalha de verdade. É, pode colocar as texturas nos NPCs, as caras, etc. Só não coloca, só deixa assim os bispos, deixa a Ganância e o Bispo da maneira que está. [...] Quero ataques melhores, mais emoção ali. [...] jump melhor, dash bem usado e ataques que realmente fazem sentido [...] E não quero uma batalha genérica só movendo as mãos"
+  Arquivos: `loading-battle3d.js`, `loading-cinematic3d.js`, `loading-waves3d.js`, `loading-kit3d.js`. **Não mexer** nos
+  modelos dos Bispos e da Ganância. Pronto: poucos inimigos por Bispo, com textura, rosto, espada nova, reação e contra-ataque.
+- [ ] **C7 · Monstro de areia do deserto** · G · médio
+  "quando ele vem me atacar com a boca dele, a boca dele se deforma todinha pra me morder e tá me mordendo de forma estranha. [...] Uma animação onde ele vem me atacar, me morder, me jogar pro alto, ele vem me atacar com a boca aberta e atravessaria junto [...] ele vai e atravessa o chão porque a área do chão é areia [...] atualmente eu não consigo atacar ele, né? Ele não tem barra de vida [...] quero que coloque uma barra de vida nele, ataques novos nele e uma forma de eu conseguir atacar eles [...] Ele tem que gerar alguma recompensa [...] E em vez de vir só umas vezes, pode vir mais, mais dois, três e etc"
+  Arquivos: `sandworm3d.js`, `MonstroDeAreia.glb`. Meshy não faz rig de não-humanoide: animar no Blender ou por código.
+- [ ] **C8 · Dragão Gaspar refeito** · G · alto
+  "o dragão não tem praticamente animação nenhuma. O dragão tá com o corpo todo duro, as patas dele não se mexem, as asas dele nem se mexem, o corpo dele em si nem se mexe. [...] coloque ossos em todo o corpo dele ali. Eu quero as asas dele se mexendo, ele se mexendo todinho, a perna, a garra, tudo. E melhora os poderes dele [...] O dragão consegue me atacar com a garra, o dragão consegue me atacar com rabo, o dragão ali consegue cuspir fogo [...] também ter a habilidade de rugido."
+  "ele tá com uma imagem, uma imagem bem antiga de um demônio que eu coloquei no jogo lá no primórdio dele [...] esse fogo do dragão tá uma bosta porque ele literalmente parece nem me acertar. Tá tudo cortado o fogo dele, não tem nada fluido e o fogo e a lava dele também não deixa nada de fogo no mapa. [...] tem que deixar o fogo lá queimando por alguns segundos no mapa e se me acertar tem que ficar queimando meu corpo também. E esse dragão também tem parece que tem um limite de altura, ele não consegue nem voar direito. [...] A boca do dragão fica aberta toda hora."
+  Arquivos: `dragao-rig3d.js`, `dragao-boss3d.js`, `dragao-vfx3d.js`, `Dragao-4k.glb`. Rig de verdade no Blender
+  (o rig atual é por código). Nota: a BÍBLIA dizia "nada de fogo"; o criador agora pede fogo e lava. Proposta: ouro
+  derretido em brasa que queima, deixa chamas no chão e põe o herói em chamas (mantém a cobrança do ouro).
+- [ ] **C9 · Barras de vida dos chefes** · M · baixo
+  "dá uma turbinada, dá uma melhorada nessas barras de vida. Tá muito simples. Coloca algum efeito de caveira, sei lá, um efeito do boss. Coloca e quando a vida dele estiver pela metade, abaixando, coloca alguns efeitos de fogo, de fúria, de algo do tipo."
+
+## ETAPA 4 · Personagens e NPCs
+- [ ] **D1 · NPCs sem repetição e sem animação bugada** · G · alto
+  "tem muitos, muitos, muitos NPC tudo igual e com animação completamente bugada, bugada em um nível absurdo. [...] Quero que tire todos aqueles NPCs iguais, não quero nada repetido. Eu permito você gastar no máximo do máximo 200 a 300 créditos no meu Meshy e pode, e se for algum personagem, pode fazer animação na própria biblioteca do Meshy. Ou se você quiser mais controle, eu permito você usar o Blender ali também. [...] faz um NPC mulher, homem, criança e tenta evitar gastar muito crédito com eles [...] faz um cabelo de um, muda a roupa do outro pra só diferenciar o visual [...] quando fizer NPC, veja se tá tudo certinho, se a animação tá completamente certa."
+  Arquivos: `eldoria-meshy-npcs.js`, `eldoria-npc-life.js`, `Npc*.glb`, `MulherNpc-otimizado.glb`, `CriancaNpc-otimizado.glb`.
+  Plano: 3 bases (homem, mulher, criança) + variação de cabelo, roupa, cor e acessório por código/Blender.
+- [ ] **D2 · IA dos moradores** · M · médio
+  "a IA dos NPC tá uma bosta, por exemplo no primeiro mapa, o NPC simplesmente faz coisas sem sentido, fica caminhando enquanto, caminhando parado, tipo o objeto na frente dele e ele caminha parado. Ou quando eu vou falar com ele, ele continua caminhando parado falando comigo [...] E só de eu parar na frente do NPC ele já fica caminhando parado, como se fosse um obstáculo."
+  Arquivo: `eldoria-npc-life.js` (`createVillagerBrain`). Pronto: desvia, para quando bloqueado, fica parado e de frente ao conversar.
+- [ ] **D3 · Na conversa, um olha para o outro** · P · baixo
+  "quando eu falo com algum NPC, eu tenho que olhar pra ele, né? Ele tem que olhar pra mim, meu personagem tem que automaticamente virar pra ele, olhar pra ele. Só que [...] tem algumas cenas que mostram o personagem falando ao contrário de costas pro NPC e o NPC de costas pra mim."
+  Arquivos: `eldoria-village-talk.js`, `cutscenes3d.js`.
+- [ ] **D4 · O pão no ombro do NPC** · P · baixo
+  "Eu chego num ato 1, tem simplesmente um pedaço de pão no ombro do NPC, ele carregando por todo lado. Eu não consigo tancar isso."
+- [ ] **D5 · Anjo-guia (e a Mira) sem animações estranhas** · M · médio
+  "o anjo guia tá uma bosta porque ele tá muito alto. Parece, sei lá, parece um japonês, um galã de novela e praticamente ele fica fazendo animações estranhas e aleatórias e exageradas, tipo eu tô conversando com ele de boa, aí do nada ele faz uma animação de ficar olhando pro lado exageradamente. [...] E o Cloud anterior ainda teve a audácia de colocar essa animação de ficar olhando pro lado exageradamente pra aquela NPC que vai morrer, que é a principal."
+  Arquivos: `AnjoGuia396.glb`, `AnjoGuia-lod.glb`, `sandra-meshy3d.js`. Ajustar altura e trocar a animação de parado.
+- [ ] **D6 · Coliseu: arquibancada, fogos e lutadores** · G · médio
+  "parece que eu tô lutando contra NPCs humanos. Aí quando vai ver na hora da batalha, simplesmente os NPC vai com aparência de demônio, se transforma em demônio lá do nada."
+  "Tem vários NPCs bugado, estático, parado sem animação nenhuma em formatos completamente estranhos."
+  "Tem vários tipos de fogo genérico com forma cilindro ali e as pessoas que estão no balcão são literalmente de forma geométrica ali também [...] Veja o que você pode fazer ali na arquibancada. [...] Eu só não quero, eu só não quero que esses NPCs ou demônios que fiquem no balcão fique travando o jogo"
+  Arquivos: `coliseum3d.js`, `coliseum-build3d.js`, `act5-flow.js`. Plateia por instâncias com impostores (leve).
+  Os contratados lutam como gente (BÍBLIA: quem perde vira ouro), sem virar demônio.
+- [ ] **D7 · Missão de seguir NPC → o NPC já espera no destino** · P · baixo
+  "eu quero que você tire esse negócio de eu seguir o NPC pra chegar no lugar, porque isso tá muito ruim, porque o NPC demora demais pra correr [...] sempre que eu tiver uma missão dessa, eu peço que você teleporte o NPC até o lugar e fale a caminhada que eu devo ir sem o NPC ficar me guiando, só mostrando a bússola."
+  Vale para todas as missões desse tipo (deserto e outras).
+
+## ETAPA 5 · Mundo e exploração
+- [ ] **E1 · Fauna e objetos genéricos** · M · baixo
+  "Veja também se tem algum objeto genérico, algum objeto que não faz sentido no mapa. Ou veja se o mapa está, tipo, vazio, não tem nenhum animal, não tem nada voando no ar, não tem nenhum animal ali, tipo um grilo, sei lá. E tente colocar no mapa, né? Mas não de forma exagerada, sem sentido."
+  Arquivos: `fauna3d.js`, `eldoria-birds3d.js`, `Grilo.glb`, `Passaro*.glb` (reaproveitar).
+- [ ] **E2 · Grama** · M · médio
+  "as grama aqui tá muito pontiaguda, tá muito estranha as grama. Vê se tem como melhorar essas grama do jogo"
+  Arquivos: `eldoria-prologue-meadow.js` (`grassTuftGeometry`), `jornada-grass-light.js`.
+- [ ] **E3 · Visual das dimensões** · M · baixo
+  "Já aproveita pra conferir as dimensões, né? Veja se o visual da dimensão tá muito bonito, tá muito genérico. Tem algo faltando? A iluminação tá boa?"
+- [ ] **E4 · Cartas "voando" na torre** · P · baixo
+  "corrige esse negócio aqui porque tem vários papéis voando em rotação ao redor da torre, tipo literalmente papéis. Que diabo que é isso que era pra ser isso?"
+  (Pela BÍBLIA eram as cartas no vórtice da torre; o criador quer o ciclone do E5 no lugar.) Arquivo: `tower3d.js`.
+- [?] **E5 · Ciclone girando no alto da torre** · M · médio · aguarda referência
+  "eu quero que você deixe aquele mini detalhe ali do furacão em rotação ali ao redor da torre lá no alto. Eu vou te mandar a referência."
+- [?] **E6 · Lugar final do deserto (estátuas e portal)** · G · médio · aguarda fotos
+  "essa foto é lá do deserto, é na fase final, onde aparece a estátua lá, onde o jogador vai enfrentar os quatro príncipes novamente, onde é o destino final pra enfrentar a Ganância. [...] Eu queria usar de referência aquela animação do Shadow Fight quando ele abre o portal pro titã [...] uma animaçãozinha onde toma conta da tela. [...] pode tirar todos esses objetos 3D genéricos que estão ali naquele lugar"
+  Arquivos: `desert-deep3d.js`, `act6-flow.js`.
+
+## ETAPA 6 · Narrativa e progressão
+- [ ] **N1 · Falas do jogo inteiro: naturais, sem exagero, com ritmo** · G · alto · proposta antes
+  "eu tô achando essa história muito, muito, muito genérica e muito superficial e muito tipo exagerada. Por exemplo, do nada no início do jogo, eu tô achando também tá muito acelerada, tipo do nada aparecem os NPC com a skin tudo igual. Aí acontece algum ataque ali. Aí você fala que vai segurar a mão do NPC, etc. Aí fala que ele morreu, tipo as fala tá muito curta, exagerada demais. Queria que você mudasse isso de todo, em todo o jogo [...] queria falas mais normais, menos exageradas, que fazem sentido, mais simples ou que causem mais emoções. Aí você pesquisa certinho a linguagem de outros jogos"
+  "se você quiser remodelar a história por completa, fazer, pode fazer tudo que você quiser. Só eu quero uma história melhor, sem exagerada"
+  Pesquisa: diálogo de Witcher 3 (subtexto, gente comum), Genshin (ritmo de cena). Mantém nomes dos Bispos (memória).
+  Antes de reescrever: proposta curta por ato em `docs/galaxia1/HISTORIA-PROPOSTA.md` para o criador aprovar.
+- [ ] **N2 · Mostrar mais: flashbacks dos Bispos e o mundo da Ganância** · G · médio
+  "eu queria que você mostrasse mais a história do jogo, mostrasse a história do bispo, das flashback, mostrasse mais como é que é o mundo aí, o mundo da ganância."
+- [ ] **N3 · Falas de luta dos Bispos e da Ganância** · M · baixo
+  "lá no Bispo 1, por exemplo, no Bispo 1, ele fica repetindo sempre a mesma coisa, tipo, é só isso que você tem a fazer? Só tem isso? E fica repetindo essas frases genéricas, mesmo se eu atacar ele já fala isso. Então melhora a falas do bispo e só o Bispo 1 que tem falas, os outros nem têm. Coloque mais profundidade nesses bispos, tipo uma conversa melhor."
+  Arquivo: `boss-taunts3d.js`. Falas por situação (abertura, fase, ultimate, herói ferido, queda), sem repetir.
+- [ ] **N4 · Missões com propósito** · G · médio (depende de A2)
+  Mesmo texto do A2. Corrigir os trechos sem objetivo, as missões chatas e as fáceis demais achados na jornada real.
+- [ ] **N5 · Progressão: nível, mana, vida, poderes e espadas** · G · alto
+  "O jogador começa a jornada ali só com a espada e a esgrima dele. Aí a partir que ele vai evoluindo, ele vai alcançando níveis. Quando ele chega, tipo, em certo nívels, ele desbloqueia poderes. Aí desbloqueando os poderes ele pode comprar com o dinheiro que ele conseguiu [...] cada poder ele é desbloqueado em um certo nível e cada espada também é desbloqueada em um certo nível. Aí eu quero tipo que apareça, né? Que ele pode comprar novo poder, que ele desbloqueou novo poder, nova conquista ali. Aí tipo aparece uma setinha pra ele teleportar lá pra loja. Aí na loja lá ensina direitinho como é que funcionam os poderes [...] E a partir que o nível dele vai aumentando, ele vai ficando com mais mana, com mais vida, tudo balanceado."
+  Arquivos: `progression3d.js`, `powers3d.js`, `skills3d.js`, `shop-demo3d.js`.
+- [ ] **N6 · Loja num lugar próprio, com a Mira** · G · médio (depende de N8)
+  "Eu não quero essa loja de equipamento na minha opinião, eu não prefiro que coloque essa loja de equipamento na cidade 1. Prefiro que você coloque em um lugar próprio pra essa loja [...] Nessa loja vai ter tipo aquela mulher lá de cabelo vermelho que tá no nosso jogo. [...] Eu quero tipo ela como recepcionista. Tipo ela vende as espadas pra mim, vende poderes [...] melhore o visual dessa loja. Tá muito genérica. Coloque mais cores, mais VFX, mais bonita [...] E não quero nada de ícones genéricos em nossa espada, em ícones genéricos em nossos poderes."
+  Arquivos: `shop-demo3d.js`, `shop-icons3d.js`.
+- [ ] **N7 · Balanceamento geral** · G · médio (no fim da etapa 3, revisado na 8)
+  "já quero que você já vá aplicando o balanceamento, né? Tipo, o balanceamento de tudo, tipo quanto de vida os bosses vai ter, quanto de vida que os demônios vai ter, quanto de vida que eu vou ter. Qual será meu dano, o dano dos meus poderes."
+  "na batalha contra os bispos, eu não quero nada de vida pouca pra eles não, viu? Eu quero uma vida realmente muito grande, absurda ali"
+  "Não quero nada fácil demais e nada impossível demais."
+  Pronto: tabela única de números em `docs/galaxia1/BALANCEAMENTO.md` + teste que confere o código contra ela.
+- [?] **N8 · Ganância fase 3: herói + Anjo + Mira** · G · alto · aguarda decisão da Mira
+  "quando ele chegasse na fase 3, que é a fase mais forte da ganância, eu queria que o anjo guia e aquela mulher de cabelo vermelho, que é uma das principais do jogo, eu queria que juntasse nós três pra batalhar contra a ganância [...] eu quero poderes próprios pra eles. Por exemplo, o anjo guia, quero poderes próprios pro anjo guia. Quero poderes próprios pra aquela mulher de cabelo vermelho, tudo de acordo com a identidade deles. Você pode fazer uma arma de personalidade própria pra eles. [...] a arma daquela menina estivesse pegando fogo, porque o cabelo dela é vermelho"
+  Arquivos: `greed-runtime3d.js`, `sandra-ally-vfx3d.js`, `sandra-meshy3d.js`. Gasto possível: 2 armas no Meshy.
+
+## ETAPA 7 · VFX, habilidades e apresentação
+- [ ] **G1 · Bispo 1: o poder inspirado no Saber** · M · médio
+  "Aquele poder dele que foi inspirado em Fate de Saber, eu não tô achando muito bom. Tenta dar uma melhorada nele porque ele tá meio genérico, feito de fumaça, não tá muito fluido, não tem muita animação boa."
+- [ ] **G2 · Bispo 2: poderes com fumaça** · M · médio
+  "veja se os poderes deles não estão muito genéricos com efeito de fumaça, é muito simples. Aí pra você dar uma melhorada"
+- [ ] **G3 · Bispo 3: a onda de choque do giro** · P · baixo
+  "Tem um ataque onde ele gira e causa uma onda de choque, correto? Só que essa onda de choque tá muito exagerada, tipo ela aparece três vezes seguidas, algo do tipo. Corrija isso pra nós, deixe melhor, menos genérica"
+- [ ] **G4 · Alcance das ultimates** · P · baixo
+  "Eu quero que você aumente também o alcance da ultimate do Bispo 1. A ultimate do Bispo 2 e a ultimate do Bispo 3. A ultimate da ganância não precisa porque já tá muito grande. Mas a do Bispo 4 veja se não tá muito grande, se não tiver bem pequena também o alcance da ultimate, você pode aumentar também."
+- [ ] **G5 · Ganância: sóis mais rápidos** · P · baixo
+  "esses poderes estão muito lentos, eles estão vindo pra mim de forma muito lenta. Aí fica muito fácil pro jogador desviar facilmente. Aumente muito a velocidade desse poder, mas de forma balanceada, que não seja impossível também de escapar, mas que seja muito difícil de escapar"
+- [ ] **G6 · Ganância: voo e pouso** · M · médio
+  "a ganância tá voando de maneira muito estranha, muito errada. E quando a ganância, ela pousa, ela pousa ao contrário, tipo de cabeça pra baixo. [...] Quero animações realmente boas de voo"
+- [ ] **G7 · Ganância: o raio da boca do monstro (supernova)** · M · médio
+  "Tem um poder que sai da boca dele, correto? Esse poder, ele tá muito, muito, muito genérico. A explosão dele tá muito genérica. E esse poder tá vindo muito lento também. Eu quero que ele venha mais rápido e coloque esse poder com a explosão melhor, tipo uma explosão de uma estrela, uma supernova [...] Eu não quero de jeito nenhum uma explosão cilíndrica, uma explosão com forma geométrica, uma explosão pontiaguda, explosão efeito fumaça sem núcleo."
+- [ ] **G8 · Ganância: o raio contínuo não empurra** · P · baixo
+  "esse ataque é contínuo. Se ele me acertar e me tacar pra longe, não faz sentido porque ele é contínuo, ele é constante esse ataque. [...] Então esse ataque não pode me jogar pra longe"
+- [ ] **G9 · Ganância: um corpo por vez entre as fases** · P · médio
+  "quando eu mato a galáxia 1, o corpo dela cai no chão, enquanto o corpo dela tá no chão morto, já aparece a ganância 2. Isso não pode de jeito nenhum [...] Primeiramente tem que aparecer o corpo da ganância 1, tipo sendo evaporizado, ele desaparece e depois aparece o corpo novo da ganância 2. A mesma coisa na fase 3."
+  (O criador escreveu "galáxia 1" querendo dizer Ganância 1.) Arquivo: `greed-runtime3d.js`, `cinzas3d.js` (dissolve).
+- [ ] **G10 · Ganância: fim da transformação da fase 3** · M · médio
+  "quando acaba a transformação, tipo, quebra tipo um cilindro, quebra uns efeitos de, parece um cilindro de forma geométrica com um efeito pontiagudo, todo genérico. Eu quero tirar isso, ou melhor isso."
+- [ ] **G11 · Ganância: ultimate inspirada no Atomic do Shadow** · G · alto
+  "quando ele usa essa ultimate, ele praticamente fica parado batendo com a espada. Ele fica parado batendo com a espada. Depois ele lança o poder lá em cima. Aí, por algum motivo específico a espada dele vai junto com o poder lá em cima. Depois disso ele faz o Ion Atomic e simplesmente, tipo, a animação demora muito. [...] A animação fica completamente parada. Então quero que você melhore isso 100%, mil vezes melhor. Pesquisa a referência [...] estuda bem, analisa bastante e depois disso aplique em nosso jogo."
+  Arquivos: `greed-ultimate-*.js`.
+- [ ] **G12 · Aura dos demônios do Coliseu** · M · médio
+  "Eles estão com uma aura que eu pedi dois meses atrás pra ser usada de referência só é RNG do Roblox. Só que essa aura ficou uma bosta e muito exagerada. Eu peço que tire isso do meu jogo e tente colocar uma aura melhor [...] coloque tipo uma aura levemente com efeitos fluidos, nada de forma geométrica ou genérico."
+- [ ] **G13 · Herói: Juízo (asas, braço e buraco negro)** · G · alto
+  "quando eu aperto nessa habilidade, eu crio quatro asas, só que essas asas não estão combinando com meu corpo. Essas asas estão muito genéricas, muito feias e parece que meu braço ele encolhe, meu braço desaparece. [...] Veja se você não consegue reaproveitar outras asas, outros modelos 3D que já existem em meu jogo"
+  "quando eu taco esse Black Hole no inimigo, o Black Hole fica pequeno do nada. Ele fica muito pequeno e ele vai todo duro, todo sem jeito pra cima do inimigo. [...] Deixa ele maior quando ele for atacar no inimigo [...] Em questão da explosão, ela está completamente sem impacto nenhum e sem efeito nenhum. [...] Use de referência a explosão do sol. Use de referência a explosão de um black hole real ali. [...] Pega uma explosão de supernova"
+  Arquivos: `prota-blackhole-vfx3d.js`, `AsasAnjo-juizo-lod.glb` (e `Asas.glb`, `GananciaAsas2.glb` como opção).
+- [ ] **G14 · Herói: Fênix (ataque 3)** · M · médio
+  "peço que você melhore muito mais, porque essa fênix está muito feia e muito genérica. Peço que você, se quiser, pode fazer o modelo 3D, modelo 3D lá no Mesh de uma fênix, colocar umas efeitos de fogo nela [...] Eu acho que no Mesh já tem o modelo de uma fênix já. Então eu recomendo você já reutilizar essa fênix que já existe."
+  Primeiro procurar a fênix na conta Meshy (`list_tasks`) antes de gastar. Arquivos: `celestial-phoenix*.js`.
+- [ ] **G15 · Herói: Estrelas (ataque 2)** · M · médio
+  "esse ataque, agora o ataque 2 ali, estrelas, ele está muito genérico, muito simples, sem graça. Peço que você melhore ele, coloque mais impacto nelas"
+  Arquivos: `celestial-starfall*.js`.
+- [ ] **G16 · Herói: Espada (magia 1) e o design da arma** · P · baixo
+  "A magia 1, espada. Eu gostei bastante, mas se tiver alguma forma de melhorar mais ainda eu aceito. E peço que você mude ali o [...] design da arma. Coloca um design que realmente combine com essas espadas"
+- [ ] **G17 · Herói: o poder do dragão** · M · médio
+  "Esse poder do dragão, ele tá horrível, muito feio. Eu peço que você faça um dragão 3D lá no Mesh. Ou se tiver, pode aproveitar o que já tem e deixa esse dragão pegando fogo [...] substitua esse dragão genérico que está ali na skill atualmente por esse dragão 3D real pegando fogo"
+  Proposta econômica: reaproveitar o dragão já rigado do C8 (zero moedas), com fogo. Arquivos: `skill-judgment-dragon*.js`, `vfx-dragon-model3d.js`.
+- [ ] **G18 · Cartões de batalha** · M · baixo
+  "as fotos dos Bispo e da ganância estão completamente desatualizadas. Tô com foto tipo antiga lá do primórdio dos primórdios do jogo. Quero que coloque a mais recente uma foto deles, nítida [...] Quero que melhore os cartões de batalha deles. Tenta colocar, tipo, sei lá, algo melhor, uns efeitos visuais melhor, um cartão melhor, mais bonito. E as falas do Bispo e da Ganância, veja se não tá muito genérica"
+  Fotos novas renderizadas dos modelos atuais no jogo.
+- [ ] **G19 · HUD: missão e dinheiro colados** · P · baixo
+  "a missão ali, tipo Ato 2, a brasa, tipo tá muito colada em cima do, literalmente muito colada ali no ícone do personagem. E o dinheiro também, o dinheiro tá muito colado ali nas vidas do jogador [...] E veja se esse visual, esse design realmente tá bom, tipo, dá uma melhorada mais, uma turbinada nele"
+  Arquivos: `hearts3d.js`, HUD em `mundo-3d-prototype.html`.
+- [ ] **G20 · Menus: loja, pausa e botões** · M · baixo
+  "Quero também que você melhore um pouco o visual dos buttons do jogo, por exemplo, o visual da loja, o visual de pausar o jogo, do mapa."
+- [ ] **G21 · Mapa** · M · médio
+  "Melhora esse mapa, que esse mapa tá muito ruim. Tenta pesquisar referência de mapa e melhore ele, por favor."
+  Arquivo: `map3d.js`. Liga com B13 (viagem rápida pelo mapa).
+- [ ] **G22 · Bússola no lugar da seta e do círculo amarelo** · M · baixo
+  "peço que você melhore essa setinha também, essa seta de guiar o jogador pra próxima missão, pro próximo destino. Coloque tipo uma bússola que seria melhor pra guiar o jogador, porque tá muito ruim essa setinha, esse círculo no chão amarelo indicando"
+- [?] **G23 · As 4 espadas do jogador** · G · alto · aguarda referências
+  "O jogador até o final da jornada vai ter três a quatro espadas. [...] Eu vou mandar modelo de quatro espadas. Você vai fazer essas quatro espadas no meu jogo e cada espada que o jogador equipar vai ter um esquema diferente. [...] cada espada vai ter um VFX próprio e vai ter uma esgrima própria. [...] com ataque diferente, combos diferentes, animações diferentes"
+  Gasto previsto: 4 modelos no Meshy. Depende de C1 (base do combate) e N5 (nível de cada espada).
+
+## ETAPA 8 · Balanceamento final
+- [ ] **H1** · Revisar N7 com a jornada real: vida, dano, mana, recompensas e o nível de cada poder e espada. Testar as
+  lutas dos chefes em níveis diferentes.
+
+## ETAPA 9 · Testes completos e relatório
+- [ ] **Z1** · Suíte inteira, jornada completa sem ADM (tempo real), FPS no PC e no celular.
+- [ ] **Z2** · Relatório final de 13 pontos em `docs/galaxia1/RELATORIO-FINAL.md` e a opinião honesta: pronto para
+  lançar ou não.
+
+## Extras propostos pelo Claude (fora da lista, com motivo)
+- (vão entrando aqui conforme a auditoria A1/A2 achar coisas. Cada extra diz o porquê.)
+
+---
+
+## Gastos de Meshy deste ciclo (limite: 300)
+| Data | Item | O quê | Moedas | Total |
+|---|---|---|---|---|
+| — | — | nada gasto ainda | 0 | 0 |
+
+## Log
+- 17/12/2026: fila criada a partir do prompt semifinal. Nenhum código mudou.
