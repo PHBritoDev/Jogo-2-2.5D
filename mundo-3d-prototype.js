@@ -29,7 +29,7 @@ import {pullOn} from './enemy2-squad3d.js';
 import {VZ,VHAZRAEL_BUILD,vzMix,VZ_HERO_DMG} from './vhazrael3d.js';
 import {VHAZRAEL_WINGS_BUILD} from './vhazrael-feather-wings3d.js';
 import {createSwordViewmodel} from './sword-viewmodel3d.js';
-import {BOSS_MOVES,bossTraceContact,bossLift} from './boss-choreography3d.js';
+import {BOSS_MOVES,bossTraceContact,bossLift,traceWindows} from './boss-choreography3d.js';
 import {bakeCombatClips} from './combat-rig3d.js';
 import {COMBAT_MOVES,WEAPON_STYLES} from './combat-choreography3d.js';
 import {SwordRites,SWORD_RITES,swordAim,segmentBlocked,swordSideHitContext} from './sword-rites3d.js';
@@ -148,7 +148,7 @@ import { createDemonio4Rig, D4_ROLES } from './demonio4-rig3d.js';
 import { buildTriGrid } from './arena-collide3d.js'; // MOD 391: colisão da arena sem raycast na malha inteira
 import { GK_FILE1, GK_FILE2, GK_ROLES_A, GK_ROLES_B, GK_IN_PLACE, GK_TIME, gkSynthA, gkSynthB, gkPrepareB, gkForceTech, gkStateOf } from './greed-boss3d.js?v=mod342'; // 21/11: Ganância em três fases (NewGanancia1/2.glb)
 import { RITE as GK_RITE } from './greed-eye-rite3d.js?v=mod377'; // MOD 377: Rito do Olho (duração da carga trava as ações do herói)
-import { vxComboFollowupAllowed, seqFollowupAllowed } from './veraxion-combo-damage3d.js'; // missão 20/11: VÉRAXION com NewBispo4.glb e duas espadas // missão 20/11: ZAR'KHAEL com NewBispo3.glb e foice
+import { vxComboFollowupAllowed, seqFollowupAllowed, swingFollowupAllowed } from './veraxion-combo-damage3d.js'; // missão 20/11: VÉRAXION com NewBispo4.glb e duas espadas // missão 20/11: ZAR'KHAEL com NewBispo3.glb e foice
 import { createTornadoRitual, createTornadoVFX, VORGAZHEK_TORNADO_BUILD } from './vorgazhek-tornado3d.js';
 import { createPortalSwords, createPortalSwordsVFX, PORTAL_SWORDS_BUILD } from './vorgazhek-portal-swords3d.js';
 import { createEclipseSword, createEclipseVFX, eclipseArms, ECLIPSE_SWORD_BUILD } from './vorgazhek-eclipse-sword3d.js';
@@ -1410,7 +1410,7 @@ function damagePlayerFromEnemyAttack(damage=ENEMY_ATTACK_DAMAGE,info=null){
  if(heroShield.active){const sh=heroShieldAbsorb(raw,info);if(sh.passed<=0)return 'shield';raw=sh.passed;}
  const scaled=applyDefenseToHit(raw);if(scaled<=0){playerInvulnerableUntil=now+450;return false;}
  rites.cancel('hit');fightHitTaken=true;onPlayerDamaged(scaled,defending);
- playerHP=Math.max(nightFight&&nightFight.phase!=='done'?NIGHT_FIGHT.minHp:0,playerHP-scaled);playerInvulnerableUntil=now+850;updatePlayerHud();worldAudio.hurt();
+ playerHP=Math.max(nightFight&&nightFight.phase!=='done'?NIGHT_FIGHT.minHp:0,playerHP-scaled);playerInvulnerableUntil=now+850;heroHurtAt=now;updatePlayerHud();worldAudio.hurt();
  if(playerHP===0){
   if(encounterProfile==='warden')spendHeart('warden');
   {const sq0=squadOn&&squadSq();if(sq0)zkClearDebuff(sq0);} // 21/11: debuff da mordida não sobrevive à derrota
@@ -5654,7 +5654,8 @@ function zkBeastHero(s,now){
  const left=zkHeroDebuffLeft(s);if(!zkHudEl&&left>0){zkHudEl=document.createElement('div');zkHudEl.id='zk-debuff';zkHudEl.setAttribute('role','status');zkHudEl.style.cssText='margin-top:4px;display:inline-flex;gap:6px;align-items:center;padding:2px 9px;border-radius:10px;background:rgba(26,4,12,.86);border:1px solid #ff6b7d;color:#ffe3e7;font:600 12px system-ui;letter-spacing:.02em';(document.getElementById('player-hud')||document.body).appendChild(zkHudEl);}
  if(zkHudEl){zkHudEl.style.display=left>0?'inline-flex':'none';if(left>0)zkHudEl.textContent='⚔↓ Dano −20 % · '+Math.ceil(left)+' s';}
 }
-let vxLastDamagingContact=null; // tokens de ataque só existem durante a luta; nunca persistir no save
+let vxLastDamagingContact=null,heroHurtAt=-1e9; // heroHurtAt: último dano real no herói (Mod 432)
+ // tokens de ataque só existem durante a luta; nunca persistir no save
 function squadDamageTarget(id,dmg,info){
  const n=squadAlive().length,mul=n>=4?.72:n===3?.84:1,amount=Math.max(1,Math.round(dmg*mul));
  if(id==='hero'){
@@ -5662,7 +5663,8 @@ function squadDamageTarget(id,dmg,info){
   const now=performance.now();
   const perfect=!!(newHero&&prota302.clock<prota302.iframesUntil),followup=vxComboFollowupAllowed(vxLastDamagingContact,info,{now,until:playerInvulnerableUntil,dash:dashRemaining>0,perfectDodge:perfect})
    ||(!!info.gkSrc&&!!vxLastDamagingContact&&vxLastDamagingContact.gkSrc!==info.gkSrc&&now-vxLastDamagingContact.at>=260&&vxLastDamagingContact.until===playerInvulnerableUntil&&now<playerInvulnerableUntil&&dashRemaining<=0&&!perfect) // 21/11: atacantes independentes da Ganância (arma autônoma, sol, lança) não somem na graça de outro — anti-stunlock de 0,26 s
-   ||seqFollowupAllowed(vxLastDamagingContact,info,{now,until:playerInvulnerableUntil,dash:dashRemaining>0,perfectDodge:perfect}); /* 22/11: SEQUÊNCIA declarada (2ª janela do giro, golpe encadeado) continua o dano em ordem; esquiva/dash protegem */
+   ||seqFollowupAllowed(vxLastDamagingContact,info,{now,until:playerInvulnerableUntil,dash:dashRemaining>0,perfectDodge:perfect})
+   ||swingFollowupAllowed(vxLastDamagingContact,info,{now,until:playerInvulnerableUntil,hurtAt:heroHurtAt,dash:dashRemaining>0,perfectDodge:perfect}); /* Mod 432 (B3): corte novo e visível não some na graça */ /* 22/11: SEQUÊNCIA declarada (2ª janela do giro, golpe encadeado) continua o dano em ordem; esquiva/dash protegem */
   const hp0=playerHP,inv0=playerInvulnerableUntil,wasDef=defending,res=damagePlayerFromEnemyAttack(amount,{kind:info.kind,source:info.spell??info.actor??info.kind,from:{x:info.x,z:info.z},area:!!info.area,vxComboFollowup:followup,pierceShield:!!info.pierceShield});
   if(window.__vxLog)window.__vxLog.push({t:+now.toFixed(0),kind:info.kind,move:info.attackToken?.move?.id,combo:info.combo,inv:+(inv0-now).toFixed(0),followup,dash:dashRemaining>0,res,hp0,hp1:playerHP}); // QA (debug): telemetria de cada contato
   if(res===true&&(info.kind==='melee'&&info.attackToken||info.gkSrc)){vxLastDamagingContact={attackToken:info.attackToken,actor:info.actor,combo:info.combo,gkSrc:info.gkSrc,seqKey:info.seqKey,seqN:info.seqN,at:performance.now(),until:playerInvulnerableUntil};}
@@ -10621,7 +10623,7 @@ if(new URLSearchParams(location.search).has('debug3d'))window.SevenSinsDebug3D={
  enemyClipProbe(role,step=1/30){const r=enemy1Rig;if(!r)return null;const act=r.actions[role];if(!act)return null;const clip=act.getClip(),m=cloneSkinned(r.model),mx=new THREE.AnimationMixer(m),a=mx.clipAction(clip);a.play();const bones={};m.traverse(o=>{if(/^(RightHand|LeftHand|RightFoot|LeftFoot|Hips|RightMiddleDistal|LeftMiddleDistal)$/.test(o.name))bones[o.name]=o;});
   const out=[],prev={};for(let t=0;t<=clip.duration+1e-6;t+=step){mx.setTime(t);m.updateMatrixWorld(true);const row={t:+t.toFixed(3)};for(const [n,b] of Object.entries(bones)){const p=b.getWorldPosition(new THREE.Vector3());if(prev[n])row[n]=+(p.distanceTo(prev[n])/step).toFixed(2);prev[n]=p;if(n==='Hips')row.hy=+p.y.toFixed(2);}out.push(row);}return{name:clip.name,dur:clip.duration,out};},
  render(){renderer.render(scene,camera);return true;},
- bossTraces(id){const a=id?squadSq()?.actor(id):squadFocus,b=a&&squadRT.body(a.id);if(!b)return null;const moves=a.kind==='vhazrael'?VZ_MOVES:BOSS_MOVES[a.kind];return (moves||[]).map(m=>{const trace=b.acts[m.id]?.getClip().combatTrace;return{id:m.id,frames:trace?.frames.length,ranges:[1,1.5,2,2.5,3].map(z=>{let n=0;for(let t=0;t<m.duration;t+=1/120)if(m.hits.some(h=>Math.abs(t-h)<.1)&&bossTraceContact(trace,t,t+1/120,{x:0,y:bossLift(m,t),z:0,yaw:0},{x:0,y:0,z,radius:.42,height:1.8}))n++;return n;})};});},
+ bossTraces(id){const a=id?squadSq()?.actor(id):squadFocus,b=a&&squadRT.body(a.id);if(!b)return null;const moves=a.kind==='vhazrael'?VZ_MOVES:BOSS_MOVES[a.kind];return (moves||[]).map(m=>{const trace=b.acts[m.id]?.getClip().combatTrace;const win=traceWindows(trace,m.hits)||[],cnt=(z,inW)=>{let n=0;for(let t=0;t<m.duration;t+=1/120)if(inW(t)&&bossTraceContact(trace,t,t+1/120,{x:0,y:bossLift(m,t),z:0,yaw:0},{x:0,y:0,z,radius:.42,height:1.8}))n++;return n;};return{id:m.id,frames:trace?.frames.length,win:win.map(w=>w.map(v=>+v.toFixed(2))),ranges:[1,1.5,2,2.5,3].map(z=>cnt(z,t=>m.hits.some(h=>Math.abs(t-h)<.1))),janela:[1,1.5,2,2.5,3].map(z=>cnt(z,t=>win.some(w=>t>=w[0]&&t<=w[1]))),tudo:[1,1.5,2,2.5,3].map(z=>cnt(z,()=>true))};});},
  combatReport(){return{ready:player.userData.ready,training:swordTraining,bake:model?.userData.combatBake,clips:window.SwordRiteAnimationReport,draw:renderer.info.render,geometry:renderer.info.memory.geometries,programs:renderer.info.programs?.length,feet:model?model.userData.footBones?.map(b=>b.getWorldPosition(new THREE.Vector3()).y-player.position.y):[],boss:squadFocus?.act?.move?.id};},
  async combatBoss(kind){if(kind==='e2boss')await loadRig('demonio2');else loadEnemyModel();startEnemy1Lab(kind);return this.squadState();},
  bossPower(id){const s=squadSq(),a=squadFocus,t=s?.targets[0];if(a?.T[id]&&t){a.act=null;s.startCast(a,t,id);return true;}return false;},

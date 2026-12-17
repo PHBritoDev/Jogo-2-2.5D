@@ -404,14 +404,14 @@ export class Enemy1Squad {
       const m=act.move;act.phase=act.t<m.open?'windup':act.t<=m.close?'active':'recovery';
       let travel=bossTravel(m,act.t)-bossTravel(m,previous);if(t&&travel>0){const room=Math.hypot(t.x-a.x,t.z-a.z)-(a.radius||.5)-(t.radius||.4)-.05;travel=Math.max(0,Math.min(travel,room));} /* Mod 320: avanço longo (Estocada) para no contato, nunca atravessa o alvo */this.move(a,Math.sin(a.yaw)*travel,Math.cos(a.yaw)*travel);a.y=this.ground(a.x,a.z)+bossLift(m,act.t);
       for(let n=0;n<m.hits.length;n++){
-        const open=m.hits[n]-.10,close=m.hits[n]+.11;
+        const w=this.hitWindow?.(a,m,n),open=w?w[0]:m.hits[n]-.10,close=w?w[1]:m.hits[n]+.11; // Mod 432 (B3): janela do arco visível da lâmina
         if(previous<=close&&act.t>=open&&!act.contacts.has(n)&&t&&this.los(a.x,a.z,t.x,t.z)&&this.meleeTrace(a,act,t,Math.max(previous,open),Math.min(act.t,close))){
           act.contacts.add(n);const result=this.damageTarget(t.id,Math.round(a.T.melee.dmg*m.damageScale),{kind:'melee',actor:a.id,x:a.x,z:a.z,knock:n<m.hits.length-1?a.T.melee.knock*COMBO_MID_KNOCK:a.T.melee.knock,combo:n+1,attackToken:act,seqKey:act.seqKey,seqN:act.seqKey?(act.seqBase||0)+n+1:undefined}); /* 22/11: TODA janela de combo carrega o token do ataque (o mundo deixa o 2º/3º corte furar a graça de 850 ms do 1º) e só o golpe final empurra forte — antes, só VÉRAXION/Ganância tinham token e o empurrão do 1º corte tirava o herói do alcance dos seguintes */
           if(result==='hit')act.landed=true;this.event('meleeHit',{actor:a,target:t.id,result,n:n+1});
         }
       }
       if (a.kind==='vhazrael') for (let n=0;n<m.hits.length;n++) {
-        const end=m.hits[n]+.11;
+        const w=this.hitWindow?.(a,m,n),end=w?w[1]:m.hits[n]+.11;
         if(previous<=end && act.t>end && !act.contacts.has(n)) this.event('meleeMiss',{actor:a,move:m.id,n:n+1});
       }
       act.done=m.hits.filter(h=>act.t>h+.11).length;

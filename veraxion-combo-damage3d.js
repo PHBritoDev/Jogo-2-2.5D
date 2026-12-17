@@ -27,3 +27,18 @@ export function seqFollowupAllowed(last, info, { now, until, dash, perfectDodge 
     until === last.until && now < until && !dash && !perfectDodge
   );
 }
+
+/**
+ * Mod 432 (B3) — GOLPE NOVO de corpo a corpo dentro da graça de 850 ms. A graça existia contra "stunlock" de vários
+ * contatos no mesmo instante, mas engolia cortes inteiros e visíveis: o 2º corte de um combo cujo 1º caiu na graça do golpe
+ * anterior, a Riposta logo depois do Moinho, a cruz da Mandíbula etc. (medido com o herói parado: 13 de 34 contatos do
+ * Bispo 2 e 20 de 51 da Ganância saíam sem dano). Agora um corte diferente do último que feriu (outro ataque, ou outra
+ * janela do mesmo ataque) fere desde que já tenham passado `gap` ms do último dano. Dash, esquiva perfeita e
+ * invulnerabilidade de habilidades continuam protegendo (checados no mundo).
+ */
+export function swingFollowupAllowed(last, info, { now, until, hurtAt, dash, perfectDodge, gap = 300 } = {}) {
+  if (!info || info.kind !== 'melee' || !info.attackToken) return false;
+  if (!Number.isFinite(now) || !Number.isFinite(until) || now >= until || dash || perfectDodge) return false;
+  if (!Number.isFinite(hurtAt) || now - hurtAt < gap) return false;
+  return !(last && last.attackToken === info.attackToken && last.combo === info.combo);
+}

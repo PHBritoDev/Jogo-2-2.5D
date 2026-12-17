@@ -1,6 +1,6 @@
 import {makeJudgmentSeal} from './vhazrael-judgment-vfx3d.js';
 import {bakeCombatClips} from './combat-rig3d.js';
-import {BOSS_MOVES,bossPose,bossTraceContact} from './boss-choreography3d.js';
+import {BOSS_MOVES,bossPose,bossTraceContact,traceWindows} from './boss-choreography3d.js';
 import { Enemy1Squad } from './enemy1-squad3d.js';
 import { createDarkPowersVFX } from './enemy1-dark-vfx3d.js';
 import { buildWardenScythe } from './warden-scythe3d.js';
@@ -345,6 +345,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     /** spots: [{x,z,yaw,kind,hp}] */
     start(spots, { seed = 237 } = {}) {
       stop(); squad = new Enemy1Squad({ seed, ground: ctx.ground, blocked: ctx.blocked, wallBlocked: ctx.wallBlocked || ctx.blocked, los: ctx.los, damageTarget: ctx.damageTarget, event: onEvent, meleeTrace:(a,act,t,lo,hi)=>bossTraceContact(combatCache.get(a.kind)?.[act.move.id]?.combatTrace,lo,hi,a,t,p=>ctx.blocked(p.x,p.z),act.fromPose) });
+      squad.hitWindow = (a, m, n) => { if (m.win === undefined) { const tr = combatCache.get(a.kind)?.[m.id]?.combatTrace; if (!tr) return null; m.win = traceWindows(tr, m.hits); } return m.win?.[n] || null; }; // Mod 432 (B3)
       squad.ceilingAt = ctx.ceilingAt || null; squad.hangSpot = ctx.hangSpot || null; squad.wallSpot = ctx.wallSpot || null; squad.segClear = ctx.segClear || null; // MOD 377: colisão 3D real (voo/pouso/projéteis)
       squad.socketOf = (a, name) => { const b = bodies.get(a.id); if (!b) return null; const sk = b.sockets || (b.sockets = {}); let bn = sk[name]; if (bn === undefined) { bn = null; b.model.traverse(o => { if (!bn && o.isBone && o.name === name) bn = o; }); sk[name] = bn; } if (!bn) return null; bn.getWorldPosition(_sock); return { x: _sock.x, y: _sock.y, z: _sock.z }; }; squad.abyssAnchor = ctx.abyssAnchor ? ctx.abyssAnchor() : null; // 21/11: teto real (voo/pouso invertido) e boca do abismo (fase III)
       squad.spawn(spots); for (const a of squad.actors) { const b = makeBody(a); if (b) bodies.set(a.id, b); }
