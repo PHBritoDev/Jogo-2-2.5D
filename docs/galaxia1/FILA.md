@@ -65,7 +65,7 @@
   Provável: o root motion do clipe anda e o corpo volta no fim, e o dano é medido na posição antiga. Arquivos:
   `boss-choreography3d.js` (`bossTraceContact`), `vhazrael-choreo3d.js`, `*-squad3d.js`, `boss-director3d.js`.
   Pronto: teste por chefe: golpe que encosta no herói sempre dá dano; o chefe termina o golpe onde a animação deixou.
-- [ ] **B4 · Ninguém consegue reagir sob sequência de golpes** · M · médio
+- [x] **B4 · Ninguém consegue reagir sob sequência de golpes** · M · médio — Mod 433: postura do herói (golpe leve não corta a ação nem prende na dor; quebra no 3º golpe seguido ou 1 pesado ≥12 % da vida); 3 acertos em 2 s abrem 1,1 s de respiro em que nada fura a graça; todo inimigo ganha 1,4 s de armadura depois de 4 cambaleios em 2,5 s.
   "quando eu dou muita sequência de golpe no inimigo, ou quando o inimigo dá muita sequência de golpe em mim, meu personagem, tipo, ele trava ou eu travo. Por exemplo, eu não consigo atacar quando ele me ataca de forma repetitiva. Eu não consigo atacar de forma nenhuma. A mesma coisa acontece com o inimigo."
   Pesquisa: janelas de cancelamento, *poise*/superarmor, invencibilidade curta depois de N golpes (Genshin, Elden Ring).
   Pronto: depois de uma sequência os dois lados têm saída (dash, contra-golpe ou poise).
@@ -78,7 +78,7 @@
 - [ ] **B7 · Poderes do herói não chegam em quem voa** · M · médio
   "quando eu uso um poder que eu tenho atualmente, ele tipo não chega até personagens que sabem voar. Por exemplo, tem um poder aqui na ganância e no dragão que voam, meu poder não chega até eles."
   Pronto: cada poder tem mira em altura ou área vertical; teste contra a Ganância e o Gaspar no ar.
-- [ ] **B8 · Queda e morte no jogo inteiro** · M · médio
+- [x] **B8 · Queda e morte no jogo inteiro** · M · médio — Mod 433: o piso virtual das dimensões (caverna, vulcão, Ganância, chão geral) não segura mais a câmera no alto quando o herói cai; morte única em todo o jogo: câmera lenta, tela em cinza, vinheta, título "VOCÊ CAIU"/"DERROTADO" até rematerializar. Medido no abismo da jornada: câmera a ≤2 m do herói em toda a queda.
   "quando eu caio de um lugar alto em alguma dimensão, algo do tipo, minha câmera fica tipo lá em cima, preso meu boneco cai sozinho lá embaixo. Aí morre de forma, sei lá, muito genérica. Tente adicionar algum efeito de morte, alguma coisa tipo na tela de morte. [...] E não é só em uma dimensão, é em todo o jogo."
   Arquivos: `hero-traversal3d.js` (já tem `followFocusY`), tela de morte. Pronto: em todo mapa a câmera acompanha a
   queda; morte com animação, efeito e tela própria, igual em todo lugar.
@@ -326,4 +326,5 @@
 - 17/12/2026: Mod 429 — G3, G4, D4.
 - 17/12/2026: Mod 430 — G9. Visto no teste da dimensão: o cartão VS ainda usa as fotos antigas (G18).
 - 17/12/2026: Mod 431 — A1 (ferramenta de varredura), B2, W2; B1 e W1 parciais. Criador pediu W1/W2 no meio do trabalho.
+- 17/12/2026: Mod 433 — B4 e B8.
 - 17/12/2026: Mod 432 — B3 parcial (golpe de chefe que encosta agora dá dano); ferramenta `tools/qa/golpes-chefes.cjs`.

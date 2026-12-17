@@ -573,7 +573,9 @@ export class Enemy1Squad {
     if (a.act && a.act.type === 'cast' && a.act.released && !a.act.channel) return;
     // Missão 19/11: armadura de cambaleio (espécies com T.staggerArmor) — depois de cambalear, não cambaleia de novo por
     // alguns segundos (só a quebra de guarda passa): o chefe não fica preso em cadeia de reações e volta a lutar.
-    if (a.T.staggerArmor && !broken && this.time < (a.staggerArmorUntil || 0)) { this.event('poiseHold', { actor: a }); return; }
+    if (!broken && this.time < (a.staggerArmorUntil || 0)) { this.event('poiseHold', { actor: a }); return; }
+    // Mod 433 (B4): todo inimigo — 4 cambaleios em 2,5 s dão 1,4 s de armadura de cambaleio (sai da cadeia e revida; quebra de guarda ainda passa)
+    if (!broken) { a.stgN = this.time - (a.stgT ?? -9) < 2.5 ? (a.stgN || 0) + 1 : 1; a.stgT = this.time; if (a.stgN >= 4) { a.stgN = 0; a.staggerArmorUntil = Math.max(a.staggerArmorUntil || 0, this.time + dur + 1.4); } }
     a.act = null; a.guard = false; this.begin(a, { type: 'stagger', dur, anim: broken ? 'block' : 'hit', face: false }); a.cds.melee = Math.max(a.cds.melee || 0, .6);
     if (a.T.staggerArmor) a.staggerArmorUntil = this.time + dur + a.T.staggerArmor;
   }
