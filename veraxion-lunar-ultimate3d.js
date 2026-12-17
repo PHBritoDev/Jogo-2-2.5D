@@ -12,7 +12,7 @@
  * O combate fica congelado durante o filme (nenhum segundo de jogo passa); a câmera do jogador é restaurada no fim.
  */
 export const VERAXION_LUNAR_BUILD = '288-queda-do-devorador';
-export const LU = { cosmos: 3.8, moon: 8.2, mouth: 12.2, launch: 17.2, impact: 20.8, silence: .25, ret: 24.8, control: 26.0, hit: 26.9, end: 27.4, dmg: 32, hitR: 4.2, skipTo: 24.8, triggerAt: .4 };
+export const LU = { cosmos: 3.8, moon: 8.2, mouth: 12.2, launch: 17.2, impact: 20.8, silence: .25, ret: 24.8, control: 26.0, hit: 26.9, end: 27.4, dmg: 32, hitR: 6.5, /* Mod 429: o raio de 4,2 m era pequeno para a queda do Devorador */ skipTo: 24.8, triggerAt: .4 };
 export function createLunarUltimate(opts = {}) {
   const T = { ...LU, ...(opts.T || {}) };
   const st = { t: 0, phase: 'idle', done: false, aborted: false, fired: {}, hitDone: false, strikeAt: null, skipped: false };

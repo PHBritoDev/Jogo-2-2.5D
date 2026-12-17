@@ -4,7 +4,7 @@
  * e três detonações. Geometrias instanciadas + shaders compactos, sem fumaça.
  */
 export const ZARK_SWORD_BUILD='278-sentenca-omnidirecional-nucleo-triplos-impactos';
-export const ZS=Object.freeze({aura:.78,charge:2.25,spin:.88,range:23,speed:15.5,width:.8,heroRadius:.43,burstGap:.22,bursts:3,afterBurst:.96,damage:22});
+export const ZS=Object.freeze({aura:.78,charge:2.25,spin:.88,range:23,speed:15.5,width:.8,heroRadius:.43,burstGap:.22,bursts:1,afterBurst:.9, /* Mod 429: o criador achou exagerado (a onda estourava 3 vezes seguidas): uma detonação só */damage:22});
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const ease=v=>{v=clamp(v);return v*v*(3-2*v);};
 export function createZarkhaelCircularSword(opts={}){
@@ -144,7 +144,7 @@ export function createZarkhaelCircularSwordVFX(THREE,scene){
    if(energy)for(const [i,m] of energy.entries())m.opacity=Math.min(1,.12+(i===0?.6:.34)*charge*(.78+.22*Math.sin(seconds*17)));
    waveRoot.visible=s.phase==='wave';
    if(waveRoot.visible){const r=Math.max(.25,s.radius),y=ground(b.x,b.z);
-     waveRoot.position.y=y;wall.position.y=1.65;wall.scale.set(r,1,r);
+     waveRoot.position.y=y;wall.position.y=.55;wall.scale.set(r,.33,r); /* Mod 429: parede baixa rente ao chão, sem cilindro alto */
      edge.position.y=1.85;edge.scale.setScalar(r);groundRing.position.y=.09;groundRing.scale.setScalar(r);
      secondary.position.y=2.8;secondary.scale.setScalar(r*.985);
      wallMat.uniforms.uTime.value=seconds;wallMat.uniforms.uOpacity.value=low?.70:1;

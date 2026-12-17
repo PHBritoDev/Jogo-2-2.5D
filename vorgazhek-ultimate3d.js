@@ -23,7 +23,7 @@ export const COSMIC_ULT_BUILD = '265-cosmic-judgment-refino';
 export const COSMIC_ULT = {
   phases: [['boss_aura', 3.3], ['circle_build', 4.4], ['sword_emerge_and_fall', 4.0], ['impact_and_return', 3.2]],
   circles: [{ r: 15, h: 15, spin: .14, from: .2, to: 3.2 }, { r: 7.5, h: 23, spin: -.24, from: .9, to: 3.8 }, { r: 3.75, h: 30, spin: .38, from: 1.5, to: 4.2 }],
-  swordScale: 7, swordTip: 1.43, swordTotal: 1.95, embed: 1.4, impactR: 6.5, dmg: 40, release: 1.3, freeze: .11, slowMo: .45,
+  swordScale: 7, swordTip: 1.43, swordTotal: 1.95, embed: 1.4, impactR: 10, /* Mod 429: alcance maior (pedido do criador; antes 6,5) */ dmg: 40, release: 1.3, freeze: .11, slowMo: .45,
   whiteAt: 2.3, whiteIn: .2, whiteHold: .08, whiteOut: .6, edge: 6, stages: { contact: .12, compress: .55, form: 1.05, deton: 1.8 }, rings: [1.05, 1.2, 1.38], wind: 1.4
 };
 const clamp01 = x => Math.max(0, Math.min(1, x)), sm = x => { x = clamp01(x); return x * x * (3 - 2 * x); };

@@ -4670,8 +4670,7 @@ function loadVillagers(){
    // modelo/traje de guarda; a pose Alert no morador comum não convence) — documentado no PR.
    if(FACADES_ON)Promise.all([
     npcFactory.create({sex:'man',role:'walk',x:PORTER_ROUTE[0][0],z:PORTER_ROUTE[0][1]}).then(c=>{villageGroup.add(c.holder);villageNpcs.push(c);if(c.mixer)villageNpcMixers.push(c.mixer);
-     const sack=porterSack(c);
-     cityPorter={c,sack,t:0};})
+     cityPorter={c,sack:null,t:0};}) // Mod 429: o saco no ombro saiu (o criador via um pão carregado para todo lado)
    ]).catch(e=>console.warn('F2: carregador não carregou',e));
    window.SevenSinsVillagerReport={vendors:vendorRoots.length,residents:villageNpcs.length-vendorRoots.length,childrenInVillage:0,models:[ELDORIA_NPC_MODELS.man,ELDORIA_NPC_MODELS.woman],roles:villageNpcs.map(c=>c.role),down:villageNpcs.filter(c=>c.role==='down').length,life:villageDrivers.map(d=>d.id)};
    window.SevenSinsVillagerLife=()=>villageDrivers.map(d=>{const h=d.c.holder;return{id:d.id,state:d.drv.brain.state,x:+h.position.x.toFixed(2),z:+h.position.z.toFixed(2),yaw:+h.rotation.y.toFixed(2),history:d.drv.brain.history.slice(-6)};});
@@ -4714,27 +4713,12 @@ function npcIdleLife(dt){
    L.look+=(want-L.look)*Math.min(1,dt*2.2);if(L.oh&&!L.head.quaternion.equals(L.oh))L.qh.copy(L.head.quaternion);L.head.quaternion.copy(L.qh);L.head.rotateY(L.look);(L.oh||(L.oh=new THREE.Quaternion())).copy(L.head.quaternion);}
  }
 }
-/** Saco do carregador DEITADO no ombro esquerdo e preso ao osso do ombro (acompanha passo e braço). Antes: esfera
-    de 40 cm no centro do corpo a 1,5 m — à altura da cabeça —, lida como uma bola escura grande sobre a cabeça. */
-function porterSack(c){
- const g=new THREE.SphereGeometry(1,12,8),P=g.attributes.position;
- for(let i=0;i<P.count;i++){const y=P.getY(i);P.setXYZ(i,P.getX(i)*(1-.18*Math.max(0,y)),y*(y<0?.82:1),P.getZ(i)*(1-.1*Math.max(0,y)));} // fundo achatado no ombro, boca franzida
- g.computeVertexNormals();
- const sack=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x8a7150,roughness:1}));sack.name='saco-carregador';sack.castShadow=true;
- let sh=null,arm=null,head=null;c.model.traverse(o=>{if(!o.isBone)return;if(/^leftshoulder$/i.test(o.name))sh=o;else if(/^leftupperarm$/i.test(o.name))arm=o;else if(/^head$/i.test(o.name))head=o;});
- const h=c.holder;h.updateMatrixWorld(true);const k=1/(h.scale.x||1);
- if(!sh||!arm){sack.scale.set(.13*k,.11*k,.2*k);sack.position.set(.3*k,1.42*k,-.16*k);h.add(sack);return sack;} // rig sem ombro: ao lado, nunca sobre a cabeça
- const A=h.worldToLocal(arm.getWorldPosition(new THREE.Vector3())),S=h.worldToLocal(sh.getWorldPosition(new THREE.Vector3())),out=new THREE.Vector3(A.x-S.x,0,0);out.x=Math.sign(out.x||1);
- sack.position.set(A.x+out.x*.04*k,A.y+.1*k,A.z-.11*k);sack.scale.set(.12*k,.1*k,.2*k);sack.rotation.set(.25,0,out.x*.35);h.add(sack);h.updateMatrixWorld(true);sh.attach(sack);
- if(head){const d=head.getWorldPosition(new THREE.Vector3()).distanceTo(sack.getWorldPosition(new THREE.Vector3()));sack.userData.headGap=+d.toFixed(3);}
- return sack;
-}
 function updateVillagers(dt){
  // Animações dos NPCs são atualizadas pelo laço global villageNpcMixers.
  // Único caminhante circula lentamente num espaço curto, sem busca de caminho cara.
  if(voidMode||dialogueOpen||cineActive)return;
  if(cityPorter){const P=cityPorter,nx=routeAt(PORTER_ROUTE,P.t+dt*6,.85,3);if(Math.hypot(nx.x-player.position.x,nx.z-player.position.z)>.95)P.t+=dt; // para e dá passagem ao herói (não é obstáculo: nunca trava a rua)
-  const r=routeAt(PORTER_ROUTE,P.t,.85,3);P.c.holder.position.set(r.x,groundHeightAt(r.x,r.z),r.z);P.c.holder.rotation.y=Math.atan2(r.dirX,r.dirZ);P.sack.visible=r.loaded;if(P.c.action)P.c.action.paused=!r.moving;}
+  const r=routeAt(PORTER_ROUTE,P.t,.85,3);P.c.holder.position.set(r.x,groundHeightAt(r.x,r.z),r.z);P.c.holder.rotation.y=Math.atan2(r.dirX,r.dirZ);if(P.sack)P.sack.visible=r.loaded;if(P.c.action)P.c.action.paused=!r.moving;}
  // Mod 318: a moradora anda pelo motor de vida (rota casa ↔ fonte seca, velocidade do passo do clipe, dá passagem).
 }
 /* MOD 192 — missões opcionais da vila: ofertas nas bancas, itens no mundo, diário no quadro de missão. */

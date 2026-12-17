@@ -56,7 +56,7 @@
   Pronto: robô anda a rota guiada inteira sem travar; arenas dos Bispos 3–4 e da Ganância maiores, sem bloqueio no meio.
 - [ ] **B2 · Dano em lugar alto (montanha)** · P · médio
   "quando eu subo em alguma montanha pra batalhar contra algum NPC, monstro, sei lá, parece que meus ataques não contam, porque parece que meu ataque ele tem algum limite de posição definido lá embaixo. Por exemplo, se eu atacar esse NPC lá embaixo, aí sim eu consigo causar dano nele. Mas se eu atacar ele em cima, parece que a posição do meu dano vai lá embaixo por estar na montanha."
-  Provável: a altura do golpe usa um Y fixo em vez do chão real. Pronto: teste com alvo em encosta alta acerta.
+  Investigado (Mod 429), não corrigido ainda: os inimigos do bando usam `terrainHeightAt` (relevo + rochas lisas), mas o herói também pisa nos apoios de `eldoriaWalk.supportAt` e `rockSupportAt`. Em cima desses apoios o herói fica mais alto que o Y do inimigo e o golpe passa por cima. Precisa repetir no jogo para achar a montanha exata antes de mudar o chão do bando. Pronto: teste com alvo em encosta alta acerta.
 - [ ] **B3 · Golpe dos chefes que pega e não dá dano; esgrima que volta ao lugar** · M · alto
   "tem alguns ataques dele que não tão, eu tô parado, ele vem e me ataca, só que a animação tipo reseta o lugar que ele tá. Ele faz, ele me ataca, ele erra o ataque mesmo estando colado em mim." (Bispo 1)
   "Tá tipo resetando o lugar que ele tá e ele erra alguns ataques, tipo mesmo estando ao meu lado, tipo sem motivo nenhum. Ele ataca eu e mesmo assim o ataque parece me pegar, mas não me pega, não me causa dano." (Bispo 2)
@@ -162,8 +162,9 @@
 - [ ] **D3 · Na conversa, um olha para o outro** · P · baixo
   "quando eu falo com algum NPC, eu tenho que olhar pra ele, né? Ele tem que olhar pra mim, meu personagem tem que automaticamente virar pra ele, olhar pra ele. Só que [...] tem algumas cenas que mostram o personagem falando ao contrário de costas pro NPC e o NPC de costas pra mim."
   Arquivos: `eldoria-village-talk.js`, `cutscenes3d.js`.
-- [ ] **D4 · O pão no ombro do NPC** · P · baixo
+- [x] **D4 · O pão no ombro do NPC** · P · baixo
   "Eu chego num ato 1, tem simplesmente um pedaço de pão no ombro do NPC, ele carregando por todo lado. Eu não consigo tancar isso."
+  Feito (Mod 429): era o saco do carregador (`porterSack`, um elipsoide marrom no ombro). Saiu; ele continua a rota sem o saco.
 - [ ] **D5 · Anjo-guia (e a Mira) sem animações estranhas** · M · médio
   "o anjo guia tá uma bosta porque ele tá muito alto. Parece, sei lá, parece um japonês, um galã de novela e praticamente ele fica fazendo animações estranhas e aleatórias e exageradas, tipo eu tô conversando com ele de boa, aí do nada ele faz uma animação de ficar olhando pro lado exageradamente. [...] E o Cloud anterior ainda teve a audácia de colocar essa animação de ficar olhando pro lado exageradamente pra aquela NPC que vai morrer, que é a principal."
   Arquivos: `AnjoGuia396.glb`, `AnjoGuia-lod.glb`, `sandra-meshy3d.js`. Ajustar altura e trocar a animação de parado.
@@ -230,10 +231,12 @@
   "Aquele poder dele que foi inspirado em Fate de Saber, eu não tô achando muito bom. Tenta dar uma melhorada nele porque ele tá meio genérico, feito de fumaça, não tá muito fluido, não tem muita animação boa."
 - [ ] **G2 · Bispo 2: poderes com fumaça** · M · médio
   "veja se os poderes deles não estão muito genéricos com efeito de fumaça, é muito simples. Aí pra você dar uma melhorada"
-- [ ] **G3 · Bispo 3: a onda de choque do giro** · P · baixo
+- [x] **G3 · Bispo 3: a onda de choque do giro** · P · baixo
   "Tem um ataque onde ele gira e causa uma onda de choque, correto? Só que essa onda de choque tá muito exagerada, tipo ela aparece três vezes seguidas, algo do tipo. Corrija isso pra nós, deixe melhor, menos genérica"
-- [ ] **G4 · Alcance das ultimates** · P · baixo
+  Feito (Mod 429): a Sentença Omnidirecional (`zarkhael-circular-sword3d.js`) detonava 3 vezes; agora 1. A parede da onda caiu de 3,3 m para ~1 m, rente ao chão. O visual da onda ainda é anel + parede: refazer com distorção no G2/E3.
+- [x] **G4 · Alcance das ultimates** · P · baixo
   "Eu quero que você aumente também o alcance da ultimate do Bispo 1. A ultimate do Bispo 2 e a ultimate do Bispo 3. A ultimate da ganância não precisa porque já tá muito grande. Mas a do Bispo 4 veja se não tá muito grande, se não tiver bem pequena também o alcance da ultimate, você pode aumentar também."
+  Feito (Mod 429): Extinção Orbital 15 → 19 m (domo 6 → 7,6); Juízo da Espada Cósmica 6,5 → 10 m (o aviso no chão acompanha); Seis Selos com 15% da arena segura (antes 20%); Devorador Lunar 4,2 → 6,5 m (era pequeno). Conferir no jogo se a faixa segura dos Seis Selos cabe dentro das paredes da arena.
 - [x] **G5 · Ganância: sóis mais rápidos** · P · baixo
   "esses poderes estão muito lentos, eles estão vindo pra mim de forma muito lenta. Aí fica muito fácil pro jogador desviar facilmente. Aumente muito a velocidade desse poder, mas de forma balanceada, que não seja impossível também de escapar, mas que seja muito difícil de escapar"
   Feito (Mod 428): 13 → 30 m/s, intervalo entre sóis 0,42 → 0,3 s, antecipação da mira menor (o aviso no chão continua). Testar a sensação no jogo no C4.
@@ -310,3 +313,4 @@
 - 17/12/2026: o criador decidiu a Mira (ressuscitada pela Ganância, morre com ela) e liberou: sem link a cada entrega e seguir sem esperar o CI ficar verde (se ficar vermelho, corrigir).
 - 17/12/2026: Mod 427 — B9, B15, B16, B17.
 - 17/12/2026: Mod 428 — B5, B6, G5, G8.
+- 17/12/2026: Mod 429 — G3, G4, D4.

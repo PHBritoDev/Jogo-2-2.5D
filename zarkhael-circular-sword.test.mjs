@@ -34,14 +34,11 @@ test('Mod 278: onda sai 360° do centro; choque no primeiro contato e sem atrave
   assert.ok(s.st.impact.r<ZS.range);
  }
 });
-test('Mod 278: três explosões consecutivas mesmo quando não acerta ninguém',()=>{
+test('Mod 429: uma detonação só, mesmo quando não acerta ninguém (antes eram três seguidas)',()=>{
  const {s,e}=run(80);
  assert.equal(s.st.impact.kind,'range');assert.equal(s.st.hits,0);
- assert.equal(e.filter(x=>x.type==='burst').length,3);
- assert.deepEqual(e.filter(x=>x.type==='burst').map(x=>x.n),[1,2,3]);
+ assert.deepEqual(e.filter(x=>x.type==='burst').map(x=>x.n),[1]);
  assert.ok(Math.abs(s.st.impact.r-ZS.range)<1e-6);
- const tt=e.filter(x=>x.type==='burst').map(x=>x.time);
- assert.ok(tt[1]-tt[0]>=ZS.burstGap-.02 && tt[2]-tt[1]>=ZS.burstGap-.02);
 });
 test('Mod 278: dash atravessa a onda; contato nunca dá duplo dano',()=>{
  const a=run(12,{hero:h=>{h.iframes=true;}});
