@@ -42,3 +42,11 @@ export function swingFollowupAllowed(last, info, { now, until, hurtAt, dash, per
   if (!Number.isFinite(hurtAt) || now - hurtAt < gap) return false;
   return !(last && last.attackToken === info.attackToken && last.combo === info.combo);
 }
+
+/** Mod 433 (B4): postura do herói — quebra com ~3 golpes leves (ou 1 pesado ≥12 % da vida); 3 acertos em 2 s abrem um respiro. */
+export function heroPoiseHit(P,now,scaled,maxHp){
+ if(now-P.t>1400)P.v=100;P.t=now;
+ const heavy=scaled>=maxHp*.12;P.v-=heavy?999:22+Math.min(30,scaled*.6);const broke=P.v<=0;if(broke)P.v=100;
+ P.streak=now-P.streakT<2000?P.streak+1:1;P.streakT=now;const breath=P.streak>=3;if(breath){P.streak=0;P.breathUntil=now+1100;}
+ return{broke,breath};
+}

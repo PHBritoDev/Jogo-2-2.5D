@@ -148,7 +148,7 @@ import { createDemonio4Rig, D4_ROLES } from './demonio4-rig3d.js';
 import { buildTriGrid } from './arena-collide3d.js'; // MOD 391: colisão da arena sem raycast na malha inteira
 import { GK_FILE1, GK_FILE2, GK_ROLES_A, GK_ROLES_B, GK_IN_PLACE, GK_TIME, gkSynthA, gkSynthB, gkPrepareB, gkForceTech, gkStateOf } from './greed-boss3d.js?v=mod342'; // 21/11: Ganância em três fases (NewGanancia1/2.glb)
 import { RITE as GK_RITE } from './greed-eye-rite3d.js?v=mod377'; // MOD 377: Rito do Olho (duração da carga trava as ações do herói)
-import { vxComboFollowupAllowed, seqFollowupAllowed, swingFollowupAllowed } from './veraxion-combo-damage3d.js'; // missão 20/11: VÉRAXION com NewBispo4.glb e duas espadas // missão 20/11: ZAR'KHAEL com NewBispo3.glb e foice
+import { vxComboFollowupAllowed, seqFollowupAllowed, swingFollowupAllowed,heroPoiseHit } from './veraxion-combo-damage3d.js'; // missão 20/11: VÉRAXION com NewBispo4.glb e duas espadas // missão 20/11: ZAR'KHAEL com NewBispo3.glb e foice
 import { createTornadoRitual, createTornadoVFX, VORGAZHEK_TORNADO_BUILD } from './vorgazhek-tornado3d.js';
 import { createPortalSwords, createPortalSwordsVFX, PORTAL_SWORDS_BUILD } from './vorgazhek-portal-swords3d.js';
 import { createEclipseSword, createEclipseVFX, eclipseArms, ECLIPSE_SWORD_BUILD } from './vorgazhek-eclipse-sword3d.js';
@@ -1396,21 +1396,26 @@ function heroShieldAbsorb(raw,info){
   if(r.broke){showCombatCallout(r.reason==='overwhelmed'?'ESCUDO ROMPIDO':'ESCUDO QUEBRADO');hitStop(r.reason==='overwhelmed'?70:45);if(!userSettings.reduceShake)cameraShake(.12);}else{worldAudio.hit();hitStop(25);}}
  updateCombatHud();return r;
 }
+/* Mod 433 (B4): sequência de golpes não trava mais o herói. Postura (poise): golpe leve não corta o ataque nem prende na
+   animação de dor — só quando a postura quebra (≈3 golpes leves seguidos, ou 1 pesado ≥ 12 % da vida). E nunca mais de 3
+   acertos em 2 s: o 3º abre 1,1 s de respiro em que nenhum golpe fura a graça (saída para esquivar ou revidar).
+   Referências: interrupção/resistência do Genshin, hyperarmor e janela de rolagem do Elden Ring. */
+const heroPoise={v:100,t:-1e9,streak:0,streakT:-1e9,breathUntil:0};
 function damagePlayerFromEnemyAttack(damage=ENEMY_ATTACK_DAMAGE,info=null){
  if(whiteLease.locked)return false;
  if(admGod)return false; // Mod 388: Modo ADM (vida infinita)
  const now=performance.now();if(playerHP<=0||cineActive)return false;
  // Follow-up do MESMO combo de VÉRAXION fura apenas a proteção artificial pós-hit.
  // Dash, esquiva perfeita e poderes continuam invulneráveis pela checagem no chamador + rites abaixo.
- if(now<playerInvulnerableUntil&&!info?.vxComboFollowup){protaPerfectDodge();return false;}
+ if(now<playerInvulnerableUntil&&(!info?.vxComboFollowup||now<heroPoise.breathUntil)){protaPerfectDodge();return false;} // Mod 433: no respiro nada fura a graça
  if(rites.invulnerable)return false;
  if(info?.pierceShield&&heroShield.active){heroShield.end(combatClock,'broken');showCombatCallout('ESCUDO PERFURADO');hitStop(70);if(!userSettings.reduceShake)cameraShake(.18);updateCombatHud();} // 21/11: Lança Solar atravessa o escudo (só ela)
  let raw=encounterProfile==='warden'?Math.max(1,Math.round((Number(damage)||ENEMY_ATTACK_DAMAGE)*1.15)):Math.max(1,Number(damage)||ENEMY_ATTACK_DAMAGE);
  // MOD 315: a MESMA resolução de dano para golpe, espada, arco, projétil e magia — i-frames acima, escudo aqui, corpo abaixo
  if(heroShield.active){const sh=heroShieldAbsorb(raw,info);if(sh.passed<=0)return 'shield';raw=sh.passed;}
  const scaled=applyDefenseToHit(raw);if(scaled<=0){playerInvulnerableUntil=now+450;return false;}
- rites.cancel('hit');fightHitTaken=true;onPlayerDamaged(scaled,defending);
- playerHP=Math.max(nightFight&&nightFight.phase!=='done'?NIGHT_FIGHT.minHp:0,playerHP-scaled);playerInvulnerableUntil=now+850;heroHurtAt=now;updatePlayerHud();worldAudio.hurt();
+ const pz=heroPoiseHit(heroPoise,now,scaled,playerMaxHP);if(pz.broke)rites.cancel('hit');fightHitTaken=true;onPlayerDamaged(scaled,defending);
+ playerHP=Math.max(nightFight&&nightFight.phase!=='done'?NIGHT_FIGHT.minHp:0,playerHP-scaled);playerInvulnerableUntil=pz.breath?now+1100:now+850;heroHurtAt=now;updatePlayerHud();worldAudio.hurt();
  if(playerHP===0){
   if(encounterProfile==='warden')spendHeart('warden');
   {const sq0=squadOn&&squadSq();if(sq0)zkClearDebuff(sq0);} // 21/11: debuff da mordida não sobrevive à derrota
@@ -1423,7 +1428,7 @@ function damagePlayerFromEnemyAttack(damage=ENEMY_ATTACK_DAMAGE,info=null){
   const death=actions.death||actions.hit;if(death){playOnce(death===actions.death?'death':'hit',.06);actionUntil=now+Math.max(250,Math.min(1300,death.getClip().duration*1000));}
   status.textContent='Protagonista derrotado. Retornando à trilha…';
  }else{
-  if(actions.hit){playOnce('hit',.05);actionUntil=now+Math.max(220,Math.min(700,actions.hit.getClip().duration*1000));}
+  if(actions.hit&&pz.broke){playOnce('hit',.05);actionUntil=now+Math.max(220,Math.min(520,actions.hit.getClip().duration*1000));} // Mod 433: golpe leve não prende na animação de dor
   status.textContent=(defending?'Golpe bloqueado. ':'O golpe do inimigo atingiu você. ')+'Vida: '+playerHP+' / '+playerMaxHP;
  }
  return true;
@@ -1515,7 +1520,25 @@ function updateEnemyAI(dt){
  playEnemyAnimation(moved?(role==='run'&&enemyActions.run?'run':'walk'):'idle',.12);
 }
 const heroAsh={on:false,vis:true};let auroraQAOff=false;
+/* Mod 433 (B8): morte com peso, igual em todo o jogo — câmera lenta curta, cor some da tela, vinheta escura e o
+   título do que aconteceu (abismo ou derrota) até o herói rematerializar no checkpoint. Antes era só uma linha de status. */
+const heroDeathUI={on:false,el:null};
+function heroDeathShow(now){
+ heroDeathUI.on=true;const fall=/abismo|caiu/i.test(status?.textContent||'');
+ if(!(dimBattle&&dimBattle.active))playerRespawnAt=Math.max(playerRespawnAt,now+2300); // tempo de ler a tela; a dimensão tem o próprio retorno
+ slowMo(650,.32);if(!userSettings.reduceShake)cameraShake(fall?.08:.16);worldAudio.hurt?.();
+ let el=heroDeathUI.el;if(!el){el=heroDeathUI.el=document.createElement('div');el.id='hero-death';el.setAttribute('role','status');
+  el.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;transition:opacity .45s ease;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 28%,rgba(28,0,4,.55) 68%,rgba(8,0,2,.9) 100%);font-family:inherit;text-align:center';
+  el.innerHTML='<div data-t style="font:700 clamp(26px,6vw,54px)/1.1 Cinzel,Georgia,serif;letter-spacing:.32em;color:#e9d9c4;text-shadow:0 0 24px rgba(160,20,30,.75),0 2px 2px #000;transform:scale(1.08);transition:transform 1.6s cubic-bezier(.2,.8,.2,1)"></div><div data-s style="font:500 clamp(12px,2.2vw,16px)/1.3 system-ui;letter-spacing:.12em;color:rgba(233,217,196,.78)"></div>';
+  document.body.appendChild(el);}
+ el.querySelector('[data-t]').textContent=fall?'VOCÊ CAIU':'DERROTADO';
+ el.querySelector('[data-s]').textContent=fall?'O vazio não devolve ninguém… mas a luz devolve você ao último ponto seguro.':'A luz recolhe o que restou de você. Levante-se.';
+ renderer.domElement.style.transition='filter .6s ease';renderer.domElement.style.filter='grayscale(.85) brightness(.78)';
+ requestAnimationFrame(()=>{el.style.opacity='1';el.querySelector('[data-t]').style.transform='scale(1)';});
+}
+function heroDeathHide(){heroDeathUI.on=false;if(heroDeathUI.el)heroDeathUI.el.style.opacity='0';renderer.domElement.style.filter='';}
 function updatePlayerRespawn(now){
+ if(playerHP<=0&&playerRespawnAt&&!heroDeathUI.on)heroDeathShow(now);else if(heroDeathUI.on&&(playerHP>0||!playerRespawnAt))heroDeathHide();
  // MOD 327: morte do herói → o clipe de morte toca, depois o corpo se desfaz em partículas celestiais e rematerializa no checkpoint
  if(playerHP<=0&&playerRespawnAt&&model&&!heroAsh.on&&now>=playerRespawnAt-760){heroAsh.on=true;heroAsh.vis=model.visible;ashFx.start(model,'hero');}
  if(playerHP>0||!playerRespawnAt||now<playerRespawnAt)return;
@@ -2872,7 +2895,7 @@ camera.position.copy(target).addScaledVector(camOffset,caveArmLen/len);
    directBlocker:shelterDecision?.direct?.blocker?.name??null,triggerBlocker:shelterDecision?.direct?.triggerBlocker?.name??null,
    chosenBlocker:shelterDecision?.chosen?.blocker?.name??null,chosenVisible:shelterDecision?.chosen?.visible??null,chosenVisibleDistance:shelterDecision?.chosen?.visibleDistance??null,visibilityFailed:!!shelterDecision?.visibilityFailed,minClearance:shelterDecision?.requiredClearance??null};
  }
- if(dimKey==='greed'&&voidMode)camera.position.y=Math.max(voidSpec.y+.65,camera.position.y);
+ if(dimKey==='greed'&&voidMode&&player.position.y>voidSpec.y-.6)camera.position.y=Math.max(voidSpec.y+.65,camera.position.y); // Mod 433 (B8): caindo no abismo a câmera desce junto (antes ficava presa no piso)
  // A1: o braço de câmera não pode ficar no plano da água; o teste de terreno sozinho permite isso.
  if(!voidMode&&!cineActive&&!riteCinematicView&&dragonViewWeight<.01&&ultCam.want<.01&&ultCam.w<.01&&
     !inJourney(player.position.x,player.position.z)&&!inJourney(camera.position.x,camera.position.z)&&!sakuraWorld?.root.visible){
@@ -3314,9 +3337,10 @@ function keepCameraAboveTerrain(){
  /* MOD 316 — causa raiz da câmera da caverna: em voidMode groundHeightAt devolve voidSpec.y (0), então a câmera era
     empurrada para ≥ 0,55 m absoluto enquanto o piso do salão está em −6/−7,6: subia até o teto, olhava para baixo e
     brigava com o lerp a cada quadro (tremedeira/clipping). Zonas com volume usam o piso real delas. */
- if(voidMode&&voidSpec.solid&&voidSpec.floor){const f=voidSpec.y+voidSpec.floor(camera.position.x-voidSpec.x,camera.position.z-voidSpec.z)+.3;if(Number.isFinite(f)&&camera.position.y<f)camera.position.y=f;return;}
+ if(voidMode&&voidSpec.solid&&voidSpec.floor){const f=voidSpec.y+voidSpec.floor(camera.position.x-voidSpec.x,camera.position.z-voidSpec.z)+.3;if(Number.isFinite(f)&&camera.position.y<f&&player.position.y>f-.9)camera.position.y=f;return;} // Mod 433 (B8): herói caindo abaixo do piso leva a câmera junto
  const floor=groundHeightAt(camera.position.x,camera.position.z)+.55;
- if(camera.position.y<floor)camera.position.y=floor;
+ // Mod 433 (B8): herói abaixo do próprio chão = caindo num vão/abismo da dimensão; o piso virtual não segura mais a câmera lá em cima
+ if(camera.position.y<floor&&!(player.position.y<groundHeightAt(player.position.x,player.position.z)-1.2))camera.position.y=floor;
 }
 
 /* MOD 304 — perfis gráficos reais e controlador adaptativo com histerese.
