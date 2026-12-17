@@ -116,7 +116,7 @@
   Feito (Mod 427): dash no Q (o Shift continua), ultimate no 4 e no V. Mantido do padrão de ação (Genshin/WuWa): WASD, Espaço pula, clique golpeia, E/F interagem, Tab troca alvo, 1–3 magias, R habilidade da espada. Revisar o resto junto com o C1.
 
 ## ETAPA 3 · Combate e IA
-- [ ] **C1 · Combate do herói no mundo: golpes, ar, dash, pulo** · G · alto
+- [ ] **C1 · Combate do herói no mundo: golpes, ar, dash, pulo** · G · alto — parcial (Mod 434): combo aéreo agora tem 3 cortes diferentes (diagonal → crescente alto → roda no ar) antes da Queda do julgamento, escolhidos pelo pico de velocidade da mão no clipe; no ar o analógico conduz o herói e, sem alvo, cada corte avança; todo golpe que entra dá um tranco visível no inimigo, mesmo com chefe/armadura. Falta: revisar peso dos golpes de chão no mundo aberto (comparar com a dimensão) com o criador jogando.
   "Meus golpes estão muito ruins, tipo fracos demais, genérico. Então melhore isso, melhore a jogabilidade do combate [...] O combate tá até que bom, só que ali no mundo real, ali no mundo mesmo do jogo tá uma bosta. E quando tenta colocar uns combos de ataque aéreo [...] meu personagem fica literalmente parado atacando. Uma bosta. Meu personagem fica todo turno parado atacando no ar, sem fazer nada. Então tente colocar animações ali no ar. Tente pegar referência de Genshin Impact ali em questão de animações, de combos de ataque"
   Arquivos: `prota-combat3d.js`, `sword-rites3d.js`, `combat-mobility3d.js`, `protagonist-aerial3d.js`, `sakuga-impact3d.js`.
   Pesquisa: *hitstop*, tremor de câmera, reação do alvo, combo aéreo (lançar → golpes no ar → golpe de queda).
@@ -327,4 +327,5 @@
 - 17/12/2026: Mod 430 — G9. Visto no teste da dimensão: o cartão VS ainda usa as fotos antigas (G18).
 - 17/12/2026: Mod 431 — A1 (ferramenta de varredura), B2, W2; B1 e W1 parciais. Criador pediu W1/W2 no meio do trabalho.
 - 17/12/2026: Mod 433 — B4 e B8.
+- 17/12/2026: Mod 434 — C1 parcial (combo aéreo de verdade, tranco do inimigo).
 - 17/12/2026: Mod 432 — B3 parcial (golpe de chefe que encosta agora dá dano); ferramenta `tools/qa/golpes-chefes.cjs`.

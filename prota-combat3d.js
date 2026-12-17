@@ -106,8 +106,18 @@ export const PROTA_MOVES = Object.freeze({
     energy: { kind: 'wave', at: .24, roll: -.35, radius: 1.4, speed: 24, range: 7.5, band: .7, life: .42, falloff: true } },
   dash: { name: 'Corte do retorno', clip: 'Skill_03', start: .35, end: 1.30, open: .20, close: .34, hit: 'hybrid', dmg: 1.1, warp: { max: 1.6 }, aim: { r: 2.2, ang: 0 }, hitstop: .055,
     energy: { kind: 'wave', at: .84, roll: 1.1, radius: 1.5, speed: 22, range: 8.5, band: .8, life: .5 }, ref: '9dacd64c 0:03 crescente lançado logo após o deslocamento · 0:07' },
-  air: { name: 'Arco aéreo', clip: 'Weapon_Combo_2', start: 2.60, end: 3.15, open: .10, close: .40, hit: 'hybrid', dmg: .9, warp: { max: 2.6, speed: 20 }, aim: { r: 1.6, ang: -1.22 }, hitstop: .045,
-    energy: { kind: 'sector', at: .26, span: 2.2, roll: -.35, r0: .8, r1: 4.2, speed: 20, band: .9, half: .6, life: .32 }, ref: 'acf4e763 0:23 arcos no ar' },
+  /* Mod 434 (C1): combo aéreo de 3 cortes DIFERENTES (antes era o mesmo recorte repetido = "parado atacando no ar").
+   * Recortes escolhidos pelo pico de velocidade da mão no clipe (medido no navegador): diagonal → alto → giro. */
+  air: [
+    { name: 'Arco aéreo', clip: 'Weapon_Combo_2', start: 2.60, end: 3.15, open: .10, close: .40, hit: 'hybrid', dmg: .9, warp: { max: 2.6, speed: 20 }, aim: { r: 1.6, ang: -1.22 }, hitstop: .045, glide: 1.6,
+      energy: { kind: 'sector', at: .26, span: 2.2, roll: -.35, r0: .8, r1: 4.2, speed: 20, band: .9, half: .6, life: .32 }, ref: 'acf4e763 0:23 arcos no ar' },
+    { name: 'Crescente alto', clip: 'Weapon_Combo', start: 1.00, end: 1.52, open: .13, close: .33, hit: 'hybrid', dmg: .95, warp: { max: 2.4, speed: 20 }, aim: { r: 1.6, ang: .9 }, hitstop: .05, glide: 1.4, lift: 3.0,
+      energy: { kind: 'wave', at: .23, roll: Math.PI / 2, radius: 1.3, speed: 16, range: 4.2, band: .7, life: .35 },
+      ref: 'mão a 7,1 m/s em 1,23 s, acima do quadril: corte ascendente' },
+    { name: 'Roda no ar', clip: '_360_Power_Spin_Jump', start: .95, end: 1.45, open: .14, close: .30, hit: 'hybrid', dmg: 1.1, speed: 1.3, warp: { max: 2.6, speed: 22 }, aim: { r: 1.7, ang: -.44 }, hitstop: .06, glide: 2.0, lift: 2.6,
+      energy: { kind: 'sector', at: .22, span: Math.PI * 2, roll: 0, r0: .8, r1: 4.0, speed: 18, band: 1, half: .6, life: .35 },
+      ref: 'mão a 11,3 m/s em 1,17 s: giro completo que fecha o combo antes da Queda do julgamento' },
+  ],
   plunge: { name: 'Queda do julgamento', clip: 'Weapon_Combo_1', start: .30, end: .95, open: .17, close: .46, hit: 'hybrid', dmg: 1.4, warp: { max: 1.8 }, aim: { r: 1.8, ang: -.52 }, hitstop: .07, shake: .06,
     energy: { kind: 'sector', at: .30, span: Math.PI * 2, roll: 0, r0: .8, r1: 3.6, speed: 16, band: 1, half: .5, life: .35 }, ref: '0240a0f0 0:03 impacto no chão com estouro · acf4e763 0:22' },
 });

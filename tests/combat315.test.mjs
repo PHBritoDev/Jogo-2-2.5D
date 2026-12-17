@@ -90,7 +90,7 @@ test('Mod 315 + P4: só lâmina e rastro colado acertam, uma vez por golpe; a on
   assert.equal(energyTouches(e, { x: 0, y: 4.2, z: e.travel, radius: .45, height: 1.8 }), false);
   assert.equal(energyTouches(e, { x: 0, y: .9, z: -e.travel, radius: .45, height: 1.8 }), false);
   assert.equal(energyTouches(e, { x: 0, y: .9, z: e.travel, radius: .45, height: 1.8 }, () => true), false, 'parede bloqueia');
-  for (const m of [...PROTA_MOVES.ground, PROTA_MOVES.run, PROTA_MOVES.dash, PROTA_MOVES.air, PROTA_MOVES.plunge]) assert.ok(m.energy, m.name + ' tem onda');
+  for (const m of [...PROTA_MOVES.ground, PROTA_MOVES.run, PROTA_MOVES.dash, ...PROTA_MOVES.air, PROTA_MOVES.plunge]) assert.ok(m.energy, m.name + ' tem onda');
 });
 
 test('Mod 315: VFX com pools fixos — sem crescer, sem vazar, limpos ao cancelar', { skip: !THREE && !process.env.CI && 'three.js indisponível (defina COMBAT_THREE_DIR)' }, () => {
