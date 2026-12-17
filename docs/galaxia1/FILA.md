@@ -128,7 +128,7 @@
 - [ ] **C3 · Esgrima e animações do Demônio 4** · G · médio
   "O Demônio 4 tá com uma esgrima horrível. O Claude anterior colocou uma animação bosta nele de atacar com a garra e ficar parado. Ele literalmente dá dois tapas com a garra e fica parado, atacando parado lá. Você pode usar animações ali do Mesh ou pode fazer por conta própria no Blender. [...] eu quero animações realmente que façam sentido, que tenha identidade própria pra ele, sem copiar dos outros. E quero realmente ataques que façam sentido sem deformar o corpo."
   Arquivos: `demonio4-rig3d.js`, `demonio4-runtime3d.js`, `Demonio4.glb`. Gasto possível: animações Meshy (3 por ação).
-- [ ] **C4 · IA dos Bispos 1–4 e da Ganância; poderes por fase de vida** · G · alto
+- [ ] **C4 · IA dos Bispos 1–4 e da Ganância; poderes por fase de vida** · G · alto — parcial (Mod 435): ultimate de chefe só abaixo de 50 % e no máximo 2 (limiares de chefe 60/25 → 50/20; Seis Selos idem; Extinção Orbital do Bispo 1 passa a exigir < 50 %; Devorador Lunar 40 %, uma vez; Ganância ≤ 45 %). Perseguição longe termina em salto (dash + pulo): Bispo 2 parado a 11 m por 28 s → 28 dashes, 2 cadeias dash→salto, 5 poderes. O diretor já acelerava poder/esgrima por fase (Mod 424) — agora com teste. Falta: medir a Ganância com o diretor e o criador jogar contra cada Bispo.
   "Eu quero que eles tenham IA muito inteligente, que eu já disse várias vezes. Eles sabem usar dash, podem usar vários dash pra recuar, pra avançar. Pode combar dash com jump e tal. [...] Eles sabem combar combos de esgrima com habilidade, poderes, sabem recuar pra usar poderes, avançar pra usar combate de esgrima. E quero que aplique isso em todos eles."
   "Não quero que eles fiquem usando uma habilidade de forma aleatória. Eles vão usando habilidade ali normalmente com esgrima, só que a partir que a vida dele vai baixando, eles vão começando a usar mais habilidade ou mais esgrima, mais poderes, ficar mais furiosos [...] E a ultimate de cada bispo, ela só pode ser utilizada quando o boss tem menos de 50% de vida ali, né? [...] E cada boss pode usar no máximo, no máximo ali entre duas vezes a ultimate"
   Arquivo central: `boss-director3d.js` (diretor de batalha do Mod 424). Pronto: teste do diretor: ultimate só < 50%,
@@ -327,5 +327,6 @@
 - 17/12/2026: Mod 430 — G9. Visto no teste da dimensão: o cartão VS ainda usa as fotos antigas (G18).
 - 17/12/2026: Mod 431 — A1 (ferramenta de varredura), B2, W2; B1 e W1 parciais. Criador pediu W1/W2 no meio do trabalho.
 - 17/12/2026: Mod 433 — B4 e B8.
+- 17/12/2026: Mod 435 — C4 parcial (ultimate < 50 % e no máx. 2; dash + pulo).
 - 17/12/2026: Mod 434 — C1 parcial (combo aéreo de verdade, tranco do inimigo).
 - 17/12/2026: Mod 432 — B3 parcial (golpe de chefe que encosta agora dá dano); ferramenta `tools/qa/golpes-chefes.cjs`.

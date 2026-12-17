@@ -178,7 +178,9 @@ function chase(sq, a, t, B, gap, ph) {
   const n = gap > 7.5 ? 3 : gap > 3.6 ? 2 : 1, side = sq.rand() < .5 ? 1 : -1, steps = [];
   for (let i = 0; i < n; i++) steps.push({ f: .92, s: side * (i % 2 ? -.42 : .42) * (i === n - 1 ? .5 : 1), len: i === n - 1 ? .9 : 1, lead: true });
   const far = gap > 9.5 && powerReady(sq, a, t, B, ph, Math.max(4, gap - 2.5 * n)).length;
-  B.stats.chase++; startChain(sq, a, B, 'perseguir', steps, far ? 'power' : 'melee'); return true;
+  // Mod 435 (C4): dash + pulo combinados — longe, a cadeia de dashes termina num salto/investida aérea em cima do herói
+  const air = !far && gap > 6 && !a.cds.bdLeap && (a.T.leap || a.T.bdAir) && sq.rand() < .35 + ph * .08;
+  B.stats.chase++; startChain(sq, a, B, 'perseguir', steps, far ? 'power' : air ? 'leap' : 'melee'); if (air) B.stats.dashLeap = (B.stats.dashLeap || 0) + 1; return true;
 }
 /** Recuo atacando: 1–2 dashes para trás em diagonal (o 1º com invulnerabilidade) e devolve: poder ou volta cortando. */
 function kite(sq, a, t, B, ph) {

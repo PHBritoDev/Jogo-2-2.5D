@@ -107,8 +107,8 @@ test('sem fallback genérico: kit, gatilho, câmera e espada original estão lig
  assert.equal(kitFor('zarkhael').ult?.type,'zarkhael_six_seals');
  assert.equal(kitFor('fallen3').ult?.type,'zarkhael_six_seals');
  assert.equal(ultimateFor('zarkhael').kind,'zarkhael_six_seals');
- assert.equal(ultimateDue('zarkhael',.59,0),0);
- assert.equal(ultimateDue('zarkhael',.24,1),1);
+ assert.equal(ultimateDue('zarkhael',.49,0),0); // Mod 435: < 50 %
+ assert.equal(ultimateDue('zarkhael',.19,1),1);
  const src=fs.readFileSync(new URL('./mundo-3d-prototype.js',import.meta.url),'utf8');
  assert.ok(src.includes("bossUlt.kind==='zarkhael6'?tickZarkUlt"));
  assert.ok(src.includes('startZarkUlt()'));

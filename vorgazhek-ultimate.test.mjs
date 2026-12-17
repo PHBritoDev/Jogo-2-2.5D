@@ -82,7 +82,7 @@ test('Mod 262 — interrupção restaura tudo, kit só com poderes autorais, int
   assert.ok(u.done && !u.lockPlayer && u.st.white === 0 && u.st.trauma === 0 && u.st.fovAdd === 0); assert.equal(u.step(1 / 60, { x: 800, z: 6 }).length, 0);
   const k = kitFor('vorgazhek'); assert.equal(k, kitFor('fallen2')); assert.equal(k.ult.type, 'vorgazhek_cosmic_judgment'); assert.equal(ultimateFor('fallen2').kind, 'vorgazhek_cosmic_judgment');
   assert.deepEqual(k.skills.map(s => s.type), ['tornadoes', 'reserved', 'portal_swords']); assert.ok(k.skills[1].disabled); assert.equal(k.sword.type, 'vorgazhek_eclipse_sword');
-  assert.ok(ultimateDue('vorgazhek', .5, 0) === 0 && ultimateDue('vorgazhek', .2, 1) === 1 && ultimateDue('vorgazhek', .2, 2) === -1, 'dois limiares de chefe, uma vez cada');
+  assert.ok(ultimateDue('vorgazhek', .5, 0) === -1 && ultimateDue('vorgazhek', .49, 0) === 0 && ultimateDue('vorgazhek', .19, 1) === 1 && ultimateDue('vorgazhek', .2, 2) === -1, 'dois limiares de chefe, uma vez cada');
   for (const old of ['forge', 'FORNALHA', 'Golpe da Forja', 'Lâminas de Metal']) assert.ok(!JSON.stringify(KITS.vorgazhek).includes(old));
   const seen = new Set(); for (const d of [2, 5, 10, 20]) for (const cds of [{}, { sw: 9 }, { sw: 9, s1: 9 }, { sw: 9, s3: 9 }]) { const m = pickMove('vorgazhek', cds, d, ''); if (m) seen.add(m.type); } assert.deepEqual([...seen].sort(), ['portal_swords', 'tornadoes', 'vorgazhek_eclipse_sword']);
   const src = fs.readFileSync(new URL('./mundo-3d-prototype.js', import.meta.url), 'utf8');
