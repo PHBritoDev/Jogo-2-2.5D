@@ -154,3 +154,17 @@ cabelo vermelho comprido, coroa escura e vestido preto e vermelho (tarefa Meshy 
   Arknights: Endfield** e jogos desse nível — igual ou superior.
 - O prompt grande de falhas da Galáxia 1 vira uma fila numerada (`docs/galaxia1/FILA.md`) e é feito **um item por vez**
   (PR, teste, QA, merge, link), nunca tudo de uma vez.
+
+## Prompt semifinal (17/12/2026)
+- A fila está em [`docs/galaxia1/FILA.md`](../galaxia1/FILA.md), com o texto literal do criador em cada item.
+- **Meshy: até 300 moedas no total deste ciclo**, gastando o mínimo: reaproveitar antes, um modelo por objeto, NPCs a
+  partir de 3 bases (homem, mulher, criança) com variações. Animações do Meshy ou Blender. Passar disso → pedir.
+- O criador liberou remodelar a história inteira ("pode fazer tudo que você quiser. Só eu quero uma história melhor, sem
+  exagerada"). Mesmo assim: proposta curta por ato antes de reescrever (mudança profunda).
+- Chefes: vida muito grande; poderes ficam mais frequentes conforme a vida cai; **ultimate só abaixo de 50% e no máximo 2
+  vezes por luta**. Câmera nunca sai do herói em poder comum (só na ultimate).
+- Sem primeira pessoa. Sem casaco e sem penalidade de frio em Invernália. Dash no **Q** (avisar se houver tecla melhor).
+- Missão de seguir NPC: o NPC já espera no destino; o jogador vai pela bússola.
+- Loja fora de Eldória, num lugar próprio, com a mulher de cabelo vermelho (Mira) como recepcionista.
+- Merge autorizado quando estiver concluído, testado e verde. Jogar o jogo de verdade antes de dizer que está pronto.
+- No fim do ciclo: relatório honesto de 13 pontos e se o jogo está pronto para lançar.
