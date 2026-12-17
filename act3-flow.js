@@ -65,13 +65,11 @@ export function afterZarkhael(progress) {
 export function coatOfferScene() {
   return [
     shot('vendedor', 2, { cam: 'two', a: 'hero', b: 'seller', side: 1, dist: 3.6 }),
-    say(S.seller, 'Ei! Pra Invernália com essa roupa? Lá em cima é noite e inverno ao mesmo tempo.', { actor: 'seller' }),
+    say(S.seller, 'Subindo pra Invernália? Lá em cima é noite faz cem anos.', { actor: 'seller' }),
     say(S.hero, 'Vou subir até a cidadela.'),
-    say(S.seller, 'Sem casaco? Já vi gente morrer de frio de casaco e tudo.', { actor: 'seller' }),
     say(S.seller, 'Semana passada desceram uns Cobradores e compraram um casaco pequeno. Pra uma menina de trança. Ela não disse nada. Só olhou pro sul.', { actor: 'seller' }),
     say(S.hero, 'Pra que lado eles foram?'),
-    say(S.seller, 'Pra cima. Pra escada. A lã é da minha avó, a Sunniva. Ela tricota desde a noite da festa. Vinte e cinco moedas.', { actor: 'seller' }),
-    ask('casaco')
+    say(S.seller, 'Pra cima. Pra escada. O casaco era da lã da minha avó, a Sunniva. Ela tricota desde a noite da festa.', { actor: 'seller' })
   ];
 }
 export function coatAcceptScene() {

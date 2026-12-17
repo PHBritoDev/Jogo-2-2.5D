@@ -126,8 +126,8 @@ test('QA projeta o corpo visível do alvo da esquadra, não o proxy invisível',
 });
 
 test('zoom manual por pinça e roda suspende a recentralização automática', () => {
-  assert.ok(world.includes("const next=THREE.MathUtils.clamp(cameraDistance+(lastPinchDistance-d)*.025,.72,15);if(next!==cameraDistance){cameraDistance=next;if(newHero&&dimBattle?.active&&combatStepNow()&&dimKey==='bishop2'&&camera.aspect<.78)portraitZoomOverride=true;}lastLookInputAt=performance.now();syncCameraToggle3D();"), 'pinça registra zoom e override manual de distância');
-  assert.ok(world.includes("lookArea.addEventListener('wheel',e=>{const next=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.008,.72,15);if(next!==cameraDistance){cameraDistance=next;if(newHero&&dimBattle?.active&&combatStepNow()&&dimKey==='bishop2'&&camera.aspect<.78)portraitZoomOverride=true;}lastLookInputAt=performance.now();syncCameraToggle3D();"), 'roda do mouse registra zoom e override manual de distância');
+  assert.ok(world.includes("const next=THREE.MathUtils.clamp(cameraDistance+(lastPinchDistance-d)*.025,CAMERA_MIN_DIST,15);if(next!==cameraDistance){cameraDistance=next;if(newHero&&dimBattle?.active&&combatStepNow()&&dimKey==='bishop2'&&camera.aspect<.78)portraitZoomOverride=true;}lastLookInputAt=performance.now();syncCameraToggle3D();"), 'pinça registra zoom e override manual de distância');
+  assert.ok(world.includes("lookArea.addEventListener('wheel',e=>{const next=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.008,CAMERA_MIN_DIST,15);if(next!==cameraDistance){cameraDistance=next;if(newHero&&dimBattle?.active&&combatStepNow()&&dimKey==='bishop2'&&camera.aspect<.78)portraitZoomOverride=true;}lastLookInputAt=performance.now();syncCameraToggle3D();"), 'roda do mouse registra zoom e override manual de distância');
 });
 
 test('QA exercita pinça touch, roda do mouse e retorno de perspectiva', () => {
@@ -200,12 +200,12 @@ test('alternar perspectiva limpa o override de zoom manual do duelo em retrato',
   const toggleEnd = world.indexOf("const lookPointers", toggleStart);
   assert.ok(toggleStart >= 0 && toggleEnd > toggleStart, 'handler da alternância de perspectiva delimitado');
   const toggle = world.slice(toggleStart, toggleEnd);
-  assert.ok(toggle.includes("cameraDistance=cameraDistance<1.05?8.5:.72;"));
+  assert.ok(toggle.includes("cameraDistance=Math.abs(cameraDistance-8.5)<.01?4.6:8.5;"), 'sem primeira pessoa: o botão alterna perto/longe');
   assert.ok(toggle.includes("portraitZoomOverride=false;"), 'perspectiva descarta override antigo');
   const zoomQaStart = qa.indexOf('async function assertManualZoom');
   const zoomQaEnd = qa.indexOf('async function runFreshPortrait', zoomQaStart);
   const zoomQa = qa.slice(zoomQaStart, zoomQaEnd);
-  assert.ok(zoomQa.includes("page.locator('#camera-toggle-3d').click()"), 'QA alterna primeira e terceira pessoa');
+  assert.ok(zoomQa.includes("page.locator('#camera-toggle-3d').click()"), 'QA usa o botão de câmera');
   assert.ok(zoomQa.includes("afterReturn.manualZoomOverride, false"), 'QA verifica limpeza do override');
   assert.ok(zoomQa.includes("afterReturn.distance >= 10.2"), 'QA verifica retorno do fit adaptativo');
 });
