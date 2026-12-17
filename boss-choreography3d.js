@@ -42,7 +42,30 @@ export function sampleTrace(trace,t,actor){
  const point=(a,b)=>{const x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u,z=a[2]+(b[2]-a[2])*u;return{x:actor.x+x*c+z*s,y:actor.y+y,z:actor.z+z*c-x*s};};
  return trace.frames[i].map((v,k)=>({base:point(v[0],trace.frames[j][k][0]),tip:point(v[1],trace.frames[j][k][1])}));
 }
+/**
+ * Mod 432 (B3): janela de dano de cada golpe tirada do PRÓPRIO traço da lâmina. A janela fixa de ±0,1 s em volta do
+ * tempo nominal do golpe pegava só o fim do arco em vários clipes (a lâmina já tinha passado pelo herói): o golpe
+ * "encostava" e não dava dano. Aqui a janela cobre o trecho em que a ponta da arma se move rápido (≥ 40 % do pico),
+ * perto do golpe, sem invadir o golpe vizinho (meio do caminho entre os dois) e nunca menor que a janela antiga.
+ */
+export function traceWindows(trace,hits){
+ const F=trace?.frames;if(!F||F.length<3||!hits?.length)return null;
+ const N=F.length-1,dt=trace.duration/N,sp=new Float32Array(N+1);
+ for(let i=1;i<=N;i++){let m=0;for(let k=0;k<F[i].length;k++){const p=F[i][k][1],q=F[i-1][k][1];m=Math.max(m,Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])/dt);}sp[i]=m;}
+ sp[0]=sp[1];
+ return hits.map((h,n)=>{
+  const lo=Math.max(0,n?(hits[n-1]+h)/2:h-.35),hi=Math.min(trace.duration,n<hits.length-1?(h+hits[n+1])/2:h+.25);
+  const i0=Math.max(0,Math.round(lo/dt)),i1=Math.min(N,Math.round(hi/dt));let pk=i0;for(let i=i0;i<=i1;i++)if(sp[i]>sp[pk])pk=i;
+  const thr=sp[pk]*.4;let x=pk,y=pk;while(x>i0&&sp[x-1]>=thr)x--;while(y<i1&&sp[y+1]>=thr)y++;
+  return [Math.max(lo,Math.min(x*dt,h-.10)),Math.min(hi,Math.max(y*dt,h+.11))];
+ });
+}
 export function bossTraceContact(trace,t0,t1,actor,target,blocked=()=>false,fromPose=actor){
- const prev=sampleTrace(trace,t0,fromPose),next=sampleTrace(trace,t1,actor),capsule={...target,y:(target.y||0)+(target.height||1.7)*.5};
- return next.some((v,i)=>bladeContact(prev[i].base,prev[i].tip,v.base,v.tip,capsule,(target.radius||.35)+.08)&&!segmentBlocked(v.base,v.tip,blocked)&&!segmentBlocked(actor,capsule,blocked));
+ const prev=sampleTrace(trace,t0,fromPose),next=sampleTrace(trace,t1,actor),capsule={...target,y:(target.y||0)+(target.height||1.7)*.5},r=(target.radius||.35)+.08;
+ if(!next.length||segmentBlocked(actor,capsule,blocked))return false;
+ if(next.some((v,i)=>bladeContact(prev[i].base,prev[i].tip,v.base,v.tip,capsule,r)&&!segmentBlocked(v.base,v.tip,blocked)))return true;
+ /* Mod 432 (B3): colado no herói a lâmina passa POR TRÁS dele (o arco é medido para 1,5–2 m) e o golpe "atravessava"
+    sem dano. O braço que leva a arma (peito → mão) também acerta: no corpo a corpo de perto é ele que encosta. */
+ const chest=(p,v)=>({x:p.x,y:p.y+Math.min(1.6,Math.max(.9,v.base.y-p.y)),z:p.z});
+ return next.some((v,i)=>bladeContact(chest(fromPose,prev[i]),prev[i].base,chest(actor,v),v.base,capsule,r));
 }

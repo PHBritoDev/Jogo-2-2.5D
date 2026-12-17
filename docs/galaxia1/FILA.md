@@ -57,7 +57,7 @@
 - [x] **B2 · Dano em lugar alto (montanha)** · P · médio — Mod 431: inimigo e bando usam o mesmo chão do herói (`squadGroundAt`: rochas, deques, pisos de Sakura); teste `bando-chao-alto-mod431`.
   "quando eu subo em alguma montanha pra batalhar contra algum NPC, monstro, sei lá, parece que meus ataques não contam, porque parece que meu ataque ele tem algum limite de posição definido lá embaixo. Por exemplo, se eu atacar esse NPC lá embaixo, aí sim eu consigo causar dano nele. Mas se eu atacar ele em cima, parece que a posição do meu dano vai lá embaixo por estar na montanha."
   Investigado (Mod 429), não corrigido ainda: os inimigos do bando usam `terrainHeightAt` (relevo + rochas lisas), mas o herói também pisa nos apoios de `eldoriaWalk.supportAt` e `rockSupportAt`. Em cima desses apoios o herói fica mais alto que o Y do inimigo e o golpe passa por cima. Precisa repetir no jogo para achar a montanha exata antes de mudar o chão do bando. Pronto: teste com alvo em encosta alta acerta.
-- [ ] **B3 · Golpe dos chefes que pega e não dá dano; esgrima que volta ao lugar** · M · alto
+- [ ] **B3 · Golpe dos chefes que pega e não dá dano; esgrima que volta ao lugar** · M · alto — parcial (Mod 432). Medido com `node tools/qa/golpes-chefes.cjs --luta` (herói parado, IA livre). Contatos que encostavam e saíam sem dano: Bispo 1 de 8 para 0, Bispo 2 de 13 para 1–3, Bispo 4 de 11 para 0, Ganância de 20 para 4. Três causas corrigidas: (1) a graça de 850 ms depois de um acerto engolia cortes novos; agora um corte diferente fere se já passaram 300 ms do último dano. (2) A janela de dano fixa de ±0,1 s pegava só o fim do arco; agora sai do traço da lâmina. (3) Com o chefe colado, o braço que leva a arma também conta. Falta: a Ganância ainda erra alguns cortes com o herói colado (0,97 m); a "esgrima que volta ao lugar" não apareceu na medição, conferir no jogo.
   "tem alguns ataques dele que não tão, eu tô parado, ele vem e me ataca, só que a animação tipo reseta o lugar que ele tá. Ele faz, ele me ataca, ele erra o ataque mesmo estando colado em mim." (Bispo 1)
   "Tá tipo resetando o lugar que ele tá e ele erra alguns ataques, tipo mesmo estando ao meu lado, tipo sem motivo nenhum. Ele ataca eu e mesmo assim o ataque parece me pegar, mas não me pega, não me causa dano." (Bispo 2)
   "Não sei se a esgrima dele tá resetando no lugar que ele tá. Mas você confere pra nós" (Bispo 3)
@@ -295,7 +295,7 @@
   lutas dos chefes em níveis diferentes.
 
 ## ETAPA 8b · Pedidos depois do prompt (17/12/2026)
-- [ ] **W1 · Água com profundidade** · M · médio — parcial (Mod 431): rio e lago de Eldória com perfil de leito, absorção pela profundidade, leito e cáusticas no raso, espuma de margem fina; rio da jornada escurece no canal. Falta: rio da jornada tem só ~0,55 m de lâmina (decidir se vira nadável) e ver os lagos de Sakura.
+- [ ] **W1 · Água com profundidade** · M · médio — o criador lembrou (17/12): há outras águas espalhadas pelo mapa além das de Eldória; revisar todas quando voltar a este item. Parcial (Mod 431): rio e lago de Eldória com perfil de leito, absorção pela profundidade, leito e cáusticas no raso, espuma de margem fina; rio da jornada escurece no canal. Falta: rio da jornada tem só ~0,55 m de lâmina (decidir se vira nadável) e ver os lagos de Sakura.
   "as aguas estao muito superficial e tou achando que essas aguas que estao pelo mapa sao falsas pq nao tem profundidade ajeita isso ai depois"
   Rios, lagos e poços parecem uma lâmina pintada. Pesquisa: Genshin/Wuthering Waves (cor por profundidade, borda de espuma, refração do fundo, leito escuro). Pronto: dá para ver que a água é funda no meio e rasa na margem, sem custo alto no celular.
 - [x] **W2 · Gráfico automático/baixo fica "chiado"** · M · alto — Mod 431: MSAA ligado; resolução acompanha a densidade da tela (celular DPR 3 deixa de desenhar 19–37% da tela); GPU forte começa no nível 4; carregamento dos primeiros 12 s não derruba o nível; Baixo 56%→72%; sombra do automático por nível.
@@ -326,3 +326,4 @@
 - 17/12/2026: Mod 429 — G3, G4, D4.
 - 17/12/2026: Mod 430 — G9. Visto no teste da dimensão: o cartão VS ainda usa as fotos antigas (G18).
 - 17/12/2026: Mod 431 — A1 (ferramenta de varredura), B2, W2; B1 e W1 parciais. Criador pediu W1/W2 no meio do trabalho.
+- 17/12/2026: Mod 432 — B3 parcial (golpe de chefe que encosta agora dá dano); ferramenta `tools/qa/golpes-chefes.cjs`.
