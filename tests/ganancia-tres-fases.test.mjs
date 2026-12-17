@@ -42,10 +42,10 @@ test('fluxo: fase I → queda → fase II → ressurreição → fase III; vitó
   const S = sim(); S.run(3);
   S.sq.damageActor(S.boss(), 99999, { x: 0, z: 0, by: 'hero' }); S.run(6);
   const b = S.boss(); assert.equal(b.kind, 'greedB'); assert.equal(b.gk.phase, 2);
-  assert.deepEqual(S.of('gkPhase').map(e => e.phase).slice(0, 2), ['fall', 'arise']);
+  assert.deepEqual(S.of('gkPhase').map(e => e.phase).slice(0, 3), ['fall', 'vanish', 'arise']); // Mod 430: o corpo I vira cinza antes do II surgir
   S.sq.damageActor(b, 99999, { x: 0, z: 0, by: 'hero' }); assert.ok(b.alive, 'fase II não morre: ressuscita');
   S.run(16.5); assert.equal(b.gk.phase, 3); assert.ok(b.hp > 0); // Mod 377: diretor II→III com o Rito do Olho (~15,5 s até o fim da revelação)
-  assert.deepEqual(S.of('gkPhase').map(e => e.phase).slice(2, 6), ['die', 'hold', 'rise', 'burst']);
+  assert.deepEqual(S.of('gkPhase').map(e => e.phase).slice(3, 7), ['die', 'hold', 'rise', 'burst']);
     assert.deepEqual(b.gk.ents.map(e => e.key).sort(), ['A', 'B', 'C', 'D']);
   S.sq.damageActor(b, 99999, { x: 0, z: 0, by: 'hero' }); S.run(4); assert.equal(S.sq.actors.some(x => x.alive), false, 'só agora a vitória');
 });

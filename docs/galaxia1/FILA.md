@@ -247,9 +247,10 @@
 - [x] **G8 · Ganância: o raio contínuo não empurra** · P · baixo
   "esse ataque é contínuo. Se ele me acertar e me tacar pra longe, não faz sentido porque ele é contínuo, ele é constante esse ataque. [...] Então esse ataque não pode me jogar pra longe"
   Feito (Mod 428): é o feixe dos Selos do Juízo (`greed-arcana3d.js`). Primeiro toque, satélites, explosão no ponto e pulsos sem empurrão; só a detonação final empurra de leve (0,45).
-- [ ] **G9 · Ganância: um corpo por vez entre as fases** · P · médio
+- [x] **G9 · Ganância: um corpo por vez entre as fases** · P · médio
   "quando eu mato a galáxia 1, o corpo dela cai no chão, enquanto o corpo dela tá no chão morto, já aparece a ganância 2. Isso não pode de jeito nenhum [...] Primeiramente tem que aparecer o corpo da ganância 1, tipo sendo evaporizado, ele desaparece e depois aparece o corpo novo da ganância 2. A mesma coisa na fase 3."
-  (O criador escreveu "galáxia 1" querendo dizer Ganância 1.) Arquivo: `greed-runtime3d.js`, `cinzas3d.js` (dissolve).
+  (O criador escreveu "galáxia 1" querendo dizer Ganância 1.)
+  Feito (Mod 430): entre a fase I e a II entrou o estágio `vanish` (2,5 s): o corpo caído vira cinza (`cinzas3d.js`, variante boss) e só depois o corpo alado surge. A fase III já era o mesmo corpo da II crescendo (chifres e asas), então ali não há dois corpos. Testado na simulação; no navegador a luta de teste não ficou enquadrada para a foto, conferir no C4.
 - [ ] **G10 · Ganância: fim da transformação da fase 3** · M · médio
   "quando acaba a transformação, tipo, quebra tipo um cilindro, quebra uns efeitos de, parece um cilindro de forma geométrica com um efeito pontiagudo, todo genérico. Eu quero tirar isso, ou melhor isso."
 - [ ] **G11 · Ganância: ultimate inspirada no Atomic do Shadow** · G · alto
@@ -314,3 +315,4 @@
 - 17/12/2026: Mod 427 — B9, B15, B16, B17.
 - 17/12/2026: Mod 428 — B5, B6, G5, G8.
 - 17/12/2026: Mod 429 — G3, G4, D4.
+- 17/12/2026: Mod 430 — G9. Visto no teste da dimensão: o cartão VS ainda usa as fotos antigas (G18).
