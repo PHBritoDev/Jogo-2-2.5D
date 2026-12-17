@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 433;
-export const BUILD = 'mod433-queda-morte';
-export const DESCRIPTION = 'Mod 433: câmera acompanha a queda em todo o jogo e morte com tela própria (VOCÊ CAIU / DERROTADO); sequência de golpes não trava mais ninguém (postura do herói, respiro após 3 acertos, armadura curta do inimigo após 4 cambaleios).';
+export const MOD = 434;
+export const BUILD = 'mod434-combate-aereo';
+export const DESCRIPTION = 'Mod 434: combo aéreo com 3 cortes diferentes e herói que se move no ar; inimigo dá um tranco a cada golpe que entra.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

@@ -51,3 +51,18 @@ test('B8: o piso virtual das dimensões não prende a câmera no alto com o her�
   assert.match(src, /'VOCÊ CAIU':'DERROTADO'/);
   assert.match(src, /if\(playerHP<=0&&playerRespawnAt&&!heroDeathUI\.on\)heroDeathShow\(now\)/);
 });
+
+test('Mod 434 (C1): combo aéreo com 3 cortes diferentes e herói que se move no ar; alvo reage a todo golpe', async () => {
+  const { PROTA_MOVES, protaMoveDef, protaSegments } = await import('../prota-combat3d.js');
+  assert.equal(PROTA_MOVES.air.length, 3);
+  const segs = PROTA_MOVES.air.map(m => m.clip + '@' + m.start);
+  assert.equal(new Set(segs).size, 3, 'recortes diferentes');
+  assert.deepEqual([0, 1, 2].map(i => protaMoveDef('air', i).id), ['Prota302_air_0', 'Prota302_air_1', 'Prota302_air_2']);
+  assert.ok(PROTA_MOVES.air.every(m => m.glide > 0));
+  assert.ok(protaSegments().some(s => s.id === 'Prota302_air_2'));
+  const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
+  assert.match(src, /protaMoveDef\(mode,mode==='air'\?prota302\.airAttacks:step\)/);
+  assert.match(src, /if\(!grounded&&a\.mode==='air'\)\{const st=protaStick\(\)/);
+  const rt = readFileSync(new URL('../enemy1-squad-runtime3d.js', import.meta.url), 'utf8');
+  assert.match(rt, /b\.flash = \.16; b\.jolt = \.16;/);
+});

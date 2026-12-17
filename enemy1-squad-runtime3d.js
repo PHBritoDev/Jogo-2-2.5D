@@ -353,7 +353,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     },
     stop,
     /** Lampejo de dano e reação curta num ator específico. */
-    flash(id) { const b = bodies.get(id); if (b) b.flash = .16; },
+    flash(id) { const b = bodies.get(id); if (b) { b.flash = .16; b.jolt = .16; } }, // Mod 434 (C1): todo golpe que entra dá um tranco visível, mesmo sem cambalear (chefe, armadura, postura)
     handPos(id, out) { const b = bodies.get(id); if (!b) return null; const h = b.hand || b.model; h.getWorldPosition(out); return out; },
     update(dt, { targets = [], foreign = [], camera, quality = 1, paused = false } = {}) {
       if (!squad) return null; time += dt; auraU.value = time;
@@ -392,11 +392,11 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
         if(a.act?.move&&b.cur){b.cur.time=a.act.t;if(a.kind==='vhazrael')b.cur.time=Math.min(b.cur.time,b.cur.getClip().duration);b.cur.paused=true;}else if(b.cur)b.cur.paused=false;
         b.mixer.update(dt);if(a.act?.move){b.cur.time=a.act.t;if(a.kind==='vhazrael')b.cur.time=Math.min(b.cur.time,b.cur.getClip().duration);b.mixer.update(0);b.holder.rotation.y=a.yaw;}
         for (const [o, s] of b.scales) o.scale.copy(s);
-        if (b.flash > 0) b.flash -= dt;
+        if (b.flash > 0) b.flash -= dt; if (b.jolt > 0) b.jolt = Math.max(0, b.jolt - dt);
         const on = b.flash > 0, fury = !!BOSSES[a.kind] && a.phase2;
         for (const m of b.mats) if (m.emissive) { if (on) { m.emissive.setHex(a.kind === 'common' ? 0x7a52c8 : 0x9a2a3c); m.emissiveIntensity = a.kind === 'common' ? .55 : 1.2; } /* Mod 315: no Demônio1 o lampejo é violeta-claro curto (não pinta o corpo todo de magenta) */ else { m.emissive.setHex(fury ? 0x4a0508 : m.userData.e0); m.emissiveIntensity = fury ? .9 + .3 * Math.sin(time * 6) : m.userData.i0; } }
         // recuo da reação curta (sem clipe de dano no Enemy1)
-        b.model.rotation.x = a.act && a.act.type === 'stagger' ? -Math.sin(Math.min(1, a.act.t / a.act.dur) * Math.PI) * (E3K[a.kind] && a.act.dur > .5 ? .42 : .22) : 0;
+        b.model.rotation.x = a.act && a.act.type === 'stagger' ? -Math.sin(Math.min(1, a.act.t / a.act.dur) * Math.PI) * (E3K[a.kind] && a.act.dur > .5 ? .42 : .22) : b.jolt > 0 ? -Math.sin((1 - b.jolt / .16) * Math.PI) * (BOSSES[a.kind] ? .06 : .12) : 0;
         if (a.flip) { const h2 = (b.height || 2.2) * .5, f = a.flip; b.model.rotation.x = f; b.model.position.set(0, h2 - h2 * Math.cos(f), -h2 * Math.sin(f)); b.flipped = true; } else if (b.flipped) { b.model.position.set(0, 0, 0); b.flipped = false; } // Mod 395: giro do salto do VHAZRAEL em torno do centro do corpo
         if (b.d4) d4rt.pose(b, a, dt, time, squad);
         if (E3K[a.kind] && !b.d4) { // Enemy3: camada de conjuração, inclinação no strafe e mão da singularidade

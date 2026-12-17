@@ -3228,6 +3228,8 @@ function protaDrive(a,dt,target){
  a.rootAcc=a.rootAcc||{x:0,z:0};const w=valid?warpStep(a,def,player.position,aimAt,dt,a.rootAcc):{dx:0,dz:0,yaw:a.yaw};a.yaw=w.yaw;
  a.aimYaw=valid?Math.atan2(target.x-player.position.x,target.z-player.position.z):a.yaw;// a energia sai na direção do alvo travado
  let dx=w.dx,dz=w.dz;
+ /* Mod 434 (C1): no ar o herói não fica parado — o analógico conduz (3 m/s) e, sem alvo, cada corte avança (glide m/s) até o fim da janela ativa */
+ if(!grounded&&a.mode==='air'){const st=protaStick(),k=dt/(def.speed||1);dx+=st.x*3*k;dz+=st.z*3*k;if(!valid&&a.t<=def.close&&def.glide){dx+=Math.sin(a.yaw)*def.glide*k;dz+=Math.cos(a.yaw)*def.glide*k;}}
  /* Missão 19/11: com alvo válido, o analógico translada (lateral/recuo) e o tronco/lâmina continuam no alvo; puxar para trás cancela o avanço automático */
  if(valid){const sf=attackStrafe(protaStick(),{x:target.x-player.position.x,z:target.z-player.position.z},a.t<def.open?'windup':a.t<=def.close?'active':'recovery');if(sf.warpK<1){dx*=sf.warpK;dz*=sf.warpK;}if(sf.vx||sf.vz){const k=dt/(def.speed||1);dx+=sf.vx*k;dz+=sf.vz*k;a.strafed=(a.strafed||0)+Math.hypot(sf.vx,sf.vz)*k;}}
  if(root&&root.length>=4){const n=root.length/2-1,at=f=>{const i=Math.min(n,Math.max(0,f)),k=Math.min(n-1,Math.floor(i)),u=i-k;return[root[k*2]+(root[k*2+2]-root[k*2])*u,root[k*2+1]+(root[k*2+3]-root[k*2+1])*u];};
@@ -10428,7 +10430,7 @@ function riteBlocked(p,body=true){
 }
 const rites=new SwordRites({
  choreography:true,
- moveset:(sword,mode,step)=>newHero&&sword==='prota'&&riteClips.Prota302_ground_0?protaMoveDef(mode,step):null,
+ moveset:(sword,mode,step)=>newHero&&sword==='prota'&&riteClips.Prota302_ground_0?protaMoveDef(mode,mode==='air'?prota302.airAttacks:step):null, // Mod 434: no ar o passo é o nº de cortes aéreos (1º, 2º, 3º recorte)
  drive:(a,dt,target)=>protaDrive(a,dt,target),
  airMode:()=>prota302.airAttacks>=3?'plunge':'air',
  advance:(dx,dz)=>{const x=player.position.x+dx,z=player.position.z+dz;if(!riteBlocked({x,z})&&(!enemyAlive||Math.hypot(x-enemy.position.x,z-enemy.position.z)>riteTargetRadius+.4)){player.position.x=x;player.position.z=z;}},
@@ -10458,7 +10460,7 @@ const rites=new SwordRites({
    e.layered=e.kind==='basic'&&!e.def?.drive&&grounded&&(Math.hypot(moveVX,moveVZ)>.12&&e.mode!=='dash');if(e.def?.drive){if(grounded){moveVX=moveVZ=0;}else{moveVX*=.55;moveVZ*=.55;}/* MOD 391: no ar mantém parte do embalo */prota302.landT=prota302.arriveT=0;if(e.mode==='air')prota302.airAttacks++;if(e.lockId===undefined){const pk=protaPick();e.lockId=pk.target?pk.target.id:null;if(pk.target)e.yaw=pk.yaw;}}const clip=e.layered&&riteLayers?riteLayers.upper[e.clip]:riteClips[e.clip];if(!clip)return;riteContext=siegeContext();pendingEnemyHitAt=0;if(e.kind!=='basic'){moveVX=moveVZ=0;dashRemaining=0;}setDefending(false);
    for(const j of poseJobs)if(j.root===model)j.dead=true;
    const next=mixer.clipAction(clip);if(activeAction&&activeAction!==next)activeAction.fadeOut(.075);next.reset().setLoop(THREE.LoopOnce,1).setEffectiveWeight(1);next.clampWhenFinished=true;next.fadeIn(.075).play();next.paused=true;activeAction=riteAnimation=next;actionUntil=Infinity;if(e.kind==='basic')updateRiteLocomotion(0);
-   if(e.kind==='basic'){if(!e.def?.drive&&e.mode==='air')prota302.airAttacks++;if(e.mode==='plunge')verticalVelocity=Math.min(verticalVelocity,e.def?.drive?-14:-9);else if(e.mode==='air'&&!grounded)verticalVelocity=Math.max(verticalVelocity,2.3);/* MOD 391: cada corte aéreo dá um pequeno sustento (combo no ar fluido) */attackCooldown=performance.now()+e.duration*1000/(e.def?.speed||1);comboCount=e.step+1;fpSwingDir=e.step;startFpSwing();/* Mod 378: o som do corte saiu daqui (início do gesto) para o evento 'active' (1º frame de dano) */}else{showCombatCallout(SWORD_RITES[e.sword].name.toUpperCase());worldAudio.whoosh();}
+   if(e.kind==='basic'){if(!e.def?.drive&&e.mode==='air')prota302.airAttacks++;if(e.mode==='plunge')verticalVelocity=Math.min(verticalVelocity,e.def?.drive?-14:-9);else if(e.mode==='air'&&!grounded)verticalVelocity=Math.max(verticalVelocity,e.def?.lift||2.3);/* MOD 391: cada corte aéreo dá um pequeno sustento (combo no ar fluido) */attackCooldown=performance.now()+e.duration*1000/(e.def?.speed||1);comboCount=e.step+1;fpSwingDir=e.step;startFpSwing();/* Mod 378: o som do corte saiu daqui (início do gesto) para o evento 'active' (1º frame de dano) */}else{showCombatCallout(SWORD_RITES[e.sword].name.toUpperCase());worldAudio.whoosh();}
   }else if(type==='finish'||type==='cancel'){
    riteCinematicView=false;
    if(riteLower){riteLower.fadeOut(.13);riteLower=null;}if(riteAnimation){riteAnimation.paused=false;riteAnimation.fadeOut(.13);if(activeAction===riteAnimation){if(grounded){activeAction=null;play('idle',.13);}else{riteAnimation.stopFading();riteAnimation.setEffectiveWeight(1);riteAnimation.paused=true;}}riteAnimation=null;}actionUntil=performance.now()+70;pendingEnemyHitAt=0;

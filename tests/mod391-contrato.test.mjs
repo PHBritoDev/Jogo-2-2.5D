@@ -17,7 +17,7 @@ test('PC: botão direito = escudo atual; sem a defesa antiga no K/botão direito
 test('movimento livre: dash/pulo cancelam o golpe básico e o golpe aéreo sustenta (descida só na 4ª batida)', () => {
   assert.match(W, /freeCancel=rites\.canCancel\|\|rites\.active\?\.kind==='basic'/);
   assert.match(W, /prota302\.airAttacks>=3&&high\?'plunge':'air'/);
-  assert.match(W, /verticalVelocity=Math\.max\(verticalVelocity,2\.3\)/);
+  assert.match(W, /verticalVelocity=Math\.max\(verticalVelocity,e\.def\?\.lift\|\|2\.3\)/); // Mod 434: cada corte aéreo tem o próprio sustento (2,3 m/s se não declarar)
 });
 
 test('arena: consultas de voo/pouso da Ganância usam a grade de triângulos (sem Raycaster por quadro)', () => {
