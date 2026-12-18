@@ -1947,7 +1947,7 @@ const skillButtons={};
 /* MOD 233 — cada botão 1–3 é um ESPAÇO: mostra a Palavra equipada nele (ícone, nome, custo); a ultimate fica no 4. */
 function renderSkillSlot(slotId){const ui=skillButtons[slotId];if(!ui)return;const id=slotSkill(slotId),k=SKILLS[slotId].key;ui.skill=id;ui.el.innerHTML='<span class="btn-icon skill-art">'+iconSvg(id,{size:48})+'</span><span class="btn-label" data-key="'+k+'">'+(SKILL_LABELS[id]||id)+'</span><span class="skill-cost">'+SKILLS[id].mana+'</span>';ui.el.dataset.key=k;ui.el.dataset.skill=id;ui.el.setAttribute('aria-label',SKILLS[id].name+' — '+SKILLS[id].mana+' de mana');ui.cost=ui.el.querySelector('.skill-cost');ui.cd=-1;ui.state='';}
 for(const id of SKILL_ORDER){const b=document.getElementById(id);if(!b)continue;if(SKILLS[id].disabled){b.hidden=true;b.classList.add('skill-locked');b.setAttribute('aria-label','Em desenvolvimento');continue;}skillButtons[id]={el:b,cost:null,cd:-1,state:'',skill:id};renderSkillSlot(id);}
-for(const [id,key] of [['attack','J'],['jump','␣'],['dash','Q'],['defend','K'],['aim','T']]){const b=document.getElementById(id);if(b){b.dataset.key=key;const l=b.querySelector('.btn-label');if(l)l.dataset.key=key;}}
+/* Mod 443: o botão GOLPE mostrava J, tecla que não existe desde o contrato do PC (Mod 391) — mostra a tecla real */for(const [id,key] of [['attack','X'],['jump','␣'],['dash','Q'],['aim','T']]){const b=document.getElementById(id);if(b){b.dataset.key=key;const l=b.querySelector('.btn-label');if(l)l.dataset.key=key;}}
 function refreshSkillUnlocks(){
  const next=unlockedSkills({owned:ownedItems,testAll:testAllSkills||ADM_MODE});for(const id of ownedSlotSkills({owned:ownedItems,testAll:testAllSkills||ADM_MODE}))if(EXTRA_SKILLS.includes(id))next.add(id);
  const fresh=skillSet?[...next].filter(id=>!skillSet.has(id)&&SKILL_ORDER.includes(id)):[];
@@ -10480,7 +10480,21 @@ const riteVFX=createSwordRitesVFX(THREE,scene),riteBase=new THREE.Vector3(),rite
 const riteBlade={base:riteBase,tip:riteTip};
 let riteTargetEpoch=-1,riteTargetModel=null,riteTargetHeight=1.75,riteTargetRadius=.48;
 function riteTarget(){const t=siegeTarget(true);if(squadOn&&squadFocus?.alive){const a=squadFocus;t.squadActorId=a.id;t.radius=a.T.radius;t.height=squadRT.body(a.id)?.height||a.T.height;t.y=a.y+t.height*.5;return t;}if(enemyModel&&(riteTargetEpoch!==siegeEpoch||riteTargetModel!==enemyModel)){const size=measureModelBounds(enemyModel).getSize(new THREE.Vector3());riteTargetHeight=THREE.MathUtils.clamp(size.y,1.2,6);const boss=/^(vhazrael|vorgazhek|zarkhael|veraxion|greed|fallen|miniboss)/.test(encounterProfile);riteTargetRadius=boss?THREE.MathUtils.clamp(Math.min(size.x,size.z)*.42,.95,2.4):.48;riteTargetEpoch=siegeEpoch;riteTargetModel=enemyModel;}t.radius=riteTargetRadius;t.height=riteTargetHeight;t.y=enemy.position.y+riteTargetHeight*.52;return t;}
+/* Mod 443 (C1): o golpe travava o jogo 150–900 ms no quadro do acerto. A varredura da lâmina testa oclusão a cada 8 mm
+   (≈2.400 consultas de colisão num só quadro, cada uma com 5 blockedAt + 2 alturas de terreno). Como a oclusão já infla todo
+   obstáculo em 22 cm (cápsula), basta responder por células de 10 cm — guardadas enquanto o mundo e a altura do herói não mudam
+   (e no máximo 8 s). O herói (body=true) continua exato. */
+const RITE_CELL=10,riteCellCache=new Map();let riteCellEpoch='',riteCellAt=0,ritePX=NaN,ritePZ=NaN,ritePH=0;
+function riteBlockedCell(p){
+ const now=performance.now(),ep=(voidMode?1:0)+':'+questStep+':'+act1Sub+':'+(inVolcano?1:0)+':'+(grounded?1:0)+':'+Math.round(player.position.y*4);
+ if(ep!==riteCellEpoch||now-riteCellAt>8000||riteCellCache.size>60000){riteCellCache.clear();riteCellEpoch=ep;riteCellAt=now;}
+ if(player.position.x!==ritePX||player.position.z!==ritePZ){ritePX=player.position.x;ritePZ=player.position.z;ritePH=terrainHeightAt(ritePX,ritePZ);}
+ const qx=Math.round(p.x*RITE_CELL),qz=Math.round(p.z*RITE_CELL),key=qx*1000003+qz;let h=riteCellCache.get(key);
+ if(h===undefined){const x=qx/RITE_CELL,z=qz/RITE_CELL;let blk=blockedAt(x,z);if(!blk)for(const [dx,dz]of [[.22,0],[-.22,0],[0,.22],[0,-.22]])if(blockedAt(x+dx,z+dz)){blk=true;break;}h=blk?NaN:terrainHeightAt(x,z);riteCellCache.set(key,h);}
+ return Number.isNaN(h)||Math.abs(h-ritePH)>.5;
+}
 function riteBlocked(p,body=true){
+ if(!body)return riteBlockedCell(p);
  const x=p.x,z=p.z;if(body?playerBlockedAt(x,z):blockedAt(x,z))return true;
  // Capsule clearance around walls, plus a conservative floor continuity check.
  for(const [dx,dz]of [[.22,0],[-.22,0],[0,.22],[0,-.22]])if(blockedAt(x+dx,z+dz))return true;
