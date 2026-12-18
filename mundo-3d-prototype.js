@@ -2,6 +2,7 @@ import { syncBuildMarker } from './build-info.js';
 import { computePortraitCameraFit } from './portrait-camera-fit.js';
 import {createMeshyNpcFactory,ELDORIA_NPC_MODELS} from './eldoria-meshy-npcs.js';
 import {createVillagerBrain,createVillagerDriver,measureWalkSpeed,VILLAGER_PROFILES} from './eldoria-npc-life.js';
+import {mountBossBar} from './boss-bar3d.js';
 import {createSeatPose} from './seated-pose3d.js';
 import {buildShelter} from './eldoria-shelter3d.js';
 import './bandit-squad3d.js';
@@ -1338,6 +1339,8 @@ function normalizeEnemy1Model(model){
  window.Enemy1HeightReport={before:+cur.toFixed(2),after:+enemy1TargetHeight().toFixed(2),k:+k.toFixed(3)};
 }
 // MOD 264: gerador de projéteis/cortes genéricos legados EXCLUÍDO do jogo. Poderes autorais usam módulos próprios.
+/* Mod 442 (C9): barra de chefe com emblema, rastro de dano e fúria da metade para baixo (boss-bar3d.js). */
+const bossBar=mountBossBar(()=>{const hud=document.getElementById('enemy-hud');return{visible:!!hud&&hud.style.display!=='none',boss:!!hud&&hud.classList.contains('boss'),pct:enemyHpPercent()};});
 function updateEnemyHud(){
  const p=enemy.position.clone().add(new THREE.Vector3(0,2.2,0)).project(camera);
  const hud=document.getElementById('enemy-hud');
