@@ -1988,7 +1988,19 @@ function renderDialoguePage(){
   if(opts)opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.dataset.opt=o.id;b.innerHTML='<span class="n">'+(i+1)+'</span>';b.appendChild(document.createTextNode(o.label));bindInstantTap(b,()=>pickDialogueOption(o.id));box.appendChild(b);});}
 }
 function pickDialogueOption(id){if(!dialogueOpen)return;const page=dialoguePages[dialogueIndex];if(!page||!page.onPick)return;const next=page.onPick(id)||[];dialoguePages.splice(dialogueIndex+1,Infinity,...next);advanceDialogue();}
+/** Mod 440 (D3): numa conversa, um olha para o outro. Acha o morador em pé mais perto do herói (até 3,6 m, à vista) e vira
+ *  os dois de frente; quem tem motor de vida (Eldória) gira sozinho e suave, os demais viram aqui. Sentado/caído/estátua fica. */
+function talkFacePartner(maxD=3.6){
+ if(voidMode)return null;const P=player.position;if(villageTalkPartner&&villageTalkPartner.holder){faceTo(player,villageTalkPartner.holder.position);return villageTalkPartner.holder;} /* parceiro já conhecido */
+ let best=null,bd=maxD;
+ scene.traverse(o=>{if(!o.visible||!o.name||!/^NPC-Meshy-(man|woman|boy|girl)-(idle|walk)$/.test(o.name))return;let v=o;while(v){if(!v.visible)return;v=v.parent;}
+  const d=Math.hypot(o.position.x-P.x,o.position.z-P.z);if(d<bd&&Math.abs(o.position.y-P.y)<1.6){bd=d;best=o;}});
+ if(!best)return null;faceTo(player,best.position);
+ const driven=villageDrivers.some(d=>d.c.holder===best)||cityFolk.some(f=>f.c.holder===best);if(!driven&&!(cityPorter&&cityPorter.c.holder===best))faceTo(best,P);
+ return best;
+}
 function showDialogue(pages,onFinish){
+ if(!cineActive&&!storyScene)try{talkFacePartner();}catch(e){console.warn('talkFacePartner',e);}
  dialoguePages=pages;dialogueIndex=0;dialogueFinish=onFinish||null;dialogueOpen=true;
  moveVX=moveVZ=0;dashRemaining=0;actionUntil=0;endJoy();if(actions.idle)play('idle',.1);
  document.getElementById('dialog-panel').classList.remove('hidden');renderDialoguePage();
@@ -4734,7 +4746,7 @@ function villageLifeUpdate(dt){
  const P=player.position,danger=!!(enemy&&enemy.visible&&enemyAlive&&combatStepNow&&combatStepNow());
  for(const L of villageDrivers){const h=L.c.holder;if(!h.visible||L.c.__statue||(L.c.mixer&&L.c.mixer.__far))continue;
   const dx=P.x-h.position.x,dz=P.z-h.position.z,d=Math.hypot(dx,dz);let a=Math.atan2(dx,dz)-h.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));
-  const S=L.sense;S.heroDist=d;S.heroAngle=a;S.heroAhead=d<1.3&&Math.abs(a)<1.05;if(!dialogueOpen&&villageTalkPartner&&!talkCam)villageTalkPartner=null;S.talking=!!(dialogueOpen&&villageTalkPartner===L.c);S.danger=danger&&enemy&&Math.hypot(enemy.position.x-h.position.x,enemy.position.z-h.position.z)<12;
+  const S=L.sense;S.heroDist=d;S.heroAngle=a;S.heroAhead=d<.8&&Math.abs(a)<.9;S.heroX=P.x;S.heroZ=P.z;if(!dialogueOpen&&villageTalkPartner&&!talkCam)villageTalkPartner=null;S.talking=!!(dialogueOpen&&villageTalkPartner===L.c);S.danger=danger&&enemy&&Math.hypot(enemy.position.x-h.position.x,enemy.position.z-h.position.z)<12;
   L.drv.update(dt,S);}
 }
 function npcIdleLife(dt){
@@ -4749,12 +4761,22 @@ function npcIdleLife(dt){
    L.look+=(want-L.look)*Math.min(1,dt*2.2);if(L.oh&&!L.head.quaternion.equals(L.oh))L.qh.copy(L.head.quaternion);L.head.quaternion.copy(L.qh);L.head.rotateY(L.look);(L.oh||(L.oh=new THREE.Quaternion())).copy(L.head.quaternion);}
  }
 }
+/** Mod 440 (D2): o carregador alterna andar ↔ parado de verdade (antes o "Walking" seguia tocando parado = andar no lugar). */
+function porterAnim(P,moving,talking=false){const c=P.c;if(!c.mixer||!c.action)return;
+ if(!P.walkA){P.walkA=c.action;const L=c.animations||[],ic=L.find(a=>a.name===c.idleName)||L.find(a=>/^Idle_[379]$/.test(a.name)),tc=L.find(a=>a.name==='Stand_and_Chat');P.idleA=ic?c.mixer.clipAction(ic):null;P.talkA=tc?c.mixer.clipAction(tc):null;P.cur=P.walkA;}
+ if(!P.idleA){P.walkA.paused=!moving;return;}
+ const to=moving?P.walkA:talking&&P.talkA?P.talkA:P.idleA;if(to===P.cur)return; // conversando: fala gesticulando
+ to.reset();to.enabled=true;to.setEffectiveWeight(1);to.play();P.cur.crossFadeTo(to,.3,false);P.cur=to;}
 function updateVillagers(dt){
  // Animações dos NPCs são atualizadas pelo laço global villageNpcMixers.
  // Único caminhante circula lentamente num espaço curto, sem busca de caminho cara.
+ if(cityPorter&&(dialogueOpen||cineActive)){porterAnim(cityPorter,false,dialogueOpen&&villageTalkPartner===cityPorter.c);return;} // Mod 440 (D2): conversando, o carregador PARA (antes seguia o passo no lugar)
  if(voidMode||dialogueOpen||cineActive)return;
- if(cityPorter){const P=cityPorter,nx=routeAt(PORTER_ROUTE,P.t+dt*6,.85,3);if(Math.hypot(nx.x-player.position.x,nx.z-player.position.z)>.95)P.t+=dt; // para e dá passagem ao herói (não é obstáculo: nunca trava a rua)
-  const r=routeAt(PORTER_ROUTE,P.t,.85,3);P.c.holder.position.set(r.x,groundHeightAt(r.x,r.z),r.z);P.c.holder.rotation.y=Math.atan2(r.dirX,r.dirZ);if(P.sack)P.sack.visible=r.loaded;if(P.c.action)P.c.action.paused=!r.moving;}
+ if(cityPorter){const P=cityPorter,nx=routeAt(PORTER_ROUTE,P.t+dt*6,.85,3),pass=Math.hypot(nx.x-player.position.x,nx.z-player.position.z)>.95;if(pass)P.t+=dt; // para e dá passagem ao herói (não é obstáculo: nunca trava a rua)
+  const r=routeAt(PORTER_ROUTE,P.t,.85,3),h=P.c.holder;h.position.set(r.x,groundHeightAt(r.x,r.z),r.z);if(P.sack)P.sack.visible=r.loaded;
+  const go=r.moving&&pass,hd=Math.hypot(player.position.x-r.x,player.position.z-r.z);
+  const want=!pass&&hd<3?Math.atan2(player.position.x-r.x,player.position.z-r.z):Math.atan2(r.dirX,r.dirZ);let dy=want-h.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));h.rotation.y+=dy*Math.min(1,dt*(go?8:3)); // parado pelo herói: olha para ele
+  porterAnim(P,go);}
  // Mod 318: a moradora anda pelo motor de vida (rota casa ↔ fonte seca, velocidade do passo do clipe, dá passagem).
 }
 /* MOD 192 — missões opcionais da vila: ofertas nas bancas, itens no mundo, diário no quadro de missão. */
@@ -5300,6 +5322,7 @@ function playStory(id,steps,opts){
  villageMeshIndex=null; // Mod 414: reindexa obstáculos da câmera (GLBs da vila carregam depois do boot)
  opts=opts||{};storyScene={id,focus:opts.focus||'guide',done:opts.done||null,two:!!opts.two,side:opts.side||1,stall:opts.stall!=null?opts.stall:null,noPull:!!opts.noPull};
  if(opts.face){const f=actorPos(opts.face,_sa);faceTo(player,f);const o=actorObj(opts.face);if(o&&o!==player&&o!==enemy)faceTo(o,player.position);}
+ else if(!opts.noFace&&(opts.focus==null||opts.focus==='vendor'))try{talkFacePartner(3);}catch(_){} // Mod 440 (D3): conversa curta perto de um morador: de frente
  cineBegin();cineSceneStartedAt=performance.now();cineSkipArmedUntil=0;
  if(opts.skippable===false)cineEl('cine-skip').hidden=true;
  cineDirector.play(id,steps,null,{skippable:opts.skippable!==false});
@@ -6912,7 +6935,7 @@ function updateCityFolk(dt){
  const danger=!!(enemy&&enemy.visible&&enemyAlive);
  for(const f of cityFolk){const h=f.c.holder;h.visible=on&&dc<110;if(!h.visible)continue;
   const dx=P.x-h.position.x,dz=P.z-h.position.z,d=Math.hypot(dx,dz);if(d>70)continue; // longe: pose congelada, sem custo de mixer
-  let a=Math.atan2(dx,dz)-h.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));const S=f.sense;S.heroDist=d;S.heroAngle=a;S.heroAhead=d<1.3&&Math.abs(a)<1.05;S.talking=false;S.danger=danger&&d<14;
+  let a=Math.atan2(dx,dz)-h.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));const S=f.sense;S.heroDist=d;S.heroAngle=a;S.heroAhead=d<.8&&Math.abs(a)<.9;S.heroX=P.x;S.heroZ=P.z;S.talking=false;S.danger=danger&&d<14;
   f.drv.update(dt,S);if(f.c.mixer)f.c.mixer.update(dt);}
 }
 function updateAct2World(dt,now){
