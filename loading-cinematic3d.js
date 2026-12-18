@@ -254,12 +254,13 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
   const blobMat = keep(new T.ShaderMaterial({ vertexShader: PLANE_V, fragmentShader: 'varying vec2 vUv; void main(){ float r=length(vUv*2.-1.); float a=smoothstep(1.,.1,r)*.75; gl_FragColor=vec4(0.,0.,0.,a); }', transparent: true, depthWrite: false }));
   const eyeGeo = keep(new T.PlaneGeometry(1, 1));
   /** Carrega uma silhueta: esteira em todos os clipes, escala pela altura-alvo, sombra de contato, olhos (só antagonistas). */
-  async function loadActor(def, { npc = false, dissolve = false, src = null, clone = !!src, mill = !src, like = null } = {}) {
+  async function loadActor(def, { npc = false, dissolve = false, src = null, clone = !!src, mill = !src, like = null, textured = false } = {}) {
     const pre = !src && globalThis.__cinePrefetch && globalThis.__cinePrefetch.get(def.file), buf = pre ? await pre : null; // MOD 385: bytes baixados no boot
     const g = src || (buf ? await loader.parseAsync(buf, new URL('assets/loading/', base).href) : await loader.loadAsync(url('assets/loading/' + def.file))); if (state.disposed) return null;
     const model = clone ? cloneSkinned(g.scene) : g.scene, holder = new T.Group(); holder.add(model);
     const bones = {}; model.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) o.frustumCulled = false; });
-    const mat = keep(silhouetteMaterial(T, def.rim || 0x5a6070, def.rimDir || [0, 1], def.rimK || .5, { dissolve }));
+    if (textured && !g.userData.maps) model.traverse(o => { if (o.isMesh && !g.userData.maps) { const m0 = o.material; g.userData.maps = { map: m0.map, normalMap: m0.normalMap, roughnessMap: m0.roughnessMap, metalnessMap: m0.metalnessMap }; } }); // Mod 438: guarda as texturas antes de trocar o material
+    const mat = keep(silhouetteMaterial(T, def.rim || 0x5a6070, def.rimDir || [0, 1], def.rimK || .5, { dissolve, maps: textured ? g.userData.maps : null }));
     model.traverse(o => { if (o.isMesh) { o.material = mat; trash.add(o.geometry); } });
     const hips = bones.Hips || bones.mixamorigHips, clips = {}; for (const c of g.animations) clips[c.name] = c;
     // velocidade nativa (unidades do modelo SEM escala): avanço do quadril; se o clipe for "no lugar", a do pé apoiado

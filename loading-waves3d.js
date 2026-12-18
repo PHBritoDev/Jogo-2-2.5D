@@ -16,8 +16,11 @@
  *  • Vida: NPC 100; golpe básico 26–40 (nenhum NPC cai com um golpe básico), finalizador mais forte, guarda reduz.
  *    Especiais (ultimates) ficam fora desta lógica: são os VFX/roteiros originais de cada chefe (loading-battle3d.js).
  */
-export const WAVE_CAPS = Object.freeze({ bispo1: 10, bispo2: 13, bispo3: 15, bispo4: 17, ganancia: 20 });
-export const NPC_STATES = Object.freeze(['approach', 'circle', 'attack', 'combo', 'defend', 'evade', 'chase', 'airborne', 'recover', 'defeated']);
+/* Mod 438 (C6): o criador pediu MENOS NPCs por chefe e uma luta de verdade — 5–8 de cada vez, cada um reage, cai, levanta e
+   devolve o golpe; o chefe não fica parado batendo (medido: parado 60–89 % do tempo, 0 saltos): agora fecha a distância com
+   dash que já entra no golpe, emenda a corrente trocando de alvo com dash, salta sobre quem está longe e se reposiciona. */
+export const WAVE_CAPS = Object.freeze({ bispo1: 5, bispo2: 6, bispo3: 6, bispo4: 6, ganancia: 8 });
+export const NPC_STATES = Object.freeze(['approach', 'circle', 'attack', 'combo', 'defend', 'evade', 'chase', 'airborne', 'recover', 'down', 'arise', 'defeated']);
 export const BOSS_STATES = Object.freeze(['approach', 'circle', 'attack', 'combo', 'defend', 'evade', 'chase', 'airborne', 'recover']);
 export const NPC_HP = 100;
 const H = (t, dmg, reach, arc = 1.7, knock = 1.6, extra = {}) => ({ t, dmg, reach, arc, knock, ...extra });
@@ -57,7 +60,7 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ang = a => Math.atan2(Math
 
 export function createWaveFight({ boss = 'ganancia', cap = WAVE_CAPS[boss], seed = 377, arena = { x: 0, z: 0, r: 9 }, reinforce = true } = {}) {
   const S = STYLES[boss], R = rng(seed), A = arena, POOL = cap + 8;
-  const B = { id: boss, x: A.x, z: A.z, y: 0, vy: 0, yaw: 0, st: 'circle', t: 0, move: null, mt: 0, chain: [], ci: 0, hitsDone: 0, target: -1, dashCd: 1, lastChain: -1, hp: 1000, cdAir: 4, air: null, flinch: 0, counterOf: -1, counters: 0, combosDone: 0, lastMove: null };
+  const B = { id: boss, x: A.x, z: A.z, y: 0, vy: 0, yaw: 0, st: 'circle', t: 0, move: null, mt: 0, chain: [], ci: 0, hitsDone: 0, target: -1, dashCd: 1, lastChain: -1, hp: 1000, cdAir: 2.2, air: null, flinch: 0, counterOf: -1, counters: 0, combosDone: 0, lastMove: null };
   const N = Array.from({ length: POOL }, (_, i) => ({ i, on: false, st: 'defeated', t: 0, x: 0, z: 0, y: 0, vy: 0, yaw: 0, hp: NPC_HP, ring: 3, a: 0, cd: 0, token: false, leader: false, kb: [0, 0], ev: null, jumps: 0, hitsTaken: 0, lastDmg: 0, guard: 0, iframe: 0, agi: .3, dis: 0, gen: 0 }));
   const F = { t: 0, cap, alive: 0, maxAlive: 0, spawned: 0, defeated: 0, pending: [], entry: 0, reinforce, events: [], stats: { npcStates: {}, bossMoves: {}, bossStates: {}, hits: 0, blocked: 0, evaded: 0, parries: 0, counters: 0, aborts: 0, whiffs: 0, oneHitKills: 0, airExchanges: 0, dashes: 0, npcHits: 0, overCap: 0, jumps: 0 } };
   const ev = (type, o = {}) => F.events.push({ type, t: +F.t.toFixed(3), ...o });
@@ -82,7 +85,9 @@ export function createWaveFight({ boss = 'ganancia', cap = WAVE_CAPS[boss], seed
     const dx = n.x - from.x, dz = n.z - from.z, L = Math.hypot(dx, dz) || 1; n.kb = [dx / L * knock * (blocked ? .45 : 1), dz / L * knock * (blocked ? .45 : 1)];
     ev('hit', { n: n.i, dmg: +d.toFixed(1), blocked, kind, x: +n.x.toFixed(2), y: +(n.y + 1.2).toFixed(2), z: +n.z.toFixed(2) });
     if (n.hp <= 0) { if (full && kind !== 'special') F.stats.oneHitKills++; setN(n, 'defeated'); n.dis = 0; n.token = false; F.defeated++; F.alive--; ev('defeat', { n: n.i, gen: n.gen }); return true; }
-    if (!blocked) { setN(n, 'recover'); n.token = false; } return true;
+    if (blocked) n.guardHit = true; // aparou: devolve o golpe quando a guarda baixa
+    else if (kind === 'fin' || kind === 'land' || knock >= 2.7) { setN(n, 'down'); n.token = false; ev('knockdown', { n: n.i }); } // golpe pesado: cai e levanta
+    else { setN(n, 'recover'); n.token = false; } return true;
   }
   /** Especial/finalizador roteirizado (ultimate original do chefe): derruba quem estiver no raio. */
   function special(x, z, r) { for (const n of aliveN()) if (Math.hypot(n.x - x, n.z - z) < r) { n.iframe = 0; n.st = n.st === 'defend' ? 'recover' : n.st; damage(n, 999, 3.2, { x, z }, 'special'); } }
@@ -98,6 +103,14 @@ export function createWaveFight({ boss = 'ganancia', cap = WAVE_CAPS[boss], seed
     ev('bossSwing', { move: B.move ? B.move.id : 'salto', hit: B.hitsDone, n: n0, remote: !!h.remote, reach: h.reach, arc: h.arc });
     if (!n0) F.stats.whiffs++; return n0;
   }
+  const reachOf = () => S.moves[S.chains[0][0]].hits[0].reach * .85;
+  /** Reposição: dash para o lado/para trás, saindo do meio da roda, e volta no ataque (a corrente seguinte já começa no dash). */
+  function reposition() {
+    let bx = 0, bz = 0; for (const n of aliveN()) { const d = dist(n) || 1; if (d < 5) { bx -= (n.x - B.x) / d; bz -= (n.z - B.z) / d; } }
+    const side = R() < .5 ? 1 : -1, L0 = Math.hypot(bx, bz); if (L0 < .2) { bx = Math.cos(B.yaw) * side; bz = -Math.sin(B.yaw) * side; } else { const px = -bz / L0 * side * .7, pz = bx / L0 * side * .7; bx = bx / L0 + px; bz = bz / L0 + pz; }
+    const L = Math.hypot(bx, bz) || 1; B.dashTo = { x: clamp(B.x + bx / L * 3.4, A.x - A.r + 1, A.x + A.r - 1), z: clamp(B.z + bz / L * 3.4, A.z - A.r + 1, A.z + A.r - 1) };
+    B.dashCd = S.dashCd * .7; F.stats.dashes++; F.stats.repositions = (F.stats.repositions || 0) + 1; ev('dash', { kind: 'reposition', from: [+B.x.toFixed(2), +B.z.toFixed(2)], to: [+B.dashTo.x.toFixed(2), +B.dashTo.z.toFixed(2)] }); setB('evade');
+  }
   function stepBoss(dt) {
     if (B.hold) { if (!B.air && B.st !== 'circle') { B.move = null; setB('circle'); } return; } // roteiro da ultimate: o chefe sai da IA
     B.t += dt; B.dashCd -= dt; B.cdAir -= dt; if (B.flinch > 0) B.flinch -= dt;
@@ -105,30 +118,41 @@ export function createWaveFight({ boss = 'ganancia', cap = WAVE_CAPS[boss], seed
     // salto / troca no ar
     if (B.air) { const q = B.air; q.t += dt; B.vy -= 14 * dt; B.y = Math.max(0, B.y + B.vy * dt); B.x += q.vx * dt; B.z += q.vz * dt;
       if (!q.hit && B.vy < 1.2) { q.hit = true; const h = { dmg: 32, reach: 2.6, arc: 6.3, knock: 2.6 }; const n0 = bossHit(h); if (n0) F.stats.airExchanges++; ev('airStrike', { n: n0 }); }
-      if (B.y <= 0 && q.t > .2) { B.y = 0; B.vy = 0; B.air = null; ev('land', { x: +B.x.toFixed(2), z: +B.z.toFixed(2) }); for (const n of aliveN()) if (dist(n) < 2 && n.y < .2) damage(n, 26, 2.4, B, 'basic'); setB('recover'); } return; }
+      if (B.y <= 0 && q.t > .2) { B.y = 0; B.vy = 0; B.air = null; ev('land', { x: +B.x.toFixed(2), z: +B.z.toFixed(2) }); for (const n of aliveN()) if (dist(n) < 2.3 && n.y < .2) damage(n, 26, 2.4, B, 'land'); setB('recover'); } return; }
     if (B.st === 'attack' || B.st === 'combo') {
       const m = B.move; B.mt += dt; if (tgt) { const want = Math.atan2(tgt.x - B.x, tgt.z - B.z); B.yaw += ang(want - B.yaw) * Math.min(1, dt * (B.mt < .35 ? 9 : 3)); const d = dist(tgt); if (d > 1.4 && !m.hits[0].remote) { const k = Math.min(d - 1.3, 3.2 * dt); B.x += Math.sin(B.yaw) * k; B.z += Math.cos(B.yaw) * k; } }
+      // passo de cada golpe: o corpo entra no corte (~0,8 m nos 0,26 s antes do impacto) em vez de bater plantado no lugar
+      { const h = m.hits[B.hitsDone]; if (h && !h.remote && B.mt > h.t - .26 && B.mt <= h.t) { const step = (h.fin ? 4.2 : 3.1) * dt; B.x += Math.sin(B.yaw) * step; B.z += Math.cos(B.yaw) * step; }
+        // fora do passo, gira em volta da roda (pé de esgrima): troca de lado a cada corrente; VÉRAXION desliza enquanto as espadas golpeiam
+        else { const side = B.lastChain % 2 ? 1 : -1, lat = side * (m.hits[0].remote ? 2.4 : 1.4) * dt; B.x += Math.cos(B.yaw) * lat; B.z -= Math.sin(B.yaw) * lat; } }
+      // depois de cada golpe mira quem ainda está de pé mais perto (não insiste em quem caiu)
+      if (tgt && (tgt.st === 'down' || tgt.st === 'arise' || tgt.st === 'defeated')) { const nt = pickTarget(); if (nt >= 0) B.target = nt; }
       while (B.hitsDone < m.hits.length && B.mt >= m.hits[B.hitsDone].t) { const n0 = bossHit(m.hits[B.hitsDone]); B.hitsDone++;
         if (!n0 && !aliveN().some(n => dist(n) < m.hits[Math.min(B.hitsDone, m.hits.length - 1)].reach + 1)) { F.stats.aborts++; ev('abort', { move: m.id }); B.move = null; setB('recover'); return; } } // sem ninguém no alcance: interrompe (nunca golpeia o vazio)
       if (B.mt >= m.dur) { B.combosDone++; B.ci++; const nt = pickTarget(); B.target = nt;
-        if (B.ci < B.chain.length && nt >= 0 && dist(N[nt]) < (S.moves[B.chain[B.ci]].hits[0].reach + 1.6)) startMove(B.chain[B.ci]); else { B.move = null; setB('recover'); } }
+        if (B.ci < B.chain.length && nt >= 0 && dist(N[nt]) < (S.moves[B.chain[B.ci]].hits[0].reach + 1.6)) startMove(B.chain[B.ci]);
+        else if (B.ci < B.chain.length && nt >= 0 && dist(N[nt]) < 7) { B.move = null; B.pending = B.chain[B.ci]; F.stats.dashes++; ev('dash', { kind: 'chain', target: nt }); setB('chase'); } // troca de alvo com dash e continua a corrente
+        else { B.move = null; setB('recover'); } }
       return; }
-    if (B.st === 'recover') { if (B.t > .45) { setB('circle'); if (B.cdAir <= 0 && R() < S.air * 1.8) B.wantAir = true; } return; }
+    if (B.st === 'recover') { if (B.t > .22) { setB('circle'); const r = R(); // respiro curto; depois uma batida: salto, reposição com dash ou volta direto
+        if (B.cdAir <= 0 && r < Math.min(.7, S.air * 2.2)) B.wantAir = true;
+        else if (B.dashCd <= 0 && r < .75 && aliveN().length > 1) { reposition(); return; } } return; }
     if (B.st === 'defend') { if (B.t > .32) { if (B.counterOf >= 0 && N[B.counterOf].on && N[B.counterOf].st !== 'defeated') { B.target = B.counterOf; B.counterOf = -1; startChain(true); } else setB('circle'); } return; }
-    if (B.st === 'evade') { const q = B.dashTo; const d = Math.hypot(q.x - B.x, q.z - B.z); if (d < .1 || B.t > .5) { setB('circle'); B.target = pickTarget(); if (B.target >= 0) startChain(true); } else { const k = Math.min(d, S.dash * dt); B.x += (q.x - B.x) / d * k; B.z += (q.z - B.z) / d * k; } return; }
+    if (B.st === 'evade') { const q = B.dashTo; const d = Math.hypot(q.x - B.x, q.z - B.z); if (d < .1 || B.t > .5) { setB('circle'); B.target = pickTarget(); if (B.target >= 0) { if (dist(N[B.target]) > reachOf() + .3) { F.stats.dashes++; ev('dash', { kind: 'attack', target: B.target }); setB('chase'); } else startChain(true); } } else { const k = Math.min(d, S.dash * dt); B.x += (q.x - B.x) / d * k; B.z += (q.z - B.z) / d * k; } return; }
     // cercado: dash evasivo para fora da roda e contra-ataque
     const near = aliveN().filter(n => dist(n) < 1.9 && n.y < .3).length;
     if (near >= S.evadeAt && B.dashCd <= 0) { let bx = 0, bz = 0; for (const n of aliveN()) { const d = dist(n) || 1; if (d < 4) { bx -= (n.x - B.x) / d; bz -= (n.z - B.z) / d; } } const L = Math.hypot(bx, bz) || 1;
       B.dashTo = { x: clamp(B.x + bx / L * 4.2, A.x - A.r + 1, A.x + A.r - 1), z: clamp(B.z + bz / L * 4.2, A.z - A.r + 1, A.z + A.r - 1) }; B.dashCd = S.dashCd; F.stats.dashes++; ev('dash', { kind: 'evade', from: [+B.x.toFixed(2), +B.z.toFixed(2)], to: [+B.dashTo.x.toFixed(2), +B.dashTo.z.toFixed(2)] }); setB('evade'); return; }
     // salto (combate aéreo): sobe sobre um alvo do anel e golpeia no ápice; NPCs próximos saltam para interceptar
-    if (B.cdAir <= 0 && (B.wantAir || R() < S.air * dt * 2.5)) { B.wantAir = false; const t2 = pickTarget(); if (t2 >= 0) { const n = N[t2], d = Math.max(.5, dist(n)); B.cdAir = 4 + R() * 3; B.vy = Math.sqrt(2 * 14 * S.airH); const T2 = 2 * B.vy / 14; B.air = { t: 0, vx: (n.x - B.x) / d * Math.max(0, d - 1.1) / T2, vz: (n.z - B.z) / d * Math.max(0, d - 1.1) / T2, hit: false };
+    const farT = B.target >= 0 && N[B.target].on && N[B.target].st !== 'defeated' && dist(N[B.target]) > 3.2;
+    if (B.cdAir <= 0 && (B.wantAir || R() < S.air * dt * (farT ? 3 : .6))) { B.wantAir = false; const t2 = pickTarget(); if (t2 >= 0) { const n = N[t2], d = Math.max(.5, dist(n)); B.cdAir = 2.6 + R() * 2.2; B.vy = Math.sqrt(2 * 14 * S.airH); const T2 = 2 * B.vy / 14; B.air = { t: 0, vx: (n.x - B.x) / d * Math.max(0, d - 1.1) / T2, vz: (n.z - B.z) / d * Math.max(0, d - 1.1) / T2, hit: false };
         B.target = t2; B.yaw = Math.atan2(n.x - B.x, n.z - B.z); setB('airborne'); ev('jump', { who: 'boss' }); let k = 0; for (const q of aliveN().sort((a, b) => dist(a) - dist(b))) { if (k >= 2) break; if (q.st === 'circle' || q.st === 'approach') { npcJump(q, true); k++; } } return; } }
     // alvo: aproxima (corre ou dash ofensivo) e ataca
     if (!tgt) { B.target = pickTarget(); if (B.target < 0) { setB('circle'); return; } }
     const t = N[B.target], d = dist(t), reach = S.moves[S.chains[0][0]].hits[0].reach * .85; B.yaw += ang(Math.atan2(t.x - B.x, t.z - B.z) - B.yaw) * Math.min(1, dt * 6);
-    if (d > reach) { if ((d > 4 && B.dashCd <= 0) || B.st === 'chase') { const k = Math.min(d - reach * .8, S.dash * dt); B.x += Math.sin(B.yaw) * k; B.z += Math.cos(B.yaw) * k; if (B.st !== 'chase') { F.stats.dashes++; ev('dash', { kind: 'attack', target: t.i }); setB('chase'); } if (d - k < reach * 1.1) { B.dashCd = S.dashCd; setB('approach'); } }
+    if (d > reach) { if ((d > 2.6 && B.dashCd <= 0) || B.st === 'chase') { const k = Math.min(d - reach * .8, S.dash * dt); B.x += Math.sin(B.yaw) * k; B.z += Math.cos(B.yaw) * k; if (B.st !== 'chase') { F.stats.dashes++; ev('dash', { kind: 'attack', target: t.i }); setB('chase'); } if (d - k < reach * 1.1) { B.dashCd = S.dashCd * .6; if (B.pending) { const p = B.pending; B.pending = null; startMove(p); } else startChain(false); } } // chega do dash já golpeando
       else { setB('approach'); const k = Math.min(d - reach * .9, S.run * dt); B.x += Math.sin(B.yaw) * k; B.z += Math.cos(B.yaw) * k; } }
-    else startChain(false);
+    else if (B.pending) { const p = B.pending; B.pending = null; startMove(p); } else startChain(false);
   }
   /* ---------- NPCs ---------- */
   function npcJump(n, intercept) { if (n.y > .05) return; n.vy = 6.2 + (n.leader ? .6 : 0); n.jumps = 1; setN(n, 'airborne'); n.intercept = intercept; F.stats.jumps++; ev('npcJump', { n: n.i, intercept }); }
@@ -155,7 +179,12 @@ export function createWaveFight({ boss = 'ganancia', cap = WAVE_CAPS[boss], seed
             if ((B.st === 'circle' || B.st === 'approach' || B.st === 'recover') && R() < S.guard) { F.stats.parries++; ev('parry', { n: n.i }); setB('defend'); if (R() < S.counter) B.counterOf = n.i; n.kb = [-Math.sin(toB) * 1.8, -Math.cos(toB) * 1.8]; setN(n, 'recover'); n.token = false; break; }
             B.hp = Math.max(300, B.hp - 8); B.flinch = .2; ev('bossHurt', { n: n.i }); } }
         if (n.t > (n.st === 'combo' ? 1.65 : 1.05)) { n.token = false; n.cd = .9 + R() * 2.2; setN(n, 'circle'); } break; }
-      case 'defend': if (n.t > .55) setN(n, 'circle'); break;
+      case 'defend': if (n.t > .55) { const busy = aliveN().filter(q => q.token).length; // aparou um golpe: contra-ataca com investida
+          if (n.guardHit && busy < S.tokens && !B.air) { n.guardHit = false; n.token = true; setN(n, 'attack'); n.hitN = 0; n.lunge = true; F.stats.npcCounters = (F.stats.npcCounters || 0) + 1; ev('npcCounter', { n: n.i }); ev('npcDash', { n: n.i }); }
+          else { n.guardHit = false; setN(n, 'circle'); } } break;
+      case 'down': n.x += n.kb[0] * dt; n.z += n.kb[1] * dt; n.kb[0] *= Math.max(0, 1 - dt * 3); n.kb[1] *= Math.max(0, 1 - dt * 3); if (n.y > 0) { n.vy -= 14 * dt; n.y = Math.max(0, n.y + n.vy * dt); }
+        if (n.t > .95 && n.y <= 0) { setN(n, 'arise'); ev('arise', { n: n.i }); } break;
+      case 'arise': n.iframe = Math.max(n.iframe, .1); if (n.t > 1.05) { setN(n, 'circle'); n.a = Math.atan2(n.x - B.x, n.z - B.z); n.cd = .3 + R() * .6; } break;
       case 'evade': n.x += n.ev[0] * dt; n.z += n.ev[1] * dt; n.ev[0] *= Math.max(0, 1 - dt * 5); n.ev[1] *= Math.max(0, 1 - dt * 5); if (n.t > .42) { setN(n, 'circle'); n.a = Math.atan2(n.x - B.x, n.z - B.z); } break;
       case 'airborne': { n.vy -= 14 * dt; n.y += n.vy * dt; if (n.intercept) { const k = Math.min(d - 1.1, 3.6 * dt); if (k > 0) { n.x += Math.sin(toB) * k; n.z += Math.cos(toB) * k; } }
         if (n.leader && n.jumps === 1 && n.vy < 0 && n.y > 1) { n.vy = 5.2; n.jumps = 2; ev('npcDoubleJump', { n: n.i }); } // salto duplo dos líderes
