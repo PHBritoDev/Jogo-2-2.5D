@@ -131,9 +131,9 @@ import { createBrasaProps, BRASA_EVENTS, BRASA_READABLES, CRUZES, FAMILIA, FAMIL
 import { caveFloor, caveWall, supported, inBasin, nearestRest, VOLCANO, volcanoWalkable, volcanoCheckpoint } from './volcano3d.js';
 import { ACT6N, REMATCH, GREED_FORMS, SPEAKERS6, act6Presentation, isAct6Step, nextRematch, greedReward, desertArrivalScene, statueScene, closedPortalScene, mysteryPortalScene, rematchIntroScene, rematchOutroScene, returnStatueScene, greedIntroScene, greedPhase2Scene, greedPhase3Scene, greedFallScene, epilogueScene } from './act6-flow.js';
 import { ACT7N, GASPAR, NYRA7, isAct7Step, act7Presentation, act7Reward, homecomingScene, reunionScene, gasparScene, gasparFallScene, halfScene, ACT7_TRAIL, MARCO7, GASPAR_SPOT, ARENA7, trailLength, trailPoint, trailNearest, goldTrailSpots } from './act7-flow.js'; // Mod 423: Ato VII · O Que Fica
-import { DRAGAO_FILE, DRAGAO_FILE_HI, buildDragonRig, placeDragon } from './dragao-rig3d.js?v=mod423';
-import { DG, createDragonFight, segDist } from './dragao-boss3d.js?v=mod423';
-import { createDragonVFX as createGasparVFX } from './dragao-vfx3d.js?v=mod423';
+import { DRAGAO_FILE, DRAGAO_FILE_HI, buildDragonRig, placeDragon } from './dragao-rig3d.js?v=mod439';
+import { DG, createDragonFight, segDist } from './dragao-boss3d.js?v=mod439';
+import { createDragonVFX as createGasparVFX } from './dragao-vfx3d.js?v=mod439';
 import { ULTIMATES, ultimateDue, ultimateFor } from './ultimates3d.js';
 import { kitFor, powerStats, pickMove, tierOf } from './powers3d.js';
 import { meleeOnlyProfile, BISHOP_DUEL_ONLY } from './combat-melee-test-mode.js';
@@ -8526,10 +8526,10 @@ function startDragonFight(o={}){
   const F=createDragonFight({center:{x:ARENA7.x,z:ARENA7.z},radius:ARENA7.r,seed:423+(dragonTries++),hp:GASPAR.hp,ground:(x,z)=>terrainHeightAt(x,z)});
   if(o.from){F.s.x=o.from.x;F.s.z=o.from.z;F.s.alt=.2;F.s.yaw=Math.atan2(player.position.x-o.from.x,player.position.z-o.from.z);}
   dragonFight={on:true,F,proxyHp:F.s.hp,root:null,knock:null,deadAt:0,cine:!!o.cine,onDone:o.onDone||null,closed:false};
-  encounterProfile='dragao';enemyModelRoot.visible=false;enemyGroundShadow.visible=false;enemy.visible=true;enemyAlive=true;enemy.scale.setScalar(1);enemyMaxHP=F.s.maxHp;enemyHP=F.s.hp;
+  encounterProfile='dragao';hideSquadProxy();enemy.visible=true; /* Mod 439: o alvo invisível do dragão não mostra mais o sprite de reserva do Enemy1 (a "imagem antiga de demônio" que aparecia no Gaspar) */enemyAlive=true;enemy.scale.setScalar(1);enemyMaxHP=F.s.maxHp;enemyHP=F.s.hp;
   const hud=document.getElementById('enemy-hud');if(hud){hud.style.display='';hud.classList.add('boss');}syncEnemyLabel();
   const e=trailPoint(ACT7_TRAIL,trailLength(ACT7_TRAIL)-22);checkpointX=e.x;checkpointZ=e.z;
-  status.textContent='Ato VII · o Gaspar voa: pule e golpeie quando ele descer; não pise no ouro que esfria.';
+  status.textContent='Ato VII · o Gaspar voa: golpeie quando ele descer; fuja das brasas e, se pegar fogo, role (DASH) para apagar.';
   if(!o.cine&&act7&&act7.gaspar){scene.remove(act7.gaspar.holder);act7.transformed=true;} // revanche/atalho: o homem já virou dragão
   if(!o.cine){cameraYaw=Math.atan2(-(F.s.x-player.position.x),-(F.s.z-player.position.z));lastLookInputAt=0;}
   return dragonFight;
@@ -8537,7 +8537,7 @@ function startDragonFight(o={}){
 }
 function stopDragonFight(){
  const D=dragonFight;if(!D)return;D.on=false;dragonFight=null;if(dragonRig)dragonRig.root.visible=false;if(dragonVfx)dragonVfx.clear();
- enemy.visible=false;enemyModelRoot.visible=true;enemyGroundShadow.visible=true;const hud=document.getElementById('enemy-hud');if(hud){hud.classList.remove('boss');hud.style.display='none';}
+ enemy.visible=false;enemyModelRoot.visible=true;enemyGroundShadow.visible=true;enemySprite.visible=!enemyModel;const hud=document.getElementById('enemy-hud');if(hud){hud.classList.remove('boss');hud.style.display='none';}
  encounterProfile='captor';enemyHP=100;enemyMaxHP=100;enemyAlive=true;
 }
 function dragonPlayerDown(){ // derrota: o dragão volta ao prado; ao entrar de novo a luta recomeça sem a cena
@@ -8546,9 +8546,16 @@ function dragonPlayerDown(){ // derrota: o dragão volta ao prado; ao entrar de 
 function dragonEvent(e,s,anc){
  const P=player.position,D=dragonFight,shake=k=>{if(!userSettings.reduceShake)cameraShake(k);},A=worldAudio.abyss3?(k,g)=>worldAudio.abyss3(k,g):()=>{};
  switch(e.type){
-  case 'heroHit':{const r=damagePlayerFromEnemyAttack(e.dmg,{from:new THREE.Vector3(s.x,P.y+1,s.z),kind:'dragao-'+e.id});if(r===true){if(e.knock>0)D.knock={x:e.kx,z:e.kz,speed:e.knock*1.7,t:.35};if(e.id!=='pool')shake(e.id==='strafe'||e.id==='wave'?.32:.16);}break;}
+  case 'heroHit':{const r=damagePlayerFromEnemyAttack(e.dmg,{from:new THREE.Vector3(s.x,P.y+1,s.z),kind:'dragao-'+e.id});if(r===true){if(e.knock>0&&!D.carry)D.knock={x:e.kx,z:e.kz,speed:e.knock*1.7,t:.35};if(e.id!=='pool'&&e.id!=='burn')shake(e.id==='strafe'||e.id==='wave'||e.id==='throw'?.32:.16);}break;}
   case 'heroPush':D.knock={x:e.kx,z:e.kz,speed:e.speed,t:e.t};break;
-  case 'heroRoot':if(!D.root&&playerHP>0&&!(admGod)){D.root={t:e.t,x:P.x,z:P.z};dragonVfx.rootAt(P.x,terrainHeightAt(P.x,P.z),P.z,e.t);A('heavy',.35);status.textContent='O ouro endureceu no seu pé — use o DASH para soltar.';}break;
+  case 'heroRoot':if(!D.root&&!D.carry&&playerHP>0&&!(admGod)){D.root={t:e.t,x:P.x,z:P.z,stun:!!e.stun};if(e.stun){status.textContent='O brado te atordoou — da próxima vez, role (DASH) quando ele encher o peito.';}else{dragonVfx.rootAt(P.x,terrainHeightAt(P.x,P.z),P.z,e.t);A('heavy',.35);status.textContent='O ouro endureceu no seu pé — use o DASH para soltar.';}}break;
+  /* Mod 439: fogo de ouro, agarrão e brado */
+  case 'heroBurn':if(!admGod){status.textContent='Você pegou fogo — role (DASH) para apagar.';A('storm',.35);}break;
+  case 'heroBurnOut':break;
+  case 'heroGrab':if(playerHP>0&&!admGod){D.carry={t:e.t};D.root=null;D.knock=null;showCombatCallout('PEGO NAS GARRAS');shake(.28);A('heavy',.8);vibrate(90);status.textContent='O Gaspar te agarrou e vai te arremessar!';}break;
+  case 'heroThrow':if(D.carry){D.carry=null;D.fling={x:e.kx,z:e.kz,speed:e.speed,t:0,dur:.6,y0:P.y};shake(.3);A('launch',.8);}break;
+  case 'roar':showCombatCallout('BRADO DA COBRANÇA');shake(.45);A('thunder',.9);A('storm',.6);vibrate(160);break;
+  case 'clawSwipe':worldAudio.whoosh();break;
   case 'breathStart':showCombatCallout('SOPRO DE LASTRO');A('storm',.7);break;
   case 'strafeMark':showCombatCallout('RASANTE DA COBRANÇA');A('warn',.7);break;
   case 'strafeDive':A('launch',.9);break;
@@ -8564,7 +8571,7 @@ function dragonEvent(e,s,anc){
   case 'phase':if(e.phase===2)showCombatCallout('O OURO NÃO ESFRIA');break;
   case 'death':showCombatCallout('GASPAR CAIU');A('thunder',1);vibrate(200);break;
  }
- dragonVfx.event(e,s,{chest:anc.chest});
+ dragonVfx.event(e,s,{chest:anc.chest,hero:P});
 }
 function updateDragonFight(dt,now){
  const D=dragonFight;if(!D||!D.on||!dragonRig)return;const F=D.F,s=F.s,P=player.position;
@@ -8577,8 +8584,10 @@ function updateDragonFight(dt,now){
  const anc=placeDragon(THREE,dragonRig,s,terrainHeightAt(s.x,s.z),DG.scale,dt);
  D.anc=anc;for(const e of ev)dragonEvent(e,s,anc);
  if(!frozen&&!D.cine&&!cineActive&&!s.dead&&cameraDistance>=1.05&&userSettings.autoCamera!==false&&performance.now()-lastLookInputAt>1400){/* a câmera puxa o Gaspar de volta para o quadro quando ele sai pelos lados (sem roubar o controle de quem arrasta) */const want=Math.atan2(-(s.x-P.x),-(s.z-P.z));let d=want-cameraYaw;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>.55)cameraYaw+=Math.sign(d)*Math.min(Math.abs(d)-.55,dt*(Math.abs(d)>1.6?2.4:1.3));}
- dragonVfx.update(frozen?0:dt,s,{mouth:anc.mouth,chest:anc.chest,camera,coreScale:1.15});
- if(D.root){if(dashing||playerHP<=0){D.root=null;dragonVfx.rootBreak();}else{D.root.t-=dt;moveVX=moveVZ=0;P.x=D.root.x;P.z=D.root.z;if(D.root.t<=0){D.root=null;dragonVfx.rootBreak();}}}
+ dragonVfx.update(frozen?0:dt,s,{mouth:anc.mouth,chest:anc.chest,camera,coreScale:1.15,hero:P,molten:DG.pool.molten});
+ if(D.carry){/* Mod 439: preso nas garras — o herói vai junto até o arremesso */if(playerHP<=0||s.dead||s.act.type!=='strafe'){D.carry=null;}else{P.set(anc.claw.x,anc.claw.y-1.1,anc.claw.z);moveVX=moveVZ=0;verticalVelocity=0;grounded=false;}}
+ if(D.fling){/* arremesso: arco guiado (o empurrão comum trava na colisão do alvo embaixo do dragão) */const f=D.fling;f.t+=dt;const nx=P.x+f.x*f.speed*1.6*dt,nz=P.z+f.z*f.speed*1.6*dt;if(Math.hypot(nx-ARENA7.x,nz-ARENA7.z)<ARENA7.r-2){P.x=nx;P.z=nz;}const gy2=terrainHeightAt(P.x,P.z);P.y=Math.max(gy2,f.y0+2.2*f.t-(f.y0-gy2+2.2*f.dur)*(f.t/f.dur)*(f.t/f.dur));verticalVelocity=0;grounded=false;if(f.t>=f.dur||playerHP<=0){D.fling=null;verticalVelocity=-3;}}
+ if(D.root){if((dashing&&!D.root.stun)||playerHP<=0){D.root=null;dragonVfx.rootBreak();}else{D.root.t-=dt;moveVX=moveVZ=0;P.x=D.root.x;P.z=D.root.z;if(D.root.t<=0){D.root=null;dragonVfx.rootBreak();}}}
  if(D.knock&&!D.root){const k=D.knock,nx=P.x+k.x*k.speed*dt,nz=P.z+k.z*k.speed*dt;if(!playerBlockedAt(nx,P.z))P.x=nx;if(!playerBlockedAt(P.x,nz))P.z=nz;k.t-=dt;if(k.t<=0)D.knock=null;}
  if(s.alt<1.4&&!s.dead){const c=F.capsule(),sd=segDist(P.x,P.z,c[0],c[1],c[2],c[3]),r=DG.body.radius+.5;if(sd.d<r){const cx=c[0]+(c[2]-c[0])*sd.u,cz=c[1]+(c[3]-c[1])*sd.u,dx=P.x-cx,dz=P.z-cz,L=Math.hypot(dx,dz)||1,nx=cx+dx/L*r,nz=cz+dz/L*r;if(!playerBlockedAt(nx,nz)){P.x=nx;P.z=nz;}}}
  const t=F.target(hero);enemy.position.set(t.x,terrainHeightAt(t.x,t.z)+t.alt,t.z);enemy.rotation.set(0,s.yaw,0);
@@ -10676,7 +10685,7 @@ if(new URLSearchParams(location.search).has('debug3d'))window.SevenSinsDebug3D={
  dragonStart(){return startDragonFight({onDone:act7DragonDown}).then(()=>true);},
  dragonForce(name){return dragonFight?dragonFight.F.forceAct(name):false;},
  dragonHurt(n){if(!dragonFight)return 0;enemyHP=Math.max(0,enemyHP-n);return enemyHP;},
- cameraInfo(){const r=v=>[+v.x.toFixed(1),+v.y.toFixed(1),+v.z.toFixed(1)];return{cam:r(camera.position),hero:r(player.position),yaw:+cameraYaw.toFixed(2),pitch:+cameraPitch.toFixed(2),dist:+camDistSmooth.toFixed(1),gw:+gasparViewW.toFixed(2)};},dragonState(){const D=dragonFight;if(!D)return null;const s=D.F.s;return{act:s.act.type,phase:s.act.phase||'',actT:+s.act.t.toFixed(2),alt:+s.alt.toFixed(2),x:+s.x.toFixed(1),z:+s.z.toFixed(1),hp:s.hp,maxHp:s.maxHp,ph:s.phase,pools:s.pools.length,core:s.coreOpen,dead:s.dead,cine:D.cine,root:!!D.root,proxy:[+enemy.position.x.toFixed(1),+enemy.position.y.toFixed(2),+enemy.position.z.toFixed(1)],hi:!!(dragonAsset&&dragonAsset.hi),stats:{...s.stats}};},
+ cameraInfo(){const r=v=>[+v.x.toFixed(1),+v.y.toFixed(1),+v.z.toFixed(1)];return{cam:r(camera.position),hero:r(player.position),yaw:+cameraYaw.toFixed(2),pitch:+cameraPitch.toFixed(2),dist:+camDistSmooth.toFixed(1),gw:+gasparViewW.toFixed(2)};},dragonState(){const D=dragonFight;if(!D)return null;const s=D.F.s;return{act:s.act.type,phase:s.act.phase||'',actT:+s.act.t.toFixed(2),alt:+s.alt.toFixed(2),x:+s.x.toFixed(1),z:+s.z.toFixed(1),hp:s.hp,maxHp:s.maxHp,ph:s.phase,pools:s.pools.length,core:s.coreOpen,dead:s.dead,cine:D.cine,carry:!!D.carry,knock:D.knock?{...D.knock}:null,burn:+(s.burn||0).toFixed(2),root:!!D.root,proxy:[+enemy.position.x.toFixed(1),+enemy.position.y.toFixed(2),+enemy.position.z.toFixed(1)],hi:!!(dragonAsset&&dragonAsset.hi),stats:{...s.stats}};},
  act7State(){return{questStep,act1Sub,lira:!!(act7&&act7.lira),gaspar:!!(act7&&act7.gaspar),nyra:!!(act7&&act7.nyra),trail:!!(act7&&act7.trail&&act7.trail.visible),cine:cineActive,scene:cineDirector.scene||'',dragon:dragonActive(),hp:playerHP,stall:(()=>{try{const f=stallSpots().front;return[+f.x.toFixed(2),+f.z.toFixed(2)];}catch(e){return null;}})()};},
  protaReport(){const a=rites.active;return{move:a?{id:a.def?.id||a.clip,name:a.def?.name||null,t:+a.t.toFixed(3),phase:a.phase,hit:!!a.hit,by:a.hitBy||null,lock:a.lockId??null,closest:a.closest!=null&&isFinite(a.closest)?+a.closest.toFixed(2):null}:null,energies:rites.energies.map(e=>({kind:e.kind,r:+(e.radius||0).toFixed(2),travel:+(e.travel||0).toFixed(2),age:+e.age.toFixed(2)})),grip:+swordGrip.k.toFixed(2),hidden:prota302.hidden,vfx:protaVFX.stats(),hp:enemyHP,visible:!!model?.visible};},
  projectBoss(){/* missão combate (QA): ponto do alvo na tela, para tocar nele */const c=protaCandidates().find(x=>x.alive);if(!c)return null;const r=renderer.domElement.getBoundingClientRect();_tapV.set(c.x,c.y+(c.height||1.7)*.1,c.z).project(camera);return[r.left+(_tapV.x+1)/2*r.width,r.top+(1-_tapV.y)/2*r.height];},

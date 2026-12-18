@@ -11,10 +11,10 @@ const grid=new THREE.GridHelper(2,20,0x222222,0x333333);s.add(grid);
 const c=new THREE.PerspectiveCamera(35,W/H,.01,50);
 new GLTFLoader().load('../../../'+(q.get('f')||'Dragao.glb'),g=>{
  const rig=buildDragonRig(THREE,g.scene);s.add(rig.root);window.rig=rig;
- if(q.get('mode')==='weights'){const pal=DG_BONES.map((_,i)=>new THREE.Color().setHSL((i*0.137)%1,.85,.55));const geo=rig.mesh.geometry,si=geo.attributes.skinIndex.array,sw=geo.attributes.skinWeight.array,n=si.length/4,col=new Float32Array(n*3);
-  for(let v=0;v<n;v++){const cc=new THREE.Color(0,0,0);for(let k=0;k<4;k++){const w=sw[v*4+k];if(w>0)cc.add(pal[si[v*4+k]].clone().multiplyScalar(w));}col.set([cc.r,cc.g,cc.b],v*3);}
+ if(q.get('mode')==='weights'){const pal=DG_BONES.map((_,i)=>new THREE.Color().setHSL((i*0.137)%1,.85,.55));const geo=rig.mesh.geometry,SI=geo.attributes.skinIndex,SW=geo.attributes.skinWeight,n=SI.count,col=new Float32Array(n*3);
+  for(let v=0;v<n;v++){const cc=new THREE.Color(0,0,0);for(let k=0;k<4;k++){const w=[SW.getX(v),SW.getY(v),SW.getZ(v),SW.getW(v)][k];if(w>0)cc.add(pal[[SI.getX(v),SI.getY(v),SI.getZ(v),SI.getW(v)][k]].clone().multiplyScalar(w));}col.set([cc.r,cc.g,cc.b],v*3);}
   geo.setAttribute('color',new THREE.BufferAttribute(col,3));rig.mesh.material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});}
  window.pose=st=>{dragonPose(rig.bones,st);rig.root.updateMatrixWorld(true);};
- window.shot=(az,el,dist=2.2,ty=.42)=>{const t=new THREE.Vector3(0,ty,0);c.position.set(dist*Math.cos(el)*Math.sin(az),ty+dist*Math.sin(el),dist*Math.cos(el)*Math.cos(az));c.lookAt(t);r.render(s,c);};
+ window.shot=(az,el,dist=2.2,ty=.42,tz=0)=>{const t=new THREE.Vector3(0,ty,tz);c.position.set(dist*Math.cos(el)*Math.sin(az),ty+dist*Math.sin(el),tz+dist*Math.cos(el)*Math.cos(az));c.lookAt(t);r.render(s,c);};
  window.ready=true;});
 </script></body></html>

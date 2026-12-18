@@ -148,7 +148,15 @@
 - [ ] **C7 · Monstro de areia do deserto** · G · médio
   "quando ele vem me atacar com a boca dele, a boca dele se deforma todinha pra me morder e tá me mordendo de forma estranha. [...] Uma animação onde ele vem me atacar, me morder, me jogar pro alto, ele vem me atacar com a boca aberta e atravessaria junto [...] ele vai e atravessa o chão porque a área do chão é areia [...] atualmente eu não consigo atacar ele, né? Ele não tem barra de vida [...] quero que coloque uma barra de vida nele, ataques novos nele e uma forma de eu conseguir atacar eles [...] Ele tem que gerar alguma recompensa [...] E em vez de vir só umas vezes, pode vir mais, mais dois, três e etc"
   Arquivos: `sandworm3d.js`, `MonstroDeAreia.glb`. Meshy não faz rig de não-humanoide: animar no Blender ou por código.
-- [ ] **C8 · Dragão Gaspar refeito** · G · alto
+- [x] **C8 · Dragão Gaspar refeito** · G · alto — feito (Mod 439).
+  - "Imagem antiga de demônio": era o sprite de reserva do Enemy1 (`Enemy1-sprite.png`) no alvo invisível do dragão; escondido na luta.
+  - Pesos de skin calculados no Blender (calor dos ossos, `tools/dragao/pesos-blender.py` + `assar-pesos.mjs`) e gravados nos dois GLBs; malha e textura intactas.
+  - Boca fechada em repouso (o modelo veio esculpido aberto); abre só no sopro, no rugido e na mordida.
+  - Pose nova: batida de asa assimétrica, planar, asas dobradas como capa, passada das quatro patas, combo de garras alternando patas, mordida que recua e crava, agarrar com as garras à frente, agachar para decolar, patas no pouso, corpo que sobe com a asa.
+  - Voa de verdade: 3–6 m pairando, voo alto a 13 m em voltas largas, descendo para atacar.
+  - Fogo (o criador pediu; a identidade segue sendo o ouro): o sopro vira ouro em brasa, um jato com centenas de línguas de fogo que saem da boca e escorrem no chão. Acerta onde aparece, põe o herói em chamas (o dash apaga) e deixa brasas queimando 4,5 s antes de endurecerem em ouro que prende.
+  - Brado da Cobrança (rugido que atordoa quem não rolou), agarrão (o rasante carrega o herói e arremessa) e riscos de luz nas garras.
+  - As "batalhas na montanha" do mesmo depoimento já foram tratadas no B2 (Mod 431).
   "o dragão não tem praticamente animação nenhuma. O dragão tá com o corpo todo duro, as patas dele não se mexem, as asas dele nem se mexem, o corpo dele em si nem se mexe. [...] coloque ossos em todo o corpo dele ali. Eu quero as asas dele se mexendo, ele se mexendo todinho, a perna, a garra, tudo. E melhora os poderes dele [...] O dragão consegue me atacar com a garra, o dragão consegue me atacar com rabo, o dragão ali consegue cuspir fogo [...] também ter a habilidade de rugido."
   "ele tá com uma imagem, uma imagem bem antiga de um demônio que eu coloquei no jogo lá no primórdio dele [...] esse fogo do dragão tá uma bosta porque ele literalmente parece nem me acertar. Tá tudo cortado o fogo dele, não tem nada fluido e o fogo e a lava dele também não deixa nada de fogo no mapa. [...] tem que deixar o fogo lá queimando por alguns segundos no mapa e se me acertar tem que ficar queimando meu corpo também. E esse dragão também tem parece que tem um limite de altura, ele não consegue nem voar direito. [...] A boca do dragão fica aberta toda hora."
   Arquivos: `dragao-rig3d.js`, `dragao-boss3d.js`, `dragao-vfx3d.js`, `Dragao-4k.glb`. Rig de verdade no Blender
@@ -334,6 +342,7 @@
 - 17/12/2026: Mod 431 — A1 (ferramenta de varredura), B2, W2; B1 e W1 parciais. Criador pediu W1/W2 no meio do trabalho.
 - 17/12/2026: Mod 433 — B4 e B8.
 - 17/12/2026: Mod 436 — testes próprios em luta real e ajustes (Ganância colada, aproximação do golpe do chefe, combo aéreo com alvo suspenso).
+- 18/12/2026: Mod 439 — C8: Gaspar com pesos do Blender, pose viva, voo alto, fogo de ouro que queima, brado e agarrão.
 - 17/12/2026: Mod 438 — C6: abertura com soldados texturizados e equipados, poucos por chefe, reação/queda/contra-ataque, chefe em movimento.
 - 17/12/2026: Mod 437 — C2 parcial: diretor dos Demônios 1–4 (sequências, recuo + poder, perseguição com dash, revezamento no grupo), medido em luta real.
 - 17/12/2026: Mod 435 — C4 parcial (ultimate < 50 % e no máx. 2; dash + pulo).

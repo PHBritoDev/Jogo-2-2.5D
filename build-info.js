@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 438;
-export const BUILD = 'mod438-abertura';
-export const DESCRIPTION = 'Mod 438: abertura com soldados de verdade — textura, rosto e equipamento por tropa, poucos por chefe, reagem, caem, levantam e contra-atacam; chefes em movimento (dash que entra no golpe, troca de alvo, salto).';
+export const MOD = 439;
+export const BUILD = 'mod439-dragao';
+export const DESCRIPTION = 'Mod 439: Gaspar refeito — pesos do Blender, boca fechada, asas, patas e garras vivas, voo alto, sopro de ouro em brasa que queima e deixa fogo no chão, brado que atordoa e agarrão.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);
