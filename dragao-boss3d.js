@@ -144,7 +144,15 @@ export function createDragonFight(opts = {}) {
 
   /* ---------------- passo ---------------- */
   function step(dt, h) {
-    ev.length = 0; if (dt <= 0) return ev; dt = Math.min(dt, 1 / 20);
+    ev.length = 0; if (!(dt > 0)) return ev; dt = Math.min(dt, 1 / 20);
+    if (!Number.isFinite(h.x) || !Number.isFinite(h.z)) return ev; // herói sem posição válida: espera
+    if (Math.hypot(h.x - C.x, h.z - C.z) > R * 3) { h = { ...h, x: C.x, z: C.z, alive: false }; } // herói longe demais (resgate do jogo): o dragão volta ao centro e não ataca
+    const keep = [s.x, s.z, s.alt, s.yaw, s.vx, s.vz];
+    const out = stepMain(dt, h);
+    if (![s.x, s.z, s.alt, s.yaw, s.vx, s.vz].every(Number.isFinite)) { [s.x, s.z, s.alt, s.yaw] = keep.slice(0, 4).map((v, i) => Number.isFinite(v) ? v : [C.x, C.z, 3, 0][i]); s.vx = s.vz = 0; s.stats.nanFix = (s.stats.nanFix || 0) + 1; begin('circle', { dur: 1, dir: 1 }); }
+    return out;
+  }
+  function stepMain(dt, h) {
     s.t += dt; for (const k in s.cds) s.cds[k] = Math.max(0, s.cds[k] - dt);
     const A = s.act; A.t += dt; const pose = s.pose = { tuck: s.airborne ? 1 : 0, glide: 0, fold: s.airborne ? 0 : 1 };
     s.beam = null; if (A.type !== 'strafe') s.mark = null; s.gust = null; s.lashOn = null;
@@ -194,7 +202,7 @@ export function createDragonFight(opts = {}) {
     if (u <= 1) {
       s.vx *= .9; s.vz *= .9; pose.breath = 1; pose.glide = .7;
       const ang = A.aim + A.side * B.arc * (u * 2 - 1); s.yaw += clamp(wrap(ang - s.yaw), -3 * dt, 3 * dt);
-      const gx = s.x + Math.sin(ang) * A.dist, gz = s.z + Math.cos(ang) * A.dist; s.beam = { from: [s.x + Math.sin(s.yaw) * 4.6, s.alt + 6.1, s.z + Math.cos(s.yaw) * 4.6], to: [gx, gz], width: B.width, u };
+      const gx = s.x + Math.sin(ang) * A.dist, gz = s.z + Math.cos(ang) * A.dist; s.beam = { from: [s.x + Math.sin(s.yaw) * 4.6, s.alt + 6.1, s.z + Math.cos(s.yaw) * 4.6], to: [gx, gz], width: B.width[1], u };
       // dano: herói perto da linha boca→chão (no chão o jorro espalha ±width)
       A.tick = (A.tick || 0) - dt;
       if (A.tick <= 0) { const sd = segDist(h.x, h.z, s.x + Math.sin(ang) * 3, s.z + Math.cos(ang) * 3, gx, gz), wd = B.width[0] + (B.width[1] - B.width[0]) * sd.u, splash = Math.hypot(h.x - gx, h.z - gz) < B.splash; if (((sd.d < wd && sd.u > .2) || splash) && (h.y - h.ground) < 2.6) { if (heroHit(h, B.dmg, Math.sin(ang), Math.cos(ang), .6, 'breath')) ignite(h); A.tick = B.tick; } else A.tick = .05; }
@@ -245,9 +253,11 @@ export function createDragonFight(opts = {}) {
     }
     if (A.phase === 'carry') { // sobe com o herói nas garras, gira e arremessa
       if (A.grabNow) { A.grabNow = false; s.stats.grabs++; emit('heroGrab', { t: S.carry }); }
-      const [dx, dz] = A.dir; s.x += dx * 9 * dt; s.z += dz * 9 * dt; s.alt += (S.carryAlt - s.alt) * Math.min(1, dt * 3); s.yaw += 1.6 * dt; pose.grab = 1; pose.glide = .2; pose.flapAmp = 1.25;
+      // curva para o centro da arena: o arremesso sempre cai em chão firme (a borda tem água funda)
+      const cx = C.x - s.x, cz = C.z - s.z, cl = Math.hypot(cx, cz) || 1, bk = Math.min(1, A.t / .5); A.dir[0] += (cx / cl - A.dir[0]) * bk * dt * 3; A.dir[1] += (cz / cl - A.dir[1]) * bk * dt * 3; { const n = Math.hypot(A.dir[0], A.dir[1]) || 1; A.dir[0] /= n; A.dir[1] /= n; }
+      const [dx, dz] = A.dir; s.x += dx * (cl > 4 ? 9 : 2) * dt; s.z += dz * (cl > 4 ? 9 : 2) * dt; s.yaw = Math.atan2(dx, dz); s.alt += (S.carryAlt - s.alt) * Math.min(1, dt * 3); pose.grab = 1; pose.glide = .2; pose.flapAmp = 1.25;
       if (!inArena(s.x, s.z, 6)) { s.x -= dx * 9 * dt; s.z -= dz * 9 * dt; }
-      if (A.t >= S.carry) { const tx = C.x - s.x, tz = C.z - s.z, L = Math.hypot(tx, tz) || 1; emit('heroThrow', { kx: tx / L, kz: tz / L, speed: S.throwKnock }); heroHit(h, S.throwDmg, tx / L, tz / L, 0, 'throw'); A.phase = 'rise'; A.t = 0; }
+      if (A.t >= S.carry) { const tx = A.dir[0], tz = A.dir[1], L = 1; emit('heroThrow', { kx: tx / L, kz: tz / L, speed: S.throwKnock }); heroHit(h, S.throwDmg, tx / L, tz / L, 0, 'throw'); A.phase = 'rise'; A.t = 0; }
       return;
     }
     // subida depois do rasante

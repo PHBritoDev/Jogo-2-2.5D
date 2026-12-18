@@ -228,12 +228,12 @@ export function createDragonVFX(T, scene, opt = {}) {
     if (B && info.mouth) {
       beamS.len = Math.min(1, beamS.len + dt * 3.2); const A = info.mouth, gx = B.to[0], gz = B.to[1], gy = ground(gx, gz) + .1;
       BU.uA.value.copy(A); BU.uB.value.set(gx, gy, gz); const hx = gx - A.x, hz = gz - A.z; BU.uC.value.set(A.x + hx * .55, A.y - (A.y - gy) * .05, A.z + hz * .55);
-      BU.uR1.value = B.width * .5; BU.uLen.value = beamS.len; beam.visible = haze.visible = true;
+      const bw = Number(B.width) || 2.4; BU.uR1.value = bw * .38; BU.uLen.value = beamS.len; beam.visible = haze.visible = true;
       // respingos e coroa onde o jorro bate (só quando já chegou ao chão)
       if (beamS.len >= 1) { beamS.splashT -= dt; if (beamS.splashT <= 0) { beamS.splashT = low ? .06 : .03; for (let i = 0; i < (low ? 2 : 4); i++) { const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 4; _v.set(Math.sin(a) * sp, 3 + Math.random() * 4, Math.cos(a) * sp); emit(drops, _w.set(gx, gy + .2, gz), _v, .7 + Math.random() * .4, .07 + Math.random() * .07, Math.random() < .3 ? PALE : GOLD, 16, .99, { floor: gy - .05 }); } }
         beamS.crownT -= dt; if (beamS.crownT <= 0) { beamS.crownT = .5; ring(gx, gz, .6, 3, .55, 1, true); } }
       // línguas de fogo: saem da boca em leque, voam até o chão seguindo o jato, escorrem e sobem em brasa
-      st.fAcc += dt * (low ? 95 : 190); const wd = (B.width || 1.7) * .45;
+      st.fAcc += dt * (low ? 95 : 190); const wd = bw * .45;
       while (st.fAcc >= 1) { st.fAcc -= 1; const tof = .38 + Math.random() * .16, a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * wd;
         const tx = gx + Math.cos(a) * r, tz = gz + Math.sin(a) * r, ty = ground(tx, tz) + .15, gr = 7;
         _f.copy(A).add(_t.set((Math.random() - .5) * .3, (Math.random() - .5) * .3, (Math.random() - .5) * .3));
