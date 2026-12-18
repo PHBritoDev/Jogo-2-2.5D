@@ -70,7 +70,7 @@ test('Mod 423: em voo ele sopra ouro, faz rasante, bate as asas e pousa — e o 
 test('Mod 423: poça mole queima, poça endurecida prende o pé (com intervalo) e some com o tempo', () => {
   const F = createDragonFight({ center: { x: 60, z: 152 }, radius: 34, seed: 4 }), h = hero({ x: 50, z: 152 });
   F.addPool(50, 152); const ev = [];
-  for (let i = 0; i < 60 * 6; i++) { F.s.act = { type: 'intro', t: 0, dur: 99 }; ev.push(...F.step(1 / 60, h).map(e => ({ ...e, i }))); }
+  for (let i = 0; i < 60 * (DG.pool.molten + 4.4); i++) { F.s.act = { type: 'intro', t: 0, dur: 99 }; /* Mod 439: a brasa queima mais tempo antes de endurecer */ ev.push(...F.step(1 / 60, h).map(e => ({ ...e, i }))); }
   const burns = ev.filter(e => e.type === 'heroHit' && e.id === 'pool'), roots = ev.filter(e => e.type === 'heroRoot');
   assert.ok(burns.length >= 2 && burns.every(e => e.i < DG.pool.molten * 60 + 1), 'queimadura fora da fase mole');
   assert.ok(roots.length >= 2 && roots[0].i >= DG.pool.molten * 60, 'não prendeu depois de endurecer');

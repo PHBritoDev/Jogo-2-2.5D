@@ -10,7 +10,7 @@
  *    rugido, mordida, chicote de cauda, açoite das caudas laterais, patas recolhidas no voo, golpe sofrido e queda.
  * Espaço do GLB (altura 0,878): +Z = frente (focinho), +X = lado ESQUERDO do dragão, +Y = cima.
  */
-export const DRAGAO_FILE = './Dragao.glb?v=mod423', DRAGAO_FILE_HI = './Dragao-4k.glb?v=mod423';
+export const DRAGAO_FILE = './Dragao.glb?v=mod439', DRAGAO_FILE_HI = './Dragao-4k.glb?v=mod439'; // Mod 439: pesos do Blender gravados no GLB
 export const DRAGAO_HEIGHT = 0.878;
 
 /** Ossos: nome, pai, posição da junta no espaço do GLB. A ordem é a do esqueleto (pai antes do filho). */
@@ -108,9 +108,11 @@ export function dragonWeights(pos) {
 export function buildDragonRig(T, gltfScene) {
   let src = null; gltfScene.traverse(o => { if (!src && o.isMesh) src = o; });
   if (!src) throw new Error('Dragão: GLB sem malha');
-  const g = src.geometry, pos = g.attributes.position.array, { skinIndex, skinWeight } = dragonWeights(pos);
-  g.setAttribute('skinIndex', new T.Uint16BufferAttribute(skinIndex, 4));
-  g.setAttribute('skinWeight', new T.Float32BufferAttribute(skinWeight, 4));
+  const g = src.geometry;
+  // Mod 439: o GLB já traz os pesos do Blender (calor dos ossos, tools/dragao/) como JOINTS_0/WEIGHTS_0; a projeção por
+  // código fica só de reserva para um GLB sem eles.
+  if (!g.attributes.skinIndex || !g.attributes.skinWeight) { const { skinIndex, skinWeight } = dragonWeights(g.attributes.position.array);
+    g.setAttribute('skinIndex', new T.Uint16BufferAttribute(skinIndex, 4)); g.setAttribute('skinWeight', new T.Float32BufferAttribute(skinWeight, 4)); }
   const bones = {}, list = [];
   for (const [name, parent, p] of DG_BONES) {
     const b = new T.Bone(); b.name = 'DG_' + name; const pp = parent ? DG_BONES[DG_INDEX[parent]][2] : [0, 0, 0];
@@ -125,55 +127,91 @@ export function buildDragonRig(T, gltfScene) {
 }
 
 /* ---------------- pose procedural ---------------- */
-const D = Math.PI / 180, S = Math.sin, TAU = Math.PI * 2;
+const D = Math.PI / 180, S = Math.sin, C = Math.cos, TAU = Math.PI * 2;
+const sat = v => v < 0 ? 0 : v > 1 ? 1 : v, bell = u => S(Math.PI * sat(u)); // 0 → 1 → 0
+/** Mandíbula fechada em repouso: o modelo do Tripo veio esculpido de boca escancarada (medido no laboratório: −0,42 rad
+ *  encosta os dentes). Abrir é sempre a partir daqui, então a boca só abre no sopro, no rugido e na mordida. */
+export const JAW_REST = -0.42;
 /**
- * Estado de pose (todos opcionais, 0..1 salvo indicado):
- *  flap (fase em voltas), flapAmp, glide (asas abertas e paradas), fold (asas recolhidas, no chão), breath (sopro: peito
- *  incha, pescoço estica, mandíbula abre), roar, bite, tailWhip (−1..1 lado), whip (açoite das caudas laterais), tuck
- *  (patas recolhidas no voo), hit, dead (corpo mole), lookYaw/lookPitch (rad, cabeça segue o herói), bank (rad), t (s).
+ * Mod 439 — pose procedural refeita (antes: asa quase parada, patas congeladas, boca sempre aberta). Estado, 0..1 salvo
+ * indicado (todos opcionais):
+ *  t (s) · flap (fase em voltas) · flapAmp · glide · fold (asas recolhidas no chão) · tuck (patas recolhidas no voo)
+ *  walk (passada no chão, 0..1) + gait (fase da passada em voltas) · crouch (agachar antes de decolar) · land (patas
+ *  estendidas para o pouso) · breath (−1..0 inspira, 0..1 cospe) · roar · biteU (0..1 do golpe: recua, abre, crava)
+ *  clawU (0..1 do golpe de garra) + clawSide (1 direita, −1 esquerda) · grab (garras para a frente no rasante)
+ *  tailWhip (−1..1 lado) · whip (açoite das caudas laterais) · hit · dead · lookYaw/lookPitch (rad) · bank (rad).
+ * Referência de movimento: morcego/ave grande (batida para baixo rápida com a asa aberta, subida com cotovelo e pulso
+ * dobrados), quadrúpede em passo lateral (pata de trás puxa a da frente do mesmo lado) e onda que corre pela cauda.
  */
 export function dragonPose(bones, s) {
   const t = s.t || 0, ph = (s.flap || 0) * TAU, amp = s.flapAmp ?? 1, glide = s.glide || 0, fold = s.fold || 0, dead = s.dead || 0;
-  const live = 1 - dead, beat = S(ph), lag = S(ph - .9), lag2 = S(ph - 1.6);
-  const flapK = amp * (1 - glide) * (1 - fold) * live;
+  const live = 1 - dead, breath = s.breath || 0, inhale = Math.max(0, -breath), spit = Math.max(0, breath), roar = s.roar || 0, hit = s.hit || 0;
+  const walk = (s.walk || 0) * (1 - dead), gp = (s.gait || 0) * TAU, crouch = s.crouch || 0, landK = s.land || 0, grab = s.grab || 0;
+  // batida assimétrica: desce rápido (asa aberta), sobe devagar (asa dobrando) — beat 1 = asa no alto
+  const beat = S(ph + .3 * C(ph)), dBeat = C(ph + .3 * C(ph)), up = Math.max(0, dBeat); // up > 0 enquanto sobe
+  const foldW = fold * (1 - roar * .8), flapK = amp * (1 - glide) * (1 - fold) * live, idle = live * (1 - Math.min(1, walk * 1.5));
+  const breathe = S(t * 1.5) * live; // respiração (peito e asas recolhidas acompanham)
+  // ---- asas
   for (const side of ['L', 'R']) {
     const m = side === 'L' ? 1 : -1, w0 = bones['wing' + side + '0'], w1 = bones['wing' + side + '1'], w2 = bones['wing' + side + '2'];
-    // batida: ombro sobe/desce (eixo da frente), cotovelo e pulso seguem com atraso (onda que dobra a membrana)
-    // recolher (no chão): o braço gira para TRÁS ao longo do dorso (+Y leva +X para −Z) e o antebraço dobra por cima
-    const z0 = (beat * 38 * flapK + glide * 6 - fold * 18 - dead * 40) * D, z1 = (lag * 26 * flapK + fold * 28 + glide * 4) * D, z2 = (lag2 * 20 * flapK - fold * 30) * D;
-    w0.rotation.set((beat * 9 * flapK - fold * 10) * D, (fold * 58 - beat * 10 * flapK) * D * m, z0 * m);
-    w1.rotation.set(0, (fold * 62 + Math.max(0, -lag) * 18 * flapK) * D * m, z1 * m);
-    w2.rotation.set(0, (fold * 48) * D * m, z2 * m);
+    const fold = foldW; // asas dobradas como capa ao longo do corpo (medido no laboratório); o rugido abre mesmo no chão
+    const flut = S(t * 7.3 + m) * glide * 2.2; // a membrana treme no planar
+    const spread = roar * .9 + grab * .2; // rugido abre tudo; rasante varre para trás
+    const z0 = (beat * 50 * flapK + glide * 9 + flut - fold * 45 + fold * breathe * 2.5 + spread * 26 - grab * 8 - dead * 40 + crouch * 30) * D;
+    const y0 = (fold * 50 - beat * 8 * flapK + up * 10 * flapK - spread * 14 + grab * 34) * D;
+    const x0 = (dBeat * 12 * flapK - fold * 10 + grab * 8) * D;
+    const z1 = (C(ph - 1.1) * 30 * flapK - fold * 20 + glide * 4 - spread * 10 + grab * 12) * D;
+    const y1 = (fold * 70 + up * 34 * flapK + grab * 20) * D; // cotovelo dobra na subida
+    const z2 = (C(ph - 2) * 24 * flapK - fold * 35 + flut * .8) * D, y2 = (fold * 40 + up * 26 * flapK - spread * 8 + grab * 16) * D;
+    w0.rotation.set(x0, y0 * m, z0 * m); w1.rotation.set(0, y1 * m, z1 * m); w2.rotation.set(0, y2 * m, z2 * m);
   }
-  // corpo: sobe na descida da asa (sustentação), inclina com a curva
-  const breath = s.breath || 0, roar = s.roar || 0, bite = s.bite || 0, hit = s.hit || 0;
-  bones.pelvis.rotation.set((-beat * 3 * flapK + dead * 25 - (s.tuck || 0) * 8) * D, 0, (s.bank || 0) * .6);
-  bones.spine.rotation.set((S(ph + .6) * 2.5 * flapK + breath * -6 + roar * -8 + hit * 10) * D, 0, (s.bank || 0) * .25);
-  bones.chest.rotation.set((breath * -8 + roar * -10 + bite * 8 + hit * 8) * D, 0, 0);
+  // ---- corpo: sustentação na batida, ginga do passo, golpes
+  const cu = s.clawU || 0, cs = s.clawSide || 1, cRaise = cu < .55 ? sat(cu / .55) : 0, cStrike = cu >= .55 ? 1 - sat((cu - .55) / .45) : 0; // braço segue o corte e volta
+  const cSw = cu >= .55 ? sat((cu - .55) / .2) * (1 - sat((cu - .8) / .2)) : 0; // pico do corte
+  const bu = s.biteU || 0, bBack = bu < .5 ? sat(bu / .5) : 1 - sat((bu - .5) / .15), bLunge = bu >= .5 ? bell((bu - .5) / .5) : 0, bOpen = bu < .62 ? sat(bu / .45) : 1 - sat((bu - .62) / .08);
+  const tw = s.tailWhip || 0, bank = s.bank || 0;
+  const sway = S(gp) * walk, sway2 = S(gp * 2) * walk;
+  bones.pelvis.rotation.set((-beat * 4 * flapK + dead * 25 - (s.tuck || 0) * 8 + crouch * 6 - landK * 10 + grab * 12 + sway2 * 2) * D, (tw * 14 + sway * 5) * D, bank * .6 + sway * 4 * D);
+  bones.spine.rotation.set((S(ph + .6) * 3.5 * flapK + inhale * -8 + spit * 4 + roar * -9 + hit * 10 + crouch * 8 + breathe * 1.2) * D, (-sway * 4 - tw * 6) * D, bank * .25);
+  bones.chest.rotation.set((inhale * -10 + spit * 5 + roar * -12 + bLunge * 8 + hit * 8 - cRaise * 6 + cSw * 10 + breathe * 1.5) * D, (cs * (-cRaise * 10 + cSw * 18) - sway * 3) * D, (cs * cRaise * 5) * D);
+  // ---- pescoço, cabeça e boca
   const ly = Math.max(-1.2, Math.min(1.2, s.lookYaw || 0)) * live, lp = Math.max(-.7, Math.min(.6, s.lookPitch || 0)) * live;
-  bones.neck.rotation.set((-lp * 22 * D) + (breath * 14 + roar * -18 + bite * 22 + S(t * 1.3) * 2 + dead * 30) * D, ly * .45, 0);
-  bones.head.rotation.set((-lp * 28 * D) + (breath * 16 + roar * -12 + bite * 14) * D, ly * .55, S(t * .9) * 2 * D);
-  bones.jaw.rotation.set((breath * 18 + roar * 24 + bite * (bite > .6 ? -8 : 20) + dead * 10) * D, 0, 0);
-  // cauda: onda que corre da raiz à ponta + chicote lateral
-  const tw = s.tailWhip || 0;
+  const shake = S(t * 23) * spit * 2.5; // a cabeça vibra enquanto cospe
+  bones.neck.rotation.set(-lp * 22 * D + (inhale * -14 + spit * 16 + roar * -26 - bBack * 16 + bLunge * 30 + S(t * 1.3) * 2.5 * idle + dead * 30 + sway2 * 1.5) * D, ly * .45 + sway * 3 * D, 0);
+  bones.head.rotation.set(-lp * 28 * D + (inhale * -6 + spit * 14 + roar * -16 - bBack * 8 + bLunge * 16) * D, ly * .55 + shake * D, (S(t * .9) * 2.5 * idle + roar * S(t * 9) * 3) * D);
+  const snarl = Math.max(0, S(t * .55) - .9) * 60 * idle; // de vez em quando arreganha um pouco
+  bones.jaw.rotation.set(JAW_REST + (spit * 36 + inhale * -2 + roar * 52 + bOpen * 44 + snarl + dead * 14 + hit * 10) * D, 0, 0);
+  // ---- cauda: onda que corre da raiz à ponta + chicote lateral com atraso por elo
   for (let i = 0; i < 6; i++) {
-    const b = bones['tail' + i], k = (i + 1) / 6, wave = S(t * 2.1 - i * .7 + ph * .25) * (6 + k * 10) * live;
-    b.rotation.set((S(t * 1.4 - i * .6) * 4 * live + dead * 6 + (s.tuck || 0) * -4) * D, (wave + tw * 22 * k) * D, 0);
+    const b = bones['tail' + i], k = (i + 1) / 6, wave = S(t * 2.1 - i * .7 + ph * .25 + gp * .5) * (6 + k * 11) * live;
+    const lagW = Math.max(-1, Math.min(1, tw * (1 + .35 * S(t * 14 - i * .9) * Math.abs(tw))));
+    b.rotation.set((S(t * 1.4 - i * .6) * 4.5 * live + dead * 6 + (s.tuck || 0) * -4 + grab * -3 + crouch * 3) * D, (wave + lagW * 30 * k) * D, 0);
   }
-  // caudas laterais: enrolam e desenrolam; no açoite, varrem para a frente
+  // ---- caudas laterais: enrolam e desenrolam; no açoite, varrem para a frente
   const wh = s.whip || 0;
   for (const side of ['L', 'R']) {
     const m = side === 'L' ? 1 : -1;
     for (let i = 0; i < 4; i++) { const b = bones['whip' + side + i], k = (i + 1) / 4;
-      b.rotation.set(S(t * 1.7 + i * .8 + m) * 7 * live * D, (S(t * 1.1 - i * .9) * 9 * live + wh * 34 * k) * D * m, (S(t * 1.5 - i) * 6 * live - wh * 12 * k) * D * m); }
+      b.rotation.set(S(t * 1.7 + i * .8 + m) * 8 * live * D, (S(t * 1.1 - i * .9) * 10 * live + wh * 38 * k) * D * m, (S(t * 1.5 - i) * 7 * live - wh * 14 * k) * D * m); }
   }
-  // patas: recolhidas no voo, soltas no chão; golpe de garra usa a da frente
-  const tuck = s.tuck || 0, claw = s.claw || 0;
-  for (const side of ['L', 'R']) {
-    const m = side === 'L' ? 1 : -1;
-    bones['hind' + side + '0'].rotation.set((-tuck * 35 + dead * 20) * D, 0, 0); bones['hind' + side + '1'].rotation.set((tuck * 60) * D, 0, 0);
-    const c = side === 'R' ? claw : claw * .3;
-    bones['fore' + side + '0'].rotation.set((-tuck * 28 - c * 70 + S(t * 2 + m) * 3 * live) * D, 0, 0); bones['fore' + side + '1'].rotation.set((tuck * 45 + c * 30) * D, 0, 0);
+  // ---- patas: passo lateral no chão (TT, TD, FT, FD), penduradas e balançando no voo, garra, agarrar e pouso
+  const tuck = s.tuck || 0, air = tuck * (1 - grab);
+  const legs = [['hind', 'L', 0], ['fore', 'L', .25], ['hind', 'R', .5], ['fore', 'R', .75]];
+  for (const [kind, side, off] of legs) {
+    const m = side === 'L' ? 1 : -1, p = gp + off * TAU, fr = ((p / TAU) % 1 + 1) % 1, swing = fr < .38, su = swing ? fr / .38 : 0;
+    const stride = swing ? -C(su * Math.PI) : -1 + 2 * ((fr - .38) / .62); // −1 trás … 1 frente na fase aérea; volta no apoio
+    const lift = swing ? S(su * Math.PI) : 0, dangle = S(t * 1.9 + off * 7) * 7 + beat * 5 * flapK;
+    const a = bones[kind + side + '0'], b = bones[kind + side + '1'];
+    if (kind === 'hind') {
+      a.rotation.set((-stride * 20 * walk - air * 32 + dangle * air - crouch * 18 - landK * 24 - grab * 58 + dead * 20) * D, 0, (lift * 4 * walk * m) * D);
+      b.rotation.set((lift * 38 * walk + air * 52 + crouch * 34 + landK * 10 - grab * 6) * D, 0, 0);
+    } else {
+      const c = side === (cs > 0 ? 'R' : 'L') ? 1 : .25; // a garra usa a pata do lado do golpe; a outra acompanha pouco
+      const raise = cRaise * c, strike = cSw * c;
+      a.rotation.set((-stride * 18 * walk - air * 26 + dangle * air * .8 - raise * 78 + strike * 36 + (cStrike * c) * -20 - crouch * 10 - landK * 30 - grab * 64 + S(t * 2 + m) * 3 * idle) * D,
+        (-strike * 26 * m) * D, (raise * 22 * m - strike * 6 * m) * D);
+      b.rotation.set((lift * 34 * walk + air * 44 + raise * 34 - strike * 22 + landK * 6 - grab * 16) * D, 0, 0);
+    }
   }
 }
 
@@ -185,15 +223,21 @@ const _mouthL = [0, -0.012, 0.125], _chestL = [0, -0.07, 0.085];
  * em coordenadas do mundo (vetores do próprio rig, reaproveitados a cada quadro).
  */
 export function placeDragon(T, rig, s, gy, scale, dt = 1 / 60) {
-  const r = rig.root, st = rig._st || (rig._st = { pitch: 0, bank: 0, yaw: s.yaw, mouth: new T.Vector3(), chest: new T.Vector3() });
+  const r = rig.root, st = rig._st || (rig._st = { pitch: 0, bank: 0, yaw: s.yaw, mouth: new T.Vector3(), chest: new T.Vector3(), claw: new T.Vector3(), _c: new T.Vector3() });
   const dive = s.act && s.act.type === 'strafe' && s.act.phase === 'dive', fly = s.airborne || (s.act && /takeoff|land/.test(s.act.type));
   const yawRate = Math.atan2(Math.sin(s.yaw - st.yaw), Math.cos(s.yaw - st.yaw)) / Math.max(dt, 1e-3); st.yaw = s.yaw;
   const k = Math.min(1, dt * 4), speed = Math.hypot(s.vx || 0, s.vz || 0);
-  st.pitch += ((dive ? .22 : fly ? Math.min(.12, speed * .012) : 0) - st.pitch) * k;
+  const pz = s.pose || {}, climb = (s.alt - (st.alt ?? s.alt)) / Math.max(dt, 1e-3); st.alt = s.alt;
+  // nariz para baixo no rasante e no voo rápido, para cima quando sobe, cospe ou ruge pairando
+  st.pitch += ((dive ? .34 : fly ? Math.min(.2, speed * .016) - Math.max(-.18, Math.min(.18, climb * .025)) - (pz.breath > 0 ? .08 : 0) - (pz.roar || 0) * .12 : 0) - st.pitch) * k;
   st.bank += ((fly ? Math.max(-.45, Math.min(.45, -yawRate * .18)) : 0) - st.bank) * k;
-  r.position.set(s.x, gy + s.alt, s.z); r.rotation.set(0, s.yaw, 0, 'YXZ'); r.rotation.x = st.pitch; r.rotation.z = st.bank; r.scale.setScalar(scale);
+  // sobe na batida para baixo e afunda na subida da asa (o corpo vive com a asa); no chão a passada balança o corpo
+  const ph = (pz.flap || 0) * Math.PI * 2, bob = fly ? -Math.sin(ph + .3 * Math.cos(ph)) * .22 * (pz.flapAmp ?? 1) * (1 - (pz.glide || 0)) : Math.abs(Math.sin((pz.gait || 0) * Math.PI * 2)) * .09 * (pz.walk || 0) - (pz.crouch || 0) * .5;
+  r.position.set(s.x, gy + s.alt + bob, s.z); r.rotation.set(0, s.yaw, 0, 'YXZ'); r.rotation.x = st.pitch; r.rotation.z = st.bank; r.scale.setScalar(scale);
   const pose = s.pose || {}; pose.bank = st.bank; dragonPose(rig.bones, pose);
   r.updateMatrixWorld(true);
   rig.bones.jaw.localToWorld(st.mouth.set(..._mouthL)); rig.bones.chest.localToWorld(st.chest.set(..._chestL));
-  return { mouth: st.mouth, chest: st.chest };
+  // garras: meio das quatro patas (no agarrão o herói vai aqui)
+  st.claw.set(0, 0, 0); for (const n of ['foreL1', 'foreR1', 'hindL1', 'hindR1']) st.claw.add(rig.bones[n].getWorldPosition(st._c)); st.claw.multiplyScalar(.25);
+  return { mouth: st.mouth, chest: st.chest, claw: st.claw };
 }
