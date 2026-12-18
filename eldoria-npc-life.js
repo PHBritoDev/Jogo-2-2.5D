@@ -118,7 +118,7 @@ export function createVillagerBrain(profile, seed = 1, { roadYaw = 0, waypoints 
 export const IDLE_W = .3;
 export function createVillagerDriver(THREE, npc, brain, { walkSpeed = .67, waypoints = null, ground = () => 0, blocked = () => false } = {}) {
   const clips = npc.animations || [], mixer = npc.mixer, actions = {}, head = findBone(npc.model, /^head$/i), chest = findBone(npc.model, /^(upperchest|chest)$/i), neck = findBone(npc.model, /^neck$/i);
-  let current = null, curKey = null, look = { yaw: 0, pitch: 0 }, lean = 0, last = null, stuck = 0, baseYaw = null;
+  let current = null, curKey = null, look = { yaw: 0, pitch: 0 }, lean = 0, last = null, stuck = 0, baseYaw = null, detour = 0, movedAt = 0, progTarget = -1, progBest = 1e9, progT = 0;
   const action = key => { if (actions[key] !== undefined) return actions[key]; const c = clipFor(clips, key, key === 'idle' ? npc.idleName : null); actions[key] = c && mixer ? mixer.clipAction(c) : null; return actions[key]; };
   if (mixer) mixer.stopAllAction(); // o factory deixou um clipe congelado: a vida assume
   // O idle dos GLBs Meshy balança o corpo inteiro (medido no jogo: cabeça ±9 cm, quadril ±4 cm em 15 s) — lia como
@@ -138,15 +138,28 @@ export function createVillagerDriver(THREE, npc, brain, { walkSpeed = .67, waypo
   let breath = (npc.holder && npc.holder.id || 1) * 1.7; // fase própria: os moradores não respiram em uníssono
   function update(dt, sense) {
     sense.dt = dt; const it = brain.update(dt, sense); last = it;
-    play(it.clip, it);
+    play(it.move && movedAt > .2 ? 'idle' : it.clip, it); // Mod 440: nunca anda no lugar — travado = parado de verdade
+    if (!it.move) movedAt = 0;
     if (anchor) { let w = 0; for (const k in actions) if (actions[k]) w += actions[k].getEffectiveWeight(); anchor.setEffectiveWeight(Math.max(0, Math.min(1, 1 - w))); }
     // caminhada: anda à velocidade do passo do próprio clipe (sem deslizar), vira suave para o alvo
     if (it.move && waypoints) {
       const h = npc.holder, [tx, tz] = waypoints[it.target % waypoints.length], dx = tx - h.position.x, dz = tz - h.position.z, dist = Math.hypot(dx, dz);
       const want = Math.atan2(dx, dz); let dy = want - h.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); h.rotation.y += dy * Math.min(1, dt * 3);
-      const step = Math.min(dist, speed * dt * Math.max(.2, Math.cos(dy))), nx = h.position.x + Math.sin(h.rotation.y) * step, nz = h.position.z + Math.cos(h.rotation.y) * step;
-      if (!blocked(nx, nz)) { h.position.set(nx, ground(nx, nz), nz); stuck = 0; } else stuck += dt;
-      sense.atTarget = dist < .35 || stuck > 2; // obstáculo no caminho: desiste daquele ponto e volta (nunca trava andando no lugar)
+      /* Mod 440 (D2): desvia em vez de empurrar. Tenta o rumo e leques de ±0,5/±1/±1,5 rad; o herói parado no caminho conta
+         como obstáculo (contorna, não espera nem "anda parado"). Sem passagem: fica PARADO (clipe parado) e desiste do ponto. */
+      const step = Math.min(dist, speed * dt * Math.max(.2, Math.cos(dy))), hx = sense.heroX, hz = sense.heroZ;
+      const free = (x, z) => !blocked(x, z) && !(hx !== undefined && Math.hypot(x - hx, z - hz) < 1.05 && Math.hypot(x - hx, z - hz) < Math.hypot(h.position.x - hx, h.position.z - hz));
+      const clearAhead = yy => hx === undefined || Math.hypot(h.position.x + Math.sin(yy) * 1.6 - hx, h.position.z + Math.cos(yy) * 1.6 - hz) > 1.25; // olha 1,2 m à frente: desvia cedo, sem esbarrar
+      let movedNow = false;
+      const offs = detour < 0 ? [0, -.5, .5, -1, 1, -1.5, 1.5] : [0, .5, -.5, 1, -1, 1.5, -1.5]; // mantém o lado do desvio
+      for (const [off, probe] of offs.map(o => [o, true]).concat(offs.map(o => [o, false]))) {
+        const yy = h.rotation.y + off, nx = h.position.x + Math.sin(yy) * step, nz = h.position.z + Math.cos(yy) * step;
+        if ((!probe || clearAhead(yy)) && free(nx, nz)) { h.position.set(nx, ground(nx, nz), nz); if (off) { h.rotation.y += off * Math.min(1, dt * 5); detour = Math.sign(off); } else detour = 0; movedNow = true; break; }
+      }
+      if (movedNow) { stuck = 0; movedAt = 0; } else { stuck += dt; movedAt += dt; }
+      if (progTarget !== it.target || dist < progBest - .15) { progTarget = it.target; progBest = dist; progT = 0; } else progT += dt; // contorna, mas sem rodear para sempre
+      sense.atTarget = dist < .35 || stuck > 1.6 || progT > 2.5; // sem passagem/progresso: desiste daquele ponto e volta (nunca trava andando no lugar)
+      if (sense.atTarget) { progT = 0; progBest = 1e9; }
       if (sense.atTarget) stuck = 0;
     }
     // virar o corpo: conferir o estoque ao lado (turn) ou ficar de frente para quem conversa; volta à posição de trabalho
