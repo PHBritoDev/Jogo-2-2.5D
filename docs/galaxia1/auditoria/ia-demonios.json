@@ -1,0 +1,241 @@
+{
+ "data": "2026-12-18T00:38:36.786Z",
+ "segundos": 40,
+ "demonios": {
+  "Demonio1": {
+   "kind": "common",
+   "golpes": 9,
+   "acertos": 7,
+   "comboMax": 2,
+   "dash": 0,
+   "dashTatico": 11,
+   "esquiva": 1,
+   "salto": 7,
+   "aereo": 2,
+   "poder": 4,
+   "poderes": {
+    "spiral": 2,
+    "claws": 1,
+    "judgment": 1
+   },
+   "defesa": 0,
+   "escudo": 0,
+   "recuoAtacando": 3,
+   "ev": {
+    "dashStart": 11,
+    "windup": 9,
+    "meleeHit": 7,
+    "dodge": 1,
+    "cast": 4,
+    "spiral": 2,
+    "claws": 1,
+    "judgment": 1,
+    "counterAttack": 2,
+    "leap": 3,
+    "evade": 1,
+    "poiseHold": 3,
+    "jump": 4,
+    "airDash": 2,
+    "leapStrike": 2,
+    "meleeMiss": 1
+   },
+   "dano": {
+    "parado": 75,
+    "pressiona": 0,
+    "recua": 33,
+    "esquiva": 18
+   },
+   "intents": {
+    "hold": 2,
+    "approach": 96,
+    "ato:dodge": 20,
+    "strafe": 37,
+    "ato:melee": 54,
+    "ato:cast": 43,
+    "ato:stagger": 32,
+    "ato:leap": 27
+   },
+   "dd": {
+    "strings": 4,
+    "maxString": 2,
+    "chase": 4,
+    "kite": 1,
+    "evade": 1,
+    "power": 2,
+    "leap": 3,
+    "fills": 1588
+   },
+   "erros": []
+  },
+  "Demonio2": {
+   "kind": "e2",
+   "golpes": 11,
+   "acertos": 14,
+   "comboMax": 11,
+   "dash": 0,
+   "dashTatico": 6,
+   "esquiva": 0,
+   "salto": 0,
+   "aereo": 0,
+   "poder": 6,
+   "poderes": {
+    "vortex": 3,
+    "trinity": 2,
+    "collapse": 1
+   },
+   "defesa": 0,
+   "escudo": 0,
+   "recuoAtacando": 4,
+   "ev": {
+    "cast": 6,
+    "vortex": 3,
+    "dashStart": 6,
+    "windup": 11,
+    "meleeHit": 14,
+    "clawWave": 1,
+    "meleeMiss": 5,
+    "counterAttack": 2,
+    "evade": 1,
+    "poiseHold": 3,
+    "collapse": 1,
+    "trinity": 1
+   },
+   "dano": {
+    "parado": 66,
+    "pressiona": 0,
+    "recua": 46,
+    "esquiva": 18
+   },
+   "intents": {
+    "hold": 2,
+    "ato:cast": 59,
+    "ato:dodge": 12,
+    "approach": 75,
+    "strafe": 59,
+    "ato:melee": 65,
+    "ato:stagger": 33
+   },
+   "dd": {
+    "strings": 2,
+    "maxString": 4,
+    "chase": 4,
+    "kite": 3,
+    "evade": 1,
+    "power": 5,
+    "leap": 0,
+    "fills": 1701
+   },
+   "erros": []
+  },
+  "Demonio3": {
+   "kind": "e3",
+   "golpes": 22,
+   "acertos": 13,
+   "comboMax": 5,
+   "dash": 0,
+   "dashTatico": 13,
+   "esquiva": 0,
+   "salto": 0,
+   "aereo": 0,
+   "poder": 0,
+   "poderes": {},
+   "defesa": 0,
+   "escudo": 0,
+   "recuoAtacando": 2,
+   "ev": {
+    "dashStart": 13,
+    "windup": 22,
+    "counterAttack": 3,
+    "meleeHit": 13,
+    "meleeMiss": 16,
+    "evade": 1,
+    "poiseHold": 3
+   },
+   "dano": {
+    "parado": 70,
+    "pressiona": 0,
+    "recua": 6,
+    "esquiva": 0
+   },
+   "intents": {
+    "hold": 2,
+    "flank": 4,
+    "ato:dodge": 22,
+    "ato:melee": 142,
+    "ato:stagger": 35,
+    "strafe": 27,
+    "approach": 89
+   },
+   "dd": {
+    "strings": 3,
+    "maxString": 5,
+    "chase": 5,
+    "kite": 3,
+    "evade": 1,
+    "power": 0,
+    "leap": 0,
+    "fills": 1708
+   },
+   "erros": []
+  },
+  "Demonio4": {
+   "kind": "e4",
+   "golpes": 8,
+   "acertos": 6,
+   "comboMax": 6,
+   "dash": 0,
+   "dashTatico": 13,
+   "esquiva": 0,
+   "salto": 0,
+   "aereo": 0,
+   "poder": 7,
+   "poderes": {
+    "d4bite": 3,
+    "d4tail": 2,
+    "d4sweep": 1,
+    "d4belly": 1
+   },
+   "defesa": 0,
+   "escudo": 0,
+   "recuoAtacando": 1,
+   "ev": {
+    "cast": 7,
+    "d4bite": 3,
+    "windup": 8,
+    "meleeHit": 6,
+    "dashStart": 13,
+    "counterAttack": 1,
+    "d4tail": 2,
+    "evade": 1,
+    "d4sweep": 1,
+    "poiseHold": 3,
+    "d4belly": 1
+   },
+   "dano": {
+    "parado": 58,
+    "pressiona": 0,
+    "recua": 35,
+    "esquiva": 0
+   },
+   "intents": {
+    "hold": 3,
+    "ato:cast": 111,
+    "ato:melee": 35,
+    "ato:dodge": 25,
+    "approach": 96,
+    "ato:stagger": 32
+   },
+   "dd": {
+    "strings": 2,
+    "maxString": 3,
+    "chase": 7,
+    "kite": 3,
+    "evade": 1,
+    "power": 5,
+    "leap": 0,
+    "fills": 1111
+   },
+   "erros": []
+  }
+ }
+}

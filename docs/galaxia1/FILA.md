@@ -121,7 +121,7 @@
   Arquivos: `prota-combat3d.js`, `sword-rites3d.js`, `combat-mobility3d.js`, `protagonist-aerial3d.js`, `sakuga-impact3d.js`.
   Pesquisa: *hitstop*, tremor de câmera, reação do alvo, combo aéreo (lançar → golpes no ar → golpe de queda).
   Pronto: vídeo/capturas do combo de chão e do aéreo; alvo reage a cada golpe.
-- [ ] **C2 · IA dos Demônios 1–4** · G · alto
+- [ ] **C2 · IA dos Demônios 1–4** · G · alto — parcial (Mod 437): diretor novo (`demon-director3d.js`) por cima do cérebro de cada espécie. O demônio emenda 2–4 golpes (mais na fúria, abaixo de 50 %), fecha distância com passo-dash, no fim da sequência recua com dash invulnerável e solta poder (ataca recuando) ou volta cortando; persegue quem foge com dash (Demônio 1 às vezes salta); esquiva lateral e contra-golpe quando o herói golpeia colado; relógio de poder (6,5 s / 4,2 s na fúria) junta esgrima e poder. No grupo só um pressiona por vez: quem fecha a sequência cede a vez (1,8–2,6 s) e outro assume. Medido em luta real (`tools/qa/ia-demonios.cjs`, 40 s, herói parado/pressionando/recuando/esquivando), golpes antes→depois: D1 5→9, D2 3→11, D3 11→22, D4 3→8; combo mais longo D2 1→11, D4 1→6; dashes D1 2→11, D2 0→6, D4 6→13; poderes mantidos (D2 6, D4 7). Dano num herói parado 10 s: 58–75 de 500. Herói pressionando quase não apanha (o demônio é interrompido). Grupo de 3: no máximo 2 golpes ao mesmo tempo, e todos revezam. Falta: combo aéreo dos Demônios 2–4 (sem animação de salto; ver C3 e animações) e defesa/escudo mais visíveis.
   "peço que melhore mil vezes a IA do Demônio 1, 2, 3 e 4. Coloque uma IA muito melhor, por favor. Coloque IA vários combos. Ele sabe recuar, atacar, dar dash, tem combos aéreos também. Sabe atacar recuando, sabe usar esgrima e combinar com poderes que eles têm."
   Arquivos: `demon1-combat3d.js`, `demonio2/3/4-combat3d.js`, `enemy*-squad3d.js`. Pesquisa: Utility AI, *token* de ataque
   para grupo (não atacam todos juntos), *telegraph*.
@@ -328,6 +328,7 @@
 - 17/12/2026: Mod 431 — A1 (ferramenta de varredura), B2, W2; B1 e W1 parciais. Criador pediu W1/W2 no meio do trabalho.
 - 17/12/2026: Mod 433 — B4 e B8.
 - 17/12/2026: Mod 436 — testes próprios em luta real e ajustes (Ganância colada, aproximação do golpe do chefe, combo aéreo com alvo suspenso).
+- 17/12/2026: Mod 437 — C2 parcial: diretor dos Demônios 1–4 (sequências, recuo + poder, perseguição com dash, revezamento no grupo), medido em luta real.
 - 17/12/2026: Mod 435 — C4 parcial (ultimate < 50 % e no máx. 2; dash + pulo).
 - 17/12/2026: Mod 434 — C1 parcial (combo aéreo de verdade, tranco do inimigo).
 - 17/12/2026: Mod 432 — B3 parcial (golpe de chefe que encosta agora dá dano); ferramenta `tools/qa/golpes-chefes.cjs`.
