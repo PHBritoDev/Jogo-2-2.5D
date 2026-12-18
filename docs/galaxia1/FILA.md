@@ -166,7 +166,7 @@
   "dá uma turbinada, dá uma melhorada nessas barras de vida. Tá muito simples. Coloca algum efeito de caveira, sei lá, um efeito do boss. Coloca e quando a vida dele estiver pela metade, abaixando, coloca alguns efeitos de fogo, de fúria, de algo do tipo."
 
 ## ETAPA 4 · Personagens e NPCs
-- [ ] **D1 · NPCs sem repetição e sem animação bugada** · G · alto
+- [x] **D1 · NPCs sem repetição e sem animação bugada** · G · alto — feito (Mod 440): 10 pessoas diferentes repintadas no Meshy sobre as 4 bases (padeira, pescadora, camponesa, idosa; ferreiro, lavrador, mercador, idoso; aprendiz; florzinha), pele e esqueleto transferidos da base (`tools/npc/vestir-variacao.mjs`), 15 clipes da biblioteca do Meshy redirecionados para cada base (`tools/npc/redirecionar-clipes.mjs`, pacotes `NpcClipes-*.glb`): parado de verdade (Idle 3/7/9), conversar, escutar, concordar, colher, pegar do chão, sentar, cochilar, acenar. Fora o "inspecionar" contorcido, o parado congelado no meio do passo e o clipe "sem fôlego". Rodízio sem repetir em sequência; Eldória, Cinzária e Invernália (Mestra Chiyo, Eskil, pescador sentado no banquinho, gente da praça, estalajadeiro) sem clones do Npc-lod2. Créditos Meshy: 150 (10 retexturas, 1 rig, 15 animações).
   "tem muitos, muitos, muitos NPC tudo igual e com animação completamente bugada, bugada em um nível absurdo. [...] Quero que tire todos aqueles NPCs iguais, não quero nada repetido. Eu permito você gastar no máximo do máximo 200 a 300 créditos no meu Meshy e pode, e se for algum personagem, pode fazer animação na própria biblioteca do Meshy. Ou se você quiser mais controle, eu permito você usar o Blender ali também. [...] faz um NPC mulher, homem, criança e tenta evitar gastar muito crédito com eles [...] faz um cabelo de um, muda a roupa do outro pra só diferenciar o visual [...] quando fizer NPC, veja se tá tudo certinho, se a animação tá completamente certa."
   Arquivos: `eldoria-meshy-npcs.js`, `eldoria-npc-life.js`, `Npc*.glb`, `MulherNpc-otimizado.glb`, `CriancaNpc-otimizado.glb`.
   Plano: 3 bases (homem, mulher, criança) + variação de cabelo, roupa, cor e acessório por código/Blender.
@@ -342,6 +342,7 @@
 - 17/12/2026: Mod 431 — A1 (ferramenta de varredura), B2, W2; B1 e W1 parciais. Criador pediu W1/W2 no meio do trabalho.
 - 17/12/2026: Mod 433 — B4 e B8.
 - 17/12/2026: Mod 436 — testes próprios em luta real e ajustes (Ganância colada, aproximação do golpe do chefe, combo aéreo com alvo suspenso).
+- 18/12/2026: Mod 440 — D1: NPCs sem repetição (10 variações Meshy) e com clipes da biblioteca; 150 créditos.
 - 18/12/2026: Mod 439 — C8: Gaspar com pesos do Blender, pose viva, voo alto, fogo de ouro que queima, brado e agarrão.
 - 17/12/2026: Mod 438 — C6: abertura com soldados texturizados e equipados, poucos por chefe, reação/queda/contra-ataque, chefe em movimento.
 - 17/12/2026: Mod 437 — C2 parcial: diretor dos Demônios 1–4 (sequências, recuo + poder, perseguição com dash, revezamento no grupo), medido em luta real.

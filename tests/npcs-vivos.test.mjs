@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { ELDORIA_NPC_MODELS, ELDORIA_HAIR_COLORS, ELDORIA_HAIR_FITS, fitMeshyHair } from '../eldoria-meshy-npcs.js';
+import { ELDORIA_NPC_MODELS, ELDORIA_NPC_CLIP_PACKS, ELDORIA_HAIR_COLORS, ELDORIA_HAIR_FITS, fitMeshyHair } from '../eldoria-meshy-npcs.js';
 import { createVillagerBrain, VILLAGER_PROFILES, NPC_CLIP_PATTERNS, rng } from '../eldoria-npc-life.js';
 
 const root = new URL('../', import.meta.url);
@@ -11,7 +11,7 @@ function glbJson(file) { const b = fs.readFileSync(new URL(file, root)), len = b
 
 test('inventário real: clipes usados pela rotina existem nos GLBs; sem morphs nem ossos faciais (sem expressão facial fingida)', () => {
   for (const [sex, need] of [['man', ['idle', 'inspect', 'wave', 'alert', 'walk']], ['woman', ['idle', 'inspect', 'wave', 'walk']]]) {
-    const j = glbJson(ELDORIA_NPC_MODELS[sex]), names = (j.animations || []).map(a => a.name);
+    const j = glbJson(ELDORIA_NPC_MODELS[sex]), names = (j.animations || []).concat(glbJson(ELDORIA_NPC_CLIP_PACKS[sex]).animations || []).map(a => a.name); // Mod 440: + pacote de clipes da biblioteca
     for (const k of need) assert.ok(names.some(n => NPC_CLIP_PATTERNS[k].test(n)), `${sex}: clipe ${k} em ${names.join(',')}`);
     for (const m of j.meshes) for (const p of m.primitives) assert.equal((p.targets || []).length, 0, 'sem morph targets');
     const bones = j.skins[0].joints.map(i => j.nodes[i].name);

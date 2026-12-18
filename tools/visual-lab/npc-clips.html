@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Clipes dos NPCs</title></head><body style="margin:0;background:#3a4250">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+// Mod 440 — confere os clipes dos NPCs: window.load(arquivo), window.frame(clipe, t) e window.sheet(clipe, n) (folha de quadros).
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const q=new URLSearchParams(location.search),W=+q.get('w')||900,H=+q.get('h')||600;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.appendChild(r.domElement);r.outputColorSpace=THREE.SRGBColorSpace;
+const s=new THREE.Scene();s.background=new THREE.Color(0x4a5568);s.add(new THREE.HemisphereLight(0xffffff,0x40404a,2.3));const d=new THREE.DirectionalLight(0xffffff,2);d.position.set(2,3,2);s.add(d);
+s.add(new THREE.GridHelper(4,20,0x222222,0x333333));
+const c=new THREE.PerspectiveCamera(30,W/H,.01,50);let cur=null,mixer=null,clips=[];
+window.load=(f,pack)=>new Promise(res=>new GLTFLoader().load('../../'+f,async g=>{if(pack){const p=await new GLTFLoader().loadAsync('../../'+pack);g.animations=g.animations.concat(p.animations);}if(cur)s.remove(cur);cur=g.scene;cur.updateMatrixWorld(true);cur.traverse(o=>{if(o.isSkinnedMesh){o.skeleton.pose();o.computeBoundingBox();}});const b=new THREE.Box3().setFromObject(cur),k=1.7/(b.max.y-b.min.y);cur.scale.setScalar(k);cur.position.y=-b.min.y*k;s.add(cur);mixer=new THREE.AnimationMixer(cur);clips=g.animations;res(clips.map(x=>x.name+' '+x.duration.toFixed(2)));}));
+window.frame=(name,t,az=.5,dist=4.2)=>{const cl=typeof name==='number'?clips[name]:clips.find(x=>x.name===name);mixer.stopAllAction();if(cl){const a=mixer.clipAction(cl);a.play();mixer.setTime(t);}c.position.set(dist*Math.sin(az),1.2,dist*Math.cos(az));c.lookAt(0,.9,0);r.render(s,c);};
+window.sheet=(name,n=6,az=.5)=>{const cl=typeof name==='number'?clips[name]:clips.find(x=>x.name===name);const cols=3,rows=Math.ceil(n/cols),w=W/cols*1.0,h=H/rows;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');for(let i=0;i<n;i++){frame(name,cl.duration*i/n,az);g.drawImage(r.domElement,(W-H)/2,0,H,H,(i%cols)*w,Math.floor(i/cols)*h,w,h);}const im=document.getElementById('sh')||document.body.appendChild(Object.assign(document.createElement('img'),{id:'sh',style:'position:fixed;left:0;top:0'}));im.src=cv.toDataURL();im.width=W;im.height=H;return cl.name;};
+window.ready=true;
+</script></body></html>

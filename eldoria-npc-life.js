@@ -13,10 +13,22 @@
  * crossfade de clipes, olhar/inclinação por cima do clipe e caminhada com a velocidade do passo do próprio clipe
  * (sem deslizar).
  */
-export const NPC_CLIP_PATTERNS = Object.freeze({
-  idle: /^_01a1b3e4/i, inspect: /^_01a1b3e6/i, wave: /^wave_one_hand$/i, alert: /^alert$/i, walk: /^walking$/i,
+/* Mod 440: o "inspecionar" (_01a1b3e6) era um contorcionismo (cabeça jogada para trás, braços abertos, corpo dobrado) — fora.
+   Os clipes da biblioteca do Meshy chegam pelos pacotes NpcClipes-* (eldoria-meshy-npcs.js) e têm prioridade; os antigos só
+   servem de reserva onde não houver pacote. Ordem = preferência. */
+export const NPC_CLIP_PRIORITY = Object.freeze({
+  idle: [/^Idle_[379]$/, /^_01a1b3e4/i], inspect: [/^Collect_Object$/], pick: [/^Female_Stand_Pick_Fruit_Basket$/, /^Collect_Object$/],
+  wave: [/^wave_one_hand$/i, /^Wave_Library$/], alert: [/^alert$/i], walk: [/^walking$/i],
+  talk: [/^Stand_and_Chat$/, /^Talk_with_Hands_Open$/], talk2: [/^Talk_with_Hands_Open$/, /^Stand_and_Chat$/], listen: [/^Listening_Gesture$/],
+  agree: [/^Agree_Gesture$/],
 });
-export const clipFor = (clips, key) => (clips || []).find(c => NPC_CLIP_PATTERNS[key].test(c.name)) || null;
+export const NPC_CLIP_PATTERNS = Object.freeze(Object.fromEntries(Object.entries(NPC_CLIP_PRIORITY).map(([k, L]) => [k, new RegExp(L.map(r => r.source).join('|'), 'i')])));
+export const clipFor = (clips, key, prefer = null) => {
+  const L = clips || [];
+  if (prefer) { const p = L.find(c => c.name === prefer); if (p && (NPC_CLIP_PRIORITY[key] || []).some(r => r.test(prefer))) return p; }
+  for (const re of NPC_CLIP_PRIORITY[key] || []) { const c = L.find(x => re.test(x.name)); if (c) return c; }
+  return null;
+};
 
 /** Perfis: o que cada um faz, para onde olha quando "vigia", com que frequência trabalha e saúda. */
 export const VILLAGER_PROFILES = Object.freeze({
@@ -39,7 +51,7 @@ export function createVillagerBrain(profile, seed = 1, { roadYaw = 0, waypoints 
   const P = typeof profile === 'string' ? VILLAGER_PROFILES[profile] : profile, R = rng(seed);
   const B = { state: P.kind === 'walker' ? 'walk' : 'idle', t: 0, dur: between(R, 3, 6), lastGreet: -1e9, clock: 0, target: 1, history: [], att: 0, attCool: 0, cueClip: 'idle', side: 1 };
   const go = (s, dur) => { B.history.push(s); if (B.history.length > 40) B.history.shift(); B.state = s; B.t = 0; B.dur = dur; };
-  const ONCE = { work: 2.4, greet: 2.6 };
+  const ONCE = { work: 4.8, greet: 2.6 };
   function update(dt, sense = {}) {
     B.t += dt; B.clock += dt; const d = sense.heroDist ?? 1e9, canGreet = B.clock - B.lastGreet > P.greetCooldown;
     // reação ao herói tem prioridade, mas nunca interrompe um gesto já começado
@@ -77,13 +89,15 @@ export function createVillagerBrain(profile, seed = 1, { roadYaw = 0, waypoints 
     const base = { state: s, clip: 'idle', once: false, look: null, lean: 0, nod: 0, move: false, target: B.target };
     switch (s) {
       case 'work': return { ...base, clip: 'inspect', once: true };
-      case 'stock': return { ...base, clip: 'inspect', once: true, turn: B.side * .75 }; // vira para a caixa ao lado e confere o estoque
+      case 'stock': return { ...base, clip: 'pick', once: true, turn: B.side * .75 }; // vira para a caixa ao lado e colhe/arruma o estoque
       case 'cue': return { ...base, clip: B.cueClip, once: true, look };
-      case 'rest': return { ...base, lean: .55, look: { yaw: 0, pitch: .18 } }; // apoia-se no balcão, olha para baixo
+      case 'rest': return { ...base, lean: .15, look: { yaw: 0, pitch: .05 } }; // Mod 440: apoio leve no balcão (antes curvado olhando o chão: parecia exausto)
       case 'watchRoad': return { ...base, clip: 'idle', look: look || { yaw: roadYaw, pitch: -.04 } }; // Mod 380: sem a pose de luta (Alert); nota o herói que chega
-      case 'lookAround': return { ...base, look: { yaw: Math.sin(B.t * 1.4) * .6, pitch: 0 } };
+      case 'lookAround': return { ...base, look: { yaw: Math.sin(B.t * 1.1) * .55, pitch: 0 } }; // Mod 440: o "Short_Breathe" da biblioteca é alguém sem fôlego (curvado, joelhos dobrados) — fora; olha em volta só com o pescoço
       case 'greet': return { ...base, clip: 'wave', once: true, look };
-      case 'attend': case 'resume': return { ...base, look, nod: P.nodEvery ? (B.t % P.nodEvery < .55 ? Math.sin(B.t % P.nodEvery / .55 * Math.PI) : 0) : 0 };
+      case 'attend': if (sense.talking) { const c = B.clock % 9; return { ...base, clip: c < 4.2 ? 'talk' : c < 7.4 ? 'listen' : 'agree', look }; } // conversa: fala gesticulando, escuta, concorda
+      // falls through
+      case 'resume': return { ...base, look, nod: P.nodEvery ? (B.t % P.nodEvery < .55 ? Math.sin(B.t % P.nodEvery / .55 * Math.PI) : 0) : 0 };
       case 'cower': return { ...base, clip: 'alert', look, lean: -.2 };
       case 'walk': return { ...base, clip: 'walk', move: true, look: look && a < 1.2 ? { yaw: look.yaw * .6, pitch: 0 } : null }; // passante nota o herói sem parar
       case 'yield': return { ...base, look };
@@ -105,12 +119,12 @@ export const IDLE_W = .3;
 export function createVillagerDriver(THREE, npc, brain, { walkSpeed = .67, waypoints = null, ground = () => 0, blocked = () => false } = {}) {
   const clips = npc.animations || [], mixer = npc.mixer, actions = {}, head = findBone(npc.model, /^head$/i), chest = findBone(npc.model, /^(upperchest|chest)$/i), neck = findBone(npc.model, /^neck$/i);
   let current = null, curKey = null, look = { yaw: 0, pitch: 0 }, lean = 0, last = null, stuck = 0, baseYaw = null;
-  const action = key => { if (actions[key] !== undefined) return actions[key]; const c = clipFor(clips, key); actions[key] = c && mixer ? mixer.clipAction(c) : null; return actions[key]; };
+  const action = key => { if (actions[key] !== undefined) return actions[key]; const c = clipFor(clips, key, key === 'idle' ? npc.idleName : null); actions[key] = c && mixer ? mixer.clipAction(c) : null; return actions[key]; };
   if (mixer) mixer.stopAllAction(); // o factory deixou um clipe congelado: a vida assume
   // O idle dos GLBs Meshy balança o corpo inteiro (medido no jogo: cabeça ±9 cm, quadril ±4 cm em 15 s) — lia como
   // "respiração bizarra". O idle toca com peso IDLE_W sobre uma ÂNCORA (o mesmo clipe parado no quadro 0, pose
   // neutra): pesos somam 1 (nunca mistura com a pose de ligação/T-pose) e a amplitude cai para ~30 %.
-  const idleClip = clipFor(clips, 'idle'), anchor = idleClip && mixer ? mixer.clipAction(idleClip.clone()) : null;
+  const idleClip = clipFor(clips, 'idle', npc.idleName), anchor = idleClip && mixer && /^_01a1b3e4/.test(idleClip.name) ? mixer.clipAction(idleClip.clone()) : null; // só o parado antigo precisa da âncora
   if (anchor) { anchor.play(); anchor.paused = true; anchor.time = 0; anchor.setEffectiveWeight(0); }
   function play(key, it) {
     const a = action(key) || action('idle'); if (!a) return;
