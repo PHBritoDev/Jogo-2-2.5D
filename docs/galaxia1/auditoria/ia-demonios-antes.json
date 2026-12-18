@@ -1,0 +1,235 @@
+{
+ "data": "2026-12-18T00:22:21.109Z",
+ "segundos": 40,
+ "demonios": {
+  "Demonio1": {
+   "kind": "common",
+   "golpes": 5,
+   "acertos": 4,
+   "comboMax": 3,
+   "dash": 0,
+   "dashTatico": 2,
+   "esquiva": 1,
+   "salto": 6,
+   "aereo": 2,
+   "poder": 3,
+   "poderes": {
+    "claws": 1,
+    "spiral": 1,
+    "judgment": 1
+   },
+   "defesa": 0,
+   "escudo": 0,
+   "recuoAtacando": 1,
+   "ev": {
+    "leap": 2,
+    "jump": 4,
+    "airDash": 2,
+    "leapStrike": 2,
+    "meleeHit": 4,
+    "poiseHold": 4,
+    "windup": 5,
+    "cast": 3,
+    "claws": 1,
+    "dashStart": 2,
+    "dodge": 1,
+    "spiral": 1,
+    "meleeMiss": 2,
+    "judgment": 1
+   },
+   "dano": {
+    "parado": 14,
+    "pressiona": 0,
+    "recua": 0,
+    "esquiva": 42
+   },
+   "intents": {
+    "hold": 2,
+    "approach": 75,
+    "ato:leap": 25,
+    "strafe": 91,
+    "ato:stagger": 37,
+    "ato:melee": 29,
+    "ato:cast": 32,
+    "ato:dodge": 7
+   },
+   "dd": {
+    "strings": 0,
+    "maxString": 0,
+    "chase": 0,
+    "kite": 0,
+    "evade": 0,
+    "power": 0,
+    "leap": 0,
+    "fills": 288
+   },
+   "erros": []
+  },
+  "Demonio2": {
+   "kind": "e2",
+   "golpes": 3,
+   "acertos": 2,
+   "comboMax": 1,
+   "dash": 0,
+   "dashTatico": 0,
+   "esquiva": 1,
+   "salto": 0,
+   "aereo": 0,
+   "poder": 5,
+   "poderes": {
+    "collapse": 2,
+    "vortex": 2,
+    "trinity": 1
+   },
+   "defesa": 1,
+   "escudo": 0,
+   "recuoAtacando": 3,
+   "ev": {
+    "cast": 5,
+    "collapse": 2,
+    "windup": 3,
+    "meleeHit": 2,
+    "meleeMiss": 4,
+    "vortex": 2,
+    "dodge": 1,
+    "guard": 1,
+    "blocked": 2,
+    "poiseHold": 4,
+    "trinity": 1
+   },
+   "dano": {
+    "parado": 52,
+    "pressiona": 11,
+    "recua": 5,
+    "esquiva": 23
+   },
+   "intents": {
+    "hold": 2,
+    "approach": 147,
+    "ato:cast": 55,
+    "strafe": 37,
+    "ato:melee": 26,
+    "ato:dodge": 2,
+    "ato:block": 7,
+    "ato:stagger": 20
+   },
+   "dd": {
+    "strings": 0,
+    "maxString": 1,
+    "chase": 1,
+    "kite": 0,
+    "evade": 0,
+    "power": 0,
+    "leap": 0,
+    "fills": 172
+   },
+   "erros": []
+  },
+  "Demonio3": {
+   "kind": "e3",
+   "golpes": 11,
+   "acertos": 8,
+   "comboMax": 3,
+   "dash": 0,
+   "dashTatico": 3,
+   "esquiva": 0,
+   "salto": 0,
+   "aereo": 0,
+   "poder": 0,
+   "poderes": {},
+   "defesa": 0,
+   "escudo": 0,
+   "recuoAtacando": 1,
+   "ev": {
+    "windup": 11,
+    "meleeHit": 8,
+    "meleeMiss": 7,
+    "poiseHold": 4,
+    "dashStart": 3
+   },
+   "dano": {
+    "parado": 52,
+    "pressiona": 0,
+    "recua": 0,
+    "esquiva": 6
+   },
+   "intents": {
+    "hold": 2,
+    "flank": 4,
+    "approach": 165,
+    "ato:melee": 74,
+    "ato:stagger": 38,
+    "strafe": 27,
+    "ato:dodge": 6
+   },
+   "dd": {
+    "strings": 0,
+    "maxString": 1,
+    "chase": 0,
+    "kite": 0,
+    "evade": 0,
+    "power": 0,
+    "leap": 0,
+    "fills": 524
+   },
+   "erros": []
+  },
+  "Demonio4": {
+   "kind": "e4",
+   "golpes": 3,
+   "acertos": 1,
+   "comboMax": 1,
+   "dash": 0,
+   "dashTatico": 6,
+   "esquiva": 0,
+   "salto": 0,
+   "aereo": 0,
+   "poder": 7,
+   "poderes": {
+    "d4belly": 3,
+    "d4tail": 2,
+    "d4bite": 2
+   },
+   "defesa": 0,
+   "escudo": 0,
+   "recuoAtacando": 0,
+   "ev": {
+    "cast": 7,
+    "d4belly": 3,
+    "dashStart": 6,
+    "d4tail": 2,
+    "d4bite": 2,
+    "windup": 3,
+    "poiseHold": 4,
+    "counterAttack": 1,
+    "meleeHit": 1
+   },
+   "dano": {
+    "parado": 43,
+    "pressiona": 0,
+    "recua": 23,
+    "esquiva": 14
+   },
+   "intents": {
+    "hold": 2,
+    "approach": 109,
+    "ato:cast": 127,
+    "ato:dodge": 15,
+    "ato:melee": 8,
+    "ato:stagger": 33,
+    "strafe": 3
+   },
+   "dd": {
+    "strings": 0,
+    "maxString": 1,
+    "chase": 1,
+    "kite": 0,
+    "evade": 0,
+    "power": 0,
+    "leap": 0,
+    "fills": 182
+   },
+   "erros": []
+  }
+ }
+}

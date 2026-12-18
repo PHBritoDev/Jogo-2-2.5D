@@ -1,3 +1,4 @@
+import { directDemon, DIRECTED_DEMONS } from './demon-director3d.js';
 import { TEMP_MELEE_ONLY_TEST } from './combat-melee-test-mode.js?v=mod329-export-bishop-duel';
 import {BOSS_MOVES,bossTravel,bossLift} from './boss-choreography3d.js';
 /** CLAUDE (P3): pausa entre golpes de chefe — cadeia de 3–4 golpes quase colados, depois uma respiração tática curta. */
@@ -170,6 +171,7 @@ export class Enemy1Squad {
   }
   /** Ficha de ataque: no máximo um golpe e uma magia por alvo ao mesmo tempo, com intervalo mínimo no grupo. */
   canAttack(a, kind, tid) {
+    if (kind === 'melee' && a.dd && this.time < (a.dd.yieldUntil || 0)) return false; // Mod 437: cedeu a vez no grupo (revezamento)
     const gap = a.T.boss ? a.T.gap : a.T.gap * (this.alive.length > 2 ? 1.25 : 1);
     if (this.time - this.lastAttackAt < gap) return false;
     // Mod 317: fichas por alvo — padrão 1 golpe; espécies podem liberar mais (bandidos: 2 golpes perigosos simultâneos)
@@ -192,6 +194,7 @@ export class Enemy1Squad {
     if (a.airY > 0 && this.time < (a.juggleUntil || 0) && !a.T.boss) { if (a.act && a.act.type === 'stagger') this.stepAction(a, dt, null); return; }
     const tgt = this.pickTarget(a, dt);
     if (a.T.brain) a.T.brain(this, a, dt, tgt); // MOD 247: cérebro adaptativo opcional por espécie
+    if (!a.T.boss && DIRECTED_DEMONS[a.kind]) directDemon(this, a, dt, tgt, null, SKILLS); // Mod 437 (C2): diretor dos Demônios 1–4
     // reações rápidas (defesa, esquiva, contra-selo) agendadas com tempo de reação humano
     if (!a.react && !a.act && tgt) this.perceive(a, tgt);
     if (a.react && (a.react.t -= dt) <= 0) { const r = a.react; a.react = null; if (!a.act || a.act.type === 'move') this.startReaction(a, r, tgt); }
