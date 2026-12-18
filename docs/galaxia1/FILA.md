@@ -135,7 +135,13 @@
   no máximo 2; frequência de poder sobe com a vida baixando; dash + pulo combinados.
 - [ ] **C5 · Mini-chefes de verdade** · M · médio
   "o mini boss é tipo a evolução dos inimigos, dos demônios. Então o mini boss deve ter uma aparência de mini boss, né? Tipo, eu quero ele mais forte, maior, com mais vida, com mais ataques. Eu quero uma barra de vida igual dos bispos"
-- [ ] **C6 · Abertura: os Bispos e a Ganância contra os NPCs** · G · alto
+- [x] **C6 · Abertura: os Bispos e a Ganância contra os NPCs** · G · alto — feito (Mod 438). Bispos e Ganância intactos.
+  - Menos soldados por luta: no máximo 5/6/6/6/8 ao mesmo tempo (antes 10/13/15/17/20).
+  - Soldados com textura e rosto (`assets/loading/npc-guerreiro.glb`, derivado do morador Meshy do jogo: 0,77 MB, texturas de 512 px, só os clipes da luta). Três tropas (azul-aço, carmim, verde-musgo) com gibão, calça e botas na cor da tropa.
+  - Equipamento modelado em `loading-gear3d.js`: espada de armas, lança com flâmula, escudo redondo pintado, elmo de nasal, chapéu de ferro, capuz de malha, cinto com bolsa e ombreiras nos líderes.
+  - Reação visível: clarão e tranco no golpe; golpe pesado derruba e o soldado levanta (Arise); quem apara contra-ataca com investida; golpe de soldado que entra solta faísca no chefe, que se abala.
+  - O chefe deixou de ficar parado batendo: chega do dash já golpeando, entra no corte a cada golpe, gira em volta da roda, troca de alvo com dash no meio da corrente, se reposiciona com dash e salta girando a arma.
+  - Medido (`tools/qa/abertura-luta.mjs`): tempo parado do chefe 60–89 % → 12–21 %; saltos 0 → 0–2 por luta; quedas e levantadas 3–5 por luta; 60 fps na luta.
   "pra começar a abertura do jogo. É a batalha dos Bispo e da ganância contra os NPC tá muito horrível. Os NPCs estão sem textura nenhuma e muito feios. E as espadas dele também estão muito feias e genéricas. [...] Os inimigos, só que os inimigos parece que não estão fazendo nenhum. Eles levam o ataque, só que eles parecem que não estão fazendo nenhum e os inimigos não conseguem simplesmente bater de volta [...] os bispos eles só, literalmente fica parado batendo, usa um dash e fica parado batendo. Peço que você diminua a quantidade de NPCs pra cada bispo e pra ganância. [...] E eu quero uma batalha de verdade. É, pode colocar as texturas nos NPCs, as caras, etc. Só não coloca, só deixa assim os bispos, deixa a Ganância e o Bispo da maneira que está. [...] Quero ataques melhores, mais emoção ali. [...] jump melhor, dash bem usado e ataques que realmente fazem sentido [...] E não quero uma batalha genérica só movendo as mãos"
   Arquivos: `loading-battle3d.js`, `loading-cinematic3d.js`, `loading-waves3d.js`, `loading-kit3d.js`. **Não mexer** nos
   modelos dos Bispos e da Ganância. Pronto: poucos inimigos por Bispo, com textura, rosto, espada nova, reação e contra-ataque.
@@ -328,6 +334,7 @@
 - 17/12/2026: Mod 431 — A1 (ferramenta de varredura), B2, W2; B1 e W1 parciais. Criador pediu W1/W2 no meio do trabalho.
 - 17/12/2026: Mod 433 — B4 e B8.
 - 17/12/2026: Mod 436 — testes próprios em luta real e ajustes (Ganância colada, aproximação do golpe do chefe, combo aéreo com alvo suspenso).
+- 17/12/2026: Mod 438 — C6: abertura com soldados texturizados e equipados, poucos por chefe, reação/queda/contra-ataque, chefe em movimento.
 - 17/12/2026: Mod 437 — C2 parcial: diretor dos Demônios 1–4 (sequências, recuo + poder, perseguição com dash, revezamento no grupo), medido em luta real.
 - 17/12/2026: Mod 435 — C4 parcial (ultimate < 50 % e no máx. 2; dash + pulo).
 - 17/12/2026: Mod 434 — C1 parcial (combo aéreo de verdade, tranco do inimigo).

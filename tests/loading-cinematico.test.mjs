@@ -148,14 +148,14 @@ test('Campo da Última Guerra (Mod 377): cinco confrontos em ondas + final; ulti
   assert.match(battle, /const COSMIC_U = \{ \.\.\.cosmicM\.COSMIC_ULT, whiteAt: 99 \}/, 'Espada Cósmica nativa, sem branco de tela cheia');
   assert.match(battle, /const SEALS_U = sealsM\.ZARK_ULT;/, 'Seis Selos nativos (sem compressão)');
   assert.doesNotMatch(battle, /smears\.fire|explosions\.burst/, 'sem os arcos/explosões genéricos da cinemática na batalha');
-  assert.match(battle, /slash\.sample\(key, _v, _v2, \{ style, gain/, 'rastro do golpe real (base/ponta da arma)'); assert.match(battle, /const NPC_STYLE = \{ sword: 'greedHybrid', spear: 'dash', none: 'demon' \}/);
+  assert.match(battle, /slash\.sample\(key, _v, _v2, \{ style, gain/, 'rastro do golpe real (base/ponta da arma)'); assert.match(battle, /const NPC_STYLE = \{ sword: 'prota', spear: 'dash' \}/);
   assert.match(battle, /export const TITLE = 'A Batalha Contra\\nos 7 Pecados Capitais'/); assert.match(fx, /export function createTitle/);
   assert.match(cine, /import\('\.\/loading-battle3d\.js' \+ VQ\)/, 'batalha carregada depois do elenco');
 });
 
 test('NPCs: pool fixo (maior teto + margem), 3 famílias de aura; derrota com colapso e poeira escura (sem sangue nem corpos)', () => {
-  assert.match(battle, /export const NPC_BUDGET = 28/); assert.equal((battle.match(/const AURAS = \[([^\]]+)\]/)[1].split(',')).length, 3);
-  assert.match(battle, /\{ npc: true, dissolve: true, src: first\.gltf, clone: true, mill: false \}/, 'clones da mesma silhueta');
+  assert.match(battle, /export const NPC_BUDGET = 14;/); assert.equal((battle.match(/const AURAS = \[([^\]]+)\]/)[1].split(',')).length, 3);
+  assert.match(battle, /\{ npc: true, dissolve: true, src: first\.gltf, clone: true, mill: false, textured \}/, 'clones do mesmo soldado (Mod 438: texturizado)');
   assert.match(kit, /if\(dn3<th\) discard;/, 'o corpo se desfaz pela borda'); assert.match(battle, /defeated: 'falling_down'/);
   assert.match(battle, /npcsActive: B\.active/, 'telemetria de NPCs ativos'); assert.match(battle, /poeira ESCURA/);
 });

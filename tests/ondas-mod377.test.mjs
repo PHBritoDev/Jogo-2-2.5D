@@ -6,8 +6,8 @@ import { createWaveFight, WAVE_CAPS, NPC_STATES, BOSS_STATES, STYLES, NPC_HP } f
 
 const run = (f, sec, cb) => { const all = []; for (let i = 0; i < Math.round(sec * 60); i++) { const e = f.step(1 / 60); all.push(...e); if (cb) cb(f, e); } return all; };
 
-test('tetos simultâneos exatos: 10/13/15/17/20 — atingidos e NUNCA excedidos, várias sementes', () => {
-  assert.deepEqual({ ...WAVE_CAPS }, { bispo1: 10, bispo2: 13, bispo3: 15, bispo4: 17, ganancia: 20 });
+test('tetos simultâneos exatos (Mod 438: 5/6/6/6/8, pedido do criador) — atingidos e NUNCA excedidos, várias sementes', () => {
+  assert.deepEqual({ ...WAVE_CAPS }, { bispo1: 5, bispo2: 6, bispo3: 6, bispo4: 6, ganancia: 8 });
   for (const boss of Object.keys(WAVE_CAPS)) for (const seed of [1, 7, 377]) { const f = createWaveFight({ boss, seed }); let max = 0;
     run(f, 20, f => { assert.ok(f.F.alive <= f.cap, `${boss}/${seed}: ${f.F.alive} > ${f.cap}`); max = Math.max(max, f.F.alive); });
     assert.equal(max, WAVE_CAPS[boss], boss + ' chega ao teto'); assert.equal(f.stats().overCap, 0); assert.equal(f.N.length, WAVE_CAPS[boss] + 8, 'pool fixo'); }
@@ -26,7 +26,7 @@ test('NPCs vivos: atacam, defendem, esquivam, perseguem, saltam e reagem; nenhum
     for (const st of ['approach', 'circle', 'attack', 'defend', 'evade', 'chase', 'airborne', 'recover', 'defeated']) assert.ok(s.npcStates[st] > 0, boss + ' sem estado ' + st);
     assert.equal(s.oneHitKills, 0, boss + ': morte com um golpe básico'); assert.ok(s.npcHits > 5, 'NPCs golpeiam'); assert.ok(s.blocked + s.evaded > 0, 'guarda/esquiva funcionam');
     for (const m of Object.values(STYLES[boss].moves)) for (const h of m.hits) if (!h.fin) assert.ok(h.dmg < NPC_HP / 2, boss + ': golpe básico forte demais'); }
-  assert.deepEqual([...NPC_STATES], ['approach', 'circle', 'attack', 'combo', 'defend', 'evade', 'chase', 'airborne', 'recover', 'defeated']);
+  assert.deepEqual([...NPC_STATES], ['approach', 'circle', 'attack', 'combo', 'defend', 'evade', 'chase', 'airborne', 'recover', 'down', 'arise', 'defeated']);
 });
 
 test('chefes: combos variados, dash, contra-ataque, salto; estilos distintos; sem alvo a corrente para (nunca golpeia o vazio)', () => {
@@ -44,7 +44,7 @@ test('chefes: combos variados, dash, contra-ataque, salto; estilos distintos; se
 
 test('determinístico por semente e sem crescimento do pool (reuso)', () => {
   const a = createWaveFight({ boss: 'bispo2', seed: 42 }), b = createWaveFight({ boss: 'bispo2', seed: 42 }); run(a, 10); run(b, 10); assert.deepEqual(a.stats(), b.stats());
-  const f = createWaveFight({ boss: 'ganancia', seed: 2 }); run(f, 60); assert.equal(f.N.length, 28); assert.ok(f.stats().spawned > 28, 'NPCs reciclados');
+  const f = createWaveFight({ boss: 'ganancia', seed: 2 }); run(f, 60); assert.equal(f.N.length, WAVE_CAPS.ganancia + 8); assert.ok(f.stats().spawned > WAVE_CAPS.ganancia + 8, 'NPCs reciclados');
 });
 
 test('evidências in-game registradas: tetos na abertura real e ordem da execução (corte → cabeça no ar enquanto ela anda → corpo cai → cabeça para)', () => {

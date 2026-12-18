@@ -20,6 +20,7 @@
  * de dentro da névoa. Tudo pré-compilado antes do primeiro quadro da batalha; nenhuma alocação por quadro nos laços.
  */
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { TROOPS, buildGear, gearMaterial, gearMesh, loadout } from './loading-gear3d.js';
 
 /* MOD 377: cinco confrontos em ONDAS (loading-waves3d.js) — tetos simultâneos 10/13/15/17/20, reforços contínuos, IA por
    estados — e as ultimates ORIGINAIS na duração nativa (Espada Cósmica 14,9 s, Seis Selos 15,5 s), sem compressão. */
@@ -34,7 +35,7 @@ export const SEGMENTS = [
 ];
 export const BATTLE_LEN = 112.6;
 /** Pool fixo de NPCs: o maior teto simultâneo (Ganância, 20) + margem para quem ainda se desfaz. */
-export const NPC_BUDGET = 28;
+export const NPC_BUDGET = 14; // Mod 438 (C6): teto 5–8 por chefe + margem de quem ainda se desfaz
 export const TITLE = 'A Batalha Contra\nos 7 Pecados Capitais', TITLE_P = 'A Batalha\nContra os 7\nPecados Capitais';
 // instantes de golpe (s do clipe) medidos no QA da abertura; o arco nasce no instante e acerta quem está no alcance
 const HITS = { Triple_Combo_Attack: [1.1, 2.25, 3.3], Axe_Spin_Attack: [1.0, 1.45], Double_Blade_Spin: [1.3, 2.4, 3.6], Weapon_Combo: [1.15, 1.95, 3.0], Double_Combo_Attack: [1.0, 1.7], Attack: [1.2] };
@@ -99,21 +100,44 @@ export async function createBattle(ctx) {
 
   /* ================= NPCs: pool fixo ================= */
   const npcFile = 'npc-adulto-silhueta.glb';
-  const propSword = keep((() => { const g = swordGeo.clone(); g.translate(0, -1.6, 0); g.rotateX(Math.PI); g.scale(.75, .75, .75); g.translate(0, -.08, 0); return g; })());
-  const propSpear = keep(mergeGeometries([new T.CylinderGeometry(.018, .02, 2, 5).translate(0, .4, 0).toNonIndexed(), new T.ConeGeometry(.05, .26, 4).translate(0, 1.52, 0).toNonIndexed()]));
-  const hornGeo = keep(mergeGeometries([new T.ConeGeometry(.03, .2, 5).rotateZ(-.5).translate(.07, .12, 0).toNonIndexed(), new T.ConeGeometry(.03, .2, 5).rotateZ(.5).translate(-.07, .12, 0).toNonIndexed()]));
   const gripQ = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0, 1, 0), new T.Vector3(0, 0, 1), new T.Vector3(1, 0, 0)));
+  /* Mod 438 (C6): soldados COM TEXTURA (rosto e roupa do morador Meshy do jogo, cor da tropa) e equipamento modelado
+     (loading-gear3d.js). Se o GLB texturizado falhar, a silhueta antiga segue como reserva. */
+  const GEAR = buildGear(T, mergeGeometries); for (const p of [GEAR.sword, ...GEAR.spears, ...GEAR.shields, ...GEAR.belts, GEAR.helms.nasal, GEAR.helms.kettle, GEAR.helms.coif, GEAR.pauldron]) { if (p.metal) keep(p.metal); if (p.organic) keep(p.organic); }
+  const _a = new T.Vector3(), _b = new T.Vector3(), _f = new T.Vector3(), _u = new T.Vector3(), _r = new T.Vector3(), _bm = new T.Matrix4();
+  /** Encaixa a peça pelo mundo (posição, eixos Y/Z e escala no pose de repouso) e prende ao osso mantendo o encaixe. */
+  function fit(bone, obj, pos, up, fwd, scale) { _r.crossVectors(up, fwd).normalize(); _f.crossVectors(_r, up).normalize(); _bm.makeBasis(_r, up, _f); obj.quaternion.setFromRotationMatrix(_bm); obj.position.copy(pos); if (scale.isVector3) obj.scale.copy(scale); else obj.scale.setScalar(scale); obj.updateMatrix(); bone.attach(obj); }
+  function dress(a, i, leader) {
+    const L = loadout(i, leader, hash, low), troop = TROOPS[L.troop], mats = { metal: keep(gearMaterial(T, { metal: true, dis: a.mat.userData.dis, hit: a.mat.userData.hit })), organic: keep(gearMaterial(T, { dis: a.mat.userData.dis, hit: a.mat.userData.hit })) };
+    if (a.mat.userData.cloth) a.mat.userData.cloth.value.setHex(troop.cloth);
+    a.model.updateMatrixWorld(true); const b = a.bones, gear = [];
+    const hand = b.RightHand; let prop = null;
+    if (hand) { prop = gearMesh(T, L.weapon === 'spear' ? GEAR.spears[L.troop] : GEAR.sword, mats); prop.quaternion.copy(gripQ); const hs = hand.getWorldScale(_v).x; prop.scale.setScalar(1 / hs); prop.position.set(0, .06 / hs, 0); hand.add(prop); }
+    if (L.belt && b.Hips && b.LeftUpperLeg && b.RightUpperLeg) { b.LeftUpperLeg.getWorldPosition(_a); b.RightUpperLeg.getWorldPosition(_b); const hw = _a.distanceTo(_b); b.Hips.getWorldPosition(_v3); _r.subVectors(_b, _a).setY(0).normalize();
+      const fw = new T.Vector3().crossVectors(_r, new T.Vector3(0, 1, 0)).normalize(); if (b.headfront && b.Head) { b.headfront.getWorldPosition(_f); b.Head.getWorldPosition(_u); if (_f.sub(_u).dot(fw) < 0) fw.negate(); }
+      const bt = gearMesh(T, GEAR.belts[L.troop], mats); fit(b.Hips, bt, _v3.clone().addScaledVector(new T.Vector3(0, 1, 0), hw * .55), new T.Vector3(0, 1, 0), fw, new T.Vector3(hw * 1.02, hw * .9, hw * .78)); gear.push(bt); }
+    if (L.head !== 'bare' && b.Head && b.HeadEnd) { b.Head.getWorldPosition(_a); b.HeadEnd.getWorldPosition(_b); const h = _a.distanceTo(_b); _u.subVectors(_b, _a).normalize();
+      if (b.headfront) b.headfront.getWorldPosition(_f).sub(_a); else _f.set(Math.sin(a.holder.rotation.y), 0, Math.cos(a.holder.rotation.y)); _f.addScaledVector(_u, -_f.dot(_u)).normalize();
+      const helm = gearMesh(T, GEAR.helms[L.head], mats); fit(b.Head, helm, _v.copy(_a).addScaledVector(_u, h * .5).addScaledVector(_f, -h * .04), _u.clone(), _f.clone(), h * .5); gear.push(helm); }
+    if (L.shield && b.LeftLowerArm && b.LeftHand) { b.LeftLowerArm.getWorldPosition(_a); b.LeftHand.getWorldPosition(_b); _u.subVectors(_b, _a).normalize(); (b.UpperChest || b.Chest).getWorldPosition(_v3);
+      _f.subVectors(_a, _v3).setY(0); _f.addScaledVector(_u, -_f.dot(_u)).normalize(); const sh = gearMesh(T, GEAR.shields[L.troop], mats);
+      fit(b.LeftLowerArm, sh, _v.lerpVectors(_a, _b, .5).addScaledVector(_f, .055), _u.clone(), _f.clone(), 1); gear.push(sh); }
+    if (L.pauldrons) for (const side of ['Left', 'Right']) { const up = b[side + 'UpperArm']; if (!up) continue; up.getWorldPosition(_a); (b.UpperChest || b.Chest).getWorldPosition(_v3); _r.subVectors(_a, _v3).setY(0).normalize();
+      const pd = gearMesh(T, GEAR.pauldron, mats); const o = new T.Vector3(0, 1, 0); fit(up, pd, _v.copy(_a).addScaledVector(o, .03), o, _f.set(0, 0, 0).crossVectors(o, _r).multiplyScalar(side === 'Left' ? 1 : -1).normalize(), 1);
+      if (side === 'Right') pd.scale.x *= -1; gear.push(pd); }
+    return { prop, gear, L };
+  }
   async function loadNpcs() {
-    const first = await loadActor({ id: 'npc0', file: npcFile, h: 1.84, rim: AURAS[0], rimK: .3, rimDir: [1, .4] }, { npc: true, dissolve: true }); if (!first) return;
+    let file = 'npc-guerreiro.glb', textured = true;
+    let first = await loadActor({ id: 'npc0', file, h: 1.84, rim: AURAS[0], rimK: .3, rimDir: [1, .4] }, { npc: true, dissolve: true, textured }).catch(() => null);
+    if (!first && !state.disposed) { file = npcFile; textured = false; first = await loadActor({ id: 'npc0', file, h: 1.84, rim: AURAS[0], rimK: .3, rimDir: [1, .4] }, { npc: true, dissolve: true }); } if (!first) return;
     for (let i = 0; i < NPC_BUDGET; i++) {
-      const leader = i % 5 === 4, def = { id: 'npc' + i, file: npcFile, h: leader ? 2.08 : 1.66 + hash(i * 3.7) * .26, rim: AURAS[i % 3], rimK: leader ? .42 : .26 + hash(i) * .1, rimDir: [i % 2 ? 1 : -1, .4] };
+      const leader = i % 5 === 4, def = { id: 'npc' + i, file, h: leader ? 2.08 : 1.66 + hash(i * 3.7) * .26, rim: AURAS[i % 3], rimK: leader ? .42 : .26 + hash(i) * .1, rimDir: [i % 2 ? 1 : -1, .4] };
       if (i && i % 2 === 0) await new Promise(r => (globalThis.requestAnimationFrame || setTimeout)(r)); // MOD 377: lotes de 2 clones por quadro — a marcha segue fluida
-      const a = i === 0 ? first : await loadActor(def, { npc: true, dissolve: true, src: first.gltf, clone: true, mill: false }); if (!a) return; if (i === 0) { a.mat.userData.rim.value.setHex(def.rim); }
+      const a = i === 0 ? first : await loadActor(def, { npc: true, dissolve: true, src: first.gltf, clone: true, mill: false, textured }); if (!a) return; if (i === 0) { a.mat.userData.rim.value.setHex(def.rim); }
       a.holder.visible = false; a.mode = 'battle';
-      const hand = a.bones.RightHand, kind = leader ? 'spear' : i % 3 === 1 ? 'none' : 'sword';
-      let prop = null; if (hand && kind !== 'none') { const pm = new T.Mesh(kind === 'spear' ? propSpear : propSword, a.mat); pm.quaternion.copy(gripQ); const hs = hand.getWorldScale(_v).x; pm.scale.setScalar(1 / hs); pm.position.set(0, .06 / hs, 0); pm.frustumCulled = false; hand.add(pm); prop = pm; }
-      if (leader && a.bones.Head) { const hm = new T.Mesh(hornGeo, a.mat); const hs = a.bones.Head.getWorldScale(_v).x; hm.scale.setScalar(1 / hs); hm.position.set(0, .1 / hs, 0); hm.frustumCulled = false; a.bones.Head.add(hm); }
-      B.npcs.push({ a, i, leader, kind, prop, on: false, st: 'idle', t: 0, tgt: new T.Vector3(), speed: 0, face: null, dis: -1, kb: new T.Vector3(), leap: null, yaw: 0, hp: 1, vst: '', gen: -1 });
+      const { prop, L } = dress(a, i, leader), kind = L.weapon;
+      B.npcs.push({ a, i, leader, kind, prop, troop: L.troop, shield: L.shield, on: false, st: 'idle', t: 0, tgt: new T.Vector3(), speed: 0, face: null, dis: -1, kb: new T.Vector3(), leap: null, yaw: 0, hp: 1, vst: '', gen: -1 });
     }
   }
   const npcFree = () => B.npcs.find(n => !n.on);
@@ -185,7 +209,8 @@ export async function createBattle(ctx) {
   const keyL = new T.DirectionalLight(0xffe2cc, 1.25); keyL.position.set(6, 14, 16); const skyL = new T.HemisphereLight(0xd08a78, 0x3a2420, .95); field.add(keyL, skyL);
   const lifted = new Map();
   function readable(on) { const mats = new Set(); for (const id of ['ganancia', 'bispo1', 'bispo2', 'bispo3', 'bispo4']) { const a = byId[id]; if (a) { mats.add(a.mat); for (const w of a.weapons) if (w.mat) mats.add(w.mat); } }
-    if (B.g2) mats.add(B.g2.mat); for (const n of B.npcs) mats.add(n.a.mat);
+    if (B.g2) mats.add(B.g2.mat); for (const n of B.npcs) if (!n.a.mat.map) mats.add(n.a.mat); // Mod 438: soldado texturizado mantém a cor da textura (só o recorte sobe)
+    for (const n of B.npcs) if (n.a.mat.map) n.a.mat.userData.rimK.value = on ? .38 : .26;
     const fam = new Map(B.npcs.map(n => [n.a.mat, [0x40302c, 0x2c3440, 0x40382a][n.i % 3]])); // NPCs: três famílias com tom próprio (couro, aço, bronze)
     for (const m of mats) { if (!m || !m.color) continue; if (on) { if (!lifted.has(m)) lifted.set(m, [m.color.getHex(), m.userData.rimK ? m.userData.rimK.value : 0]); m.color.setHex(fam.get(m) ?? 0x4a3c40); if (m.userData.rimK) m.userData.rimK.value = Math.max(.6, lifted.get(m)[1] * 2.2); }
       else if (lifted.has(m)) { const [c, k] = lifted.get(m); m.color.setHex(c); if (m.userData.rimK) m.userData.rimK.value = k; } }
@@ -201,8 +226,10 @@ export async function createBattle(ctx) {
   /* ================= ondas (MOD 377): IA em loading-waves3d.js, VFX ORIGINAIS do jogo (slash-vfx3d.js) ================= */
   // rastros/impactos do combate real: cada chefe com o seu estilo; NPCs pelo tipo de arma (espada, lança, mãos)
   const slash = slashM.createSlashVFX(T, field, { slashes: low ? 8 : 12, sparks: low ? 140 : 220, stars: 8, waves: 2 });
-  const NPC_STYLE = { sword: 'greedHybrid', spear: 'dash', none: 'demon' };
-  const NCLIP = { approach: 'Running', chase: 'Running', circle: 'Walking', attack: 'Triple_Combo_Attack', combo: 'Triple_Combo_Attack', defend: 'Alert', evade: 'Running', airborne: 'Regular_Jump', recover: 'Alert', defeated: 'falling_down' };
+  const NPC_STYLE = { sword: 'prota', spear: 'dash' }; // Mod 438: aço humano (rastro claro), não o vermelho dos demônios
+  const NCLIP = { approach: 'Running', chase: 'Running', circle: 'Walking', attack: 'Triple_Combo_Attack', combo: 'Triple_Combo_Attack', defend: 'Alert', evade: 'Running', airborne: 'Regular_Jump', recover: 'Alert', down: 'falling_down', arise: 'Arise', defeated: 'falling_down' };
+  /* Mod 438: no salto o chefe gira a arma no ar (o golpe aéreo sai no ápice) */
+  const AIR_CLIP = { bispo1: ['Axe_Spin_Attack', .3], bispo2: ['Double_Blade_Spin', 1.0], bispo3: ['Axe_Spin_Attack', .3], bispo4: ['Idle_14', .3], ganancia: ['Weapon_Combo', .45] };
   let fight = null, fseg = null; const bv = { st: '', mrev: 0, hs: 0, slowT: 0 }, dir = { mode: 'geo', t: 0, ang: .6, until: 0, snap: true };
   // VÉRAXION: as duas espadas das sentenças (telecinéticas) — a mesma silhueta das espadas do campo, maiores
   const vxSwords = [0, 1].map(i => { const m = new T.Mesh(swordGeo, envMat); m.scale.setScalar(1.35); m.visible = false; m.frustumCulled = false; field.add(m); return { m, p: new T.Vector3(), from: new T.Vector3(), to: new T.Vector3(), tip: new T.Vector3(), base: new T.Vector3() }; });
@@ -221,7 +248,8 @@ export async function createBattle(ctx) {
     if (F.st !== bv.st) { const prev = bv.st; bv.st = F.st;
       if (F.st !== 'attack' && F.st !== 'combo' && F.st !== 'airborne') { const idle = a.clips.Walking ? 'Walking' : 'Idle_14', c = F.id === 'bispo4' && F.st !== 'approach' ? 'Idle_14' : idle;
         if (!(F.st === 'recover' && (prev === 'attack' || prev === 'combo'))) { const act = play(a, c, { fade: .22, loop: true, from: .2 }); if (act) act.timeScale = F.st === 'approach' ? 1.5 : F.st === 'circle' ? .5 : F.st === 'chase' || F.st === 'evade' ? .0 : .3; } } }
-    a.model.rotation.x += ((F.st === 'chase' || F.st === 'evade' ? .2 : F.st === 'defend' ? -.1 : F.air ? .14 : 0) - a.model.rotation.x) * Math.min(1, dt * 8); // inclinação do dash/guarda/salto
+    bv.flinch = Math.max(0, (bv.flinch || 0) - dt * 5);
+    a.model.rotation.x += ((F.st === 'chase' || F.st === 'evade' ? .2 : F.st === 'defend' ? -.1 : F.air ? .14 : 0) - .16 * bv.flinch - a.model.rotation.x) * Math.min(1, dt * 14); // inclinação do dash/guarda/salto
     if ((F.st === 'chase' || F.st === 'evade') && a.bones.Chest) { a.bones.Chest.getWorldPosition(_v); slash.sample('dash' + F.id + bv.mrev + F.st, _v2.copy(_v).setY(_v.y - .55), _v3.copy(_v).setY(_v.y + .35), { style: 'dash', gain: .8, extend: .2 }); } else if (bv.st !== 'chase') bv.mrev += 0;
     // rastro do golpe REAL: base e ponta da arma do chefe na janela de cada golpe
     const m = F.move; if (m) m.hits.forEach((h, j) => { if (F.mt < h.t - .24 || F.mt > h.t + .05) return; const key = F.id + ':' + bv.mrev + ':' + j, style = j % 2 && S.slash2 ? S.slash2 : S.slash;
@@ -238,23 +266,29 @@ export async function createBattle(ctx) {
     let live = 0; for (let i = 0; i < B.npcs.length; i++) { const v = B.npcs[i], n = fight.N[i], a = v.a; if (!n || !n.on) { if (a.holder.visible) { a.holder.visible = false; a.mixer.stopAllAction(); a.act = null; } v.vst = ''; continue; }
       if (v.gen !== n.gen) { v.gen = n.gen; v.vst = ''; a.holder.visible = true; a.mat.userData.dis.value = 0; v.yaw = n.yaw; }
       a.holder.position.set(n.x, n.y, n.z); let d = n.yaw - v.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); v.yaw += d * Math.min(1, dt * 10); a.holder.rotation.y = v.yaw;
-      if (n.st !== v.vst) { v.vst = n.st; const c = NCLIP[n.st], one = /attack|combo|defeated|airborne/.test(n.st);
-        const act = play(a, c, { fade: n.st === 'defeated' ? .08 : .14, loop: !one, from: n.st === 'attack' || n.st === 'combo' ? .55 : n.st === 'defeated' ? .5 : n.st === 'airborne' ? .3 : hash(i + n.gen) * 1.5 });
-        if (act) act.timeScale = n.st === 'circle' ? .7 : n.st === 'evade' ? 1.7 : n.st === 'defend' ? .2 : n.st === 'combo' ? 1.35 : n.st === 'recover' ? .5 : 1; }
+      if (n.st !== v.vst) { v.vst = n.st; const c = NCLIP[n.st], one = /attack|combo|defeated|airborne|down|arise/.test(n.st);
+        const act = play(a, c, { fade: n.st === 'defeated' || n.st === 'down' ? .08 : .14, loop: !one, from: n.st === 'attack' || n.st === 'combo' ? .55 : n.st === 'defeated' || n.st === 'down' ? .5 : n.st === 'airborne' ? .3 : n.st === 'arise' ? .2 : hash(i + n.gen) * 1.5 });
+        if (act) act.timeScale = n.st === 'circle' ? .7 : n.st === 'evade' ? 1.7 : n.st === 'defend' ? .2 : n.st === 'combo' ? 1.35 : n.st === 'recover' ? .5 : n.st === 'down' ? 1.25 : n.st === 'arise' ? Math.max(1, (a.clips.Arise ? a.clips.Arise.duration - .2 : 1) / 1.05) : 1; }
+      // Mod 438: reação legível ao golpe — clarão curto no corpo e no equipamento, tranco para trás com torção
+      v.flash = Math.max(0, (v.flash || 0) - dt * 9); v.jolt = Math.max(0, (v.jolt || 0) - dt * 4.5); if (a.mat.userData.hit) a.mat.userData.hit.value = v.flash;
       if (n.st === 'defeated') a.mat.userData.dis.value = smooth((n.dis - .12) / .8); else live++;
-      a.model.rotation.x = n.st === 'defend' ? -.12 : n.st === 'recover' ? -.18 * Math.max(0, 1 - n.t * 2) : 0;
+      a.model.rotation.x = (n.st === 'defend' ? -.12 : 0) - .42 * v.jolt * v.jolt; a.model.rotation.z = .22 * v.jolt * v.jolt * (i % 2 ? 1 : -1);
       if ((n.st === 'attack' || n.st === 'combo')) { const hitAt = .55 + (n.hitN || 0) * .5; if (n.t > hitAt - .2 && n.t < hitAt + .05) { const key = 'n' + i + ':' + n.gen + ':' + (n.hitN || 0);
-          if (v.prop) { v.prop.updateWorldMatrix(true, false); v.prop.localToWorld(_v.set(0, .2, 0)); v.prop.localToWorld(_v2.set(0, v.kind === 'spear' ? 1.55 : 1.4, 0)); } else if (a.bones.RightHand && a.bones.RightLowerArm) { a.bones.RightLowerArm.getWorldPosition(_v); a.bones.RightHand.getWorldPosition(_v2); _v2.addScaledVector(_v3.subVectors(_v2, _v).normalize(), .25); }
-          slash.sample(key, _v, _v2, { style: NPC_STYLE[v.kind] || 'demon', gain: .55, extend: .35 }); } }
+          if (v.prop) { v.prop.updateWorldMatrix(true, false); v.prop.localToWorld(_v.set(0, v.kind === 'spear' ? .9 : .25, 0)); v.prop.localToWorld(_v2.set(0, v.kind === 'spear' ? 1.75 : .97, 0)); } else if (a.bones.RightHand && a.bones.RightLowerArm) { a.bones.RightLowerArm.getWorldPosition(_v); a.bones.RightHand.getWorldPosition(_v2); _v2.addScaledVector(_v3.subVectors(_v2, _v).normalize(), .25); }
+          slash.sample(key, _v, _v2, { style: NPC_STYLE[v.kind] || 'prota', gain: .26, extend: .08 }); } } // Mod 438: rastro fino do aço do soldado — o rastro grande fica com o chefe
       const far = low && camera.position.distanceTo(a.holder.position) > 14; if (!far || (state.frames + i) % 2 === 0) a.mixer.update(far ? dt * 2 : dt); } // qualidade baixa: menos atualização de esqueleto ao longe, MESMO número de combatentes
     B.active = live; B.telemetry.maxNpcs = Math.max(B.telemetry.maxNpcs, live);
   }
   function onEvents(evs) { const F = fight.B, S = fight.S;
-    for (const e of evs) { if (e.type === 'hit') { _v.set(e.x, e.y, e.z); slash.impact(_v, _v2.set(e.x - F.x, 0, e.z - F.z).normalize(), { style: e.blocked ? 'prota' : S.slash, power: e.kind === 'fin' ? .95 : e.blocked ? .25 : .55 }); if (e.kind === 'fin') { bv.hs = Math.max(bv.hs, .07); B.trauma = Math.max(B.trauma, reduced ? .1 : .3); } }
+    for (const e of evs) { if (e.type === 'hit') { const vn = B.npcs[e.n]; if (vn) { vn.flash = e.blocked ? .45 : 1; vn.jolt = e.blocked ? .45 : e.kind === 'fin' ? 1 : .8; } _v.set(e.x, e.y, e.z); slash.impact(_v, _v2.set(e.x - F.x, 0, e.z - F.z).normalize(), { style: e.blocked ? 'prota' : S.slash, power: e.kind === 'fin' ? .95 : e.blocked ? .25 : .55 }); if (e.kind === 'fin') { bv.hs = Math.max(bv.hs, .07); B.trauma = Math.max(B.trauma, reduced ? .1 : .3); } }
       else if (e.type === 'defeat') { const n = fight.N[e.n]; ember(n.x, 1.0, n.z, low ? 8 : 14); }
+      else if (e.type === 'bossHurt') { const a = byId[F.id], vn = B.npcs[e.n]; if (a) { (a.bones.Chest || a.bones.Spine || a.bones.Hips).getWorldPosition(_v); slash.impact(_v, _v2.set(F.x - fight.N[e.n].x, 0, F.z - fight.N[e.n].z).normalize(), { style: NPC_STYLE[vn ? vn.kind : 'sword'] || 'prota', power: .38 }); bv.flinch = 1; } } // o golpe do soldado ENTRA: faísca no chefe e ele se abala
+      else if (e.type === 'knockdown') { const n = fight.N[e.n]; ember(n.x, .4, n.z, low ? 4 : 8); B.trauma = Math.max(B.trauma, reduced ? .05 : .14); }
+      else if (e.type === 'npcCounter') { const vn = B.npcs[e.n]; if (vn) vn.flash = .5; }
       else if (e.type === 'parry') { const a = byId[F.id]; (a.bones.Chest || a.bones.Hips).getWorldPosition(_v); slash.impact(_v, _v2.set(0, 0, 1), { style: 'prota', power: .4 }); B.trauma = Math.max(B.trauma, .2); }
       else if (e.type === 'counter') { dir.mode = 'close'; dir.until = fight.F.t + 1.2; dir.snap = true; bv.slowT = .28; }
-      else if (e.type === 'jump' && e.who === 'boss') { dir.mode = 'air'; dir.until = fight.F.t + 1.6; dir.snap = true; }
+      else if (e.type === 'jump' && e.who === 'boss') { dir.mode = 'air'; dir.until = fight.F.t + 1.6; dir.snap = true; const a = byId[F.id], ac = AIR_CLIP[F.id]; if (a && ac) { const act = play(a, ac[0], { fade: .1, from: ac[1] }); if (act) act.timeScale = 1.25; bv.st = 'airborne'; bv.mrev++; } }
+      else if (e.type === 'airStrike') { const a = byId[F.id]; if (a) { (a.bones.Hips || a.bones.Chest).getWorldPosition(_v); slash.impact(_v, _v2.set(0, -1, 0), { style: S.slash, power: .8 }); } }
       else if (e.type === 'land') { B.trauma = Math.max(B.trauma, reduced ? .15 : .5); ember(e.x, .2, e.z, low ? 6 : 12); }
       else if (e.type === 'dash' && e.kind === 'attack' && dir.mode !== 'air') { dir.mode = 'wide'; dir.until = fight.F.t + 1.3; dir.snap = true; bv.mrev++; }
       else if (e.type === 'airClash') { const n = fight.N[e.n]; slash.impact(_v.set(n.x, n.y + 1.2, n.z), _v2.set(0, 1, 0), { style: S.slash, power: .5 }); }

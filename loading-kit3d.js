@@ -18,22 +18,32 @@ export const smooth = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 export const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
 /** Silhueta: quase preta + recorte (2º acento) pela borda, só do lado de uRimDir. dissolve: uDis 0..1 com borda de brasa. */
-export function silhouetteMaterial(T, rimHex, rimDir = [0, 1], k = 1, { dissolve = false, color = 0x030304 } = {}) {
-  const m = new T.MeshStandardMaterial({ color, roughness: 1, metalness: 0 });
+export function silhouetteMaterial(T, rimHex, rimDir = [0, 1], k = 1, { dissolve = false, color = 0x030304, maps = null } = {}) {
+  // Mod 438 (C6): com `maps` (texturas do GLB) o NPC da batalha tem rosto e roupa; a roupa escura ganha a cor da tropa (uCloth)
+  const m = maps ? new T.MeshStandardMaterial({ color: 0xffffff, map: maps.map, normalMap: maps.normalMap, roughnessMap: maps.roughnessMap, roughness: .9, metalness: 0, side: T.DoubleSide }) // o metal assado do Meshy escurecia a pele: pano e pele, sem metal
+    : new T.MeshStandardMaterial({ color, roughness: 1, metalness: 0 });
   const rim = new T.Color(rimHex), dir = new T.Vector2(rimDir[0], rimDir[1]).normalize();
   m.userData.rim = { value: rim }; m.userData.rimK = { value: k }; m.userData.dir = { value: dir }; m.userData.dis = { value: 0 };
+  m.userData.cloth = { value: new T.Color(0x34404e) }; m.userData.clothK = { value: maps ? 1 : 0 }; m.userData.hit = { value: 0 };
   m.onBeforeCompile = s => {
     s.uniforms.uRim = m.userData.rim; s.uniforms.uRimK = m.userData.rimK; s.uniforms.uRimDir = m.userData.dir; s.uniforms.uDis = m.userData.dis;
+    s.uniforms.uCloth = m.userData.cloth; s.uniforms.uClothK = m.userData.clothK; s.uniforms.uHit = m.userData.hit;
+    if (maps) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      { vec3 c=diffuseColor.rgb; float lum=dot(c,vec3(.299,.587,.114)); float sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));
+        float cl=(1.-smoothstep(.16,.34,lum))*(1.-smoothstep(.06,.16,sat)); diffuseColor.rgb=mix(c,uCloth*(1.15+lum*3.2),cl*uClothK);
+        ${dissolve ? `/* pernas: o morador veste bermuda e anda descalço — calça da tropa até o joelho e bota de couro abaixo (posição quantizada: pés −1, cabeça +1) */
+        float yb=vDisP.y; float leg=(1.-smoothstep(-.16,-.1,yb))*uClothK; diffuseColor.rgb=mix(diffuseColor.rgb,uCloth*(.75+lum*1.6),leg*(1.-cl));
+        float boot=(1.-smoothstep(-.56,-.5,yb))*uClothK; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.105,.07)*(.8+lum*.9)+vec3(.05,.035,.02)*step(.5,fract(yb*14.)),boot);` : ''} }`); // malha preta do morador vira gibão da tropa
     if (dissolve) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDisP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDisP=position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRim; uniform float uRimK; uniform vec2 uRimDir; uniform float uDis;' + (dissolve ? `\nvarying vec3 vDisP;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRim; uniform float uRimK; uniform vec2 uRimDir; uniform float uDis; uniform vec3 uCloth; uniform float uClothK; uniform float uHit;' + (dissolve ? `\nvarying vec3 vDisP;
 float dh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float dn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(dh(i),dh(i+vec3(1,0,0)),f.x),mix(dh(i+vec3(0,1,0)),dh(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh(i+vec3(0,0,1)),dh(i+vec3(1,0,1)),f.x),mix(dh(i+vec3(0,1,1)),dh(i+vec3(1,1,1)),f.x),f.y),f.z);}` : ''))
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { vec3 vv=normalize(vViewPosition); float fr=1.-clamp(abs(dot(normal,vv)),0.,1.); float side=smoothstep(.15,.95,dot(normalize(normal.xy+1e-4),uRimDir)*.5+.5);
-        totalEmissiveRadiance+=uRim*uRimK*pow(fr,5.)*side; }` + (dissolve ? `
+        totalEmissiveRadiance+=uRim*uRimK*pow(fr,5.)*side+vec3(1.,.8,.62)*uHit*(.05+.42*fr); }` + (dissolve ? `
       if(uDis>0.){ float dn3=dn(vDisP*9.)*.65+dn(vDisP*23.)*.35; float th=uDis*1.15-.08; if(dn3<th) discard; float e=1.-smoothstep(0.,.07,dn3-th); totalEmissiveRadiance+=vec3(1.,.36,.08)*e*2.2*step(.001,uDis); }` : ''));
   };
-  m.customProgramCacheKey = () => 'lc-sil' + (dissolve ? '-d' : '');
+  m.customProgramCacheKey = () => 'lc-sil' + (dissolve ? '-d' : '') + (maps ? '-tex' : '');
   return m;
 }
 
