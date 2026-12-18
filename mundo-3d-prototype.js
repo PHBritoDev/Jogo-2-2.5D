@@ -2045,7 +2045,7 @@ addEventListener('keydown',e=>{if(!dialogueOpen||e.repeat)return;const m=/^(?:Di
 function startPortalPull(){if(!portalPull)portalPull={t:0};}
 function updatePortalPull(dt){if(!portalPull||handoffSent)return;portalPull.t+=dt;const T=inSewer?sewerLocal(SEWER.portal):PORTAL,tz=T.z+(inSewer?1.2:2.4);player.position.x+=(T.x-player.position.x)*Math.min(1,dt*2.1);player.position.z+=(tz-player.position.z)*Math.min(1,dt*2.1);player.position.y=terrainHeightAt(player.position.x,player.position.z);const yaw=Math.atan2(T.x-player.position.x,T.z-player.position.z);player.rotation.y=yaw;playerYaw=yaw;if(portalPull.t>1.2)requestVhazraelHandoff();}
 function openVhazraelPortal(){if(dialogueOpen||namePromptOpen||awakeningActive||portalPull||cineActive)return;if(questStep>=8){status.textContent='O portal se fechou. O selo de VHAZRAEL foi quebrado.';return;}updateHeartsHud(true);if(!canChallengeBishop(heartState)){status.textContent='Sem corações. O próximo volta em '+formatTimer(msToNextHeart(heartState))+'.';showDialogue([{who:'Anjo-Guia',text:'Não atravesse de peito vazio. Espere um coração voltar.'}]);return;}if(questStep===6){if(!portalRewardClaimed){coins+=ACT1.portalReward;portalRewardClaimed=true;}questStep=7;portalOpened=true;save3DProgress();updateQuestHud();act1Toast('A DIMENSÃO DE VHAZRAEL SE ABRE');}if(questStep===7){status.textContent='O portal puxa você.';worldAudio.portalEnter();startPortalPull();}}
-function tryInteract(){if(whiteLease.locked)return;if(cineActive)return;if(namePromptOpen||awakeningActive||portalPull||shopOpen)return;if(dialogueOpen)return;if(roadInteract())return;if(act1Interact())return;if(act2StoryInteract())return;if(act3Ready&&act3Interact())return;if(act3Ready&&act4Interact())return;if(act3Ready&&act5Interact())return;if(act3Ready&&act6Interact())return;if(act3Ready&&rioInteract())return;if(act2Interact())return;if(finaleReady&&finaleInteract())return;if(lateSystemsReady&&lateInteract())return;const guideDistance=Math.hypot(guide.position.x-player.position.x,guide.position.z-player.position.z);if(questStep===0&&guideDistance<=2.7){talkToGuide();return;}{const st=nearMarketStall();if(st){talkToStall(st);return;}}if(nearShopDoor()){openShop();return;}const stone=nearestWaystone();if(stone){useWaystone(stone);return;}const vendor=nearestVillageVendor();if(vendor){talkToVillageVendor(vendor);return;}if(hillMinerNear()&&trySideQuestTalk(HILL_MINER.giver))return;const talker=nearestVillageTalker();if(talker){if(REQUEST_GIVERS[talker.id]&&trySideQuestTalk(REQUEST_GIVERS[talker.id]))return;startVillageConversation(talker.id,talker.c);}}
+function tryInteract(){if(whiteLease.locked)return;if(cineActive)return;if(namePromptOpen||awakeningActive||portalPull||shopOpen)return;if(dialogueOpen)return;if(roadInteract())return;if(act1Interact())return;if(act2StoryInteract())return;if(act3Ready&&act3Interact())return;if(act3Ready&&act4Interact())return;if(act3Ready&&act5Interact())return;if(act3Ready&&act6Interact())return;if(act3Ready&&rioInteract())return;if(act2Interact())return;if(finaleReady&&finaleInteract())return;if(lateSystemsReady&&lateInteract())return;const guideDistance=Math.hypot(guide.position.x-player.position.x,guide.position.z-player.position.z);if(questStep===0&&guideDistance<=2.7){talkToGuide();return;}{const st=nearMarketStall();if(st){talkToStall(st);return;}}if(nearShopDoor()){openShop();return;}const stone=nearestWaystone();if(stone){useWaystone(stone);return;}const vendor=nearestVillageVendor();if(vendor){talkToVillageVendor(vendor);return;}if(hillMinerNear()&&trySideQuestTalk(HILL_MINER.giver))return;const talker=nearestVillageTalker();if(talker){if(REQUEST_GIVERS[talker.id]){villageTalkPartner=talker.c;if(trySideQuestTalk(REQUEST_GIVERS[talker.id])){faceTo(player,talker.c.holder.position);return;}villageTalkPartner=null;} /* Mod 440: missão também é conversa — o morador gesticula e escuta */startVillageConversation(talker.id,talker.c);}}
 bindInstantTap(document.getElementById('talk-button'),tryInteract);
 const skipAwakening=document.getElementById('skip-awakening');if(skipAwakening){if(awakeningActive)skipAwakening.classList.remove('hidden');skipAwakening.classList.add('hidden');}
 
@@ -4734,7 +4734,7 @@ function villageLifeUpdate(dt){
  const P=player.position,danger=!!(enemy&&enemy.visible&&enemyAlive&&combatStepNow&&combatStepNow());
  for(const L of villageDrivers){const h=L.c.holder;if(!h.visible||L.c.__statue||(L.c.mixer&&L.c.mixer.__far))continue;
   const dx=P.x-h.position.x,dz=P.z-h.position.z,d=Math.hypot(dx,dz);let a=Math.atan2(dx,dz)-h.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));
-  const S=L.sense;S.heroDist=d;S.heroAngle=a;S.heroAhead=d<1.3&&Math.abs(a)<1.05;S.talking=!!(dialogueOpen&&villageTalkPartner===L.c);S.danger=danger&&enemy&&Math.hypot(enemy.position.x-h.position.x,enemy.position.z-h.position.z)<12;
+  const S=L.sense;S.heroDist=d;S.heroAngle=a;S.heroAhead=d<1.3&&Math.abs(a)<1.05;if(!dialogueOpen&&villageTalkPartner&&!talkCam)villageTalkPartner=null;S.talking=!!(dialogueOpen&&villageTalkPartner===L.c);S.danger=danger&&enemy&&Math.hypot(enemy.position.x-h.position.x,enemy.position.z-h.position.z)<12;
   L.drv.update(dt,S);}
 }
 function npcIdleLife(dt){
@@ -6931,6 +6931,23 @@ function updateAct2World(dt,now){
 let npcBasePromise=null;
 function npcBase(){if(!npcBasePromise)npcBasePromise=new Promise((res,rej)=>new GLTFLoader().load('./Npc-lod2.glb?v=mod202',gltf=>{const base=gltf.scene,box=measureModelBounds(base),size=box.getSize(new THREE.Vector3());res({base,clips:repairHumanoidLocomotion(THREE,base,gltf.animations||[]),scale:size.y>.01?(playerReferenceHeight*.98)/size.y:1,box});},undefined,rej));return npcBasePromise;}
 // MOD 217 — o Npc-lod2.glb já olha para +Z (dedos dos pés à frente); o giro de 180° fazia moradores e bandidos andarem de costas.
+/** Mod 440 — morador de verdade fora de Eldória: variação do Meshy pelo factory (rodízio, sem repetir em sequência), com
+ *  um clipe da biblioteca no lugar do parado. {sex, variant (undefined = rodízio, null = base), p, y?, yaw, clip?, role?, look?} */
+function townsfolkVariant({sex,variant,p,y,yaw=0,clip=null,role='idle',look={}}){
+ return npcFactory.create({sex,role,x:p.x,z:p.z,yaw,look:{...look,...(variant!==undefined?{variant}:{}),seat:role==='sit'}}).then(c=>{
+  c.holder.position.set(p.x,y!=null?y:groundHeightAt(p.x,p.z),p.z);c.holder.rotation.y=yaw;if(clip)npcPlayClip(c,clip);scene.add(c.holder);return c;});
+}
+/** Mod 440: os pontos da gente da cidade foram feitos para um boneco mais fino; com corpo de verdade, alguns nasciam dentro de
+ *  um monte de neve ou de um caixote. Raio para baixo (pega InstancedMesh também): se há algo acima do chão, procura em anel. */
+function freeStandSpot(p){
+ const rc=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),o=new THREE.Vector3();rc.camera=camera; /* sprites exigem câmera */
+ const solid=(x,z)=>{const g=groundHeightAt(x,z);o.set(x,g+3,z);rc.set(o,down);rc.far=3.4;return rc.intersectObjects(scene.children,true).some(i=>i.object.isMesh&&!i.object.isSkinnedMesh&&i.object.visible&&i.point.y>g+.12);};
+ const free=(x,z)=>!solid(x,z)&&!solid(x+.3,z)&&!solid(x-.3,z)&&!solid(x,z+.3)&&!solid(x,z-.3);
+ try{if(free(p.x,p.z))return p;
+  for(let r=.9;r<=4;r+=.7)for(let k=0;k<10;k++){const a=k*Math.PI/5,x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r;if(free(x,z))return{...p,x,z};}}catch(e){console.warn("freeStandSpot",e);}
+ return p;
+}
+function npcPlayClip(c,name){const cl=c&&c.mixer&&(c.animations||[]).find(a=>a.name===name);if(!cl)return false;c.mixer.stopAllAction();const a=c.mixer.clipAction(cl);a.reset();a.time=Math.random()*cl.duration;a.play();c.action=a;return true;}
 function makeTownsfolk(b,tint,clipName,look){const c=cloneSkinned(b.base),h=new THREE.Group();c.scale.setScalar(b.scale);c.position.y=-b.box.min.y*b.scale;h.add(c);
  c.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color.multiply(new THREE.Color(tint));o.material.metalness=0;o.material.metalnessMap=null;if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive=new THREE.Color(0x4a3e36);o.material.emissiveIntensity=.7;}}});
  const m=new THREE.AnimationMixer(c),clip=b.clips.find(k=>k.name===clipName)||b.clips.find(k=>k.name==='Alert');const a=clip?m.clipAction(clip):null;if(a)a.play();scene.add(h);
@@ -7442,17 +7459,20 @@ function buildAct3World(){
   // ficam só a guilhotina, a lâmina e o canto do pescador. A placa da estalagem fica sobre o alpendre.
   {const I=SC.inn,t=makeMarketSign('ESTALAGEM','#ffe2b0'),d=Math.hypot(I.door.x-I.x,I.door.z-I.z),k=(d+1.1)/d;t.position.set(I.x+(I.door.x-I.x)*k,groundHeightAt(I.door.x,I.door.z)+3.95,I.z+(I.door.z-I.z)*k);t.rotation.y=I.yaw;t.scale.setScalar(.55);scene.add(t);W.innSign=t;}
   // Mod 422: a guilhotina saiu do roteiro; no lugar dela fica o quadro do degelo (gelo3d.js).
-  {const F=SC.fisher;place('BuracoGelo',F.x+Math.sin(F.yaw)*1.4,F.z+Math.cos(F.yaw)*1.4,0,false);}place('Banquinho',SC.fisher.x,SC.fisher.z,0,false);const rod=place('VaraPesca',SC.fisher.x,SC.fisher.z,-Math.PI/2,false);
+  {const F=SC.fisher;place('BuracoGelo',F.x+Math.sin(F.yaw)*1.4,F.z+Math.cos(F.yaw)*1.4,0,false);}{const st=place('Banquinho',SC.fisher.x,SC.fisher.z,0,false);if(st){const bb=new THREE.Box3().setFromObject(st);st.position.y+=groundHeightAt(SC.fisher.x,SC.fisher.z)-bb.min.y;}} /* Mod 440: o banquinho nascia meio enterrado e o pescador sentava no ar */const rod=place('VaraPesca',SC.fisher.x+Math.cos(SC.fisher.yaw)*.55,SC.fisher.z-Math.sin(SC.fisher.yaw)*.55,-Math.PI/2,false); /* Mod 440: ao lado do banquinho, não entre as pernas do pescador */
   syncAct3World();
  },undefined,e=>console.warn('NeveKit.glb não carregou.',e));
  // Moradores: vendedor de casacos, pescador, moradora, estalajadeiro e gente de casaco pela cidade.
- npcBase().then(b=>{
-  const mk=(key,p,tint,clip,yaw)=>{const v=makeTownsfolk(b,tint,clip);v.holder.position.set(p.x,groundHeightAt(p.x,p.z),p.z);v.holder.rotation.y=yaw||0;act3Npcs[key]=v;return v;};
-  mk('sensei',MASTER,0x754764,'Agree_Gesture',Math.PI);
-  mk('seller',SC.seller,0x7a6a5a,'Agree_Gesture',-Math.PI/2);mk('fisher',SC.fisher,0x5a6a7a,'_01a156a3_6952_769b_94bf_2cf0e9d19b46',SC.fisher.yaw); // Mod 422: a Sunniva (gelo3d.js) ocupa o lugar da antiga moradora
-  const tints=[0x6a5a4a,0x5a4a5a,0x7a6a6a,0x4a5a6a,0x8a7a6a];SC.folk.forEach((p,i)=>{const v=makeTownsfolk(b,tints[i%5],i%2?'Alert':'_01a156a3_6952_769b_94bf_2cf0e9d19b46');v.holder.position.set(p.x,groundHeightAt(p.x,p.z),p.z);v.holder.rotation.y=Math.random()*6;act3Folk.push({...v,home:p});});
-  W.folkReady=true;syncAct3World();
- },()=>{});
+ // Mod 440: cada morador da Invernália é uma pessoa (variações do Meshy, clipes da biblioteca); antes eram clones tingidos
+ // do Npc-lod2 genérico, todos iguais, com o "Alert" (pose de luta) e um parado torto.
+ {const mk=(key,o)=>townsfolkVariant(o).then(v=>{if(act3World!==W){scene.remove(v.holder);return null;}if(key)act3Npcs[key]=v;return v;});
+  const folkLooks=[['woman','Mulher-Camponesa'],['man','Homem-Ferreiro'],['girl','Menina-Florzinha'],['woman','Mulher-Pescadora'],['boy','Menino-Aprendiz']];
+  Promise.all([
+   mk('sensei',{sex:'woman',variant:'Mulher-Idosa',p:MASTER,yaw:Math.PI}), // Mestra Chiyo
+   mk('seller',{sex:'man',variant:'Homem-Mercador',p:SC.seller,yaw:-Math.PI/2}), // Eskil
+   mk('fisher',{sex:'man',variant:'Homem-Lavrador',p:SC.fisher,yaw:SC.fisher.yaw,role:'sit'}), // Mod 422: a Sunniva (gelo3d.js) ocupa o lugar da antiga moradora
+   ...SC.folk.map((p,i)=>mk(null,{sex:folkLooks[i%5][0],variant:folkLooks[i%5][1],p,yaw:(i*2.399)%6.28}).then(v=>{if(v)act3Folk.push({...v,home:p});}))
+  ]).then(()=>{if(act3World!==W)return;W.folkReady=true;syncAct3World();},e=>console.warn('Moradores da Invernália:',e));}
  syncAct3World();return W;
 }
 /** MOD 392 — a caverna, a guilhotina e os marcos da descida ficam dentro da região do Ato III, onde a colisão vem da
@@ -7474,7 +7494,8 @@ function updateAct3World(dt,now){
  for(const f of W.fires)if(f.visible)f.material.opacity=.65+Math.sin(now*.009+f.position.x)*.2;
  if(W.caveMist&&W.cave&&Math.hypot(P.x-SC.cave.x,P.z-SC.cave.z)<60)for(const m of W.caveMist){const t=now*.0006+m.ph;m.s.position.z=.5+(t%1)*2.4;m.s.material.opacity=.35*(1-(t%1));}
  for(const v of Object.values(act3Npcs)){v.mixer.update(dt);}
- for(const f of act3Folk){f.mixer.update(dt);if(f.target){const h=f.holder,dx=f.target.x-h.position.x,dz=f.target.z-h.position.z,d=Math.hypot(dx,dz);if(d>.4){h.position.x+=dx/d*dt*3;h.position.z+=dz/d*dt*3;h.rotation.y=Math.atan2(dx,dz);h.position.y=groundHeightAt(h.position.x,h.position.z);}else{h.visible=false;f.target=null;}}}
+ for(const f of act3Folk){if((f.spotN||0)<2&&inCity&&!f.target&&(f.spotT=(f.spotT||0)+dt)>(f.spotN?5:1.5)){f.spotN=(f.spotN||0)+1;f.spotOk=true;const q=freeStandSpot(f.home);if(q!==f.home){f.home=q;f.holder.position.set(q.x,groundHeightAt(q.x,q.z),q.z);}} /* Mod 440: a vila procedural só existe com o herói por perto */
+  f.mixer.update(dt);if(f.target){const h=f.holder,dx=f.target.x-h.position.x,dz=f.target.z-h.position.z,d=Math.hypot(dx,dz);if(d>.4){h.position.x+=dx/d*dt*3;h.position.z+=dz/d*dt*3;h.rotation.y=Math.atan2(dx,dz);h.position.y=groundHeightAt(h.position.x,h.position.z);}else{h.visible=false;f.target=null;}}}
  if(greedClone)greedClone.mixer.update(dt);
  for(const c of act3Clones)if(c.mixer)c.mixer.update(dt);
  if(act3Portal&&act3Portal.visible){act3Portal.rotation.z+=dt*.8;}
@@ -7530,7 +7551,7 @@ function enterAct3Void(key,at){
  voidSpec.ceil=key==='estalagem'?innCeil:null;voidSpec.floor=key==='estalagem'?innFloor:null;// MOD 217 — piso (escada, andar de cima) e teto dos cômodos
  const p=act3Local(key,at);player.position.set(p.x,voidSpec.y,p.z);playerYaw=at.yaw||0;player.rotation.y=playerYaw;cameraYaw=playerYaw+Math.PI;moveVX=moveVZ=0;
  checkpointX=p.x;checkpointZ=p.z;camera.position.set(p.x,voidSpec.y+3,p.z+6);
- if(key==='estalagem'){furnishInn(a);if(questStep===ACT3N.city&&!act3Npcs.keeperHall)npcBase().then(b=>{if(act3Void!=='estalagem'||act3Npcs.keeperHall)return;const k=act3Local('estalagem',INN.keeper),v=makeTownsfolk(b,0x8a6a4a,'Agree_Gesture');v.holder.position.set(k.x,voidSpec.y,k.z);v.holder.rotation.y=0;act3Npcs.keeperHall=v;});}
+ if(key==='estalagem'){furnishInn(a);if(questStep===ACT3N.city&&!act3Npcs.keeperHall){const k=act3Local('estalagem',INN.keeper);townsfolkVariant({...INN_KEEPER_LOOK,p:k,y:voidSpec.y,yaw:0,clip:'Agree_Gesture'}).then(v=>{if(act3Void!=='estalagem'||act3Npcs.keeperHall){scene.remove(v.holder);return;}act3Npcs.keeperHall=v;});}}
  if(key==='gelo')decorateIceCave(a);distortControls(key==='distorcida');
  syncAct3World();worldAudio.portalEnter();
 }
@@ -7705,7 +7726,9 @@ function startCellar(){
  startPack({rig:'demonio3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:INN.cellarFoes.map(p=>act3Local('estalagem',p)),hold:true,onDone:cellarCleared});
  spawnKeeperCellar();playStory('porao',cellarScene(),{focus:'enemy',done:()=>{act1Lock=false;releasePack();}});
 }
-function spawnKeeperCellar(){npcBase().then(b=>{const p=act3Local('estalagem',INN.keeperCellar),v=makeTownsfolk(b,0x8a6a4a,'Alert');v.holder.position.set(p.x,voidSpec.y,p.z);v.holder.rotation.y=Math.atan2(INN.cellarFoes[2].x-INN.keeperCellar.x,INN.cellarFoes[2].z-INN.keeperCellar.z);act3Npcs.keeper=v;storyAnchors.keeper={x:p.x,z:p.z,y:voidSpec.y,yaw:v.holder.rotation.y};});}
+/* Mod 440: o estalajadeiro é a mesma pessoa no salão e no porão — base masculina com calva e barba cheia (nenhuma variação repete nele). */
+const INN_KEEPER_LOOK=Object.freeze({sex:'man',variant:null,look:{hair:'balding',hairColor:'grisalho',beard:'full',beardColor:'grisalho',outfit:3}});
+function spawnKeeperCellar(){const p=act3Local('estalagem',INN.keeperCellar),yaw=Math.atan2(INN.cellarFoes[2].x-INN.keeperCellar.x,INN.cellarFoes[2].z-INN.keeperCellar.z);townsfolkVariant({...INN_KEEPER_LOOK,p,y:voidSpec.y,yaw}).then(v=>{act3Npcs.keeper=v;storyAnchors.keeper={x:p.x,z:p.z,y:voidSpec.y,yaw};});}
 function cellarCleared(){
  const p=act3Local('estalagem',INN.cellarFoes[2]),c=makeFoeClone('demonio3',p,{role:'idle'});if(c){c.holder.position.y=voidSpec.y;c.holder.scale.y=.82;act3Clones.push(c);storyAnchors.enemy={x:p.x,z:p.z,y:voidSpec.y,yaw:Math.atan2(player.position.x-p.x,player.position.z-p.z)};}
  act1Lock=true;act3World.dying=c;playStory('porao-cai',cellarDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;act1Advance(ACT3N.trap,1);status.textContent='Suba a escada e saia da estalagem.';}});
@@ -7775,7 +7798,7 @@ function storyDo3(id,args){
   case 'anjo-escada':{const x=P.x-1.8,z=P.z+1.4;guide.position.set(x,terrainHeightAt(x,z),z);guide.visible=true;guidePinned=true;faceTo(guide,P);faceTo(player,guide.position);worldAudio.celestial();return true;}
   case 'dar-casaco':worldAudio.reveal();return true;
   case 'neve-forte':return true; // MOD 392: a neve leve da região já cai sobre a vila
-  case 'todos-entram':for(const f of act3Folk){const h=f.home;let best=null,bd=1e9;for(const hs of SC.houses){const dd=Math.hypot(hs.x-h.x,hs.z-h.z);if(dd<bd){bd=dd;best=hs;}}if(best)f.target={x:best.x+Math.sin(best.yaw)*3,z:best.z+Math.cos(best.yaw)*3};npcBase().then(b=>{const run=b.clips.find(k=>k.name==='Running');if(run){f.mixer.stopAllAction();f.mixer.clipAction(run).play();}});}
+  case 'todos-entram':for(const f of act3Folk){const h=f.home;let best=null,bd=1e9;for(const hs of SC.houses){const dd=Math.hypot(hs.x-h.x,hs.z-h.z);if(dd<bd){bd=dd;best=hs;}}if(best)f.target={x:best.x+Math.sin(best.yaw)*3,z:best.z+Math.cos(best.yaw)*3};{const run=(f.animations||[]).find(k=>k.name==='Running')||(f.animations||[]).find(k=>k.name==='Walking');if(run&&f.mixer){f.mixer.stopAllAction();const a=f.mixer.clipAction(run);a.timeScale=run.name==='Walking'?1.6:1;a.play();}}}
    if(act3Npcs.villager){const v=act3Npcs.villager;act3Folk.push({...v,home:SC.villager,target:{x:SC.houses[5].x,z:SC.houses[5].z+3}});delete act3Npcs.villager;}return true;
   case 'ato3-anoitecer':worldAudio.bell&&worldAudio.bell(.7);setCineFade(.45,1.4,false);setTimeout(()=>{worldAudio.bell&&worldAudio.bell(.5);setCineFade(0,1.4,false);},1500);return true; // Mod 422: o sino das nove (a noite já é a do vigia)
   case 'dormir':setCineFade(1,1.4,false);return true;
@@ -10768,7 +10791,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  },
  // Vila (só ?debug3d=1, só leitura): onde há MATÉRIA na altura do corpo (0,3–1,7 m acima do chão, por raio vertical em
  // grade) e o herói ainda passa. Agrupa por objeto do topo da vila; devolve os furos de colisão com coordenadas.
- villagers(){return villageNpcs.map((c,i)=>{const h=c.holder,d=villageDrivers.find(v=>v.c===c);let acc=[];h.traverse(o=>{if(o!==h&&o.name&&/Cabelo|Barba|Couro|saco|balde/i.test(o.name))acc.push(o.name);});return{i,id:d?d.id:(cityPorter&&cityPorter.c===c?'carregador':c.role),sex:c.sex||null,file:c.file,x:+h.position.x.toFixed(2),y:+h.position.y.toFixed(2),z:+h.position.z.toFixed(2),yaw:+h.rotation.y.toFixed(2),visible:h.visible,state:d?d.drv.brain.state:null,acc};});},
+ villagers(){return villageNpcs.map((c,i)=>{const h=c.holder,d=villageDrivers.find(v=>v.c===c);let acc=[];h.traverse(o=>{if(o!==h&&o.name&&/Cabelo|Barba|Couro|saco|balde/i.test(o.name))acc.push(o.name);});return{i,id:d?d.id:(cityPorter&&cityPorter.c===c?'carregador':c.role),sex:c.sex||null,file:c.file,x:+h.position.x.toFixed(2),y:+h.position.y.toFixed(2),z:+h.position.z.toFixed(2),yaw:+h.rotation.y.toFixed(2),visible:h.visible,state:d?d.drv.brain.state:null,variant:c.variant||null,clips:c.mixer?c.mixer._actions.filter(x=>x.isRunning()&&x.getEffectiveWeight()>.05).map(x=>x.getClip().name+':'+x.getEffectiveWeight().toFixed(2)):[],acc};});},
  villagerBones(i){const c=villageNpcs[i];if(!c||!c.model)return null;const h=c.holder,v=new THREE.Vector3(),o={};h.updateMatrixWorld(true);c.model.traverse(b=>{if(b.isBone&&/^(hips|chest|upperchest|neck|head|leftupperarm|rightupperarm|lefthand|righthand)$/i.test(b.name)){b.getWorldPosition(v);h.worldToLocal(v);const s=h.scale.x||1;o[b.name]=[+(v.x*s).toFixed(4),+(v.y*s).toFixed(4),+(v.z*s).toFixed(4)];}});const d=villageDrivers.find(x=>x.c===c);o.state=d?d.drv.brain.state:null;o.clip=d&&d.drv.intent?d.drv.intent.clip:null;return o;},
  villagerCam(i,dist=2.2,height=1.55,side=0){const c=villageNpcs[i];if(!c)return null;const h=c.holder,a=h.rotation.y+side,f=[Math.sin(a),Math.cos(a)];camera.fov=40;camera.updateProjectionMatrix();this.fly([h.position.x+f[0]*dist,h.position.y+height,h.position.z+f[1]*dist],[h.position.x,h.position.y+height-.12,h.position.z]);return true;},
  /** Máscara de matéria da vila (gerador offline das colisões ajustadas à forma): raios verticais em grade; célula sólida
@@ -10952,6 +10975,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
   return this.storyState();
  },
  act3(step,sub=0){jumpAct3(step,sub);return this.storyState();},
+ act3Folk(){return{voidMode,inCity:inSnowCity(player.position.x,player.position.z),folk:act3Folk.map(f=>({file:f.file,variant:f.variant,ok:!!f.spotOk,target:!!f.target,x:+f.holder.position.x.toFixed(2),z:+f.holder.position.z.toFixed(2)})),npcs:Object.fromEntries(Object.entries(act3Npcs).map(([k,v])=>[k,v.file||null]))};},
  act4(step,sub=0){
   jumpAct4(step,sub);
   return this.storyState();

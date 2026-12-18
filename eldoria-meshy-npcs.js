@@ -7,6 +7,32 @@ export const ELDORIA_NPC_MODELS=Object.freeze({
  maleHair:'Cabelo-otimizado.glb',
  femaleHair:'CabeloMulher-otimizado.glb'
 });
+/** Mod 440 — variações repintadas no Meshy: a MESMA malha e o mesmo esqueleto da base, com roupa, rosto e cabelo pintados
+ *  próprios (tools/npc/montar-npcs.mjs). Os pacotes NpcClipes-* trazem os clipes da biblioteca do Meshy redirecionados para cada
+ *  base (parado, conversar, escutar, olhar em volta, colher, pegar do chão, concordar, sentar, cochilar, acenar). */
+export const ELDORIA_NPC_VARIANTS=Object.freeze({
+ 'Homem-Ferreiro':{sex:'man',file:'Npc-Homem-Ferreiro.glb'},'Homem-Lavrador':{sex:'man',file:'Npc-Homem-Lavrador.glb'},
+ 'Homem-Mercador':{sex:'man',file:'Npc-Homem-Mercador.glb'},'Homem-Idoso':{sex:'man',age:'elder',file:'Npc-Homem-Idoso.glb',beard:'full',beardColor:'branco'},
+ 'Mulher-Padeira':{sex:'woman',file:'Npc-Mulher-Padeira.glb'},'Mulher-Pescadora':{sex:'woman',file:'Npc-Mulher-Pescadora.glb'},
+ 'Mulher-Camponesa':{sex:'woman',file:'Npc-Mulher-Camponesa.glb'},'Mulher-Idosa':{sex:'woman',age:'elder',file:'Npc-Mulher-Idosa.glb'},
+ 'Menino-Aprendiz':{sex:'boy',file:'Npc-Menino-Aprendiz.glb'},'Menina-Florzinha':{sex:'girl',file:'Npc-Menina-Florzinha.glb'}
+});
+export const ELDORIA_NPC_CLIP_PACKS=Object.freeze({man:'NpcClipes-Homem.glb',woman:'NpcClipes-Mulher.glb',boy:'NpcClipes-Menino.glb',girl:'NpcClipes-Menina.glb'});
+/** Rodízio: quem não pede variação recebe a próxima da fila do seu tipo (null = a base original, com cabelo e roupa por código).
+ *  Pedidos seguidos (a mesma rua, a mesma praça) nunca saem iguais. look.variant fixa uma (ou null para a base). */
+export const ELDORIA_NPC_ROTATION=Object.freeze({man:['Homem-Lavrador','Homem-Mercador','Homem-Ferreiro',null],elder_man:['Homem-Idoso'],
+ woman:['Mulher-Padeira','Mulher-Camponesa','Mulher-Pescadora',null],elder_woman:['Mulher-Idosa'],boy:['Menino-Aprendiz',null],girl:['Menina-Florzinha',null]});
+export function pickNpcVariant(counter,sex,age,look={}){
+ if(look&&look.variant!==undefined)return look.variant;
+ const key=(age==='elder'?'elder_':'')+sex,list=ELDORIA_NPC_ROTATION[key]||ELDORIA_NPC_ROTATION[sex]||[null],i=counter[key]||0;counter[key]=i+1;return list[i%list.length];
+}
+/** Clipes por papel: parado varia por pessoa (nunca o quadro congelado da caminhada); sentado anima de verdade. */
+export const NPC_IDLE_CLIPS=Object.freeze({man:['Idle_3','Idle_9'],woman:['Idle_7','Idle_3','Idle_9'],boy:['Idle_9','Idle_3'],girl:['Idle_7','Idle_9']});
+export function npcRoleClipName(role,sex,age,seed,{seat=false}={}){
+ if(role==='idle'){const L=NPC_IDLE_CLIPS[sex]||NPC_IDLE_CLIPS.man;return L[Math.abs(seed|0)%L.length];}
+ if(role==='sit')return seat?(age==='elder'?'Dozing_Elderly':sex==='woman'||sex==='girl'?'Chair_Sit_Idle_F':'Chair_Sit_Idle_M'):'Sit_Cross_Legged_on_Floor';
+ return null;
+}
 export const ELDORIA_NPC_ROLES=Object.freeze([
  {role:'vendedor-idoso',sex:'man',job:'organiza provisoes com dificuldade'},
  {role:'vendedor-meia-idade',sex:'man',job:'vigia alimentos e conversa'},
@@ -207,7 +233,7 @@ export function makeMeshyScalp(THREE,model,F,style,color){
 }
 /** Compartilha downloads entre instâncias. Nenhuma malha substituta por código se o GLB falhar. */
 export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeightAt}){
- const loader=new GLTFLoader(),cache=new Map(),fitCache=new Map();
+ const loader=new GLTFLoader(),cache=new Map(),fitCache=new Map(),rotation={};
  const load=file=>{
   if(!cache.has(file))cache.set(file,new Promise((resolve,reject)=>loader.load('./'+file,resolve,undefined,reject)));
   return cache.get(file);
@@ -241,8 +267,11 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
        diffuseColor.rgb = c; }`);};
    m.customProgramCacheKey=()=>'aldeao-vestido';o.material=m;});}
  async function create({sex,age='adult',role='idle',x,z,yaw=0,hair=true,hairToHead=true,look={}}){
-  const file=ELDORIA_NPC_MODELS[sex];if(!file)throw Error('NPC Meshy desconhecido: '+sex);
-  const gltf=await load(file),src=cloneSkinned(gltf.scene),box=measureMeshyNpcBounds(THREE,src);
+  const variant=pickNpcVariant(rotation,sex,age,look),V=variant?ELDORIA_NPC_VARIANTS[variant]:null;
+  if(V){if(V.age&&age==='adult')age=V.age;if(!look.keepHair)hair=false;if(V.beard&&look.beard===undefined)look={...look,beard:V.beard,beardColor:V.beardColor};}
+  const file=V?V.file:ELDORIA_NPC_MODELS[sex];if(!file)throw Error('NPC Meshy desconhecido: '+sex);
+  const [gltf,pack]=await Promise.all([load(file),ELDORIA_NPC_CLIP_PACKS[sex]?load(ELDORIA_NPC_CLIP_PACKS[sex]).catch(()=>null):null]);
+  const src=cloneSkinned(gltf.scene),box=measureMeshyNpcBounds(THREE,src);
   const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
   if(size.y<.01||!Number.isFinite(size.y))throw Error('Altura NPC invalida: '+file);
   const target=sex==='boy'||sex==='girl'?1.18:age==='elder'?1.57:1.72;
@@ -259,22 +288,26 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
    const lying=measureMeshyNpcBounds(THREE,holder);
    body.position.y+=groundHeightAt(x,z)-lying.min.y+.035;
   }
-  if(role==='sit'){
+  const seed=Math.abs(Math.round(x*7.3+z*3.1)),allClips=(gltf.animations||[]).concat(pack?pack.animations.filter(c=>!(gltf.animations||[]).some(n=>n.name===c.name)):[]);
+  const roleName=npcRoleClipName(role,sex,age,seed,{seat:!!look.seat}),roleClip=roleName&&allClips.find(c=>c.name===roleName);
+  if(role==='sit'&&!roleClip){
    body.rotation.x=-.14;
    holder.updateMatrixWorld(true);
    const sitting=measureMeshyNpcBounds(THREE,holder);
    body.position.y+=groundHeightAt(x,z)-sitting.min.y+.025;
   }
   src.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;}});
-  if(sex==='man')dressVillager(src,look.outfit??Math.abs(Math.round(x*7.3+z*3.1)));
-  const nativeClips=gltf.animations||[];
+  if(sex==='man'&&!V)dressVillager(src,look.outfit??seed);
+  const nativeClips=allClips;
   // Em alguns GLBs só há Walking/Running: evitar a pose rígida em T.
-  const clip=clipFor(nativeClips,role)||nativeClips.find(c=>/walking/i.test(c.name))||null;
+  const clip=roleClip||clipFor(nativeClips,role)||nativeClips.find(c=>/walking/i.test(c.name))||null;
   const mixer=clip?new THREE.AnimationMixer(src):null;
   const action=mixer?mixer.clipAction(clip):null;
   if(action){
    action.play();
-   if(role==='idle'||role==='sit'||role==='down'){
+   if(roleClip){action.time=(seed*.137%1)*clip.duration;mixer.update(0);} // anima de verdade, cada um numa fase
+   if(roleClip&&role==='sit'){let hb=null;src.traverse(o=>{if(!hb&&o.isBone&&/^hips$/i.test(o.name))hb=o;});if(hb){holder.updateMatrixWorld(true);const l=holder.worldToLocal(hb.getWorldPosition(new THREE.Vector3()));body.position.x-=l.x;body.position.z-=l.z;}} // o quadril fica sobre o assento (x,z)
+   if(!roleClip&&(role==='idle'||role==='sit'||role==='down')){
     // Captura uma pose natural do clipe, mas não anima caminhada parado.
     const fraction=role==='down'&&nativeDown?.90:role==='sit'?.32:.28;
     mixer.update(Math.min(Math.max(clip.duration*fraction,.08),Math.max(.55,clip.duration*.95)));
@@ -340,7 +373,7 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
   holder.position.x+=x-pivot.x;holder.position.z+=z-pivot.z;
   holder.updateMatrixWorld(true);
   finalBox=measureMeshyNpcBounds(THREE,holder);
-  return {holder,mixer,action,role,file,animations:nativeClips,model:src,actualHeight:finalBox.getSize(new THREE.Vector3()).y,hair:hair&&(style==='short'||style==='long')?(style==='long'?ELDORIA_NPC_MODELS.femaleHair:ELDORIA_NPC_MODELS.maleHair):null,look,clips:nativeClips.map(c=>c.name)};
+  return {holder,mixer,action,role,file,animations:nativeClips,model:src,actualHeight:finalBox.getSize(new THREE.Vector3()).y,hair:hair&&(style==='short'||style==='long')?(style==='long'?ELDORIA_NPC_MODELS.femaleHair:ELDORIA_NPC_MODELS.maleHair):null,look,variant,idleName:NPC_IDLE_CLIPS[sex]?NPC_IDLE_CLIPS[sex][seed%NPC_IDLE_CLIPS[sex].length]:null,clips:nativeClips.map(c=>c.name)};
  }
  return {create};
 }

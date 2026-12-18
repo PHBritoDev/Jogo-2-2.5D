@@ -47,6 +47,6 @@ test('Mod 411: fala do nome mostra o nome do herói', () => {
 
 test('Mod 411: conversa com morador passa pelo pedido antes do papo', () => {
   const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
-  assert.match(src, /if\(REQUEST_GIVERS\[talker\.id\]&&trySideQuestTalk\(REQUEST_GIVERS\[talker\.id\]\)\)return;startVillageConversation/);
+  assert.match(src, /if\(REQUEST_GIVERS\[talker\.id\]\)\{villageTalkPartner=talker\.c;if\(trySideQuestTalk\(REQUEST_GIVERS\[talker\.id\]\)\).{0,200}startVillageConversation/);
   assert.match(src, /SIDE_ITEMS\.push\(\.\.\.villageRequests\.items\)/);
 });
