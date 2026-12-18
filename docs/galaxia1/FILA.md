@@ -162,7 +162,7 @@
   Arquivos: `dragao-rig3d.js`, `dragao-boss3d.js`, `dragao-vfx3d.js`, `Dragao-4k.glb`. Rig de verdade no Blender
   (o rig atual é por código). Nota: a BÍBLIA dizia "nada de fogo"; o criador agora pede fogo e lava. Proposta: ouro
   derretido em brasa que queima, deixa chamas no chão e põe o herói em chamas (mantém a cobrança do ouro).
-- [ ] **C9 · Barras de vida dos chefes** · M · baixo
+- [x] **C9 · Barras de vida dos chefes** · M · baixo — feito (Mod 442, `boss-bar3d.js`): moldura dourada com pontas em losango, caveira de chifres como emblema, rastro de dano dourado que segura e desce (lê quanto o golpe tirou), marcas de 25/50/75 % e tranco no golpe forte. Da metade para baixo: FÚRIA — barra de lava correndo, moldura em brasa pulsando, chamas subindo da vida que resta e olhos da caveira acesos; abaixo de 25 % tudo acelera e a caveira treme. Respeita "movimento reduzido".
   "dá uma turbinada, dá uma melhorada nessas barras de vida. Tá muito simples. Coloca algum efeito de caveira, sei lá, um efeito do boss. Coloca e quando a vida dele estiver pela metade, abaixando, coloca alguns efeitos de fogo, de fúria, de algo do tipo."
 
 ## ETAPA 4 · Personagens e NPCs
@@ -342,6 +342,7 @@
 - 17/12/2026: Mod 431 — A1 (ferramenta de varredura), B2, W2; B1 e W1 parciais. Criador pediu W1/W2 no meio do trabalho.
 - 17/12/2026: Mod 433 — B4 e B8.
 - 17/12/2026: Mod 436 — testes próprios em luta real e ajustes (Ganância colada, aproximação do golpe do chefe, combo aéreo com alvo suspenso).
+- 18/12/2026: Mod 442 — C9: barra de chefe com caveira, rastro de dano e fúria em chamas.
 - 18/12/2026: Mod 441 — D2/D3: moradores desviam e não andam no lugar; conversa de frente.
 - 18/12/2026: Mod 440 — D1: NPCs sem repetição (10 variações Meshy) e com clipes da biblioteca; 150 créditos.
 - 18/12/2026: Mod 439 — C8: Gaspar com pesos do Blender, pose viva, voo alto, fogo de ouro que queima, brado e agarrão.
