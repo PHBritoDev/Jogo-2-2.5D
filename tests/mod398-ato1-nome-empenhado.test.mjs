@@ -26,7 +26,7 @@ test('arco (Mod 407 "O Pão"): Edrik cobrado → marca que não é selo → Téo
   assert.match(say(R.titheChoiceScene(true)), /Isso é o selo deles\?/);
   assert.match(say(A.vendorScene()), /Garantia: Lira/);
   assert.match(say(A.massacreScene()), /Eu contei do morto/);
-  assert.match(say(A.clueScene()), /A caverna da encosta desce até o celeiro/);
+  assert.match(say(A.clueScene()), /A caverna da encosta desce até lá embaixo/);
   assert.match(say(A.holeScene()), /Repassada ao oeste/);
   assert.match(say(A.wardenDefeatScene()), /O Bispo… também deve/);
   assert.match(say(A.vhazraelIntroScene()), /comprei cada colheita/);

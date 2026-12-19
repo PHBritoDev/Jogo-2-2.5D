@@ -179,9 +179,9 @@ export function raidScene() {
 /** Depois da luta na vila: o Aethraziel volta da gruta. */
 export function angelReturnScene() {
   return [
-    shot('anjo-volta', 2.6, { cam: 'look', on: 'hero', off: [3.6, 2.4, 4.4], at: [0, 1.2, 0] }, { with: [act('anjo-chega')] }),
+    shot('anjo-volta', 2.6, { cam: 'look', on: 'hero', off: [3.6, 2.4, 4.4], at: [0, 1.2, 0] }, { with: [act('ato3-anjo-chega')] }),
     say(S.guide, 'Desculpa a demora. A gruta é funda.'),
-    act('anjo-cura'),
+    act('ato3-anjo-cura'),
     say(S.hero, 'Lá na muralha você disse "fui eu". Só isso.'),
     say(S.guide, 'É o que eu posso dizer agora.'),
     say(S.guide, 'A gruta desce por dentro da montanha até a torre do vigia. Ele está lá em cima, olhando pro sul. Vem.')
@@ -253,7 +253,7 @@ export function zarkhaelDefeatScene() {
 /** O fim do ato: o primeiro raio em cem anos. luvas = a Sunniva mandou as luvas e o herói pôs nas mãos do Arne. */
 export function dawnScene(luvas = false) {
   return [
-    act('amanhecer'),
+    act('ato3-amanhecer'),
     shot('espelho', 4.2, { cam: 'look', on: 'mirror', off: [12, 6, -24], at: [0, 0, 0] }, { with: [act('virar-espelho')] }),
     shot('primeiro-raio', 5, { cam: 'crane', anchor: 'stairs', from: [-24, 14, -30], to: [-10, 9, -14], lookFrom: [0, 4, 12], lookTo: [0, 3, 6] }, { with: [act('degelo')] }),
     say(S.crowd, 'O sol! O sol voltou!'),
@@ -275,7 +275,7 @@ export function dawnScene(luvas = false) {
     shot('leif-parte', 3.2, { cam: 'look', on: 'leif', off: [-1.6, 1.5, 2.6], at: [0, .9, 0] }, { with: [act('leif-parte')] }),
     say(S.rival, 'Ele escreveu na noite da festa. Eu nunca recebi.', { actor: 'rival' }),
     say(S.rival, 'Ela está em algum lugar do sul. Eu vou achar.', { actor: 'rival' }),
-    act('mira-parte'),
+    act('ato3-mira-parte'),
     shot('petala', 3, { cam: 'look', on: 'hero', off: [.8, 1.7, 1.6], at: [0, 1.2, .2] }, { with: [act('petala-cai')] }),
     say(S.hero, '(O galho da Mestra. A primeira coisa que caiu em Invernália em cem anos.)'),
     act('anjo-escada'),

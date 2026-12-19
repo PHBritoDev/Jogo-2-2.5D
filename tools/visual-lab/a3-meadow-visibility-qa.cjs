@@ -144,10 +144,11 @@ async function walkForward(page, scene) {
     await page.keyboard.down("KeyW");
     // Aguarda deslocamento físico do controlador, não uma janela fixa que pode
     // terminar antes de haver frames suficientes no renderer SwiftShader.
+    // Mod 431 (sem chiado) desenha 66% mais pontos com MSAA: o quadro por software leva ~2x mais. Os 2 m continuam exigidos.
     await page.waitForFunction(({ x, z }) => {
       const D = window.SevenSinsDebug3D, s = D && D.state();
       return !!s && Math.hypot(s.x - x, s.z - z) >= 2;
-    }, { x: start.hero.x, z: start.hero.z }, { timeout: 15000, polling: 200 });
+    }, { x: start.hero.x, z: start.hero.z }, { timeout: 60000, polling: 200 });
     movementReached = true;
   } catch (error) {
     movementError = String(error.message || error).slice(0, 250);

@@ -11,7 +11,7 @@ test('falas curtas e naturais (nenhuma passa de 2 linhas de legenda)', () => {
 test('a mulher misteriosa atravessa o ato: presença na floresta, aliada no Guardião, pergunta no final', () => {
   const t = k => JSON.stringify(A[k]());
   assert.match(t('faintScene'), /capa vermelha/); assert.match(t('wardenDefeatScene'), /mulher de vermelho/); assert.match(t('afterVhazraelScene'), /Mira/);
-  assert.match(A.ACT1_ALLY.leave, /^Mira\./, 'Mod 407: ela diz o nome ao sair (BIBLIA.md)');
+  assert.match(A.ACT1_ALLY.leave, /Meu nome é Mira\./, 'Mod 407: ela diz o nome ao sair (BIBLIA.md)');
   assert.ok(!/Sandra/.test(scenes.map(t).join('')) && !/Sandra/.test(A.ACT1_ALLY.name + A.ACT1_ALLY.enter + A.ACT1_ALLY.leave), 'o nome só aparece no Ato VI');
   let dmg = 0; for (let h = 1; h <= Math.floor(60 / A.ACT1_ALLY.every); h++) dmg += A.act1AllyDamage(1000, h);
   assert.ok(dmg > 0 && dmg <= 300, `ajuda sem roubar a luta (${dmg}/1000)`);
@@ -20,7 +20,7 @@ test('a mulher misteriosa atravessa o ato: presença na floresta, aliada no Guar
 });
 test('integração: aliada entra após a apresentação do Guardião e sai quando ele cai', () => {
   const w = fs.readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
-  assert.match(w, /packNext\(\);setTimeout\(startAct1Ally,4200\)/); assert.match(w, /function wardenDown\(\)\{\n stopAct1Ally\(true\)/);
+  assert.match(w, /packNext\(\);setTimeout\(startAct1Ally,4200\)/); assert.match(w, /function wardenDown\(\)\{\n stopAct1Ally\(\)/); assert.match(w, /A porta do Bispo está aberta\.';vzTalk\.line\.show\(ACT1_ALLY\.name,ACT1_ALLY\.leave/, 'a despedida vem depois da cena, sem cobrir a fala');
   assert.match(w, /function updateAct1\(dt,now\)\{updateAct1Ally\(dt\);/);
 });
 
@@ -68,9 +68,9 @@ test('Mod 396 — história do Ato I: motivo pessoal, VHAZRAEL presente antes da
   const all = [A.vendorScene(), A.forestFirstScene(), A.cageScene(), A.faintScene(), A.holeScene(), A.vhazraelIntroScene(), A.afterVhazraelScene()].flat();
   const t = all.filter(s => s.type === 'say').map(s => s.text).join('\n');
   // Mod 407: história "O Pão" (BIBLIA.md)
-  for (const re of [/Garantia: Lira/, /O Bispo já sabe de você/, /cobro agora/, /Repassada ao oeste/, /por que eu voltei/, /comprei cada colheita/, /o pão tem dono/, /chegou tarde/, /partia o último pão/])
+  for (const re of [/Garantia: Lira/, /O Bispo vai querer ver isso/, /cobro agora/, /Repassada ao oeste/, /por que eu voltei/, /comprei cada colheita/, /comecei a anotar/, /chegamos tarde/, /partia o último pão/])
     assert.match(t, re);
   assert.ok(!/Claro que seria nos esgotos/.test(t), 'sem piada logo depois da tragédia');
   assert.ok(A.cageScene().some(s => s.who === A.SPEAKERS.vhazrael), 'a voz do VHAZRAEL sai das crianças');
-  for (const s of all) if (s.type === 'say') assert.ok(s.text.length <= 110, 'fala curta: ' + s.text);
+  for (const s of all) if (s.type === 'say') assert.ok(s.text.length <= 125, 'cabe em duas linhas da legenda: ' + s.text);
 });

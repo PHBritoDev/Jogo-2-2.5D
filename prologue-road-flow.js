@@ -49,8 +49,9 @@ export function initialRoadStage(questStep, stored, sub = 0) {
   return Number.isFinite(v) && v >= 0 && v <= 3 ? (v === ROAD.done ? ROAD.done : ROAD.meet) : ROAD.done;
 }
 
-export function roadPresentation(stage) {
-  if (stage !== ROAD.done) return { title: 'PRÓLOGO · O SINO DO DÍZIMO', objective: 'Siga o som do sino até a estrada' };
+export function roadPresentation(stage, fighting = false) {
+  if (stage !== ROAD.done && fighting) return { title: 'PRÓLOGO · O SINO DO DÍZIMO', objective: 'Derrube os Cobradores antes que o ouro tome o Edrik' };
+  if (stage !== ROAD.done) return { title: 'PRÓLOGO · O SINO DO DÍZIMO', objective: 'Siga o sino até a estrada: quem cobra ali levou a Lira' };
   return null;
 }
 
@@ -64,14 +65,17 @@ const act = (id, args) => ({ type: 'do', id, args: args || {} });
 export function titheScene() {
   return [
     shot('marco-de-longe', 3.4, { cam: 'look', on: 'bandit', off: [7, 3.4, 8], at: [0, 1.2, 0] }, { with: [act('sino-perto')] }),
-    say(T.chief, 'Edrik. Três sacas de trigo no inverno. Pagou uma.', { actor: 'bandit' }),
-    say(T.edrik, 'Leva a casa. Leva a terra. Deixa a minha filha.', { actor: 'debtor' }),
-    say(T.chief, 'A casa já é do Bispo. Até o pão que ela comeu ontem é do Bispo.', { actor: 'bandit' }),
+    say(T.chief, 'Edrik. Três sacas de trigo no inverno. Aqui consta que você pagou uma.', { actor: 'bandit' }),
+    say(T.edrik, 'A geada levou metade da roça. Me dá até a lua cheia que eu junto o resto.', { actor: 'debtor' }),
+    say(T.chief, 'Todo mundo me pede até a lua cheia. A sua casa já tá no nome do Bispo. O que mais você tem?', { actor: 'bandit' }),
+    say(T.edrik, 'Eu trabalho de graça. Faço o que vocês quiserem. Deixa a minha filha fora disso.', { actor: 'debtor' }),
+    say(T.chief, 'Então vai no seu nome mesmo. Segura ele.', { actor: 'bandit' }),
     shot('selo', 2.6, { cam: 'look', on: 'debtor', off: [2.2, 1.5, 2.6], at: [0, 1.1, 0] }, { with: [act('selo-no-peito')] }),
-    say(T.nyra, 'PAI!', { actor: 'debtor' }),
+    say(T.nyra, 'PAI! O que é isso no peito dele? Tira! Tira dele!', { actor: 'menina' }),
     say(S.hero, 'Solta ele!'),
-    say(T.chief, 'Você… Eu vi você cair. Você tá morto.', { actor: 'bandit' }),
-    say(S.hero, 'Então não tenho nada a perder.'),
+    say(T.chief, 'Espera. Eu te conheço. Eu vi você cair, três noites atrás.', { actor: 'bandit' }),
+    say(S.hero, 'A menina que vocês levaram naquela noite. Pra onde ela foi?'),
+    say(T.chief, 'Eu não ganho pra conversar com defunto. Vocês aí, resolvam isso.', { actor: 'bandit' }),
     act('cobradores-cercam')
   ];
 }
@@ -80,26 +84,28 @@ export function titheScene() {
 export function titheAftermathScene() {
   return [
     shot('edrik-caido', 2.8, { cam: 'two', a: 'hero', b: 'debtor', side: 1, dist: 3.6 }, { with: [act('edrik-cai')] }),
-    say(T.edrik, 'Tá subindo… o ouro tá subindo pelo braço.', { actor: 'debtor' }),
-    say(S.guide, 'O selo já foi posto. Não tem volta.'),
-    say(T.edrik, 'Não deixa ela ver. Por favor.', { actor: 'debtor' }),
+    say(T.edrik, 'Minha mão não fecha mais. Tá subindo pelo braço… é gelado.', { actor: 'debtor' }),
+    say(S.hero, 'Vaelthar, tira isso dele! Você me trouxe de volta, faz alguma coisa!'),
+    say(S.guide, 'Eu não consigo. O selo já foi posto. Queria poder dizer outra coisa.'),
+    say(T.edrik, 'Eu sei quem você é. O irmão da Lira. Eu levei flor no seu enterro.', { actor: 'debtor' }),
+    say(T.edrik, 'A Nyra tá logo ali. Não deixa ela ver isso. Por favor.', { actor: 'debtor' }),
     { type: 'ask', id: 'bandidos-escolha' }
   ];
 }
 
 export function titheChoiceScene(takeNyra) {
   const lines = takeNyra
-    ? [say(S.hero, 'Nyra, vem comigo. Olha pra mim, não pra lá.'), say(T.nyra, 'Ele vai ficar sozinho…', { actor: 'debtor' }), act('nyra-afastada')]
-    : [say(S.hero, 'Eu tô aqui. Segura a minha mão.'), say(T.edrik, 'Obrigado… olha ela por mim.', { actor: 'debtor' }), act('mao-segura')];
+    ? [say(S.hero, 'Nyra, vem comigo. Olha pra mim, não pra lá.'), say(T.nyra, 'Mas ele vai ficar sozinho. Ele não gosta de ficar sozinho.', { actor: 'menina' }), say(S.hero, 'Ele sabe que você tá aqui. Me dá a mão.'), act('nyra-afastada')]
+    : [say(S.hero, 'Eu tô aqui, Edrik. Segura a minha mão.'), say(T.edrik, 'Ela só come o pão sem a casca. Eu reclamo, mas tiro.', { actor: 'debtor' }), say(T.edrik, 'Olha ela por mim, tá?', { actor: 'debtor' }), act('mao-segura')];
   return lines.concat([
     act('edrik-se-vai'),
-    say(S.guide, 'Acabou.'),
+    say(S.guide, 'Acabou. No fim ele não sentiu mais nada.'),
     shot('marca-na-mao', 2.6, { cam: 'look', on: 'hero', off: [.9, 1.5, 1.1], at: [0, 1.05, 0] }, { with: [act('marca-acende')] }),
-    say(S.hero, 'Vaelthar. Minha mão. Isso é o selo deles?'),
-    say(S.guide, 'Não. É outra coisa.'),
-    say(S.hero, 'Que coisa?'),
-    say(S.guide, 'Leva a menina pra Eldória. Depois a gente conversa.'),
-    say(S.hero, 'Você só diz depois.')
+    say(S.hero, 'Vaelthar, olha a minha mão. Isso é o selo deles?'),
+    say(S.guide, 'Não. O selo deles sobe pelo corpo. O seu está parado.'),
+    say(S.hero, 'Então o que é?'),
+    say(S.guide, 'Agora não, com a menina ouvindo. Vamos levá-la para Eldória. Alguém lá deve ter o livro com o nome da sua irmã.'),
+    say(S.hero, 'O Téo. O penhorista. Ele anota tudo.')
   ]);
 }
 

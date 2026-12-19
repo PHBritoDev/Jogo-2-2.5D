@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { NIGHT_FIGHT, NIGHT_INTRO, NIGHT_LAST, dragAlong, nightPages, nightBark } from '../prologue-night3d.js';
+import { NIGHT_FIGHT, NIGHT_INTRO, NIGHT_LAST, HOME_NIGHT, breadScene, nightObjective, dragAlong, nightPages, nightBark } from '../prologue-night3d.js';
 import { heavenScene } from '../prologue-flow.js';
 
 test('Mod 412: luta da noite com três Cobradores, vida mínima e tempo-limite', () => {
@@ -29,9 +29,23 @@ test('Mod 412: depois da luta o céu começa no escuro com a Lira, sem repetir a
   const s = heavenScene({ fought: true });
   assert.equal(s[0].id, 'noite-escura');
   assert.equal(s.filter(x => x.type === 'say' && x.who === 'Cobrador').length, 0);
-  assert.equal(s.find(x => x.type === 'say').text, '…Irmão?');
+  assert.equal(s.find(x => x.type === 'say').text, '…Irmão? Levanta. Você falou que já voltava.');
   assert.ok(s.some(x => x.text === 'Ainda não.'));
   assert.equal(heavenScene().filter(x => x.who === 'Cobrador').length, 2, 'sem a luta, o roteiro antigo fica igual');
+});
+
+test('Mod 446: a noite começa em casa — pão dividido, metade maior guardada, e só então a cobrança', () => {
+  const s = breadScene(), falas = s.filter(x => x.type === 'say'), ids = s.map(x => x.id).filter(Boolean);
+  assert.ok(falas.length >= 12 && falas.every(x => x.text.length < 125), 'conversa de verdade, sem parede de texto');
+  assert.ok(falas.some(x => x.who === 'Lira' && /mais comprido/.test(x.text)) && falas.some(x => /pedaço maior/.test(x.text)));
+  assert.equal(falas.at(-1).text, 'Guarda pra mim. Eu já volto.', 'a promessa que volta no céu, no despertar, no Ato I, na carta do Ato IV e no Ato VII');
+  assert.ok(ids.indexOf('partir-pao') < ids.indexOf('batida'), 'primeiro o jantar, depois a batida no portão');
+  const d = Math.hypot(HOME_NIGHT.start.x - HOME_NIGHT.bench.x, HOME_NIGHT.start.z - HOME_NIGHT.bench.z);
+  assert.ok(d > 8 && d < 20, 'o jogador anda até ela, sem caminhada longa: ' + d.toFixed(1));
+  for (const p of ['home', 'bread', 'fight']) assert.ok(nightObjective(p).objective.length > 10);
+  const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
+  assert.equal(src.split('function createLira(').length, 2); assert.ok(src.split('createLira(').length >= 5, 'a Lira é a mesma menina na noite e no reencontro');
+  assert.match(src, /playStory\('pao-da-noite',breadScene\(\)/);
 });
 
 test('Mod 412: o portão de início abre a luta da noite no mundo carregado', () => {

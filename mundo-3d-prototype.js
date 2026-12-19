@@ -1,6 +1,6 @@
 import { syncBuildMarker } from './build-info.js';
 import { computePortraitCameraFit } from './portrait-camera-fit.js';
-import {createMeshyNpcFactory,ELDORIA_NPC_MODELS} from './eldoria-meshy-npcs.js';
+import {meshyHeadFrame,meshyHeadVertices,createMeshyNpcFactory,ELDORIA_NPC_MODELS} from './eldoria-meshy-npcs.js';
 import {createVillagerBrain,createVillagerDriver,measureWalkSpeed,VILLAGER_PROFILES} from './eldoria-npc-life.js';
 import {mountBossBar} from './boss-bar3d.js';
 import { MINI, MINI_PROFILE_KIND,miniHp,isMiniProfile,MINI_NAMES} from './miniboss-info3d.js';
@@ -125,7 +125,7 @@ import { SIDE_QUESTS, createSideState, refreshSide, acceptSide, collectSide, tur
 import { buildVillageRequests, REQUEST_GIVERS, requestPickupLine } from './village-requests3d.js';
 import { buildOratory, HILL_MINER, ORATORY, ORATORY_FOES, ORATORY_TRIGGER, ORATORY_BARK, ORATORY_PICKUP, minerVisible, loadOratoryCleared, saveOratoryCleared } from './hill-oratory3d.js'; // Mod 415
 import { buildLookout, loadLookout, saveLookout, lookoutActive, nearLookout, LOOKOUT, LOOKOUT_LINES } from './act1-lookout3d.js';
-import { NIGHT_FIGHT, NIGHT_INTRO, NIGHT_LAST, nightBark, dragAlong, nightPages } from './prologue-night3d.js';
+import { NIGHT_FIGHT, NIGHT_INTRO, NIGHT_LAST, HOME_NIGHT, HOME_CALL, breadScene, nightObjective, nightBark, dragAlong, nightPages } from './prologue-night3d.js';
 import { HEARTS, normalizeHearts, tickHearts, loseHeart, msToNextHeart, canChallengeBishop, formatTimer } from './hearts3d.js';
 import { createUnlockHud, freshUnlocks, unlockedItems, levelGains, nextGoal, shopBadge, howTo } from './unlock3d.js';
 import { levelFromXp, levelProgress, statsForLevel, HERO_HP_MULT, XP_REWARDS, killReward, SHOP_SECTORS, SHOP_ITEMS, SWORDS, shopStatus, buyItem, ACHIEVEMENTS, achievementState, BESTIARY, bestiaryEntry } from './progression3d.js';
@@ -1172,9 +1172,9 @@ authoredTorchAsset.then(source=>adoptTorchSet(placeTorches(THREE,villageGroup,so
 /* MOD 317 — a frente (balcão com as frutas) da BarracaFrutasEldoria.glb aponta para +Z local: o vendedor fica ATRÁS do
    balcão, de frente para o comprador (antes ficava do lado do cliente, de costas para quem chegava). */
 const villageVendors=[
- {name:'Bento · Padeiro',shortName:'ALIMENTOS',x:marketStalls[0].x-Math.sin(marketStalls[0].yaw)*.55,z:marketStalls[0].z-Math.cos(marketStalls[0].yaw)*.55,yaw:marketStalls[0].yaw,greeting:'Pão tem. Comer é que não pode.',hints:['O Edrik plantava a melhor cevada da clareira.','Cada pão desta banca é do Bispo. Eu só tomo conta.','Na noite de cobrança, ninguém acende o forno.','Téo anota tudo. Até o que não devia.','Ainda estamos aqui. Já é alguma coisa.']},
- {name:'Téo · Penhorista',shortName:'PENHORES',x:marketStalls[1].x-Math.sin(marketStalls[1].yaw)*.55,z:marketStalls[1].z-Math.cos(marketStalls[1].yaw)*.55,yaw:marketStalls[1].yaw,greeting:'Vai empenhar ou vai só olhar?',hints:['Eu só anoto. Quem cobra é outro.','Morto não tem crédito. Nem você.','Fale baixo. Tem gente ouvindo.','Você ainda tá de pé? Então anda depressa.','O livro queimou. Eu vi a minha cópia virar cinza.']},
- {name:'Maren · Frutas',shortName:'FRUTAS',x:marketStalls[2].x-Math.sin(marketStalls[2].yaw)*.55,z:marketStalls[2].z-Math.cos(marketStalls[2].yaw)*.55,yaw:marketStalls[2].yaw,greeting:'Pega uma fruta. Se alguém perguntar, caiu da banca.',hints:['A Nyra rouba ameixa e devolve o caroço, para pagar.','Metade apodrece antes de amadurecer.','Na noite da cobrança a gaiola aparece na clareira.','Dizem que a caverna da encosta é perigosa.','Brotou um galho novo na pereira do adro.']}
+ {name:'Bento · Padeiro',shortName:'ALIMENTOS',x:marketStalls[0].x-Math.sin(marketStalls[0].yaw)*.55,z:marketStalls[0].z-Math.cos(marketStalls[0].yaw)*.55,yaw:marketStalls[0].yaw,greeting:'Pão tem. O que não pode é comer.',hints:['Segue a estrada até a vila e me procura.','Fala com o Téo, o penhorista. Ele anota as cobranças, deve saber pra onde levaram ela. Só não espera que seja de graça.','Vai na clareira antes da lua subir. E não confia em chave que aparece fácil.','Não mexe na gaiola sem pensar. Um homem abriu uma ontem e eu não vi mais ele.','Se cuida, menino.']},
+ {name:'Téo · Penhorista',shortName:'PENHORES',x:marketStalls[1].x-Math.sin(marketStalls[1].yaw)*.55,z:marketStalls[1].z-Math.cos(marketStalls[1].yaw)*.55,yaw:marketStalls[1].yaw,greeting:'Vai empenhar ou só tá olhando?',hints:['Eu só anoto. Quem cobra é outro.','Se quer saber da sua irmã, traz o dinheiro e a gente conversa.','A clareira fica na mata, do lado de lá da ponte. Vai logo.','Não fica parado aqui. Se perguntarem, eu não te vi.','O livro virou cinza. Eu vi acontecer.']},
+ {name:'Maren · Frutas',shortName:'FRUTAS',x:marketStalls[2].x-Math.sin(marketStalls[2].yaw)*.55,z:marketStalls[2].z-Math.cos(marketStalls[2].yaw)*.55,yaw:marketStalls[2].yaw,greeting:'Pega uma fruta. Se alguém perguntar, caiu da banca.',hints:['A Nyra pega ameixa aqui e devolve o caroço, pra pagar.','O Téo sabe das coisas, mas ele tá com medo. Vai com calma que ele fala.','A gaiola fica na clareira da mata. Leva alguma coisa pra beber.','A caverna da encosta é perigosa. Não desce com pressa.','Nasceu um galho novo na pereira do adro. Fazia anos.']}
 ];
 function mergeGrassTuft(sourceRoot){const positions=[],colors=[],indices=[],zUpToYUp=new THREE.Matrix4().makeRotationX(-Math.PI/2);sourceRoot.updateMatrixWorld(true);sourceRoot.traverse(obj=>{if(!obj.isMesh||!obj.geometry||!obj.geometry.attributes.position)return;const geometry=obj.geometry,position=geometry.attributes.position,color=geometry.attributes.color,base=positions.length/3;const vertex=new THREE.Vector3();for(let i=0;i<position.count;i++){vertex.fromBufferAttribute(position,i).applyMatrix4(obj.matrixWorld).applyMatrix4(zUpToYUp);positions.push(vertex.x,vertex.y,vertex.z);colors.push(color?color.getX(i):.38,color?color.getY(i):.56,color?color.getZ(i):.3);}if(geometry.index){for(let i=0;i<geometry.index.count;i++)indices.push(base+geometry.index.getX(i));}else for(let i=0;i<position.count;i++)indices.push(base+i);});if(!positions.length)throw new Error('Grama.glb não contém malhas com vértices');const merged=new THREE.BufferGeometry();merged.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));merged.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));merged.setIndex(indices);merged.computeVertexNormals();merged.computeBoundingBox();merged.computeBoundingSphere();return merged;}
 /** Tufo de grama leve: ~9 lâminas (≈30 triângulos) com a altura e as cores do tufo original, que tinha ~380 triângulos. */
@@ -1977,8 +1977,8 @@ function updateSkillHud(now){
 }
 function updateQuestHud(){
  announceShopNews(); /* etapa nova também libera poder, não só o nível */
- if(nightFight&&nightFight.phase!=='done'){document.getElementById('quest-title').textContent='PRÓLOGO · A NOITE DA COBRANÇA';document.getElementById('quest-objective').textContent='Os Cobradores levam a Lira. Lute.';return;}
- if(swordTraining){document.getElementById('quest-title').textContent=quantumShowcaseRequested?'TREINO QUANTUM · MOD 236':'TREINO DE ESPADAS';document.getElementById('quest-objective').textContent=quantumShowcaseRequested?'Alvo de 10.000 HP, sem ataques. Quantum equipada. Use 1: Ruptura, 2: Portais, 3: Dragão; inventário para trocar.':'GOLPE encadeia cinco movimentos. Combine corrida, DASH e PULO; golpeie na descida para mergulhar.';return;}refreshSkillUnlocks();if(typeof refreshSideQuests==='function'&&sideReady)refreshSideQuests();const view=(questStep===1&&act1Sub===0&&typeof roadStage==='number'&&roadStage<3?roadPresentation(roadStage):null)||(questStep===ACT5N.step?act5Presentation(act1Sub):null)||(isAct6Step(questStep)?act6Presentation(questStep,act1Sub):null)||(isAct7Step(questStep)?act7Presentation(questStep,act1Sub):null)||finalePresentationFor(questStep)||(isAct3Step(questStep)?act3Presentation(questStep,act1Sub,SNOW_CITY.name):null)||(isAct4Step(questStep)?act4Presentation(questStep,act1Sub):null)||(questStep<=ACT2.done?null:latePresentation(questStep))||act2Presentation(questStep,act1Sub)||questPresentation(questStep,act1Sub);const title=document.getElementById('quest-title'),objective=document.getElementById('quest-objective'),coinCount=document.getElementById('coin-count'),hint=document.getElementById('hint'),hero=document.getElementById('hero-name');if(title)title.textContent=view.title;if(objective)objective.textContent=view.objective;if(hint)hint.textContent=view.title;if(coinCount)coinCount.textContent=String(coins);{const tag=document.getElementById('hero-name-tag');if(tag)tag.textContent=playerName?playerName.toUpperCase():'';}if(hero)hero.textContent=playerName?playerName.toUpperCase():'SEM NOME';const nameLabel=document.querySelector('#player-name span');if(nameLabel)nameLabel.textContent=(playerName||'PROTAGONISTA').toUpperCase();}
+ if(nightFight&&nightFight.phase!=='done'){const N=nightObjective(nightFight.phase);document.getElementById('quest-title').textContent=N.title;document.getElementById('quest-objective').textContent=N.objective;return;}
+ if(swordTraining){document.getElementById('quest-title').textContent=quantumShowcaseRequested?'TREINO QUANTUM · MOD 236':'TREINO DE ESPADAS';document.getElementById('quest-objective').textContent=quantumShowcaseRequested?'Alvo de 10.000 HP, sem ataques. Quantum equipada. Use 1: Ruptura, 2: Portais, 3: Dragão; inventário para trocar.':'GOLPE encadeia cinco movimentos. Combine corrida, DASH e PULO; golpeie na descida para mergulhar.';return;}refreshSkillUnlocks();if(typeof refreshSideQuests==='function'&&sideReady)refreshSideQuests();const view=(questStep===1&&act1Sub===0&&typeof roadStage==='number'&&roadStage<3?roadPresentation(roadStage,titheFight):null)||(questStep===ACT5N.step?act5Presentation(act1Sub):null)||(isAct6Step(questStep)?act6Presentation(questStep,act1Sub):null)||(isAct7Step(questStep)||questStep===ACT7N.done?act7Presentation(questStep,act1Sub):null)||finalePresentationFor(questStep)||(isAct3Step(questStep)?act3Presentation(questStep,act1Sub,SNOW_CITY.name):null)||(isAct4Step(questStep)?act4Presentation(questStep,act1Sub):null)||(questStep<=ACT2.done?null:latePresentation(questStep))||act2Presentation(questStep,act1Sub)||questPresentation(questStep,act1Sub);const title=document.getElementById('quest-title'),objective=document.getElementById('quest-objective'),coinCount=document.getElementById('coin-count'),hint=document.getElementById('hint'),hero=document.getElementById('hero-name');if(title)title.textContent=view.title;if(objective)objective.textContent=view.objective;if(hint)hint.textContent=view.title;if(coinCount)coinCount.textContent=String(coins);{const tag=document.getElementById('hero-name-tag');if(tag)tag.textContent=playerName?playerName.toUpperCase():'';}if(hero)hero.textContent=playerName?playerName.toUpperCase():'SEM NOME';const nameLabel=document.querySelector('#player-name span');if(nameLabel)nameLabel.textContent=(playerName||'PROTAGONISTA').toUpperCase();}
 function showActCard(){if(actCardSeen)return;actCardSeen=true;save3DProgress();const card=document.getElementById('act-card');if(!card)return;card.classList.remove('hidden');const hide=()=>{card.classList.add('hidden');card.removeEventListener('pointerdown',hide);};card.addEventListener('pointerdown',hide);setTimeout(hide,3400);}
 function finishAwakening(){if(!awakeningActive&&awakeningSeen)return;awakeningActive=false;awakeningSeen=true;const skip=document.getElementById('skip-awakening');if(skip)skip.classList.add('hidden');save3DProgress();}
 let namePromptBound=null;
@@ -2032,13 +2032,13 @@ var debugCombat=false;// MOD 302: só o QA (?debug3d) liga, para filmar golpes n
 function combatStepNow(){return debugCombat||dragonActive()||(dimBattle&&dimBattle.active)||(typeof pack!=="undefined"&&!!pack&&pack.active)||questStep===2||questStep===3||questStep===4||questStep===5||questStep===13||(lateSystemsReady&&(lateEngaged()||coliseum.active))||(finaleReady&&finaleCombatActive());}
 function enemyHpPercent(){return Math.max(0,Math.min(100,enemyHP/Math.max(1,enemyMaxHP)*100));}
 function nextDashCooldown(){if(encounterProfile==='warden')return 2.15;if(encounterProfile==='sentry'&&mountainIndex>0)return 1.65;return 2.7;}
-function syncEnemyLabel(){const el=document.getElementById('enemy-name');if(!el)return;if(encounterProfile==='dragao'){el.textContent=GASPAR.name;return;}const dimInfo=dimensionForProfile(encounterProfile);el.textContent=dimBattle&&dimBattle.active&&dimInfo?dimInfo.name+' · '+(dimInfo.order<5?dimInfo.order+'º BISPO':'PECADO'):(finaleReady&&finaleNameFor(encounterProfile))?finaleNameFor(encounterProfile):encounterProfile==='vorgazhek'?'VORGAZHEK · SEGUNDO BISPO':encounterProfile==='arena'?'ARENA DO VALE':(lateSystemsReady&&lateDef()&&lateDef().profile===encounterProfile)?lateDef().name:isMiniProfile(encounterProfile)?MINI_NAMES[encounterProfile]:(encounterProfile==='demon2'||encounterProfile==='demon3')?'DEMÔNIO DA GANÂNCIA':ROUND_NAMES[encounterProfile]?ROUND_NAMES[encounterProfile]:encounterProfile==='angel'?'ANJO-GUIA':encounterProfile==='demon4'?'GUARDIÃO DA TORRE':encounterProfile==='bandit4'?'BANDIDO':encounterProfile==='rival'?'DESCONHECIDO':encounterProfile==='sentry'?'SENTINELA DA SUBIDA':'SEGUIDOR DA GANÂNCIA';if(wardenRing)wardenRing.visible=encounterProfile==='warden'&&enemy.visible;}
+function syncEnemyLabel(){const el=document.getElementById('enemy-name');if(!el)return;if(encounterProfile==='dragao'){el.textContent=GASPAR.name;return;}const dimInfo=dimensionForProfile(encounterProfile);el.textContent=dimBattle&&dimBattle.active&&dimInfo?dimInfo.name+' · '+(dimInfo.order<5?dimInfo.order+'º BISPO':'PECADO'):(finaleReady&&finaleNameFor(encounterProfile))?finaleNameFor(encounterProfile):encounterProfile==='vorgazhek'?'VORGAZHEK · SEGUNDO BISPO':encounterProfile==='arena'?'ARENA DO VALE':(lateSystemsReady&&lateDef()&&lateDef().profile===encounterProfile)?lateDef().name:isMiniProfile(encounterProfile)?MINI_NAMES[encounterProfile]:(encounterProfile==='demon2'||encounterProfile==='demon3')?'DEMÔNIO DA GANÂNCIA':ROUND_NAMES[encounterProfile]?ROUND_NAMES[encounterProfile]:encounterProfile==='angel'?'ANJO-GUIA':encounterProfile==='demon4'?'GUARDIÃO DA TORRE':encounterProfile==='bandit4'?'BANDIDO':encounterProfile==='rival'?'DESCONHECIDO':encounterProfile==='sentry'?'SENTINELA DA SUBIDA':(questStep<=8&&(encounterProfile==='captor'||encounterProfile==='bandit1'))?'COBRADOR':'SEGUIDOR DA GANÂNCIA';if(wardenRing)wardenRing.visible=encounterProfile==='warden'&&enemy.visible;}
 function revealEncounter(profile,spot,hp,intro){if(enemy.visible)return;siegeEpoch++;encounterProfile=profile;enemyMaxHP=hp;enemyHP=hp;enemyAlive=true;enemy.position.set(spot.x,squadGroundAt(spot.x,spot.z,player.position.y),spot.z);enemy.rotation.set(0,0,0);enemy.scale.setScalar(1);enemyAttackElapsed=0;enemyAttackResolved=true;enemyAttackCooldown=.35;enemyKnockback=0;enemyDashRemaining=0;enemyCastResolved=true;wardenFanPending=false;if(profile!=='warden')wardenPhaseUsed=false;enemy.visible=true;checkpointX=spot.x;checkpointZ=profile==='bandit1'?spot.z+4:Math.min(12,spot.z+7.5);syncEnemyLabel();if(enemyActions.idle)playEnemyAnimation('idle',.05);status.textContent=intro;}
 function advanceAfterEnemyDefeat(){if(squadOn||performance.now()<squadSwallowUntil)return;if(dragonActive())return;/* Mod 423: a queda do dragão tem fluxo próprio */if(dimBattle&&dimBattle.active){if(dimBattle.test){dimensionVictory();return;}if(act6GreedDefeat())return;if(questStep===ACT6N.rematch&&!dimBattle.outro){const r=nextRematch(act1Sub);if(r&&r.key===dimBattle.key){dimBattle.outro=true;enemy.visible=true;playStory('revanche-cai',rematchOutroScene(r.key),{focus:'enemy',done:()=>dimensionVictory()});return;}}if(dimBattle.key==='bishop1'&&questStep<8&&!dimBattle.outro){dimBattle.outro=true;vhazraelOutro(()=>dimensionVictory());return;}if(dimBattle.key==='bishop2'&&questStep===ACT2.boss&&!dimBattle.outro){dimBattle.outro=true;playStory('vorgazhek-cai',vorgazhekDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}if(dimBattle.key==='bishop4'&&questStep===ACT4N.boss&&!dimBattle.outro){dimBattle.outro=true;enemy.visible=true;enemyAlive=true;playStory('veraxion-cai',veraxionDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}if(dimBattle.key==='bishop3'&&questStep===ACT3N.boss&&!dimBattle.outro){dimBattle.outro=true;enemy.visible=true;enemyAlive=true;playStory('zarkhael-cai',zarkhaelDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}dimensionVictory();return;}if(packHandleDefeat())return;if(finaleReady&&finaleHandleDefeat())return;if(lateSystemsReady&&lateHandleDefeat())return;if(encounterProfile==='vorgazhek'){registerEnemyDefeat('vorgazhek');act2Victory();return;}registerEnemyDefeat(encounterProfile);/* MOD 327: em vez de sumir de uma vez, o corpo vira cinza (uma vez) e só então some; chefes com cena de derrota não passam por aqui */{const reset=()=>{if(enemyAlive)return;enemy.visible=false;enemy.rotation.set(0,0,0);enemy.scale.setScalar(1);};if(!enemy.visible||!ashFx.start(enemy,/warden|boss|bispo|bishop/i.test(String(encounterProfile))?'boss':'demon',{onDone:reset}))reset();}enemyAttackCooldown=0;enemyAttackResolved=true;enemyDashRemaining=0;wardenFanPending=false;if(wardenRing)wardenRing.visible=false;}
 function nearestVillageVendor(){let nearest=null,best=3.3;for(const vendor of villageVendors){if(vendor===villageVendors[0]&&questStep>=ACT7N.volta)continue; /* Mod 423: o Bento foi enterrado */const distance=Math.hypot(vendor.x-player.position.x,vendor.z-player.position.z);if(distance<best){best=distance;nearest=vendor;}}return nearest;}
 function talkToVillageVendor(vendor){if(!vendor||dialogueOpen||namePromptOpen)return;const idx=villageVendors.indexOf(vendor),root=vendorRoots[idx];
  /* Mod 407 — Bento deu pão às crianças da gaiola e virou ouro (etapa 4+): estátua, sem conversa */
- if(idx===0&&questStep>=4){faceTo(player,vendor);showDialogue([{who:playerName||'Você',text:questStep>=8?'Alguém deixou pão nos pés dele. Ainda quente.':'Bento… Ele me deu pão ontem. Ainda tem meio pão na mão dele.'}]);return;}if(root){faceTo(root,player.position);faceTo(player,root.position);}if(trySideQuestTalk(vendor))return;const hint=vendor.hints[Math.min(4,questStep)]||vendor.hints[4];
+ if(idx===0&&questStep>=4){faceTo(player,vendor);showDialogue([{who:playerName||'Você',text:questStep>=8?'Alguém deixou um pão aqui nos pés dele. Ainda tá quente.':'Bento… Foi porque ele levou pão pras crianças. Ainda tem meio pão na mão dele.'}]);return;}if(root){faceTo(root,player.position);faceTo(player,root.position);}if(trySideQuestTalk(vendor))return;const hint=vendor.hints[Math.min(4,questStep)]||vendor.hints[4];
  const id=['bento','teo','lia'][idx];if(id&&root){startVillageConversation(id,villageNpcs.find(c=>c.holder===root),hint);return;}
  showDialogue([{who:vendor.name,text:vendor.greeting},{who:vendor.name,text:hint}]);}
 /* Mod 319+ — conversa com moradores: abertura pelo momento do Ato I, hora e memória; respostas do jogador; gestos reais
@@ -2048,7 +2048,7 @@ const villageTalkMem=(()=>{try{return loadTalkMemory(localStorage);}catch(_){ret
 let villageTalkPartner=null;
 function villagerDriverOf(c){const d=villageDrivers.find(v=>v.c===c);return d?d.drv:null;}
 function startVillageConversation(id,c,hint){
- const ctx={questStep,hour:gameClock.hour,hint},drv=c?villagerDriverOf(c):null,o=openConversation(id,ctx,villageTalkMem);if(!o)return false;
+ const ctx={questStep,hour:gameClock.hour,hint,heroName:playerName},drv=c?villagerDriverOf(c):null,o=openConversation(id,ctx,villageTalkMem);if(!o)return false;
  const store=()=>{try{saveTalkMemory(localStorage,villageTalkMem);}catch(_){}};store();villageTalkPartner=c||null;
  if(c){faceTo(player,c.holder.position);if(!drv)faceTo(c.holder,player.position);}
  if(drv&&o.gesture&&o.gesture!=='none')drv.cue(o.gesture,o.gesture==='wave'?2.6:2.4);
@@ -2069,7 +2069,7 @@ function nearestVillageTalker(){let best=null,bd=2.4;const yaw=player.rotation.y
 addEventListener('keydown',e=>{if(!dialogueOpen||e.repeat)return;const m=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);if(!m)return;const b=document.querySelectorAll('#dialog-options:not([hidden]) button')[+m[1]-1];if(b){e.preventDefault();pickDialogueOption(b.dataset.opt);}});
 function startPortalPull(){if(!portalPull)portalPull={t:0};}
 function updatePortalPull(dt){if(!portalPull||handoffSent)return;portalPull.t+=dt;const T=inSewer?sewerLocal(SEWER.portal):PORTAL,tz=T.z+(inSewer?1.2:2.4);player.position.x+=(T.x-player.position.x)*Math.min(1,dt*2.1);player.position.z+=(tz-player.position.z)*Math.min(1,dt*2.1);player.position.y=terrainHeightAt(player.position.x,player.position.z);const yaw=Math.atan2(T.x-player.position.x,T.z-player.position.z);player.rotation.y=yaw;playerYaw=yaw;if(portalPull.t>1.2)requestVhazraelHandoff();}
-function openVhazraelPortal(){if(dialogueOpen||namePromptOpen||awakeningActive||portalPull||cineActive)return;if(questStep>=8){status.textContent='O portal se fechou. O selo de VHAZRAEL foi quebrado.';return;}updateHeartsHud(true);if(!canChallengeBishop(heartState)){status.textContent='Sem corações. O próximo volta em '+formatTimer(msToNextHeart(heartState))+'.';showDialogue([{who:'Anjo-Guia',text:'Não atravesse de peito vazio. Espere um coração voltar.'}]);return;}if(questStep===6){if(!portalRewardClaimed){coins+=ACT1.portalReward;portalRewardClaimed=true;}questStep=7;portalOpened=true;save3DProgress();updateQuestHud();act1Toast('A DIMENSÃO DE VHAZRAEL SE ABRE');}if(questStep===7){status.textContent='O portal puxa você.';worldAudio.portalEnter();startPortalPull();}}
+function openVhazraelPortal(){if(dialogueOpen||namePromptOpen||awakeningActive||portalPull||cineActive)return;if(questStep>=8){status.textContent='O portal se fechou. O selo de VHAZRAEL foi quebrado.';return;}updateHeartsHud(true);if(!canChallengeBishop(heartState)){status.textContent='Sem corações. O próximo volta em '+formatTimer(msToNextHeart(heartState))+'.';showDialogue([{who:'Anjo-Guia',text:'Agora não. Se você cair sem nenhum coração, eu não consigo trazer você de volta. Espere um acender.'}]);return;}if(questStep===6){if(!portalRewardClaimed){coins+=ACT1.portalReward;portalRewardClaimed=true;}questStep=7;portalOpened=true;save3DProgress();updateQuestHud();act1Toast('A DIMENSÃO DE VHAZRAEL SE ABRE');}if(questStep===7){status.textContent='O portal puxa você.';worldAudio.portalEnter();startPortalPull();}}
 function tryInteract(){if(whiteLease.locked)return;if(cineActive)return;if(namePromptOpen||awakeningActive||portalPull||shopOpen)return;if(dialogueOpen)return;if(roadInteract())return;if(act1Interact())return;if(act2StoryInteract())return;if(act3Ready&&act3Interact())return;if(act3Ready&&act4Interact())return;if(act3Ready&&act5Interact())return;if(act3Ready&&act6Interact())return;if(act3Ready&&rioInteract())return;if(act2Interact())return;if(finaleReady&&finaleInteract())return;if(lateSystemsReady&&lateInteract())return;const guideDistance=Math.hypot(guide.position.x-player.position.x,guide.position.z-player.position.z);if(questStep===0&&guideDistance<=2.7){talkToGuide();return;}{const st=nearMarketStall();if(st){talkToStall(st);return;}}if(nearShopDoor()){openShop();return;}const stone=nearestWaystone();if(stone){useWaystone(stone);return;}const vendor=nearestVillageVendor();if(vendor){talkToVillageVendor(vendor);return;}if(hillMinerNear()&&trySideQuestTalk(HILL_MINER.giver))return;const talker=nearestVillageTalker();if(talker){if(REQUEST_GIVERS[talker.id]){villageTalkPartner=talker.c;if(trySideQuestTalk(REQUEST_GIVERS[talker.id])){faceTo(player,talker.c.holder.position);return;}villageTalkPartner=null;} /* Mod 440: missão também é conversa — o morador gesticula e escuta */startVillageConversation(talker.id,talker.c);}}
 bindInstantTap(document.getElementById('talk-button'),tryInteract);
 const skipAwakening=document.getElementById('skip-awakening');if(skipAwakening){if(awakeningActive)skipAwakening.classList.remove('hidden');skipAwakening.classList.add('hidden');}
@@ -2172,7 +2172,7 @@ new GLTFLoader().load(heroURL,gltf=>{
  window.ProtagonistAnimationReport=clips.map(c=>c.name);setupHeroKit();console.info('Protagonista.glb animações:',window.ProtagonistAnimationReport);
  }
  fitGuideModel();addVillageVendors();
- player.userData.ready=true;finishWorldPrep();spawnAct1Children();status.textContent=questStep===0?'Ato I · o Anjo-Guia espera no começo da trilha':((isAct6Step(questStep)&&act6Presentation(questStep,act1Sub))||(isAct7Step(questStep)&&act7Presentation(questStep,act1Sub))||finalePresentationFor(questStep)||act3Presentation(questStep,act1Sub)||(isAct4Step(questStep)&&act4Presentation(questStep,act1Sub))||(questStep<=ACT2.done?null:latePresentation(questStep))||act2Presentation(questStep,act1Sub)||questPresentation(questStep,act1Sub)).objective;
+ player.userData.ready=true;finishWorldPrep();spawnAct1Children();status.textContent=questStep===0?'Ato I · o Anjo-Guia espera no começo da trilha':((isAct6Step(questStep)&&act6Presentation(questStep,act1Sub))||((isAct7Step(questStep)||questStep===ACT7N.done)&&act7Presentation(questStep,act1Sub))||finalePresentationFor(questStep)||act3Presentation(questStep,act1Sub)||(isAct4Step(questStep)&&act4Presentation(questStep,act1Sub))||(questStep<=ACT2.done?null:latePresentation(questStep))||act2Presentation(questStep,act1Sub)||questPresentation(questStep,act1Sub)).objective;
 },undefined,err=>{console.error(err);loading.textContent='Não foi possível carregar '+(newHero?'Prota_otimizado_2K.glb':'Protagonista.glb')+'. ';const fallback=document.createElement('a');fallback.href=heroFallbackURL;fallback.textContent='Usar protagonista antigo';loading.append(fallback);status.textContent='Falha ao carregar modelo';});
 import { acceptsGameKey, bindMovementKeys } from './desktop-movement.js';
 /* Mod 395 (QA): ?debug3d=1&rafBg=1 mantém o laço rodando com a aba oculta (agentes testando sem a janela à vista). Nunca no jogo normal. */
@@ -3326,7 +3326,8 @@ function animate(){requestAnimationFrame(animate);const forestFrameStart=forestP
  const fightingNow=enemy.visible&&enemyAlive;const nearStone=nearestWaystone(),atShop=nearShopDoor(),marketNear=nearMarketStall(),act1Label=roadTalkLabel()||act1TalkLabel()||act2StoryLabel()||(act3Ready?act3Label()||act4Label()||act5Label()||act6Label()||rioLabel():''),act2Label=act2TalkLabel()||(finaleReady?finaleTalkLabel():'')||(lateSystemsReady?lateTalkLabel():'');const nearbyTalker=nearbyVendor?null:nearestVillageTalker();const minerTalk=!nearbyTalker&&hillMinerNear()&&!!questForGiver(sideState,HILL_MINER.giver.shortName);const canTalk=minerTalk||!!act1Label||!!act2Label||atShop||!!nearStone||(questStep===0&&guideDistance<=2.7)||!!nearbyVendor||!!nearbyTalker;
  if(talkButton){const label=act1Label?act1Label:act2Label?act2Label:atShop?'LOJA CENTRAL':marketNear?'FEIRA · '+marketNear.s.vendor.toUpperCase():nearStone?(mapState.waystones.has(nearStone.id)?'ABRIGO · VIAJAR':'REGISTRAR ESTE ABRIGO'):nearbyVendor?'CONVERSAR · '+nearbyVendor.name.split(' ·')[0].toUpperCase():nearbyTalker?'CONVERSAR · '+VILLAGE_TALK[nearbyTalker.id].name.split(' ')[0].toUpperCase():minerTalk?'CONVERSAR · MINEIRO':'FALAR';talkButton.textContent=label;talkButton.classList.toggle('hidden',!canTalk||dialogueOpen||namePromptOpen||awakeningActive||!!portalPull||cineActive);}
  questMarker.visible=(questStep<15||isAct3Step(questStep)||isAct4Step(questStep)||questStep===ACT5N.step||isAct6Step(questStep)||isAct7Step(questStep))&&!portalPull&&(!voidMode||inSewer||inVolcano||!!act3Void||inTower)&&!cineActive;
- if(questStep===0)questMarker.position.set(guide.position.x,terrainHeightAt(guide.position.x,guide.position.z)+.06,guide.position.z);
+ if(nightFight&&nightFight.phase!=='done')nightMarker();
+ else if(questStep===0)questMarker.position.set(guide.position.x,terrainHeightAt(guide.position.x,guide.position.z)+.06,guide.position.z);
  if(!admFreezeNearby&&!zarkSword?.holdBoss&&!zarkUltBossLock&&combatStepNow()&&enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<6.5)enemy.rotation.y=Math.atan2(player.position.x-enemy.position.x,player.position.z-enemy.position.z);
  if(dialogueOpen&&actions.idle&&now>actionUntil)play('idle',.08);
 updatePlayerMovement(dt,now);applyTornadoSuction(dt);applyCycloneSuction(dt);
@@ -3340,7 +3341,7 @@ updateAutoGraphics3D(frameDelta,now);
  updateCages();updateAct1(dt,now);
  updateFpsBadge(now);updateFriendlyStrikes(dt);autoRecenterCamera(dt,now);updateFovKick(rawDt);updateFpExtras(dt);updateWarnRing(dt);updateHazards(dt);updateBlackHole(dt,now);updateBossUltimates(dt,now);updateFoeKit(dt);updateHydra(dt);updateMoonFlames(dt);updateVeraxionSwords(dt);updateVeraxionCyclone(dt);updateZarkhaelSword(dt);updateTornadoRitual(dt);updatePortalSwords(dt);updateEclipseSword(dt);tickCosmicSwords(dt);updateAct2(dt,now);updateJourney(dt,now);if(act3Ready){updateAct3(dt,now);updateAct4(dt,now);updateAct5(dt,now);updateAct6(dt,now);updateAct7(dt,now);}if(lateSystemsReady)updateLate(dt,now);if(finaleReady)updateFinale(dt,now);updateAscension(dt,now);updateObjectiveArrow();updateCombatJuice(rawDt);updateSideItems(dt,now);updateNightFight(dt);tickPlayTime(dt,now);updateHeartsHud();if(!heroPortraitDone&&model)renderHeroPortrait();updateSlashTrail(dt);updateUltimateFx(rawDt);updateDefense(dt);updateLockOn(dt);updatePrologue(dt);updateAmbientLife(dt,now);updateWorldAudio(dt);keepCameraAboveTerrain();if(debugCameraOverride){camera.position.copy(debugCameraOverride.from);camera.lookAt(debugCameraOverride.to);}updateSkyAndShadows();applyCameraShake(rawDt);updateCine(dt,now);
  // Recalcular culling DEPOIS da câmera definitiva deste quadro (antes havia 1 frame de atraso).
- if(road.group)applySeating(frameDelta);lightBudget.update(camera,frameDelta);updateInstanceCulling();if(!voidMode)syncFogTone(scene,renderer);vzTalkUpdate(frameDelta);if(vzCinematic()){vzCamRestore();return;}const forestRenderStart=forestPerfEnabled?performance.now():0;renderer.render(scene,camera);if(forestPerfEnabled)forestPerfUpdate(forestFrameStart,forestRenderStart,performance.now());vzCamRestore();}
+ if(road.group)applySeating(frameDelta);if(nightFight&&nightFight.seated)applyNightSeats();if(inSewer||barnEdrik)tickBarnEdrik(frameDelta);lightBudget.update(camera,frameDelta);updateInstanceCulling();if(!voidMode)syncFogTone(scene,renderer);vzTalkUpdate(frameDelta);if(vzCinematic()){vzCamRestore();return;}const forestRenderStart=forestPerfEnabled?performance.now():0;renderer.render(scene,camera);if(forestPerfEnabled)forestPerfUpdate(forestFrameStart,forestRenderStart,performance.now());vzCamRestore();}
 /* MOD 186 — céu, sol e lua acompanham a câmera (o mundo agora vai até o horizonte); sombra acompanha o jogador. */
 /* MOD 316 — serras distantes em camadas (perspectiva atmosférica), cores da hora atual. */
 const farRidges=buildFarRidges(THREE,{lowSpec:terrainLowSpec});scene.add(farRidges.mesh);
@@ -3846,7 +3847,7 @@ function requestVhazraelHandoff(){
  startDimensionBattle('bishop1',{hp:DIMENSIONS.bishop1.hp,returnTo:{x:ROAD_JUNCTION.x,z:ROAD_JUNCTION.z},onVictory:vhazraelVictory,onAbort:()=>{
   const d=sewerDoorFront();player.position.set(d.x,terrainHeightAt(d.x,d.z),d.z);checkpointX=d.x;checkpointZ=d.z;
   status.textContent='O portal te expulsou: seus corações se apagaram. Recupere ao menos um para voltar.';
-  setTimeout(()=>showDialogue([{who:'Anjo-Guia',text:'VHAZRAEL ainda está de pé, e você também. Espere um coração voltar a bater e desça de novo.'}]),700);}});
+  setTimeout(()=>showDialogue([{who:'Anjo-Guia',text:'Essa foi por pouco. Descanse até um coração voltar e tente de novo. Ele não vai sair de lá.'}]),700);}});
 }
 function vhazraelVictory(){
  const result=afterVhazraelVictory({vhazraelRewardClaimed,bishopsDefeated});
@@ -4098,8 +4099,8 @@ function shopCtx(){return{questStep,level:playerLevel(),coins,owned:ownedItems};
 function openShop(sector){
  if(shopOpen||dialogueOpen||namePromptOpen||awakeningActive)return;if(SHOP_SECTORS.some(s=>s.id===sector))shopSector=sector;
  if(!shopVisited){shopVisited=true;save3DProgress();showDialogue([
-  {who:'Anjo-Guia',text:'Esta é a Loja Central. Aqui ninguém vende almas — só o que se conquista caminhando. O ouro abre a porta, mas cada Palavra exige que você tenha vivido o bastante para carregá-la.'},
-  {who:'Anjo-Guia',text:'Na Câmara das Escrituras estão os poderes; no Arsenal, as lâminas. O Salão registra seus feitos e o Arquivo guarda o rosto de quem você enfrentou. A última câmara… ainda não é para nós.'}],()=>openShop());return;}
+  {who:'Anjo-Guia',text:'Aqui você gasta o que ganhou na estrada. Cada item tem um preço em moedas e um nível mínimo: se ainda não der para usar, ele mostra o que falta.'},
+  {who:'Anjo-Guia',text:'Os poderes ficam nas Escrituras e as espadas no Arsenal. Antes de comprar, toque em TESTAR e experimente. É de graça, e eu prefiro que você erre aqui do que lá fora.'}],()=>openShop());return;}
  shopOpen=true;shopConfirm=null;setDefending(false);relicEnter();const panel=document.getElementById('shop-panel');if(panel)panel.hidden=false;renderShop();
 }
 function closeShop(){if(relicDemo)return;shopOpen=false;shopConfirm=null;const panel=document.getElementById('shop-panel');if(panel)panel.hidden=true;relicLeave();}
@@ -4365,7 +4366,9 @@ function disposeHeaven(){
  if(dimArenas.ceu){scene.remove(dimArenas.ceu.group);dimArenas.ceu.dispose();delete dimArenas.ceu;}
 }
 function setCineFade(to,dur,white){const el=cineEl('cine-fade');if(!el)return;el.classList.toggle('white',!!white);el.style.transition='opacity '+dur+'s ease';el.style.opacity=String(to);}
-function cineBegin(){
+/** Mod 446: a cena começa num corte — quem já caiu na luta sai aqui, senão o corpo congela em pé no meio da cena (o esquadrão não anda durante as cenas). */
+function clearFallenSquad(){if(!squadOn&&squadStopAt&&squadRT){squadStopAt=0;squadRT.stop();}}
+function cineBegin(){clearFallenSquad();
  cineActive=true;cineShot='';cineCut=true;document.body.classList.add('cinematic');
  const skip=cineEl('cine-skip');if(skip){skip.hidden=false;skip.textContent='PULAR';}
  cineSavedFov=camera.fov;camera.fov=50;camera.updateProjectionMatrix();
@@ -4457,7 +4460,7 @@ function cineDo(id,args){
  else if(id==='deitado'){heroLyingPose(true);}
  else if(id==='piscar-despertar'){const lids=cineEl('cine-lids');lids.className='on';void lids.offsetWidth;lids.className='on open';cineBlurT=0;setCineFade(0,1.1,false);}
  else if(id==='levantar'){heroLyingPose(false,true);}
- else if(id==='prologo-card'){const card=cineEl('act-card');card.querySelector('#act-kicker').textContent='GALÁXIA 1 · GANÂNCIA';card.querySelector('h2').textContent='PRÓLOGO';card.querySelector('#act-bishop').textContent='O chão desconhecido';card.classList.remove('hidden');actCardSeen=true;worldAudio.chapter();setTimeout(()=>card.classList.add('hidden'),2500);}
+ else if(id==='prologo-card'){const card=cineEl('act-card');card.querySelector('#act-kicker').textContent='GALÁXIA 1 · GANÂNCIA';card.querySelector('h2').textContent='PRÓLOGO';card.querySelector('#act-bishop').textContent='Três dias depois';card.classList.remove('hidden');actCardSeen=true;worldAudio.chapter();setTimeout(()=>card.classList.add('hidden'),2500);}
  else if(id==='palpebras'){const lids=cineEl('cine-lids');lids.className='on';void lids.offsetWidth;lids.className='on open';cineBlurT=0;setCineFade(0,.8,false);}
  else if(id==='heroi-olha-maos'){if(actions.olharMaos)playOnce('olharMaos',.2);}
  else if(id==='heroi-repouso'){if(actions.idle)play('idle',.9);}
@@ -4569,22 +4572,97 @@ function updateCine(dt,now){
 }
 /* Mod 412 — prólogo jogável (prologue-night3d.js): a noite em que o herói morreu, jogada de verdade na Rua da Entrada. */
 var nightFight=null;
+/* Mod 446 — a noite começa em casa: o jogador anda até a porta, janta com a Lira no banco e só então batem no portão. */
 function startNightFight(){
- const F=NIGHT_FIGHT;if(nightFight)return;
- nightFight={t:0,phase:'intro',hidden:[],chief:null,lira:null,guide:guide.visible,dragT:0};
- setGameHour(F.hour);const yaw=Math.atan2(F.lira.x-F.hero.x,F.lira.z-F.hero.z);
- player.position.set(F.hero.x,terrainHeightAt(F.hero.x,F.hero.z),F.hero.z);playerYaw=yaw;player.rotation.y=yaw;cameraYaw=yaw+Math.PI;
- guide.visible=false;nightHideVillagers();updateQuestHud();status.textContent='';
- npcBase().then(b=>{if(!nightFight||nightFight.phase==='done')return;const c=makeTownsfolk(b,0x4a3c30,'Walking',{bandit:true,leader:true});c.holder.position.set(F.chief.x,groundHeightAt(F.chief.x,F.chief.z),F.chief.z);nightFight.chief=c;}).catch(()=>{});
- npcFactory.create({sex:'woman',role:'walk',x:F.lira.x,z:F.lira.z,yaw:0,look:{hair:'long',hairColor:'castanho'}}).then(c=>{if(!nightFight||nightFight.phase==='done'){return;}c.holder.scale.multiplyScalar(.8);scene.add(c.holder);nightFight.lira=c;}).catch(()=>{});
- const go=()=>{if(!nightFight||nightFight.phase!=='intro')return;nightFight.phase='fight';nightFight.t=0;
-  startPack({rig:'bandit',profile:'bandit1',hp:ROAD.banditHp,spots:F.foes.map(([x,z])=>({x,z})),intro:nightBark(0),onDone:nightFightDown});status.textContent='Derrube os Cobradores. A Lira está sendo levada.';};
+ const F=NIGHT_FIGHT,H=HOME_NIGHT;if(nightFight)return;
+ nightFight={t:0,phase:'home',hidden:[],chief:null,lira:null,sister:null,seated:false,props:null,called:false,guide:guide.visible,dragT:0};
+ setGameHour(H.hour);const yaw=Math.atan2(H.bench.x-H.start.x,H.bench.z-H.start.z);
+ player.position.set(H.start.x,terrainHeightAt(H.start.x,H.start.z),H.start.z);playerYaw=yaw;player.rotation.y=yaw;cameraYaw=yaw+Math.PI;
+ guide.visible=false;nightHideVillagers();updateQuestHud();
+ status.textContent=matchMedia('(pointer:coarse)').matches?'Use o direcional da esquerda para andar até a Lira.':'Ande até a Lira com W, A, S e D. O mouse gira a câmera.';
+ buildNightBench();
+ createLira('idle',H.bench.x,H.bench.z,H.bench.yaw).then(c=>{if(!nightFight||nightFight.phase==='done'||nightFight.phase==='intro'||nightFight.phase==='fight')return;c.holder.name='lira-no-banco';scene.add(c.holder);let hand=null;c.holder.traverse(o=>{if(!hand&&o.isBone&&/right.?hand$/i.test(o.name))hand=o;});nightFight.sister={...c,hand};nightFight.seated=true;}).catch(()=>{});
+ npcBase().then(b=>{if(!nightFight||nightFight.phase==='done')return;const c=makeTownsfolk(b,0x4a3c30,'Walking',{bandit:true,leader:true});c.holder.position.set(F.chief.x,groundHeightAt(F.chief.x,F.chief.z),F.chief.z);c.holder.visible=false;nightFight.chief=c;}).catch(()=>{});
+ createLira('walk',F.lira.x,F.lira.z,0).then(c=>{if(!nightFight||nightFight.phase==='done'){return;}c.holder.visible=false;scene.add(c.holder);nightFight.lira=c;}).catch(()=>{});
  loadRig('bandit').catch(()=>{});
+}
+/** Banco de madeira, lampião e pão na porta de casa (só existem nesta noite). */
+function buildNightBench(){
+ const H=HOME_NIGHT.bench,g=new THREE.Group(),y=groundHeightAt(H.x,H.z);g.name='banco-da-porta';g.position.set(H.x,y,H.z);g.rotation.y=H.yaw;scene.add(g);
+ const wood=new THREE.MeshStandardMaterial({color:0x5b3d26,roughness:.88}),crust=new THREE.MeshStandardMaterial({color:0x6f4a2a,roughness:1}),cut=new THREE.MeshStandardMaterial({color:0xd8b27c,roughness:.95}),crumb=new THREE.MeshStandardMaterial({color:0xe9cf9d,roughness:.95});
+ const top=new THREE.Mesh(new THREE.BoxGeometry(1.7,.07,.44),wood);top.position.y=H.seat-.035;top.castShadow=true;g.add(top);
+ for(const x of [-.68,.68]){const l=new THREE.Mesh(new THREE.BoxGeometry(.1,H.seat-.07,.38),wood);l.position.set(x,(H.seat-.07)/2,0);g.add(l);}
+ const iron=new THREE.MeshStandardMaterial({color:0x2c2723,roughness:.6,metalness:.5}),glass=new THREE.MeshBasicMaterial({color:0xffc977});
+ const lamp=new THREE.Group();lamp.position.set(1.15,0,.1);g.add(lamp);
+ for(const [r,h,yy,m] of [[.11,.04,.02,iron],[.075,.2,.14,glass],[.1,.04,.26,iron]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,10),m);c.position.y=yy;lamp.add(c);}
+ const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,color:0xffb45a,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));halo.position.y=.16;halo.scale.set(1.1,1.1,1);lamp.add(halo);
+ const light=new THREE.PointLight(0xffbd80,4.2,9,2);light.name='lampiao-da-porta';light.position.set(.55,1.25,1.15);g.add(light);
+ /* o pão: inteiro no colo da Lira; partido, uma metade para cada um (a dele é a maior) */
+ const loaf=(r,len)=>{const p=new THREE.Group(),m=new THREE.Mesh(new THREE.SphereGeometry(r,18,12),crust);m.scale.set(len,.72,1);p.add(m);for(const x of [-.5,0,.5]){const c=new THREE.Mesh(new THREE.TorusGeometry(r*.66,.007,5,12,Math.PI*.7),cut);c.position.set(x*r*len,r*.06,0);c.rotation.set(0,Math.PI/2+.5,0);c.rotateZ(Math.PI*.15);c.scale.y=1-Math.abs(x)*.25;p.add(c);}return p;};
+ const half=k=>{const p=new THREE.Group(),m=new THREE.Mesh(new THREE.SphereGeometry(.078*k,16,10,0,Math.PI),crust);m.scale.set(1,.72,1.35);p.add(m);const c=new THREE.Mesh(new THREE.CircleGeometry(.074*k,16),crumb);c.scale.set(1,.72,1);c.rotation.y=Math.PI;p.add(c);return p;};
+ const whole=loaf(.07,1.75),big=half(1.12),small=half(.78);for(const b of [whole,big,small]){b.visible=false;scene.add(b);}
+ nightFight.props={group:g,whole,big,small,halo};
+}
+const _nsF=new THREE.Vector3(),_nsA=new THREE.Vector3(),_nsB=new THREE.Vector3();
+/** O herói senta no banco; a Lira fica em pé ao lado, na altura dos olhos dele (sentada, o vestido do modelo deforma). */
+function benchSpot(who){const H=HOME_NIGHT.bench,lira=who==='lira',k=lira?.62:-.3,out=lira?.42:0,x=H.x+Math.cos(H.yaw)*k+Math.sin(H.yaw)*out,z=H.z-Math.sin(H.yaw)*k+Math.cos(H.yaw)*out;return{x,y:groundHeightAt(lira?x:H.x,lira?z:H.z),z};}
+/** Depois dos mixers: senta o herói, vira a Lira para ele e cuida do pão (inteiro no banco; partido, na mão de cada um). */
+function applyNightSeats(){
+ const N=nightFight,H=HOME_NIGHT.bench,t=performance.now()*.001,P=N.props,hp=benchSpot('hero');
+ if(N.sister){const h=N.sister.holder,p=benchSpot('lira'),yaw=N.phase==='bread'?Math.atan2(hp.x-p.x,hp.z-p.z)+1.0:H.yaw;h.position.set(p.x,p.y,p.z);h.rotation.y+=(Math.atan2(Math.sin(yaw-h.rotation.y),Math.cos(yaw-h.rotation.y)))*.12;h.updateMatrixWorld(true);
+  if(P&&P.small.visible&&N.sister.hand){N.sister.hand.getWorldPosition(P.small.position);P.small.position.y-=.07;P.small.position.x+=Math.sin(h.rotation.y)*.04;P.small.position.z+=Math.cos(h.rotation.y)*.04;P.small.rotation.y=HOME_NIGHT.bench.yaw+Math.PI-.4;}}
+ if(P&&P.whole.visible){P.whole.position.set(H.x+Math.cos(H.yaw)*.2+Math.sin(H.yaw)*.06,groundHeightAt(H.x,H.z)+H.seat+.055,H.z-Math.sin(H.yaw)*.2+Math.cos(H.yaw)*.06);P.whole.rotation.y=H.yaw+.35;}
+ if(N.phase==='bread'&&model){if(!heroSeat)heroSeat=createSeatPose(THREE,model,{reins:false});const p=benchSpot('hero');playerYaw=H.yaw+.32;player.rotation.y=playerYaw;player.position.set(p.x,p.y,p.z);_nsF.set(Math.sin(playerYaw),0,Math.cos(playerYaw));heroSeat.apply({forward:_nsF,t});player.position.y=p.y+H.seat+.09-heroSeat.hipHeight(player);player.updateMatrixWorld(true);
+  const b=heroSeat.bones,hands=(B,out)=>{B.lh.getWorldPosition(out);B.rh.getWorldPosition(_nsB);return out.add(_nsB).multiplyScalar(.5);};if(P&&P.big.visible&&b.lh&&b.rh){hands(b,_nsA);P.big.position.copy(_nsA).addScaledVector(_nsF,.08);P.big.position.y+=.07;P.big.rotation.y=playerYaw+Math.PI+.5;}}
+}
+/** Câmera do jantar: na altura de quem está sentado, de frente para o banco; aproxima em quem fala. */
+function breadCam(st,dt){
+ const H=HOME_NIGHT.bench,y=groundHeightAt(H.x,H.z),fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),rx=Math.cos(H.yaw),rz=-Math.sin(H.yaw),id=st&&st.type==='shot'?st.id:'';
+ let d=2.5,side=0,h=1.15,lookSide=0,lookY=.66,f=2.4;
+ if(st&&st.type==='say'){const k=st.actor==='lira'?1:-1;d=1.9;side=-k*.3;lookSide=k*.2;h=st.actor==='lira'?1.02:1.2;lookY=st.actor==='lira'?.6:.78;}
+ else if(id==='banco'){d=3.6-cineSmooth(cineU)*.9;side=.7;h=1.5;lookY=.9;}
+ else if(id==='partir-pao'){d=1.35;side=.1;h=1.2;lookY=.72;}
+ else if(id==='batida'){d=2.7;side=-.5;h=1.35;}
+ else if(id==='olhar-da-lira'){d=1.25;side=.15;lookSide=.46;h=1.1;lookY=1;}
+ cineCam(H.x+fx*d+rx*side,y+h,H.z+fz*d+rz*side,H.x+rx*lookSide,y+lookY,H.z+rz*lookSide,f,dt);
+}
+function nightStoryDo(id){
+ const N=nightFight,P=N&&N.props;if(!P)return false;
+ if(id==='pao-inteiro'){P.whole.visible=true;return true;}
+ if(id==='partir-pao'){setTimeout(()=>{if(nightFight!==N||N.phase!=='bread')return;P.whole.visible=false;P.big.visible=P.small.visible=true;},700);return true;}
+ if(id==='bater-no-portao'){for(const d of [0,260,520])setTimeout(()=>worldAudio.land&&worldAudio.land(),d);if(!userSettings.reduceShake)cameraShake(.05);return true;}
+ if(id==='escurecer-rua'){setCineFade(1,1.4,false);return true;}
+ return false;
+}
+/** Fim do jantar: ele vai para a rua, os Cobradores entram pelos fundos. Daqui em diante é a luta do Mod 412. */
+function nightKnock(){
+ const N=nightFight,F=NIGHT_FIGHT;if(!N||N.phase!=='bread')return;N.phase='intro';N.t=0;N.seated=false;
+ if(N.sister){scene.remove(N.sister.holder);N.sister=null;}for(const k of ['whole','big','small'])N.props[k].visible=false;
+ if(N.chief)N.chief.holder.visible=true;if(N.lira)N.lira.holder.visible=true;guide.visible=false;setGameHour(F.hour);
+ const yaw=Math.atan2(F.lira.x-F.hero.x,F.lira.z-F.hero.z);player.position.set(F.hero.x,terrainHeightAt(F.hero.x,F.hero.z),F.hero.z);playerYaw=yaw;player.rotation.y=yaw;cameraYaw=yaw+Math.PI+.38;
+ updateQuestHud();status.textContent='';setCineFade(0,.8,false);
+ const go=()=>{if(!nightFight||nightFight.phase!=='intro')return;nightFight.phase='fight';nightFight.t=0;updateQuestHud();
+  startPack({rig:'bandit',profile:'bandit1',hp:ROAD.banditHp,spots:F.foes.map(([x,z])=>({x,z})),intro:nightBark(0),onDone:nightFightDown});status.textContent='Derrube os Cobradores. A Lira está sendo levada.';};
  setTimeout(()=>{if(nightFight&&nightFight.phase==='intro')showDialogue(nightPages(NIGHT_INTRO,''),go);},900);
 }
+/** Marcador e seta: primeiro a Lira no banco, depois a Lira sendo levada. */
+function nightMarker(){
+ const N=nightFight,h=N.phase==='home'?HOME_NIGHT.bench:N.lira?N.lira.holder.position:NIGHT_FIGHT.lira;
+ if(N.phase==='bread'||N.phase==='end'){questMarker.visible=false;return;}
+ const fx=N.phase==='home'?Math.sin(h.yaw)*1.5:0,fz=N.phase==='home'?Math.cos(h.yaw)*1.5:0;questMarker.position.set(h.x+fx,terrainHeightAt(h.x+fx,h.z+fz)+.06,h.z+fz);
+}
+/** Mod 446 — a Lira é sempre a mesma menina (12 anos): antes era uma mulher reduzida e a roupa mudava pelo rodízio dos moradores. */
+function createLira(role,x,z,yaw){return npcFactory.create({sex:'girl',role,x,z,yaw,look:{variant:null,hair:'long',hairColor:'castanho'}}).then(c=>{c.holder.name='Lira-'+role;return c;});}
 function nightHideVillagers(){if(!nightFight)return;for(const c of villageNpcs){const h=c.holder;if(h.visible&&!nightFight.hidden.includes(h)){h.visible=false;nightFight.hidden.push(h);}}}
 function updateNightFight(dt){
- const N=nightFight;if(!N||N.phase==='done')return;N.t+=dt;nightHideVillagers();
+ const N=nightFight;if(!N||N.phase==='done')return;N.t+=dt;nightHideVillagers();if(N.phase!=='end')guide.visible=false;
+ if(N.sister&&N.sister.mixer)N.sister.mixer.update(dt);
+ if(N.phase==='home'||N.phase==='bread'){
+  if(N.props)N.props.halo.material.opacity=.45+Math.sin(performance.now()*.009)*.05;
+  if(N.phase==='home'){const d=Math.hypot(HOME_NIGHT.bench.x-player.position.x,HOME_NIGHT.bench.z-player.position.z);
+   if(!N.called&&d<HOME_NIGHT.callAt&&N.sister){N.called=true;vzTalk.line.show('LIRA',HOME_CALL,3.4);}
+   if(d<HOME_NIGHT.reach&&N.sister&&!cineActive&&!dialogueOpen){N.phase='bread';status.textContent='';updateQuestHud();storyAnchors.lira={...benchSpot('lira'),yaw:HOME_NIGHT.bench.yaw};playStory('pao-da-noite',breadScene(),{focus:'lira',noFace:true,done:nightKnock});}}
+  return;}
  if(N.phase==='fight'||N.phase==='intro'){N.dragT+=dt;}
  const r=dragAlong(NIGHT_FIGHT.exit,N.dragT);
  if(N.chief){const h=N.chief.holder;h.position.set(r.x,groundHeightAt(r.x,r.z),r.z);h.rotation.y=r.moving?r.yaw:Math.atan2(player.position.x-r.x,player.position.z-r.z);N.chief.mixer.update(r.moving?dt:0);}
@@ -4601,7 +4679,9 @@ function nightFightDown(){
  }),500);
 }
 function nightFightCleanup(){const N=nightFight;if(!N)return;N.phase='done';clearPack();
- if(N.chief)scene.remove(N.chief.holder);if(N.lira)scene.remove(N.lira.holder);for(const h of N.hidden)h.visible=true;guide.visible=N.guide;playerHP=playerMaxHP;updatePlayerHud();status.textContent='';updateQuestHud();}
+ if(N.chief)scene.remove(N.chief.holder);if(N.lira)scene.remove(N.lira.holder);if(N.sister)scene.remove(N.sister.holder);
+ if(N.props){for(const o of [N.props.group,N.props.whole,N.props.big,N.props.small]){scene.remove(o);o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material&&m.material.map!==softDot)m.material.dispose();});}N.props=null;}
+ for(const h of N.hidden)h.visible=true;guide.visible=N.guide;playerHP=playerMaxHP;updatePlayerHud();status.textContent='';updateQuestHud();}
 /* Primeiro acesso (jogo novo): portão "toque para começar" — o toque libera o som e abre o prólogo no céu.
    Os modelos do céu carregam e os shaders compilam enquanto o portão está na tela. */
 function openStartGate(){
@@ -4640,7 +4720,7 @@ function updateHeartsHud(force){
 function spendHeart(reason){
  heartState=loseHeart(heartState);saveHearts();updateHeartsHud(true);
  showRewardPop('−1 ♥ · '+heartState.hearts+' restantes');
- if(!heartState.explained){heartState.explained=true;saveHearts();setTimeout(()=>{if(!dialogueOpen)showDialogue([{who:'Anjo-Guia',text:'Cada vez que você cai diante de um Bispo — ou num confronto de alto risco — um coração se apaga. Eles voltam sozinhos, um a cada três minutos.'},{who:'Anjo-Guia',text:'Sem corações, a mata continua aberta para você treinar e explorar. Só não desafie um Bispo de peito vazio: recupere ao menos um antes.'}]);},1200);}
+ if(!heartState.explained){heartState.explained=true;saveHearts();setTimeout(()=>{if(!dialogueOpen)showDialogue([{who:'Anjo-Guia',text:'Eu consigo trazer você de volta, mas não sem parar. Cada vez que você cai diante de um Bispo, um coração se apaga. Volta um a cada três minutos.'},{who:'Anjo-Guia',text:'Se todos se apagarem, espere um voltar antes de enfrentar o Bispo de novo. Enquanto isso, treine na mata ou veja quem precisa de ajuda na vila.'}]);},1200);}
 }
 // Perfil: retrato, nome (troca livre), nível, atributos, tempo de jogo e onde o progresso está salvo.
 function tickPlayTime(dt,now){playSeconds+=dt;if(now>playSaveAt){playSaveAt=now+15000;save3DProgress();}}
@@ -4873,7 +4953,7 @@ function updateSideItems(dt,now){
  updateRequestMarks(now);villageRequests.update(now*.001);updateHillOratory(now);
  for(const it of SIDE_ITEMS){if(!it.group.visible)continue;it.glow.material.opacity=.5+Math.sin(now*.004+it.group.position.x)*.25;
   if(Math.hypot(it.group.position.x-player.position.x,it.group.position.z-player.position.z)<1.5){if(dialogueOpen||cineActive)continue;const q=collectSide(sideState,it.item);if(!q)continue;it.taken=true;it.group.visible=false;saveSide();worldAudio.reveal();showRewardPop(q.title+' · '+sideState[q.id].progress+'/'+q.goal.count);refreshSideQuests();
-   const line=it.item==='santo'?ORATORY_PICKUP:requestPickupLine(it.item,playerName);if(it.item==='santo')syncSideItems();if(line)showDialogue([{who:playerName||'Você',text:line}]);}}
+   const line=it.item==='santo'?ORATORY_PICKUP:requestPickupLine(it.item,playerName,sideState[q.id].progress);if(it.item==='santo')syncSideItems();if(line)showDialogue([{who:playerName||'Você',text:line}]);}}
 }
 /** Conversa nas bancas: oferta, lembrete ou entrega da missão opcional daquele vendedor. */
 function trySideQuestTalk(vendor){
@@ -5331,8 +5411,18 @@ function faceTo(obj,target){if(!obj)return;const dx=target.x-obj.position.x,dz=t
 /** Mod 414: conversa de banca com o herói na frente do balcão, fora da lona (a lona tampava a câmera quando ele
  *  falava de baixo dela). Só move se o ponto estiver livre. */
 function stallMark(i){const m=marketStalls[i];if(!m)return;const fx=Math.sin(m.yaw),fz=Math.cos(m.yaw),x=m.x+fx*2.5,z=m.z+fz*2.5;if(blockedAt(x,z))return;player.position.set(x,terrainHeightAt(x,z),z);}
+/** Mod 446: lado da banca sem pedra, poste ou caixote entre a câmera e o rosto do vendedor (medido uma vez por conversa). */
+function stallSide(i,v,fx,fz,rx,rz,gy){
+ const S=storyScene,want=S&&S.side||1;if(!S)return want;if(S._stallSide)return S._stallSide;
+ const p=player.position,mx=(p.x+v.x)/2,mz=(p.z+v.z)/2,list=villageMeshesNear(mx,mz,7);
+ const livre=k=>{let n=0;const x=mx+fx*3.2+rx*k*2.6,z=mz+fz*3.2+rz*k*2.6;for(const [tx,ty,tz] of [[v.x,gy+1.45,v.z],[p.x,gy+1.2,p.z],[p.x,gy+.4,p.z],[mx,gy+.9,mz]])if(camHitDist(x,gy+1.75,z,tx,ty,tz,list)===Infinity)n++;return n;};
+ return S._stallSide=livre(-want)>livre(want)?-want:want;
+}
 /** Câmera de banca: na frente do balcão, de lado, à altura dos olhos; vê herói e vendedor sem passar pela lona. */
-function stallCam(i,dt){const m=marketStalls[i],v=villageVendors[i];if(!m||!v)return false;const fx=Math.sin(m.yaw),fz=Math.cos(m.yaw),rx=fz,rz=-fx,side=storyScene&&storyScene.side||1,p=player.position,mx=(p.x+v.x)/2,mz=(p.z+v.z)/2,gy=groundHeightAt(mx,mz);const cx=mx+fx*3.2+rx*side*2.6,cz=mz+fz*3.2+rz*side*2.6;cineCam(cx,Math.max(gy,groundHeightAt(cx,cz))+1.75,cz,mx,gy+1.25,mz,3,dt);return true;}
+function stallCam(i,dt){const m=marketStalls[i],v=villageVendors[i];if(!m||!v)return false;const fx=Math.sin(m.yaw),fz=Math.cos(m.yaw),rx=fz,rz=-fx,p=player.position,mx=(p.x+v.x)/2,mz=(p.z+v.z)/2,gy=groundHeightAt(mx,mz),side=stallSide(i,v,fx,fz,rx,rz,gy),st=cineDirector.step;
+ if(st&&st.type==='say'&&(st.actor||SPEAKER_ACTOR[st.who]||'hero')!=='hero'){cineCam(v.x+fx*2.7+rx*side*1.15,gy+2,v.z+fz*2.7+rz*side*1.15,v.x,gy+1.42,v.z,3,dt);return true;}
+ if(st&&st.type==='say'){cineCam(v.x+fx*.35-rx*side*.85,gy+1.95,v.z+fz*.35-rz*side*.85,p.x,p.y+1.45,p.z,3,dt);return true;} // resposta do herói: contraplano, de dentro da banca
+ const cx=mx+fx*3.2+rx*side*2.6,cz=mz+fz*3.2+rz*side*2.6;cineCam(cx,Math.max(gy,groundHeightAt(cx,cz))+1.75,cz,mx,gy+1.25,mz,3,dt);return true;}
 function playStory(id,steps,opts){
  villageMeshIndex=null; // Mod 414: reindexa obstáculos da câmera (GLBs da vila carregam depois do boot)
  opts=opts||{};storyScene={id,focus:opts.focus||'guide',done:opts.done||null,two:!!opts.two,side:opts.side||1,stall:opts.stall!=null?opts.stall:null,noPull:!!opts.noPull};
@@ -5356,7 +5446,7 @@ function storyFlash(color,ms){if(cineSkipping)return;const el=cineEl('cine-fade'
 let villageMeshIndex=null;const clearRay=new THREE.Raycaster(),clearFrom=new THREE.Vector3(),clearDir=new THREE.Vector3();
 function villageMeshesNear(x,z,r){
  if(!villageMeshIndex){const idx=[],c=new THREE.Vector3();scene.updateMatrixWorld(true);
-  const tops=[villageGroup];scene.traverse(o=>{if(/^Eldoria_/.test(o.name||''))tops.push(o);});
+  const tops=[villageGroup];scene.traverse(o=>{if(/^(Eldoria_|abrigo-ritual)/.test(o.name||''))tops.push(o);});
   const seen=new Set();for(const top of tops)top.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.visible||seen.has(o))return;seen.add(o);if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldPosition(c);const sc=o.getWorldScale(clearFrom);idx.push({o,x:c.x,z:c.z,r:o.geometry.boundingSphere.radius*Math.max(sc.x,sc.y,sc.z)+Math.hypot(o.geometry.boundingSphere.center.x,o.geometry.boundingSphere.center.z)*Math.max(sc.x,sc.z)});});
   if(idx.length<20)return[];villageMeshIndex=idx;}
  const out=[];for(const m of villageMeshIndex)if(Math.hypot(m.x-x,m.z-z)<r+m.r)out.push(m.o);return out;
@@ -5389,21 +5479,31 @@ function storyCam(px,py,pz,lx,ly,lz,follow,dt,high){
  if(!high&&!(storyScene&&storyScene.noPull)){const dx=px-lx,dz=pz-lz,len=Math.hypot(dx,dz);if(len>.6)for(let i=2;i<=14;i++){const f=i/14;if(blockedAt(lx+dx*f,lz+dz*f)){const k=Math.max(.3/len,(i-1.6)/14);px=lx+dx*k;pz=lz+dz*k;if(len*k<1.6){px=lx+dx/len*2.4;pz=lz+dz/len*2.4;py=Math.max(py,ly+2.2);}break;}}}
  cineCam(px,py,pz,lx,ly,lz,follow,dt);
 }
+/** Mod 446: plano lateral dos dois — se uma gaiola, banca ou pedra tapa o lado pedido, usa o outro (antes a câmera era empurrada e mostrava só o chão).
+    Vale por fala inteira e por posição: não pisca de lado no meio da frase. */
+let twoShotMemo=null;
+function twoShotSide(mx,mz,rx,rz,dist,side){
+ if(voidMode)return side;
+ const M=twoShotMemo;if(M&&M.scene===storyScene&&M.want===side&&Math.hypot(M.x-mx,M.z-mz)<.5)return M.side;
+ const free=k=>{for(let i=3;i<=12;i++){const f=i/12*dist;if(blockedAt(mx+rx*k*f,mz+rz*k*f))return f;}return Infinity;};
+ const a=free(side),b=a===Infinity?0:free(-side);twoShotMemo={scene:storyScene,want:side,x:mx,z:mz,side:b>a?-side:side};return twoShotMemo.side;
+}
 /** Câmera das cenas da história: falas em "por cima do ombro" de quem escuta; planos pelos argumentos do passo. */
 function updateStoryCine(dt,now){
  const st=cineDirector.step,t=now*.001;
  if(storyMove){storyMove.t+=dt;const k=Math.min(1,storyMove.t/storyMove.dur),e=k*k*(3-2*k);player.position.x=THREE.MathUtils.lerp(storyMove.from.x,storyMove.to.x,e);player.position.z=THREE.MathUtils.lerp(storyMove.from.z,storyMove.to.z,e);faceTo(player,storyMove.to);if(k>=1){const cb=storyMove.done;storyMove=null;if(cb)cb();}}
  for(let i=storyFx.length-1;i>=0;i--){const fx=storyFx[i];fx.t+=dt;if(fx.tick(fx.t,dt)===false){storyFx.splice(i,1);}}
+ if(storyScene&&storyScene.id==='pao-da-noite'){breadCam(st,dt);return;}
  if(st&&st.type==='say'&&seatedNow&&road.cart){const S=st.actor||SPEAKER_ACTOR[st.who]||'hero';if(S==='hero'||S==='guide'){cartInteriorCam(S,dt,false);return;}}
  if(storyScene&&storyScene.stall!=null&&st&&(st.type==='say'||(st.type==='shot'&&st.args&&st.args.cam==='two'))&&stallCam(storyScene.stall,dt))return;
  if(st&&st.type==='say'){
   const S=st.actor||SPEAKER_ACTOR[st.who]||'hero',L=S==='hero'?storyScene&&storyScene.focus:'hero';
   const sp=actorPos(S,_sa),lp=actorPos(L||'hero',_sb);let dx=sp.x-lp.x,dz=sp.z-lp.z;const d=Math.hypot(dx,dz);
   if(!L||L===S||d<.4){const yaw=actorYaw(S);dx=Math.sin(yaw);dz=Math.cos(yaw);storyCam(sp.x+dx*2.4,sp.y+STORY_EYE[S]+.1,sp.z+dz*2.4,sp.x,sp.y+STORY_EYE[S]-.1,sp.z,3,dt);return;}
-  dx/=d;dz/=d;const rx=dz,rz=-dx,back=Math.min(2.2,1.2+d*.18);
+  dx/=d;dz/=d;const rx=dz,rz=-dx,foe=L==='enemy',back=Math.min(2.2,1.2+d*.18)+(foe?1.3:0),off=foe?1.9:.75;/* Mod 446: chefe é largo; com a folga de gente o corpo dele tapava a tela */
   // O Anjo é alto e tem asas: com ele na cena, plano lateral dos dois (sem câmera atrás das asas).
-  if(L==='guide'||S==='guide'||(storyScene&&storyScene.two)){const mx=(sp.x+lp.x)/2,mz=(sp.z+lp.z)/2,my=(sp.y+lp.y)/2,side=storyScene&&storyScene.side||1,dist=Math.max(3.4,d*1.25);storyCam(mx+rx*side*dist+dx*.6,my+1.75,mz+rz*side*dist+dz*.6,mx+dx*.5,my+1.35,mz+dz*.5,3,dt);return;}
-  storyCam(lp.x-dx*back+rx*.75,lp.y+(STORY_EYE[L]||1.5)+.25,lp.z-dz*back+rz*.75,sp.x,sp.y+(STORY_EYE[S]||1.4)-.05,sp.z,3,dt);return;
+  if(L==='guide'||S==='guide'||(storyScene&&storyScene.two)){const mx=(sp.x+lp.x)/2,mz=(sp.z+lp.z)/2,my=(sp.y+lp.y)/2,dist=Math.max(3.4,d*1.25),side=twoShotSide(mx,mz,rx,rz,dist,storyScene&&storyScene.side||1);storyCam(mx+rx*side*dist+dx*.6,my+1.75,mz+rz*side*dist+dz*.6,mx+dx*.5,my+1.35,mz+dz*.5,3,dt);return;}
+  storyCam(lp.x-dx*back+rx*off,lp.y+(STORY_EYE[L]||1.5)+.25,lp.z-dz*back+rz*off,sp.x,sp.y+(STORY_EYE[S]||1.4)-.05,sp.z,3,dt);return;
  }
  if(!st||st.type!=='shot'){cineCam(cinePos.x,cinePos.y,cinePos.z,cineLook.x,cineLook.y,cineLook.z,0,dt);return;}
  const a=st.args||{},u=cineU,e=cineSmooth(u),L3=THREE.MathUtils.lerp;
@@ -5631,7 +5731,7 @@ function startSquadPack(){
  enemy.visible=false;useRig(rigN);revealEncounter(P.profile,spots[0],spots[0].hp,P.intro||'');
  if(inSewer){const cp=sewerLocal(sewerCheckpoint(questStep,act1Sub));checkpointX=cp.x;checkpointZ=cp.z;}
  P.active=true;P.index=0;squadLabelN=0;pickSquadFocus(true);writeSquadProxy();syncEnemyLabel();
- if(n>1&&!P.lab&&!P.dim)showCombatCallout(n+(rigN==='bandit'?' BANDIDOS FAMINTOS':rigN==='demonio2'?' DEMÔNIOS':rigN==='demonio3'?' DEMÔNIOS ABISSAIS':rigN==='enemy4'?' DEMÔNIOS DA TORRE':' SEGUIDORES')+' ATACAM JUNTOS');
+ if(n>1&&!P.lab&&!P.dim)showCombatCallout(n+(rigN==='bandit'?' COBRADORES':rigN==='demonio2'?' DEMÔNIOS':rigN==='demonio3'?' DEMÔNIOS ABISSAIS':rigN==='enemy4'?' DEMÔNIOS DA TORRE':questStep<=8?' COBRADORES':' SEGUIDORES')+' ATACAM JUNTOS');
 }
 function squadAbort(){greedAtomicEnd();if(!squadRT)return;squadOn=false;squadFocus=null;squadRT.stop();for(const al of squadAllies.splice(0))disposeClone(al.c);enemyModelRoot.visible=true;enemyGroundShadow.visible=true;}
 /** Mod 424 — PONTE DOS PODERES AUTORAIS (Bispos 2–4) na luta da esquadra. O "treino dos Bispos" de 19/11 desligava os
@@ -6199,7 +6299,7 @@ function buildAct1Props(){
  // Dois personagens infantis Meshy; nunca se instanciam crianças no povoado.
  Promise.all([
   npcFactory.create({sex:'boy',role:'idle',x:CAGE_SPOTS[0].x,z:CAGE_SPOTS[0].z,yaw:Math.PI}),
-  npcFactory.create({sex:'girl',role:'idle',x:CAGE_SPOTS[1].x,z:CAGE_SPOTS[1].z,yaw:Math.PI})
+  npcFactory.create({sex:'girl',role:'idle',x:CAGE_SPOTS[1].x,z:CAGE_SPOTS[1].z,yaw:Math.PI,look:{variant:'Menina-Florzinha'}})
  ]).then(children=>{
   children.forEach((c,i)=>{
     c.holder.name=i?'MeninaGaiolaMeshy':'MeninoGaiolaMeshy';
@@ -6398,10 +6498,10 @@ function updateAct1(dt,now){updateAct1Ally(dt);
  if(questStep===4){
   if(inSewer){
    const S=SEWER;
-   if(act1Sub<=2){mark(sewerLocal(S.feeding));storyAnchors.feeding={...sewerLocal(S.carcass),yaw:0};
-    if(!act1Busy()&&!pack&&near(sewerLocal(S.feeding),S.feeding.r+6)){act1Lock=true;
-     const prey=sewerLocal(S.carcass);
-     startPack({rig:'enemy1',profile:'captor',hp:110,spots:S.feedingSpots.map(sewerLocal),hold:true,intro:'Os Cobradores largam a presa.',cloneOpts:{role:'attack',timeScale:.45},onDone:feedingCleared});
+   if(act1Sub<=2){mark(sewerLocal(S.feeding));storyAnchors.feeding={...sewerLocal(S.counter),yaw:0};
+    if(!act1Busy()&&!pack&&near(sewerLocal(S.feeding),S.feeding.r)){act1Lock=true;
+     const prey=sewerLocal(S.counter);
+     startPack({rig:'enemy1',profile:'captor',hp:110,spots:S.feedingSpots.map(sewerLocal),hold:true,intro:'Os Cobradores viram para você.',cloneOpts:{role:'idle'},onDone:feedingCleared});
      if(pack)for(const c of pack.clones)if(c)c.lookAt={x:prey.x,z:prey.z};
      playStory('banquete',feedingScene(),{focus:'feeding',done:()=>{act1Lock=false;if(pack){for(const c of pack.clones)if(c)c.lookAt=null;packNext();}}});}}
    else if(act1Sub===3){const h=sewerLocal(S.hole);mark(h);storyAnchors.hole={x:h.x,z:h.z,y:voidSpec.y,yaw:0};if(!act1Busy()&&near(h,6)){act1Lock=true;playHole();}}
@@ -6453,6 +6553,7 @@ try{roadStage=initialRoadStage(questStep,localStorage.getItem(ROAD_STORE),act1Su
 function setRoadStage(v){roadStage=v;try{localStorage.setItem(ROAD_STORE,String(v));}catch(_){}updateQuestHud();}
 const roadCurve=new THREE.CatmullRomCurve3(CART_ROUTE.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal');
 var prologueAwake=null,originWarned=0;
+var titheFight=false; /* Mod 446: objetivo da luta no Marco (var: o painel é montado antes desta linha na carga) */
 const road={arrived:false,approach:false,group:null,cart:null,cartModel:null,mule:null,legs:[],teren:null,tarp:null,s:RIDE.start,speed:0,ride:false,yaw:null,legT:0,met:false,bandits:[],choice:null,dawnK:-1,obstacle:null,passengers:false,leaving:0};
 Object.assign(SPEAKER_ACTOR,{[ROAD_SPEAKERS.chief]:'bandit',[ROAD_SPEAKERS.collector]:'bandit',[ROAD_SPEAKERS.edrik]:'debtor',[ROAD_SPEAKERS.nyra]:'debtor'});
 Object.assign(STORY_EYE,{teren:1.55,bandit:1.5,cart:1.6,debtor:1.15});
@@ -6598,7 +6699,7 @@ function stepOutOfCart(side){
 function updateRoad(dt){
  tickTitheMarker(dt);
  const need=false; // MOD 398: a carroça saiu da história; só os moradores do Marco do Dízimo continuam animados aqui
- if(!need){for(let i=road.bandits.length-1;i>=0;i--){const bd=road.bandits[i],h=bd.holder;bd.mixer.update(dt);if(!bd.go)continue;const dx=bd.go.x-h.position.x,dz=bd.go.z-h.position.z,d=Math.hypot(dx,dz);if(d>.35){h.position.x+=dx/d*dt*2.6;h.position.z+=dz/d*dt*2.6;h.rotation.y=Math.atan2(dx,dz);h.position.y=groundHeightAt(h.position.x,h.position.z);}else if(bd.leave){scene.remove(h);road.bandits.splice(i,1);}}}
+ if(!need){tickDebtors(dt);}
  if(!need){if(road.group&&!road.leaving){road.group.visible=false;road.obstacle.radius=0;}return;}
  ensureRoadProps();road.group.visible=true;road.obstacle.radius=road.leaving||cineActive?0:1.9; // a câmera das cenas não colide com a carroça
  if(road.hideBandits&&pack&&pack.clones)for(const cl of pack.clones)if(cl)cl.holder.visible=false;
@@ -6612,11 +6713,10 @@ function updateRoad(dt){
  if(road.cartModel&&moving)road.cartModel.position.y=Math.abs(Math.sin(road.legT*.9))*.035;
  if(road.lamp){const n=dayNightState.t;road.lamp.intensity=n*2.4;road.lampGlow.visible=n>.2;}
  if(road.leaving>0){road.leaving-=dt;if(road.leaving<=0){road.group.visible=false;road.leaving=0;}}
- for(let i=road.bandits.length-1;i>=0;i--){const bd=road.bandits[i],h=bd.holder;bd.mixer.update(dt);if(!bd.go)continue;const dx=bd.go.x-h.position.x,dz=bd.go.z-h.position.z,d=Math.hypot(dx,dz);
-  if(d>.35){h.position.x+=dx/d*dt*2.6;h.position.z+=dz/d*dt*2.6;h.rotation.y=Math.atan2(dx,dz);h.position.y=groundHeightAt(h.position.x,h.position.z);}else if(bd.leave){scene.remove(h);road.bandits.splice(i,1);}else bd.go=null;}
+ tickDebtors(dt);
 }
 function startRoadRide(to,speed,riders=true){road.ride=true;road.rideTo=to;road.rideSpeed=speed||ROAD.rideSpeed;road.passengers=riders;if(riders)seatPassengers();}
-function clearRoadBandits(){for(const b of road.bandits)scene.remove(b.holder);road.bandits.length=0;}
+function clearRoadBandits(){road.debtorRun=(road.debtorRun||0)+1;for(const b of road.bandits)scene.remove(b.holder);road.bandits.length=0;if(road.edrikSit){scene.remove(road.edrikSit.holder);road.edrikSit=null;}}
 /* MOD 398 — Prólogo "O sino do dízimo" (substitui a carroça de Teren). No Marco do Dízimo, na estrada, Cobradores leem
    dívidas diante de famílias ajoelhadas; Edrik recebe o selo no peito; luta contra 5 Cobradores; Edrik vira Penhorado e o
    jogador escolhe segurar a mão dele ou levar Nyra para longe. Depois, a marca dourada aparece na mão do herói. */
@@ -6638,12 +6738,30 @@ function ensureTitheMarker(){
 }
 function ringTitheBell(k){if(titheMarker)titheMarker.swing=Math.max(titheMarker.swing,k||1);}
 function tickTitheMarker(dt){const M=titheMarker;if(!M||M.swing<=0)return;M.swing=Math.max(0,M.swing-dt*.35);M.bell.rotation.z=Math.sin(performance.now()*.008)*.5*M.swing;}
+/** Mod 446: quem está sendo cobrado é gente da vila (antes eram clones do bandido, iguais aos Cobradores). O primeiro é o Edrik, de chapéu de
+    palha; a menina ao lado é a Nyra. O Edrik sentado já fica pronto para quando ele cai. */
+const EDRIK_LOOK={sex:'man',look:{variant:'Homem-Lavrador'}};
+const DEBTOR_CAST=[EDRIK_LOOK,{sex:'girl',look:{variant:'Menina-Florzinha'}},{sex:'woman',look:{variant:'Mulher-Camponesa'}},{sex:'man',age:'elder',look:{variant:'Homem-Idoso'}},{sex:'man',look:{variant:'Homem-Mercador'}}];
+function addStrawHat(c){const bones=[];c.model.traverse(o=>{if(o.isBone)bones.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]);});c.model.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.pose();});c.holder.updateMatrixWorld(true);
+ const F=meshyHeadFrame(THREE,c.model,meshyHeadVertices(THREE,c.model));if(F&&F.head){const m=tfMat(0xa8834a),g=new THREE.Group(),r=Math.max(F.ru,F.rw);g.name='chapeu-do-edrik';g.add(new THREE.Mesh(new THREE.CylinderGeometry(r*2.1,r*2.25,.02,18),m));const top=new THREE.Mesh(new THREE.CylinderGeometry(r*.82,r*1.06,.13,14),m);top.position.y=.065;g.add(top);const band=new THREE.Mesh(new THREE.CylinderGeometry(r*1.07,r*1.09,.03,14),tfMat(0x4a2a1e));band.position.y=.022;g.add(band);g.position.copy(F.c);g.position.y+=F.crownV-.075;g.updateMatrixWorld(true);F.head.attach(g);}
+ for(const [b,p,q,k] of bones){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(k);}c.holder.updateMatrixWorld(true);return c;}
+let edrikGold=null;
+function turnGold(c){edrikGold=edrikGold||new THREE.MeshStandardMaterial({color:0xc8962c,metalness:.8,roughness:.36,emissive:0x3a2405,emissiveIntensity:.5});c.holder.traverse(o=>{if(o.isSkinnedMesh)o.material=edrikGold;});}
 function spawnDebtors(){
- return npcBase().then(b=>{clearRoadBandits();const cx=TITHE_SPOT.x,cz=TITHE_SPOT.z,chief=ROAD_BANDITS[0];
-  DEBTOR_SPOTS.forEach(([ox,oz],i)=>{const v=makeTownsfolk(b,[0x7a6a58,0x6a5a4a,0x8a7a62,0x5a6252,0x74604c][i%5],'Alert',{bandit:true,leader:i===0});const x=cx+ox,z=cz+oz;
-   v.holder.position.set(x,groundHeightAt(x,z)-.32,z);v.holder.rotation.y=Math.atan2(chief.x-x,chief.z-z);v.model.rotation.x=.22;if(v.action)v.action.timeScale=.5;road.bandits.push(v);});
-  const f=road.bandits[0].holder.position;storyAnchors.debtor={x:f.x,z:f.z,yaw:road.bandits[0].holder.rotation.y};
-  storyAnchors.bandit={x:chief.x,z:chief.z,yaw:Math.atan2(f.x-chief.x,f.z-chief.z)};});
+ clearRoadBandits();const cx=TITHE_SPOT.x,cz=TITHE_SPOT.z,chief=ROAD_BANDITS[0],at=i=>({x:cx+DEBTOR_SPOTS[i][0],z:cz+DEBTOR_SPOTS[i][1]}),yawOf=p=>Math.atan2(chief.x-p.x,chief.z-p.z),e=at(0),n=at(1),run=road.debtorRun=(road.debtorRun||0)+1;
+ STORY_EYE.debtor=1.45;STORY_EYE.menina=1;storyAnchors.debtor={x:e.x,z:e.z,yaw:yawOf(e)};storyAnchors.menina={x:n.x,z:n.z,yaw:yawOf(n)};storyAnchors.bandit={x:chief.x,z:chief.z,yaw:Math.atan2(e.x-chief.x,e.z-chief.z)};
+ return Promise.all([...DEBTOR_CAST.map((c,i)=>npcFactory.create({...c,role:'idle',...at(i),yaw:yawOf(at(i))})),npcFactory.create({...EDRIK_LOOK,role:'sit',...e,yaw:yawOf(e)})]).then(all=>{
+  if(road.debtorRun!==run)return;const sit=all.pop();addStrawHat(all[0]);addStrawHat(sit);sit.holder.visible=false;sit.holder.name='edrik-caido';road.edrikSit=sit;scene.add(sit.holder);for(const v of all){scene.add(v.holder);road.bandits.push(v);}}).catch(err=>console.warn('Devedores do Marco não carregaram',err));
+}
+function edrikFalls(){const e=road.bandits[0],k=road.edrikSit;if(!e||!k||e===k)return;scene.remove(e.holder);k.holder.visible=true;if(k.action)k.action.timeScale=.4;road.bandits[0]=k;STORY_EYE.debtor=.8;}
+/** anda quem tem destino, solta a âncora da Nyra junto dela e tira de cena quem foi embora (o Edrik de ouro fica até o herói sumir na estrada) */
+function tickDebtors(dt){
+ for(let i=road.bandits.length-1;i>=0;i--){const bd=road.bandits[i],h=bd.holder;if(bd.mixer)bd.mixer.update(dt);
+  if(i===1&&storyAnchors.menina){storyAnchors.menina.x=h.position.x;storyAnchors.menina.z=h.position.z;storyAnchors.menina.yaw=h.rotation.y;}
+  if(bd.statue&&Math.hypot(h.position.x-player.position.x,h.position.z-player.position.z)>55){scene.remove(h);road.bandits.splice(i,1);continue;}
+  if(!bd.go)continue;const dx=bd.go.x-h.position.x,dz=bd.go.z-h.position.z,d=Math.hypot(dx,dz);
+  if(d>.35){h.position.x+=dx/d*dt*2.6;h.position.z+=dz/d*dt*2.6;h.rotation.y=Math.atan2(dx,dz);h.position.y=groundHeightAt(h.position.x,h.position.z);}
+  else if(bd.leave){scene.remove(h);road.bandits.splice(i,1);}else{bd.go=null;if(bd.walk){bd.walk.stop();bd.walk=null;if(bd.action)bd.action.reset().play();}}}
 }
 function roadStoryDo(id){
  switch(id){
@@ -6652,19 +6770,19 @@ function roadStoryDo(id){
   case 'sino-perto':ringTitheBell(1);worldAudio.bell&&worldAudio.bell();return true;
   case 'selo-no-peito':{const e=road.bandits[0];if(e){const p=e.holder.position;burstSparks(new THREE.Vector3(p.x,p.y+1.2,p.z),0xffc24a);storyFlash('#5a3a08',500);}worldAudio.corrupt&&worldAudio.corrupt();return true;}
   case 'cobradores-cercam':worldAudio.block();return true;
-  case 'edrik-cai':{const e=road.bandits[0];if(e){e.model.rotation.x=.55;e.holder.position.y-=.12;if(e.action)e.action.timeScale=.2;}return true;}
+  case 'edrik-cai':edrikFalls();return true;
   case 'nyra-afastada':{const P=player.position;for(let i=1;i<road.bandits.length;i++){const v=road.bandits[i];v.go={x:P.x+(i-2)*1.4,z:P.z+6+i};}walkBanditsAway(1);return true;}
   case 'mao-segura':{const e=road.bandits[0];if(e)faceTo(player,e.holder.position);return true;}
-  case 'edrik-se-vai':{const e=road.bandits[0];if(e){const p=e.holder.position;burstSparks(new THREE.Vector3(p.x,p.y+1,p.z),0xffd27a);e.holder.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){o.material.color.lerp(new THREE.Color(0xb8902e),.75);if(o.material.emissive)o.material.emissive.setHex(0x3a2606);}});if(e.action)e.action.timeScale=0;}worldAudio.sob&&worldAudio.sob();return true;}
+  case 'edrik-se-vai':{const e=road.bandits[0];if(e){const p=e.holder.position;burstSparks(new THREE.Vector3(p.x,p.y+.8,p.z),0xffd27a);turnGold(e);e.statue=true;if(e.action)e.action.timeScale=0;}worldAudio.sob&&worldAudio.sob();return true;}
   case 'marca-acende':{const P=player.position;burstSparks(new THREE.Vector3(P.x,P.y+1.05,P.z),0xffc24a);return true;}
  }
  return false;
 }
-function walkBanditsAway(from=0){npcBase().then(b=>{const clip=b.clips.find(k=>k.name==='Walking');if(!clip)return;road.bandits.forEach((bd,i)=>{if(i<from)return;bd.model.rotation.x=0;bd.holder.position.y+=.32;bd.mixer.stopAllAction();bd.mixer.clipAction(clip).play();});}).catch(()=>{});}
+function walkBanditsAway(from=0){road.bandits.forEach((bd,i)=>{if(i<from||bd.statue||!bd.mixer)return;const clip=(bd.animations||[]).find(k=>/walk/i.test(k.name));if(!clip)return;bd.mixer.stopAllAction();bd.walk=bd.mixer.clipAction(clip);bd.walk.reset().play();});}
 function roadTalkLabel(){return '';} // MOD 398: não há mais carroça para interagir no prólogo
 function roadInteract(){return false;}
 function titheDown(){
- act1Lock=true;
+ act1Lock=true;titheFight=false;
  // MOD 398: a luta pode terminar longe; o herói chega até Edrik (1,5 m) para a cena acontecer ao lado dele
  {const e=road.bandits[0];if(e){const p=e.holder.position;let a=Math.atan2(player.position.x-p.x,player.position.z-p.z);if(!isFinite(a))a=0;const x=p.x+Math.sin(a)*1.5,z=p.z+Math.cos(a)*1.5;player.position.set(x,groundHeightAt(x,z),z);if(guide){const gx=p.x+Math.sin(a+1.1)*2.6,gz=p.z+Math.cos(a+1.1)*2.6;guide.position.set(gx,groundHeightAt(gx,gz),gz);}}}
  playStory('dizimo-depois',titheAftermathScene(),{focus:'debtor',face:'debtor',done:()=>{
@@ -6692,7 +6810,7 @@ function roadCompanion(dt){
 function finishRoad(){
  setCineFade(0,.4,false);setRoadStage(ROAD.done);road.tithe=false;
  status.textContent='Siga a estrada e atravesse a ponte até Eldória.';
- for(const v of road.bandits)if(!v.go){v.go={x:TITHE_SPOT.x-6,z:TITHE_SPOT.z-22};v.leave=true;}walkBanditsAway();
+ delete storyAnchors.menina;for(const v of road.bandits)if(!v.go&&!v.statue){v.go={x:TITHE_SPOT.x-6,z:TITHE_SPOT.z-22};v.leave=true;}walkBanditsAway();
  act1Toast('ELDÓRIA');
 }
 function updateRoadQuest(px,pz,near,mark){
@@ -6707,7 +6825,7 @@ function updateRoadQuest(px,pz,near,mark){
   startPack({rig:'bandit',profile:'bandit1',hp:ROAD.banditHp,spots:ROAD_BANDITS,hold:true,intro:'Os Cobradores do Dízimo.',onDone:titheDown});}
  if(road.tithe&&!road.titheSeen&&!act1Busy()&&near(TITHE_SPOT,16)){road.titheSeen=true;act1Lock=true;faceTo(player,TITHE_SPOT);
   if(pack&&pack.clones)for(const cl of pack.clones)if(cl){cl.holder.visible=true;cl.holder.rotation.y=Math.atan2(TITHE_SPOT.x-cl.holder.position.x,TITHE_SPOT.z+3.5-cl.holder.position.z);}
-  playStory('dizimo',titheScene(),{focus:'bandit',done:()=>{act1Lock=false;releasePack();checkpointX=player.position.x;checkpointZ=player.position.z;status.textContent='Derrube os Cobradores do Dízimo.';}});}
+  playStory('dizimo',titheScene(),{focus:'bandit',done:()=>{act1Lock=false;releasePack();titheFight=true;updateQuestHud();checkpointX=player.position.x;checkpointZ=player.position.z;status.textContent='Derrube os Cobradores do Dízimo.';}});}
  if(road.tithe&&!road.titheSeen&&Math.random()<.004)ringTitheBell(.6);
 }
 
@@ -6721,6 +6839,13 @@ function openCage(){
  playStory('gaiola',cageScene(),{focus:'cage',face:'cage',done:()=>{act1Lock=false;for(const k of act1Props?act1Props.kids:[])k.visible=false;act1Advance(3,1);if(pack)packNext();}});
 }
 function childrenCleared(){act1Advance(3,2);}
+/** Mod 446: lugar livre para o Aethraziel ao lado do herói — o ponto de sempre e, se houver gaiola, pedra ou parede ali, o mais perto em volta. */
+function guideFreeSpot(P){
+ const a0=playerYaw+Math.atan2(1.8,2.2),R=Math.hypot(1.8,2.2),at=a=>({x:P.x+Math.sin(a)*R,z:P.z+Math.cos(a)*R});
+ const livre=p=>{if(!voidMode&&CAGE_SPOTS.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<2.3))return false;for(const [dx,dz] of [[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]])if(blockedAt(p.x+dx,p.z+dz))return false;return !blockedAt((p.x+P.x)/2,(p.z+P.z)/2);};
+ for(const d of [0,.5,-.5,1,-1,1.6,-1.6,2.2,-2.2,2.8])if(livre(at(a0+d)))return at(a0+d);
+ return at(a0);
+}
 function playFaint(){
  playStory('desmaio',faintScene(),{focus:'guide',done:()=>{act1Lock=false;act1Night=false;if(actions.idle)play('idle',.3);act1Advance(4,0);status.textContent=questPresentation(4,0).objective;}});
 }
@@ -6731,6 +6856,15 @@ function playMassacre(){
 }
 function massacreSpots(){const m=MASSACRE_SPOT;return[{x:m.x+2.6,z:m.z-1.2},{x:m.x-2.4,z:m.z-1.8},{x:m.x+.2,z:m.z-3.6}];}
 function massacreCleared(){act1Advance(4,1);playStory('pista',clueScene(),{focus:'hero',done:()=>{status.textContent='A chave de Téo abre a caverna da encosta.';}});}
+/** Mod 446 — o Edrik de ouro no celeiro: sentado no chão, contando o trigo. É o mesmo homem do Marco, com o mesmo lenço. */
+let barnEdrik=null;
+function tickBarnEdrik(dt){
+ const want=inSewer&&(questStep===4||questStep===5);if(barnEdrik&&barnEdrik.holder)barnEdrik.holder.visible=want;if(!want)return;
+ if(!barnEdrik){const E=barnEdrik={};npcFactory.create({...EDRIK_LOOK,role:'sit',x:0,z:0}).then(c=>{addStrawHat(c);turnGold(c);c.holder.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});c.holder.name='edrik-no-celeiro';Object.assign(E,c,{lift:c.holder.position.y-eldoriaGroundAt(0,0)});scene.add(c.holder);}).catch(()=>{});return;}
+ const E=barnEdrik;if(!E.holder)return;const p=sewerLocal(SEWER.counter),h=E.holder;h.position.set(p.x,voidSpec.y+E.lift,p.z);
+ const talk=storyScene&&storyScene.id==='banquete'&&cineDirector.step&&cineDirector.step.who==='Edrik',yaw=talk?Math.atan2(player.position.x-p.x,player.position.z-p.z):-.75;let d=yaw-h.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));h.rotation.y+=d*(1-Math.exp(-3*dt));
+ E.mixer.update(dt*.35);
+}
 function feedingCleared(){act1Advance(4,3);status.textContent='O barulho de grãos vem de uma abertura no fundo.';}
 function playHole(){
  playStory('buraco',holeScene(),{focus:'guide',done:skipped=>{
@@ -6743,7 +6877,7 @@ function playHole(){
 /* Mod 395 — Ato I: a Pessoa Misteriosa (Sandra, revelada no Ato VI) luta ao lado do herói contra o Guardião do Portal.
    Golpes curtos com ilusão vermelha a cada ~3 s (dano pequeno: o herói continua sendo quem vence); some ao fim sem dizer o nome. */
 var a1Ally=null;
-function startAct1Ally(){if(a1Ally||!rigs.rival)return;const p=player.position,c=makeFoeClone('rival',{x:p.x-2.6,z:p.z-1.8},{role:'idle'});if(!c)return;
+function startAct1Ally(){if(wardenDefeated)return;/* Mod 446: Guardião derrubado antes de ela chegar */if(a1Ally||!rigs.rival)return;const p=player.position,c=makeFoeClone('rival',{x:p.x-2.6,z:p.z-1.8},{role:'idle'});if(!c)return;
  a1Ally={c,cd:2.4,hits:0,anim:'',busy:0,dodge:0};sandraClips();burstSparks(new THREE.Vector3(c.holder.position.x,c.holder.position.y+1,c.holder.position.z),0xff3a6a);vzTalk.line.show(ACT1_ALLY.name,ACT1_ALLY.enter,2.8);}
 function stopAct1Ally(talk){const A=a1Ally;if(!A)return;a1Ally=null;if(sandraVFX)sandraVFX.clear();if(talk)vzTalk.line.show(ACT1_ALLY.name,ACT1_ALLY.leave,3);const h=A.c.holder;burstSparks(new THREE.Vector3(h.position.x,h.position.y+1,h.position.z),0xff3a6a);disposeClone(A.c);}
 /* MOD 396 — Sandra com corpo e poderes próprios (kit Meshy transferido para o rig dela): corre com RunFast e alterna
@@ -6773,15 +6907,16 @@ function updateAct1Ally(dt){if(sandraVFX)sandraVFX.update(dt);const A=a1Ally;if(
  if(d<1.9)setTimeout(()=>{if(a1Ally===A&&play('Dodge',true,.55))A.dodge=.5;},mv.dur*1000+40);
 }
 function wardenDown(){
- stopAct1Ally(true);act1Lock=true;wardenDefeated=true;coins+=ACT1.wardenReward;save3DProgress();
+ stopAct1Ally();act1Lock=true;wardenDefeated=true;coins+=ACT1.wardenReward;save3DProgress();
  // O Guardião implora antes de ser desfeito: volta à cena ajoelhado (clone, sem barra de vida).
  const w=sewerLocal(SEWER.warden),ex=enemy.position.x||w.x,ez=enemy.position.z||w.z,c=makeFoeClone('enemy1',{x:ex,z:ez},{mini:'warden',role:'hit',timeScale:.25});
  act1WardenClone=c;if(c){hordeClones.push(c);storyAnchors.enemy={x:ex,z:ez,y:c.holder.position.y,yaw:Math.atan2(player.position.x-ex,player.position.z-ez)};}
- playStory('guardiao-cai',wardenDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;if(c){disposeClone(c);const i=hordeClones.indexOf(c);if(i>=0)hordeClones.splice(i,1);}act1WardenClone=null;act1Advance(6,0);status.textContent='A porta do Bispo está aberta.';}});
+ playStory('guardiao-cai',wardenDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;if(c){disposeClone(c);const i=hordeClones.indexOf(c);if(i>=0)hordeClones.splice(i,1);}act1WardenClone=null;act1Advance(6,0);status.textContent='A porta do Bispo está aberta.';vzTalk.line.show(ACT1_ALLY.name,ACT1_ALLY.leave,4.6);/* Mod 446: ela se despede depois da cena, sem cobrir a fala do Guardião */}});
 }
 var act1WardenClone=null;
 /* ---------- Ações das cenas (passos "do" das cenas do Ato I) ---------- */
 function storyDo(id,args){
+ if(typeof nightFight!=='undefined'&&nightFight&&nightStoryDo(id))return;
  if(typeof roadStoryDo==='function'&&roadStoryDo(id,args))return;
  if(storyDo2(id,args))return;
  if(storyDo3(id,args))return;
@@ -6818,9 +6953,10 @@ function storyDo(id,args){
    },finish});
    break;}
   case 'desmaiar':if(actions.knockDown)playOnce('knockDown',.25);else if(actions.ajoelhar)playOnce('ajoelhar',.4);setTimeout(()=>setCineFade(1,1.2,false),1100);break;
-  case 'amanhecer':setTimeout(()=>{setGameHour(6.8);act1Night=false;if(actions.kipUp){playOnce('kipUp',0);actions.kipUp.paused=true;actions.kipUp.time=0;}setCineFade(0,1.8,false);},300);break;
-  case 'anjo-aparece':{const s=Math.sin(playerYaw),c=Math.cos(playerYaw);guide.position.set(P.x+c*1.8+s*2.2,0,P.z-s*1.8+c*2.2);guide.position.y=terrainHeightAt(guide.position.x,guide.position.z);faceTo(guide,P);guide.visible=true;guide.scale.setScalar(.01);cineAngelT=0;worldAudio.celestial();
+  case 'amanhecer':setTimeout(()=>{setGameHour(7.5);act1Night=false;if(actions.kipUp){playOnce('kipUp',0);actions.kipUp.paused=true;actions.kipUp.time=0;}setCineFade(0,1.8,false);},300);break;
+  case 'anjo-aparece':{const g=guideFreeSpot(P);guide.position.set(g.x,0,g.z);guide.position.y=terrainHeightAt(guide.position.x,guide.position.z);faceTo(guide,P);guide.visible=true;guide.scale.setScalar(.01);cineAngelT=0;worldAudio.celestial();
    storyFx.push({t:0,tick(t){guide.scale.setScalar(Math.max(.01,cineSmooth(t/1.2)));if(t>1.3)return false;},finish(){guide.scale.setScalar(1);}});break;}
+  case 'chegar-no-edrik':{const c=sewerLocal(SEWER.counter);P.set(c.x+.5,voidSpec.y,c.z+3.1);faceTo(player,c);playerYaw=player.rotation.y;cameraYaw=playerYaw+Math.PI;break;}
   case 'levantar':if(actions.kipUp){actions.kipUp.paused=false;}else if(actions.idle)play('idle',.4);setTimeout(()=>{if(cineActive&&actions.idle)play('idle',.5);},2400);break;
   case 'anjo-parte':storyFx.push({t:0,tick(t){guide.scale.setScalar(Math.max(.01,1-t/1));if(t>1){guide.visible=false;guide.scale.setScalar(1);return false;}},finish(){guide.visible=false;guide.scale.setScalar(1);}});break;
   case 'massacre-inicio':{
@@ -7819,10 +7955,10 @@ function storyDo3(id,args){
  switch(id){
   // Mod 422 — Ato III · O Gelo
   case 'derrubar-estalajadeiro':{const k=act3Npcs.keeper;storyFlash('#300000',400);worldAudio.hit();cameraShake(.2);if(k)storyFx.push({t:0,tick(t){k.holder.rotation.x=-Math.min(.55,t*2);k.holder.position.y=voidSpec.y-Math.min(.35,t*1.2);if(t>.4)return false;},finish(){k.holder.rotation.x=-.55;}});return true;}
-  case 'anjo-chega':{const x=P.x+1.8,z=P.z+1.2;guide.position.set(x,terrainHeightAt(x,z)+6,z);guide.visible=true;guidePinned=true;faceTo(guide,P);worldAudio.celestial();storyFlash('white',500);
+  case 'ato3-anjo-chega':{const x=P.x+1.8,z=P.z+1.2;guide.position.set(x,terrainHeightAt(x,z)+6,z);guide.visible=true;guidePinned=true;faceTo(guide,P);worldAudio.celestial();storyFlash('white',500);
    storyFx.push({t:0,tick(t){guide.position.y=terrainHeightAt(x,z)+Math.max(0,6*(1-t/1.2));if(t>1.2)return false;},finish(){guide.position.y=terrainHeightAt(x,z);}});return true;}
-  case 'anjo-cura':{playerHP=playerMaxHP;updatePlayerHud();worldAudio.magic&&worldAudio.magic('heal');const g=glowSprite(0xfff2c8,.8,2.6);g.position.set(P.x,P.y+1.2,P.z);scene.add(g);storyFx.push({t:0,tick(t){g.material.opacity=Math.max(0,.8-t*.5);g.scale.setScalar(2.6+t*2);if(t>1.6){scene.remove(g);return false;}},finish(){scene.remove(g);}});return true;}
-  case 'amanhecer':geloDawnT=0;setCineFade(0,1.2,false);worldAudio.chapter&&worldAudio.chapter();return true;
+  case 'ato3-anjo-cura':{playerHP=playerMaxHP;updatePlayerHud();worldAudio.magic&&worldAudio.magic('heal');const g=glowSprite(0xfff2c8,.8,2.6);g.position.set(P.x,P.y+1.2,P.z);scene.add(g);storyFx.push({t:0,tick(t){g.material.opacity=Math.max(0,.8-t*.5);g.scale.setScalar(2.6+t*2);if(t>1.6){scene.remove(g);return false;}},finish(){scene.remove(g);}});return true;}
+  case 'ato3-amanhecer':geloDawnT=0;setCineFade(0,1.2,false);worldAudio.chapter&&worldAudio.chapter();return true;
   case 'virar-espelho':{const m=geloWorld&&geloWorld.mirror;worldAudio.reveal();storyFlash('white',700);if(m)storyFx.push({t:0,tick(t){m.rotation.x=-.5-Math.min(1,t/2)*.6;if(t>2)return false;}});return true;}
   case 'degelo':{const list=AJOELHADOS.map(k=>({k,c:geloNpc['k-'+k.id]})).filter(o=>o.c).sort((a,b)=>a.k.z-b.k.z);
    list.forEach((o,i)=>setTimeout(()=>{if(o.k.id==='leif'||o.k.id==='arne')return;geloThaw(o.c);const h=o.c.holder,g=glowSprite(0xdff4ff,.7,1.8);g.position.set(h.position.x,h.position.y+1,h.position.z);scene.add(g);storyFx.push({t:0,tick(t){g.material.opacity=Math.max(0,.7-t);if(t>.8){scene.remove(g);return false;}},finish(){scene.remove(g);}});worldAudio.whoosh&&worldAudio.whoosh();},cineSkipping?0:500+i*380));
@@ -7835,7 +7971,7 @@ function storyDo3(id,args){
   case 'leif-parte':{const c=geloNpc['k-leif'];if(!c)return true;const h=c.holder,g=glowSprite(0xfff4d8,.8,2.2);g.position.set(h.position.x,h.position.y+1,h.position.z);scene.add(g);worldAudio.celestial();
    storyFx.push({t:0,tick(t){const k=Math.min(1,t/1.8);h.scale.setScalar(Math.max(.01,1-k));g.position.y+=.02;g.material.opacity=.8*(1-k*.7);if(t>1.8){h.visible=false;h.userData.gone=true;scene.remove(g);return false;}},finish(){h.visible=false;h.userData.gone=true;scene.remove(g);}});
    if(geloWorld){const lur=geloWorld.escada.getObjectByName('trompa-do-leif');if(lur){lur.position.y=stairY(LEIF.z)+.06;lur.rotation.x=-Math.PI/2;}}return true;}
-  case 'mira-parte':{if(geloMira){geloMira.leaving=4;geloMira.holder.rotation.y=Math.PI;}return true;}
+  case 'ato3-mira-parte':{if(geloMira){geloMira.leaving=4;geloMira.holder.rotation.y=Math.PI;}return true;}
   case 'petala-cai':{const tex=glowTexture(),s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0xffb8d0,transparent:true,opacity:.95,depthWrite:false}));s.scale.set(.16,.1,1);const x0=P.x+.35,z0=P.z+.25,y0=P.y+2.2;s.position.set(x0,y0,z0);scene.add(s);
    storyFx.push({t:0,tick(t){s.position.set(x0+Math.sin(t*3)*.25,Math.max(P.y+.05,y0-t*.75),z0+Math.cos(t*2.4)*.15);if(t>3.6){scene.remove(s);return false;}},finish(){scene.remove(s);}});return true;}
   case 'anjo-escada':{const x=P.x-1.8,z=P.z+1.4;guide.position.set(x,terrainHeightAt(x,z),z);guide.visible=true;guidePinned=true;faceTo(guide,P);faceTo(player,guide.position);worldAudio.celestial();return true;}
@@ -8675,7 +8811,7 @@ function ensureAct7World(){
 }
 function act7Lira(at,yawTo){
  const W=act7;if(W.lira||W.liraLoading)return W.lira;W.liraLoading=true;
- npcFactory.create({sex:'woman',role:'idle',x:at.x,z:at.z,yaw:0,look:{hair:'long',hairColor:'castanho'}}).then(c=>{W.liraLoading=false;if(!act7||act7!==W){return;}c.holder.scale.multiplyScalar(.8);c.holder.position.set(at.x,groundHeightAt(at.x,at.z),at.z);if(yawTo)faceTo(c.holder,yawTo);scene.add(c.holder);W.lira=c;}).catch(()=>{W.liraLoading=false;});
+ createLira('idle',at.x,at.z,0).then(c=>{W.liraLoading=false;if(!act7||act7!==W){return;}c.holder.position.set(at.x,groundHeightAt(at.x,at.z),at.z);if(yawTo)faceTo(c.holder,yawTo);scene.add(c.holder);W.lira=c;}).catch(()=>{W.liraLoading=false;});
  return null;
 }
 function act7Gaspar(){
@@ -8684,7 +8820,7 @@ function act7Gaspar(){
 }
 function act7Nyra(){
  const W=act7;if(W.nyra||W.nyraLoading)return;W.nyraLoading=true;const p={x:MARCO7.x-1.6,z:MARCO7.z+1.2};
- npcFactory.create({sex:'woman',role:'idle',x:p.x,z:p.z,yaw:0,look:{hair:'long',hairColor:'preto'}}).then(c=>{W.nyraLoading=false;if(act7!==W)return;c.holder.scale.multiplyScalar(.78);c.holder.position.set(p.x,groundHeightAt(p.x,p.z),p.z);faceTo(c.holder,MARCO7);scene.add(c.holder);W.nyra=c;}).catch(()=>{W.nyraLoading=false;});
+ npcFactory.create({sex:'girl',role:'idle',x:p.x,z:p.z,yaw:0,look:{variant:'Menina-Florzinha'}}).then(c=>{W.nyraLoading=false;if(act7!==W)return;/* Mod 446: a Nyra tem nove anos em todas as cenas */c.holder.position.set(p.x,groundHeightAt(p.x,p.z),p.z);faceTo(c.holder,MARCO7);scene.add(c.holder);W.nyra=c;}).catch(()=>{W.nyraLoading=false;});
 }
 function disposeAct7(){const W=act7;if(!W)return;for(const k of ['lira','nyra']){const c=W[k];if(c){scene.remove(c.holder);}}if(W.gaspar)scene.remove(W.gaspar.holder);if(W.trail){scene.remove(W.trail);W.trail.geometry.dispose();W.trail.material.dispose();}if(W.bread)scene.remove(W.bread);act7=null;}
 /** Estado de cena para o VFX antes da luta: poças no prado que correm para o Gaspar quando ele engole o selo. */
@@ -8762,7 +8898,7 @@ function storyDo7(id,args){
   case 'ouro-afunda':{const D=dragonFight;if(D)for(const p of D.F.s.pools){p.life=Math.min(p.life,p.age+3.2);}act1Toast('O OURO AFUNDA NA TERRA');return true;}
   case 'gaspar-some':{if(!dragonRig)return true;const m=dragonRig.mesh.material;m.transparent=true;m.depthWrite=false;act7Fx.push({t:0,tick(t){m.opacity=Math.max(0,1-t/2.2);if(t>2.3){dragonRig.root.visible=false;return false;}}});worldAudio.splash&&worldAudio.splash(.6);return true;}
   case 'marca-puxa':{burstSparks(new THREE.Vector3(P.x+.3,P.y+1.05,P.z),0xffd060);storyFlash('#ffd060',400);act1Toast('A MARCA CHAMA O OURO');return true;}
-  case 'anjo-chega':{guide.visible=true;guidePinned=true;const a=playerYaw+.9;guide.position.set(P.x+Math.sin(a)*2.6,terrainHeightAt(P.x+Math.sin(a)*2.6,P.z+Math.cos(a)*2.6),P.z+Math.cos(a)*2.6);faceTo(guide,P);storyFlash('white',500);worldAudio.celestial&&worldAudio.celestial();return true;}
+  case 'ato7-anjo-chega':{guide.visible=true;guidePinned=true;const a=playerYaw+.9;guide.position.set(P.x+Math.sin(a)*2.6,terrainHeightAt(P.x+Math.sin(a)*2.6,P.z+Math.cos(a)*2.6),P.z+Math.cos(a)*2.6);faceTo(guide,P);storyFlash('white',500);worldAudio.celestial&&worldAudio.celestial();return true;}
   case 'anjo-olha-marca':{faceTo(guide,P);guideGesture&&guideGesture('Listen');return true;}
   case 'pao-metade':{if(W.bread)return true;const st=stallSpots(),b=new THREE.Mesh(new THREE.SphereGeometry(.13,14,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xb87a3a,roughness:.85}));b.scale.set(1.5,.8,1);const x=st.m.x+st.fx*1.05,z=st.m.z+st.fz*1.05;b.position.set(x,groundHeightAt(x,z)+.98,z);scene.add(b);W.bread=b;return true;}
   case 'lira-fica':{if(W.lira)faceTo(W.lira.holder,P);return true;}
@@ -10896,7 +11032,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  setHearts(n){heartState.hearts=n;updateHeartsHud(true);},
  killPlayer(){playerInvulnerableUntil=0;playerHP=1;defending=false;damagePlayerFromEnemyAttack(999);},
  oratoryQA(){/* Mod 415 */return{miner:hillMiner?{vis:hillMiner.holder.visible,x:+hillMiner.holder.position.x.toFixed(1),z:+hillMiner.holder.position.z.toFixed(1)}:null,cleared:oratoryCleared,fight:!!oratoryFight,item:{vis:oratory.item.group.visible,taken:!!oratory.item.taken,x:+oratory.item.group.position.x.toFixed(2),z:+oratory.item.group.position.z.toFixed(2)},santo:sideState.santo,pack:!!pack,squad:!!squadOn,coins,dlg:dialogueOpen,first:dialogueOpen?String(dialoguePages[0]&&(dialoguePages[0].text||dialoguePages[0])).slice(0,60):"",page:dialogueOpen?(dialogueIndex+1)+"/"+dialoguePages.length:""};},
- nightFightQA(){const N=nightFight;return N?{phase:N.phase,t:+N.t.toFixed(1),chief:!!N.chief,lira:!!N.lira,hp:playerHP,squad:squadOn,hidden:N.hidden.length,cine:cineActive}:null;},nightFightEnd(){nightFightDown();},
+ nightFightQA(){const N=nightFight;return N?{phase:N.phase,t:+N.t.toFixed(1),chief:!!N.chief,lira:!!N.lira,hp:playerHP,squad:squadOn,hidden:N.hidden.length,cine:cineActive}:null;},nightFightEnd(){nightFightDown();},nightStart(){startNightFight();},
  cullInfo(){return instanceCullers.map(c=>({n:c.n,count:c.mesh.count,verts:c.mesh.geometry.attributes.position.count,min:Math.sqrt(c.min2),max:Math.sqrt(c.r2)}));},
  villageMeshes(){const agg={};villageGroup.traverse(o=>{if(!o.isMesh)return;let path=[],q=o.parent;while(q&&q!==villageGroup){path.push(q.name||q.type);q=q.parent;}const k=path.slice(-2).join('<')+'|'+(o.geometry.type)+'|'+(o.material&&o.material.map?'tex':'col');agg[k]=(agg[k]||0)+1;});return Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,30);},
  /** QA: objetos de cena perto de um ponto (nome e caminho), para mapear eventos antes de mover/remover. */

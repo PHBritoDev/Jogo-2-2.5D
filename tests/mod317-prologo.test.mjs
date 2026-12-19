@@ -38,7 +38,7 @@ test('Gate 3 — despertar: tela escura, POV do chão para o céu com piscadas, 
   assert.match(world, /guide\.visible=true;guide\.scale\.setScalar\(1\);guideWingsHidden=false/, 'anjo visível desde o primeiro quadro');
   assert.match(world, /function heroLyingPose\(on,stand\)/); assert.match(world, /\/\^\(arise\|falling_down\)\$\/i/, 'clipe Arise do rig Meshy (mesmos ossos do herói)');
   assert.match(world, /if\(cineShot==='deitado'\)\{if\(model\)model\.visible=false;/, 'POV não enxerga o capuz por dentro');
-  assert.ok(s.filter(x => x.type === 'say').every(x => x.text.length < 90));
+  assert.ok(s.filter(x => x.type === 'say').every(x => x.text.length < 125));
 });
 
 test('Gate 4 — asas Asas.glb presas às escápulas, penas raras, recolhidas antes do sino e persistentes', () => {

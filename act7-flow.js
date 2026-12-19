@@ -36,6 +36,7 @@ export function act7Presentation(step, sub = 0) {
   if (step === 32) return sub >= 1 ? { title: 'ATO VII · O OURO NA ESTRADA', objective: 'Siga o ouro até o prado onde você acordou' } : { title: 'ATO VII · O OURO NA ESTRADA', objective: 'Siga o rastro de ouro até o Marco do Dízimo' };
   if (step === 33) return sub >= 1 ? { title: 'ATO VII · O QUE FICA', objective: 'Volte para a Lira' } : { title: 'ATO VII · GASPAR', objective: 'Enfrente o que o Gaspar virou' };
   if (step === 34) return { title: 'ATO VII · A METADE', objective: 'Volte à banca do Bento' };
+  if (step === ACT7N.done) return { title: 'GALÁXIA 1 LIBERTADA', objective: 'Eldória está livre. Termine os pedidos da vila ou abra as Sete Galáxias no menu de pausa' };
   return null;
 }
 export function act7Reward(claimed) { return claimed ? { coins: 0, xp: 0 } : { coins: ACT7N.reward, xp: ACT7N.xp }; }
@@ -117,7 +118,7 @@ export function gasparFallScene() {
     act('gaspar-some'),
     shot('a-marca-chama', 3, { cam: 'look', on: 'hero', off: [1.1, 1.5, 1.4], at: [0, 1.05, 0] }, { with: [act('marca-puxa')] }),
     say(S.hero, 'Não. Fica na terra.'),
-    act('anjo-chega'),
+    act('ato7-anjo-chega'),
     say(S.angel, 'Ele ia entrar na sua mão.', { actor: 'guide' }),
     say(S.hero, 'Eu sei.'),
     act('anjo-olha-marca')

@@ -17,10 +17,18 @@ export const EDRIK_SACKS = Object.freeze({ x: -64.5, z: -104.5 });
 export const GRAIN_SPOTS = Object.freeze([[-60, -106.5], [-50.5, -108.5], [-41, -102.5], [-29, -104]]);
 export const NAME_STONE = Object.freeze({ x: -64, z: -143, yaw: .4 }); // laje do meio do Círculo (eldoria-forest-places3d.js)
 
+/** Mod 446 — as flores da Mara não são só um pedido de chá: cada uma tem um laço com o nome de uma criança levada. */
+export const FLOWER_NOTES = Object.freeze([
+  'Tem um laço de pano amarrado no caule. Alguém plantou essa flor aqui de propósito.',
+  'Essa também tem um laço. E um nome bordado, bem pequeno: Caio.',
+  'Rosa. É nome de criança. Os laços são todos nomes de criança.',
+  'Lira. Essa é a da Lira.'
+]);
 /** Fala do herói ao pegar cada item (o nome aparece na pedra do Círculo). */
-export function requestPickupLine(item, heroName) {
-  if (item === 'agua') return 'Água que não está no livro de ninguém.';
-  if (item === 'nome') return 'Você risca EDRIK na pedra. Embaixo, quase comido pelo musgo, já tem outro nome escrito: ' + (heroName || 'o seu') + '.';
+export function requestPickupLine(item, heroName, progress = 0) {
+  if (item === 'flor') return FLOWER_NOTES[progress - 1] || null;
+  if (item === 'agua') return 'Essa água ninguém anotou em livro nenhum. Cheguei primeiro.';
+  if (item === 'nome') return 'Pronto: EDRIK. Espera… tem outro nome aqui embaixo, escrito faz pouco tempo: ' + (heroName || 'o seu') + '.';
   return null;
 }
 

@@ -25,3 +25,10 @@ test('pontos de volta acompanham a etapa', () => {
   assert.equal(sewerZone(0, 30), 'tunnel');
   assert.equal(sewerZone(40, -75), 'strange');
 });
+
+test('Mod 446: o celeiro é de trigo — o Edrik conta no meio, os Cobradores vigiam de longe e os montes não tapam o caminho', () => {
+  const c = SEWER.counter; assert.ok(sewerWalkable(c.x, c.z));
+  for (const p of SEWER.feedingSpots) { assert.ok(Math.hypot(p.x - c.x, p.z - c.z) > 4, 'ninguém em cima dele: ' + JSON.stringify(p)); assert.ok(Math.hypot(p.x - SEWER.hole.x, p.z - SEWER.hole.z) > SEWER.hole.r + 1.5); }
+  for (const m of SEWER.wheat) { assert.ok(Math.hypot(m.x, m.z) + m.r < SEWER.feeding.r + .6, 'dentro da sala'); assert.ok(Math.hypot(m.x - SEWER.hole.x, m.z - SEWER.hole.z) > SEWER.hole.r + m.r, 'fora do buraco'); }
+  assert.equal(SEWER.carcass, undefined, 'a carcaça da versão antiga saiu');
+});

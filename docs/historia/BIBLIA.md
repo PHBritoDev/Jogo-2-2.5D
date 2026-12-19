@@ -45,7 +45,7 @@ jogador sentir, porém, são as pessoas que vivem dentro dessa destruição.
 - **O herói** (nome do jogador): fala pouco, age muito. Quer proteger a Lira e entender por que voltou.
 - **Aethraziel**: o anjo-guia. Calmo, seco, cuidadoso. Mente por obediência, e isso pesa nele a cada galáxia. Mostrar por
   atos: ele olha para a marca, desvia o assunto, cura sem falar.
-- **Lira** (12 anos): a irmã. Na Galáxia 1, é o motivo de tudo. No fim da G1 o herói a encontra, mas ela vê a marca e
+- **Lira** (12 anos; é a mesma menina em todas as cenas, nunca uma adulta reduzida): a irmã. Na Galáxia 1, é o motivo de tudo. No fim da G1 o herói a encontra, mas ela vê a marca e
   **tem medo dele**. Esse é o gancho emocional para a G2.
 
 ## 3. Regras de escrita (anti-genérico)
@@ -102,11 +102,15 @@ irmão. Aethraziel ouve uma voz que só ele escuta: **"Um de sete."** A corrente
 ### Ato I como foi construído (Mod 407)
 - **O herói é de Eldória.** Morreu três dias antes do despertar. A vila o enterrou e todos o reconhecem: Bento ("eu te
   enterrei com estas mãos"), Téo ("ajudei a cavar a sua cova"), os Cobradores ("o morto que anda").
-- **Prólogo:** tela preta, só vozes (Lira levada como garantia da dívida do pão, o herói, o golpe). Depois o Reino
+- **Prólogo (Mod 446):** noite, na porta de casa. O jogador anda até a Lira e os dois dividem o último pão. Ela dá a metade
+  maior ao irmão. Batem no portão e ele diz: "Guarda pra mim. Eu já volto." Os Cobradores a levam como garantia, o herói luta
+  e cai. Essa promessa volta no céu, no despertar, no fim do Ato I, na carta do Ato IV e no Ato VII. Depois o Reino
   Celestial: "A Voz" (nunca nomeada) diz "Ainda não." e tira as asas da alma. O porquê da volta não é dito.
 - **Despertar:** "Por quê?" fica sem resposta. Aethraziel só diz o próprio nome e pergunta o do herói.
 - **A lei de Eldória:** VHAZRAEL comprou as colheitas na grande fome. Tudo que nasce é dele. Quem come sem pagar recebe o
   selo: o ouro sobe pelo corpo até virar estátua (os **Dourados**). Criança de casa devedora vira **garantia**.
+- **O celeiro (Mod 446):** montes de trigo dourado, sem sangue. O Edrik de ouro está sentado no chão, contando os grãos e
+  perdendo a conta. Os Cobradores vigiam. O herói o reconhece pelo chapéu.
 - **A marca do herói não é o selo do Bispo.** Téo nunca viu uma igual; queima perto de VHAZRAEL.
 - **Edrik** (pai de **Nyra**) vira ouro no Marco do Dízimo. **Téo**, o penhorista, lê a garantia da Lira no livro, trai o
   herói para apagar a própria dívida e depois entrega a chave do celeiro.
@@ -116,6 +120,8 @@ irmão. Aethraziel ouve uma voz que só ele escuta: **"Um de sete."** A corrente
 - **O gancho:** a página rasgada no fundo do celeiro diz "Garantia: Lira. Repassada ao oeste." VHAZRAEL passou a
   garantia para quem ele deve. Fala final dele: "Eu só queria que ninguém passasse fome."
 - **Memória da Lira:** ela partia o último pão no meio e dava a metade maior ao irmão.
+- **Pedidos com motivo (Mod 446):** cada flor de vigília da Mara tem um laço com o nome de uma criança levada (a última é a
+  Lira); ela nunca teve coragem de ir olhar. As três pedras da Nara são a rota de fuga de duas famílias, naquela noite.
 - **Pedidos da vila (Mod 411):** a moradora do balde quer água sem dono do Remanso para o selo na unha do filho; o
   carregador junta o trigo do Edrik para a dívida não passar à Nyra; o morador da praça pede o nome do Edrik na laje do
   Círculo de Pedras, e lá o herói acha o próprio nome, escrito pelo morador na noite do enterro.

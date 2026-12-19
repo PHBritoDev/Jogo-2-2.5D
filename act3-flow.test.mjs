@@ -38,7 +38,7 @@ test('Mod 422: as luvas da Sunniva mudam o fim (o Arne reconhece o ponto da filh
   assert.doesNotMatch(said(A.dawnScene(false)), /ponto da minha mulher/);
   assert.match(said(A.dawnScene(false)), /Ela te espera/);
   const ids = A.dawnScene(true).flatMap(s => s.type === 'do' ? [s.id] : (s.with || []).map(x => x.id));
-  for (const id of ['amanhecer', 'virar-espelho', 'degelo', 'arne-levanta', 'arne-desce', 'leif-envelhece', 'leif-parte', 'mira-parte', 'petala-cai', 'anjo-escada', 'ato-4'])
+  for (const id of ['ato3-amanhecer', 'virar-espelho', 'degelo', 'arne-levanta', 'arne-desce', 'leif-envelhece', 'leif-parte', 'ato3-mira-parte', 'petala-cai', 'anjo-escada', 'ato-4'])
     assert.ok(ids.includes(id), id);
 });
 

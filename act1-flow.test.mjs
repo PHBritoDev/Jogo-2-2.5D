@@ -118,10 +118,10 @@ test('sub-etapas avançam na ordem e fecham a etapa', () => {
 test('falas essenciais do roteiro estão presentes', () => {
   const t = text();
   // Mod 407: história "O Pão" (docs/historia/BIBLIA.md) — batidas obrigatórias
-  for (const re of [/Dívida do pão, quatro meses\. Garantia: Lira/, /ajudei a cavar a sua cova/, /não é selo do Bispo/, /O morto que anda/, /cobro agora/,
-    /quanto ele ganhou pra te entregar/, /Eu contei do morto/, /Faltam os juros/, /A caverna da encosta desce até o celeiro/, /Esse lenço… Edrik\?/,
-    /Repassada ao oeste/, /Pra quem ele deve/, /por que eu voltei/, /o Bispo… também deve|O Bispo… também deve/, /rouba páginas do livro/,
-    /comprei cada colheita pra ninguém morrer/, /Eu só queria que ninguém passasse fome/, /Pro Bento, a gente chegou tarde/,
+  for (const re of [/Dívida do pão, quatro meses\. Garantia: Lira/, /ajudei a cavar a sua cova/, /não é selo do Bispo/, /O morto tá andando por aí/, /cobro agora/,
+    /quanto ele ganhou pra te entregar/, /Eu contei do morto/, /agora são os juros/, /A caverna da encosta desce até lá embaixo/, /Esse chapéu\. Edrik\?/,
+    /Repassada ao oeste/, /Alguém para quem até ele deve/, /por que eu voltei/, /o Bispo… também deve|O Bispo… também deve/, /rouba as páginas do livro/,
+    /comprei cada colheita pra ninguém morrer/, /Eu só queria que ninguém passasse fome/, /Para o Bento, nós chegamos tarde/,
     /partia o último pão no meio/, /Então eu vou pro oeste/])
     assert.match(t, re);
   for (const re of [/arcanjos mais fortes/, /Demônios não merecem/, /Se não vai comprar nada, vaza/, /receptáculo/, /sobremesa/, /\bLia\b/, /Teren/,
