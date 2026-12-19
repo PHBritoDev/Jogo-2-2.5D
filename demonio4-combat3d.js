@@ -13,6 +13,10 @@ export const DEMON4_MOVES = Object.freeze({
   reves: mv('reves', 'Revés Esquerdo', 'rakeL', 1.15, { lunge: 1.1, reach: 2.45, hits: [H(at('rakeL', .46, 1.15), 'L', 8)] }),
   cruz: mv('cruz', 'Cruz Abissal', 'cross', 1.05, { lunge: 1.4, reach: 2.55, hits: [H(at('cross', .5, 1.05), 'B', 11, { arc: .2 })] }),
   ascensao: mv('ascensao', 'Ceifa Ascendente', 'upper', 1, { lunge: 1.5, reach: 2.5, finisher: true, hits: [H(at('upper', .45, 1), 'R', 12, { arc: .25, launch: true })] }),
+  // Mod 444 (C3): golpes que só ele tem — o corpo inteiro luta, não só as mãos
+  rabada: mv('rabada', 'Chicote da Cauda', 'whip', 1.1, { lunge: .9, reach: 2.9, spin: { turns: 1, from: .16, to: .62, wind: .22 }, hits: [H(.4, 'T', 11, { arc: -1 })] }),
+  ferrao: mv('ferrao', 'Ferroada', 'tail', 1.65, { lunge: 1.2, reach: 3.1, finisher: true, hits: [H(at('tail', .53, 1.65), 'T', 13, { arc: .6, heavy: true })] }),
+  mordida: mv('mordida', 'Abocanhada', 'snap', 1.1, { lunge: 1.9, reach: 2.3, hits: [H(at('snap', .5, 1.1), 'M', 12, { arc: .45 })] }),
   frenesi: mv('frenesi', 'Frenesi de Garras', 'frenzy', 1.1, { lunge: 1.6, reach: 2.45, finisher: true,
     hits: [H(at('frenzy', .17, 1.1), 'R', 6), H(at('frenzy', .37, 1.1), 'L', 6), H(at('frenzy', .57, 1.1), 'R', 7), H(at('frenzy', .78, 1.1), 'B', 10, { arc: .15 })] }),
   bote: mv('bote', 'Bote Predador', 'pounce', 1, { lunge: 2.6, reach: 2.7, finisher: true,
@@ -25,6 +29,9 @@ export const DEMON4_COMBOS = Object.freeze({
   pressao: ['gancho', 'reves', 'cruz'], // abre rápido (D, E) e fecha com o X
   castigo: ['gancho', 'reves', 'ascensao'], // pune quem errou: termina lançando
   quebra: ['bote', 'reves'], // contra guarda: salto pesado de cima, depois revés
+  cauda: ['reves', 'rabada', 'ferrao'], // gira, varre e crava o ferrão por cima do ombro
+  devora: ['gancho', 'mordida', 'ascensao'], // prende, morde e lança
+  cerco: ['rabada', 'cruz'], // cercado ou colado: varre tudo em volta
   frenesi: ['reves', 'frenesi'], // vida baixa / fúria: sequência longa
   curto: ['gancho', 'reves'], // janela curta
   salto: ['bote'] // alvo se afastando: fecha a distância com o bote
@@ -40,7 +47,10 @@ export function pickDemon4Combo(c, history = [], rand = Math.random) {
     castigo: c.recovering ? 1.1 : .25,
     quebra: c.blocking ? 1.2 : c.blockRate > .3 ? .6 : .15,
     frenesi: c.low ? 1 : .18,
-    curto: .4,
+    cauda: .58 + (c.gap > .9 ? .16 : 0),
+    devora: .5 + (c.gap < .9 ? .22 : 0) + (c.recovering ? .2 : 0),
+    cerco: .34 + (c.gap < .6 ? .3 : 0),
+    curto: .3,
     salto: c.fleeing || c.gap > 1.6 ? 1.05 : .1
   };
   const recent = new Set(history.slice(-2));

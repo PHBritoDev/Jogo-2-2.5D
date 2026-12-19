@@ -54,6 +54,8 @@ export class CelestialWhiteHole{
     this.release={x:hand.x,y:hand.y,z:hand.z};
    }
    const actors=this.actors?this.actors():target?[{...target,hostile:true}]:[],p=this.shot;
+   /* Mod 444 (B7): alvo voando que se desloca → a estrela corrige o rumo até o encontro */
+   const left=12.35-p.t;if(!this.contact&&target?.alive&&target.id===this.id&&left>.08&&!this.solid({x:target.x,y:target.y-1.2,z:target.z})){p.vx=(target.x-p.x)/left;p.vz=(target.z-p.z)/left;p.vy=(target.y+1-p.y)/left+2.5*left;}
    while(!this.contact&&p.t<end-1e-9){
     const h=Math.min(1/180,end-p.t),q={x:p.x+p.vx*h,y:p.y+p.vy*h-2.5*h*h,z:p.z+p.vz*h};
     let first=Infinity,victim=null;

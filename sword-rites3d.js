@@ -386,7 +386,8 @@ export class SwordRites {
       p.x=blade.base.x+(blade.tip.x-blade.base.x)*u;p.y=blade.base.y+dy*u;p.z=blade.base.z+(blade.tip.z-blade.base.z)*u;}
 
      if(segmentBlocked(ctx.from,p,this.api.blocked)){this.api.event('obstructed',{p,sword:a.sword});continue;}
-     const w={p,origin:copy(p),direction:{x:Math.sin(a.yaw),y:0,z:Math.cos(a.yaw)},previous:copy(p),yaw:a.yaw,roll:[.12,-.78,1.24,.75][n],maxRadius:n===3?2.1:1.55,radius:(n===3?2.1:1.55)*.28,travel:0,speed:10+n*.7,range:18,damage:Math.round(a.damage*(n===3?1.5:.8)),hits:new Set(),n,age:0,serial:++this.serial};this.waves.push(w);this.api.event('wave',w);
+     const lift=target?.alive&&target.y-p.y>1.6?clamp((target.y-p.y)/Math.max(1.5,Math.hypot(target.x-p.x,target.z-p.z)),0,1.4):0; // Mod 444 (B7): alvo voando → a onda sobe em rampa até o corpo
+     const w={p,origin:copy(p),direction:{x:Math.sin(a.yaw),y:lift,z:Math.cos(a.yaw)},previous:copy(p),yaw:a.yaw,roll:[.12,-.78,1.24,.75][n],maxRadius:n===3?2.1:1.55,radius:(n===3?2.1:1.55)*.28,travel:0,speed:10+n*.7,range:18,damage:Math.round(a.damage*(n===3?1.5:.8)),hits:new Set(),n,age:0,serial:++this.serial};this.waves.push(w);this.api.event('wave',w);
     }
    }
    // Mod 302: com golpe enfileirado, o follow-through vira o startup do próximo (cancelAt), sem esperar a recuperação inteira.
@@ -424,7 +425,7 @@ export class SwordRites {
   }
   for(let i=this.waves.length-1;i>=0;i--){const w=this.waves[i],primaryActorId=target?.squadActorId??target?.id;w.age+=dt;const distance=Math.min(w.speed*dt,w.range-w.travel),steps=Math.max(1,Math.ceil(distance/ENERGY_OCCLUSION_STEP));let gone=false;Object.assign(w.previous,w.p);
    for(let j=0;j<steps;j++){
-    const delta=distance/steps;w.p.x+=w.direction.x*delta;w.p.z+=w.direction.z*delta;w.travel+=delta;w.radius=w.maxRadius*(.28+.72*Math.min(1,w.travel/2.2));
+    const delta=distance/steps;w.p.x+=w.direction.x*delta;w.p.z+=w.direction.z*delta;w.p.y+=(w.direction.y||0)*delta;w.travel+=delta;w.radius=w.maxRadius*(.28+.72*Math.min(1,w.travel/2.2));
     // Sweep the width as well as the centre, so a wave cannot hit through a wall.
     for(let k=-2;k<=2;k++){const off=k*.5*w.radius*Math.cos(w.roll);if(this.api.blocked({x:w.p.x+Math.cos(w.yaw)*off,y:w.p.y,z:w.p.z-Math.sin(w.yaw)*off})){gone=true;break;}}
     if(gone)break;

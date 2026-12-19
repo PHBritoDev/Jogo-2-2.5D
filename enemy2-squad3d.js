@@ -1,6 +1,8 @@
 import { TEMP_MELEE_ONLY_TEST, BISHOP_DUEL_ONLY } from './combat-melee-test-mode.js?v=mod329-export-bishop-duel';
 import { registerKind, registerSkill, E1, SKILLS } from './enemy1-squad3d.js';
 import { projectileWallFraction } from './projectile-occlusion3d.js';
+import { DEMON_AERIAL, DEMON_GUARD } from './demon-aerial3d.js';
+import { SHIELD_SPECS } from './combat-defense3d.js';
 import { DEMON2_MOVES, DEMON2_COMBOS, DEMON2_TACTICS, pickDemon2Combo } from './demonio2-combat3d.js';
 /**
  * MOD 238 — Enemy2 ("Trindade"): espécie própria sobre a esquadra da Mod 237 (mesmo diretor, mesmas fichas e estudo
@@ -37,14 +39,15 @@ const COMMON2 = {
   /* CLAUDE: andar 30 % mais ágil */ speed: { walk: 2.34, run: 3.8, strafe: 1.5, back: 2.2, turn: 9 },
   melee: { max: 2.6, reach: 2.5, arc: .3, windup: .38, hits: [.38, .72, 1.05], dur: 1.35, dmg: 8, cd: 2, knock: .5 },
   dash: { speed: 9, time: .3, cd: 2.8 },
-  block: { chance: .26, dur: .75, cd: 2.4, cost: 22, reduce: .7 },
+  block: { chance: .3, dur: .75, cd: 2.4, cost: 22, reduce: .7 },
+  aerial: DEMON_AERIAL.e2, guardPose: DEMON_GUARD.e2, riposte: 'contra', shield: TEMP_MELEE_ONLY_TEST ? null : SHIELD_SPECS.demon2, // Mod 444
   dodge: { chance: .32, cd: 2.8 },
   counter: { ...E1.common.counter, chance: TEMP_MELEE_ONLY_TEST ? 0 : .22, cd: 9, power: 16 },
   decide: [.25, .38], gap: .8, spellGap: 3.2, maxBig: 2, kit: TEMP_MELEE_ONLY_TEST ? [] : ['vortex', 'trinity', 'collapse'], interrupt: !TEMP_MELEE_ONLY_TEST,
   vortex: VORTEX, trinity: TRINITY, collapse: COLLAPSE
 };
 const BOSS2 = {
-  ...COMMON2, native: undefined, pickCombo: undefined, seqCombo: false, chainGap: undefined, comboGap: undefined, hp: 620, radius: .6, height: 2.5, poise: 40, flinch: 99, boss: true, pref: [1.6, 2.35], phase2: .5, furyCd: .7, leash: 44,
+  ...COMMON2, aerial: undefined, guardPose: undefined, riposte: undefined, shield: null, native: undefined, pickCombo: undefined, seqCombo: false, chainGap: undefined, comboGap: undefined, hp: 620, radius: .6, height: 2.5, poise: 40, flinch: 99, boss: true, pref: [1.6, 2.35], phase2: .5, furyCd: .7, leash: 44,
   speed: { walk: 2.47, run: 4, strafe: 1.6, back: 2.3, turn: 8 },
   melee: { max: 2.45, reach: 2.65, arc: -.1, windup: .48, hits: [.46, .86, 1.24], dur: 1.75, dmg: 14, cd: 2.2, knock: 1.1 },
   block: { chance: .34, dur: .85, cd: 2.2, cost: 14, reduce: .78 },

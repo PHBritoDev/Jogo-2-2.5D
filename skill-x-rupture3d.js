@@ -1,4 +1,4 @@
-import {blockedSegment} from './skill-path3d.js';
+import {blockedSegment,isAirborne} from './skill-path3d.js';
 /**
  * MOD 233 — Ruptura em X (lógica de combate, sem Three/DOM). Passo fixo de 120 Hz: o dano nunca depende do FPS.
  *
@@ -56,7 +56,9 @@ export class XRupture {
       }
       const prev = { ...p }, step = XRUP.speed * dt;
       p.x += this.dir.x * step; p.z += this.dir.z * step;
-      const gy = this.ground(p.x, p.z) + XRUP.height; p.y += (gy - p.y) * Math.min(1, dt * 10);
+      const gy = this.ground(p.x, p.z) + XRUP.height;
+      if (t && !this.hitDone && isAirborne(t, this.ground)) { const want = Math.max(gy, t.y + (t.height || 1.8) * .5), left = Math.max(step, Math.hypot(t.x - p.x, t.z - p.z) - (t.radius || .5) - 1.5); p.y += clamp((want - p.y) * Math.min(1, step / left), -step * 1.4, step * 1.4); } // Mod 444: alvo voando → sobe em rampa até o corpo dele
+      else if (!this.hitDone || p.y - gy < 1) p.y += (gy - p.y) * Math.min(1, dt * 10);
       this.traveled += step;
       if (blockedCross(prev,p,this.dir,this.blocked)) { Object.assign(this.at,prev);Object.assign(p,prev);this.hitAtTime=this.time;this.phaseTo('wall');return; }
       const hitAt = !this.hitDone && t && sweptCross(prev,p,t,this.dir);

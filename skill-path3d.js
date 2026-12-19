@@ -5,3 +5,7 @@ export function blockedSegment(a,b,blocked,radius=0){
   if(blocked({x,y,z})||(radius>0&&(blocked({x:x+radius,y,z})||blocked({x:x-radius,y,z})||blocked({x,y,z:z+radius})||blocked({x,y,z:z-radius}))))return true;
  }return false;
 }
+
+/** Mod 444 (B7): o alvo está voando? (y = pés do alvo). Poder rasteiro deixa de seguir o chão e sobe atrás dele. */
+export const AIR_GAP=1.2;
+export function isAirborne(t,ground){return !!t&&t.alive!==false&&t.y-ground(t.x,t.z)>AIR_GAP;}

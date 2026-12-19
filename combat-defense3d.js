@@ -29,6 +29,11 @@ export const SHIELD_SPECS = Object.freeze({
     colors: { core: 0x0a1630, edge: 0xcfe6ff, glow: 0x3a6cff, crack: 0xffffff } }),
   greed: Object.freeze({ id: 'greed', duration: 1.7, cooldown: 7.5, durability: 150, mitigation: .7, drain: 1, areaDrain: .5, areaTick: .3, breakAt: 44, radiusK: .58, skin: 'ouro',
     colors: { core: 0x1a0f02, edge: 0xffd36a, glow: 0x8a5a08, crack: 0xfff3c0 } }),
+  // Mod 444 (C2): Demônios 2 e 4 também erguem escudo (o 3 é esgrima pura: apara com as garras)
+  demon2: Object.freeze({ id: 'demon2', duration: 2.1, cooldown: 11, durability: 70, mitigation: .72, drain: 1.1, areaDrain: .6, areaTick: .3, breakAt: 38, radiusK: .6, skin: 'tormenta',
+    colors: { core: 0x1a0212, edge: 0xff5ac8, glow: 0x8a0f5c, crack: 0xffd0f0 } }),
+  demon4: Object.freeze({ id: 'demon4', duration: 2.2, cooldown: 11.5, durability: 80, mitigation: .72, drain: 1.1, areaDrain: .6, areaTick: .3, breakAt: 40, radiusK: .6, skin: 'escama',
+    colors: { core: 0x1a0600, edge: 0xffa030, glow: 0x8a2a08, crack: 0xfff0b0 } }),
   demon1: Object.freeze({ id: 'demon1', duration: 2.7, cooldown: 9.5, durability: 70, mitigation: .75, drain: 1.1, areaDrain: .6, areaTick: .3, breakAt: 38, radiusK: .6, skin: 'abismo',
     colors: { core: 0x2a0b3d, edge: 0xb04dff, glow: 0x7a2cff, crack: 0xe6b3ff } }),
 });

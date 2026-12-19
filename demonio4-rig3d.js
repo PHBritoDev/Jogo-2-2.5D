@@ -20,8 +20,8 @@ export const D4_BELLY = Object.freeze({ c: [-0.048, 0.579, 0.086], r: [0.062, 0.
 export const D4_JAW = Object.freeze({ hinge: [-0.071, 0.834, 0.172], a: [0.23, 0.812], b: [0.2, 0.829], back: 0.15, floor: 0.74 });
 export const D4_TAIL_BONES = Object.freeze(D4_TAIL.slice(0, -1).map((_, i) => 'Tail' + String(i + 1).padStart(2, '0')));
 /** papéis do mixer → clipes sintetizados (o mesmo mapa serve o jogo e a prévia) */
-export const D4_ROLES = Object.freeze({ idle: 'D4_idle', walk: 'D4_walk', run: 'D4_run', attack: 'D4_attack', cast: 'D4_cast', dash: 'D4_dash', hit: 'D4_hit', death: 'D4_death', tail: 'D4_tail', tailspin: 'D4_tailspin', belly: 'D4_belly', bite: 'D4_bite', rings: 'D4_rings', rakeR: 'D4_rakeR', rakeL: 'D4_rakeL', cross: 'D4_cross', upper: 'D4_upper', frenzy: 'D4_frenzy', pounce: 'D4_pounce' });
-export const D4_CLIPS = Object.freeze({ idle: 2.4, walk: 1.0, run: 0.62, attack: 1.3, dash: 0.5, hit: 0.45, cast: 1.4, death: 2.2, tail: 1.5, tailspin: 1.2, belly: 2.2, bite: 2.0, rings: 3.4, rakeR: 0.75, rakeL: 0.75, cross: 0.95, upper: 0.9, frenzy: 1.6, pounce: 1.15 });
+export const D4_ROLES = Object.freeze({ idle: 'D4_idle', walk: 'D4_walk', run: 'D4_run', attack: 'D4_attack', cast: 'D4_cast', dash: 'D4_dash', hit: 'D4_hit', death: 'D4_death', tail: 'D4_tail', tailspin: 'D4_tailspin', belly: 'D4_belly', bite: 'D4_bite', rings: 'D4_rings', whip: 'D4_whip', snap: 'D4_snap', rakeR: 'D4_rakeR', rakeL: 'D4_rakeL', cross: 'D4_cross', upper: 'D4_upper', frenzy: 'D4_frenzy', pounce: 'D4_pounce' });
+export const D4_CLIPS = Object.freeze({ idle: 2.4, walk: 1.0, run: 0.62, attack: 1.3, dash: 0.5, hit: 0.45, cast: 1.4, death: 2.2, tail: 1.5, tailspin: 1.2, belly: 2.2, bite: 2.0, rings: 3.4, rakeR: 0.75, rakeL: 0.75, cross: 0.95, upper: 0.9, frenzy: 1.6, pounce: 1.15, whip: 1, snap: .9 });
 
 const sm = k => { k = k < 0 ? 0 : k > 1 ? 1 : k; return k * k * (3 - 2 * k); };
 /** Interpola chaves [[u, valor]] com transição suave entre elas (valor número ou vetor). */
@@ -73,6 +73,19 @@ function slashBody(o, u, tw, a, h, lunge = .035) {
   tailWave(o, u * TAU * 1.4, 10, 5, .6, 8); tl(o).y[0] -= tw * .7;
 }
 
+/* Mod 444 (C3) — jogo de pernas: o golpe nasce do chão. A perna da frente ergue na antecipação e crava à frente no contato, a de
+   trás empurra esticada, o quadril baixa e depois a de trás recolhe. lead: 'L'/'R'; amp: tamanho do passo. */
+function steps(o, u, lead, a, h, amp = 1) {
+  const rear = lead === 'R' ? 'L' : 'R', e = Math.min(.98, h + .16), r = Math.min(.99, h + .36);
+  add(o, lead + '_Thigh', [amp * seq(u, [[0, 0], [a * .55, -40], [h, -42], [e, -36], [r, -8], [1, 0]]), 0, 0]);
+  add(o, lead + '_Calf', [amp * seq(u, [[0, 0], [a * .55, 58], [h - .04, 14], [h, 26], [e, 30], [r, 8], [1, 0]]), 0, 0]);
+  add(o, lead + '_Foot', [amp * seq(u, [[0, 0], [a * .55, -16], [h, 14], [e, 6], [1, 0]]), 0, 0]);
+  add(o, rear + '_Thigh', [amp * seq(u, [[0, 0], [a, 10], [h, 34], [e, 30], [r, -10], [1, 0]]), 0, 0]);
+  add(o, rear + '_Calf', [amp * seq(u, [[0, 0], [a, 16], [h, 10], [e, 18], [r, 34], [1, 0]]), 0, 0]);
+  add(o, rear + '_Foot', [amp * seq(u, [[0, 0], [h, 22], [e, 18], [r, 0], [1, 0]]), 0, 0]);
+  pos(o, 'BoneRoot', [0, amp * seq(u, [[0, 0], [a * .55, .006], [a, -.018], [h, -.05], [e, -.04], [1, 0]]), 0]);
+}
+
 const POSES = {
   idle(u) { const o = { rot: {}, pos: {} }, p = u * TAU; base(o);
     add(o, 'Spine01', [2.2 * S(p), 0, 0]); add(o, 'Spine02', [1.8 * S(p - .5), 1.5 * S(p * .5), 0]); add(o, 'Head', [-2.5 * S(p - 1), 4 * S(p * .5 + 1), 2 * S(p)]);
@@ -106,12 +119,12 @@ const POSES = {
     jaw(o, seq(u, [[0, 3], [.28, 18], [.4, 6], [.66, 22], [.8, 5], [1, 3]])); belly(o, .1);
     tailWave(o, u * TAU * 1.5, 10, 4, .6, 6); tl(o).y[0] -= tw * .6;
     pos(o, 'BoneRoot', [0, 0, seq(u, [[0, 0], [.3, .03], [.5, .01], [.68, .035], [1, 0]])]); return o; },
-  rakeR(u) { const o = { rot: {}, pos: {} }; base(o); const tw = claw(o, u, 'R', .3, .46); slashBody(o, u, tw, .3, .46);
+  rakeR(u) { const o = { rot: {}, pos: {} }; base(o); const tw = claw(o, u, 'R', .3, .46, 1.1); slashBody(o, u, tw, .3, .46, .06); steps(o, u, 'L', .3, .46); add(o, 'Pelvis', [0, tw * .22, 0]);
     add(o, 'L_Upperarm', [-30, 0, 20]); add(o, 'L_Forearm', [-40, 0, 0]); fingers(o, seq(u, [[0, 10], [.3, -14], [.46, 34], [1, 10]])); jaw(o, seq(u, [[0, 3], [.44, 20], [1, 3]])); belly(o, .1); return o; },
-  rakeL(u) { const o = { rot: {}, pos: {} }; base(o); const tw = claw(o, u, 'L', .3, .46); slashBody(o, u, tw, .3, .46);
+  rakeL(u) { const o = { rot: {}, pos: {} }; base(o); const tw = claw(o, u, 'L', .3, .46, 1.1); slashBody(o, u, tw, .3, .46, .06); steps(o, u, 'R', .3, .46); add(o, 'Pelvis', [0, tw * .22, 0]);
     add(o, 'R_Upperarm', [-30, 0, -20]); add(o, 'R_Forearm', [-40, 0, 0]); fingers(o, seq(u, [[0, 10], [.3, -14], [.46, 34], [1, 10]])); jaw(o, seq(u, [[0, 3], [.44, 20], [1, 3]])); belly(o, .1); return o; },
   // X cruzado: as duas garras sobem abertas e se cruzam na frente do peito
-  cross(u) { const o = { rot: {}, pos: {} }; base(o); claw(o, u, 'R', .34, .5, 1.1); claw(o, u, 'L', .34, .5, 1.1); slashBody(o, u, 0, .34, .5, .05);
+  cross(u) { const o = { rot: {}, pos: {} }; base(o); claw(o, u, 'R', .34, .5, 1.1); claw(o, u, 'L', .34, .5, 1.1); slashBody(o, u, 0, .34, .5, .09); steps(o, u, 'R', .34, .5, 1.15);
     add(o, 'Spine01', [seq(u, [[0, 0], [.34, -14], [.5, 14], [1, 0]]), 0, 0]); add(o, 'Head', [seq(u, [[0, 0], [.34, -10], [.5, 8], [1, 0]]), 0, 0]);
     fingers(o, seq(u, [[0, 10], [.34, -18], [.5, 36], [1, 10]])); jaw(o, seq(u, [[0, 3], [.36, 10], [.5, 30], [.7, 8], [1, 3]])); belly(o, seq(u, [[0, .1], [.5, .35], [1, .1]])); return o; },
   // ceifa ascendente: agacha, a garra direita vem de baixo e termina acima da cabeça (lança o alvo)
@@ -126,7 +139,8 @@ const POSES = {
   // frenesi: quatro rasgos alternados (D, E, D, duplo), cada um com o próprio arco
   frenzy(u) { const o = { rot: {}, pos: {} }; base(o);
     const tw = claw(o, win(u, 0, .34), 'R', .3, .5) + claw(o, win(u, .2, .54), 'L', .3, .5) + claw(o, win(u, .4, .74), 'R', .3, .5) + claw(o, win(u, .6, 1), 'R', .3, .45, 1.15) + claw(o, win(u, .6, 1), 'L', .3, .45, 1.15);
-    slashBody(o, u, tw, .1, .5, .05); add(o, 'Spine01', [10 * S(u * TAU * 3), 0, 0]);
+    slashBody(o, u, tw, .1, .5, .07); add(o, 'Spine01', [10 * S(u * TAU * 3), 0, 0]);
+    steps(o, win(u, 0, .34), 'L', .3, .5, .8); steps(o, win(u, .34, .62), 'R', .2, .7, .8); steps(o, win(u, .62, 1), 'L', .2, .42, 1.1); // avança a cada rasgo em vez de ficar plantado
     fingers(o, 16 + 18 * S(u * TAU * 4)); jaw(o, 10 + 16 * Math.abs(S(u * TAU * 2))); belly(o, .2); return o; },
   // bote: agacha, salta e crava as duas garras no chão à frente
   pounce(u) { const o = { rot: {}, pos: {} }; base(o); const c = seq(u, [[0, 0], [.22, 1], [.32, -.6], [.55, .9], [.75, .5], [1, 0]]);
@@ -136,6 +150,21 @@ const POSES = {
     add(o, 'Spine01', [seq(u, [[0, 0], [.22, 20], [.42, -22], [.55, 34], [.8, 22], [1, 0]]), 0, 0]); add(o, 'Spine02', [seq(u, [[0, 0], [.42, -10], [.55, 14], [1, 0]]), 0, 0]); add(o, 'Head', [seq(u, [[0, 0], [.42, -20], [.55, -26], [1, 0]]), 0, 0]);
     fingers(o, seq(u, [[0, 10], [.42, -20], [.55, 38], [1, 10]])); jaw(o, seq(u, [[0, 3], [.42, 26], [.55, 34], [.8, 10], [1, 3]])); belly(o, seq(u, [[0, .1], [.55, .4], [1, .1]]));
     pos(o, 'BoneRoot', [0, seq(u, [[0, 0], [.22, -.035], [.4, .07], [.55, -.02], [.8, -.015], [1, 0]]), seq(u, [[0, 0], [.4, .05], [.55, .07], [1, 0]])]); tailWave(o, u * TAU, 8, 10, .6, seq(u, [[0, 0], [.4, 30], [.55, -10], [1, 0]]), -8); return o; },
+  // Mod 444 — rabada: recolhe as garras, baixa o corpo e gira com a cauda estendida (o giro do corpo é do runtime, via spin)
+  whip(u) { const o = { rot: {}, pos: {} }; base(o); const k = seq(u, [[0, 0], [.22, 1], [.66, 1], [1, 0]]), w = seq(u, [[0, 0], [.2, -1], [.5, 1], [.72, .5], [1, 0]]);
+    tailShape(o, k, D4_TAIL_BONES.map((_, i) => 14 - i * 2.4), seq(u, [[0, .2], [.25, -.7], [.55, 1.1], [1, .2]])); // a ponta atrasa na partida e chicoteia no fim
+    add(o, 'Spine01', [22 * k, 26 * w, 0]); add(o, 'Spine02', [8 * k, 14 * w, 0]); add(o, 'Head', [-20 * k, 34 * w, 0]);
+    for (const [s, d] of [['L', 1], ['R', -1]]) { add(o, s + '_Upperarm', [-22 * k, 0, d * 46 * k]); add(o, s + '_Forearm', [-48 * k, 0, 0]); }
+    add(o, 'L_Thigh', [-44 * k, 0, 10 * k]); add(o, 'L_Calf', [66 * k, 0, 0]); add(o, 'L_Foot', [-18 * k, 0, 0]);
+    add(o, 'R_Thigh', [-14 * k + 26 * Math.max(0, w), 0, -12 * k]); add(o, 'R_Calf', [46 * k, 0, 0]); add(o, 'R_Foot', [-10 * k, 0, 0]);
+    jaw(o, 16 * k); fingers(o, 26); belly(o, .1); pos(o, 'BoneRoot', [0, -.075 * k, 0]); return o; },
+  // Mod 444 — abocanhada: recua o pescoço, avança com passo longo e fecha a mandíbula enquanto as garras prendem
+  snap(u) { const o = { rot: {}, pos: {} }; base(o); const rear = seq(u, [[0, 0], [.3, 1], [.44, .2], [.5, 0], [1, 0]]), go = seq(u, [[0, 0], [.3, 0], [.48, 1], [.68, .75], [1, 0]]);
+    steps(o, u, 'R', .3, .48, 1.2); add(o, 'Spine01', [-16 * rear + 30 * go, 0, 0]); add(o, 'Spine02', [-10 * rear + 14 * go, 0, 0]);
+    add(o, 'Head', [-30 * rear - 22 * go, seq(u, [[0, 0], [.5, 0], [.6, 12], [.7, -12], [.82, 4], [1, 0]]), 0]); // rasga de um lado ao outro depois de morder
+    jaw(o, seq(u, [[0, 3], [.3, 34], [.45, 42], [.5, 2], [.72, 4], [1, 3]]));
+    for (const [s, d] of [['L', 1], ['R', -1]]) { add(o, s + '_Upperarm', [22 * rear - 62 * go, d * -22 * go, d * (34 * rear + 8 * go)]); add(o, s + '_Forearm', [-34 * rear - 26 * go, 0, 0]); }
+    fingers(o, seq(u, [[0, 10], [.3, -16], [.5, 34], [1, 10]])); belly(o, .1 + .25 * go); tailWave(o, u * TAU * 1.3, 8, 6, .6, 18 * rear - 8 * go); pos(o, 'BoneRoot', [0, -.02 * go, .09 * go - .03 * rear]); return o; },
   dash(u) { const o = { rot: {}, pos: {} }; base(o); const k = seq(u, [[0, 0], [.2, 1], [.75, 1], [1, .2]]);
     add(o, 'Spine01', [26 * k, 0, 0]); add(o, 'Spine02', [10 * k, 0, 0]); add(o, 'Head', [-22 * k, 0, 0]);
     for (const s of ['L', 'R']) { add(o, s + '_Upperarm', [45 * k, 0, 0]); add(o, s + '_Forearm', [-25 * k, 0, 0]); }

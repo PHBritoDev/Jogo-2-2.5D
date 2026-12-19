@@ -45,6 +45,18 @@ export const VZ_MOVES = [
 ];
 
 /** Remove o deslocamento horizontal do quadril (e o vertical, se pedido): cópia do clipe, original intacto. */
+/**
+ * Mod 444 (B3) — "a esgrima volta ao lugar": alguns clipes do Meshy (Corte Duplo do Bispo 1, Garras Gêmeas do Demônio 3) já COMEÇAM
+ * com o quadril a mais de um metro da origem. Prender no 1º quadro prendia o corpo lá: ele saltava de lugar no golpe, cortava
+ * longe do herói e voltava num tranco no fim. Aqui o clipe é deslocado para começar sobre o quadril da pose de guarda.
+ */
+export function hipStart(clip) { const t = clip && clip.tracks.find(t => /hips[^.]*\.position$/i.test(t.name)); return t ? [t.values[0], t.values[1], t.values[2]] : null; }
+export function recenterClip(clip, ref, limit = .15) {
+  const h = hipStart(clip); if (!h || !ref) return clip;
+  const dx = ref[0] - h[0], dz = ref[2] - h[2], H = Math.max(Math.abs(ref[1]), Math.abs(h[1])) || 1; if (Math.hypot(dx, dz) / H <= limit) return clip;
+  const c = clip.clone(); for (const t of c.tracks) if (/hips[^.]*\.position$/i.test(t.name)) for (let i = 0; i < t.values.length; i += 3) { t.values[i] += dx; t.values[i + 2] += dz; }
+  return c;
+}
 export function inPlaceClip(clip, { vertical = false } = {}) {
   const c = clip.clone();
   for (const t of c.tracks) {
