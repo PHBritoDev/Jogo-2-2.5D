@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   hud-key:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
             sleep 1
           done
           exit 1
-      - name: Confirmar tecla F e fotografar HUD real
+      - name: Confirmar tecla SHIFT e fotografar HUD real
         run: NODE_PATH=./tools/visual-lab/node_modules node tools/visual-lab/dash-key-audit.cjs
       - name: Guardar capturas
         if: always()

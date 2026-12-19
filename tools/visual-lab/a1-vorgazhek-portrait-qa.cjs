@@ -342,6 +342,13 @@ async function runLandscapeThenPortrait(browser, url, stage, assertHead) {
   return result;
 }
 
+// A câmera interpola por quadro: no SwiftShader um tempo fixo mede a velocidade do runner, não a câmera. Espera a condição
+// (até 30 s) e devolve o estado final; quem chama continua conferindo cada valor.
+async function settle(page, test, arg) {
+  await page.waitForFunction(([src, a]) => (0, eval)('(' + src + ')')(window.SevenSinsDebug3D.actorScreen(), a), [test.toString(), arg], { timeout: 30000 }).catch(() => {});
+  return page.evaluate(() => window.SevenSinsDebug3D.actorScreen());
+}
+
 async function assertManualZoom(page, label) {
   const box = await page.locator('#look-area').boundingBox();
   assert.ok(box && box.width > 100 && box.height > 100, label + ': área real de câmera disponível');
@@ -381,23 +388,20 @@ async function assertManualZoom(page, label) {
     fire('pointerup', 102, firstX + 40);
     fire('pointerup', 101, firstX + 20);
   });
-  await page.waitForTimeout(1500);
-  const afterPinch = await page.evaluate(() => window.SevenSinsDebug3D.actorScreen());
+  const afterPinch = await settle(page, (s, d) => s.distance >= d + 1.6, before.distance);
   assert.equal(afterPinch.manualZoomOverride, true, label + ': pinça touch ativa override do duelo');
   assert.ok(afterPinch.requestedDistance >= before.requestedDistance + 4.5, label + ': pinça altera distância solicitada');
   assert.ok(afterPinch.distance >= before.distance + 1.6, label + ': câmera acompanha a pinça após interpolação');
 
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.wheel(0, -600);
-  await page.waitForTimeout(1500);
-  const afterWheel = await page.evaluate(() => window.SevenSinsDebug3D.actorScreen());
+  const afterWheel = await settle(page, (s, d) => s.distance <= d - 1.6, afterPinch.distance);
   assert.equal(afterWheel.manualZoomOverride, true, label + ': roda mantém override manual');
   assert.ok(afterWheel.requestedDistance <= afterPinch.requestedDistance - 4.5, label + ': roda aproxima a câmera');
   assert.ok(afterWheel.distance <= afterPinch.distance - 1.6, label + ': câmera acompanha a roda após interpolação');
 
   await page.locator('#camera-toggle-3d').click();
-  await page.waitForTimeout(2000);
-  const afterReturn = await page.evaluate(() => window.SevenSinsDebug3D.actorScreen());
+  const afterReturn = await settle(page, s => !s.manualZoomOverride && s.distance >= 10.2);
   assert.equal(afterReturn.manualZoomOverride, false, label + ': retorno limpa o override antigo');
   assert.equal(afterReturn.requestedDistance, 8.5, label + ': o botão de câmera restaura a distância-base solicitada');
   assert.ok(afterReturn.distance >= 10.2, label + ': fit adaptativo volta a afastar a câmera no duelo');

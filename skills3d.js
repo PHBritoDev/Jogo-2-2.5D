@@ -87,14 +87,14 @@ export function canCast(id, { unlocked, mana, cooldownUntil = {}, now = 0 }) {
 }
 
 /** Recuperação contínua: mais lenta durante o combate. */
-export function regenMana(mana, dt, inCombat) {
-  return Math.min(MANA.max, mana + dt * (inCombat ? MANA.regenCombat : MANA.regenCalm));
+export function regenMana(mana, dt, inCombat, max = MANA.max) { // Mod 445: o máximo cresce com o nível e a recuperação acompanha
+  return Math.min(max, mana + dt * (inCombat ? MANA.regenCombat : MANA.regenCalm) * (max / MANA.max));
 }
 
 /** Golpe confirmado devolve um pouco de mana, no máximo uma vez por intervalo (evita exploração). */
-export function manaFromHit(mana, lastGainAt, now) {
+export function manaFromHit(mana, lastGainAt, now, max = MANA.max) {
   if (now - lastGainAt < MANA.hitGainInterval) return { mana, lastGainAt };
-  return { mana: Math.min(MANA.max, mana + MANA.hitGain), lastGainAt: now };
+  return { mana: Math.min(max, mana + MANA.hitGain), lastGainAt: now };
 }
 
 /** Fração restante da recarga (1 = acabou de usar, 0 = pronta). */

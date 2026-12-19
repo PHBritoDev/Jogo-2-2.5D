@@ -3,6 +3,8 @@ import { computePortraitCameraFit } from './portrait-camera-fit.js';
 import {createMeshyNpcFactory,ELDORIA_NPC_MODELS} from './eldoria-meshy-npcs.js';
 import {createVillagerBrain,createVillagerDriver,measureWalkSpeed,VILLAGER_PROFILES} from './eldoria-npc-life.js';
 import {mountBossBar} from './boss-bar3d.js';
+import { MINI, MINI_PROFILE_KIND,miniHp,isMiniProfile,MINI_NAMES} from './miniboss-info3d.js';
+import { createMiniLook } from './miniboss-look3d.js';
 import {createSeatPose} from './seated-pose3d.js';
 import {buildShelter} from './eldoria-shelter3d.js';
 import './bandit-squad3d.js';
@@ -125,7 +127,8 @@ import { buildOratory, HILL_MINER, ORATORY, ORATORY_FOES, ORATORY_TRIGGER, ORATO
 import { buildLookout, loadLookout, saveLookout, lookoutActive, nearLookout, LOOKOUT, LOOKOUT_LINES } from './act1-lookout3d.js';
 import { NIGHT_FIGHT, NIGHT_INTRO, NIGHT_LAST, nightBark, dragAlong, nightPages } from './prologue-night3d.js';
 import { HEARTS, normalizeHearts, tickHearts, loseHeart, msToNextHeart, canChallengeBishop, formatTimer } from './hearts3d.js';
-import { levelFromXp, levelProgress, statsForLevel, HERO_HP_MULT, XP_REWARDS, SHOP_SECTORS, SHOP_ITEMS, SWORDS, shopStatus, buyItem, ACHIEVEMENTS, achievementState, BESTIARY, bestiaryEntry } from './progression3d.js';
+import { createUnlockHud, freshUnlocks, unlockedItems, levelGains, nextGoal, shopBadge, howTo } from './unlock3d.js';
+import { levelFromXp, levelProgress, statsForLevel, HERO_HP_MULT, XP_REWARDS, killReward, SHOP_SECTORS, SHOP_ITEMS, SWORDS, shopStatus, buyItem, ACHIEVEMENTS, achievementState, BESTIARY, bestiaryEntry } from './progression3d.js';
 import { MAP_STORE_KEY, V4_MAP_BOUNDS, LEGACY_MAP_STORE_KEY, migrateLegacyFog, MAP_BOUNDS, FOG_CELLS, MAP_POIS, WAYSTONES, createMapState, serializeMapState, revealAround, isRevealed, discoverPois, canFastTravel } from './map3d.js';
 import { ACT2, DISTRICT, DISTRICT_PASS, PASS_RADIUS, DISTRICT_SPOTS, migrateAct2Step, act2Presentation, act2Started, afterVorgazhek, bossPhase, vorgazhekRageLine, SPEAKERS2, cityArrivalScene, cellsScene, gateScene, gateDefeatScene, labScene, keyScene, goldScene, hallScene, hallDefeatScene, throneScene, minibossDefeatScene, vorgazhekIntroScene, vorgazhekDefeatScene, afterVorgazhekScene } from './act2-flow.js';
 import { createBrasaProps, BRASA_EVENTS, BRASA_READABLES, CRUZES, FAMILIA, FAMILIA_CIDADE, MIRANTE, FORJA, MARCO, TORRE, ESTATUAS, SOCORRO, TITO, SACO, familiaBarkLines, FAMILIA_LINES, FAMILIA_REWARD, miraMiranteLines, ANSELMO_LINES, forjaMemoryLines, SOCORRO_LINES, SOCORRO_REWARD, TITO_LINES, TITO_REWARD, SACO_LINE } from './brasa3d.js'; // Mod 421: Ato II · A Brasa
@@ -1341,11 +1344,13 @@ function normalizeEnemy1Model(model){
 // MOD 264: gerador de projéteis/cortes genéricos legados EXCLUÍDO do jogo. Poderes autorais usam módulos próprios.
 /* Mod 442 (C9): barra de chefe com emblema, rastro de dano e fúria da metade para baixo (boss-bar3d.js). */
 const bossBar=mountBossBar(()=>{const hud=document.getElementById('enemy-hud');return{visible:!!hud&&hud.style.display!=='none',boss:!!hud&&hud.classList.contains('boss'),pct:enemyHpPercent()};});
+let miniHud=false;
 function updateEnemyHud(){
  const p=enemy.position.clone().add(new THREE.Vector3(0,2.2,0)).project(camera);
  const hud=document.getElementById('enemy-hud');
  if(!hud)return;
- const visible=(BOSS_PROFILES.includes(encounterProfile)||dragonActive()||(p.z>-1&&p.z<1&&p.x>-1.2&&p.x<1.2&&p.y>-1.2&&p.y<1.2))&&enemyAlive&&enemy.visible;
+ const mini=squadOn&&isMiniProfile(encounterProfile);if(mini!==miniHud){miniHud=mini;hud.classList.toggle('boss',mini);hud.classList.toggle('mini',mini);}/* Mod 445 (C5): mini-chefe usa a barra dos Bispos */
+ const visible=(BOSS_PROFILES.includes(encounterProfile)||mini||dragonActive()||(p.z>-1&&p.z<1&&p.x>-1.2&&p.x<1.2&&p.y>-1.2&&p.y<1.2))&&enemyAlive&&enemy.visible;
  hud.style.display=visible?'block':'none';
  if(visible){hud.style.left=((p.x*.5+.5)*innerWidth)+'px';hud.style.top=((-p.y*.5+.5)*innerHeight)+'px';}
  const fill=document.getElementById('enemy-hp-fill');
@@ -1841,25 +1846,28 @@ function applyLevelStats(heal){const st=statsForLevel(playerLevel());const was=p
 function updateLevelHud(){const p=levelProgress(playerXp);const lv=document.getElementById('level-badge');if(lv)lv.textContent='NV '+p.level;const fill=document.getElementById('xp-fill');if(fill)fill.style.width=(p.max?100:Math.round(p.into/p.need*100))+'%';}
 function gainXp(amount,why){
  if(!(amount>0))return;const before=playerLevel();playerXp+=amount;const after=playerLevel();
- if(after>before){applyLevelStats(true);showCombatCallout('NÍVEL '+after);worldAudio.reveal();status.textContent='Você alcançou o nível '+after+'. Vida máxima: '+playerMaxHP+'.';announceShopNews();}
+ if(after>before){applyLevelStats(true);playerMana=manaMax();worldAudio.reveal();const g=levelGains(before,after),n=nextGoal(shopCtx());unlockHud().level({...g,next:n?'Próximo: '+n.name+', no nível '+n.level:''});status.textContent='Você alcançou o nível '+after+'. Vida '+playerMaxHP+', mana '+manaMax()+'.';announceShopNews();}
  updateLevelHud();
 }
 function bumpStat(key,n=1){progressStats[key]=(progressStats[key]||0)+n;announceAchievements();}
 let achievementsAnnounced=new Set(ACHIEVEMENTS.filter(a=>achievementState(a,progressStats,achievementsClaimed).done).map(a=>a.id));
 function announceAchievements(){for(const a of ACHIEVEMENTS){const st=achievementState(a,progressStats,achievementsClaimed);if(st.done&&!achievementsAnnounced.has(a.id)){achievementsAnnounced.add(a.id);const toast=document.getElementById('quest-toast');if(toast){toast.textContent='CONQUISTA · '+a.name.toUpperCase()+' (resgate na loja)';toast.classList.remove('hidden');setTimeout(()=>toast.classList.add('hidden'),2800);}}}}
-const BESTIARY_BY_PROFILE={captor:'captor',demon2:'demon2',sentry:'sentry',warden:'warden',zealot:'zealot',hollow:'hollow'};
 function registerEnemyDefeat(profile){
  if(BOSS_PROFILES.includes(profile)){bumpStat('kills');return;}
- const id=BESTIARY_BY_PROFILE[profile]||'captor';
- const xp=XP_REWARDS[id]||20,gold=id==='sentry'?6:id==='captor'?4:0;
- if(gold)coins+=gold;bestiaryKnown.add(id);bumpStat('kills');if(!fightHitTaken)bumpStat('flawless');fightHitTaken=false;
+ const {beast,xp,gold}=killReward(profile);
+ if(gold)coins+=gold;if(beast)bestiaryKnown.add(beast);bumpStat('kills');if(!fightHitTaken)bumpStat('flawless');fightHitTaken=false;
  gainXp(xp);showRewardPop((gold?'+'+gold+' MOEDAS · ':'')+'+'+xp+' XP');
 }
 function showRewardPop(text){const el=document.getElementById('reward-pop');if(!el)return;el.textContent=text;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');}
-let announcedShop=new Set();
+/* Mod 445 (N5) — poder/espada liberado: cartão com o ícone e setinha até a loja (unlock3d.js). */
+let announcedShop=new Set(saved3DProgress.announced||[]),shopSeen=new Set(saved3DProgress.shopSeen||[]),unlockUi=null;
+if(!saved3DProgress.announced)for(const i of unlockedItems(shopCtx()))announcedShop.add(i.id); /* save anterior ao Mod 445: só a setinha avisa, sem fila de cartões */
+function unlockCalm(){return questStep>0&&!squadOn&&!shopOpen&&!inventoryOpen&&!mapOpen&&!cineActive&&!dialogueOpen&&!namePromptOpen&&!awakeningActive&&!portalPull&&!voidMode&&!dimBattle&&!dimKey&&playerHP>0&&!(combatStepNow()&&enemy.visible&&enemyAlive)&&!(questStep===3&&childrenFreed);}
+function howSlot(id){if(id==='ultimate')return '4';const i=skillLoadout.indexOf(id==='magic3_plus'?'magic3':id);return i>=0?String(i+1):null;}
+function goToShop(sector){const c=travelState();if(!c.ok){status.textContent=c.reason.replace('viajar','ir à loja');return;}openShop(sector);}
+function unlockHud(){return unlockUi||(unlockUi=createUnlockHud({calm:unlockCalm,icon:id=>iconSvg(SHOP_ART[id]||'magic',{size:72}),coins:()=>coins,badge:()=>shopBadge(shopCtx(),shopSeen),open:goToShop}));}
 function announceShopNews(){
- const ctx={questStep,level:playerLevel(),coins:Infinity,owned:ownedItems};
- for(const item of SHOP_ITEMS){const st=shopStatus(item,ctx);if(st.state==='buyable'&&!announcedShop.has(item.id)){announcedShop.add(item.id);if(questStep>0){const toast=document.getElementById('quest-toast');if(toast){toast.textContent='NA LOJA CENTRAL · '+item.name.toUpperCase();toast.classList.remove('hidden');setTimeout(()=>toast.classList.add('hidden'),2800);}}}}
+ const list=freshUnlocks(shopCtx(),announcedShop);if(!list.length)return;for(const i of list)announcedShop.add(i.id);if(questStep>0)unlockHud().unlock(list);
 }
 let namePromptOpen=false,awakeningActive=!swordTrainingRequested&&!awakeningSeen&&questStep===0,awakeningT=0,tauntLock=false,reunionStarted=false,purseGiven=questStep>0;
 if(questStep<2)enemy.visible=false;
@@ -1937,10 +1945,11 @@ function warmScenePrograms(journey){
    if(k<chunks.length)yieldNext(next);else{draw1(null);if(journey){window.__journeyWarmMs=performance.now();warmTops=new Set(root.children);}else window.__dimWarmMs=performance.now();res();}};
   if(p)p.then(next,next);else next();}); /* MOD 375: devolve a promessa — a prontidão espera este aquecimento */
 }
-function save3DProgress(){if(relicDemo)return;const progress={version:ACT1.version,act1Rev:ACT1.rev,sakuraRest,act1Sub:typeof act1Sub==='number'?act1Sub:0,questStep,coins,journeyEnemyIndex,mountainIndex,playerName,captorsTaunted,childrenFreed,awakeningSeen,actCardSeen,wardenTaunted,wardenDefeated,portalOpened,portalRewardClaimed,bishopsDefeated,vhazraelRewardClaimed,xp:playerXp,owned:[...ownedItems],sword:equippedSword,stats:progressStats,loadout:typeof skillLoadout!=='undefined'?skillLoadout:undefined,achievementsClaimed:[...achievementsClaimed],bestiary:[...bestiaryKnown],bestiaryRewarded:[...bestiaryRewarded],shopVisited,playSeconds:Math.floor(playSeconds),ledgersFound,vorgazhekRewardClaimed,lateFound:typeof lateFound!=='undefined'?lateFound:[],lateFoundStep:typeof lateFoundStep!=='undefined'?lateFoundStep:0,lateFightIndex:typeof lateFightIndex!=='undefined'?lateFightIndex:0,lateBossClaimed:typeof lateBossClaimed!=='undefined'?lateBossClaimed:{},gauntletIndex:typeof gauntletIndex!=='undefined'?gauntletIndex:0,finaleClaimed:typeof finaleClaimed!=='undefined'?!!finaleClaimed:false,coatOwned:typeof coatOwned!=='undefined'?!!coatOwned:false,coatOn:typeof coatOn!=='undefined'?!!coatOn:false,zarkhaelClaimed:typeof zarkhaelClaimed!=='undefined'?!!zarkhaelClaimed:false,scrollOwned:typeof scrollOwned!=='undefined'?!!scrollOwned:false,veraxionClaimed:typeof veraxionClaimed!=='undefined'?!!veraxionClaimed:false,updatedAt:Date.now(),sideRewardClaims:[...sideRewardClaims]};let persisted=false;try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress));persisted=true;}catch(_){}window.SevenSins3DProgress=progress;try{if(!testAllSkills&&window.parent!==window)window.parent.postMessage({type:'SEVEN_SINS_3D_PROGRESS',progress},window.location.origin);}catch(_){}return persisted;}
+function save3DProgress(){if(relicDemo)return;const progress={version:ACT1.version,act1Rev:ACT1.rev,sakuraRest,act1Sub:typeof act1Sub==='number'?act1Sub:0,questStep,coins,journeyEnemyIndex,mountainIndex,playerName,captorsTaunted,childrenFreed,awakeningSeen,actCardSeen,wardenTaunted,wardenDefeated,portalOpened,portalRewardClaimed,bishopsDefeated,vhazraelRewardClaimed,announced:[...announcedShop],shopSeen:[...shopSeen],xp:playerXp,owned:[...ownedItems],sword:equippedSword,stats:progressStats,loadout:typeof skillLoadout!=='undefined'?skillLoadout:undefined,achievementsClaimed:[...achievementsClaimed],bestiary:[...bestiaryKnown],bestiaryRewarded:[...bestiaryRewarded],shopVisited,playSeconds:Math.floor(playSeconds),ledgersFound,vorgazhekRewardClaimed,lateFound:typeof lateFound!=='undefined'?lateFound:[],lateFoundStep:typeof lateFoundStep!=='undefined'?lateFoundStep:0,lateFightIndex:typeof lateFightIndex!=='undefined'?lateFightIndex:0,lateBossClaimed:typeof lateBossClaimed!=='undefined'?lateBossClaimed:{},gauntletIndex:typeof gauntletIndex!=='undefined'?gauntletIndex:0,finaleClaimed:typeof finaleClaimed!=='undefined'?!!finaleClaimed:false,coatOwned:typeof coatOwned!=='undefined'?!!coatOwned:false,coatOn:typeof coatOn!=='undefined'?!!coatOn:false,zarkhaelClaimed:typeof zarkhaelClaimed!=='undefined'?!!zarkhaelClaimed:false,scrollOwned:typeof scrollOwned!=='undefined'?!!scrollOwned:false,veraxionClaimed:typeof veraxionClaimed!=='undefined'?!!veraxionClaimed:false,updatedAt:Date.now(),sideRewardClaims:[...sideRewardClaims]};let persisted=false;try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress));persisted=true;}catch(_){}window.SevenSins3DProgress=progress;try{if(!testAllSkills&&window.parent!==window)window.parent.postMessage({type:'SEVEN_SINS_3D_PROGRESS',progress},window.location.origin);}catch(_){}return persisted;}
 /* MOD 186 — HUD das habilidades: botões só aparecem quando liberados (com revelação), recarga em anel
    no próprio botão, custo de mana visível e atalho de teclado mostrado apenas em PC. */
-let playerMana=MANA.max,manaHitAt=-1e9,skillSet=null;
+function manaMax(){return statsForLevel(playerLevel()).maxMana;} /* Mod 445: a mana máxima cresce com o nível */
+let playerMana=manaMax(),manaHitAt=-1e9,skillSet=null;
 const SKILL_LABELS={magic:'MAGIA',magic2:'ESTRELAS',magic3:'FÊNIX',ultimate:'JUÍZO',skill_x_rupture:'RUPTURA',skill_twin_portals:'PORTAIS',skill_judgment_dragon:'DRAGÃO'};if(new URLSearchParams(location.search).has('vfxSakuga'))Object.assign(SKILL_LABELS,{skill_twin_portals:'ESFERA',skill_judgment_dragon:'EXPLOSÃO'});
 function slotSkill(slotId){const i=SLOT_IDS.indexOf(slotId);return i>=0&&typeof skillLoadout!=='undefined'?skillLoadout[i]:slotId;}
 const skillButtons={};
@@ -1964,9 +1973,10 @@ function updateSkillHud(now){
   const left=Math.max(0,(holyCooldowns[id]||0)-now),state=left>0?'cd'+Math.ceil(left/1000):playerMana<SKILLS[id].mana?'nomana':'ready';
   if(state!==ui.state){ui.state=state;ui.cost.textContent=left>0?String(Math.ceil(left/1000)):String(SKILLS[id].mana);ui.el.classList.toggle('skill-nomana',state==='nomana');ui.el.classList.toggle('skill-cooling',left>0);}
  }
- const fill=document.getElementById('player-mana-fill');if(fill){const w=Math.round(playerMana/MANA.max*100);if(fill.dataset.w!==String(w)){fill.dataset.w=String(w);fill.style.width=w+'%';}}
+ const fill=document.getElementById('player-mana-fill');if(fill){const mx=manaMax(),w=Math.round(playerMana/mx*100);if(fill.dataset.w!==String(w)){fill.dataset.w=String(w);fill.style.width=w+'%';}if(fill.dataset.mx!==String(mx)){fill.dataset.mx=String(mx);fill.parentElement.style.setProperty('--manaw',(.72+(mx-100)/66*.26).toFixed(3));}}
 }
 function updateQuestHud(){
+ announceShopNews(); /* etapa nova também libera poder, não só o nível */
  if(nightFight&&nightFight.phase!=='done'){document.getElementById('quest-title').textContent='PRÓLOGO · A NOITE DA COBRANÇA';document.getElementById('quest-objective').textContent='Os Cobradores levam a Lira. Lute.';return;}
  if(swordTraining){document.getElementById('quest-title').textContent=quantumShowcaseRequested?'TREINO QUANTUM · MOD 236':'TREINO DE ESPADAS';document.getElementById('quest-objective').textContent=quantumShowcaseRequested?'Alvo de 10.000 HP, sem ataques. Quantum equipada. Use 1: Ruptura, 2: Portais, 3: Dragão; inventário para trocar.':'GOLPE encadeia cinco movimentos. Combine corrida, DASH e PULO; golpeie na descida para mergulhar.';return;}refreshSkillUnlocks();if(typeof refreshSideQuests==='function'&&sideReady)refreshSideQuests();const view=(questStep===1&&act1Sub===0&&typeof roadStage==='number'&&roadStage<3?roadPresentation(roadStage):null)||(questStep===ACT5N.step?act5Presentation(act1Sub):null)||(isAct6Step(questStep)?act6Presentation(questStep,act1Sub):null)||(isAct7Step(questStep)?act7Presentation(questStep,act1Sub):null)||finalePresentationFor(questStep)||(isAct3Step(questStep)?act3Presentation(questStep,act1Sub,SNOW_CITY.name):null)||(isAct4Step(questStep)?act4Presentation(questStep,act1Sub):null)||(questStep<=ACT2.done?null:latePresentation(questStep))||act2Presentation(questStep,act1Sub)||questPresentation(questStep,act1Sub);const title=document.getElementById('quest-title'),objective=document.getElementById('quest-objective'),coinCount=document.getElementById('coin-count'),hint=document.getElementById('hint'),hero=document.getElementById('hero-name');if(title)title.textContent=view.title;if(objective)objective.textContent=view.objective;if(hint)hint.textContent=view.title;if(coinCount)coinCount.textContent=String(coins);{const tag=document.getElementById('hero-name-tag');if(tag)tag.textContent=playerName?playerName.toUpperCase():'';}if(hero)hero.textContent=playerName?playerName.toUpperCase():'SEM NOME';const nameLabel=document.querySelector('#player-name span');if(nameLabel)nameLabel.textContent=(playerName||'PROTAGONISTA').toUpperCase();}
 function showActCard(){if(actCardSeen)return;actCardSeen=true;save3DProgress();const card=document.getElementById('act-card');if(!card)return;card.classList.remove('hidden');const hide=()=>{card.classList.add('hidden');card.removeEventListener('pointerdown',hide);};card.addEventListener('pointerdown',hide);setTimeout(hide,3400);}
@@ -2022,7 +2032,7 @@ var debugCombat=false;// MOD 302: só o QA (?debug3d) liga, para filmar golpes n
 function combatStepNow(){return debugCombat||dragonActive()||(dimBattle&&dimBattle.active)||(typeof pack!=="undefined"&&!!pack&&pack.active)||questStep===2||questStep===3||questStep===4||questStep===5||questStep===13||(lateSystemsReady&&(lateEngaged()||coliseum.active))||(finaleReady&&finaleCombatActive());}
 function enemyHpPercent(){return Math.max(0,Math.min(100,enemyHP/Math.max(1,enemyMaxHP)*100));}
 function nextDashCooldown(){if(encounterProfile==='warden')return 2.15;if(encounterProfile==='sentry'&&mountainIndex>0)return 1.65;return 2.7;}
-function syncEnemyLabel(){const el=document.getElementById('enemy-name');if(!el)return;if(encounterProfile==='dragao'){el.textContent=GASPAR.name;return;}const dimInfo=dimensionForProfile(encounterProfile);el.textContent=dimBattle&&dimBattle.active&&dimInfo?dimInfo.name+' · '+(dimInfo.order<5?dimInfo.order+'º BISPO':'PECADO'):(finaleReady&&finaleNameFor(encounterProfile))?finaleNameFor(encounterProfile):encounterProfile==='vorgazhek'?'VORGAZHEK · SEGUNDO BISPO':encounterProfile==='arena'?'ARENA DO VALE':(lateSystemsReady&&lateDef()&&lateDef().profile===encounterProfile)?lateDef().name:encounterProfile==='warden'?'GUARDIÃO DO PORTAL':(encounterProfile==='demon2'||encounterProfile==='demon3')?'DEMÔNIO DA GANÂNCIA':encounterProfile==='miniboss3'?'GUARDIÃO DA DISTORÇÃO':ROUND_NAMES[encounterProfile]?ROUND_NAMES[encounterProfile]:encounterProfile==='angel'?'ANJO-GUIA':encounterProfile==='demon4'?'GUARDIÃO DA TORRE':encounterProfile==='miniboss4'?'GUARDIÃO DO 6º PISO':encounterProfile==='leader4'?'LÍDER DOS GUARDIÕES':encounterProfile==='bandit4'?'BANDIDO':encounterProfile==='rival'?'DESCONHECIDO':encounterProfile==='miniboss2'?'GUARDIÃO DO TRONO':encounterProfile==='sentry'?'SENTINELA DA SUBIDA':'SEGUIDOR DA GANÂNCIA';if(wardenRing)wardenRing.visible=encounterProfile==='warden'&&enemy.visible;}
+function syncEnemyLabel(){const el=document.getElementById('enemy-name');if(!el)return;if(encounterProfile==='dragao'){el.textContent=GASPAR.name;return;}const dimInfo=dimensionForProfile(encounterProfile);el.textContent=dimBattle&&dimBattle.active&&dimInfo?dimInfo.name+' · '+(dimInfo.order<5?dimInfo.order+'º BISPO':'PECADO'):(finaleReady&&finaleNameFor(encounterProfile))?finaleNameFor(encounterProfile):encounterProfile==='vorgazhek'?'VORGAZHEK · SEGUNDO BISPO':encounterProfile==='arena'?'ARENA DO VALE':(lateSystemsReady&&lateDef()&&lateDef().profile===encounterProfile)?lateDef().name:isMiniProfile(encounterProfile)?MINI_NAMES[encounterProfile]:(encounterProfile==='demon2'||encounterProfile==='demon3')?'DEMÔNIO DA GANÂNCIA':ROUND_NAMES[encounterProfile]?ROUND_NAMES[encounterProfile]:encounterProfile==='angel'?'ANJO-GUIA':encounterProfile==='demon4'?'GUARDIÃO DA TORRE':encounterProfile==='bandit4'?'BANDIDO':encounterProfile==='rival'?'DESCONHECIDO':encounterProfile==='sentry'?'SENTINELA DA SUBIDA':'SEGUIDOR DA GANÂNCIA';if(wardenRing)wardenRing.visible=encounterProfile==='warden'&&enemy.visible;}
 function revealEncounter(profile,spot,hp,intro){if(enemy.visible)return;siegeEpoch++;encounterProfile=profile;enemyMaxHP=hp;enemyHP=hp;enemyAlive=true;enemy.position.set(spot.x,squadGroundAt(spot.x,spot.z,player.position.y),spot.z);enemy.rotation.set(0,0,0);enemy.scale.setScalar(1);enemyAttackElapsed=0;enemyAttackResolved=true;enemyAttackCooldown=.35;enemyKnockback=0;enemyDashRemaining=0;enemyCastResolved=true;wardenFanPending=false;if(profile!=='warden')wardenPhaseUsed=false;enemy.visible=true;checkpointX=spot.x;checkpointZ=profile==='bandit1'?spot.z+4:Math.min(12,spot.z+7.5);syncEnemyLabel();if(enemyActions.idle)playEnemyAnimation('idle',.05);status.textContent=intro;}
 function advanceAfterEnemyDefeat(){if(squadOn||performance.now()<squadSwallowUntil)return;if(dragonActive())return;/* Mod 423: a queda do dragão tem fluxo próprio */if(dimBattle&&dimBattle.active){if(dimBattle.test){dimensionVictory();return;}if(act6GreedDefeat())return;if(questStep===ACT6N.rematch&&!dimBattle.outro){const r=nextRematch(act1Sub);if(r&&r.key===dimBattle.key){dimBattle.outro=true;enemy.visible=true;playStory('revanche-cai',rematchOutroScene(r.key),{focus:'enemy',done:()=>dimensionVictory()});return;}}if(dimBattle.key==='bishop1'&&questStep<8&&!dimBattle.outro){dimBattle.outro=true;vhazraelOutro(()=>dimensionVictory());return;}if(dimBattle.key==='bishop2'&&questStep===ACT2.boss&&!dimBattle.outro){dimBattle.outro=true;playStory('vorgazhek-cai',vorgazhekDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}if(dimBattle.key==='bishop4'&&questStep===ACT4N.boss&&!dimBattle.outro){dimBattle.outro=true;enemy.visible=true;enemyAlive=true;playStory('veraxion-cai',veraxionDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}if(dimBattle.key==='bishop3'&&questStep===ACT3N.boss&&!dimBattle.outro){dimBattle.outro=true;enemy.visible=true;enemyAlive=true;playStory('zarkhael-cai',zarkhaelDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}dimensionVictory();return;}if(packHandleDefeat())return;if(finaleReady&&finaleHandleDefeat())return;if(lateSystemsReady&&lateHandleDefeat())return;if(encounterProfile==='vorgazhek'){registerEnemyDefeat('vorgazhek');act2Victory();return;}registerEnemyDefeat(encounterProfile);/* MOD 327: em vez de sumir de uma vez, o corpo vira cinza (uma vez) e só então some; chefes com cena de derrota não passam por aqui */{const reset=()=>{if(enemyAlive)return;enemy.visible=false;enemy.rotation.set(0,0,0);enemy.scale.setScalar(1);};if(!enemy.visible||!ashFx.start(enemy,/warden|boss|bispo|bishop/i.test(String(encounterProfile))?'boss':'demon',{onDone:reset}))reset();}enemyAttackCooldown=0;enemyAttackResolved=true;enemyDashRemaining=0;wardenFanPending=false;if(wardenRing)wardenRing.visible=false;}
 function nearestVillageVendor(){let nearest=null,best=3.3;for(const vendor of villageVendors){if(vendor===villageVendors[0]&&questStep>=ACT7N.volta)continue; /* Mod 423: o Bento foi enterrado */const distance=Math.hypot(vendor.x-player.position.x,vendor.z-player.position.z);if(distance<best){best=distance;nearest=vendor;}}return nearest;}
@@ -3320,7 +3330,7 @@ function animate(){requestAnimationFrame(animate);const forestFrameStart=forestP
  if(!admFreezeNearby&&!zarkSword?.holdBoss&&!zarkUltBossLock&&combatStepNow()&&enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<6.5)enemy.rotation.y=Math.atan2(player.position.x-enemy.position.x,player.position.z-enemy.position.z);
  if(dialogueOpen&&actions.idle&&now>actionUntil)play('idle',.08);
 updatePlayerMovement(dt,now);applyTornadoSuction(dt);applyCycloneSuction(dt);
-updateSquadCombat(dt,now);updateKitHold(dt);admBossPowersTick(dt);if(!admFreezeNearby)updateEnemy1Lab(dt);if(!admFreezeNearby)updateEnemyAI(dt);updateDragonFight(dt,now);updateEnemyHud();if(admGod&&playerHP>0&&playerHP<playerMaxHP)playerHP=playerMaxHP;updatePlayerHud();playerMana=regenMana(playerMana,dt*act3ManaMul(),combatStepNow()&&enemy.visible&&enemyAlive);updateSkillHud(now);updateDayNight(dt);applySquadDim();for(const ts of torchSets)ts.update(now*.001,dayNightState.t);applyVzTint();vzUpdateLock();updateZoneStreaming();updateEldoriaWater(now);checkSecretRuin();checkVigiaRuin(now);checkLiraTrail(now);checkLookout(now);
+updateSquadCombat(dt,now);updateKitHold(dt);admBossPowersTick(dt);if(!admFreezeNearby)updateEnemy1Lab(dt);if(!admFreezeNearby)updateEnemyAI(dt);updateDragonFight(dt,now);updateEnemyHud();if(admGod&&playerHP>0&&playerHP<playerMaxHP)playerHP=playerMaxHP;updatePlayerHud();playerMana=regenMana(playerMana,dt*act3ManaMul(),combatStepNow()&&enemy.visible&&enemyAlive,manaMax());if(unlockUi)unlockUi.tick(dt);if(miniClones.size)tickMiniClones(dt,now);updateSkillHud(now);updateDayNight(dt);applySquadDim();for(const ts of torchSets)ts.update(now*.001,dayNightState.t);applyVzTint();vzUpdateLock();updateZoneStreaming();updateEldoriaWater(now);checkSecretRuin();checkVigiaRuin(now);checkLiraTrail(now);checkLookout(now);
  undoCyShake();undoVxShake();undoBfShake();undoHydraShake();undoCosmicShake();updatePlayerCamera(dt);
 updatePoses(dt);updateTraversalPoses(dt);updatePlayerSwordMount();updateFirstPerson(dt,now);updateRites(dt);
 // Vegetação instanciada permanece imóvel; evita rotações por quadro de centenas de instâncias.
@@ -3637,7 +3647,7 @@ function closeWorldMap(){const panel=document.getElementById('world-map');if(pan
 (function initWorldMapUi(){
  const btn=document.getElementById('map-toggle-3d'),close=document.getElementById('world-map-close');
  if(btn)bindInstantTap(btn,()=>mapOpen?closeWorldMap():openWorldMap());if(close)close.addEventListener('click',closeWorldMap);
- addEventListener('keydown',e=>{const typing=document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);if(typing||e.repeat)return;if(e.code==='KeyM'){mapOpen?closeWorldMap():openWorldMap();}else if(e.code==='Escape'&&mapOpen)closeWorldMap();});
+ addEventListener('keydown',e=>{const typing=document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);if(typing||e.repeat)return;if(e.code==='KeyM'){mapOpen?closeWorldMap():openWorldMap();}else if(e.code==='KeyL'){if(shopOpen)closeShop();else if(unlockCalm())goToShop(shopBadge(shopCtx(),shopSeen).sector);}else if(e.code==='Escape'&&mapOpen)closeWorldMap();});
  addEventListener('pagehide',()=>saveMapState(true));
 })();
 /* MOD 187 — o portal leva à dimensão original de VHAZRAEL SEM trocar de link: dentro de index.html?mundo3d=1
@@ -3803,7 +3813,7 @@ function leaveDimension(rt,flash,then){
  setTimeout(()=>{
   leaveVoid();const x=rt.x,z=rt.z;
   player.position.set(x,terrainHeightAt(x,z),z);playerYaw=0;player.rotation.y=0;cameraYaw=0;moveVX=moveVZ=0;dashRemaining=0;verticalVelocity=0;
-  playerHP=playerMaxHP;playerMana=MANA.max;pendingEnemyHitAt=0;playerRespawnAt=0;checkpointX=x;checkpointZ=z;
+  playerHP=playerMaxHP;playerMana=manaMax();pendingEnemyHitAt=0;playerRespawnAt=0;checkpointX=x;checkpointZ=z;
   camera.position.set(x,player.position.y+3.5,z+8.5);updatePlayerHud();
   if(veil)setTimeout(()=>{veil.classList.remove('on');veil.style.background='';},120);
   if(then)then();
@@ -3870,7 +3880,7 @@ function startLateBossDimension(d){
 }
 function closePortalVisuals(){if(questStep<8)return;for(const m of [portalRing,portalInnerRing,portalCore,vortex,portalFloorGlow,portalSigil])m.visible=false;portalLight.intensity=0;portalBeacon.visible=false;}
 closePortalVisuals();
-applyLevelStats(true);announceShopNews();
+applyLevelStats(true);unlockHud();announceShopNews();
 /* MOD 187 — primeira pessoa de verdade: espada na mão da câmera (com balanço ao andar e golpe visível),
    mira central, campo de visão mais aberto, herói sempre virado para onde a câmera olha. */
 scene.add(camera);
@@ -3934,7 +3944,7 @@ function applyDefenseToHit(damage){
  const perfect=performance.now()-defendStartedAt<=PERFECT_WINDOW;
  if(perfect){
   shieldFlash=1;worldAudio.parry();enemyKnockback=.9;enemyKnockbackX=dx/d;enemyKnockbackZ=dz/d;enemyAttackCooldown=Math.max(enemyAttackCooldown,1.4);
-  playerMana=Math.min(MANA.max,playerMana+8);showCombatCallout('DEFESA PERFEITA');bumpStat('perfectBlocks');status.textContent='Defesa Perfeita! O inimigo ficou aberto.';return 0;
+  playerMana=Math.min(manaMax(),playerMana+8);showCombatCallout('DEFESA PERFEITA');bumpStat('perfectBlocks');status.textContent='Defesa Perfeita! O inimigo ficou aberto.';return 0;
  }
  shieldFlash=.5;worldAudio.block();return Math.max(1,Math.round(damage*.25));
 }
@@ -4085,8 +4095,8 @@ const shopBuilding=(()=>{
 function nearShopDoor(){return Math.hypot(shopBuilding.door.x-player.position.x,shopBuilding.door.z-player.position.z)<3.1;}
 let shopOpen=false,shopSector='escrituras',shopConfirm=null;
 function shopCtx(){return{questStep,level:playerLevel(),coins,owned:ownedItems};}
-function openShop(){
- if(shopOpen||dialogueOpen||namePromptOpen||awakeningActive)return;
+function openShop(sector){
+ if(shopOpen||dialogueOpen||namePromptOpen||awakeningActive)return;if(SHOP_SECTORS.some(s=>s.id===sector))shopSector=sector;
  if(!shopVisited){shopVisited=true;save3DProgress();showDialogue([
   {who:'Anjo-Guia',text:'Esta é a Loja Central. Aqui ninguém vende almas — só o que se conquista caminhando. O ouro abre a porta, mas cada Palavra exige que você tenha vivido o bastante para carregá-la.'},
   {who:'Anjo-Guia',text:'Na Câmara das Escrituras estão os poderes; no Arsenal, as lâminas. O Salão registra seus feitos e o Arquivo guarda o rosto de quem você enfrentou. A última câmara… ainda não é para nós.'}],()=>openShop());return;}
@@ -4110,7 +4120,7 @@ function relicLeave(){
  if(!relic)return;const r=relic;relic=null;document.body.classList.remove('shop-3d','shop-demo');camera.clearViewOffset();
  leaveVoid();player.position.copy(r.pos);playerYaw=r.yaw;player.rotation.y=r.yaw;cameraYaw=r.camYaw;cameraPitch=r.camPitch;moveVX=moveVZ=0;verticalVelocity=0;
  swordTraining=r.training;debugCombat=r.dbg;enemyModelRoot.visible=r.enemy.model;enemy.visible=r.enemy.vis;enemyAlive=r.enemy.alive;enemyHP=r.enemy.hp;enemyMaxHP=r.enemy.max;enemy.position.copy(r.enemy.pos);enemy.rotation.y=r.enemy.rot;
- updatePlayerCamera(1);
+ updatePlayerCamera(1);updateQuestHud(); /* Mod 445: o painel voltava com o texto do provador e as moedas de antes da compra */
 }
 function relicTest(item){
  const S=demoScript(item);if(!S||relicDemo)return;if(!relic&&!relicEnter()){status.textContent='O provador só abre na Loja Central.';return;}
@@ -4155,6 +4165,7 @@ function renderShop(){
  const sec=SHOP_SECTORS.find(x=>x.id===shopSector);body.innerHTML='<p class="shop-blurb">'+sec.blurb+'</p>';
  if(sec.lockedUntilGalaxy){body.insertAdjacentHTML('beforeend','<div class="shop-sealed">'+shopArt('cat_fragmentos',true)+'<strong>Selada</strong><span>Disponível a partir da Galáxia '+sec.lockedUntilGalaxy+'. Nada aqui pode ser comprado antes disso.</span></div>');return;}
  if(sec.id==='escrituras'||sec.id==='arsenal'){
+  const fresh=new Set(unlockedItems(shopCtx()).filter(i=>i.sector===sec.id&&!shopSeen.has(i.id)).map(i=>i.id)); /* Mod 445: o que o jogador vê pela primeira vez brilha e sai da contagem da setinha */
   const addCard=(art,tag,name,desc,priceTxt,lvTxt,st,reason,actions)=>{
    const card=document.createElement('div');card.className='shop-card state-'+st;
    card.innerHTML=shopArt(art,st==='locked')+'<div class="shop-info"><h3>'+name+'</h3><span class="shop-tag">✦ '+tag+'</span><p class="shop-desc">'+desc+'</p><div class="shop-foot">'+(lvTxt?'<span class="shop-lv">'+lvTxt+'</span>':'')+'<span class="shop-price">'+priceTxt+'</span></div>'+(reason?'<p class="shop-req">'+reason+'</p>':'')+'<div class="shop-actions"></div></div>';
@@ -4170,7 +4181,7 @@ function renderShop(){
    if(st.state==='buyable'){const buy=document.createElement('button');buy.type='button';buy.className='buy';buy.textContent=shopConfirm===item.id?'CONFIRMAR · '+item.cost+' ◉':'COMPRAR';bindInstantTap(buy,()=>{if(shopConfirm!==item.id){shopConfirm=item.id;renderShop();return;}purchase(item);});acts.push(buy);}
    if(item.kind==='sword'&&st.state==='owned'){const eq=document.createElement('button');eq.type='button';eq.textContent=equippedSword===item.id?'EQUIPADA':'EQUIPAR';eq.disabled=equippedSword===item.id;bindInstantTap(eq,()=>{equipSword(item.id);renderShop();});acts.push(eq);}
    acts.push(relicTestButton(item));
-   addCard(SHOP_ART[item.id]||'magic',SHOP_TAGS[item.id]||'ITEM',item.name,item.desc,st.state==='owned'?'ADQUIRIDO':item.cost+' ◉','Nv. '+item.level,st.state,st.state==='owned'?'':st.reason,acts);
+   addCard(SHOP_ART[item.id]||'magic',SHOP_TAGS[item.id]||'ITEM',item.name,item.desc+'</p><p class="shop-how"><b>COMO USAR</b>'+howTo(item.id,howSlot(item.id)).join(' '),st.state==='owned'?'ADQUIRIDO':item.cost+' ◉','Nv. '+item.level,st.state,st.state==='owned'?'':st.reason,acts);if(fresh.has(item.id)){shopSeen.add(item.id);body.lastElementChild?.classList.add('is-new');}
   }
  }else if(sec.id==='conquistas'){
   for(const a of ACHIEVEMENTS){const st=achievementState(a,progressStats,achievementsClaimed),card=document.createElement('div');card.className='shop-card ach'+(st.claimed?' state-owned':st.done?' state-buyable':' state-progress');
@@ -4639,7 +4650,7 @@ function openProfile(){
  const panel=document.getElementById('profile-panel');if(!panel)return;const p=levelProgress(playerXp);
  const img=document.getElementById('hero-portrait-img');document.getElementById('profile-portrait').style.backgroundImage=img&&img.src?'url('+img.src+')':'none';
  document.getElementById('profile-name').value=playerName||'';document.getElementById('profile-error').textContent='';
- document.getElementById('profile-stats').innerHTML=[['Nível',p.level+(p.max?' (máx.)':' · '+p.into+'/'+p.need+' XP')],['Vida',Math.ceil(playerHP)+' / '+playerMaxHP],['Mana',Math.round(playerMana)+' / '+MANA.max],['Corações',heartState.hearts+' / '+HEARTS.max],['Espada',SWORDS[equippedSword].name],['Inimigos vencidos',progressStats.kills],['Tempo de jogo',formatPlayTime(playSeconds)]].map(([k,v])=>'<div><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
+ document.getElementById('profile-stats').innerHTML=[['Nível',p.level+(p.max?' (máx.)':' · '+p.into+'/'+p.need+' XP')],['Vida',Math.ceil(playerHP)+' / '+playerMaxHP],['Mana',Math.round(playerMana)+' / '+manaMax()],['Corações',heartState.hearts+' / '+HEARTS.max],['Espada',SWORDS[equippedSword].name],['Inimigos vencidos',progressStats.kills],['Tempo de jogo',formatPlayTime(playSeconds)]].map(([k,v])=>'<div><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
  panel.hidden=false;setPaused(false);
 }
 function closeProfile(){const panel=document.getElementById('profile-panel');if(panel)panel.hidden=true;}
@@ -5410,11 +5421,16 @@ function makeFoeClone(rigName,spot,opts){
  const src=rigSource(rigName);if(!src||!src.model)return null;
  const c=cloneSkinned(src.model);if(src.model.userData.onFoeClone)src.model.userData.onFoeClone(c);c.visible=true;c.traverse(o=>{if(o.isMesh){o.castShadow=false;o.frustumCulled=false;}});
  const holder=new THREE.Group(),inner=new THREE.Group();inner.scale.copy(enemyModelRoot.scale);inner.add(c);holder.add(inner);
- holder.position.set(spot.x,terrainHeightAt(spot.x,spot.z),spot.z);if(opts&&opts.scale)holder.scale.setScalar(opts.scale);scene.add(holder);
+ holder.position.set(spot.x,terrainHeightAt(spot.x,spot.z),spot.z);const mini=opts&&MINI_PROFILE_KIND[opts.mini];if(mini)inner.scale.multiplyScalar(MINI[mini].height);else if(opts&&opts.scale)holder.scale.setScalar(opts.scale);scene.add(holder);
  const mixer=new THREE.AnimationMixer(c),role=(opts&&opts.role)||'idle',act=src.actions[role]||src.actions.idle;
  if(act){const a=mixer.clipAction(act.getClip());a.play();a.time=Math.random()*2;if(opts&&opts.timeScale)a.timeScale=opts.timeScale;}
- return{holder,mixer,spot,rig:rigName,approach:opts&&opts.approach};
+ const out={holder,mixer,spot,rig:rigName,approach:opts&&opts.approach};
+ if(mini){mixer.update(0);const L=miniCloneLook||(miniCloneLook=createMiniLook(THREE));L.attach(out,Object.assign(out,{model:c,kind:mini,lead:opts.mini==='leader4',height:playerReferenceHeight*MINI[mini].height}));miniClones.add(out);}
+ return out;
 }
+/* Mod 445 (C5): o mini-chefe das cenas tem o mesmo tamanho e as mesmas peças do mini-chefe da luta. */
+var miniCloneLook=null;const miniClones=new Set();
+function tickMiniClones(dt,now){for(const c of miniClones)miniCloneLook.tick(c,{alive:true,phase2:false},dt,now*.001,c.holder.position.y);}
 /* MOD 217 — golpe final: o herói ataca, o golpe acerta (som, tremor), o inimigo cai com o clipe de morte do rig (ou
    tomba para trás) e o corpo fica no chão um instante antes de afundar devagar. Substitui o "encolher até sumir". */
 var fallenFoes=[];
@@ -5432,12 +5448,12 @@ function updateFallen(dt){
   if(f.t>2.2&&!f.ash){f.ash=true;if(!ashFx.start(h,f.c.boss?'boss':'demon',{onDone:()=>{f.ashDone=true;}}))f.ashDone=true;}
   if(f.ashDone||f.t>7||!h.parent){ashFx.cancel(h);h.visible=false;fallenFoes.splice(i,1);const k=hordeClones.indexOf(f.c);if(k>=0){hordeClones.splice(k,1);disposeClone(f.c);}}}
 }
-function disposeClone(c){if(!c)return;ashFx.cancel(c.holder);c.mixer.stopAllAction();scene.remove(c.holder);}
+function disposeClone(c){if(!c)return;ashFx.cancel(c.holder);if(miniClones.delete(c))miniCloneLook.dispose(c);c.mixer.stopAllAction();scene.remove(c.holder);}
 /** Começa uma luta em grupo. spots: onde cada um espera; o primeiro (ou o mais perto) luta. */
 function startPack(o){
  clearPack();pendingRelease=false;const rigName=o.rig||'enemy1';
  const go=()=>{
-  pack={...o,rig:rigName,index:0,clones:o.spots.map(s=>makeFoeClone(rigName,s,o.cloneOpts)),active:false,squad:(rigName==='enemy1'||rigName==='demonio2')&&!SQUAD_LEGACY||e3SquadPack(rigName,o.profile)||e4SquadPack(rigName,o.profile)||banditSquadPack(rigName,o.profile)};
+  pack={...o,rig:rigName,index:0,clones:o.spots.map(s=>makeFoeClone(rigName,s,isMiniProfile(o.profile)?{...o.cloneOpts,mini:o.profile}:o.cloneOpts)),active:false,squad:(rigName==='enemy1'||rigName==='demonio2')&&!SQUAD_LEGACY||e3SquadPack(rigName,o.profile)||e4SquadPack(rigName,o.profile)||banditSquadPack(rigName,o.profile)};
   if(!o.hold||pendingRelease){pendingRelease=false;packNext();}
  };
  if(rigName!=='enemy1'&&!rigs[rigName])loadRig(rigName).then(go,()=>{console.warn('Rig '+rigName+' não carregou; usando Enemy1.');o.rig='enemy1';startPack(o);});else go();
@@ -5599,18 +5615,18 @@ const squadAlive=()=>{const s=squadSq();return s?s.actors.filter(a=>a.alive):[];
 /** Enemy3 (Ato III): 170→~250 (grupos de 3+ ×0,9); mini-chefe 520→~700. */
 function e3SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='demonio3'&&(profile==='demon3'||profile==='miniboss3');}
 /** Mod 389: Demônio 4 (demon4) e mini-chefe (miniboss4) no MESMO Demonio4.glb; o líder (leader4) segue no pacote antigo. */
-function e4SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='enemy4'&&(profile==='demon4'||profile==='miniboss4');}
+function e4SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='enemy4'&&(profile==='demon4'||profile==='miniboss4'||profile==='leader4');}/* Mod 445: o líder da torre saiu do pacote antigo e luta como mini-chefe */
 /** Mod 317: os bandidos da estrada lutam como esquadra simultânea (espécie 'bandit', só espada). */
 function banditSquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='bandit'&&profile==='bandit1';}
 function squadRig(P){return P.rig==='demonio2'||P.rig==='demonio3'||P.rig==='enemy4'||P.rig==='bishop1'||P.rig==='bishop2n'||P.rig==='bishop3n'||P.rig==='bishop4n'||P.rig==='greed1n'||P.rig==='bandit'?P.rig:'enemy1';}
-function squadHp(P,kind,n){if(kind==='vorgazhek')return Math.round((P.hp||560)*3.6);if(kind==='zarkhael')return Math.round((P.hp||600)*3.6);if(kind==='veraxion')return Math.round((P.hp||640)*3.6);if(kind==='greedA')return Math.round((P.hp||520)*3.4);if(kind==='bandit')return Math.round((P.hp||70)*1.25);if(kind==='vhazrael')return Math.round((P.hp||260)*2.5);if(kind==='e4boss')return Math.round((P.hp||560)*1.36);if(kind==='e4')return Math.round((P.hp||190)*1.4*(n>=3?.9:1));if(kind==='e3boss')return Math.round((P.hp||520)*1.35);if(kind==='e3')return Math.round((P.hp||170)*1.48*(n>=3?.9:1));return kind==='warden'?Math.round((P.hp||300)*1.6):kind==='e2boss'?Math.round((P.hp||480)*1.35):kind==='e2'?Math.round((P.hp||150)*1.6*(n>=3?.85:1)):Math.round((P.hp||100)*1.8*(n>=3?.88:1));}
+function squadHp(P,kind,n){if(kind==='vorgazhek')return Math.round((P.hp||560)*3.6);if(kind==='zarkhael')return Math.round((P.hp||600)*3.6);if(kind==='veraxion')return Math.round((P.hp||640)*3.6);if(kind==='greedA')return Math.round((P.hp||520)*3.4);if(kind==='bandit')return Math.round((P.hp||70)*1.25);if(kind==='vhazrael')return Math.round((P.hp||260)*2.5);if(kind==='warden'||kind==='e2boss'||kind==='e3boss'||kind==='e4boss')return miniHp(kind,P.hp||480);if(kind==='e4')return Math.round((P.hp||190)*1.4*(n>=3?.9:1));if(kind==='e3')return Math.round((P.hp||170)*1.48*(n>=3?.9:1));return kind==='e2'?Math.round((P.hp||150)*1.6*(n>=3?.85:1)):Math.round((P.hp||100)*1.8*(n>=3?.88:1));}
 function startSquadPack(){
  const P=pack;if(!P)return;const rigN=squadRig(P),src=rigSource(rigN);if(!src||!src.model){P.waitRig=true;if(rigN==='enemy1')loadEnemyModel();else loadRig(rigN).catch(()=>{});return;}// espera o rig carregar
  P.waitRig=false;
- const kind=P.rig==='bishop1'?'vhazrael':P.rig==='bishop2n'?'vorgazhek':P.rig==='bishop3n'?'zarkhael':P.rig==='bishop4n'?'veraxion':P.rig==='greed1n'?'greedA':P.rig==='demonio2'?(P.profile==='miniboss2'?'e2boss':'e2'):P.rig==='enemy4'?(P.profile==='miniboss4'?'e4boss':'e4'):P.rig==='demonio3'?(P.profile==='miniboss3'?'e3boss':'e3'):P.profile==='warden'?'warden':P.rig==='bandit'?'bandit':'common',n=P.spots.length,rt=squadRuntime();
+ const kind=P.rig==='bishop1'?'vhazrael':P.rig==='bishop2n'?'vorgazhek':P.rig==='bishop3n'?'zarkhael':P.rig==='bishop4n'?'veraxion':P.rig==='greed1n'?'greedA':P.rig==='demonio2'?(P.profile==='miniboss2'?'e2boss':'e2'):P.rig==='enemy4'?(P.profile==='miniboss4'||P.profile==='leader4'?'e4boss':'e4'):P.rig==='demonio3'?(P.profile==='miniboss3'?'e3boss':'e3'):P.profile==='warden'?'warden':P.rig==='bandit'?'bandit':'common',n=P.spots.length,rt=squadRuntime();
  const spots=P.spots.map((s,i)=>{const c=P.clones[i],x=c?c.holder.position.x:s.x,z=c?c.holder.position.z:s.z;return{x,z,yaw:Math.atan2(player.position.x-x,player.position.z-z),kind,hp:squadHp(P,kind,n)};});
  for(let i=0;i<P.clones.length;i++)if(P.clones[i]){disposeClone(P.clones[i]);P.clones[i]=null;}
- squadBlockCache.clear();squadStopAt=0;rt.start(spots,{seed:(questStep*131+act1Sub*17+n*7+1)|0});
+ squadBlockCache.clear();squadStopAt=0;rt.start(spots,{seed:(questStep*131+act1Sub*17+n*7+1)|0});if(P.profile==='leader4'){const L=squadSq()?.actors[0];if(L)L.lead=true;}
  squadOn=true;squadFocus=null;squadManual=false;squadEndAt=0;squadKnock=null;setTimeout(()=>{if(squadOn)warmDimensionPrograms();},P.dim?120:1200);/* MOD 391 · MOD 402: na dimensão aquece logo na entrada (antes, 1,2 s depois, as compilações caíam no meio da luta/cena e davam várias travadas) */
  enemy.visible=false;useRig(rigN);revealEncounter(P.profile,spots[0],spots[0].hp,P.intro||'');
  if(inSewer){const cp=sewerLocal(sewerCheckpoint(questStep,act1Sub));checkpointX=cp.x;checkpointZ=cp.z;}
@@ -6759,7 +6775,7 @@ function updateAct1Ally(dt){if(sandraVFX)sandraVFX.update(dt);const A=a1Ally;if(
 function wardenDown(){
  stopAct1Ally(true);act1Lock=true;wardenDefeated=true;coins+=ACT1.wardenReward;save3DProgress();
  // O Guardião implora antes de ser desfeito: volta à cena ajoelhado (clone, sem barra de vida).
- const w=sewerLocal(SEWER.warden),ex=enemy.position.x||w.x,ez=enemy.position.z||w.z,c=makeFoeClone('enemy1',{x:ex,z:ez},{scale:1.35,role:'hit',timeScale:.25});
+ const w=sewerLocal(SEWER.warden),ex=enemy.position.x||w.x,ez=enemy.position.z||w.z,c=makeFoeClone('enemy1',{x:ex,z:ez},{mini:'warden',role:'hit',timeScale:.25});
  act1WardenClone=c;if(c){hordeClones.push(c);storyAnchors.enemy={x:ex,z:ez,y:c.holder.position.y,yaw:Math.atan2(player.position.x-ex,player.position.z-ez)};}
  playStory('guardiao-cai',wardenDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;if(c){disposeClone(c);const i=hordeClones.indexOf(c);if(i>=0)hordeClones.splice(i,1);}act1WardenClone=null;act1Advance(6,0);status.textContent='A porta do Bispo está aberta.';}});
 }
@@ -7102,8 +7118,8 @@ var act2DyingClone=null;
 function labCleared(){act1Lock=true;playStory('chave2',keyScene(),{focus:'guide',done:()=>{act1Lock=false;act1Advance(ACT2.volcano,1);status.textContent='Procure o que a chave abre.';}});}
 function hallCleared(){act1Lock=true;playStory('galeria-cai',hallDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;act1Advance(ACT2.volcano,3);}});}
 function minibossDown(){
- const m=volcanoLocal(VOLCANO.miniboss),x=enemy.position.x||m.x,z=enemy.position.z||m.z,c=makeFoeClone('demonio2',{x,z},{role:'idle',scale:1.8});
- if(c){c.holder.scale.y=1.8*.82;hordeClones.push(c);storyAnchors.enemy={x,z,y:voidSpec.y,yaw:Math.atan2(player.position.x-x,player.position.z-z)};}act1Lock=true;
+ const m=volcanoLocal(VOLCANO.miniboss),x=enemy.position.x||m.x,z=enemy.position.z||m.z,c=makeFoeClone('demonio2',{x,z},{role:'idle',mini:'miniboss2'});
+ if(c){c.holder.scale.y=.82;hordeClones.push(c);storyAnchors.enemy={x,z,y:voidSpec.y,yaw:Math.atan2(player.position.x-x,player.position.z-z)};}act1Lock=true;
  playStory('trono-cai',minibossDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;if(c){disposeClone(c);const i=hordeClones.indexOf(c);if(i>=0)hordeClones.splice(i,1);}act1Advance(ACT2.boss,0);syncVolcanoPortal();status.textContent='O portal de VORGAZHEK se abriu atrás do trono. O badalo do sino grande está com você.';}});
 }
 /** Mod 421 — o fim do Ato II (BIBLIA.md): o herói põe o badalo e toca o sino da torre. Os de cinza descansam, o vulcão
@@ -7763,8 +7779,8 @@ function cellarCleared(){
 function raidCleared(){act1Lock=true;playStory('anjo-volta',angelReturnScene(),{focus:'hero',done:()=>{act1Lock=false;act1Advance(ACT3N.trap,3);syncAct3World();
  const P=player.position;guide.position.set(P.x+1.6,terrainHeightAt(P.x+1.6,P.z),P.z+1);guideRun={path:SC.anjoPath.map(([x,z])=>({x,z})),i:0,speed:3.6,wait:true};status.textContent='Siga o Anjo.';}});}
 function distortedCleared(){
- const p=act3Local('distorcida',DISTORTED.miniboss),x=enemy.position.x||p.x,z=enemy.position.z||p.z,c=makeFoeClone('demonio3',{x,z},{role:'idle',scale:1.6});
- if(c){c.holder.position.y=voidSpec.y;c.holder.scale.set(1.6,1.6*.85,1.6);act3Clones.push(c);storyAnchors.enemy={x,z,y:voidSpec.y,yaw:Math.atan2(player.position.x-x,player.position.z-z)};}
+ const p=act3Local('distorcida',DISTORTED.miniboss),x=enemy.position.x||p.x,z=enemy.position.z||p.z,c=makeFoeClone('demonio3',{x,z},{role:'idle',mini:'miniboss3'});
+ if(c){c.holder.position.y=voidSpec.y;c.holder.scale.y=.85;act3Clones.push(c);storyAnchors.enemy={x,z,y:voidSpec.y,yaw:Math.atan2(player.position.x-x,player.position.z-z)};}
  act1Lock=true;act3World.dying=c;playStory('distorcida-cai',distortedDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;act1Advance(ACT3N.cave,3);status.textContent="Atravesse o portal de ZAR'KHAEL.";}});
 }
 function startZarkhael(){
@@ -7959,7 +7975,7 @@ function startFloor(n){
  const plain=foes.filter(f=>f.kind==='enemy4'),spots=TOWER_HALL.foes.slice(0,plain.length).map(towerLocal),done=()=>{W.floorDone=true;floorCleared(n);};
  const big=foes.find(f=>f.kind!=='enemy4');
  const startBig=hold=>{if(big.kind==='miniboss')startPack({rig:'enemy4',profile:'miniboss4',hp:ACT4N.minibossHp,spots:[towerLocal(TOWER_HALL.boss)],scale:1.8,hold,cloneOpts:{scale:1.8},onDone:done});else startPack({rig:'enemy4',profile:'leader4',hp:ACT4N.leaderHp,spots:[towerLocal(TOWER_HALL.boss)],scale:2,hold,cloneOpts:{scale:2},onDone:done});};
- if(big&&big.kind==='leader'){loadRig('enemy4').then(()=>{const c=makeFoeClone('enemy4',towerLocal(TOWER_HALL.boss),{role:'idle',scale:2});if(c){c.holder.position.y=voidSpec.y;act4Clones.push(c);W.bigClone=c;}},()=>{});}
+ if(big&&big.kind==='leader'){loadRig('enemy4').then(()=>{const c=makeFoeClone('enemy4',towerLocal(TOWER_HALL.boss),{role:'idle',mini:'leader4'});if(c){c.holder.position.y=voidSpec.y;act4Clones.push(c);W.bigClone=c;}},()=>{});}
  act1Lock=true;
  if(plain.length)startPack({rig:'enemy4',profile:'demon4',hp:ACT4N.enemy4Hp,spots,hold:true,onDone:big?()=>{if(W.bigClone){disposeClone(W.bigClone);const i=act4Clones.indexOf(W.bigClone);if(i>=0)act4Clones.splice(i,1);W.bigClone=null;}startBig(false);}:done});
  else startBig(true);
@@ -8081,7 +8097,7 @@ function storyDo4(id,args){
   case 'queimar4':{const c=act4World&&act4World.dying;worldAudio.magic('magic3');if(c){const fire=glowSprite(0xff5a10,.95,4);fire.position.copy(c.holder.position);fire.position.y+=2;scene.add(fire);
    c.holder.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.emissive=new THREE.Color(0xff3000);o.material.emissiveIntensity=1.5;}});
    storyFx.push({t:0,tick(t){fire.scale.setScalar(4+t*3);fire.material.opacity=Math.max(0,.95-t*.4);c.holder.scale.y=Math.max(.01,1.8*(1-t*.5));if(t>2){c.holder.visible=false;scene.remove(fire);return false;}},finish(){c.holder.visible=false;scene.remove(fire);}});}return true;}
-  case 'descansar':setCineFade(1,1.2,false);playerHP=playerMaxHP;playerMana=MANA.max;updatePlayerHud();return true;
+  case 'descansar':setCineFade(1,1.2,false);playerHP=playerMaxHP;playerMana=manaMax();updatePlayerHud();return true;
   case 'piscar4':{let n=0;const blink=()=>{setCineFade(n%2?.0:1,.22,true);n++;if(n<4)setTimeout(blink,330);else setCineFade(0,.8,true);};blink();return true;}
   case 'portal-torre':floorPortal();worldAudio.portalEnter();storyFlash('#101020',600);return true;
   case 'lembranca':{storyFlash('#300000',700);const e=enemy.position;storyAnchors.greed={x:e.x-2,z:e.z-1,y:e.y,yaw:Math.atan2(P.x-e.x,P.z-e.z)};
@@ -10519,7 +10535,7 @@ const rites=new SwordRites({
   const blade=equippedSword==='prota'?swordRoot:swordHands[equippedSword];if(!blade)return null;
   if(equippedSword==='prota'||equippedSword==='aurora'){const bd=blade.userData.blade;riteBase.set(0,bd?bd.base[1]:.40,0);riteTip.set(0,bd?bd.tip[1]:-.951,0);blade.localToWorld(riteBase);blade.localToWorld(riteTip);}else{const geometryRoot=blade.getObjectByName(equippedSword==='quantum'?'Quantum':'LaminaCelestial');riteBase.set(0,equippedSword==='quantum'?.48:.26,0);riteTip.set(0,1.38,0);geometryRoot.localToWorld(riteBase);geometryRoot.localToWorld(riteTip);}return riteBlade;
  },
- hit:(damage,id,kind,x)=>{if(kind==='energy-side')return protaSideHit(damage,id,x);const applied=protaPrimaryRiteHit(damage,id,kind,x);if(applied&&kind==='basic')({mana:playerMana,lastGainAt:manaHitAt}=manaFromHit(playerMana,manaHitAt,performance.now()));return applied;},
+ hit:(damage,id,kind,x)=>{if(kind==='energy-side')return protaSideHit(damage,id,x);const applied=protaPrimaryRiteHit(damage,id,kind,x);if(applied&&kind==='basic')({mana:playerMana,lastGainAt:manaHitAt}=manaFromHit(playerMana,manaHitAt,performance.now(),manaMax()));return applied;},
  event:(type,e)=>{
   if(window.SevenSinsDebug3D&&['judgment','wave','impact'].includes(type)){const rawTargetId=e.target?.id??null;const targetId=squadOn&&squadFocus&&rawTargetId===siegeEpoch?squadFocus.id:rawTargetId;riteAudit.push({type,n:e.n,at:rites.active?.t,targetId,secondary:!!e.secondary,waveSerial:e.energy?.serial??e.wave?.serial??e.serial??null,by:e.by??null,position:e.p?{...e.p}:null});if(riteAudit.length>80)riteAudit.shift();}
   riteVFX.event(type,e);
@@ -11115,7 +11131,9 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  hazardCount(){return{hazards:hazards.length,blackHole:blackHole.active,combo:comboCount};},
  shop(){shopVisited=true;openShop();},
  grant(xp,gold,step){playerXp+=xp||0;coins+=gold||0;if(step!==undefined)questStep=step;applyLevelStats(true);updateQuestHud();},
- stats(){return{xp:playerXp,level:playerLevel(),owned:[...ownedItems],sword:equippedSword,coins,maxHP:playerMaxHP};},
+ foeClone(rig,x,z,o){return (rig==='enemy1'?Promise.resolve(loadEnemyModel()):loadRig(rig)).then(()=>{const c=makeFoeClone(rig,{x,z},o);if(c)hordeClones.push(c);return c;});},
+ xp(n){gainXp(n);},foe(p){registerEnemyDefeat(p);},
+ stats(){return{xp:playerXp,mana:playerMana,maxMana:manaMax(),calm:unlockCalm(),level:playerLevel(),owned:[...ownedItems],sword:equippedSword,coins,maxHP:playerMaxHP};},
  teo(){const t=villageVendors[1];return{x:t.x,z:t.z};},
  face(){if(enemy.visible){playerYaw=Math.atan2(enemy.position.x-player.position.x,enemy.position.z-player.position.z);player.rotation.y=playerYaw;}},
  target(){const m=questMarker.position;return questMarker.visible===false?null:{x:m.x,z:m.z};}

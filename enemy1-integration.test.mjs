@@ -74,10 +74,10 @@ test('Guardião é bem mais resistente que o comum, sem virar esponja; comum na 
   assert.ok(w.T.counter.chance > c.T.counter.chance, 'contra-magia mais competente no mini-chefe');
 });
 
-test('Mod 245/246/389: mini-chefe 3 no Demonio3.glb e Demônio 4/mini-chefe 4 no Demonio4.glb, em esquadra; líder do Ato IV no pacote antigo', () => {
+test('Mod 245/246/389: mini-chefe 3 no Demonio3.glb e Demônio 4/mini-chefe 4 no Demonio4.glb, em esquadra; líder do Ato IV também (Mod 445)', () => {
   assert.ok(src.includes("function e3SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='demonio3'&&(profile==='demon3'||profile==='miniboss3');}"));
-  assert.ok(src.includes("function e4SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='enemy4'&&(profile==='demon4'||profile==='miniboss4');}"));
-  assert.ok(/const kind=P\.rig==='bishop1'\?'vhazrael':(?:P\.rig==='bishop2n'\?'vorgazhek':)?(?:P\.rig==='bishop3n'\?'zarkhael':)?(?:P\.rig==='bishop4n'\?'veraxion':)?(?:P\.rig==='greed1n'\?'greedA':)?P\.rig==='demonio2'\?/.test(src) && src.includes("P.rig==='enemy4'?(P.profile==='miniboss4'?'e4boss':'e4'):P.rig==='demonio3'?(P.profile==='miniboss3'?'e3boss':'e3')"));
+  assert.ok(src.includes("function e4SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='enemy4'&&(profile==='demon4'||profile==='miniboss4'||profile==='leader4');}"));
+  assert.ok(/const kind=P\.rig==='bishop1'\?'vhazrael':(?:P\.rig==='bishop2n'\?'vorgazhek':)?(?:P\.rig==='bishop3n'\?'zarkhael':)?(?:P\.rig==='bishop4n'\?'veraxion':)?(?:P\.rig==='greed1n'\?'greedA':)?P\.rig==='demonio2'\?/.test(src) && src.includes("P.rig==='enemy4'?(P.profile==='miniboss4'||P.profile==='leader4'?'e4boss':'e4'):P.rig==='demonio3'?(P.profile==='miniboss3'?'e3boss':'e3')"));
   for (const k of ["startPack({rig:'demonio3',profile:'miniboss3'", "startPack({rig:'demonio3',profile:'demon3'", "startPack({rig:'enemy4',profile:'miniboss4'", "startPack({rig:'enemy4',profile:'demon4'", "startPack({rig:'enemy4',profile:'leader4'"]) assert.ok(src.includes(k), k);
   assert.ok(!src.includes("startPack({rig:'enemy4',profile:'miniboss3'") && !src.includes("startPack({rig:'demonio3',profile:'miniboss4'"), 'mini-chefe usa o mesmo GLB do comum');
   assert.ok(src.includes("updateDayNight(dt);applySquadDim();"));

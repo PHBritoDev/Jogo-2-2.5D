@@ -6,6 +6,24 @@
 export const LEVELS = [0, 60, 150, 280, 450, 680, 980, 1350, 1800, 2350, 3000, 3750];
 export const XP_REWARDS = { captor: 22, demon2: 40, sentry: 32, warden: 70, rescue: 50, ruin: 15, vhazrael: 160, zealot: 45, hollow: 55 };
 
+/** Mod 445 (N5) — recompensa por inimigo vencido na jornada. beast = registro do Arquivo (null: gente comum não entra nele).
+    Antes, Demônio 3, Demônio 4, os mini-chefes e o líder da torre pagavam como um Seguidor (22 XP, 4 moedas). */
+export const KILL_REWARDS = Object.freeze({
+  captor: { beast: 'captor', xp: XP_REWARDS.captor, gold: 4 },
+  bandit1: { beast: null, xp: 18, gold: 4 }, bandit4: { beast: null, xp: 30, gold: 8 },
+  demon2: { beast: 'demon2', xp: XP_REWARDS.demon2, gold: 7 },
+  demon3: { beast: 'zealot', xp: XP_REWARDS.zealot, gold: 10 },
+  demon4: { beast: 'hollow', xp: XP_REWARDS.hollow, gold: 12 },
+  sentry: { beast: 'sentry', xp: XP_REWARDS.sentry, gold: 6 },
+  warden: { beast: 'warden', xp: XP_REWARDS.warden, gold: 0 }, // as 18 moedas dele saem na cena da queda
+  miniboss2: { beast: 'demon2', xp: 100, gold: 40 },
+  miniboss3: { beast: 'zealot', xp: 130, gold: 50 },
+  miniboss4: { beast: 'hollow', xp: 160, gold: 60 },
+  leader4: { beast: 'hollow', xp: 200, gold: 70 },
+  zealot: { beast: 'zealot', xp: XP_REWARDS.zealot, gold: 10 }, hollow: { beast: 'hollow', xp: XP_REWARDS.hollow, gold: 12 }
+});
+export const killReward = profile => KILL_REWARDS[profile] || KILL_REWARDS.captor;
+
 function safeXp(xp) {
   const value = Number(xp);
   return Number.isFinite(value) && value >= 0 ? value : 0;

@@ -19,7 +19,8 @@ export const meleeOnlyProfile = p => TEMP_MELEE_ONLY_TEST && MELEE_ONLY_PROFILES
 /**
  * TREINO TEMPORÁRIO DOS QUATRO BISPOS (19/11/2026) — Mod 424 (12/12/2026): os Bispos NÃO perdem mais os poderes.
  * Os poderes autorais e as ultimates dos Bispos 2–4 voltaram na luta da esquadra (boss-director3d.js + ponte no jogo).
- * Esta chave agora só escolhe a rota do Bispo 2 (esquadra com corpo novo) e o kit dos Demônios 2/3 da esquadra.
+ * Esta chave agora só escolhe a rota do Bispo 2 (esquadra com corpo novo). Mod 445: ela deixava os mini-chefes 2 e 3 sem
+ * nenhum poder no navegador (os testes em Node não passam por aqui e não viam).
  * Somente ?fullCombatQA=1 ou ?bisposComPoderes=1 restaura o combate completo.
  * Valores como ?bisposComPoderes=0 NÃO ativam o modo clássico.
  * Não confundir com treinoFisico (legado), que também altera outros inimigos.

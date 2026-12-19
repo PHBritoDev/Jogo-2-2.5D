@@ -29,7 +29,7 @@
 #player-hp-fill{position:absolute;left:12px;top:3px;bottom:3px;height:auto!important;max-width:calc(100% - 18px);background:linear-gradient(180deg,#ff7a74 0%,#e03030 40%,#a31a22 75%,#6e0d14 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
 #player-hp-track::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#fff0b8,#d9a948 45%,#7a4f12);clip-path:polygon(evenodd,0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%,0 0,2px 2px,calc(100% - 13.5px) 2px,calc(100% - 4px) 50%,calc(100% - 13.5px) calc(100% - 2px),2px calc(100% - 2px),2px 2px)}
 #player-hp-text{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding-right:8px;font:800 clamp(10px,2.7vh,15px)/1 var(--hud-font);color:#fff;text-shadow:0 1px 2px #000,0 0 5px #000d}
-#player-mana-track{width:calc(var(--hpw)*.72)!important;height:clamp(6px,1.6vh,9px)!important;margin:3px 0 0 8px!important;border:1px solid #bfd6ff99!important;border-radius:6px!important;background:#0b1020e6!important;box-shadow:0 2px 5px #0008}
+#player-mana-track{width:calc(var(--hpw)*var(--manaw,.72))!important;height:clamp(6px,1.6vh,9px)!important;margin:3px 0 0 8px!important;border:1px solid #bfd6ff99!important;border-radius:6px!important;background:#0b1020e6!important;box-shadow:0 2px 5px #0008}
 #player-mana-fill{background:linear-gradient(180deg,#bfe0ff,#4f8fe8 55%,#1d4aa8)!important}
 #coin-pill{position:absolute;left:calc(var(--P) + 2px);top:calc(var(--P)*.14 + var(--hph) + clamp(6px,1.6vh,9px) + 9px);display:flex;align-items:center;gap:6px;height:clamp(18px,4.8vh,26px);padding:0 14px 0 5px;border:1.5px solid #c9a24d;border-radius:999px;background:linear-gradient(180deg,rgba(34,28,50,.92),rgba(8,7,16,.94));box-shadow:0 0 0 1px #000c,inset 0 1px 0 rgba(255,255,255,.12),0 3px 8px #0008;font:800 clamp(11px,2.8vh,15px)/1 var(--hud-font);color:#fff;white-space:nowrap}
 #coin-pill .coin-ic{width:clamp(13px,3.4vh,18px);height:clamp(13px,3.4vh,18px);border-radius:50%;border:1.5px solid #7a5410;background:radial-gradient(circle at 35% 30%,#fffbe0,#f6c64a 55%,#b9801d);box-shadow:0 0 6px rgba(255,210,90,.55)}
@@ -559,3 +559,42 @@ body.shop-3d #stick,body.shop-3d #actions,body.shop-3d #enemy-hud,body.shop-3d #
 body.bishop2-battle #enemy-hud.boss{padding-left:26px}
 body.bishop2-battle #enemy-hud.boss #boss-skull{width:30px;height:30px;bottom:-10px}
 @media (prefers-reduced-motion:reduce){#enemy-hud.boss .bb-flame,#enemy-hud.boss #enemy-hp-track,#enemy-hud.boss #boss-skull{animation:none!important}}
+
+/* Mod 445 (N5) — subida de nível, cartão de poder novo e setinha da loja (unlock3d.js) */
+#level-up{position:fixed;left:50%;top:21%;z-index:46;transform:translateX(-50%);display:grid;grid-template-columns:auto auto;align-items:center;column-gap:12px;padding:8px 34px;pointer-events:none;color:#fff4d2;font-family:var(--hud-font);text-shadow:0 1px 5px #000,0 0 12px #000a;background:linear-gradient(90deg,#0000,#120d1ed0 22%,#120d1ed0 78%,#0000)}
+#level-up[hidden],#unlock-card[hidden],#shop-arrow[hidden]{display:none!important}
+#level-up::before,#level-up::after{content:"";position:absolute;left:8%;right:8%;height:1px;background:linear-gradient(90deg,#0000,#f0cf7c,#0000)}
+#level-up::before{top:0}#level-up::after{bottom:0}
+#level-up .lu-k{grid-row:1;grid-column:1;align-self:end;font:700 11px/1 var(--hud-font);letter-spacing:.24em;color:#f0cf7c}
+#level-up .lu-n{grid-row:1/3;grid-column:2;font:900 clamp(30px,6.4vh,46px)/1 Cinzel,Georgia,serif;color:#fff}
+#level-up .lu-s{grid-row:2;grid-column:1;display:flex;gap:10px;font:700 12px/1.3 var(--hud-font)}
+#level-up .lu-s i{font-style:normal}#level-up .lu-s i:nth-child(1){color:#ff9c9c}#level-up .lu-s i:nth-child(2){color:#9ccbff}#level-up .lu-s i:nth-child(3){color:#ffd98a}
+#level-up .lu-next{grid-row:3;grid-column:1/3;margin-top:4px;font:500 11px/1.3 var(--hud-font);color:#d8cdb2;text-align:center}
+#level-up.in{animation:luIn 4.2s ease both}
+@keyframes luIn{0%{opacity:0;clip-path:inset(0 50%)}7%{opacity:1;clip-path:inset(0 0)}88%{opacity:1}100%{opacity:0}}
+#unlock-card{position:fixed;left:50%;top:17%;z-index:47;display:flex;gap:13px;align-items:center;width:min(400px,calc(100vw - 28px));box-sizing:border-box;padding:11px 14px;transform:translate(-50%,-14px);opacity:0;transition:opacity .22s,transform .22s;border:1px solid #d9b765;border-radius:4px;background:linear-gradient(120deg,#1b1430f5,#0a0812f7);color:#f2e8cf;box-shadow:0 12px 30px #000a;overflow:hidden}
+#unlock-card.in{opacity:1;transform:translate(-50%,0)}
+#unlock-card .uc-art{flex:none;width:72px;height:72px;display:grid;place-items:center;background:radial-gradient(circle,#6a4d1e66,#0000 70%)}#unlock-card .uc-art svg{width:72px;height:72px}
+#unlock-card .uc-body{min-width:0;display:flex;flex-direction:column;gap:3px}
+#unlock-card .uc-k{font:800 10px/1 var(--hud-font);letter-spacing:.16em;color:#f0cf7c}
+#unlock-card strong{font:800 15px/1.2 var(--hud-font);color:#fff}
+#unlock-card .uc-c{font:600 11.5px/1.3 var(--hud-font);color:#cfc3a6}
+#unlock-card .uc-b{display:flex;gap:7px;margin-top:5px}
+#unlock-card .uc-b button{width:auto!important;min-width:0;white-space:nowrap;height:32px;padding:0 13px;border:1px solid #c9a24d88;border-radius:3px;background:#0d0a17;color:#e9dcbb;font:800 10.5px/1 var(--hud-font);letter-spacing:.05em;cursor:pointer}
+#unlock-card .uc-b .go{border-color:#f0d07b;background:linear-gradient(180deg,#8a651f,#422c09);color:#fff6da}
+#unlock-card .uc-t{position:absolute;left:0;bottom:0;height:2px;width:100%;background:#f0cf7c;transform-origin:left;transform:scaleX(var(--left,1));transition:transform .25s linear}
+#shop-arrow{position:fixed;left:calc(12px + var(--safe-l,0px));top:46%;z-index:24;display:flex;align-items:center;gap:7px;width:auto!important;white-space:nowrap;height:36px;padding:0 28px 0 12px;border:0;background:linear-gradient(90deg,#1a1329f0,#3a2a10f0);color:#fff0c8;font:800 11px/1 var(--hud-font);letter-spacing:.08em;cursor:pointer;clip-path:polygon(0 0,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,0 100%)}
+#shop-arrow .ua-n{min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;display:grid;place-items:center;border-radius:9px;background:#c9a24d;color:#1a1208;font:900 10.5px/1 var(--hud-font);letter-spacing:0}
+#shop-arrow kbd{padding:2px 5px;border:1px solid #c9a24d88;border-radius:3px;font:700 9.5px/1 var(--hud-font);color:#e7d6ab}
+#shop-arrow.pay{background:linear-gradient(90deg,#4b3410f5,#a97c25f5)}#shop-arrow.pay .ua-n{background:#fff0c0}
+#shop-arrow.pay .ua-go{position:absolute;right:15px;width:7px;height:7px;border:solid #fff0c8;border-width:2px 2px 0 0;transform:rotate(45deg);animation:uaGo 1.5s ease-in-out infinite}
+@keyframes uaGo{50%{transform:translateX(4px) rotate(45deg)}}
+#shop-arrow:hover,#shop-arrow:focus-visible,#unlock-card button:hover{filter:brightness(1.18)}
+@media (max-width:1080px) and (orientation:portrait){#unlock-card{top:26%}#level-up{top:27%}}
+@media (pointer:coarse){#shop-arrow kbd{display:none}#shop-arrow{height:42px}#unlock-card .uc-b button{height:40px}}
+body.cinematic #level-up,body.cinematic #unlock-card,body.cinematic #shop-arrow,body.shop-3d #level-up,body.shop-3d #unlock-card,body.shop-3d #shop-arrow{display:none!important}
+.shop-how{margin:6px 0 0;padding:6px 8px;border-left:2px solid #c9a24d;background:#1b142899;font:500 11px/1.4 var(--hud-font);color:#efe4c8}.shop-how b{display:block;margin-bottom:2px;font:800 9px/1 var(--hud-font);letter-spacing:.14em;color:#f0cf7c}
+@media (prefers-reduced-motion:reduce){#level-up.in,#shop-arrow .ua-go{animation:none}#unlock-card{transition:none}}
+#shop-body{grid-auto-rows:max-content}
+#shop-tabs{overflow-x:hidden}#shop-tabs .tab-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em;font-size:10px}
+.shop-card.is-new .shop-info h3::after{content:"NOVO";margin-left:8px;padding:2px 6px;border-radius:2px;background:#f0cf7c;color:#1a1208;font:900 9px/1 var(--hud-font);letter-spacing:.1em;vertical-align:middle}
