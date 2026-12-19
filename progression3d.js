@@ -170,9 +170,9 @@ export const BESTIARY = [
   { id: 'zarkhael', act: 3, name: "ZAR'KHAEL", cls: 'Terceiro Bispo', img: 'Bispo3-ui.webp', discoveryReward: 16,
     lore: 'Halvard, o vigia do sol. Viu a peste vindo pela estrada e parou a noite, para o povo dele não sofrer.' },
   { id: 'hollow', act: 4, name: 'Servo sem Eco', cls: 'Servo · Enemy4', img: 'Enemy4-ui.webp', discoveryReward: 6,
-    lore: 'Esqueceu o próprio nome. Ainda carrega cartas que nunca entregou.' },
+    lore: 'Subiu a torre para buscar uma carta e nunca saiu da fila. Já não lembra o próprio nome.' },
   { id: 'veraxion', act: 4, name: 'VÉRAXION', cls: 'Quarto Bispo', img: 'Bispo4-ui.webp', discoveryReward: 18,
-    lore: 'O Custódio do Último Selo. Guardava o amor como prova de dívida — e a Ganância como prisioneira.' },
+    lore: 'O carteiro-mor do sul. Na peste escondeu uma carta triste, por pena. Depois escondeu todas, e também quem foi buscar a sua.' },
   { id: 'ganancia', act: 5, name: 'GANÂNCIA', cls: 'Pecado Capital', img: 'Ganancia1-ui.webp', discoveryReward: 40,
     lore: 'Não precisava mentir. Bastava que alguém desejasse um pouco mais. Três formas, uma só fome.' }
 ];

@@ -131,43 +131,44 @@ export const TOWER_SITE = TOWER;
 export const CARTAS_EVENTS = Object.freeze([
   { id: 'marco', ...MARCO_CORREIO, r: 14, title: 'A ESTRADA DAS CARTAS', line: 'Um marco de pedra com uma corneta de correio entalhada. Embaixo, riscado à faca: "Daqui pra frente, nenhuma carta volta." Ao sul, depois da serra, uma torre escura gira o céu.' },
   { id: 'garganta', ...GARGANTA, r: 12, title: 'GARGANTA DO ESTAFETA', line: 'Ferraduras pregadas na rocha, uma para cada estafeta que passou. Na mais nova alguém riscou: "J. — volto antes da festa." Faz trinta anos que ninguém prega outra.' },
-  { id: 'livro', x: POSTO.x, z: POSTO.z, r: 7, title: 'LIVRO DA MUDA', after: 'posto', line: 'Última linha, com a tinta borrada: "Mala 1.204 seguiu para a torre com o estafeta Joaquim. Cavalo trocado às seis." Ninguém anotou a volta. Nem a do cavalo.' },
+  { id: 'livro', x: POSTO.x, z: POSTO.z, r: 7, title: 'LIVRO DA MUDA', after: 'posto', line: 'Na página velha, borrada: "Mala 1.204 seguiu para a torre com o estafeta Joaquim." Na de agora, tinta fresca: "Uma menina de trança, com quatro Cobradores. Para a torre. Pediu papel e lápis."' },
   { id: 'arvore', ...ARVORE, r: 16, title: 'A ÁRVORE DAS CARTAS', line: 'O vento da serra corre todo para a torre. O que escapa fica preso aqui: centenas de cartas nos galhos, molhadas, secas, molhadas de novo. Nenhuma foi aberta.' },
   { id: 'caixa', ...CAIXA, r: 7, title: 'A CAIXA DO VENTO', line: 'Uma caixa de correio sem endereço. Na tábua: "Escreva para quem não pode mais responder. O vento entrega." Ao lado, um caderno com a capa inchada de chuva.' },
   { id: 'torre', x: TOWER.view.x, z: TOWER.view.z, r: 26, title: 'A TORRE DE CARTAS', line: 'De perto, as pedras da torre são maços de envelopes, amarrados e empilhados. O vento traz mais a cada minuto. Nenhum sai.' }
 ]);
 /** Caderno da Caixa do Vento (falas curtas, como nos cadernos reais de Ōtsuchi) e a fala do herói. */
 export const CAIXA_NOTEBOOK = Object.freeze([
-  { who: 'Caderno', text: '"Pai, a roça deu. Queria que você visse."' },
-  { who: 'Caderno', text: '"Não sei se a torre lê estas também. Se ler: devolve."' },
-  { who: 'Caderno', text: '"Mãe, eu casei. Ele ronca igual ao vô."' },
-  { who: 'heroi', text: 'Eu também não sei pra onde mandar.' }
+  { who: 'Caderno', text: '"Pai, a roça deu este ano. Eu plantei do jeito que o senhor mandava e que eu falava que era errado."' },
+  { who: 'Caderno', text: '"Não sei se a torre pega estas também. Se pegar, devolve. Não é pra você."' },
+  { who: 'Caderno', text: '"Mãe, eu casei. Ele ronca igual ao vô. A senhora ia rir."' },
+  { who: 'heroi', text: 'Se eu fosse escrever, era pra Lira. Mas ela ainda pode me responder. Então não é aqui que eu escrevo.' }
 ]);
 /** As seis cartas da estrada (coletáveis; +3 moedas cada). `holder` = quem a entrega no jogo. */
 export const CARTAS_LETTERS = Object.freeze([
-  { id: 'ana', ...at(128, -9), env: 'Para Ana, na padaria de Eldória.', line: '"Ana, mandei o que sobrou do soldo escondido no pão. Não conta pra ninguém. — Rui."' },
+  { id: 'ana', ...at(128, -9), env: 'Para Ana, na padaria de Eldória.', line: '"Ana, escondi o que sobrou do soldo dentro do pão, então morde devagar. E não conta pra tua mãe. — Rui."' },
   { id: 'joaquim', x: POSTO.x, z: POSTO.z, inside: true, env: 'Lacrada. "Para Celeste, no marco da légua nove." A letra é apressada.', line: 'Alguém leu o endereço e não teve coragem de abrir. É para entregar, não para ler.' },
-  { id: 'menina', ...at(S_('arvore') + 6, 15), env: 'Para a menina do vestido amarelo que me deu água no poço de Cinzária.', line: '"Não sei o seu nome. Eu ia morrer naquele dia. Obrigado."' },
-  { id: 'hilda', ...at(1062, -10), env: 'Para Hilda, Invernália, casa da porta verde.', line: 'O papel é muito velho. "Eu ia te pedir na festa. Fica pra próxima."' },
-  { id: 'pipoca', ...at(S_('caixa') + 24, 11), env: 'Para o céu.', line: 'Letra de criança: "Devolve o Pipoca. Ele é preto com uma orelha branca. Ele não sabe voltar sozinho."' },
-  { id: 'lira', ...at(1600, -8), env: 'O seu nome, na letra redonda da Lira.', line: 'O lacre é de ouro e não abre. Nem com a faca. Nem com a marca.' }
+  { id: 'menina', ...at(S_('arvore') + 6, 15), env: 'Para a menina do vestido amarelo que me deu água no poço de Cinzária.', line: '"Eu não sei o seu nome. Eu tava com febre e você me deu água na sua caneca. Eu fiquei bom. Queria que você soubesse."' },
+  { id: 'hilda', ...at(1062, -10), env: 'Para Hilda, Invernália, casa da porta verde.', line: 'O papel é muito velho. "Hilda, vou te pedir em casamento na festa do sol. Se eu perder a coragem na hora, já fica pedido aqui."' },
+  { id: 'pipoca', ...at(S_('caixa') + 24, 11), env: 'Para o céu.', line: 'Letra de criança: "Céu, devolve o Pipoca. Ele é preto com uma orelha branca. Ele tem medo de trovão e não sabe voltar sozinho."' },
+  { id: 'lira', ...at(1600, -8), env: 'O seu nome, na letra redonda da Lira.', line: 'O lacre é de ouro e não abre, nem com a faca, nem com a marca. Mas é a letra dela. Se ela escreveu, ela tá viva.' }
 ]);
 export const CELESTE_LINES = Object.freeze({
   first: [
-    { who: 'Celeste', text: 'Você vem da muda? Viu um estafeta de chapéu de couro? Joaquim.' },
-    { who: 'heroi', text: 'Não vi ninguém.' },
-    { who: 'Celeste', text: 'Faz trinta anos que eu venho aqui na hora da mala. Ele prometeu escrever da torre.' },
-    { who: 'Celeste', text: 'Não quero que ele volte. Só quero saber se ele escreveu.' }
+    { who: 'Celeste', text: 'Ô moço, você vem lá de cima, da muda? Viu um estafeta de chapéu de couro? Joaquim, o nome dele.' },
+    { who: 'heroi', text: 'Não vi ninguém, dona. Faz tempo que ele passou?' },
+    { who: 'Celeste', text: 'Trinta anos. Não precisa fazer essa cara, eu sei. Eu venho na hora da mala, sento um pouco e volto. Já virou costume.' },
+    { who: 'Celeste', text: 'Ele levou uma mala pra torre e disse que me escrevia de lá. A gente tinha um menino de seis anos, o Tomé.' },
+    { who: 'Celeste', text: 'Eu não espero mais ele voltar. Só queria saber se ele escreveu. Se escreveu, ele não largou a gente. É isso que eu queria saber.' }
   ],
-  remind: [{ who: 'Celeste', text: 'Se achar uma carta com o meu nome… Celeste. A letra dele é apressada.' }],
+  remind: [{ who: 'Celeste', text: 'Se você passar no Posto da Muda, olha nas malas pra mim? Celeste, légua nove. A letra dele é corrida, parece que tá sempre atrasado.' }],
   deliver: [
-    { who: 'heroi', text: 'Estava no Posto da Muda. Tem o seu nome.' },
-    { who: 'Celeste', text: '"…diz pro Tomé que o cavalinho já está pronto."' },
-    { who: 'Celeste', text: 'O Tomé tem trinta e seis anos. Ainda dorme com a janela aberta, esperando o cavalo.' },
-    { who: 'Celeste', text: 'Ele escreveu. Era só isso.' },
-    { who: 'Celeste', text: 'Toma. Era do Joaquim. Ele dizia que apito de estafeta abre qualquer porteira.' }
+    { who: 'heroi', text: 'Dona Celeste, isso tava no Posto da Muda. Tem o seu nome.' },
+    { who: 'Celeste', text: 'É a letra dele. Olha esse C, todo torto… Espera, deixa eu sentar. Ah. Eu já tô sentada.' },
+    { who: 'Celeste', text: '"Celeste, a torre é mais longe do que falaram. Volto antes da festa. Diz pro Tomé que o cavalinho tá pronto, escondi atrás do paiol."' },
+    { who: 'Celeste', text: 'Atrás do paiol. O Tomé tem trinta e seis anos, e até hoje acha que o pai foi embora porque quis.' },
+    { who: 'Celeste', text: 'Toma, era dele. Ele dizia que apito de estafeta abre qualquer porteira. Obrigada, moço. Eu já sei o que eu queria saber.' }
   ],
-  done: [{ who: 'Celeste', text: 'Vou contar pro Tomé hoje. Antes de escurecer.' }]
+  done: [{ who: 'Celeste', text: 'Vou contar pro Tomé hoje, antes de escurecer. E vou olhar atrás daquele paiol.' }]
 });
 export const CELESTE_REWARD = Object.freeze({ coins: 25, xp: 80 });
 export const LETTER_COINS = 3;

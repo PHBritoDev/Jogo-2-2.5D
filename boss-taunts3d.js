@@ -39,11 +39,24 @@ export const ZARKHAEL_TAUNTS = Object.freeze({
   fury: ['Não vira esse espelho! Você não viu o que eu vi!', 'Eram crianças! Eu não ia deixar chegar nelas!'],
   nearDeath: ['Tá clareando… não, não, ainda não.', 'Ragnhild… segura a minha mão.']
 });
+/** VÉRAXION, o carteiro-mor (Mod 448, N3): educado como quem atende no balcão; perde a calma quando mexem nas cartas. */
+export const VERAXION_TAUNTS = Object.freeze({
+  start: ['Cuidado com as pilhas. Isso aí é a vida dos outros.', 'Eu não queria fazer isto, menino.'],
+  dodge: ['Você corre feito estafeta novo.', 'Todo mundo tem tanta pressa de sofrer.', 'Fugir da notícia não muda a notícia.'],
+  heroHit: ['Ai. Você está zangado com quem, menino?', 'Olhe o que você fez com o maço da letra F.', 'Sua irmã também não tinha paciência.'],
+  block: ['Balcão fechado. Volte amanhã.', 'Nada passa por aqui sem selo.', 'Destinatário ausente.'],
+  hurtHero: ['Viu? Saber das coisas dói assim, todo dia.', 'Sente um pouco. Eu busco água depois.'],
+  heroLow: ['Fique. Eu guardo você junto da carta dela.', 'Não precisa ler mais nada, menino. Descanse.'],
+  repeat: ['Esse golpe eu já li.', 'Você está se repetindo.'],
+  fury: ['Larga isso! Você não sabe o que está escrito aí!', 'Eu carreguei tudo sozinho! Para ninguém chorar!'],
+  nearDeath: ['Dona Firmina… hoje veio. Hoje veio carta.', 'A mala está tão pesada…']
+});
 /** Nome e falas de cada chefe que conversa durante a luta. */
 export const BOSS_TALK = Object.freeze({
   vhazrael: Object.freeze({ name: 'VHAZRAEL', lines: VHAZRAEL_TAUNTS }),
   vorgazhek: Object.freeze({ name: 'VORGAZHEK', lines: VORGAZHEK_TAUNTS }),
-  zarkhael: Object.freeze({ name: "ZAR'KHAEL", lines: ZARKHAEL_TAUNTS })
+  zarkhael: Object.freeze({ name: "ZAR'KHAEL", lines: ZARKHAEL_TAUNTS }),
+  veraxion: Object.freeze({ name: 'VÉRAXION', lines: VERAXION_TAUNTS })
 });
 
 export function createTauntLine(doc = globalThis.document) {

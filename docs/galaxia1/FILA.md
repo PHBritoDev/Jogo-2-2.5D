@@ -216,14 +216,14 @@
 ## ETAPA 6 · Narrativa e progressão
 
 **Decisão do criador sobre a Mira (17/12/2026):** "minha ideia seria que ganancia recusitasse ela por algum motivo ai vc profunda esa historia e quando ganancia morrer ela morre tbm". Proposta (entra no N1/N8): a Mira paga a página do herói no Ato VI e a esfera a leva. A Ganância não solta o que foi pago a ela: devolve a Mira viva, mas como coisa guardada, presa a ela. Na fase 3 a Mira luta ao lado do herói e do anjo sabendo que, se a Ganância cair, ela cai junto. Ela escolhe que a soltem. Quando a Ganância morre, a Mira vira luz. É o tema da galáxia (cuidado que não aceita soltar) na pessoa mais próxima do herói.
-- [~] **N1 · Falas do jogo inteiro: naturais, sem exagero, com ritmo** · G · alto · aprovado em 19/12/2026 (`HISTORIA-PROPOSTA.md`). **Abertura + Ato I: feito (Mod 446). Atos II e III: feito (Mod 447).** Faltam IV–V, VI–VII, com a N3 de cada Bispo junto
+- [~] **N1 · Falas do jogo inteiro: naturais, sem exagero, com ritmo** · G · alto · aprovado em 19/12/2026 (`HISTORIA-PROPOSTA.md`). **Abertura + Ato I: feito (Mod 446). Atos II e III: feito (Mod 447). Atos IV e V: feito (Mod 448).** Faltam VI–VII, com a N3 da Ganância e a volta da Mira junto
   "eu tô achando essa história muito, muito, muito genérica e muito superficial e muito tipo exagerada. Por exemplo, do nada no início do jogo, eu tô achando também tá muito acelerada, tipo do nada aparecem os NPC com a skin tudo igual. Aí acontece algum ataque ali. Aí você fala que vai segurar a mão do NPC, etc. Aí fala que ele morreu, tipo as fala tá muito curta, exagerada demais. Queria que você mudasse isso de todo, em todo o jogo [...] queria falas mais normais, menos exageradas, que fazem sentido, mais simples ou que causem mais emoções. Aí você pesquisa certinho a linguagem de outros jogos"
   "se você quiser remodelar a história por completa, fazer, pode fazer tudo que você quiser. Só eu quero uma história melhor, sem exagerada"
   Pesquisa: diálogo de Witcher 3 (subtexto, gente comum), Genshin (ritmo de cena). Mantém nomes dos Bispos (memória).
   Antes de reescrever: proposta curta por ato em `docs/galaxia1/HISTORIA-PROPOSTA.md` para o criador aprovar.
 - [ ] **N2 · Mostrar mais: flashbacks dos Bispos e o mundo da Ganância** · G · médio
   "eu queria que você mostrasse mais a história do jogo, mostrasse a história do bispo, das flashback, mostrasse mais como é que é o mundo aí, o mundo da ganância."
-- [~] **N3 · Falas de luta dos Bispos e da Ganância** (VHAZRAEL, VORGAZHEK e ZAR'KHAEL prontos; faltam VÉRAXION e a Ganância, cada um com o seu ato) · M · baixo
+- [~] **N3 · Falas de luta dos Bispos e da Ganância** (os quatro Bispos prontos; falta a Ganância, junto com os Atos VI–VII) · M · baixo
   "lá no Bispo 1, por exemplo, no Bispo 1, ele fica repetindo sempre a mesma coisa, tipo, é só isso que você tem a fazer? Só tem isso? E fica repetindo essas frases genéricas, mesmo se eu atacar ele já fala isso. Então melhora a falas do bispo e só o Bispo 1 que tem falas, os outros nem têm. Coloque mais profundidade nesses bispos, tipo uma conversa melhor."
   Arquivo: `boss-taunts3d.js`. Falas por situação (abertura, fase, ultimate, herói ferido, queda), sem repetir.
 - [ ] **N4 · Missões com propósito** · G · médio (depende de A2)
@@ -349,6 +349,16 @@
 - 17/12/2026: Mod 433 — B4 e B8.
 - 17/12/2026: Mod 436 — testes próprios em luta real e ajustes (Ganância colada, aproximação do golpe do chefe, combo aéreo com alvo suspenso).
 - 19/12/2026: Mod 445 — C4, C5 e N5 na mesma rodada.
+- 19/12/2026: Mod 448 — N1, parte 3 (Atos IV e V) e N3 do VÉRAXION. O jogador segue a pista da Lira do começo ao fim: ela
+  dormiu no Posto, ficou quatro dias na torre e passou pela porta do leste do Coliseu. Cada demônio da torre é uma pessoa da
+  fila (o do 2º andar é o Joaquim da Celeste).
+  Achados jogando e corrigidos: na torre o herói conversava a 14 m, com o portal no meio; as cartas não voavam quando a torre
+  caía (só poeira); a voz do VÉRAXION vinha com a tela preta; na mesa do Editor e no portão a câmera mostrava pano e muralha;
+  na arena os contratados eram um ponto a 16 m; o Editor falava sem estar lá; "ele tá de pé, e eu também" sem a sombra na
+  tela; conversas da Via e da festa a 8,8 m; quem continuava o jogo salvo via a conversa com o inimigo invisível (Ivo). Também: teste da água com espera de 60 s e teste de som sem tempo fixo.
+- **Visto jogando, para a próxima parte do N1:** aviso "A PERGUNTA DO ATO" ainda aparece nos Atos II, III e VI; a fera do
+  ZAR'KHAEL passa na frente da câmera na primeira fala da queda; nomes antigos em `acts34-flow.js` ("O Carrasco do Juízo
+  Eterno", "O Custódio do Último Selo"); a Bia (irmã do Caetano) precisa aparecer no Ato VII, o herói prometeu buscá-la.
 - 19/12/2026: Mod 447 — N1, parte 2 (Atos II e III) e N3 do VORGAZHEK e do ZAR'KHAEL. Objetivos na tela dizem o motivo.
   Achados jogando e corrigidos: a cena da queda do VORGAZHEK não tocava desde que ele passou a lutar na esquadra; a Mira
   sumia na primeira fala das duas conversas de estrada e aparecia duas vezes no amanhecer; os Cobradores falavam antes de
