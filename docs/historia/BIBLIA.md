@@ -333,11 +333,10 @@ fica com o Leif, com a lanterna dela no degrau → no trono, o **molde da Lira**
 **A Invernália Baixa:** no lugar da guilhotina, o **quadro do degelo** ("DEGELO DE UM DEGRAU: CEM MOEDAS"; só o Gero foi
 pago). **Sunniva**, 103 anos, tricota o centésimo par de luvas para o pai, **Arne**, ajoelhado embaixo, à esquerda de quem
 sobe; o herói pode pôr as luvas nele. O pescador **Haldor** viu o Anjo ir para a gruta do morro leste; o sino das nove
-manda todo mundo entrar. A estalagem do **Bjørn** é a armadilha (a filha dele, Elin, está no degrau de baixo); no porão,
+manda todo mundo entrar. A estalagem do **Bjørn** é a armadilha (a Elin, irmã do avô dele, está no degrau de baixo desde os doze anos; Mod 447: filha não cabia em cem anos); no porão,
 o demônio conta que a Lira foi "repassada" pela estrada do correio. O Anjo volta e cura.
 
-**A gruta e a torre:** o Capataz do Gelo; Halvard na torre. ZAR'KHAEL: "Quem te trouxe de volta sabia o que estava
-guardando?" Ao cair: as carroças da peste, "a menina de trança eu repassei ao sul, pelo correio, para o Guardião das
+**A gruta e a torre:** o Capataz do Gelo; Halvard na torre. ZAR'KHAEL: "Quem te trouxe de volta perguntou se você queria?" Ao cair: as carroças da peste, "a menina de trança eu repassei ao sul, pelo correio, para o Guardião das
 Promessas" e **"Vira o espelho."**
 
 **O fim (o amanhecer, na escada):** o espelho vira e o primeiro raio desce os degraus; o povo degela de baixo para cima

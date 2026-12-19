@@ -216,14 +216,14 @@
 ## ETAPA 6 · Narrativa e progressão
 
 **Decisão do criador sobre a Mira (17/12/2026):** "minha ideia seria que ganancia recusitasse ela por algum motivo ai vc profunda esa historia e quando ganancia morrer ela morre tbm". Proposta (entra no N1/N8): a Mira paga a página do herói no Ato VI e a esfera a leva. A Ganância não solta o que foi pago a ela: devolve a Mira viva, mas como coisa guardada, presa a ela. Na fase 3 a Mira luta ao lado do herói e do anjo sabendo que, se a Ganância cair, ela cai junto. Ela escolhe que a soltem. Quando a Ganância morre, a Mira vira luz. É o tema da galáxia (cuidado que não aceita soltar) na pessoa mais próxima do herói.
-- [~] **N1 · Falas do jogo inteiro: naturais, sem exagero, com ritmo** · G · alto · aprovado em 19/12/2026 (`HISTORIA-PROPOSTA.md`). **Abertura + Ato I: feito (Mod 446).** Faltam II–III, IV–V, VI–VII, com a N3 de cada Bispo junto
+- [~] **N1 · Falas do jogo inteiro: naturais, sem exagero, com ritmo** · G · alto · aprovado em 19/12/2026 (`HISTORIA-PROPOSTA.md`). **Abertura + Ato I: feito (Mod 446). Atos II e III: feito (Mod 447).** Faltam IV–V, VI–VII, com a N3 de cada Bispo junto
   "eu tô achando essa história muito, muito, muito genérica e muito superficial e muito tipo exagerada. Por exemplo, do nada no início do jogo, eu tô achando também tá muito acelerada, tipo do nada aparecem os NPC com a skin tudo igual. Aí acontece algum ataque ali. Aí você fala que vai segurar a mão do NPC, etc. Aí fala que ele morreu, tipo as fala tá muito curta, exagerada demais. Queria que você mudasse isso de todo, em todo o jogo [...] queria falas mais normais, menos exageradas, que fazem sentido, mais simples ou que causem mais emoções. Aí você pesquisa certinho a linguagem de outros jogos"
   "se você quiser remodelar a história por completa, fazer, pode fazer tudo que você quiser. Só eu quero uma história melhor, sem exagerada"
   Pesquisa: diálogo de Witcher 3 (subtexto, gente comum), Genshin (ritmo de cena). Mantém nomes dos Bispos (memória).
   Antes de reescrever: proposta curta por ato em `docs/galaxia1/HISTORIA-PROPOSTA.md` para o criador aprovar.
 - [ ] **N2 · Mostrar mais: flashbacks dos Bispos e o mundo da Ganância** · G · médio
   "eu queria que você mostrasse mais a história do jogo, mostrasse a história do bispo, das flashback, mostrasse mais como é que é o mundo aí, o mundo da ganância."
-- [ ] **N3 · Falas de luta dos Bispos e da Ganância** · M · baixo
+- [~] **N3 · Falas de luta dos Bispos e da Ganância** (VHAZRAEL, VORGAZHEK e ZAR'KHAEL prontos; faltam VÉRAXION e a Ganância, cada um com o seu ato) · M · baixo
   "lá no Bispo 1, por exemplo, no Bispo 1, ele fica repetindo sempre a mesma coisa, tipo, é só isso que você tem a fazer? Só tem isso? E fica repetindo essas frases genéricas, mesmo se eu atacar ele já fala isso. Então melhora a falas do bispo e só o Bispo 1 que tem falas, os outros nem têm. Coloque mais profundidade nesses bispos, tipo uma conversa melhor."
   Arquivo: `boss-taunts3d.js`. Falas por situação (abertura, fase, ultimate, herói ferido, queda), sem repetir.
 - [ ] **N4 · Missões com propósito** · G · médio (depende de A2)
@@ -349,6 +349,13 @@
 - 17/12/2026: Mod 433 — B4 e B8.
 - 17/12/2026: Mod 436 — testes próprios em luta real e ajustes (Ganância colada, aproximação do golpe do chefe, combo aéreo com alvo suspenso).
 - 19/12/2026: Mod 445 — C4, C5 e N5 na mesma rodada.
+- 19/12/2026: Mod 447 — N1, parte 2 (Atos II e III) e N3 do VORGAZHEK e do ZAR'KHAEL. Objetivos na tela dizem o motivo.
+  Achados jogando e corrigidos: a cena da queda do VORGAZHEK não tocava desde que ele passou a lutar na esquadra; a Mira
+  sumia na primeira fala das duas conversas de estrada e aparecia duas vezes no amanhecer; os Cobradores falavam antes de
+  existir; o povo da Escada do Sol estava enterrado (agora de joelhos, em cima do degrau, com a própria roupa); a câmera
+  ia parar a 400 m nas falas do herói na sala das velas. Também: o Bispo caído agora fica no chão
+  enquanto fala e vira cinza no fim; o congelamento do Capataz do Gelo travava o desenho de vários quadros; a câmera de
+  duelo brigava com a da conversa. As conversas fora das cenas agora têm câmera por cima do ombro.
 - 19/12/2026: Mod 446 — N1, parte 1 (abertura jogável com a Lira + Ato I), falas de luta do VHAZRAEL (N3) e missões da
   vila com motivo (N4). Jogando, apareceram e foram corrigidos: a manhã do Ato I que nunca nascia, a Mira do Ato III que não
   ia embora, o Edrik que falava sem aparecer no celeiro, e Cobradores chamados de "bandidos". No Marco, os devedores agora

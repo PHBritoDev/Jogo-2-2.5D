@@ -22,5 +22,5 @@ test('inimigo nascido no terraço fica no terraço enquanto luta (e cai ao sair 
 test('o jogo passa o chão real ao bando (relevo + deques de Eldória + pisos de Sakura)', () => {
   const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
   assert.match(src, /function squadGroundAt\(x,z,ref\)\{[^\n]*eldoriaWalk\.supportAt[^\n]*sakuraWorld\.heightAt/);
-  assert.match(src, /createEnemy1SquadRuntime\(\{T:THREE,scene,ash:ashFx,ground:squadGroundAt,/);
+  assert.match(src, /createEnemy1SquadRuntime\(\{T:THREE,scene,ash:ashFx,(?:holdFallen:[^\n]{0,80}?,)?ground:squadGroundAt,/);
 });

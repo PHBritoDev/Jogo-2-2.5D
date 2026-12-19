@@ -386,7 +386,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
         miniLook.tick(b, a, dt, time, a.y - (a.airY || 0), quality);
         if (!a.alive) {
           // rig sem clipe de morte: tomba para trás, fica no chão e afunda devagar. MOD 289: o Demonio1 tem 'Dead' real e usa o clipe.
-          b.dead += dt; const nativeDeath = (E3K[a.kind] || b.hasDeath) && b.acts.death;
+          b.dead += dt; if (ctx.holdFallen && b.dead > 2.1 && ctx.holdFallen(a)) b.dead = 2.1; /* Mod 447: o Bispo caído só vira cinza quando termina de falar */ const nativeDeath = (E3K[a.kind] || b.hasDeath) && b.acts.death;
           if (nativeDeath) { if (!b.deathPlayed) { b.deathPlayed = true; play(b, 'death', true, 1, .12); } b.mixer.update(b.dead < 3 ? dt : 0); for (const [o, s] of b.scales) o.scale.copy(s); b.model.rotation.z = 0; }
           else { if (b.cur && b.dead < .05) b.cur.fadeOut(.2); b.model.rotation.x = -Math.min(1, (b.dead / .75) ** 2) * Math.PI / 2 * .92; }
           if (a.shield && ctx.shields && b.dead < .1) { a.shield.end(squad.time, 'broken'); ctx.shields.sync(a.id, a.shield, a, b.height, squad.time, a.shield.spec?.skin || 'abismo', dt); } else if (a.shield && ctx.shields) ctx.shields.sync(a.id, a.shield, a, b.height, squad.time, a.shield.spec?.skin || 'abismo', dt);

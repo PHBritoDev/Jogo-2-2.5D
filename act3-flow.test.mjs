@@ -25,7 +25,7 @@ test('Mod 422: o roteiro novo do Ato III (BIBLIA): a noite mais feliz, a escada,
   const t = text();
   for (const re of [/noite mais feliz/, /Escada|escada/, /Leif/, /trompa/, /Você está igual/, /Ficaram\. Comigo\./, /Você recebeu a minha carta\?/, /Que carta\?/,
     /Halvard/, /peste/, /estrada do sul/, /Vira o espelho/, /Guardião das Promessas/, /O sol! O sol voltou!/, /Sunniva/, /cento e três anos/,
-    /Gero/, /senhor/, /Elin/, /mão acesa/, /Quem te trouxe de volta/, /primeira coisa que caiu em Invernália/, /estrada das cartas/, /casaco pequeno/, /menina de trança/])
+    /Gero/, /senhor/, /Elin/, /mão acesa/, /Quem te trouxe de volta/, /primeira coisa que caiu em Invernália/, /estrada das cartas/, /casaco pequeno/, /cabelo trançado/])
     assert.match(t, re);
   for (const re of [/guilhotina/i, /Ganância está fazendo aqui/, /cinco por cento/, /Anjoooo/, /fingi a minha própria morte/, /Experimentos/])
     assert.doesNotMatch(t, re, 'o roteiro antigo saiu: ' + re);

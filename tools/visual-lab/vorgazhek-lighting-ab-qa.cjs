@@ -235,9 +235,16 @@ async function main(){
     assert.ok(grazingGain>3.4,'grazing-angle water must gain visible sheen over perpendicular incidence');
     assert.ok(highlightGain>10.0,'grazing-angle silver highlights must remain visible');
     assert.ok(grazingGain>sideGain+.7,'grazing angle must respond more strongly than the moderate angle');
-    assert.ok(h.roi.water.mean-b.roi.water.mean>.8,'moderate-angle water must improve over the published main shader');
-    assert.ok(h.obliqueRoi.water.mean-b.obliqueRoi.water.mean>2.0,'grazing-angle water must improve over the published main shader');
-    assert.ok(h.obliqueRoi.water.p95-b.obliqueRoi.water.p95>6.0,'grazing-angle highlights must improve over the published main shader');
+    // O brilho da água já está publicado: com o mesmo shader nos dois lados não há melhora a medir, só igualdade.
+    const abyss=async url=>{const r=await fetch(url.replace(/\/$/,'')+'/vorgazhek-abyss-dimension3d.js');assert.ok(r.ok,'abyss module must be served by '+url);return(await r.text()).replace(/\r\n/g,'\n');};
+    report.sameWaterShader=await abyss(baselineUrl)===await abyss(branchUrl);
+    if(report.sameWaterShader){
+      assert.ok(Math.abs(sideWaterDelta)<1.5&&Math.abs(obliqueWaterDelta)<1.5,'identical water shader must render the same water');
+    }else{
+      assert.ok(sideWaterDelta>.8,'moderate-angle water must improve over the published main shader');
+      assert.ok(obliqueWaterDelta>2.0,'grazing-angle water must improve over the published main shader');
+      assert.ok(h.obliqueRoi.water.p95-b.obliqueRoi.water.p95>6.0,'grazing-angle highlights must improve over the published main shader');
+    }
     assert.ok(Math.abs(h.obliqueRoi.horizon.mean-b.obliqueRoi.horizon.mean)<1.5,'black horizon must remain stable');
     report.comparison={
       sideGain,grazingGain,highlightGain,

@@ -101,10 +101,12 @@ async function main(){
      ["14-apice-uma-explosao",14.40,"EXPLOSAO_ORGANICA_3_4"],
      ["15-dissipacao",15.03,"EXPLOSAO_ORGANICA_3_4"]];
     for(const [name,target,expectedShot] of schedule){
-     const h=await page.waitForFunction(({target,expectedShot})=>{
-      const state=window.SevenSinsDebug3D?.dimState()?.cinematic;
+     // Longe do instante da foto o relógio anda normal; só nos últimos 0,3 s volta ao lento (tudo a 0,1 estourava os 120 s no runner).
+     const h=await page.waitForFunction(({target,expectedShot,slow})=>{
+      const d=window.SevenSinsDebug3D,state=d?.dimState()?.cinematic;
+      if(state)d.speed(state.t<target-.3?1:slow);
       return state&&state.shot===expectedShot&&state.t>=target?state:null;
-     },{target,expectedShot},{timeout:120000,polling:125});
+     },{target,expectedShot,slow:setup.timeScale},{timeout:120000,polling:"raf"});
      const state=await h.jsonValue();
      const image=path.join(folder,name+".png");
      await page.screenshot({path:image,animations:"disabled",timeout:30000});

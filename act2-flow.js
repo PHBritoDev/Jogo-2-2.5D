@@ -43,16 +43,16 @@ export const CITY_NAME = 'Cinzária';
 export function migrateAct2Step(step, sub = 0) { return step === ACT2.city ? { step: ACT2.gate, sub: 0, migrated: true } : { step, sub, migrated: false }; }
 
 export function act2Presentation(step, sub = 0) {
-  const vol = [['ATO II · A SALA DAS VELAS', 'Desça pelo vulcão'], ['ATO II · A CHAVE', 'Procure a porta que a chave do Cobrador abre'],
-    ['ATO II · MAIS FUNDO', 'Aethraziel ficou com as moedas. Siga mais fundo'], ['ATO II · A GALERIA', 'Siga o corredor até a sala do trono'], ['ATO II · O FUNDIDOR', 'Enfrente o Fundidor na sala do trono']];
+  const vol = [['ATO II · A SALA DAS VELAS', 'Desça pelo vulcão: foi por aqui que levaram a Lira'], ['ATO II · A CHAVE', 'Use a chave do Cobrador: o livro do Arauto deve dizer para onde a Lira foi'],
+    ['ATO II · MAIS FUNDO', 'A Lira não está no livro dos mortos. Desça e pergunte ao Arauto onde ela está'], ['ATO II · A GALERIA', 'Passe pelos Cobradores da Vela e chegue à sala do trono'], ['ATO II · O FUNDIDOR', 'Derrote o Fundidor: ele guarda o badalo do sino']];
   const pages = {
     8: ['ATO I · CONCLUÍDO', 'O rastro da Lira leva a oeste'],
-    9: ['ATO II · A BRASA', 'Siga a estrada a oeste: o vale, a serra e a ponte do abismo levam a ' + CITY_NAME],
-    10: ['ATO II · ' + CITY_NAME.toUpperCase(), 'Saia pelo sudoeste da cidade e siga as pegadas na cinza que contornam o vulcão'],
-    11: ['ATO II · A BOCA DO VULCÃO', 'Os Cobradores da Vela guardam a caverna escondida no flanco sul do vulcão'],
+    9: ['ATO II · A BRASA', 'Levaram a Lira para o oeste. Siga a estrada pelo vale e pela serra até ' + CITY_NAME],
+    10: ['ATO II · ' + CITY_NAME.toUpperCase(), 'Siga as pegadas dos Cobradores na cinza, pelo sudoeste da cidade: elas levam até a Lira'],
+    11: ['ATO II · A BOCA DO VULCÃO', 'Passe pelos dois Cobradores que guardam a caverna, no flanco sul do vulcão'],
     12: vol[Number.isFinite(Number(sub)) ? Math.max(0, Math.min(4, Math.trunc(Number(sub)))) : 0],
-    13: ['ATO II · VORGAZHEK, O ARAUTO', 'Entre no portal do Segundo Bispo'],
-    14: ['ATO II · O SINO', 'Volte a ' + CITY_NAME + ' e toque o sino da torre']
+    13: ['ATO II · VORGAZHEK, O ARAUTO', 'Entre no portal e pergunte ao Arauto o que ele fez com a Lira'],
+    14: ['ATO II · O SINO', 'Volte a ' + CITY_NAME + ' e toque o sino da torre, para os de cinza descansarem']
   };
   const pair = pages[step];
   return pair ? { title: pair[0], objective: pair[1] } : null;
@@ -73,7 +73,7 @@ export function afterVorgazhek(progress) {
 
 /** Fase de fúria: anunciada uma vez, ao cruzar metade da vida. */
 export function bossPhase(hp, max) { return hp <= max * .5 ? 2 : 1; }
-export function vorgazhekRageLine() { return 'Ninguém vai embora. Ninguém!'; }
+export function vorgazhekRageLine() { return 'Ninguém vai embora daqui. Ninguém!'; }
 
 
 /* ---------- Falas (Mod 421, pela BIBLIA.md: o Arauto, os de cinza, a Lira viva) ---------- */
@@ -92,15 +92,15 @@ export function cityArrivalScene() {
   return [
     shot('cidade-panorama', 6, { cam: 'crane', anchor: 'city', from: [40, 26, 30], to: [22, 10, 14], lookFrom: [-60, 18, 0], lookTo: [-30, 4, 0] },
       { with: [act('titulo', { kicker: 'GALÁXIA 1 · ATO II', title: CITY_NAME }), act('som-descoberta'), act('anjo-aparece')] }),
-    say(S.hero, 'O vulcão está fumegando. E ninguém está fugindo.'),
-    say(S.guide, 'Ninguém aqui foge de nada.'),
+    say(S.hero, 'O vulcão tá fumegando desse jeito e o povo tá sentado na porta de casa. Ninguém vai embora?'),
+    say(S.guide, 'Eles não conseguem. Os avós ficariam para trás, e ninguém aqui aceita deixar os seus.'),
     shot('porta', 3.2, { cam: 'look', on: 'statue', off: [2.2, 1.6, 2.6], at: [0, .8, 0] }),
-    say(S.hero, 'Aquela velha na porta. Ela é de cinza. E piscou.'),
-    say(S.guide, 'Estão vivos. Todos. Faz trinta anos que o sino daquela torre não toca.'),
-    say(S.hero, 'E os que deviam morrer?'),
-    say(S.guide, 'Ficam.'),
-    say(S.hero, 'Você está olhando pra minha mão de novo.'),
-    say(S.guide, 'As pegadas dos Cobradores saem pelo sudoeste. Contornam o vulcão.'),
+    say(S.hero, 'Aquela velha ali na porta é uma estátua de cinza, né? …Não. Ela piscou. Ela piscou pra mim!'),
+    say(S.guide, 'Ela está viva. Todos estão. O sino daquela torre chamava quem tinha morrido, e faz trinta anos que ele não toca.'),
+    say(S.hero, 'Então quem morre aqui fica assim? Sentado, ouvindo tudo, sem poder ir?'),
+    say(S.guide, 'Sim. Trinta anos na mesma cadeira.'),
+    say(S.hero, 'E você tá olhando pra minha mão de novo. Se tem alguma coisa a ver com isso, fala.'),
+    say(S.guide, 'Tem a ver, e eu vou lhe contar. Mas primeiro a sua irmã. As pegadas dos Cobradores saem pelo sudoeste, dando a volta no vulcão.'),
     act('anjo-parte')
   ];
 }
@@ -109,15 +109,16 @@ export function cityArrivalScene() {
 export function gateScene() {
   return [
     shot('entrada', 3, { cam: 'look', on: 'hero', off: [1.4, 2.6, -3.4], at: [0, 3, 14] }),
-    say(S.demon, 'Vela acesa ou vela paga?'),
-    say(S.demon, 'Você não tem vela. Você tem cheiro de cova.'),
-    say(S.hero, 'Sai da frente.')
+    say(S.demon, 'Parado aí. Veio pagar a vela de alguém ou veio trazer alguém pra acender?'),
+    say(S.hero, 'Vim buscar uma menina de doze anos. Passou por aqui com uma fita amarela no cabelo.'),
+    say(S.demon, 'Aqui passa gente todo dia, eu não decoro cabelo. Mas você… você não tem vela no livro. E tem terra de cova na roupa.'),
+    say(S.demon, 'O Arauto vai querer olhar pra você. Segura esse!')
   ];
 }
 export function gateDefeatScene() {
   return [
-    say(S.demon, 'Trinta anos cobrando a vela dos outros. A minha... nunca apagou.'),
-    say(S.demon, 'Apaga, vai.'),
+    say(S.demon, 'Espera. Espera. Eu cobrei a vela dos outros por trinta anos, e em troca a minha nunca apagava. Esse era o trato.'),
+    say(S.demon, 'Meu filho já é mais velho que eu. Ele passa por mim na rua e vira a cara… Deixa. Pode apagar.'),
     shot('eliminar', 2.6, { cam: 'look', on: 'enemy', off: [2.4, 1.6, 3], at: [0, 1, 0] }, { with: [act('eliminar')] })
   ];
 }
@@ -126,9 +127,9 @@ export function gateDefeatScene() {
 export function cellsScene() {
   return [
     shot('cela', 3.2, { cam: 'look', on: 'hero', off: [-2.2, 2.2, 3.4], at: [0, .6, -5] }),
-    say(S.hero, 'Uma cela virada de costas pro fogo. A única fresta dá pra pedra.'),
-    say(S.hero, 'Riscos na parede. Dias contados. E um grilhão pequeno, de criança.'),
-    say(S.hero, 'Um fio amarelo preso no ferro.')
+    say(S.hero, 'Uma cela. Fizeram virada de costas pro fogo, com uma fresta só, e a fresta dá pra uma parede.'),
+    say(S.hero, 'Tem risco na pedra, alguém contando os dias. E esse grilhão aqui… é pequeno demais pra um adulto.'),
+    say(S.hero, 'Um fio amarelo preso no ferro. É da fita dela. Ela ficou aqui, sentindo o calor e sem conseguir ver de onde vinha.')
   ];
 }
 
@@ -137,28 +138,29 @@ export function labScene() {
   return [
     shot('laboratorio', 3.4, { cam: 'look', on: 'lab', off: [6.5, 3.4, 6], at: [0, .8, 0] }),
     shot('vitimas', 3, { cam: 'look', on: 'victim', off: [1.8, 1.4, 2.6], at: [0, .7, 0] }),
-    say(S.hero, 'Ainda estão vivos.'),
-    say(S.victim, 'Vivos não. Acesos.', { actor: 'victim' }),
-    say(S.victim, 'Nossas casas não pagaram a vela do mês. O Arauto mandou buscar a gente. Cada vela no chão é um de nós.', { actor: 'victim' }),
+    say(S.hero, 'Calma, eu não sou Cobrador. Vocês conseguem andar? Eu tiro vocês daqui.'),
+    say(S.victim, 'Não adianta, moço. Eu já devia ter morrido faz onze anos. É a vela que não deixa. Tem uma pra cada um de nós, ali no chão.', { actor: 'victim' }),
+    say(S.victim, 'A minha família não conseguiu pagar a vela do mês, e o Arauto mandou me buscar. Quem paga fica em casa. Quem não paga vem pra cá.', { actor: 'victim' }),
     shot('velas', 2.6, { cam: 'look', on: 'lab', off: [0, 5, 7], at: [0, 0, 0] }, { with: [act('velas-acendem')] }),
-    say(S.victim, 'Apaga. Deixa a gente ir.', { actor: 'victim' }),
-    say(S.hero, 'Fala o teu nome.'),
-    say(S.victim, 'Damião. Da rua dos oleiros.', { actor: 'victim' }),
-    say(S.hero, 'Damião, da rua dos oleiros.', { auto: 1.8 }),
+    say(S.victim, 'Você não tem marca de Cobrador. Então faz um favor pra gente? Apaga. A gente conversou, todo mundo quer.', { actor: 'victim' }),
+    say(S.hero, 'Se eu apagar, vocês vão embora de vez. Vocês sabem disso, né?'),
+    say(S.victim, 'É o que a gente tá pedindo. Só fala o nome antes. Aqui chamam a gente de "vela doze", "vela treze". Eu sou o Damião, da rua dos oleiros.', { actor: 'victim' }),
+    say(S.hero, 'Damião, da rua dos oleiros. Pode ir. Eu lembro.', { auto: 2.4 }),
     shot('apagar', 4.2, { cam: 'look', on: 'lab', off: [5, 3, 5], at: [0, 1.4, 0] }, { with: [act('apagar-velas')] }),
     shot('libertacao', 2.8, { cam: 'look', on: 'lab', off: [2, 1.4, 8.5], at: [0, 3.4, 0] }),
     shot('mais-tres', 2.2, { cam: 'look', on: 'hero', off: [-2, 2.2, -3.6], at: [0, 1, 6] }, { with: [act('surgir-tres')] }),
-    say(S.demon, 'Quem apagou as velas?!'),
-    say(S.hero, 'Eu disse os nomes.'),
-    say(S.demon, 'Isso é trabalho do Arauto!')
+    say(S.demon, 'As velas! Quem apagou as velas? Isso aí é o mês inteiro da rua dos oleiros!'),
+    say(S.hero, 'Eu só falei o nome de cada um. Era o que faltava.'),
+    say(S.demon, 'Só o Arauto chama os mortos aqui. Peguem ele antes que ele chame mais alguém!')
   ];
 }
 
 export function keyScene() {
   return [
     shot('chave', 1.6, { cam: 'two', a: 'hero', b: 'guide', side: 1, dist: 4 }, { with: [act('anjo-aparece')] }),
-    say(S.guide, 'Uma chave de ferro, grande. De porta de igreja.'),
-    say(S.guide, 'Estava no cinto do Cobrador. Abre alguma coisa mais pra dentro.'),
+    say(S.guide, 'Espere. Isto caiu do cinto dele. É uma chave de ferro, pesada, do tipo que se usa em porta de igreja.'),
+    say(S.hero, 'Se ele andava com isso no corpo, tranca alguma coisa que eles não querem que ninguém veja.'),
+    say(S.guide, 'O Arauto anota tudo. Se a sua irmã passou por aqui, deve estar escrito atrás dessa porta.'),
     act('anjo-parte')
   ];
 }
@@ -168,16 +170,15 @@ export function goldScene({ socorro = false } = {}) {
   return [
     shot('porta', 2.4, { cam: 'look', on: 'door', off: [3.4, 2.4, 2.4], at: [0, 2, 0] }, { with: [act('abrir-porta')] }),
     shot('ouro', 3, { cam: 'look', on: 'gold', off: [5, 3, 3], at: [0, .6, 0] }, { with: [act('anjo-aparece')] }),
-    say(S.hero, 'A vela de cada mês. Trinta anos, de cada casa.'),
+    say(S.hero, 'Quanta moeda… Isso aqui é a vela do mês. Trinta anos de cada casa da cidade, jogados num canto.'),
+    say(S.guide, 'Ele nem gastou. Cobrava para que ninguém esquecesse que devia.'),
     shot('livro', 2.4, { cam: 'look', on: 'hero', off: [.9, 1.5, 1.7], at: [0, .9, 1] }, { with: [act('livro')] }),
-    say(S.hero, 'Um livro. "Os que não foram chamados." Nomes. Milhares.'),
-    say(S.hero, 'O primeiro: "Isaura, esposa do Arauto."'),
-    ...(socorro ? [say(S.hero, '"Joana, da casa da estalagem." A mãe da Socorro está aqui.')] : []),
-    say(S.hero, 'Lira... Lira...'),
-    say(S.hero, 'Não está.'),
-    say(S.guide, 'Esse livro só tem quem devia ter morrido.'),
-    say(S.hero, 'Uma página foi arrancada. Do outro livro, o de garantias. O rasgo é novo.'),
-    say(S.guide, 'Vai. Eu fico aqui. Cada moeda dessas tem um nome.'),
+    say(S.hero, 'Achei um livro. "Os que não foram chamados." Aqui tem milhares de nomes. O primeiro é "Isaura, esposa do Arauto".'),
+    ...(socorro ? [say(S.hero, '"Joana, da casa da estalagem." É a mãe da Socorro. Ela pediu pra eu olhar, e tá aqui mesmo.')] : []),
+    say(S.hero, 'Lira… Lira… deixa eu ver de novo. Não tá. Procurei duas vezes, o nome dela não tá aqui.'),
+    say(S.guide, 'Então respire. Neste livro só entra quem já devia ter morrido.'),
+    say(S.hero, 'Ela tá viva. …Tá. Tá bom. E esse outro livro, o de garantias, tá com uma página arrancada. O rasgo é de agora há pouco.'),
+    say(S.guide, 'A mulher de vermelho chegou antes de nós. Desça e pergunte ao Arauto. Eu fico: cada moeda destas tem dono, e alguém precisa separar.'),
     act('anjo-fica-ouro')
   ];
 }
@@ -185,13 +186,14 @@ export function goldScene({ socorro = false } = {}) {
 export function hallScene() {
   return [
     shot('galeria', 2.4, { cam: 'look', on: 'hero', off: [-1.6, 2.6, -3.4], at: [0, 1, 8] }, { with: [act('surgir-cinco')] }),
-    say(S.demon, 'O Arauto não recebe ninguém!')
+    say(S.demon, 'É ele, é o que anda apagando vela! O Arauto não recebe ninguém. Volta, que ainda dá tempo!'),
+    say(S.hero, 'Eu faço uma pergunta pra ele e vou embora. Sai da frente.')
   ];
 }
 export function hallDefeatScene() {
   return [
-    say(S.demon, 'A gente só queria... mais um ano.'),
-    say(S.hero, 'Trinta.')
+    say(S.demon, 'A gente não queria nada demais. Era só mais um ano com a família. Só um. Todo mundo aqui só queria um.'),
+    say(S.hero, 'Eu sei. Eu também queria. Mas já foram trinta, e são os outros que pagam.')
   ];
 }
 
@@ -200,15 +202,16 @@ export function throneScene() {
   return [
     shot('sala-secreta', 3.6, { cam: 'look', on: 'hero', off: [1.4, 3.2, -4], at: [0, 4, 18] }),
     shot('mini-chefe', 2.4, { cam: 'look', on: 'enemy', off: [2.6, 2.4, 5.4], at: [0, 2, 0] }, { with: [act('surgir-mini-chefe')] }),
-    say(S.miniboss, 'Eu derreti os sinos de Cinzária. São Brás. Bendita. A Pequena. Um por um, na forja da estrada.'),
-    say(S.miniboss, 'O dela, não. O dela ele mandou calar.'),
-    say(S.miniboss, 'Volta pra cova, morto.')
+    say(S.miniboss, 'Ninguém passa daqui. Fui eu que derreti os sinos desta cidade, um por um, na forja da estrada. Sei o nome de todos.'),
+    say(S.miniboss, 'Só um eu não derreti. O da torre. Ele me mandou arrancar o badalo e deixar o sino pendurado, mudo.'),
+    say(S.hero, 'É o sino que faz os mortos irem embora. Me dá esse badalo e a cidade inteira descansa.'),
+    say(S.miniboss, 'E a minha mãe descansa junto. Ela tá de cinza na rua de baixo. Não. Você vai voltar pra sua cova.')
   ];
 }
 export function minibossDefeatScene() {
   return [
-    say(S.miniboss, 'O badalo do sino grande... ficou comigo. Trinta anos pendurado no meu cinto.'),
-    say(S.miniboss, 'Pega. Eu também tinha mãe.'),
+    say(S.miniboss, 'O badalo tá aqui no meu cinto. Trinta anos. Toda noite ele batia na minha perna, e eu fingia que não escutava.'),
+    say(S.miniboss, 'Leva. A minha mãe se chama Rosário. Quando você tocar, se lembrar… fala o nome dela também.'),
     act('badalo'),
     shot('portal-surge', 2.6, { cam: 'look', on: 'portal', off: [4, 3, 8], at: [0, 4, 0] }, { with: [act('portal-surge')] })
   ];
@@ -217,28 +220,31 @@ export function minibossDefeatScene() {
 /** VORGAZHEK sente quem devia ter morrido. A visão: o vulcão também espera o sino. */
 export function vorgazhekIntroScene() {
   return [
-    say(S.boss, 'Você não tem vela.'),
-    say(S.boss, 'Tem cheiro de cova recente. Três dias de terra, no máximo. Quem te tirou de lá sem eu chamar?'),
-    say(S.hero, 'Não sei.'),
-    say(S.boss, 'Eu sei o nome de todo mundo que devia ter ido. Você devia.'),
-    say(S.boss, 'Quer ver o que acontece se eu cair?'),
+    say(S.boss, 'Que esquisito. Eu sei o nome de todo mundo que devia ter ido, e o seu tá na lista. Faz poucos dias.'),
+    say(S.boss, 'Você devia estar debaixo da terra. Quem te tirou de lá sem eu chamar?'),
+    say(S.hero, 'Eu não sei. Juro que eu queria saber. Mas eu vim por causa da minha irmã.'),
+    say(S.boss, 'Todo mundo que entra aqui vem por causa de alguém. Eu também. A minha se chama Isaura. Eu não consegui tocar o sino por ela.'),
+    say(S.hero, 'Então você calou o sino, e a cidade toda ficou presa junto com ela.'),
+    say(S.boss, 'Você acha que é só me derrubar e pronto? Olha o que acontece se eu cair.'),
     shot('visao', 6.5, { cam: 'crane', anchor: 'city', from: [70, 70, 60], to: [40, 46, 36], lookFrom: [-60, 22, 0], lookTo: [-20, 0, 0] }, { with: [act('visao-inicio')] }),
     act('visao-fim'),
-    say(S.boss, 'O vulcão também está esperando o sino. Trinta anos eu seguro o fogo. Se eu cair, tudo que eu segurei cai junto.'),
-    say(S.hero, 'Eles querem ir.'),
-    say(S.boss, 'Ela não.')
+    say(S.boss, 'O vulcão também já devia ter explodido. Sou eu que seguro o fogo há trinta anos. Se eu cair, ele acorda.'),
+    say(S.hero, 'Tem gente sentada na porta há trinta anos querendo descansar. Eu conversei com eles. Eles querem ir.'),
+    say(S.boss, 'Eu sei que querem. Eu ouço todos eles, toda noite. Mas se eles forem, ela vai junto. E isso eu não aguento.')
   ];
 }
 /** A queda: a Isaura na janela; a Lira está viva; "toca o sino". */
 export function vorgazhekDefeatScene() {
   return [
-    say(S.boss, 'Trinta anos ela está na janela. De cinza. Olhando a rua.'),
-    say(S.boss, 'Ela nunca me pediu isso. Eu é que não consegui tocar.'),
-    say(S.hero, 'Uma menina de fita amarela passou por aqui.'),
-    say(S.boss, 'Viva. Eu ouvi o coração dela, batendo de medo da forja.'),
-    say(S.boss, 'Repassaram ela pro norte. Pro frio.'),
-    say(S.hero, 'Viva.'),
-    say(S.boss, 'Toca o sino. E fala o nome dela direito: Isaura.')
+    say(S.boss, 'Ela fica na janela, sabe? Olhando a rua. Todo dia eu chegava e contava como foi o dia. Ela nunca mais respondeu.'),
+    say(S.boss, 'Ela não me pediu isso. Ela já tava cansada, e eu fingi que não vi. Fui eu que não consegui.'),
+    say(S.hero, 'Eu vi um homem virar ouro na minha frente, e a filha dele vendo tudo. Eu não vou te dizer que é fácil deixar alguém ir.'),
+    say(S.hero, 'Mas me ajuda numa coisa. Uma menina de fita amarela. A Lira. Ela passou por aqui?'),
+    say(S.boss, 'Passou. Viva. Eu escuto coração, é o meu ofício. O dela batia tão forte, com medo do fogo, que eu mandei tirar ela daqui.'),
+    say(S.boss, 'Levaram pro norte, pro frio. Quem cuida da dívida dela agora é outro.'),
+    say(S.hero, 'Ela tá viva. Ela tá viva…'),
+    say(S.boss, 'Toca o sino, rapaz. E fala o nome dela direito: Isaura. Com carinho. Eu não vou conseguir.'),
+    act('arauto-cinza'), wait(2)
   ];
 }
 
@@ -247,33 +253,34 @@ export function afterVorgazhekScene({ familia = false, socorro = false } = {}) {
   return [
     shot('torre', 3.4, { cam: 'look', on: 'tower', off: [-5, 5, -11], at: [0, 15, 0] }, { with: [act('badalo-posto')] }),
     shot('sino-1', 2.4, { cam: 'look', on: 'tower', off: [3.5, 17.2, 8.5], at: [0, 18.3, 0] }, { with: [act('sino')] }),
-    say(S.hero, 'Isaura.'),
+    say(S.hero, 'Isaura. Pode ir. Ele pediu pra eu falar com carinho.'),
+    say(S.hero, 'E Rosário. O seu filho lembrou de você.'),
     act('sino'),
     say(S.socorro, 'Uma incelência pra quem vai embora... quem chamou foi o sino, é a hora.', { actor: 'socorro' }),
     shot('descansam', 5.2, { cam: 'look', on: 'statue', off: [1.6, 1.7, 3.8], at: [-.4, .9, 0] }, { with: [act('cinza-descansa')] }),
-    say(S.hero, 'Joana. Lurdes. Bertoldo. Cândida. Inácio. Quitéria.'),
-    ...(socorro ? [say(S.socorro, 'Vai, mãe. Eu lembrei o resto.', { actor: 'socorro' })] : []),
-    ...(familia ? [say(S.dario, 'Benta. Vó Benta.', { actor: 'familia' })] : []),
+    say(S.hero, 'Joana. Lurdes. Bertoldo. Cândida. Inácio. Quitéria. Tá todo mundo chamado. Podem descansar.'),
+    ...(socorro ? [say(S.socorro, 'Vai, mãe. Eu lembrei o resto da música. Escuta, eu canto até o fim.', { actor: 'socorro' })] : []),
+    ...(familia ? [say(S.dario, 'Benta. Vó Benta. Fala alto, que a cinza entope o ouvido dela. Tchau, vó.', { actor: 'familia' })] : []),
     act('sino'),
     shot('vulcao', 3.6, { cam: 'crane', anchor: 'city', from: [70, 30, 50], to: [56, 36, 40], lookFrom: [-120, 40, 0], lookTo: [-200, 70, 0] }, { with: [act('vulcao-acorda')] }),
-    say(S.guide, 'O vulcão. Ele também estava esperando.'),
-    say(S.hero, 'Todo mundo pra estrada! Pro leste!'),
+    say(S.guide, 'O chão está tremendo. O vulcão também estava esperando o sino.'),
+    say(S.hero, 'Larga tudo! Todo mundo pra estrada, pro leste! Carrega quem não consegue correr!'),
     shot('fuga', 4, { cam: 'crane', anchor: 'city', from: [46, 30, 30], to: [40, 24, 26], lookFrom: [-10, 8, 0], lookTo: [-34, 4, -2] }, { with: [act('povo-foge')] }),
     act('engolir'), wait(2.6),
     shot('cinza', 4.4, { cam: 'crane', anchor: 'city', from: [30, 18, 26], to: [20, 12, 18], lookFrom: [0, 4, 0], lookTo: [-6, 2, 4] }),
-    say(S.hero, 'Ficou alguém?'),
-    say(S.guide, 'Os vivos estão na estrada. Os outros foram chamados.'),
+    say(S.hero, 'Ficou alguém lá dentro? Eu contei os da praça, mas não vi todo mundo passar.'),
+    say(S.guide, 'Ninguém. Os vivos estão todos na estrada, e os outros já tinham ido. Você tirou a cidade inteira de lá.'),
     shot('cura', 3, { cam: 'two', a: 'hero', b: 'guide', side: 1, dist: 3.6 }, { with: [act('anjo-cura')] }),
-    say(S.hero, 'O Arauto disse que eu devia estar na cova.'),
-    say(S.guide, 'Vai na frente. Pro norte. Eu te alcanço no frio.'),
+    say(S.hero, 'O Arauto olhou pra mim e disse que eu devia estar na cova. Que alguém me tirou de lá. Quem foi?'),
+    say(S.guide, 'Eu lhe devo essa resposta, e ela não cabe aqui, no meio da cinza. Eu vou na frente olhar a estrada. Eu te alcanço no frio.'),
     act('anjo-vai-na-frente'),
     shot('mira', 2.4, { cam: 'two', a: 'hero', b: 'rival', side: -1, dist: 4 }, { with: [act('mira-chega')] }),
-    say(S.rival, 'Tirei do livro de garantias, lá embaixo, antes do fogo.', { actor: 'rival' }),
+    say(S.rival, 'Nem me olha assim, eu ia te entregar. Tirei do livro de garantias antes do fogo chegar. Lê.', { actor: 'rival' }),
     shot('bilhete', 2.4, { cam: 'look', on: 'hero', off: [.7, 1.75, 1.5], at: [0, 1.15, .35] }, { with: [act('bilhete')] }),
     say(S.note, '"Garantia: Lira. Repassada ao norte, a ZAR\'KHAEL. Invernália."', { actor: 'hero' }),
-    say(S.rival, 'Meu irmão está lá. Congelado há cem anos. Eu também vou.', { actor: 'rival' }),
-    say(S.hero, 'Ela está viva.'),
-    say(S.rival, 'Então anda.', { actor: 'rival' }),
+    say(S.rival, 'Eu conheço Invernália. Meu irmão está lá, congelado há cem anos. É por isso que eu roubo essas páginas.', { actor: 'rival' }),
+    say(S.hero, 'Ela tá viva, Mira. O Arauto ouviu o coração dela.'),
+    say(S.rival, 'Então para de chorar e anda. O frio não espera ninguém.', { actor: 'rival' }),
     act('mira-parte')
   ];
 }
