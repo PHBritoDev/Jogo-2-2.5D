@@ -28,7 +28,7 @@ test('treino dos Bispos: nenhuma magia no kit; corpo a corpo, dash, salto e escu
 
 test('IA orgânica (sem comando de QA): sequências de 1–3 dashes com objetivo, salto + dash aéreo, investida, escudo/guarda e combos', () => {
   const seen = { chain: {}, n: new Set(), leap: 0, shield: 0, guard: 0, melee: new Set(), run: 0 };
-  for (let seed = 1; seed <= 6; seed++) {
+  for (let seed = 1; seed <= 16; seed++) { // Mod 445: 16 lutas; o salto aéreo sai ~1 vez a cada 3, e 6 lutas dependiam do sorteio
     const { sq, ev } = world(seed), a = boss(sq, 7), h = hero(); sq.setTargets([h]); let last = null;
     for (let i = 0; i < 60 * 30; i++) { const t = i / 60; h.attacking = (t % 3) < 1 && Math.hypot(a.x - h.x, a.z - h.z) < 3; h.dashing = (t % 5) < .15; if ((t % 9) > 6) h.z -= .07; sq.update(1 / 60);
       if (a.act && a.act !== last) { last = a.act; if (a.act.type === 'run') seen.run++; if (a.act.move) seen.melee.add(a.act.move.id); } }

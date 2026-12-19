@@ -128,12 +128,15 @@
 - [x] **C3 · Esgrima e animações do Demônio 4** · G · médio — Mod 444: sem gasto de Meshy. As garras agora têm jogo de pernas (pisa, empurra, baixa o quadril), o Frenesi avança a cada rasgo e há três golpes só dele: Chicote da Cauda (gira e varre em volta), Ferroada (cauda por cima do ombro) e Abocanhada. Três cadeias novas. Conferido quadro a quadro no jogo, sem deformar o corpo.
   "O Demônio 4 tá com uma esgrima horrível. O Claude anterior colocou uma animação bosta nele de atacar com a garra e ficar parado. Ele literalmente dá dois tapas com a garra e fica parado, atacando parado lá. Você pode usar animações ali do Mesh ou pode fazer por conta própria no Blender. [...] eu quero animações realmente que façam sentido, que tenha identidade própria pra ele, sem copiar dos outros. E quero realmente ataques que façam sentido sem deformar o corpo."
   Arquivos: `demonio4-rig3d.js`, `demonio4-runtime3d.js`, `Demonio4.glb`. Gasto possível: animações Meshy (3 por ação).
-- [ ] **C4 · IA dos Bispos 1–4 e da Ganância; poderes por fase de vida** · G · alto — parcial (Mod 435): ultimate de chefe só abaixo de 50 % e no máximo 2 (limiares de chefe 60/25 → 50/20; Seis Selos idem; Extinção Orbital do Bispo 1 passa a exigir < 50 %; Devorador Lunar 40 %, uma vez; Ganância ≤ 45 %). Perseguição longe termina em salto (dash + pulo): Bispo 2 parado a 11 m por 28 s → 28 dashes, 2 cadeias dash→salto, 5 poderes. O diretor já acelerava poder/esgrima por fase (Mod 424) — agora com teste. Mod 436: medido nos 5 chefes com o herói reagindo (`--luta --reagir`): logo depois de levar golpe, ataque sai 41/44 vezes (as 3 restantes são postura quebrada, de propósito) e esquiva 41/41.
+- [x] **C4 · IA dos Bispos 1–4 e da Ganância; poderes por fase de vida** · G · alto — feito (Mods 435, 436 e 445). Mod 445: a medição mostrou que o chefe ferido conjurava igual ou MENOS que o inteiro (a sequência de espada crescia na fúria e o poder só saía no fim dela). Agora o relógio do poder interrompe a sequência, aperta a cada fase, e o golpe acelera 5/12/20 %. Poderes por minuto na simulação, 100 % → 15 % da vida: Bispo 1 6,0 → 9,9; Bispo 2 9,1 → 17,1; Bispo 3 4,6 → 7,0; Bispo 4 7,8 → 12,1; Ganância 6,5 → 13,6. Antes (Mod 435): ultimate de chefe só abaixo de 50 % e no máximo 2 (limiares de chefe 60/25 → 50/20; Seis Selos idem; Extinção Orbital do Bispo 1 passa a exigir < 50 %; Devorador Lunar 40 %, uma vez; Ganância ≤ 45 %). Perseguição longe termina em salto (dash + pulo): Bispo 2 parado a 11 m por 28 s → 28 dashes, 2 cadeias dash→salto, 5 poderes. O diretor já acelerava poder/esgrima por fase (Mod 424) — agora com teste. Mod 436: medido nos 5 chefes com o herói reagindo (`--luta --reagir`): logo depois de levar golpe, ataque sai 41/44 vezes (as 3 restantes são postura quebrada, de propósito) e esquiva 41/41.
   "Eu quero que eles tenham IA muito inteligente, que eu já disse várias vezes. Eles sabem usar dash, podem usar vários dash pra recuar, pra avançar. Pode combar dash com jump e tal. [...] Eles sabem combar combos de esgrima com habilidade, poderes, sabem recuar pra usar poderes, avançar pra usar combate de esgrima. E quero que aplique isso em todos eles."
   "Não quero que eles fiquem usando uma habilidade de forma aleatória. Eles vão usando habilidade ali normalmente com esgrima, só que a partir que a vida dele vai baixando, eles vão começando a usar mais habilidade ou mais esgrima, mais poderes, ficar mais furiosos [...] E a ultimate de cada bispo, ela só pode ser utilizada quando o boss tem menos de 50% de vida ali, né? [...] E cada boss pode usar no máximo, no máximo ali entre duas vezes a ultimate"
   Arquivo central: `boss-director3d.js` (diretor de batalha do Mod 424). Pronto: teste do diretor: ultimate só < 50%,
   no máximo 2; frequência de poder sobe com a vida baixando; dash + pulo combinados.
-- [ ] **C5 · Mini-chefes de verdade** · M · médio
+- [x] **C5 · Mini-chefes de verdade** · M · médio — feito (Mod 445)
+  - Corpo 1,42 a 1,58× o demônio comum, vida 3 a 3,7×, peças próprias (chifres, ombreiras, costas), selo no chão e barra de chefe. Nas cenas o corpo é o mesmo da luta.
+  - Golpes novos por espécie, salto/combo aéreo, escudo, recuo e diretor de batalha (`miniboss3d.js`, `miniboss-info3d.js`, `miniboss-look3d.js`). O Líder da torre deixou a luta antiga.
+  - Uma chave de treino antiga deixava os mini-chefes 2 e 3 sem nenhum poder no navegador; retirada.
   "o mini boss é tipo a evolução dos inimigos, dos demônios. Então o mini boss deve ter uma aparência de mini boss, né? Tipo, eu quero ele mais forte, maior, com mais vida, com mais ataques. Eu quero uma barra de vida igual dos bispos"
 - [x] **C6 · Abertura: os Bispos e a Ganância contra os NPCs** · G · alto — feito (Mod 438). Bispos e Ganância intactos.
   - Menos soldados por luta: no máximo 5/6/6/6/8 ao mesmo tempo (antes 10/13/15/17/20).
@@ -225,7 +228,10 @@
   Arquivo: `boss-taunts3d.js`. Falas por situação (abertura, fase, ultimate, herói ferido, queda), sem repetir.
 - [ ] **N4 · Missões com propósito** · G · médio (depende de A2)
   Mesmo texto do A2. Corrigir os trechos sem objetivo, as missões chatas e as fáceis demais achados na jornada real.
-- [ ] **N5 · Progressão: nível, mana, vida, poderes e espadas** · G · alto
+- [x] **N5 · Progressão: nível, mana, vida, poderes e espadas** · G · alto — feito (Mod 445)
+  - Mana máxima cresce com o nível (100 → 166). Aviso de nível com vida, mana, dano e próximo poder. Cartão de poder/espada liberado e setinha LOJA (tecla L), só fora de luta, conversa e cena; a volta é no mesmo lugar (`unlock3d.js`).
+  - Loja com COMO USAR em cada item. Recompensa própria por inimigo: Demônios 3 e 4, mini-chefes e o Líder pagavam como um Seguidor.
+  - Corrigido: Quantum, Espada do Círculo e as três Palavras novas sumiam ao recarregar o jogo depois de compradas.
   "O jogador começa a jornada ali só com a espada e a esgrima dele. Aí a partir que ele vai evoluindo, ele vai alcançando níveis. Quando ele chega, tipo, em certo nívels, ele desbloqueia poderes. Aí desbloqueando os poderes ele pode comprar com o dinheiro que ele conseguiu [...] cada poder ele é desbloqueado em um certo nível e cada espada também é desbloqueada em um certo nível. Aí eu quero tipo que apareça, né? Que ele pode comprar novo poder, que ele desbloqueou novo poder, nova conquista ali. Aí tipo aparece uma setinha pra ele teleportar lá pra loja. Aí na loja lá ensina direitinho como é que funcionam os poderes [...] E a partir que o nível dele vai aumentando, ele vai ficando com mais mana, com mais vida, tudo balanceado."
   Arquivos: `progression3d.js`, `powers3d.js`, `skills3d.js`, `shop-demo3d.js`.
 - [ ] **N6 · Loja num lugar próprio, com a Mira** · G · médio (depois da morte dela no fim do Ato VI, quem cuida da loja? Decidir no N1.)
@@ -342,6 +348,7 @@
 - 17/12/2026: Mod 431 — A1 (ferramenta de varredura), B2, W2; B1 e W1 parciais. Criador pediu W1/W2 no meio do trabalho.
 - 17/12/2026: Mod 433 — B4 e B8.
 - 17/12/2026: Mod 436 — testes próprios em luta real e ajustes (Ganância colada, aproximação do golpe do chefe, combo aéreo com alvo suspenso).
+- 19/12/2026: Mod 445 — C4, C5 e N5 na mesma rodada.
 - 18/12/2026: Mod 444 — B3, B7, C2 e C3 na mesma rodada.
 - 18/12/2026: Mod 443 — C1: golpe sem travar o quadro do acerto; HUD mostra a tecla real do golpe.
 - 18/12/2026: Mod 442 — C9: barra de chefe com caveira, rastro de dano e fúria em chamas.

@@ -84,7 +84,8 @@ function baseProgress() {
 
 const STAT_KEYS = ['kills', 'rescues', 'perfectBlocks', 'flawless', 'places', 'ruins', 'bishops'];
 const SKILL_IDS = ['magic', 'magic2', 'magic3', 'ultimate'];
-const ITEM_IDS = SKILL_IDS.concat(['aurora', 'vigilia', 'celeste', 'magic_plus', 'magic2_plus']);
+// Mod 445: Quantum, as três Palavras novas e a Espada do Círculo ficavam de fora e a compra sumia ao recarregar
+const ITEM_IDS = SKILL_IDS.concat(['aurora', 'vigilia', 'quantum', 'celeste', 'magic_plus', 'magic2_plus', 'magic3_plus', 'skill_x_rupture', 'skill_twin_portals', 'skill_judgment_dragon']);
 /** Mod 188: XP, compras, espada equipada, estatísticas, conquistas e catálogo. */
 export function progressionFields(raw, questStep) {
   const r = raw && typeof raw === 'object' ? raw : {};
@@ -103,12 +104,15 @@ export function progressionFields(raw, questStep) {
   return {
     xp: clampInt(r.xp, 0, Number.MAX_SAFE_INTEGER, 0),
     owned: [...new Set(owned)],
-    sword: ['aurora', 'vigilia', 'celeste'].includes(r.sword) && owned.includes(r.sword) ? r.sword : 'prota',
+    sword: ['aurora', 'vigilia', 'quantum', 'celeste'].includes(r.sword) && owned.includes(r.sword) ? r.sword : 'prota',
     stats,
     achievementsClaimed: list(r.achievementsClaimed),
     bestiary: list(r.bestiary),
     bestiaryRewarded: list(r.bestiaryRewarded),
     shopVisited: !!r.shopVisited,
+    // Mod 445 — o que já foi anunciado e o que o jogador já viu na loja (null = save anterior: nada é anunciado de uma vez)
+    announced: Array.isArray(r.announced) ? list(r.announced) : null,
+    shopSeen: list(r.shopSeen),
     playSeconds: clampInt(r.playSeconds, 0, Number.MAX_SAFE_INTEGER, 0),
     ledgersFound: Array.isArray(r.ledgersFound) ? [...new Set(r.ledgersFound.filter(i => Number.isInteger(i) && i >= 0 && i < 3))] : [],
     vorgazhekRewardClaimed: !!r.vorgazhekRewardClaimed,

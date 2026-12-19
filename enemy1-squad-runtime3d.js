@@ -12,6 +12,8 @@ import { createSakugaImpacts } from './sakuga-impact3d.js';
 import './enemy2-squad3d.js';
 import { stormDim } from './enemy3-squad3d.js';
 import './enemy4-squad3d.js';
+import { MINI } from './miniboss3d.js';
+import { createMiniLook } from './miniboss-look3d.js'; // Mod 445 (C5): mini-chefes com golpes próprios, salto, escudo e diretor
 import './vhazrael3d.js?v=mod395-ref';
 import { createVhazraelVFX } from './vhazrael-vfx3d.js?v=mod395-ref';
 import { createEnemy4VFX } from './enemy4-vfx3d.js';
@@ -74,8 +76,9 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     measured = { h: Math.max(.5, (top !== null && top > b.min.y + .3 ? top : b.max.y) - b.min.y), minY: b.min.y }; measuredBy.set(src.model, measured); return measured;
   }
   /** Altura-alvo (topo da cabeça) por classe: comum ≈ a do herói (1,72–1,95 m), Guardião 1,22× o comum, sem virar gigante. */
-  function heightFor(kind) { const hero = Math.max(1.4, Math.min(2.1, ctx.heroHeight() || 1.8)); const c = Math.min(1.95, Math.max(1.72, hero * .97)); return kind === 'warden' ? c * 1.22 : kind === 'e2' ? c * 1.03 : kind === 'e2boss' ? c * 1.3 : kind === 'e3' ? c * 1.1 : kind === 'e3boss' ? c * 1.36 : kind === 'e4' ? c * 1.05 : kind === 'e4boss' ? c * 1.42 : kind === 'vhazrael' ? c * 1.22 : kind === 'vorgazhek' ? c * 1.16 : kind === 'zarkhael' ? c * 1.2 : kind === 'veraxion' ? c * 1.2 : kind === 'greedA' ? c * 1.22 : kind === 'greedB' ? c * 1.36 : c; }
+  function heightFor(kind) { const hero = Math.max(1.4, Math.min(2.1, ctx.heroHeight() || 1.8)); const c = Math.min(1.95, Math.max(1.72, hero * .97)); return MINI[kind] ? c * MINI[kind].height : kind === 'e2' ? c * 1.03 : kind === 'e3' ? c * 1.1 : kind === 'e4' ? c * 1.05 : kind === 'vhazrael' ? c * 1.22 : kind === 'vorgazhek' ? c * 1.16 : kind === 'zarkhael' ? c * 1.2 : kind === 'veraxion' ? c * 1.2 : kind === 'greedA' ? c * 1.22 : kind === 'greedB' ? c * 1.36 : c; }
   const combatCache=new Map();
+  const miniLook = createMiniLook(T);
   function makeBody(a) {
     const src = ctx.source(a.kind); if (!src || !src.model) return null;
     const m = measureSource(src), model = ctx.clone(src.model); model.visible = true; model.position.set(0, 0, 0); model.rotation.set(0, 0, 0);
@@ -140,6 +143,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
       if(a.kind!=='zarkhael'&&a.kind!=='veraxion'&&a.kind!=='greedA'&&a.kind!=='greedB')b.tell=new T.Mesh(new T.RingGeometry(.3,reach,28,1,-Math.PI/2-angle/2,angle),new T.MeshBasicMaterial({color:a.kind==='warden'?0xe08aff:a.kind==='e3boss'?0xff2a40:a.kind==='e4boss'?0xc040ff:a.kind==='vhazrael'?0xff1a5a:a.kind==='vorgazhek'?0x5fe8ff:a.kind==='zarkhael'?0xc64dff:0xffa250,transparent:true,opacity:.22,side:T.DoubleSide,depthWrite:false}));if(b.tell){b.tell.rotation.x=-Math.PI/2;b.tell.position.y=.05;b.tell.visible=false;holder.add(b.tell);} /* missão 20/11: sem setor/cone no chão para ZAR'KHAEL e VÉRAXION — o aviso é a pose/brilho da arma; 22/11: idem Ganância (o setor amarelo era o aviso artificial do vídeo de 9 s) */
     }
     if (a.kind==='vhazrael') b.seal=makeJudgmentSeal(T,scene,a.T.leap.strike.r);
+    miniLook.attach(b, a);
     play(b, 'idle', false, 1, 0);
     return b;
   }
@@ -332,7 +336,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     ctx.event(type, d);
   }
   function stop() {
-    for (const b of bodies.values()) { ctx.ash?.cancel(b.holder); disposeAfterimages(b); if (b.gk) gkRT.detach(b); b.mixer.stopAllAction();b.mixer.uncacheRoot(b.model);b.model.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose();});/* textura de ossos do clone */ for(const c of b.claws||[]){scene.remove(c.root);c.root.traverse(o=>o.geometry?.dispose());c.mat.dispose();}b.seal?.dispose();if(b.tell){b.tell.geometry.dispose();b.tell.material.dispose();} scene.remove(b.holder); for (const m of b.mats) m.dispose(); if (b.weapon) { b.weapon.userData.dispose(); scene.remove(b.weaponRoot); if (b.weapon.userData.fx) scene.remove(b.weapon.userData.fx); } if (b.weapon2) { b.weapon2.userData.dispose(); scene.remove(b.weaponRoot2); } if (b.proc) b.proc.dispose(); }
+    for (const b of bodies.values()) { ctx.ash?.cancel(b.holder); miniLook.dispose(b); disposeAfterimages(b); if (b.gk) gkRT.detach(b); b.mixer.stopAllAction();b.mixer.uncacheRoot(b.model);b.model.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose();});/* textura de ossos do clone */ for(const c of b.claws||[]){scene.remove(c.root);c.root.traverse(o=>o.geometry?.dispose());c.mat.dispose();}b.seal?.dispose();if(b.tell){b.tell.geometry.dispose();b.tell.material.dispose();} scene.remove(b.holder); for (const m of b.mats) m.dispose(); if (b.weapon) { b.weapon.userData.dispose(); scene.remove(b.weaponRoot); if (b.weapon.userData.fx) scene.remove(b.weapon.userData.fx); } if (b.weapon2) { b.weapon2.userData.dispose(); scene.remove(b.weaponRoot2); } if (b.proc) b.proc.dispose(); }
     if (squad && ctx.shields) for (const a of squad.actors) ctx.shields.release(a.id);
     bodies.clear(); if (squad) { squad.clear(); squad.spells.length = 0; } squad = null; vfx.clear(); chaos.clear(); abyss.clear(); ruin.clear(); arcana.clear(); dashFx.clear(); vzfx.clear(); vgfx.clear(); vgCres.clear(); zkfx.clear(); zbfx.clear(); vbfx.clear(); gkRT.clear(); vxfx.clear(); impacts.clear(); orbit = null; sak.clear(); for (const t of trails) { t.trail.clear(); t.id = null; } vfx.update(0, { position: _v.set(0, 0, 0) }, [], [], 1);
   }
@@ -378,6 +382,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
           const fc = FEATHER_COLORS[a.kind]; if (fc !== undefined && ac && ac.type === 'bpAir' && Math.random() < dt * (ac.stage === 'pass' ? 9 : 4) * (quality === 0 ? .5 : 1)) { const s = Math.random() < .5 ? 1 : -1, h = b.height || 1.8;
             dashFx.feather(a.x - sy * .25 + cy * .45 * s, a.y + h * .78, a.z - cy * .25 - sy * .45 * s, fc, -sy * 1.2, .3, -cy * 1.2); } }
         else if (b.leaned) { b.model.rotation.x = b.model.rotation.z = 0; b.leaned = false; }
+        miniLook.tick(b, a, dt, time, a.y - (a.airY || 0), quality);
         if (!a.alive) {
           // rig sem clipe de morte: tomba para trás, fica no chão e afunda devagar. MOD 289: o Demonio1 tem 'Dead' real e usa o clipe.
           b.dead += dt; const nativeDeath = (E3K[a.kind] || b.hasDeath) && b.acts.death;
@@ -385,7 +390,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
           else { if (b.cur && b.dead < .05) b.cur.fadeOut(.2); b.model.rotation.x = -Math.min(1, (b.dead / .75) ** 2) * Math.PI / 2 * .92; }
           if (a.shield && ctx.shields && b.dead < .1) { a.shield.end(squad.time, 'broken'); ctx.shields.sync(a.id, a.shield, a, b.height, squad.time, a.shield.spec?.skin || 'abismo', dt); } else if (a.shield && ctx.shields) ctx.shields.sync(a.id, a.shield, a, b.height, squad.time, a.shield.spec?.skin || 'abismo', dt);
           // Mod 327: com ctx.ash, depois do clipe de morte o corpo vira cinza (uma vez) em vez de afundar no chão
-          if (ctx.ash && b.dead > 2.2 && !b.ashed) { b.ashed = true; ctx.ash.start(b.holder, BOSSES[a.kind] ? 'boss' : 'demon', { onDone: () => { b.ashDone = true; } }); }
+          if (ctx.ash && b.dead > 2.2 && !b.ashed) { b.ashed = true; miniLook.strip(b); ctx.ash.start(b.holder, BOSSES[a.kind] ? 'boss' : 'demon', { onDone: () => { b.ashDone = true; } }); }
           if (!ctx.ash && b.dead > 2.6) b.holder.position.y = a.y - (b.dead - 2.6) * .55;
           b.holder.visible = ctx.ash ? !b.ashDone && b.dead < 7 : b.dead < 4.4; if (b.dead < 1 && !nativeDeath) b.mixer.update(dt * .5); if (b.katana) poseKatana(T, b, a, dt, time, quality === 0); else if (b.weaponRoot) poseScythe(b, a, dt);poseClaws(b);if(b.tell)b.tell.visible=false;b.seal?.update(a);continue;
         }
@@ -399,7 +404,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
         for (const [o, s] of b.scales) o.scale.copy(s);
         if (b.flash > 0) b.flash -= dt; if (b.jolt > 0) b.jolt = Math.max(0, b.jolt - dt);
         const on = b.flash > 0, fury = !!BOSSES[a.kind] && a.phase2;
-        for (const m of b.mats) if (m.emissive) { if (on) { m.emissive.setHex(a.kind === 'common' ? 0x7a52c8 : 0x9a2a3c); m.emissiveIntensity = a.kind === 'common' ? .55 : 1.2; } /* Mod 315: no Demônio1 o lampejo é violeta-claro curto (não pinta o corpo todo de magenta) */ else { m.emissive.setHex(fury ? 0x4a0508 : m.userData.e0); m.emissiveIntensity = fury ? .9 + .3 * Math.sin(time * 6) : m.userData.i0; } }
+        for (const m of b.mats) if (m.emissive) { if (on) { m.emissive.setHex(a.kind === 'common' ? 0x7a52c8 : 0x9a2a3c); m.emissiveIntensity = a.kind === 'common' ? .55 : 1.2; } /* Mod 315: no Demônio1 o lampejo é violeta-claro curto (não pinta o corpo todo de magenta) */ else { m.emissive.setHex(fury ? MINI[a.kind] ? 0x2a0306 : 0x4a0508 : m.userData.e0); m.emissiveIntensity = fury ? (.9 + .3 * Math.sin(time * 6)) * (MINI[a.kind] ? .6 : 1) : m.userData.i0; } }
         // recuo da reação curta (sem clipe de dano no Enemy1)
         b.model.rotation.x = a.act && a.act.type === 'stagger' ? -Math.sin(Math.min(1, a.act.t / a.act.dur) * Math.PI) * (E3K[a.kind] && a.act.dur > .5 ? .42 : .22) : b.jolt > 0 ? -Math.sin((1 - b.jolt / .16) * Math.PI) * (BOSSES[a.kind] ? .06 : .12) : 0;
         if (a.flip) { const h2 = (b.height || 2.2) * .5, f = a.flip; b.model.rotation.x = f; b.model.position.set(0, h2 - h2 * Math.cos(f), -h2 * Math.sin(f)); b.flipped = true; } else if (b.flipped) { b.model.position.set(0, 0, 0); b.flipped = false; } // Mod 395: giro do salto do VHAZRAEL em torno do centro do corpo
