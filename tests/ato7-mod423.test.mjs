@@ -9,7 +9,7 @@ const scenes = { homecomingScene, reunionScene, gasparScene, gasparFallScene, ha
 
 test('etapas 31–34 com objetivo; 35 encerra; recompensa só uma vez', () => {
   for (let s = 31; s <= 34; s++) { assert.ok(isAct7Step(s)); for (const sub of [0, 1]) { const p = act7Presentation(s, sub); assert.ok(p && p.title.startsWith('ATO VII') && p.objective.length > 6, s + '/' + sub); } }
-  assert.ok(!isAct7Step(30) && !isAct7Step(ACT7N.done)); assert.equal(act7Presentation(35, 0), null);
+  assert.ok(!isAct7Step(30) && !isAct7Step(ACT7N.done)); assert.match(act7Presentation(35, 0).objective, /pedidos da vila/, 'depois do fim ainda há o que fazer (antes voltava o texto do Ato I)'); assert.equal(act7Presentation(36, 0), null);
   assert.deepEqual(act7Reward(false), { coins: ACT7N.reward, xp: ACT7N.xp }); assert.deepEqual(act7Reward(true), { coins: 0, xp: 0 });
   assert.equal(GASPAR.name, 'GASPAR · O QUE FICOU');
 });

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SIDE_QUESTS, createSideState, refreshSide, acceptSide, collectSide, turnInSide, activeSideLines } from '../sidequests3d.js';
-import { REQUEST_GIVERS, GRAIN_SPOTS, REMANSO_SPRING, NAME_STONE, EDRIK_SACKS, requestPickupLine } from '../village-requests3d.js';
+import { REQUEST_GIVERS, GRAIN_SPOTS, REMANSO_SPRING, NAME_STONE, EDRIK_SACKS, FLOWER_NOTES, requestPickupLine } from '../village-requests3d.js';
 import { FOREST_CLEARINGS } from '../act1-world-layout.js';
 
 const NEW = ['agua', 'graos', 'nomes'];
@@ -49,4 +49,13 @@ test('Mod 411: conversa com morador passa pelo pedido antes do papo', () => {
   const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
   assert.match(src, /if\(REQUEST_GIVERS\[talker\.id\]\)\{villageTalkPartner=talker\.c;if\(trySideQuestTalk\(REQUEST_GIVERS\[talker\.id\]\)\).{0,200}startVillageConversation/);
   assert.match(src, /SIDE_ITEMS\.push\(\.\.\.villageRequests\.items\)/);
+});
+
+test('Mod 446: pedidos com motivo — cada flor tem um nome e as pedras servem para uma fuga', () => {
+  const q = id => SIDE_QUESTS.find(x => x.id === id);
+  assert.equal(FLOWER_NOTES.length, q('ervas').goal.count);
+  assert.match(requestPickupLine('flor', 'Davi', 4), /Lira/); assert.equal(requestPickupLine('flor', 'Davi', 9), null);
+  assert.match(q('ervas').turnIn.map(p => p.text).join(' '), /pra cada criança/);
+  assert.match(q('abrigos').offer.map(p => p.text).join(' '), /duas famílias/);
+  for (const s of SIDE_QUESTS) for (const p of [...s.offer, ...s.turnIn]) assert.ok(p.text.length < 170, s.id + ': ' + p.text);
 });

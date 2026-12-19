@@ -216,7 +216,7 @@
 ## ETAPA 6 · Narrativa e progressão
 
 **Decisão do criador sobre a Mira (17/12/2026):** "minha ideia seria que ganancia recusitasse ela por algum motivo ai vc profunda esa historia e quando ganancia morrer ela morre tbm". Proposta (entra no N1/N8): a Mira paga a página do herói no Ato VI e a esfera a leva. A Ganância não solta o que foi pago a ela: devolve a Mira viva, mas como coisa guardada, presa a ela. Na fase 3 a Mira luta ao lado do herói e do anjo sabendo que, se a Ganância cair, ela cai junto. Ela escolhe que a soltem. Quando a Ganância morre, a Mira vira luz. É o tema da galáxia (cuidado que não aceita soltar) na pessoa mais próxima do herói.
-- [?] **N1 · Falas do jogo inteiro: naturais, sem exagero, com ritmo** · G · alto · proposta escrita em `HISTORIA-PROPOSTA.md`, aguarda o criador
+- [~] **N1 · Falas do jogo inteiro: naturais, sem exagero, com ritmo** · G · alto · aprovado em 19/12/2026 (`HISTORIA-PROPOSTA.md`). **Abertura + Ato I: feito (Mod 446).** Faltam II–III, IV–V, VI–VII, com a N3 de cada Bispo junto
   "eu tô achando essa história muito, muito, muito genérica e muito superficial e muito tipo exagerada. Por exemplo, do nada no início do jogo, eu tô achando também tá muito acelerada, tipo do nada aparecem os NPC com a skin tudo igual. Aí acontece algum ataque ali. Aí você fala que vai segurar a mão do NPC, etc. Aí fala que ele morreu, tipo as fala tá muito curta, exagerada demais. Queria que você mudasse isso de todo, em todo o jogo [...] queria falas mais normais, menos exageradas, que fazem sentido, mais simples ou que causem mais emoções. Aí você pesquisa certinho a linguagem de outros jogos"
   "se você quiser remodelar a história por completa, fazer, pode fazer tudo que você quiser. Só eu quero uma história melhor, sem exagerada"
   Pesquisa: diálogo de Witcher 3 (subtexto, gente comum), Genshin (ritmo de cena). Mantém nomes dos Bispos (memória).
@@ -349,6 +349,14 @@
 - 17/12/2026: Mod 433 — B4 e B8.
 - 17/12/2026: Mod 436 — testes próprios em luta real e ajustes (Ganância colada, aproximação do golpe do chefe, combo aéreo com alvo suspenso).
 - 19/12/2026: Mod 445 — C4, C5 e N5 na mesma rodada.
+- 19/12/2026: Mod 446 — N1, parte 1 (abertura jogável com a Lira + Ato I), falas de luta do VHAZRAEL (N3) e missões da
+  vila com motivo (N4). Jogando, apareceram e foram corrigidos: a manhã do Ato I que nunca nascia, a Mira do Ato III que não
+  ia embora, o Edrik que falava sem aparecer no celeiro, e Cobradores chamados de "bandidos". No Marco, os devedores agora
+  são gente da vila (eram clones do bandido) e o Edrik de ouro fica sentado na estrada. A3 e DASH do GitHub esperam o
+  desenho por software, mais lento desde o gráfico sem chiado (Mod 431).
+- **Visto jogando, para a próxima parte do N1:** Ato III, amanhecer na escada: moradores enterrados nos degraus, o Leif
+  quase todo, e duas Miras na mesma cena; Ato VII, cena da metade: câmera por cima da lona da banca; gruta do Guardião:
+  cristal pode ficar entre a câmera e o herói.
 - 18/12/2026: Mod 444 — B3, B7, C2 e C3 na mesma rodada.
 - 18/12/2026: Mod 443 — C1: golpe sem travar o quadro do acerto; HUD mostra a tecla real do golpe.
 - 18/12/2026: Mod 442 — C9: barra de chefe com caveira, rastro de dano e fúria em chamas.

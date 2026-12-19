@@ -62,9 +62,9 @@ test('despertar (Mod 317): deitado olhando o céu, piscadas, levanta, Aethraziel
   assert.ok(ordem.indexOf('nome') < ordem.indexOf('aceitar-missao'));
   assert.ok(ordem.indexOf('aceitar-missao') < ordem.indexOf('prologo-card'));
   const falas = s.filter(x => x.type === 'say').map(x => personalize(x, 'Davi'));
-  assert.ok(falas.some(f => f.who === GUIDE_NAME && /^Davi\.$/.test(f.text)));
-  assert.ok(falas.some(f => /Por quê\?/.test(f.text)) && falas.some(f => f.who === GUIDE_NAME && f.text === 'Não.'), 'a pergunta fica sem resposta');
-  assert.ok(falas.every(f => f.text.length < 90), 'falas curtas e humanas');
+  assert.ok(falas.some(f => f.who === GUIDE_NAME && /^Davi\. Consegue andar/.test(f.text)));
+  assert.ok(falas.some(f => /Por quê\?/.test(f.text)) && falas.some(f => f.who === GUIDE_NAME && /Não respondi/.test(f.text)), 'a pergunta fica sem resposta');
+  assert.ok(falas.every(f => f.text.length < 125), 'falas curtas e humanas');
   assert.ok(!/Paulo/.test(JSON.stringify(s)), 'sem nome fixo');
   const ws = wingsScene(), w = ws.map(x => x.id || x.type), fold = ws.findIndex(x => (x.with || []).some(q => q.id === 'anjo-recolhe-asas'));
   assert.ok(fold >= 0 && fold < w.indexOf('sino-ouvido'), 'asas recolhidas antes de ouvir o sino');

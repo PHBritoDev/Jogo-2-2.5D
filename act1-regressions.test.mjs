@@ -32,7 +32,7 @@ test('despertar obrigatório recusa skip mas permite concluir pela sequência no
 test('Nyra tenta impedir antes da cobrança e o protagonista reage depois',()=>{
  const s=cageScene(),transform=s.findIndex(x=>x.id==='transformacao');
  assert.ok(s.slice(0,transform).some(x=>x.text?.includes('Não abre sem pagar')));
- assert.ok(s.slice(transform+1).some(x=>x.text==='Devolve elas!'));
+ assert.ok(s.slice(transform+1).some(x=>x.text?.startsWith('Devolve elas!')));
  assert.ok(s.slice(transform+1).some(x=>x.text?.includes('cobro agora')));
  assert.ok(s[transform].dur>=6);
 });

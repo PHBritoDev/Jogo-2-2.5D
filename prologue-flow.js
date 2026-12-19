@@ -18,7 +18,7 @@ export function heavenScene(opts = {}) {
   const opening = opts.fought ? [
     { type: 'do', id: 'noite-escura' },
     { type: 'wait', dur: 1.2 },
-    { type: 'say', who: 'Lira', text: '…Irmão?' },
+    { type: 'say', who: 'Lira', text: '…Irmão? Levanta. Você falou que já voltava.' },
     { type: 'wait', dur: 1.4 }
   ] : null;
   const scene = [
@@ -36,16 +36,16 @@ export function heavenScene(opts = {}) {
     { type: 'shot', id: 'ceu-caminhada', dur: 9, with: [{ id: 'heroi-caminha' }] },
     { type: 'shot', id: 'ceu-chegada', dur: 2.6, with: [{ id: 'heroi-ajoelha' }] },
     { type: 'shot', id: 'ceu-trono', dur: 2.2 },
-    { type: 'say', who: 'heroi', text: 'Eu morri.' },
-    { type: 'say', who: SPEAKERS.god, text: 'Morreu.' },
-    { type: 'say', who: 'heroi', text: 'A Lira. Levaram a Lira.' },
+    { type: 'say', who: 'heroi', text: 'Onde é que eu tô? Eu tava na rua de casa agora mesmo.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Você morreu na rua de casa.' },
+    { type: 'say', who: 'heroi', text: 'Não. Não posso. Levaram a minha irmã, ela tá sozinha com eles.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Eu sei. Eu vi.' },
+    { type: 'say', who: 'heroi', text: 'Viu? E não fez nada?' },
     { type: 'say', who: SPEAKERS.god, text: 'Ainda não.' },
-    { type: 'say', who: 'heroi', text: 'Ainda não o quê?' },
-    { type: 'say', who: SPEAKERS.god, text: 'Ainda não acabou para você.' },
     { type: 'shot', id: 'ceu-asas', dur: 1.6 },
-    { type: 'say', who: SPEAKERS.god, text: 'Essas asas ficam aqui. Lá embaixo, você volta a ser só um homem.' },
+    { type: 'say', who: SPEAKERS.god, text: 'Essas asas ficam aqui. Lá embaixo você volta a ser só um homem.' },
     { type: 'shot', id: 'ceu-retirada', dur: 4.2, with: [{ id: 'retirar-asas' }] },
-    { type: 'say', who: 'heroi', text: 'Eu só quero a minha irmã.' },
+    { type: 'say', who: 'heroi', text: 'Tudo bem. Eu só quero a minha irmã.' },
     { type: 'shot', id: 'ceu-luz', dur: 2.4, with: [{ id: 'clarão' }] }
   ];
   return opening ? opening.concat(scene.slice(scene.findIndex(x => x.type === 'shot'))) : scene;
@@ -61,18 +61,20 @@ export const GUIDE_PUBLIC_NAME = 'Vaelthar';
 export function awakeningScene() {
   return [
     { type: 'shot', id: 'deitado', dur: 4.4, with: [{ id: 'deitado' }, { id: 'piscar-despertar' }] },
-    { type: 'say', who: GUIDE_NAME, text: 'Calma. Não levanta rápido.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Calma. Não levante rápido, o corpo ainda está estranhando.' },
     { type: 'shot', id: 'levantar', dur: 2.6, with: [{ id: 'levantar' }] },
-    { type: 'say', who: 'heroi', text: 'A Lira… cadê a Lira?' },
-    { type: 'say', who: GUIDE_NAME, text: 'Levaram. Faz três dias.' },
-    { type: 'say', who: 'heroi', text: 'Três dias? Eu lembro da lâmina. Eu morri.' },
-    { type: 'say', who: GUIDE_NAME, text: 'Morreu.' },
-    { type: 'say', who: 'heroi', text: 'E você me trouxe de volta. Por quê?' },
-    { type: 'say', who: GUIDE_NAME, text: 'Meu nome é Aethraziel. E o seu?' },
+    { type: 'say', who: 'heroi', text: 'A Lira… cadê a Lira? Eu falei pra ela que já voltava.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Levaram sua irmã há três dias.' },
+    { type: 'say', who: 'heroi', text: 'Três dias? Não. Eu tava na rua agora há pouco. Tinha um homem atrás de mim.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Ele acertou você pelas costas. Você morreu ali mesmo. Eu sinto muito.' },
+    { type: 'say', who: 'heroi', text: 'Mas eu tô falando com você.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Está. Eu trouxe você de volta.' },
+    { type: 'say', who: 'heroi', text: 'Eu? Por quê? Tanta gente morre.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Vamos achar sua irmã primeiro. Eu me chamo Aethraziel. E você?' },
     { type: 'ask', id: 'nome' },
-    { type: 'say', who: GUIDE_NAME, text: '{nome}.' },
-    { type: 'say', who: 'heroi', text: 'Você não respondeu.' },
-    { type: 'say', who: GUIDE_NAME, text: 'Não.' },
+    { type: 'say', who: GUIDE_NAME, text: '{nome}. Consegue andar, {nome}?' },
+    { type: 'say', who: 'heroi', text: 'Consigo. Mas você não respondeu a minha pergunta.' },
+    { type: 'say', who: GUIDE_NAME, text: 'Não respondi. Eu sei.' },
     { type: 'shot', id: 'olhar-em-volta', dur: 4.2, with: [{ id: 'heroi-repouso' }] },
     { type: 'ask', id: 'aceitar-missao' },
     { type: 'do', id: 'prologo-card' },
@@ -84,20 +86,20 @@ export function awakeningScene() {
 export function wingsScene() {
   return [
     { type: 'shot', id: 'asas-anjo', dur: 2.2, args: { cam: 'two', a: 'hero', b: 'guide', side: -1, dist: 4.4 } },
-    { type: 'say', who: 'heroi', text: 'Você tem asas.' },
+    { type: 'say', who: 'heroi', text: 'Você tem asas. Asas de verdade.' },
     { type: 'shot', id: 'asas-recolher', dur: 2.6, args: { cam: 'two', a: 'hero', b: 'guide', side: 1, dist: 5.6 }, with: [{ id: 'anjo-recolhe-asas' }] },
-    { type: 'say', who: GUIDE_NAME, text: 'Não na frente dos outros. Lá, me chame de Vaelthar.' },
+    { type: 'say', who: GUIDE_NAME, text: 'É melhor que ninguém mais veja. Na frente dos outros, me chame de Vaelthar.' },
     { type: 'do', id: 'sino-ouvido' },
-    { type: 'say', who: 'heroi', text: 'O sino do dízimo. Estão cobrando o pão na estrada.' },
-    { type: 'say', who: GUIDE_NAME, text: 'É o caminho para Eldória.' },
-    { type: 'say', who: 'heroi', text: 'Então eu passo por eles.' }
+    { type: 'say', who: 'heroi', text: 'Esse sino é do dízimo. Estão cobrando o pão de alguém na estrada.' },
+    { type: 'say', who: GUIDE_NAME, text: 'São os mesmos homens que levaram a sua irmã.' },
+    { type: 'say', who: 'heroi', text: 'Então eles sabem pra onde ela foi. Vem.' }
   ];
 }
 
 export const MISSION_PROLOGUE = {
   kicker: 'PRÓLOGO · TRÊS DIAS DEPOIS',
   title: 'O sino do dízimo',
-  objective: 'Siga o sino até a estrada de Eldória.'
+  objective: 'Siga o sino até a estrada. Quem cobra ali levou a Lira.'
 };
 
 /** Troca {nome} pelo nome do jogador e "heroi" pelo nome como orador. */
@@ -110,5 +112,5 @@ export function personalize(step, name) {
 export const MISSION_ACT1 = {
   kicker: 'MISSÃO PRINCIPAL',
   title: 'O Pão',
-  objective: 'Leve Nyra até Eldória e descubra para onde levaram a Lira.'
+  objective: 'Leve a Nyra até Eldória e descubra para onde levaram a Lira.'
 };

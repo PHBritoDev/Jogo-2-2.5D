@@ -104,3 +104,15 @@ body.cinematic #hint,body.cinematic #objective-arrow,body.cinematic #enemy-hud,b
 #burn-chip[hidden]{display:none}
 #burn-chip b{font-size:12px;letter-spacing:.2em;color:#ffb070}
 #burn-veil{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .25s;box-shadow:inset 0 0 90px 30px #ff4a0ccc,inset 0 0 220px 40px #b0200066}
+/* Mod 446: tela larga — texto e botão lado a lado, apoiados na tarja preta (a caixa cobria metade da cena) */
+@media (min-width:640px){
+#cine-say{bottom:calc(max(6px,2vh) + env(safe-area-inset-bottom,0px));width:min(860px,94vw);padding:9px 12px 9px 18px;display:grid;grid-template-columns:1fr auto;column-gap:16px;align-items:center}
+#cine-say b{grid-column:1/-1;margin-bottom:2px}
+#cine-say p{line-height:1.38}
+#cine-continue{float:none}
+}
+@media (min-width:640px) and (max-height:480px){
+#cine-say{padding:7px 10px 7px 14px}
+#cine-say b{margin-bottom:1px;font-size:11px}
+#cine-say p{font-size:15px}
+}

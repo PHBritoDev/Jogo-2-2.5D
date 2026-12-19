@@ -177,7 +177,7 @@ test('a caminhada aguarda deslocamento real e registra bloqueios quando não ava
   const harness = readFileSync(new URL('../tools/visual-lab/a3-meadow-visibility-qa.cjs', import.meta.url), 'utf8');
   assert.ok(harness.includes('async function walkForward(page, scene)'), 'as duas cenas compartilham o mesmo executor');
   assert.ok(harness.includes('Math.hypot(s.x - x, s.z - z) >= 2'), 'o teclado permanece pressionado até o jogador avançar 2 m');
-  assert.ok(harness.includes('timeout: 15000, polling: 200'), 'o limite é por deslocamento, não por duração fixa');
+  assert.ok(harness.includes('timeout: 60000, polling: 200'), 'o limite é por deslocamento, não por duração fixa');
   assert.ok(harness.includes('D.whyBlocked?.(s.x, s.z)'), 'o relatório inclui diagnóstico de bloqueio no ponto final');
 });
 

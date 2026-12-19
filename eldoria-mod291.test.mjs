@@ -80,7 +80,7 @@ test('Missão P1 (Mod 398/407): Marco do Dízimo — Edrik cobrado diante de Nyr
   const texts = s => s.filter(x => x.type === 'say').map(x => x.text).join(' | ');
   assert.match(texts(titheScene()), /Três sacas de trigo no inverno/); assert.match(texts(titheScene()), /Eu vi você cair/); assert.match(texts(titheScene()), /Deixa a minha filha/); assert.match(texts(titheScene()), /PAI!/);
   assert.match(texts(titheAftermathScene()), /Não deixa ela ver/); assert.ok(titheAftermathScene().some(s => s.type === 'ask' && s.id === 'bandidos-escolha'));
-  assert.match(texts(titheChoiceScene(true)), /Olha pra mim, não pra lá/); assert.match(texts(titheChoiceScene(false)), /olha ela por mim/);
+  assert.match(texts(titheChoiceScene(true)), /Olha pra mim, não pra lá/); assert.match(texts(titheChoiceScene(false)), /olha ela por mim/i);
   for (const n of [true, false]) assert.match(texts(titheChoiceScene(n)), /Isso é o selo deles\?/);
   for (const sc of [titheScene(), titheAftermathScene(), titheChoiceScene(true)]) assert.doesNotMatch(JSON.stringify(sc), /Teren|carro[çc]a|Não comemos/i, 'nada da história antiga');
   assert.equal(ROAD_BANDITS.length, 5); assert.equal(ROAD.bandits, 5); for (const b of ROAD_BANDITS) assert.ok(Math.hypot(b.x - BANDIT_AMBUSH.x, b.z - BANDIT_AMBUSH.z) < 8);

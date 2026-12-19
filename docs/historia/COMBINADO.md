@@ -168,3 +168,6 @@ cabelo vermelho comprido, coroa escura e vestido preto e vermelho (tarefa Meshy 
 - Loja fora de Eldória, num lugar próprio, com a mulher de cabelo vermelho (Mira) como recepcionista.
 - Merge autorizado quando estiver concluído, testado e verde. Jogar o jogo de verdade antes de dizer que está pronto.
 - No fim do ciclo: relatório honesto de 13 pontos e se o jogo está pronto para lançar.
+- **19/12/2026 · falas (N1):** permissão total para refazer o roteiro onde a fala for sem sentido ou exagerada. Falas mais
+  longas nas cenas importantes. Todo passo da missão diz **o que fazer e por quê**. Nenhum pedido genérico. Pesquisar
+  histórias de outros jogos e psicologia antes. Não trocar o nome dos Bispos.

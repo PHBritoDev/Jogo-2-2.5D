@@ -243,8 +243,6 @@ const THEMES = {
     const wallMat = new THREE.MeshStandardMaterial({ map: brick, roughness: .9, side: THREE.BackSide, color: 0xbab3a0 });
     const floorMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: .55, metalness: .05, color: 0xa8a090 });
     const waterMat = new THREE.MeshStandardMaterial({ color: 0x1c2a18, roughness: .08, metalness: .3, transparent: true, opacity: .82, emissive: 0x081208, emissiveIntensity: .6 });
-    const bloodTex = canvasTex(THREE, 128, 128, (c, w, h) => { const rr = rng(23); for (let i = 0; i < 9; i++) { c.fillStyle = 'rgba(' + (70 + rr() * 30 | 0) + ',6,8,' + (.55 + rr() * .4) + ')'; c.beginPath(); c.ellipse(20 + rr() * 88, 20 + rr() * 88, 6 + rr() * 22, 3 + rr() * 10, rr() * 3, 0, 6.3); c.fill(); } });
-    const bloodMat = new THREE.MeshBasicMaterial({ map: bloodTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, color: 0xffffff });
     const dirOf = s => Math.atan2(s.to.x - s.from.x, s.to.z - s.from.z), lenOf = s => Math.hypot(s.to.x - s.from.x, s.to.z - s.from.z);
     // Túnel/corredor abobadado entre dois pontos.
     function corridor(seg, wallR, h, water) {
@@ -282,11 +280,21 @@ const THEMES = {
     // O Anjo sela o corredor da horda; uma parede opaca oculta o confronto sem sobrepor atores.
     const seal = new THREE.Mesh(new THREE.BoxGeometry(.7,5.6,6.2), new THREE.MeshStandardMaterial({color:0xa49b82,roughness:.9,emissive:0x5a491a,emissiveIntensity:.35}));
     seal.position.set(L.hordePath.from.x,2.8,L.hordePath.from.z);seal.visible=false;g.add(seal);refs.seal=seal;
-    // Rastros de sangue do túnel até a sala.
-    for (let i = 0; i < 16; i++) { const t = i / 15, z = L.tunnel.from.z - 4 + (L.feeding.z + 4 - L.tunnel.from.z + 4) * t; const b = new THREE.Mesh(new THREE.PlaneGeometry(1 + r() * .8, 1.4 + r()), bloodMat); b.rotation.set(-Math.PI / 2, 0, r() * 6); b.position.set(-.6 + Math.sin(i * 1.7) * .6, .02, z); g.add(b); }
-    // A "presa" dos Seguidores: um monte escuro coberto (sem detalhe gráfico).
-    const lump = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 8), new THREE.MeshStandardMaterial({ color: 0x2a0d0c, roughness: .7 })); lump.scale.set(1.3, .45, .9); lump.position.set(L.carcass.x, .2, L.carcass.z); g.add(lump);
-    const pool = new THREE.Mesh(new THREE.CircleGeometry(2.4, 24), bloodMat); pool.rotation.x = -Math.PI / 2; pool.position.set(L.carcass.x, .015, L.carcass.z); g.add(pool);
+    // Mod 446: um rastro de trigo dourado leva do túnel até a sala (era sangue; o lugar é o celeiro de VHAZRAEL).
+    const grainTex = canvasTex(THREE, 256, 256, (c, w, h) => { const gr = rng(41); for (let i = 0; i < 520; i++) { const a = gr() * 6.28, d = Math.sqrt(gr()) * w * .47 * (.35 + gr() * .65), x = w / 2 + Math.cos(a) * d, y = h / 2 + Math.sin(a) * d; c.save(); c.translate(x, y); c.rotate(gr() * 6.28); c.fillStyle = ['#e8b84a', '#c98f28', '#f6d680', '#a86f1c'][(gr() * 4) | 0]; c.beginPath(); c.ellipse(0, 0, 4.6, 2.1, 0, 0, 6.28); c.fill(); c.fillStyle = 'rgba(70,40,6,.55)'; c.fillRect(-3.4, -.3, 6.8, .7); c.restore(); } });
+    const grainDecal = new THREE.MeshStandardMaterial({ map: grainTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, metalness: .45, roughness: .5, emissive: 0xffffff, emissiveMap: grainTex, emissiveIntensity: .16 });
+    for (let i = 0; i < 16; i++) { const t = i / 15, z = L.tunnel.from.z - 4 + (L.feeding.z + 4 - L.tunnel.from.z + 4) * t; const b = new THREE.Mesh(new THREE.PlaneGeometry(1 + r() * .8, 1.4 + r()), grainDecal); b.rotation.set(-Math.PI / 2, 0, r() * 6); b.position.set(-.6 + Math.sin(i * 1.7) * .6, .02, z); g.add(b); }
+    // Mod 446: montes de trigo dourado — perfil de monte de grão (talude de ~35°, topo arredondado, base irregular) e grãos soltos.
+    { const heapTex = canvasTex(THREE, 256, 256, (c, w, h) => { const gr = rng(77); c.fillStyle = '#8a5f1a'; c.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { c.save(); c.translate(gr() * w, gr() * h); c.rotate(gr() * 6.28); c.fillStyle = ['#dba93c', '#c08a26', '#f0cd74', '#9c6a1c'][(gr() * 4) | 0]; c.beginPath(); c.ellipse(0, 0, 4.4, 2, 0, 0, 6.28); c.fill(); c.restore(); } });
+      heapTex.wrapS = heapTex.wrapT = THREE.RepeatWrapping; heapTex.repeat.set(4, 2);
+      const heapMat = new THREE.MeshStandardMaterial({ map: heapTex, bumpMap: heapTex, bumpScale: .6, metalness: .42, roughness: .5, emissive: 0x3a2405, emissiveIntensity: .5 });
+      const geos = [], loose = [];
+      for (const [k, m] of L.wheat.entries()) { const pts = []; for (let i = 0; i <= 12; i++) { const u = i / 12; pts.push(new THREE.Vector2(Math.max(.001, u * m.r), m.h * Math.pow(Math.cos(u * Math.PI / 2), 1.35))); }
+        const geo = new THREE.LatheGeometry(pts.reverse(), 30), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), w = 1 + .09 * Math.sin(a * 3 + k) + .05 * Math.sin(a * 7 + k * 2); p.setXYZ(i, x * w, p.getY(i), z * w); } geo.computeVertexNormals();
+        const mesh = new THREE.Mesh(geo, heapMat); mesh.position.set(m.x, 0, m.z); mesh.receiveShadow = true; g.add(mesh); geos.push(mesh);
+        for (let i = 0; i < 26; i++) { const a = r() * 6.28, d = m.r * (.92 + r() * .5); loose.push({ x: m.x + Math.cos(a) * d, y: .015, z: m.z + Math.sin(a) * d, sx: .034, sy: .016, sz: .017, ry: r() * 6.28 }); } }
+      const grains = instanced(THREE, new THREE.SphereGeometry(1, 6, 4), new THREE.MeshStandardMaterial({ color: 0xe0ac40, metalness: .5, roughness: .4, emissive: 0x4a2e06, emissiveIntensity: .5 }), loose); grains.name = 'celeiro-graos-mod446'; g.add(grains);
+      const spill = new THREE.Mesh(new THREE.CircleGeometry(2.6, 28), grainDecal); spill.rotation.x = -Math.PI / 2; spill.position.set(L.counter.x, .016, L.counter.z); g.add(spill); refs.wheat = geos; }
     // O buraco: disco negro com borda de pedras quebradas.
     const hole = new THREE.Mesh(new THREE.CircleGeometry(L.hole.r, 28), new THREE.MeshBasicMaterial({ color: 0x000000, polygonOffset: true, polygonOffsetFactor: -3 })); hole.rotation.x = -Math.PI / 2; hole.position.set(L.hole.x, -5.9, L.hole.z); g.add(hole);
     const shaft=new THREE.Mesh(new THREE.CylinderGeometry(L.hole.r,L.hole.r,6,24,1,true),wallMat);shaft.position.set(L.hole.x,-3,L.hole.z);g.add(shaft);

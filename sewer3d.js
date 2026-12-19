@@ -1,6 +1,6 @@
 /**
- * MOD 204 — Marco 2: o esgoto do Ato I (roteiro: túnel com água pingando e rastros de sangue, a sala dos
- * cinco Seguidores, o buraco, a cela mais abaixo, dois caminhos e o "lugar estranho" com o portal de VHAZRAEL).
+ * MOD 204 / 446 — Marco 2: o celeiro de VHAZRAEL no Ato I (BIBLIA.md: trigo dourado e gente virando estátua). Túnel com
+ * água pingando e um rastro de grãos, a sala onde o Edrik conta o trigo vigiado por cinco Cobradores, o buraco, a cela mais abaixo, dois caminhos e o "lugar estranho" com o portal de VHAZRAEL).
  * Só dados e geometria plana: o mundo monta o cenário (dimension-arenas3d.js, tema "sewer") e usa walkable()
  * para colisão. Coordenadas locais, com o centro da sala dos Seguidores em (0, 0) e o chão em y = 0.
  */
@@ -15,8 +15,11 @@ export const SEWER = {
   strange: { x: 40, z: -75, r: 15 },
   portal: { x: 40, z: -87 },
   warden: { x: 40, z: -79 },
-  feedingSpots: [{ x: -2.6, z: -1.2 }, { x: 2.4, z: -1.8 }, { x: -1.2, z: 1.6 }, { x: 1.6, z: 1.4 }, { x: 0.2, z: -3.2 }],
-  carcass: { x: 0, z: -0.6 },
+  // Mod 446: os Cobradores vigiam de longe quem conta (antes cercavam uma carcaça)
+  feedingSpots: [{ x: -4.6, z: -1.2 }, { x: 4.6, z: -1.6 }, { x: -3.5, z: -4 }, { x: 3.5, z: -4.2 }, { x: 5.6, z: 1.8 }],
+  counter: { x: 0, z: -0.6 },
+  // montes de trigo dourado: x, z, raio e altura (fora do caminho do túnel até o buraco)
+  wheat: [{ x: -1.5, z: -1.5, r: 1.15, h: .62 }, { x: 1.35, z: -1.2, r: .8, h: .4 }, { x: -6.4, z: 3.2, r: 2, h: 1.5 }, { x: 6.5, z: 4.2, r: 1.8, h: 1.25 }, { x: -6.9, z: -3.4, r: 1.5, h: 1.05 }, { x: 7, z: -3.9, r: 1.5, h: 1.1 }],
   checkpoints: {
     entrance: { x: 0, z: 42, yaw: Math.PI },
     feeding: { x: 0, z: 11, yaw: Math.PI },

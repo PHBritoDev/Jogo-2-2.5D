@@ -12,10 +12,10 @@ export const ORATORY_TRIGGER = 11;
 export const ORATORY_KEY = 'seven-sins-3d-oratorio-limpo';
 
 export const ORATORY_BARK = Object.freeze([
-  { who: 'Cobrador', text: 'O morto que anda, de novo. Some daqui.' },
-  { who: 'Cobrador', text: 'Esse oratório é do Bispo. O santo também. O que tiver dentro dele, mais ainda.' }
+  { who: 'Cobrador', text: 'Ah, não. Você de novo? Some daqui que a gente tá trabalhando.' },
+  { who: 'Cobrador', text: 'A gente sabe que tem ouro escondido nesse morro. Se você veio buscar, vai ter que passar por nós.' }
 ]);
-export const ORATORY_PICKUP = 'Leve por fora, pesado por dentro. Tem ouro batido no oco do santo.';
+export const ORATORY_PICKUP = 'É madeira, mas pesa feito pedra. O ouro tá aqui dentro mesmo.';
 
 /** Mineiro aparece depois da cobrança na trilha (a cena do massacre acontece no passo 4, etapa 0). */
 export function minerVisible(questStep, act1Sub) { return questStep > 4 || (questStep === 4 && act1Sub >= 1); }

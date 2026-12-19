@@ -1,6 +1,10 @@
-# Proposta N1 · as falas do jogo inteiro (aguarda aprovação do criador)
+# N1 · as falas do jogo inteiro (aprovado pelo criador em 19/12/2026)
 
-Nada daqui entrou no jogo ainda. Nomes dos Bispos, atos, lugares e acontecimentos continuam os da BÍBLIA. Muda **como as
+**Aprovado com permissão total:** refazer o roteiro onde a fala não tiver sentido ou for exagerada, conferir se o jogador
+sempre tem um objetivo e se as missões têm motivo. **Tamanho combinado:** cena importante longa, a pessoa conta o que viveu;
+morador e missão, médio; no meio da luta, curto. **Ordem:** abertura + Ato I (Mod 446, feito) → II–III → IV–V → VI–VII.
+
+Nomes dos Bispos, atos, lugares e acontecimentos continuam os da BÍBLIA. Muda **como as
 pessoas falam** e o **ritmo da abertura**.
 
 ## O que está errado hoje (medido no código)

@@ -367,6 +367,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     update(dt, { targets = [], foreign = [], camera, quality = 1, paused = false } = {}) {
       if (!squad) return null; time += dt; auraU.value = time;
       squad.setTargets(targets); squad.setForeignSpells(foreign); squad.paused = paused; squad.update(dt);
+      if (!squad) return null; // Mod 446: o último golpe pode encerrar o grupo no meio do passo (stop() dentro do evento)
       const charges = [];
       for (const a of squad.actors) {
         let b = bodies.get(a.id); if (!b && a.alive) { b = makeBody(a); if (b) bodies.set(a.id, b); } if (!b) continue; // lacaios invocados no meio da luta

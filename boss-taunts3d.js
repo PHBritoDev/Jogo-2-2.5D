@@ -4,15 +4,15 @@
  * O texto aparece como legenda discreta acima dos botões; nenhuma fala trava controle, câmera ou tempo.
  */
 export const VHAZRAEL_TAUNTS = Object.freeze({
-  start: ['O morto que voltou.', 'Você também comeu do meu pão.'],
-  dodge: ['Fugir não paga dívida.', 'Pode correr. Eu espero.', 'Você vai cansar antes.'],
-  heroHit: ['Sorte.', 'Só isso?', 'Esse doeu. Vai pagar por ele.'],
-  block: ['Previsível.', 'Esse golpe eu já vi.', 'Fraco.'],
-  hurtHero: ['Levanta. Ainda não acabou.', 'Sentiu essa?'],
-  heroLow: ['Seu anjo não vai te salvar.', 'Volta pra cova. Lá é de graça.'],
-  repeat: ['De novo isso?', 'Tenta outra coisa.'],
-  fury: ['Chega.', 'Agora eu cobro a colheita inteira.'],
-  nearDeath: ['Não… eu ainda não paguei…', 'Isso não acaba comigo.']
+  start: ['Última chance de ir embora.', 'Você também cresceu comendo do meu pão.'],
+  dodge: ['Correr não diminui a dívida.', 'Pode correr. Eu espero.', 'Uma hora você cansa.'],
+  heroHit: ['Esse doeu. Vou anotar.', 'Faz tempo que ninguém me acerta.', 'Você bate como quem tem fome.'],
+  block: ['Esse eu vi chegando.', 'De novo pelo mesmo lado?', 'Não foi dessa vez.'],
+  hurtHero: ['Fica no chão. É melhor pra você.', 'Eu não queria ter que fazer isso.'],
+  heroLow: ['Cadê o seu anjo agora?', 'Desiste. Sua irmã já tá longe.'],
+  repeat: ['Você só sabe esse?', 'Já decorei esse golpe.'],
+  fury: ['Chega! Eu não volto a passar fome!', 'Agora eu cobro tudo. De todo mundo.'],
+  nearDeath: ['Não… se eu cair, quem dá comida pra eles?', 'Espera. Eu ainda não terminei de pagar…']
 });
 
 export function createTauntLine(doc = globalThis.document) {
