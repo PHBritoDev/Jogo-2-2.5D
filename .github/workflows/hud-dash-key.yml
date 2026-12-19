@@ -32,7 +32,7 @@ jobs:
             sleep 1
           done
           exit 1
-      - name: Confirmar tecla F e fotografar HUD real
+      - name: Confirmar tecla SHIFT e fotografar HUD real
         run: NODE_PATH=./tools/visual-lab/node_modules node tools/visual-lab/dash-key-audit.cjs
       - name: Guardar capturas
         if: always()
