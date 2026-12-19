@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   equivalence:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       GLB_BASE_SHA: 49113a707ae51d838a9965ad2c367d6ae0464f5a

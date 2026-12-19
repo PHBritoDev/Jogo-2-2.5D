@@ -29,11 +29,15 @@ async function main(){
   await page.evaluate(()=>SevenSinsDebug3D.gk('kill'));
   await page.waitForFunction(()=>SevenSinsDebug3D.gk()?.phase===3&&!String(SevenSinsDebug3D.gk()?.act).startsWith('gkPhase'),null,{timeout:180000});
   report.phases.push({name:'III',state:await page.evaluate(()=>SevenSinsDebug3D.gk())});
+  // As fases são curtas (a detonação dura 1,45 s) e a captura no SwiftShader pode demorar mais que isso: um vigia dentro da
+  // página guarda o estado de cada fase no quadro em que ela acontece, e o teste não perde fase nenhuma enquanto fotografa.
+  await page.evaluate(()=>{const seen=window.__qaAtomic={};const look=()=>{const a=SevenSinsDebug3D.atomicState(),p=a?.phase;
+   if(p&&!seen[p])seen[p]={atomic:a,gk:SevenSinsDebug3D.gk(),render:SevenSinsDebug3D.rinfo()};requestAnimationFrame(look);};look();});
   const armed=await page.evaluate(()=>SevenSinsDebug3D.gk('usura'));
   assert.equal(armed?.phase,3,'ultimate armada na fase III');
   async function capture(phase){
-   await page.waitForFunction(p=>SevenSinsDebug3D.atomicState()?.phase===p,phase,{timeout:90000});
-   const state=await page.evaluate(()=>({atomic:SevenSinsDebug3D.atomicState(),gk:SevenSinsDebug3D.gk(),render:SevenSinsDebug3D.rinfo()}));
+   await page.waitForFunction(p=>!!window.__qaAtomic[p],phase,{timeout:180000});
+   const state=await page.evaluate(p=>({...window.__qaAtomic[p],shotPhase:SevenSinsDebug3D.atomicState()?.phase}),phase);
    report.phases.push({name:phase,state});const name=String(report.shots.length+1).padStart(2,'0')+'-'+phase+'.png';
    await page.screenshot({path:path.join(out,name),timeout:60000});report.shots.push(name);
   }
