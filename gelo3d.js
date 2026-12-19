@@ -350,7 +350,7 @@ export function createGeloProps(THREE, { heightAt, low = false } = {}) {
     const im = new THREE.Mesh(mergeGeos(THREE, iceParts), ice); im.name = 'fogo-congelado'; escada.add(im);
     // a trompa de casca de bétula do Leif (longa, de boca para cima, nas mãos dele)
     const lur = new THREE.Mesh(new THREE.CylinderGeometry(.03, .11, 1.7, 8, 1, true), std(0xd8ccb0, { side: THREE.DoubleSide })); lur.name = 'trompa-do-leif';
-    lur.position.set(LEIF.x, LEIF.y + 1.3, LEIF.z - 1); lur.rotation.x = Math.PI - 1.25; // a ponta fina na boca, a campana para o vale escada.add(lur);
+    lur.position.set(LEIF.x, LEIF.y + 1.3, LEIF.z - 1); lur.rotation.x = Math.PI - 1.25; /* a ponta fina na boca, a campana para o vale */ escada.add(lur);
     // a lanterna da Mira, no degrau ao lado do irmão: a única chama quente da escada (acesa até o amanhecer)
     const lt = new THREE.Group(); lt.name = 'lanterna-da-mira';
     lt.add(new THREE.Mesh(mergeGeos(THREE, [{ g: new THREE.BoxGeometry(.24, .03, .24), m: M(0, -.14, 0) }, { g: new THREE.ConeGeometry(.19, .1, 4), m: M(0, .19, 0, 0, Math.PI / 4) }, { g: new THREE.TorusGeometry(.05, .01, 5, 10), m: M(0, .28, 0) },
