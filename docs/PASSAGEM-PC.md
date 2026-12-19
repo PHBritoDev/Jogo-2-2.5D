@@ -88,7 +88,9 @@ O criador vai mandar **um prompt enorme** com todas as falhas, defeitos e melhor
 
 - **Testes:** `node --test tests/*.test.mjs *.test.mjs` (Node 22+). Alguns testes precisam do Three 0.160: instale fora do
   repo (`npm i three@0.160.0` numa pasta de ferramentas) e passe `COMBAT_THREE_DIR=<.../node_modules/three>` e
-  `AERIAL_THREE_DIR=<mesmo caminho>`. Última execução completa: 1730/1730.
+  `AERIAL_THREE_DIR=<mesmo caminho>`. No Windows os dois (e `FLUID_THREE_DIR`) precisam ser endereço
+  `file:///C:/...` com %20 no lugar do espaço; com caminho comum, 48 testes são pulados em silêncio (o certo é 3). Última
+  execução completa: 1830 de 1833, 3 pulados.
 - **Mapa dos guias:** `node tools/qa/check-ai-onboarding.mjs`.
 - **Servidor local:** `python -m http.server 4175` na raiz; jogo em `http://localhost:4175/mundo-3d-prototype.html?debug3d=1`.
   Com `debug3d`, `window.SevenSinsDebug3D` tem saltos de ato (`act1`…`act6`, `ato7`), `teleport`, `freeCam`, `skipStory`,
