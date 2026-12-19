@@ -15,6 +15,37 @@ export const VHAZRAEL_TAUNTS = Object.freeze({
   nearDeath: ['Não… se eu cair, quem dá comida pra eles?', 'Espera. Eu ainda não terminei de pagar…']
 });
 
+/** Mod 447 (N3): o Arauto sabe o nome de quem devia ter morrido; fala baixo, cansado, e só perde a calma pela Isaura. */
+export const VORGAZHEK_TAUNTS = Object.freeze({
+  start: ['O seu nome tá no meu livro, rapaz.', 'Ninguém vai embora daqui. Nem você.'],
+  dodge: ['Você corre igual a quem quer viver.', 'Fugir cansa. Eu sei bem.', 'Ainda escuto o seu coração.'],
+  heroHit: ['Doeu. Fazia trinta anos que nada doía.', 'Bate. Eu já passei por pior.', 'Era pra eu cair com isso?'],
+  block: ['Não. Ainda não.', 'Esse eu ouvi chegando.', 'Para com isso. Por favor.'],
+  hurtHero: ['Fica sentado. Todo mundo aqui fica.', 'Eu paro se você for embora.'],
+  heroLow: ['O seu coração tá devagar. Eu conheço esse som.', 'Se você cair, quem busca a menina?'],
+  repeat: ['De novo isso?', 'Você bate sempre no mesmo compasso.'],
+  fury: ['Deixa ela em paz! Deixa ela na janela!', 'Você não vai tocar aquele sino!'],
+  nearDeath: ['O fogo… eu não tô conseguindo segurar o fogo.', 'Isaura… me perdoa.']
+});
+/** Mod 447 (N3): o vigia do sol trata o herói como visita; acredita que está protegendo todo mundo. */
+export const ZARKHAEL_TAUNTS = Object.freeze({
+  start: ['Fala baixo. Você vai acordar eles.', 'Ainda dá tempo de ajoelhar com os outros.'],
+  dodge: ['Cuidado, tá escorregando.', 'Você tem pressa. Eu tenho a noite toda.', 'Corre. Aqui a manhã não chega.'],
+  heroHit: ['Você bate quente. Isso derrete.', 'Essa mão… tira ela de perto do gelo.', 'Eu também já fui teimoso assim.'],
+  block: ['Frio segura qualquer coisa.', 'Não passa, rapaz.', 'Esse gelo tem cem anos.'],
+  hurtHero: ['Para de lutar. Lá na escada não dói.', 'Viu? É o dia que machuca.'],
+  heroLow: ['Você tá tremendo. Deixa a noite te cobrir.', 'Dorme. A sua irmã ia querer que você descansasse.'],
+  repeat: ['Cem anos olhando a mesma estrada. Eu reparo em repetição.', 'Esse golpe de novo?'],
+  fury: ['Não vira esse espelho! Você não viu o que eu vi!', 'Eram crianças! Eu não ia deixar chegar nelas!'],
+  nearDeath: ['Tá clareando… não, não, ainda não.', 'Ragnhild… segura a minha mão.']
+});
+/** Nome e falas de cada chefe que conversa durante a luta. */
+export const BOSS_TALK = Object.freeze({
+  vhazrael: Object.freeze({ name: 'VHAZRAEL', lines: VHAZRAEL_TAUNTS }),
+  vorgazhek: Object.freeze({ name: 'VORGAZHEK', lines: VORGAZHEK_TAUNTS }),
+  zarkhael: Object.freeze({ name: "ZAR'KHAEL", lines: ZARKHAEL_TAUNTS })
+});
+
 export function createTauntLine(doc = globalThis.document) {
   let el = null, hideAt = 0;
   const ensure = () => {

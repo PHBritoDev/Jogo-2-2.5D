@@ -39,7 +39,7 @@ const C = { x: CITY2.x, z: CITY2.z };
 /** Na estrada (s = metros desde a Garganta): cruzes 128 · família 415 · mirante 685 · forja 938 · marco 1114 · cidade 1225. */
 export const CRUZES = fz({ x: -236, z: -40, crosses: Object.freeze([[-222, -43.5], [-226, -42], [-229.5, -41.6], [-233, -40.4], [-237, -38.8], [-240.5, -37.6], [-244, -36.8], [-247.5, -36], [-251.5, -35.4]].map(p => Object.freeze(p))) });
 export const FAMILIA = fz({ x: -503, z: -46, chair: fz({ x: -503.5, z: -44.2 }), dario: fz({ x: -501, z: -46.8 }), bela: fz({ x: -505.6, z: -46.4 }),
-  foes: Object.freeze([[-523, -51], [-527, -59], [-520, -64]].map(([x, z]) => fz({ x, z }))) });
+  foes: Object.freeze([[-511, -50], [-513.5, -54.5], [-514, -46.5]].map(([x, z]) => fz({ x, z }))) });
 export const MIRANTE = fz({ x: -750, z: -46, mira: fz({ x: -754, z: -43 }), ash: fz({ x: -756.5, z: -45.5 }) });
 export const FORJA = fz({ x: -1000, z: -6, furnace: fz({ x: -1004, z: 1 }), anvil: fz({ x: -998.5, z: -7.5 }), mold: fz({ x: -995.5, z: -1.5 }), molds: Object.freeze([[-1001.5, -12], [-997, -12.6], [-993.2, -9.4]].map(p => Object.freeze(p))) });
 export const MARCO = fz({ x: -1154, z: -53, anselmo: fz({ x: -1152.4, z: -54.6 }) });
@@ -84,107 +84,114 @@ export const BRASA_POIS = Object.freeze([
 /** 'heroi' vira o nome do jogador. */
 export function familiaBarkLines() {
   return [
-    { who: 'Cobrador da Vela', text: 'A velha volta pra cidade. Quem sai de Cinzária leva a vela, e a vela é do Arauto.' },
-    { who: 'Dário', text: 'Ela pediu! Trinta anos sentada na porta. Ela pediu pra gente levar ela onde ainda tem sino.' },
-    { who: 'Cobrador da Vela', text: 'Então paga a saída. Uma moeda por ano que ela não foi.' }
+    { who: 'Cobrador da Vela', text: 'Pode dar meia-volta. A velha é de Cinzária, a vela dela é do Arauto. Ninguém leva vela embora.' },
+    { who: 'Dário', text: 'Ela é a minha avó! Ela pediu, moço. Trinta anos sentada naquela porta, e a única coisa que ela pediu foi ir embora.' },
+    { who: 'Cobrador da Vela', text: 'Então paga a saída. Uma moeda por cada ano que ela devia estar morta. Ou a menina vem trabalhar no lugar.' }
   ];
 }
 export const FAMILIA_LINES = Object.freeze({
   after: [
-    { who: 'Bela', text: 'Vó. Vó, acabou. Pode abrir o olho.' },
-    { who: 'Benta', text: 'Tá aberto, menina. Faz trinta anos que não fecha.' },
-    { who: 'Dário', text: 'Lá pro leste, nas vilas, diz que ainda tem sino. A gente ia achar um. Pra alguém dizer o nome dela.' },
-    { who: 'Benta', text: 'Benta. Meu nome é Benta. Fala alto, que a cinza entope o ouvido.' },
-    { who: 'heroi', text: 'O sino de Cinzária. Onde está?' },
-    { who: 'Dário', text: 'Na torre. Calado. O Arauto tirou o badalo.' },
-    { who: 'Dário', text: 'Se você vai pra lá... então a gente volta. Se alguém fizer aquele sino tocar, eu quero ela perto.' },
-    { who: 'Dário', text: 'Toma. É a moeda da vela deste mês. Ela não vai precisar.' }
+    { who: 'Bela', text: 'Vó! Vó, eles foram embora. Já pode olhar.' },
+    { who: 'Benta', text: 'Eu tava olhando, menina. Faz trinta anos que eu não consigo fechar o olho. Moço, obrigada. Você bate bem.' },
+    { who: 'heroi', text: 'Pra onde vocês tão indo com ela nessa cadeira?' },
+    { who: 'Dário', text: 'Pro leste. Dizem que lá as vilas ainda têm sino. A gente queria achar um, e pedir pra alguém falar o nome dela direito.' },
+    { who: 'Benta', text: 'Benta. O meu nome é Benta. Mas fala alto, que a cinza entope o ouvido.' },
+    { who: 'heroi', text: 'E o sino de Cinzária? Não dava pra usar o de vocês?' },
+    { who: 'Dário', text: 'Tá na torre, mas mudo. O Arauto arrancou o badalo quando a esposa dele morreu. Desde aquele dia ninguém mais foi embora.' },
+    { who: 'heroi', text: 'Eu tô indo pra lá, atrás da minha irmã. Se eu encontrar esse badalo, eu toco.' },
+    { who: 'Dário', text: '…Então a gente volta. Se aquele sino tocar, eu quero ela pertinho. É o sino da rua dela.' },
+    { who: 'Dário', text: 'Leva isso. É a moeda da vela deste mês. Se você conseguir, ninguém mais vai precisar pagar.' }
   ],
-  city: [{ who: 'Dário', text: 'A gente está aqui. Perto da torre, como eu disse.' }, { who: 'Benta', text: 'Benta. Não esquece.' }]
+  city: [{ who: 'Dário', text: 'Voltamos, viu? Ficamos perto da torre, como eu falei. Ela tá ansiosa, do jeito dela.' }, { who: 'Benta', text: 'Benta, hein, moço. Não vai trocar o meu nome na hora. Eu esperei muito.' }]
 });
 export const FAMILIA_REWARD = fz({ coins: 5, xp: 60 });
 /** A Mira no mirante da serra: daqui se vê a fumaça do vulcão e a cidade. A pergunta do ato. */
 export function miraMiranteLines() {
   return [
-    { who: 'Mira', text: 'Eu disse que a gente se via no oeste.' },
-    { who: 'Mira', text: 'A fumaça lá longe é o vulcão. A cidade embaixo dele é Cinzária. Faz trinta anos que ninguém morre lá.' },
+    { who: 'Mira', text: 'Demorou. Eu falei que a gente se via no oeste, mas achei que você vinha mais rápido.' },
+    { who: 'heroi', text: 'Parei pra ajudar uma família na estrada.' },
+    { who: 'Mira', text: 'Claro que parou. Olha lá embaixo: a fumaça é o vulcão, e a cidade é Cinzária. Faz trinta anos que ninguém morre lá.' },
     { who: 'heroi', text: 'E isso é ruim?' },
-    { who: 'Mira', text: 'Vai lá e me diz.' },
-    { who: 'Mira', text: 'O Bispo de lá é o VORGAZHEK. Antes do pacto, era o Arauto: andava pela cidade com uma sineta, dizendo o nome de quem tinha morrido.' },
-    { who: 'Mira', text: 'A página da tua irmã passou pela mão dele. "Garantia repassada ao oeste." É tudo que o livro do celeiro dizia.' },
-    { who: 'heroi', text: 'A Lira está viva?' },
-    { who: 'Mira', text: 'Em Cinzária, todo mundo está.' },
-    { who: 'Mira', text: 'Eu vou na frente. Lá dentro do vulcão tem um livro que eu quero.' }
+    { who: 'Mira', text: 'Eu também achei que era bom, até ver. Eles não morrem, mas também não ficam vivos. Vai lá e me diz.' },
+    { who: 'Mira', text: 'O Bispo deles é o VORGAZHEK. Era o Arauto da cidade: andava com uma sineta e dizia o nome de quem tinha morrido, pra família se despedir.' },
+    { who: 'heroi', text: 'E o que ele tem a ver com a Lira?' },
+    { who: 'Mira', text: 'A página da tua irmã passou pela mão dele. No livro do celeiro tava escrito: "Garantia repassada ao oeste." Depois disso, não tinha mais nada.' },
+    { who: 'heroi', text: 'Mira, fala a verdade. A Lira está viva?' },
+    { who: 'Mira', text: 'Em Cinzária, todo mundo está. Desculpa, é ruim, eu sei. Eu não tenho resposta melhor. O Arauto tem.' },
+    { who: 'Mira', text: 'Dentro do vulcão ele guarda os livros. Eu vou na frente, tem página lá que eu também quero. Não morre antes de chegar.' }
   ];
 }
 /** Anselmo, sentado no marco: está indo para o sul (é ele que o herói reencontra no Coliseu, no Ato V). */
 export const ANSELMO_LINES = Object.freeze({
   first: [
-    { who: 'Anselmo', text: 'Moço. Que dia é hoje?' },
-    { who: 'heroi', text: 'Não sei.' },
-    { who: 'Anselmo', text: 'Eu também não. Faz trinta anos que todo dia é o mesmo.' },
-    { who: 'Anselmo', text: 'Cento e dez anos eu tinha quando o sino calou. Hoje são cento e quarenta. A pele virou cinza. Cai um pouco quando eu ando.' },
-    { who: 'Anselmo', text: 'Olha ali: um pedaço do meu joelho, na estrada. Deixa. Não dói.' },
-    { who: 'Anselmo', text: 'Vou pro sul. Dizem que lá tem um Coliseu que dá o que a gente pede.' },
-    { who: 'heroi', text: 'E o que você vai pedir?' },
-    { who: 'Anselmo', text: 'Deitar e não acordar.' }
+    { who: 'Anselmo', text: 'Ô, moço. Faz um favor pra um velho: que dia é hoje?' },
+    { who: 'heroi', text: 'Não sei dizer. Perdi a conta na estrada.' },
+    { who: 'Anselmo', text: 'Ah, então somos dois. Depois de uns anos todo dia fica parecendo o mesmo. Senta aí, se quiser.' },
+    { who: 'Anselmo', text: 'Cento e dez anos eu tinha quando o sino parou. Já tinha me despedido de todo mundo. Tava até de roupa nova. E aí… nada.' },
+    { who: 'Anselmo', text: 'Hoje eu tenho cento e quarenta. A pele virou cinza. Olha ali na estrada: é um pedaço do meu joelho. Deixa, não dói.' },
+    { who: 'heroi', text: 'E pra onde o senhor tá indo desse jeito?' },
+    { who: 'Anselmo', text: 'Pro sul. Tem um Coliseu lá que dá o que a pessoa pedir, se ela ganhar. Eu não luto nada, mas tempo eu tenho.' },
+    { who: 'heroi', text: 'O que o senhor vai pedir?' },
+    { who: 'Anselmo', text: 'Deitar e não acordar. Minha mulher tá me esperando faz quarenta e dois anos. Ela nunca gostou de atraso.' }
   ],
-  again: [{ who: 'Anselmo', text: 'Vou descansar um pouco antes de ir. Descansar eu ainda consigo.' }]
+  again: [{ who: 'Anselmo', text: 'Pode ir, moço. Eu só tô juntando coragem pra levantar. Com esse joelho, levantar é metade da viagem.' }]
 });
 /** A forja dos sinos: a fita da Lira amarrada na bigorna. A memória do ato (a Lira com medo do fogo). */
 export function forjaMemoryLines() {
   return [
-    { who: 'heroi', text: 'Uma fita amarela. Amarrada na bigorna.' },
-    { who: 'heroi', text: 'É da Lira.' },
-    { who: 'heroi', text: '(Noite de São João, na praça de Eldória. A fogueira alta, todo mundo pulando. A Lira atrás de mim, agarrada na minha camisa.)' },
+    { who: 'heroi', text: 'Tem uma fita amarrada na bigorna. Amarela.' },
+    { who: 'heroi', text: 'É dela. Fui eu que dei esse nó, ela nunca aprendeu a dar.' },
+    { who: 'heroi', text: '(Noite de São João, na praça. A fogueira alta, todo mundo pulando. A Lira atrás de mim, agarrada na minha camisa.)' },
     { who: 'Lira', text: 'Eu não vou. Queima.' },
-    { who: 'heroi', text: '(Dá a mão. A gente pula junto, três vezes. Aí você vira minha comadre de fogueira.)' },
+    { who: 'heroi', text: '(Me dá a mão. A gente pula junto, três vezes. Aí você vira minha comadre de fogueira.)' },
     { who: 'Lira', text: 'Eu já sou tua irmã, bobo.' },
-    { who: 'heroi', text: '(Aí fica duas vezes.)' },
-    { who: 'heroi', text: 'Ela pulou de olho fechado. Apertando a minha mão até doer.' },
-    { who: 'heroi', text: 'Trouxeram ela por aqui. Do lado de uma forja acesa.' }
+    { who: 'heroi', text: '(Então fica sendo as duas coisas. Vai, no três. Eu não solto.)' },
+    { who: 'Lira', text: 'Se você soltar eu conto pra vila inteira que você tem medo de galinha.' },
+    { who: 'heroi', text: 'Ela pulou de olho fechado, apertando a minha mão até doer. E depois quis ir de novo.' },
+    { who: 'heroi', text: 'Trouxeram ela pra cá. Do lado de uma forja acesa, e eu não tava pra dar a mão. Ela deixou a fita pra eu achar. Eu achei, Lira.' }
   ];
 }
 /** Socorro, a carpideira: trinta anos sem cantar. Quer que o nome da mãe esteja no livro do Arauto, para ela ser chamada. */
 export const SOCORRO_LINES = Object.freeze({
   ask: [
-    { who: 'Socorro', text: 'Essa é minha mãe, Joana. Ela escuta. Não fala mais, mas escuta.' },
-    { who: 'Socorro', text: 'Eu era carpideira. Me pagavam pra chorar os mortos dos outros. Sabia todas as incelências de cor.' },
-    { who: 'Socorro', text: 'Faz trinta anos que ninguém morre. Esqueci quase tudo. Só sobrou o começo de uma.' },
-    { who: 'Socorro', text: 'O Arauto tem um livro com o nome de todo mundo que devia ter ido. Se você entrar no vulcão, olha se o nome dela está lá.' },
-    { who: 'Socorro', text: 'Joana, da casa da estalagem. Se estiver no livro, ela vai ser chamada quando o sino voltar.' }
+    { who: 'Socorro', text: 'Pode chegar, ela não estranha visita. Essa é a minha mãe, a Joana. Ela não fala mais, mas escuta tudo. Né, mãe?' },
+    { who: 'Socorro', text: 'Eu era carpideira. As famílias me pagavam pra cantar pros mortos, pra ninguém ir embora no silêncio. Eu sabia todas as incelências.' },
+    { who: 'Socorro', text: 'Aí pararam de morrer, e eu parei de cantar. Trinta anos. Outro dia fui cantar pra ela e só lembrei o começo.' },
+    { who: 'heroi', text: 'E a senhora queria que ela pudesse ir?' },
+    { who: 'Socorro', text: 'Eu queria que ela pudesse escolher. O Arauto tem um livro com o nome de quem já devia ter ido. Se você entrar lá, olha pra mim?' },
+    { who: 'Socorro', text: 'Joana, da casa da estalagem. Se tiver o nome dela, quer dizer que o sino chama ela quando voltar. Aí eu me preparo.' }
   ],
-  remind: [{ who: 'Socorro', text: 'Joana. Da casa da estalagem. Olha no livro do Arauto.' }],
+  remind: [{ who: 'Socorro', text: 'O livro fica lá dentro do vulcão, atrás de uma porta trancada, é o que dizem. Joana, da casa da estalagem. Não esquece, por favor.' }],
   tell: [
-    { who: 'heroi', text: 'Está lá. "Joana, da casa da estalagem." Logo nas primeiras páginas.' },
-    { who: 'Socorro', text: '...Então ela vai.' },
-    { who: 'Socorro', text: 'Quando o sino tocar, eu canto. Lembrando ou não lembrando.' },
-    { who: 'Socorro', text: 'Toma. É o que eu guardei pra pagar a vela do mês que vem.' }
+    { who: 'heroi', text: 'Dona Socorro, eu achei. "Joana, da casa da estalagem." Tá logo nas primeiras páginas.' },
+    { who: 'Socorro', text: '…Então ela vai. Eu pedi pra você olhar e agora não sei se queria saber. Que coisa, né.' },
+    { who: 'Socorro', text: 'Não, foi bom. Agora dá tempo de pentear o cabelo dela. E quando o sino tocar eu canto, lembrando ou não lembrando.' },
+    { who: 'Socorro', text: 'Fica com isso. Era pra pagar a vela do mês que vem. Se Deus quiser, não vai ter vela no mês que vem.' }
   ],
-  after: [{ who: 'Socorro', text: 'Uma incelência pra quem vai embora... Depois eu lembro o resto.' }]
+  after: [{ who: 'Socorro', text: 'Uma incelência pra quem vai embora… quem chamou foi o sino… Tá voltando, viu? Um pedacinho por dia.' }]
 });
 export const SOCORRO_REWARD = fz({ coins: 6, xp: 60 });
 /** Tito: junta a cinza que cai da avó em sacos amarelos. O vento levou um. Em troca, conta da menina da fita. */
 export const TITO_LINES = Object.freeze({
   ask: [
-    { who: 'Tito', text: 'Não pisa! É a vó.' },
-    { who: 'Tito', text: 'Ela perde um pouco todo dia. Eu junto num saco. Amarelo, pra achar fácil.' },
-    { who: 'Tito', text: 'Ontem o vento levou um. Era a mão esquerda dela, a que fazia carinho. Voou pro sudoeste, pro lado das pegadas.' },
-    { who: 'Tito', text: 'Se você achar, traz?' }
+    { who: 'Tito', text: 'Não pisa aí! É a minha vó!' },
+    { who: 'Tito', text: 'Ela vai soltando cinza, um pouquinho todo dia. Aí eu varro e guardo nos saquinhos. São amarelos pra eu não perder.' },
+    { who: 'Tito', text: 'Só que ontem o vento levou um. Era a mão esquerda dela, a que fazia carinho. Voou pro sudoeste, pra trilha das pegadas.' },
+    { who: 'Tito', text: 'Minha mãe não deixa eu ir lá por causa dos Cobradores. Você vai pra lá? Se achar, traz pra mim?' }
   ],
-  remind: [{ who: 'Tito', text: 'Saco amarelo. Pro sudoeste, na trilha das pegadas.' }],
+  remind: [{ who: 'Tito', text: 'É um saco amarelo, com barbante. Deve tá na trilha das pegadas, pro sudoeste. Eu tô vigiando os outros.' }],
   give: [
-    { who: 'Tito', text: 'É esse! Brigado, moço.' },
-    { who: 'Tito', text: 'Você está procurando alguém? Tem cara de quem procura.' },
-    { who: 'heroi', text: 'Uma menina. Doze anos. Uma fita amarela no cabelo.' },
-    { who: 'Tito', text: 'A menina da fita! Passou com os Cobradores, de noite. Eles pararam na forja da estrada pra esquentar ferro.' },
-    { who: 'Tito', text: 'Ela gritou até eles apagarem o fogo. Depois levaram ela pela trilha de trás, pro vulcão.' },
-    { who: 'Tito', text: 'Ela estava viva. Viva viva, não como a vó.' }
+    { who: 'Tito', text: 'É esse! É esse mesmo, olha o meu nó! Vó, o moço achou a tua mão! Brigado, brigado!' },
+    { who: 'Tito', text: 'Moço, você também perdeu alguém, né? Você fica olhando pra todo lado igual eu fiquei ontem.' },
+    { who: 'heroi', text: 'Perdi. A minha irmã. Ela tem doze anos e usa uma fita amarela no cabelo.' },
+    { who: 'Tito', text: 'A menina da fita! Eu vi da janela! Passou de noite com os Cobradores. Eles tinham parado na forja da estrada.' },
+    { who: 'Tito', text: 'O moço da forja contou que ela gritou tanto que eles apagaram o fogo só pra ela parar. Aí foram pela trilha de trás, pro vulcão.' },
+    { who: 'Tito', text: 'E ela tava viva. Viva viva, não que nem a vó. Ela até mostrou a língua pra um deles.' }
   ],
-  after: [{ who: 'Tito', text: 'Quando a vó for, eu vou levar os sacos todos junto. Inteira.' }]
+  after: [{ who: 'Tito', text: 'Já contei os saquinhos, agora tem todos. Quando a vó for embora, ela vai inteira.' }]
 });
 export const TITO_REWARD = fz({ coins: 4, xp: 50 });
-export const SACO_LINE = 'Um saco amarelo, amarrado com barbante, preso numa pedra da trilha. Pesa quase nada.';
+export const SACO_LINE = 'Um saquinho amarelo, com um nó de criança, preso numa pedra da trilha. Não pesa quase nada.';
 
 /* ===================== MALHAS ===================== */
 function mergeGeos(THREE, parts) {

@@ -17,10 +17,10 @@ test('cada passo e sub-etapa do Ato II tem objetivo', () => {
 
 test('Mod 421 — falas pela BIBLIA: o Arauto, os de cinza, a pergunta, a perda e o gancho', () => {
   const t = text();
-  for (const re of [/ninguém está fugindo/, /Ela é de cinza\. E piscou/, /trinta anos que o sino daquela torre não toca/, /olhando pra minha mão/,
-    /Vela acesa ou vela paga/, /cheiro de cova/, /de costas pro fogo/, /grilhão pequeno, de criança/, /Vivos não\. Acesos/, /Damião\. Da rua dos oleiros/,
-    /Os que não foram chamados/, /Isaura, esposa do Arauto/, /Joana, da casa da estalagem/, /Não está\./, /O dela ele mandou calar/, /Eu também tinha mãe/,
-    /Quem te tirou de lá sem eu chamar/, /O vulcão também está esperando o sino/, /Ela não\./, /Ela nunca me pediu isso/, /Viva\. Eu ouvi o coração dela/,
+  for (const re of [/Ninguém vai embora\?/, /Ela piscou/, /faz trinta anos que ele não toca/, /olhando pra minha mão/,
+    /pagar a vela de alguém/, /terra de cova/, /de costas pro fogo/, /pequeno demais pra um adulto/, /É a vela que não deixa/, /Damião, da rua dos oleiros/,
+    /Os que não foram chamados/, /Isaura, esposa do Arauto/, /Joana, da casa da estalagem/, /o nome dela não tá aqui/, /arrancar o badalo/, /minha mãe se chama Rosário/,
+    /Quem te tirou de lá sem eu chamar/, /O vulcão também já devia ter explodido/, /isso eu não aguento/, /Ela não me pediu isso/, /Passou\. Viva/,
     /fala o nome dela direito: Isaura/, /quem chamou foi o sino/, /Benta\. Vó Benta/, /Eu te alcanço no frio/, /Repassada ao norte, a ZAR'KHAEL\. Invernália/, /Meu irmão está lá/])
     assert.match(t, re);
   assert.doesNotMatch(JSON.stringify(all()), /Paulo/);

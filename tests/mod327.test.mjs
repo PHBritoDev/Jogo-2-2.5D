@@ -128,7 +128,7 @@ test('entrada no jogo: sem portal antigo nem gatilho duplo; saída/abortos/QA us
   assert.ok(!/volcanoGate;player\.position\.set\(g\.x\+4/.test(m) && !/g\.x\+4,terrainHeightAt\(g\.x\+4/.test(m), 'nada volta para o portal antigo');
   assert.ok(/const p=to\|\|DISTRICT_SPOTS\.volcanoExit;/.test(m) && /onAbort:\(\)=>\{const g=DISTRICT_SPOTS\.volcanoExit;/.test(m));
   assert.equal((m.match(/return 'ENTRAR NO VULCÃO'/g) || []).length, 1, 'um só gatilho');
-  assert.ok(/pegadas na cinza/.test(act2Presentation(10).objective) && /flanco sul/.test(act2Presentation(11).objective));
+  assert.ok(/pegadas[^.]* na cinza/.test(act2Presentation(10).objective) && /flanco sul/.test(act2Presentation(11).objective));
   assert.equal(J.JOURNEY_POIS.find(p => p.id === 'vulcao').x, J.GATE2.x, 'mapa aponta a boca nova (mesmo id: descobertas antigas valem)');
 });
 test('praça de Cinzária: chafariz inequívoco (torno com bacia, taça e pináculo + bicas), sem aro de "portal"', () => {

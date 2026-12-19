@@ -168,7 +168,7 @@ export const BESTIARY = [
   { id: 'zealot', act: 3, name: 'Zelote do Altar', cls: 'Servo · Demônio 3', img: 'Demonio3-ui.webp', discoveryReward: 5,
     lore: 'Ajoelhou-se tanto que esqueceu como se levanta. Golpeia em trio e lança cinzas de incenso.' },
   { id: 'zarkhael', act: 3, name: "ZAR'KHAEL", cls: 'Terceiro Bispo', img: 'Bispo3-ui.webp', discoveryReward: 16,
-    lore: 'O Carrasco do Juízo Eterno. Contava joelhos e cobrava ingresso para rezar.' },
+    lore: 'Halvard, o vigia do sol. Viu a peste vindo pela estrada e parou a noite, para o povo dele não sofrer.' },
   { id: 'hollow', act: 4, name: 'Servo sem Eco', cls: 'Servo · Enemy4', img: 'Enemy4-ui.webp', discoveryReward: 6,
     lore: 'Esqueceu o próprio nome. Ainda carrega cartas que nunca entregou.' },
   { id: 'veraxion', act: 4, name: 'VÉRAXION', cls: 'Quarto Bispo', img: 'Bispo4-ui.webp', discoveryReward: 18,

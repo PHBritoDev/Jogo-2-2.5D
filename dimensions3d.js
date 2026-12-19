@@ -17,15 +17,15 @@ export const DIMENSIONS = {
   bishop2: {
     key: 'bishop2', order: 2, name: 'VORGAZHEK', title: 'O Segundo Bispo', epithet: 'O Arauto das Almas Endividadas',
     kicker: 'DIMENSÃO II · O OLHO QUE COBRA', portrait: 'Bispo2-ui.webp', rig: 'bishop2n', profile: 'vorgazhek', hp: 560,
-    line: '“Ouro compra riquezas. Sangue compra tempo. Mas a tua alma… essa já me pertence.”',
-    rage: 'Cada golpe teu é juros. E juros… eu cobro em dobro.',
+    line: '“Eu sei o nome de todo mundo que já devia ter ido. O seu tá na lista.”',
+    rage: 'Ninguém vai embora daqui. Ninguém!',
     center: { x: 800, z: 0 }, radius: 85, accent: '#e0303c', theme: 'eyes'
   },
   bishop3: {
-    key: 'bishop3', order: 3, name: "ZAR'KHAEL", title: 'O Terceiro Bispo', epithet: 'O Carrasco do Juízo Eterno',
+    key: 'bishop3', order: 3, name: "ZAR'KHAEL", title: 'O Terceiro Bispo', epithet: 'O Vigia que Parou a Noite',
     kicker: 'DIMENSÃO III · O CORREDOR DOS JOELHOS', portrait: 'Bispo3-ui.webp', rig: 'bishop3', profile: 'zarkhael', hp: 640,
-    line: '“Ajoelha-te… para que tua última visão seja a mão que apagará tua existência.”',
-    rage: 'O juízo não tem pressa — mas agora tem fome.',
+    line: '“Fala baixo. Eles estão na noite mais feliz da vida.”',
+    rage: 'Não vira esse espelho! Você não viu o que eu vi!',
     center: { x: 1200, z: 0 }, radius: 30, accent: '#d8d8e8', theme: 'mushrooms'
   },
   bishop4: {

@@ -72,7 +72,7 @@ test('Mod 421: o mundo liga o Ato II (estado salvo, rótulos, sino da torre, Mir
   const w = read('mundo-3d-prototype.js');
   for (const re of [/createBrasaProps\(THREE/, /BRASA_STORE='seven-sins-3d-brasa-v1'/, /function updateBrasa\(/, /return brasaLabel\(\);/, /return brasaInteract\(l\);/, /'TOCAR O SINO'/, /'PEGAR O SACO'/,
     /brasaWorld\.setCityGone\(act2Abyss\)/, /brasaWorld&&inJourney\(x,z\)&&brasaWorld\.solidAt\(x,z\)/, /goldScene\(\{socorro:st\.socorro>=1\}\)/, /afterVorgazhekScene\(\{familia:st\.familia>=3,socorro:st\.socorro>=1\}\)/,
-    /questStep=15;act1Sub=0;/, /startPack\(\{rig:'bandit',profile:'bandit1',hp:ROAD\.banditHp,spots:FAMILIA\.foes/])
+    /questStep=15;act1Sub=0;/, /lutaComFala\(familiaBarkLines\(\),\{rig:'bandit',profile:'bandit1',hp:ROAD\.banditHp,spots:FAMILIA\.foes/])
     assert.match(w, re);
   for (const re of [/banditScene\b(?!4)/, /rivalDefeatScene/, /case 'buraco-negro'/, /case 'sombra-no-ceu'/, /bishop4Sky/, /function rivalDown/]) assert.doesNotMatch(w, re);
   assert.match(w.slice(w.indexOf('function startBishop2Dimension'), w.indexOf('function startBishop2Dimension') + 400), /who:'Aethraziel'/);

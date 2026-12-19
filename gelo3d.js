@@ -60,31 +60,57 @@ export const MURALHA = fz({ ...along(55, .35, -1, 3.2) });
 /** A Escada do Sol: a escadaria da frente da cidadela (local z −101 a −41, 12 m de subida), virada para o sul (−z). */
 export const ESCADA = fz({ x: CASTLE.x, z0: CASTLE.z - 101, z1: CASTLE.z - 41, y0: CASTLE.y - 12, y1: CASTLE.y, half: 17.5, foot: fz({ x: CASTLE.x, z: CASTLE.z - 108 }) });
 /** Altura do degrau (o chão da escada) em z do mundo. */
-export function stairY(z) { const t = Math.max(0, Math.min(1, (z - ESCADA.z0) / (ESCADA.z1 - ESCADA.z0))); return ESCADA.y0 + (ESCADA.y1 - ESCADA.y0) * t + .17; }
+// Mod 447: os degraus desenhados têm 1,5 m de fundo e 30 cm de altura. A conta antiga era a de uma rampa e enterrava o povo.
+export const DEGRAU = fz({ fundo: 1.5, alto: .3, base: .34 });
+const degrauDe = z => Math.max(0, Math.min(Math.round((ESCADA.z1 - ESCADA.z0) / DEGRAU.fundo), Math.round((z - ESCADA.z0) / DEGRAU.fundo)));
+export function stairY(z) { return ESCADA.y0 + DEGRAU.base + DEGRAU.alto * degrauDe(z); }
+/** Meio do degrau mais perto de z (um pouco para a frente: os pés de quem ajoelha ficam atrás). */
+export function stairMid(z) { return ESCADA.z0 + DEGRAU.fundo * degrauDe(z) - .18; }
+/** Altura para quem desce andando: a mesma escada sem os saltos de 30 cm. */
+export function stairWalkY(z) { const t = Math.max(0, Math.min(1, (z - ESCADA.z0) / (ESCADA.z1 - ESCADA.z0))); return ESCADA.y0 + (ESCADA.y1 - ESCADA.y0) * t + DEGRAU.base; }
 /** Os ajoelhados (virados escada abaixo, para a boca do vale, por onde o sol volta). Famílias juntas, um corredor livre no meio. lx = deslocamento leste-oeste no eixo da escada; quem sobe tem +x à esquerda. */
 const K = (id, name, lx, lz, sex, extra) => fz({ id, name, x: CASTLE.x + lx, z: CASTLE.z + lz, yaw: Math.PI, sex, ...(extra || {}) });
 export const AJOELHADOS = Object.freeze([
-  K('elin', 'Elin', -4.2, -98.5, 'girl', { hair: 'long', hairColor: 'loiro' }),
-  K('arne', 'Arne', 5.2, -95.5, 'man', { hair: 'short', hairColor: 'castanho', beard: 'full' }),
-  K('k1', '', -9.5, -92, 'woman', { hair: 'long', hairColor: 'castanho' }),
-  K('k2', '', 11.5, -86, 'man', { hair: 'short', hairColor: 'preto' }),
-  K('hilda', 'Hilda', 7.6, -77, 'woman', { hair: 'long', hairColor: 'ruivo' }),
-  K('k3', '', -12.5, -74, 'boy'),
-  K('k4', '', -6.8, -66, 'woman', { hair: 'long', hairColor: 'loiro' }),
-  K('k5', '', 13.4, -62, 'man', { hair: 'balding', hairColor: 'grisalho' }),
-  K('leif', 'Leif', -4, -52, 'man', { hair: 'short', hairColor: 'loiro' }),
-  K('k6', '', 9.8, -50, 'girl'),
-  K('k7', '', -6.6, -97, 'woman', { hair: 'long', hairColor: 'castanho' }),
-  K('k8', '', 7.4, -96.5, 'boy'),
-  K('k9', '', -14.2, -88, 'man', { hair: 'short', hairColor: 'ruivo', beard: 'full' }),
-  K('k10', '', -11.8, -87, 'girl', { hair: 'long', hairColor: 'ruivo' }),
-  K('k11', '', 14.6, -80, 'woman', { hair: 'long', hairColor: 'preto' }),
-  K('k12', '', 4.2, -70, 'man', { hair: 'short', hairColor: 'loiro' }),
-  K('k13', '', -15.4, -60, 'woman', { hair: 'long', hairColor: 'grisalho' }),
-  K('k14', '', -9.6, -56, 'man', { hair: 'balding', hairColor: 'castanho' }),
-  K('k15', '', 5.6, -45, 'woman', { hair: 'long', hairColor: 'castanho' }),
-  K('k16', '', -13, -46, 'boy')
-].map(k => fz({ ...k, y: r1(stairY(k.z) * 100) / 100 })));
+  K('elin', 'Elin', -4.2, -98.5, 'girl', { hair: 'long', hairColor: 'loiro', variant: 'Menina-Florzinha' }),
+  K('arne', 'Arne', 5.2, -95.5, 'man', { hair: 'short', hairColor: 'castanho', beard: 'full', variant: 'Homem-Ferreiro' }),
+  K('k1', '', -9.5, -92, 'woman', { hair: 'long', hairColor: 'castanho', variant: 'Mulher-Padeira' }),
+  K('k2', '', 11.5, -86, 'man', { hair: 'short', hairColor: 'preto', variant: 'Homem-Lavrador' }),
+  K('hilda', 'Hilda', 7.6, -77, 'woman', { hair: 'long', hairColor: 'ruivo', variant: 'Mulher-Camponesa' }),
+  K('k3', '', -12.5, -74, 'boy', { variant: 'Menino-Aprendiz' }),
+  K('k4', '', -6.8, -66, 'woman', { hair: 'long', hairColor: 'loiro', variant: 'Mulher-Pescadora' }),
+  K('k5', '', 13.4, -62, 'man', { hair: 'balding', hairColor: 'grisalho', variant: 'Homem-Mercador' }),
+  K('leif', 'Leif', -4, -52, 'man', { hair: 'short', hairColor: 'loiro', variant: 'Homem-Mercador' }),
+  K('k6', '', 9.8, -50, 'girl', { variant: 'Menina-Florzinha' }),
+  K('k7', '', -6.6, -97, 'woman', { hair: 'long', hairColor: 'castanho', variant: 'Mulher-Padeira' }),
+  K('k8', '', 7.4, -96.5, 'boy', { variant: 'Menino-Aprendiz' }),
+  K('k9', '', -14.2, -88, 'man', { hair: 'short', hairColor: 'ruivo', beard: 'full', variant: 'Homem-Ferreiro' }),
+  K('k10', '', -11.8, -87, 'girl', { hair: 'long', hairColor: 'ruivo', variant: 'Menina-Florzinha' }),
+  K('k11', '', 14.6, -80, 'woman', { hair: 'long', hairColor: 'preto', variant: 'Mulher-Camponesa' }),
+  K('k12', '', 4.2, -70, 'man', { hair: 'short', hairColor: 'loiro', variant: 'Homem-Lavrador' }),
+  K('k13', '', -15.4, -60, 'woman', { hair: 'long', hairColor: 'grisalho', variant: 'Mulher-Pescadora' }),
+  K('k14', '', -9.6, -56, 'man', { hair: 'balding', hairColor: 'castanho', variant: 'Homem-Mercador' }),
+  K('k15', '', 5.6, -45, 'woman', { hair: 'long', hairColor: 'castanho', variant: 'Mulher-Padeira' }),
+  K('k16', '', -13, -46, 'boy', { variant: 'Menino-Aprendiz' })
+].map(k => { const z = stairMid(k.z); return fz({ ...k, z, y: Math.round(stairY(z) * 100) / 100 }); }));
+/** Põe um morador de joelhos (o kit de animação não tem essa pose): coxa reta, canela para trás, mãos no colo, abertas ou na trompa.
+ *  Devolve a altura do joelho acima da base do corpo, para quem chama descer o corpo até o degrau. */
+export function kneelPose(THREE, holder, hands = 'colo') {
+  const bone = {}; holder.updateMatrixWorld(true);
+  // os dois esqueletos dos moradores usam nomes diferentes para os mesmos ossos
+  const nome = n => n.toLowerCase().replace('upperleg', 'upleg').replace('lowerleg', 'leg').replace('upperarm', 'arm').replace('lowerarm', 'forearm').replace(/toes$/, 'toebase');
+  holder.traverse(o => { if (o.isBone && !bone[nome(o.name)]) bone[nome(o.name)] = o; });
+  const inv = new THREE.Quaternion(), qh = holder.getWorldQuaternion(new THREE.Quaternion()), a = new THREE.Vector3(), b = new THREE.Vector3(), qw = new THREE.Quaternion(), qp = new THREE.Quaternion();
+  const aim = (from, to, x, y, z) => { const f = bone[from], t = bone[to]; if (!f || !t) return; f.updateWorldMatrix(true, true);
+    const cur = t.getWorldPosition(b).sub(f.getWorldPosition(a)).normalize(), want = new THREE.Vector3(x, y, z).normalize().applyQuaternion(qh);
+    f.getWorldQuaternion(qw).premultiply(inv.setFromUnitVectors(cur, want)); f.parent.getWorldQuaternion(qp).invert(); f.quaternion.copy(qp.multiply(qw)); f.updateMatrixWorld(true); };
+  for (const [side, s] of [['left', 1], ['right', -1]]) {
+    aim(side + 'upleg', side + 'leg', s * .1, -1, .16); aim(side + 'leg', side + 'foot', 0, -.04, -1); aim(side + 'foot', side + 'toebase', 0, -.3, -1);
+    if (hands === 'trompa') { aim(side + 'arm', side + 'forearm', s * .3, -.35, .9); aim(side + 'forearm', side + 'hand', -s * .42, .55, .72); }
+    else if (hands === 'abertas') { aim(side + 'arm', side + 'forearm', s * .3, -1, .22); aim(side + 'forearm', side + 'hand', s * .12, -.12, 1); }
+    else { aim(side + 'arm', side + 'forearm', s * .28, -1, .12); aim(side + 'forearm', side + 'hand', -s * .34, -.5, .8); } }
+  holder.updateMatrixWorld(true); if (!bone.leftleg) return 0;
+  return (holder.worldToLocal(bone.leftleg.getWorldPosition(a)).y + holder.worldToLocal((bone.rightleg || bone.leftleg).getWorldPosition(b)).y) / 2;
+}
 export const LEIF = AJOELHADOS.find(k => k.id === 'leif');
 export const ARNE = AJOELHADOS.find(k => k.id === 'arne');
 /** O molde da Lira: um bloco de gelo oco em forma de menina, ao pé do trono. */
@@ -107,8 +133,8 @@ export const GELO_EVENTS = Object.freeze([
   { id: 'lanterna', x: LANTERNA.x, z: LANTERNA.z, r: 12, title: 'A LANTERNA RISCADA', line: 'Uma lanterna de papel apagada, na beira do lago. Alguém desenhou nela com carvão.' },
   { id: 'peste', x: PESTE.x, z: PESTE.z, r: 14, title: 'A PEDRA DA PESTE', line: 'Uma pedra com seis furos na beira da estrada. Os furos estão cheios de gelo turvo, com moedas dentro.' },
   { id: 'corte', x: CORTE.x, z: CORTE.z, r: 36, title: 'O CORTE DO GELO', line: 'Blocos de gelo serrados do lago, empilhados num trenó. A trilha do trenó sobe para o norte.' },
-  { id: 'foice', x: VIGIA.x, z: VIGIA.z, r: 26, title: 'A FOICE', line: 'Daqui pra frente o céu escurece. Em cima da cidadela, uma lua fina como uma foice. Ela não se move.' },
-  { id: 'quadro', x: QUADRO_DEGELO.x, z: QUADRO_DEGELO.z, r: 9, title: 'O QUADRO DO DEGELO', line: 'Onde devia estar a forca da vila, um quadro de preços. Pregado pelos Cobradores.' }
+  { id: 'foice', x: VIGIA.x, z: VIGIA.z, r: 26, title: 'A FOICE', line: 'O céu escurece de uma vez, como se alguém apagasse a lamparina. Em cima da cidadela tem uma lua fina, e ela não sai do lugar.' },
+  { id: 'quadro', x: QUADRO_DEGELO.x, z: QUADRO_DEGELO.z, r: 9, title: 'O QUADRO DO DEGELO', line: 'No meio da praça, um quadro com preço. É quanto custa trazer alguém da família de volta.' }
 ].map(fz));
 /** Textos curtos para ler de perto (botão LER). */
 export const GELO_READABLES = Object.freeze([
@@ -129,94 +155,97 @@ export const GELO_POIS = Object.freeze([
 const L = (who, text) => fz({ who, text });
 /** A Mira pelas costas do vulcão: quem é o irmão, o que é a escada. */
 export const MIRA3_LINES = Object.freeze([
-  L('Mira', 'Pelas costas do vulcão. Eu disse que era por aqui.'),
-  L('heroi', 'Teu irmão. Como ele se chama?'),
-  L('Mira', 'Leif. Ele ia tocar a trompa na festa do sol. Tinha dezenove anos.'),
-  L('Mira', 'Em Invernália o sol some atrás da serra no inverno. Quando volta, a cidade inteira sobe a escada da cidadela e espera o primeiro raio, de joelhos.'),
-  L('Mira', 'Há cem anos o raio não veio. O vigia do sol fez um pacto e a noite parou. Com todo mundo na escada.'),
-  L('heroi', 'Cem anos. E você estava onde?'),
-  L('Mira', 'Na Baixa, buscando mel pro pão. Quando subi, o gelo já estava no primeiro degrau.'),
-  L('heroi', 'Você não tem cem anos.'),
-  L('Mira', 'Cento e dezessete. Não pergunta como.'),
-  L('Mira', 'A página diz que a tua irmã foi levada pra lá. Vai pelas pétalas. Eu vou pelo atalho. A gente se acha na escada.')
+  L('Mira', 'Por aqui, pelas costas do vulcão. A estrada boa tá cheia de Cobrador. …Você tá bem? Aquele sino não foi fácil.'),
+  L('heroi', 'Tô. Fala de você um pouco. O teu irmão, como ele se chama?'),
+  L('Mira', 'Leif. Dezenove anos, alto, desafinado. Ia tocar a trompa na festa do sol e treinava de madrugada. Os vizinhos queriam matar ele.'),
+  L('Mira', 'Lá o sol some atrás da serra no inverno. Quando volta, a cidade inteira sobe a escada da cidadela pra ver o primeiro raio.'),
+  L('Mira', 'Só que numa dessas noites o raio não veio. O vigia do sol fez um pacto, e tudo parou. Com todo mundo na escada, congelado.'),
+  L('heroi', 'E você tava onde?'),
+  L('Mira', 'Na vila de baixo, buscando mel. Eu tinha esquecido o mel do pão, e ele reclamou. Quando eu voltei, o gelo já tava no primeiro degrau.'),
+  L('heroi', 'Espera. Você falou que isso faz cem anos. Você não tem cem anos.'),
+  L('Mira', 'Cento e dezessete. E não faz essa cara. Um dia eu conto como, hoje não.'),
+  L('Mira', 'A tua irmã foi levada pra lá, então o caminho é o mesmo. Vai pelas cerejeiras e fala com a Mestra do dojo. Eu corto pela serra e te espero na escada.')
 ]);
 export const ROMEIROS_LINES = Object.freeze([
-  L('Bo', 'Moço! Você vem do sul? Lá tem sol todo dia?'),
-  L('Ragna', 'Bo, deixa o homem.'),
-  L('Ragna', 'A gente é da Invernália Baixa. Lá é noite faz cem anos. Uma vez por ano a gente desce até as cerejeiras pra ver o sol nascer.'),
-  L('Bo', 'Hoje eu vi! É amarelo. Igual o pão.'),
-  L('Ragna', 'Pão de sol. A gente assa pra festa do sol todo ano, mesmo sem sol. É teimosia.'),
-  L('heroi', 'Por que a noite não acaba?'),
-  L('Ragna', 'O vigia. Dizem que, no amanhecer da festa, ele viu alguma coisa subindo a estrada do sul. E não deixou o dia chegar.'),
-  L('Ragna', 'Se você vai subir, leva um pão. E, na Baixa, cuidado com quem te ajuda. Lá tudo tem preço. Até o degelo.')
+  L('Bo', 'Moço, moço! Você vem do sul? É verdade que lá tem sol todo dia? Todo dia mesmo?'),
+  L('Ragna', 'Bo, deixa o homem respirar. Desculpa, é a primeira viagem dele.'),
+  L('heroi', 'É verdade. Tem dia que a gente até reclama que tá quente.'),
+  L('Bo', 'Reclama?! …Mãe, eles reclamam!'),
+  L('Ragna', 'A gente mora na Invernália Baixa. Lá é noite faz cem anos. Uma vez por ano eu junto dinheiro e desço com alguém pra ver o sol nascer.'),
+  L('Bo', 'Hoje foi a minha vez. Ele é amarelo e esquenta a cara. Parece pão.'),
+  L('Ragna', 'É por isso que a gente assa pão de sol na festa, mesmo sem sol. Minha avó fazia, minha mãe fazia. A gente não quis esquecer como era.'),
+  L('heroi', 'E ninguém sabe por que a noite não acaba?'),
+  L('Ragna', 'Foi o vigia da torre. Na noite da festa ele viu alguma coisa vindo pela estrada do sul. Ninguém sabe o quê. Ele não deixou o dia chegar.'),
+  L('Ragna', 'Leva um pão, você vai precisar. E cuidado na vila: quem aparecer querendo ajudar demais, desconfia. Lá os Cobradores compram gente.')
 ]);
 export const ROMEIROS_REWARD = fz({ xp: 40 });
 export function galeriaBarkLines() {
-  return [L('Cobrador da Foice', 'Mais galho. As flores da escada estão murchando.'),
-    L('Cobrador da Foice', 'Ô, você. A festa lá em cima tem que estar igual àquela noite. Com flor. Ordem do vigia.'),
-    L('Cobrador da Foice', 'Quem atrapalha a festa, ajoelha nela.')];
+  return [L('Cobrador da Foice', 'Corta mais um galho. As flores da escada tão murchando, e o vigia repara em tudo.'),
+    L('Cobrador da Foice', 'Ei, você! Sai de perto das árvores. Isso aí é pra festa. Lá em cima tem que ficar igualzinho àquela noite.'),
+    L('Cobrador da Foice', 'Vai sair ou quer um lugar na escada também?')];
 }
 export function corteBarkLines() {
-  return [L('Cobrador da Foice', 'Mais um bloco. O degrau de baixo está pingando de novo.'),
-    L('Cobrador da Foice', 'Se derrete, acorda. Foi assim com o Gero.'),
-    L('Cobrador da Foice', 'E essa mão acesa aí? O vigia paga bem por ela.')];
+  return [L('Cobrador da Foice', 'Vai, serra mais um. O degrau de baixo tá pingando de novo, e se derreter, acorda.'),
+    L('Cobrador da Foice', 'Deus me livre. Eu que tive que segurar o Gero quando ele acordou. Ele chamava pela mulher, e ela já tinha morrido.'),
+    L('Cobrador da Foice', 'Psiu. Olha a mão daquele ali. Tá acesa. É ele que o vigia quer, pega!')];
 }
 export const GELO_FIGHT_REWARD = fz({ coins: 6 });
 /** A Mestra do dojo (Chiyo): a flor é bonita porque cai. O vigia veio aprender a guardar uma flor. */
 export function mestraLines(galeriaDone) {
   return [
-    L('Mestra Chiyo', 'Você chegou junto com a última pétala do dia. Senta um pouco.'),
-    L('Mestra Chiyo', 'Aqui a gente olha a flor cair. É pra isso que ela floresce. Bonita porque não fica.'),
-    L('Mestra Chiyo', 'Há cem anos um homem de Invernália subiu esta escada. Halvard, o vigia do sol. Queria aprender a guardar uma flor sem ela cair.'),
-    L('heroi', 'E você ensinou?'),
-    L('Mestra Chiyo', 'Eu disse que não se guarda. Ele desceu bravo. No inverno seguinte, a noite parou lá em cima.'),
-    L('Mestra Chiyo', galeriaDone ? 'Você espantou os homens dele da galeria. Eles descem todo ano pra cortar as minhas árvores. A festa lá em cima tem que ter flor.'
-      : 'Os homens dele descem todo ano pra cortar as minhas árvores. A festa lá em cima tem que ter flor, como naquela noite.'),
-    L('Mestra Chiyo', 'Leva este galho. Lá em cima nada cai há cem anos. Quando a primeira pétala cair, acabou.'),
-    L('Mestra Chiyo', 'O caminho é pelo pinhal e pelo lago. Depois da vigia, é noite.')
+    L('Mestra Chiyo', 'Que bom, chegou alguém pra me fazer companhia. Senta. Daqui a pouco aquele galho ali vai soltar a última flor do dia.'),
+    L('heroi', 'Eu não posso demorar. Levaram a minha irmã pra Invernália, e disseram que a senhora conhece o caminho.'),
+    L('Mestra Chiyo', 'Conheço. E você vai chegar lá mais rápido se respirar antes. Olha a flor. Ela é bonita justamente porque não fica.'),
+    L('Mestra Chiyo', 'Há cem anos subiu aqui um homem de lá. Halvard, o vigia do sol. Ele queria aprender a guardar uma flor sem deixar ela cair.'),
+    L('heroi', 'E a senhora ensinou?'),
+    L('Mestra Chiyo', 'Ninguém sabe fazer isso. Eu falei, e ele foi embora chorando. No inverno seguinte parou a noite. Eu devia ter feito ele ficar pro chá.'),
+    L('Mestra Chiyo', galeriaDone ? 'E obrigada por tirar os homens dele das minhas árvores. Todo ano eles cortam galho pra enfeitar aquela festa que não acaba.'
+      : 'Todo ano os homens dele descem pra cortar as minhas árvores e enfeitar aquela festa que não acaba.'),
+    L('Mestra Chiyo', 'Leva este galho pra mim. Lá em cima nada cai há cem anos. Quando a primeira pétala cair, você vai saber que acabou.'),
+    L('Mestra Chiyo', 'Agora o caminho: pinhal, lago, e depois a casinha do vigia. Dali em diante é noite. Se agasalha, e traz a tua irmã pra ver as flores.')
   ];
 }
 /** O Aethraziel na muralha: a pergunta do ato. */
 export const MURALHA_LINES = Object.freeze([
-  L('Aethraziel', 'Cem anos de noite. Daqui dá pra ouvir o gelo.'),
+  L('Aethraziel', 'Cem anos de noite. Se ficar em silêncio, dá para ouvir o gelo estalar.'),
   L('heroi', 'Você foi na frente. Achou a Lira?'),
-  L('Aethraziel', 'Não. Achei o lugar onde ela esteve. Lá em cima, no trono.'),
-  L('heroi', 'Aethraziel. Quem me trouxe de volta?'),
-  L('Aethraziel', 'Você perguntou isso no prado.'),
-  L('heroi', 'E você não respondeu.'),
+  L('Aethraziel', 'Não. Achei o lugar onde ela esteve, lá em cima, perto do trono. Ela já não está mais aqui. Eu sinto muito.'),
+  L('heroi', '…Então me responde outra coisa. O Arauto falou que alguém me tirou da cova. Quem me trouxe de volta?'),
+  L('Aethraziel', 'Você já me perguntou isso no prado.'),
+  L('heroi', 'E você mudou de assunto. Faz isso toda vez. Eu tô cansado, tô com frio, e eu quero saber.'),
   L('Aethraziel', 'Fui eu.'),
-  L('heroi', 'Por quê?'),
-  L('Aethraziel', 'Sobe a escada. Eu vou olhar o morro da Baixa. Tem uma gruta lá que cheira a ele.')
+  L('heroi', 'Você? Esse tempo todo do meu lado, e você não achou que eu ia querer saber disso? Por quê?'),
+  L('Aethraziel', 'Eu devia ter contado antes. O resto eu conto, mas não aqui. Suba a escada. Eu vou procurar na vila um caminho até o vigia.')
 ]);
 /** O molde da Lira no gelo do trono: a memória do ato. */
 export function moldeMemoryLines() {
   return [
-    L('heroi', 'Um bloco de gelo oco. Do tamanho de uma menina.'),
-    L('heroi', 'Tem a forma de uma trança.'),
-    L('heroi', '(Inverno em Eldória. Eu voltando da caça já de noite, com neve no joelho. Uma luz na janela.)'),
-    L('Lira', 'Demorou.'),
-    L('heroi', '(Eu sempre volto.)'),
-    L('Lira', 'Eu sei. Por isso eu deixo a lamparina acesa.'),
-    L('Lira', 'Você sempre volta.'),
-    L('heroi', 'Ela esteve aqui. Tiraram ela faz pouco tempo. O gelo ainda guarda a forma.')
+    L('heroi', 'É um bloco de gelo, oco por dentro. Tem o tamanho de uma menina.'),
+    L('heroi', 'Dá pra ver a trança. Dá pra ver a mão dela, empurrando. Ela não ficou quieta nem aqui.'),
+    L('heroi', '(Inverno em Eldória. Eu voltando da caça de noite, com neve no joelho, achando que tinha perdido a trilha. Aí vi uma luz na janela.)'),
+    L('Lira', 'Demorou. A sopa esfriou duas vezes.'),
+    L('heroi', '(Você devia tá dormindo. E se eu não voltasse hoje?)'),
+    L('Lira', 'Aí eu deixava acesa amanhã também. Mas eu não fico preocupada, não. Você sempre volta.'),
+    L('heroi', '(Ela tava com o casaco por cima da camisola e a bota calçada. Ela ia sair pra me procurar.)'),
+    L('heroi', 'O gelo ainda tá com a forma certinha. Tiraram ela faz poucos dias. Dessa vez sou eu que vou te achar, Lira.')
   ];
 }
 /** Sunniva (103 anos): o pai dela, Arne, está ajoelhado na escada. Ela não consegue mais subir. */
 export const SUNNIVA_LINES = Object.freeze({
   ask: [
-    L('Sunniva', 'Você desceu da escada. Então viu o meu pai. Arne. Embaixo, à esquerda de quem sobe, de mãos abertas.'),
-    L('Sunniva', 'Eu tinha três anos na noite da festa. Estava com febre. A mãe me desceu pra Baixa, pra casa da parteira.'),
-    L('Sunniva', 'Ele sempre teve frio nas mãos. Faço um par de luvas todo inverno. Este é o centésimo.'),
-    L('Sunniva', 'Eu não consigo mais subir. Põe nas mãos dele?'),
-    L('Sunniva', 'O pai cuidava do espelho do vigia, lá no alto da torre. Subia por dentro da montanha, pela gruta do morro leste.'),
-    L('Sunniva', 'Mas não sobe hoje. O frio da gruta come quem está cansado. O Bjørn tem cama, na estalagem.'),
-    L('Sunniva', 'E o degelo… o Gero acordou dois invernos atrás. A filha pagou os Cobradores. Ela chamava ele de "senhor": não conseguia dizer "pai" pra um homem mais novo que ela.'),
-    L('Sunniva', 'Ela morreu no inverno passado. Ele foi pro sul. Eu não sei se quero o degelo. Mas quero que o meu pai tenha luva.')
+    L('Sunniva', 'Você veio da escada, dá pra ver no seu rosto. Então passou pelo meu pai. Arne. Fica embaixo, à esquerda de quem sobe, de mãos abertas.'),
+    L('Sunniva', 'Eu tinha três anos na noite da festa. Tava com febre, e a minha mãe me trouxe pra dormir na casa da parteira. Foi o que me salvou.'),
+    L('Sunniva', 'A única coisa que eu lembro dele é a mão gelada na minha testa. Todo inverno eu faço um par de luvas. Este é o centésimo.'),
+    L('Sunniva', 'As minhas pernas não sobem mais. Você põe nas mãos dele pra mim?'),
+    L('heroi', 'Ponho, sim. Dona Sunniva, eu preciso chegar no vigia. Ele sabe pra onde mandaram a minha irmã.'),
+    L('Sunniva', 'O meu pai cuidava do espelho da torre, e subia por dentro da montanha, pela gruta do morro leste. Pergunta ao pescador, ele vê tudo.'),
+    L('Sunniva', 'Mas hoje não, você tá caindo de sono. Dorme na estalagem do Bjørn. E não caia na conversa dos Cobradores, de pagar pra derreter alguém.'),
+    L('Sunniva', 'O Gero acordou assim, dois invernos atrás. A filha já era mais velha que ele, e chamava ele de "senhor". Ela morreu logo depois. Ele foi pro sul.')
   ],
-  remind: [L('Sunniva', 'Arne. Embaixo, à esquerda de quem sobe. As mãos abertas.')],
-  done: [L('Sunniva', 'Ficou bom nele? Não precisa dizer. Eu sei que ficou.')]
+  remind: [L('Sunniva', 'O meu pai é o de barba, embaixo, à esquerda de quem sobe. As mãos tão abertas, você encaixa fácil.')],
+  done: [L('Sunniva', 'Serviu? Eu fiz no tamanho que eu lembrava… Obrigada, filho. Hoje eu durmo.')]
 });
-export const LUVAS_LINE = '(As mãos dele estão abertas, viradas pro sul, esperando o sol. As luvas entram até o pulso.)';
+export const LUVAS_LINE = '(As mãos dele tão abertas, viradas pro sul, esperando o sol. As luvas serviram certinho. Ela lembrava o tamanho.)';
 export const LUVAS_REWARD = fz({ xp: 70 });
 
 /* ===================== MALHAS ===================== */
@@ -321,10 +350,11 @@ export function createGeloProps(THREE, { heightAt, low = false } = {}) {
     const im = new THREE.Mesh(mergeGeos(THREE, iceParts), ice); im.name = 'fogo-congelado'; escada.add(im);
     // a trompa de casca de bétula do Leif (longa, de boca para cima, nas mãos dele)
     const lur = new THREE.Mesh(new THREE.CylinderGeometry(.03, .11, 1.7, 8, 1, true), std(0xd8ccb0, { side: THREE.DoubleSide })); lur.name = 'trompa-do-leif';
-    lur.position.set(LEIF.x + .05, LEIF.y + 1.05, LEIF.z - .62); lur.rotation.x = -1.05; escada.add(lur);
+    lur.position.set(LEIF.x, LEIF.y + 1.3, LEIF.z - 1); lur.rotation.x = Math.PI - 1.25; // a ponta fina na boca, a campana para o vale escada.add(lur);
     // a lanterna da Mira, no degrau ao lado do irmão: a única chama quente da escada (acesa até o amanhecer)
     const lt = new THREE.Group(); lt.name = 'lanterna-da-mira';
-    lt.add(new THREE.Mesh(new THREE.BoxGeometry(.24, .3, .24), iron));
+    lt.add(new THREE.Mesh(mergeGeos(THREE, [{ g: new THREE.BoxGeometry(.24, .03, .24), m: M(0, -.14, 0) }, { g: new THREE.ConeGeometry(.19, .1, 4), m: M(0, .19, 0, 0, Math.PI / 4) }, { g: new THREE.TorusGeometry(.05, .01, 5, 10), m: M(0, .28, 0) },
+      ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => ({ g: new THREE.BoxGeometry(.02, .28, .02), m: M(a * .1, 0, b * .1) }))]), iron));
     const flame = new THREE.Mesh(new THREE.SphereGeometry(.075, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc070, transparent: true, opacity: .85 })); flame.position.y = .02; lt.add(flame); lamps.push(flame);
     const lx = LEIF.x - 1.1, lz = LEIF.z - .9; lt.position.set(lx, stairY(lz) + .15, lz); escada.add(lt);
     warm = new THREE.PointLight(0xffb060, 0, 9, 1.6); warm.position.set(lx, stairY(lz) + .9, lz); warm.name = 'luz-da-lanterna'; }
