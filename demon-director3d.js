@@ -17,6 +17,7 @@
  *  4. relógio de poder: nunca uma luta só de garra — passou do tempo, o próximo respiro é poder (recua antes se colado);
  *  5. ficha: só o demônio que pode atacar o alvo (canAttack) pressiona; os outros continuam no papel do grupo.
  */
+import { startAerial, aerialReady } from './demon-aerial3d.js'; // Mod 444: combo aéreo dos Demônios 2–4
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 export const DD = Object.freeze({
@@ -29,6 +30,8 @@ export const DD = Object.freeze({
   evade: Object.freeze({ cd: 2.2, chance: .45, near: 2.4 }),
   kite: Object.freeze({ cd: 2.4, time: .3 }), // recuo de ~3,9 m: sai do alcance da espada e entra no do poder
   leap: Object.freeze({ chance: .4 }),
+  guard: Object.freeze({ chance: .5 }), // Demônios 2–4: metade das reações coladas é apara visível com contra-golpe
+  aerial: Object.freeze({ chance: .5, chase: .5, counter: .4 }), // no fim da sequência / na perseguição; herói no ar: sempre que puder
   idle: .12
 });
 export const DIRECTED_DEMONS = Object.freeze({ common: 1, e2: 1, e3: 1, e4: 1 });
@@ -83,12 +86,21 @@ function power(sq, a, t, skills) {
   a.dd.lastPower = sq.time; a.dd.stats.power++; return true;
 }
 
+/** Salto com combo aéreo (Demônios 2–4), com a ficha do alvo. */
+function aerial(sq, a, t, B, gap) {
+  if (!aerialReady(a, gap) || !ownTurn(sq, a, 'melee', t.id) || !startAerial(sq, a, t)) return false;
+  B.stats.leap++; return true;
+}
+
 function decide(sq, a, t, B, skills) {
   const gap = gapOf(a, t), reach = a.T.melee.reach, hpLow = a.hp < a.maxHp * .5, see = sq.los(a.x, a.z, t.x, t.z);
   if (!see) return false;
+  // 0) herói no ar: sobe atrás dele
+  if ((t.y || 0) - a.y > .9 && gap < 5 && !(sq.time < (B.yieldUntil || 0)) && aerial(sq, a, t, B, gap)) return true;
   // plano pendente (depois de um recuo): poder, ou volta cortando
   while (B.plan.length) { const p = B.plan.shift();
     if (p === 'power' && power(sq, a, t, skills)) return true;
+    if (p === 'air' && aerial(sq, a, t, B, gap)) return true;
     if (p === 'in') { if (gap <= reach - .1) { if (strike(sq, a, t)) return true; } else if (gap < 6 && dash(sq, a, t, .95, (sq.rand() - .5) * .6, { then: 'melee' })) { B.stats.chase++; return true; } } }
   // 1) sequência: emenda o próximo golpe (passo-dash se o herói saiu do alcance)
   if (B.prevType === 'melee' && B.str < B.strMax && gap <= reach + 1.4) {
@@ -103,6 +115,7 @@ function decide(sq, a, t, B, skills) {
     if (mates) { B.yieldUntil = sq.time + 1.8 + sq.rand() * .8; a.role = 'flanker'; }
     const pw = powerReady(sq, a), r = sq.rand();
     if (a.T.leap && !a.cds.leap && r < DD.leap.chance) { a.cds.leap = 0; sq.startLeap(a, t); if (a.act) { B.stats.leap++; return true; } }
+    if (a.T.aerial && r < DD.aerial.chance && aerial(sq, a, t, B, gap)) return true;
     if (!a.cds.ddKite && dash(sq, a, t, -.85, (sq.rand() < .5 ? 1 : -1) * .5, { iframes: true, time: DD.kite.time })) { a.cds.ddKite = DD.kite.cd; B.stats.kite++; B.plan = pw && r < .8 ? ['power', 'in'] : ['in']; return true; }
   }
   // 3) relógio de poder (mais curto na fúria)
@@ -115,6 +128,7 @@ function decide(sq, a, t, B, skills) {
   if (B.retreat > DD.chase.hold && gap >= DD.chase.gap[0] && gap <= DD.chase.gap[1] && !a.cds.ddChase && sq.canAttack(a, 'melee', t.id)) {
     a.cds.ddChase = DD.chase.cd;
     if (a.T.leap && !a.cds.leap && gap >= a.T.leap.min && gap <= a.T.leap.max && sq.rand() < .5) { sq.startLeap(a, t); if (a.act) { B.stats.leap++; return true; } }
+    if (a.T.aerial && sq.rand() < DD.aerial.chase && aerial(sq, a, t, B, gap)) return true;
     if (dash(sq, a, t, .95, (sq.rand() - .5) * .7, { then: gap < 5 ? 'melee' : undefined })) { B.stats.chase++; return true; }
   }
   // 5b) ficha livre e ninguém pressionando: quem está mais perto assume com um passo-dash (não fica rodando em volta)
@@ -145,9 +159,10 @@ export function directDemon(sq, a, dt, t, brain, skills) {
   if (B.blind > 1.5 && !a.act && a.intent && a.intent.mode !== 'approach' && d < 18) { a.intent = { mode: 'approach', side: a.intent.side || 1, score: 1 }; a.decideT = Math.max(a.decideT || 0, .8); }
   if (a.act || a.react || a.airY > 0) { B.idle = 0; return; }
   B.idle += dt;
-  // reação: herói golpeando colado → esquiva lateral invulnerável e contra-golpe
+  // reação: herói golpeando colado → apara (Demônios 2–4) ou esquiva lateral invulnerável, e contra-golpe
   if (t.attacking && gapOf(a, t) < DD.evade.near && !a.cds.ddEvade && sq.rand() < DD.evade.chance) {
-    a.cds.ddEvade = DD.evade.cd; if (dash(sq, a, t, -.2, sq.rand() < .5 ? 1 : -1, { iframes: true })) { B.stats.evade++; B.plan = ['in']; B.idle = 0; return; }
+    a.cds.ddEvade = DD.evade.cd;
+    if (a.T.guardPose && !a.cds.guard && a.stamina > a.T.block.cost && sq.rand() < DD.guard.chance) { a.yaw = Math.atan2(t.x - a.x, t.z - a.z); a.sawAttack = true; sq.startReaction(a, { type: 'block' }, t); B.idle = 0; return; } if (dash(sq, a, t, -.2, sq.rand() < .5 ? 1 : -1, { iframes: true })) { B.stats.evade++; B.plan = a.T.aerial && sq.rand() < DD.aerial.counter ? ['air', 'in'] : ['in']; B.idle = 0; return; }
   }
   if (B.idle < DD.idle && B.prevType !== 'melee') return;
   if (t.casting && a.T.interrupt && !a.cds.lunge) return; // herói conjurando: a investida de interrupção da espécie (lunge) tem a vez

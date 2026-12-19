@@ -5,6 +5,7 @@ import {BOSS_MOVES,bossTravel,bossLift} from './boss-choreography3d.js';
 export function bossGap(a){a.bossChain=(a.bossChain||0)+1;if(a.bossChain>=4+((a.bossChain*7+(a.id||"").length)%2)){a.bossChain=0;return .62;}return .1;} /* Mod 424: cordas de 4–5 golpes colados, respiro curto (era 3–4 e .85 s) */
 import { EnergyShield, SHIELD_SPECS } from './combat-defense3d.js';
 import { MOBILITY } from './combat-mobility3d.js';
+import { stepAerial } from './demon-aerial3d.js';
 import { DEMON1_MOVES, DEMON1_COMBOS, DEMON1_LEAP, DEMON1_SHIELD, DEMON1_TACTICS, demon1Tactics, clawReaches } from './demon1-combat3d.js';
 import { makeEnergy, energyStep } from './combat-energy3d.js';
 import { projectileWallFraction } from './projectile-occlusion3d.js';
@@ -251,7 +252,7 @@ export class Enemy1Squad {
   }
   startReaction(a, r, tgt) {
     if (r.type === 'shield') { if (a.shield && a.shield.activate(this.time)) { this.event('shield', { actor: a }); if (a.intent) { a.intent.mode = 'strafe'; a.intent.side = this.rand() < .5 ? -1 : 1; } } return; } // não imobiliza: segue se reposicionando
-    if (r.type === 'block') { this.begin(a, { type: 'block', dur: a.T.block.dur, anim: 'block', guard: true }); a.cds.guard = a.T.block.cd; this.event('guard', { actor: a }); }
+    if (r.type === 'block') { const gp = a.T.guardPose; this.begin(a, { type: 'block', dur: a.T.block.dur, anim: gp ? gp.role : 'block', animSpeed: gp && gp.speed, animFrom: gp && gp.from, guard: true, tid: tgt && tgt.id }); a.cds.guard = a.T.block.cd; this.event('guard', { actor: a }); }
     else if (r.type === 'dodge') {
       const src = r.from || tgt; if (!src) return; let dx = a.x - src.x, dz = a.z - src.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
       if (r.side || this.rand() < .5) { const s = this.rand() < .5 ? 1 : -1; [dx, dz] = [dz * s, -dx * s]; if (r.side && src.dx !== undefined) { const ps = this.rand() < .5 ? 1 : -1; dx = src.dz * ps; dz = -src.dx * ps; } }
@@ -359,6 +360,7 @@ export class Enemy1Squad {
     this.event('leap', { actor: a, target: t.id });
   }
   stepLeap(a, act, t, dt) {
+    if (act.aerial) return stepAerial(this, a, act, t, dt); // Mod 444: combo aéreo dos Demônios 2–4
     if (a.T.stepJudgment) return a.T.stepJudgment(this,a,act,t,dt);
     if (act.rise && a.T.stepRise) return a.T.stepRise(this, a, act, t, dt); // missão 20/11: salto ofensivo próprio da espécie (VORGAZHEK)
     const L = a.T.leap;
@@ -478,7 +480,8 @@ export class Enemy1Squad {
         a.combo = null;
         if (!a.T.seqCombo && !a.cds.dodge && !a.cds.spiral && this.time - a.lastDash > 1.5 && this.rand() < (a.role === 'aggressor' ? .35 : .6)) { const away = Math.atan2(a.x - t.x, a.z - t.z) + (this.rand() - .5) * .8; a.cds.dodge = a.T.dodge.cd; a.lastDash = this.time; this.begin(a, { type: 'dodge', dur: a.T.dash.time, anim: 'dash', dx: Math.sin(away), dz: Math.cos(away), iframes: true, face: false, then: 'spiral' }); this.event('dodge', { actor: a, retreat: true }); return; }
       }
-      if (then && t && !a.cds[then] && a.T[then]) this.startCast(a, t, then);
+      if (act.parried && a.T.riposte && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach + .8 && this.canAttack(a, 'melee', t.id)) { a.cds.melee = 0; this.startNative(a, t, a.T.riposte); this.event('counterAttack', { actor: a }); }
+      else if (then && t && !a.cds[then] && a.T[then]) this.startCast(a, t, then);
       else if (act.chain === 'melee' && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach) { a.cds.melee = 0; this.startMelee(a, t); }
       else if (act.chain === 'native' && act.tactic && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach + .5 && this.canAttack(a, 'melee', t.id)) { a.cds.melee = 0; this.startNative(a, t); } // Demonio3: o dash tático emenda numa cadeia escolhida pelo contexto
       else if (act.chain === 'native' && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach + .6 && !a.cds.counterHit) { a.cds.counterHit = 2.5; a.cds.melee = 0; this.lastAttackAt = -9; this.startNative(a, t, 'gancho'); this.event('counterAttack', { actor: a }); }
@@ -552,7 +555,7 @@ export class Enemy1Squad {
     let dmg = amount*(a.act?.move&&a.act.phase==='recovery'?1.15:1);dmg=Math.round(dmg); const fx = Math.sin(a.yaw), fz = Math.cos(a.yaw), ox = (opts.x ?? a.x) - a.x, oz = (opts.z ?? a.z) - a.z, ol = Math.hypot(ox, oz) || 1, front = (ox * fx + oz * fz) / ol > .25;
     if (a.guard && front && opts.kind !== 'area') {
       dmg = Math.max(1, Math.round(amount * (1 - a.T.block.reduce))); a.stamina -= a.T.block.cost * Math.max(.5, amount / 15);
-      if (a.stamina <= 0) { a.stamina = 0; this.stagger(a, .9, true); this.event('guardBreak', { actor: a }); } else this.event('blocked', { actor: a, dmg });
+      if (a.stamina <= 0) { a.stamina = 0; this.stagger(a, .9, true); this.event('guardBreak', { actor: a }); } else { if (a.T.riposte && a.act && a.act.type === 'block' && !a.act.parried) { a.act.parried = true; a.act.dur = Math.min(a.act.dur, a.act.t + .2); } this.event('blocked', { actor: a, dmg }); } // Mod 444: aparou → contra-golpe
     }
     a.hp = Math.max(0, a.hp - dmg); if (opts.by) a.hitBy = opts.by;
     const unstoppable = !!(a.act && a.act.unstoppable);

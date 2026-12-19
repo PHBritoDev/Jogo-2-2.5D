@@ -35,15 +35,20 @@ const DIST = [1.2, 1.6, 2.0, 2.4];
           window.__vxLog = [];
           s.event = (k, p) => { if ((k === 'meleeHit' || k === 'meleeMiss') && p.actor) { const b = p.actor; ev.push({ k: k.slice(5), mv: p.move || b.act?.move?.id || b.act?.nm?.id, n: p.n, res: p.result, why: p.why, err: p.err, yaw: +(Math.atan2(P.x - b.x, P.z - b.z) - b.yaw).toFixed(2), d: +Math.hypot(b.x - P.x, b.z - P.z).toFixed(2), dy: +(b.y - P.y).toFixed(2), t: +s.time.toFixed(2) }); } return ev0.call(s, k, p); };
           const reac = { tries: 0, ok: 0, dashTries: 0, dashOk: 0, falhas: [] }; let seen = 0;
+          // Mod 444: "volta ao lugar" — distância entre o quadril do corpo e a posição lógica do chefe, por golpe (o maior valor)
+          const { scene, THREE } = D.ctx(), desvio = {}, pa = new THREE.Vector3(); let hip = null, vivo = true;
+          (function amostra() { if (!vivo) return; if (!hip) { let best = 1e9; scene.traverse(o => { if (!o.isBone || !/hips$/i.test(o.name)) return; let q = o; while (q) { if (q === D.ctx().player) return; q = q.parent; } o.getWorldPosition(pa); const d = Math.hypot(pa.x - a.x, pa.z - a.z); if (d < best && d < 1) { best = d; hip = o; } }); }
+            const m = a.act?.move?.id || a.act?.nm?.id; if (hip && m && a.act.type === 'melee' && a.act.t > .15) { hip.getWorldPosition(pa); desvio[m] = Math.max(desvio[m] || 0, +Math.hypot(pa.x - a.x, pa.z - a.z).toFixed(2)); } requestAnimationFrame(amostra); })();
           const t0 = performance.now(); while (performance.now() - t0 < secs * 1000) { D.heroHeal?.(); await new Promise(r => setTimeout(r, reagir ? 50 : 500));
             if (reagir && window.__vxLog.length > seen) { const hurt = window.__vxLog.slice(seen).some(x => x.res === true); seen = window.__vxLog.length; /* --reagir (B4): logo depois de levar o golpe, tenta atacar ou esquivar */
               if (hurt) { await new Promise(r => setTimeout(r, 90)); const c0 = D.heroState().clip, atk = reac.tries <= reac.dashTries; D.combatAction(atk ? 'attack' : 'dash'); await new Promise(r => setTimeout(r, 80)); const h = D.heroState();
                 if (atk) { reac.tries++; if (/Prota302_/.test(h.clip) && h.clip !== c0) reac.ok++; else reac.falhas.push('golpe ' + c0 + '>' + h.clip); } else { reac.dashTries++; if (h.dash > 0 || /dash/i.test(h.clip)) reac.dashOk++; else reac.falhas.push('dash ' + h.clip); }
                 await new Promise(r => setTimeout(r, 700)); seen = window.__vxLog.length; } } }
-          s.event = ev0; return { kind: a.kind, ev, reac: reagir ? reac : null, bd: a.bd?.stats || null, dano: window.__vxLog.map(x => ({ k: x.kind, mv: x.move, res: x.res, inv: x.inv })) };
+          vivo = false; s.event = ev0; return { kind: a.kind, desvio, ev, reac: reagir ? reac : null, bd: a.bd?.stats || null, dano: window.__vxLog.map(x => ({ k: x.kind, mv: x.move, res: x.res, inv: x.inv })) };
         }, [+arg('segundos', 45), !!arg('antigo', false), !!arg('reagir', false)]);
         rel.chefes[key] = { ...r, erros }; const miss = r.ev.filter(e => e.k === 'Miss'), perto = miss.filter(e => e.d < 1.6);
         console.log(key, r.kind, 'janelas', r.ev.length, 'acertos', r.ev.filter(e => e.k === 'Hit').length, 'erros', miss.length, 'erros a <1,6 m', perto.length, 'contatos', JSON.stringify(r.dano.reduce((o, x) => (o[x.res] = (o[x.res] || 0) + 1, o), {})), 'reacao', JSON.stringify(r.reac), 'diretor', JSON.stringify(r.bd && { dash: r.bd.dash, chase: r.bd.chase, kite: r.bd.kite, evade: r.bd.evade, power: r.bd.power, leap: r.bd.leap, dashLeap: r.bd.dashLeap || 0, maxString: r.bd.maxString }), JSON.stringify(perto.slice(0, 6)));
+        console.log('   desvio do corpo (m):', JSON.stringify(r.desvio));
         await page.close(); fs.writeFileSync(path.join(__dirname, '..', '..', 'docs/galaxia1/auditoria/golpes-chefes.json'), JSON.stringify(rel, null, 1)); continue;
       }
       const r = await page.evaluate(async ({ DIST, rep }) => {

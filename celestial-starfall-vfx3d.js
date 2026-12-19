@@ -169,7 +169,7 @@ export function createStarfallVFX(T, scene, { ground = () => 0 } = {}) {
       // impacto: o contato acontece exatamente no ponto da colisão (s.p), já assentado no terreno
       const age = t - s.impactAt;
       if (s.phase === 'impact' && s.impactAt >= 0 && age >= 0 && age < 1.6) {
-        const x = s.p.x, z = s.p.z, y = ground(x, z), n = groundNormal(ground, x, z, nrm), H = s.heavy ? 1.6 : 1;
+        const x = s.p.x, z = s.p.z, y = s.air ? s.p.y - .4 : ground(x, z), n = groundNormal(ground, x, z, nrm), H = s.heavy ? 1.6 : 1;
         if (age < .14) { const k = 1 - age / .14; glow.add(x, y + .5, z, 3.2 * H * k + .4, 3.2 * H * k + .4, 1, .95, .85, k, 0); glow.add(x, y + .35, z, 5 * H * k, .3 * H, 1, 1, 1, k, 2, s.i); }
         if (age < .5) decals.add(x, y, z, (.6 + 3.2 * easeOut(age / .5)) * H, .6, .85, 1, (1 - age / .5) * .9, 0, age / .5, s.i, n);
         if (age < .35) decals.add(x, y, z, 1.8 * H, .5, .75, 1, (1 - age / .35) * .8, 2, 0, s.i, n);

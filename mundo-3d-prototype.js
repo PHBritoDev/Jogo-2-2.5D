@@ -72,7 +72,7 @@ import {buildForestPlaces} from './eldoria-forest-places3d.js';
 import {buildFarRidges} from './eldoria-far-ridges3d.js';
 import { MASSACRE_SPOT, SEWER_DOOR, SEWER_TRAIL, JOURNEY_ENEMIES, CAGE_CLEARING, CAGE_TRAIL, PROLOGUE_MEADOW, FALL_SPOT, ROAD_JUNCTION, TEREN_ROAD, TEREN_ORIGIN, ORIGIN_LIMIT, nearestAlong as nearestAlongRoad, ROAD_TERRAIN_PATCH, BROKEN_WHEEL, TEREN_STOP, CART_ROUTE, ROAD_BANDITS, RIVER_POINTS, RIVER, BRIDGE, bridgeDeck, insideMeadow, ELDORIA_DROP } from './act1-world-layout.js';
 import {mountEldoriaLiveVillage} from './eldoria-live-village3d.js';
-import {VZ_FILE,VZ_ROLES,VZ_IN_PLACE,VZ_TIME,VZ_MOVES} from './vhazrael-rig3d.js';
+import {VZ_FILE,VZ_ROLES,VZ_IN_PLACE,VZ_TIME,VZ_MOVES,hipStart,recenterClip} from './vhazrael-rig3d.js';
 import {loadTorchSource,placeTorches} from './eldoria-torches3d.js';
 import {ELDORIA_PLOTS,ELDORIA_MARKET,ELDORIA_DRY_FOUNTAIN} from './eldoria-live-village3d.js';
 import {createVillageSolidQuery} from './eldoria-village-solids.js';
@@ -5280,7 +5280,8 @@ function loadRig(name){
   if(def.synth)for(const c of def.synth(THREE,clips))clips.push(c);
   const mixer=new THREE.AnimationMixer(model),actions={};
   const inPlace=clip=>{const c=clip.clone();for(const t of c.tracks){if(!/hips[^.]*\.position$/i.test(t.name))continue;const v=t.values;for(let i=3;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}return c;};
-  for(const [role,clipName] of Object.entries(def.roles)){const c=by(clipName);if(c)actions[role]=mixer.clipAction((def.inPlace||[]).includes(role)?inPlace(c):c);}
+  const hipRef=hipStart(by(def.roles.idle)||by(def.roles.walk)); // Mod 444 (B3): todo golpe preso no lugar começa sobre a pose de guarda
+  for(const [role,clipName] of Object.entries(def.roles)){const c=by(clipName);if(c)actions[role]=mixer.clipAction((def.inPlace||[]).includes(role)?inPlace(role==='death'?c:recenterClip(c,hipRef)):c);}
   rigs[canonicalName]={model,mixer,actions,hasDeath:!!actions.death,timeScales:def.timeScales||null};if(name!==canonicalName)rigs[name]=rigs[canonicalName];if(canonicalName==='bishop3')loadZarkhaelSwordModel();resolve(rigs[canonicalName]);
  },undefined,err=>{console.error(def.file+' não carregou.',err);delete rigLoads[canonicalName];delete rigLoads[name];reject(err);})))
  if(name!==canonicalName)rigLoads[name]=rigLoads[canonicalName].then(rig=>{rigs[name]=rig;return rig;});

@@ -9,6 +9,7 @@
  * deslocamento visual em espiral (o jogo pausa a IA e restaura posição, física e animação ao soltar). Chefes resistem:
  * recebem o dano inteiro, mas `hold.resist` mantém o corpo no chão, só com tremor.
  */
+import { isAirborne } from './skill-path3d.js';
 export const PHOENIX = Object.freeze({
   cast: .7, form: .8, flight: 2.4, speed: 8,
   capture: 3, captureTicks: 6, captureTick: 3,
@@ -34,7 +35,7 @@ export class CelestialPhoenix {
     Object.assign(this.p, source);
     const spawnYaw = target?.alive && Math.hypot(target.x - source.x, target.z - source.z) < 4 ? yaw + Math.PI / 2 : yaw;
     this.p.x += Math.sin(spawnYaw) * 2; this.p.z += Math.cos(spawnYaw) * 2; this.p.y = this.ground(this.p.x, this.p.z);
-    this.releaseHold(); this.event('cast'); return true;
+    this.air = false; this.releaseHold(); this.event('cast'); return true;
   }
   releaseHold() { Object.assign(this.hold, { active: false, x: 0, y: 0, z: 0, spin: 0, resist: false }); }
   cancel() { if (!this.active && this.phase === 'idle') return; this.active = false; this.phase = 'idle'; this.releaseHold(); this.event('cancel'); }
@@ -55,16 +56,19 @@ export class CelestialPhoenix {
       case 'form': if (this.blocked(p)) { this.phaseTo('fade'); return; } if (A >= PHOENIX.form) this.phaseTo('flight'); break;
       case 'flight': {
         if (t) { const desired = Math.atan2(t.x - p.x, t.z - p.z), diff = Math.atan2(Math.sin(desired - this.yaw), Math.cos(desired - this.yaw)); this.yaw += Math.max(-dt * 2, Math.min(dt * 2, diff)); }
-        p.x += Math.sin(this.yaw) * PHOENIX.speed * dt; p.z += Math.cos(this.yaw) * PHOENIX.speed * dt; p.y = this.ground(p.x, p.z);
+        p.x += Math.sin(this.yaw) * PHOENIX.speed * dt; p.z += Math.cos(this.yaw) * PHOENIX.speed * dt;
+        const gy = this.ground(p.x, p.z), fly = isAirborne(t, this.ground); // Mod 444: alvo voando → o tornado decola atrás dele
+        if (fly) { const left = Math.max(.3, Math.hypot(t.x - p.x, t.z - p.z) - (t.radius || .6) - 1); p.y += (Math.max(gy, t.y - .8) - p.y) * Math.min(1, PHOENIX.speed * dt / left); } else p.y = gy;
         if (this.blocked(p)) { this.phaseTo('fade'); return; }
         if (t && Math.hypot(p.x - t.x, p.z - t.z) < 1 + (t.radius || .6) && Math.abs(p.y - t.y) < 3) {
           // Não explode no toque: o tornado se ancora no ponto do encontro e prende o alvo.
-          Object.assign(this.anchor, { x: t.x, y: t.y, z: t.z }); Object.assign(p, { x: t.x, y: this.ground(t.x, t.z), z: t.z });
-          this.ticks = 0; this.hold.active = true; this.hold.resist = this.resist; this.phaseTo('capture');
+          Object.assign(this.anchor, { x: t.x, y: t.y, z: t.z }); this.air = fly; Object.assign(p, { x: t.x, y: fly ? p.y : this.ground(t.x, t.z), z: t.z });
+          this.ticks = 0; this.hold.active = !fly; /* quem voa não é puxado para o chão: o ciclone é que o acompanha */ this.hold.resist = this.resist; this.phaseTo('capture');
         } else if (A >= PHOENIX.flight) this.phaseTo('fade');
         break;
       }
       case 'capture': {
+        if (this.air) { const k = Math.min(1, dt * 9); p.x += (t.x - p.x) * k; p.z += (t.z - p.z) * k; p.y += (Math.max(this.ground(p.x, p.z), t.y - .8) - p.y) * k; Object.assign(this.anchor, { x: p.x, y: t.y, z: p.z }); }
         const k = smooth(A / .55), w = A * 2.6 + A * A * .25, r = this.resist ? 0 : Math.min(1.25, (t.radius || .6) * .5 + .7) * k;
         Object.assign(this.hold, { x: Math.cos(w) * r, z: Math.sin(w) * r, y: this.resist ? Math.abs(Math.sin(A * 23)) * .06 : (1.5 + .3 * Math.sin(A * 3.1)) * k, spin: this.resist ? Math.sin(A * 30) * .08 : w * 1.6 });
         const step = PHOENIX.capture / PHOENIX.captureTicks;

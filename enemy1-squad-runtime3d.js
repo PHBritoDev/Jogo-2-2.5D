@@ -233,9 +233,11 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
   }
   /** Mod 391 — Demonio4: sulcos de brasa da mão até a ponta do dedo médio (ossos reais) nas janelas de dano. */
   function d4Slashes(b, a) {
-    const act = a.act; if (!ctx.slash || !act || !act.nm || !b.d4claw.length) return;
+    const act = a.act, mv = act && act.nm; b.model.rotation.y = mv && mv.spin && a.alive ? spinAngle(mv, act.t) : 0; // Mod 444: Chicote da Cauda
+    if (!ctx.slash || !mv || !b.d4claw.length) return;
     for (let n = 0; n < act.nm.hits.length; n++) { const h = act.nm.hits[n], dtw = act.t - h.t; if (dtw < -.13 || dtw > .08) continue;
       const fin = (act.nm.finisher && n === act.nm.hits.length - 1) || h.hand === 'B', key = 'd4:' + a.id + ':' + a.anim.rev + ':' + n;
+      if (h.hand === 'T' && b.d4 && b.d4.tail[9]) { b.d4.tail[9].getWorldPosition(_ct); b.d4.tail[6].getWorldPosition(_cb); ctx.slash.sample(key + 'T', _cb, _ct, { style: 'demonio4F', gain: 1, extend: .7, inner: 0 }); continue; } // rastro sai da ponta da cauda
       for (const p of b.d4claw) { if (h.hand !== 'B' && h.hand !== p.side) continue; p.tip.getWorldPosition(_ct); p.base.getWorldPosition(_cb);
         ctx.slash.sample(key + p.side, _cb, _ct, { style: fin ? 'demonio4F' : 'demonio4', gain: fin ? 1.1 : .9, extend: fin ? 1.1 : .85, inner: 0 }); } }
   }
@@ -280,6 +282,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     act.reset(); act.enabled = true; act.setEffectiveWeight(1); act.setEffectiveTimeScale(ts); act.setLoop(once ? T.LoopOnce : T.LoopRepeat, once ? 1 : Infinity); act.clampWhenFinished = !!once;
     if (ts < 0) act.time = act.getClip().duration; else if (from > 0) act.time = Math.min(from, act.getClip().duration - .01); act.fadeIn(fade).play(); b.cur = act; // Mod 315: trecho do clipe (golpes de garra recortados)
   }
+  const AIR_STYLE = { e2: 'demonio2G', e3: 'demonio3F', e4: 'demonio4F' }; // Mod 444: combo aéreo e apara na cor de cada demônio
   const POSE = { claws: 'slam', spiral: 'cast', judgment: 'channel', vortex: 'channel', trinity: 'slam', collapse: 'slam' };
   function onEvent(type, d) {
     if (type.startsWith('gk')) gkRT.event(type, d, bodies); // 21/11: Ganância — sóis, abismo, fases, armas
@@ -320,8 +323,9 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
       if (type === 'leapStrike' && d.actor && d.actor.kind === 'vorgazhek') vgfx.land({ x: d.actor.x, y: d.actor.y, z: d.actor.z }, 3.4);
       if (type === 'vgRise' && d.actor) { const b = bodies.get(d.actor.id), w = b && b.weapon; if (d.phase === 'rise' || d.phase === 'lock') vgfx.mark({ x: d.mark.x, y: ctx.ground(d.mark.x, d.mark.z), z: d.mark.z }, d.phase === 'lock'); if (d.phase === 'land') vgfx.impact({ x: d.x, y: d.y, z: d.z }, d.yaw, d.landed); if (d.phase === 'prep' && w) b.vgPrep = 0; } // missão 20/11: Ascensão da Maré Abissal
       if (type === 'meleeHit' && d.result !== 'evaded' && d.actor.kind === 'vhazrael') { const tg = squad && squad.targets.find(t => t.id === d.target), m = d.actor.act?.move; if (tg) ctx.slash.impact({ x: tg.x, y: (tg.y || 0) + (tg.height || 1.8) * .55, z: tg.z }, { x: Math.sin(d.actor.yaw), y: .15, z: Math.cos(d.actor.yaw) }, { style: 'vhazrael', power: m?.heavy ? .95 : m && d.n === m.hits.length ? .75 : .5 }); }
-      if (type === 'leapStrike') { const a = d.actor; ctx.slash.impact(d.mark || { x: a.x + Math.sin(a.yaw) * .8, y: a.y + .25, z: a.z + Math.cos(a.yaw) * .8 }, { x: 0, y: 1, z: 0 }, { style: 'demon', power: .7 }); }
-      if (type === 'jump' && d.n === 2) { const a = d.actor; ctx.slash.impact({ x: a.x, y: a.y + .1, z: a.z }, { x: 0, y: -1, z: 0 }, { style: 'demon', power: .2 }); }
+      if (type === 'leapStrike') { const a = d.actor, ks = AIR_STYLE[a.kind]; ctx.slash.impact(d.mark || { x: a.x + Math.sin(a.yaw) * .8, y: a.y + .25, z: a.z + Math.cos(a.yaw) * .8 }, { x: 0, y: 1, z: 0 }, { style: ks || 'demon', power: ks ? .95 : .7 }); }
+      if (type === 'jump' && (d.n === 2 || AIR_STYLE[d.actor.kind])) { const a = d.actor; ctx.slash.impact({ x: a.x, y: a.y + .1, z: a.z }, { x: 0, y: d.n === 2 ? -1 : 1, z: 0 }, { style: AIR_STYLE[a.kind] || 'demon', power: d.n === 2 ? .2 : .4 }); }
+      if (type === 'blocked' && d.actor && !d.actor.T.boss) { const a = d.actor, f = { x: Math.sin(a.yaw), z: Math.cos(a.yaw) }, p = { x: a.x + f.x * .7, y: a.y + 1.25, z: a.z + f.z * .7 }, st = AIR_STYLE[a.kind] || 'demon'; ctx.slash.impact(p, { x: f.x, y: .35, z: f.z }, { style: st, power: .55 }); for (let i = 0; i < 9; i++) { const g = Math.random() * Math.PI * 2, v = 3 + Math.random() * 4; ctx.slash.spark(p, { x: Math.cos(g) * v + f.x * 2, y: 1 + Math.random() * 3, z: Math.sin(g) * v + f.z * 2 }, st, .28, 1.1); } } // Mod 444: apara das garras visível
     }
     if (type === 'judgmentBlast') { const s = d.spell; impacts.emit({ id: 'e1j' + s.id, time, point: { x: s.mx, y: s.my + .6, z: s.mz }, size: s.r * 1.05, preset: 'violet', kind: 'ball', dir: { x: 0, y: 1, z: 0 } }); }
     if (type === 'vgCrescent') vgCres.event(type, d); // Mod 424

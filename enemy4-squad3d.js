@@ -1,5 +1,7 @@
 import { TEMP_MELEE_ONLY_TEST } from './combat-melee-test-mode.js?v=mod329-export-bishop-duel';
 import { registerKind, registerSkill, E1 } from './enemy1-squad3d.js';
+import { DEMON_AERIAL, DEMON_GUARD } from './demon-aerial3d.js';
+import { SHIELD_SPECS } from './combat-defense3d.js';
 import { DEMON4_MOVES, DEMON4_BOSS_MOVES, DEMON4_COMBOS, DEMON4_TACTICS, pickDemon4Combo } from './demonio4-combat3d.js';
 import { demon3Tactics } from './demonio3-combat3d.js';
 /**
@@ -53,15 +55,15 @@ const COMMON4 = {
   speed: { walk: 2.34, run: 3.9, strafe: 1.65, back: 2.2, turn: 9 },
   // combo de garras do clipe D4_attack (1,3 s): direita 0,38 s, esquerda 0,78 s
   melee: { max: 2.4, reach: 2.4, arc: .3, windup: .3, hits: [.38, .78], dur: 1.3, dmg: 9, cd: 1.9, knock: .6, animSpeed: 1 },
-  native: DEMON4_MOVES, combos: undefined, leap: null, shield: null, pickCombo: pickD4, seqCombo: true, chainGap: DEMON4_TACTICS.chainGap, comboGap: DEMON4_TACTICS.comboGap,
+  native: DEMON4_MOVES, combos: undefined, leap: null, shield: TEMP_MELEE_ONLY_TEST ? null : SHIELD_SPECS.demon4, aerial: DEMON_AERIAL.e4, guardPose: DEMON_GUARD.e4, riposte: 'reves', pickCombo: pickD4, seqCombo: true, chainGap: DEMON4_TACTICS.chainGap, comboGap: DEMON4_TACTICS.comboGap,
   tactics: c => demon3Tactics(c, DEMON4_TACTICS), dashTactics: DEMON4_TACTICS,
-  dash: { speed: 9, time: .32, cd: 2.8 }, block: { chance: .2, dur: .8, cd: 2.4, cost: 22, reduce: .7 }, dodge: { chance: .3, cd: 2.8 },
+  dash: { speed: 9, time: .32, cd: 2.8 }, block: { chance: .28, dur: .8, cd: 2.4, cost: 22, reduce: .7 }, dodge: { chance: .3, cd: 2.8 },
   counter: { ...E1.common.counter, chance: 0, cd: 99 },
   decide: [.24, .36], gap: .8, spellGap: 2.6, maxBig: 2, kit: TEMP_MELEE_ONLY_TEST ? [] : ['d4tail', 'd4sweep', 'd4belly', 'd4bite'],
   d4tail: TAIL, d4sweep: SWEEP, d4belly: BELLY, d4bite: BITE
 };
 const BOSS4 = {
-  ...COMMON4, native: DEMON4_BOSS_MOVES, hp: 760, radius: .62, height: 2.6, poise: 50, flinch: 99, boss: true, pref: [2.4, 4.6], phase2: .45, furyCd: .7, leash: 46, staggerArmor: 2.5,
+  ...COMMON4, aerial: undefined, guardPose: undefined, riposte: undefined, shield: null, native: DEMON4_BOSS_MOVES, hp: 760, radius: .62, height: 2.6, poise: 50, flinch: 99, boss: true, pref: [2.4, 4.6], phase2: .45, furyCd: .7, leash: 46, staggerArmor: 2.5,
   speed: { walk: 2.6, run: 4.3, strafe: 1.85, back: 2.4, turn: 8 },
   melee: { max: 2.8, reach: 2.9, arc: -.1, windup: .3, hits: [.38, .78], dur: 1.3, dmg: 13, cd: 2, knock: 1, animSpeed: 1 },
   block: { chance: .3, dur: .85, cd: 2.2, cost: 14, reduce: .78 }, dodge: { chance: .34, cd: 2.5 },

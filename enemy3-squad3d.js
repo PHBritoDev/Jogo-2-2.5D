@@ -2,6 +2,7 @@ import { TEMP_MELEE_ONLY_TEST, BISHOP_DUEL_ONLY } from './combat-melee-test-mode
 import { registerKind, registerSkill, E1, SKILLS } from './enemy1-squad3d.js';
 import { projectileWallFraction } from './projectile-occlusion3d.js';
 import { BOSS_MOVES } from './boss-choreography3d.js';
+import { DEMON_AERIAL, DEMON_GUARD } from './demon-aerial3d.js';
 import { DEMON3_MOVES, DEMON3_COMBOS, DEMON3_TACTICS, pickDemon3Combo, demon3Tactics } from './demonio3-combat3d.js';
 /**
  * MOD 245 — Enemy3 ("Abissal") e Mini-chefe do Ato III (perfil miniboss3, rig Enemy4): espécie própria sobre a esquadra
@@ -53,14 +54,15 @@ const COMMON3 = {
   native: DEMON3_MOVES, combos: undefined, leap: null, shield: null, pickCombo: pickD3, seqCombo: true, chainGap: DEMON3_TACTICS.chainGap, comboGap: DEMON3_TACTICS.comboGap,
   tactics: c => demon3Tactics(c), dashTactics: DEMON3_TACTICS,
   dash: { speed: 10.5, time: .28, cd: 2.4 },
-  block: { chance: .12, dur: .6, cd: 3, cost: 22, reduce: .7 },
+  block: { chance: .35, dur: .7, cd: 2.2, cost: 18, reduce: .8 }, // Mod 444: sem escudo, apara mais
+  aerial: DEMON_AERIAL.e3, guardPose: DEMON_GUARD.e3, riposte: 'corte',
   dodge: { chance: .34, cd: 2.6 },
   counter: { ...E1.common.counter, chance: 0, cd: 99 },
   decide: [.18, .28], gap: .5, spellGap: 3.6, maxBig: 2, kit: [], interrupt: true, pref: [.6, 1.6],
   nadir: NADIR, barrage: BARRAGE, singularity: SINGULARITY
 };
 const BOSS3 = {
-  ...COMMON3, native: undefined, pickCombo: undefined, seqCombo: false, chainGap: undefined, comboGap: undefined, tactics: undefined, dashTactics: undefined, interrupt: false, pref: undefined,
+  ...COMMON3, aerial: undefined, guardPose: undefined, riposte: undefined, native: undefined, pickCombo: undefined, seqCombo: false, chainGap: undefined, comboGap: undefined, tactics: undefined, dashTactics: undefined, interrupt: false, pref: undefined,
   melee: COMMON3.melee, decide: [.28, .42], gap: .85, block: { chance: .22, dur: .8, cd: 2.6, cost: 22, reduce: .7 }, dash: { speed: 8.8, time: .32, cd: 3 },
   hp: 700, radius: .6, height: 2.45, poise: 44, flinch: 99, boss: true, pref: [1.9, 2.6], phase2: .4, furyCd: .72, leash: 46,
   speed: { walk: 2.54, run: 4.2, strafe: 1.8, back: 2.4, turn: 8 },
