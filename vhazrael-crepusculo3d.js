@@ -23,7 +23,7 @@ export function laminaDeLuz(k) { const [a, b, c] = ARRANCOS, e = (x, d) => sai((
 export function quedaDaLuz(w, dx, dz) { const a = clamp(w, 0, 1) * 1.5, l = .85 * Math.sin(Math.PI * clamp(w, 0, 1) ** .85), x = dx * Math.sin(a) + dz * l, y = Math.cos(a), z = dz * Math.sin(a) - dx * l, n = Math.hypot(x, y, z); return [x / n, y / n, z / n]; }
 
 export function createRuptureVFX(T, kit) {
-  const { ground, root } = kit, K = createPoderAbissal(T, root, { feixes: 14, cortes: 4, segsCorte: 34, trincas: 8, claroes: 8, pontos: 760, lascas: 34, chamas: 560, faixas: 6, segs: 22, novas: 3, veu: true });
+  const { ground } = kit, root = new T.Group(); root.name = 'LaminaDoCrepusculo'; kit.root.add(root); const K = createPoderAbissal(T, root, { feixes: 14, cortes: 4, segsCorte: 34, trincas: 8, claroes: 8, pontos: 760, lascas: 34, chamas: 560, faixas: 6, segs: 22, novas: 3, veu: true });
   let low = false, tint = 0, noite = 0, quer = 0, time = 0, st = null; const N = 24, pts = Array.from({ length: 6 }, () => new Float32Array(N * 3)), { al } = K, dir = { x: 0, y: 1, z: 0 };
   const quantos = (nome, porSeg) => { st[nome] = (st[nome] || 0) + porSeg * K.passo * (low ? .45 : 1); const n = Math.min(12, st[nome] | 0); st[nome] -= n; return n; };
 
@@ -100,6 +100,6 @@ export function createRuptureVFX(T, kit) {
       const corte = s.phase === 'slash', it = s.phase === 'impact' ? s.t : 9; quer = Math.max(quer, s.phase === 'raise' || s.phase === 'charge' ? .9 * sm(s.age / 2.4) : corte || s.phase === 'wave' ? 1 : 1 - sm((it - .9) / 1.3)); /* o dia escurece para a luz aparecer */ if ((s.phase === 'raise' || s.phase === 'charge') && blade && boss) carga(s, blade, boss); else if (corte && blade && boss) queda(s, blade, boss);
       if (s.phase === 'wave' || s.phase === 'impact' || s.phase === 'fade') { onda(s); if (s.ix !== undefined && s.phase !== 'wave') impacto(s); }
     },
-    end() { noite += clamp(quer - noite, -K.passo * 1.6, K.passo * 2.2); K.veu.poe(noite); K.termina(); }, clear() { tint = 0; noite = 0; st = null; K.clear(); }, dispose() { K.dispose(); }
+    end() { noite += clamp(quer - noite, -K.passo * 1.6, K.passo * 2.2); K.veu.poe(noite); K.termina(); }, clear() { tint = 0; noite = 0; st = null; K.clear(); }, dispose() { K.dispose(); kit.root.remove(root); }
   };
 }
