@@ -48,6 +48,9 @@ Nos trechos medidos não sobrou nenhum com mais de 3 minutos sem nada novo.
 - **No limite:** VORGAZHEK deixou o jogador com 2 de vida. Fica para o N7 (balanceamento geral).
 - **Ainda rápidos:** demônios soltos no mundo caem em 1 a 11 s. Também fica para o N7.
 
+- **Ganância, conferida no Mod 452:** jogada até o fim sem ajuda, com uma morte, em 226 s de luta. Nas passadas anteriores
+  era o jogador automático que encerrava a luta aos 150 s, não um defeito do jogo.
+
 ## Missões confusas
 
 Nenhuma parou o jogador automático depois das correções da bússola. Ele segue a marca, então isto **não** prova que o
@@ -61,7 +64,6 @@ Há um engasgo de cerca de 200 ms no primeiro golpe depois de carregar; fica par
 ## O que não foi conferido
 
 - Celular de verdade e qualidade alta.
-- As três formas da Ganância até o fim: numa passada o jogador automático ficou preso na defesa e eu encerrei a luta.
 - Num único teste, o cartão de entrada da revanche de VÉRAXION repetiu sem abrir a luta. A repetição do mesmo save passou
   e a causa não foi encontrada.
 - A entrega da carta da Celeste.

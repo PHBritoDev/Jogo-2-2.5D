@@ -80,8 +80,8 @@ export function desertArrivalScene() {
 /** Os pactos voltam ao dono, a Ganância cobra a página que falta e a Mira vai no lugar do herói (a perda do ato). */
 export function statueScene() {
   return [
-    shot('fragmentos', 3.2, { cam: 'crane', anchor: 'statue', from: [-10, 6, -30], to: [-6, 12, -27], lookFrom: [0, 12, -4], lookTo: [0, 20, -6] }, { with: [act('fragmentos')] }),
-    act('caos'), wait(1.2),
+    shot('fragmentos', 3.2, { cam: 'crane', anchor: 'statue', from: [-10, 6, -30], to: [-6, 12, -27], lookFrom: [0, 12, -4], lookTo: [0, 17, -7] }, { with: [act('fragmentos')] }),
+    act('portal-toma-tela'), wait(2.5), act('caos'), wait(1.2),
     shot('caos', 4.5, { cam: 'crane', anchor: 'statue', from: [-26, 8, -48], to: [-20, 18, -40], lookFrom: [0, 16, 0], lookTo: [0, 10, -8] }, { with: [act('caos-forte')] }),
     shot('ganancia-surge', 2.8, { cam: 'look', on: 'greed', off: [5, 4, 13], at: [0, 3.4, 0] }, { with: [act('ganancia-aparece')] }),
     say(S.greed, 'Quatro pactos. Obrigada por trazer, eu tava com saudade deles. Mas o meu livro tá com um buraco. Falta uma página.', { actor: 'plano' }),
@@ -142,7 +142,7 @@ const RM = {
 export function rematchIntroScene(key) { return RM[key].intro.slice(); }
 export function rematchOutroScene(key) { return RM[key].outro.concat([act('fragmento-cai')]); }
 export function returnStatueScene() {
-  return [shot('fragmentos', 3.0, { cam: 'crane', anchor: 'statue', from: [-10, 6, -30], to: [-6, 12, -27], lookFrom: [0, 12, -4], lookTo: [0, 20, -6] }, { with: [act('fragmentos')] }), act('caos'), wait(1.6), act('puxar-heroi'), wait(1.8)];
+  return [shot('fragmentos', 3.0, { cam: 'crane', anchor: 'statue', from: [-10, 6, -30], to: [-6, 12, -27], lookFrom: [0, 12, -4], lookTo: [0, 17, -7] }, { with: [act('fragmentos')] }), act('portal-toma-tela'), wait(2.5), act('caos'), wait(1.9), act('puxar-heroi'), wait(1.8)];
 }
 /** A Ganância recrutou a Mira: ela está de pé, inteira, amarrada por um fio de ouro. */
 export function greedIntroScene() {
