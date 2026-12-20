@@ -29,10 +29,10 @@ export const DIMENSIONS = {
     center: { x: 1200, z: 0 }, radius: 30, accent: '#d8d8e8', theme: 'mushrooms'
   },
   bishop4: {
-    key: 'bishop4', order: 4, name: 'VÉRAXION', title: 'O Quarto Bispo', epithet: 'O Custódio do Último Selo',
+    key: 'bishop4', order: 4, name: 'VÉRAXION', title: 'O Quarto Bispo', epithet: 'O Guardião das Promessas',
     kicker: 'DIMENSÃO IV · O CORREDOR SEM FIM', portrait: 'Bispo4-ui.webp', rig: 'bishop4', profile: 'veraxion', hp: 760,
-    line: '“Tu lês cartas como se fossem promessas. Eu as guardo como provas: o amor também tem preço.”',
-    rage: 'Se não posso guardar, ninguém guardará.',
+    line: '“Tem uma carta aqui que fala de você. Acho melhor você não ler.”',
+    rage: 'Larga isso! Você não sabe o que está escrito aí!',
     center: { x: 1600, z: 0 }, radius: 30, accent: '#9ab4ff', theme: 'hall'
   },
   reliquia: { // Mod 395: Loja Central em 3D — Relicário das Lâminas Caídas (provador TESTAR)

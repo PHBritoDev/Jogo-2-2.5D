@@ -2057,14 +2057,14 @@ function startVillageConversation(id,c,hint){
  talkCam=cameraDistance>=1.05?{dist0:cameraDistance}:null; // 3ª pessoa: enquadra herói e morador; 1ª pessoa fica como está
  showDialogue(withMenu(o.opening),()=>{villageTalkPartner=null;if(talkCam){cameraDistance=talkCam.dist0;talkCam=null;}});return true;
 }
-let talkCam=null;
+let talkCam=null;let talkGiro=0;
 /** Mod 447: toda conversa da história fora das cenas também aproxima a câmera por cima do ombro (antes o herói ficava a 9 m e quem falava saía do quadro). */
 var talkLook={x:0,z:0,at:-1e9};
 function storyTalkCam(p,longe=14){if(!p||voidMode||cameraDistance<1.05||talkCam&&!talkCam.volta)return;const d=Math.hypot(p.x-player.position.x,p.z-player.position.z);if(d<.6||d>longe)return;
  const dist=THREE.MathUtils.clamp(2.6+d*.55,4.2,7.5),base=Math.atan2(player.position.x-p.x,player.position.z-p.z);
  /* o primeiro lado sem pedra, parede ou móvel entre a câmera e o herói */
  const livre=o=>{for(let r=.8;r<=dist;r+=.4)if(blockedAt(player.position.x+Math.sin(base+o)*r,player.position.z+Math.cos(base+o)*r))return r;return dist+1;};
- let giro=.42,folga=livre(.42);for(const o of [-.42,1,-1,1.7,-1.7]){if(folga>dist)break;const f=livre(o);if(f>folga+.4){folga=f;giro=o;}}
+ const g0=talkGiro||.42;talkGiro=0;let giro=g0,folga=livre(g0);for(const o of [-g0,1,-1,1.7,-1.7]){if(folga>dist)break;const f=livre(o);if(f>folga+.4){folga=f;giro=o;}}
  talkCam={dist0:talkCam?talkCam.dist0:cameraDistance,alvo:{x:p.x,z:p.z},giro,dist:Math.max(2.4,Math.min(dist,folga-.4))};}
 /** Câmera da conversa: por cima do ombro do herói, com o morador à frente (suave, sem corte brusco). */
 function updateTalkCamera(dt){
@@ -4494,7 +4494,7 @@ function cineAsk(id){
  if(id==='pergaminho'){const c=cineEl('choice-card');if(c){choiceMode='pergaminho';c.querySelector('.mc-kicker').textContent='MIRA';c.querySelector('h2').textContent='Selo de Lâmina';cineEl('choice-text').textContent='Raspado de um contrato da Ganância: a sua espada corta 20% mais fundo.';cineEl('choice-yes').textContent='RECEBER';cineEl('choice-no').hidden=true;c.hidden=false;}else{scrollOwned=true;cineDirector.resume();}return;}
  if(id==='casaco'){const c=cineEl('choice-card');if(c){choiceMode='casaco';c.querySelector('.mc-kicker').textContent='VENDEDOR DE CASACOS';c.querySelector('h2').textContent='Comprar o casaco?';cineEl('choice-yes').textContent='COMPRAR';cineEl('choice-no').hidden=false;cineEl('choice-text').textContent='Casaco de Pele · '+COAT.price+' moedas (você tem '+coins+').';c.hidden=false;}else cineDirector.resume();return;}
  if(id==='bandidos-escolha'){const c=cineEl('choice-card');if(c){choiceMode='bandidos';c.querySelector('.mc-kicker').textContent='MARCO DO DÍZIMO';c.querySelector('h2').textContent='O ouro está tomando Edrik';cineEl('choice-text').textContent='Não dá para salvá-lo. Escolha com quem você fica agora.';cineEl('choice-yes').textContent='SEGURAR A MÃO DELE';cineEl('choice-no').textContent='LEVAR NYRA PARA LONGE';cineEl('choice-no').hidden=false;c.hidden=false;}else{road.choice=false;cineDirector.resume();}return;}
- if(id==='premio'){const c=cineEl('choice-card');if(c&&act5World){choiceMode='premio';act5World.prizeChoice=null;c.querySelector('.mc-kicker').textContent='O PRÊMIO';c.querySelector('h2').textContent='A sua vida de antes';cineEl('choice-text').textContent='Sem marca. Sem morte. A Lira em casa. Pegar é assinar de novo.';cineEl('choice-yes').textContent='LARGAR A ESPADA';cineEl('choice-no').textContent='PEGAR O PRÊMIO';cineEl('choice-no').hidden=false;c.hidden=false;}else{if(act5World)act5World.prizeChoice='drop';cineDirector.resume();}return;} // Mod 418
+ if(id==='premio'){const c=cineEl('choice-card');if(c&&act5World){choiceMode='premio';act5World.prizeChoice=null;c.querySelector('.mc-kicker').textContent='O PRÊMIO';c.querySelector('h2').textContent='A sua vida de antes';cineEl('choice-text').textContent='Sem marca, sem morte, a Lira em casa. Mas contrato só paga vencedor. Você venceu?';cineEl('choice-yes').textContent='LARGAR A ESPADA';cineEl('choice-no').textContent='PEGAR O PRÊMIO';cineEl('choice-no').hidden=false;c.hidden=false;}else{if(act5World)act5World.prizeChoice='drop';cineDirector.resume();}return;} // Mod 418
  if(id==='aceitar-missao'){const M=cineDirector.scene==='despertar'?MISSION_PROLOGUE:MISSION_ACT1;cineEl('mission-kicker').textContent=M.kicker;cineEl('mission-title').textContent=M.title;cineEl('mission-objective').textContent=M.objective;cineEl('mission-card').hidden=false;return;}
  cineDirector.resume();
 }
@@ -5521,6 +5521,8 @@ function updateStoryCine(dt,now){
   if(st.actor==='plano'){cineCam(cinePos.x,cinePos.y,cinePos.z,cineLook.x,cineLook.y,cineLook.z,0,dt);return;}/* Mod 447: a fala acontece sobre a última tomada */const S=st.actor||SPEAKER_ACTOR[st.who]||'hero';if(storyScene&&S!=='hero'&&S!=='sky')storyScene.ultimo=S;const L=S==='hero'?storyScene&&(storyScene.ultimo||storyScene.focus):'hero';/* Mod 447: o herói responde olhando para quem falou por último */
   const sp=actorPos(S,_sa),lp=actorPos(L||'hero',_sb);let dx=sp.x-lp.x,dz=sp.z-lp.z;const d=Math.hypot(dx,dz);
   if(!L||L===S||d<.4||S==='hero'&&d>26){const yaw=actorYaw(S);dx=Math.sin(yaw);dz=Math.cos(yaw);storyCam(sp.x+dx*2.4,sp.y+STORY_EYE[S]+.1,sp.z+dz*2.4,sp.x,sp.y+STORY_EYE[S]-.1,sp.z,3,dt);return;}
+  /* Mod 448: juiz e Editor falam da beira da arena; longe, a câmera vai até quem fala */
+  if(d>6&&(S==='vero'||S==='editor'||L==='vero'||L==='editor')){const ux=dx/d,uz=dz/d;storyCam(sp.x-ux*3+uz*.8,sp.y+STORY_EYE[S]+.1,sp.z-uz*3-ux*.8,sp.x,sp.y+STORY_EYE[S]-.1,sp.z,3,dt);return;}
   dx/=d;dz/=d;const rx=dz,rz=-dx,foe=L==='enemy',back=Math.min(2.2,1.2+d*.18)+(foe?1.3:0),off=foe?1.9:.75;/* Mod 446: chefe é largo; com a folga de gente o corpo dele tapava a tela */
   /* Mod 447: Bispo caído no chão — plano baixo, de lado, com o corpo e o herói no quadro */
   if(dimBattle&&dimBattle.outro&&dimBattle.key!=='greed'&&(S==='enemy'||L==='enemy')){const lado=storyScene&&storyScene.side||1,heroi=S==='hero',mx=(sp.x+lp.x)/2,mz=(sp.z+lp.z)/2,y=Math.min(sp.y,lp.y),dist=Math.max(3.6,d*1.15),sg=heroi?-1:1;storyCam(mx+rx*sg*lado*dist,y+(heroi?1.35:1.7),mz+rz*sg*lado*dist,mx+dx*(heroi?.5:.2),y+(heroi?1:.55),mz+dz*(heroi?.5:.2),3,dt);return;}
@@ -5577,11 +5579,17 @@ function startPack(o){
  clearPack();pendingRelease=false;const rigName=o.rig||'enemy1';
  const go=()=>{
   pack={...o,rig:rigName,index:0,clones:o.spots.map(s=>makeFoeClone(rigName,s,isMiniProfile(o.profile)?{...o.cloneOpts,mini:o.profile}:o.cloneOpts)),active:false,squad:(rigName==='enemy1'||rigName==='demonio2')&&!SQUAD_LEGACY||e3SquadPack(rigName,o.profile)||e4SquadPack(rigName,o.profile)||banditSquadPack(rigName,o.profile)};
+  if(rigName==='enemy1'&&!rigSource('enemy1'))completaPack(pack);
   if(!o.hold||pendingRelease){pendingRelease=false;packNext();}
  };
  if(rigName!=='enemy1'&&!rigs[rigName])loadRig(rigName).then(go,()=>{console.warn('Rig '+rigName+' não carregou; usando Enemy1.');o.rig='enemy1';startPack(o);});else go();
 }
 var pendingRelease=false;
+/** Mod 448: quem volta ao jogo no meio da história ainda não tem o modelo do Enemy1; quem espera a vez ficava invisível até a luta. */
+function completaPack(p){loadEnemyModel();const tenta=()=>{if(pack!==p||p.active||squadOn)return;if(!rigSource('enemy1')){setTimeout(tenta,150);return;}
+ p.clones.forEach((c,i)=>{if(c||i<p.index)return;const n=p.clones[i]=makeFoeClone('enemy1',p.spots[i],p.cloneOpts);if(n)faceTo(n.holder,player.position);});};setTimeout(tenta,150);}
+/** Espera o modelo do Enemy1 (no máximo 12 s: sem ele, o sprite de reserva luta). */
+function enemy1Pronto(){loadEnemyModel();return new Promise(ok=>{const t0=performance.now(),f=()=>rigSource('enemy1')||performance.now()-t0>12000?ok():setTimeout(f,100);f();});}
 /** Mod 447: os Cobradores aparecem, falam de frente para o herói e só depois atacam (antes a voz vinha do nada e eles surgiam depois). */
 function lutaComFala(falas,o){act1Lock=true;startPack({...o,hold:true});for(const c of pack&&pack.clones||[])if(c)faceTo(c.holder,player.position);faceTo(player,o.spots[0]);storyTalkCam(o.spots[0],30);showDialogue(cartasPages(falas),()=>{act1Lock=false;releasePack();});}
 function releasePack(){if(pack&&!pack.active)packNext();else pendingRelease=true;}
@@ -8135,6 +8143,8 @@ function floorPortal(){
   const disc=new THREE.Mesh(new THREE.CircleGeometry(1.5,40),new THREE.MeshBasicMaterial({color:0x10102a,transparent:true,opacity:.85,side:THREE.DoubleSide}));g.add(disc);g.add(glowSprite(0xdfe6ff,.6,5));scene.add(g);towerPortal=g;}
  const c=towerLocal(TOWER_HALL.center);towerPortal.position.set(c.x,voidSpec.y+2.1,c.z);towerPortal.visible=true;
 }
+/** Mod 448: quem fala na torre fala de perto (antes o herói conversava a 14 m, com o portal no meio). */
+function heroiPerto(alvo,d){const P=player.position;let dx=P.x-alvo.x,dz=P.z-alvo.z;const l=Math.hypot(dx,dz);if(l<=d)return faceTo(player,alvo);{const x=alvo.x+dx/l*d,z=alvo.z+dz/l*d;P.set(x,voidMode?voidSpec.y:terrainHeightAt(x,z),z);}faceTo(player,alvo);}
 function startFloor(n){
  const W=act4World;W.floorStarted=true;const foes=floorFoes(n),P=player.position;
  storyAnchors.enemy={...towerLocal(TOWER_HALL.boss),y:voidSpec.y,yaw:0};
@@ -8146,11 +8156,12 @@ function startFloor(n){
  act1Lock=true;
  if(plain.length)startPack({rig:'enemy4',profile:'demon4',hp:ACT4N.enemy4Hp,spots,hold:true,onDone:big?()=>{if(W.bigClone){disposeClone(W.bigClone);const i=act4Clones.indexOf(W.bigClone);if(i>=0)act4Clones.splice(i,1);W.bigClone=null;}startBig(false);}:done});
  else startBig(true);
+ {const alvo=plain.length&&n<6?spots[0]:towerLocal(TOWER_HALL.boss);if(n<6)storyAnchors.enemy={...alvo,y:voidSpec.y,yaw:0};heroiPerto(alvo,n<6?5:7);}
  playStory('piso'+n,floorIntroScene(n),{focus:'enemy',done:()=>{act1Lock=false;releasePack();}});
 }
 function floorCleared(n){
  const W=act4World,x=enemy.position.x,z=enemy.position.z;
- if(n===6||n===7){const c=makeFoeClone('enemy4',{x,z},{role:'idle',scale:n===6?1.8:2});if(c){c.holder.position.y=voidSpec.y;c.holder.scale.y*=.85;act4Clones.push(c);W.dying=c;storyAnchors.enemy={x,z,y:voidSpec.y,yaw:Math.atan2(player.position.x-x,player.position.z-z)};}}
+ if(n===2||n===6||n===7){const c=makeFoeClone('enemy4',{x,z},{role:'idle',scale:n===2?1:n===6?1.8:2});/* Mod 448: no 2º piso é o Joaquim quem fala */if(c){heroiPerto({x,z},n===2?3.6:5.5);faceTo(c.holder,player.position);c.holder.position.y=voidSpec.y;c.holder.scale.y*=.85;act4Clones.push(c);W.dying=c;storyAnchors.enemy={x,z,y:voidSpec.y,yaw:Math.atan2(player.position.x-x,player.position.z-z)};}}
  act1Lock=true;
  if(n===7){storyAnchors.sky={...towerLocal(TOWER_HALL.center),y:voidSpec.y+7,yaw:0};storyAnchors.portal={...towerLocal(TOWER_HALL.center),y:voidSpec.y+1,yaw:0};
   playStory('lider-cai',leaderDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;act1Advance(ACT4N.boss,0);status.textContent='Entre no portal.';}});return;}
@@ -8170,13 +8181,13 @@ function updateAct4(dt,now){
  }
  const q=questStep,s=act1Sub;
  if(q===ACT4N.road){
-  if(s===0){const B=TOWER.bandits[0];mark(near(B,70)?B:cartasGuide(px,pz));if(!rigLoads.bandit)loadRig('bandit').catch(()=>{});if(near(B,10)&&rigs.bandit&&!act1Busy()&&!pack){act1Lock=true;startPack({rig:'bandit',profile:'bandit4',hp:ACT4N.banditHp,spots:TOWER.bandits,hold:true,onDone:()=>{act1Advance(ACT4N.road,1);status.textContent='O Posto da Muda ficou quieto. Siga a estrada até o Mirante do Correio.';}});
+  if(s===0){const B=TOWER.bandits[0];mark(near(B,70)?B:cartasGuide(px,pz));if(!rigLoads.bandit)loadRig('bandit').catch(()=>{});if(near(B,10)&&rigs.bandit&&!act1Busy()&&!pack){act1Lock=true;startPack({rig:'bandit',profile:'bandit4',hp:ACT4N.banditHp,spots:TOWER.bandits,hold:true,onDone:()=>{act1Advance(ACT4N.road,1);status.textContent='Veja o livro da muda dentro do posto e siga a estrada até o Mirante do Correio.';}});
     storyAnchors.bandit={...TOWER.bandits[0],yaw:0};playStory('bandidos4',banditScene4(),{focus:'bandit',done:()=>{act1Lock=false;releasePack();}});}}
   else if(s===1){const M=TOWER.rivalMeet;if(!act4World.met)mark(near(M,70)?M:cartasGuide(px,pz));
    if(!act4Rival&&rigs.rival&&near(M,160)){act4Rival=makeFoeClone('rival',M,{role:'idle'});}
    if(act4Rival&&near(M,8)&&!act1Busy()&&!rivalRun&&!act4World.met){act4World.met=true;act1Lock=true;faceTo(act4Rival.holder,player.position);faceTo(player,M);
     playStory('reencontro',rivalReturnScene(),{focus:'rival',face:'rival',done:()=>{act1Lock=false;rivalRun={path:TOWER.rivalPath.map(([x,z])=>({x,z})),i:0,speed:3.6};status.textContent='Siga a Mira até a beirada do mirante.';}});}
-   if(rivalRun===null&&act4World.met&&act4World.arrived&&!act1Busy()&&near(TOWER.overlook,8)){act1Lock=true;faceTo(player,TOWER.base);playStory('torre',towerViewScene(),{focus:'rival',done:()=>{act1Lock=false;act1Advance(ACT4N.road,2);status.textContent='Desça o vale pela Estrada das Cartas até a torre.';}});}
+   if(rivalRun===null&&act4World.met&&act4World.arrived&&!act1Busy()&&near(TOWER.overlook,8)){act1Lock=true;faceTo(player,TOWER.base);playStory('torre',towerViewScene(),{focus:'rival',done:()=>{act1Lock=false;act1Advance(ACT4N.road,2);status.textContent='A Lira foi levada para a torre. Desça o vale até lá.';}});}
    else if(act4World.arrived)mark(TOWER.overlook);
   }
   else mark(near(TOWER.door,70)?TOWER.door:cartasGuide(px,pz));
@@ -8185,7 +8196,7 @@ function updateAct4(dt,now){
  if(q===ACT4N.tower){
   if(!inTower){mark(near(TOWER.door,70)?TOWER.door:cartasGuide(px,pz));return;}
   if(!act4World.floorStarted&&!act1Busy()&&!pack)startFloor(Math.max(1,s));
-  if(act4World.floorDone||(FLOORS[s]&&FLOORS[s].rest&&act4World.rested)){if(!towerPortal||!towerPortal.visible)floorPortal();mark(towerLocal(TOWER_HALL.center));}
+  if(act4World.floorDone||(FLOORS[s]&&FLOORS[s].rest&&act4World.rested)){if((!towerPortal||!towerPortal.visible)&&!cineActive)floorPortal();mark(towerLocal(TOWER_HALL.center));}
   else if(FLOORS[s]&&FLOORS[s].rest)mark(towerLocal(TOWER_HALL.restSpot));
   return;
  }
@@ -8249,11 +8260,19 @@ function act4Victory(){
 }
 function finishAct4(){
  if(act4Rival){disposeClone(act4Rival);act4Rival=null;}
- questStep=ACT4N.next;act1Sub=0;save3DProgress();updateQuestHud();setCineFade(0,1.2,false);status.textContent='A Mira se foi. Ao sul da praça da torre começa a Via dos Contratados.';
+ questStep=ACT4N.next;act1Sub=0;save3DProgress();updateQuestHud();setCineFade(0,1.2,false);status.textContent='A Lira passou pela porta do leste do Coliseu. A Via dos Contratados começa ao sul da praça.';
 }
 function receiveScroll(){
  const card=document.getElementById('choice-card');if(card)card.hidden=true;choiceMode='casaco';
  scrollOwned=true;save3DProgress();worldAudio.reveal();showRewardPop('PERGAMINHO · ESPADA +20% DE DANO');cineDirector.resume();
+}
+/** Mod 448: a torre é feita de carta; quando ela cai, as cartas voam para todos os lados (antes só subia poeira). */
+function cartasVoam(){
+ const N=terrainLowSpec?260:620,g=new THREE.PlaneGeometry(1.15,.8),m=new THREE.MeshStandardMaterial({color:0xf6eedb,roughness:.85,side:THREE.DoubleSide,emissive:0x6b5a3a,emissiveIntensity:.45}),im=new THREE.InstancedMesh(g,m,N),B=TOWER.base,y0=terrainHeightAt(B.x,B.z),d=new THREE.Object3D(),L=[];
+ im.frustumCulled=false;im.name='cartas-voam';im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+ for(let i=0;i<N;i++){const a=Math.random()*6.283,h=Math.random();L.push({a,r:5+Math.random()*7,y:y0+4+h*52,v:2.2+Math.random()*5.5,up:1.2+Math.random()*3.4,t0:.8+(1-h)*3.2+Math.random()*1.4,s:.7+Math.random()*.7,f:1+Math.random()*2.4,p:Math.random()*6.28});}
+ scene.add(im);
+ storyFx.push({t:0,tick(t){for(let i=0;i<N;i++){const c=L[i],k=Math.max(0,t-c.t0),r=c.r+c.v*k,a=c.a+k*.07;d.position.set(B.x+Math.cos(a)*r,c.y+c.up*k+Math.sin(k*1.7+c.p)*1.1-(k>0?0:Math.min(t,c.t0)*1.5),B.z+Math.sin(a)*r);d.rotation.set(k*c.f+c.p,k*c.f*.7,Math.sin(k*2+c.p));d.scale.setScalar(k>0?c.s*Math.min(1,k*3)*Math.max(0,1-Math.max(0,k-16)/4):0);d.updateMatrix();im.setMatrixAt(i,d.matrix);}im.instanceMatrix.needsUpdate=true;if(t>24){this.finish();return false;}},finish(){if(im.parent){scene.remove(im);g.dispose();m.dispose();im.dispose();}}});
 }
 /** Ações das cenas do Ato IV (passos "do"). */
 function storyDo4(id,args){
@@ -8263,7 +8282,7 @@ function storyDo4(id,args){
   case 'escada':floorPortal();worldAudio.portalEnter();return true;
   case 'queimar4':{const c=act4World&&act4World.dying;worldAudio.magic('magic3');if(c){const fire=glowSprite(0xff5a10,.95,4);fire.position.copy(c.holder.position);fire.position.y+=2;scene.add(fire);
    c.holder.traverse(o=>{if(o.isMesh){o.material=o.material.clone();if(o.material.emissive){o.material.emissive=new THREE.Color(0xff3000);o.material.emissiveIntensity=1.5;}else if(o.material.color)o.material.color.setHex(0xff3000);/* Mod 447: peça sem luz própria (olhos, lâminas) travava o desenho do quadro */}});
-   storyFx.push({t:0,tick(t){fire.scale.setScalar(4+t*3);fire.material.opacity=Math.max(0,.95-t*.4);c.holder.scale.y=Math.max(.01,1.8*(1-t*.5));if(t>2){c.holder.visible=false;scene.remove(fire);return false;}},finish(){c.holder.visible=false;scene.remove(fire);}});}return true;}
+   storyFx.push({t:0,tick(t){fire.scale.setScalar(4+t*3);fire.material.opacity=Math.max(0,.95-t*.4);c.holder.scale.y=Math.max(.01,c.holder.scale.x*(1-t*.5));if(t>2){c.holder.visible=false;scene.remove(fire);return false;}},finish(){c.holder.visible=false;scene.remove(fire);}});}return true;}
   case 'descansar':setCineFade(1,1.2,false);playerHP=playerMaxHP;playerMana=manaMax();updatePlayerHud();return true;
   case 'piscar4':{let n=0;const blink=()=>{setCineFade(n%2?.0:1,.22,true);n++;if(n<4)setTimeout(blink,330);else setCineFade(0,.8,true);};blink();return true;}
   case 'portal-torre':floorPortal();worldAudio.portalEnter();storyFlash('#101020',600);return true;
@@ -8272,7 +8291,7 @@ function storyDo4(id,args){
   case 'fim-lembranca':if(act4World&&act4World.memory){disposeClone(act4World.memory);const i=act4Clones.indexOf(act4World.memory);if(i>=0)act4Clones.splice(i,1);act4World.memory=null;}storyFlash('#300000',500);return true;
   case 'dimensao-desaba4':if(dimBattle)dimBattle.solta=true;cameraShake(.7);worldAudio.portalEnter();vibrate(120);return true;
   case 'correr-mao':{const e=enemy.position;storyMove={from:{x:P.x,z:P.z},to:{x:e.x+(P.x-e.x)*.25,z:e.z+(P.z-e.z)*.25},t:0,dur:1.8,done:()=>{storyFlash('white',1400);}};if(actions.walk)play('walk',.2);return true;}
-  case 'torre-cai':if(act4World){act4World.falling=true;act4World.fallT=0;act4World.dust.visible=true;act4World.dustT=0;}cameraShake(.8);worldAudio.thunder&&worldAudio.thunder();vibrate(200);setTimeout(()=>syncAct4World(),4800);return true;
+  case 'torre-cai':cartasVoam();if(act4World){act4World.falling=true;act4World.fallT=0;act4World.dust.visible=true;act4World.dustT=0;}cameraShake(.8);worldAudio.thunder&&worldAudio.thunder();vibrate(200);setTimeout(()=>syncAct4World(),4800);return true;
   case 'misteriosa-volta':worldAudio.whoosh();if(act4Rival)act4Rival.holder.visible=true;return true;
   case 'escuro4':setCineFade(1,1.2,false);return true;
   case 'ato-5':{const card=cineEl('act-card');card.querySelector('#act-kicker').textContent='GALÁXIA 1 · GANÂNCIA';card.querySelector('h2').textContent='ATO V';card.querySelector('#act-bishop').textContent='A jornada para ficar mais forte';card.classList.remove('hidden');worldAudio.chapter();return true;}
@@ -8285,7 +8304,7 @@ function storyDo4(id,args){
 var act5Fx=[],act5World=null,act5Sandra=null,sandraRun=null,act5Round=null,act5Auras=[],act5Ally=null,inventoryOpen=false;
 const ROUND_NAMES={bandit1:'COBRADOR DO BISPO',/* Mod 412: os bandidos do Ato I são os Cobradores (BIBLIA) */sombra:'A SUA SOMBRA'}; // Mod 418: os nomes das lutas do Coliseu vêm de act5-flow.js (CONTRATADOS)
 Object.assign(SPEAKER_ACTOR,Object.fromEntries(CONTRATADOS.map(c=>[c.name,'enemy'])),{[SPEAKERS5.sombra]:'enemy',[SPEAKERS5.mira]:'mira',[SPEAKERS5.vero]:'vero'});
-Object.assign(STORY_EYE,{colosseum:6,editor:1.6,vero:1.55,mira:1.5});
+Object.assign(STORY_EYE,{colosseum:6,editor:1.6,vero:1.55,mira:1.5});Object.assign(SPEAKER_ACTOR,{Editor:'editor',Vero:'vero'});
 function buildAct5World(){
  if(act5World)return act5World;const W=act5World={kit:null,crowd:[],excite:{value:.2},time:{value:0}};
   for(const c of colosseumColliders())marketObstacles.push({x:c.x,z:c.z,shape:'circle',radius:c.r,height:20});
@@ -8386,16 +8405,16 @@ function startRound(n){
  const R=ROUNDS[n-1],C=COLOSSEUM;if(!R)return;act5Round={n,i:0,clones:[]};clearAuras();act1Lock=true;
  if(!inArena(player.position.x,player.position.z))enterArena();
  const f=R.foes[0];ROUND_NAMES[f.profile]=f.name;if(f.rig==='sombra'&&!buildShadowRig()){act1Lock=false;act5Round=null;return;}
- (f.rig==='enemy1'||f.rig==='sombra'?Promise.resolve():loadRig(f.rig)).then(()=>{
+ (f.rig==='enemy1'?enemy1Pronto():f.rig==='sombra'?Promise.resolve():loadRig(f.rig)).then(()=>{
   makeAura(R.aura,f.scale||1,()=>enemy.visible&&enemyAlive?enemy.position:null);
   const hp=f.hp==='hero'?Math.max(300,playerMaxHP):f.hp;
   startPack({rig:f.rig,profile:f.profile,hp,spots:[C.foe],scale:f.scale,hold:true,cloneOpts:{scale:f.scale},intro:f.name,onDone:()=>roundDone(n)});
-  storyAnchors.enemy={...C.foe,yaw:-Math.PI/2};storyAnchors.colosseum={...C.center,yaw:0};
+  storyAnchors.enemy={...C.foe,yaw:-Math.PI/2};storyAnchors.colosseum={...C.center,yaw:0};heroiPerto(C.foe,5.5);/* Mod 448: os dois conversam de perto antes da luta */
   playStory('round'+n,roundIntroScene(n),{focus:'enemy',face:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;releasePack();}});
  },()=>{act1Lock=false;act5Round=null;});
 }
 /** Quem cai fica de joelhos no centro (clone parado) até a cena de queda terminar. */
-function kneelingFoe(R){const f=R.foes[0],x=enemy.position.x||COLOSSEUM.foe.x,z=enemy.position.z||COLOSSEUM.foe.z,c=makeFoeClone(f.rig,{x,z},{role:'idle',scale:f.scale});if(c){c.holder.scale.y*=.82;hordeClones.push(c);faceTo(c.holder,player.position);storyAnchors.enemy={x,z,yaw:c.holder.rotation.y};}return c;}
+function kneelingFoe(R){const f=R.foes[0],x=enemy.position.x||COLOSSEUM.foe.x,z=enemy.position.z||COLOSSEUM.foe.z,c=makeFoeClone(f.rig,{x,z},{role:'idle',scale:f.scale});if(c){c.holder.scale.y*=.82;hordeClones.push(c);faceTo(c.holder,player.position);storyAnchors.enemy={x,z,yaw:c.holder.rotation.y};heroiPerto({x,z},4);faceTo(c.holder,player.position);}return c;}
 function dropKneeling(c){delete storyAnchors.enemy;if(!c)return;disposeClone(c);const i=hordeClones.indexOf(c);if(i>=0)hordeClones.splice(i,1);}
 function roundDone(n){
  const R=ROUNDS[n-1];clearAuras();worldAudio.roar&&worldAudio.roar();act1Lock=true;act5Round=null;
@@ -8440,10 +8459,16 @@ function updateAct5People(P,inRegion){
  want('fausto',{sex:'man',role:st.fausto>=1?'sit':'idle',x:DESERTOR.spot.x,z:DESERTOR.spot.z,yaw:DESERTOR.spot.yaw},on&&s===ACT5N.via||st.fausto>=1&&before);
  CONTRATADOS_SEATS.forEach((seat,i)=>{const c=CONTRATADOS[i];want('c-'+c.id,{sex:c.sex,role:'sit',x:seat.x,z:seat.z,yaw:seat.yaw,look:c.look,gold:c.id==='ivo'?.7:0},before&&q>=ACT4N.next);});
  want('editor',{sex:'man',x:FESTA.editor.x,z:FESTA.editor.z,yaw:FESTA.editor.yaw,gold:.35,look:{outfit:3}},before&&q>=ACT4N.next);
- for(const k of Object.keys(act5People)){const h=act5People[k].holder;if(k==='editor')storyAnchors.editor={x:h.position.x,z:h.position.z,yaw:h.rotation.y};if(k==='vero'||k==='vero-arena')storyAnchors.vero={x:h.position.x,z:h.position.z,yaw:h.rotation.y};}
+ for(const k of Object.keys(act5People)){const h=act5People[k].holder;if(k==='editor'||k==='editor-arena')storyAnchors.editor={x:h.position.x,z:h.position.z,yaw:h.rotation.y};if(k==='vero'||k==='vero-portao'||k==='vero-arena')storyAnchors.vero={x:h.position.x,z:h.position.z,yaw:h.rotation.y};}
  // no Coliseu: Vero de juiz na beira da arena, Mira na arquibancada (do portão de manhã até a última luta)
  const C=COLOSSEUM,inCol=on&&s>=ACT5N.arena&&dist(C.center)<120;
- if(inCol)spawnPerson('vero-arena',{sex:'man',age:'elder',x:C.center.x-13.8,z:C.center.z-5.4,yaw:Math.PI/2,look:{outfit:3}});else dropPerson('vero-arena');
+ /* Mod 448: de manhã o Vero espera do lado de fora, na frente do portão (a cena mostrava só a muralha) */
+ if(inCol&&s===ACT5N.arena&&!act5World.gateTold){spawnPerson('vero-portao',{sex:'man',age:'elder',x:C.gate.x-16.5,z:C.gate.z+1.4,yaw:-Math.PI/2,look:{outfit:3}});}else if(!(storyScene&&storyScene.id==='coliseu'))dropPerson('vero-portao');
+ /* Mod 448: o Editor também desce para a beira da arena (as falas dele mostravam o herói) */
+ if(inCol)loadEnemyModel();
+ if(inCol&&s>ACT5N.arena)spawnPerson('editor-arena',{sex:'man',x:C.center.x-13.8,z:C.center.z+5.4,yaw:Math.PI/2,gold:.35,look:{outfit:3}});else dropPerson('editor-arena');
+ for(const k of ['vero-arena','editor-arena'])if(act5People[k])faceTo(act5People[k].holder,P);
+ if(inCol&&!act5People['vero-portao'])spawnPerson('vero-arena',{sex:'man',age:'elder',x:C.center.x-13.8,z:C.center.z-5.4,yaw:Math.PI/2,look:{outfit:3}});else dropPerson('vero-arena');
  if(inCol&&rigs.rival&&!act5Sandra&&!act5World.miraDown){const a=Math.atan2(C.miraSeat.z-C.center.z,C.miraSeat.x-C.center.x),r=18+4*15/9+.8;spawnSandra({x:C.center.x+Math.cos(a)*r,z:C.center.z+Math.sin(a)*r});if(act5Sandra){act5Sandra.holder.position.y=(act5World.colY||terrainHeightAt(C.center.x,C.center.z)-.15)+2.6+5*1.15;faceTo(act5Sandra.holder,C.center);}}
  else if(!inCol&&act5Sandra&&q===ACT5N.step){disposeClone(act5Sandra);act5Sandra=null;}
  if(act5Sandra){const h=act5Sandra.holder;storyAnchors.mira={x:h.position.x,y:h.position.y,z:h.position.z,yaw:h.rotation.y};}
@@ -8463,20 +8488,20 @@ function updateAct5(dt,now){
   if(!W.startTold&&!act1Busy()&&!voidMode){W.startTold=true;showDialogue(cartasPages(viaStartLines()));status.textContent='Siga a Via dos Contratados até o Coliseu.';}
   // a Via dos Túmulos: os Cobradores arrastam um desertor de volta (luta uma vez)
   if(st.fausto===0&&near(DESERTOR.spot,34)&&!act1Busy()&&!pack&&!voidMode){if(!rigLoads.bandit)loadRig('bandit').catch(()=>{});
-   if(rigs.bandit){lutaComFala(desertorBarkLines(),{rig:'bandit',profile:'bandit1',hp:ROAD.banditHp,spots:DESERTOR.guards,intro:'Os Cobradores arrastam um desertor de volta.',onDone:()=>{st.fausto=1;saveViaState();dropPerson('fausto');gainXp(XP_REWARDS.rescue);save3DProgress();status.textContent='O desertor caiu sentado numa pedra. Fale com ele.';}});}
+   if(rigs.bandit){lutaComFala(desertorBarkLines(),{rig:'bandit',profile:'bandit1',hp:ROAD.banditHp,spots:DESERTOR.guards,intro:'Os Cobradores arrastam um desertor de volta.',onDone:()=>{st.fausto=1;saveViaState();dropPerson('fausto');gainXp(XP_REWARDS.rescue);save3DProgress();status.textContent='O homem que fugiu do Coliseu sentou numa pedra. Fale com ele.';}});}
    mark(DESERTOR.spot);return;}
   mark(near(FESTA.center,60)?FESTA.center:viaGuide(px,pz,VIA_GATE_S));
-  if(near(FESTA.center,34)&&!act1Busy()){act1Lock=true;travelVeil(()=>{setGameHour(19.3);act1Advance(ACT5N.step,ACT5N.feast);act1Lock=false;act1Toast('A FESTA DA VÉSPERA');status.textContent='Véspera dos jogos. Os contratados comem de graça. Converse com eles; a mesa do Editor fica na cabeceira.';});}
+  if(near(FESTA.center,34)&&!act1Busy()){act1Lock=true;travelVeil(()=>{setGameHour(19.3);act1Advance(ACT5N.step,ACT5N.feast);act1Lock=false;act1Toast('A FESTA DA VÉSPERA');status.textContent='Véspera dos jogos. Converse com quem vai lutar; o Editor, na cabeceira, cuida da porta do leste.';});}
   return;
  }
  if(s===ACT5N.feast){
   const next=CONTRATADOS.findIndex(c=>!st.talk.includes(c.id));
-  if(st.talk.length>=6&&!st.q&&!act1Busy()){st.q=1;saveViaState();act1Toast('A PERGUNTA DO ATO');showDialogue(cartasPages(questionLines()));}
+  if(st.talk.length>=6&&!st.q&&!act1Busy()){st.q=1;saveViaState();act1Toast('OS SEIS DA MESA');showDialogue(cartasPages(questionLines()));}
   mark(next>=0&&st.talk.length<3?CONTRATADOS_SEATS[next].talk:FESTA.table);return;
  }
  if(s===ACT5N.arena){
   const G=COLOSSEUM.gate;mark(W.gateTold?COLOSSEUM.gateInner:G);
-  if(!W.gateTold&&near(G,26)&&!act1Busy()){W.gateTold=true;act1Lock=true;faceTo(player,COLOSSEUM.center);playStory('coliseu',colosseumGateScene(),{focus:'hero',done:()=>{act1Lock=false;status.textContent='Entre na arena.';}});return;}
+  if(!W.gateTold&&near(G,26)&&!act1Busy()&&act5People['vero-portao']){W.gateTold=true;act1Lock=true;if(player.position.x>G.x-19){const x=G.x-20,z=G.z;player.position.set(x,terrainHeightAt(x,z),z);}act5Olha('vero-portao');playStory('coliseu',colosseumGateScene(),{focus:'vero',noPull:true,done:()=>{act1Lock=false;status.textContent='Entre na arena.';}});return;}
   if(W.gateTold&&near(COLOSSEUM.gateInner,4)&&!act1Busy()){act1Advance(ACT5N.step,subForRound(1));startRound(1);}return;
  }
  const R=roundForSub(s);
@@ -8494,19 +8519,21 @@ function act5Label(){
  if(nearViaReadable())return 'LER';
  return '';
 }
+/** Mod 448: olhar para quem fala também chama a câmera de conversa (antes o herói ficava de costas, a 9 m). */
+function act5Olha(key){const p=act5People[key];if(!p)return;faceTo(p.holder,player.position);faceTo(player,p.holder.position);}
 function act5Interact(){
  const l=act5Label();if(!l)return false;const st=loadViaState();
  if(l==='LER'){const r=nearViaReadable();if(!st.read.includes(r.id)){st.read.push(r.id);saveViaState();}showDialogue([{who:r.who,text:r.text}]);return true;}
- if(l==='FALAR · NICO'){const n=act5People.nico;if(n)faceTo(n.holder,player.position);
+ if(l==='FALAR · NICO'){act5Olha(st.nico===2&&act5People['nico-mae']?'nico-mae':'nico');
   if(st.nico===0){st.nico=1;saveViaState();if(viaWorld)viaWorld.token.visible=true;showDialogue(cartasPages(NICO_LINES.ask));status.textContent='A ficha caiu perto da estrada.';return true;}
   if(st.nico===2){st.nico=3;saveViaState();coins+=6;gainXp(XP_REWARDS.ruin);save3DProgress();updateQuestHud();showRewardPop('+6 MOEDAS');showDialogue(cartasPages(NICO_LINES.thanks));return true;}
   showDialogue(cartasPages(NICO_LINES.done));return true;}
- if(l==='FALAR · VERO'){const v=act5People.vero;if(v)faceTo(v.holder,player.position);if(!st.vero){st.vero=1;saveViaState();gainXp(XP_REWARDS.ruin);save3DProgress();}showDialogue(cartasPages(veteranLines()));return true;}
- if(l==='FALAR · FAUSTO'){if(st.fausto===1){st.fausto=2;saveViaState();}showDialogue(cartasPages(desertorLines()));return true;}
- if(l.startsWith('FALAR · ')&&l!=='FALAR · EDITOR'){const c=CONTRATADOS.find(x=>'FALAR · '+x.name.toUpperCase()===l);if(!c)return false;if(!st.talk.includes(c.id)){st.talk.push(c.id);saveViaState();}showDialogue(cartasPages(c.feast.map(([who,text])=>({who,text}))));return true;}
- if(l==='FALAR · EDITOR'){showDialogue([{who:'Editor',text:'Coma primeiro. Converse com quem vai lutar. Contrato se assina de barriga cheia.'}]);return true;}
- if(l==='ASSINAR O CONTRATO'){act1Lock=true;faceTo(player,FESTA.editor);const e=act5People.editor;if(e)faceTo(e.holder,player.position);
-  playStory('contrato',signScene(),{focus:'editor',face:'editor',done:()=>{act1Lock=false;cineEl('act-card').classList.add('hidden');act1Advance(ACT5N.step,ACT5N.arena);setGameHour(8.5);
+ if(l==='FALAR · VERO'){act5Olha('vero');if(!st.vero){st.vero=1;saveViaState();gainXp(XP_REWARDS.ruin);save3DProgress();}showDialogue(cartasPages(veteranLines()));return true;}
+ if(l==='FALAR · FAUSTO'){act5Olha('fausto');if(st.fausto===1){st.fausto=2;saveViaState();}showDialogue(cartasPages(desertorLines()));return true;}
+ if(l.startsWith('FALAR · ')&&l!=='FALAR · EDITOR'){const c=CONTRATADOS.find(x=>'FALAR · '+x.name.toUpperCase()===l);if(!c)return false;const p=act5People['c-'+c.id];if(p){talkGiro=1.15;faceTo(player,p.holder.position);}/* sentados: câmera mais de lado, senão o herói tapa */if(!st.talk.includes(c.id)){st.talk.push(c.id);saveViaState();}showDialogue(cartasPages(c.feast.map(([who,text])=>({who,text}))));return true;}
+ if(l==='FALAR · EDITOR'){act5Olha('editor');showDialogue([{who:'Editor',text:'Já quer assinar? Não, não. Coma, converse com os outros, eu faço questão. Contrato se assina de barriga cheia.'}]);return true;}
+ if(l==='ASSINAR O CONTRATO'){act1Lock=true;/* Mod 448: em frente à mesa; de lado, a câmera subia para cima do toldo vermelho */player.position.set(FESTA.sign.x,terrainHeightAt(FESTA.sign.x,FESTA.sign.z),FESTA.sign.z);faceTo(player,FESTA.editor);const e=act5People.editor;if(e)faceTo(e.holder,player.position);
+  playStory('contrato',signScene(),{focus:'editor',face:'editor',noPull:true,done:()=>{act1Lock=false;cineEl('act-card').classList.add('hidden');act1Advance(ACT5N.step,ACT5N.arena);setGameHour(8.5);
    const G=COLOSSEUM.gate,x=G.x-22,z=G.z;player.position.set(x,terrainHeightAt(x,z),z);playerYaw=Math.PI/2;player.rotation.y=playerYaw;cameraYaw=playerYaw+Math.PI;checkpointX=x;checkpointZ=z;setCineFade(0,1.2,false);status.textContent='De manhã. Entre no Coliseu pelo portão oeste.';}});return true;}
  return false;
 }
@@ -8541,13 +8568,13 @@ function storyDo5(id,args){
   case 'premio-sobe':{// a espada de pau dourada (a rudis do prêmio) sobe do subterrâneo num elevador de madeira
    clearPrizeProps();const g=new THREE.Group(),lift=new THREE.Mesh(new THREE.BoxGeometry(1.6,.25,1.6),new THREE.MeshStandardMaterial({color:0x5a3e28,roughness:.9}));g.add(lift);
    const rudis=new THREE.Mesh(new THREE.BoxGeometry(.12,1.25,.05),new THREE.MeshStandardMaterial({color:0xe0b040,metalness:.9,roughness:.25,emissive:0x5a3a08,emissiveIntensity:1}));rudis.position.y=1;g.add(rudis);
-   const glow=glowSprite(0xffd36a,.8,2.6);glow.position.y=1.1;g.add(glow);const x=C.center.x-3,z=C.center.z;g.position.set(x,gy()-1.4,z);scene.add(g);prizeProps.push(g);
+   const glow=glowSprite(0xffd36a,.8,2.6);glow.position.y=1.1;g.add(glow);/* Mod 448: entre o herói e a sombra, um passo para o lado do centro */const E=storyAnchors.enemy||C.foe,mx=(P.x+E.x)/2,mz=(P.z+E.z)/2,nl=Math.hypot(E.x-P.x,E.z-P.z)||1,nx=-(E.z-P.z)/nl,nz=(E.x-P.x)/nl,lado=(C.center.x-mx)*nx+(C.center.z-mz)*nz>=0?2.4:-2.4,x=mx+nx*lado,z=mz+nz*lado;g.position.set(x,gy()-1.4,z);scene.add(g);prizeProps.push(g);
    storyAnchors.premio={x,z,yaw:0};worldAudio.reveal&&worldAudio.reveal();storyFx.push({t:0,tick(t){g.position.y=gy()-1.4+Math.min(1,t/1.6)*1.4;rudis.rotation.y+=.03;if(t>1.7)return false;},finish(){g.position.y=gy();}});return true;}
   case 'premio-ouro':{storyFlash('#5a3a08',700);worldAudio.corrupt&&worldAudio.corrupt();cameraShake(.25);const c=act5World&&act5World.shadowClone;if(c)c.holder.scale.y=c.holder.scale.x; // a sombra se levanta
    if(act5World)act5World.excite.value=1;worldAudio.roar&&worldAudio.roar();return true;}
   case 'premio-volta':{const c=act5World&&act5World.shadowClone;if(c)c.holder.scale.y=c.holder.scale.x*.82;storyFlash('#000000',400);if(act5World)act5World.excite.value=.3;return true;}
   case 'largar-espada':{// stans missus: a espada do herói cai na areia; o prêmio apaga
-   if(swordRoot)swordRoot.visible=false;worldAudio.hit&&worldAudio.hit();cameraShake(.2);if(act5World)act5World.excite.value=0;
+   if(swordRoot)swordRoot.visible=false;worldAudio.hit&&worldAudio.hit();cameraShake(.2);if(act5World){act5World.excite.value=0;const c=act5World.shadowClone;if(c)c.holder.scale.y=c.holder.scale.x;/* Mod 448: 'os dois de pé': a sombra se levanta */}
    for(const g of prizeProps)g.traverse(o=>{if(o.material&&o.material.emissive)o.material.emissiveIntensity=0;if(o.isSprite)o.visible=false;});
    const b=new THREE.Mesh(new THREE.BoxGeometry(.08,.04,1.1),new THREE.MeshStandardMaterial({color:0xb8c0c8,metalness:.9,roughness:.3}));b.position.set(P.x+.6,P.y+.04,P.z+.3);b.rotation.y=.6;scene.add(b);prizeProps.push(b);return true;}
   case 'contratos-caem':{// as páginas do livro do Editor voam e queimam no ar; a arquibancada se levanta
@@ -9068,7 +9095,7 @@ function updateVia(dt,now,P){
  // a ficha de pão do Nico: pegar ao passar por cima
  if(st.nico===1&&viaWorld.token.visible&&Math.hypot(P.x-MISSILIA.token.x,P.z-MISSILIA.token.z)<1.6){viaWorld.token.visible=false;st.nico=2;saveViaState();worldAudio.reveal();act1Toast('FICHA DE PÃO');status.textContent='Leve a ficha para o Nico, perto da carroça.';return;}
  // o muro das crianças: a memória da Lira (uma vez)
- if(!st.lira&&Math.hypot(P.x-MURO.x,P.z-MURO.z)<8){st.lira=1;if(!st.ev.includes('muro'))st.ev.push('muro');saveViaState();bumpStat('ruins');gainXp(XP_REWARDS.ruin);save3DProgress();worldAudio.discovery&&worldAudio.discovery();act1Toast('MEMÓRIA DA LIRA');showDialogue(cartasPages(liraWallLines()));return;}
+ if(!st.lira&&Math.hypot(P.x-MURO.x,P.z-MURO.z)<8){st.lira=1;if(!st.ev.includes('muro'))st.ev.push('muro');saveViaState();bumpStat('ruins');gainXp(XP_REWARDS.ruin);save3DProgress();worldAudio.discovery&&worldAudio.discovery();act1Toast('MEMÓRIA DA LIRA');faceTo(player,MURO);showDialogue(cartasPages(liraWallLines()));return;}
  for(const e of VIA_EVENTS){if(st.ev.includes(e.id)||Math.hypot(P.x-e.x,P.z-e.z)>e.r)continue;st.ev.push(e.id);saveViaState();worldAudio.discovery&&worldAudio.discovery();act1Toast(e.title);status.textContent=e.line;break;}
 }
 /* Mod 419 — Ato VI · o Rio Vendido (rio-vendido3d.js): chão montado aos poucos (divide a volta do Coliseu com a Via: cada
@@ -9144,7 +9171,7 @@ function updateCeleste(P,inRegion){
  if(celeste.talkCd&&performance.now()<celeste.talkCd)return;celeste.talkCd=performance.now()+6000;faceTo(player,celeste.holder.position);
  if(st.let.includes('joaquim')){showDialogue(cartasPages(CELESTE_LINES.deliver),()=>{st.celeste=2;saveCartasState();coins+=CELESTE_REWARD.coins;gainXp(CELESTE_REWARD.xp);bumpStat('ruins');save3DProgress();updateQuestHud();
    showRewardPop('CELESTE · O APITO DO ESTAFETA · +'+CELESTE_REWARD.coins+' MOEDAS');act1Toast('A CARTA CHEGOU');celeste.leaving=1.2;});return;}
- if(st.celeste===0){showDialogue(cartasPages(CELESTE_LINES.first),()=>{st.celeste=1;saveCartasState();status.textContent='Celeste espera uma carta do Joaquim. Alguém deixou malas no Posto da Muda.';});return;}
+ if(st.celeste===0){showDialogue(cartasPages(CELESTE_LINES.first),()=>{st.celeste=1;saveCartasState();status.textContent='Procure a carta do Joaquim nas malas do Posto da Muda e leve para a Celeste.';});return;}
  showDialogue(cartasPages(CELESTE_LINES.remind));
 }
 /* MOD 394 — areia pesada: subir duna cansa, descer embala, fora da trilha afunda o passo, encosta íngreme escorrega. */

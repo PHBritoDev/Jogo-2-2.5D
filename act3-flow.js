@@ -293,7 +293,7 @@ export function dawnScene(luvas = false) {
     say(S.hero, 'Que preço?'),
     say(S.guide, 'Eu ainda não consigo dizer. É a verdade, e hoje é tudo o que eu consigo lhe dar.'),
     say(S.hero, '…Tá. A Lira foi mandada pro sul, pelo correio, pra um tal de Guardião das Promessas. Primeiro ela. Depois a gente termina essa conversa.'),
-    say(S.guide, 'É justo. A gente desce pela estrada das cartas. O dia está claro, pela primeira vez.'),
+    say(S.guide, 'É justo. Desça pela estrada das cartas. Eu vou pelo alto, ver se a levaram por outro caminho. O dia está claro, pela primeira vez.'),
     act('ato3-escuro'), wait(1.4),
     act('ato-4'), wait(3.4), act('fecha-cartao')
   ];

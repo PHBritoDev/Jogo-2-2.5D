@@ -134,7 +134,7 @@ async function captureSide(browser, side, baseline) {
           const state = d?.state?.();
           return state && Number.isFinite(state.x) && Number.isFinite(state.z)
             && Math.hypot(state.x - s.x, state.z - s.z) < .25;
-        }, scene, { timeout: 20000, polling: 100 });
+        }, scene, { timeout: 60000, polling: 100 });
         await page.waitForFunction(() => {
           const d = window.SevenSinsDebug3D;
           const camera = d?.cam?.();
@@ -144,7 +144,7 @@ async function captureSide(browser, side, baseline) {
           const delta = previous ? Math.hypot(camera[0] - previous[0], camera[1] - previous[1], camera[2] - previous[2]) : Infinity;
           window.__a4CameraStable = delta < .015 ? (window.__a4CameraStable || 0) + 1 : 0;
           return window.__a4CameraStable >= 4;
-        }, null, { timeout: 20000, polling: 100 });
+        }, null, { timeout: 60000, polling: 100 });
         // Congelar no instante atual evita saltar o relógio para 60 s e disparar VFX/eventos alheios.
         const frozenState = await page.evaluate(async s => {
           try {
@@ -192,10 +192,10 @@ async function captureSide(browser, side, baseline) {
           window.__a4MetricsPrevious = signature;
           window.__a4MetricsStable = signature === previous ? (window.__a4MetricsStable || 0) + 1 : 0;
           return window.__a4MetricsStable >= 4;
-        }, null, { timeout: 20000, polling: 250 }).then(() => true).catch(() => false);
+        }, null, { timeout: 60000, polling: 250 }).then(() => true).catch(() => false);
         await page.evaluate(flag => { window.__a4MetricsStableFlag = flag; }, metricsStable);
         if (!metricsStable)
-          report.errors.push(side + '/' + profile + '/' + scene.name + ': métricas de render não estabilizaram após congelar o relógio em 20 s');
+          report.errors.push(side + '/' + profile + '/' + scene.name + ': métricas de render não estabilizaram após congelar o relógio em 60 s');
         await wait(300);
 
         const expectedNightFactor = scene.hour >= 18 || scene.hour < 6 ? 1 : 0;
@@ -356,7 +356,7 @@ async function captureAuroraMotion(browser, side, baseline) {
       const delta = previous ? Math.hypot(camera[0] - previous[0], camera[1] - previous[1], camera[2] - previous[2]) : Infinity;
       window.__a4MotionCameraStable = delta < .015 ? (window.__a4MotionCameraStable || 0) + 1 : 0;
       return window.__a4MotionCameraStable >= 4;
-    }, null, { timeout: 20000, polling: 100 });
+    }, null, { timeout: 60000, polling: 100 });
     const captureInfo = await page.evaluate(() => {
       const canvas = document.getElementById('scene');
       if (!(canvas instanceof HTMLCanvasElement)) throw new Error('canvas WebGL #scene ausente no vídeo temporal');

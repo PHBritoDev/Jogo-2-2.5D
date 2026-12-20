@@ -16,7 +16,7 @@ test('Mod 447: todo Bispo que cai na campanha tem a cena da queda', () => {
 
 test('Mod 447 (N3): o Arauto e o vigia falam durante a luta, frases curtas e sem repetição', () => {
   const vistas = new Set();
-  for (const k of ['vhazrael', 'vorgazhek', 'zarkhael']) for (const tipo of ['start', 'dodge', 'heroHit', 'block', 'hurtHero', 'heroLow', 'repeat', 'fury', 'nearDeath']) {
+  for (const k of ['vhazrael', 'vorgazhek', 'zarkhael', 'veraxion']) for (const tipo of ['start', 'dodge', 'heroHit', 'block', 'hurtHero', 'heroLow', 'repeat', 'fury', 'nearDeath']) {
     const L = BOSS_TALK[k].lines[tipo]; assert.ok(L && L.length >= 2, k + ' ' + tipo);
     for (const t of L) { assert.ok(t.length <= 60, t); assert.ok(!vistas.has(t), 'repetida: ' + t); vistas.add(t); }
   }

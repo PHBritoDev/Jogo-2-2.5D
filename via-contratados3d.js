@@ -205,6 +205,10 @@ function charcoalTexture(THREE) {
   const kid = (x, y, s) => { g.beginPath(); g.lineWidth = 4; g.arc(x, y - 52 * s, 10 * s, 0, 6.3); g.stroke(); line([[x, y - 42 * s], [x, y - 14 * s]]); line([[x, y - 14 * s], [x - 10 * s, y]]); line([[x, y - 14 * s], [x + 10 * s, y]]); };
   kid(760, 320, 1.3); kid(830, 320, 1); line([[760, 290], [796, 296], [830, 300]], 3);
   line([[742, 300], [700, 236]], 3); g.lineWidth = 7; g.strokeStyle = 'rgba(25,20,18,.9)'; line([[690, 226], [760, 290]], 7); line([[694, 292], [758, 228]], 7);
+  // Mod 448: o desenho novo da Lira, mais escuro que os outros: um pão partido, com uma metade maior
+  g.strokeStyle = 'rgba(12,9,8,1)'; g.lineWidth = 7; g.beginPath(); g.ellipse(915, 250, 44, 33, 0, Math.PI * .5, Math.PI * 1.5); g.stroke(); g.beginPath(); g.ellipse(940, 250, 23, 20, 0, -Math.PI * .5, Math.PI * .5); g.stroke();
+  line([[915, 217], [922, 230], [911, 242], [922, 256], [912, 270], [915, 283]], 6); line([[940, 230], [934, 241], [943, 252], [935, 262], [940, 270]], 6); line([[890, 236], [900, 250]], 5); line([[884, 254], [894, 266]], 5);
+  g.strokeStyle = 'rgba(25,20,18,.9)';
   g.beginPath(); g.lineWidth = 3; g.arc(930, 70, 26, 0, 6.3); g.stroke(); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; line([[930 + Math.cos(a) * 34, 70 + Math.sin(a) * 34], [930 + Math.cos(a) * 48, 70 + Math.sin(a) * 48]], 2.5); }
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
 }

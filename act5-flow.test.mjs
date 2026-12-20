@@ -23,7 +23,7 @@ test('Mod 418: seis contratados com nome e pedido, e a sombra do herói na séti
 
 test('falas da BIBLIA no Ato V: a pergunta, a memória da Lira, stans missus e a página da Mira', () => {
   const t = text();
-  for (const re of [/Eu faria o mesmo que eles\?/, /Eu não quero um herói\. Quero meu irmão\./, /Stans missus/, /Ela vai saber que fui eu/, /Procurando isto\?/,
+  for (const re of [/Eu faria o mesmo que eles\?/, /Eu não quero um herói\. Quero meu irmão\./, /Stans missus/, /Ela vai saber que fui eu/, /Procurando isto\?/, /contrato só paga vencedor/, /uma metade maior que a outra/, /sem bilhete/,
     /queimado, amarrado, ferido e morto pelo ferro/, /A porta do leste/, /A Nina tem quatro anos/, /Caio/, /Cinzária/, /Invernália/, /figueira/, /Bia/])
     assert.match(t, re);
   assert.doesNotMatch(t, /Paulo|pessoa misteriosa|demônios de baixo escalão/);

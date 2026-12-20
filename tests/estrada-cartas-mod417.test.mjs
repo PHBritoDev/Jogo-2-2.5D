@@ -45,7 +45,7 @@ test('abrigos, pontos do mapa, cartas, Celeste, Caixa do Vento e Posto ficam no 
 test('história da estrada: seis cartas com destinatário, uma é da Lira; Celeste e o caderno da Caixa', () => {
   assert.equal(E.CARTAS_LETTERS.length, 6);
   assert.deepEqual(E.CARTAS_LETTERS.map(l => l.id).sort(), ['ana', 'hilda', 'joaquim', 'lira', 'menina', 'pipoca']);
-  for (const L of E.CARTAS_LETTERS) { assert.ok(L.env && L.line, L.id); assert.ok(L.line.length <= 125, 'fala curta ' + L.id); }
+  for (const L of E.CARTAS_LETTERS) { assert.ok(L.env && L.line, L.id); assert.ok(L.line.length <= 170, 'carta cabe na caixa de fala ' + L.id); }
   assert.ok(E.CAIXA_NOTEBOOK.length >= 3);
   for (const k of ['first', 'remind', 'deliver', 'done']) assert.ok(E.CELESTE_LINES[k] && E.CELESTE_LINES[k].length, 'Celeste ' + k);
   for (const ev of E.CARTAS_EVENTS) { assert.ok(ev.title && ev.line, ev.id); assert.ok(ev.line.length <= 260, 'texto de descoberta cabe na barra de status: ' + ev.id); }

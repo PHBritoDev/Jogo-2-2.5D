@@ -163,6 +163,20 @@ vento leva as cartas para casa e a carta da Lira abre: "Irmão. Disseram que voc
 metade maior do pão. Lira." Mira confessa a traição (a carta do irmão: "Mira, não espera o degelo pra viver") e avisa do
 Coliseu: "Lá eles prometem devolver o que você perdeu. Não aceita."
 
+**Como ficou no Mod 448 (vale sobre o que está acima quando for diferente):**
+- **A pista da Lira.** O herói desce porque ela passou por ali: o livro da muda registra a menina, os salteadores a viram ir
+  para a torre, e ela ficou quatro dias sentada na cadeira do VÉRAXION, escrevendo. De lá foi levada para o deserto pela
+  **porta do leste**, dentro do Coliseu. O Aethraziel avisou na escada que ia pelo alto; por isso não aparece.
+- **Os demônios da torre são a fila do correio.** Cada andar tem uma pessoa: quem guarda o lugar, o **Joaquim** com a mala
+  1.204 (o noivo da Celeste), quem conta os dias, quem prefere não ler, o caseiro do Posto com a carta da fita azul (já não
+  lembra o próprio nome) e o Líder, que mandava todos "de volta para casa".
+- **VÉRAXION** era o carteiro-mor do sul. Mentiu uma vez por carinho, para a **dona Firmina** ("hoje não veio nada"), e ela
+  esperou dezenove anos no portão: "o senhor sabia, não sabia?". A carta do céu diz só "traga-o de volta", sem assinatura.
+- **A carta da Lira:** "Eu vi uma coisa ruim naquela noite, mas não vou escrever, porque escrito vira verdade." · "guardei a
+  metade maior do pão. Já tá dura, mas é sua."
+- **A Mira** mandou um bilhete contando quem era o herói, em troca da carta do **Leif**. Nela, ele conta que ia embora com os
+  músicos e inventou que faltava mel para ela sair de casa: foi o mel que a tirou da escada.
+
 ## 7. Ato V · O Prêmio (como foi construído, Mod 418)
 **Pesquisa usada (nada inventado no vazio):**
 - **Edicta munerum** (anúncios pintados nos muros de Pompeia): "haverá caça, toldo e aspersão". Daí as três pedras de
@@ -198,6 +212,16 @@ Quem perde vira ouro e afunda na areia: a arquibancada é feita dos que perderam
 arquibancada e joga a página com o nome do herói ("Tirei do livro antes de ele fechar. Sem página, ninguém te cobra."
 · "Ela vai saber que fui eu. Tudo bem."). É isso que a Ganância cobra dela no Ato VI. O Coliseu cai e a porta do leste
 leva ao deserto.
+
+**Como ficou no Mod 448 (vale sobre o que está acima quando for diferente):**
+- **Por que lutar:** a porta do leste só abre depois das sete lutas. O herói assina sabendo do risco.
+- **O Muro das Crianças** tem um desenho novo no canto: um pão partido, uma metade maior. A Lira passou por ali.
+- **A regra que salva** é dita três vezes antes da hora: Vero na estrada, Vero no portão ("contrato só paga vencedor") e o
+  grito dele no prêmio. Largar a espada é conclusão do jogador, não surpresa.
+- **Os seis** contam a própria história na festa e voltam a falar dela na luta. O herói promete ao **Caetano** buscar a
+  **Bia** (dez anos, pinta no queixo, só dorme de porta aberta). Essa promessa tem de ser cumprida no Ato VII.
+- **A sombra** diz o que o herói não contou a ninguém: que ele queria a vida de antes.
+- **A Mira** devolve a página, mas a torre não é perdoada de graça: "Vem. Mas sem bilhete."
 
 ## 8. Ato VI · A Raiz: a travessia (como foi construída, Mod 419)
 **A ideia:** o deserto do Ato VI é o fundo de um mar que secou. "O deserto é o que sobra quando tudo é guardado": o rio que
@@ -343,7 +367,7 @@ Promessas" e **"Vira o espelho."**
 ("O sol! O sol voltou!"). O Arne se levanta (com as luvas: "Isso é ponto da minha mulher." / "Ela fez luva pra mim.") e
 desce para a Baixa. O **Leif** degela e envelhece cem anos em segundos: "Mira…? Você está igual." / "Ficaram. Comigo." /
 "Você recebeu a minha carta?" — "Que carta?" Ele vira luz. A Mira desce para o sul atrás da carta. Cai a primeira pétala
-do galho da Mestra. Aethraziel espera na escada: "Então a gente desce a estrada das cartas." (Ato IV.)
+do galho da Mestra. Aethraziel espera na escada e vai pelo alto ("Desça pela estrada das cartas"); o herói desce sozinho. (Ato IV.)
 
 ## 12. Ato VII · O Que Fica (como foi construído, Mod 423)
 **Mudança pedida pelo criador (11/12/2026):** a Bíblia previa o Ato VII sem chefe. O criador fez um dragão no Tripo e pediu
