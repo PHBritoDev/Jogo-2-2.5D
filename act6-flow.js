@@ -38,7 +38,7 @@ export const GREED_FORMS = [
   { rig: 'greed3', profile: 'greed3', name: 'GANÂNCIA · FORMA FINAL', hp: 900 }
 ];
 export function act6Presentation(step, sub = 0) {
-  if (step === 27) return [{ title: 'ATO VI · A RAIZ', objective: 'Levaram a Lira para o deserto. Desça o rio seco com a Mira' }, { title: 'ATO VI · O GUARDADOR', objective: 'A Lira está embaixo da estátua. Coloque os quatro pactos na esfera' },
+  if (step === 27) return [{ title: 'ATO VI · A RAIZ', objective: 'Levaram a Lira para o deserto. Desça o rio seco e encontre a Mira no caminho' }, { title: 'ATO VI · O GUARDADOR', objective: 'A Lira está embaixo da estátua. Coloque os quatro pactos na esfera' },
     { title: 'ATO VI · A PÁGINA QUE FALTA', objective: 'A Ganância levou a Mira. Volte à estátua' }, { title: 'ATO VI · A BOCA DA RAIZ', objective: 'Entre pela passagem que a Mira deixou aberta' }][Math.max(0, Math.min(3, sub))];
   if (step === 28) return { title: 'ATO VI · OS QUE NÃO SOLTARAM (' + Math.min(4, sub) + '/4)', objective: sub >= 4 ? 'Volte à estátua com os quatro pactos' : 'Faça os quatro Bispos soltarem o que guardam' };
   if (step === 29) return sub >= 1 ? { title: 'ATO VI · O QUE FICA', objective: 'Siga o Aethraziel até em casa' } : { title: 'ATO VI · A GANÂNCIA', objective: 'Coloque os pactos na esfera e busque a Lira e a Mira' };

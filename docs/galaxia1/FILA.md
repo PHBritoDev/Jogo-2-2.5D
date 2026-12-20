@@ -191,7 +191,7 @@
   "Tem vários tipos de fogo genérico com forma cilindro ali e as pessoas que estão no balcão são literalmente de forma geométrica ali também [...] Veja o que você pode fazer ali na arquibancada. [...] Eu só não quero, eu só não quero que esses NPCs ou demônios que fiquem no balcão fique travando o jogo"
   Arquivos: `coliseum3d.js`, `coliseum-build3d.js`, `act5-flow.js`. Plateia por instâncias com impostores (leve).
   Os contratados lutam como gente (BÍBLIA: quem perde vira ouro), sem virar demônio.
-- [ ] **D7 · Missão de seguir NPC → o NPC já espera no destino** · P · baixo
+- [x] **D7 · Missão de seguir NPC → o NPC já espera no destino** · P · baixo
   "eu quero que você tire esse negócio de eu seguir o NPC pra chegar no lugar, porque isso tá muito ruim, porque o NPC demora demais pra correr [...] sempre que eu tiver uma missão dessa, eu peço que você teleporte o NPC até o lugar e fale a caminhada que eu devo ir sem o NPC ficar me guiando, só mostrando a bússola."
   Vale para todas as missões desse tipo (deserto e outras).
 
@@ -204,7 +204,7 @@
   Arquivos: `eldoria-prologue-meadow.js` (`grassTuftGeometry`), `jornada-grass-light.js`.
 - [ ] **E3 · Visual das dimensões** · M · baixo
   "Já aproveita pra conferir as dimensões, né? Veja se o visual da dimensão tá muito bonito, tá muito genérico. Tem algo faltando? A iluminação tá boa?"
-- [ ] **E4 · Cartas "voando" na torre** · P · baixo
+- [x] **E4 · Cartas "voando" na torre** · P · baixo
   "corrige esse negócio aqui porque tem vários papéis voando em rotação ao redor da torre, tipo literalmente papéis. Que diabo que é isso que era pra ser isso?"
   (Pela BÍBLIA eram as cartas no vórtice da torre; o criador quer o ciclone do E5 no lugar.) Arquivo: `tower3d.js`.
 - [?] **E5 · Ciclone girando no alto da torre** · M · médio · aguarda referência
@@ -288,7 +288,7 @@
 - [ ] **G15 · Herói: Estrelas (ataque 2)** · M · médio
   "esse ataque, agora o ataque 2 ali, estrelas, ele está muito genérico, muito simples, sem graça. Peço que você melhore ele, coloque mais impacto nelas"
   Arquivos: `celestial-starfall*.js`.
-- [ ] **G16 · Herói: Espada (magia 1) e o design da arma** · P · baixo
+- [x] **G16 · Herói: Espada (magia 1) e o design da arma** · P · baixo
   "A magia 1, espada. Eu gostei bastante, mas se tiver alguma forma de melhorar mais ainda eu aceito. E peço que você mude ali o [...] design da arma. Coloca um design que realmente combine com essas espadas"
 - [ ] **G17 · Herói: o poder do dragão** · M · médio
   "Esse poder do dragão, ele tá horrível, muito feio. Eu peço que você faça um dragão 3D lá no Mesh. Ou se tiver, pode aproveitar o que já tem e deixa esse dragão pegando fogo [...] substitua esse dragão genérico que está ali na skill atualmente por esse dragão 3D real pegando fogo"
@@ -296,7 +296,7 @@
 - [ ] **G18 · Cartões de batalha** · M · baixo
   "as fotos dos Bispo e da ganância estão completamente desatualizadas. Tô com foto tipo antiga lá do primórdio dos primórdios do jogo. Quero que coloque a mais recente uma foto deles, nítida [...] Quero que melhore os cartões de batalha deles. Tenta colocar, tipo, sei lá, algo melhor, uns efeitos visuais melhor, um cartão melhor, mais bonito. E as falas do Bispo e da Ganância, veja se não tá muito genérica"
   Fotos novas renderizadas dos modelos atuais no jogo.
-- [ ] **G19 · HUD: missão e dinheiro colados** · P · baixo
+- [x] **G19 · HUD: missão e dinheiro colados** · P · baixo
   "a missão ali, tipo Ato 2, a brasa, tipo tá muito colada em cima do, literalmente muito colada ali no ícone do personagem. E o dinheiro também, o dinheiro tá muito colado ali nas vidas do jogador [...] E veja se esse visual, esse design realmente tá bom, tipo, dá uma melhorada mais, uma turbinada nele"
   Arquivos: `hearts3d.js`, HUD em `mundo-3d-prototype.html`.
 - [ ] **G20 · Menus: loja, pausa e botões** · M · baixo
@@ -364,7 +364,6 @@
   caía (só poeira); a voz do VÉRAXION vinha com a tela preta; na mesa do Editor e no portão a câmera mostrava pano e muralha;
   na arena os contratados eram um ponto a 16 m; o Editor falava sem estar lá; "ele tá de pé, e eu também" sem a sombra na
   tela; conversas da Via e da festa a 8,8 m; quem continuava o jogo salvo via a conversa com o inimigo invisível (Ivo). Também: teste da água com espera de 60 s e teste de som sem tempo fixo.
-- **Ainda aberto, visto jogando:** a fera do ZAR'KHAEL passa na frente da câmera na primeira fala da queda.
 - 19/12/2026: Mod 447 — N1, parte 2 (Atos II e III) e N3 do VORGAZHEK e do ZAR'KHAEL. Objetivos na tela dizem o motivo.
   Achados jogando e corrigidos: a cena da queda do VORGAZHEK não tocava desde que ele passou a lutar na esquadra; a Mira
   sumia na primeira fala das duas conversas de estrada e aparecia duas vezes no amanhecer; os Cobradores falavam antes de
@@ -391,3 +390,4 @@
 - 17/12/2026: Mod 435 — C4 parcial (ultimate < 50 % e no máx. 2; dash + pulo).
 - 17/12/2026: Mod 434 — C1 parcial (combo aéreo de verdade, tranco do inimigo).
 - 17/12/2026: Mod 432 — B3 parcial (golpe de chefe que encosta agora dá dano); ferramenta `tools/qa/golpes-chefes.cjs`.
+- 19/12/2026: Mod 450 — pacote pequeno. D7: ninguém mais guia o herói correndo. No Ato III o Anjo já espera na boca da gruta e no fundo dela; no Ato IV a Mira já está na beirada do mirante; no Ato VI ela espera em três paradas (árvore, barcos, estátua) e a bússola segue as curvas do rio seco (`guiaNaRota`). E4: a coluna de papéis em volta da torre saiu, e as cartas ao vento param a 70 m dela; o vórtice no céu continua até chegar a referência do E5. G19: moedas e corações em fileira própria, painel da missão sem caixa, com fio dourado e brilho quando o objetivo muda. G16: lâmina celestial própria (`celestial-blade3d.js`), descida do alto, marca no chão com um arco por lâmina e feixe no quinto acerto. A fera do ZAR'KHAEL não fica mais na frente da câmera na fala da queda.

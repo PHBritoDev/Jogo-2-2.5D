@@ -31,16 +31,31 @@
 #player-hp-text{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding-right:8px;font:800 clamp(10px,2.7vh,15px)/1 var(--hud-font);color:#fff;text-shadow:0 1px 2px #000,0 0 5px #000d}
 #player-mana-track{width:calc(var(--hpw)*var(--manaw,.72))!important;height:clamp(6px,1.6vh,9px)!important;margin:3px 0 0 8px!important;border:1px solid #bfd6ff99!important;border-radius:6px!important;background:#0b1020e6!important;box-shadow:0 2px 5px #0008}
 #player-mana-fill{background:linear-gradient(180deg,#bfe0ff,#4f8fe8 55%,#1d4aa8)!important}
-#coin-pill{position:absolute;left:calc(var(--P) + 2px);top:calc(var(--P)*.14 + var(--hph) + clamp(6px,1.6vh,9px) + 9px);display:flex;align-items:center;gap:6px;height:clamp(18px,4.8vh,26px);padding:0 14px 0 5px;border:1.5px solid #c9a24d;border-radius:999px;background:linear-gradient(180deg,rgba(34,28,50,.92),rgba(8,7,16,.94));box-shadow:0 0 0 1px #000c,inset 0 1px 0 rgba(255,255,255,.12),0 3px 8px #0008;font:800 clamp(11px,2.8vh,15px)/1 var(--hud-font);color:#fff;white-space:nowrap}
+/* Mod 450 (G19): moedas e corações saíram de cima da barra de vida e ganharam fileira própria, separados um do outro. */
+:root{--hw-top:calc(var(--P)*.14 + var(--hph) + clamp(6px,1.6vh,9px) + clamp(19px,4vh,26px));--hw-h:clamp(18px,4.4vh,25px)}
+#hud-wallet{position:absolute;left:calc(var(--P) + 4px);top:var(--hw-top);display:flex;align-items:center;gap:clamp(8px,2vh,14px);white-space:nowrap}
+#coin-pill,#heart-pill{position:relative;display:flex;align-items:center;gap:6px;height:var(--hw-h);padding:0 14px 0 4px;background:linear-gradient(90deg,rgba(9,8,16,.82),rgba(9,8,16,.6) 60%,rgba(9,8,16,0));border-radius:999px 0 0 999px;font:800 clamp(11px,2.7vh,15px)/1 var(--hud-font);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 3px #000}
+#coin-pill::after,#heart-pill::after{content:"";position:absolute;left:10px;right:0;bottom:0;height:1px;background:linear-gradient(90deg,#e2b653cc,#e2b65300)}
+#heart-pill::after{background:linear-gradient(90deg,#e0596fcc,#e0596f00)}
 #coin-pill .coin-ic{width:clamp(13px,3.4vh,18px);height:clamp(13px,3.4vh,18px);border-radius:50%;border:1.5px solid #7a5410;background:radial-gradient(circle at 35% 30%,#fffbe0,#f6c64a 55%,#b9801d);box-shadow:0 0 6px rgba(255,210,90,.55)}
-#coin-pill .hero-tag{margin-left:6px;color:#e9d7a8;font-size:.78em;letter-spacing:.06em}
+#hero-name-tag{color:#f0dcaa;font:700 clamp(10px,2.3vh,13px)/1 var(--hud-serif);letter-spacing:.1em;text-shadow:0 1px 3px #000,0 0 6px #000a}
+#hero-name-tag:empty{display:none}
 
 /* ---------- Missão ---------- */
-#quest-box{top:calc(12px + var(--safe-t) + var(--P) + clamp(12px,3.2vh,26px))!important;left:calc(10px + var(--safe-l) + clamp(14px,3vh,24px))!important;max-width:none!important;width:clamp(180px,30vw,360px);box-sizing:border-box;padding:clamp(5px,1.4vh,9px) 12px clamp(6px,1.5vh,10px) clamp(20px,4.2vh,30px)!important;border:1px solid rgba(214,172,84,.85)!important;border-radius:5px!important;background:linear-gradient(90deg,rgba(9,8,16,.9),rgba(12,11,22,.76))!important;box-shadow:0 0 0 1px #000b,inset 0 0 0 1px rgba(255,232,170,.08),0 4px 14px #0007!important;overflow:visible}
-#quest-box::before{content:"";position:absolute;left:calc(clamp(18px,4.4vh,28px)/-2);top:50%;width:clamp(18px,4.4vh,28px);height:clamp(18px,4.4vh,28px);transform:translateY(-50%) rotate(45deg);background:linear-gradient(135deg,#1b1426,#07060d);border:2px solid #e2b653;box-shadow:0 0 0 1px #000,0 0 10px rgba(255,200,90,.45)}
-#quest-box::after{content:"!";position:absolute;left:calc(clamp(18px,4.4vh,28px)/-2);top:50%;width:clamp(18px,4.4vh,28px);transform:translateY(-50%);text-align:center;font:900 clamp(11px,3vh,19px)/1 var(--hud-font);color:#ffd36a;text-shadow:0 0 6px rgba(255,190,70,.85)}
-#quest-title{font:800 clamp(9px,2.4vh,14px)/1.2 var(--hud-font)!important;letter-spacing:.04em!important;color:#f4c24e!important;margin:0!important}
-#quest-objective{font:500 clamp(9px,2.3vh,13px)/1.28 var(--hud-font)!important;margin-top:3px;color:#f4f0e6!important}
+/* Mod 450 (G19): painel sem caixa, que some para a direita, com fio dourado e título de capítulo; fica abaixo das moedas, longe do retrato. */
+#quest-box{top:calc(12px + var(--safe-t) + max(var(--P) + 10px,var(--hw-top) + var(--hw-h)) + clamp(12px,3vh,20px))!important;left:calc(10px + var(--safe-l))!important;max-width:none!important;width:clamp(210px,29vw,370px);box-sizing:border-box;padding:clamp(6px,1.5vh,10px) clamp(20px,4vw,44px) clamp(7px,1.7vh,12px) clamp(13px,2.4vh,18px)!important;border:0!important;border-radius:0!important;background:linear-gradient(90deg,rgba(8,7,15,.86),rgba(8,7,15,.72) 66%,rgba(8,7,15,0))!important;box-shadow:none!important;overflow:visible}
+#quest-box::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#fff0b8,#d9a948 45%,#7a4f12);box-shadow:0 0 8px rgba(255,200,90,.45)}
+#quest-box::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(255,214,120,0),rgba(255,224,150,.42),rgba(255,214,120,0)) -60% 0/55% 100% no-repeat}
+#quest-title{display:flex;align-items:center;gap:8px;font:700 clamp(9px,2.2vh,13px)/1.2 var(--hud-serif)!important;letter-spacing:.09em!important;color:#f4cf78!important;margin:0!important;text-shadow:0 1px 3px #000}
+#quest-title::before{content:"";flex:none;width:.62em;height:.62em;transform:rotate(45deg);background:linear-gradient(135deg,#fff0b8,#c9902f 70%);box-shadow:0 0 0 1px #1a1004,0 0 0 2.5px #e2b65355}
+#quest-objective{position:relative;font:600 clamp(10px,2.45vh,14.5px)/1.34 var(--hud-font)!important;margin-top:clamp(4px,1vh,6px);padding-top:clamp(4px,1vh,6px);color:#fbf8f0!important;text-shadow:0 1px 3px #000}
+#quest-objective::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,#e2b653aa,#e2b65300)}
+/* objetivo novo: o painel entra de lado e um brilho passa uma vez */
+#quest-box.missao-nova{animation:missaoEntra .5s cubic-bezier(.2,.8,.3,1)}
+#quest-box.missao-nova::after{animation:missaoBrilho 1.1s .15s ease-out}
+@keyframes missaoEntra{from{opacity:0;transform:translateX(-18px)}}
+@keyframes missaoBrilho{0%{opacity:1;background-position:-60% 0}100%{opacity:0;background-position:170% 0}}
+@media (prefers-reduced-motion:reduce){#quest-box.missao-nova,#quest-box.missao-nova::after{animation:none}}
 #quest-box .quest-coins,#quest-box #hero-name{display:none!important}
 
 /* ---------- Botões redondos do topo ---------- */
@@ -109,8 +124,8 @@
 #graphics-panel-3d .panel-close{display:block;width:100%;height:36px;margin-top:10px;border-radius:9px;font-size:11px}
 #graphics-panel-3d .toggle-row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:11px;color:#d7e4d5}
 
-@media (max-width:560px){#quest-box{width:min(64vw,300px)}:root{--hpw:clamp(130px,44vw,240px)}}
-@media (max-height:420px){:root{--P:clamp(44px,13vh,60px)}#quest-box{top:calc(8px + var(--safe-t) + var(--P) + 10px)!important}}
+@media (max-width:560px){#quest-box{width:min(70vw,310px)}:root{--hpw:clamp(130px,44vw,240px)}}
+@media (max-height:420px){:root{--P:clamp(44px,13vh,60px)}}
 #actions #attack{width:calc(var(--u)*1.62)!important;height:calc(var(--u)*1.62)!important;right:calc(var(--u)*0.33)!important;bottom:calc(var(--u)*1.33)!important;--c1:#a3283a;--c2:#3a0c16;--glow:rgba(255,80,70,.75)}
 #actions #attack .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bl' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.5' stop-color='%23b9c6dc'/%3E%3Cstop offset='1' stop-color='%236d7f9c'/%3E%3C/linearGradient%3E%3ClinearGradient id='gd' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe9a6'/%3E%3Cstop offset='.5' stop-color='%23e2ac45'/%3E%3Cstop offset='1' stop-color='%238a5a14'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(42 32 32)'%3E%3Cpolygon points='32,5 36.5,11 36.5,38 27.5,38 27.5,11' fill='url(%23bl)' stroke='%231b1020' stroke-width='1'/%3E%3Cline x1='32' y1='8' x2='32' y2='37' stroke='%23fff' stroke-opacity='.7' stroke-width='1.2'/%3E%3Crect x='20' y='38' width='24' height='4.5' rx='2.2' fill='url(%23gd)' stroke='%233a2208' stroke-width='1'/%3E%3Crect x='29.5' y='42.5' width='5' height='10' rx='1.5' fill='%235a2a1a' stroke='%23241008' stroke-width='1'/%3E%3Ccircle cx='32' cy='55' r='3.4' fill='url(%23gd)' stroke='%233a2208' stroke-width='1'/%3E%3C/g%3E%3Cg transform='rotate(-42 32 32)'%3E%3Cpolygon points='32,5 36.5,11 36.5,38 27.5,38 27.5,11' fill='url(%23bl)' stroke='%231b1020' stroke-width='1'/%3E%3Cline x1='32' y1='8' x2='32' y2='37' stroke='%23fff' stroke-opacity='.7' stroke-width='1.2'/%3E%3Crect x='20' y='38' width='24' height='4.5' rx='2.2' fill='url(%23gd)' stroke='%233a2208' stroke-width='1'/%3E%3Crect x='29.5' y='42.5' width='5' height='10' rx='1.5' fill='%235a2a1a' stroke='%23241008' stroke-width='1'/%3E%3Ccircle cx='32' cy='55' r='3.4' fill='url(%23gd)' stroke='%233a2208' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E")}
 #actions #defend{width:calc(var(--u)*1)!important;height:calc(var(--u)*1)!important;right:calc(var(--u)*0.57)!important;bottom:calc(var(--u)*0.22)!important;--c1:#2f68c4;--c2:#0e2352;--glow:rgba(90,170,255,.75)}
@@ -137,7 +152,7 @@
  :root{--u:clamp(36px,10.6vw,48px)}
  #top-right{flex-direction:column}
  #top-right>button{width:38px!important;height:38px!important}
- #top{top:calc(var(--safe-t) + var(--P) + 128px)!important;bottom:auto!important;max-width:78vw}
+ #top{top:calc(var(--safe-t) + var(--P) + 176px)!important;bottom:auto!important;max-width:78vw}
  :root{--hpw:clamp(120px,40vw,220px)}
 }
 
@@ -145,7 +160,6 @@
 #level-badge{position:absolute;z-index:4;left:50%;bottom:-7px;transform:translateX(-50%);padding:1px 7px;border:1.5px solid #e2b653;border-radius:8px;background:linear-gradient(180deg,#2a1c36,#0a0610);color:#ffe6a0;font:900 9px/1.2 var(--hud-font);letter-spacing:.06em;white-space:nowrap;box-shadow:0 0 0 1px #000}
 #xp-track{width:calc(var(--hpw)*.56);height:4px;margin:3px 0 0 8px;border-radius:4px;background:#1a140acc;border:1px solid #c9a24d88;overflow:hidden}
 #xp-fill{height:100%;width:0;background:linear-gradient(90deg,#b5801f,#ffe08a);transition:width .4s ease}
-#coin-pill{top:calc(var(--P)*.14 + var(--hph) + clamp(6px,1.6vh,9px) + 17px)!important}
 #reward-pop{position:fixed;left:50%;top:44%;z-index:6;transform:translate(-50%,-50%);opacity:0;pointer-events:none;white-space:nowrap;font:900 clamp(12px,3.4vh,18px)/1 var(--hud-font);color:#ffe7a0;text-shadow:0 2px 4px #000,0 0 10px rgba(255,190,80,.5)}
 #reward-pop.show{animation:rewardRise 1.6s ease-out}
 @keyframes rewardRise{0%{opacity:0;transform:translate(-50%,-30%)}15%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%)}}
@@ -256,7 +270,6 @@ body.cinematic #cine-bars::before,body.cinematic #cine-bars::after{height:11vh}
 body.cinematic #skip-awakening{top:calc(11vh + 10px)!important;bottom:auto!important;left:auto!important;right:16px!important;transform:none!important}
 
 /* ---------- MOD 190: corações e perfil ---------- */
-#heart-pill{position:absolute;left:calc(var(--P) + 2px + clamp(70px,16vh,96px));top:calc(var(--P)*.14 + var(--hph) + clamp(6px,1.6vh,9px) + 17px);display:flex;align-items:center;gap:5px;height:clamp(18px,4.8vh,26px);padding:0 10px 0 7px;border:1.5px solid #c9485e;border-radius:999px;background:linear-gradient(180deg,rgba(50,18,28,.92),rgba(14,6,10,.94));box-shadow:0 0 0 1px #000c,0 3px 8px #0008;font:800 clamp(11px,2.8vh,15px)/1 var(--hud-font);color:#fff;white-space:nowrap}
 .heart-ic{color:#ff5a74;text-shadow:0 0 6px rgba(255,80,110,.7);font-size:1.05em}
 #heart-timer{font-size:.72em;color:#ffc2cc;margin-left:3px}
 #heart-timer[hidden]{display:none}
@@ -276,7 +289,7 @@ body.cinematic #skip-awakening{top:calc(11vh + 10px)!important;bottom:auto!impor
 #profile-stats strong{display:block;margin-top:2px;font-size:13px;color:#fff3cf}
 .profile-note{margin:10px 0 8px;font-size:10.5px;color:#a99f88}
 #profile-close{width:100%!important;background:#141020!important}
-#side-lines{margin-top:5px;padding-top:4px;border-top:1px solid #c9a24d44;font:600 clamp(8px,2vh,11px)/1.35 var(--hud-font);color:#bcd6ff}
+#side-lines{margin-top:6px;text-shadow:0 1px 3px #000;font:600 clamp(8px,2vh,11px)/1.35 var(--hud-font);color:#bcd6ff}
 #side-lines[hidden]{display:none}
 
 /* ---------- MOD 193: números de dano e vinheta de dano ---------- */

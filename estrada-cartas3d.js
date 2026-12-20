@@ -414,11 +414,9 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
     return { id: L.id, group: g, glow, x, z, taken: false };
   });
 
-  /* Cartas ao vento em volta do herói, e a coluna de cartas que sobe em volta da torre. */
+  /* Cartas ao vento em volta do herói. Mod 450 (E4): a coluna que girava em volta da torre saiu, e perto dela nem estas voam: o vento de lá roda. */
   const flyN = low ? 36 : 70, flyGeo = new THREE.PlaneGeometry(.3, .21), flyIM = new THREE.InstancedMesh(flyGeo, paper, flyN); flyIM.frustumCulled = false; flyIM.name = 'cartas-ao-vento'; root.add(flyIM);
   const fly = []; for (let i = 0; i < flyN; i++) fly.push({ x: (R() - .5) * 60, y: .5 + R() * 6, z: (R() - .5) * 60, sp: 3 + R() * 4, ph: R() * 6.28, rx: R() * 6, rz: R() * 6 });
-  const colN = low ? 180 : 360, colIM = new THREE.InstancedMesh(new THREE.PlaneGeometry(.55, .38), paper, colN); colIM.name = 'torre-coluna-de-cartas'; colIM.frustumCulled = false; root.add(colIM);
-  const col = []; for (let i = 0; i < colN; i++) col.push({ a: R() * 6.28, h: R() * 78, r: TOWER.radius + 1.5 + R() * 6, v: .25 + R() * .35, up: 1.5 + R() * 2.5, ph: R() * 6.28 });
   const towerY = heightAt(TOWER.base.x, TOWER.base.z);
   /* Montes de cartas na base da torre. */
   { const heaps = []; for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + .3; if (Math.abs(Math.sin(a / 2)) < .2) continue; const r = TOWER.radius + 1.6; heaps.push({ g: new THREE.SphereGeometry(1.4 + (i % 3) * .5, 8, 5), m: M(TOWER.base.x + Math.sin(a) * r, towerY - .35, TOWER.base.z + Math.cos(a) * r, 0, a, 0, 1.3, .38, 1) }); }
@@ -447,7 +445,7 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
 
   let flyK = 0;
   /**
-   * opts: { camera, showFar (impostor), towerLive (coluna de cartas), fogColor, roadWeight (0..1 o herói está na estrada) }
+   * opts: { camera, showFar (impostor), fogColor, roadWeight (0..1 o herói está na estrada) }
    */
   function update(dt, t, P, opts = {}) {
     const cam = opts.camera;
@@ -458,16 +456,11 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
         if (opts.fogColor) { farMat.color.setRGB(.17, .15, .2).lerp(opts.fogColor, .38 * smooth(400, 1600, D)); } } }
     else far.visible = false;
     // cartas ao vento: em volta do herói quando ele está na estrada
-    flyK += ((opts.roadWeight || 0) > .3 ? 1 : -1) * dt * .7; flyK = clamp(flyK, 0, 1); flyIM.visible = flyK > .01;
+    flyK += ((opts.roadWeight || 0) > .3 && Math.hypot(P.x - TOWER.base.x, P.z - TOWER.base.z) > TOWER.radius + 70 ? 1 : -1) * dt * .7; flyK = clamp(flyK, 0, 1); flyIM.visible = flyK > .01;
     if (flyIM.visible) { const w = windAt(P.x, P.z); for (let i = 0; i < flyN; i++) { const f = fly[i]; f.x += w.x * f.sp * dt; f.z += w.z * f.sp * dt; f.y += Math.sin(t * 2 + f.ph) * dt * .8; f.rx += dt * 3; f.rz += dt * 2.2;
         if (f.x * f.x + f.z * f.z > 34 * 34) { const a = Math.atan2(-w.z, -w.x) + (R() - .5) * 1.8, r = 26 + R() * 6; f.x = Math.cos(a) * r; f.z = Math.sin(a) * r; f.y = .5 + R() * 5; }
         d.position.set(P.x + f.x, heightAt(P.x + f.x, P.z + f.z) + f.y * flyK, P.z + f.z); d.rotation.set(f.rx, f.ph, f.rz); d.scale.setScalar(flyK); d.updateMatrix(); flyIM.setMatrixAt(i, d.matrix); }
       flyIM.instanceMatrix.needsUpdate = true; }
-    // coluna de cartas da torre (só perto, e só enquanto a torre existe)
-    const near = Math.hypot(P.x - TOWER.base.x, P.z - TOWER.base.z) < 420 && opts.towerLive !== false; colIM.visible = near;
-    if (near) { for (let i = 0; i < colN; i++) { const c = col[i]; c.a += dt * c.v; c.h += dt * c.up; if (c.h > 80) c.h = 0; const r = c.r - c.h * .055;
-        d.position.set(TOWER.base.x + Math.sin(c.a) * r, towerY + c.h, TOWER.base.z + Math.cos(c.a) * r); d.rotation.set(Math.sin(t + c.ph) * .6, c.a + Math.PI / 2, Math.cos(t * .8 + c.ph) * .4); d.scale.setScalar(1); d.updateMatrix(); colIM.setMatrixAt(i, d.matrix); }
-      colIM.instanceMatrix.needsUpdate = true; }
     for (const L of letterItems) if (L.glow && L.group.visible) L.glow.material.opacity = .45 + Math.sin(t * 3 + L.x) * .25;
   }
   function setLetterTaken(id, taken = true) { const L = letterItems.find(l => l.id === id); if (L) { L.taken = taken; L.group.visible = !taken; } }
