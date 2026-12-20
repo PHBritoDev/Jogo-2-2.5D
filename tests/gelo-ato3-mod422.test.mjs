@@ -13,7 +13,7 @@ for (const dir of [process.env.COMBAT_THREE_DIR, process.env.AERIAL_THREE_DIR, n
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 test('Mod 422: quem fala e onde se luta na estrada fica perto do caminho e em chão livre', () => {
-  const spots = [G.MIRA3, G.ROMEIROS.ragna, G.ROMEIROS.bo, G.GALERIA, ...G.GALERIA.foes, G.LANTERNA, G.PESTE, G.CORTE, ...G.CORTE.foes, G.VIGIA, G.MURALHA];
+  const spots = [G.MIRA3, G.ROMEIROS.ragna, G.ROMEIROS.bo, G.GALERIA, ...G.GALERIA.foes, G.LANTERNA, G.PESTE, G.SAPATOS, G.CORTE, ...G.CORTE.foes, G.VIGIA, G.BONECOS, ...G.BONECOS.foes, G.MURALHA];
   for (const p of spots) {
     const r = sampleRoad(p.x, p.z);
     assert.ok(r && r.d < 9, 'longe da estrada: ' + JSON.stringify(p).slice(0, 70));
@@ -22,7 +22,7 @@ test('Mod 422: quem fala e onde se luta na estrada fica perto do caminho e em ch
 });
 
 test('Mod 422: os eventos seguem a estrada em ordem e a noite do vigia começa depois do corte do gelo', () => {
-  const order = [G.MIRA3, G.ROMEIROS, G.GALERIA, G.LANTERNA, G.PESTE, G.CORTE, G.VIGIA, G.MURALHA].map(p => sampleRoad(p.x, p.z).i);
+  const order = [G.MIRA3, G.ROMEIROS, G.GALERIA, G.LANTERNA, G.PESTE, G.SAPATOS, G.CORTE, G.VIGIA, G.BONECOS, G.MURALHA].map(p => sampleRoad(p.x, p.z).i);
   for (let i = 1; i < order.length; i++) assert.ok(order[i] > order[i - 1], 'fora de ordem: ' + i);
   for (let i = 1; i < order.length; i++) assert.ok(order[i] - order[i - 1] <= 20, 'trecho longo sem nada entre ' + (i - 1) + ' e ' + i);
   assert.equal(G.nightWeight(sampleRoad(G.CORTE.x, G.CORTE.z).i, false), 0, 'o corte do gelo ainda é de dia');
@@ -32,7 +32,7 @@ test('Mod 422: os eventos seguem a estrada em ordem e a noite do vigia começa d
   assert.equal(G.nightWeight(-1, false), 0);
   assert.ok(G.NIGHT_HOUR > 22 && G.NIGHT_HOUR < 24);
   for (const e of G.GELO_EVENTS) assert.ok(e.title && e.line && e.r > 0, e.id);
-  assert.deepEqual(G.GELO_EVENTS.map(e => e.id), ['galeria', 'lanterna', 'peste', 'corte', 'foice', 'quadro']);
+  assert.deepEqual(G.GELO_EVENTS.map(e => e.id), ['galeria', 'lanterna', 'peste', 'sapatos', 'corte', 'foice', 'bonecos', 'quadro']);
 });
 
 test('Mod 422: a Escada do Sol — ajoelhados nos degraus, de frente para o vale, com um corredor livre no meio', () => {
@@ -55,7 +55,7 @@ test('Mod 422: a Escada do Sol — ajoelhados nos degraus, de frente para o vale
 });
 
 test('Mod 422: falas do Ato III — a pergunta do ato, a memória, a Sunniva e nenhum nome fixo', () => {
-  const lines = [...G.MIRA3_LINES, ...G.ROMEIROS_LINES, ...G.galeriaBarkLines(), ...G.corteBarkLines(), ...G.mestraLines(false), ...G.mestraLines(true),
+  const lines = [...G.MIRA3_LINES, ...G.ROMEIROS_LINES, ...G.galeriaBarkLines(), ...G.corteBarkLines(), ...G.bonecosBarkLines(), ...G.mestraLines(false), ...G.mestraLines(true),
     ...G.MURALHA_LINES, ...G.moldeMemoryLines(), ...Object.values(G.SUNNIVA_LINES).flat()];
   const t = lines.map(l => l.who + ': ' + l.text).join(' \n ') + ' ' + G.LUVAS_LINE + ' ' + G.GELO_READABLES.map(r => r.text).join(' ') + ' ' + G.GELO_EVENTS.map(e => e.line).join(' ');
   for (const re of [/Quem me trouxe de volta\?/, /Fui eu\./, /Você sempre volta\./, /Leif/, /trompa/, /pão de sol|PÃO DE SOL|solbolle/i, /Sunniva/, /luva/, /GERO/, /seis furos/,

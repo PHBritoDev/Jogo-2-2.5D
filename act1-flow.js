@@ -149,6 +149,9 @@ export function migrateBishopOneName(raw) {
   return out;
 }
 
+/** Mod 451: última etapa da campanha (ACT7N.done). Ficou em 30 quando o Ato VII entrou, e todo save do Ato VII (até de quem zerou) voltava para o começo dele. */
+export const LAST_STEP = 35;
+
 export function migrateProgress(raw) {
   const base = baseProgress();
   if (!raw || typeof raw !== 'object') return base;
@@ -175,7 +178,7 @@ export function migrateProgress(raw) {
   };
   const version = Number(raw.version);
   if (version >= ACT1.version) {
-    const step = clampInt(raw.questStep, 0, 30, 0);
+    const step = clampInt(raw.questStep, 0, LAST_STEP, 0);
     // Concluir o Ato I exige derrotar VHAZRAEL; saves antigos podem perder o contador.
     // Reconstituir apenas o mínimo canônico, sem apagar vitórias posteriores.
     const bishopsDefeated = Math.max(step >= 8 ? 1 : 0, clampInt(raw.bishopsDefeated, 0, 4, 0));
@@ -553,7 +556,7 @@ export function afterWardenDefeat() {
 /** Avanço dentro do Ato I por sub-etapa (para salvar onde o jogador está). */
 export function nextAct1Sub(step, sub) {
   // Saves antigos podem restaurar a etapa como texto; nunca concatenar "4" + 1.
-  const safeStep = clampInt(step, 0, 30, 0);
+  const safeStep = clampInt(step, 0, LAST_STEP, 0);
   const last = { 1: 1, 3: 2, 4: 3 }[safeStep];
   if (last === undefined) return { questStep: safeStep, act1Sub: 0 };
   const safeSub = clampInt(sub, 0, last, 0);
@@ -576,11 +579,11 @@ export function afterVhazraelVictory(progress) {
   // Checkpoints antigos podem estar na etapa concluída sem a flag de pagamento.
   // Nunca pagar o Bispo novamente ao retomar um Ato I já finalizado.
   // Um checkpoint parcialmente gravado pode já contar o Bispo, mesmo antes de avançar a etapa.
-  const first = !p.vhazraelRewardClaimed && clampInt(p.questStep, 0, 30, 0) < 8
+  const first = !p.vhazraelRewardClaimed && clampInt(p.questStep, 0, LAST_STEP, 0) < 8
     && clampInt(p.bishopsDefeated, 0, 4, 0) === 0;
   return {
     // Uma vitória repetida não pode retroceder um save que já iniciou atos posteriores.
-    questStep: Math.max(8, clampInt(p.questStep, 0, 30, 0)),
+    questStep: Math.max(8, clampInt(p.questStep, 0, LAST_STEP, 0)),
     bishopsDefeated: Math.max(1, clampInt(p.bishopsDefeated, 0, 4, 0)),
     vhazraelRewardClaimed: true,
     coinsGained: first ? ACT1.vhazraelReward : 0

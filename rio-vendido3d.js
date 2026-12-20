@@ -166,14 +166,16 @@ export const RIO_POIS = Object.freeze([
   { id: 'rio-gassi', name: 'Boca do Gassi', ...GASSI_MOUTH, kind: 'clearing', revealRadius: 30 }
 ].map(({ yaw, s, plaque, canal, mouth, abel, zemmam, well, post, mira, ...p }) => Object.freeze(p)));
 export const RIO_CHECKPOINTS = Object.freeze([40, 170, 300, 420, 500, 600].map((s, i) => Object.freeze({ id: 'rio-cp' + i, ...at(s) })));
-/** Ponto da rota uns metros adiante de quem está em (x, z): a bússola faz as curvas do caminho em vez de apontar através do morro. Mod 450. */
+/** Ponto da rota uns metros adiante de quem está em (x, z): a bússola faz as curvas do caminho em vez de apontar através do morro. Mod 450.
+ *  `falta` é quanto de estrada ainda resta até o fim da rota (Mod 451: é essa distância que aparece na bússola). */
 export function guiaNaRota(rota, x, z, adiante = 32) {
   let best = 1e18, bi = 1, bt = 0;
   for (let i = 1; i < rota.length; i++) { const a = rota[i - 1], b = rota[i], dx = b.x - a.x, dz = b.z - a.z, t = clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1), d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t); if (d < best) { best = d; bi = i; bt = t; } }
+  let falta = 0; for (let i = bi; i < rota.length; i++) falta += Math.hypot(rota[i].x - rota[i - 1].x, rota[i].z - rota[i - 1].z) * (i === bi ? 1 - bt : 1);
   let left = adiante, i = bi, t = bt;
   while (i < rota.length) { const a = rota[i - 1], b = rota[i], L = Math.hypot(b.x - a.x, b.z - a.z), rem = (1 - t) * L;
-    if (rem >= left) { const u = t + left / L; return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u }; } left -= rem; i++; t = 0; }
-  const f = rota[rota.length - 1]; return { x: f.x, z: f.z };
+    if (rem >= left) { const u = t + left / L; return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, falta }; } left -= rem; i++; t = 0; }
+  const f = rota[rota.length - 1]; return { x: f.x, z: f.z, falta };
 }
 
 /* ===================== FALAS (Mod 449) ===================== */

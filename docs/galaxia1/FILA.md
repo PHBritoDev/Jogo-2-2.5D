@@ -37,7 +37,7 @@
   parede invisível, buraco no terreno (céu ou fim de mapa aparecendo), NPC sem animação e modelo repetido. Gera lista com
   posição e foto. A lista alimenta os itens B9–B12 e D1.
   Pronto: relatório em `docs/galaxia1/auditoria/` com contagens por área e capturas.
-- [ ] **A2 · Jornada real cronometrada** · G · baixo
+- [x] **A2 · Jornada real cronometrada** · G · baixo — feito (Mod 451), relatório em `docs/galaxia1/auditoria/JORNADA.md`
   "veja se a jornada tá, tipo, muito sem graça, tipo o jogador anda quilômetros e quilômetros sem, tipo, sem jornada, sem objetivo, sem missão nenhuma. Veja se isso tá acontecendo pra poder melhorar isso aí. Ou veja se as missões estão fazendo sentido, se as missões estão dando propósito ao jogo, se estão, se sentido fáceis demais ou muito chatas e genéricas"
   "se quiser pode ate mesmo jogar o jogo testar ver oque falta ver enquanto tempo vc zera , se trm algo impossível etc"
   Jogar da abertura ao fim do Ato VII: tempo por ato, trechos sem objetivo (> 3 min), missões confusas, bloqueios,
@@ -209,7 +209,8 @@
   (Pela BÍBLIA eram as cartas no vórtice da torre; o criador quer o ciclone do E5 no lugar.) Arquivo: `tower3d.js`.
 - [?] **E5 · Ciclone girando no alto da torre** · M · médio · aguarda referência
   "eu quero que você deixe aquele mini detalhe ali do furacão em rotação ali ao redor da torre lá no alto. Eu vou te mandar a referência."
-- [?] **E6 · Lugar final do deserto (estátuas e portal)** · G · médio · aguarda fotos
+- [ ] **E6 · Lugar final do deserto (estátuas e portal)** · G · médio · PRÓXIMO depois do A2 (liberado em 20/12/2026)
+  "essas estatuas e tudo que esta la no deserto esta uma bosta e feio demais e meio desogarnizado peço que arrume e peço que faça uma estatua aterrorizante e sinistra nada generica no meu meshy junto com os outros objetos q ficaram feio e genericos use meu meshy autorizo no max 100 moeadas"
   "essa foto é lá do deserto, é na fase final, onde aparece a estátua lá, onde o jogador vai enfrentar os quatro príncipes novamente, onde é o destino final pra enfrentar a Ganância. [...] Eu queria usar de referência aquela animação do Shadow Fight quando ele abre o portal pro titã [...] uma animaçãozinha onde toma conta da tela. [...] pode tirar todos esses objetos 3D genéricos que estão ali naquele lugar"
   Arquivos: `desert-deep3d.js`, `act6-flow.js`.
 
@@ -226,7 +227,7 @@
 - [x] **N3 · Falas de luta dos Bispos e da Ganância** (os quatro Bispos e a Ganância, nas duas formas, prontos) · M · baixo
   "lá no Bispo 1, por exemplo, no Bispo 1, ele fica repetindo sempre a mesma coisa, tipo, é só isso que você tem a fazer? Só tem isso? E fica repetindo essas frases genéricas, mesmo se eu atacar ele já fala isso. Então melhora a falas do bispo e só o Bispo 1 que tem falas, os outros nem têm. Coloque mais profundidade nesses bispos, tipo uma conversa melhor."
   Arquivo: `boss-taunts3d.js`. Falas por situação (abertura, fase, ultimate, herói ferido, queda), sem repetir.
-- [ ] **N4 · Missões com propósito** · G · médio (depende de A2)
+- [ ] **N4 · Missões com propósito** · G · médio — parcial (Mod 451): trechos vazios do gelo e do deserto preenchidos e Cobradores com vida por ato. Falta olhar as missões repetitivas uma a uma.
   Mesmo texto do A2. Corrigir os trechos sem objetivo, as missões chatas e as fáceis demais achados na jornada real.
 - [x] **N5 · Progressão: nível, mana, vida, poderes e espadas** · G · alto — feito (Mod 445)
   - Mana máxima cresce com o nível (100 → 166). Aviso de nível com vida, mana, dano e próximo poder. Cartão de poder/espada liberado e setinha LOJA (tecla L), só fora de luta, conversa e cena; a volta é no mesmo lugar (`unlock3d.js`).
@@ -390,4 +391,5 @@
 - 17/12/2026: Mod 435 — C4 parcial (ultimate < 50 % e no máx. 2; dash + pulo).
 - 17/12/2026: Mod 434 — C1 parcial (combo aéreo de verdade, tranco do inimigo).
 - 17/12/2026: Mod 432 — B3 parcial (golpe de chefe que encosta agora dá dano); ferramenta `tools/qa/golpes-chefes.cjs`.
+- 20/12/2026: Mod 451 — A2, jornada real. Jogado da abertura ao fim do Ato VII. Corrigido o que impedia terminar: Verme da Areia na estrada do Ato III, herói jogado para longe da Ganância, bússola apagada no Ato VII e progresso do Ato VII perdido ao reabrir. O herói volta para onde parou, a bússola segue a estrada, dois lugares novos no gelo (sapatos da Elin, bonecos da Lira), descobertas do deserto ao alcance da trilha e Cobradores com vida por ato.
 - 19/12/2026: Mod 450 — pacote pequeno. D7: ninguém mais guia o herói correndo. No Ato III o Anjo já espera na boca da gruta e no fundo dela; no Ato IV a Mira já está na beirada do mirante; no Ato VI ela espera em três paradas (árvore, barcos, estátua) e a bússola segue as curvas do rio seco (`guiaNaRota`). E4: a coluna de papéis em volta da torre saiu, e as cartas ao vento param a 70 m dela; o vórtice no céu continua até chegar a referência do E5. G19: moedas e corações em fileira própria, painel da missão sem caixa, com fio dourado e brilho quando o objetivo muda. G16: lâmina celestial própria (`celestial-blade3d.js`), descida do alto, marca no chão com um arco por lâmina e feixe no quinto acerto. A fera do ZAR'KHAEL não fica mais na frente da câmera na fala da queda.
