@@ -1195,7 +1195,7 @@ if(Math.abs(x-DISTRICT.cx)<DISTRICT.hx-2&&Math.abs(z-DISTRICT.cz)<DISTRICT.hz-2&
    dummy.position.set(x,groundHeightAt(x,z)+.012,z);dummy.rotation.set(0,next()*Math.PI*2,0);const sc=.95+next()*.6;dummy.scale.set(sc,sc*(.75+next()*.45),sc);dummy.updateMatrix();list.push(dummy.matrix.clone());}
   cache.set(key,list);return list;}
  let lastKey='';
- grassRefresh=(px,pz)=>{const cx=Math.floor(px/CHUNK),cz=Math.floor(pz/CHUNK),key=cx+','+cz;if(key===lastKey)return;lastKey=key;let n=0;
+ grassRefresh=(px,pz)=>{if(voidMode)return;/* Mod 453: numa dimensão o chão é outro; o capim da mata nascia nela e ficava guardado na altura errada */const cx=Math.floor(px/CHUNK),cz=Math.floor(pz/CHUNK),key=cx+','+cz;if(key===lastKey)return;lastKey=key;let n=0;
   for(let dz=-R;dz<=R;dz++)for(let dx=-R;dx<=R;dx++)for(const m of chunk(cx+dx,cz+dz))mesh.setMatrixAt(n++,m);
   mesh.count=n;mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();window.SevenSinsGrassReport={asset:'capim3d',instances:n,chunks:cache.size,deviceTier:lowSpec?'mobile':'desktop'};};
  mesh.castShadow=false;mesh.receiveShadow=false;grassGroup.remove(grassInstancesA,grassInstancesB);grassGroup.add(mesh);grassGroup.userData.grassInstances=mesh;grassGeo.dispose();grassMatA.dispose();grassMatB.dispose();

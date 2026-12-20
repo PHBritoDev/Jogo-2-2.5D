@@ -48,6 +48,8 @@ test('Mod 453: dentro de uma dimensão o mapa não descobre terreno', () => {
   const f = main.slice(main.indexOf('function updateMapDiscovery')); assert(f.indexOf('if(voidMode)return;') > 0 && f.indexOf('if(voidMode)return;') < f.indexOf('revealAround('));
 });
 
+test('Mod 453: o capim da mata não nasce dentro das dimensões', () => { assert.match(main, /grassRefresh=\(px,pz\)=>\{if\(voidMode\)return;/); });
+
 test('Mod 453: os cinco chefes têm retrato novo no cartão', () => {
   const fotos = [...BISHOP_KEYS, 'greed'].map(k => vsCard(k, 'Davi').bishopImage); assert.equal(new Set(fotos).size, 5);
   for (const f of fotos) { assert.match(f, /-vs\.webp$/); assert(existsSync(new URL('../' + f, import.meta.url)), f); }
