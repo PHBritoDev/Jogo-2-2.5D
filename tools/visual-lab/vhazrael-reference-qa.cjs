@@ -102,7 +102,7 @@ async function run(){
     await movie.waitForFunction(()=>!!window.__qa?.rt?.squad?.spells?.some(s=>s.type==="throne"),
       null,{timeout:115000});
     const phases=new Set();let reachedImpact=false,reachedRecovery=false;
-    const deadline=Date.now()+105000; // no SwiftShader o tempo do jogo passa mais devagar
+    const deadline=Date.now()+170000; // sem placa de vídeo o tempo do jogo passa bem devagar (Mod 459: ~16% mais lento que antes só nesse desenho por CPU; com placa, 60 q/s igual)
     while(Date.now()<deadline){
       const phase=await movie.evaluate(()=>
         window.__qa?.rt?.squad?.spells?.find(s=>s.type==="throne")?.phase||null);
