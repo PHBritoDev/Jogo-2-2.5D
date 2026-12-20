@@ -393,7 +393,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
           // Mod 327: com ctx.ash, depois do clipe de morte o corpo vira cinza (uma vez) em vez de afundar no chão
           if (ctx.ash && b.dead > 2.2 && !b.ashed) { b.ashed = true; miniLook.strip(b); ctx.ash.start(b.holder, BOSSES[a.kind] ? 'boss' : 'demon', { onDone: () => { b.ashDone = true; } }); }
           if (!ctx.ash && b.dead > 2.6) b.holder.position.y = a.y - (b.dead - 2.6) * .55;
-          b.holder.visible = ctx.ash ? !b.ashDone && b.dead < 7 : b.dead < 4.4; if (b.dead < 1 && !nativeDeath) b.mixer.update(dt * .5); if (b.katana) poseKatana(T, b, a, dt, time, quality === 0); else if (b.weaponRoot) poseScythe(b, a, dt);poseClaws(b);if(b.tell)b.tell.visible=false;b.seal?.update(a);continue;
+          b.holder.visible = ctx.ash ? !b.ashDone && b.dead < 7 : b.dead < 4.4; if (b.dead < 1 && !nativeDeath) b.mixer.update(dt * .5); if (b.katana) poseKatana(T, b, a, dt, time, quality === 0); else if (b.weaponRoot) poseScythe(b, a, dt);poseClaws(b);if(b.gk)gkRT.fallen(b,a,dt);if(b.tell)b.tell.visible=false;b.seal?.update(a);continue;
         }
         if (a.act && a.act.type === 'gkPhase' && a.act.stage === 'vanish') { // Mod 430: a Ganância I vira cinza antes da II surgir
           if (!b.ashed) { b.ashed = true; if (ctx.ash) ctx.ash.start(b.holder, 'boss', { onDone: () => { b.ashDone = true; } }); else b.ashDone = true; }

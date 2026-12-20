@@ -234,6 +234,7 @@ export function placeDragon(T, rig, s, gy, scale, dt = 1 / 60) {
   // sobe na batida para baixo e afunda na subida da asa (o corpo vive com a asa); no chão a passada balança o corpo
   const ph = (pz.flap || 0) * Math.PI * 2, bob = fly ? -Math.sin(ph + .3 * Math.cos(ph)) * .22 * (pz.flapAmp ?? 1) * (1 - (pz.glide || 0)) : Math.abs(Math.sin((pz.gait || 0) * Math.PI * 2)) * .09 * (pz.walk || 0) - (pz.crouch || 0) * .5;
   r.position.set(s.x, gy + s.alt + bob, s.z); r.rotation.set(0, s.yaw, 0, 'YXZ'); r.rotation.x = st.pitch; r.rotation.z = st.bank; r.scale.setScalar(scale);
+  if (pz.dead) { const q = pz.dead * pz.dead * (3 - 2 * pz.dead); r.rotation.z += q * 1.28; r.position.y += q * .5; } // Mod 449: morto, ele tomba de lado (antes ficava em pé, sem vida)
   const pose = s.pose || {}; pose.bank = st.bank; dragonPose(rig.bones, pose);
   r.updateMatrixWorld(true);
   rig.bones.jaw.localToWorld(st.mouth.set(..._mouthL)); rig.bones.chest.localToWorld(st.chest.set(..._chestL));

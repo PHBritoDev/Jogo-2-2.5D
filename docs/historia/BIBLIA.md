@@ -250,6 +250,7 @@ vende." Na cisterna dos Cobradores, um jarro marcado "Zaira — 3 habbas": a ág
 **A pergunta do ato na árvore** (sem dizer a pergunta): o herói lembra que os Bispos só queriam guardar alguém (o pão, os
 mortos, uma noite, as cartas). A Mira: "E você quer guardar a Lira." Depois: "A Ganância já sabe da página que eu tirei
 do livro. Tudo bem. Anda." É o caminho para o sacrifício dela.
+(Mod 449: nova redação. Ela pergunta "vai trancar em casa pra sempre?" e ele admite que já pensou em guardar a Lira.)
 
 ## 9. Ato VI · A Raiz: as cenas do deserto (como foram construídas, Mod 420)
 **Pesquisa usada:**
@@ -277,6 +278,16 @@ do livro. Tudo bem. Anda." É o caminho para o sacrifício dela.
   (o primeiro pecado absorvido) e **A Voz** diz "Um de sete." O Aethraziel ouve e, no epílogo, mente: "Vento."
 - **O que fica (epílogo):** "Ela não volta." O rio volta a descer. A garantia da Lira caiu com o livro: ela voltou para
   Eldória. O Aethraziel leva o herói "pra casa" (o Ato VII, *O Que Fica*, ainda não foi construído).
+
+**Mudança do Mod 449 (decisão do criador, 17/12/2026: a Ganância traz a Mira de volta e ela morre com a Ganância):**
+- **No deserto** a Mira faz o herói prometer: "Se um dia for eu que tiver que ir embora, você não me segura."
+- **Na estátua** ela se entrega de propósito: "O melhor jeito de entrar numa casa trancada é o dono te levar pra dentro."
+- **No salão** ela serve a Ganância, presa por um **fio de ouro** no pulso, e é mandada para baixo, onde estão as meninas.
+- **Na última forma** ela volta com as páginas da **Lira** e da **Bia** rasgadas, conta que o fio amarra a vida dela à da
+  Ganância e cobra a promessa. Luta junto com o herói e o Aethraziel.
+- **Na queda** o fio some e ela vira luz: "Não dói. É quente." Pede que a carta do Leif seja solta no vento.
+- **No epílogo** o herói solta a carta. "Mira, sem bilhete" responde ao "Vem. Mas sem bilhete." do Coliseu.
+- As linhas citadas acima, do Mod 420, valem pelo sentido; a redação atual está em `act6-flow.js`.
 
 ## 10. Ato II · A Brasa (como foi construído, Mod 421)
 **A ideia:** VORGAZHEK era o **Arauto** de Cinzária: andava com uma sineta dizendo o nome de quem tinha morrido. Quando foi
@@ -417,3 +428,7 @@ foram feitos por código (`dragao-rig3d.js`), com voo, batida de asa, inclinaç�
   quebrar o núcleo a tempo, ele tomba e leva dano maior (×1,6). Se não, derrama **anéis de ouro** pelo chão: pular escapa,
   ficar parado prende.
 - Na queda final ele despenca do céu.
+
+**Mudança do Mod 449:** a **Bia** (irmã do Caetano, seção 7) volta para Eldória com a Lira. Na última cena ela pergunta do
+irmão e o herói conta que ele morreu no Coliseu e que lutou com ele: "Foi porque mentiram pra ele. Não foi por sua causa."
+Ela vai morar com eles, e a porta fica aberta à noite, como ele prometeu. Falas atuais em `act7-flow.js`.

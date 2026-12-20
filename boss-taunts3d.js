@@ -51,12 +51,36 @@ export const VERAXION_TAUNTS = Object.freeze({
   fury: ['Larga isso! Você não sabe o que está escrito aí!', 'Eu carreguei tudo sozinho! Para ninguém chorar!'],
   nearDeath: ['Dona Firmina… hoje veio. Hoje veio carta.', 'A mala está tão pesada…']
 });
+/** A Ganância (Mod 449, N3): fala com carinho, como quem cuida. O que assusta é que ela acredita no que diz. Forma 1 e formas 2–3. */
+export const GREED_TAUNTS = Object.freeze({
+  start: ['Vem cá. Eu guardo você também.', 'Ninguém passa frio aqui dentro.'],
+  dodge: ['Fica. Todo mundo acaba ficando.', 'Correr pra onde? Lá fora falta tudo.', 'Você vai se cansar, e eu não.'],
+  heroHit: ['Isso era meu!', 'Cada gota sua eu também guardo.', 'Você quebra as coisas. Eu conserto.'],
+  block: ['O que é meu ninguém tira.', 'Não. Isso fica comigo.', 'Solta essa espada, rapaz.'],
+  hurtHero: ['Viu como lá fora machuca?', 'Eu não queria. Você me obriga.'],
+  heroLow: ['Descansa. Eu cuido da Lira por você.', 'Me dá a mão. Acaba agora.'],
+  repeat: ['De novo? Eu já guardei esse golpe.', 'Você também não sabe largar as coisas.'],
+  fury: ['Ninguém vai levar nada daqui!', 'São minhas! As duas são minhas!'],
+  nearDeath: ['Não leva. Por favor. Não leva.', 'Se vocês forem embora eu fico sem nada.']
+});
+export const GREED2_TAUNTS = Object.freeze({
+  start: ['Eu tenho mais braços agora. Cabe todo mundo.', 'Você me fez levantar. Que pena.'],
+  dodge: GREED_TAUNTS.dodge, heroHit: GREED_TAUNTS.heroHit, block: GREED_TAUNTS.block, hurtHero: GREED_TAUNTS.hurtHero,
+  heroLow: ['Ela já te viu morrer uma vez. Quer mostrar de novo?', 'Me dá a mão. Acaba agora.'],
+  repeat: GREED_TAUNTS.repeat,
+  fury: ['Eu dei casa pra todo mundo! E vocês querem ir embora!', 'Se eu não seguro, some tudo!'],
+  nearDeath: ['Não deixa eu ficar sem ninguém…', 'Tá escorregando. Tá tudo escorregando da minha mão.']
+});
+/** Mod 449: o que a Mira diz lutando na última forma (começo, meio e fim da vida da Ganância). */
+export const MIRA_BARKS = Object.freeze(['Eu abro, você bate!', 'Não fica olhando pra mim. Olha pra ela!', 'Tá quase. Não para por minha causa!']);
 /** Nome e falas de cada chefe que conversa durante a luta. */
 export const BOSS_TALK = Object.freeze({
   vhazrael: Object.freeze({ name: 'VHAZRAEL', lines: VHAZRAEL_TAUNTS }),
   vorgazhek: Object.freeze({ name: 'VORGAZHEK', lines: VORGAZHEK_TAUNTS }),
   zarkhael: Object.freeze({ name: "ZAR'KHAEL", lines: ZARKHAEL_TAUNTS }),
-  veraxion: Object.freeze({ name: 'VÉRAXION', lines: VERAXION_TAUNTS })
+  veraxion: Object.freeze({ name: 'VÉRAXION', lines: VERAXION_TAUNTS }),
+  greedA: Object.freeze({ name: 'GANÂNCIA', lines: GREED_TAUNTS }),
+  greedB: Object.freeze({ name: 'GANÂNCIA', lines: GREED2_TAUNTS })
 });
 
 export function createTauntLine(doc = globalThis.document) {
