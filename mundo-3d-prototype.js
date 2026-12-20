@@ -1543,8 +1543,8 @@ function updatePlayerRespawn(now){
  if(playerHP>0||!playerRespawnAt||now<playerRespawnAt)return;
  if(model&&heroAsh.on){heroAsh.on=false;ashFx.cancel(model);model.visible=heroAsh.vis;if(model.visible)ashFx.start(model,'hero',{reverse:true});}
  ascFallFrom=null;
- player.position.set(checkpointX,terrainHeightAt(checkpointX,checkpointZ),checkpointZ);playerHP=playerMaxHP;playerInvulnerableUntil=now+1000;playerRespawnAt=0;
- moveVX=moveVZ=0;verticalVelocity=0;grounded=true;dashRemaining=0;actionUntil=0;pendingEnemyHitAt=0;if(mixer){mixer.stopAllAction();activeAction=null;}if(actions.idle)play('idle',.08);updatePlayerHud();status.textContent='Você voltou à trilha; o inimigo continua à espreita.';
+ const nasce=pontoDeNascer();player.position.set(nasce.x,voidMode?terrainHeightAt(nasce.x,nasce.z):alturaDeNascer(nasce.x,nasce.z),nasce.z);playerHP=playerMaxHP;playerInvulnerableUntil=now+1000;playerRespawnAt=0;
+ moveVX=moveVZ=0;verticalVelocity=0;grounded=true;dashRemaining=0;actionUntil=0;pendingEnemyHitAt=0;if(mixer){mixer.stopAllAction();activeAction=null;}if(actions.idle)play('idle',.08);updatePlayerHud();status.textContent=nasce.abrigo?'Você renasceu no '+nasce.abrigo.name+'.':voidMode?'Você voltou ao último ponto seguro.':'Você voltou à trilha; o inimigo continua à espreita.';
 }
 
 // Anjo-Guia: usa o modelo GLB original adicionado ao repositório.
@@ -3350,7 +3350,7 @@ function animate(){requestAnimationFrame(animate);const forestFrameStart=forestP
  const talkButton=document.getElementById('talk-button');
  const nearbyVendor=nearestVillageVendor();
  const fightingNow=enemy.visible&&enemyAlive;const nearStone=nearestWaystone(),atShop=nearShopDoor(),marketNear=nearMarketStall(),act1Label=roadTalkLabel()||act1TalkLabel()||act2StoryLabel()||(act3Ready?act3Label()||act4Label()||act5Label()||act6Label()||rioLabel():''),act2Label=act2TalkLabel()||(finaleReady?finaleTalkLabel():'')||(lateSystemsReady?lateTalkLabel():'');const nearbyTalker=nearbyVendor?null:nearestVillageTalker();const minerTalk=!nearbyTalker&&hillMinerNear()&&!!questForGiver(sideState,HILL_MINER.giver.shortName);const canTalk=minerTalk||!!act1Label||!!act2Label||atShop||!!nearStone||(questStep===0&&guideDistance<=2.7)||!!nearbyVendor||!!nearbyTalker;
- if(talkButton){const label=act1Label?act1Label:act2Label?act2Label:atShop?'LOJA CENTRAL':marketNear?'FEIRA · '+marketNear.s.vendor.toUpperCase():nearStone?(mapState.waystones.has(nearStone.id)?'ABRIGO · VIAJAR':'REGISTRAR ESTE ABRIGO'):nearbyVendor?'CONVERSAR · '+nearbyVendor.name.split(' ·')[0].toUpperCase():nearbyTalker?'CONVERSAR · '+VILLAGE_TALK[nearbyTalker.id].name.split(' ')[0].toUpperCase():minerTalk?'CONVERSAR · MINEIRO':'FALAR';talkButton.textContent=label;talkButton.classList.toggle('hidden',!canTalk||dialogueOpen||namePromptOpen||awakeningActive||!!portalPull||cineActive);}
+ if(talkButton){const label=act1Label?act1Label:act2Label?act2Label:atShop?'LOJA CENTRAL':marketNear?'FEIRA · '+marketNear.s.vendor.toUpperCase():nearStone?(mapState.spawn===nearStone.id?'ABRIGO · VIAJAR':mapState.waystones.has(nearStone.id)?'RENASCER AQUI':'REGISTRAR ESTE ABRIGO'):nearbyVendor?'CONVERSAR · '+nearbyVendor.name.split(' ·')[0].toUpperCase():nearbyTalker?'CONVERSAR · '+VILLAGE_TALK[nearbyTalker.id].name.split(' ')[0].toUpperCase():minerTalk?'CONVERSAR · MINEIRO':'FALAR';talkButton.textContent=label;talkButton.classList.toggle('hidden',!canTalk||dialogueOpen||namePromptOpen||awakeningActive||!!portalPull||cineActive);}
  questMarker.visible=(questStep<15||isAct3Step(questStep)||isAct4Step(questStep)||questStep===ACT5N.step||isAct6Step(questStep)||isAct7Step(questStep))&&!portalPull&&(!voidMode||inSewer||inVolcano||!!act3Void||inTower)&&!cineActive;
  if(nightFight&&nightFight.phase!=='done')nightMarker();
  else if(questStep===0)questMarker.position.set(guide.position.x,terrainHeightAt(guide.position.x,guide.position.z)+.06,guide.position.z);
@@ -3612,16 +3612,25 @@ for(const p of MAP_POIS)if(mapState.pois.has(p.id))revealAround(mapState,p.x,p.z
 function saveMapState(force){if(!mapDirty&&!force)return true;try{localStorage.setItem(MAP_STORE,JSON.stringify(serializeMapState(mapState)));mapDirty=false;return true;}catch(_){mapDirty=true;return false;}}
 /* MOD 317 — abrigos: plataforma ritual autoral (eldoria-shelter3d.js) com degraus caminháveis e pilares sólidos;
    o registro só acontece com o herói no CENTRO da plataforma. */
-const waystoneVisuals=WAYSTONES.map((w,i)=>{const c0=groundHeightAt(w.x,w.z),hs=[];for(let k=0;k<12;k++){const a=k/12*Math.PI*2;hs.push(groundHeightAt(w.x+Math.sin(a)*3.35,w.z+Math.cos(a)*3.35));}const y=Math.min(Math.max(c0,...hs),c0+.35),skirt=Math.max(.25,y-Math.min(c0,...hs)+.15),sh=buildShelter(THREE,{x:w.x,y,z:w.z,yaw:i*.7,seed:i+1,walk:eldoriaWalk,lowSpec:terrainLowSpec,skirt});scene.add(sh.group);sh.group.updateMatrixWorld(true);const oc={obj:sh.group,x:w.x,z:w.z,r:10};cameraOccluders.push(oc);shelterCameraVisuals.push(oc);return{data:w,group:sh.group,shelter:sh};});
+const waystoneVisuals=WAYSTONES.map((w,i)=>{const c0=groundHeightAt(w.x,w.z),hs=[];for(let k=0;k<12;k++){const a=k/12*Math.PI*2;hs.push(groundHeightAt(w.x+Math.sin(a)*3.35,w.z+Math.cos(a)*3.35));}const y=Math.max(c0,...hs)+.02/* Mod 460: a base fica sempre acima do ponto mais alto do chão; antes, na encosta, a terra cobria a laje e os pés sumiam */,skirt=Math.max(.25,y-Math.min(c0,...hs)+.15),sh=buildShelter(THREE,{x:w.x,y,z:w.z,yaw:i*.7,seed:i+1,walk:eldoriaWalk,lowSpec:terrainLowSpec,skirt});scene.add(sh.group);sh.group.updateMatrixWorld(true);const oc={obj:sh.group,x:w.x,z:w.z,r:10};cameraOccluders.push(oc);shelterCameraVisuals.push(oc);return{data:w,group:sh.group,shelter:sh};});
 function syncWaystoneVisuals(){for(const v of waystoneVisuals)v.shelter.setActive(mapState.waystones.has(v.data.id));}
 syncWaystoneVisuals();
+/** Altura de quem nasce em (x,z): em cima da laje do abrigo, não no terreno embaixo dela. */
+function alturaDeNascer(x,z){for(const v of waystoneVisuals){const d=Math.hypot(v.data.x-x,v.data.z-z);if(d<2.35)return v.shelter.center.y;if(d<3.35)return v.shelter.center.y-.22;}return terrainHeightAt(x,z);}
+function abrigoEscolhido(){return !voidMode&&mapState.spawn&&WAYSTONES.find(w=>w.id===mapState.spawn)||null;}
+/** Onde renascer: no ponto que o jogador definiu. Numa luta da história longe dele, ou caindo da ponte, vale o ponto seguro mais perto. */
+function pontoDeNascer(){const w=abrigoEscolhido(),P=player.position;if(!w||journeyFall.on)return{x:checkpointX,z:checkpointZ};
+ const luta=!!pack||enemy.visible&&enemyAlive||act1Lock;if(luta&&Math.hypot(w.x-P.x,w.z-P.z)>120)return{x:checkpointX,z:checkpointZ};checkpointX=w.x;checkpointZ=w.z;return{x:w.x,z:w.z,abrigo:w};}
 function nearestWaystone(){let best=null,bd=1.35;for(const v of waystoneVisuals){const d=Math.hypot(v.data.x-player.position.x,v.data.z-player.position.z);if(d<bd&&player.position.y>v.shelter.center.y-.25){bd=d;best=v.data;}}return best;}
 function useWaystone(w){
- if(!mapState.waystones.has(w.id)){mapState.waystones.add(w.id);mapDirty=true;saveMapState();syncWaystoneVisuals();refreshSideQuests();worldAudio.reveal();{const v=waystoneVisuals.find(q=>q.data.id===w.id);if(v)v.shelter.pulse();}
-  const toast=document.getElementById('quest-toast');if(toast){toast.textContent='ABRIGO REGISTRADO · '+w.name.toUpperCase();toast.classList.remove('hidden');setTimeout(()=>toast.classList.add('hidden'),2600);}
-  status.textContent='Abrigo registrado. Abra o MAPA para voltar aqui quando estiver em segurança.';return;}
+ if(mapState.spawn!==w.id){const novo=!mapState.waystones.has(w.id);mapState.waystones.add(w.id);mapState.spawn=w.id;checkpointX=w.x;checkpointZ=w.z;mapDirty=true;saveMapState();syncWaystoneVisuals();refreshSideQuests();worldAudio.reveal();{const v=waystoneVisuals.find(q=>q.data.id===w.id);if(v)v.shelter.pulse();}
+  const toast=document.getElementById('quest-toast');if(toast){toast.textContent=(novo?'ABRIGO REGISTRADO · ':'PONTO DE RENASCER · ')+w.name.toUpperCase();toast.classList.remove('hidden');setTimeout(()=>toast.classList.add('hidden'),2600);}
+  status.textContent='Você renasce aqui. Pelo MAPA dá para voltar a este abrigo quando quiser.';return;}
  openWorldMap();
 }
+/* Mod 460: jogo carregado começa no ponto que o jogador definiu (antes, do Ato I ao II, voltava sempre ao começo do mapa). */
+let nasceuNoAbrigo=false;
+if(questStep>=1){const w=abrigoEscolhido();if(w){player.position.set(w.x,alturaDeNascer(w.x,w.z),w.z);checkpointX=w.x;checkpointZ=w.z;nasceuNoAbrigo=true;}}
 function updateMapDiscovery(now){
  if(now<mapScanAt)return;mapScanAt=now+400;
  if(voidMode)return;/* Mod 453: dentro de uma dimensão a posição não é a do mundo; antes isto abria pedaços errados do mapa */
@@ -3641,7 +3650,7 @@ function renderTravelList(){mapaUI?.atualizaFicha();}
 function fastTravelTo(w){
  const check=travelState();if(!check.ok){status.textContent=check.reason;renderTravelList();return;}
  closeWorldMap();const veil=document.getElementById('travel-veil');if(veil){veil.classList.add('on');setTimeout(()=>veil.classList.remove('on'),520);}
- setTimeout(()=>{const v=waystoneVisuals.find(q=>q.data.id===w.id),x=w.x,z=w.z;player.position.set(x,v?v.shelter.center.y:terrainHeightAt(x,z),z);verticalVelocity=0;grounded=true;checkpointX=x;checkpointZ=z;// MOD 317: chega no centro da plataforma (nunca dentro de pilar ou na água)
+ setTimeout(()=>{const v=waystoneVisuals.find(q=>q.data.id===w.id),x=w.x,z=w.z;player.position.set(x,v?v.shelter.center.y:terrainHeightAt(x,z),z);verticalVelocity=0;grounded=true;mapState.spawn=w.id;mapDirty=true;checkpointX=x;checkpointZ=z;// MOD 317: chega no centro da plataforma (nunca dentro de pilar ou na água)
  moveVX=moveVZ=0;dashRemaining=0;camera.position.set(x+Math.sin(cameraYaw)*cameraDistance,player.position.y+3,z+Math.cos(cameraYaw)*cameraDistance);status.textContent='Você chegou ao '+w.name+'.';},260);
 }
 function openWorldMap(){if(awakeningActive||namePromptOpen)return;const panel=document.getElementById('world-map');if(!panel)return;mapOpen=true;panel.hidden=false;try{document.exitPointerLock?.();}catch(_){}abreMapaUI().abre();}
@@ -6425,7 +6434,7 @@ function updateFlies(now){const f=act1Props&&act1Props.flies;if(!f||Math.hypot(p
 var celeiroPorta='boca',celeiroSaiu=false;
 function enterSewer(at){
  const cp=at||celeiroCheckpoint(questStep,act1Sub,wardenTaunted);celeiroPorta='mina';
- worldAudio.portalEnter();return ascTravel(()=>ascWhenReady(cp.zona).then(()=>ascEnter(cp.zona,cp)),{hold:120});
+ worldAudio.portalEnter();return ascTravel(()=>ascWhenReady(cp.zona).then(()=>ascEnter(cp.zona,cp)).then(()=>{status.textContent='Caverna da encosta: siga o rastro de grãos.';}),{hold:120});
 }
 function leaveSewer(to){const d=to||{...sewerDoorFront(),yaw:SEWER_DOOR.yaw};ascLeaveToWorld(d);}
 /** Chamada ao entrar numa zona da caverna: liga a missão, as paredes dela e o que o cenário mostra nesta etapa. */
@@ -6489,10 +6498,15 @@ function ascEnter(key,at){
  checkpointX=x;checkpointZ=zz;camera.position.set(x-Math.sin(at.yaw)*5.5,player.position.y+2.6,zz-Math.cos(at.yaw)*5.5);ascPrev={x:at.x,z:at.z};ascCooldownUntil=performance.now()+1600;celeiroEntra(key);
 }
 function ascHide(){celeiroSai();ascFallFrom=null;if(ascKey&&ascZones[ascKey])ascZones[ascKey].group.visible=false;ascKey=null;}
+/** Mod 460: lado em que a câmera cabe. Prefere atrás do herói; se ali há pedra ou encosta, gira até achar espaço. */
+function camLivre(x,z,yaw){
+ const y=terrainHeightAt(x,z),espaco=c=>{let d=0;for(let q=1;q<=7;q+=.5){const X=x+Math.sin(c)*q,Z=z+Math.cos(c)*q;if(blockedAt(X,Z)||terrainHeightAt(X,Z)>y+.9+q*.22)break;d=q;}return d;};
+ let melhor=yaw+Math.PI,nota=-1;for(const g of [0,.4,-.4,.8,-.8,1.2,-1.2,1.6,-1.6,2,-2]){const c=yaw+Math.PI+g,e=espaco(c);if(e>=7)return c;if(e>nota){nota=e;melhor=c;}}return melhor;
+}
 function ascLeaveToWorld(at){
- const M=CAVE_MOUTH,x=at?at.x:M.x-5.5,z=at?at.z:M.z;ascHide();voidSpec.walk=null;leaveVoid();
- player.position.set(x,terrainHeightAt(x,z),z);playerYaw=at&&at.yaw!=null?at.yaw:Math.PI/2;player.rotation.y=playerYaw;cameraYaw=playerYaw+Math.PI;moveVX=moveVZ=0;checkpointX=x;checkpointZ=z;
- camera.position.set(x-Math.sin(playerYaw)*6,player.position.y+2.8,z-Math.cos(playerYaw)*6);ascCooldownUntil=performance.now()+1800;ascScheduleUnload();
+ const M=CAVE_MOUTH,x=at?at.x:M.x-1.5,z=at?at.z:M.z;ascHide();voidSpec.walk=null;leaveVoid();
+ player.position.set(x,terrainHeightAt(x,z),z);playerYaw=at&&at.yaw!=null?at.yaw:Math.PI/2;player.rotation.y=playerYaw;cameraYaw=at?camLivre(x,z,playerYaw):playerYaw+Math.PI;moveVX=moveVZ=0;checkpointX=x;checkpointZ=z;
+ camera.position.set(x+Math.sin(cameraYaw)*6,player.position.y+2.8,z+Math.cos(cameraYaw)*6);ascCooldownUntil=performance.now()+1800;ascScheduleUnload();
 }
 /** Descarrega as zonas (GPU e memória) depois de um tempo longe da boca; voltar remonta tudo com pré-carga. */
 let ascUnloadTimer=0;
@@ -7880,7 +7894,7 @@ function updateAct3(dt,now){updateCaveWalk(dt);
  const q=questStep,s=act1Sub;
  if(q===ACT3N.road){
   if(sakuraResume&&!act1Busy()&&player.userData.ready){sakuraResume=false;
-   const safe=SAKURA_ROAD[sakuraRest]||(s>=2?THRONE:s===1?DOJO:FROM_CITY[0]);player.position.set(safe.x,groundHeightAt(safe.x,safe.z),safe.z);checkpointX=safe.x;checkpointZ=safe.z;return;}
+   const safe=SAKURA_ROAD[sakuraRest]||(s>=2?THRONE:s===1?DOJO:FROM_CITY[0]);if(nasceuNoAbrigo&&Math.hypot(safe.x-px,safe.z-pz)<420)return;/* Mod 460: o abrigo definido neste trecho vale mais que o marco da estrada */player.position.set(safe.x,groundHeightAt(safe.x,safe.z),safe.z);checkpointX=safe.x;checkpointZ=safe.z;return;}
   if(!voidMode&&grounded&&!act1Busy()){
    // Sparse milestones persist geographic progress without writing storage every frame.
    const p=sampleRoad(px,pz),i=p?Math.round(p.i):-1;
@@ -8524,7 +8538,7 @@ function updateAct5(dt,now){
  storyAnchors.colosseum={...COLOSSEUM.center,yaw:0};
  const s=act1Sub,W=act5World,st=loadViaState();
  // saves antigos (o Coliseu ficava perto de Eldória): quem estava na jornada vai para a praça da torre
- if(!W.placed){W.placed=true;if(s<=ACT5N.feast&&!viaQuery(px,pz)&&!(cartasQuery(px,pz)?.W>0)){const p=viaPoint(6);player.position.set(p.x,terrainHeightAt(p.x,p.z),p.z);checkpointX=p.x;checkpointZ=p.z;}}
+ if(!W.placed){W.placed=true;if(!nasceuNoAbrigo&&s<=ACT5N.feast&&!viaQuery(px,pz)&&!(cartasQuery(px,pz)?.W>0)){const p=viaPoint(6);player.position.set(p.x,terrainHeightAt(p.x,p.z),p.z);checkpointX=p.x;checkpointZ=p.z;}}
  if(s===ACT5N.via){
   if(!W.startTold&&!act1Busy()&&!voidMode){W.startTold=true;showDialogue(cartasPages(viaStartLines()));status.textContent='Siga a Via dos Contratados até o Coliseu.';}
   // a Via dos Túmulos: os Cobradores arrastam um desertor de volta (luta uma vez)

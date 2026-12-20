@@ -67,8 +67,7 @@ export const POIS = [
 // Pilgrim platforms clear the road and the dojo's suspended span. Their IDs
 // stay stable in map saves even when the orientation of the road changes.
 export const SHELTERS = [
- [5,'Abrigo das Lanternas',-1751,-828],[13,'Abrigo do Lago',-1397,-1544],[22,'Abrigo do Dojo',-1024,-1608],
- [34,'Abrigo da Alvorada',-46,-1804],[43,'Abrigo Glacial',983,-1677],[56,'Abrigo da Muralha',619,-374]
+ [22,'Abrigo do Dojo',-1053,-1630],[43,'Abrigo Glacial',969.2,-1708.1],[56,'Abrigo de Invernália',449.2,-190.6]
 ].map(([i,name,x,z])=>({id:'abrigo-ato3-'+i,name,x,z}));
 const cells=new Map(), grid=128;
 export const LENGTHS=[0];

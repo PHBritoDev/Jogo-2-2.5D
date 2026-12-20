@@ -49,9 +49,9 @@ test('cada lugar fica no chão andável e não é genérico (pesquisa no cabeça
   assert.match(R.miraTreeLines().map(l => l.text).join(' '), /guardar a Lira/);
 });
 
-test('mapa e abrigos: lugares do rio e dois abrigos no chão do vale', () => {
+test('mapa e abrigos: lugares do rio e um abrigo no chão do vale', () => {
   for (const id of ['rio-acude', 'rio-kasria', 'rio-arvore', 'rio-barcos', 'rio-gassi']) assert.ok(POIS.some(p => p.id === id), id);
-  for (const id of ['abrigo-rio-kasria', 'abrigo-rio-barcos']) { const w = WAYSTONES.find(x => x.id === id); assert.ok(w && inside(w), id); }
+  for (const id of ['abrigo-rio-kasria']) { const w = WAYSTONES.find(x => x.id === id); assert.ok(w && inside(w), id); }
 });
 
 test('o jogo anda até o deserto: sem viagem rápida, Mira corre pelo vale e pelo gassi', () => {

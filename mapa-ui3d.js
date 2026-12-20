@@ -238,7 +238,7 @@ export function createMapaUI(fonte) {
   function ficha() {
     const box = $('world-map-travel'), m = sel && marcas().find(q => q.id === sel), meus = fonte.abrigos.filter(w => estado.waystones.has(w.id)); box.textContent = '';
     if (m) {
-      box.append(el('span', 'map-tipo', TIPOS[m.tipo] || 'Lugar'), el('h3', '', m.nome), el('p', 'map-note', !m.abrigo ? regiaoDe(m.x, m.z).nome : m.aceso ? 'Abrigo registrado. Dá para voltar a ele de qualquer lugar.' : 'Vá até o centro do abrigo e registre para poder viajar.'));
+      box.append(el('span', 'map-tipo', TIPOS[m.tipo] || 'Lugar'), el('h3', '', m.nome), el('p', 'map-note', !m.abrigo ? regiaoDe(m.x, m.z).nome : m.aceso ? (estado.spawn === m.id ? 'Você renasce aqui.' : 'Abrigo registrado. Viajar para ele também muda onde você renasce.') : 'Vá até o centro do abrigo e registre para poder viajar.'));
       const longe = w => Math.hypot(w.x - m.x, w.z - m.z), alvo = m.abrigo ? (m.aceso ? m.abrigo : null) : meus.sort((a, b) => longe(a) - longe(b))[0];
       if (!alvo) return;
       const c = fonte.podeViajar(), b = botao('map-viajar', m.abrigo ? 'VIAJAR' : 'VIAJAR PARA O ABRIGO MAIS PERTO', () => fonte.viajar(alvo)); b.disabled = !c.ok; box.append(b);
@@ -248,7 +248,7 @@ export function createMapaUI(fonte) {
     }
     const reg = meus.filter(w => !regAtual || regiaoDe(w.x, w.z) === regAtual); box.append(el('span', 'map-tipo', 'Abrigos'));
     if (!reg.length) box.append(el('p', 'map-note', 'Nenhum abrigo registrado aqui. Procure as plataformas de pedra com pilares e registre no centro delas.'));
-    for (const w of reg) box.append(botao('map-abrigo', w.name, () => escolhe(w.id)));
+    for (const w of reg) box.append(botao('map-abrigo', estado.spawn === w.id ? w.name + ' · renasce aqui' : w.name, () => escolhe(w.id)));
   }
   function escolhe(id) { sel = id; const m = marcas().find(q => q.id === id); if (m) alvoCam = { x: m.x, z: m.z, ppm: Math.max(cam.ppm, .8) }; ficha(); }
 

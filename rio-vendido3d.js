@@ -155,8 +155,7 @@ export const RIO_READABLES = Object.freeze([
 ].map(({ yaw, s, rot, name, ...o }) => Object.freeze(o)));
 /** Abrigos (viagem rápida) e pontos do mapa. */
 export const RIO_SHELTERS = Object.freeze([
-  { id: 'abrigo-rio-kasria', name: 'Abrigo da Kasria', ...at(S_('kasria') - 26, -14) },
-  { id: 'abrigo-rio-barcos', name: 'Abrigo dos Barcos', ...at(S_('barcos') - 40, -12) }
+  { id: 'abrigo-rio-kasria', name: 'Abrigo da Kasria', ...at(S_('kasria') - 26, -14) }
 ].map(({ yaw, s, ...w }) => Object.freeze(w)));
 export const RIO_POIS = Object.freeze([
   { id: 'rio-acude', name: 'Açude do Ceifador', ...ACUDE, kind: 'danger', revealRadius: 28 },
