@@ -145,6 +145,15 @@ export function createGreedRuntime(T, scene, ctx = {}) {
     update(dt, quality, camera) { time += dt; vfx.update(dt, quality, camera); if (camera) lastCam = camera; if (riteObj && riteObj.active) { const B = riteActor != null && [...(ctx.actors?.() || [])].find(x => x.id === riteActor); if (ctx.actors && (!B || !B.alive)) { riteObj.stop(); riteActor = null; } else riteObj.update(dt, camera); } },
     /** Rito do Olho (transição II → III): câmera autoral por batida enquanto ativo. */
     get rite() { return riteObj; },
+    /** Mod 449: com a Ganância caída, as armas caem no chão e somem com o corpo (antes ficavam paradas no ar). */
+    fallen(b, a, dt) {
+      const G = b.gk; if (!G) return; const gy = a.y - (a.airY || 0) + .1;
+      if (!G.queda) { G.queda = {}; for (const k of 'ABCD') { const r = G.roots[k]; if (!r.visible) continue;
+        const y = new T.Vector3(0, 1, 0).applyQuaternion(r.quaternion), h = new T.Vector3(y.x, 0, y.z); if (h.lengthSq() < .01) h.set(Math.sin(a.yaw || 0), 0, Math.cos(a.yaw || 0));
+        G.queda[k] = { v: 0, q0: r.quaternion.clone(), q1: new T.Quaternion().setFromUnitVectors(y, h.normalize()).multiply(r.quaternion), y0: r.position.y }; } }
+      for (const k of 'ABCD') { const r = G.roots[k], f = G.queda[k]; if (!f) { r.visible = false; continue; }
+        f.v += 11 * dt; r.position.y = Math.max(gy, r.position.y - f.v * dt); const p = f.y0 - gy > .05 ? Math.min(1, (f.y0 - r.position.y) / (f.y0 - gy)) : 1; r.quaternion.copy(f.q0).slerp(f.q1, p); r.visible = b.holder.visible; }
+    },
     detach(b) { const G = b.gk; if (!G) return; if (G.riteHid) { b.model.visible = true; G.riteHid = false; } for (const k of 'ABCD') { scene.remove(G.roots[k]); G.W[k].userData.dispose(); } for (const e of G.eyes) e.material.dispose(); b.gk = null; },
     clear() { vfx.clear(); if (riteObj) riteObj.stop(); riteActor = null; },
     stats() { return vfx.stats(); }
