@@ -153,3 +153,14 @@ test('orçamento de passos acompanha waypoints longos sem cortar o percurso em 1
   }
   assert.equal(waypointStepBudget(10, { metersPerSample: 0 }), 0);
 });
+
+test('Mod 460: trecho longo só é unido quando sobra folga dos dois lados', async () => {
+  const { isCorridorClear, isAxisSeparatedSegmentClear } = await import('./a5-waystone-pathfinding.mjs');
+  const a = { x: 0, z: 0 }, b = { x: 0, z: 40 };
+  const tronco = x => (px, pz) => Math.hypot(px - x, pz - 20) < 1.2;
+  assert.equal(isAxisSeparatedSegmentClear(a, b, tronco(1.25)), true, 'a reta raspa, mas passa');
+  assert.equal(isCorridorClear(a, b, tronco(1.25), .3), false, 'raspar no tronco não serve para o joystick');
+  assert.equal(isCorridorClear(a, b, tronco(-1.25), .3), false, 'vale para os dois lados');
+  assert.equal(isCorridorClear(a, b, tronco(1.8), .3), true, 'com folga a reta continua inteira');
+  assert.equal(isCorridorClear(a, b, tronco(0), .3), false);
+});
