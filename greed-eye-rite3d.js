@@ -10,13 +10,16 @@
  *   7 lasers   — jaula branca + raios vermelhos radiais e círculos finos
  *   8 túnel    — pentágonos vermelhos/brancos em espiral; a câmera atravessa o túnel até o olho
  *   9 coroa    — quadro de mangá: a coroa negra de espinhos nasce em volta do corpo caído
- *  10 pilar    — pilar de energia vermelha sobe do corpo, anéis, ondas de choque, chão em grade vermelha (levante)
- *  11 erupção  — erupção maciça de cristais vermelhos (estouro; a forma III nasce)
- *  12 feixe    — feixe branco final com linhas de velocidade e riscos vermelhos; abre para a revelação
+ *  10 pilar    — (Mod 456) energia gira e cai para dentro do corpo, que se levanta no meio dela; uma estrela nasce no peito
+ *  11 erupção  — (Mod 456) a estrela estoura: supernova em volume; a forma III aparece dentro do clarão
+ *  12 feixe    — (Mod 456) a casca se desfaz em filamentos e brasas e mostra a silhueta de asas abertas
+ * As três últimas batidas tinham cilindro, anéis, cristais pontudos e feixe reto; o criador pediu para tirar (G10). Os nomes e os
+ * tempos ficaram iguais porque o diretor da luta e a câmera dependem deles.
  * Nada de fumaça: só formas com estrutura (planos com shader, barras, anéis, cristais). Sem sangue.
  * O rito NÃO mexe em HP, fases ou hitboxes: só acompanha os estágios do diretor (greed-boss3d.js) e devolve uma câmera
  * autoral por batida (`cam`), que o jogo aplica enquanto o rito está ativo.
  */
+import { createSupernova } from './supernova3d.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, out3 = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
 
 /** Durações dos estágios do diretor II → III que o rito ocupa (charge = olho; rise = pilar; burst = erupção; reveal = feixe). */
@@ -73,15 +76,6 @@ const RAYS_F = `uniform float uK,uT;varying vec2 vUv;float h(float n){return fra
 void main(){vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x),u=(a+3.14159)/6.28318*44.,id=floor(u),f=abs(fract(u)-.5);
  float on=step(.45,h(id)),len=.35+.6*h(id+9.),th=.04+.05*h(id+4.);float ray=on*smoothstep(th,.0,f)*smoothstep(.1,.18,r)*smoothstep(len+.05,len-.1,r);
  float circ=exp(-abs(r-.62)*160.)*.7+exp(-abs(r-.9)*220.)*.5;gl_FragColor=vec4(vec3(1.,.06,.14)*(ray*1.4+circ)*uK,1.);}`;
-const PILLAR_V = `varying vec2 vUv;varying float vF;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);vF=1.-abs(dot(n,normalize(-mv.xyz)));gl_Position=projectionMatrix*mv;}`;
-const PILLAR_F = `uniform float uT,uK,uW;varying vec2 vUv;varying float vF;float h(float n){return fract(sin(n*127.1)*43758.5453);}
-void main(){float id=floor(vUv.x*42.),s=h(id),fl=fract(vUv.y*2.6-uT*(2.2+s*1.6)+s);float st=smoothstep(.0,.12,fl)*smoothstep(.7,.15,fl);
- float top=pow(1.-vUv.y,.65),body=.35+.65*st;vec3 red=vec3(1.,.04,.12),hot=vec3(1.,.82,.86);
- vec3 c=mix(red,hot,clamp(st*.55+uW,0.,1.))*(body*.8+pow(vF,2.)*1.1)*top;gl_FragColor=vec4(c*uK,1.);}`;
-const GRID_F = `uniform float uK,uT;varying vec2 vUv;void main(){vec2 p=(vUv-.5)*30.;float r=length(p);
- vec2 g=abs(fract(p*.75)-.5);float line=smoothstep(.47,.5,max(g.x,g.y));float wave=exp(-abs(r-uT*7.)*1.2);
- vec3 c=vec3(1.,.05,.12)*(line*(.55+wave)*exp(-r*.1)+exp(-r*.3)*.55);gl_FragColor=vec4(c*uK,1.);}`;
-
 export function createEyeRite(T, scene, opts = {}) {
   const low = !!opts.low, root = new T.Group(); root.name = 'greed-eye-rite'; root.visible = false; scene.add(root);
   const geos = [], mats = [], G = g => (geos.push(g), g), M = m => (mats.push(m), m);
@@ -121,22 +115,10 @@ export function createEyeRite(T, scene, opts = {}) {
   spikes.frustumCulled = ghost.frustumCulled = false; spikes.renderOrder = 11; ghost.renderOrder = 10; crownG.add(ghost, spikes); // quadro de mangá: nanquim por cima do branco (sem teste de profundidade) + sombra cinza deslocada
   const crownSpec = []; for (let i = 0; i < SP; i++) { const inner = i >= 22, a = inner ? (i - 22) / 8 * Math.PI * 2 + .2 : i / 22 * Math.PI * 2, R = inner ? .85 : 1.55; crownSpec.push({ a, R, h: (inner ? .7 : 1.0) + ((i * .618) % 1) * (inner ? .9 : 1.5), tilt: inner ? .08 : .2 + ((i * .41) % 1) * .18, d: ((i * .29) % 1) * .35 }); }
   const orb = new T.Mesh(G(new T.SphereGeometry(.13, 12, 10)), M(new T.MeshBasicMaterial({ color: 0x050405, depthTest: false, transparent: true, depthWrite: false }))); orb.renderOrder = 11; crownG.add(orb);
-  // pilar, núcleo, anéis, chão em grade, ondas de choque, fitas em espiral, feixe branco
-  const pillarG = new T.Group(); root.add(pillarG); const cyl = G(new T.CylinderGeometry(1, 1, 1, 36, 1, true)); cyl.translate(0, .5, 0);
-  const PU = { uT: { value: 0 }, uK: { value: 0 }, uW: { value: 0 } }, CU = { uT: { value: 0 }, uK: { value: 0 }, uW: { value: .6 } }, BU = { uT: { value: 0 }, uK: { value: 0 }, uW: { value: 1 } };
-  const pillar = new T.Mesh(cyl, sh(PILLAR_F, PU, { ...ADD, side: T.DoubleSide }, PILLAR_V)), core = new T.Mesh(cyl, sh(PILLAR_F, CU, { ...ADD, side: T.DoubleSide }, PILLAR_V)), beam = new T.Mesh(cyl, sh(PILLAR_F, BU, { ...ADD, side: T.DoubleSide }, PILLAR_V));
-  pillarG.add(pillar, core); root.add(beam);
-  const torus = G(new T.TorusGeometry(1, .04, 6, 56)), tori = []; for (let i = 0; i < 6; i++) { const m = new T.Mesh(torus, M(new T.MeshBasicMaterial({ color: 0xff3a50, ...ADD }))); m.rotation.x = Math.PI / 2; pillarG.add(m); tori.push(m); }
-  const GU = { uK: { value: 0 }, uT: { value: 0 } }, grid = new T.Mesh(plane, sh(GRID_F, GU, { ...ADD, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); grid.rotation.x = -Math.PI / 2; grid.scale.setScalar(30); root.add(grid);
-  const ringGeo = G(new T.RingGeometry(.92, 1, 72)), waves = []; for (let i = 0; i < 3; i++) { const m = new T.Mesh(ringGeo, M(new T.MeshBasicMaterial({ color: 0xff2238, ...ADD, side: T.DoubleSide }))); m.rotation.x = -Math.PI / 2; root.add(m); waves.push({ m, t: 9 }); }
-  const helix = (ph) => { const pts = []; for (let i = 0; i <= 64; i++) { const u = i / 64, a = ph + u * Math.PI * 5; pts.push(new T.Vector3(Math.cos(a) * (1.25 + u * .5), u * 9, Math.sin(a) * (1.25 + u * .5))); } return new T.CatmullRomCurve3(pts); };
-  const ribbons = [0, 2.1, 4.2].map(ph => { const m = new T.Mesh(G(new T.TubeGeometry(helix(ph), 96, .045, 5)), M(new T.MeshBasicMaterial({ color: 0xff1a30, ...ADD }))); pillarG.add(m); return m; });
-  // erupção: cristais vermelhos voando + línguas cristalinas pelo chão
-  const SHN = low ? 30 : 72, crystal = G(new T.OctahedronGeometry(1, 0)), shards = new T.InstancedMesh(crystal, M(new T.MeshBasicMaterial({ toneMapped: false })), SHN); shards.frustumCulled = false; root.add(shards);
-  const SH = []; for (let i = 0; i < SHN; i++) { SH.push({ p: new T.Vector3(), v: new T.Vector3(), r: new T.Euler(), w: new T.Vector3(), s: 0, age: 9, life: 1 }); shards.setColorAt(i, new T.Color().setRGB(1, (i % 5) * .006, .01 + (i % 3) * .012)); }
-  const TN = low ? 10 : 18, tongues = new T.InstancedMesh(cone, M(new T.MeshBasicMaterial({ color: 0xff1a34, toneMapped: false })), TN); tongues.frustumCulled = false; root.add(tongues);
+  // levante, estouro e revelação: o mesmo volume da supernova
+  const nova = createSupernova(T, root, { vagas: 1, leve: () => low });
   const _m = new T.Matrix4(), _q = new T.Quaternion(), _v = new T.Vector3(), _s = new T.Vector3(), _u = new T.Vector3(), _w = new T.Vector3(), UP = new T.Vector3(0, 1, 0), _e = new T.Euler();
-  const hide = () => { for (const o of [veil, eyeG, cubeG, cageG, tunnel, crownG, pillarG, beam, grid, shards, tongues]) o.visible = false; for (const w of waves) w.m.visible = false; };
+  const hide = () => { for (const o of [veil, eyeG, cubeG, cageG, tunnel, crownG]) o.visible = false; };
   hide();
 
   let st = null; // { t, B (chão), E (olho), u (lado da câmera), s (lateral), shake, fired }
@@ -148,10 +130,6 @@ export function createEyeRite(T, scene, opts = {}) {
   function placeNeon(on, time) { for (let i = 0; i < NEON; i++) { const n = neonSpec[i], [a, b] = EDGES[n.e], flick = on * (Math.sin(time * 23 + n.ph * 3.1) > -.35 ? 1 : 0); _v.subVectors(b, a); _u.copy(_v).normalize(); _q.setFromUnitVectors(UP, _u);
       _w.copy(a).addScaledVector(_v, n.t + .04 * Math.sin(time * 5 + n.ph)); _w.addScaledVector(_s.set(Math.sin(n.ph), Math.cos(n.ph * 1.3), Math.sin(n.ph * .7)).normalize(), .09); _m.compose(_w, _q, _s.set(.05 * flick, n.len * flick + 1e-4, .05 * flick)); neon.setMatrixAt(i, _m); }
     neon.instanceMatrix.needsUpdate = true; }
-  function burst() { const B = st.B; for (let i = 0; i < SHN; i++) { const q = SH[i], a = i / SHN * Math.PI * 2 * 3.7 + Math.sin(i) * .4, up = .35 + ((i * .618) % 1) * 1.1, sp = 6 + ((i * .37) % 1) * 9;
-      q.p.set(B.x + Math.cos(a) * .5, B.y + .3 + ((i * .21) % 1) * 1.4, B.z + Math.sin(a) * .5); q.v.set(Math.cos(a), up, Math.sin(a)).normalize().multiplyScalar(sp); q.r.set(i, i * 2, i * 3); q.w.set(4 + i % 5, 3 + i % 3, 5 - i % 4); q.s = .2 + ((i * .53) % 1) * .45; q.age = 0; q.life = 1.4 + ((i * .77) % 1) * .9; } }
-  function wave(i) { const w = waves[i]; w.t = 0; w.m.visible = true; }
-
   function camFor(t) { const { E, B, u, s } = st, b = riteBeat(t), k = b.k, P = (o, d, az, h) => o.clone().addScaledVector(_v.copy(u).multiplyScalar(Math.cos(az)).addScaledVector(s, Math.sin(az)), d).add(_s.set(0, h, 0));
     let from, to = E.clone(), fov = 40; const Bh = (y) => B.clone().add(_s.set(0, y, 0));
     switch (b.name) {
@@ -183,10 +161,10 @@ export function createEyeRite(T, scene, opts = {}) {
     get cam() { return st && st.t < T_END ? camOut : null; },
     /** anchor: {x, y (chão), z, yaw}; side: vetor {x,z} do chefe para o lado da câmera (normalmente o herói). */
     start(anchor, side, o = {}) { const B = new T.Vector3(anchor.x, anchor.y, anchor.z), u = new T.Vector3(side ? side.x : Math.sin(anchor.yaw || 0), 0, side ? side.z : Math.cos(anchor.yaw || 0)); if (u.lengthSq() < 1e-6) u.set(0, 0, 1); u.normalize();
-      st = { t: 0, B, E: B.clone().addScaledVector(u, 1.2).add(new T.Vector3(0, 2.7, 0)), u, s: new T.Vector3(-u.z, 0, u.x), calm: !!o.calm, fired: {} }; root.visible = true; for (const q of SH) q.age = 9; for (const w of waves) w.t = 9; },
+      st = { t: 0, B, E: B.clone().addScaledVector(u, 1.2).add(new T.Vector3(0, 2.7, 0)), u, s: new T.Vector3(-u.z, 0, u.x), calm: !!o.calm, fired: {} }; root.visible = true; nova.clear(); },
     /** Sincroniza com o estágio do diretor (rise/burst/reveal/done). Nunca volta no tempo. */
     stage(name) { if (!st) return; const at = RITE_STAGE_AT[name]; if (at != null && at > st.t) st.t = at; if (name === 'done') this.stop(); },
-    stop() { st = null; root.visible = false; hide(); },
+    stop() { st = null; root.visible = false; nova.clear(); hide(); },
     update(dt, camera) {
       if (!st) return null; st.t += dt; const t = st.t, time = t, b = riteBeat(t), k = b.k, n = b.name; if (t >= T_END) { this.stop(); return null; }
       hide(); root.visible = true; const cam = camFor(t);
@@ -215,23 +193,14 @@ export function createEyeRite(T, scene, opts = {}) {
       if (n === 'coroa') { VU.uWhite.value = 1; VU.uInk.value = 1; crownG.visible = true; crownG.position.copy(st.B); for (let i = 0; i < SP; i++) { const c = crownSpec[i], g = out3((k - c.d) / .5);
           _e.set(0, -c.a, -c.tilt); _q.setFromEuler(_e); _m.compose(_v.set(Math.cos(c.a) * c.R, 0, Math.sin(c.a) * c.R), _q, _s.set(1, Math.max(1e-4, c.h * g), 1)); spikes.setMatrixAt(i, _m);
           _m.compose(_v.set(Math.cos(c.a) * c.R * 1.08 + .18, -.05, Math.sin(c.a) * c.R * 1.08 + .1), _q, _s.set(1.25, Math.max(1e-4, c.h * g * 1.12), 1.25)); ghost.setMatrixAt(i, _m); } spikes.instanceMatrix.needsUpdate = ghost.instanceMatrix.needsUpdate = true; orb.position.set(0, 2.1 + .1 * Math.sin(time * 4), 0); orb.scale.setScalar(ease(k / .4)); }
-      // pilar (levante) → erupção (estouro) → feixe (revelação)
-      if (b.i >= 9) { veil.visible = n === 'feixe'; grid.visible = true; grid.position.set(st.B.x, st.B.y + .03, st.B.z); GU.uT.value = t - T_RISE; GU.uK.value = n === 'feixe' ? 1 - ease(k) : 1; }
-      if (n === 'pilar' || n === 'erupcao') { pillarG.visible = true; pillarG.position.copy(st.B); PU.uT.value = CU.uT.value = time; const rise = n === 'pilar' ? out3(k / .45) : 1, fade = n === 'erupcao' ? 1 - ease((k - .5) / .5) * .6 : 1;
-        pillar.scale.set(1.4 + .12 * Math.sin(time * 18), 16 * rise, 1.4); core.scale.set(.55, 16 * rise, .55); PU.uK.value = 1.05 * fade; CU.uK.value = 1.5 * fade;
-        tori.forEach((m, i) => { const q = ((time * .55 + i / tori.length) % 1); m.position.y = q * 9 * rise; m.scale.setScalar(1.3 + q * 1.8 + .2 * Math.sin(time * 5 + i)); m.material.opacity = (1 - q) * fade; });
-        ribbons.forEach((m, i) => { m.rotation.y = time * (1.6 + i * .3) + i; m.scale.set(1, rise, 1); m.material.opacity = .9 * fade; });
-        if (!st.fired.w0) { st.fired.w0 = 1; wave(0); } if (n === 'pilar' && k > .55 && !st.fired.w1) { st.fired.w1 = 1; wave(1); } }
-      if (n === 'erupcao') { if (!st.fired.burst) { st.fired.burst = 1; burst(); wave(2); } tongues.visible = true; for (let i = 0; i < TN; i++) { const a = i / TN * Math.PI * 2 + .3 * Math.sin(i * 3), g = Math.sin(clamp(k * 1.25 - (i % 4) * .05, 0, 1) * Math.PI), L = (1.6 + (i % 5) * .5) * g;
-          _e.set(0, -a, -1.2 + (i % 3) * .12); _q.setFromEuler(_e); _m.compose(_v.set(st.B.x + Math.cos(a) * .6, st.B.y, st.B.z + Math.sin(a) * .6), _q, _s.set(1.4 * g + 1e-4, Math.max(1e-4, L), 1.4 * g + 1e-4)); tongues.setMatrixAt(i, _m); } tongues.instanceMatrix.needsUpdate = true; }
-      if (n === 'feixe') { VU.uLines.value = .85 * (1 - ease(k)); VU.uHz.value = 1 - ease((k - .4) / .6); beam.visible = true; beam.position.copy(st.B); BU.uT.value = time; const g = out3(k / .2) * (1 - ease((k - .55) / .45)); beam.scale.set(1.5 * g + 1e-3, 18, 1.5 * g + 1e-3); BU.uK.value = 1.2 * g; }
-      for (let i = 0; i < waves.length; i++) { const w = waves[i]; w.t += dt; if (w.t > 1.3) continue; w.m.visible = true; w.m.position.set(st.B.x, st.B.y + .05, st.B.z); w.m.scale.setScalar(.5 + out3(w.t / 1.1) * (8 + i * 3)); w.m.material.opacity = 1 - ease((w.t - .2) / 1.1); }
-      let live = 0; for (let i = 0; i < SHN; i++) { const q = SH[i]; if (q.age >= q.life) { _m.makeScale(0, 0, 0); shards.setMatrixAt(i, _m); continue; } live++; q.age += dt; q.v.y -= 9 * dt; q.v.multiplyScalar(Math.exp(-.6 * dt)); q.p.addScaledVector(q.v, dt);
-        if (q.p.y < st.B.y + .05) { q.p.y = st.B.y + .05; q.v.multiplyScalar(.3); q.v.y = Math.abs(q.v.y) * .3; } q.r.x += q.w.x * dt; q.r.y += q.w.y * dt; q.r.z += q.w.z * dt; _q.setFromEuler(q.r); const u = q.age / q.life, sc = q.s * (u < .08 ? u / .08 : 1 - ease((u - .65) / .35)) * (camera && q.p.distanceTo(camera.position) < 2.2 ? 0 : 1); /* nada colado na lente */ _m.compose(q.p, _q, _s.set(sc * .45, sc * 1.7, sc * .45)); shards.setMatrixAt(i, _m); }
-      shards.visible = live > 0; shards.instanceMatrix.needsUpdate = true;
+      // levante → estouro → revelação
+      if (b.i >= 9) { const x = st.B.x, y = st.B.y + 1.35, z = st.B.z, gy = st.B.y; veil.visible = true;
+        if (n === 'pilar') { if (!nova.casulo.ativo && !st.fired.nova) nova.casulo.poe(x, y, z, gy, 4.2); nova.casulo.nivel(k, time); VU.uBlack.value = .9 - .25 * k; }
+        else { if (!st.fired.nova) { st.fired.nova = 1; nova.casulo.solta(); nova.explode({ x, y, z, gy, raio: 6.4, paleta: 'abismo', dura: RITE.burst + RITE.reveal + .05, pronta: true }); } VU.uBlack.value = .65 * (1 - ease((t - T_BURST) / .9)); } }
+      nova.update(dt, camera, typeof innerHeight === 'number' ? innerHeight : 720);
       return cam;
     },
-    stats() { return st ? { t: +st.t.toFixed(2), beat: riteBeat(st.t).name, shards: SH.filter(q => q.age < q.life).length, veil: veil.visible, eye: eyeG.visible } : null; },
-    dispose() { this.stop(); scene.remove(root); for (const g of geos) g.dispose(); for (const m of mats) m.dispose(); for (const m of [dots, dotGlow, bars, sketch, neon, spikes, shards, tongues]) m.dispose?.(); }
+    stats() { return st ? { t: +st.t.toFixed(2), beat: riteBeat(st.t).name, nova: nova.stats(), veil: veil.visible, eye: eyeG.visible } : null; },
+    dispose() { this.stop(); nova.dispose(); scene.remove(root); for (const g of geos) g.dispose(); for (const m of mats) m.dispose(); for (const m of [dots, dotGlow, bars, sketch, neon, spikes]) m.dispose?.(); }
   };
 }
