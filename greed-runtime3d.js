@@ -40,6 +40,23 @@ export function createGreedRuntime(T, scene, ctx = {}) {
       // como emissivo no próprio material: realça ouro, vermelho, joias e rosto na arena escura sem luz nova, sombra ou draw call extra.
       m.onBeforeCompile = sh => { sh.uniforms.gkRimK = U; sh.uniforms.gkRimC = { value: C }; sh.uniforms.gkFill = FILL; sh.fragmentShader = 'uniform float gkRimK;uniform vec3 gkRimC;uniform float gkFill;\n' + sh.fragmentShader.replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n totalEmissiveRadiance += gkRimC * pow(1.0 - saturate(dot(normal, geometryViewDir)), 3.0) * gkRimK;\n { vec3 gkL = normalize(vec3(-.45, .75, .5)); float gkD = max(dot(normal, gkL), 0.); vec3 gkH = normalize(gkL + geometryViewDir); totalEmissiveRadiance += gkFill * (diffuseColor.rgb * (.22 + .78 * gkD) + mix(vec3(.04), diffuseColor.rgb, metalnessFactor) * pow(max(dot(normal, gkH), 0.), 24.) * (1. - roughnessFactor) * 2.2); }'); };
       m.customProgramCacheKey = () => 'gkAura2'; m.needsUpdate = true; } }
+  /* ---------- Mod 456: corpo no ar ----------
+     O clipe dá uma pose parada. Em cima dela: pernas para trás com atraso entre si, peito aberto, cabeça olhando para a frente mesmo
+     com o corpo deitado, tudo respondendo à batida das asas. O giro é no eixo lateral do CORPO, então serve para qualquer osso. */
+  const _dir = new T.Vector3(), _pq = new T.Quaternion(), _gq = new T.Quaternion(), _nq = new T.Quaternion();
+  function giraOsso(G, nome, ang) { const bn = G.bones[nome]; if (!bn) return; const S = (G.ar || (G.ar = {}))[nome] || (G.ar[nome] = { base: bn.quaternion.clone(), posto: new T.Quaternion(0, 0, 0, 0) });
+    if (Math.abs(S.posto.dot(bn.quaternion)) < .9999999) S.base.copy(bn.quaternion); /* o mixer só escreve quando o valor muda: sem isto o giro se somaria ao do quadro anterior */
+    bn.parent.getWorldQuaternion(_pq); _nq.copy(_pq).invert().multiply(_gq.setFromAxisAngle(_dir, ang)).multiply(_pq).multiply(S.base); bn.quaternion.copy(_nq); S.posto.copy(_nq); bn.updateMatrixWorld(true); }
+  function poseNoAr(b, a, dt) { const G = b.gk, act = a.act, voa = a.alive && act && act.type === 'gkFly' && (a.airY || 0) > .3 && !a.gkDive && !(a.gkFlip > .05) && !/hang|wall|rup/i.test(act.stage === 'toWall' ? '' : act.stage || '');
+    G.ar01 = (G.ar01 || 0) + ((voa ? 1 : 0) - (G.ar01 || 0)) * Math.min(1, dt * (voa ? 6 : 12)); const f = G.ar01; if (f < .01) { if (G.arOn) { G.arOn = false; for (const n in G.ar) { const S = G.ar[n], bn = G.bones[n]; if (Math.abs(S.posto.dot(bn.quaternion)) >= .9999999) bn.quaternion.copy(S.base); S.posto.set(0, 0, 0, 0); } } return; }
+    G.arOn = true; b.model.updateWorldMatrix(true, true); _dir.set(1, 0, 0).applyQuaternion(b.model.getWorldQuaternion(_gq)).normalize();
+    const p = clamp((G.pitch || 0) / 1, -.4, 1.2), s = clamp(p, 0, 1), ph = G.flapPh || 0, on = l => Math.sin(ph - l);
+    giraOsso(G, 'Spine', f * (-.1 * s + .05 * on(.2))); giraOsso(G, 'Chest', f * (-.16 * s - .04 * on(.5)));
+    giraOsso(G, 'Neck', f * -.32 * p); giraOsso(G, 'Head', f * -.36 * p);
+    giraOsso(G, 'LeftUpperLeg', f * (.1 + .42 * s + .1 * on(1.1))); giraOsso(G, 'RightUpperLeg', f * (-.16 + .62 * s + .1 * on(1.6)));
+    giraOsso(G, 'LeftLowerLeg', f * (.12 + .2 * s + .1 * on(1.9))); giraOsso(G, 'RightLowerLeg', f * (.34 - .12 * s + .1 * on(2.4)));
+    giraOsso(G, 'LeftFoot', f * (.35 + .25 * s)); giraOsso(G, 'RightFoot', f * (.3 + .3 * s)); }
+
   return {
     vfx,
     /** Prende o arsenal e os enfeites ao corpo novo (chamado uma vez por corpo). */
@@ -78,7 +95,7 @@ export function createGreedRuntime(T, scene, ctx = {}) {
     },
     /** Pose por quadro (depois do mixer). */
     pose(b, a, dt, low, camera, slash) {
-      const G = b.gk, g = a.gk; if (!G) return; G.tick = (G.tick || 0) + dt; const vis = b.holder.visible, phase = g?.phase || 1;
+      const G = b.gk, g = a.gk; if (!G) return; poseNoAr(b, a, dt); G.tick = (G.tick || 0) + dt; const vis = b.holder.visible, phase = g?.phase || 1;
       const placeHand = (root, hand) => { hand.updateWorldMatrix(true, false); hand.getWorldPosition(root.position); hand.getWorldQuaternion(root.quaternion).multiply(grip);
         const L = 1.2, ax = _v.set(0, L, 0).applyQuaternion(root.quaternion), floor = (a.y || 0) + .1 - root.position.y; if (ax.y < floor) { const want = Math.asin(clamp(floor / L, -1, 1)), cur = Math.asin(clamp(ax.y / L, -1, 1)); _v2.set(-ax.z, 0, ax.x); if (_v2.lengthSq() < 1e-4) _v2.set(Math.cos(a.yaw), 0, -Math.sin(a.yaw)); _q.setFromAxisAngle(_v2.normalize(), want - cur); root.quaternion.premultiply(_q); } };
       const ents = g ? g.ents : [], held = { [g?.hands?.R]: 'R', [g?.hands?.L]: 'L' };
@@ -126,14 +143,17 @@ export function createGreedRuntime(T, scene, ctx = {}) {
       { const hx = a.x - (G.px ?? a.x), hz = a.z - (G.pz ?? a.z), sp = dt > 0 ? Math.hypot(hx, hz) / dt : 0, yr = dt > 0 ? Math.atan2(Math.sin(a.yaw - (G.pyaw ?? a.yaw)), Math.cos(a.yaw - (G.pyaw ?? a.yaw))) / dt : 0; G.px = a.x; G.pz = a.z; G.pyaw = a.yaw;
         const wm = g?.wing?.mode, flying = a.alive && (a.airY || 0) > .35 && flip < .05 && !a.gkDive && (wm === 'flap' || wm === 'hover' || wm === 'brake'), k = Math.min(1, dt * 5);
         G.fSp = (G.fSp || 0) + (sp - (G.fSp || 0)) * k; G.fYr = (G.fYr || 0) + (yr - (G.fYr || 0)) * k;
-        G.pitch = (G.pitch || 0) + ((flying ? Math.min(.34, G.fSp * .045) - (wm === 'brake' ? .22 : 0) : 0) - (G.pitch || 0)) * k;
-        G.roll = (G.roll || 0) + ((flying ? Math.max(-.42, Math.min(.42, -G.fYr * .14)) : 0) - (G.roll || 0)) * k;
-        off += flying && G.wings ? Math.sin(G.flapPh + 1.3) * .06 * (wm === 'hover' ? 1.4 : 1) : 0; }
+        G.pitch = (G.pitch || 0) + ((flying ? (wm === 'brake' ? -.3 : wm === 'hover' ? .06 : .08 + Math.min(.92, G.fSp * .1)) : 0) - (G.pitch || 0)) * k;
+        /* Mod 456: no mergulho o corpo aponta para a frente e, no fim, joga os pés para o chão */
+        if (a.alive && a.act && a.act.type === 'gkFly' && a.act.stage === 'dive') { const u = clamp(a.act.st / .62, 0, 1), alvo = u < .68 ? 1.25 * ease(u / .3) : 1.25 - 1.5 * ease((u - .68) / .32); G.pitch += (alvo - G.pitch) * Math.min(1, dt * 13); }
+        G.roll = (G.roll || 0) + ((flying ? Math.max(-.6, Math.min(.6, -G.fYr * .2)) : 0) - (G.roll || 0)) * k;
+        off += flying && G.wings ? -Math.cos(G.flapPh + .5) * (wm === 'hover' ? .2 : .13) : 0; }
       b.model.position.y = b.modelY0 + off;
       // MOD 377 — Mergulho Balístico de Ruptura: o corpo alinha CABEÇA À FRENTE na trajetória (sem torto) e volta ereto no pouso
       { const dv = a.gkDive, want = dv ? Math.PI / 2 + Math.atan2(-dv.dy, Math.hypot(dv.dx, dv.dz) || 1e-3) * .85 : 0; G.tilt = (G.tilt || 0) + (want - (G.tilt || 0)) * Math.min(1, dt * (dv ? 16 : 6));
-        if (Math.abs(G.tilt) > 1e-3 || G.tiltOn) { G.tiltOn = Math.abs(G.tilt) > 1e-3; b.model.rotation.x = G.tilt; }
-        b.model.rotation.x += G.pitch || 0; b.model.rotation.z = G.roll || 0; }
+        /* Mod 456: valor inteiro a cada quadro (antes a inclinação era somada por cima da anterior e o corpo ia virando sozinho) e giro em torno do quadril */
+        G.tiltOn = Math.abs(G.tilt) > 1e-3; const p = G.pitch || 0, q = (b.height || 2.2) * .56; b.model.rotation.x = G.tilt + p + (b.leanX || 0); b.model.rotation.z = G.roll || 0;
+        b.model.position.y += q * (1 - Math.cos(p)); b.model.position.z = -q * Math.sin(p); }
       // MOD 377: nas batidas do olho/coroa o quadro é o rito (como na referência) — o corpo caído fica oculto e volta no pilar
       const hide = !!riteObj && riteObj.hideBody && riteActor === a.id; if (hide !== !!G.riteHid) { G.riteHid = hide; b.model.visible = !hide; }
     },

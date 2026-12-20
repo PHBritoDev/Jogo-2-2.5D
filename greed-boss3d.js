@@ -54,10 +54,13 @@ export function gkSynthA(T, clips) { return synth(T, clips, [['GK_idle', 'Idle_1
 export function gkSynthB(T, clips) {
   // Mod 389: o voo usava os quadros 0–3 de Dive_Down_and_Land_2 — pose DEGENERADA (corpo esticado num fio, de cabeça para baixo na
   // leitura). Agora: GK_fly = Basic_Jump 45–50 (ereto, pernas recolhidas, braços abertos) e o mergulho começa no quadro 18 (pose válida).
+  // Mod 456: o pouso usava Dive_Down_and_Land 24–48, medido no osso: cabeça 0,7 m ABAIXO do quadril (de ponta-cabeça). Agora são os
+  // quadros 76–102 de Weapon_Combo_1: chega agachado, com os pés no chão, e levanta. O voo fica numa pose só (repetia 5 quadros e tremia);
+  // o movimento do corpo no ar vem do runtime.
   // asas: sem trilhas (ficam 100 % procedurais — nenhum clipe do GLB as move; o runtime as anima por ossos)
   for (const c of clips) c.tracks = c.tracks.filter(t => !/^Bone_0(4[89]|5[0-9]|8[0-9]|9[0-2]|3[01])\./.test(t.name));
   return synth(T, clips, [['GK_idle', 'Arise', 48, 55], ['GK_guard', 'Weapon_Combo', 0, 6], ['GK_hit', 'Double_Combo_Attack', 52, 62], ['GK_cast', 'Arise', 40, 55], ['GK_pitch', 'Right_Hand_Sword_Slash', 0, 45],
-    ['GK_fly', 'Basic_Jump', 45, 50, 'flat'], ['GK_dive', 'Dive_Down_and_Land_2', 18, 30, 'flat'], ['GK_land', 'Dive_Down_and_Land', 24, 48, 'shift'], ['GK_jump', 'Basic_Jump', 30, 60, 'flat'], ['GK_perch', 'Basic_Jump', 22, 26, 'flat']], 'Walking'); /* MOD 390: GK_perch = agachamento do salto (pés na parede, mola armada) */
+    ['GK_fly', 'Basic_Jump', 46, 48, 'flat'], ['GK_dive', 'Dive_Down_and_Land_2', 18, 30, 'flat'], ['GK_land', 'Weapon_Combo_1', 76, 102, 'shift'], ['GK_jump', 'Basic_Jump', 40, 60, 'flat'], ['GK_perch', 'Basic_Jump', 22, 26, 'flat']], 'Walking'); /* MOD 390: GK_perch = agachamento do salto (pés na parede, mola armada) */
 }
 /** Fase II: MOD 390 — as asas têm rig próprio (WingR_/WingL_*, filhos de UpperChest, pesos refeitos no Blender); nada a reparentar. */
 export function gkPrepareB(T, model) {
@@ -92,7 +95,7 @@ export const GK = Object.freeze({
   scythe: { life: 10, speed: 11, maxSpeed: 7.8, accel: 20, keep: 1.35, windup: .34, strikeDur: .3, recoil: .38, dmg: 9, reach: 1.45, clashR: 2.3, clashCd: .6, stun: .9, repel: 9 },
   spear: { speed: 18, turn: 1.7, life: 5, radius: .55, dmg: 22, gap: [3.5, 16], cd: 9, release: 1.15 },
   throw: { release: 1.15, gap: [2, 12], cd: 8, phase2Release: .7, p1Dur: 1.6, p1Speed: 1.45 }, // 22/11: arremesso da fase I 45% mais rápido (o vídeo de 9 s mostrava ritmo lento)
-  fly: { alt: 4.4, ceilMargin: 2.2, rise: 6, cruise: [1.4, 2.4], radius: 7, speed: 6.5, diveSpeed: 15, hang: 3.6, cd: 18, minCeil: 7.5, maxCeil: 22, spotSpeed: 11 },
+  fly: { crouch: .24, /* Mod 456: agacha antes de subir */ alt: 4.4, ceilMargin: 2.2, rise: 6, cruise: [1.4, 2.4], radius: 7, speed: 6.5, diveSpeed: 15, hang: 3.6, cd: 18, minCeil: 7.5, maxCeil: 22, spotSpeed: 11 },
   suns: { n: 4, form: .55, hold: .35, gap: .3, speed: 30, radius: 1.7, /* Mod 427→428: o criador achou os sóis lentos demais (13 m/s): 30 m/s, mira com antecipação; ainda dá para desviar no dash */ boom: 4.6, direct: 14, area: 8, cd: 30 },
   // MOD 377 — MERGULHO BALÍSTICO DE RUPTURA: do ponto de apoio válido, telegraph curto (fratura + linha de mira), impulso
   // de projétil rumo à posição REAL do herói (travada no fim da preparação), impacto concentrado e recuperação no chão.
@@ -100,7 +103,7 @@ export const GK = Object.freeze({
   // MOD 390 — INVESTIDA DA PAREDE: voa (batida real) até um ponto da PAREDE, pousa de pés nela, encolhe mirando o herói e dispara
   // como bala (mesmo mergulho/impacto/arrasto da ruptura): impacto pequeno e rachadura curta no chão.
   wall: { alt: [4.2, 8.5], minD: 7, maxD: 44, approach: 13, flare: 3.2, perch: .78, cd: 16, foot: .22 },
-  abyss: { first: [32, 38], slow: 25, fast: 20, charge: 4.2, speed: 24, radius: 2.6, boom: 6.5, direct: 24, area: 12 }, // 22/11 (Etapa 6): carga gradual dentro da garganta, ~2,5× mais rápida, ~3× maior
+  abyss: { first: [32, 38], slow: 25, fast: 20, charge: 4.2, speed: 42, /* Mod 456: 24 → 42 m/s (o criador achou lenta); o dash ainda livra */ radius: 2.6, boom: 6.5, direct: 24, area: 12 }, // 22/11 (Etapa 6): carga gradual dentro da garganta, ~2,5× mais rápida, ~3× maior
   tele: { duel: [6, 8], orbitR: 1.7 },
   phase: { fall: 2.6, vanish: 2.5 /* Mod 430: o corpo da fase I vira cinza ANTES do corpo da fase II surgir (nunca dois corpos juntos) */, arise: 1.9, revive: { die: 2.2, hold: .8, charge: RITE.charge, rise: RITE.rise, burst: RITE.burst, reveal: RITE.reveal } } // MOD 377: diretor II→III com o Rito do Olho (~15,5 s; HP/fases/hitboxes inalterados, i-frames em todo o rito)
 });
@@ -296,7 +299,10 @@ function startSuns(sq, a, t) {
   const o = socketOf(sq, a), ax = t ? t.x - a.x : fx, az = t ? t.z - a.z : fz, al = Math.hypot(ax, az) || 1, dx0 = ax / al, dz0 = az / al, lx = dz0, lz = -dx0;
   for (let i = 0; i < U.n; i++) { let off = (i - 1.5) * 2.6, fwd = 2.2, up = hang ? -(2.2 + (i % 2) * 1.1) : 1.2 + (i % 2) * 1.1 + Math.abs(off) * .1, ok = false;
     for (let k = 0; k < 4 && !ok; k++) { const px = o.x + dx0 * fwd + lx * off, py = o.y + up, pz = o.z + dz0 * fwd + lz * off; ok = clear3(sq, o.x, o.y, o.z, px, py, pz, U.radius * .6) && !(sq.segClear ? false : sq.blocked(px, pz)); if (!ok) { off *= .5; fwd *= .6; up *= .7; } }
-    if (!ok) continue; const ox = o.x - a.x + dx0 * fwd + lx * off, oz = o.z - a.z + dz0 * fwd + lz * off, oy = o.y - a.y + up;
+    let ox = o.x - a.x + dx0 * fwd + lx * off, oz = o.z - a.z + dz0 * fwd + lz * off, oy = o.y - a.y + up;
+    /* Mod 456: encostada na parede nenhum ponto da formação passava e ela anunciava sóis que não nasciam. A reta até o herói já foi conferida: usa ela */
+    if (!ok && t) { const ty = (t.y || 0) + .9 - o.y, d = Math.hypot(t.x - o.x, ty, t.z - o.z) || 1, k = Math.min(.5, (1.5 + i * 2.6) / d); ox = o.x - a.x + (t.x - o.x) * k; oy = o.y - a.y + ty * k; oz = o.z - a.z + (t.z - o.z) * k; ok = clear3(sq, o.x, o.y, o.z, a.x + ox, a.y + oy, a.z + oz, U.radius * .5); }
+    if (!ok) continue;
     g.suns.push({ id: g.nextId++, owner: a, wave: g.sunWave, i, state: 'forming', t: -i * U.form, x: o.x, y: o.y, z: o.z, sx: o.x - a.x, sy: o.y - a.y, sz: o.z - a.z, ox, oy, oz,
       launchAt: U.n * U.form + U.hold + i * U.gap + sq.rand() * .12, vx: 0, vy: 0, vz: 0, hit: new Set(), r: 0 }); }
   sq.event('gkSuns', { actor: a, phase: 'summon', suns: g.suns });
@@ -361,6 +367,7 @@ function startFlight(sq, a, t, plan) {
   sq.begin(a, { type: 'gkFly', dur: 40, anim: 'gk_jump', token: 'melee', tid: t && t.id, face: true, stage: 'takeoff', st: 0, alt: Math.max(2.6, alt), plan, spot, cruise: F.cruise[0] + sq.rand() * (F.cruise[1] - F.cruise[0]), dives: 0, orbitDir: sq.rand() < .5 ? -1 : 1 });
   a.cds.gkFly = F.cd * a.cdMul; a.cds.gkSuns = Math.max(a.cds.gkSuns || 0, (plan === 'hang' ? GK.suns.cd : 8) * a.cdMul); if (plan === 'wall') a.cds.gkWall = GK.wall.cd * a.cdMul; sq.event('gkFly', { actor: a, phase: 'takeoff', plan }); return true; // voo e pendurar dividem a janela: chão ≥ 60% do tempo
 }
+const out2 = x => { x = clamp(x, 0, 1); return 1 - (1 - x) * (1 - x); };
 function flyAnim(sq, a, role) { if (a.anim.role !== role) a.anim = { role, once: role !== 'gk_fly' && role !== 'gk_hang' && role !== 'gk_perch', speed: 1, rev: a.anim.rev + 1 }; }
 function stepFlight(sq, a, dt, t) {
   const act = a.act, F = GK.fly, g = a.gk; act.st += dt; const tgt = t && t.alive !== false ? t : null;
@@ -370,7 +377,7 @@ function stepFlight(sq, a, dt, t) {
     v.x += ((d < .05 ? 0 : dx / d * want) - v.x) * k; v.z += ((d < .05 ? 0 : dz / d * want) - v.z) * k; const nx = a.x + v.x * dt, nz = a.z + v.z * dt;
     if (!sq.blocked(nx, nz)) { a.x = nx; a.z = nz; } else { v.x *= -.2; v.z *= -.2; } if (d >= .05) a.yaw = wrap(a.yaw + clamp(wrap(Math.atan2(dx, dz) - a.yaw), -6 * dt, 6 * dt)); return d; };
   g.wing = { mode: 'flap', k: 1 };
-  if (act.stage === 'takeoff') { air(act.alt * ease(act.st / .7)); if (act.st >= .7 && act.plan === 'wall') { act.stage = 'toWall'; act.st = 0; flyAnim(sq, a, 'gk_fly'); sq.event('gkFly', { actor: a, phase: 'toWall', spot: act.spot }); return; } if (act.st >= .7 && act.plan === 'hang' && act.spot && !act.home) { act.stage = 'cruise'; act.st = act.cruise; flyAnim(sq, a, 'gk_fly'); return; } /* pendurar: sobe direto rumo à superfície */ if (act.st >= .7) { act.stage = 'cruise'; act.st = 0; flyAnim(sq, a, 'gk_fly'); sq.event('gkFly', { actor: a, phase: 'cruise' }); } return; }
+  if (act.stage === 'takeoff') { const up = F.crouch + .62; if (act.st < F.crouch) { air(0); g.wing = { mode: 'brake', k: 1 }; return; } if (!act.left) { act.left = true; sq.event('gkFly', { actor: a, phase: 'leave' }); } air(act.alt * out2((act.st - F.crouch) / .62)); if (act.st >= up && act.plan === 'wall') { act.stage = 'toWall'; act.st = 0; flyAnim(sq, a, 'gk_fly'); sq.event('gkFly', { actor: a, phase: 'toWall', spot: act.spot }); return; } if (act.st >= up && act.plan === 'hang' && act.spot && !act.home) { act.stage = 'cruise'; act.st = act.cruise; flyAnim(sq, a, 'gk_fly'); return; } /* pendurar: sobe direto rumo à superfície */ if (act.st >= up) { act.stage = 'cruise'; act.st = 0; flyAnim(sq, a, 'gk_fly'); sq.event('gkFly', { actor: a, phase: 'cruise' }); } return; }
   if (act.stage === 'cruise') { air(act.alt + Math.sin(sq.time * 2.2) * .25); act.face = false;
     if (tgt) { const ang = Math.atan2(a.x - tgt.x, a.z - tgt.z) + act.orbitDir * F.speed / F.radius * dt; glide(tgt.x + Math.sin(ang) * F.radius, tgt.z + Math.cos(ang) * F.radius, F.speed); a.yaw = wrap(a.yaw + clamp(wrap(Math.atan2(tgt.x - a.x, tgt.z - a.z) - a.yaw), -5 * dt, 5 * dt)); }
     if (act.st >= act.cruise) { act.st = 0;
@@ -392,7 +399,7 @@ function stepFlight(sq, a, dt, t) {
     a.airY = Math.max(act.alt, a.airY - 6 * dt); air(a.airY); if (act.st > .5 && (!act.home || Math.hypot(act.home.x - a.x, act.home.z - a.z) < .4)) { if (act.castAfter) { act.stage = 'cast'; act.st = 0; act.castAfter = false; act.castSuns = true; act.home = null; return; } act.stage = 'cruise'; act.st = 0; act.plan = 'dive'; act.cruise = .6; act.home = null; } return; }
   if (act.stage === 'cast') { air(act.alt + Math.sin(sq.time * 2.2) * .15); g.wing = { mode: 'hover', k: 1 }; if (tgt) a.yaw = wrap(a.yaw + clamp(wrap(Math.atan2(tgt.x - a.x, tgt.z - a.z) - a.yaw), -4 * dt, 4 * dt));
     if (act.castSuns && act.st > .4) { act.castSuns = false; const o = socketOf(sq, a); if (tgt && clear3(sq, o.x, o.y, o.z, tgt.x, (tgt.y || 0) + .9, tgt.z, .5)) startSuns(sq, a, tgt); } // ponto de disparo válido no ar
-    if (act.st > 1.2 && !g.suns.length) { act.stage = 'land'; act.st = 0; flyAnim(sq, a, 'gk_land'); } return; }
+    if (act.st > 1.2 && !g.suns.length) { act.stage = 'land'; act.st = 0; act.td = null; } return; }
   // MOD 390 — voo até a PAREDE: inércia 3D (acelera, freia com flare das asas perto do apoio), nunca atravessa geometria
   if (act.stage === 'toWall') { const W = GK.wall, sp = act.spot, v = a.gkV3 || (a.gkV3 = { x: (a.gkV && a.gkV.x) || 0, y: 0, z: (a.gkV && a.gkV.z) || 0 });
     const dx = sp.x - a.x, dy = sp.y - a.y, dz = sp.z - a.z, d = Math.hypot(dx, dy, dz), want = Math.min(W.approach, d * 2.2), k = 1 - Math.exp(-dt * 3.2);
@@ -445,8 +452,11 @@ function stepFlight(sq, a, dt, t) {
     air(act.from.h * (1 - k * k)); g.wing = { mode: 'dive', k: 1 };
     if (!act.hitDone && u >= .86 && tgt) { act.hitDone = true; const d = Math.hypot(tgt.x - a.x, tgt.z - a.z) - (tgt.radius || .4);
       if (d < 2.1 && Math.abs((tgt.y || 0) - a.y) < 1.6) { if (evades(tgt)) sq.event('evaded', { spell: { type: 'gkDive' }, target: tgt.id }); else { const r = sq.damageTarget(tgt.id, 18, { kind: 'melee', actor: a.id, x: a.x, z: a.z, knock: 1.1, combo: 1, gkSrc: 'dive' + act.dives }); sq.event('meleeHit', { actor: a, target: tgt.id, result: r, n: 1, move: 'mergulho' }); } } sq.event('gkFly', { actor: a, phase: 'impact' }); }
-    if (u >= 1) { act.dives++; if (act.dives < 2 && sq.rand() < .32) { act.stage = 'takeoff'; act.st = .25; act.cruise = .5; flyAnim(sq, a, 'gk_jump'); } else { act.stage = 'land'; act.st = 0; flyAnim(sq, a, 'gk_land'); } } return; }
-  if (act.stage === 'land') { a.gkV = null; a.airY = Math.max(0, a.airY - Math.max(1.6, Math.min(9, a.airY * 4.5)) * dt); /* Mod 380: flare — rápido no alto, freia perto do chão */ air(a.airY); g.wing = { mode: 'brake', k: 1 - clamp(act.st / .8, 0, 1) }; if (a.airY <= 0 && act.st > .55) { a.gkFlip = 0; g.wing = { mode: 'fold', k: 0 }; act.t = act.dur; sq.event('gkFly', { actor: a, phase: 'landed' }); } }
+    if (u >= 1) { act.dives++; if (act.dives < 2 && sq.rand() < .32) { act.stage = 'takeoff'; act.st = 0; act.left = false; act.cruise = .5; flyAnim(sq, a, 'gk_jump'); } else { act.stage = 'land'; act.st = 0; act.td = null; } } return; }
+  if (act.stage === 'land') { a.gkV = null; a.airY = Math.max(0, a.airY - Math.max(1.6, Math.min(9, a.airY * 4.5)) * dt); /* Mod 380: flare — rápido no alto, freia perto do chão */ air(a.airY);
+    /* Mod 456: desce de pé, asas abertas freando; só agacha quando o pé toca o chão, e então levanta */
+    if (act.td == null && a.airY <= .12) { act.td = act.st; flyAnim(sq, a, 'gk_land'); sq.event('gkFly', { actor: a, phase: 'touch' }); } else if (act.td == null) flyAnim(sq, a, 'gk_fly');
+    const pouso = act.td == null ? 0 : act.st - act.td; g.wing = { mode: pouso > .3 ? 'fold' : 'brake', k: 1 - clamp(pouso / .5, 0, 1) }; if (a.airY <= 0 && pouso > .62) { a.gkFlip = 0; g.wing = { mode: 'fold', k: 0 }; act.t = act.dur; sq.event('gkFly', { actor: a, phase: 'landed' }); } }
 }
 
 /* ---------------- Mod 389: arcana (vórtice / selos / portais) ---------------- */
