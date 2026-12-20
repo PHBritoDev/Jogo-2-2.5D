@@ -175,6 +175,7 @@ import { createLunarBossVFX } from './veraxion-lunar-vfx3d.js';
 import { createLunarArenaImpact, LUNAR_ARENA_BUILD } from './veraxion-lunar-arena-impact3d.js';
 import { createVeraxionHeroBurnVFX } from './veraxion-blue-burn3d.js';
 import { DESERT_REGION, DESERT_PASS, DESERT, inDesert, fragmentsHeld, DESERT_GATE_REGION, DESERT_GATE_PASS, DESERT_GATE } from './desert3d.js';
+import { createGuardador, areiaMaterial } from './guardador3d.js';
 import { DEEP_PATH, DEEP_ARRIVAL, DEEP_EVENTS, DEEP_SITES, deepHeight, deepBoundary, deepWeight, inDeep, pathQuery as deepPathQuery, createDeepDesert } from './desert-deep3d.js';
 import { createSandworm, wormAllowed } from './sandworm3d.js'; // MOD 394: o Monstro de Areia // MOD 394: deserto profundo do Ato VI
 import { ACT5N, ROUNDS, CONTRATADOS, SPEAKERS5, roundForSub, subForRound, act5Presentation, bestSword, viaStartLines, liraWallLines, NICO_LINES, desertorBarkLines, desertorLines, veteranLines, questionLines, signScene, gateScene as colosseumGateScene, roundIntroScene, roundOutroScene, prizeScene, takePrizeScene, dropSwordScene } from './act5-flow.js';
@@ -8684,20 +8685,16 @@ function buildAct6World(){
  marketObstacles.push({x:DS.statue.x,z:DS.statue.z,shape:'circle',radius:DS.statue.r,height:30});
  new GLTFLoader().load('./DesertoKit.glb?v=mod209',gltf=>{const kit={};for(const c of gltf.scene.children)kit[c.name]=c;W.kit=kit;
   const put=(k,x,z,yaw,s,shadow,lift)=>{const o=kit[k].clone(),gy=groundHeightAt(x,z);o.position.set(x,gy,z);o.rotation.y=yaw||0;if(s)o.scale.setScalar(s);if(lift){o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o);o.position.y+=gy-bb.min.y-.2;if(lift>1){o.position.x+=x-(bb.min.x+bb.max.x)/2;o.position.z+=z-(bb.min.z+bb.max.z)/2;}}o.traverse(m=>{if(m.isMesh){m.castShadow=!!shadow;m.receiveShadow=true;}});scene.add(o);W.decor.push(o);return o;};
-  W.statue=put('Estatua',DS.statue.x,DS.statue.z,DS.statue.yaw,1,true);
-  W.mystery=put('PortalMisterioso',DS.mystery.x,DS.mystery.z,-Math.PI/2,1,true,true);
-  W.angels=put('PortalAnjos',DS.angels.x,DS.angels.z,DS.angels.yaw,1,true,2);W.angels.visible=false;
-  const R=DESERT_REGION,rnd=(a,b)=>a+r6()*(b-a),free=(x,z)=>Math.hypot(x-DS.statue.x,z-DS.statue.z)>20&&Math.hypot(x-DS.mystery.x,z-DS.mystery.z)>10&&Math.hypot(x-DS.angels.x,z-DS.angels.z)>16&&Math.hypot(x-DS.offer.x+18,z-DS.offer.z-4)>10&&Math.hypot(x-DS.sandraStop.x,z-DS.sandraStop.z)>6;
+  const R=DESERT_REGION,rnd=(a,b)=>a+r6()*(b-a),free=(x,z)=>Math.hypot(x-DS.statue.x,z-DS.statue.z)>85;/* Mod 452: em volta do Guardador só fica o que é dele */
   /* MOD 394: cactos e ossadas ao longo da rota da caravana (12–55 m da trilha), não espalhados num quadrado */
   const spot=()=>{for(let i=0;i<30;i++){const k=Math.floor(rnd(0,DEEP_PATH.length-1.001)),[ax,az]=DEEP_PATH[k],[bx,bz]=DEEP_PATH[k+1],t=r6(),L=Math.hypot(bx-ax,bz-az)||1,o=(r6()<.5?-1:1)*rnd(12,55),x=ax+(bx-ax)*t-(bz-az)/L*o,z=az+(bz-az)*t+(bx-ax)/L*o;if(free(x,z)&&!deepDesert?.solidAt(x,z))return{x,z};}return{x:DEEP_PATH[3][0],z:DEEP_PATH[3][1]+30};};
   for(let i=0;i<DS.rocks;i++){const p=spot();put('Rocha',p.x,p.z,r6()*6,.6+r6()*1.2,true);}
   for(let i=0;i<DS.cacti;i++){const p=spot(),sc=.8+r6()*.6;put('Cacto',p.x,p.z,r6()*6,sc,false);marketObstacles.push({x:p.x,z:p.z,shape:'circle',radius:.45*sc,height:3});} // MOD 394: cacto tem massa
   for(let i=0;i<DS.bones;i++){const p=spot();put('Ossada',p.x,p.z,r6()*6,1+r6()*.6,false);}
-  // Portal misterioso: redemoinho violeta no anel.
-  const disc=new THREE.Mesh(new THREE.CircleGeometry(3.7,40),new THREE.MeshBasicMaterial({color:0x3a1060,transparent:true,opacity:.85,side:THREE.DoubleSide}));disc.position.set(0,0,0);disc.rotation.y=Math.PI/2;W.mystery.add(disc);
-  const g=glowSprite(0xb070ff,.7,10);g.position.set(0,0,0);W.mystery.add(g);W.mysteryDisc=disc;
   syncAct6World();
  },undefined,e=>console.warn('DesertoKit.glb não carregou.',e));
+ W.lugar=createGuardador(THREE,{sites:DS,groundAt:groundHeightAt,load:u=>new Promise((ok,no)=>new GLTFLoader().load(u,ok,undefined,no)),glowSprite,low:terrainLowSpec||graphics3DIsLow()});scene.add(W.lugar.root);W.mystery=W.lugar.boca;W.angels=W.lugar.portal;W.lugar.pronto.catch(e=>console.warn('O lugar do Guardador não carregou.',e));
+ for(const s of W.lugar.solidos)marketObstacles.push({x:s.x,z:s.z,shape:'circle',radius:s.r,height:s.h});
  // Dunas (montes de areia instanciados) e areia soprada pelo vento.
  const dg=new THREE.SphereGeometry(1,14,7,0,Math.PI*2,0,Math.PI/2),dm=new THREE.MeshStandardMaterial({color:0xd8b27a,roughness:1}),dunes=new THREE.InstancedMesh(dg,dm,DS.dunes),d=new THREE.Object3D(),R=DESERT_REGION;
  for(let i=0;i<DS.dunes;i++){let x,z;do{x=R.cx+(r6()-.5)*2*(R.hx-4);z=R.cz+(r6()-.5)*2*(R.hz-3);}while(Math.hypot(x-DS.statue.x,z-DS.statue.z)<20||Math.hypot(x-DS.mystery.x,z-DS.mystery.z)<9||Math.hypot(x-DS.angels.x,z-DS.angels.z)<16||Math.hypot(x-DS.offer.x+18,z-DS.offer.z-4)<9||Math.hypot(x-DS.sandraStop.x,z-DS.sandraStop.z)<6);
@@ -8710,14 +8707,11 @@ function buildAct6World(){
  const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));W.rain=new THREE.Points(rg,new THREE.PointsMaterial({color:0xa8b4c8,size:.09,transparent:true,opacity:.75,depthWrite:false}));W.rain.frustumCulled=false;W.rain.visible=false;scene.add(W.rain);
  const cc=document.createElement('canvas');cc.width=cc.height=512;{const x=cc.getContext('2d');x.lineCap='round';for(let i=0;i<26;i++){let px=256,py=256;const a=i/26*6.283+r6()*.2;x.beginPath();x.moveTo(px,py);for(let k=0;k<9;k++){px+=Math.cos(a+(r6()-.5)*.9)*28;py+=Math.sin(a+(r6()-.5)*.9)*28;x.lineTo(px,py);}x.strokeStyle='rgba(255,90,20,.95)';x.lineWidth=5;x.stroke();x.strokeStyle='rgba(255,220,140,.9)';x.lineWidth=1.5;x.stroke();}}
  W.cracks=new THREE.Mesh(new THREE.PlaneGeometry(70,70),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cc),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));W.cracks.rotation.x=-Math.PI/2;W.cracks.position.set(DS.statue.x,groundHeightAt(DS.statue.x,DS.statue.z)+.15,DS.statue.z-8);scene.add(W.cracks);
- const tc=document.createElement('canvas');tc.width=64;tc.height=256;{const x=tc.getContext('2d');for(let i=0;i<40;i++){x.fillStyle='rgba(230,200,150,'+(.2+r6()*.5)+')';x.fillRect(0,r6()*256,64,2+r6()*6);}}
- const tt=new THREE.CanvasTexture(tc);tt.wrapS=tt.wrapT=THREE.RepeatWrapping;
- W.tornados=[];for(let i=0;i<3;i++){const t=tt.clone();t.needsUpdate=true;t.repeat.set(3,2);const m=new THREE.Mesh(new THREE.CylinderGeometry(5,.6,26,20,1,true),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}));m.visible=false;scene.add(m);W.tornados.push({m,a:i*2.1,r:28+i*6});}
- W.vortex=new THREE.Group();{const ring=new THREE.Mesh(new THREE.TorusGeometry(5,.35,10,48),new THREE.MeshBasicMaterial({color:0xff5a20,toneMapped:false}));W.vortex.add(ring);const disc=new THREE.Mesh(new THREE.CircleGeometry(4.8,48),new THREE.MeshBasicMaterial({color:0x200008,transparent:true,opacity:.9,side:THREE.DoubleSide}));W.vortex.add(disc);W.vortex.add(glowSprite(0xff4a20,.75,14));}
- W.vortex.position.set(DS.statue.x,groundHeightAt(DS.statue.x,DS.statue.z)+6,DS.offer.z+5.5);W.vortex.visible=false;scene.add(W.vortex);
+ W.tornados=[];for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(7,1.2,30,28,14,true),areiaMaterial(THREE));m.visible=false;scene.add(m);W.tornados.push({m,a:i*2.1,r:34+i*7});}
+ W.vortex=W.lugar.vortice;
  W.frags=[];return W;
 }
-function syncAct6World(){const W=act6World;if(!W)return;if(W.angels)W.angels.visible=questStep===ACT6N.greed&&act1Sub>=1||W.angelsOn;if(W.mystery)W.mystery.visible=questStep>=ACT6N.desert&&questStep<=ACT6N.greed;}
+function syncAct6World(){const W=act6World;if(!W)return;if(W.angels)W.angels.visible=questStep===ACT6N.greed&&act1Sub>=1||!!W.angelsOn;/* undefined não esconde no three: o portal do fim aparecia desde a chegada */if(W.mystery)W.mystery.visible=questStep>=ACT6N.desert&&questStep<=ACT6N.greed;}
 function updateAct6World(dt,now){
  const W=act6World;if(!W)return;const P=player.position,t=now*.001,inD=inDesert(P.x,P.z)&&!voidMode;
  W.sand.visible=inD&&act6Chaos<.5;if(W.sand.visible){W.sand.position.set(P.x,groundHeightAt(P.x,P.z),P.z);const a=W.sand.geometry.attributes.position;for(let i=0;i<a.count;i++){let x=a.array[i*3]+dt*(6+(i%5));if(x>25)x=-25;a.array[i*3]=x;a.array[i*3+1]=(a.array[i*3+1]+Math.sin(t*3+i)*dt*.3+4)%4;}a.needsUpdate=true;}
@@ -8725,11 +8719,10 @@ function updateAct6World(dt,now){
  const on=act6Chaos>0;W.rain.visible=on;W.cracks.material.opacity+=((on?.9:0)-W.cracks.material.opacity)*Math.min(1,dt*1.5);W.vortex.visible=on&&W.vortexOn;
  if(on){W.rain.position.set(P.x,groundHeightAt(P.x,P.z),P.z);const a=W.rain.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.array[i*3+1]-dt*24;if(y<0)y=30;a.array[i*3+1]=y;}a.needsUpdate=true;
   if(scene.fog){scene.fog.color.lerp(new THREE.Color(0x1a1418),.5);scene.fog.far=Math.min(scene.fog.far,90);}hemiLight.intensity*=.55;
-  W.vortex.rotation.z+=dt*1.6;W.vortex.children[0].scale.setScalar(1+Math.sin(t*6)*.04);
   if(Math.random()<dt*.5){storyFlash('white',260);worldAudio.thunder&&worldAudio.thunder();}
-  for(const tr of W.tornados){tr.m.visible=true;tr.a+=dt*.25;tr.m.position.set(DS.statue.x+Math.cos(tr.a)*tr.r,groundHeightAt(DS.statue.x,DS.statue.z)+13,DS.statue.z+Math.sin(tr.a)*tr.r);tr.m.rotation.y+=dt*4;tr.m.material.map.offset.y-=dt*.8;}}
+  for(const tr of W.tornados){tr.m.visible=true;tr.a+=dt*.25;tr.m.position.set(DS.statue.x+Math.cos(tr.a)*tr.r,groundHeightAt(DS.statue.x,DS.statue.z)+13,DS.statue.z+Math.sin(tr.a)*tr.r);tr.m.material.uniforms.t.value=t+tr.a;}}
  else for(const tr of W.tornados)tr.m.visible=false;
- if(W.mysteryDisc)W.mysteryDisc.rotation.z+=dt*.7;
+ W.lugar.ritual(on);W.lugar.update(dt,t,{hero:P,camera});
  for(let i=act6Fx.length-1;i>=0;i--){const f=act6Fx[i];f.t+=dt;if(f.tick(f.t,dt)===false)act6Fx.splice(i,1);}
  if(act6Sandra)act6Sandra.mixer.update(dt);
  for(const a of act6Allies)a.tick(dt);
@@ -9313,6 +9306,7 @@ function storyDo6(id,args){
  switch(id){
   case 'fragmentos':flyFragments();return true;
   case 'caos':act6Chaos=1;if(W)W.vortexOn=true;cameraShake(.5);vibrate(150);worldAudio.thunder&&worldAudio.thunder();worldAudio.corrupt();setGameHour(20);return true;
+  case 'portal-toma-tela':if(W&&W.lugar){W.lugar.tomar();worldAudio.abyss3&&worldAudio.abyss3('gravity',1);vibrate(220);}return true;
   case 'caos-forte':cameraShake(.8);storyFlash('white',300);return true;
   case 'puxar-misteriosa':{const c=act6Sandra;if(c){const h=c.holder,from=h.position.clone(),to=W.vortex.position.clone();act6Fx.push({t:0,tick(t){const k=Math.min(1,t/1.8);h.position.lerpVectors(from,to,k*k);h.rotation.y+=.3;h.scale.setScalar(Math.max(.01,1-k*.9));if(k>=1){h.visible=false;return false;}}});}worldAudio.portalEnter();return true;}
   case 'puxar-heroi':{const to=W.vortex.position.clone();storyMove={from:{x:P.x,z:P.z},to:{x:to.x,z:to.z},t:0,dur:1.6,done:()=>{}};storyFlash('#300000',900);worldAudio.portalEnter();return true;}
@@ -9352,8 +9346,7 @@ function storyDo6(id,args){
     if(t>2.3){scene.remove(soul);soul.material.dispose();enemy.visible=false;if(enemyModel)enemyModel.traverse(o=>{if(o.isMesh&&o.material){o.material.opacity=1;o.material.transparent=false;}});return false;}}});return true;}
   case 'anjo-ouve':{if(guide.visible){faceTo(guide,P);guideGesture&&guideGesture('Listen');}return true;}
   case 'agua-volta':{act1Toast('O RIO VENDIDO VOLTA A DESCER');worldAudio.splash&&worldAudio.splash(.8);return true;}
-  case 'portal-anjos':{act6World.angelsOn=true;syncAct6World();if(act6World.angels&&!act6World.angelsSwirl){const d=new THREE.Mesh(new THREE.CircleGeometry(8.6,48),new THREE.MeshBasicMaterial({color:0xfff2d8,transparent:true,opacity:.0,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));d.position.set(9,13,0);act6World.angels.add(d);act6World.angelsSwirl=d;}
-   const d=act6World.angelsSwirl;if(d)act6Fx.push({t:0,tick(t){d.material.opacity=Math.min(.85,t*.4);d.rotation.z+=.01;if(!act6World.angelsOn)return false;}});storyFlash('white',900);worldAudio.celestial&&worldAudio.celestial();worldAudio.portalEnter();return true;}
+  case 'portal-anjos':{act6World.angelsOn=true;syncAct6World();storyFlash('white',900);worldAudio.celestial&&worldAudio.celestial();worldAudio.portalEnter();return true;}
   case 'entrar-portal':{const A=DS.angels;storyMove={from:{x:P.x,z:P.z},to:{x:A.x+3,z:A.z},t:0,dur:3,done:()=>{}};if(actions.walk)play('walk',.2);
    for(const o of [guide,act6Sandra&&act6Sandra.holder]){if(!o)continue;const from=o.position.clone();act6Fx.push({t:0,tick(t){const k=Math.min(1,t/3);o.position.x=from.x+(A.x+3-from.x)*k;o.position.z=from.z+(A.z-from.z)*k;o.position.y=terrainHeightAt(o.position.x,o.position.z);if(k>=1)return false;}});}return true;}
   case 'escuro6':setCineFade(1,1.2,false);return true;

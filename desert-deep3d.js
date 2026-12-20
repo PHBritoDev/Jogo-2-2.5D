@@ -22,7 +22,7 @@ const S = { x: mx(1960), z: mz(662) };
 export const DEEP_SITES = Object.freeze({
   statue: { x: S.x, z: S.z, yaw: Math.PI, r: 14.5 },
   offer: { x: S.x, z: S.z - 16.5 },
-  orb: { x: S.x, y: 20.8, z: S.z - 6.8 },
+  orb: { x: S.x, y: 16.9, z: S.z - 7.1 } /* Mod 452: entre as mãos da estátua nova */,
   mystery: { x: S.x + 34, z: S.z + 16 },
   angels: { x: S.x - 32, z: S.z + 16, yaw: Math.PI / 2 },
   sandraStop: { x: S.x - 6, z: S.z - 20 }
