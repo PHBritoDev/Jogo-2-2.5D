@@ -90,7 +90,7 @@ export function buildReliquary(THREE, g, spec, ctx) {
   const sb = new T.Mesh(new T.CylinderGeometry(.9, 1.1, .4, 8), obs); sb.position.y = .2;
   const body = new T.Mesh(new T.CapsuleGeometry(.5, 1.3, 4, 10), obs); body.position.y = 1.4; body.scale.set(1, 1, .7);
   const head = new T.Mesh(new T.IcosahedronGeometry(.34, 0), obs); head.position.y = 2.55;
-  const coreMat = new T.MeshBasicMaterial({ color: 0xff2a4a, toneMapped: false }), core = new T.Mesh(new T.IcosahedronGeometry(.2, 1), coreMat); core.position.set(0, 1.55, .3);
+  const coreMat = new T.MeshBasicMaterial({ color: 0xff2a4a, toneMapped: false }), core = new T.Mesh(new T.OctahedronGeometry(.2), coreMat); core.position.set(0, 1.55, .3);
   const shoulder = new T.Mesh(new T.BoxGeometry(1.7, .22, .5), obs); shoulder.position.y = 2.05;
   sent.add(sb, body, head, core, shoulder); g.add(sent);
   let hitK = 0; ctx.refs.reliquary = { sentinel: sent, hit() { hitK = 1; } };
@@ -103,7 +103,7 @@ export function buildReliquary(THREE, g, spec, ctx) {
   ctx.tick.push((t, dt) => {
     glassMat.uniforms.uTime.value = t; for (const m of rays) m.uniforms.uTime.value = t;
     const a = eg.attributes.position; for (let i = 0; i < M; i++) { let y = a.array[i * 3 + 1] + dt * (.25 + rnd(i, 5) * .35); if (y > 14) y = 0; a.array[i * 3 + 1] = y; a.array[i * 3] += Math.sin(t * .6 + i) * dt * .05; } a.needsUpdate = true;
-    hitK = Math.max(0, hitK - dt * 3); const k = .6 + .4 * Math.sin(t * 3) + hitK * 2.2; coreMat.color.setRGB(Math.min(1, k), .16 * k, .28 * k); core.scale.setScalar(1 + hitK * .6);
+    hitK = Math.max(0, hitK - dt * 3); const k = .6 + .4 * Math.sin(t * 3) + hitK * 2.2; coreMat.color.setRGB(Math.min(1, .62 * k), .03 * k, .07 * k); core.scale.setScalar(1 + hitK * .6);
     sent.rotation.z = Math.sin(t * 40) * .02 * hitK;
   });
   return { bg: 0x07050b, fog: 0x140d18, fogNear: 22, fogFar: 70, hemi: [0xffe8c8, 0x2a1a30, 1.5], sun: [0xffd9a0, 1.1], light: [0xffcf8a, 5, 34, [0, 6, 7]], exposure: 1.2, lightFollow: false };

@@ -14,6 +14,7 @@ function vnoise(x, z, s) {
   const a = hash(ix, iz, s), b = hash(ix + 1, iz, s), c = hash(ix, iz + 1, s), d = hash(ix + 1, iz + 1, s);
   return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w;
 }
+import { geometriaCapim, luzDosDoisLados } from './capim3d.js';
 export function makeRng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
 
 /** Rochedo arredondado e erodido: base achatada, faces irregulares, musgo no topo e líquen nas laterais. */
@@ -46,21 +47,8 @@ export function boulderGeometry(THREE, seed = 1, detail = 3) {
 
 /** Tufo de capim: 6 lâminas finas com gradiente base escura → ponta clara. */
 export function grassTuftGeometry(THREE) {
-  const pos = [], col = [], base = [.16, .27, .1], tip = [.55, .66, .3];
-  for (let b = 0; b < 6; b++) {
-    const a = b / 6 * Math.PI * 2 + b * .7, r = .05 + (b % 3) * .03, lean = .12 + (b % 2) * .1, h = .45 + (b % 3) * .16, w = .028;
-    const cx = Math.cos(a) * r, cz = Math.sin(a) * r, tx = cx + Math.cos(a) * lean, tz = cz + Math.sin(a) * lean, px = -Math.sin(a) * w, pz = Math.cos(a) * w;
-    pos.push(cx - px, 0, cz - pz, cx + px, 0, cz + pz, tx, h, tz);
-    col.push(...base, ...base, ...tip);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.computeVertexNormals();
-  // Normais para cima: o capim recebe luz como o chão e não "pisca" conforme o ângulo.
-  const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
-  g.computeBoundingSphere(); return g;
+  return geometriaCapim(THREE, { laminas: 13, gomos: 2, altura: .6, largura: .017, raio: .22, curva: .2, semente: 2911, base: [.16, .27, .1], ponta: [.55, .66, .3] }); // Mod 453 (E2)
 }
-
 /** Flor silvestre: haste + 5 pétalas + miolo (uma geometria por cor de pétala). */
 export function flowerGeometry(THREE, petal = [.95, .95, .9], center = [.95, .78, .2]) {
   const pos = [], col = [], stem = [.24, .38, .15], H = .34;
@@ -140,6 +128,7 @@ export function buildPrologueMeadow(THREE, o) {
   }
   const grassMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide });
   if (addWind) addWind(grassMat, .09, 'clamp(position.y*2.0,0.0,1.0)', 1.1, 'mod291-meadow-grass');
+  luzDosDoisLados(THREE, grassMat);
   const tuft = new THREE.InstancedMesh(grassTuftGeometry(THREE), grassMat, Math.max(1, plan.tufts.length));
   plan.tufts.forEach((t, i) => { const heightScale = t.heightScale ?? 1; dummy.position.set(t.x, groundHeightAt(t.x, t.z) - .02, t.z); dummy.rotation.set(0, t.rot, 0); dummy.scale.set(t.s, t.s * (.8 + (i % 5) * .1) * heightScale, t.s); dummy.updateMatrix(); tuft.setMatrixAt(i, dummy.matrix); });
   tuft.count = plan.tufts.length; tuft.instanceMatrix.needsUpdate = true; tuft.name = 'meadow-grass'; tuft.receiveShadow = true; group.add(tuft);

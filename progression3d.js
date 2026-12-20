@@ -60,7 +60,7 @@ export const SHOP_SECTORS = [
   { id: 'escrituras', name: 'Câmara das Escrituras', blurb: 'Palavras celestiais que despertam com a jornada.' },
   { id: 'arsenal', name: 'Arsenal das Lâminas', blurb: 'Espadas forjadas para quem não se vende.' },
   { id: 'conquistas', name: 'Salão das Conquistas', blurb: 'Feitos que o céu registra e recompensa.' },
-  { id: 'arquivo', name: 'Arquivo dos Inimigos', blurb: 'O que você já enfrentou — e o que ainda se esconde.' },
+  { id: 'arquivo', name: 'Arquivo dos Inimigos', blurb: 'O que você já enfrentou e o que ainda falta encontrar.' },
   { id: 'fragmentos', name: 'Câmara dos Fragmentos', blurb: 'Selada até a Galáxia 4.', lockedUntilGalaxy: 4 }
 ];
 
@@ -155,25 +155,25 @@ export function achievementState(a, stats = {}, claimed = new Set()) {
 
 /** Catálogo por ato. Silhueta até a primeira vitória; descoberta rende um bônus único. */
 export const BESTIARY = [
-  { id: 'captor', act: 1, name: 'Seguidor da Ganância', cls: 'Servo · Enemy1', img: 'Enemy1-ui.webp', discoveryReward: 3,
+  { id: 'captor', act: 1, name: 'Seguidor da Ganância', cls: 'Servo', img: 'Enemy1-ui.webp', discoveryReward: 3,
     lore: 'Vendeu a voz para cobrar a de outros. Ataca com garras e recua quando ferido.' },
-  { id: 'demon2', act: 1, name: 'Demônio da Ganância', cls: 'Servo · Demônio 2', img: 'Demonio2-ui.webp', discoveryReward: 4,
+  { id: 'demon2', act: 1, name: 'Demônio da Ganância', cls: 'Servo', img: 'Demonio2-ui.webp', discoveryReward: 4,
     lore: 'Anda em bando pelas trilhas e cobra em sangue o que os vivos não pagam em ouro.' },
-  { id: 'warden', act: 1, name: 'Guardião do Portal', cls: 'Mini-chefe · Enemy1', img: 'Enemy1-ui.webp', discoveryReward: 6,
+  { id: 'warden', act: 1, name: 'Guardião do Portal', cls: 'Mini-chefe', img: 'Enemy1-ui.webp', discoveryReward: 6,
     lore: 'Guarda a dimensão de VHAZRAEL no fundo do esgoto. Mais pesado, golpe largo e mais resistente. Implora quando perde.' },
-  { id: 'vhazrael', act: 1, name: 'VHAZRAEL', cls: 'Primeiro Bispo · O Ceifador dos Condenados', img: 'Bispo1-ui.webp', discoveryReward: 10,
+  { id: 'vhazrael', act: 1, name: 'VHAZRAEL', cls: 'Primeiro Bispo · O Ceifador dos Condenados', img: 'Vhazrael-vs.webp', discoveryReward: 10,
     lore: 'O Ceifador dos Condenados. Cobrava cada dívida com uma alma e fez da floresta um livro-caixa de vidas.' },
-  { id: 'vorgazhek', act: 2, name: 'VORGAZHEK', cls: 'Segundo Bispo', img: 'Bispo2-ui.webp', discoveryReward: 14,
+  { id: 'vorgazhek', act: 2, name: 'VORGAZHEK', cls: 'Segundo Bispo', img: 'Vorgazhek-vs.webp', discoveryReward: 14,
     lore: 'O Arauto das Almas Endividadas. Escrevia o nome dos devedores em três livros e cobrava dos vivos o que os mortos não pagaram.' },
-  { id: 'zealot', act: 3, name: 'Zelote do Altar', cls: 'Servo · Demônio 3', img: 'Demonio3-ui.webp', discoveryReward: 5,
+  { id: 'zealot', act: 3, name: 'Zelote do Altar', cls: 'Servo', img: 'Demonio3-ui.webp', discoveryReward: 5,
     lore: 'Ajoelhou-se tanto que esqueceu como se levanta. Golpeia em trio e lança cinzas de incenso.' },
-  { id: 'zarkhael', act: 3, name: "ZAR'KHAEL", cls: 'Terceiro Bispo', img: 'Bispo3-ui.webp', discoveryReward: 16,
+  { id: 'zarkhael', act: 3, name: "ZAR'KHAEL", cls: 'Terceiro Bispo', img: 'Zarkhael-vs.webp', discoveryReward: 16,
     lore: 'Halvard, o vigia do sol. Viu a peste vindo pela estrada e parou a noite, para o povo dele não sofrer.' },
-  { id: 'hollow', act: 4, name: 'Servo sem Eco', cls: 'Servo · Enemy4', img: 'Enemy4-ui.webp', discoveryReward: 6,
+  { id: 'hollow', act: 4, name: 'Servo sem Eco', cls: 'Servo', img: 'Enemy4-ui.webp', discoveryReward: 6,
     lore: 'Subiu a torre para buscar uma carta e nunca saiu da fila. Já não lembra o próprio nome.' },
-  { id: 'veraxion', act: 4, name: 'VÉRAXION', cls: 'Quarto Bispo', img: 'Bispo4-ui.webp', discoveryReward: 18,
+  { id: 'veraxion', act: 4, name: 'VÉRAXION', cls: 'Quarto Bispo', img: 'Veraxion-vs.webp', discoveryReward: 18,
     lore: 'O carteiro-mor do sul. Na peste escondeu uma carta triste, por pena. Depois escondeu todas, e também quem foi buscar a sua.' },
-  { id: 'ganancia', act: 5, name: 'GANÂNCIA', cls: 'Pecado Capital', img: 'Ganancia1-ui.webp', discoveryReward: 40,
+  { id: 'ganancia', act: 5, name: 'GANÂNCIA', cls: 'Pecado Capital', img: 'Ganancia-vs.webp', discoveryReward: 40,
     lore: 'Não precisava mentir. Bastava que alguém desejasse um pouco mais. Três formas, uma só fome.' }
 ];
 
