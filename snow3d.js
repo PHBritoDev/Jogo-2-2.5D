@@ -53,7 +53,7 @@ export const INN = {
   counter: { x: 0, z: -1.2 }, keeper: { x: 0, z: -2.2 }, door: { x: 0, z: 4 }, stairsUp: { x: 4.6, z: -4 },
   bed: { x: 1.6, z: -21.6 }, cellarStairs: { x: -7.4, z: -45.8 }, chains: { x: 0, z: -46.4 },
   cellarFoes: [{ x: -3.4, z: -39.6 }, { x: 3.4, z: -39.6 }, { x: 0, z: -38 }], keeperCellar: { x: 1.6, z: -41.8 },
-  spawn: { hall: { x: 0, z: 2.2, yaw: Math.PI }, room: { x: 2, z: -19.6, yaw: -Math.PI / 2 }, cellar: { x: 0, z: -45.4, yaw: 0 } }
+  spawn: { hall: { x: 0, z: 1, yaw: Math.PI }, room: { x: 2, z: -19.6, yaw: -Math.PI / 2 }, cellar: { x: 0, z: -45.4, yaw: 0 } }
 };
 /** Altura do piso (local): térreo 0, a escada sobe de 0 a 3,2 m e o corredor e o quarto ficam no andar de cima. */
 export function innFloor(x, z) {

@@ -132,6 +132,7 @@ import { levelFromXp, levelProgress, statsForLevel, HERO_HP_MULT, XP_REWARDS, ki
 import { MAP_STORE_KEY, V4_MAP_BOUNDS, V5_MAP_BOUNDS, LEGACY_MAP_STORE_KEY, migrateLegacyFog, POI_REVEAL, MAP_POIS, WAYSTONES, createMapState, serializeMapState, revealAround, discoverPois, canFastTravel } from './map3d.js';
 import { createMapaUI, regiaoDe } from './mapa-ui3d.js';
 import { createVida } from './vida-ambiente3d.js';
+import { portalVivo } from './dimensoes-interiores3d.js';
 import { geometriaCapim, luzDosDoisLados } from './capim3d.js';
 import { ACT2, DISTRICT, DISTRICT_PASS, PASS_RADIUS, DISTRICT_SPOTS, migrateAct2Step, act2Presentation, act2Started, afterVorgazhek, bossPhase, vorgazhekRageLine, SPEAKERS2, cityArrivalScene, cellsScene, gateScene, gateDefeatScene, labScene, keyScene, goldScene, hallScene, hallDefeatScene, throneScene, minibossDefeatScene, vorgazhekIntroScene, vorgazhekDefeatScene, afterVorgazhekScene } from './act2-flow.js';
 import { createBrasaProps, BRASA_EVENTS, BRASA_READABLES, CRUZES, FAMILIA, FAMILIA_CIDADE, MIRANTE, FORJA, MARCO, TORRE, ESTATUAS, SOCORRO, TITO, SACO, familiaBarkLines, FAMILIA_LINES, FAMILIA_REWARD, miraMiranteLines, ANSELMO_LINES, forjaMemoryLines, SOCORRO_LINES, SOCORRO_REWARD, TITO_LINES, TITO_REWARD, SACO_LINE } from './brasa3d.js'; // Mod 421: Ato II · A Brasa
@@ -3521,6 +3522,7 @@ function faunaBiome(x,z){
  if(voidMode)return null;
  if(inJourney(x,z)){if(inAbyss(x,z))return 'abismo';if(journeyBoundary(x,z)>3)return null;if(x>-612)return 'vale';if(x>-930)return x>-806?'serra':'abismo';if(Math.hypot(x+1262,z+66)<90)return 'cidade';return Math.hypot(x+1528,z+66)<200?'vulcao':'cinzas';}
  if(terrain3D.boundaryDistance(x,z)>0)return null;if(Math.hypot(x-VILLAGE_CENTER.x,z-VILLAGE_CENTER.z)<70)return 'cidade';
+ /* Mod 454 (E1): neve e areia têm bichos próprios — coelho e pássaro dourado não nascem mais no rio seco, na via nem no deserto */const reg=regiaoDe(x,z)?.id;if(reg==='inverno')return 'serra';if(reg==='via'||reg==='rio'||reg==='deserto')return 'areia';
  let trees=0;for(const o of treeObstacles){if(Math.abs(o.x-x)<9&&Math.abs(o.z-z)<9&&++trees>2)break;}return trees>2?'floresta':'prado';
 }
 const faunaCtx={biome:faunaBiome,water:(x,z)=>terrain3D.waterDepth(x,z),road:faunaRoad,lava:(x,z)=>journeyWorld&&inJourney(x,z)?journeyWorld.lavaHeat(x,z):0,blocked:(x,z)=>blockedAt(x,z)};
@@ -6417,7 +6419,9 @@ function caveWalkIn(cb){if(caveWalk)return;const C=SC.cave,yaw=(act3World&&act3W
  const veil=document.getElementById('travel-veil');setTimeout(()=>{if(veil)veil.classList.add('on');},900);
  setTimeout(()=>{const w=caveWalk;caveWalk=null;act1Lock=false;w.cb();if(actions.idle)play('idle',.2);setTimeout(()=>{if(veil)veil.classList.remove('on');},350);},1450);}
 function updateCaveWalk(dt){if(!caveWalk)return;const w=caveWalk;w.t+=dt;const k=Math.min(1,w.t/1.4);player.position.x=w.from.x+(w.to.x-w.from.x)*k;player.position.z=w.from.z+(w.to.z-w.from.z)*k;player.position.y=w.from.y+(w.y-w.from.y)*k;}
-function travelVeil(cb){const veil=document.getElementById('travel-veil');if(veil)veil.classList.add('on');setTimeout(()=>{cb();setTimeout(()=>{if(veil)veil.classList.remove('on');},180);},520);}
+/* Mod 454: dois toques em E durante o véu chamavam a passagem duas vezes (o 1º piso da torre recomeçava e o portal abria no meio da luta) */
+let veilGoing=false;
+function travelVeil(cb){if(veilGoing)return;veilGoing=true;const veil=document.getElementById('travel-veil');if(veil)veil.classList.add('on');setTimeout(()=>{veilGoing=false;try{cb();}finally{setTimeout(()=>{if(veil)veil.classList.remove('on');},180);}},520);}
 /* MOD 311 — caverna da fronteira → portal-vórtice → escadaria → ilha do deserto negro.
    Zonas internas no padrão das dimensões (voidSpec), com piso/teto/câmera vindos das mesmas funções da malha.
    Transições: o túnel escurece conforme o herói avança (sem botão de teletransporte); o portal só leva quem
@@ -7731,7 +7735,7 @@ function updateAct3World(dt,now){
   f.mixer.update(dt);if(f.target){const h=f.holder,dx=f.target.x-h.position.x,dz=f.target.z-h.position.z,d=Math.hypot(dx,dz);if(d>.4){h.position.x+=dx/d*dt*3;h.position.z+=dz/d*dt*3;h.rotation.y=Math.atan2(dx,dz);h.position.y=groundHeightAt(h.position.x,h.position.z);}else{h.visible=false;f.target=null;}}}
  if(greedClone)greedClone.mixer.update(dt);
  for(const c of act3Clones)if(c.mixer)c.mixer.update(dt);
- if(act3Portal&&act3Portal.visible){act3Portal.rotation.z+=dt*.8;}
+ if(act3Portal&&act3Portal.visible)act3Portal.userData.tique(performance.now()*.001);
  if(act3ZPortal&&act3ZPortal.group.visible)act3ZPortal.update(now,camera,innerHeight*renderer.getPixelRatio());
  // Céu e névoa da cidade de neve (mais branca de dia, azulada à noite).
  if(inCity&&scene.fog){scene.fog.color.lerp(W.fogTint.set(dayNightState.t>.5?0x2a3448:0xd8e2ec),.12);scene.fog.near=Math.min(scene.fog.near,24);scene.fog.far=Math.min(scene.fog.far,330);} // MOD 392: névoa leve — o castelo continua visível da praça
@@ -7805,8 +7809,7 @@ function decorateIceCave(a){
 }
 function act3Portal3(at){
  // Portal da caverna (aparece "atrás", no túnel por onde se veio): anel de gelo com redemoinho.
- if(!act3Portal){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.22,10,40),new THREE.MeshBasicMaterial({color:0x9ad8ff,toneMapped:false}));g.add(ring);
-  const disc=new THREE.Mesh(new THREE.CircleGeometry(2.05,40),new THREE.MeshBasicMaterial({color:0x1a3a70,transparent:true,opacity:.85,side:THREE.DoubleSide}));g.add(disc);const gl=glowSprite(0x8ac8ff,.7,7);g.add(gl);scene.add(g);act3Portal=g;}
+ if(!act3Portal){act3Portal=portalVivo(THREE,{raio:2.1,luz:0xd8f2ff,cor:0x2f8fe0,fundo:0x04122c});scene.add(act3Portal);}
  act3Portal.position.set(at.x,voidSpec.y+2.4,at.z);act3Portal.visible=true;
 }
 /* ---------- Etapas do Ato III ---------- */
@@ -8130,7 +8133,7 @@ function updateAct4World(dt){
  if(W.dust.visible){W.dustT+=dt;const a=W.dust.geometry.attributes.position,B=TOWER.base;for(let i=0;i<W.dustV.length;i++){const v=W.dustV[i],rr=v.r+W.dustT*v.v;a.array[i*3]=B.x+Math.cos(v.a)*rr;a.array[i*3+1]=groundHeightAt(B.x,B.z)+1+Math.min(14,W.dustT*v.v*.6);a.array[i*3+2]=B.z+Math.sin(v.a)*rr;}a.needsUpdate=true;W.dust.material.opacity=Math.max(0,.55-W.dustT*.05);if(W.dustT>11)W.dust.visible=false;}
  for(const c of act4Clones)if(c.mixer)c.mixer.update(dt);
  if(act4Rival)act4Rival.mixer.update(dt);
- if(towerPortal&&towerPortal.visible)towerPortal.rotation.z+=dt*.9;
+ if(towerPortal&&towerPortal.visible)towerPortal.userData.tique(performance.now()*.001);
 }
 /* ---------- Pisos da torre ---------- */
 function enterTower(floor){
@@ -8150,8 +8153,7 @@ function decorateFloor(a,n){
  const e=FLOOR_ECHOES[n];if(e){setTimeout(()=>{if(inTower&&!dialogueOpen)status.textContent=e.text;},2600);}
 }
 function floorPortal(){
- if(!towerPortal){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(1.6,.16,10,40),new THREE.MeshBasicMaterial({color:0xeef2ff,toneMapped:false}));g.add(ring);
-  const disc=new THREE.Mesh(new THREE.CircleGeometry(1.5,40),new THREE.MeshBasicMaterial({color:0x10102a,transparent:true,opacity:.85,side:THREE.DoubleSide}));g.add(disc);g.add(glowSprite(0xdfe6ff,.6,5));scene.add(g);towerPortal=g;}
+ if(!towerPortal){towerPortal=portalVivo(THREE,{raio:1.7,luz:0xfff0cf,cor:0x6a5ce0,fundo:0x080618});scene.add(towerPortal);}
  const c=towerLocal(TOWER_HALL.center);towerPortal.position.set(c.x,voidSpec.y+2.1,c.z);towerPortal.visible=true;
 }
 /** Mod 448: quem fala na torre fala de perto (antes o herói conversava a 14 m, com o portal no meio). */
@@ -8160,7 +8162,7 @@ function startFloor(n){
  const W=act4World;W.floorStarted=true;const foes=floorFoes(n),P=player.position;
  storyAnchors.enemy={...towerLocal(TOWER_HALL.boss),y:voidSpec.y,yaw:0};
  if(FLOORS[n].rest){act1Lock=true;playStory('piso5',floorIntroScene(5),{focus:'hero',done:()=>{act1Lock=false;}});return;}
- const plain=foes.filter(f=>f.kind==='enemy4'),spots=TOWER_HALL.foes.slice(0,plain.length).map(towerLocal),done=()=>{W.floorDone=true;floorCleared(n);};
+ const plain=foes.filter(f=>f.kind==='enemy4'),spots=TOWER_HALL.foes.slice(0,plain.length).map(towerLocal),done=()=>{if(questStep!==ACT4N.tower||Math.max(1,act1Sub)!==n)return;W.floorDone=true;floorCleared(n);};
  const big=foes.find(f=>f.kind!=='enemy4');
  const startBig=hold=>{if(big.kind==='miniboss')startPack({rig:'enemy4',profile:'miniboss4',hp:ACT4N.minibossHp,spots:[towerLocal(TOWER_HALL.boss)],scale:1.8,hold,cloneOpts:{scale:1.8},onDone:done});else startPack({rig:'enemy4',profile:'leader4',hp:ACT4N.leaderHp,spots:[towerLocal(TOWER_HALL.boss)],scale:2,hold,cloneOpts:{scale:2},onDone:done});};
  if(big&&big.kind==='leader'){loadRig('enemy4').then(()=>{const c=makeFoeClone('enemy4',towerLocal(TOWER_HALL.boss),{role:'idle',mini:'leader4'});if(c){c.holder.position.y=voidSpec.y;act4Clones.push(c);W.bigClone=c;}},()=>{});}
@@ -8233,7 +8235,7 @@ function act4Label(){
  if(!inTower){if((q===ACT4N.tower||(q===ACT4N.road&&s===2)||q===ACT4N.boss)&&d(TOWER.door,4.5))return 'ENTRAR';return '';}
  const c=towerLocal(TOWER_HALL.center);
  if(q===ACT4N.tower&&FLOORS[s]&&FLOORS[s].rest&&!act4World.rested&&d(towerLocal(TOWER_HALL.restSpot),3.5))return 'DESCANSAR';
- if(q===ACT4N.tower&&towerPortal&&towerPortal.visible&&d(c,3))return 'SUBIR AO ' +(s+1)+'º PISO';
+ if(q===ACT4N.tower&&towerPortal&&towerPortal.visible&&!pack&&!act1Busy()&&d(c,3))return 'SUBIR AO ' +(s+1)+'º PISO';
  if(q===ACT4N.boss&&towerPortal&&towerPortal.visible&&d(c,3))return 'ENTRAR NO PORTAL';
  return '';
 }

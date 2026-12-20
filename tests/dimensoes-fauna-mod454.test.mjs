@@ -43,3 +43,19 @@ test('Mod 454: o bando cisca, foge do herói e some; nada passa do limite nem pi
   v.update(.033, t, p, { oculto: true }); assert(!v.grupo.visible && !v.bandos.length && !v.soltos.salto.length);
   const q = createVida(THREE, { chao: () => 0, livre: () => false, regiao: () => 'eldoria', aleatorio: r }); for (let i = 0; i < 300; i++) q.update(.1, i * .1, p); assert(!q.bandos.length && !q.soltos.borboleta.length);
 });
+
+test('Mod 454: coelho e pássaro dourado não nascem na areia nem na neve', async () => {
+  const { habitatOk } = await import('../fauna3d.js'), i = main.indexOf('function faunaBiome(x,z){'), fim = main.indexOf('\n}', i) + 2;
+  const { regiaoDe } = await import('../mapa-ui3d.js');
+  const bioma = new Function('regiaoDe', `const voidMode=false,inJourney=()=>false,terrain3D={boundaryDistance:()=>-5},VILLAGE_CENTER={x:0,z:-9999},treeObstacles=[];${main.slice(i, fim)};return faunaBiome`)(regiaoDe);
+  const ctx = { biome: bioma, water: () => -1, road: () => false, lava: () => 0, blocked: () => false };
+  for (const [x, z] of [[850, 800], [1800, 600], [400, 1000], [600, -1200]]) for (const k of ['coelho', 'dourado', 'grilo']) assert(!habitatOk(k, x, z, ctx), `${k} em ${x},${z}`);
+  assert.equal(bioma(600, -1200), 'serra'); assert.equal(bioma(0, 20), 'prado');
+});
+
+test('Mod 454: dois toques no portal fazem uma passagem só', () => {
+  const i = main.indexOf('let veilGoing=false;'), fim = main.indexOf('\n', main.indexOf('function travelVeil', i)), fila = []; let n = 0;
+  const veu = new Function('document', 'setTimeout', main.slice(i, fim) + ';return travelVeil')({ getElementById: () => null }, f => fila.push(f));
+  veu(() => n++); veu(() => n++); while (fila.length) fila.shift()(); assert.equal(n, 1); veu(() => n++); while (fila.length) fila.shift()(); assert.equal(n, 2);
+  assert.match(main, /towerPortal\.visible&&!pack&&!act1Busy\(\)&&d\(c,3\)\)return 'SUBIR AO '/);
+});

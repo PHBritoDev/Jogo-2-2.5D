@@ -259,3 +259,22 @@ export function mobiliaEstalagem(THREE, g, ctx, INN) {
   const jl = [{ x: -3.3, y: 1.9, z: H.hz - .03, ry: Math.PI }, { x: 3.3, y: 1.9, z: H.hz - .03, ry: Math.PI }, { x: INN.room.x - INN.room.hx + .03, y: INN.floorUp + 1.6, z: INN.room.z, ry: Math.PI / 2 }]; g.add(copias(THREE, new THREE.PlaneGeometry(1.2, 1.2), janM, jl), copias(THREE, junta(THREE, [[box(1.42, .12, .12, 0, .66, .02), M1, M2], [box(1.5, .1, .24, 0, -.66, .08), M1, M2], [box(.12, 1.3, .12, -.65, 0, .02), M1, M2], [box(.12, 1.3, .12, .65, 0, .02), M1, M2]]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 }), jl));
   ctx.tick.push(t => { fogo.material.uniforms.uT.value = t; janM.uniforms.uT.value = t; const k = .5 + Math.sin(t * 11) * .05 + Math.sin(t * 6.3) * .05; brasa.material.uniforms.uF.value = k; brilho.material.opacity = .5 + (k - .5) * .6; });
 }
+
+/* ===================== PORTAL ===================== */
+/** Portal sem anel de plástico: borda de luz viva que escorre para dentro, fundo escuro com redemoinho e fagulhas. `tique(t)` anima. */
+export function portalVivo(THREE, { raio = 1.6, luz = 0xdfe6ff, cor = 0x6a7cff, fundo = 0x06071a } = {}) {
+  const u = { uT: { value: 0 }, uL: { value: new THREE.Color(luz) }, uC: { value: new THREE.Color(cor) }, uF: { value: new THREE.Color(fundo) } };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(raio * 3.2, raio * 3.2), new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, vertexShader: VERT, fragmentShader: `uniform float uT;uniform vec3 uL,uC,uF;varying vec2 vUv;
+float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}float fb(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}
+void main(){vec2 p=(vUv-.5)*3.2;p.x*=1.22;float r=length(p);vec2 d=p/max(r,.001);
+float b=1.+(fb(d*2.2+uT*.35)-.5)*.2;float q=r/b;
+float an=uT*.5+2.6/(q+.28);mat2 R=mat2(cos(an),-sin(an),sin(an),cos(an));float w=fb(R*p*2.4+uT*.1);
+float dentro=smoothstep(1.,.93,q);vec3 c=uF+uC*pow(w,2.2)*1.5*smoothstep(.05,1.,q);
+vec2 g=R*p*9.;float e=step(.965,h(floor(g)))*smoothstep(.28,.0,length(fract(g)-.5));c+=uL*e*.9*dentro;
+float fio=exp(-pow((q-.97)*(q<.97?9.:17.),2.))*(.45+1.1*fb(d*5.+vec2(0.,-uT*1.3)));float lam=fb(d*3.4+vec2(uT*.5,-uT*.9));
+float halo=exp(-max(q-.95,0.)*5.5)*step(.95,q)*lam*lam*.9;
+c=c*dentro+mix(uC,uL,clamp(fio,0.,1.))*(fio*1.25+halo);float a=clamp(dentro*.94+fio+halo,0.,1.)*smoothstep(1.6,1.3,r);gl_FragColor=vec4(c,a);
+#include <colorspace_fragment>
+}` }));
+  m.name = 'portal-vivo-mod454'; m.renderOrder = 3; m.userData.tique = t => { u.uT.value = t; }; return m;
+}
