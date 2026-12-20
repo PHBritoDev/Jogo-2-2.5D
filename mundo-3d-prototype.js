@@ -5707,7 +5707,7 @@ function greedAtomicTick(dt,paused=false){
  if(!greedAtomic){
   const spec=arenaSpec('greed');
   greedAtomic=createGreedCampaignUltimate(THREE,scene,{
-   arenaCenterWorld:{x:voidSpec.x,y:voidSpec.y,z:voidSpec.z},radius:spec.radius||30,walkable:voidSpec.walk,
+   arenaCenterWorld:{x:voidSpec.x,y:voidSpec.y,z:voidSpec.z},radius:spec.radius||30,walkable:voidSpec.walk,ground:(x,z)=>fxGy(x,z),
    quality:graphics3DIsLow()?'low':graphics3DMode==='max'?'high':'medium',
    camera:shot=>{
     if(!shot){
@@ -5718,7 +5718,7 @@ function greedAtomicTick(dt,paused=false){
     document.body.classList.add('usura-cine');
     if(!ultCam.at)ultCam.at=new THREE.Vector3();
     ultCam.at.copy(shot.at);ultCam.look.copy(shot.look);ultCam.want=shot.weight;
-    ultCam.usuraFov=shot.fov;ultCam.until=combatClock+1.5;
+    ultCam.usuraFov=shot.fov;ultCam.rap=shot.rap||2.6;ultCam.until=combatClock+1.5;
    },
    beat:phase=>{
     worldAudio.usura(phase);
@@ -5732,6 +5732,7 @@ function greedAtomicTick(dt,paused=false){
     damagePlayerFromEnemyAttack(60,{kind:'atomic',area:true,source:'greed-usura',from:{x:actor.x,z:actor.z}});
    }
   });
+  greedAtomic.prepara(renderer,camera);
  }
  const hero={x:player.position.x,y:player.position.y,z:player.position.z,
   evading:dashRemaining>0||!!(newHero&&prota302.clock<prota302.iframesUntil),
@@ -9709,7 +9710,7 @@ function applyUltCam(dt,target){
  if(ultCam.until&&combatClock>ultCam.until){ultCam.until=0;ultCam.want=0;} /* 22/11: nenhuma câmera autoral fica presa (saída da dimensão, morte, aborto) */
  ultCam.w+=(ultCam.want-ultCam.w)*Math.min(1,dt*(ultCam.want>ultCam.w?3:1.5));if(ultCam.w<.003)return;
  const p=ultCam.at?ultCam.at:new THREE.Vector3(player.position.x+Math.sin(cameraYaw)*ultCam.dist,player.position.y+ultCam.height,player.position.z+Math.cos(cameraYaw)*ultCam.dist); /* 22/11: ultCam.at = posição autoral (diretor da Ganância) */
- if(ultCam.at){if(!ultCam.cur)ultCam.cur=camera.position.clone();ultCam.cur.lerp(ultCam.at,Math.min(1,dt*2.6));camera.position.lerp(ultCam.cur,ultCam.w);} /* trilho próprio: a câmera de seguir não puxa o plano autoral de volta a cada quadro */
+ if(ultCam.at){if(!ultCam.cur)ultCam.cur=camera.position.clone();ultCam.cur.lerp(ultCam.at,Math.min(1,dt*(ultCam.usuraFov!=null&&ultCam.rap||2.6)));camera.position.lerp(ultCam.cur,ultCam.w);} /* trilho próprio: a câmera de seguir não puxa o plano autoral de volta a cada quadro */
  else camera.position.lerp(p,ultCam.w*Math.min(1,dt*6));
  if(ultCam.at&&ultCam.want===0&&ultCam.w<.05){ultCam.at=null;ultCam.cur=null;}camera.lookAt(target.clone().lerp(ultCam.look,ultCam.w));
 }

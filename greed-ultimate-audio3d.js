@@ -26,16 +26,14 @@ export function createUsuraScore(ctx,output){
    note('triangle',t,75,52,1.25,.22,.16);
    note('sine',t+.1,149,104,1.2,.095,.19);
   }else if(phase==='bladeCombo'){
-   for(const delay of [.12,.71,1.48]){
-    note('triangle',t+delay,1680,160,.31,.13);
-    note('sine',t+delay+.04,3090,1970,.40,.067);
-   }
+   for(const [i,f] of [98,147,196].entries())note('triangle',t+i*.14,f,f*1.5,1.2,.10/(1+i*.4),.5);
+   note('sine',t+.5,1560,2340,.7,.05,.2);
   }else if(phase==='throw'){
    note('sawtooth',t+.38,132,680,.55,.07,.08);
    note('sine',t+.52,860,1370,.69,.10);
   }else if(phase==='charge'){
    for(const [i,ratio] of [1,1.5,2.03].entries())
-    note('triangle',t+i*.17,71*ratio,215*ratio,2.42,.13/(1+i),1.8);
+    note('triangle',t+i*.17,71*ratio,215*ratio,1.85,.13/(1+i),1.3);
   }else if(phase==='escape'){
    for(const [i,f] of [523,784].entries())note('sine',t+i*.17,f,f*.992,.8,.08);
   }else if(phase==='collapse'){

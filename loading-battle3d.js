@@ -183,7 +183,7 @@ export async function createBattle(ctx) {
   const SEALS_U = sealsM.ZARK_ULT; // MOD 377: Seis Selos com tempos e alturas NATIVOS (15,5 s)
   const sealsVfx = sealsVfxM.createSixSealsVFX(T, field); let seals = null;
   // Coroa da Ganância: arena sem zona segura (a borda fica no limite), origem sob o próprio Pecado
-  const CR = 13, corArena = { radius: CR, edge: CR - .02, origin: { x: C4[0], z: C4[1] }, normal: { x: 0, z: 1 }, walkable: () => true, safe: () => false, reach: CR + 2 };
+  const CR = 13, corArena = { radius: 26, edge: 26, raioVisual: 12.5, origin: { x: 0, z: 0 } /* Mod 457: local à arena (com o centro de novo aqui, a coroa nascia 12 m atrás dela) */, normal: { x: 0, z: 1 }, walkable: () => true, safe: () => false, reach: CR + 2 };
   const corona = coronaM.createCorona(T, field, corArena, low ? 'low' : 'medium', { x: C4[0], y: 0, z: C4[1] }); const corS = { phase: 'idle', progress: 0, front: 0 }, corAnchor = new T.Vector3();
 
   /* ================= Ganância, fase II (asas por ossos) ================= */
@@ -383,7 +383,7 @@ export async function createBattle(ctx) {
       if (G2 && G2.holder.visible) { const want = t < .6 ? 0 : t < 2.3 ? 4.2 * smooth((t - .6) / 1.7) : 4.2 + Math.sin(bt * 1.6) * .12; G2.airY = want; G2.holder.position.y = want; wings(G2, dt, t < 2.3 ? 'flap' : 'hover');
         // voo com o corpo ALINHADO: tronco na vertical (o clipe de conjuração em pingue-pongue não inclina o quadril), leve inclinação só na subida
         G2.model.rotation.x = -.08 * smooth((t - .6) / .6) * (1 - smooth((t - 2.3) / .6)); G2.blob.position.y = -want / G2.holder.scale.y + .012; G2.blob.scale.setScalar(Math.max(.2, 1 - want * .15) * G2.H / 2.1);
-        G2.mixer.update(dt); if (G2.bones.Hips && G2.hips0) G2.bones.Hips.quaternion.copy(G2.hips0); G2.model.updateMatrixWorld(true); updateWeapons(G, dt); for (const e of G2.eyes) e.material.uniforms.uT.value = state.real; G2.bones.UpperChest.getWorldPosition(corAnchor); }
+        G2.mixer.update(dt); if (G2.bones.Hips && G2.hips0) G2.bones.Hips.quaternion.copy(G2.hips0); G2.model.updateMatrixWorld(true); updateWeapons(G, dt); for (const e of G2.eyes) e.material.uniforms.uT.value = state.real; G2.bones.UpperChest.getWorldPosition(corAnchor); corArena.origin.x = corAnchor.x - C4[0]; corArena.origin.z = corAnchor.z - C4[1]; corAnchor.set(0, corAnchor.y + 2.4, 0); }
       if (t >= 2.4 && t < 3.6 && !reduced) slow = Math.min(slow, .25); // câmera lenta: UM tempo, na concentração (inimigos suspensos no salto)
       if (corS.phase !== 'idle') { const dur = corS.phase === 'charge' ? 1.9 : corS.phase === 'detonate' ? 1.15 : 2.6; corS.progress = Math.min(1, corS.progress + dt / dur); corS.front = corS.phase === 'detonate' ? CR * smooth(corS.progress) + 1 : 0; corona.update(corS, state.real, corAnchor); if (corS.progress >= 1) { corS.phase = corS.phase === 'charge' ? 'detonate' : corS.phase === 'detonate' ? 'aftermath' : 'idle'; corS.progress = 0; } }
       if (t < 2.3) lerpShot(t / 2.3, [cx - 2.4, .6, cz + 4.4, cx, 1.8, cz, F(48, 64)], [cx - 3.2, .5, cz + 6.2, cx, 4.4, cz, F(48, 64)]); // a subida: baixo, olhando para cima
