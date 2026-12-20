@@ -133,6 +133,7 @@ import { MAP_STORE_KEY, V4_MAP_BOUNDS, V5_MAP_BOUNDS, LEGACY_MAP_STORE_KEY, migr
 import { createMapaUI, regiaoDe } from './mapa-ui3d.js';
 import { createVida } from './vida-ambiente3d.js';
 import { portalVivo } from './dimensoes-interiores3d.js';
+import { buildPlateia, buildBraseiros, criaAura, criaTransformacao } from './coliseu-vida3d.js';
 import { geometriaCapim, luzDosDoisLados } from './capim3d.js';
 import { ACT2, DISTRICT, DISTRICT_PASS, PASS_RADIUS, DISTRICT_SPOTS, migrateAct2Step, act2Presentation, act2Started, afterVorgazhek, bossPhase, vorgazhekRageLine, SPEAKERS2, cityArrivalScene, cellsScene, gateScene, gateDefeatScene, labScene, keyScene, goldScene, hallScene, hallDefeatScene, throneScene, minibossDefeatScene, vorgazhekIntroScene, vorgazhekDefeatScene, afterVorgazhekScene } from './act2-flow.js';
 import { createBrasaProps, BRASA_EVENTS, BRASA_READABLES, CRUZES, FAMILIA, FAMILIA_CIDADE, MIRANTE, FORJA, MARCO, TORRE, ESTATUAS, SOCORRO, TITO, SACO, familiaBarkLines, FAMILIA_LINES, FAMILIA_REWARD, miraMiranteLines, ANSELMO_LINES, forjaMemoryLines, SOCORRO_LINES, SOCORRO_REWARD, TITO_LINES, TITO_REWARD, SACO_LINE } from './brasa3d.js'; // Mod 421: Ato II · A Brasa
@@ -3531,7 +3532,7 @@ const ashFx=createAshDissolve(THREE,scene,{low:terrainLowSpec});
 let fauna=null,faunaInsects=0;
 /* Mod 454 (E1) — pássaros no chão, borboletas, gafanhotos e lagartos por região */
 const vida=createVida(THREE,{chao:(x,z)=>groundHeightAt(x,z),regiao:(x,z)=>regiaoDe(x,z)?.id,leve:terrainLowSpec,aoVoar:d=>worldAudio.flock(Math.max(.3,.8-d/30)),
- livre:(x,z)=>terrain3D.waterDepth(x,z)<=-.05&&!faunaRoad(x,z)&&!blockedAt(x,z)&&faunaCtx.lava(x,z)<.05});scene.add(vida.grupo);
+ livre:(x,z)=>Math.hypot(x-COLOSSEUM.center.x,z-COLOSSEUM.center.z)>44&&terrain3D.waterDepth(x,z)<=-.05&&!faunaRoad(x,z)&&!blockedAt(x,z)&&faunaCtx.lava(x,z)<.05});scene.add(vida.grupo);
 /* áudio: bioma para os ambientes reais (consulta a cada 0,5 s — faunaBiome varre árvores próximas) */
 /* Mod 386 — PISADA REAL para o som dos passos: o pé (LeftFoot/RightFoot do herói) desce, para e volta a subir perto do chão.
    O som cai quando o pé chega a 5 cm do ponto mais baixo da passada, em qualquer clipe (andar, correr, escada), sem "metralhar". Sem esqueleto visível
@@ -8320,17 +8321,13 @@ function buildAct5World(){
    /* MOD 394: o coliseu antigo (malha única do GLB) saiu; o novo é construído em coliseum-build3d.js (o kit ainda dá torcida, braseiros e estandartes) */
    const C=COLOSSEUM,y=groundHeightAt(C.center.x,C.center.z),col=buildColiseum(THREE,{low:terrainLowSpec});col.position.set(C.center.x,y-.15,C.center.z);scene.add(col);W.col=col;W.colY=col.position.y;W.banners=col.userData.banners||[];
   // Braseiros no muro do pódio e estandartes nos mastros.
-  for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.PI/8,b=kit.Braseiro.clone();b.position.set(C.center.x+Math.cos(a)*17.4,y+2.55,C.center.z+Math.sin(a)*17.4);scene.add(b);W.crowd.push(b);
+  const fogos=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.PI/8,b={position:{x:C.center.x+Math.cos(a)*17.1,y:y+2.45,z:C.center.z+Math.sin(a)*17.1}};fogos.push({x:Math.cos(a)*17.1,y:2.45,z:Math.sin(a)*17.1});
    const l=new THREE.PointLight(0xff6a20,1.3,16,1.6);l.position.set(b.position.x,b.position.y+2.4,b.position.z);if(i%2===0){scene.add(l);W.crowd.push(l);}
    const e=kit.Estandarte.clone(),r=C.wall-.4;e.position.set(C.center.x+Math.cos(a)*r,y+27.6,C.center.z+Math.sin(a)*r);e.rotation.y=-a+Math.PI/2;scene.add(e);W.crowd.push(e);}
-  // A torcida: milhares de demônios instanciados nos degraus (fora dos portões), pulando com a luta.
-  const N=terrainLowSpec?650:1500,mats=[];const src=[];kit.Espectador.traverse(o=>{if(o.isMesh)src.push(o);});
-  const spots=[];for(let k=0;k<9&&spots.length<N*3;k++){const r0=18+k*15/9+.8,h=2.6+(k+1)*1.15,cnt=Math.floor(2*Math.PI*r0/.95);for(let i=0;i<cnt;i++){const a=i/cnt*Math.PI*2;if([0,Math.PI/2,Math.PI,Math.PI*1.5,Math.PI*2].some(g=>Math.abs(a-g)<.2))continue;spots.push({a,r:r0+(Math.random()-.5)*.3,h});}}
-  for(let i=spots.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[spots[i],spots[j]]=[spots[j],spots[i]];}
-  const use=spots.slice(0,N),d=new THREE.Object3D();
-  for(const m of src){const mat=m.material.clone();if(mat.color)mat.color.lerp(new THREE.Color(0xb8862e),.62);mat.metalness=Math.max(mat.metalness||0,.45);mat.roughness=Math.min(mat.roughness??1,.6);/* Mod 418: a arquibancada é feita dos que perderam (viraram ouro) */mat.onBeforeCompile=sh=>{sh.uniforms.uTime=W.time;sh.uniforms.uExcite=W.excite;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uTime;uniform float uExcite;').replace('#include <begin_vertex>','#include <begin_vertex>\nfloat ph=float(gl_InstanceID)*1.713;transformed.y+=max(0.0,sin(uTime*(5.0+mod(ph,3.0))+ph))*(0.05+0.45*uExcite);transformed.x+=sin(uTime*2.0+ph)*0.04*uExcite;');};mat.customProgramCacheKey=()=>'mod208-crowd';
-   const im=new THREE.InstancedMesh(m.geometry,mat,use.length);use.forEach((s,i)=>{d.position.set(C.center.x+Math.cos(s.a)*s.r,y+s.h,C.center.z+Math.sin(s.a)*s.r);d.rotation.set(0,Math.atan2(-Math.cos(s.a),-Math.sin(s.a)),0);const sc=.9+Math.random()*.35;d.scale.setScalar(sc*1.15);d.updateMatrix();im.setMatrixAt(i,d.matrix);});
-   im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;scene.add(im);W.crowd.push(im);}
+  /* Mod 455: braseiros com labareda e a plateia dos que perderam, gente de ouro com movimento no próprio desenho */
+  const br=buildBraseiros(THREE,fogos,W.time);br.position.set(C.center.x,y,C.center.z);scene.add(br);W.crowd.push(br);
+  const lugares=[];for(let k=0;k<9;k++){const r0=18+k*15/9+.8,h=2.6+(k+1)*1.15,cnt=Math.floor(2*Math.PI*r0/(terrainLowSpec?1.5:1.02));for(let i=0;i<cnt;i++){const a=(i+(k%2)*.5+(Math.random()-.5)*.35)/cnt*Math.PI*2;if([0,Math.PI/2,Math.PI,Math.PI*1.5,Math.PI*2].some(g=>Math.abs(a-g)<.2+.5/r0)||Math.random()<.1)continue;lugares.push({a,r:r0+(Math.random()-.5)*.3,h});}}
+  {const m=C.miraSeat,am=(Math.atan2(m.z-C.center.z,m.x-C.center.x)+Math.PI*2)%(Math.PI*2);/* em volta da Mira fica livre */for(const im of buildPlateia(THREE,{centro:C.center,y:y-.15,time:W.time,excite:W.excite,lugares:lugares.filter(l=>Math.abs(l.a-am)>.07||Math.abs(l.r-26.3)>2.2)})){scene.add(im);W.crowd.push(im);}}
   syncAct5World();
  },undefined,e=>console.warn('Coliseu.glb não carregou.',e));
  // Poeira do desabamento.
@@ -8361,34 +8358,14 @@ function updateAct5World(dt,now){
  if(W.falling&&W.col){W.fallT+=dt;const k=Math.min(1,W.fallT/5);W.col.position.y=W.colY-k*k*26;W.col.rotation.z=Math.sin(W.fallT*9)*.01*(1-k);for(const c of W.crowd){if(c.userData.y0===undefined)c.userData.y0=c.position.y;c.position.y=c.userData.y0-k*k*26;}if(k>=1){W.falling=false;W.fell=true;syncAct5World();}}
  if(W.dust.visible){W.dustT+=dt;const a=W.dust.geometry.attributes.position,C=COLOSSEUM.center,gy=groundHeightAt(C.x,C.z);for(let i=0;i<W.dustV.length;i++){const v=W.dustV[i],rr=v.r+W.dustT*v.v*.6;a.array[i*3]=C.x+Math.cos(v.a)*rr;a.array[i*3+1]=gy+1+Math.min(18,W.dustT*v.v*.7);a.array[i*3+2]=C.z+Math.sin(v.a)*rr;}a.needsUpdate=true;W.dust.material.opacity=Math.max(0,.6-W.dustT*.05);if(W.dustT>12)W.dust.visible=false;}
  for(const a of act5Auras)a.tick(dt,now);
+ {const P=player.position,perto=h=>h.visible&&Math.hypot(h.position.x-P.x,h.position.z-P.z)<55;/* Mod 455: a gente da Via, da festa, da feira e da arena ficava parada como estátua */for(const k in act5People){const p=act5People[k];if(p.mixer&&perto(p.holder))p.mixer.update(dt);}if(coliseumMarket)for(const v of coliseumMarket.vendors)if(v.mixer&&perto(v.holder))v.mixer.update(dt);const H=W.humano;if(H)for(const c of[H.pe,H.caido])if(c&&c.mixer&&c.holder.visible)c.mixer.update(dt);}
  for(let i=act5Fx.length-1;i>=0;i--){const f=act5Fx[i];f.t+=dt;if(f.tick(f.t,dt)===false)act5Fx.splice(i,1);}
  if(act5Sandra)act5Sandra.mixer.update(dt);
 }
-/* ---------- Aura dos "evoluídos" (camadas concêntricas, runas, chamas e faíscas; leve no celular) ---------- */
-let auraRuneTex=null,auraFlameTex=null;
-function auraTextures(){
- if(auraRuneTex)return;
- const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.translate(128,128);x.strokeStyle='#fff';x.fillStyle='#fff';
- x.lineWidth=5;x.beginPath();x.arc(0,0,118,0,6.3);x.stroke();x.lineWidth=2;x.beginPath();x.arc(0,0,98,0,6.3);x.stroke();x.beginPath();x.arc(0,0,60,0,6.3);x.stroke();
- for(let i=0;i<6;i++){const a=i/6*6.283,b=(i+2)/6*6.283;x.beginPath();x.moveTo(Math.cos(a)*98,Math.sin(a)*98);x.lineTo(Math.cos(b)*98,Math.sin(b)*98);x.stroke();}
- x.font='bold 18px serif';for(let i=0;i<16;i++){x.save();x.rotate(i/16*6.283);x.fillText('ᚱᛟᚾᛖᛋᚦᚨᛉ'[i%8],-6,-104);x.restore();}
- auraRuneTex=new THREE.CanvasTexture(c);
- const f=document.createElement('canvas');f.width=64;f.height=128;const y=f.getContext('2d'),gr=y.createLinearGradient(0,128,0,0);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.45,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');y.fillStyle=gr;y.fillRect(0,0,64,128);
- for(let i=0;i<14;i++){y.fillStyle='rgba(0,0,0,.55)';y.fillRect(Math.random()*64,0,2+Math.random()*5,40+Math.random()*80);}
- auraFlameTex=new THREE.CanvasTexture(f);auraFlameTex.wrapS=THREE.RepeatWrapping;
-}
+/* ---------- Aura dos contratados e da fúria dos chefes (Mod 455: energia que sobe do corpo; saíram as runas e os cilindros) ---------- */
 function makeAura(color,size,follow){
- auraTextures();const g=new THREE.Group(),c=new THREE.Color(color),add={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,side:THREE.DoubleSide};
- const rune=new THREE.Mesh(new THREE.PlaneGeometry(3.6,3.6),new THREE.MeshBasicMaterial({map:auraRuneTex,color:c,opacity:.85,...add}));rune.rotation.x=-Math.PI/2;rune.position.y=.06;g.add(rune);
- const rune2=rune.clone();rune2.material=rune.material.clone();rune2.scale.setScalar(.62);rune2.material.opacity=.6;g.add(rune2);
- const shells=[];for(let i=0;i<2;i++){const t=auraFlameTex.clone();t.needsUpdate=true;t.repeat.set(3+i,1);const m=new THREE.Mesh(new THREE.CylinderGeometry(.75+i*.28,.95+i*.35,2.6+i*.6,20,1,true),new THREE.MeshBasicMaterial({map:t,color:c,opacity:.42-i*.12,...add}));m.position.y=1.3+i*.3;g.add(m);shells.push(m);}
- const N=terrainLowSpec?24:46,pos=new Float32Array(N*3),seed=[];for(let i=0;i<N;i++)seed.push({a:Math.random()*6.28,r:.3+Math.random()*.9,v:.8+Math.random()*1.6,y:Math.random()*3});
- const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));const pts=new THREE.Points(pg,new THREE.PointsMaterial({map:softDot,color:c.clone().lerp(new THREE.Color(0xffffff),.35),size:.18,...add}));pts.frustumCulled=false;g.add(pts);
- g.scale.setScalar(size||1);scene.add(g);
- const aura={group:g,follow,tick(dt,now){const t=now*.001;if(follow){const o=follow();if(!o){g.visible=false;return;}g.visible=true;g.position.set(o.x,o.y,o.z);}
-  rune.rotation.z+=dt*.6;rune2.rotation.z-=dt*1.1;shells.forEach((m,i)=>{m.material.map.offset.y=-(t*(.6+i*.3))%1;m.material.map.offset.x=t*.05*(i?1:-1);m.scale.x=m.scale.z=1+Math.sin(t*6+i)*.05;});
-  for(let i=0;i<N;i++){const s=seed[i];s.y+=dt*s.v;if(s.y>3.4)s.y=0;pos[i*3]=Math.cos(s.a+t*.8)*s.r;pos[i*3+1]=s.y;pos[i*3+2]=Math.sin(s.a+t*.8)*s.r;}pg.attributes.position.needsUpdate=true;},
-  dispose(){scene.remove(g);}};
+ const A=criaAura(THREE,{cor:color,pontoMap:softDot,leve:terrainLowSpec}),g=A.group;g.scale.setScalar(size||1);g.visible=false;scene.add(g);
+ const aura={group:g,follow,tick(dt){if(follow){const o=follow();if(!o){g.visible=false;return;}g.visible=true;g.position.set(o.x,o.y,o.z);}A.tick(dt);},dispose(){scene.remove(g);A.dispose();}};
  act5Auras.push(aura);return aura;
 }
 function clearAuras(){for(const a of act5Auras.splice(0))a.dispose();}
@@ -8408,20 +8385,32 @@ function buildShadowRig(){
  rigs.sombra={model:m,mixer,actions:acts,hasDeath:!!acts.death,timeScales:null};rigLoads.sombra=Promise.resolve(rigs.sombra);return rigs.sombra;
 }
 function startRound(n){
- const R=ROUNDS[n-1],C=COLOSSEUM;if(!R)return;act5Round={n,i:0,clones:[]};clearAuras();act1Lock=true;
+ const R=ROUNDS[n-1],C=COLOSSEUM;if(!R)return;act5Round={n,i:0,clones:[]};clearAuras();soltaHumano();act1Lock=true;
  if(!inArena(player.position.x,player.position.z))enterArena();
  const f=R.foes[0];ROUND_NAMES[f.profile]=f.name;if(f.rig==='sombra'&&!buildShadowRig()){act1Lock=false;act5Round=null;return;}
- (f.rig==='enemy1'?enemy1Pronto():f.rig==='sombra'?Promise.resolve():loadRig(f.rig)).then(()=>{
+ Promise.all([f.rig==='enemy1'?enemy1Pronto():f.rig==='sombra'?Promise.resolve():loadRig(f.rig),contratadoGente(CONTRATADOS[n-1],C.foe)]).then(([,H])=>{
+  if(!act5Round||act5Round.n!==n){soltaGente(H);return;}act5World.humano=H;
   makeAura(R.aura,f.scale||1,()=>enemy.visible&&enemyAlive?enemy.position:null);
   const hp=f.hp==='hero'?Math.max(300,playerMaxHP):f.hp;
   startPack({rig:f.rig,profile:f.profile,hp,spots:[C.foe],scale:f.scale,hold:true,cloneOpts:{scale:f.scale},intro:f.name,onDone:()=>roundDone(n)});
-  storyAnchors.enemy={...C.foe,yaw:-Math.PI/2};storyAnchors.colosseum={...C.center,yaw:0};heroiPerto(C.foe,5.5);/* Mod 448: os dois conversam de perto antes da luta */
-  playStory('round'+n,roundIntroScene(n),{focus:'enemy',face:'enemy',done:()=>{act1Lock=false;delete storyAnchors.enemy;releasePack();}});
+  storyAnchors.enemy={...C.foe,yaw:-Math.PI/2};storyAnchors.colosseum={...C.center,yaw:0};heroiPerto(C.foe,H?3.6:5.5);/* Mod 448: os dois conversam de perto antes da luta */
+  /* Mod 455 (D6): quem fala é a pessoa da festa; o demônio só aparece quando o contrato toma o corpo */const dem=pack&&pack.clones[0];if(H&&dem){dem.holder.visible=false;H.pe.holder.visible=true;faceTo(H.pe.holder,player.position);faceTo(dem.holder,player.position);}
+  playStory('round'+n,roundIntroScene(n),{focus:'enemy',face:'enemy',done:()=>tomaCorpo(H,dem,R,()=>{act1Lock=false;delete storyAnchors.enemy;releasePack();})});
  },()=>{act1Lock=false;act5Round=null;});
 }
+/** Mod 455: o contratado em pessoa (em pé para falar, sentado na areia depois de perder), com a roupa que usava na festa. */
+function contratadoGente(c,p){if(!c)return Promise.resolve(null);const faz=role=>npcFactory.create({sex:c.sex,role,x:p.x,z:p.z,yaw:-Math.PI/2,look:c.look||{}}).then(n=>{n.holder.visible=false;n.holder.name='contratado-'+c.id+'-'+role;n.holder.position.set(p.x,terrainHeightAt(p.x,p.z),p.z);if(c.id==='ivo')tintGold(n.holder,.6);scene.add(n.holder);return n;});return Promise.all([faz('idle'),faz('sit')]).then(([pe,caido])=>({pe,caido}),()=>null);}
+function soltaGente(H){if(H)for(const n of[H.pe,H.caido])if(n)scene.remove(n.holder);}
+function soltaHumano(){const W=act5World;if(!W)return;if(W.toma){W.toma.dispose();scene.remove(W.toma.group);W.toma=null;}soltaGente(W.humano);W.humano=null;}
+/** A energia sobe dos pés, cobre a pessoa e, quando baixa, é o demônio quem está ali. */
+function tomaCorpo(H,dem,R,pronto){const W=act5World;if(!H||!dem){pronto();return;}faceTo(player,H.pe.holder.position);{const p=H.pe.holder.position,P=player.position;cameraYaw=Math.atan2(P.x-p.x,P.z-p.z)+.62;cameraPitch=.06;}worldAudio.corrupt&&worldAudio.corrupt();cameraShake(.12);
+ const T=criaTransformacao(THREE,{cor:R.aura,escala:R.foes[0].scale||1,pontoMap:softDot,aoTrocar:()=>{H.pe.holder.visible=false;dem.holder.visible=true;cameraShake(.28);vibrate(60);worldAudio.roar&&worldAudio.roar();}});T.group.position.copy(H.pe.holder.position);scene.add(T.group);W.toma=T;
+ act5Fx.push({t:0,tick(t,dt){if(W.toma!==T)return false;if(T.passo(t,dt))return true;scene.remove(T.group);T.dispose();W.toma=null;pronto();return false;}});}
 /** Quem cai fica de joelhos no centro (clone parado) até a cena de queda terminar. */
-function kneelingFoe(R){const f=R.foes[0],x=enemy.position.x||COLOSSEUM.foe.x,z=enemy.position.z||COLOSSEUM.foe.z,c=makeFoeClone(f.rig,{x,z},{role:'idle',scale:f.scale});if(c){c.holder.scale.y*=.82;hordeClones.push(c);faceTo(c.holder,player.position);storyAnchors.enemy={x,z,yaw:c.holder.rotation.y};heroiPerto({x,z},4);faceTo(c.holder,player.position);}return c;}
-function dropKneeling(c){delete storyAnchors.enemy;if(!c)return;disposeClone(c);const i=hordeClones.indexOf(c);if(i>=0)hordeClones.splice(i,1);}
+function kneelingFoe(R){const f=R.foes[0],x=enemy.position.x||COLOSSEUM.foe.x,z=enemy.position.z||COLOSSEUM.foe.z,H=act5World.humano;
+ if(H&&H.caido){/* Mod 455: derrotado, volta a ser gente, sentado na areia */const c=H.caido;c.holder.position.set(x,terrainHeightAt(x,z),z);c.holder.visible=true;storyAnchors.enemy={x,z,yaw:0};heroiPerto({x,z},3.4);faceTo(c.holder,player.position);storyAnchors.enemy.yaw=c.holder.rotation.y;return c;}
+ const c=makeFoeClone(f.rig,{x,z},{role:'idle',scale:f.scale});if(c){c.holder.scale.y*=.82;hordeClones.push(c);faceTo(c.holder,player.position);storyAnchors.enemy={x,z,yaw:c.holder.rotation.y};heroiPerto({x,z},4);faceTo(c.holder,player.position);}return c;}
+function dropKneeling(c){delete storyAnchors.enemy;if(!c)return;if(act5World.humano&&act5World.humano.caido===c){soltaHumano();return;}disposeClone(c);const i=hordeClones.indexOf(c);if(i>=0)hordeClones.splice(i,1);}
 function roundDone(n){
  const R=ROUNDS[n-1];clearAuras();worldAudio.roar&&worldAudio.roar();act1Lock=true;act5Round=null;
  if(R.id==='sombra'){const c=kneelingFoe(R);act5World.shadowClone=c;prizeLoop(true);return;}
