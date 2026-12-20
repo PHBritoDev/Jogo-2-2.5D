@@ -39,7 +39,7 @@ export function act3Presentation(step, sub = 0, city = 'Invernália') {
     16: [['ATO III · ' + C + ' BAIXA', 'A velha que tricota na porta conhece a torre do vigia. Fale com ela'], ['ATO III · ' + C + ' BAIXA', 'O Anjo foi procurar a gruta que sobe até o vigia. Pergunte dele ao pescador'],
       ['ATO III · O SINO DAS NOVE', 'Ninguém sobe a gruta cansado. Passe a noite na estalagem'], ['ATO III · A ESTALAGEM', 'Fale com o estalajadeiro'], ['ATO III · A ESTALAGEM', 'Suba para o quarto e descanse: amanhã é a gruta']][Math.max(0, Math.min(4, sub))],
     17: [['ATO III · O PORÃO', 'Você foi entregue aos Cobradores. Solte-se e lute'], ['ATO III · O PORÃO', 'Suba a escada e ajude o povo lá fora'],
-      ['ATO III · A VILA', 'Não deixe levarem o povo da Baixa para a escada'], ['ATO III · O ANJO VOLTOU', 'Siga o Anjo até a gruta: é por dentro dela que se chega ao vigia']][Math.max(0, Math.min(3, sub))],
+      ['ATO III · A VILA', 'Não deixe levarem o povo da Baixa para a escada'], ['ATO III · O ANJO VOLTOU', 'Vá até a gruta onde o Anjo espera: é por dentro dela que se chega ao vigia']][Math.max(0, Math.min(3, sub))],
     18: [['ATO III · A GRUTA DO MORRO', 'Entre na gruta e suba até o vigia'], ['ATO III · A GRUTA DO MORRO', 'Vá até o fundo: a passagem para a torre está lá'],
       ['ATO III · A NOITE DOBRADA', 'Entre no portal. Lá dentro, tudo responde ao contrário'], ["ATO III · ZAR'KHAEL", "Atravesse o portal e descubra para onde ZAR'KHAEL mandou a Lira"]][Math.max(0, Math.min(3, sub))],
     19: sub >= 1 ? ['ATO III · O AMANHECER', 'O sol volta à Escada'] : ["ATO III · ZAR'KHAEL", "Derrote ZAR'KHAEL e deixe o dia voltar"]
