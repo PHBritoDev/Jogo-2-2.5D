@@ -11,10 +11,12 @@ const host=(process.env.VISUAL_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,
 fs.mkdirSync(out,{recursive:true});
 // Mod 402: a carga ficou 4 s mais longa (THRONE raise .55, charge 5.5, cut 5.95; impacto ~6.0 s). Os instantes
 // de corte/impacto acompanham vhazrael3d.js; a carga continua fotografada no começo.
+// Mod 459: o desenho foi refeito a pedido do criador. Saíram as asas paradas; agora a luz sobe do chão, a lâmina vira
+// uma coluna em três arrancos, tomba para a frente, a onda corre e o ponto de contato estoura. O teste cobra essas peças.
 const stages=[
-  {key:"carga",t:1.4,cam:"back",wing:true,core:true},
-  {key:"asas-enquadradas",t:1.4,cam:"wide",distance:12,wing:true,core:true},
-  {key:"corte",t:5.9,cam:"hero",core:true},
+  {key:"carga",t:1.4,cam:"back",column:true},
+  {key:"coluna-inteira",t:5.3,cam:"wide",distance:12,column:true,grown:true},
+  {key:"corte",t:5.9,cam:"hero",column:true,sweep:true},
   {key:"impacto",t:6.3,cam:"wide",impact:true},
   {key:"pos-impacto",t:6.5,cam:"hero",impact:true},
 ];
@@ -51,45 +53,39 @@ async function run(){
       const data=await page.evaluate(()=>{
         const qa=window.__qa,rt=qa.rt,fx=rt.vhazraelVFX;
         const spell=rt.squad.spells.find(x=>x.type==="throne");
-        const mesh=qa.scene.getObjectByName("VhazraelRupturaReferenciaMod275");
-        const wings=qa.scene.getObjectByName("VhazraelFeatherWings276");
-        const featherMeshes=wings?.children?.filter(x=>x.visible&&x.name.startsWith("PenasPrimariasLongas"))||[];
-        const featherVertices=featherMeshes.reduce((sum,x)=>sum+(x.geometry?.attributes?.position?.count||0),0);
+        const mesh=qa.scene.getObjectByName("LaminaDoCrepusculo");
         return {phase:spell?.phase??null,spellAge:spell?.age??null,stats:fx.throneReferenceStats,
-          wingMesh:!!wings,featherMeshCount:featherMeshes.length,featherVertices,
           exists:!!mesh,webgl:!!qa.renderer.getContext(),calls:qa.renderer.info.render.calls,
           tilt:qa.qa.tilt,heroHP:qa.hero?.alive};
       });
       if(!data.webgl||!data.exists)throw Error(id+": VFX não entrou na cena 3D");
       if(!(data.calls>0))throw Error(id+": nenhum drawcall WebGL");
       if(!data.phase)throw Error(id+": Ruptura não ativou no motor");
-      if(stage.wing&&!data.stats?.wings)throw Error(id+": asas não se abriram");
-      if(stage.wing&&(!data.wingMesh||data.featherMeshCount!==2||data.featherVertices<350))
-        throw Error(id+": faltam penas 3D nas duas asas: "+JSON.stringify(data));
-      if(stage.core&&!data.stats?.core)throw Error(id+": não apareceu o núcleo branco");
-      if(stage.impact&&data.stats?.impact<=.01)throw Error(id+": impacto sem energia");
-      if(stage.impact&&data.stats.rocks===0&&data.stats.lightning===0)
-       throw Error(id+": sem detritos ou raios");
+      if(stage.column&&!(data.stats?.feixes>0))throw Error(id+": a lâmina de luz não apareceu");
+      if(stage.grown&&!(data.stats?.arranco>=3))throw Error(id+": a lâmina não chegou ao terceiro arranco");
+      if(stage.sweep&&!(data.stats?.cortes>0))throw Error(id+": a queda ficou sem o rastro do corte");
+      if(stage.impact&&!(data.stats?.novas>0))throw Error(id+": o contato não estourou");
+      if(stage.impact&&!(data.stats?.trincas>0))throw Error(id+": o chão não rachou");
       if(errors.length)throw Error(id+": WebGL/JS "+errors.join(" | ").slice(0,420));
-      // Cena congelada no mesmo instante: a única diferença é esconder a Mod 275.
+      // Cena congelada no mesmo instante: a única diferença é esconder a lâmina de luz.
       await page.evaluate(()=>{
-        const qa=window.__qa,mesh=qa.scene.getObjectByName("VhazraelRupturaReferenciaMod275");
+        const qa=window.__qa,mesh=qa.scene.getObjectByName("LaminaDoCrepusculo");
         mesh.visible=false;qa.draw();
       });
       const off=path.join(out,id+"-anterior.png");
       await page.screenshot({path:off,animations:"disabled",timeout:22000});
       await page.evaluate(()=>{
-        const qa=window.__qa,mesh=qa.scene.getObjectByName("VhazraelRupturaReferenciaMod275");
+        const qa=window.__qa,mesh=qa.scene.getObjectByName("LaminaDoCrepusculo");
         mesh.visible=true;qa.draw();
       });
       const on=path.join(out,id+"-novo.png");
       await page.screenshot({path:on,animations:"disabled",timeout:22000});
       const diff=difference(await pixels(on),await pixels(off));
-      const minDifference=stage.key==="pos-impacto"?.0015:stage.key==="asas-enquadradas"?.002:.003; // dissipação tardia tem menos área visível
+      const minDifference=stage.key==="pos-impacto"?.0015:.003; // dissipação tardia tem menos área visível
       if(diff<minDifference)throw Error(id+": diferença de pixels insuficiente ("+diff.toFixed(4)+")");
       result.profiles.push({...data,id,url,difference:+diff.toFixed(4),on:path.basename(on),off:path.basename(off)});
       process.stdout.write("[BISPO1] "+id+" | "+data.phase+" | "+diff.toFixed(3)+
-        " | core="+data.stats.core+" wings="+data.stats.wings+" stones="+data.stats.rocks+"\n");
+        " | feixes="+data.stats.feixes+" cortes="+data.stats.cortes+" trincas="+data.stats.trincas+" novas="+data.stats.novas+"\n");
     }finally{await context.close().catch(()=>{});}
    }
   }
@@ -106,7 +102,7 @@ async function run(){
     await movie.waitForFunction(()=>!!window.__qa?.rt?.squad?.spells?.some(s=>s.type==="throne"),
       null,{timeout:115000});
     const phases=new Set();let reachedImpact=false,reachedRecovery=false;
-    const deadline=Date.now()+105000; // no SwiftShader o tempo do jogo passa mais devagar
+    const deadline=Date.now()+170000; // sem placa de vídeo o tempo do jogo passa bem devagar (Mod 459: ~16% mais lento que antes só nesse desenho por CPU; com placa, 60 q/s igual)
     while(Date.now()<deadline){
       const phase=await movie.evaluate(()=>
         window.__qa?.rt?.squad?.spells?.find(s=>s.type==="throne")?.phase||null);

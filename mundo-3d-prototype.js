@@ -1913,7 +1913,13 @@ function warmJourneyPrograms(){
  if(journeyWarmed||!journeyWorld)return null;journeyWarmed=true;return warmScenePrograms(true);}
 /** MOD 391: o mesmo aquecimento (compileAsync + 1 px por fatia) reaproveitado nas lutas de dimensão: os VFX dos chefes
  *  (Ganância, Bispos, Demônios) compilavam o shader NO PRIMEIRO USO do poder — no PC (ANGLE/D3D) isso é 100–800 ms por programa. */
-const dimWarmed=new Set();let warmTops=null;function warmDimensionPrograms(){/* MOD 391: chave = lugar + tipos de inimigo (o Demônio 3/4 no mundo aberto também aquece os VFX dele antes do 1º poder) */const q=squadSq(),key=(dimKey||'world')+':'+(q&&q.actors?[...new Set(q.actors.map(x=>x.kind))].sort().join(','):'');if(dimWarmed.has(key))return;dimWarmed.add(key);try{if(squadRT&&squadRT.prewarm)squadRT.prewarm();}catch(e){}warmScenePrograms(false);}
+const dimWarmed=new Set();let warmTops=null;function warmDimensionPrograms(){/* MOD 391: chave = lugar + tipos de inimigo (o Demônio 3/4 no mundo aberto também aquece os VFX dele antes do 1º poder) */const q=squadSq(),key=(dimKey||'world')+':'+(q&&q.actors?[...new Set(q.actors.map(x=>x.kind))].sort().join(','):'');if(dimWarmed.has(key))return;dimWarmed.add(key);try{if(squadRT&&squadRT.prewarm)squadRT.prewarm();}catch(e){}const escondidos=preparaPoderesDoBispo();warmScenePrograms(false);for(const r of escondidos)r.visible=false;}
+/** Mod 459: os poderes dos Bispos 2 e 3 eram montados no instante do golpe e travavam ~200 ms; agora entram no aquecimento da dimensão. Devolve as raízes que voltam a ficar ocultas. */
+function preparaPoderesDoBispo(){if(!dimKey)return[];try{
+ if(isVorgazhekProfile(encounterProfile)){if(!tornadoVfx)tornadoVfx=createTornadoVFX(THREE,scene,{base:'./'});if(!portalSwordsVfx)portalSwordsVfx=createPortalSwordsVFX(THREE,scene);montaEclipse();if(!cosmicVfx)cosmicVfx=createCosmicUltVFX(THREE,scene,{makeSword:()=>buildCosmicSword(THREE,{clip:true})});cosmicVfx.prepara();if(!cosmicUlt){cosmicVfx.root.visible=true;return[cosmicVfx.root];}}
+ else if(isZarkhaelProfile(encounterProfile)&&!zarkSwordVfx){zarkSwordVfx=createZarkhaelCircularSwordVFX(THREE,scene);if(zarkSwordWeapon)zarkSwordVfx.setWeapon(zarkSwordWeapon);}
+}catch(e){console.warn('Preparo dos poderes do Bispo:',e);}return[];}
+function montaEclipse(){loadEclipseSwordModel();if(!eclipseVfx){eclipseVfx=createEclipseVFX(THREE,scene);if(eclipseSwordModel)eclipseVfx.setSwordModel(eclipseSwordModel,1.15,{own:true,grip:0,tip:COSMIC_SWORD.blade+COSMIC_SWORD.guardY+.05});}}
 function warmScenePrograms(journey){
  const root=scene;/* o mundo aberto inteiro (jornada, Eldória, Cinzária, vulcão por fora): peças ocultas por distância também */
  const saved=[];/* MOD 391: na dimensão, só o que pertence a grupos de topo visíveis (arena, chefes, VFX) — o mundo oculto já foi aquecido */const tops=journey?[root]:root.children.filter(c=>c.visible&&(dimKey||!warmTops||!warmTops.has(c)));/* MOD 391: no mundo aberto só o que entrou na cena DEPOIS do aquecimento da jornada (corpos/VFX do inimigo novo) — redesenhar o mapa inteiro roubava quadros */if(!journey&&!tops.length)return Promise.resolve();for(const t of tops)t.traverse(o=>{if(o.isLight)return;saved.push([o,o.visible,o.frustumCulled]);});if(!journey)saved.push([root,root.visible,root.frustumCulled]);
@@ -5982,7 +5988,7 @@ function squadEvent(type,d){
   // MOD 252 — Ruptura do Trono: som/luz/tremor em sincronia com cada etapa; impact frame curtíssimo (reduzir flashes desliga)
   case 'throneCharge':squadSfx('gravity',s.x,s.z,0);worldAudio.abyss3&&worldAudio.abyss3('storm',squadGain(s.x,s.z));if(!userSettings.reduceShake)cameraShake(.06);break;
   case 'throneRaise':worldAudio.whoosh();squadSfx('tear',s.x,s.z,0);break;
-  case 'throneSlash':squadSfx('launch',s.x,s.z,0);worldAudio.abyss3&&worldAudio.abyss3('heavy',squadGain(s.x,s.z));if(!userSettings.reduceFlash){renderer.domElement.style.filter='contrast(2.4) saturate(2.2) hue-rotate(-12deg)';setTimeout(()=>{renderer.domElement.style.filter='invert(1) contrast(2) saturate(0)';setTimeout(()=>{renderer.domElement.style.filter='';},45);},55);}else vzFlash('#300008',.25,160);hitStop(40);if(!userSettings.reduceShake)cameraShake(.14);break;
+  case 'throneSlash':squadSfx('launch',s.x,s.z,0);worldAudio.abyss3&&worldAudio.abyss3('heavy',squadGain(s.x,s.z));vzFlash('#300008',.25,160); /* Mod 459: o filtro que deixava a tela toda amarela no corte saiu */hitStop(40);if(!userSettings.reduceShake)cameraShake(.14);break;
   case 'throneContact':
    // Mod 252: feedback do contato REAL, não só animação renderizada.
    if(d.target==='hero'){
@@ -9972,13 +9978,13 @@ function applyTornadoSuction(dt){
 function updateTornadoRitual(dt){
  if(!tornadoRitual)return;const r=tornadoRitual;
  if(!enemy.visible||!enemyAlive||playerHP<=0||!isVorgazhekProfile(encounterProfile)||cineActive)r.abort();
- if(gamePaused){tornadoVfx.update(r,0,graphics3DIsLow()?0:1,tornadoSlope);return;}
+ if(gamePaused){tornadoVfx.update(r,0,graphics3DIsLow()?0:1,tornadoSlope,camera);return;}
  for(const ev of r.step(dt,{x:player.position.x,z:player.position.z,iframes:dashRemaining>0||performance.now()<playerInvulnerableUntil,radius:.4})){
   if(ev.type==='hit'){if(pHit(ev.dmg)){cameraShake(userSettings.reduceShake?0:.05);}}
   else if(ev.type==='wave'){status.textContent='VÓRTICES DO PACTO ESCARLATE — ONDA '+ev.n+'/2';worldAudio.abyss3&&worldAudio.abyss3('tear',.8);}
   else if(ev.type==='active')worldAudio.abyss3&&worldAudio.abyss3('storm',.45);
  }
- tornadoVfx.update(r,dt,graphics3DIsLow()?0:1,tornadoSlope);
+ tornadoVfx.update(r,dt,graphics3DIsLow()?0:1,tornadoSlope,camera);
  if(r.done){tornadoRitual=null;tornadoVfx.clear();kitState.t=Math.max(kitState.t,1.2);}
 }
 /* MOD 260 — DOMÍNIO DAS LÂMINAS ENDIVIDADAS (Bispo 2, s3): 20–24 portais no alto, 3 espadas cada, fila global (vorgazhek-portal-swords3d.js). */
@@ -10017,7 +10023,7 @@ function loadEclipseSwordModel(){if(eclipseSwordModel)return;eclipseCosmicModel=
 function eclipseOldMoon(){const a=dimArenas.bishop2;return a?a.group.getObjectByName('VorgazhekMoonAmbient'):null;}
 function startEclipseSword(m){
  if(eclipseSword||portalSwords||tornadoRitual||cosmicUlt)return; /* nunca empilha com os Vórtices, os portais nem a ultimate */
- loadEclipseSwordModel();if(!eclipseVfx){eclipseVfx=createEclipseVFX(THREE,scene);if(eclipseSwordModel)eclipseVfx.setSwordModel(eclipseSwordModel,1.15,{own:true,grip:0,tip:COSMIC_SWORD.blade+COSMIC_SWORD.guardY+.05});}
+ montaEclipse();
  eclipseSword=createEclipseSword({dmg:m.dmg,ground:(x,z)=>fxGy(x,z),blocked:(x,z)=>blockedAt(x,z)}).start();
  showCombatCallout(m.name);status.textContent='VORGAZHEK ergue a espada sob o eclipse — saia da linha do corte!';
  if(!fpWasActive){camClaim('power',{want:.55,height:1.5,dist:9.5},new THREE.Vector3(enemy.position.x,enemy.position.y+3.4,enemy.position.z));} /* Mod 428: o Eclipse é poder comum: a câmera fica no herói */ /* introdução curta, sem tirar o controle */
