@@ -196,13 +196,13 @@
   Vale para todas as missões desse tipo (deserto e outras).
 
 ## ETAPA 5 · Mundo e exploração
-- [ ] **E1 · Fauna e objetos genéricos** · M · baixo
+- [x] **E1 · Fauna e objetos genéricos** · M · baixo — feito (Mod 454: bichos por região)
   "Veja também se tem algum objeto genérico, algum objeto que não faz sentido no mapa. Ou veja se o mapa está, tipo, vazio, não tem nenhum animal, não tem nada voando no ar, não tem nenhum animal ali, tipo um grilo, sei lá. E tente colocar no mapa, né? Mas não de forma exagerada, sem sentido."
   Arquivos: `fauna3d.js`, `eldoria-birds3d.js`, `Grilo.glb`, `Passaro*.glb` (reaproveitar).
 - [x] **E2 · Grama** · M · médio — feito (Mod 453)
   "as grama aqui tá muito pontiaguda, tá muito estranha as grama. Vê se tem como melhorar essas grama do jogo"
   Arquivos: `eldoria-prologue-meadow.js` (`grassTuftGeometry`), `jornada-grass-light.js`.
-- [ ] **E3 · Visual das dimensões** · M · baixo
+- [x] **E3 · Visual das dimensões** · M · baixo — feito (Mod 454: as treze vistas; quatro refeitas)
   "Já aproveita pra conferir as dimensões, né? Veja se o visual da dimensão tá muito bonito, tá muito genérico. Tem algo faltando? A iluminação tá boa?"
 - [x] **E4 · Cartas "voando" na torre** · P · baixo
   "corrige esse negócio aqui porque tem vários papéis voando em rotação ao redor da torre, tipo literalmente papéis. Que diabo que é isso que era pra ser isso?"
@@ -391,6 +391,7 @@
 - 17/12/2026: Mod 435 — C4 parcial (ultimate < 50 % e no máx. 2; dash + pulo).
 - 17/12/2026: Mod 434 — C1 parcial (combo aéreo de verdade, tranco do inimigo).
 - 17/12/2026: Mod 432 — B3 parcial (golpe de chefe que encosta agora dá dano); ferramenta `tools/qa/golpes-chefes.cjs`.
+- 20/12/2026: Mod 454 — E1 e E3. As dimensões foram todas fotografadas; as dos Bispos e da Ganância ficaram como estão. Refeitas (`dimensoes-interiores3d.js`): caverna de gelo (um corpo só, sem frestas, paredes em conchas, feixes de luz, gente presa no gelo do fundo), dimensão distorcida (vila e serra penduradas no céu, lua, relógio do ZAR'KHAEL andando para trás), torre (abóbada gótica, vitrais, estandartes, luar) e estalagem (lareira, mesas sólidas, casacos e malas dos hóspedes, janelas com neve). Bichos por região (`vida-ambiente3d.js`): pássaros no chão que levantam voo, borboletas, gafanhotos e lagartos.
 - 20/12/2026: Mod 453 — G18, G20, G21, E2 (e G22 marcado, feito no 450). Mapa em tela cheia (`mapa-ui3d.js`): oito regiões, arrastar e zoom, relevo e curvas de nível, nomes que não se sobrepõem, ficha do abrigo com botão de viajar, objetivo sempre visível. Corrigidos: o deserto ficava fora do mapa, entrar numa dimensão abria pedaços errados da névoa e dois lugares vazios de Eldória se chamavam "Invernália" e "Deserto dos Fragmentos". Cartões VS com retratos dos modelos atuais. Capim macio (`capim3d.js`). Pausa em coluna, com a missão atual.
 - 20/12/2026: Mod 452 — E6. Lugar final do deserto refeito (`guardador3d.js`): estátua do Guardador (capuz forrado de mãos, braços que puxam o manto, coroa de dedos) com um olho nas mãos que segue o herói; avenida de devedores de pedra de joelhos; contratos presos na areia; Boca da Raiz feita de duas mãos, com o fiapo vermelho da Mira; portal do fim virou um rasgo de luz e só aparece no fim (antes aparecia desde a chegada). A abertura toma a tela: braços escuros fecham, o olho encara e o rasgo abre. Saíram os objetos antigos e os cactos e ossadas a menos de 85 m. 60 quadros por segundo no computador, em qualidade baixa.
 - 20/12/2026: Mod 451 — A2, jornada real. Jogado da abertura ao fim do Ato VII. Corrigido o que impedia terminar: Verme da Areia na estrada do Ato III, herói jogado para longe da Ganância, bússola apagada no Ato VII e progresso do Ato VII perdido ao reabrir. O herói volta para onde parou, a bússola segue a estrada, dois lugares novos no gelo (sapatos da Elin, bonecos da Lira), descobertas do deserto ao alcance da trilha e Cobradores com vida por ato.

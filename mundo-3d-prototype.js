@@ -130,7 +130,8 @@ import { HEARTS, normalizeHearts, tickHearts, loseHeart, msToNextHeart, canChall
 import { createUnlockHud, freshUnlocks, unlockedItems, levelGains, nextGoal, shopBadge, howTo } from './unlock3d.js';
 import { levelFromXp, levelProgress, statsForLevel, HERO_HP_MULT, XP_REWARDS, killReward, SHOP_SECTORS, SHOP_ITEMS, SWORDS, shopStatus, buyItem, ACHIEVEMENTS, achievementState, BESTIARY, bestiaryEntry } from './progression3d.js';
 import { MAP_STORE_KEY, V4_MAP_BOUNDS, V5_MAP_BOUNDS, LEGACY_MAP_STORE_KEY, migrateLegacyFog, POI_REVEAL, MAP_POIS, WAYSTONES, createMapState, serializeMapState, revealAround, discoverPois, canFastTravel } from './map3d.js';
-import { createMapaUI } from './mapa-ui3d.js';
+import { createMapaUI, regiaoDe } from './mapa-ui3d.js';
+import { createVida } from './vida-ambiente3d.js';
 import { geometriaCapim, luzDosDoisLados } from './capim3d.js';
 import { ACT2, DISTRICT, DISTRICT_PASS, PASS_RADIUS, DISTRICT_SPOTS, migrateAct2Step, act2Presentation, act2Started, afterVorgazhek, bossPhase, vorgazhekRageLine, SPEAKERS2, cityArrivalScene, cellsScene, gateScene, gateDefeatScene, labScene, keyScene, goldScene, hallScene, hallDefeatScene, throneScene, minibossDefeatScene, vorgazhekIntroScene, vorgazhekDefeatScene, afterVorgazhekScene } from './act2-flow.js';
 import { createBrasaProps, BRASA_EVENTS, BRASA_READABLES, CRUZES, FAMILIA, FAMILIA_CIDADE, MIRANTE, FORJA, MARCO, TORRE, ESTATUAS, SOCORRO, TITO, SACO, familiaBarkLines, FAMILIA_LINES, FAMILIA_REWARD, miraMiranteLines, ANSELMO_LINES, forjaMemoryLines, SOCORRO_LINES, SOCORRO_REWARD, TITO_LINES, TITO_REWARD, SACO_LINE } from './brasa3d.js'; // Mod 421: Ato II · A Brasa
@@ -3526,6 +3527,9 @@ const faunaCtx={biome:faunaBiome,water:(x,z)=>terrain3D.waterDepth(x,z),road:fau
 /* MOD 327 — morte confirmada → desintegração em pó (cinzas3d.js): um pipeline para esquadrão, hordas e herói */
 const ashFx=createAshDissolve(THREE,scene,{low:terrainLowSpec});
 let fauna=null,faunaInsects=0;
+/* Mod 454 (E1) — pássaros no chão, borboletas, gafanhotos e lagartos por região */
+const vida=createVida(THREE,{chao:(x,z)=>groundHeightAt(x,z),regiao:(x,z)=>regiaoDe(x,z)?.id,leve:terrainLowSpec,aoVoar:d=>worldAudio.flock(Math.max(.3,.8-d/30)),
+ livre:(x,z)=>terrain3D.waterDepth(x,z)<=-.05&&!faunaRoad(x,z)&&!blockedAt(x,z)&&faunaCtx.lava(x,z)<.05});scene.add(vida.grupo);
 /* áudio: bioma para os ambientes reais (consulta a cada 0,5 s — faunaBiome varre árvores próximas) */
 /* Mod 386 — PISADA REAL para o som dos passos: o pé (LeftFoot/RightFoot do herói) desce, para e volta a subir perto do chão.
    O som cai quando o pé chega a 5 cm do ponto mais baixo da passada, em qualquer clipe (andar, correr, escada), sem "metralhar". Sem esqueleto visível
@@ -3550,7 +3554,7 @@ function updateAmbientLife(dt,now){
  shopBuilding.star.rotation.y+=dt*.8;shopBuilding.lamp.intensity=dayNightState.t*2.2;
  if(grassRefresh)grassRefresh(player.position.x,player.position.z);
  const night=dayNightState.t,t=now*.001,px=player.position.x,pz=player.position.z;
- forestPlaces.update(t,night);originLimitCheck(t);for(const v of waystoneVisuals)v.shelter.update(t,dt);if(!voidMode)birdFlocks.update(dt,t,player.position,1-THREE.MathUtils.smoothstep(night,.25,.7));else birdFlocks.mesh.visible=false;if(enemyAlive&&ashFx.active(enemy))ashFx.cancel(enemy);/* novo encontro começou: nunca desfaz o inimigo vivo */if(heroAsh.on&&playerHP>0&&model){heroAsh.on=false;ashFx.cancel(model);model.visible=heroAsh.vis;}/* outro caminho de retorno (queda/abismo/cena) reviveu o herói: nunca fica invisível */ashFx.update(dt);if(fauna){const P=player.position;fauna.update(dt,{px:P.x,pz:P.z,hour:gameClock.hour,camera,hidden:voidMode||caveWalk});faunaInsects=insectLevel(gameClock.hour,faunaHabitatOk('grilo',P.x+3,P.z+2,faunaCtx)||faunaHabitatOk('grilo',P.x-4,P.z-3,faunaCtx));}
+ forestPlaces.update(t,night);originLimitCheck(t);for(const v of waystoneVisuals)v.shelter.update(t,dt);if(!voidMode)birdFlocks.update(dt,t,player.position,1-THREE.MathUtils.smoothstep(night,.25,.7));else birdFlocks.mesh.visible=false;if(enemyAlive&&ashFx.active(enemy))ashFx.cancel(enemy);/* novo encontro começou: nunca desfaz o inimigo vivo */if(heroAsh.on&&playerHP>0&&model){heroAsh.on=false;ashFx.cancel(model);model.visible=heroAsh.vis;}/* outro caminho de retorno (queda/abismo/cena) reviveu o herói: nunca fica invisível */ashFx.update(dt);vida.update(dt,t,player.position,{dia:1-night,oculto:voidMode||!!caveWalk,barulho:dashRemaining>0});if(fauna){const P=player.position;fauna.update(dt,{px:P.x,pz:P.z,hour:gameClock.hour,camera,hidden:voidMode||caveWalk});faunaInsects=insectLevel(gameClock.hour,faunaHabitatOk('grilo',P.x+3,P.z+2,faunaCtx)||faunaHabitatOk('grilo',P.x-4,P.z-3,faunaCtx));}
  const ready=questStep>=6;portalBeacon.material.opacity=(ready?.42:.17)+night*.14+Math.sin(t*1.7)*.035;
  fireflies.pts.visible=night>.35&&grassGroup.visible;
  if(fireflies.pts.visible){fireflies.pts.material.opacity=THREE.MathUtils.smoothstep(night,.35,1)*(.75+Math.sin(t*3.1)*.2);
@@ -8136,7 +8140,7 @@ function enterTower(floor){
 }
 function leaveTower(to){inTower=false;voidSpec.walk=null;leaveVoid();for(const c of act4Clones.splice(0))disposeClone(c);if(towerPortal)towerPortal.visible=false;const p=to||{x:TOWER.door.x,z:TOWER.door.z+3};player.position.set(p.x,terrainHeightAt(p.x,p.z),p.z);checkpointX=p.x;checkpointZ=p.z;}
 function decorateFloor(a,n){
- const t=floorTint(n);if(a.refs.floorMat)a.refs.floorMat.color.setRGB(t[0]*2,t[1]*2,t[2]*2);if(a.refs.wallMat)a.refs.wallMat.color.setRGB(t[0]*.6,t[1]*.6,t[2]*.6);
+ a.refs.pintaAndar(floorTint(n));
  if(!a.refs.rest&&act4World.kit){const kit=act4World.kit,grp=new THREE.Group();const bath=kit.Banheira.clone();bath.position.set(TOWER_HALL.bath.x,0,TOWER_HALL.bath.z);grp.add(bath);
   const nk=act3World&&act3World.kit;if(nk&&nk.Cama){const bed=nk.Cama.clone();bed.position.set(TOWER_HALL.bed.x,0,TOWER_HALL.bed.z);bed.rotation.y=-Math.PI/2;grp.add(bed);}
   for(const [x,z] of [[-9,4],[9,4],[0,-10]]){const b=kit.Braseiro.clone();b.position.set(x,0,z);grp.add(b);}a.group.add(grp);a.refs.rest=grp;}
