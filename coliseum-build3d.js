@@ -11,6 +11,7 @@
  * arqueiro e relíquias, cada uma com mercador (NPC) e mercadoria própria; conversar abre a loja do jogo.
  */
 import { COLOSSEUM, COLOSSEUM_PASS } from './coliseum3d.js';
+import { pedraColiseu } from './coliseu-vida3d.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -69,7 +70,11 @@ export function buildColiseum(THREE, { low = false } = {}) {
   for (let i = 0; i < segs; i++) { const a = (i + .5) / segs * Math.PI * 2; if (Math.abs(((a - Math.PI + Math.PI) % (Math.PI * 2)) - Math.PI) < .19) continue;
     const r = (C.arena + C.podium) / 2, w = 2 * Math.PI * r / segs + .05;
     parts.push({ g: new THREE.BoxGeometry(2, 2.6, w), m: M(Math.cos(a) * r, 1.3, Math.sin(a) * r, -a), c: TRAV_D });
-    if (i % 4 === 0) parts.push({ g: new THREE.BoxGeometry(.12, .9, w * .7), m: M(Math.cos(a) * (C.arena + .02), 1.5, Math.sin(a) * (C.arena + .02), -a), c: BRONZE }); }
+    parts.push({ g: new THREE.BoxGeometry(2.24, .2, w), m: M(Math.cos(a) * r, 2.62, Math.sin(a) * r, -a), c: TRAV }, { g: new THREE.BoxGeometry(2.16, .34, w), m: M(Math.cos(a) * r, .3, Math.sin(a) * r, -a), c: TRAV });
+    // Mod 455: escudos de bronze dos vencidos e panos vermelhos no lugar das placas chapadas
+    const p = (d, y, k) => M(Math.cos(a) * (C.arena - d), y, Math.sin(a) * (C.arena - d), -a, 1, 1, 1, 0, k);
+    if (i % 4 === 0) parts.push({ g: new THREE.LatheGeometry([[0, .2], [.12, .17], [.16, .08], [.42, .05], [.46, .1], [.53, .09], [.55, 0]].map(q => new THREE.Vector2(...q)), 18).rotateZ(Math.PI / 2), m: p(.02, 1.5, 0), c: BRONZE });
+    if (i % 4 === 2) { const pano = new THREE.PlaneGeometry(1.15, 1.9, 8, 5).rotateY(-Math.PI / 2), q = pano.attributes.position; for (let j = 0; j < q.count; j++) { const b = (1 - q.getY(j) / .95) / 2; q.setX(j, -Math.abs(Math.sin(q.getZ(j) * 8)) * .1 * (.3 + b) - .03); if (b > .95) q.setY(j, q.getY(j) - Math.abs(Math.cos(q.getZ(j) * 5.5)) * .16); } pano.computeVertexNormals(); parts.push({ g: pano, m: p(.04, 1.55, 0), c: [.42, .07, .06] }, { g: new THREE.BoxGeometry(.06, .1, 1.3), m: p(.06, 2.48, 0), c: BRONZE }); } }
   // arquibancada: 9 degraus (topo k = 2,6 + (k+1)·1,15 — a mesma altura em que a torcida fica de pé)
   const steps = 9, aSegs = low ? 48 : 72;
   for (let k = 0; k < steps; k++) {
@@ -103,9 +108,9 @@ export function buildColiseum(THREE, { low = false } = {}) {
   parts.push({ g: new THREE.BoxGeometry(1, 1.4, 11), m: M(gx - 1.6, 19, 0), c: BRONZE }); // placa
   for (let i = -4; i <= 4; i++) parts.push({ g: new THREE.BoxGeometry(.18, 4.2, .18), m: M(gx + .3, 10.5, i * .85), c: DARK }); // grade (levantada)
   parts.push({ g: new THREE.BoxGeometry(.2, .2, 7.6), m: M(gx + .3, 8.5, 0), c: DARK });
-  const stoneMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88, side: THREE.DoubleSide });
+  const stoneMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88, side: THREE.DoubleSide }); pedraColiseu(stoneMat, { arena: C.arena });
   const body = new THREE.Mesh(merged(THREE, parts), stoneMat); body.castShadow = true; body.receiveShadow = true; root.add(body);
-  const pm = new THREE.InstancedMesh(pier, stoneMat.clone(), pierIM.length), am = new THREE.InstancedMesh(arch, stoneMat.clone(), archIM.length);
+  const pm = new THREE.InstancedMesh(pier, pedraColiseu(stoneMat.clone(), { arena: C.arena, instancia: true }), pierIM.length), am = new THREE.InstancedMesh(arch, pedraColiseu(stoneMat.clone(), { arena: C.arena, instancia: true }), archIM.length);
   pier.setAttribute('color', new THREE.Float32BufferAttribute(new Array(pier.attributes.position.count * 3).fill(0).map((_, i) => TRAV[i % 3]), 3));
   arch.setAttribute('color', new THREE.Float32BufferAttribute(new Array(arch.attributes.position.count * 3).fill(0).map((_, i) => TRAV[i % 3] * .95), 3));
   pierIM.forEach((m, i) => pm.setMatrixAt(i, m)); archIM.forEach((m, i) => am.setMatrixAt(i, m));
