@@ -471,6 +471,52 @@ body.no-hints #top{display:none!important}
  body.bishop2-battle #stick{width:calc(var(--u)*2.15)!important;height:calc(var(--u)*2.15)!important}
 }
 
+/* Mod 453 (G18) — cartão de batalha: a tela é cortada ao meio na diagonal e cada lado é de um lutador, com o retrato do
+   modelo que está no jogo hoje. Só transform/opacity animam. No celular em pé continuam os dois quadros lado a lado. */
+.vs-num,.vs-corte{position:absolute;font-style:normal;pointer-events:none}
+@media (orientation:portrait) and (max-width:600px){
+ .vs-num,.vs-corte{display:none}
+ .vs-frame{background:radial-gradient(80% 60% at 50% 40%,color-mix(in srgb,var(--vs-accent) 42%,#0a0610),#07060c 85%)}
+ .vs-hero .vs-frame{background:radial-gradient(80% 60% at 50% 40%,#27457a,#07060c 85%);border-color:#7fa8e8}
+}
+.vs-frame img{object-position:center 12%}
+@media (orientation:landscape),(min-width:601px){
+ #vs-panel{display:block;padding:0}
+ #vs-panel[hidden]{display:none}
+ .vs-bg{opacity:1;background:
+  linear-gradient(0deg,#030206 0%,transparent 42%),
+  radial-gradient(50% 75% at 22% 42%,#27457a 0%,#0d1830 48%,transparent 78%),
+  radial-gradient(52% 80% at 78% 42%,color-mix(in srgb,var(--vs-accent) 52%,#12060a) 0%,color-mix(in srgb,var(--vs-accent) 16%,#08050a) 50%,transparent 82%),#06050b}
+ .vs-bg::after{display:none}
+ .vs-num{right:3%;top:-6vh;font:900 84vh/1 var(--hud-serif,Georgia,serif);color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--vs-accent) 45%,transparent);opacity:.34;animation:vsNum 1.1s .1s cubic-bezier(.2,.8,.2,1) both}
+ .vs-corte{left:50%;top:-12%;width:5px;height:124%;margin-left:-2px;transform:rotate(11deg);background:linear-gradient(180deg,transparent,#fff8e6 18%,var(--vs-accent) 50%,#fff8e6 82%,transparent);box-shadow:0 0 18px 3px color-mix(in srgb,var(--vs-accent) 75%,transparent);animation:vsCorte .42s .12s cubic-bezier(.7,0,.2,1) both;z-index:1}
+ .vs-stage{position:absolute;inset:0;max-width:none;max-height:none;width:auto;display:block}
+ .vs-side{position:absolute;top:0;bottom:0;height:auto;width:58%;display:block}
+ .vs-hero{left:0;clip-path:polygon(0 0,calc(86.2% + 9.7vh) 0,calc(86.2% - 9.7vh) 100%,0 100%)}
+ .vs-boss{right:0;clip-path:polygon(calc(13.8% + 9.7vh) 0,100% 0,100% 100%,calc(13.8% - 9.7vh) 100%)}
+ .vs-frame{position:absolute;inset:0;aspect-ratio:auto;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 94%);mask-image:linear-gradient(180deg,#000 62%,transparent 94%)}
+ .vs-frame img{position:absolute;bottom:0;height:100%;width:auto;max-width:none;object-fit:contain}
+ .vs-hero .vs-frame img{left:45%;height:108%;top:1%;bottom:auto;transform:translateX(-50%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+ .vs-boss .vs-frame img{left:57%;height:108%;top:0;bottom:auto;transform:translateX(-50%)}
+ .vs-side figcaption{position:absolute;bottom:20%;gap:.7vh;z-index:2}
+ .vs-hero figcaption{left:4.5vw;align-items:flex-start;text-align:left}
+ .vs-boss figcaption{right:4.5vw;align-items:flex-end;text-align:right}
+ .vs-side strong{font-size:clamp(20px,7.2vh,58px);line-height:.95;letter-spacing:.05em;text-shadow:0 2px 0 #000,0 0 26px #000,0 0 8px #000}
+ .vs-boss strong{font-size:clamp(24px,9.4vh,76px)}
+ .vs-side span{font-size:clamp(9px,2vh,14px);letter-spacing:.22em;color:#bcd6ff;text-shadow:0 1px 4px #000,0 0 10px #000}
+ .vs-boss span{color:color-mix(in srgb,var(--vs-accent) 62%,#fff)}
+ .vs-mark{position:absolute;left:50%;top:44%;z-index:3;margin:0;transform:translate(-50%,-50%);font-size:clamp(34px,13vh,104px);font-style:italic;letter-spacing:-.06em;text-shadow:0 0 26px var(--vs-accent),0 4px 0 #000,0 0 4px #000;animation-name:vsPopC}
+ .vs-kicker{position:absolute;left:0;right:0;top:calc(3.4vh + env(safe-area-inset-top));z-index:3;font-size:clamp(9px,2.3vh,15px);text-shadow:0 0 8px #000,0 1px 3px #000;color:#fff3cf}
+ #vs-line{position:absolute;left:50%;bottom:calc(5vh + 58px);width:min(780px,88vw);margin:0;transform:translateX(-50%);z-index:3;font-size:clamp(12px,2.9vh,20px);text-shadow:0 1px 4px #000,0 0 12px #000}
+ #vs-go{position:absolute;left:50%;bottom:calc(3.4vh + env(safe-area-inset-bottom));margin-left:-120px;width:240px;height:46px;z-index:3;border-radius:2px;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);background:linear-gradient(180deg,color-mix(in srgb,var(--vs-accent) 46%,#1c1208),#140b05);border-width:0 0 2px}
+ #vs-go:not(:disabled):hover{filter:brightness(1.25)}
+}
+@media (orientation:landscape) and (max-height:430px){.vs-side figcaption{bottom:25%}#vs-go{height:38px}#vs-line{bottom:calc(4vh + 46px)}}
+@keyframes vsNum{from{transform:translateX(12vw);opacity:0}}
+@keyframes vsCorte{from{transform:rotate(11deg) scaleY(0)}}
+@keyframes vsPopC{from{transform:translate(-50%,-50%) scale(2.6);opacity:0}to{transform:translate(-50%,-50%);opacity:1}}
+@media (prefers-reduced-motion:reduce){.vs-num,.vs-corte,.vs-side,.vs-mark{animation:none}}
+
 /* A1 — cartão VS legível em portrait: dois retratos inteiros, centro e CTA sem corte. */
 @media (orientation:portrait) and (max-width:600px){
  #vs-panel{
@@ -611,3 +657,66 @@ body.cinematic #level-up,body.cinematic #unlock-card,body.cinematic #shop-arrow,
 #shop-body{grid-auto-rows:max-content}
 #shop-tabs{overflow-x:hidden}#shop-tabs .tab-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em;font-size:10px}
 .shop-card.is-new .shop-info h3::after{content:"NOVO";margin-left:8px;padding:2px 6px;border-radius:2px;background:#f0cf7c;color:#1a1208;font:900 9px/1 var(--hud-font);letter-spacing:.1em;vertical-align:middle}
+
+/* Mod 453 (G21) — mapa em tela cheia: o desenho ocupa tudo, o painel das regiões fica à direita (embaixo, no celular em pé). */
+#world-map{position:fixed;inset:0;z-index:30;display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,25vw,320px);grid-template-rows:minmax(0,1fr);background:#171a22;color:#f4ead0;font-family:var(--hud-font,system-ui)}
+#world-map[hidden]{display:none}
+#world-map-canvas{grid-column:1;grid-row:1;width:100%;height:100%;min-width:0;min-height:0;touch-action:none;cursor:grab;display:block}
+#world-map-canvas:active{cursor:grabbing}
+#world-map-sheet{grid-column:2;grid-row:1;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding:calc(58px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) 16px;background:linear-gradient(90deg,#100e17,#15121d);border-left:1px solid #c9a86255;box-shadow:-14px 0 34px #0009;scrollbar-width:thin;scrollbar-color:#c9a86288 transparent}
+#world-map-head{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));width:calc(clamp(210px,25vw,320px) - 32px);display:flex;align-items:center;justify-content:space-between;font:700 18px/1 var(--hud-serif,Georgia,serif);letter-spacing:.2em;color:#f7e0a8}
+#world-map button{width:auto;margin:0;font-family:inherit;touch-action:manipulation;box-shadow:none}
+#world-map #world-map-close{width:40px;height:36px;padding:0;border:1px solid #c9a86288;border-radius:4px;background:#0c0a12;color:#f7e0a8;font-size:15px}
+#map-regioes{display:flex;flex-direction:column;gap:3px}
+#map-regioes .map-regiao{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;height:auto;min-height:36px;padding:4px 10px 4px 4px;border:0;border-left:2px solid transparent;border-radius:0;background:none;color:#e9dfc6;text-align:left;font-size:13px;letter-spacing:0}
+#map-regioes .map-regiao i{font:700 12px/1 var(--hud-serif,Georgia,serif);color:#c9a862;text-align:center}
+#map-regioes .map-regiao b{font-weight:600}
+#map-regioes .map-regiao small{color:#a99d82;font-size:11px;font-variant-numeric:tabular-nums}
+#map-regioes .map-regiao:hover:not(:disabled){background:#ffffff0d}
+#map-regioes .map-regiao.ativa{border-left-color:#f1c765;background:linear-gradient(90deg,#f1c76530,transparent);color:#fff6dc}
+#map-regioes .map-regiao:disabled{opacity:.42}
+#world-map-travel{display:flex;flex-direction:column;gap:7px;padding-top:12px;border-top:1px solid #c9a86244;text-align:left}
+#world-map-travel h3{margin:0;font:700 20px/1.15 var(--hud-serif,Georgia,serif);color:#fff3d2}
+#world-map .map-tipo{font-size:11px;font-weight:700;color:#c9a862}
+#world-map .map-note{margin:0;font-size:13px;line-height:1.45;color:#c9c0aa}
+#world-map-travel .map-abrigo{height:auto;min-height:38px;padding:6px 12px;border:1px solid #8fe3ff3d;border-radius:3px;background:#0f2430aa;color:#d8f3ff;font-size:13px;font-weight:600;letter-spacing:0;text-align:left}
+#world-map-travel .map-abrigo:hover{border-color:#8fe3ffaa}
+#world-map-travel .map-viajar{height:auto;min-height:46px;padding:8px 14px;border:0;border-radius:3px;background:linear-gradient(180deg,#f3d281,#c28f35);color:#241704;font-size:13px;font-weight:800;letter-spacing:.04em}
+#world-map-travel .map-viajar:disabled{filter:grayscale(.8);opacity:.5}
+#map-zoom{position:absolute;z-index:2;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+#world-map #map-zoom button{width:42px;height:42px;padding:0;border:1px solid #c9a86277;border-radius:4px;background:#0f0d15;color:#f7e0a8;font-size:18px;line-height:1}
+#world-map #map-zoom button[hidden]{display:none}
+#world-map #map-zoom #map-objetivo{color:#ffd65a}
+#world-map #map-zoom #map-eu{transform:rotate(-90deg)}
+#world-map button:focus-visible{outline:2px solid #fff0bd;outline-offset:2px}
+@media (orientation:portrait){
+ #world-map{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,38%)}
+ #world-map-sheet{grid-column:1;grid-row:2;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-left:0;border-top:1px solid #c9a86255}
+ #world-map-head{left:14px;right:14px;width:auto;text-shadow:0 1px 4px #000}
+ #map-regioes{flex-direction:row;overflow-x:auto;flex:none;scrollbar-width:none}
+ #map-regioes .map-regiao{flex:none;grid-template-columns:auto auto auto;border-left:0;border-bottom:2px solid transparent;padding:4px 10px}
+ #map-regioes .map-regiao.ativa{border-bottom-color:#f1c765;background:linear-gradient(0deg,#f1c76530,transparent)}
+ #map-zoom{bottom:calc(38% + 12px)}
+}
+@media (orientation:landscape) and (max-height:430px){#map-regioes .map-regiao{min-height:32px;font-size:12px}#world-map #map-zoom button{width:38px;height:38px}}
+
+/* Mod 453 (G20) — pausa: uma coluna à esquerda, no mesmo desenho do mapa; o jogo continua à vista do lado direito. */
+#pause-panel{align-items:stretch;justify-content:flex-start;background:linear-gradient(90deg,#08060df2 0,#08060dc9 34%,#08060d4d 100%);-webkit-backdrop-filter:none;backdrop-filter:none}
+#pause-sheet{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;width:min(380px,100vw);max-height:none;padding:calc(18px + env(safe-area-inset-top)) 30px calc(18px + env(safe-area-inset-bottom)) calc(44px + env(safe-area-inset-left));border:0;border-radius:0;background:none;box-shadow:none;text-align:left;animation:pausaEntra .22s cubic-bezier(.2,.8,.2,1) both}
+#pause-sheet h2{margin:0 0 10px;font:700 clamp(24px,6.4vh,38px)/1 var(--hud-serif);letter-spacing:.16em;color:#f7e0a8}
+#pause-agora{display:flex;flex-direction:column;gap:4px;margin:0 0 clamp(8px,3vh,24px);padding-left:12px;border-left:2px solid #f1c765}
+#pause-agora b{font:700 12px/1.3 var(--hud-font);color:#d8b768}
+#pause-agora span{font:500 14px/1.4 var(--hud-font);color:#efe6cf}
+#pause-sheet button,#pause-sheet a,#pause-sheet button.primary{justify-content:flex-start;height:clamp(36px,8.6vh,50px)!important;margin:0!important;padding:0 14px!important;border:0!important;border-left:2px solid transparent!important;border-bottom:1px solid #c9a86226!important;border-radius:0!important;background:none!important;color:#e9dfc6!important;font:600 15px/1 var(--hud-font)!important;letter-spacing:.06em}
+#pause-sheet button.primary{color:#fff3d2!important;font-weight:800!important}
+#pause-sheet button:hover,#pause-sheet button:focus-visible{border-left-color:#f1c765!important;background:linear-gradient(90deg,#f1c76533,transparent)!important;color:#fff!important;outline:none}
+@keyframes pausaEntra{from{transform:translateX(-24px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#pause-sheet{animation:none}}
+@media (orientation:landscape) and (max-height:430px){#pause-sheet{padding-left:calc(26px + env(safe-area-inset-left))}#pause-agora span{font-size:12px}}
+/* a loja cobre metade da tela: a faixa de aviso do rodapé ficava cortada atrás dela */
+body.shop-3d:not(.shop-demo) #status{visibility:hidden}
+#shop-tabs button{padding-right:4px}#shop-tabs .tab-tx{letter-spacing:0}
+/* na pausa só ficam o menu e o botão de voltar */
+body.whitehole-paused :is(#actions,#stick,#status,#quest-box,#hud-hero,#player-hud,#enemy-hud,#shop-arrow,#fps-badge),body.whitehole-paused #top-right>button:not(#pause-button){visibility:hidden}
+.beast-img{height:128px;background-position:center 12%}
+body.whitehole-paused :is(#talk-button,#objective-arrow){visibility:hidden}

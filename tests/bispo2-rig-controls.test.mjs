@@ -11,7 +11,7 @@ test('ADM e campanha carregam o mesmo modelo, animações e espada do Bispo 2',(
  assert.match(game,/canonicalName=name==='bishop2'\?'bishop2n':name/);
  assert.match(game,/if\(rigLoads\[canonicalName\]\)\{rigLoads\[name\]=rigLoads\[canonicalName\]\.then/);
  assert.match(game,/if\(canonicalName==='bishop2n'\)attachCosmicSword\(model\)/);
- assert.match(dimensions,/portrait: 'Bispo2-ui\.webp', rig: 'bishop2n'/);
+ assert.match(dimensions,/portrait: 'Vorgazhek-vs\.webp', rig: 'bishop2n'/);
  assert.match(rig,/VG_FILE = '\.\/NewBispo2_Otimizado\.glb\?v=mod400-bispo2'/);
  assert.doesNotMatch(game,/Bispo2-lod\.glb/);
  assert.equal(existsSync(new URL('../Bispo2-lod.glb',import.meta.url)),false);

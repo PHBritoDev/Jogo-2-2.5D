@@ -199,7 +199,7 @@
 - [ ] **E1 · Fauna e objetos genéricos** · M · baixo
   "Veja também se tem algum objeto genérico, algum objeto que não faz sentido no mapa. Ou veja se o mapa está, tipo, vazio, não tem nenhum animal, não tem nada voando no ar, não tem nenhum animal ali, tipo um grilo, sei lá. E tente colocar no mapa, né? Mas não de forma exagerada, sem sentido."
   Arquivos: `fauna3d.js`, `eldoria-birds3d.js`, `Grilo.glb`, `Passaro*.glb` (reaproveitar).
-- [ ] **E2 · Grama** · M · médio
+- [x] **E2 · Grama** · M · médio — feito (Mod 453)
   "as grama aqui tá muito pontiaguda, tá muito estranha as grama. Vê se tem como melhorar essas grama do jogo"
   Arquivos: `eldoria-prologue-meadow.js` (`grassTuftGeometry`), `jornada-grass-light.js`.
 - [ ] **E3 · Visual das dimensões** · M · baixo
@@ -294,18 +294,18 @@
 - [ ] **G17 · Herói: o poder do dragão** · M · médio
   "Esse poder do dragão, ele tá horrível, muito feio. Eu peço que você faça um dragão 3D lá no Mesh. Ou se tiver, pode aproveitar o que já tem e deixa esse dragão pegando fogo [...] substitua esse dragão genérico que está ali na skill atualmente por esse dragão 3D real pegando fogo"
   Proposta econômica: reaproveitar o dragão já rigado do C8 (zero moedas), com fogo. Arquivos: `skill-judgment-dragon*.js`, `vfx-dragon-model3d.js`.
-- [ ] **G18 · Cartões de batalha** · M · baixo
+- [x] **G18 · Cartões de batalha** · M · baixo — feito (Mod 453)
   "as fotos dos Bispo e da ganância estão completamente desatualizadas. Tô com foto tipo antiga lá do primórdio dos primórdios do jogo. Quero que coloque a mais recente uma foto deles, nítida [...] Quero que melhore os cartões de batalha deles. Tenta colocar, tipo, sei lá, algo melhor, uns efeitos visuais melhor, um cartão melhor, mais bonito. E as falas do Bispo e da Ganância, veja se não tá muito genérica"
   Fotos novas renderizadas dos modelos atuais no jogo.
 - [x] **G19 · HUD: missão e dinheiro colados** · P · baixo
   "a missão ali, tipo Ato 2, a brasa, tipo tá muito colada em cima do, literalmente muito colada ali no ícone do personagem. E o dinheiro também, o dinheiro tá muito colado ali nas vidas do jogador [...] E veja se esse visual, esse design realmente tá bom, tipo, dá uma melhorada mais, uma turbinada nele"
   Arquivos: `hearts3d.js`, HUD em `mundo-3d-prototype.html`.
-- [ ] **G20 · Menus: loja, pausa e botões** · M · baixo
+- [x] **G20 · Menus: loja, pausa e botões** · M · baixo — feito (Mod 453: pausa; a loja já tinha sido refeita)
   "Quero também que você melhore um pouco o visual dos buttons do jogo, por exemplo, o visual da loja, o visual de pausar o jogo, do mapa."
-- [ ] **G21 · Mapa** · M · médio
+- [x] **G21 · Mapa** · M · médio — feito (Mod 453)
   "Melhora esse mapa, que esse mapa tá muito ruim. Tenta pesquisar referência de mapa e melhore ele, por favor."
   Arquivo: `map3d.js`. Liga com B13 (viagem rápida pelo mapa).
-- [ ] **G22 · Bússola no lugar da seta e do círculo amarelo** · M · baixo
+- [x] **G22 · Bússola no lugar da seta e do círculo amarelo** · M · baixo — feito (Mod 450)
   "peço que você melhore essa setinha também, essa seta de guiar o jogador pra próxima missão, pro próximo destino. Coloque tipo uma bússola que seria melhor pra guiar o jogador, porque tá muito ruim essa setinha, esse círculo no chão amarelo indicando"
 - [?] **G23 · As 4 espadas do jogador** · G · alto · aguarda referências
   "O jogador até o final da jornada vai ter três a quatro espadas. [...] Eu vou mandar modelo de quatro espadas. Você vai fazer essas quatro espadas no meu jogo e cada espada que o jogador equipar vai ter um esquema diferente. [...] cada espada vai ter um VFX próprio e vai ter uma esgrima própria. [...] com ataque diferente, combos diferentes, animações diferentes"
@@ -391,6 +391,7 @@
 - 17/12/2026: Mod 435 — C4 parcial (ultimate < 50 % e no máx. 2; dash + pulo).
 - 17/12/2026: Mod 434 — C1 parcial (combo aéreo de verdade, tranco do inimigo).
 - 17/12/2026: Mod 432 — B3 parcial (golpe de chefe que encosta agora dá dano); ferramenta `tools/qa/golpes-chefes.cjs`.
+- 20/12/2026: Mod 453 — G18, G20, G21, E2 (e G22 marcado, feito no 450). Mapa em tela cheia (`mapa-ui3d.js`): oito regiões, arrastar e zoom, relevo e curvas de nível, nomes que não se sobrepõem, ficha do abrigo com botão de viajar, objetivo sempre visível. Corrigidos: o deserto ficava fora do mapa, entrar numa dimensão abria pedaços errados da névoa e dois lugares vazios de Eldória se chamavam "Invernália" e "Deserto dos Fragmentos". Cartões VS com retratos dos modelos atuais. Capim macio (`capim3d.js`). Pausa em coluna, com a missão atual.
 - 20/12/2026: Mod 452 — E6. Lugar final do deserto refeito (`guardador3d.js`): estátua do Guardador (capuz forrado de mãos, braços que puxam o manto, coroa de dedos) com um olho nas mãos que segue o herói; avenida de devedores de pedra de joelhos; contratos presos na areia; Boca da Raiz feita de duas mãos, com o fiapo vermelho da Mira; portal do fim virou um rasgo de luz e só aparece no fim (antes aparecia desde a chegada). A abertura toma a tela: braços escuros fecham, o olho encara e o rasgo abre. Saíram os objetos antigos e os cactos e ossadas a menos de 85 m. 60 quadros por segundo no computador, em qualidade baixa.
 - 20/12/2026: Mod 451 — A2, jornada real. Jogado da abertura ao fim do Ato VII. Corrigido o que impedia terminar: Verme da Areia na estrada do Ato III, herói jogado para longe da Ganância, bússola apagada no Ato VII e progresso do Ato VII perdido ao reabrir. O herói volta para onde parou, a bússola segue a estrada, dois lugares novos no gelo (sapatos da Elin, bonecos da Lira), descobertas do deserto ao alcance da trilha e Cobradores com vida por ato.
 - 19/12/2026: Mod 450 — pacote pequeno. D7: ninguém mais guia o herói correndo. No Ato III o Anjo já espera na boca da gruta e no fundo dela; no Ato IV a Mira já está na beirada do mirante; no Ato VI ela espera em três paradas (árvore, barcos, estátua) e a bússola segue as curvas do rio seco (`guiaNaRota`). E4: a coluna de papéis em volta da torre saiu, e as cartas ao vento param a 70 m dela; o vórtice no céu continua até chegar a referência do E5. G19: moedas e corações em fileira própria, painel da missão sem caixa, com fio dourado e brilho quando o objetivo muda. G16: lâmina celestial própria (`celestial-blade3d.js`), descida do alto, marca no chão com um arco por lâmina e feixe no quinto acerto. A fera do ZAR'KHAEL não fica mais na frente da câmera na fala da queda.

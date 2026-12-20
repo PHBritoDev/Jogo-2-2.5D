@@ -5,6 +5,8 @@ import { TOWER } from './tower3d.js';
 import { VIA_POIS, VIA_SHELTERS } from './via-contratados3d.js'; // Mod 418: Ato V · Via dos Contratados
 import { RIO_POIS, RIO_SHELTERS } from './rio-vendido3d.js'; // Mod 419: Ato VI · o Rio Vendido
 import { COLOSSEUM } from './coliseum3d.js';
+import { DEEP_EVENTS, DEEP_SITES } from './desert-deep3d.js';
+const D6 = Object.fromEntries(DEEP_EVENTS.map(e => [e.id, e]));
 /**
  * MOD 186 — Mapa com névoa de guerra e abrigos de viagem rápida (regras puras, testadas em map3d.test.mjs).
  * O mapa só mostra o que o jogador já viu; abrigos precisam ser encontrados e registrados
@@ -14,12 +16,16 @@ import { COLOSSEUM } from './coliseum3d.js';
    (v3: 80×80 sobre 430 m) é convertida célula a célula para a grade nova (migrateLegacyFog), sem perder o que foi visto. */
 export const LEGACY_MAP_BOUNDS = Object.freeze({ x0: -215, z0: -290, size: 430, cells: 80 });
 export const V4_MAP_BOUNDS = Object.freeze({x0:-1760,z0:-1090,size:1980,cells:220});
-export const MAP_BOUNDS = { x0:-2080, z0:-2290, size:3360 };
+/** Mod 453: o deserto (x até 3.070) ficava fora do mapa. A grade cresceu; a névoa do v5 é convertida sem perder nada. */
+export const V5_MAP_BOUNDS = Object.freeze({x0:-2080,z0:-2290,size:3360,cells:374});
+export const MAP_BOUNDS = { x0:-2080, z0:-2290, size:5400 };
 /** Chave de armazenamento da névoa: muda quando os limites do mapa mudam (Mod 195). */
-export const MAP_STORE_KEY = 'seven-sins-3d-map-v5';
+export const MAP_STORE_KEY = 'seven-sins-3d-map-v6';
 export const LEGACY_MAP_STORE_KEY = 'seven-sins-3d-map-v3';
-export const FOG_CELLS = 374;
-export const REVEAL_RADIUS = 24;
+export const FOG_CELLS = 600;
+export const REVEAL_RADIUS = 42;
+/** Descobrir um lugar abre o terreno em volta dele no mapa. */
+export const POI_REVEAL = 110;
 
 export const MAP_POIS = [
   { id: 'inicio', name: 'Despertar', x: 52, z: 10, kind: 'camp' },
@@ -35,13 +41,19 @@ export const MAP_POIS = [
   // Mod 321 — a jornada substitui o antigo Distrito/Mina/Canal (ver POI_ALIASES)
   ...JOURNEY_POIS, ...SAKURA_POIS,
   { id: 'incenso', name: 'Passagem do Incenso', x: 96, z: -32, kind: 'danger' },
-  { id: 'altar', name: 'Invernália', x: 150, z: -40, kind: 'village', revealRadius: 26 }, // MOD 206 — a cidade de neve do Ato III
+  { id: 'altar', name: 'Vale das Colunas', x: 150, z: -40, kind: 'village', revealRadius: 26 }, // MOD 206 — a cidade de neve do Ato III
   { id: 'serra', name: 'Torre de VÉRAXION', x: TOWER.view.x, z: TOWER.view.z, kind: 'village', revealRadius: 40 }, // MOD 207 · Mod 417: no fim da Estrada das Cartas
   ...CARTAS_POIS,
   ...VIA_POIS,
   ...RIO_POIS,
   { id: 'coliseu', name: 'Coliseu da Ascensão', x: COLOSSEUM.center.x, z: COLOSSEUM.center.z, kind: 'village', revealRadius: 40 }, // MOD 208 · Mod 418: no fim da Via dos Contratados
-  { id: 'deserto', name: 'Deserto dos Fragmentos', x: 152, z: -124, kind: 'village', revealRadius: 30 }, // MOD 209
+  { id: 'deserto', name: 'Areal de Eldória', x: 152, z: -124, kind: 'village', revealRadius: 30 }, // MOD 209
+  // Mod 453: a travessia do Ato VI
+  { id: 'deserto-mar', name: 'Mar Seco', x: D6.chegada.x, z: D6.chegada.z, kind: 'clearing', revealRadius: 40 },
+  { id: 'deserto-caravana', name: 'Caravana Perdida', x: D6.caravana.x, z: D6.caravana.z, kind: 'camp', revealRadius: 46 },
+  { id: 'deserto-colosso', name: 'Ossada do Colosso', x: D6.colosso.x, z: D6.colosso.z, kind: 'danger', revealRadius: 74 },
+  { id: 'deserto-cidade', name: 'Cidade Engolida', x: D6.cidade.x, z: D6.cidade.z, kind: 'clearing', revealRadius: 84 },
+  { id: 'guardador', name: 'O Guardador', x: DEEP_SITES.statue.x, z: DEEP_SITES.statue.z, kind: 'portal', revealRadius: 60 },
   { id: 'arena-vale', name: 'Arena do Vale', x: 168, z: -70, kind: 'danger' }
 ];
 
@@ -143,7 +155,7 @@ export function migrateLegacyFog(saved, legacy = LEGACY_MAP_BOUNDS) {
   let bin = ''; try { bin = typeof atob === 'function' ? atob(saved.cells) : Buffer.from(saved.cells, 'base64').toString('binary'); } catch (_) { return { pois: saved.pois, waystones: saved.waystones }; }
   const out = new Uint8Array(FOG_CELLS * FOG_CELLS), n = legacy.cells, cs = legacy.size / n, ns = MAP_BOUNDS.size / FOG_CELLS;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i; if (!((bin.charCodeAt(k >> 3) >> (k & 7)) & 1)) continue;
-    const x0 = legacy.x0 + i * cs, z0 = legacy.z0 + j * cs; for (let z = z0; z < z0 + cs; z += ns * .5) for (let x = x0; x < x0 + cs; x += ns * .5) { const [a, b] = worldToCell(x, z); if (a >= 0 && b >= 0 && a < FOG_CELLS && b < FOG_CELLS) out[b * FOG_CELLS + a] = 1; } }
+    const x0 = legacy.x0 + i * cs, z0 = legacy.z0 + j * cs; const P = []; for (let d = 0; d < cs; d += ns * .5) P.push(d); P.push(cs - .01); /* a ponta da célula antiga também conta: sem ela sobrava uma fresta quando as grades não batem */ for (const dz of P) for (const dx of P) { const [a, b] = worldToCell(x0 + dx, z0 + dz); if (a >= 0 && b >= 0 && a < FOG_CELLS && b < FOG_CELLS) out[b * FOG_CELLS + a] = 1; } }
   const state = { cells: out, pois: new Set(), waystones: new Set() };
   return Object.assign(serializeMapState(state), { pois: saved.pois, waystones: saved.waystones });
 }

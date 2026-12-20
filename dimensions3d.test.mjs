@@ -25,7 +25,7 @@ test('perfil de luta resolve a dimensão e o cartão VS traz foto, nome e fala',
   const c = vsCard('bishop3', 'Davi');
   assert.equal(c.playerName, 'DAVI');
   assert.equal(c.bishopName, "ZAR'KHAEL");
-  assert.match(c.bishopImage, /Bispo3/);
+  assert.match(c.bishopImage, /Zarkhael-vs/);
   assert.ok(c.line.length > 20);
   assert.equal(vsCard('nada'), null);
 });
