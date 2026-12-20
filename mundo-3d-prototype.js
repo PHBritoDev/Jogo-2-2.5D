@@ -110,6 +110,7 @@ import {buildUndergrowth,buildTropical} from './eldoria-undergrowth.js';
 // Heavy ArvoreFloresta01.glb retired; its territory now uses the same optimized tropical LOD system.
 import {ROAD,ROAD_STORE,ROAD_SPEAKERS,RIDE,initialRoadStage,roadPresentation,cartRestS,titheScene,titheAftermathScene,titheChoiceScene,TITHE_SPOT,dawnHourAt} from './prologue-road-flow.js';
 import {prepareSandraMeshy} from './sandra-meshy3d.js';
+import {comRepousoCalmo} from './parado-calmo3d.js'; // Mod 458 (D5): Anjo-guia e Mira param de virar a cabeça de um ombro ao outro
 import {demoScript,dueSteps,snapshotDemo} from './shop-demo3d.js?v=mod395';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1561,7 +1562,7 @@ function updateNpcCulling(){
 }
 
 function playNativeGuideIdle(clips){
- const list=guideModel?repairHumanoidLocomotion(THREE,guideModel,clips||[]):clips||[];
+ const list=comRepousoCalmo(THREE,guideModel?repairHumanoidLocomotion(THREE,guideModel,clips||[]):clips||[],.1);
  const key=c=>String(c&&c.name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
  // MOD 316 — sem Idle autoral: repouso derivado do trecho final em pé do Stand_Up1 (frames estáveis), nunca de ataque/corrida.
  if(!list.some(c=>/idle|breath|respir/i.test(c.name||''))){const st=list.find(c=>/^stand_?up/i.test(c.name||''));if(st){const fps=30,n=Math.round(st.duration*fps),idle=THREE.AnimationUtils.subclip(st,'Idle',Math.round(n*.79),Math.round(n*.94),fps);idle.userData={derived:'Stand_Up1 79–94 %',pingPong:true};list.push(idle);if(guideModel)guideModel.userData.authoredStand=true;}}
@@ -1668,7 +1669,7 @@ function fitGuideModel(){
  if(!guideModel||!guideFitRoot)return;
  guideFitRoot.scale.setScalar(1);guideFitRoot.position.set(0,0,0);guideFitRoot.updateMatrixWorld(true);
  if(!guideReferenceBounds){const bounds=measureModelBounds(guideFitRoot),size=bounds.getSize(new THREE.Vector3());if(size.y<=.001)return;const center=bounds.getCenter(new THREE.Vector3());guideReferenceBounds={height:size.y,centerX:center.x,centerZ:center.z,minY:bounds.min.y};}
- const reference=guideReferenceBounds,targetHeight=playerReferenceHeight*.92,fitScale=targetHeight/reference.height;
+ const reference=guideReferenceBounds,targetHeight=playerReferenceHeight*.85,/* Mod 458: de pé ele passava da cabeça do herói, que anda curvado */fitScale=targetHeight/reference.height;
  guideFitRoot.scale.setScalar(fitScale);guideFitRoot.position.set(-reference.centerX*fitScale,-reference.minY*fitScale,-reference.centerZ*fitScale);
  if(guideFitRoot.parent!==guideModelRoot)guideModelRoot.add(guideFitRoot);
  // Mod 397 — o criador pediu o Anjo-Guia da MESMA altura do herói (a cabeça fica na altura da cabeça dele).
@@ -1895,7 +1896,7 @@ function finishWorldPrep(){
 function precompileWorld(){
  if(worldCompileStarted)return;worldCompileStarted=true;
  if(!starfallVFX)starfallVFX=createStarfallVFX(THREE,scene,{ground:(x,z)=>fxGy(x,z)});
- if(!phoenixVFX){phoenixVFX=createPhoenixVFX(THREE,scene,{ground:(x,z)=>fxGy(x,z)});phoenixVFX.root.visible=true;renderer.compile(phoenixVFX.root,camera);phoenixVFX.clear();}
+ if(!phoenixVFX){phoenixVFX=createPhoenixVFX(THREE,scene,{ground:(x,z)=>fxGy(x,z)});loadPhoenixBody();phoenixVFX.root.visible=true;renderer.compile(phoenixVFX.root,camera);phoenixVFX.clear();}
  ensureExtraVFX(true);
  let whiteWarm=false;if(!whiteVFX){whiteVFX=createBlackHoleVFX(THREE,scene,{ground:terrainHeightAt});loadUltimateWings();whiteVFX.root.visible=true;whiteWarm=true;}
  const done=()=>{if(!worldCompiled){worldCompiled=true;setTimeout(warmJourneyPrograms,600);}};setTimeout(done,9000);
@@ -2219,7 +2220,7 @@ let starfallVFX=null,starfallScene='',starfallCameraWeight=0;
 const starfallHand=new THREE.Vector3();
 const starfall=new CelestialStarfall({ground:(x,z)=>fxGy(x,z),blocked:p=>blockedAt(p.x,p.z),
  hit:(damage,id)=>{if(id===siegeEpoch&&enemyAlive)hurtEnemy(damage,false,true);},
- event:(type,b)=>{if(type==='launch')worldAudio.whoosh();if(type==='open')worldAudio.magic('magic2');if(type==='impact'&&(b.i%3===0||b.heavy))worldAudio.hit();if(type==='impact'&&b.heavy&&!userSettings.reduceShake)cameraShake(.09);if(type==='cancel'&&starfallVFX)starfallVFX.clear();}});
+ event:(type,b)=>{if(type==='launch')worldAudio.whoosh();if(type==='open')worldAudio.magic('magic2');if(type==='impact'&&(b.i%3===0||b.heavy))worldAudio.hit();if(type==='impact'&&b.heavy){const ult=b.i===89;if(!userSettings.reduceShake)cameraShake(ult?.34:.15);hitStop(ult?110:45);worldAudio.energyImpact?.(ult?1:.55);if(ult){worldAudio.novaBlast?.();vibrate(120);}}if(type==='cancel'&&starfallVFX)starfallVFX.clear();}});
 function updateStarfall(dt){
  const rig=model&&poseRig(model);if(rig?.rh)rig.rh.getWorldPosition(starfallHand);else {starfallHand.copy(player.position);starfallHand.y+=1.7;}
  starfall.update(dt,siegeTarget(false,starfall),{hand:starfallHand,valid:playerHP>0&&!cineActive&&!dialogueOpen&&!awakeningActive&&starfallScene===siegeContext()});
@@ -2270,7 +2271,9 @@ function chargeDivine(){
  fxPush(function(t,dt){const a=Math.min(1,t/.6);rings.forEach((m,i)=>{m.material.opacity=.85*a*(t>1.6?Math.max(0,1-(t-1.6)*2):1);m.rotation.z+=dt*(i%2?-1.2:.8);});clouds.forEach((c,i)=>{const ang=i/10*6.28+t*.6,r=9-t*2.5;c.position.set(Math.cos(ang)*r,1.5,Math.sin(ang)*r);c.material.opacity=.6*a*(t>1.6?Math.max(0,1-(t-1.6)*2):1);});
   if(t>.4&&Math.random()<.08)cameraShake(.06);if(t>.5&&t<1.4&&Math.random()<.06)lightning(tgt.x+(Math.random()-.5)*9,tgt.z+(Math.random()-.5)*9,0xfff0b8);if(t>=1.4&&!g.userData.go){g.userData.go=true;castDivineJudgment();}if(t>2.2){fxDispose(g);return false;}});
 }
-let phoenixVFX=null,phoenixScene='';
+let phoenixVFX=null,phoenixScene='',phoenixBodyLoading=false,phoenixViewWeight=0;
+/* Mod 458 — corpo da fênix: o pássaro de lava do jogo com as asas de penas do herói */
+function loadPhoenixBody(){if(!phoenixVFX||phoenixBodyLoading)return;phoenixBodyLoading=true;const L=new GLTFLoader();Promise.all([L.loadAsync('./PassaroLava.glb'),L.loadAsync('./AsasHeroi.glb?v=mod457')]).then(([p,a])=>{phoenixVFX.setCorpo(p.scene,a.scene);const r=phoenixVFX.root,on=r.visible;r.visible=true;try{renderer.compileAsync?.(r,camera,scene)?.catch?.(()=>{});}finally{r.visible=on;}},e=>{phoenixBodyLoading=false;console.warn('Corpo da fênix',e);});}
 const phoenix=new CelestialPhoenix({ground:(x,z)=>fxGy(x,z),blocked:p=>extraBlocked(p),hit:(d,id,kind)=>{if(id===siegeEpoch&&enemyAlive)hurtEnemy(d,kind==='strike'||kind==='burst',true);},event:type=>{if(type==='flight'||type==='dive')worldAudio.whoosh();if(type==='capture')worldAudio.magic?.('magic3');if(type==='burst'||type==='impact'){worldAudio.hit();if(!userSettings.reduceShake)cameraShake(type==='impact'?.2:.14);vibrate(type==='impact'?90:60);}if(type==='cancel'){phoenixVFX?.clear();releasePhoenixHold();}}});
 function phoenixTarget(sys){const t=siegeTarget(false,sys);if(t.id===ZK_BEAST_ID)return t;t.resist=phoenixBossResists();t.y=phoenixHold?phoenixHold.y:enemy.position.y;if(phoenixHold){t.x=phoenixHold.ax;t.z=phoenixHold.az;}t.radius=Math.max(.6,enemy.userData.phoenixRadius||.6);t.height=enemy.userData.phoenixHeight||2;return t;}
 /* MOD 229 — lease do alvo capturado: guarda posição/rotação, aplica a espiral do ciclone e SEMPRE devolve o inimigo ao chão
@@ -2428,6 +2431,8 @@ renderer.domElement.addEventListener('webglcontextlost',()=>{finishWhiteHole();f
 /* MOD 233 — Ruptura em X, Portais da Perseguição e Dragão do Julgamento. A lógica (passo fixo de 120 Hz) decide
    trajetória, colisão e dano; o VFX só desenha. Todas usam a mesma identidade de encontro (siegeEpoch) e o mesmo
    contexto de cena: troca de cena, morte, diálogo ou cinemática cancelam e limpam tudo. */
+/* Mod 458: o Dragão do Julgamento usa o dragão 3D do jogo; só baixa para quem tem a magia */
+let dragonBodyAsked=false;function loadJudgmentDragonBody(){if(dragonBodyAsked||SAKUGA||!dragonVFX?.setDragao)return;dragonBodyAsked=true;new GLTFLoader().load(DRAGAO_FILE,g=>{dragonVFX.setDragao(buildDragonRig(THREE,g.scene));const r=dragonVFX.root,d=dragonVFX.dragao.root,on=r.visible;r.visible=d.visible=true;try{renderer.compileAsync?.(r,camera,scene)?.catch?.(()=>{});}finally{r.visible=on;d.visible=false;}},undefined,e=>{dragonBodyAsked=false;console.warn('Dragão do Julgamento',e);});}
 let xVFX=null,portalsVFX=null,dragonVFX=null,extraScene={},extraBookClear=null;
 const extraHit=(kind,big)=>(d,id)=>{if(id===siegeEpoch&&enemyAlive){hurtEnemy(d,big,true);}};
 const xRupture=new XRupture({ground:(x,z)=>fxGy(x,z),blocked:p=>extraBlocked(p),hit:(d,id)=>{if(id!==siegeEpoch||!enemyAlive)return;hurtEnemy(d,true,true);if(!phoenixBossResists()){enemyKnockback=.9;enemyKnockbackX=xRupture.dir.x;enemyKnockbackZ=xRupture.dir.z;}},
@@ -2459,7 +2464,7 @@ function ensureExtraVFX(compile=false){
  if(compile){for(const v of [xVFX,portalsVFX,dragonVFX])v.root.visible=true;renderer.compile(scene,camera);for(const v of [xVFX,portalsVFX,dragonVFX])v.clear();}
 }
 function castExtraSkill(kind){
- ensureExtraVFX();extraBookClear?.();extraBookClear=null;extraScene[kind]=siegeContext();const t=phoenixTarget(),now=performance.now(),mul=1+statsForLevel(playerLevel()).damageBonus;
+ ensureExtraVFX();if(kind==='skill_judgment_dragon')loadJudgmentDragonBody();extraBookClear?.();extraBookClear=null;extraScene[kind]=siegeContext();const t=phoenixTarget(),now=performance.now(),mul=1+statsForLevel(playerLevel()).damageBonus;
  if(enemyModel){const size=measureModelBounds(enemyModel).getSize(new THREE.Vector3());enemy.userData.phoenixRadius=Math.max(.6,Math.min(4,Math.max(size.x,size.z)*.5));enemy.userData.phoenixHeight=Math.max(1.5,Math.min(8,size.y));}
  const T2={...t,radius:enemy.userData.phoenixRadius||.6,height:enemy.userData.phoenixHeight||1.9};
  const yaw=t.alive?Math.atan2(t.x-player.position.x,t.z-player.position.z):playerYaw,hand=new THREE.Vector3();const rig=model&&poseRig(model);if(rig?.rh)rig.rh.getWorldPosition(hand);else{hand.copy(player.position);hand.y+=1.4;}
@@ -2470,7 +2475,7 @@ function castExtraSkill(kind){
 }
 function extraTarget(){const t=phoenixTarget();if(t.id===ZK_BEAST_ID)return t;t.radius=enemy.userData.phoenixRadius||.6;t.height=enemy.userData.phoenixHeight||1.9;return t;}
 function updateExtraSkills(dt){
- updateVfxLab(dt);
+ updateVfxLab(dt);if(dragonVFX&&!dragonBodyAsked&&skillSet?.has('skill_judgment_dragon'))loadJudgmentDragonBody();
  const t=extraTarget(),q=whiteQuality(),base=playerHP>0&&!cineActive&&!dialogueOpen;
  for(const [kind,run] of Object.entries(EXTRA_RUN))if(run.active)run.update(dt,run.__zkLock?(zkBeastAim(true)||t):t,{valid:base&&extraScene[kind]===siegeContext()});
  if(xVFX)xVFX.update(xRupture,camera,q);if(portalsVFX)portalsVFX.update(EXTRA_RUN.skill_twin_portals,camera,q);if(dragonVFX)dragonVFX.update(EXTRA_RUN.skill_judgment_dragon,camera,q);
@@ -2504,7 +2509,7 @@ function castHolyMagic(kind){
  else if(EXTRA_SKILLS.includes(kind)){castExtraSkill(kind);}
  else if(kind==='magic'){siegeScene=siegeContext();siege.start(siegeTarget(),ownedItems.has('magic_plus')?16:14);siegeHUD();status.textContent='Cerco das Cinco Lâminas Celestiais — toque GOLPE para disparar cada espada.';}
  else if(kind==='magic3'){
- if(!phoenixVFX)phoenixVFX=createPhoenixVFX(THREE,scene,{ground:(x,z)=>fxGy(x,z)});phoenixScene=siegeContext();
+ if(!phoenixVFX)phoenixVFX=createPhoenixVFX(THREE,scene,{ground:(x,z)=>fxGy(x,z)});loadPhoenixBody();phoenixScene=siegeContext();
  if(enemyModel){const size=measureModelBounds(enemyModel).getSize(new THREE.Vector3());enemy.userData.phoenixRadius=Math.max(.6,Math.min(4,Math.max(size.x,size.z)*.5));enemy.userData.phoenixHeight=Math.max(1.5,Math.min(8,size.y));}
  const t=phoenixTarget(),yaw=t.alive?Math.atan2(t.x-player.position.x,t.z-player.position.z):playerYaw;phoenix.start(player.position,t,yaw,1+statsForLevel(playerLevel()).damageBonus);showGrimoire(0xffa52a,.7,true);playPose(model,'cast',.7,()=>playerYaw,0);status.textContent='Tornado da Fênix Celestial';
  }
@@ -2734,6 +2739,10 @@ function updateCages(){cageRootVisible();if(childrenFreed)openCageDoors();}
 function spawnAct1Children(){buildAct1Props();}
 buildAct1Cages();
 
+/* Mod 458: braço da câmera livre de troncos nos poderes do céu. Escolhe o lado mais limpo uma vez por poder (não fica trocando no meio) */
+let ceuYaw=0,ceuYawAlvo=null;
+function bracoLivre(x,z,yaw,dist){const ox=Math.sin(yaw)*dist,oz=Math.cos(yaw)*dist,l2=dist*dist;let lim=1;for(const o of treeObstacles){const rx=o.x-x,rz=o.z-z;if(Math.abs(rx)>dist+2||Math.abs(rz)>dist+2)continue;const t=(rx*ox+rz*oz)/l2;if(t<=.05||t>=1.15)continue;const px=rx-ox*t,pz=rz-oz*t,r=o.radius+.9;if(px*px+pz*pz<r*r)lim=Math.min(lim,t);}return lim;}
+function desvioCeu(ceu,dt){if(ceu<.03)ceuYawAlvo=null;else if(ceuYawAlvo===null){let melhor=-1;for(const d of[0,.22,-.22,.42,-.42,.62,-.62,.85,-.85]){const l=bracoLivre(player.position.x,player.position.z,cameraYaw+d,15)-Math.abs(d)*.12;if(l>melhor+.04){melhor=l;ceuYawAlvo=d;}}}ceuYaw+=((ceuYawAlvo??0)-ceuYaw)*(1-Math.exp(-3.2*dt));if(Math.abs(ceuYaw)<.001)ceuYaw=0;return ceuYaw;}
 let dragonViewWeight=0,dragonDiveWeight=0,gasparViewW=0;
 function dragonExternalView(){return cameraDistance<1.05&&dragonViewWeight>.08;}
 /* MOD 316 — câmera: estado do braço de mola (caverna) e da 1ª pessoa. */
@@ -2750,7 +2759,7 @@ function caveArmLimit(target,off,limit){const cs=voidSpec.camSolid,X=voidSpec.x,
  for(let k=0;k<6;k++){const m=(lo+hi)/2;if(at(m))hi=m;else lo=m;}return Math.max(.035,lo-.3/Math.max(.6,off.length()));}
 function updatePlayerCamera(dt){
  const fc=window.__freeCam;if(fc){camera.position.set(fc[0],fc[1],fc[2]);camera.lookAt(fc[3],fc[4],fc[5]);camera.updateMatrixWorld();return;} /* MOD 392: câmera livre só do QA (?debug3d) */
- const dragonGoal=judgmentDragon.active&&judgmentDragon.phase!=='channel'&&!(judgmentDragon.phase==='explode'&&judgmentDragon.age>.55)?1:0;
+ const dragonGoal=judgmentDragon.active&&!(judgmentDragon.phase==='channel'&&judgmentDragon.age<.45)&&!(judgmentDragon.phase==='explode'&&judgmentDragon.age>1.1)?1:0;
  dragonViewWeight+=(dragonGoal-dragonViewWeight)*(1-Math.exp(-4*dt));
  const diveGoal=judgmentDragon.active&&['advance','engulf','compress','explode'].includes(judgmentDragon.phase)?1:0;dragonDiveWeight+=(diveGoal-dragonDiveWeight)*(1-Math.exp(-3*dt));
  const firstPerson=cameraDistance<1.05&&!riteCinematicView&&!dragonExternalView()&&!(ultCam.usuraFov!=null&&ultCam.want>.01);if(firstPerson){shelterCameraYawOffset=0;shelterCameraDistanceScale=1;}if(model)model.visible=!firstPerson&&!prota302.hidden;const target=new THREE.Vector3(player.position.x,player.position.y+(firstPerson?fpEyeHeight():1.15),player.position.z);
@@ -2770,16 +2779,16 @@ if(firstPerson){
  const cp=Math.cos(cameraPitch),lookDir=new THREE.Vector3(-Math.sin(cameraYaw)*cp,-Math.sin(cameraPitch),-Math.cos(cameraYaw)*cp);
  camera.lookAt(camera.position.clone().add(lookDir.multiplyScalar(12)));
 }else{
- const camFrame=computeCameraTarget(target,dt);target.copy(camFrame.focus);target.y+=starfallCameraWeight*2;const dk=dragonViewWeight,dh=judgmentDragon.head;target.y+=dk*Math.max(2,Math.min(12,(dh.y-player.position.y)*.48));
- const headFocus=.2+dragonDiveWeight*.4;target.x+=(dh.x-target.x)*dk*headFocus;target.z+=(dh.z-target.z)*dk*headFocus;
+ const camFrame=computeCameraTarget(target,dt);target.copy(camFrame.focus);target.y+=starfallCameraWeight*3.4;/* Mod 458: a câmera recua e sobe para a fênix caber no quadro */{const P=phoenix.active?phoenix.phase:'',w=P==='orbit'?.75:P==='ascend'?1.5:P==='dive'?1.3:P==='impact'?.6:P&&P!=='cast'&&P!=='burn'&&P!=='fade'?.6:0;phoenixViewWeight+=(w-phoenixViewWeight)*(1-Math.exp(-(w>phoenixViewWeight?3.2:2)*dt));if(phoenixViewWeight>.005)target.y+=phoenixViewWeight*THREE.MathUtils.clamp((phoenix.bird.y-player.position.y)*.34,.6,3.4);}const dk=dragonViewWeight,dh=judgmentDragon.head;target.y+=dk*Math.max(1.2,Math.min(3.1,(dh.y-player.position.y)*.4));
+ const headFocus=.34+dragonDiveWeight*.26;target.x+=(dh.x-target.x)*dk*headFocus;target.z+=(dh.z-target.z)*dk*headFocus;
  {const gOn=dragonActive()&&dragonFight.anc&&!cineActive&&cameraDistance>=1.05&&!dragonFight.F.s.dead;gasparViewW+=((gOn?1:0)-gasparViewW)*(1-Math.exp(-2.5*dt));if(gasparViewW>.005&&dragonFight&&dragonFight.anc){const a=dragonFight.anc.chest,gw=gasparViewW;target.y+=gw*THREE.MathUtils.clamp((a.y-player.position.y)*.2,.4,2.2);target.x+=(a.x-target.x)*gw*.16;target.z+=(a.z-target.z)*gw*.16;}} // Mod 423: o Gaspar voando cabe no quadro
- lastCamEngaged=!!camFrame.engaged;const camDistUse=Math.max(dragonExternalView()?6:0,effectiveCameraDistance(camFrame.engaged,dt))+starfallCameraWeight*4+dk*(29-14*dragonDiveWeight)+(gasparViewW>.005&&dragonFight?gasparViewW*(2.6+Math.min(3,dragonFight.F.s.alt*.4)):0);
+ lastCamEngaged=!!camFrame.engaged;const camDistUse=Math.max(dragonExternalView()?6:0,effectiveCameraDistance(camFrame.engaged,dt))+starfallCameraWeight*9.5+phoenixViewWeight*4.5+dk*(10.5-2.5*dragonDiveWeight)+(gasparViewW>.005&&dragonFight?gasparViewW*(2.6+Math.min(3,dragonFight.F.s.alt*.4)):0);
  const allowShelterShoulder=!voidMode&&!cineActive&&!riteCinematicView&&!camFrame.engaged&&starfallCameraWeight<.01&&dk<.08&&!(ultCam.w>.01);
  let shelterDecision=null,shelterNearPillar=false,shelterCameraLimit=1,shelterTargetDistance=camDistUse,shelterVisualOccluderCount=0;
  if(allowShelterShoulder){
   // O desvio pertence apenas ao braço da câmera. cameraYaw continua sendo a referência
   // estável do joystick, dash, mira e rotação do jogador.
-  const baseOrbitYaw=cameraYaw+(riteCinematicView?.45:0)+dk*1.05;
+  const baseOrbitYaw=cameraYaw+(riteCinematicView?.45:0);
   const baseOffset=new THREE.Vector3(Math.sin(baseOrbitYaw)*camDistUse*Math.cos(cameraPitch),camDistUse*Math.sin(cameraPitch),Math.cos(baseOrbitYaw)*camDistUse*Math.cos(cameraPitch));
   const nearbyPillars=eldoriaWalk.walls.filter(w=>w.name==='abrigo-pilar'&&Math.hypot(target.x-w.cx,target.z-w.cz)<camDistUse+2);
   const nearbyShelterVisuals=shelterCameraVisuals.filter(o=>Math.hypot(target.x-o.x,target.z-o.z)<o.r);shelterVisualOccluderCount=nearbyShelterVisuals.length;
@@ -2865,7 +2874,7 @@ if(firstPerson){
   shelterCameraYawOffset*=Math.exp(-8*dt);
   shelterCameraDistanceScale+=(1-shelterCameraDistanceScale)*(1-Math.exp(-8*dt));
  }
- const orbitYaw=cameraYaw+shelterCameraYawOffset+(riteCinematicView?.45:0)+dk*1.05;const orbitDistance=camDistUse*shelterCameraDistanceScale;const camOffset=new THREE.Vector3(Math.sin(orbitYaw)*orbitDistance*Math.cos(cameraPitch),orbitDistance*Math.sin(cameraPitch),Math.cos(orbitYaw)*orbitDistance*Math.cos(cameraPitch));
+ const ceu=voidMode||cineActive?0:Math.min(1,Math.max(starfallCameraWeight,dk,phoenixViewWeight));const orbitYaw=cameraYaw+shelterCameraYawOffset+(riteCinematicView?.45:0)+desvioCeu(ceu,dt);const orbitDistance=camDistUse*shelterCameraDistanceScale;/* Mod 458: nos poderes que vêm do céu a câmera baixa e olha para cima, senão a fênix, o rasgo de estrelas e o dragão ficam fora do quadro */const pitchUse=cameraPitch+(Math.min(cameraPitch,starfallCameraWeight>.1?-.03:.07)-cameraPitch)*Math.min(1,Math.max(starfallCameraWeight,dk,phoenixViewWeight))*.9;const camOffset=new THREE.Vector3(Math.sin(orbitYaw)*orbitDistance*Math.cos(pitchUse),orbitDistance*Math.sin(pitchUse),Math.cos(orbitYaw)*orbitDistance*Math.cos(pitchUse));
  if(inVolcano&&voidSpec.camSolid?.(target.x-voidSpec.x,target.y-voidSpec.y,target.z-voidSpec.z)){
   target.set(player.position.x,player.position.y+.8,player.position.z);
  }
@@ -5377,7 +5386,7 @@ function loadRig(name){
  if(rigLoads[canonicalName]){rigLoads[name]=rigLoads[canonicalName].then(rig=>{rigs[name]=rig;return rig;});return rigLoads[name];}
  const def=RIG_DEFS[canonicalName];
  rigLoads[canonicalName]=new Promise((resolve,reject)=>rigExtraClips(def).then(extra=>new GLTFLoader().load(def.file,gltf=>{
-  const model=gltf.scene;const known=canonicalName==='bandit'?new Set():null;if(known)model.traverse(o=>known.add(o.name));const rawClips=(gltf.animations||[]).concat(known?extra.map(c=>{const k=c.clone();k.tracks=k.tracks.filter(t=>known.has(t.name.split('.')[0]));return k;}):extra),clips=['demonio2','rival','anjo','sandra','bandit'].includes(canonicalName)?repairHumanoidLocomotion(THREE,model,rawClips):rawClips,by=n=>clips.find(c=>c.name===n);
+  const model=gltf.scene;const known=canonicalName==='bandit'?new Set():null;if(known)model.traverse(o=>known.add(o.name));const rawClips=(canonicalName==='rival'||canonicalName==='sandra'?comRepousoCalmo(THREE,gltf.animations||[],.1):gltf.animations||[]).concat(known?extra.map(c=>{const k=c.clone();k.tracks=k.tracks.filter(t=>known.has(t.name.split('.')[0]));return k;}):extra),clips=['demonio2','rival','anjo','sandra','bandit'].includes(canonicalName)?repairHumanoidLocomotion(THREE,model,rawClips):rawClips,by=n=>clips.find(c=>c.name===n);
   if(canonicalName==='rival'||canonicalName==='sandra')prepareSandraMeshy(model); // Mod 426: modelo Meshy do criador + cabelo/saia/mangas com movimento secundário
   if(canonicalName==='bandit'){model.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color.multiply(new THREE.Color(0x8a7a6a));o.material.metalness=0;o.material.metalnessMap=null;if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive=new THREE.Color(0x4a3e36);o.material.emissiveIntensity=.7;}}});dressTownsfolk(model,new THREE.Group(),{bandit:true});attachBanditBlade(model);}
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;for(const m of [].concat(o.material))if(m&&!enemyMaterials.includes(m)){m.metalness=Math.min(m.metalness||0,.35);enemyMaterials.push(m);}}});
@@ -7057,7 +7066,7 @@ function afterVhazraelStory(){
    distrito; o interior do vulcão é uma área abaixo do mundo (tema "volcano", layout em volcano3d.js), como o esgoto.
    Usa o mesmo diretor de cenas, lutas em grupo e câmera do Ato I. */
 var inVolcano=false,volcanoArena=null,act2World=null,act2Bandits=[],guidePinned=false,visionSave=null,act2Abyss=questStep>=15;
-RIG_DEFS.rival={file:'./Sandra-meshy.glb?v=mod426',height:1.04,roles:{idle:'idle',walk:'walk',run:'run',attack:'attack',cast:'combo',spell:'cast',dash:'dodge',hit:'hit',death:'dead'},inPlace:['attack','cast','spell','dash','hit','death']}; // Mod 426: Sandra/Mira = modelo que o criador fez no Meshy (tools/glb/bake-sandra-meshy.mjs)
+RIG_DEFS.rival={file:'./Sandra-meshy.glb?v=mod426',height:.93,roles:{idle:'idle',walk:'walk',run:'run',attack:'attack',cast:'combo',spell:'cast',dash:'dodge',hit:'hit',death:'dead'},inPlace:['attack','cast','spell','dash','hit','death']}; // Mod 426: Sandra/Mira = modelo que o criador fez no Meshy (tools/glb/bake-sandra-meshy.mjs)
 Object.assign(SPEAKER_ACTOR,{[SPEAKERS2.victim]:'victim',[SPEAKERS2.rival]:'rival',[SPEAKERS2.demon]:'enemy',[SPEAKERS2.miniboss]:'enemy',[SPEAKERS2.boss]:'enemy',[SPEAKERS2.socorro]:'socorro',[SPEAKERS2.dario]:'familia',[SPEAKERS2.note]:'hero'});
 Object.assign(STORY_EYE,{bandit:1.5,rival:1.5,sky:0,lab:1,door:2,gold:1,portal:3,city:2,statue:.9,tower:0,socorro:1.5,familia:1.4});
 function volcanoLocal(p){return{x:p.x+DIMENSIONS.vulcao.center.x,z:p.z+DIMENSIONS.vulcao.center.z};}

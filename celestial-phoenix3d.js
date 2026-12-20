@@ -15,7 +15,7 @@ export const PHOENIX = Object.freeze({
   capture: 3, captureTicks: 6, captureTick: 3,
   burst: .8, burstDamage: 16,
   orbit: 2.4, turns: 2,
-  ascend: 1.15, apex: 14, apexHold: .35,
+  ascend: 1.15, apex: 6.5, apexHold: .35,
   dive: .55, final: 28, impact: .6,
   burn: 3, burnTicks: 3, tick: 5
 });

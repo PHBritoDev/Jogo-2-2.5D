@@ -1,95 +1,58 @@
-import {dragonHead,dragonBody} from './vfx-dragon-model3d.js?v=mod241-gemini-vfx-fixed';
-import {energyBody,energyMaterial,flameGeometry} from './vfx-flow3d.js?v=mod241-gemini-vfx-fixed';
-import {volumeTrail} from './vfx-trail3d.js?v=mod241-gemini-vfx-fixed';
-import {impactDirector} from './vfx-impact3d.js?v=mod241-gemini-vfx-fixed';
-import {softParticles,ribbons,smooth,hash} from './celestial-fxkit3d.js?v=mod241-gemini-vfx-fixed';
-import {DRAGON} from './skill-judgment-dragon3d.js?v=mod236-vfx2';
-/** Celestial fire creature, authored as a flowing silhouette, with a physical cinder projectile.
- * MOD 238: bola de fogo DOURADA e turbulenta (massa de línguas de chama que muda de forma, núcleo branco-quente,
- * compressão pulsante antes do disparo), explosão enorme na mordida (camadas de impacto, corona, onda de calor) e rastro
- * de FOGO VIVO no chão seguindo o caminho real da cabeça — línguas de chama instanciadas que nascem, crescem e se apagam. */
-export function createDragonVFX(T,scene,{ground=()=>0}={}){
- const root=new T.Group();root.name='DragaoJulgamento';root.visible=false;scene.add(root);
- const head=dragonHead(T,root),body=dragonBody(T,root),fire=energyBody(T,root,'celestial',{tail:1.5,rings:34,sides:20,warp:.32}),corona=energyBody(T,root,'cinder',{tail:2.2,rings:26,sides:14,warp:.24,seed:5});
- const flameGeo=flameGeometry(T),flameMat=energyMaterial(T,'celestial',{alpha:.94,warp:.04,frequency:.35,flame:1}),ballFlames=new T.InstancedMesh(flameGeo,flameMat,48),
-  groundFire=new T.InstancedMesh(flameGeo,energyMaterial(T,'cinder',{alpha:.92,warp:.04,frequency:.32,flame:1}),160),fireMarks=Array.from({length:160},()=>({x:0,y:0,z:0,t:-99,s:1})),fireCrown=new T.Group(),dummy=new T.Object3D();fireCrown.add(ballFlames);root.add(fireCrown);ballFlames.frustumCulled=false;
- groundFire.frustumCulled=false;root.add(groundFire);let markHead=0,lastMark=null,ballMarkT=-1,biteMarkT=-1;
- // Placas de rocha 3D erguidas pelo rastro de fogo do dragão.
- const rockGeo=new T.CylinderGeometry(.38,.56,.22,6,1);rockGeo.translate(0,.06,0);
- const rockMat=new T.MeshBasicMaterial({color:0x160705});
- const groundRocks=new T.InstancedMesh(rockGeo,rockMat,120);
- groundRocks.frustumCulled=false;groundRocks.count=0;root.add(groundRocks);
- const trail=volumeTrail(T,root,'cinder',{capacity:44,life:.9,radius:1.1}),impacts=impactDirector(T,root,ground,{capacity:4});
- const sparks=softParticles(T,160),smoke=softParticles(T,48,{additive:false}),filaments=ribbons(T,180,{flow:13});root.add(sparks.mesh,smoke.mesh,filaments.mesh);
- const forward=new T.Vector3(),side=new T.Vector3(),up=new T.Vector3(),worldUp=new T.Vector3(0,1,0),m=new T.Matrix4(),point=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),mouth=new T.Vector3();let last=-1;
- function clear(){root.visible=false;last=-1;trail.clear();impacts.clear();for(const m of fireMarks)m.t=-99;lastMark=null;groundFire.count=0;groundRocks.count=0;}
- function update(s,camera,quality=1){if(!s.active){if(last>=0)clear();return;}root.visible=true;if(s.time<last){impacts.clear();trail.clear();for(const mk of fireMarks)mk.t=-99;lastMark=null;}last=s.time;
-  const t=s.time,A=s.age,ph=s.phase,low=quality===0,fade=ph==='explode'?1-smooth(A/1.25):1;
-  sparks.begin();smoke.begin();filaments.begin(camera,t);
-  head.root.visible=ph!=='channel'&&fade>.03;head.root.position.set(s.head.x,s.head.y,s.head.z);
-  forward.set(s.dir.x,s.dir.y,s.dir.z).normalize();if(forward.lengthSq()<.01)forward.set(0,0,1);side.crossVectors(worldUp,forward).normalize();if(side.lengthSq()<.01)side.set(1,0,0);up.crossVectors(forward,side);m.makeBasis(side,up,forward);head.root.quaternion.setFromRotationMatrix(m);
-  const form=ph==='form'?smooth(A/.55):1;head.root.scale.setScalar(s.scale*(.18+.82*form));head.material.uniforms.dissolve.value=1-fade;head.update(t,s.mouth,quality);head.root.updateWorldMatrix(true,true);
-  body.update(s,fade,quality);body.mesh.visible=ph!=='channel'&&body.mesh.visible;
-  if(ph==='channel'||ph==='form'){
-   const charge=ph==='channel'?smooth(A/DRAGON.channel):1-smooth(A/.8),src=s.source;
-   for(let i=0;i<(low?12:22);i++){const u=(i/22+t*.4)%1,ang=i*2.4+t*.8,r=(1-u)*1.1;const C=i%2?[.95,.04,.06]:[1,.65,.12];sparks.add(src.x+Math.cos(ang)*r,src.y+.2+u*3.5,src.z+Math.sin(ang)*r,.045,.24,...C,charge*(1-u)*.6,3,ang,i);}
-  }
-  if(head.root.visible){
-   // Thin paired whiskers and fiery eyebrows follow the articulated head, not world axes.
-   for(const sign of [-1,1]){a.set(sign*.32,.08,.7);head.root.localToWorld(a);for(let j=1;j<=14;j++){const u=j/14;b.set(sign*(.32+u*1.25),.08+.3*Math.sin(u*3.1)+Math.sin(t*4+u*9)*.06,.7-u*1.8);head.root.localToWorld(b);filaments.seg(a.x,a.y,a.z,b.x,b.y,b.z,.035*(1-u)*fade,.025*(1-u)*fade,[1,.55,.09,.75*fade],[1,.78,.28,.55*fade],u-.07,u);a.copy(b);}}
-   for(let i=0;i<(low?20:40);i++){const j=5+Math.floor(hash(i)*115),p=body.centers[j],age=(t*.6+hash(i+10))%1,ang=i*2.4;const r=(1-j/128)*(1.2+age*1.2);sparks.add(p.x+Math.cos(ang)*r,p.y+age*1.8,p.z+Math.sin(ang)*r,.055,.25,1,.49,.05,(1-age)*fade*.6,3,ang,i);}
-  }
-  const charging=ph==='soar',flying=s.ball.active;
-  fire.mesh.visible=corona.mesh.visible=fireCrown.visible=charging||flying;
-  mouth.copy(head.root.position).addScaledVector(forward,s.scale*.68);
-  if(charging||flying){const pos=charging?mouth:s.ball.p,dir=charging?forward:s.ball.direction,k=charging?smooth(A/DRAGON.soar):1;
-   const squash=charging?1+.18*Math.sin(A*26)*(1-k*.4):1+.08*Math.sin(t*19);// compressão pulsante antes do disparo
-   fire.update(t,{position:pos,dir,radius:1.55*k*squash,length:1.25*k/squash,quality,alpha:.98});corona.update(t,{position:pos,dir,radius:2.05*k,length:1.55*k,quality,alpha:.62,dissolve:.22});
-   sparks.add(pos.x,pos.y,pos.z,2.4*k,2.4*k,1,.95,.75,.9,0);sparks.add(pos.x,pos.y,pos.z,4.6*k,4.6*k, .95,.22,.04,.45,0);
-   fireCrown.position.set(pos.x,pos.y,pos.z);fireCrown.quaternion.copy(fire.mesh.quaternion);fireCrown.scale.setScalar(k);flameMat.uniforms.time.value=t;ballFlames.count=low?20:44;
-   // massa turbulenta: línguas em todas as direções (esfera de Fibonacci) que pulsam, giram e são varridas para trás pelo voo
-   for(let i=0;i<ballFlames.count;i++){const n=ballFlames.count,yy=1-2*(i+.5)/n,rr=Math.sqrt(1-yy*yy),ph=i*2.39996+t*1.7,w=Math.sin(t*8+i*1.3),back=Math.max(0,-yy);dummy.position.set(Math.cos(ph)*rr*.8,Math.sin(ph)*rr*.8,yy*.8-back*.5);dummy.lookAt(Math.cos(ph)*rr*3,Math.sin(ph)*rr*3,yy*3-2.5*(flying?1:.3));dummy.rotateX(Math.PI/2);dummy.scale.set(1.5+.5*w,1.3+.9*Math.abs(w)+back*1.4,1.3);dummy.updateMatrix();ballFlames.setMatrixAt(i,dummy.matrix);}ballFlames.instanceMatrix.needsUpdate=true;
-   forward.set(dir.x,dir.y,dir.z).normalize();side.crossVectors(worldUp,forward).normalize();up.crossVectors(forward,side);
-   for(let i=0;i<(low?9:18);i++){const age=(t*2+hash(i))%1,angle=i*2.4,r=.8+age*.9;point.set(pos.x,pos.y,pos.z).addScaledVector(side,Math.cos(angle)*r).addScaledVector(up,Math.sin(angle)*r).addScaledVector(forward,-age*3);sparks.add(point.x,point.y,point.z,.06,.35,1,.25,.015,(1-age)*.6,3,angle,i);}
-  }
-  if(flying)for(let i=0;i<(low?4:8);i++){const age=(t*.8+hash(i+40))%1,p=s.ball.p,d=s.ball.direction;smoke.add(p.x-d.x*age*4,p.y-d.y*age*4+.2,p.z-d.z*age*4,.4+age,.6+age,.25,.04,.02,(1-age)*.35,1,i,i);}
-  trail.update(t,s.ball.p,flying,quality);
-  if(s.ball.impactTime>=0){impacts.emit({id:'fireball-'+s.ball.impactTime,time:s.ball.impactTime,point:s.ball.at,size:4.8,preset:'celestial',kind:'ball'});impacts.emit({id:'fireball-cinder-'+s.ball.impactTime,time:s.ball.impactTime+.06,point:s.ball.at,size:3.6,preset:'cinder',kind:'ball',dir:{x:0,y:1,z:0}});}
-  // rastro de fogo no chão: marca o caminho real da cabeça quando ela passa baixa (avanço, mordida) e onde a bola cai
-  if(['advance','engulf','compress'].includes(ph)&&head.root.visible){const gy=ground(s.head.x,s.head.z);if(s.head.y-gy<s.scale*2.6&&(!lastMark||Math.hypot(s.head.x-lastMark.x,s.head.z-lastMark.z)>.7)){const m=fireMarks[markHead++%fireMarks.length];Object.assign(m,{x:s.head.x+(hash(markHead)-.5)*1.4,y:gy,z:s.head.z+(hash(markHead*3)-.5)*1.4,t,s:1.2+hash(markHead*7)*1.2});lastMark={x:s.head.x,z:s.head.z};}}
-  if(s.ball.impactTime>=0&&ballMarkT!==s.ball.impactTime){ballMarkT=s.ball.impactTime;for(let i=0;i<10;i++){const m=fireMarks[markHead++%fireMarks.length],a=i*.63;Object.assign(m,{x:s.ball.at.x+Math.cos(a)*(1+hash(i)*1.6),y:ground(s.ball.at.x,s.ball.at.z),z:s.ball.at.z+Math.sin(a)*(1+hash(i)*1.6),t:s.ball.impactTime,s:1+hash(i*5)*.8});}}
-  if(ph==='explode'&&biteMarkT!==t-A){biteMarkT=t-A;for(let i=0;i<22;i++){const m=fireMarks[markHead++%fireMarks.length],a=i*.29,r=1.2+hash(i+3)*3.6;Object.assign(m,{x:s.at.x+Math.cos(a)*r,y:ground(s.at.x+Math.cos(a)*r,s.at.z+Math.sin(a)*r),z:s.at.z+Math.sin(a)*r,t:t-A,s:1.5+hash(i*9)*1.6});}}
-  {
-   let gc=0,rc=0;groundFire.material.uniforms.time.value=t;
-   for(const mk of fireMarks){
-    const age=t-mk.t;if(age<0||age>3.6)continue;
-    const grow=smooth(age/.25)*(1-smooth((age-2.4)/1.2));
-    for(let j=0;j<(low?1:2)&&gc<160;j++){
-     dummy.position.set(mk.x+(j?.35:0),mk.y,mk.z+(j?-.25:0));
-     dummy.rotation.set(Math.sin(t*3+mk.x)*.15,mk.x*3+j,Math.cos(t*4+mk.z)*.15);
-     const h=mk.s*grow*(1+.25*Math.sin(t*9+mk.z+j));
-     dummy.scale.set(h*1.4,h*1.6,h*1.4);dummy.updateMatrix();
-     if(gc<160)groundFire.setMatrixAt(gc++,dummy.matrix);
+import { createChamas, vesteFogo } from './chamas3d.js';
+import { createSupernova } from './supernova3d.js';
+import { dragonPose } from './dragao-rig3d.js';
+import { DRAGON } from './skill-judgment-dragon3d.js';
+/**
+ * Mod 458 (G17) — Dragão do Julgamento com o dragão 3D do jogo. Pedido do criador: "substitua esse dragão genérico [...] por
+ * esse dragão 3D real pegando fogo". É o Dragao.glb do Gaspar (32 ossos, pose procedural), com as escamas viradas em carvão,
+ * fissuras de lava e labaredas presas ao corpo inteiro (chamas3d.js).
+ *  • Nasce do círculo de fogo em volta do herói, sobe em espiral batendo as asas, ruge e cospe uma estrela de fogo.
+ *  • Mergulha, abocanha, e a energia se fecha em volta do alvo antes de explodir em supernova; ele se desfaz em brasa.
+ * Só desenha: dano, colisão e tempos continuam em skill-judgment-dragon3d.js.
+ */
+const suave = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+
+export function createDragonVFX(T, scene, { ground = () => 0 } = {}) {
+  const root = new T.Group(); root.name = 'DragaoJulgamento'; root.visible = false; scene.add(root); let leve = false, rig = null, fogo = null;
+  const chamas = createChamas(T, root, { max: 640 }), nova = createSupernova(T, root, { vagas: 2, leve: () => leve }), bola = nova.criaEstrela('solar', 1);
+  const pos = new T.Vector3(), ant = new T.Vector3(), vel = new T.Vector3(), dir = new T.Vector3(0, 0, 1), a = new T.Vector3(), b = new T.Vector3(), boca = new T.Vector3(), alvo = new T.Vector3(), q = new T.Quaternion(), qr = new T.Quaternion(), m4 = new T.Matrix4(), O = new T.Vector3(), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1);
+  let t0 = 0, fim = 0, ultima = 'idle', rola = 0, bate = 0, conta = 0, bolaAntes = false, novo = true, sorte = .29; const al = () => (sorte = (sorte * 9301 + .49297) % 1);
+  function setDragao(r) { if (rig) return; rig = r; rig.root.name = 'DragaoDeFogo'; root.add(rig.root); rig.root.visible = false; fogo = vesteFogo(T, rig.mesh, { onda: 5.5, brasa: .62, pele: .035, ganho: 3 }); }
+
+  function update(s, camera, quality = 1) {
+    if (!s.active && fim <= 0) { root.visible = false; ultima = 'idle'; return; } leve = quality === 0; root.visible = true;
+    const t = s.active ? s.time : t0 + 1 / 60; if (t < t0) { chamas.clear(); nova.clear(); novo = true; bolaAntes = false; ultima = 'idle'; t0 = 0; } const dt = Math.min(.05, Math.max(0, t - t0)); t0 = t; if (s.active) fim = 1.2; else fim -= dt;
+    const { phase, age: A, head, at } = s, muda = phase !== ultima; ultima = phase; const qt = leve ? .5 : 1; conta += dt * 60 * qt; let k = conta | 0; conta -= k; k = Math.min(3, k);
+    /* chamado: o fogo corre em volta do herói e sobe */
+    if (phase === 'channel') { const o = s.source, u = A / DRAGON.channel, gy = ground(o.x, o.z); for (let i = 0; i < k * 3; i++) { const g = t * 5.5 + i * 2.09 + al() * .7, r = 3.1 - 1.3 * u; chamas.solta(o.x + Math.cos(g) * r, gy + .12, o.z + Math.sin(g) * r, { vx: -Math.sin(g) * 2, vz: Math.cos(g) * 2, vy: 2 + 5 * u * al(), vida: .5 + al() * .4, de: .3, ate: .55 + .5 * u, sobe: 4, estica: 1.7, chao: gy }); } }
+    if (phase === 'form' && muda) { const o = s.source, gy = ground(o.x, o.z); for (let i = 0; i < 40 * qt; i++) { const g = al() * 6.283, v = 3 + al() * 6; chamas.solta(o.x + Math.cos(g) * 1.6, gy + .2, o.z + Math.sin(g) * 1.6, { vx: Math.cos(g) * v, vz: Math.sin(g) * v, vy: 5 + al() * 9, vida: .7 + al() * .5, de: .5, ate: 1.5, estica: 1.6, chao: gy }); } }
+    const voa = s.active && phase !== 'channel' && phase !== 'idle'; pos.set(head.x, head.y, head.z); if (novo) { ant.copy(pos); if (voa) novo = false; } if (dt > 0) { vel.subVectors(pos, ant).divideScalar(dt); ant.copy(pos); }
+    const some = phase === 'explode' ? suave(A / .75) : 0, forma = (phase === 'form' ? suave(A / 1.1) : 1) * (1 - some), E = s.scale * 2.35 * (phase === 'form' ? .45 + .55 * suave(A / 1.4) : 1);
+    if (rig) rig.root.visible = voa && forma > .01;
+    if (voa && rig && forma > .01) {
+      const antes = Math.atan2(dir.x, dir.z); alvo.set(s.dir.x, s.dir.y, s.dir.z).normalize(); if (phase === 'form') alvo.y *= .55; dir.lerp(alvo.normalize(), 1 - Math.exp(-dt * 9)).normalize(); const g1 = Math.atan2(dir.x, dir.z), vira = Math.atan2(Math.sin(g1 - antes), Math.cos(g1 - antes)) / Math.max(dt, .004); rola += (Math.max(-.7, Math.min(.7, -vira * .22)) - rola) * (1 - Math.exp(-dt * 5));
+      const desce = phase === 'advance' ? suave(A / .5) * (1 - suave((A - 1.15) / .5)) : 0, soar = phase === 'soar', cospe = phase === 'fire', morde = phase === 'engulf' ? Math.min(1, A / DRAGON.engulf) : phase === 'compress' ? 1 : 0;
+      bate += dt * (phase === 'form' ? 1.75 : desce > .4 ? .5 : phase === 'explode' ? 1.6 : 1.15);
+      dragonPose(rig.bones, { t, flap: bate, flapAmp: 1.15 * (1 - desce * .6), glide: desce * .8, tuck: 1 - .5 * (phase === 'engulf' ? 1 : 0), grab: Math.max(desce * .5, phase === 'engulf' || phase === 'compress' ? .9 : 0), roar: soar ? Math.sin(Math.min(1, A / DRAGON.soar) * Math.PI * .8) : 0, breath: soar ? -suave(A / .5) : cospe ? 1 - suave((A - .25) / .5) : 0, biteU: phase === 'advance' ? .45 * s.mouth : phase === 'engulf' ? (morde < .53 ? .45 : .45 + (morde - .53) * .55) : 0, lookPitch: 0, bank: rola });
+      const R = rig.root; R.scale.setScalar(E); m4.lookAt(dir, O, Y); q.setFromRotationMatrix(m4); R.quaternion.copy(q).multiply(qr.setFromAxisAngle(Z, rola)); R.position.set(0, 0, 0); R.updateMatrixWorld(true); rig.bones.head.getWorldPosition(a); R.position.copy(pos).sub(a); R.updateMatrixWorld(true); rig.bones.jaw.localToWorld(boca.set(0, -.012, .15));
+      const u = fogo.u; u.uT.value = t; u.uForma.value = forma; u.uBrilho.value = 1.15 + .5 * (soar || cospe ? 1 : 0) + some; u.uTras.value.copy(vel).multiplyScalar(-.035).clampLength(0, 1.1); u.uTras.value.y += .55; if (fogo.pele) fogo.pele.visible = !leve;
+      /* labaredas nas costas, nas asas e na cauda */
+      const M = rig.mesh, nv = M.geometry.attributes.position.count; for (let i = 0; i < k * 6; i++) { M.getVertexPosition((al() * nv) | 0, b).applyMatrix4(M.matrixWorld); const r = al(); chamas.solta(b.x, b.y, b.z, { vx: vel.x * .7, vy: vel.y * .7, vz: vel.z * .7, vida: .3 + r * .3, de: .075 * E * (.6 + r * .5), ate: .03 * E, sobe: 4.5, estica: 1.6 }); }
+      /* rente ao chão, o caminho pega fogo */
+      if (phase === 'advance' || phase === 'engulf') { const g = ground(head.x, head.z); if (head.y - g < 6) for (let i = 0; i < k * 2; i++) chamas.solta(head.x + (al() - .5) * 3, g + .15, head.z + (al() - .5) * 3, { vy: 1.5, vida: .9 + al() * .8, de: .6, ate: 1.5, sobe: 3.5, estica: 1.45, chao: g }); }
+      /* a estrela de fogo se junta na boca */
+      if (soar) { const c = suave(A / DRAGON.soar); bola.poe(boca.x, boca.y, boca.z, .25 + .8 * c, 1); for (let i = 0; i < k; i++) { const g = al() * 6.283, h = (al() - .5) * 3; chamas.solta(boca.x + Math.cos(g) * 2, boca.y + h, boca.z + Math.sin(g) * 2, { vx: -Math.cos(g) * 5, vy: -h * 2.4, vz: -Math.sin(g) * 5, vida: .36, de: .2, ate: .45, sobe: 0, estica: 2.2 }); } }
     }
-    if(rc<120){
-     dummy.position.set(mk.x,mk.y-.04+grow*.12,mk.z);
-     dummy.rotation.set(.35*grow,mk.x*2.1,-.28*grow);
-     const rs=mk.s*(.65+.35*grow);dummy.scale.set(rs*1.2,rs*.9,rs);
-     dummy.updateMatrix();groundRocks.setMatrixAt(rc++,dummy.matrix);
-    }
-    if(gc>=160)break;
-   }
-   groundFire.count=gc;groundFire.instanceMatrix.needsUpdate=true;
-   groundRocks.count=rc;groundRocks.instanceMatrix.needsUpdate=true;
+    const B = s.ball; if (B.active) { const f = suave((B.travel || 0) / 4); a.set(B.p.x, B.p.y, B.p.z); if (rig && f < 1) a.lerp(boca, 1 - f); bola.poe(a.x, a.y, a.z, 1.15 + .08 * Math.sin(t * 30), 1); bola.cauda(B.direction.x, B.direction.y, B.direction.z, 6.5); for (let i = 0; i < k * 2; i++) chamas.solta(a.x + (al() - .5) * .9, a.y + (al() - .5) * .9, a.z + (al() - .5) * .9, { vx: B.direction.x * 3, vy: B.direction.y * 3, vz: B.direction.z * 3, vida: .45 + al() * .4, de: 1, ate: .25, sobe: 1.4, estica: 1.5 }); } else if (phase !== 'soar') bola.some();
+    if (bolaAntes && !B.active && B.impactTime >= 0) { const g = ground(B.at.x, B.at.z); nova.explode({ x: B.at.x, y: Math.max(B.at.y, g + 1), z: B.at.z, gy: g, raio: 4.6, paleta: 'solar', dura: 1.6, pronta: true }); explode(B.at, g, 26 * qt, 8, 1.3); } bolaAntes = B.active;
+    /* mordida: o fogo se fecha em volta do alvo e estoura */
+    if (phase === 'compress') { const g = ground(at.x, at.z), u = A / DRAGON.compress; nova.casulo.poe(at.x, at.y, at.z, g, 3.4, 'solar'); nova.casulo.nivel(u, t); for (let i = 0; i < k * 3; i++) { const w = al() * 6.283, r = 4.5 - 2 * u, h = al() * 3; chamas.solta(at.x + Math.cos(w) * r, at.y - .8 + h, at.z + Math.sin(w) * r, { vx: -Math.cos(w) * r * 2.6, vy: (1 - h) * 1.5, vz: -Math.sin(w) * r * 2.6, vida: .42, de: .4, ate: .8, sobe: 0, estica: 2, chao: g }); } }
+    if (phase === 'explode' && muda) { const g = ground(at.x, at.z); nova.casulo.solta(); nova.explode({ x: at.x, y: Math.max(at.y, g + 1.4), z: at.z, gy: g, raio: 6.6, paleta: 'solar', dura: 1.9, pronta: true }); explode(at, g, 60 * qt, 13, 2.1); }
+    if (phase === 'explode' && A < 1.5) { const g = ground(at.x, at.z), f = 1 - A / 1.5; for (let i = 0; i < k * 2; i++) { const w = al() * 6.283, r = Math.sqrt(al()) * 4.2; chamas.solta(at.x + Math.cos(w) * r, g + .1, at.z + Math.sin(w) * r, { vy: 1.5, vida: .6 + al() * .6, de: .6 * f + .15, ate: 1.5 * f + .3, sobe: 4, estica: 1.45, chao: g }); } }
+    chamas.update(dt); nova.update(dt, camera, typeof innerHeight === 'number' ? innerHeight : 720);
   }
-  if(ph==='compress'){
-   for(let i=0;i<(low?8:18);i++){const u=(i/18+t*1.2)%1,angle=i*2.4,r=(1-u)*2.5;sparks.add(s.at.x+Math.cos(angle)*r,s.at.y+Math.sin(angle*1.4)*r,s.at.z+Math.sin(angle)*r,.05,.2,1,.6,.08,u*.55,3,angle,i);}
-  }
-  if(ph==='explode'){impacts.emit({id:'dragon-end-'+(t-A),time:t-A,point:s.at,size:9.5,preset:'celestial',kind:'dragon'});impacts.emit({id:'dragon-cinder-'+(t-A),time:t-A+.1,point:s.at,size:6,preset:'cinder',kind:'ball',dir:{x:.2,y:1,z:0}});impacts.emit({id:'dragon-corona-'+(t-A),time:t-A+.28,point:{x:s.at.x,y:s.at.y+1.5,z:s.at.z},size:7.5,preset:'celestial',kind:'ball',dir:{x:0,y:1,z:0}});
-   // explosão enorme da mordida: clarão contido, corona e onda de calor com brasas saindo em todas as direções
-   const e=smooth(A/.5),k=1-smooth(A/1.2);sparks.add(s.at.x,s.at.y+1,s.at.z,10*e+2,10*e+2,1,.85,.45,.85*k,0);sparks.add(s.at.x,s.at.y+1,s.at.z,4*(1-e)+.5,4*(1-e)+.5,1,1,.95,k,0);
-   for(let i=0;i<(low?24:60);i++){const a=i*2.39996,el=(hash(i)-.3)*1.3,d=(3+hash(i*3)*9)*smooth(A/.9);sparks.add(s.at.x+Math.cos(a)*Math.cos(el)*d,s.at.y+1+Math.sin(el)*d-2*A*A,s.at.z+Math.sin(a)*Math.cos(el)*d,.08,.6,1,.65+hash(i)*.3,.15,k,3,a+1.57,i);}}
-  impacts.update(t,quality);sparks.end();smoke.end();filaments.end();
- }
- return{root,update,clear,stats:()=>({bodyTriangles:4096,fireball:root.visible&&fire.mesh.visible,impacts:impacts.stats()}),dispose(){scene.remove(root);head.dispose();body.dispose();flameGeo.dispose();flameMat.dispose();ballFlames.dispose();groundFire.dispose();groundFire.material.dispose();rockGeo.dispose();rockMat.dispose();groundRocks.dispose();fire.dispose();corona.dispose();trail.dispose();impacts.dispose();sparks.dispose();smoke.dispose();filaments.dispose();}};
+  function explode(p, g, n, forca, tam) { for (let i = 0; i < n; i++) { const w = al() * 6.283, v = forca * (.3 + al() * .8); chamas.solta(p.x, Math.max(g + .3, p.y - .6), p.z, { vx: Math.cos(w) * v, vz: Math.sin(w) * v, vy: forca * .25 + al() * forca * .7, vida: .6 + al() * .9, de: tam * .4, ate: tam, sobe: 1, estica: 1.5, chao: g }); } }
+  return { root, update, setDragao, get dragao() { return rig; }, stats: () => ({ dragao: !!rig, visivel: !!rig && rig.root.visible, nova: nova.stats() }),
+    clear() { root.visible = false; fim = 0; t0 = 0; novo = true; bolaAntes = false; chamas.clear(); nova.clear(); bola.some(); if (rig) rig.root.visible = false; },
+    dispose() { scene.remove(root); chamas.dispose(); nova.dispose(); fogo?.dispose(); } };
 }

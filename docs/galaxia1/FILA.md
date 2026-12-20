@@ -182,7 +182,7 @@
 - [x] **D4 · O pão no ombro do NPC** · P · baixo
   "Eu chego num ato 1, tem simplesmente um pedaço de pão no ombro do NPC, ele carregando por todo lado. Eu não consigo tancar isso."
   Feito (Mod 429): era o saco do carregador (`porterSack`, um elipsoide marrom no ombro). Saiu; ele continua a rota sem o saco.
-- [ ] **D5 · Anjo-guia (e a Mira) sem animações estranhas** · M · médio
+- [x] **D5 · Anjo-guia (e a Mira) sem animações estranhas** · M · médio — feito (Mod 458)
   "o anjo guia tá uma bosta porque ele tá muito alto. Parece, sei lá, parece um japonês, um galã de novela e praticamente ele fica fazendo animações estranhas e aleatórias e exageradas, tipo eu tô conversando com ele de boa, aí do nada ele faz uma animação de ficar olhando pro lado exageradamente. [...] E o Cloud anterior ainda teve a audácia de colocar essa animação de ficar olhando pro lado exageradamente pra aquela NPC que vai morrer, que é a principal."
   Arquivos: `AnjoGuia396.glb`, `AnjoGuia-lod.glb`, `sandra-meshy3d.js`. Ajustar altura e trocar a animação de parado.
 - [x] **D6 · Coliseu: arquibancada, fogos e lutadores** · G · médio — feito (Mod 455)
@@ -283,15 +283,15 @@
   "quando eu aperto nessa habilidade, eu crio quatro asas, só que essas asas não estão combinando com meu corpo. Essas asas estão muito genéricas, muito feias e parece que meu braço ele encolhe, meu braço desaparece. [...] Veja se você não consegue reaproveitar outras asas, outros modelos 3D que já existem em meu jogo"
   "quando eu taco esse Black Hole no inimigo, o Black Hole fica pequeno do nada. Ele fica muito pequeno e ele vai todo duro, todo sem jeito pra cima do inimigo. [...] Deixa ele maior quando ele for atacar no inimigo [...] Em questão da explosão, ela está completamente sem impacto nenhum e sem efeito nenhum. [...] Use de referência a explosão do sol. Use de referência a explosão de um black hole real ali. [...] Pega uma explosão de supernova"
   Arquivos: `prota-blackhole-vfx3d.js`, `AsasAnjo-juizo-lod.glb` (e `Asas.glb`, `GananciaAsas2.glb` como opção).
-- [ ] **G14 · Herói: Fênix (ataque 3)** · M · médio
+- [x] **G14 · Herói: Fênix (ataque 3)** · M · médio — feito (Mod 458)
   "peço que você melhore muito mais, porque essa fênix está muito feia e muito genérica. Peço que você, se quiser, pode fazer o modelo 3D, modelo 3D lá no Mesh de uma fênix, colocar umas efeitos de fogo nela [...] Eu acho que no Mesh já tem o modelo de uma fênix já. Então eu recomendo você já reutilizar essa fênix que já existe."
   Primeiro procurar a fênix na conta Meshy (`list_tasks`) antes de gastar. Arquivos: `celestial-phoenix*.js`.
-- [ ] **G15 · Herói: Estrelas (ataque 2)** · M · médio
+- [x] **G15 · Herói: Estrelas (ataque 2)** · M · médio — feito (Mod 458)
   "esse ataque, agora o ataque 2 ali, estrelas, ele está muito genérico, muito simples, sem graça. Peço que você melhore ele, coloque mais impacto nelas"
   Arquivos: `celestial-starfall*.js`.
 - [x] **G16 · Herói: Espada (magia 1) e o design da arma** · P · baixo
   "A magia 1, espada. Eu gostei bastante, mas se tiver alguma forma de melhorar mais ainda eu aceito. E peço que você mude ali o [...] design da arma. Coloca um design que realmente combine com essas espadas"
-- [ ] **G17 · Herói: o poder do dragão** · M · médio
+- [x] **G17 · Herói: o poder do dragão** · M · médio — feito (Mod 458)
   "Esse poder do dragão, ele tá horrível, muito feio. Eu peço que você faça um dragão 3D lá no Mesh. Ou se tiver, pode aproveitar o que já tem e deixa esse dragão pegando fogo [...] substitua esse dragão genérico que está ali na skill atualmente por esse dragão 3D real pegando fogo"
   Proposta econômica: reaproveitar o dragão já rigado do C8 (zero moedas), com fogo. Arquivos: `skill-judgment-dragon*.js`, `vfx-dragon-model3d.js`.
 - [x] **G18 · Cartões de batalha** · M · baixo — feito (Mod 453)
@@ -391,6 +391,7 @@
 - 17/12/2026: Mod 435 — C4 parcial (ultimate < 50 % e no máx. 2; dash + pulo).
 - 17/12/2026: Mod 434 — C1 parcial (combo aéreo de verdade, tranco do inimigo).
 - 17/12/2026: Mod 432 — B3 parcial (golpe de chefe que encosta agora dá dano); ferramenta `tools/qa/golpes-chefes.cjs`.
+- 20/12/2026: Mod 458 — G14, G15, G17 e D5, sem gastar créditos (não havia fênix na conta do Meshy). Fogo novo em `chamas3d.js` (labaredas, caudas e um jeito de vestir qualquer modelo de fogo). Fênix: corpo do `PassaroLava.glb` com as asas de penas do `AsasHeroi.glb`. Estrelas: o selo de runas virou um rasgo no céu com a noite dentro; estrelas descem como cometas e a última explode em supernova azul. Dragão do Julgamento: é o dragão do Gaspar, em chamas. Nos três, a câmera recua, olha para cima e escolhe o lado sem tronco. Anjo-guia e Mira: o clipe de parado girava a cabeça de +100° a -143° em 4 s; `parado-calmo3d.js` deixa só 10% do movimento. Altura: Anjo-guia 0,92 → 0,85 e Mira 1,04 → 0,93 da referência do herói (cabeças na mesma linha). FPS em 1280×720: 59 a 64 nos três poderes, pior quadro 37 ms.
 - 20/12/2026: Mod 457 — G13 e G11. Juízo do herói: as asas são as da Ganância separadas do modelo (`tools/asas-heroi.mjs` → `AsasHeroi.glb`, 1,5 MB), pintadas no branco do capuz com ponta violeta (`asas-juizo3d.js`); os dois braços estavam com os lados trocados e cruzavam por dentro do tronco (por isso um "sumia"); o buraco negro encolhia pela metade no arremesso e agora cresce; a explosão é a `supernova3d.js`. Dano e 17 s de cena iguais. Ultimate da Ganância: ela decola, ergue a espada (que fica na mão), a estrela cresce no alto, cai e explode; cena sem a fuga de 17 s para 10 s; saíram o combo parado, a tela azul de 7 s, os aros e cones. `greed-ultimate-plasma3d.js` e `greed-ultimate-blast3d.js` ficaram sem uso e saíram.
 - 20/12/2026: Mod 456 — G6, G7 e G10 (`supernova3d.js`). Voo: a inclinação do corpo era somada por cima da do quadro anterior e ele ia virando sozinho; o clipe de pouso tinha a cabeça 0,7 m abaixo do quadril. Agora agacha, sobe, plana deitado com as pernas atrasadas, freia com as asas e pousa de pé. Explosões: volume percorrido raio a raio (implosão, clarão, casca rasgada, núcleo que fica aceso), sem esfera, cone, anel ou cilindro; a estrela da boca foi de 24 para 42 m/s. Fim da fase 3: energia que cai para dentro do corpo e supernova no peito, com os mesmos tempos. Achado no teste: perto da parede ela anunciava quatro sóis e nenhum nascia; corrigido. De perto o clarão diminui para não cegar. 60 FPS no computador; não testado em celular de verdade.
 - 20/12/2026: Mod 455 — D6 e G12 (`coliseu-vida3d.js`). Plateia: pessoas de ouro em instâncias, com braços, "ola" e torcida que reage à luta (antes eram vultos pretos arredondados). Braseiros com labareda (eram cones brancos). Pedra com blocos, areia riscada, escudos e panos no muro. O contratado fala como a pessoa da festa, o contrato toma o corpo e só então aparece o demônio; derrotado, volta a ser gente. A gente da Via, da festa, da feira e da arena ficava parada como estátua: a animação agora roda. Aura sem runas nem cilindros (vale também para a fúria dos chefes).

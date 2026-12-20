@@ -1,7 +1,7 @@
 import {sweptCapsule} from './skill-x-rupture3d.js';
 import {blockedSegment} from './skill-path3d.js';
 /** Three actual collision events; fixed-step gameplay, presentation quality independent. */
-export const DRAGON=Object.freeze({range:32,channel:1.35,form:2.6,soar:.65,fire:1.35,advance:1.65,maxAdvance:2.1,cruise:21,open:.48,engulf:.9,compress:.6,dissipate:1.95,ball:16,bite:22,blast:28,trail:1200});
+export const DRAGON=Object.freeze({range:32,channel:1.35,form:2.6,soar:.65,fire:1.35,advance:1.65,maxAdvance:2.1,cruise:6,open:.48,engulf:.9,compress:.6,dissipate:1.95,ball:16,bite:22,blast:28,trail:1200});
 const smooth=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);};
 const copy=p=>({x:p.x,y:p.y,z:p.z});
 export class JudgmentDragon{
@@ -39,8 +39,8 @@ export class JudgmentDragon{
   switch(this.phase){
    case 'channel':if(A>=DRAGON.channel)this.phaseTo('form');break;
    case 'form':{
-    const u=Math.min(1,A/DRAGON.form),r=8*Math.sin(u*Math.PI*.65),a=this.yaw+u*Math.PI*3.5;
-    h.x=s.x+Math.sin(a)*r+f.x*u*6;h.z=s.z+Math.cos(a)*r+f.z*u*6;h.y=s.y+1.2+DRAGON.cruise*smooth(u);
+    const u=Math.min(1,A/DRAGON.form),r=5.4*Math.sin(u*Math.PI*.82),frente=1.5*u+4.5*smooth(u*2.2)/* a espiral corre à frente do herói: o corpo não passa pela câmera */,a=this.yaw+u*Math.PI*3.5;
+    h.x=s.x+Math.sin(a)*r+f.x*frente;h.z=s.z+Math.cos(a)*r+f.z*frente;h.y=s.y+1.2+DRAGON.cruise*smooth(u);
     if(A>=DRAGON.form){this.crest=copy(h);this.phaseTo('soar');}break;
    }
    case 'soar':h.y=this.crest.y+Math.sin(A*2)*.5;this.mouth=smooth(A/.4)*.65;
