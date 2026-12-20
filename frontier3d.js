@@ -83,7 +83,7 @@ export function buildFrontier(THREE, { scene, groundHeightAt, GLTFLoader, regist
   }
   const back = new THREE.Mesh(new THREE.PlaneGeometry(m.width + 6, 11), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
   back.position.set(m.x - m.depth - .4, mouthFloorAt(m.x - m.depth) + 4, m.z); back.rotation.y = Math.PI / 2; tunnel.add(back);
-  const coldLight = new THREE.PointLight(0x7fd8e8, 2.4, 15, 1.6); coldLight.layers.set(31); coldLight.name = 'boca-luz-fria'; // fora do shader: o orçamento de luzes decide coldLight.position.set(m.x - 7, m.floor + 2.6, m.z); tunnel.add(coldLight);
+  const coldLight = new THREE.PointLight(0x7fd8e8, 2.4, 15, 1.6); coldLight.layers.set(31); coldLight.name = 'boca-luz-fria'; /* fora do shader: o orçamento de luzes decide */ coldLight.position.set(m.x - 7, m.floor + 2.6, m.z); tunnel.add(coldLight);
   function mouthFloorAt(x) { return m.floor - Math.max(0, Math.min(1, (m.x - x) / m.depth)) * m.drop; }
   // ---------- GLBs: maciços, fachada da boca, cristais e rochedos de transição ----------
   const loader = new GLTFLoader(), stats = { mountains: 0, cliffTris: cliffGeo.attributes.position.count / 3 };

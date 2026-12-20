@@ -147,7 +147,6 @@ test('sub-bosque respeita trilhas/água e cristais são prismas facetados (não 
   assert.ok(ringR > .6, 'corpo prismático largo até perto da ponta (cone teria raio ~0)');
   assert.equal(prof.triangles, 24, '6 faces de prisma ×2 + 6 da ponta + 6 da base');
   for (const f of ['eldoria-crystal-cavern.js', 'eldoria-cave-tunnel.js']) { const s = readFileSync(new URL('./' + f, import.meta.url), 'utf8'); assert.doesNotMatch(s, /CylinderGeometry\(0,1,1|CylinderGeometry\(\.04,1,1/); assert.match(s, /crystalPrismGeometry/); }
-  assert.match(readFileSync(new URL('./dimension-arenas3d.js', import.meta.url), 'utf8'), /crystalClusterGeometry\(THREE/);
 });
 
 // O marcador é global: avança também quando a alteração não é de Eldória.

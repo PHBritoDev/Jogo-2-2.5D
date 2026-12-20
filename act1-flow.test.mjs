@@ -63,10 +63,10 @@ test('cada etapa e sub-etapa tem objetivo; há luta nas etapas 2 a 5', () => {
   for (const s of [0, 1, 6, 7, 8]) assert.equal(combatStep(s), false);
 });
 
-test('objetivos acompanham os eventos jogáveis do resgate até os esgotos', () => {
+test('objetivos acompanham os eventos jogáveis do resgate até o celeiro', () => {
   // No runtime, childrenCleared() avança para (3,2) e playFaint() é disparado em seguida.
   // Depois do desmaio, (4,0) marca MASSACRE_SPOT e dispara massacreScene(),
-  // não a entrada do esgoto; a entrada só é liberada após massacreCleared().
+  // não a boca da caverna; a entrada só é liberada após massacreCleared().
   assert.match(questPresentation(3, 0).objective, /gaiola/i);
   assert.match(questPresentation(3, 1).objective, /Derrote/i);
   assert.match(questPresentation(3, 2).objective, /Aethraziel/i);
@@ -75,6 +75,9 @@ test('objetivos acompanham os eventos jogáveis do resgate até os esgotos', () 
   assert.doesNotMatch(questPresentation(4, 0).objective, /celeiro/i);
   assert.match(questPresentation(4, 1).objective, /caverna/i);
   assert.match(questPresentation(4, 2).objective, /celeiro/i);
+  // Mod 460: primeiro a saída da prisão e o portal da caverna; já na escadaria, o Guardião.
+  assert.match(questPresentation(5, 0).objective, /portal no fundo da caverna/);
+  assert.match(questPresentation(5, 1).objective, /escadaria/);
 });
 
 test('ao terminar o desmaio, o status imediato aponta para a mina e não antecipa o cofre', async () => {
