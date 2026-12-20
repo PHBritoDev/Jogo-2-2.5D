@@ -187,9 +187,12 @@ export function buildAxis(fineHalf, fineCell, outerSteps, growth) {
 }
 
 /** Gera posições, cores e índices do terreno. */
-export function buildTerrainArrays(terrain, { cx = 0, cz = -64, fineHalf = 124, fineHalfZ = fineHalf, fineCell = 2, outerSteps = 40, growth = 1.075, holes = [] } = {}) {
+export function buildTerrainArrays(terrain, { cx = 0, cz = -64, fineHalf = 124, fineHalfZ = fineHalf, fineCell = 2, outerSteps = 40, growth = 1.075, holes = [], zKnots = null } = {}) {
   const ax = buildAxis(fineHalf, fineCell, outerSteps, growth).map(v => v + cx);
-  const az = buildAxis(fineHalfZ, fineCell, outerSteps, growth).map(v => v + cz);
+  let az = buildAxis(fineHalfZ, fineCell, outerSteps, growth).map(v => v + cz);
+  // Mod 461 (B12): linhas extras onde um retalho fino encosta. Sem elas a borda reta da malha grossa passava por cima ou
+  // por baixo da borda curva do retalho, e o céu aparecia como uma linha branca nas montanhas do prado.
+  if (zKnots && zKnots.length) { const a = zKnots[0], b = zKnots[zKnots.length - 1]; az = [...az.filter(z => z < a - 1e-6), ...zKnots, ...az.filter(z => z > b + (zKnots[1] - a) * .5)]; }
   const nx = ax.length, nz = az.length;
   const positions = new Float32Array(nx * nz * 3);
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
@@ -215,7 +218,7 @@ export function buildTerrainArrays(terrain, { cx = 0, cz = -64, fineHalf = 124, 
  * encostada na malha principal compartilha os vértices e as outras bordas ganham uma saia para
  * esconder frestas de T-junction nas encostas.
  */
-export function buildTerrainPatch(terrain, { x0, x1, z0, z1, cell = 2.5, skirt = 4, skirtEdges = ['x0', 'x1', 'z1'] } = {}) {
+export function buildTerrainPatch(terrain, { x0, x1, z0, z1, cell = 2.5, skirt = 4, skirtEdges = ['x0', 'x1', 'z1'], snapZ = null } = {}) {
   // Invalid exterior patch extents used to create degenerate triangles or
   // unbounded allocations; fail at the caller instead of corrupting WebGL.
   if (![x0, x1, z0, z1, cell, skirt].every(Number.isFinite) ||
@@ -272,7 +275,9 @@ export function buildTerrainPatch(terrain, { x0, x1, z0, z1, cell = 2.5, skirt =
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const x = i === nx - 1 ? x1 : x0 + i * dx;
     const z = j === nz - 1 ? z1 : z0 + j * dz;
-    const y = terrain.height(x, z);
+    let y = terrain.height(x, z);
+    // Mod 461: nas bordas leste e oeste o retalho segue a mesma reta da malha vizinha entre duas linhas dela.
+    if (snapZ && (i === 0 || i === nx - 1)) { let q = 0; while (q < snapZ.length - 2 && snapZ[q + 1] < z) q++; const a = snapZ[q], b = snapZ[q + 1]; if (b > a && z >= a && z <= b) { const t = (z - a) / (b - a), ya = terrain.height(x, a), yb = terrain.height(x, b); y = ya + (yb - ya) * t; } }
     // A broken height sampler must not send NaN/Infinity into GPU buffers.
     // Reject the affected exterior patch before constructing its triangles.
     if (!Number.isFinite(y)) {
@@ -354,7 +359,7 @@ export function colorTerrain(terrain, positions, normals) {
     if (wet > -.5) c = mix(c, [.33, .3, .22], smoothstep(-.5, .05, wet));
     const d = terrain.boundaryDistance(x, z);
     // Encostas: musgo -> rocha conforme inclinação e altitude.
-    const rocky = clamp(smoothstep(.12, .3, slope) + smoothstep(14, 40, y) * .6, 0, 1) * smoothstep(-14, -2, d);
+    const rocky = clamp(smoothstep(.22, .4, slope) + smoothstep(24, 70, y) * .4, 0, 1) * smoothstep(-14, -2, d);
     const stone = mix(mix(rockDark, rock, n2), rockWarm, smoothstep(.55, .85, n1) * .6);
     c = mix(c, stone, rocky);
     // Neve só em altitude e onde a encosta segura a neve.

@@ -1,5 +1,6 @@
 import { abyssEdge, inJourney, inAbyss, journeyHeight, volcanoHeight, volcanoGully, craterFloor, journeyBoundary, polyProject, fbm2, ROUTE, RIVER2, BRIDGE, ABYSS, CITY2, VOLCANO2, GATE2, CAVE2, TRAIL2, trailDistance, WATERFALL, FALL_POOL, ABYSS_FALLS, CITY_PROPS, cinzariaLayout, cinzariaStyle, cinzariaLandmarks, riverDepth, JOURNEY_BOUNDS } from './jornada3d.js';
 import { auroraUniforms, patchAuroraGround } from './aurora-luz3d.js';
+import { vestirMontanha } from './montanha-viva3d.js';
 import { createRippleSim, createWaterMaterial, riverGeometry, poolGeometry, createSpray, createFallMaterial, makeFall, createLava, lavaChannelPath } from './fluidos3d.js';
 import { diffInstanceBlocks, markInstanceUpload } from './instance-upload3d.js';
 import { journeyGrassLift, journeyGrassNormals, journeyGrassPositions, journeyGrassUVs } from './jornada-grass-light.js';
@@ -76,7 +77,7 @@ export function createJourneyWorld(T, scene, opts = {}) {
   // perspectiva aérea com relevo: as serras altas não viram uma silhueta chapada da cor da névoa (o pé some, o cume fica legível)
   const fogLift = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWY;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvWY=(modelMatrix*vec4(transformed,1.)).y;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWY;').replace('#include <fog_fragment>', '#ifdef USE_FOG\nfloat fogFactor=smoothstep(fogNear,fogFar,vFogDepth)*(1.-.5*smoothstep(28.,190.,vWY-20.));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif'); };
-  const terrainMat = new T.MeshStandardMaterial({ color: 0xffffff, map: detail, vertexColors: true, roughness: 1, metalness: 0 }); terrainMat.onBeforeCompile = fogLift; patchAuroraGround(T, terrainMat); // Mod 327: a aurora ilumina o relevo (faixas + oclusão por inclinação)
+  const terrainMat = new T.MeshStandardMaterial({ color: 0xffffff, map: detail, vertexColors: true, roughness: 1, metalness: 0 }); terrainMat.onBeforeCompile = fogLift; vestirMontanha(T, terrainMat, { low, corPropria: 1 }); patchAuroraGround(T, terrainMat); // Mod 327: a aurora ilumina o relevo (faixas + oclusão por inclinação)
   // sob o cone (malha própria) o chão afunda alguns decímetros: sem disputa de profundidade nem degrau na borda
   // fora das bordas oeste/norte/sul o bloco grosso continua a jornada (antes amostrava o relevo antigo do mundo e erguia uma "parede" de serra no horizonte)
   const JB = JOURNEY_BOUNDS, baseH = (x, z) => { if (inJourney(x, z) || x > JB.x1 || (x > -240 && z < -175)) return height(x, z); const cx = Math.min(JB.x1 - 1, Math.max(JB.x0 + 1, x)), cz = Math.min(JB.z1 - 1, Math.max(JB.z0 + 1, z)); return (journeyHeight(cx, cz) ?? CITY2.y) - Math.hypot(x - cx, z - cz) * .15; };
@@ -96,8 +97,11 @@ export function createJourneyWorld(T, scene, opts = {}) {
       for (const e of edges) { const start = s; for (const k of e) { pos[s * 3] = pos[k * 3]; pos[s * 3 + 1] = pos[k * 3 + 1] - cell * 1.75 - 1.5; pos[s * 3 + 2] = pos[k * 3 + 2]; uv[s * 2] = uv[k * 2]; uv[s * 2 + 1] = uv[k * 2 + 1]; s++; }
         for (let m = 0; m < e.length - 1; m++) { const a = e[m], b = e[m + 1], c = start + m, d = start + m + 1; idx.push(a, c, b, b, c, d, a, b, c, b, d, c); } }
     }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-    const nr = g.attributes.normal.array; for (let k = 0; k < verts + sk; k++) { const x = pos[k * 3], z = pos[k * 3 + 2], c = groundColor(x, z, pos[k * 3 + 1], k < verts ? nr[k * 3 + 1] : .6); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2]; if (k % 48 === 47) yield; }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(idx.slice(0, (n - 1) * (n - 1) * 6)); g.computeVertexNormals(); g.setIndex(idx);
+    const nr = g.attributes.normal.array;
+    // Mod 461: a saia copia a luz da borda. Com a normal dela (deitada) aparecia um rasgo preto na divisa com Eldória.
+    if (sk) { const borda = [i => i, i => (n - 1) * n + i, j => j * n, j => j * n + n - 1]; borda.forEach((de, e) => { for (let i = 0; i < n; i++) { const a = de(i) * 3, b = (verts + e * n + i) * 3; nr[b] = nr[a]; nr[b + 1] = nr[a + 1]; nr[b + 2] = nr[a + 2]; } }); }
+    for (let k = 0; k < verts + sk; k++) { const x = pos[k * 3], z = pos[k * 3 + 2], c = groundColor(x, z, pos[k * 3 + 1] + (k < verts ? 0 : cell * 1.75 + 1.5), nr[k * 3 + 1]); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2]; if (k % 48 === 47) yield; }
     g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeBoundingSphere(); g.userData = { n, full: g.index.array.slice(0, (n - 1) * (n - 1) * 6), skirt: g.index.array.slice((n - 1) * (n - 1) * 6) };
     return g;
   }
