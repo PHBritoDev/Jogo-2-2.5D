@@ -1,187 +1,105 @@
-import { smooth, easeOut, hash, groundNormal } from './celestial-fxkit3d.js';
+import { createPoderAbissal, COMETA } from './poder-abissal3d.js';
 /**
- * Mod 395 — LÂMINA DO CREPÚSCULO ABISSAL (substitui o desenho da Ruptura do Trono; a lógica de dano continua em
- * vhazrael3d.js). Pedido do criador: núcleo de energia forte e definido, trajetória clara, corte com profundidade,
- * explosão construída em camadas, faíscas e fragmentos coerentes, dissipação limpa e QUASE NENHUMA fumaça.
+ * Mod 459 — LÂMINA DO CREPÚSCULO ABISSAL refeita (desenho da Ruptura do Trono; o dano continua em vhazrael3d.js).
  *
- * Princípios tirados da referência (estudo, não cópia): a energia é SUGADA para a lâmina antes de existir o golpe;
- * a coluna nasce da ponta da espada; o corte arrasta a coluna (o feixe é a própria lâmina estendida); o impacto tem
- * um núcleo branco, anéis duros e detritos balísticos; tudo some por erosão, não por névoa.
- *
- * Paleta própria do VHAZRAEL: núcleo branco-quente, corpo carmim, borda violeta e filetes negros (raios).
- * Interface idêntica a createRuptureVFX: { draw(s, blade, boss), begin(camera, t, q, target), end(), clear(), dispose(),
- * camHint, tint }. Usa só os sistemas instanciados do kit (zero alocação por quadro, sem luzes dinâmicas).
+ * Pedido do criador: o golpe inspirado no da Saber estava "genérico, feito de fumaça, pouco fluido e sem animação boa".
+ * O que faz aquele golpe funcionar é a história contada pela luz, e é isso que está aqui, com a cor do Vhazrael:
+ *   1. o chão acorda  — pontos de luz sobem devagar de toda a arena e uma rachadura em brasa aponta para o herói;
+ *   2. a espada bebe  — a luz é puxada em espiral para a lâmina, cometas sobem pelo corpo e a lâmina cresce em três
+ *                       arrancos (cada um com tranco no chão), até virar uma coluna que chega ao céu;
+ *   3. a coluna cai   — o golpe É a coluna tombando para a frente, com o rastro dela rasgando o ar;
+ *   4. a onda corre   — crista alta de luz pelo chão, labaredas e lascas saltando dos dois lados, cicatriz que esfria;
+ *   5. o ponto cede   — estrela que estoura no contato e, depois de sugar a luz de volta, a segunda explosão (a do dano).
+ * Antes havia asas paradas, cúpulas, anéis, cristais e um pilar por cima de tudo: saíram.
  */
-const WHITE = [1, .97, .93], CORE = [1, .86, .78], CRIM = [1, .06, .16], DEEP = [.55, .02, .1], VIO = [.62, .2, 1], BLACK = [.05, .0, .03];
-const c4 = (c, a) => [c[0], c[1], c[2], a];
-const lerp = (a, b, k) => a + (b - a) * k;
+export const CREPUSCULO_BUILD = '459-a-luz-que-cai';
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, lerp = (a, b, k) => a + (b - a) * k, sai = x => 1 - (1 - clamp(x, 0, 1)) ** 3;
 
-import { createThroneReferenceVFX } from './vhazrael-reference-sakuga3d.js?v=mod395-ref';
-import { createRupturaRef395 } from './vhazrael-ruptura-ref395.js?v=mod395-ref';
-export const CREPUSCULO_BUILD = '395-crepusculo-referencia';
+/** Tamanho da lâmina de luz em cada momento da carga (k 0..1). Pura: os testes leem daqui. */
+export const ARRANCOS = Object.freeze([.16, .46, .78]);
+export function laminaDeLuz(k) { const [a, b, c] = ARRANCOS, e = (x, d) => sai((k - x) / d); return { comp: .35 + 2.2 * e(a, .12) + 6.5 * e(b, .14) + 34 * e(c, .2), larg: .16 + .12 * e(a, .12) + .2 * e(b, .14) + .62 * e(c, .2), arranco: ARRANCOS.filter(x => k >= x).length }; }
+
+/** Direção da coluna na queda (w 0..1): em pé → aberta para o lado → deitada para a frente. O desvio lateral faz a queda ser vista por quem está de frente. */
+export function quedaDaLuz(w, dx, dz) { const a = clamp(w, 0, 1) * 1.5, l = .85 * Math.sin(Math.PI * clamp(w, 0, 1) ** .85), x = dx * Math.sin(a) + dz * l, y = Math.cos(a), z = dz * Math.sin(a) - dx * l, n = Math.hypot(x, y, z); return [x / n, y / n, z / n]; }
 
 export function createRuptureVFX(T, kit) {
-  const { glow, rib, decals, shard, ring, boltRib, ground, root } = kit;
-  // Camadas do vídeo de referência: asas preto-violeta, rasgo branco-carmim, raios e basalto (Mod 275) + mira, domo, anéis e pilar (Mod 395)
-  const reference = root ? createThroneReferenceVFX(T, root) : null, refVideo = root ? createRupturaRef395(T, { root, ground, boltRib }) : null;
-  let low = false, tint = 0, hint = null, time = 0; const nrm = [0, 1, 0], tip = { x: 0, y: 0, z: 0 }, hilt = { x: 0, y: 0, z: 0 };
-  const seg = (ax, ay, az, bx, by, bz, wa, wb, ca, cb) => rib.seg(ax, ay, az, bx, by, bz, wa, wb, ca, cb);
+  const { ground, root } = kit, K = createPoderAbissal(T, root, { feixes: 14, cortes: 4, segsCorte: 34, trincas: 8, claroes: 8, pontos: 760, lascas: 34, chamas: 560, faixas: 6, segs: 22, novas: 3, veu: true });
+  let low = false, tint = 0, noite = 0, quer = 0, time = 0, st = null; const N = 24, pts = Array.from({ length: 6 }, () => new Float32Array(N * 3)), { al } = K, dir = { x: 0, y: 1, z: 0 };
+  const quantos = (nome, porSeg) => { st[nome] = (st[nome] || 0) + porSeg * K.passo * (low ? .45 : 1); const n = Math.min(12, st[nome] | 0); st[nome] -= n; return n; };
 
-  /** Coluna/feixe em três camadas: borda violeta larga e fraca, corpo carmim, núcleo branco fino (todas aditivas e nítidas). */
-  function column(ax, ay, az, bx, by, bz, w, k, flick) {
-    if (k <= .01) return;
-    const f = 1 + .08 * Math.sin(time * 37 + flick) + .05 * Math.sin(time * 91 + flick * 2);
-    seg(ax, ay, az, bx, by, bz, w * 2.1 * f, w * 1.5 * f, c4(VIO, .16 * k), c4(VIO, .05 * k));
-    seg(ax, ay, az, bx, by, bz, w * 1.05 * f, w * .8 * f, c4(CRIM, .62 * k), c4(CRIM, .3 * k));
-    seg(ax, ay, az, bx, by, bz, w * .36 * f, w * .24 * f, c4(CORE, .95 * k), c4(WHITE, .7 * k));
+  /** luz chegando: pontos que sobem da arena, pontos puxados para a lâmina e cometas subindo em volta do corpo */
+  function chegada(boss, gy, tx, ty, tz, k) {
+    for (let i = quantos('campo', 34 + 90 * k); i > 0; i--) { const g = al() * 6.283, r = 2 + 11 * Math.sqrt(al()), x = boss.x + Math.cos(g) * r, z = boss.z + Math.sin(g) * r; K.fagulhas.sobe(x, ground(x, z) + .05, z, .5 + 1.1 * al() * (1 + k), 1.5 + al() * 1.4, .07 + .08 * al(), al() < .22 ? 'vazio' : 'carmim'); }
+    for (let i = quantos('puxa', 26 + 120 * k); i > 0; i--) { const g = al() * 6.283, r = 4 + 6.5 * al(), x = boss.x + Math.cos(g) * r, z = boss.z + Math.sin(g) * r; K.fagulhas.puxa(x, ground(x, z) + .1 + 2.4 * al(), z, tx, ty, tz, .9 + .7 * al(), .1 + .08 * al(), al() < .25 ? 'vazio' : 'carmim'); }
+    const n = low ? 3 : 6, f0 = time * (.5 + .22 * k);
+    for (let f = 0; f < n; f++) { const s = f % 2 ? 1 : -1, p = pts[f], cab = (f0 + f / n) % 1.35;
+      for (let j = 0; j < N; j++) { const u = clamp(cab - j / (N - 1) * .4, 0, 1), e = u * u, a = f * 2.1 + s * (u * 7.2 + time * .5), r = (3.4 + f * .28) * Math.pow(1 - u, .8) + .12; p[j * 3] = lerp(boss.x, tx, e) + Math.cos(a) * r; p[j * 3 + 1] = lerp(gy + .15, ty, Math.pow(u, 1.25)); p[j * 3 + 2] = lerp(boss.z, tz, e) + Math.sin(a) * r; }
+      K.faixas.poe(p, N, .12 + .16 * k, sm(k * 4) * sm(cab * 6) * (1 - sm((cab - 1.05) / .3)), f % 3 === 2 ? 'vazio' : 'carmim', f * .37, COMETA); }
+  }
+  /** a lâmina de luz: miolo branco, corpo carmim e um véu violeta largo e rasgado */
+  function coluna(x, y, z, dx, dy, dz, comp, larg, forca, rasgo = 0, sem = .2) {
+    const bx = x + dx * comp, by = y + dy * comp, bz = z + dz * comp;
+    K.feixe(x, y, z, bx, by, bz, larg * 2.5, larg * 2.1, { forca: .62 * forca, cor: 'vazio', sem: sem + .4, rasgo: .3 + .5 * rasgo, vel: 1.5, duro: 0, pa: .06, pb: .4 });
+    K.feixe(x, y, z, bx, by, bz, larg * 1.15, larg * .8, { forca, sem, rasgo, vel: 2.1, duro: .35, pa: .015, pb: .3 });
   }
 
-  /** A — energia convergindo para a lâmina; B — coluna da ponta para o céu. */
-  function drawCharge(s, blade, boss) {
-    const T0 = s.T, age = s.age, kRaise = smooth(age / T0.raise), kCharge = smooth((age - T0.raise) / Math.max(.05, T0.charge - T0.raise));
-    const k = Math.min(1, .35 * kRaise + .65 * kCharge), gy = ground(boss.x, boss.z);
-    hilt.x = blade.a.x; hilt.y = blade.a.y; hilt.z = blade.a.z; tip.x = blade.b.x; tip.y = blade.b.y; tip.z = blade.b.z;
-    // lâmina em brasa: a energia percorre o fio da guarda até a ponta
-    column(hilt.x, hilt.y, hilt.z, tip.x, tip.y, tip.z, .16 + .22 * k, .5 + .5 * k, 1);
-    glow.add(tip.x, tip.y, tip.z, .8 + 2.6 * k, .8 + 2.6 * k, CRIM[0], CRIM[1], CRIM[2], .55 * k, 0);
-    glow.add(tip.x, tip.y, tip.z, .45 + 1.1 * k, .45 + 1.1 * k, 1, .95, .9, .9 * k, 2, time * .7);
-    // correntes convergentes (filetes que aceleram para a ponta)
-    const N = low ? 12 : 26;
-    for (let i = 0; i < N; i++) {
-      const sd = i * 7.13 + s.id, p = (age * (1.1 + .5 * hash(sd)) + hash(sd + 1)) % 1, e = p * p * p, an = hash(sd + 2) * 6.283 + age * .4;
-      const R = 6 + 5 * hash(sd + 3), sx = boss.x + Math.cos(an) * R, sz = boss.z + Math.sin(an) * R, sy = gy + .3 + 5 * hash(sd + 4);
-      const x = lerp(sx, tip.x, e), y = lerp(sy, tip.y, e), z = lerp(sz, tip.z, e), L = .4 + 2.6 * e;
-      const dx = tip.x - sx, dy = tip.y - sy, dz = tip.z - sz, l = Math.hypot(dx, dy, dz) || 1, a = k * Math.min(1, p * 3) * (1 - smooth((p - .9) / .1));
-      const dark = i % 4 === 0; // um em quatro é um filete negro (contraste, nunca fumaça)
-      seg(x - dx / l * L, y - dy / l * L, z - dz / l * L, x, y, z, .03, dark ? .14 : .11, c4(dark ? BLACK : CRIM, 0), c4(dark ? VIO : WHITE, a * (dark ? .5 : .85)));
-    }
-    // coluna para o céu (só na carga)
-    if (kCharge > 0 && s.phase !== 'slash') {
-      const H = 46 * easeOut(kCharge), w = .8 + 2.4 * kCharge;
-      column(tip.x, tip.y, tip.z, tip.x, tip.y + H, tip.z, w, kCharge, 3);
-      for (let g = 1; g <= (low ? 3 : 6); g++) glow.add(tip.x, tip.y + H * g / 7, tip.z, w * 3.2, w * 3.2, CRIM[0], CRIM[1], CRIM[2], .32 * kCharge, 0); // halo ao longo da coluna (presença a distância)
-      if (!low && kCharge > .3) for (let i = 0; i < 2; i++) boltRib(Math.floor(time * 14) + i * 31 + s.id, tip.x, tip.y + 1, tip.z, tip.x + (hash(i + Math.floor(time * 14)) - .5) * 6, tip.y + 8 + 10 * hash(i + 3), tip.z + (hash(i + 7) - .5) * 6, .12, VIO, .6 * kCharge);
-    }
-    // MOD 402 — carga longa (5 s): a energia cresce em degraus, sem fumaça, sem esfera e sem cones.
-    if (s.phase === 'charge' && kCharge > 0) {
-      const hold = kCharge, beat = (age - T0.raise) * 1.25, pulse = beat % 1;
-      // 1. fitas de luz em hélice subindo do chão até a ponta (duas voltas, sentido alternado)
-      const H = low ? 2 : 4, P = low ? 14 : 22;
-      for (let h = 0; h < H; h++) {
-        const dir = h % 2 ? -1 : 1, ph = h * 1.5708 + time * (1.6 + .5 * h) * dir, R0 = 3.6 + .6 * h;
-        let ox = 0, oy = 0, oz = 0;
-        for (let j = 0; j <= P; j++) {
-          const u = j / P, e = u * u, an = ph + u * 6.283 * 1.35 * dir, R = R0 * (1 - e) + .18;
-          const x = lerp(boss.x + Math.cos(an) * R, tip.x, e), z = lerp(boss.z + Math.sin(an) * R, tip.z, e), y = lerp(gy + .15, tip.y, u);
-          if (j > 0) { const a = hold * (.25 + .75 * u) * (.7 + .3 * Math.sin(time * 9 + h + u * 7)); seg(ox, oy, oz, x, y, z, .05 + .05 * u, .05 + .07 * u, c4(h % 2 ? VIO : CRIM, a * .55), c4(WHITE, a * .8)); }
-          ox = x; oy = y; oz = z;
-        }
-      }
-      // 2. pulso de carga: anel fino que corre pelo chão a cada batida, mais forte conforme a carga cresce
-      ring(boss.x, gy + .07, boss.z, 1.5 + 9 * easeOut(pulse), (1 - pulse) * (.25 + .6 * hold));
-      // 3. glints em cruz piscando ao longo da lâmina (faíscas pontuais, não nuvem)
-      const G = low ? 3 : 7;
-      for (let i = 0; i < G; i++) {
-        const sd = Math.floor(time * 11) * 13 + i * 5 + s.id, u = hash(sd), on = hash(sd + 1) < .55 + .4 * hold;
-        if (!on) continue; const x = lerp(hilt.x, tip.x, u), y = lerp(hilt.y, tip.y, u), z = lerp(hilt.z, tip.z, u), sz = .25 + .7 * hold * hash(sd + 2);
-        glow.add(x, y, z, sz * 2.2, sz * .35, 1, .93, .9, .9 * hold, 2, hash(sd + 3) * 3.14);
-        glow.add(x, y, z, sz * .35, sz * 2.2, 1, .93, .9, .9 * hold, 2, hash(sd + 3) * 3.14);
-      }
-      // 4. raios curtos presos à lâmina no fim da carga (aviso de que o corte vem)
-      if (!low && hold > .55) for (let i = 0; i < 2; i++) { const sd = Math.floor(time * 18) + i * 17 + s.id, u = hash(sd); boltRib(sd, lerp(hilt.x, tip.x, u), lerp(hilt.y, tip.y, u), lerp(hilt.z, tip.z, u), tip.x + (hash(sd + 1) - .5) * 3, tip.y + 1 + 2 * hash(sd + 2), tip.z + (hash(sd + 3) - .5) * 3, .06, hash(sd + 4) > .5 ? VIO : CRIM, .7 * (hold - .55) / .45); }
-    }
-    // círculo no chão que se fecha (aviso legível, linha dura)
-    groundNormal(ground, boss.x, boss.z, nrm);
-    ring(boss.x, gy + .06, boss.z, 7.5 - 4.5 * k, .5 + .5 * k); ring(boss.x, gy + .06, boss.z, 3.2 + 1.2 * Math.sin(time * 6), .35 * k);
-    decals.add(boss.x, gy + .03, boss.z, 2.6 + 1.4 * k, 1, .08, .18, .4 * k, 1, k, s.id, nrm);
-    // C — o corte: a coluna desaba para a frente acompanhando a espada
-    if (s.phase === 'slash' || (s.age >= T0.charge && s.age < T0.cut + .3)) {
-      const u = smooth((s.age - T0.charge) / Math.max(.05, T0.cut - T0.charge)), fx = s.dx, fz = s.dz;
-      const vx = fx * Math.sin(u * 1.45), vy = Math.cos(u * 1.45), vz = fz * Math.sin(u * 1.45), Lc = lerp(46, Math.max(10, s.len), u);
-      column(tip.x, tip.y, tip.z, tip.x + vx * Lc, Math.max(gy + .4, tip.y + vy * Lc), tip.z + vz * Lc, 1.9, 1, 5);
-      // leque do rastro: arco varrido pela lâmina (a profundidade do corte)
-      const M = low ? 7 : 14;
-      for (let j = 0; j < M; j++) {
-        const a0 = (j / M) * u * 1.45, a1 = ((j + 1) / M) * u * 1.45, r = 7, fade = (j + 1) / M;
-        seg(tip.x + fx * Math.sin(a0) * r, tip.y + Math.cos(a0) * r, tip.z + fz * Math.sin(a0) * r, tip.x + fx * Math.sin(a1) * r, tip.y + Math.cos(a1) * r, tip.z + fz * Math.sin(a1) * r, .9 * fade, .9 * fade, c4(CRIM, .5 * fade), c4(WHITE, .7 * fade));
-      }
-    }
+  function carga(s, blade, boss) {
+    const T0 = s.T, k = clamp((s.age - T0.raise * .4) / (T0.charge - T0.raise * .4), 0, 1), gy = ground(boss.x, boss.z), L = laminaDeLuz(k), hx = blade.a.x, hy = blade.a.y, hz = blade.a.z, tx = blade.b.x, ty = blade.b.y, tz = blade.b.z, bl = Math.hypot(tx - hx, ty - hy, tz - hz) || 1, pulso = .5 + .5 * Math.sin(time * (7 + 12 * k));
+    const reto = sm((k - .4) / .4); dir.x = (tx - hx) / bl * (1 - reto); dir.y = lerp((ty - hy) / bl, 1, reto); dir.z = (tz - hz) / bl * (1 - reto); const dl = Math.hypot(dir.x, dir.y, dir.z) || 1;
+    chegada(boss, gy, tx, ty + .3, tz, k);
+    coluna(lerp(hx, tx, .12), lerp(hy, ty, .12), lerp(hz, tz, .12), dir.x / dl, dir.y / dl, dir.z / dl, bl * .88 + L.comp, L.larg * (1 + .1 * pulso), .55 + .45 * sm(k * 5));
+    K.clarao(tx, ty, tz, 1 + 2.2 * k, .35 + .4 * k, 'carmim', s.id * .3);
+    if (L.arranco > st.arranco) { st.arranco = L.arranco; st.tranco = 0; const q = L.arranco; K.estouro(boss.x, gy + .15, boss.z, (low ? 8 : 18) + 4 * q, 5 + 2.4 * q, { de: .3, ate: .8 + .25 * q, vida: .55, sobe: 1.4, alto: .25, chao: gy }); K.faiscas(tx, ty, tz, low ? 12 : 30, 5 + 2 * q, 'carmim', .1); K.quebra(boss.x, gy + .1, boss.z, low ? 3 : 4 + 2 * q, 2.6 + q, .12 + .04 * q); }
+    st.tranco += K.passo; const bate = Math.exp(-st.tranco * 4.5);
+    if (st.arranco) K.clarao(tx, ty, tz, 5 + 2 * st.arranco, .6 * bate, 'carmim', .7);
+    K.trinca(boss.x, gy, boss.z, 3 + 2.6 * k, 3 + 2.6 * k, { forca: sm(k * 5), calor: .45 + .35 * k + .6 * bate, sem: s.id * .13 % 1, abre: .35 + .65 * sm(k * 1.4) });
+    for (let i = quantos('lingua', 14 * k); i > 0; i--) { const g = al() * 6.283, r = .5 + al() * .9; K.chamas.solta(boss.x + Math.cos(g) * r, gy + .1, boss.z + Math.sin(g) * r, { vy: 1.5 + 2.5 * al(), vida: .6 + .4 * al(), de: .22, ate: .65, cor: al() < .3 ? 'vazio' : 'carmim', sobe: 3.5, estica: 1.7, chao: gy }); }
+    if (s.aimX !== undefined && s.phase !== 'slash') { /* aviso: a rachadura caminha do bispo até o herói conforme a carga cresce */
+      const ax = s.aimX - boss.x, az = s.aimZ - boss.z, l = Math.hypot(ax, az) || 1, v = sm((k - .12) / .8); K.trinca(boss.x + ax * .5, gy, boss.z + az * .5, .7 + .5 * k, l * .5, { giro: Math.atan2(ax, az), forca: .75 * sm(k * 6), calor: .35 + .5 * k, sem: .31, comprida: true, abre: v }); K.trinca(s.aimX, ground(s.aimX, s.aimZ), s.aimZ, 1.9, 1.9, { forca: sm((k - .6) / .3) * (.6 + .4 * pulso), calor: .5 + .5 * k, sem: .62 }); }
   }
 
-  /** D — feixe rente ao chão até o ponto de contato; some por afinamento (erosão), sem fumaça. */
-  function drawBeam(s) {
-    const it = s.phase === 'fade' ? 9 : s.t || 0, reach = (s.front ?? s.len) * easeOut(Math.min(1, it / .16)), gy0 = ground(s.x, s.z);
-    const life = 1 - smooth((it - .25) / .55); if (life <= 0 && it > 1) { drawScar(s, it); return; }
-    const N = low ? 6 : 12; let px = s.x, pz = s.z, py = gy0 + 1;
-    for (let i = 1; i <= N; i++) {
-      const d = reach * i / N, x = s.x + s.dx * d, z = s.z + s.dz * d, y = ground(x, z) + 1.1, grow = .5 + .5 * smooth(d / Math.max(1, s.len * .45));
-      column(px, py, pz, x, y, z, 2.6 * grow * Math.max(.05, life), life, i);
-      if (i === N && life > .2) glow.add(x, y, z, 7 * grow * life, 5 * grow * life, CRIM[0], CRIM[1], CRIM[2], .6 * life, 0); // massa de energia na frente do corte
-      // parede vertical do corte (profundidade): lâmina de luz em pé ao longo da trajetória
-      if (i % 2 === 0) seg(x, y - 1, z, x, y + 3.4 * grow * life, z, .5 * life, .05, c4(CRIM, .5 * life), c4(VIO, 0));
-      px = x; py = y; pz = z;
-    }
-    drawScar(s, it);
-    // faíscas que saem pelos lados da lâmina (balísticas, com gravidade)
-    if (it < 1.2) for (let i = 0; i < (low ? 14 : 34); i++) {
-      const sd = s.id * 13 + i, d = reach * hash(sd), side = hash(sd + 1) > .5 ? 1 : -1, v = 5 + 7 * hash(sd + 2), vy = 3 + 6 * hash(sd + 3), tt = Math.max(0, it - hash(sd + 4) * .2);
-      const x = s.x + s.dx * d + s.dz * side * v * tt, z = s.z + s.dz * d - s.dx * side * v * tt, y = ground(s.x + s.dx * d, s.z + s.dz * d) + 1 + vy * tt - 9.8 * tt * tt;
-      if (y < ground(x, z)) continue; const a = 1 - smooth(tt / .9);
-      glow.add(x, y, z, .07, .42, i % 3 ? 1 : .7, i % 3 ? .55 : .3, i % 3 ? .3 : 1, a, 3, Math.atan2(vy - 19.6 * tt, v));
-    }
+  /** a coluna tomba para a frente; o leque atrás dela é o ar que ela rasgou */
+  function queda(s, blade, boss) {
+    const T0 = s.T, u = clamp((s.age - T0.charge) / (T0.cut - T0.charge), 0, 1), e = u * u * (2.2 - 1.2 * u), A = 1.5, gy = ground(boss.x, boss.z), hx = blade.a.x, hy = Math.max(gy + 1.1, blade.a.y), hz = blade.a.z, comp = lerp(43, Math.max(9, s.len + 1.5), sm(u)), raio = Math.min(comp, 19);
+    const ang = e * A, cai = a => quedaDaLuz(a / A, s.dx, s.dz);
+    for (const [d, r] of low ? [[0, 0]] : [[.2, .75], [.09, .4], [0, 0]]) { const a = Math.max(0, ang - d * sm(u * 3)), c = cai(a); if (d && a <= .01) continue; coluna(hx, hy, hz, c[0], c[1], c[2], comp, .95, d ? .5 : 1, r, .2 + d); }
+    K.cortes.poe((w, o) => { const a = ang * (1 - w), c = cai(a); for (let i = 0; i < 2; i++) { const r = i ? raio : raio * .22; o[i * 3] = hx + c[0] * r; o[i * 3 + 1] = Math.max(gy + .15, hy + c[1] * r); o[i * 3 + 2] = hz + c[2] * r; } }, { forca: .85 * sm(u * 4), sem: s.id * .21, rasgo: .15 });
+    const c = cai(ang); for (let i = quantos('queda', 150); i > 0; i--) { const r = 1 + raio * al(); K.fagulhas.cai(hx + c[0] * r, hy + c[1] * r, hz + c[2] * r, (al() - .5) * 6 - s.dx * 4, 1 + 4 * al(), (al() - .5) * 6 - s.dz * 4, .7, .1); }
   }
 
-  /** fissura incandescente que fica no chão e esfria (vermelho → escuro), sem neblina */
-  function drawScar(s, it) {
-    const k = 1 - smooth((it - 1) / 2.2); if (k <= 0) return; const L = s.front ?? s.len, N = low ? 5 : 10;
-    for (let i = 0; i < N; i++) {
-      const d0 = L * i / N, d1 = L * (i + 1) / N, j0 = (hash(s.id + i) - .5) * .5, j1 = (hash(s.id + i + 1) - .5) * .5;
-      const x0 = s.x + s.dx * d0 + s.dz * j0, z0 = s.z + s.dz * d0 - s.dx * j0, x1 = s.x + s.dx * d1 + s.dz * j1, z1 = s.z + s.dz * d1 - s.dx * j1;
-      seg(x0, ground(x0, z0) + .06, z0, x1, ground(x1, z1) + .06, z1, .22 * k, .22 * k, c4(CRIM, .8 * k), c4([1, .35, .1], .7 * k));
-    }
+  /** a onda no chão até o ponto de contato */
+  function onda(s) {
+    const it = s.phase === 'wave' ? 0 : s.phase === 'fade' ? 9 : s.t || 0, L = s.front ?? s.len, gy = ground(s.x, s.z), yaw = Math.atan2(s.dx, s.dz), anda = sai(it / .13), vida = 1 - sm((it - .12) / .55), frio = 1 - sm((it - .5) / 2.6), alto = 5.2 * anda * (1 - .45 * sm(it / .6));
+    if (!st.onda) { st.onda = true; const n = low ? 9 : 22; for (let i = 0; i < n; i++) { const d = L * (i + al()) / n, lado = al() < .5 ? 1 : -1, x = s.x + s.dx * d, z = s.z + s.dz * d, y = ground(x, z), v = 2 + 5 * al();
+        K.chamas.solta(x, y + .2, z, { vx: s.dz * lado * v + s.dx * 4, vz: -s.dx * lado * v + s.dz * 4, vy: 1 + 4 * al(), vida: .55 + .6 * al(), de: .45, ate: 1.5 + al(), cor: al() < .3 ? 'vazio' : 'carmim', sobe: 2.2, estica: 1.5, chao: y }); if (i % 2) K.quebra(x, y + .1, z, 1, 4.5, .2); }
+      for (let i = 0; i < n * 3; i++) { const d = L * al(), lado = al() < .5 ? 1 : -1, v = 4 + 9 * al(); K.fagulhas.cai(s.x + s.dx * d, gy + .8, s.z + s.dz * d, s.dz * lado * v, 2 + 6 * al(), -s.dx * lado * v, .6 + .6 * al(), .1, i % 4 ? 'carmim' : 'vazio'); } }
+    if (vida > .01) { const f = L * anda, bx = s.x + s.dx * f, bz = s.z + s.dz * f, by = ground(bx, bz) + 1.15, r = 1 - vida;
+      K.feixe(s.x, gy + 1.15, s.z, bx, by, bz, 1.5, 3.1, { forca: .7 * vida, cor: 'vazio', rasgo: .25 + .7 * r, vel: -2.4, duro: 0, pa: .1, pb: .08, sem: .6 });
+      K.feixe(s.x, gy + 1.15, s.z, bx, by, bz, .75, 1.7, { forca: vida, rasgo: r, vel: -3, duro: .2, pa: .05, pb: .05, sem: .1 });
+      for (const lado of [1, -1]) K.cortes.poe((w, o) => { /* duas asas de luz abrindo em V: a onda tem corpo mesmo vista de frente */ const d = f * (1 - w), x = s.x + s.dx * d, z = s.z + s.dz * d, y = ground(x, z), h = alto * (.35 + .65 * (1 - w) ** 1.5), ab = h * (.4 + .35 * (1 - vida)) * lado; o[0] = x; o[1] = y - .1; o[2] = z; o[3] = x - s.dx * h * .35 + s.dz * ab; o[4] = y + h; o[5] = z - s.dz * h * .35 - s.dx * ab; }, { forca: .9 * vida, rasgo: .1 + .8 * r, sem: s.id * .17 + lado * .23 });
+      K.clarao(bx, by, bz, 4.2, .6 * vida, 'carmim', .4); }
+    if (frio > .01) K.trinca(s.x + s.dx * L * .5, gy, s.z + s.dz * L * .5, 1.5, L * .5 + .6, { giro: yaw, forca: frio, calor: .1 + 1.1 * frio * frio, sem: .31, comprida: true, abre: Math.max(anda, .01) });
   }
 
-  /** E — contato: núcleo branco, anéis duros, coluna curta, detritos e faíscas balísticas; segunda descarga no mesmo centro. */
-  function drawImpact(s) {
-    const it = s.phase === 'fade' ? 9 : s.t || 0, x = s.ix, z = s.iz, y = s.iy ?? ground(x, z), T0 = s.T;
-    const core = 1 - smooth(it / .42);
-    if (core > 0) {
-      glow.add(x, y + 1.2, z, 7 * core + 1, 7 * core + 1, 1, .97, .93, core, 0);
-      glow.add(x, y + 1.2, z, 12 * core, 9 * core, CRIM[0], CRIM[1], CRIM[2], .7 * core, 0);
-      glow.add(x, y + 1.2, z, 6 * core, 6 * core, 1, 1, 1, core, 2, it * 2);
-      column(x, y, z, x, y + 16 * easeOut(Math.min(1, it / .2)), z, 2.6 * core, core, 9);
-    }
-    for (const [t0, sp, th] of [[0, 1, .9], [.08, .8, .5], [(T0.blast || .6), 1.1, .8]]) {
-      const u = (it - t0) / .7; if (u < 0 || u > 1) continue; ring(x, y + .12, z, 1 + 19 * easeOut(u) * sp, th * (1 - u));
-    }
-    if (it < 2.2) {
-      for (let i = 0; i < (low ? 10 : 22); i++) { // fragmentos de rocha (massa: sobem, caem e quicam uma vez)
-        const sd = s.id * 31 + i, an = hash(sd) * 6.283, v = 4 + 8 * hash(sd + 1), vy = 6 + 9 * hash(sd + 2), tt = it;
-        let yy = vy * tt - 9.8 * tt * tt; const tLand = 2 * vy / 9.8; if (tt > tLand) { const t2 = tt - tLand; yy = Math.max(0, vy * .25 * t2 - 9.8 * t2 * t2); }
-        const xx = x + Math.cos(an) * v * Math.min(tt, tLand + .3), zz = z + Math.sin(an) * v * Math.min(tt, tLand + .3);
-        shard(xx, ground(xx, zz) + Math.max(.05, yy), zz, .14 + .3 * hash(sd + 3), tt * 7 + i, tt * 5, i, 1);
-      }
-      for (let i = 0; i < (low ? 16 : 40); i++) { // faíscas radiais
-        const sd = s.id * 57 + i, an = hash(sd) * 6.283, v = 9 + 14 * hash(sd + 1), vy = 2 + 9 * hash(sd + 2), tt = it;
-        const xx = x + Math.cos(an) * v * tt, zz = z + Math.sin(an) * v * tt, yy = y + .6 + vy * tt - 9.8 * tt * tt, a = 1 - smooth(tt / (.5 + .5 * hash(sd + 3)));
-        if (a > 0 && yy > ground(xx, zz)) glow.add(xx, yy, zz, .08, .5, 1, i % 2 ? .45 : .82, i % 2 ? .2 : .6, a, 3, Math.atan2(vy - 19.6 * tt, v));
-      }
-    }
-    groundNormal(ground, x, z, nrm);
-    decals.add(x, y + .02, z, 3.6 + 1.6 * smooth(it / 1.4), 1, .1, .06, .75 * (1 - smooth((it - 1.5) / 2.5)), 1, Math.min(1, it), s.id + 23, nrm);
+  /** contato e segunda explosão, sempre no mesmo ponto */
+  function impacto(s) {
+    const it = s.phase === 'fade' ? s.T.impact + s.t : s.t || 0, x = s.ix, z = s.iz, y = s.iy ?? ground(x, z), tb = it - s.T.blast, R = s.T.second ? s.T.second.r : 4.8;
+    if (!st.contato) { st.contato = true; K.nova.explode({ x, y: y + 1.2, z, gy: y, raio: 2.8, paleta: 'abismo', dura: .95, pronta: true }); K.faiscas(x, y + 1, z, low ? 18 : 44, 11, 'carmim', .11); K.quebra(x, y + .1, z, low ? 4 : 10, 6, .24); }
+    if (tb > -.42 && tb < 0) { for (let i = quantos('volta', 190); i > 0; i--) { const g = al() * 6.283, r = 3 + 4 * al(); K.fagulhas.puxa(x + Math.cos(g) * r, y + .1 + 2.5 * al(), z + Math.sin(g) * r, x, y + 1.3, z, .3 + .12 * al(), .13); } K.clarao(x, y + 1.3, z, 3.4 * (1 + tb / .55), .9, 'carmim', .2); }
+    if (tb >= 0 && !st.estoura) { st.estoura = true; K.nova.explode({ x, y: y + 1.9, z, gy: y, raio: R, paleta: 'abismo', dura: 1.8, pronta: true }); K.estouro(x, y + .3, z, low ? 14 : 34, 13, { de: .6, ate: 1.9, vida: .8, alto: .3, chao: y }); K.estouro(x, y + .5, z, low ? 5 : 12, 5, { cor: 'vazio', de: .6, ate: 1.8, vida: 1, alto: 1.6, chao: y }); K.faiscas(x, y + 1.4, z, low ? 24 : 70, 15, 'carmim', .12, 1); K.quebra(x, y + .1, z, low ? 6 : 16, 8.5, .32); }
+    if (tb >= 0 && tb < .75) { const v = 1 - sm(tb / .75); coluna(x, y, z, 0, 1, 0, 24 * sai(tb / .16), 1.15 * v + .1, v, 1 - v, .5); }
+    const frio = 1 - sm((it - 1.4) / 3); if (frio > .01) K.trinca(x, y, z, 3 + 3.6 * sai(tb / .3), 3 + 3.6 * sai(tb / .3), { giro: s.id, forca: frio, calor: .1 + 1.1 * frio * frio, sem: .77, abre: .5 + .5 * sai(it / .2) });
   }
 
   return {
-    get camHint() { return hint; }, get tint() { return tint; },
-    get referenceStats() { return reference ? { ...reference.stats(), video: refVideo.stats } : null; },
-    begin(camera, t, q) { time = t; low = q === 0; tint = 0; hint = null; if (reference) reference.begin(camera.position); if (refVideo) refVideo.begin(t); },
+    get camHint() { return null; }, get tint() { return tint; },
+    get referenceStats() { return { feixes: K.feixes.n, cortes: K.cortes.n, trincas: K.trincas.n, novas: K.nova.stats().ativas, arranco: st ? st.arranco : 0 }; },
+    begin(camera, t, q) { const dt = clamp(t - time, 0, .05); time = t; low = q === 0; tint = 0; quer = 0; K.comeca(camera, dt, low); },
     draw(s, blade, boss) {
-      if (s.cancel) return; const T0 = s.T; tint = Math.max(tint, Math.min(1, (s.dim || 0) / .75));
-      if ((s.phase === 'raise' || s.phase === 'charge' || s.phase === 'slash' || ((s.phase === 'wave' || s.phase === 'impact') && s.age < T0.cut + .3)) && blade && boss) drawCharge(s, blade, boss);
-      if (s.phase === 'wave' || s.phase === 'impact' || s.phase === 'fade') drawBeam(s);
-      if ((s.phase === 'impact' || s.phase === 'fade') && s.ix !== undefined) drawImpact(s);
-      if (reference) reference.render(s, blade, boss, low, ground); if (refVideo) refVideo.draw(s, low);
+      if (s.cancel) return; if (!st || st.id !== s.id) st = { id: s.id, arranco: 0, tranco: 9 }; tint = Math.max(tint, Math.min(1, (s.dim || 0) / .75));
+      const corte = s.phase === 'slash', it = s.phase === 'impact' ? s.t : 9; quer = Math.max(quer, s.phase === 'raise' || s.phase === 'charge' ? .9 * sm(s.age / 2.4) : corte || s.phase === 'wave' ? 1 : 1 - sm((it - .9) / 1.3)); /* o dia escurece para a luz aparecer */ if ((s.phase === 'raise' || s.phase === 'charge') && blade && boss) carga(s, blade, boss); else if (corte && blade && boss) queda(s, blade, boss);
+      if (s.phase === 'wave' || s.phase === 'impact' || s.phase === 'fade') { onda(s); if (s.ix !== undefined && s.phase !== 'wave') impacto(s); }
     },
-    end() {}, clear() { tint = 0; hint = null; if (reference) reference.clear(); if (refVideo) refVideo.clear(); }, dispose() { if (reference) reference.dispose(); if (refVideo) refVideo.dispose(); }
+    end() { noite += clamp(quer - noite, -K.passo * 1.6, K.passo * 2.2); K.veu.poe(noite); K.termina(); }, clear() { tint = 0; noite = 0; st = null; K.clear(); }, dispose() { K.dispose(); }
   };
 }

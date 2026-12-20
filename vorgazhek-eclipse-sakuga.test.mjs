@@ -55,8 +55,8 @@ test("Mod 274: não muda espada, animação, duração, dano ou mira",()=>{
 test("Mod 274: VFX ligado ao Eclipse sem trocar o CLIP nem a colisão",()=>{
  const src=fs.readFileSync(new URL("./vorgazhek-eclipse-sword3d.js",import.meta.url),"utf8");
  const fx=fs.readFileSync(new URL("./vorgazhek-eclipse-sakuga3d.js",import.meta.url),"utf8");
- assert.ok(src.includes("sakuga.update(es,ctx,dt)"));
- assert.ok(src.includes("sakuga.clear()")&&src.includes("sakuga.dispose()"));
+ assert.ok(!src.includes("createEclipseSakuga"),"Mod 459: o desenho antigo saiu do golpe; o módulo fica guardado");
+ assert.ok(src.includes("createPoderAbissal"));
  for(const phrase of ["RasgoVerticalBrancoCarmesim","SakugaAsasAbissais","FragmentosDeBasaltoDoImpacto",
    "RelampagosRamificados","st.phase===\"impact\"","low?18:52"])
    assert.ok(fx.includes(phrase),phrase);
