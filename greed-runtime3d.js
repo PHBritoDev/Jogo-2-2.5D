@@ -47,15 +47,24 @@ export function createGreedRuntime(T, scene, ctx = {}) {
   function giraOsso(G, nome, ang) { const bn = G.bones[nome]; if (!bn) return; const S = (G.ar || (G.ar = {}))[nome] || (G.ar[nome] = { base: bn.quaternion.clone(), posto: new T.Quaternion(0, 0, 0, 0) });
     if (Math.abs(S.posto.dot(bn.quaternion)) < .9999999) S.base.copy(bn.quaternion); /* o mixer só escreve quando o valor muda: sem isto o giro se somaria ao do quadro anterior */
     bn.parent.getWorldQuaternion(_pq); _nq.copy(_pq).invert().multiply(_gq.setFromAxisAngle(_dir, ang)).multiply(_pq).multiply(S.base); bn.quaternion.copy(_nq); S.posto.copy(_nq); bn.updateMatrixWorld(true); }
-  function poseNoAr(b, a, dt) { const G = b.gk, act = a.act, voa = a.alive && act && act.type === 'gkFly' && (a.airY || 0) > .3 && !a.gkDive && !(a.gkFlip > .05) && !/hang|wall|rup/i.test(act.stage === 'toWall' ? '' : act.stage || '');
+  function poseNoAr(b, a, dt) { const G = b.gk, act = a.act, rito = a.gk && a.gk.rito, voa = a.alive && (rito || act && act.type === 'gkFly') && (a.airY || 0) > .3 && !a.gkDive && !(a.gkFlip > .05) && !/hang|wall|rup/i.test(!act || act.stage === 'toWall' ? '' : act.stage || '');
     G.ar01 = (G.ar01 || 0) + ((voa ? 1 : 0) - (G.ar01 || 0)) * Math.min(1, dt * (voa ? 6 : 12)); const f = G.ar01; if (f < .01) { if (G.arOn) { G.arOn = false; for (const n in G.ar) { const S = G.ar[n], bn = G.bones[n]; if (Math.abs(S.posto.dot(bn.quaternion)) >= .9999999) bn.quaternion.copy(S.base); S.posto.set(0, 0, 0, 0); } } return; }
-    G.arOn = true; b.model.updateWorldMatrix(true, true); _dir.set(1, 0, 0).applyQuaternion(b.model.getWorldQuaternion(_gq)).normalize();
+    G.arOn = true; b.model.updateWorldMatrix(true, true); b.holder.getWorldQuaternion(G.holderQ || (G.holderQ = new T.Quaternion())); _dir.set(1, 0, 0).applyQuaternion(b.model.getWorldQuaternion(_gq)).normalize();
     const p = clamp((G.pitch || 0) / 1, -.4, 1.2), s = clamp(p, 0, 1), ph = G.flapPh || 0, on = l => Math.sin(ph - l);
     giraOsso(G, 'Spine', f * (-.1 * s + .05 * on(.2))); giraOsso(G, 'Chest', f * (-.16 * s - .04 * on(.5)));
     giraOsso(G, 'Neck', f * -.32 * p); giraOsso(G, 'Head', f * -.36 * p);
     giraOsso(G, 'LeftUpperLeg', f * (.1 + .42 * s + .1 * on(1.1))); giraOsso(G, 'RightUpperLeg', f * (-.16 + .62 * s + .1 * on(1.6)));
     giraOsso(G, 'LeftLowerLeg', f * (.12 + .2 * s + .1 * on(1.9))); giraOsso(G, 'RightLowerLeg', f * (.34 - .12 * s + .1 * on(2.4)));
-    giraOsso(G, 'LeftFoot', f * (.35 + .25 * s)); giraOsso(G, 'RightFoot', f * (.3 + .3 * s)); }
+    giraOsso(G, 'LeftFoot', f * (.35 + .25 * s)); giraOsso(G, 'RightFoot', f * (.3 + .3 * s));
+    /* Mod 457 (Juízo da Usura): saudação com a lâmina diante do rosto e depois o braço erguido, sustentando a estrela */
+    if (rito || G.ritoOn) { G.ritoOn = !!rito; const sa = rito ? rito.saudacao : 0, er = rito ? rito.ergue : 0, t = G.ritoT = (G.ritoT || 0) + dt, o = Math.sin(t * 1.7) * .05, w = f * Math.max(sa, er), m = er / Math.max(1e-3, sa + er), x = (p, q) => p + (q - p) * m;
+      aponta(G, 'RightUpperArm', 'RightLowerArm', x(-.42, -.3), x(-.45, .95) + o, x(.75, .2), w); aponta(G, 'RightLowerArm', 'RightHand', x(.42, .02), x(.72, 1), x(.5, .1 + o), w);
+      aponta(G, 'LeftUpperArm', 'LeftLowerArm', x(.75, .8), x(-.62, -.12 + o * 2), x(.1, -.05), w * .9); aponta(G, 'LeftLowerArm', 'LeftHand', x(.6, .62), x(-.35, .55 + o * 2), x(.6, .35), w * .9); } }
+  /** Vira o osso para a direção (x = lado esquerdo do corpo, y = cima, z = frente), com peso. Mesma memória do giraOsso: nada se soma. */
+  function aponta(G, nome, filho, x, y, z, w) { const bn = G.bones[nome], fi = G.bones[filho]; if (!bn || !fi) return; const S = (G.ar || (G.ar = {}))[nome] || (G.ar[nome] = { base: bn.quaternion.clone(), posto: new T.Quaternion(0, 0, 0, 0) });
+    if (Math.abs(S.posto.dot(bn.quaternion)) < .9999999) S.base.copy(bn.quaternion); bn.quaternion.copy(S.base); bn.updateWorldMatrix(true, true);
+    bn.getWorldPosition(_v); fi.getWorldPosition(_v2).sub(_v).normalize(); _z.set(0, 0, 1).applyQuaternion(G.holderQ); _x.set(1, 0, 0).applyQuaternion(G.holderQ); _v3.set(0, y, 0).addScaledVector(_x, x).addScaledVector(_z, z).normalize();
+    _gq.setFromUnitVectors(_v2, _v3); _nq.identity().slerp(_gq, clamp(w, 0, 1)); bn.parent.getWorldQuaternion(_pq); _gq.copy(_pq).invert().multiply(_nq).multiply(_pq).multiply(S.base); bn.quaternion.copy(_gq); S.posto.copy(_gq); bn.updateMatrixWorld(true); }
 
   return {
     vfx,
@@ -135,6 +144,7 @@ export function createGreedRuntime(T, scene, ctx = {}) {
       // olhos (vórtice) e sangue nas comissuras
       for (const e of G.eyes) { e.material.uniforms.uTime.value = time; e.material.uniforms.uK.value = a.alive ? (phase >= 3 ? 1.3 : phase === 2 ? 1.1 : .9) : Math.max(0, e.material.uniforms.uK.value - dt); e.visible = vis; }
       if (G.mouth && a.alive && vis) { G.drops -= dt; if (G.drops <= 0) { G.drops = 1.6 + Math.random() * 2.6; const s = Math.random() < .5 ? -1 : 1; _v.copy(G.mouth.at); _v.x += s * .022 * (G.phase2 ? 1 : 1); G.mouth.head.localToWorld(_v); vfx.blood(_v, ctx.ground ? ctx.ground(_v.x, _v.z) : a.y); } }
+      { const luz = a.alive && g?.rito ? 1 : 0; G.luzRito = (G.luzRito || 0) + (luz - (G.luzRito || 0)) * Math.min(1, dt * 4); FILL.value = .6 + 1.5 * G.luzRito; } /* Mod 457: na ultimate a luz própria sobe (sem criar luz nova na cena) */
       for (const m of b.mats) if (m.userData.gkAura) m.userData.gkAura.value = a.alive ? (phase >= 3 ? .5 : phase === 2 ? .38 : .28) + .08 * Math.sin(time * 2.4) : 0; /* 22/11: aura menor — a luz própria (FILL) revela ouro/vermelho/rosto em vez de lavar de vermelho */
       // pouso invertido no teto: o corpo gira 180° em torno do eixo lateral (pés no teto)
       // pouso invertido: o clipe Upside_Down_Rope_Hang_1 já pendura o corpo de cabeça para baixo; os PÉS ficam presos ao teto real

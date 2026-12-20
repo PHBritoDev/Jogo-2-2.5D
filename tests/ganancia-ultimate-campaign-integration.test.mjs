@@ -48,3 +48,11 @@ test('ultimate libera camera antes da fuga e recupera espada depois do impacto',
  assert.equal(u.getState().phase,'idle');
  assert.equal(damage.length,1,'um unico evento de dano');
 });
+test('Mod 457 — a Ganância voa, a espada fica na mão e a cena sem a fuga dura menos de 11 s',()=>{
+ const arena=measureRefuge(30,(x,z)=>x*x+z*z<=900),u=createGreedUltimate({arena,speed:2.8,camera:{focus(){},release(){}},weapon:{release(){},restore(){}},damage(){}});
+ u.start({phase:3,grounded:true});let cena=0;for(let i=0;i<60*40&&u.getState().phase!=='idle';i++){if(u.getState().phase!=='escape')cena+=1/60;u.update(1/60,{x:0,z:20});}
+ assert.ok(cena<11,'cena de '+cena.toFixed(1)+' s');assert.equal(u.getState().phase,'idle');
+ assert.match(bridge,/a\.airY=Math\.max\(0,h\)/);assert.doesNotMatch(bridge,/blade\.position\.lerpVectors\(launch,high/,'a espada não sobe sozinha');
+ assert.doesNotMatch(bridge,/role:'gk_wc2'/,'sem combo parado');assert.doesNotMatch(bridge,/PointLight/,'sem luz nova no meio da luta');
+ assert.match(corona,/createSupernova/);assert.doesNotMatch(corona,/ConeGeometry|TorusGeometry\(1,|DodecahedronGeometry|LineSegments/,'sem coroa de cones, aros, pedras de 12 lados nem linhas');
+});

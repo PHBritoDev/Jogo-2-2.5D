@@ -18,6 +18,8 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v, suave = x => { x = clamp(x
 /** Cores por efeito: miolo, quente, filamento, poeira fria. */
 export const PALETAS = Object.freeze({
   abismo: [[1, .95, .88], [1, .47, .16], [.86, .03, .14], [.2, .05, .58]],
+  usura: [[1, .95, .97], [1, .42, .7], [.66, .07, .86], [.12, .02, .42]],
+  juizo: [[1, .97, 1], [1, .76, .42], [.56, .16, .95], [.07, .03, .34]],
   solar: [[1, .98, .9], [1, .72, .24], [1, .26, .04], [.3, .02, .05]]
 });
 /** Tempos da explosão, em segundos. */
@@ -161,7 +163,7 @@ export function createSupernova(T, scene, { vagas = 3, leve = () => false } = {}
       if (cas) { cas.u.uPassos.value = passos; cas.ub.uPx.value = px; }
       for (const p of PO) { if (!p.m.visible) continue; p.t += dt; const k = p.t / .75; if (k >= 1) { p.m.visible = false; continue; } p.u.uT.value = p.t * 3; p.u.uF.value = .12 + .82 * (1 - (1 - k) * (1 - k)); p.u.uK.value = 1 - suave(k); }
       for (const S of V) { if (!S.on) continue; S.t += dt; if (S.t >= S.dura) { S.mostra(false); continue; } const e = supernovaEm(S.t, S.dura), u = S.u, perto = camera ? clamp((camera.position.distanceTo(u.uC.value) / u.uR.value - .25) / 1.3, 0, 1) : 1, luz = .16 + .84 * perto; /* estourou na cara da câmera: o clarão não pode cegar quem está jogando */
-        u.uPassos.value = passos; u.uT.value = S.t; u.uCasca.value = e.casca; u.uMiolo.value = e.miolo * luz; u.uClarao.value = e.clarao * luz * luz; u.uDens.value = e.densidade * (.14 + .86 * perto); u.uRasgo.value = e.rasgo; S.ub.uE.value = e.brasa; S.ub.uPx.value = px; S.uc.uK.value = e.chao; S.uc.uF.value = e.frente; } },
+        u.uPassos.value = passos; u.uT.value = S.t; u.uCasca.value = e.casca; u.uMiolo.value = e.miolo * luz; u.uClarao.value = e.clarao * luz * luz; u.uDens.value = e.densidade * (.14 + .86 * perto); u.uRasgo.value = e.rasgo; S.ub.uE.value = e.brasa; S.ub.uPx.value = px; S.uc.uK.value = e.chao * (.3 + .7 * perto); S.uc.uF.value = e.frente; } },
     stats() { return { ativas: V.filter(s => s.on).length, casulo: casulo.ativo, estrela: estrela.ativa }; },
     clear() { for (const S of V) S.mostra(false); for (const p of PO) p.m.visible = false; casulo.solta(); estrela.some(); },
     dispose() { scene.remove(root); for (const g of geos) g.dispose(); for (const m of mats) m.dispose(); } };
