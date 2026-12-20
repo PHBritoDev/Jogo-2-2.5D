@@ -41,6 +41,19 @@ export function isAxisSeparatedPathClear(points, blocked, maxStep = 0.12) {
 }
 
 /**
+ * Folga lateral para unir trechos: a reta só vale se as duas paralelas a `margin` metros também estiverem livres.
+ * O joystick anda em passos e deriva alguns centímetros; uma reta que raspa num tronco termina parada na frente dele.
+ */
+export function isCorridorClear(a, b, blocked, margin = 0.3, maxStep = 0.12) {
+  if (!isAxisSeparatedSegmentClear(a, b, blocked, maxStep)) return false;
+  const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz);
+  if (d <= 1e-9 || !(margin > 0)) return true;
+  const ox = -dz / d * margin, oz = dx / d * margin;
+  return [1, -1].every(k => isAxisSeparatedSegmentClear(
+    { x: a.x + ox * k, z: a.z + oz * k }, { x: b.x + ox * k, z: b.z + oz * k }, blocked, maxStep));
+}
+
+/**
  * Classifica oito entradas radiais do abrigo usando a altura real do terreno e
  * a cota do primeiro anel caminhável. O teste ainda precisa confirmar o lado
  * escolhido com o joystick e a superfície de apoio do jogador.
