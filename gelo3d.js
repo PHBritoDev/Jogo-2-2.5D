@@ -51,6 +51,9 @@ export const GALERIA = fz({ ...along(8, .72), foes: Object.freeze([along(8, .8, 
   baskets: Object.freeze([along(8, .74, 1, 5.6), along(8, .78, -1, 5.8)].map(fz)) });
 export const LANTERNA = fz({ ...along(13, .5, 1, 5.5) });
 export const PESTE = fz({ ...along(33, .45, 1, 5.2) });
+/** Mod 451: na subida do pinhal e na noite do vigia havia mais de três minutos de estrada sem nada. Os sapatos da Elin e os bonecos da Lira. */
+export const SAPATOS = fz({ ...along(37, .5, 1, 5) });
+export const BONECOS = fz({ ...along(51, .5, 1, 5.5), foes: Object.freeze([along(51, .58, -1, 2.6), along(51, .63, 1, 3), along(51, .67, -1, .6)].map(fz)) });
 /** O corte do gelo fica na margem do Espelho Glacial (lado +1 é o lago). */
 export const CORTE = fz({ ...along(41, .5), foes: Object.freeze([along(41, .55, 1, 3), along(41, .6, -1, 2.5), along(41, .64, 1, .5)].map(fz)),
   sled: fz(along(41, .46, 1, 7)), hole: fz(along(41, .52, 1, 11)), blocks: fz(along(41, .42, 1, 8.5)) });
@@ -132,14 +135,18 @@ export const GELO_EVENTS = Object.freeze([
   { id: 'galeria', x: GALERIA.x, z: GALERIA.z, r: 34, title: 'A GALERIA DAS CEREJEIRAS', line: 'Serrotes, cestos e galhos no chão. Alguém está cortando as cerejeiras em flor.' },
   { id: 'lanterna', x: LANTERNA.x, z: LANTERNA.z, r: 12, title: 'A LANTERNA RISCADA', line: 'Uma lanterna de papel apagada, na beira do lago. Alguém desenhou nela com carvão.' },
   { id: 'peste', x: PESTE.x, z: PESTE.z, r: 14, title: 'A PEDRA DA PESTE', line: 'Uma pedra com seis furos na beira da estrada. Os furos estão cheios de gelo turvo, com moedas dentro.' },
+  { id: 'sapatos', x: SAPATOS.x, z: SAPATOS.z, r: 16, title: 'OS SAPATOS NA NEVE', line: 'Uma fila de sapatos de criança na beira da estrada, do menor para o maior. Alguém limpa a neve deles todo ano.' },
   { id: 'corte', x: CORTE.x, z: CORTE.z, r: 36, title: 'O CORTE DO GELO', line: 'Blocos de gelo serrados do lago, empilhados num trenó. A trilha do trenó sobe para o norte.' },
   { id: 'foice', x: VIGIA.x, z: VIGIA.z, r: 26, title: 'A FOICE', line: 'O céu escurece de uma vez, como se alguém apagasse a lamparina. Em cima da cidadela tem uma lua fina, e ela não sai do lugar.' },
+  { id: 'bonecos', x: BONECOS.x, z: BONECOS.z, r: 24, title: 'DOIS BONECOS DE NEVE', line: 'Um boneco grande, com um galho torto nas costas, e um pequeno, com uma trança de palha. Estão virados para a estrada, esperando alguém.' },
   { id: 'quadro', x: QUADRO_DEGELO.x, z: QUADRO_DEGELO.z, r: 9, title: 'O QUADRO DO DEGELO', line: 'No meio da praça, um quadro com preço. É quanto custa trazer alguém da família de volta.' }
 ].map(fz));
 /** Textos curtos para ler de perto (botão LER). */
 export const GELO_READABLES = Object.freeze([
   { id: 'lanterna', x: LANTERNA.x, z: LANTERNA.z, r: 3.4, who: 'Lanterna de papel', text: 'Uma casa com fumaça na chaminé. Dois bonecos de palito: um grande, com um arco nas costas, e um pequeno, de trança. O pequeno aponta para o grande. Embaixo, em letra de criança: "VOLTA".' },
   { id: 'peste', x: PESTE.x, z: PESTE.z, r: 3.6, who: 'Pedra da Peste', text: '"Daqui pra cima não passa ninguém do sul. Deixe a moeda no vinagre. A gente deixa o pão." Por baixo, mais novo, riscado a faca: "Ninguém passou. Nem a peste, nem o dia."' },
+  { id: 'sapatos', x: SAPATOS.x, z: SAPATOS.z, r: 4, who: 'Tábua ao lado dos sapatos', text: '"Pra Elin. Um par por ano, do tamanho que o teu pé devia ter. — Pai." Os pares vão crescendo até caber num pé de moça. Depois, todos os outros são iguais ao primeiro, pequenininhos. Na tábua, mais abaixo: "Fui te medir na escada. Você não cresceu nada, filha."' },
+  { id: 'bonecos', x: BONECOS.x, z: BONECOS.z, r: 4, who: 'Bonecos de neve', text: 'O boneco pequeno está de mão dada com o grande: um graveto amarrado no outro com um pedaço de fita. É a fita do cabelo da Lira. Na neve, com o dedo: "NÃO DEIXEI ELES VEREM EU CHORAR".' },
   { id: 'treno', x: CORTE.sled.x, z: CORTE.sled.z, r: 3.6, who: 'Trenó dos Cobradores', text: '"SUBIR 12 BLOCOS POR NOITE. DEGRAU DE BAIXO PRIMEIRO. SE PINGAR, TROCA. — ORDEM DO VIGIA." No pé da tábua, a contagem: "noite 36.512".' },
   { id: 'vigia', x: VIGIA.x, z: VIGIA.z, r: 3.6, who: 'Posto da vigia', text: 'Um calendário de pau, um risco por noite. Os riscos cobrem o poste, a parede e a porta. No alto, a primeira marca, em tinta: "O SOL VOLTA DIA 21. FESTA NA ESCADA. TRAGAM PÃO."' },
   { id: 'quadro', x: QUADRO_DEGELO.x, z: QUADRO_DEGELO.z, r: 3.8, who: 'Quadro do degelo', text: '"DEGELO DE UM DEGRAU: CEM MOEDAS. QUEM ESCONDE ESTRANGEIRO DE MÃO ACESA, AJOELHA. — OS COBRADORES DA FOICE." Embaixo, uma lista curta. Só um nome tem um risco de "pago": "GERO — 2 invernos."' }
@@ -188,6 +195,12 @@ export function corteBarkLines() {
   return [L('Cobrador da Foice', 'Vai, serra mais um. O degrau de baixo tá pingando de novo, e se derreter, acorda.'),
     L('Cobrador da Foice', 'Deus me livre. Eu que tive que segurar o Gero quando ele acordou. Ele chamava pela mulher, e ela já tinha morrido.'),
     L('Cobrador da Foice', 'Psiu. Olha a mão daquele ali. Tá acesa. É ele que o vigia quer, pega!')];
+}
+/** Mod 451: nos bonecos de neve da Lira, já de noite. */
+export function bonecosBarkLines() {
+  return [L('Cobrador da Foice', 'Foi a pirralha que fez. A gente parou pra consertar a roda e ela ficou aí, quietinha, juntando neve.'),
+    L('Cobrador da Foice', 'E tu deixou?'),
+    L('Cobrador da Foice', 'Deixei. Tenho uma desse tamanho em casa. …Ô! Larga a fita, rapaz. Ninguém passa daqui de noite.')];
 }
 export const GELO_FIGHT_REWARD = fz({ coins: 6 });
 /** A Mestra do dojo (Chiyo): a flor é bonita porque cai. O vigia veio aprender a guardar uma flor. */
@@ -310,6 +323,25 @@ export function createGeloProps(THREE, { heightAt, low = false } = {}) {
     for (let i = 0; i < 6; i++) { const a = (i % 3) * .5 - .5, b = (i < 3 ? -.18 : .18); holes.push({ g: new THREE.CylinderGeometry(.11, .11, .04, 10), m: M(a, .99, b) }); coins.push({ g: new THREE.CylinderGeometry(.05, .05, .015, 8), m: M(a + .02, .995, b - .02, .2, 0, .1) }); }
     g.add(new THREE.Mesh(mergeGeos(THREE, holes), ice)); g.add(new THREE.Mesh(mergeGeos(THREE, coins), coin));
     g.name = 'pedra-da-peste'; place(g, PESTE.x, PESTE.z, yawTo(PESTE, ROUTE[33])); solids.push({ x: PESTE.x, z: PESTE.z, r: 1.1 }); }
+
+  /* Mod 451: os sapatos que o estalajadeiro deixa para a filha, e os bonecos de neve que a Lira fez no caminho. */
+  { const couro = std(0x6b4630), sola = std(0x2c2019), neve = std(0xf1f6fb, { roughness: 1 }), carvao = std(0x17171a), fita = std(0xc23a4e, { emissive: 0x3a0810, emissiveIntensity: .5 }), palha = std(0xd9b45a);
+    const yaw = yawTo(SAPATOS, along(37, .5)), g = new THREE.Group(), pe = [], so = [], monte = [];
+    monte.push({ g: new THREE.BoxGeometry(5.4, .16, .9), m: M(0, .08, 0) });
+    for (let i = 0; i < 12; i++) { const x = -2.45 + i * .445, k = i < 7 ? .62 + i * .085 : .62; for (const s of [-1, 1]) { const px = x + s * .085 * k;
+      so.push({ g: new THREE.BoxGeometry(.11, .035, .3), m: M(px, .185, .02, 0, 0, 0, k, k, k) });
+      pe.push({ g: new THREE.SphereGeometry(.07, 8, 6), m: M(px, .2 + .045 * k, .1 * k, 0, 0, 0, .8 * k, .75 * k, 1.25 * k) }, { g: new THREE.CylinderGeometry(.058, .066, .2, 8), m: M(px, .2 + .12 * k, -.065 * k, -.06, 0, 0, k, k, k) }); } }
+    g.add(new THREE.Mesh(mergeGeos(THREE, monte), wood), new THREE.Mesh(mergeGeos(THREE, pe), couro), new THREE.Mesh(mergeGeos(THREE, so), sola));
+    const placa = panel(board(THREE, ['PRA ELIN', 'um par por ano'], { w: 512, h: 220, font: 'bold 54px serif' }), .95, .41); placa.position.set(2.95, .95, 0); g.add(placa, new THREE.Mesh(new THREE.BoxGeometry(.07, 1.15, .07), woodDark).translateX(2.95).translateY(.5).translateZ(-.06));
+    g.name = 'sapatos-da-elin'; place(g, SAPATOS.x, SAPATOS.z, yaw); solids.push({ x: SAPATOS.x, z: SAPATOS.z, r: .7 });
+    const b = new THREE.Group(), n = [], c = [], gal = [], pal = [], bola = (x, y, z, r, s = 1) => n.push({ g: new THREE.IcosahedronGeometry(r, 2), m: M(x, y, z, .3 * x, y, .2, 1, s, 1) });
+    bola(-.55, .5, 0, .58, .92); bola(-.55, 1.2, 0, .41, .94); bola(-.55, 1.74, .02, .28); bola(.62, .33, .08, .38, .92); bola(.62, .79, .09, .27, .94); bola(.62, 1.14, .11, .19);
+    for (const [x, y, z, r] of [[-.64, 1.8, .27, .03], [-.46, 1.8, .27, .03], [.56, 1.18, .28, .022], [.68, 1.18, .28, .022], [-.55, 1.32, .4, .032], [-.55, 1.15, .4, .032]]) c.push({ g: new THREE.SphereGeometry(r, 6, 5), m: M(x, y, z) });
+    gal.push({ g: new THREE.CylinderGeometry(.018, .03, .72, 5), m: M(-.1, 1.06, .1, 0, 0, 1.15) }, { g: new THREE.CylinderGeometry(.014, .022, .42, 5), m: M(.32, .88, .12, 0, 0, -1.05) }, { g: new THREE.TorusGeometry(.56, .022, 5, 14, 2.5), m: M(-.78, 1.16, -.36, 0, 0, -1.25) });
+    for (let i = 0; i < 6; i++) pal.push({ g: new THREE.SphereGeometry(.05 - i * .003, 6, 5), m: M(.8 + Math.sin(i) * .012, 1.13 - i * .075, .02) });
+    b.add(new THREE.Mesh(mergeGeos(THREE, n), neve), new THREE.Mesh(mergeGeos(THREE, c), carvao), new THREE.Mesh(mergeGeos(THREE, gal), bark), new THREE.Mesh(mergeGeos(THREE, pal), palha));
+    const laco = new THREE.Mesh(mergeGeos(THREE, [{ g: new THREE.TorusGeometry(.05, .018, 5, 10), m: M(.1, .94, .13, 0, .6, 0) }, { g: new THREE.TorusGeometry(.05, .018, 5, 10), m: M(.19, .94, .13, 0, -.6, 0) }, { g: new THREE.BoxGeometry(.03, .22, .012), m: M(.12, .83, .14, 0, 0, .2) }, { g: new THREE.BoxGeometry(.03, .19, .012), m: M(.18, .84, .14, 0, 0, -.25) }]), fita); b.add(laco);
+    b.traverse(o => { if (o.isMesh) o.castShadow = !low; }); b.name = 'bonecos-da-lira'; place(b, BONECOS.x, BONECOS.z, yawTo(BONECOS, along(51, .44)), -.05); solids.push({ x: BONECOS.x, z: BONECOS.z, r: .9 }); }
 
   /* O corte do gelo: o buraco escuro no lago, blocos serrados empilhados, o trenó com a tábua de ordens e os serrotes. */
   { const h = CORTE.hole, hm = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.4), new THREE.MeshStandardMaterial({ color: 0x0c1a26, roughness: .2, metalness: .3 })); hm.rotation.x = -Math.PI / 2; hm.name = 'buraco-do-corte'; place(hm, h.x, h.z, 0, .07); hm.rotation.z = yawTo(CORTE, h);

@@ -25,7 +25,8 @@ test('Mod 450 · a bússola segue as curvas da rota e termina no último ponto',
   const rota = [{ x: 0, z: 0 }, { x: 100, z: 0 }, { x: 100, z: 100 }];
   const reta = guiaNaRota(rota, 10, 4); assert(Math.abs(reta.x - 42) < 1e-9 && reta.z === 0);
   const dobra = guiaNaRota(rota, 90, 0); assert.equal(dobra.x, 100); assert(Math.abs(dobra.z - 22) < 1e-9);
-  assert.deepEqual(guiaNaRota(rota, 100, 95), { x: 100, z: 100 });
+  const fim = guiaNaRota(rota, 100, 95); assert.deepEqual([fim.x, fim.z], [100, 100]); assert(Math.abs(fim.falta - 5) < 1e-9);
+  assert(Math.abs(guiaNaRota(rota, 10, 4).falta - 190) < 1e-9, 'a distância segue a estrada, não a linha reta');
   for (let i = 0; i < RIO_WALK.length; i++) { const g = guiaNaRota(RIO_WALK, RIO_WALK[i].x, RIO_WALK[i].z); assert(Number.isFinite(g.x + g.z)); assert(Math.hypot(g.x - RIO_WALK[i].x, g.z - RIO_WALK[i].z) < 32.01); }
 });
 

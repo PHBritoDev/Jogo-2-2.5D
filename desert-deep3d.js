@@ -33,13 +33,14 @@ export const DEEP_PATH = Object.freeze([
   [1780, 590], [1856, 600], [1918, 612]].map(([x, z]) => [mx(x), mz(z)]), [S.x - 6, S.z - 30], [S.x - 6, S.z - 20]
 ]);
 
-/** Lugares da travessia: cada um conta algo (uma vez por aparelho). r = raio de descoberta. */
+/** Lugares da travessia: cada um conta algo (uma vez por aparelho). r = raio de descoberta.
+ *  Mod 451: os raios eram do deserto de 1,4 km; com 3 km, quatro lugares ficavam fora do alcance de quem seguia a trilha. */
 export const DEEP_EVENTS = Object.freeze([
   { id: 'chegada', x: mx(1100), z: mz(470), r: 14, title: 'O MAR QUE FOI GUARDADO', line: 'Aqui era fundo de mar. O rio que enchia ele foi vendido parte por parte. Lá no fundo, o Guardador.' },
-  { id: 'caravana', x: mx(1262), z: mz(500), r: 16, title: 'CARAVANA PERDIDA', line: 'Uma carroça meio enterrada. No diário do condutor: "Dia 9. A água acabou. Se alguém achar isto, diga à minha filha que eu tentei voltar."' },
-  { id: 'miragem', x: mx(1395), z: mz(380), r: 30, title: 'MIRAGEM', line: 'O lago some quando você chega perto. Só areia quente — o deserto mostra o que a sede quer ver.' },
-  { id: 'colosso', x: mx(1532), z: mz(528), r: 22, title: 'OSSADA DO COLOSSO', line: 'Costelas do tamanho de torres. Algo enorme morreu aqui muito antes dos Bispos — e o deserto ainda guarda a forma dele.' },
-  { id: 'cidade', x: mx(1700), z: mz(590), r: 24, title: 'A CIDADE ENGOLIDA', line: 'Colunas e um arco quebrado saem da duna. Gravado na pedra: "Trocamos o rio por ouro. O ouro ficou; o rio, não."' },
+  { id: 'caravana', x: mx(1262), z: mz(500), r: 46, title: 'CARAVANA PERDIDA', line: 'Uma carroça meio enterrada. No diário do condutor: "Dia 9. A água acabou. Se alguém achar isto, diga à minha filha que eu tentei voltar."' },
+  { id: 'miragem', x: mx(1395), z: mz(380), r: 226, title: 'MIRAGEM', line: 'Um lago brilha ao norte, parado. Quem vai até lá só acha areia quente: o deserto mostra o que a sede quer ver.' },
+  { id: 'colosso', x: mx(1532), z: mz(528), r: 74, title: 'OSSADA DO COLOSSO', line: 'Costelas do tamanho de torres. Algo enorme morreu aqui muito antes dos Bispos — e o deserto ainda guarda a forma dele.' },
+  { id: 'cidade', x: mx(1700), z: mz(590), r: 84, title: 'A CIDADE ENGOLIDA', line: 'Colunas e um arco quebrado saem da duna. Gravado na pedra: "Trocamos o rio por ouro. O ouro ficou; o rio, não."' },
   { id: 'obeliscos', x: mx(1880), z: mz(606), r: 20, title: 'O CAMINHO DOS OBELISCOS', line: 'As runas acendem uma a uma enquanto você passa. A estátua já sabe que você chegou.' }
 ]);
 /** Mod 419 — o GASSI: corredor de chão duro entre as serras de areia do erg (como o Gassi Touil, no Grande Erg Oriental,
@@ -65,9 +66,13 @@ export const WRECK = Object.freeze({ x: mx(1262), z: mz(506), yaw: .4 });
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-export function inDeep(x, z, pad = 0) { return x > DEEP.x0 - pad && x < DEEP.x1 + pad && z > DEEP.z0 - pad && z < DEEP.z1 + pad; }
-/** Distância até a borda (positiva dentro da caixa). */
-export function edgeIn(x, z) { return Math.min(x - DEEP.x0, DEEP.x1 - x, z - DEEP.z0, DEEP.z1 - z); }
+/** Mod 451: canto noroeste que NÃO é deserto. A estrada do Ato III (Ponte da Vigia → Invernália) passa ali; com a caixa inteira, o
+ *  herói saía da neve, caía 70 m na areia, era caçado pelo Monstro de Areia e não conseguia mais subir: o Ato III não terminava. */
+export const DEEP_CUT = Object.freeze({ x: 1560, z: -410 });
+const cutEdge = (x, z) => { const a = x - DEEP_CUT.x, b = z - DEEP_CUT.z; return a > 0 || b > 0 ? Math.hypot(Math.max(a, 0), Math.max(b, 0)) : Math.max(a, b); };
+/** Distância até a borda (positiva dentro do deserto). */
+export function edgeIn(x, z) { return Math.min(x - DEEP.x0, DEEP.x1 - x, z - DEEP.z0, DEEP.z1 - z, cutEdge(x, z)); }
+export function inDeep(x, z, pad = 0) { return edgeIn(x, z) > -pad; }
 /** Peso da região (0 fora → 1 a 60 m para dentro): luz e névoa do deserto. */
 export function deepWeight(x, z) { return smooth(-30, 60, edgeIn(x, z)); }
 
@@ -156,7 +161,8 @@ export function createDeepDesert(THREE, { low = false, skipHorizon = null } = {}
   for (let tj = 0; tj < nz - 1; tj += TILE) for (let ti = 0; ti < nx - 1; ti += TILE) {
     const w = Math.min(TILE, nx - 1 - ti) + 1, h = Math.min(TILE, nz - 1 - tj) + 1, P = new Float32Array(w * h * 3), C = new Float32Array(w * h * 3), Nn = new Float32Array(w * h * 3), I = [];
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const src = ((tj + j) * nx + ti + i) * 3, dst = (j * w + i) * 3; for (let c = 0; c < 3; c++) { P[dst + c] = pos[src + c]; C[dst + c] = col[src + c]; Nn[dst + c] = nor[src + c]; } }
-    for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) { const a = j * w + i, b = a + 1, c = a + w, d = c + 1; I.push(a, c, b, b, c, d); }
+    for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) { if (cutEdge(DEEP.x0 + (ti + i + .5) * cell, DEEP.z0 + (tj + j + .5) * cell) < -cell) continue; const a = j * w + i, b = a + 1, c = a + w, d = c + 1; I.push(a, c, b, b, c, d); }
+    if (!I.length) continue;
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Nn, 3)); g.setIndex(I); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, sandMat); m.receiveShadow = true; m.name = 'deserto-chao'; ground.add(m);
   }
@@ -165,13 +171,13 @@ export function createDeepDesert(THREE, { low = false, skipHorizon = null } = {}
     const p2 = [], c2a = [], i2 = [];
     for (let j = 0; j < mz; j++) for (let i = 0; i < mx; i++) { const x = X0 + i * c2, z = Z0 + j * c2, e = -edgeIn(x, z), out = smooth(-40, 500, e);
       const h = DEEP.base + 70 + out * (60 + 70 * ridge(x * .0031 + z * .0022)) - (e < 0 ? 40 : 0); p2.push(x, h, z); const t = .8 + .2 * out; c2a.push(.93 * t, .76 * t, .54 * t); }
-    for (let j = 0; j < mz - 1; j++) for (let i = 0; i < mx - 1; i++) { const x = X0 + (i + .5) * c2, z = Z0 + (j + .5) * c2; if (edgeIn(x, z) > c2 * .6 || x < 720 || skipHorizon && skipHorizon(x, z)) continue; /* Mod 395: o avental não invade Eldória (cortava os morros como uma laje de areia) */ const a = j * mx + i, b = a + 1, c = a + mx, d = c + 1; i2.push(a, c, b, b, c, d); }
+    for (let j = 0; j < mz - 1; j++) for (let i = 0; i < mx - 1; i++) { const x = X0 + (i + .5) * c2, z = Z0 + (j + .5) * c2; if (edgeIn(x, z) > c2 * .6 || x < 720 || x < DEEP_CUT.x && z < DEEP_CUT.z || skipHorizon && skipHorizon(x, z)) continue; /* Mod 395: o avental não invade Eldória (cortava os morros como uma laje de areia) */ const a = j * mx + i, b = a + 1, c = a + mx, d = c + 1; i2.push(a, c, b, b, c, d); }
     const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(p2, 3)); hg.setAttribute('color', new THREE.Float32BufferAttribute(c2a, 3)); hg.setIndex(i2); hg.computeVertexNormals();
     const hz = new THREE.Mesh(hg, new THREE.MeshLambertMaterial({ vertexColors: true })); hz.name = 'deserto-horizonte'; hz.frustumCulled = false; root.add(hz); }
   /* --- rochas (arenito) --- */
   const rockGeo = new THREE.IcosahedronGeometry(1, 1); { const p = rockGeo.attributes.position; for (let i = 0; i < p.count; i++) { const v = 1 + .18 * Math.sin(p.getX(i) * 5.1 + p.getZ(i) * 3.7); p.setXYZ(i, p.getX(i) * v, p.getY(i) * .62 * v, p.getZ(i) * v); } rockGeo.computeVertexNormals(); }
   const rockMat = new THREE.MeshStandardMaterial({ color: 0xa86f48, roughness: .95, flatShading: true });
-  const rocks = []; for (let i = 0; i < 1400 && rocks.length < (low ? 110 : 180); i++) { const x = DEEP.x0 + 60 + R() * (DEEP.x1 - DEEP.x0 - 120), z = DEEP.z0 + 60 + R() * (DEEP.z1 - DEEP.z0 - 120); if (pathQuery(x, z).d < 16 || gassiQuery(x, z).d < GASSI_HW + 14 || Math.hypot(x - S.x, z - S.z) < 70 || Math.hypot(x - MIRAGE.x, z - MIRAGE.z) < 40) continue; rocks.push({ x, z, s: 1.5 + R() * R() * 7, yaw: R() * 6.28 }); }
+  const rocks = []; for (let i = 0; i < 1400 && rocks.length < (low ? 110 : 180); i++) { const x = DEEP.x0 + 60 + R() * (DEEP.x1 - DEEP.x0 - 120), z = DEEP.z0 + 60 + R() * (DEEP.z1 - DEEP.z0 - 120); if (edgeIn(x, z) < 60 || pathQuery(x, z).d < 16 || gassiQuery(x, z).d < GASSI_HW + 14 || Math.hypot(x - S.x, z - S.z) < 70 || Math.hypot(x - MIRAGE.x, z - MIRAGE.z) < 40) continue; rocks.push({ x, z, s: 1.5 + R() * R() * 7, yaw: R() * 6.28 }); }
   const rockIM = new THREE.InstancedMesh(rockGeo, rockMat, rocks.length), d = new THREE.Object3D();
   rocks.forEach((r, i) => { d.position.set(r.x, deepHeight(r.x, r.z) - r.s * .25, r.z); d.rotation.set(0, r.yaw, 0); d.scale.set(r.s * 1.3, r.s, r.s); d.updateMatrix(); rockIM.setMatrixAt(i, d.matrix); });
   rockIM.castShadow = true; rockIM.receiveShadow = true; rockIM.name = 'deserto-rochas'; root.add(rockIM);

@@ -110,7 +110,7 @@ export function windAt(x, z) {
 }
 /** Ponto-guia ~32 m à frente na estrada (marcador do objetivo enquanto o herói caminha). */
 export function cartasGuide(x, z, target = CARTAS_TOTAL) {
-  const q = cartasQuery(x, z); if (!q || q.W <= 0 || q.d > q.hw + 40) return pointAt(0);
+  const q = cartasQuery(x, z); if (!q || q.d > q.hw + 40) return pointAt(0);
   return pointAt(Math.min(target, q.s + 32));
 }
 
