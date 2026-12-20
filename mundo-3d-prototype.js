@@ -51,7 +51,7 @@ const quantumShowcaseRequested=new URLSearchParams(location.search).has('testeQu
 const swordTrainingRequested=combatLabRequested||(testAllSkills&&new URLSearchParams(location.search).has('treinoEspadas'))||quantumShowcaseRequested;
 let swordTrainingRequestedStarted=false,trainingEpoch=0;
 var swordTraining=false,riteCinematicView=false;
-import {CelestialWhiteHole,CinematicLease,whiteFlash,whiteHitOptions} from './celestial-whitehole3d.js';
+import {CelestialWhiteHole,CinematicLease,WHITE_HOLE,whiteFlash,whiteHitOptions} from './celestial-whitehole3d.js';
 import {createBlackHoleVFX} from './prota-blackhole-vfx3d.js'; // Mod 389: ultimate do protagonista = Olho do Abismo (buraco negro); o efeito antigo saiu
 import {CelestialPhoenix} from './celestial-phoenix3d.js';
 import {createPhoenixVFX} from './celestial-phoenix-vfx3d.js';
@@ -2354,7 +2354,7 @@ function whiteQuality(){
  if(graphics3DMode==='auto')return graphics3DScale<.75?0:1;
  return graphics3DMode==='low'?0:graphics3DMode==='medium'?1:2;
 }
-function loadUltimateWings(){if(!whiteVFX||whiteWingsLoading)return;whiteWingsLoading=true;new GLTFLoader().load('./AsasAnjo_leve.glb',g=>{whiteVFX?.setWings(g.scene);new GLTFLoader().load('./AsasAnjo-juizo-lod.glb',lod=>whiteVFX?.setWingLOD(lod.scene));},undefined,e=>{whiteWingsLoading=false;console.warn('Asas da Ultimate',e);});}
+function loadUltimateWings(){if(!whiteVFX||whiteWingsLoading)return;whiteWingsLoading=true;new GLTFLoader().load('./AsasHeroi.glb?v=mod457',g=>whiteVFX?.setWings(g.scene),undefined,e=>{whiteWingsLoading=false;console.warn('Asas da Ultimate',e);});}
 function tickWhiteHole(dt){if(!whiteLease.locked)return;try{whiteLease.run(()=>{
  if(whiteHole.time<11&&whiteHole.time+dt>11){const first=11-whiteHole.time;tickWhiteHole(first);dt-=first;if(!whiteLease.locked)return;}
  whiteHole.update(dt,phoenixTarget(),{valid:playerHP>0&&!cineActive&&!dialogueOpen&&whiteScene===siegeContext()});if(!whiteHole.active){finishWhiteHole();return;}
@@ -2372,14 +2372,15 @@ function tickWhiteHole(dt){if(!whiteLease.locked)return;try{whiteLease.run(()=>{
  const rig=poseRig(model);
  if(rig){
   whiteSide.set(fz,0,-fx);turnBone(rig.chest,whiteSide,.28*coil-.26*throwBack+.44*release+.08*Math.sin(t*2)*rise*(1-land));
-  const hold=step(t,.25,2.8)*(1-land);
-  const wind=step(t,9.4,10.55)*(1-step(t,10.55,11)),snap=step(t,10.55,11);
-  whiteDir.set(fx*(.77-wind*.9)-fz*.58,.13+wind*.34-release*.42,fz*(.77-wind*.9)+fx*.58).normalize();
-  aimBone(rig.lua,rig.lla,whiteDir,hold);
-  whiteDir.set(fx*(.72+snap*.45)-fz*.25,.44+wind*.28-snap*.74,fz*(.72+snap*.45)+fx*.25).normalize();
-  aimBone(rig.lla,rig.lh,whiteDir,hold);
-  whiteDir.set(fz*.60-fx*.25,-.85,-fx*.60-fz*.25).normalize();aimBone(rig.rua,rig.rla,whiteDir,hold*.90);
-  aimBone(rig.rla,rig.rh,whiteDir,hold*.66);
+  /* Mod 457: cada braço abre para o SEU lado. Antes os sinais estavam trocados: os dois cruzavam por dentro do tronco e um deles sumia.
+     A mão esquerda sustenta o buraco negro lá em cima e depois desce com ele; a direita segura a espada longe do corpo. */
+  const hold=step(t,.25,2.2)*(1-land),lx=fz,lz=-fx;
+  const wind=step(t,9.7,10.6)*(1-step(t,10.75,11.15)),snap=step(t,10.75,11.2)*(1-step(t,12.6,14)),sopro=Math.sin(t*2.1)*.04;
+  const braco=(L,C,Fr)=>whiteDir.set(lx*L+fx*Fr,C,lz*L+fz*Fr).normalize();
+  braco(.62+.1*wind-.3*snap,.62+sopro+.2*wind-.85*snap,.36-.75*wind+.85*snap);aimBone(rig.lua,rig.lla,whiteDir,hold);
+  braco(.18-.05*snap,.95+.1*wind-1.1*snap,.3-.6*wind+1.05*snap);aimBone(rig.lla,rig.lh,whiteDir,hold);
+  braco(-.72,-.52-sopro+.3*wind,.1+.28*wind-.45*snap);aimBone(rig.rua,rig.rla,whiteDir,hold*.95);
+  braco(-.62,-.42+.2*wind,.5-.5*snap);aimBone(rig.rla,rig.rh,whiteDir,hold*.95);
   if(!s.legs)s.legs=['LeftUpperLeg','RightUpperLeg','LeftLowerLeg','RightLowerLeg'].map((n,i)=>model.getObjectByName(n)||model.getObjectByName(['mixamorigLeftUpLeg','mixamorigRightUpLeg','mixamorigLeftLeg','mixamorigRightLeg'][i]));
   const tuck=(coil*.39+rise*(1-land)*.24+Math.sin(land*Math.PI)*.38);
   s.legs.forEach((leg,i)=>turnBone(leg,whiteSide,tuck*[1,.65,-1.55,-1.1][i]));
@@ -2394,8 +2395,8 @@ function tickWhiteHole(dt){if(!whiteLease.locked)return;try{whiteLease.run(()=>{
  if(whiteHole.shot)whiteLook.lerp(whitePoint.set(whiteHole.shot.x,whiteHole.shot.y+.4,whiteHole.shot.z),flight);
  const blast=whiteHole.contact?step(t-whiteHole.contact.time,0,.55)*(1-land):0;
  whiteLook.y+=2.55*blast;
- const grow=step(t,4,9.5)*(1-flight);whiteLook.y+=3.8*grow; /* Mod 389: o enquadramento sobe para conter herói + asas + buraco negro acima dele */
- const range=(6.4-2.3*close+3*wide+2.5*grow+4*flight+5*blast)*(camera.aspect<1?1.35:1); /* Mod 389: câmera nunca colada (o braço estendido saía do quadro) */
+ const grow=step(t,2.8,5.2)*(1-flight);whiteLook.y+=3.7*grow; /* Mod 389: o enquadramento sobe para conter herói + asas + buraco negro acima dele */
+ const range=(6.4-2.3*close+3*wide+9.5*grow+4*flight+13*blast)*(camera.aspect<1?1.35:1); /* Mod 389: câmera nunca colada (o braço estendido saía do quadro) */
  whiteDest.copy(whiteLook);whiteDest.x+=range*(-fz*.53+fx*.86);whiteDest.z+=range*(fx*.53+fz*.86);whiteDest.y+=.32+1.1*(1-close)+3.7*flight;
  whiteDest.y=Math.min(whiteDest.y,ceil-.55);whiteDest.y=Math.max(groundHeightAt(whiteDest.x,whiteDest.z)+.6,whiteDest.y);
  // Sweep the cinematic sightline before placing the camera on the far side of scenery.
@@ -2406,7 +2407,10 @@ function tickWhiteHole(dt){if(!whiteLease.locked)return;try{whiteLease.run(()=>{
    whiteDest.lerpVectors(whiteLook,whiteDest,Math.max(.075,(i-1)/samples));break;
   }
  }
- whiteCam.copy(s.cam).lerp(whiteDest,step(t,0,1)).lerp(s.cam,land);camera.position.copy(whiteCam);camera.lookAt(whiteLook);camera.quaternion.slerp(s.q,1-step(t,0,.7)*(1-land));
+ whiteCam.copy(s.cam).lerp(whiteDest,step(t,0,1)).lerp(s.cam,land);camera.position.copy(whiteCam);
+ /* Mod 457: tranco da explosão — forte no estouro, some em 1 s */
+ if(whiteHole.contact&&!userSettings.reduceShake){const q=t-whiteHole.contact.time-WHITE_HOLE.compression;if(q>0&&q<1.1){const f=.42*(1-q/1.1)**2;whiteLook.x+=Math.sin(q*71)*f;whiteLook.y+=Math.sin(q*83+1)*f;whiteLook.z+=Math.cos(q*67)*f;}}
+ camera.lookAt(whiteLook);camera.quaternion.slerp(s.q,1-step(t,0,.7)*(1-land));
  camera.fov=s.fov+(48-s.fov)*step(t,0,1)*(1-land);camera.updateProjectionMatrix();
  const eclipse=(.23*step(t,0,2)+.42*step(t,2.8,5.8)+.35*step(t,6,10))*(1-step(t,13.5,16.8));
  skyDome.material.color.copy(s.sky).lerp(eclipseSky,eclipse*.86);if(s.background)scene.background.copy(s.background).lerp(eclipseSky,eclipse*.8);

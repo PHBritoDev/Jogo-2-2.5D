@@ -1,4 +1,4 @@
-import test from'node:test';import assert from'node:assert/strict';import{CelestialWhiteHole,CinematicLease,whiteHitOptions}from'./celestial-whitehole3d.js';import{SKILLS,canCast,unlockedSkills}from'./skills3d.js';import{readFileSync}from'node:fs';
+import test from'node:test';import assert from'node:assert/strict';import{CelestialWhiteHole,CinematicLease,WHITE_HOLE,whiteHitOptions}from'./celestial-whitehole3d.js';import{SKILLS,canCast,unlockedSkills}from'./skills3d.js';import{readFileSync}from'node:fs';
 const source={x:0,y:0,z:0},target=()=>({id:1,x:0,y:0,z:8,alive:true});
 test('sweep e onda independem da frequência do renderer',()=>{
  for(const dt of [1/120,1/60,1/30,.1,3,17]){
@@ -39,7 +39,7 @@ test('pausa na compressão conserva as duas janelas de dano separadas',()=>{
  const t=target(),hits=[],s=new CelestialWhiteHole({hit:(d,id,kind)=>hits.push(kind)});
  s.start(source,t);while(!s.contact)s.update(1/120,t);
  assert.deepEqual(hits,['contact']);s.update(7,t,{paused:true});assert.deepEqual(hits,['contact']);
- s.update(.22,t);assert.deepEqual(hits,['contact','wave']);s.cancel();s.update(17,t);assert.equal(hits.length,2);
+ s.update(WHITE_HOLE.compression-.05,t);assert.deepEqual(hits,['contact']);s.update(.1,t);assert.deepEqual(hits,['contact','wave']);s.cancel();s.update(17,t);assert.equal(hits.length,2);
 });
 
 test('nova conjuração não herda a posição de soltura do ataque anterior',()=>{

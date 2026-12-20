@@ -18,6 +18,7 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v, suave = x => { x = clamp(x
 /** Cores por efeito: miolo, quente, filamento, poeira fria. */
 export const PALETAS = Object.freeze({
   abismo: [[1, .95, .88], [1, .47, .16], [.86, .03, .14], [.2, .05, .58]],
+  juizo: [[1, .97, 1], [1, .76, .42], [.56, .16, .95], [.07, .03, .34]],
   solar: [[1, .98, .9], [1, .72, .24], [1, .26, .04], [.3, .02, .05]]
 });
 /** Tempos da explosão, em segundos. */
