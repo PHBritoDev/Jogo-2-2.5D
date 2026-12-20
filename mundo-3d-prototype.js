@@ -11176,7 +11176,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
   return{solidSamples:pts,step,holes:holes.sort((a,b)=>b.n-a.n)};},
  // Agente de cenas (só ?debug3d=1): o herói (ou o ponto `to` da câmera livre) aparece no quadro? Raio da câmera ao peito contra as malhas visíveis
  // (exceto o próprio herói) + projeção na tela. Só leitura: não mexe em câmera, colisão nem gameplay.
- camView(to){camera.updateMatrixWorld();const P=to?new THREE.Vector3(...to):player.position.clone().setY(player.position.y+1.1);const C=camera.position,d=P.clone().sub(C),L=d.length(),rc=new THREE.Raycaster(C.clone(),d.normalize(),.05,Math.max(.06,L-(to?.3:1.25))),mine=new Set();player.traverse(o=>mine.add(o));
+ camView(to){camera.updateMatrixWorld();const P=to?new THREE.Vector3(...to):player.position.clone().setY(player.position.y+1.1);const C=camera.position,d=P.clone().sub(C),L=d.length(),rc=new THREE.Raycaster(C.clone(),d.normalize(),.05,Math.max(.06,L-(to?.3:1.25))),mine=new Set();player.traverse(o=>mine.add(o));if(swordRoot)swordRoot.traverse(o=>mine.add(o));/* Mod 460: a espada do herói não é obstáculo da câmera */
   rc.camera=camera;const solid=[];scene.traverseVisible(o=>{if(o.isMesh&&!mine.has(o)&&!(o.material&&(o.material.visible===false||(o.material.transparent&&o.material.opacity<.6))))solid.push(o);});const hits=rc.intersectObjects(solid,false);
   const n=P.clone().project(camera),on=Math.abs(n.x)<.95&&Math.abs(n.y)<.95&&n.z<1;return{camToHero:+L.toFixed(2),onScreen:on,ndc:[+n.x.toFixed(2),+n.y.toFixed(2)],blocked:hits[0]?{name:hits[0].object.name||hits[0].object.parent&&hits[0].object.parent.name||hits[0].object.type,dist:+hits[0].distance.toFixed(2)}:null};},
  freeRoam(){awakeningActive=false;namePromptOpen=false;dialogueOpen=false;},
