@@ -22,7 +22,7 @@ export const LEGACY_TOWER = {
   view: { x: -35, z: -232 }
 };
 export const TOWER_HALL = {
-  r: 13, spawn: { x: 0, z: 10, yaw: Math.PI }, center: { x: 0, z: -2 },
+  r: 13, spawn: { x: 0, z: 8, yaw: Math.PI }, center: { x: 0, z: -2 },
   foes: [{ x: -4, z: -4 }, { x: 4, z: -4 }, { x: -6, z: 0 }, { x: 6, z: 0 }],
   boss: { x: 0, z: -6 }, bath: { x: -6, z: -5 }, bed: { x: 6, z: -5 }, restSpot: { x: 0, z: -1 }
 };
