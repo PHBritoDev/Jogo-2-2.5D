@@ -75,6 +75,10 @@ export function createSakugaImpacts(T, scene, { ground = () => 0, capacity = 6, 
       // placas de terra levantadas ao redor e no sulco
       h.plates.length = 0; for (let i = 0; i < 6 + Math.round(size); i++) { const a = rnd(seed + i * 11) * 6.283, r = size * (.4 + rnd(seed + i) * .6); h.plates.push([point.x + Math.cos(a) * r, point.z + Math.sin(a) * r, a, .4 + rnd(seed + i * 2) * .5]); }
       for (let i = 0; i < Math.round(furrow / 1.2); i++) { const u = i / Math.max(1, Math.round(furrow / 1.2)), s = i % 2 ? 1 : -1; h.plates.push([point.x - dx * furrow * u + dz * s * .5 * size, point.z - dz * furrow * u - dx * s * .5 * size, Math.atan2(dz, dx) + s * .4, .35]); }
+      // A3 (Mod 462): o chão sob rachaduras, placas e anel não muda: medido uma vez aqui (antes, ~80 consultas de altura por golpe e por quadro)
+      for (const sg of h.segs) { sg[6] = ground(sg[0], sg[1]); sg[7] = ground(sg[2], sg[3]); }
+      for (const pl of h.plates) pl[4] = ground(pl[0], pl[1]);
+      h.gy = ground(point.x, point.z); (h.n || (h.n = new T.Vector3())).copy(normalAt(point.x, point.z));
       // pedras com física simples (orçamento fixo, slots reaproveitados)
       const n = Math.max(8, Math.min(15, nRocks));
       for (let i = 0; i < n; i++) { const r = rocks[rockHead++ % maxRocks], a = rnd(seed + i * 13) * 6.283, sp = 3 + rnd(seed + i * 17) * 5 * Math.sqrt(size / 2);
@@ -92,14 +96,14 @@ export function createSakugaImpacts(T, scene, { ground = () => 0, capacity = 6, 
           const r = S0 * easeExpo(age / .5), cut = Math.max(0, (age - .12) / .43);
           P.set(p.x, p.y, p.z); Q.identity(); S.set(r, r * .82, r); M.compose(P, Q, S); put(shells, [cut * .95, 1 - cut, h.seed, 1 - cut * .5], pal.mid, pal.rim);
           if (age < .2) { const rc = S0 * .45 * (1 - age / .2); S.set(rc, rc, rc); M.compose(P, Q, S); put(shells, [0, 1, h.seed + 3, 1], pal.core, pal.mid); } }
-        const gy = ground(p.x, p.z), n = normalAt(p.x, p.z);
+        const gy = h.gy, n = h.n;
         for (let i = 0; i < 2; i++) { const a2 = age - i * .09; if (a2 < 0 || a2 > .8) continue; const r = S0 * (.6 + 2.2 * easeExpo(a2 / .7)) * (1 + i * .25); P.set(p.x, gy + .06, p.z); Q.setFromUnitVectors(up, n); Q.multiply(Q2.setFromAxisAngle(up, h.seed + i)); S.set(r, 1, r); M.compose(P, Q, S); put(rings, [Math.max(0, a2 / .8) * .9, 0, h.seed + i, 1 - a2 / .8], pal.mid); }
         const life = 1 - Math.max(0, (age - 1.6) / 1), grow = Math.min(1, age / .18);
-        for (const sg of h.segs) { if (cracks.n >= cracks.max) break; const [x0, z0, x1, z1, w, delay] = sg, g = Math.max(0, Math.min(1, (grow - delay) * 3)); if (g <= 0) continue;
-          A.set(x0, ground(x0, z0) + .05, z0); B.set(x1, ground(x1, z1) + .05, z1); const L = A.distanceTo(B); if (L < .01) continue;
+        for (const sg of h.segs) { if (cracks.n >= cracks.max) break; const [x0, z0, x1, z1, w, delay, y0, y1] = sg, g = Math.max(0, Math.min(1, (grow - delay) * 3)); if (g <= 0) continue;
+          A.set(x0, y0 + .05, z0); B.set(x1, y1 + .05, z1); const L = A.distanceTo(B); if (L < .01) continue;
           P.copy(A); Q.setFromUnitVectors(X1, C.copy(B).sub(A).normalize()); S.set(L, 1, w * (low ? 1.3 : 1)); M.compose(P, Q, S); put(cracks, [Math.max(0, 1 - life) * .9, g, h.seed + x0, Math.max(0, life)], pal.mid); }
-        for (const pl of h.plates) { if (pn >= maxPlates) break; const [x, z, a, s] = pl, rise = easeExpo(Math.min(1, age / .25)) * (1 - Math.max(0, (age - 1.4) / 1.2)); if (rise <= .01) continue;
-          const y = ground(x, z) + .05 * rise - .1 * (1 - rise); P.set(x, y, z); Q.setFromEuler(E.set(.55 * rise * Math.sin(a * 3), -a, .5 * rise * Math.cos(a * 2))); S.set(s * S0 * .45, s * S0 * .45 * (.6 + rise), s * S0 * .45); M.compose(P, Q, S); plates.setMatrixAt(pn++, M); }
+        for (const pl of h.plates) { if (pn >= maxPlates) break; const [x, z, a, s, gpl] = pl, rise = easeExpo(Math.min(1, age / .25)) * (1 - Math.max(0, (age - 1.4) / 1.2)); if (rise <= .01) continue;
+          const y = gpl + .05 * rise - .1 * (1 - rise); P.set(x, y, z); Q.setFromEuler(E.set(.55 * rise * Math.sin(a * 3), -a, .5 * rise * Math.cos(a * 2))); S.set(s * S0 * .45, s * S0 * .45 * (.6 + rise), s * S0 * .45); M.compose(P, Q, S); plates.setMatrixAt(pn++, M); }
       }
       plates.count = pn; plates.instanceMatrix.needsUpdate = true;
       let rn = 0;
