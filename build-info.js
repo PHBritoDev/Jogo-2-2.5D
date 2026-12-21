@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 461;
-export const BUILD = 'mod461-montanhas-ato1';
-export const DESCRIPTION = 'Mod 461: montanhas do Ato I sem frestas, com grama e rocha de verdade, e os objetos que flutuavam assentados no chão.';
+export const MOD = 462;
+export const BUILD = 'mod462-castelo-vulcao-luta';
+export const DESCRIPTION = 'Mod 462: primeira luta sem travar, castelo de Invernália firme no chão e caverna do vulcão sem objetos soltos nem lugares que se atravessa.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

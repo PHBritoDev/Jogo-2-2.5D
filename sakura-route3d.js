@@ -208,7 +208,7 @@ export function landscape(x,z,p=sampleRoad(x,z)){
  }
  if(Math.abs(x-DOJO.x)<30&&Math.abs(z-DOJO.z)<27)y=127-1.2*smooth(12,27,Math.abs(z-DOJO.z));
  // MOD 392 — Invernália Baixa: platô plano da vila e o morro da caverna a leste.
- {const tw=townWeight(x,z);if(tw>0)y+=(TOWN.y-y)*tw;y+=townHill(x,z);}
+ {const tw=townWeight(x,z);if(tw>0)y+=(TOWN.y-y)*tw;y+=townHill(x,z)*(1-smooth(-88,-66,x-CASTLE.x));} // Mod 462: o morro da gruta morre no platô (subia 18 m por cima da muralha e da torre do castelo)
  for(const l of [SPRING_LAKE,ICE_LAKE]){
   const r=ellipse(x,z,l);if(r<1.22){const h=l===ICE_LAKE?l.y:l.y-1.2-(1-Math.min(r,1))*7;
    y+=(h-y)*(1-smooth(.91,1.22,r));}
@@ -233,15 +233,16 @@ export function roadBlocked(x,z,p=sampleRoad(x,z),lake=true){
  const section=bridgeSection(z);
  if(section&&X>=section.width-.32&&X<=section.width+.65)return true;
  X=Math.abs(x-CASTLE.x);Z=z-CASTLE.z;
+ if(X>18.8&&X<20.6&&Z>-101&&Z<-42)return true; // Mod 462: mureta da Escada do Sol
  if(X<85&&Z>-70&&Z<90){
-  if(Math.abs(X-45)<1.35 && Z>=-49.5 && Z<=25.5)return true;
+  if(Math.abs(X-45)<1.35 && Z>=-51 && Z<=67)return true;
   for(const [tx,tz,radius] of FLANK_TOWERS){
-   if((X-tx)**2+(Z-tz)**2<(radius*1.1)**2)return true;
+   if((X-tx)**2+(Z-tz)**2<(radius*1.18)**2)return true;
   }
  }
  if(Z>=-41&&Z<68&&X<28){
   if(X>26.4||Z>66.5||(Z<-39.7&&X>5))return true;
-  if(Math.abs(X-13.6)<.8&&Z>=-12&&Z<56)return true;
+  if(Math.abs(X-13.6)<.8&&Z>=-12&&Z<66)return true;
   if(X<4&&Z>62)return true;
  }
  return false;

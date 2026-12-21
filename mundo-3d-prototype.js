@@ -570,7 +570,7 @@ function applyDayNightVisual(t){
  const celestialK=eldoriaWeatherView.celestial(Wp);skyClearK=celestialK;
  if(sunDisk)sunDisk.visible=p<.55&&celestialK>.05;
  if(sunHalo){sunHalo.visible=p<.55&&celestialK>.05;sunHalo.material.opacity=celestialK;}
- if(moonRoot)moonRoot.visible=p>.35&&celestialK>.25;
+ if(moonRoot)moonRoot.visible=p>.35&&celestialK>.25&&!(typeof geloNight!=='undefined'&&geloNight>.02)/* Mod 462: na noite do vigia a única lua é a Foice */;
  if(starField&&starField.visible)starField.material.opacity*=celestialK;
  for(const light of villageTorchLights)light.intensity=THREE.MathUtils.lerp(dayPreset.torchInt,nightPreset.torchInt,p);
  // Gradiente do céu diurno → noturno (recalculado só quando a luz mudou de verdade: são centenas de vértices).
@@ -7280,7 +7280,7 @@ function enterVolcano(at){
  const r=volcanoArena.refs;
  if(r.door){const open=questStep>ACT2.volcano||act1Sub>=2;r.door.position.y=open?-4.4:0;}
  if(r.bodies)r.bodies.visible=!(questStep>ACT2.volcano||act1Sub>=1);
- if(!volcanoStatues.length&&!volcanoStatuesLoading){volcanoStatuesLoading=true;loadRig('demonio2').then(()=>{if(!inVolcano)return;for(const s of r.statues){const cl=makeFoeClone('demonio2',volcanoLocal(s),{scale:1.7});if(!cl)continue;cl.mixer.update(.5);cl.mixer.timeScale=0;cl.holder.rotation.y=0;cl.holder.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshStandardMaterial({color:0x5a5450,roughness:.9});}});cl.holder.position.y=voidSpec.y+1.2;cl.static=true;volcanoStatues.push(cl);}},()=>{}).finally(()=>{volcanoStatuesLoading=false;});}
+ if(!volcanoStatues.length&&!volcanoStatuesLoading){volcanoStatuesLoading=true;loadRig('demonio2').then(()=>{if(!inVolcano)return;for(const s of r.statues){const cl=makeFoeClone('demonio2',volcanoLocal(s),{scale:1.7});if(!cl)continue;cl.mixer.update(.5);cl.mixer.timeScale=0;cl.holder.rotation.y=0;cl.holder.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshStandardMaterial({color:0x5a5450,roughness:.9});}});cl.holder.position.y=voidSpec.y+.86;/* Mod 462: a pose dele paira; a estátua precisa pousar no pedestal */cl.static=true;volcanoStatues.push(cl);}},()=>{}).finally(()=>{volcanoStatuesLoading=false;});}
  for(const s of volcanoStatues)s.holder.visible=true;
  syncVolcanoPortal();worldAudio.portalEnter();
 }

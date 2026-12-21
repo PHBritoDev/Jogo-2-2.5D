@@ -19,7 +19,7 @@ export function surfaceFinish(T,wood){
   `));
   sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n'+(wood?
    'float fiber=clamp(vColor.g-vColor.b,0.,.50);roughnessFactor=clamp(.52+.31*fiber+.10*a,.45,.90);':
-   'float frost=smoothstep(.20,.55,vColor.b);roughnessFactor=clamp(.86-.38*frost+.09*(a-.5),.32,.92);'));
+   'vec3 faceUp=cross(dFdx(localStone),dFdy(localStone));float vault=smoothstep(.12,.7,-faceUp.y/max(length(faceUp),1e-6))*step(abs(localStone.x),27.5)*step(-41.,localStone.z)*step(localStone.z,68.)*step(9.,localStone.y);totalEmissiveRadiance+=diffuseColor.rgb*vec3(.17,.21,.27)*vault;float frost=smoothstep(.20,.55,vColor.b);roughnessFactor=clamp(.86-.38*frost+.09*(a-.5),.32,.92);'));
  };
  return m;
 }
@@ -65,19 +65,18 @@ export function hallDetails(T,{root,feature,landmarks}){
     m.tube([x,base+9,-43.4],[x,base+16,-43.4],1.06,.02,0xafc4d3,7);
     arch(m,x+s*1.7,8,-42.83,1.23,9+j%2,'x',.29,0x94adbf);}
    m.rib([[0,40,-43.5],[s*6.3,28.7,-43.5],[s*13.7,22.4,-43.5],[s*20.7,19.4,-43.5]],.63,0xb8cbd7,8);
-   for(let j=0;j<4;j++){const z=-74+j*16;
-    m.box(s*37,4,z,3.1,8,3.4,0x5c7188);m.tube([s*37,8,z],[s*37,14.4,z],1.72,.05,0xa7bdcc,6);}
   }
   for(let j=0;j<3;j++)arch(m,0,0,-43.3-j*.38,5.3+j*.95,17+j*1.28,'x',.32,0x91a8b9);
  },780);
  // Six quadripartite vaults are built bay by bay. Snow light catches the
  // keystones and the fluting above the dark piers, even without screen-space effects.
  feature('Abóbadas e relicários da nave',CASTLE,m=>{
-  for(let j=0;j<6;j++){
+  for(let j=0;j<7;j++){
    const z=-30+j*16;
    for(const side of [-1,1]){
     const roof=(u,v)=>[side*(15.05*u),31.06-12.7*u*u-1.95*Math.abs(v)*Math.sin(u*Math.PI),z+v*7.96];
-    for(let a=0;a<5;a++)for(let b=0;b<4;b++){const u=a/5,v=-1+b*.5;m.quad(roof(u,v),roof((a+1)/5,v),roof((a+1)/5,v+.5),roof(u,v+.5),(a+b+j)%4?0x40576d:0x536a7c);}
+    for(let a=0;a<5;a++)for(let b=0;b<(j===6?2:4);b++){const u=a/5,v=-1+b*.5;m.quad(roof(u,v),roof((a+1)/5,v),roof((a+1)/5,v+.5),roof(u,v+.5),(a+b+j)%4?0x5b7690:0x708ba0);}
+    if(j===6)continue; // Mod 462: meio tramo encosta na parede do trono
     for(const dz of [-.64,.64]){
      const x=side*14.65;m.tube([x,1.05,z+dz],[x,14.4,z+dz],.40,.32,0x688397,7);
      m.tube([x,14.35,z+dz],[x,15.2,z+dz],.32,.65,0x93abba,7);}
@@ -89,9 +88,9 @@ export function hallDetails(T,{root,feature,landmarks}){
      m.tube([x,8.2,z+5],[x,8.48,z+5],.26,.58,0xa1b5bd,7);
      m.tube([x,8.5,z+5],[x+.12,9.16,z+5],.26,.02,0xb3ecfb,6);}
    }
-   m.tube([0,30.45,z],[0,31.42,z],.88,.53,0xa5bcc7,8);
+   if(j<6)m.tube([0,30.45,z],[0,31.42,z],.88,.53,0xa5bcc7,8);
   }
- },177);
+ },177,surfaceFinish(T,false)); // Mod 462: mesma pedra da nave, com a claridade do piso rebatida no teto
  return interiorLights(T,root);
 }
 
