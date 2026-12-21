@@ -653,6 +653,8 @@ async function exposePathfinder() {
     assert.equal(afterReload.coins, beforeReload.coins, 'moedas mudaram durante reload');
     assert.equal(afterReload.xp, beforeReload.xp, 'XP mudou durante reload');
     await shot('03-two-waystones-after-reload');
+    // Logo após recarregar, o runner sem GPU ainda compila a cena: aquece antes de cobrar o limite de 6 s por passo.
+    await waitForGameFrames(12, 180000);
 
     const lastStone = stones[2];
     await walkTo(lastStone, 'walk-to-' + lastStone.id);
