@@ -68,7 +68,7 @@ export const SHOP_ITEMS = [
   { id: 'magic', sector: 'escrituras', kind: 'skill', name: 'Cerco das Cinco Lâminas Celestiais', cost: 20, level: 2, step: 4,
     desc: 'Cinco cópias da espada cercam o inimigo por até 12 s. Toque GOLPE para disparar uma por vez. 18 de mana.' },
   { id: 'magic2', sector: 'escrituras', kind: 'skill', name: 'Chuva de Estrelas Celestiais', cost: 35, level: 3, step: 5,
-    desc: 'Lance luz ao céu para abrir um círculo e chover 90 estrelas em ondas durante 10 s. 32 de mana; recarga de 5,2 s.' },
+    desc: 'Lance luz ao céu para abrir um círculo e chover 90 estrelas em ondas durante 10 s. 42 de mana; recarga de 10 s.' },
   { id: 'magic3', sector: 'escrituras', kind: 'skill', name: 'Tornado da Fênix Celestial', cost: 70, level: 4, step: 8,
     desc: 'Tornado guiado que prende o inimigo num ciclone por 3 s e explode; a fênix dá 2 voltas, sobe e mergulha; 3 s de queimadura. 45 de mana; 12 s de recarga.' },
   { id: 'ultimate', sector: 'escrituras', kind: 'skill', name: 'Julgamento Divino — Colapso da Luz Eterna', cost: 160, level: 6, step: 11,
@@ -76,9 +76,9 @@ export const SHOP_ITEMS = [
   { id: 'magic_plus', sector: 'escrituras', kind: 'upgrade', name: 'Cerco Celestial II', cost: 90, level: 7, step: 16, stepText: 'chegar ao Vale do Altar (Ato III)',
     desc: 'Aprimora o dano de cada lâmina de 14 para 16. Requer Cerco das Cinco Lâminas Celestiais.', requires: 'magic' },
   { id: 'magic2_plus', sector: 'escrituras', kind: 'upgrade', name: 'Chuva de Estrelas II', cost: 120, level: 8, step: 16, stepText: 'chegar ao Vale do Altar (Ato III)',
-    desc: 'Aumenta o dano de cada estrela de 6 para 8. Requer Chuva de Estrelas Celestiais.', requires: 'magic2' },
+    desc: 'Aumenta o dano de cada estrela de 4 para 5. Requer Chuva de Estrelas Celestiais.', requires: 'magic2' },
   { id: 'magic3_plus', sector: 'escrituras', kind: 'upgrade', name: 'Espada do Círculo', cost: 160, level: 9, step: 21, stepText: 'chegar à Torre (Ato IV)',
-    desc: 'Nova Palavra do Ato IV: um círculo mágico se abre sob o inimigo e uma espada gigante irrompe do chão. Requer Tornado da Fênix Celestial.', requires: 'magic3' },
+    desc: 'Aprimora a Fênix: quando ela cai, uma espada gigante sobe do chão no mesmo lugar e tira mais 60 de vida. Requer Tornado da Fênix Celestial.', requires: 'magic3' },
   // MOD 233 — Palavras novas: compráveis e equipáveis em qualquer um dos três espaços normais (Inventário → PALAVRAS).
   { id: 'skill_x_rupture', sector: 'escrituras', kind: 'skill', name: 'Ruptura em X', cost: 55, level: 4, step: 8,
     desc: 'Duas lâminas carmesim se cruzam num X que viaja reto até o alvo e se rompe em dois cortes. 26 de mana; 6,5 s de recarga.' },
@@ -86,25 +86,28 @@ export const SHOP_ITEMS = [
     desc: 'Um portal rubro e um violeta lançam duas massas de energia em linha reta, sustentam a pressão e combinam uma explosão. 40 de mana; 11 s de recarga.' },
   { id: 'skill_judgment_dragon', sector: 'escrituras', kind: 'skill', name: 'Dragão do Julgamento', cost: 140, level: 7, step: 16, stepText: 'chegar a Invernália (Ato III)',
     desc: 'Fogo sagrado toma a forma de um dragão dourado que avança, engole o alvo e explode em luz. 55 de mana; 18 s de recarga.' },
-  { id: 'aurora', sector: 'arsenal', kind: 'sword', name: 'Lâmina da Aurora', cost: 30, level: 3, step: 4,
-    desc: 'Lâmina clara e mais longa: +20% de dano. Ritos escarlates e Eclipse das Lâminas: quatro ondas de longo alcance, 38 mana, 16 s de recarga.' },
-  { id: 'vigilia', sector: 'arsenal', kind: 'sword', name: 'Lâmina da Vigília', cost: 110, level: 7, step: 16, stepText: 'encontrar quem resiste no Vale do Altar (Ato III)',
-    desc: 'Aço azul-pálido para quem não dorme diante do mal: +44% de dano e alcance maior.' },
-  // MOD 233 — Quantum: à venda somente a partir da METADE do Ato III (etapa 17, a armadilha de Invernália, depois da
+  // Mod 468 — a Palavra que junta inimigos; nasce do ciclone da torre, que o herói vê no Ato IV
+  { id: 'skill_storm_eye', sector: 'escrituras', kind: 'skill', name: 'Olho da Tempestade', cost: 150, level: 9, step: 23, stepText: 'ouvir Tomé na serra (Ato IV)',
+    desc: 'Um ciclone nasce no alvo, puxa quem estiver em volta, aperta e chama um raio no centro. Fere todos que estão dentro; chefes não são arrastados. 42 de mana; 14 s de recarga.' },
+  { id: 'aurora', sector: 'arsenal', kind: 'sword', name: 'Dívida de Sangue', cost: 30, level: 3, step: 4,
+    desc: 'Espada pesada, com uma caveira na guarda. Golpes lentos e largos que deixam fogo no caminho. +20% de dano. Rito Quatro Dívidas: quatro cortes de fogo que vão longe.' },
+  { id: 'vigilia', sector: 'arsenal', kind: 'sword', name: 'Asa da Noite', cost: 110, level: 7, step: 16, stepText: 'encontrar quem resiste no Vale do Altar (Ato III)',
+    desc: 'A guarda tem forma de asa de morcego. É a mais rápida: acerta muitas vezes em pouco tempo. +44% de dano. Rito Noite de Caça: um giro que corta tudo em volta.' },
+  // MOD 233 — Presa do Dragão (id 'quantum', para o salvamento antigo continuar valendo): à venda somente a partir da METADE do Ato III (etapa 17, a armadilha de Invernália, depois da
   // cidade e da estalagem). O ouro e o nível sozinhos nunca liberam a compra.
-  { id: 'quantum', sector: 'arsenal', kind: 'sword', name: 'Quantum', cost: 165, level: 8, step: 17, stepText: 'a metade do Ato III (a armadilha de Invernália)',
-    desc: 'Núcleo escuro em órbita dourada e violeta, lâmina de luz: +60% de dano, alcance longo e golpes que colapsam como pequenas estrelas.' },
+  { id: 'quantum', sector: 'arsenal', kind: 'sword', name: 'Presa do Dragão', cost: 165, level: 8, step: 17, stepText: 'a metade do Ato III (a armadilha de Invernália)',
+    desc: 'Lâmina curva com escamas de dragão. O corte fica aberto e fere o alvo outra vez, logo depois. +60% de dano. Rito Dragões Gêmeos: dois dragões de aço sobem em volta do inimigo.' },
   // MOD 208 — a relíquia do torneio do coliseu (Ato V): desbloqueada ao vencer o 8º round.
-  { id: 'celeste', sector: 'arsenal', kind: 'sword', name: 'Espada Celestial', cost: 220, level: 6, step: 27, stepText: 'vencer o torneio do coliseu (Ato V)', unlock: 'celeste',
-    desc: 'Caiu do céu e desintegra demônios que a tocam: +92% de dano, alcance longo e rastro branco.' }
+  { id: 'celeste', sector: 'arsenal', kind: 'sword', name: 'Espada do Sol', cost: 220, level: 6, step: 27, stepText: 'vencer o torneio do coliseu (Ato V)', unlock: 'celeste',
+    desc: 'Prêmio do torneio do coliseu. É a mais forte: +92% de dano e o maior alcance, com golpes que pedem calma. Rito Coroa do Meio-Dia: o sol desce em cima do alvo.' }
 ];
 
 export const SWORDS = {
   prota: { id: 'prota', name: 'Espada do Chamado', damage: 25, reach: 2.0, trail: 0xffe2a0 },
-  aurora: { id: 'aurora', name: 'Lâmina da Aurora', damage: 30, reach: 2.25, trail: 0xfff1b8 },
-  vigilia: { id: 'vigilia', name: 'Lâmina da Vigília', damage: 36, reach: 2.4, trail: 0xbfe0ff },
-  quantum: { id: 'quantum', name: 'Quantum', damage: 40, reach: 2.5, trail: 0xc89aff },
-  celeste: { id: 'celeste', name: 'Espada Celestial', damage: 48, reach: 2.6, trail: 0xffffff }
+  aurora: { id: 'aurora', name: 'Dívida de Sangue', damage: 30, reach: 2.25, trail: 0xff6a2a },
+  vigilia: { id: 'vigilia', name: 'Asa da Noite', damage: 36, reach: 2.4, trail: 0xff3048 },
+  quantum: { id: 'quantum', name: 'Presa do Dragão', damage: 40, reach: 2.5, trail: 0xffffff },
+  celeste: { id: 'celeste', name: 'Espada do Sol', damage: 48, reach: 2.6, trail: 0xffd25a }
 };
 
 /** Requisito de compra com motivo legível. owned: Set de ids. */

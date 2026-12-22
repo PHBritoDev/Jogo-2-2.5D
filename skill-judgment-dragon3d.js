@@ -1,7 +1,7 @@
 import {sweptCapsule} from './skill-x-rupture3d.js';
 import {blockedSegment} from './skill-path3d.js';
 /** Three actual collision events; fixed-step gameplay, presentation quality independent. */
-export const DRAGON=Object.freeze({range:32,channel:1.35,form:2.6,soar:.65,fire:1.35,advance:1.65,maxAdvance:2.1,cruise:6,open:.48,engulf:.9,compress:.6,dissipate:1.95,ball:16,bite:22,blast:28,trail:1200});
+export const DRAGON=Object.freeze({range:32,channel:1.35,form:2.6,soar:.65,fire:1.35,advance:1.65,maxAdvance:2.1,cruise:6,open:.48,engulf:.9,compress:.6,dissipate:1.95,ball:55,bite:75,blast:110,trail:1200});
 const smooth=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);};
 const copy=p=>({x:p.x,y:p.y,z:p.z});
 export class JudgmentDragon{

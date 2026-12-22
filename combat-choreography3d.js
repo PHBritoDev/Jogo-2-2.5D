@@ -1,10 +1,10 @@
 /** Mod 244: authored paths, shared by native animation baking, contact windows and first-person hands. */
 export const WEAPON_STYLES=Object.freeze({
  prota:{label:'Chamado',chain:['diagonal','thrust','rise','spin','finish'],tempo:1,spread:1,guard:[-.30,1.22,.42],lean:.06},
- aurora:{label:'Aurora',chain:['reverse','spin','diagonal','rise','finish'],tempo:.95,spread:1.14,guard:[-.40,1.38,.18],lean:.10},
- vigilia:{label:'Vigília',chain:['thrust','low','reverse','thrust','rise'],tempo:.88,spread:.72,guard:[-.23,1.18,.52],lean:.02},
- quantum:{label:'Quantum',chain:['orbit','reverse','spin','thrust','orbit'],tempo:.93,spread:1.06,guard:[-.36,1.05,.26],lean:.12},
- celeste:{label:'Celestial',chain:['overhead','diagonal','reverse','rise','finish'],tempo:1.18,spread:1.2,guard:[-.19,1.40,.36],lean:.14}
+ aurora:{label:'Dívida de Sangue',chain:['reverse','spin','diagonal','rise','finish'],tempo:.95,spread:1.14,guard:[-.40,1.38,.18],lean:.10},
+ vigilia:{label:'Asa da Noite',chain:['thrust','low','reverse','thrust','rise'],tempo:.88,spread:.72,guard:[-.23,1.18,.52],lean:.02},
+ quantum:{label:'Presa do Dragão',chain:['orbit','reverse','spin','thrust','orbit'],tempo:.93,spread:1.06,guard:[-.36,1.05,.26],lean:.12},
+ celeste:{label:'Espada do Sol',chain:['overhead','diagonal','reverse','rise','finish'],tempo:1.18,spread:1.2,guard:[-.19,1.40,.36],lean:.14}
 });
 // Hand paths are measured in metres in a 1.8 m author's space, +Z forward. No root teleport or scale keys.
 const P={

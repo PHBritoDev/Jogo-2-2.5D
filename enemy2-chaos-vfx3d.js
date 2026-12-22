@@ -1,4 +1,6 @@
 import { energyMaterial } from './vfx-flow3d.js';
+import { ruidoCiclone } from './ciclone3d.js';
+import { premult } from './chamas3d.js';
 import { softParticles, groundDecals, groundNormal, ribbons, lightningBolt, smooth, easeOut, hash } from './celestial-fxkit3d.js';
 /**
  * MOD 238 — VFX do Enemy2 ("Trindade"): Vórtice Abissal (portal sobre a cabeça + UMA corrente grossa que investe três
@@ -43,21 +45,22 @@ export function createChaosVFX(T, scene, { ground = () => 0 } = {}) {
   const root = new T.Group(); root.name = 'Enemy2ChaosVFX'; scene.add(root);
   const uTime = { value: 0 };
   const recolor = (m, P) => { for (const k of ['deep', 'body', 'hot']) m.uniforms[k].value.setRGB(...P[k]); return m; };
-  const CEL_FRAG = `uniform float time, alpha, detail, dissolve, seed, frequency; uniform vec3 deep, body, hot; varying vec2 vUv; varying vec3 vN, vV, vP;
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-void main(){ vec2 uv=vec2(vUv.x*frequency*7.-time*2.6, vUv.y*4.+vUv.x*3.+seed);
- float n=n2(uv)*.6+n2(uv*2.3+vec2(time,0.))*.4*detail;
- float ends=smoothstep(0.,.07,vUv.x)*smoothstep(1.,.9,vUv.x);
- if(n<(1.-alpha)*1.05+(1.-ends)*.7+dissolve) discard;                        // erosão alfa com corte duro
- float b1=smoothstep(.56,.6,n), b2=smoothstep(.74,.77,n); float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.);
- vec3 c=mix(deep,body,b1); c=mix(c,hot,b2); c+=hot*smoothstep(.55,.95,f)*.9;   // faixas de cor duras + borda acesa
- gl_FragColor=vec4(c,1.);
- #include <tonemapping_fragment>
- #include <colorspace_fragment>
+  /* Mod 468: era um recorte chapado de duas cores, com borda serrilhada; de perto virava papel picado cobrindo a tela. Agora é
+     nuvem que corre em hélice pelo corpo do tubo, com veio aceso e borda que se desfaz — o mesmo ruído do ciclone da torre. */
+  const CEL_FRAG = `precision highp float; uniform sampler2D mapa; uniform float time, alpha, detail, dissolve, seed, frequency; uniform vec3 deep, body, hot; varying vec2 vUv; varying vec3 vN, vV, vP;
+void main(){ float u=vUv.x, e=vUv.y+u*1.15*frequency-time*.55+seed*.13;
+ float w=textureLod(mapa,vec2(e,u*.7-time*.3),0.).g-.5;
+ float a=textureLod(mapa,vec2(e*2.+w*.3,u*1.3*frequency-time*.45+w*.35),0.).r, b=textureLod(mapa,vec2(e*5.+.3,u*3.*frequency-time*.95+w),0.).g, c=textureLod(mapa,vec2(e*9.+.7,u*6.*frequency-time*1.3),0.).r;
+ float d=a*.55+b*.32+c*.18*detail, f=abs(dot(normalize(vN),normalize(vV)));
+ float ends=smoothstep(0.,.08,u+(a-.5)*.10)*smoothstep(1.,.84,u+(b-.5)*.20);
+ float al=smoothstep(.36,.60,d+(f-.5)*.40-dissolve)*ends*alpha;
+ float veio=pow(clamp(b*.8+c*.5-.30,0.,1.),2.4), fio=smoothstep(.62,.80,b)*smoothstep(.45,.75,c);
+ vec3 cor=mix(deep,body,smoothstep(.38,.80,d))+hot*veio*1.25+(hot*.6+.4)*fio*.55+hot*pow(1.-f,3.)*.28;
+ al*=.90; if(al<.012) discard; gl_FragColor=vec4(cor*al,al);
 }`;
-  const celMat = (P, o = {}) => recolor(new T.ShaderMaterial({ vertexShader: energyMaterial(T, 'violet').vertexShader, fragmentShader: CEL_FRAG, side: T.DoubleSide, toneMapped: false,
-    uniforms: { time: { value: 0 }, alpha: { value: 1 }, detail: { value: 1 }, dissolve: { value: 0 }, warp: { value: o.warp ?? .06 }, seed: { value: o.seed || 0 }, frequency: { value: o.frequency || 1 }, deep: { value: new T.Color() }, body: { value: new T.Color() }, hot: { value: new T.Color() } } }), P);
+  const mapaRuido = ruidoCiclone(T);
+  const celMat = (P, o = {}) => recolor(new T.ShaderMaterial({ vertexShader: energyMaterial(T, 'violet').vertexShader, fragmentShader: CEL_FRAG, ...premult(T),
+    uniforms: { mapa: { value: mapaRuido }, time: { value: 0 }, alpha: { value: 1 }, detail: { value: 1 }, dissolve: { value: 0 }, warp: { value: o.warp ?? .06 }, seed: { value: o.seed || 0 }, frequency: { value: o.frequency || 1 }, deep: { value: new T.Color() }, body: { value: new T.Color() }, hot: { value: new T.Color() } } }), P);
   const mat = (P, o) => celMat(P, o);
   // --- tubos dinâmicos (corrente do vórtice, funis, coluna): anéis × lados, reconstruídos sobre o caminho real
   function tubePool(n, rings, sides, P, opts) {

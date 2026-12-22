@@ -154,8 +154,8 @@ export function createWorldAudio() {
     };
   }
   function env(g, t, a, peak, dec) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
-  function burst(type, freq, q, peak, dur, bus = sfxBus, sweepTo = 0) {
-    const t = ctx.currentTime, src = ctx.createBufferSource(); src.buffer = noiseBuf;
+  function burst(type, freq, q, peak, dur, bus = sfxBus, sweepTo = 0, delay = 0) {
+    const t = ctx.currentTime + delay, src = ctx.createBufferSource(); src.buffer = noiseBuf;
     const f = ctx.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q;
     if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
     const g = ctx.createGain(); src.connect(f); f.connect(g); g.connect(bus);
@@ -203,11 +203,19 @@ export function createWorldAudio() {
   }
 
   /** Mod 378: som do evento real de um combatente (swing/heavy/hit/dash). false = sem amostra pronta (o chamador usa o procedural). */
-  function cue(kind, who, { when = 0, gain = 1, pan = 0 } = {}) {
+  function cue(kind, who, { when = 0, gain = 1, pan = 0, rate } = {}) {
     if (!ready || !bank) return false; const ev = 'cb:' + kind + ':' + who; if (!bank.has(ev)) return false;
     const now = ctx.currentTime + when, last = cueAt.get(ev); if (last !== undefined && Math.abs(now - last) < COMBAT_COOLDOWN) return true;
-    if (!bank.play(ev, sfxBus, { gain: (COMBAT_GAIN[kind] || .85) * gain, when, pan })) return false; cueAt.set(ev, now); return true;
+    if (!bank.play(ev, sfxBus, { gain: (COMBAT_GAIN[kind] || .85) * gain, when, pan, ...(rate ? { rate } : {}) })) return false; cueAt.set(ev, now); return true;
   }
+  /* Mod 467: o mesmo corte com o tom e a assinatura de cada espada da loja (fogo, bater de asas, corte que volta, metal claro). */
+  const TOM_ESPADA = { aurora: .82, vigilia: 1.2, quantum: 1.05, celeste: .93 };
+  const VOZ_ESPADA = {
+    aurora: (n, f) => burst('lowpass', f ? 520 : 760, .6, f ? .2 : .11, f ? .5 : .3, sfxBus, 180),
+    vigilia: () => { for (let i = 0; i < 3; i++) burst('bandpass', 1500 - i * 260, 1.6, .045, .05, sfxBus, 700, i * .045); },
+    quantum: (n, f) => burst('bandpass', 3400, 3, f ? .09 : .055, .16, sfxBus, 900, .2),
+    celeste: (n, f) => { const b = [659, 784, 988][Math.abs(n) % 3]; tone('sine', b, b, f ? .07 : .035, f ? 1.1 : .55); tone('sine', b * 2.76, b * 2.74, .014, .35); },
+  };
   return {
     unlock,
     cue,
@@ -263,7 +271,7 @@ export function createWorldAudio() {
       if (outdoor && forest > .4 && spotAt.creak <= 0) { spotAt.creak = spotGap('creak', forest); spot('spot:creak', .15); }
       stepsOnly(dt, s);
     },
-    swing(step=0, sword='', heavy=false) { if (!ready) return; if (sword !== 'aurora' && (heavy && cue('heavy', 'prota') || cue('swing', 'prota'))) return; if (bank && bank.play('swing:' + (Math.abs(step) % 3), sfxBus, { gain: .85, rate: sword === 'aurora' ? .9 : 1 })) return; const n=Math.abs(step)%3, dark=sword==='aurora'?.82:1; burst('bandpass', [700,920,540][n]*dark, 1.4, [.16,.13,.20][n], .2, sfxBus, [2600,3100,2100][n]*dark); },
+    swing(step=0, sword='', heavy=false) { if (!ready) return; const voz = VOZ_ESPADA[sword]; if (voz) voz(step, heavy); const tom = TOM_ESPADA[sword]; if (heavy && cue('heavy', 'prota', { rate: tom }) || cue('swing', 'prota', { rate: tom })) return; if (bank && bank.play('swing:' + (Math.abs(step) % 3), sfxBus, { gain: .85, rate: sword === 'aurora' ? .9 : 1 })) return; const n=Math.abs(step)%3, dark=sword==='aurora'?.82:1; burst('bandpass', [700,920,540][n]*dark, 1.4, [.16,.13,.20][n], .2, sfxBus, [2600,3100,2100][n]*dark); },
     /** Mod 316 — bando de pássaros passando (chamado pelo sistema de pássaros quando um bando cruza perto). */
     /** Mod 316 — bando de pássaros passando perto (Mod 386: dois cantos gravados com pan oposto, sem tons sintéticos). */
     flock(level = 1) { if (!ready) return; const p = Math.random() < .5 ? -1 : 1; spot('spot:bird', .3 * level, .6 * p); setTimeout(() => ready && spot('spot:bird', .24 * level, -.5 * p), 260 + Math.random() * 300); },

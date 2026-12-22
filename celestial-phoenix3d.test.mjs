@@ -17,7 +17,7 @@ test('MOD 229: o tornado não explode no primeiro toque — prende o alvo por 3 
   const r = run();
   const kinds = r.hits.map(h => h[2]);
   assert.deepEqual(kinds, [...Array(6).fill('cyclone'), 'burst', 'strike', ...Array(3).fill('burn')]);
-  assert.equal(r.hits.reduce((n, h) => n + h[0], 0), PHOENIX_TOTAL); assert.equal(PHOENIX_TOTAL, 77);
+  assert.equal(r.hits.reduce((n, h) => n + h[0], 0), PHOENIX_TOTAL); assert.equal(PHOENIX_TOTAL, 169);
   const cap = r.holds.filter(h => h.phase === 'capture');
   assert(cap.length >= 60 * 2.9, 'captura dura ~3 s');
   assert(cap.some(h => h.y > 1.2), 'o alvo é levantado no ciclone');
@@ -45,10 +45,10 @@ test('MOD 229: morte, ID reciclado e troca de cena no meio da captura soltam o a
 });
 test('MOD 229: chefe resiste ao controle — dano inteiro, sem levitar', () => {
   const r = run(60, {}, { ...target(), resist: true });
-  assert.equal(r.hits.reduce((n, h) => n + h[0], 0), 77);
+  assert.equal(r.hits.reduce((n, h) => n + h[0], 0), PHOENIX_TOTAL);
   assert(r.holds.every(h => h.y < .1 && Math.hypot(h.x, h.z) < 1e-6 && h.resist));
 });
 test('pause freezes and active cast cannot stack or refresh burn', () => { const s = new CelestialPhoenix(), t = target(); s.start({ x: 0, y: 0, z: 0 }, t); s.update(10, t, { paused: true }); assert.equal(s.time, 0); assert(!s.start({ x: 0, y: 0, z: 0 }, t)); });
-test('purchase mana and cooldown gate Skill3, others unchanged', () => { assert.equal(SKILLS.magic.cooldown, 1800); assert.equal(SKILLS.magic2.cooldown, 5200); assert(!canCast('magic3', { unlocked: unlockedSkills(), mana: 100 }).ok); const unlocked = unlockedSkills({ owned: ['magic3'] }); assert(canCast('magic3', { unlocked, mana: 45 }).ok); assert(!canCast('magic3', { unlocked, mana: 44 }).ok); assert(!canCast('magic3', { unlocked, mana: 100, now: 1000, cooldownUntil: { magic3: 12000 } }).ok); });
+test('purchase mana and cooldown gate Skill3, others unchanged', () => { assert.equal(SKILLS.magic.cooldown, 1800); assert.equal(SKILLS.magic2.cooldown, 10000); assert(!canCast('magic3', { unlocked: unlockedSkills(), mana: 100 }).ok); const unlocked = unlockedSkills({ owned: ['magic3'] }); assert(canCast('magic3', { unlocked, mana: 45 }).ok); assert(!canCast('magic3', { unlocked, mana: 44 }).ok); assert(!canCast('magic3', { unlocked, mana: 100, now: 1000, cooldownUntil: { magic3: 12000 } }).ok); });
 test('large targets use outside orbit and burn follows movement', () => { const t = { ...target(), radius: 3, height: 7 }, s = new CelestialPhoenix(); s.start({ x: 0, y: 0, z: 0 }, t); for (let i = 0; i < 3000 && s.phase !== 'orbit'; i++) s.update(.01, t); s.update(.4, t); assert(Math.hypot(s.bird.x - t.x, s.bird.z - t.z) > t.radius); for (let i = 0; i < 3000 && s.phase !== 'burn'; i++) s.update(.01, t); assert.equal(s.phase, 'burn'); t.x = 5; s.update(.02, t); assert.equal(s.aim.x, 5); });
 test('close enemy does not overlap initial spawn; restart has no residual ticks', () => { const t = { ...target(), z: 2 }, s = new CelestialPhoenix(); s.start({ x: 0, y: 0, z: 0 }, t); assert(Math.hypot(s.p.x - t.x, s.p.z - t.z) > 1.5); s.cancel(); assert(s.start({ x: 0, y: 0, z: 0 }, target())); assert.equal(s.ticks, 0); assert.equal(s.angle, 0); assert(!s.hold.active); });

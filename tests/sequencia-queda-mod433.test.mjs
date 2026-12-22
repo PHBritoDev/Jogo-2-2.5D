@@ -61,7 +61,7 @@ test('Mod 434 (C1): combo aéreo com 3 cortes diferentes e herói que se move no
   assert.ok(PROTA_MOVES.air.every(m => m.glide > 0));
   assert.ok(protaSegments().some(s => s.id === 'Prota302_air_2'));
   const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
-  assert.match(src, /protaMoveDef\(mode,mode==='air'\?prota302\.airAttacks:step\)/);
+  assert.match(src, /const i=mode==='air'\?prota302\.airAttacks:step;return sword==='prota'\?protaMoveDef\(mode,i\)/);
   assert.match(src, /if\(!grounded&&a\.mode==='air'\)\{const st=protaStick\(\)/);
   const rt = readFileSync(new URL('../enemy1-squad-runtime3d.js', import.meta.url), 'utf8');
   assert.match(rt, /b\.flash = \.16; b\.jolt = \.16;/);

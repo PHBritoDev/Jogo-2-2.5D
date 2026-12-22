@@ -24,11 +24,32 @@
   automáticos e manuais, tempo real da jornada, pendências, branches/merges, situação final) e se o jogo está pronto.
 
 ## Aguardando o criador
-- [?] **Referências das 4 espadas do jogador** (G23). O criador manda quando chegar a hora.
-- [?] **Referência do ciclone da torre** (E5).
+- [x] **Referências das 4 espadas do jogador** (G23): chegaram em 22/12/2026 (`docs/galaxia1/referencias/`).
+- [x] **Referência do ciclone da torre** (E5): chegou em 22/12/2026.
 - [x] **Fotos do lugar final do deserto:** não precisou; o criador liberou a criação livre (E6, Mod 452).
 
 ---
+
+## Pedido de 22/12/2026 (noite) — ordem das próximas rodadas
+Referências do criador em `docs/galaxia1/referencias/` (quatro espadas e o ciclone). **Meshy e Tripo sem crédito: gasto zero.** ElevenLabs liberado, só o
+necessário. O criador está dormindo: decidir sozinho, pesquisar antes, testar jogando, merge com tudo verde, e deixar lembrete para a rodada seguinte.
+
+- [x] **R1 · As 4 espadas (G23)** · G · alto — feito (Mod 467).
+  "tente fazer essas espada 3d em algum site so nao gaste no meu meshy pq ja estou sem creditos , nem no triplo tenta fazerv em outro site e se a qualidade n ficar muito boa tenta disfarca com efeitos vfx cada espada tem combos e esgrima propria e vfx proprio nada repetido coloca um vfx com qualidade boa nada generico"
+- [x] **R2 · Ciclone da torre (E5), vórtice e dragão dos poderes** · M · médio — feito (Mod 468).
+  "pedi weorl dos poderes veja se ja foi feito e aquele poder onde jogador invoca um dragao peço que aproveite os modleos 3d no meshy/triplo ia , e veja se e necessario fazer mas poderes pro jogador vc balanceia tudoi"
+- [ ] **R3 · Asas do Anjo e do herói no céu; voo** · G · alto
+  "tire essas asa superficiais do anjo e do player la na parte do ceu [...] aproveite as asas 3d q ja existem no projeto e coloca uns efeito nelas, e peço que coloque em algum ato da historia que libere o jogador de poder voar com as asas e voar por muito tempo consome mana [...] mas fo faça isso se for da certo pq coloca voo muito daria toda logica jogo praticamnete, principalmente na area de comnbate , entao veja se realmente vale apena"
+- [ ] **R4 · Loja com uma mulher (N6)** · G · médio
+  "eu prefiro q na loja vc coloque alkguma mulher , nunc ase esqueca de fazer pesquisas sobre tudo  n faça nada as cegas"
+- [ ] **R5 · Trilha sonora** · G · médio
+  "melhore a trilha sonora do jogo inspirado em shadow fitgh2 , memory robot, etc pesquise bastante sobre trilha sonora tecnicas piscologicas quero q jogador sintasse se atraido pelo os sons do jogo nao pode ter nada enjoativo ou chato demais pode usa meu elevenlbs so nao gaste tokens atoas"
+- [ ] **R6 · N7, N8, H1, W1 e desempenho na web** · G · alto
+  "nao se esqueca de redenriza jogo sem destruir a qualidade ele vai rodar na web mas tem que ter qualidade aburdas para aparelhos mas potentes"
+- [ ] **R7 · Save no Supabase e segurança (penúltimo)** · G · alto
+  "vai pro penultimo passo banco de dados recomendo usa supabase pra salva todo proguesso do jogador aonde ele estava quando deslogou etc e principalmente na area de segurança eu vou postar ese jogo na web entao pode ter muito trapaçeiros entao faça segurança extremamente pesada"
+- [ ] **R8 · Jogar tudo e julgar (último: Z1, Z2)** · G · médio
+  "quando termina tudo peço que jogue jogo e veja se esta divertido desbalanceado impossivel de zerar ou chato"
 
 ## ETAPA 1 · Auditoria e ferramentas (antes de tudo)
 - [x] **A1 · Varredura do mundo inteiro** · G · baixo — Mod 431: `node tools/qa/varredura-mundo.cjs [--atos ato1,...] [--fotos 4]` gera `docs/galaxia1/auditoria/VARREDURA.md`, `varredura.json` e fotos. Achados ainda abertos estão nos itens B10/B12 e no fim da fila.
@@ -211,7 +232,7 @@
 - [x] **E4 · Cartas "voando" na torre** · P · baixo
   "corrige esse negócio aqui porque tem vários papéis voando em rotação ao redor da torre, tipo literalmente papéis. Que diabo que é isso que era pra ser isso?"
   (Pela BÍBLIA eram as cartas no vórtice da torre; o criador quer o ciclone do E5 no lugar.) Arquivo: `tower3d.js`.
-- [?] **E5 · Ciclone girando no alto da torre** · M · médio · aguarda referência
+- [x] **E5 · Ciclone girando no alto da torre** · M · médio — feito (Mod 468).
   "eu quero que você deixe aquele mini detalhe ali do furacão em rotação ali ao redor da torre lá no alto. Eu vou te mandar a referência."
 - [x] **E6 · Lugar final do deserto (estátuas e portal)** · G · médio — feito (Mod 452), 80 de 100 créditos do Meshy
   "essas estatuas e tudo que esta la no deserto esta uma bosta e feio demais e meio desogarnizado peço que arrume e peço que faça uma estatua aterrorizante e sinistra nada generica no meu meshy junto com os outros objetos q ficaram feio e genericos use meu meshy autorizo no max 100 moeadas"
@@ -311,7 +332,7 @@
   Arquivo: `map3d.js`. Liga com B13 (viagem rápida pelo mapa).
 - [x] **G22 · Bússola no lugar da seta e do círculo amarelo** · M · baixo — feito (Mod 450)
   "peço que você melhore essa setinha também, essa seta de guiar o jogador pra próxima missão, pro próximo destino. Coloque tipo uma bússola que seria melhor pra guiar o jogador, porque tá muito ruim essa setinha, esse círculo no chão amarelo indicando"
-- [?] **G23 · As 4 espadas do jogador** · G · alto · aguarda referências
+- [x] **G23 · As 4 espadas do jogador** · G · alto — feito (Mod 467)
   "O jogador até o final da jornada vai ter três a quatro espadas. [...] Eu vou mandar modelo de quatro espadas. Você vai fazer essas quatro espadas no meu jogo e cada espada que o jogador equipar vai ter um esquema diferente. [...] cada espada vai ter um VFX próprio e vai ter uma esgrima própria. [...] com ataque diferente, combos diferentes, animações diferentes"
   Gasto previsto: 4 modelos no Meshy. Depende de C1 (base do combate) e N5 (nível de cada espada).
 
@@ -397,6 +418,8 @@
 - 17/12/2026: Mod 432 — B3 parcial (golpe de chefe que encosta agora dá dano); ferramenta `tools/qa/golpes-chefes.cjs`.
 - 21/12/2026: Mod 463 — B1 e X1. Arenas de Zar'khael (raio 42), Véraxion (salão inteiro, 67 × 101 m) e Ganância (raio 40) com limite visível; a visão dos chefes acompanha o tamanho. Robô andou as rotas da bússola dos sete atos com a colisão do herói: 18 pontos em que ela mandava contra casa, fonte, pedra, barco ou mureta viraram caminho livre. Em Cinzária a rota do vulcão entrava numa casa e agora sai pelas ruelas. Fechado um buraco no chão de neve entre o castelo e a vila (a malha da Estrada das Cartas começava 28 m depois do recorte).
 - 22/12/2026: Mod 464 — C7. O Monstro de Areia virou luta. Um robô jogou a luta com um e com três vermes: esquiva, bate, vence, recebe o prêmio e, quando cai, volta onde a luta começou.
+- 22/12/2026: Mod 468 — R2/E5. Ciclone de nuvem com raios no alto da torre, também visto de longe na estrada (`ciclone3d.js`). Vórtice único dos poderes (`vortice3d.js`): Portais e Ruptura refeitos, redemoinhos do Demônio 2 sem o recorte chapado. O dragão já usava o modelo 3D da casa e ficou. Poder novo: Olho da Tempestade, o único que puxa o grupo para o meio (chefe leva o dano e não é puxado). A Espada do Círculo estava à venda e não fazia nada: agora sobe do chão quando a fênix cai (+60). Dano medido no jogo no nível 1: Cerco 70, Ruptura 100, Tempestade 116 em cada um, Portais 156, Fênix 169, Estrelas 240 (alvo parado), Dragão 240, Juízo 340; uma barra cheia de mana nunca derruba sozinha o Bispo com menos vida (teste `poderes-mod468`).
+- 22/12/2026: Mod 467 — R1/G23. Quatro espadas esculpidas a partir das referências, sem gastar crédito de Meshy nem Tripo (o gerador gratuito estava sem cota; `tools/espadas/` recria os arquivos). Cada uma tem combo de chão, corrida, dash, ar e descida (`repertorio-espadas3d.js`), rito, efeitos (`espadas-vfx3d.js`), som e ícone próprios. Medido jogando contra o alvo de treino, dano por segundo: Chamado 66, Dívida 81, Asa 84, Presa 98, Sol 126; 60 quadros por segundo no PC. Celular de verdade não foi testado.
 - 22/12/2026: Mod 466 — N4. Quatro lutas longas que eram só "derrote N demônios" ganharam uma coisa a fazer no meio (`proposito-flow.js`, `proposito3d.js`): velas que levantam os Cobradores na galeria do vulcão, moradores acorrentados na praça da Invernália, a mala 1.204 do Joaquim no 2º piso da torre e as cartas lidas em voz alta no 4º. A bússola aponta o que falta e a praça só segue quando todo mundo está solto.
 - 22/12/2026: Mod 465 — N2. Cinco memórias jogáveis no meio da última conversa de cada Bispo e da Ganância (`memorias-flow.js` textos e ritmo, `memorias3d.js` cenário). Um robô derrotou os cinco na luta da história e andou até cada luz.
 - 21/12/2026: Mod 462 — A3, B10 e B11, sem gastar créditos. A3: efeitos do bando e modelos dos inimigos preparam no carregamento, então a primeira luta não engasga. B10: torres, muralha e casas do castelo descem até o chão; as dez casas soltas viraram duas fileiras viradas para a Escada do Sol; o relevo que entrava no salão e o morro que subia por cima da muralha saíram; varredura da área: de 39 paredes invisíveis e 88 frestas para zero de cada (sobram 4 avisos de "sem colisão", conferidos andando contra as peças: todas barram). B11: colunas, troncos, estalagmites e pedras da caverna agora barram pelo mesmo formato que se vê; cristais presos ao teto por estalactites, arcada apoiada no chão, lascas soltas removidas, estátuas no pedestal, cela do ouro com paredes e tesouro de verdade, mesas e correntes no laboratório, casca das árvores contínua. Missão do vulcão jogada por robô da entrada ao portal do Bispo sem travar. Não testado em celular de verdade.
