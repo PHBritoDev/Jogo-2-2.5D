@@ -30,7 +30,7 @@ test('teleportes: saem de interiores, não mexem em progresso e recusam combate 
   assert.deepEqual(Object.keys(ADM_TELEPORTS), ['caverna1', 'caverna2', 'vale', 'cinzaria', 'ato3', 'invernalia']);
   const f = world.slice(world.indexOf('function admTeleport(key){'), world.indexOf('function admSummon(k){'));
   assert.match(f, /if\(pack&&!pack\.lab\)return 'Termine/);
-  assert.match(f, /enterSewer\(SEWER\.checkpoints\.entrance\)/); assert.match(f, /enterVolcano\(\)/); assert.match(f, /journeyTeleport\(key\)/); assert.match(f, /buildAct3World\(\);admPlace\(SC\.plaza\.x/);
+  assert.match(f, /enterSewer\(CELEIRO\.checkpoints\.entrance\)/); assert.match(f, /enterVolcano\(\)/); assert.match(f, /journeyTeleport\(key\)/); assert.match(f, /buildAct3World\(\);admPlace\(SC\.plaza\.x/);
   assert.ok(!/questStep\s*=|save3DProgress|act1Sub\s*=/.test(f), 'sem alterar etapa/save');
   assert.match(world, /function admLeaveInteriors\(\)\{\n if\(inSewer\)leaveSewer\(\);if\(inVolcano\)leaveVolcano\(\);if\(act3Void\)leaveAct3Void\(/);
 });

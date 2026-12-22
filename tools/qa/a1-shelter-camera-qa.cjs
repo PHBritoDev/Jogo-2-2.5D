@@ -1,5 +1,5 @@
 'use strict';
-/* A1 — comparação visual A/B do braço da câmera no abrigo da Mata.
+/* A1 — comparação visual A/B do braço da câmera no abrigo de Eldória.
  * A telemetria usa um pose fixo de QA (debug-only) para manter posição, yaw,
  * pitch e distância idênticos entre main e PR. Não substitui a caminhada touch
  * completa executada pelo workflow A5.
@@ -13,12 +13,14 @@ const { isRuntimeAssetUrl } = require('./a5-waystone-qa-utils.cjs');
 const OUT = path.resolve(process.env.VISUAL_OUTPUT || 'work/a1-shelter-camera');
 const BASE = (process.env.A1_BASE_URL || 'http://127.0.0.1:4173').replace(/\/$/, '');
 const CANDIDATE = (process.env.A1_CANDIDATE_URL || 'http://127.0.0.1:4174').replace(/\/$/, '');
-const POSE = Object.freeze({ x: 6.659, y: 1.32837, z: -78.854, yaw: -0.2629, pitch: 0.12, distance: 6 });
+// Mod 460: o abrigo da Mata mudou de lugar; a pose passou para o de Eldória, que fica no mesmo ponto na main e na PR.
+// Este giro também põe um pilar entre a câmera e o herói.
+const POSE = Object.freeze({ x: -4.441, y: .46, z: -36.354, yaw: -0.982, pitch: 0.12, distance: 6 });
 const WALK_SAMPLE_INTERVAL_MS = 500;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const report = {
   status: 'incomplete',
-  scenario: 'A/B do braço da câmera no abrigo da Mata',
+  scenario: 'A/B do braço da câmera no abrigo de Eldória',
   method: 'pose idêntico + caminhada W+D por intervalos iguais de 500 ms; temporizador do auto-recenter sincronizado antes do movimento; boot oculto antes da captura; oclusão baixa/alta por camView([x,y+0.72,z]/[x,y+1.58,z]) e projeção por actorScreen()',
   platform: 'Chromium SwiftShader · 852×393 · viewport móvel simulado · não certifica Android físico',
   baseSha: process.env.A1_BASE_SHA || 'unknown',
@@ -270,7 +272,8 @@ async function main() {
     const a = report.baseline, b = report.candidate;
     assert.ok(a && b, 'capturas A/B incompletas');
     for (const key of ['x', 'y', 'z']) {
-      assert.ok(Math.abs(a.player[key] - b.player[key]) < 0.02, 'posição A/B divergiu em ' + key);
+      // altura: a laje subiu 2 cm no Mod 460 (fica sempre acima do terreno); em x e z a pose continua idêntica
+      assert.ok(Math.abs(a.player[key] - b.player[key]) < (key === 'y' ? 0.05 : 0.02), 'posição A/B divergiu em ' + key);
     }
     assert.ok(Math.abs(a.camera.yaw - b.camera.yaw) < 0.002, 'yaw A/B divergiu');
     assert.ok(Math.abs(a.camera.pitch - b.camera.pitch) < 0.002, 'pitch A/B divergiu');

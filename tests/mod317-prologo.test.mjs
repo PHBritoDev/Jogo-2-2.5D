@@ -82,11 +82,9 @@ test('Gate 7 — vila: vendedor atrás do balcão de frente para o comprador; á
 });
 
 test('Gate 8 — abrigos: poucos, plataforma ritual autoral caminhável, registro no centro, saves antigos migrados', () => {
-  // Mod 321: os três de Eldória continuam; a jornada ganha um por macro-região (vale, antes da ponte, Cinzária)
-  assert.deepEqual(WAYSTONES.map(w => w.id), ['abrigo-vila', 'abrigo-mata', 'abrigo-caverna', 'abrigo-vale', 'abrigo-serra', 'abrigo-cinzaria',
-    'abrigo-ato3-5', 'abrigo-ato3-13', 'abrigo-ato3-22', 'abrigo-ato3-34', 'abrigo-ato3-43', 'abrigo-ato3-56',
-    'abrigo-cartas-muda', 'abrigo-cartas-espera', 'abrigo-cartas-torre',
-    'abrigo-via-escola', 'abrigo-via-coliseu', 'abrigo-rio-kasria', 'abrigo-rio-barcos']); // Mod 419: Rio Vendido // Mod 418: Via dos Contratados // Mod 417: Estrada das Cartas
+  // Mod 460 (B13): um por cidade e seis estratégicos
+  assert.deepEqual(WAYSTONES.map(w => w.id), ['abrigo-vila', 'abrigo-mata', 'abrigo-caverna', 'abrigo-serra', 'abrigo-cinzaria',
+    'abrigo-ato3-22', 'abrigo-ato3-43', 'abrigo-ato3-56', 'abrigo-cartas-espera', 'abrigo-cartas-torre', 'abrigo-via-coliseu', 'abrigo-rio-kasria', 'abrigo-engolida']);
   const st = createMapState({ waystones: ['abrigo-sope', 'abrigo-vila'] }); assert.ok(st.waystones.has('abrigo-mata') && st.waystones.has('abrigo-vila'), 'save antigo preservado');
   assert.equal(WAYSTONE_ALIASES['abrigo-sope'], 'abrigo-mata');
   const w = createWalkables(); const shelter = read('eldoria-shelter3d.js');

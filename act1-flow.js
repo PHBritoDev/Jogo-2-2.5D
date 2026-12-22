@@ -199,7 +199,7 @@ export function migrateProgress(raw) {
       ...progressionFields({ ...raw, bishopsDefeated }, step)
     };
     // Save do Ato I antigo (antes do Marco 2) parado no meio do ato: a etapa é mantida, mas a etapa recomeça
-    // do jeito novo (o roteiro mudou: vendedor, floresta à noite, esgotos). Ouro, nome e compras ficam.
+    // do jeito novo (o roteiro mudou: vendedor, floresta à noite, caverna). Ouro, nome e compras ficam.
     if ((Number(raw.act1Rev) || 1) < ACT1.rev && step >= 1 && step <= 7) {
       Object.assign(out, { act1Sub: 0, journeyEnemyIndex: 0, mountainIndex: 0, captorsTaunted: false, childrenFreed: false });
       if (step <= 5) Object.assign(out, { wardenTaunted: false, wardenDefeated: false });
@@ -248,9 +248,11 @@ export function questPresentation(step, sub = 0) {
         : ['ATO I · A CHAVE DE OURO', 'Abra a gaiola com a chave dos Cobradores'],
     4: [['ATO I · A COBRANÇA DA MINA', 'Suba a trilha da mina: quem cobra lá sabe onde estão as crianças'],
       ['ATO I · A CHAVE DO CELEIRO', 'Abra a caverna da encosta com a chave de Téo e ache as crianças'],
-      ['ATO I · O CELEIRO DE OURO', 'Desça pelo celeiro seguindo o barulho dos grãos'],
-      ['ATO I · O FUNDO DO CELEIRO', 'Investigue o fundo do celeiro']][clampInt(safeSub, 0, 3, 0)],
-    5: ['ATO I · O GUARDIÃO DO PORTAL', 'Passe pelo Guardião: atrás dele está quem assinou a página da Lira'],
+      ['ATO I · O CELEIRO DE OURO', 'Siga o rastro de grãos até o celeiro no fundo da caverna'],
+      ['ATO I · O ABISMO', 'Vá até a ponte no fundo do celeiro: tem alguém chamando lá embaixo']][clampInt(safeSub, 0, 3, 0)],
+    5: safeSub >= 1
+      ? ['ATO I · O GUARDIÃO DO PORTAL', 'Suba a escadaria e passe pelo Guardião: atrás dele está quem assinou a página da Lira']
+      : ['ATO I · O FUNDO DA CAVERNA', 'Saia da prisão e atravesse o portal no fundo da caverna'],
     6: ['ATO I · O PORTAL DO BISPO', 'Entre no portal e pergunte a VHAZRAEL para onde a Lira foi'],
     7: ['ATO I · A CASA DE VHAZRAEL', 'Derrote VHAZRAEL, o Primeiro Bispo'],
     8: ['ATO I · CONCLUÍDO', 'Os celeiros abriram. O rastro da Lira vai para o oeste']
@@ -439,16 +441,18 @@ export function holeScene() {
     act('piscar'),
     wait(2.4),
     shot('cercado', 3.4, { cam: 'orbit', on: 'hero', r: 5.2, h: 2.2, from: 0, to: 2.4 }, { with: [act('acordar-cercado')] }),
-    say(S.vhazrael, 'Bem-vindo ao meu celeiro. Pode olhar em volta. Tudo que você comeu na vida saiu daqui.'),
+    say(S.vhazrael, 'Bem-vindo ao meu celeiro. Pode olhar em volta. Tudo que você comeu na vida saiu daqui.', { actor: 'plano' }),
     act('desmaiar-de-novo'),
     wait(2.6),
-    shot('na-jaula', 4, { cam: 'look', on: 'cell', off: [3.4, 2.2, 3.6], at: [0, 1, 0] }, { with: [act('acordar-na-jaula')] }),
-    say(S.nyra, 'Ei. Sou eu, a Nyra. A gente tá na cela do lado. Você caiu de muito alto.', { actor: 'cell' }),
+    shot('na-jaula', 4, { cam: 'look', on: 'cell', off: [1.5, 1.7, 5.2], at: [0, 1, 0] }, { with: [act('acordar-na-jaula')] }),
+    shot('nyra-na-cela', 1.2, { cam: 'look', on: 'nyra', off: [.7, 1.25, 3.3], at: [0, .85, 0] }),
+    say(S.nyra, 'Ei. Sou eu, a Nyra. A gente tá na cela do lado. Você caiu de muito alto.', { actor: 'plano' }),
     say(S.hero, 'Tá todo mundo aí com você?'),
-    say(S.nyra, 'Tá. Os pequenos tão com fome, mas eu falei pra eles que você vinha.', { actor: 'cell' }),
+    shot('nyra-responde', .6, { cam: 'look', on: 'nyra', off: [-.8, 1.15, 2.8], at: [0, .85, 0] }),
+    say(S.nyra, 'Tá. Os pequenos tão com fome, mas eu falei pra eles que você vinha.', { actor: 'plano' }),
     shot('anjo-chega', 2, { cam: 'two', a: 'hero', b: 'guide', side: -1, dist: 4.6 }, { with: [act('anjo-chega-jaula')] }),
     say(S.guide, 'Falem baixo. Eu vou abrir.'),
-    shot('anjo-vigia', 2.6, { cam: 'look', on: 'guide', off: [1.8, 1.9, 2.8], at: [0, 1.6, 0] }, { with: [act('anjo-vigia')] }),
+    shot('anjo-vigia', 2.6, { cam: 'look', on: 'cell', off: [-2.2, 1.9, 6.4], at: [0, 1.3, 1.6] }, { with: [act('anjo-vigia')] }),
     wait(.5),
     shot('anjo-liberta', 2.6, { cam: 'two', a: 'hero', b: 'guide', side: -1, dist: 4.4 }, { with: [act('anjo-abre-jaula')] }),
     shot('sair-da-jaula', 2, { cam: 'look', on: 'hero', off: [2.6, 1.8, 3.2], at: [0, 1, 0] }, { with: [act('heroi-sai-jaula')] }),
@@ -456,11 +460,11 @@ export function holeScene() {
     say(S.guide, 'Não. O Bispo já passou a dívida dela adiante.'),
     say(S.hero, 'Pra quem? Quem é que cobra de um Bispo?'),
     say(S.guide, 'Alguém para quem até ele deve.'),
-    shot('horda', 3, { cam: 'look', on: 'hero', off: [-2.2, 2.8, -3.4], at: [0, 1, 9] }, { with: [act('horda-chega')] }),
+    shot('horda', 3, { cam: 'look', on: 'muro', off: [2.4, 2.6, 10.6], at: [0, 1, 0] }, { with: [act('horda-chega')] }),
     say(S.guide, 'Eu levo as crianças para cima. Vá atrás de VHAZRAEL. Ele assinou a página, ele sabe para onde ela foi.'),
     say(S.hero, 'E depois você me explica por que eu voltei. Sem mudar de assunto.'),
     say(S.guide, 'Combinado. Agora vá, e não morra de novo.', { auto: 2.6 }),
-    shot('barreira-do-anjo', 1.6, { cam: 'look', on: 'hero', off: [-2.2, 2.8, -3.4], at: [7, 1.5, 0] }, { with: [act('anjo-luta')] })
+    shot('barreira-do-anjo', 2.4, { cam: 'look', on: 'muro', off: [4.4, 2.5, 10.4], at: [0, 1.6, 2] }, { with: [act('anjo-luta')] })
   ];
 }
 
@@ -490,7 +494,7 @@ export function wardenDefeatScene() {
 /** Na casa de VHAZRAEL: ele comprou as colheitas na grande fome para ninguém morrer. Hoje é dono de cada grão. */
 export function vhazraelIntroScene() {
   return [
-    say(S.vhazrael, 'Você veio mesmo. Faz muito tempo que ninguém desce até aqui só pra conversar.'),
+    say(S.vhazrael, 'Você veio mesmo. Faz muito tempo que ninguém sobe até aqui só pra conversar.'),
     say(S.hero, 'Cadê a minha irmã?'),
     say(S.vhazrael, 'Não está mais comigo. Repassei a dívida dela para o oeste, junto com outras quarenta.'),
     say(S.hero, 'Você fala dela como se fosse uma saca de trigo.'),

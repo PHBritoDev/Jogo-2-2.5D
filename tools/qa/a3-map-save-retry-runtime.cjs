@@ -196,7 +196,7 @@ async function main() {
     const top = surfaces.find(surface => surface.n === 'abrigo-degrau2' &&
       Math.hypot(surface.x + 4.6, surface.z + 36.5) < .2);
     if (!top || !Number.isFinite(top.y)) {
-      throw new Error('Piso superior do Abrigo da Vila não encontrado: ' +
+      throw new Error('Piso superior do Abrigo de Eldória não encontrado: ' +
         JSON.stringify(surfaces.filter(surface => String(surface.n).startsWith('abrigo-'))));
     }
     const walkState = api.placeAt(-4.6, top.y, -36.5, Math.PI);
@@ -262,7 +262,7 @@ async function main() {
   await page.waitForFunction(() => {
     const toast = document.getElementById('quest-toast');
     return toast?.textContent?.includes('ABRIGO REGISTRADO') &&
-      toast.textContent.includes('ABRIGO DA VILA');
+      toast.textContent.includes('ABRIGO DE ELDÓRIA');
   }, null, { timeout: 15000 });
   report.gameplayInteraction = {
     initialMap,

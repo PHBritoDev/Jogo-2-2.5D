@@ -175,9 +175,8 @@ export const LETTER_COINS = 3;
 
 /** Abrigos (viagem rápida) da estrada: fora da linha de caminhada, no chão plano do vale. */
 export const CARTAS_SHELTERS = Object.freeze([
-  { id: 'abrigo-cartas-muda', name: 'Abrigo da Muda', ...at(S_('posto') + 34, 13) },
   { id: 'abrigo-cartas-espera', name: 'Abrigo do Marco da Espera', ...at(S_('espera') + 34, -12) },
-  { id: 'abrigo-cartas-torre', name: 'Abrigo da Torre', ...at(S_('memorial') + 26, 15) }
+  { id: 'abrigo-cartas-torre', name: 'Abrigo da Torre', x: -810.6, z: 848.9 }
 ].map(({ yaw, ...w }) => Object.freeze(w)));
 /** Pontos do mapa. */
 export const CARTAS_POIS = Object.freeze([

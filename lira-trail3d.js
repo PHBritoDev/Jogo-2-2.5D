@@ -54,7 +54,9 @@ export function buildLiraTrail(THREE, { scene, groundHeightAt }) {
       const groove = new THREE.MeshBasicMaterial({ color: 0x2a1f15, transparent: true, opacity: .55, depthWrite: false });
       for (const s of [-1, 1]) { const g = new THREE.Mesh(new THREE.PlaneGeometry(.07, 2.6), groove); g.rotation.x = -Math.PI / 2; g.position.set(s * .18, .03, -1.5); o.add(g); }
     } else { // pedra com desenho a carvão
-      const rock = new THREE.Mesh(new THREE.BoxGeometry(1.3, .9, .5), cloth(0x76716a)); rock.position.y = .42; rock.rotation.y = .1; o.add(rock);
+      const geo = new THREE.SphereGeometry(1, 28, 20), P = geo.attributes.position; // Mod 460: laje gasta com a face lisa do desenho (antes era uma caixa reta)
+      for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), n = 1 + .07 * Math.sin(x * 4.1 + y * 2.3) + .05 * Math.sin(y * 6.7 - z * 3.1) + .03 * Math.sin(x * 11 + z * 9); const q = v => Math.sign(v) * Math.pow(Math.abs(v), .62); P.setXYZ(i, q(x) * .78 * n, q(y) * .58 * n - .08, Math.min(.25, q(z) * .36 * n)); }
+      geo.computeVertexNormals(); const rock = new THREE.Mesh(geo, cloth(0x6d675d)); rock.position.y = .42; rock.rotation.set(-.12, .1, .04); rock.castShadow = rock.receiveShadow = true; o.add(rock);
       const cv = document.createElement('canvas'); cv.width = 128; cv.height = 96; const g = cv.getContext('2d'); g.strokeStyle = '#141210'; g.lineWidth = 4; g.lineCap = 'round';
       const fig = (x, s) => { g.beginPath(); g.arc(x, 30 - s * 4, 7 * s, 0, 6.3); g.moveTo(x, 37); g.lineTo(x, 62); g.moveTo(x, 62); g.lineTo(x - 8, 80); g.moveTo(x, 62); g.lineTo(x + 8, 80); g.stroke(); };
       fig(30, 1.15); fig(58, .85); g.beginPath(); g.moveTo(30, 46); g.lineTo(58, 48); g.stroke();

@@ -160,7 +160,7 @@ export const BESTIARY = [
   { id: 'demon2', act: 1, name: 'Demônio da Ganância', cls: 'Servo', img: 'Demonio2-ui.webp', discoveryReward: 4,
     lore: 'Anda em bando pelas trilhas e cobra em sangue o que os vivos não pagam em ouro.' },
   { id: 'warden', act: 1, name: 'Guardião do Portal', cls: 'Mini-chefe', img: 'Enemy1-ui.webp', discoveryReward: 6,
-    lore: 'Guarda a dimensão de VHAZRAEL no fundo do esgoto. Mais pesado, golpe largo e mais resistente. Implora quando perde.' },
+    lore: 'Guarda a dimensão de VHAZRAEL no alto da escadaria da caverna. Mais pesado, golpe largo e mais resistente. Implora quando perde.' },
   { id: 'vhazrael', act: 1, name: 'VHAZRAEL', cls: 'Primeiro Bispo · O Ceifador dos Condenados', img: 'Vhazrael-vs.webp', discoveryReward: 10,
     lore: 'O Ceifador dos Condenados. Cobrava cada dívida com uma alma e fez da floresta um livro-caixa de vidas.' },
   { id: 'vorgazhek', act: 2, name: 'VORGAZHEK', cls: 'Segundo Bispo', img: 'Vorgazhek-vs.webp', discoveryReward: 14,
