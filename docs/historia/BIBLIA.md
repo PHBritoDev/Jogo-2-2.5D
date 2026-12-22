@@ -457,3 +457,14 @@ Regra: a memória só entra depois de o Bispo ter lutado e falado. Ela explica, 
 - **Os acorrentados (Ato III):** na noite do ataque, três moradores ficam presos na praça: uma moça, o ferreiro (que fez a corrente) e uma menina. Quem é solto puxa a corrente e corre para a estalagem.
 - **A mala 1.204 (Ato IV, 2º piso):** o Joaquim não consegue mais ler os números. Quem acha a mala dele faz ele parar de lutar.
 - **As cartas fechadas (Ato IV, 4º piso):** "Aqui ninguém lê nada." O herói lê três em voz alta e os demônios param para escutar.
+
+## 15. O Relicário, a loja (Mod 470)
+**O lugar:** uma capela abandonada na mata, fora de Eldória. No varal ficam páginas arrancadas dos livros de dívida.
+**A ideia:** a Mira vende armas para tirar gente dos livros. Cada compra paga uma dívida: a página queima e ela diz de quem era.
+
+**Quem atende** (sai da etapa da história, não do salvamento):
+- **Antes da gaiola (Ato I):** ninguém. Um bilhete no balcão.
+- **Atos I a III:** a **Mira**. Até o Guardião cair ela é só "Mulher de Vermelho".
+- **Atos IV e V:** a **Socorro**, a carpideira de Cinzária. Perdeu a cidade no Ato II e a Mira deu a chave para ela.
+- **Ato VI, até a Ganância levar a Mira:** a Mira, "sem bilhete dessa vez". Depois, a Socorro para sempre. Com a
+  Ganância vencida, as páginas do varal ficam em branco e a capa da Mira fica no gancho.
