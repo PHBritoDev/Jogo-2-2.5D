@@ -146,17 +146,20 @@ export function crowns(T,b,group,clock){
 export function ritual(T,group,refs){
  const stone=new T.MeshStandardMaterial({color:0x61535c,roughness:.95}),iron=new T.MeshStandardMaterial({color:0x4c3c34,roughness:.56,metalness:.32});
  const make=(g,m,x,y,z,parent=group)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o;};
+ // Peças repetidas numa chamada de desenho só (as correntes soltas somavam 44 chamadas por quadro).
+ const many=(geometry,material,list,parent)=>{const mesh=new T.InstancedMesh(geometry,material,list.length),o=new T.Object3D();list.forEach(([x,y,z,rx=0,ry=0,rz=0,sx=1],i)=>{o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,1,1);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);});parent.add(mesh);return mesh;};
  const door=new T.Group();door.position.x=-22.4;group.add(door);refs.door=door;
  for(let i=-2;i<=2;i++)make(new T.BoxGeometry(.43,3.4,.22),iron,0,1.7,i*.83,door);
  for(const h of [.4,1.9,3])make(new T.BoxGeometry(.46,.2,4.5),iron,0,h,0,door);
  const bodies=new T.Group();bodies.name='Vestígios do círculo';group.add(bodies);refs.bodies=bodies;
  // Mod 462: correntes presas ao chão junto de cada aceso (antes eram três tambores lisos sem função); somem com a purificação.
- const link=new T.TorusGeometry(.11,.026,6,12);
+ const links=[],posts=[],rings=[];
  for(const [x,z,a] of [[-6.4,-3.4,2.7],[6.2,-3.8,.4],[-3.6,-7.2,4.4],[4.4,5.4,1.1]]){
   const sx=x+Math.cos(a)*1.9,sz=z+Math.sin(a)*1.9;
-  make(new T.CylinderGeometry(.24,.3,.16,8),stone,sx,.1,sz,bodies);make(new T.TorusGeometry(.15,.035,6,14),iron,sx,.24,sz,bodies);
-  for(let k=0;k<9;k++){const t=(k+.6)/9,o=make(link,iron,sx+(x-sx)*t*.86,.085,sz+(z-sz)*t*.86+.05*Math.sin(k*1.9),bodies);o.scale.x=1.45;o.rotation.set(k%2?Math.PI/2:1.1,0,a+(k%2?0:.25));}
+  posts.push([sx,.1,sz]);rings.push([sx,.24,sz]);
+  for(let k=0;k<9;k++){const t=(k+.6)/9;links.push([sx+(x-sx)*t*.86,.085,sz+(z-sz)*t*.86+.05*Math.sin(k*1.9),k%2?Math.PI/2:1.1,0,a+(k%2?0:.25),1.45]);}
  }
+ many(new T.TorusGeometry(.11,.026,6,12),iron,links,bodies);many(new T.CylinderGeometry(.24,.3,.16,8),stone,posts,bodies);many(new T.TorusGeometry(.15,.035,6,14),iron,rings,bodies);
  const rune=new T.MeshBasicMaterial({color:0xffdd92,transparent:true,opacity:0,depthWrite:false});
  const circle=make(new T.RingGeometry(3.2,3.38,64),rune,0,.09,-1);circle.rotation.x=-Math.PI/2;refs.circle=circle;
  // Mod 462: o ouro do Preço é um tesouro empilhado no fundo da cela, com moedas e baú (antes eram nove caixas soltas, duas no ar).
@@ -179,7 +182,7 @@ export function ritual(T,group,refs){
  make(new T.BoxGeometry(1.25,.55,.75),wood,0,.275,0,chest);make(new T.BoxGeometry(1.12,.06,.62),gold,0,.56,0,chest);
  const lid=new T.Group();lid.position.set(0,.55,-.375);lid.rotation.x=-1.75;chest.add(lid);
  make(new T.CylinderGeometry(.375,.375,1.25,12,1,false,0,Math.PI).rotateZ(Math.PI/2),wood,0,0,.375,lid);
- for(const x of [-.5,0,.5])make(new T.CylinderGeometry(.39,.39,.09,12,1,false,0,Math.PI).rotateZ(Math.PI/2),iron,x,0,.375,lid);
- for(const x of [-.5,0,.5])make(new T.BoxGeometry(.09,.58,.79),iron,x,.285,0,chest);
+ many(new T.CylinderGeometry(.39,.39,.09,12,1,false,0,Math.PI).rotateZ(Math.PI/2),iron,[-.5,0,.5].map(x=>[x,0,.375]),lid);
+ many(new T.BoxGeometry(.09,.58,.79),iron,[-.5,0,.5].map(x=>[x,.285,0]),chest);
  refs.goldSpot={x:-31,z:0};refs.portal={x:0,z:-90};
 }
