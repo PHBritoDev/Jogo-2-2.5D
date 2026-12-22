@@ -179,6 +179,7 @@ export function veraxionDefeatScene() {
     say(S.boss, 'Uma linha só: "traga-o de volta". Ele não te salvou, menino. Ele te buscou.'),
     say(S.hero, 'Me buscou pra quê? Quem mandou?'),
     say(S.boss, 'Não tinha assinatura. Em toda a minha vida de correio, foi a única carta que me deu medo.'),
+    say(S.boss, 'O envelope não veio vazio. Tem uma coisa dentro, e não é do anjo. Eu guardei fechado. Leva, é seu.'),
     say(S.boss, 'Vá. Abra as janelas lá em cima por mim. E deixa as cartas chegarem.'),
     act('dimensao-desaba4'), act('correr-mao'), wait(2.4)
   ];

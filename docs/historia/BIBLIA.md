@@ -105,7 +105,8 @@ irmão. Aethraziel ouve uma voz que só ele escuta: **"Um de sete."** A corrente
 - **Prólogo (Mod 446):** noite, na porta de casa. O jogador anda até a Lira e os dois dividem o último pão. Ela dá a metade
   maior ao irmão. Batem no portão e ele diz: "Guarda pra mim. Eu já volto." Os Cobradores a levam como garantia, o herói luta
   e cai. Essa promessa volta no céu, no despertar, no fim do Ato I, na carta do Ato IV e no Ato VII. Depois o Reino
-  Celestial: "A Voz" (nunca nomeada) diz "Ainda não." e tira as asas da alma. O porquê da volta não é dito.
+  Celestial: "A Voz" (nunca nomeada) diz "Ainda não." e tira as asas da alma. O porquê da volta não é dito. As asas voltam no
+  Ato V, pelo correio (Mod 469).
 - **Despertar:** "Por quê?" fica sem resposta. Aethraziel só diz o próprio nome e pergunta o do herói.
 - **A lei de Eldória:** VHAZRAEL comprou as colheitas na grande fome. Tudo que nasce é dele. Quem come sem pagar recebe o
   selo: o ouro sobe pelo corpo até virar estátua (os **Dourados**). Criança de casa devedora vira **garantia**.
@@ -172,6 +173,9 @@ Coliseu: "Lá eles prometem devolver o que você perdeu. Não aceita."
   lembra o próprio nome) e o Líder, que mandava todos "de volta para casa".
 - **VÉRAXION** era o carteiro-mor do sul. Mentiu uma vez por carinho, para a **dona Firmina** ("hoje não veio nada"), e ela
   esperou dezenove anos no portão: "o senhor sabia, não sabia?". A carta do céu diz só "traga-o de volta", sem assinatura.
+- **O envelope (Mod 469).** Junto da carta do céu veio um envelope que o VÉRAXION guardou fechado e entrega antes de sumir. No
+  começo do Ato V o herói abre: uma pena de ponta queimada. São as asas que a Voz tirou dele. Quem mandou de volta não é dito,
+  e ele repara nisso. A partir daí ele voa.
 - **A carta da Lira:** "Eu vi uma coisa ruim naquela noite, mas não vou escrever, porque escrito vira verdade." · "guardei a
   metade maior do pão. Já tá dura, mas é sua."
 - **A Mira** mandou um bilhete contando quem era o herói, em troca da carta do **Leif**. Nela, ele conta que ia embora com os
