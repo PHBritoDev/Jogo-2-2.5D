@@ -37,9 +37,11 @@ export function buildOratory(THREE, ctx) {
   // base de pedras empilhadas
   for (let i = 0; i < 7; i++) {
     const a = i / 7 * Math.PI * 2, s = new THREE.Mesh(new THREE.DodecahedronGeometry(.26 + (i % 3) * .05, 0), stone);
-    s.position.set(Math.cos(a) * .42, .14, Math.sin(a) * .42); s.scale.set(1.1, .7, 1); s.rotation.y = a; g.add(s);
+    const px = Math.cos(a) * .42, pz = Math.sin(a) * .42, co = Math.cos(ORATORY.yaw), se = Math.sin(ORATORY.yaw);
+    // Mod 461: cada pedra assenta na encosta (em altura fixa, as do lado de baixo ficavam no ar)
+    s.position.set(px, groundHeightAt(ORATORY.x + px * co + pz * se, ORATORY.z - px * se + pz * co) - y + .06, pz); s.scale.set(1.1, .7, 1); s.rotation.y = a; g.add(s);
   }
-  const post = new THREE.Mesh(new THREE.BoxGeometry(.16, 1.25, .16), wood); post.position.y = .72; g.add(post);
+  const post = new THREE.Mesh(new THREE.BoxGeometry(.16, 1.75, .16), wood); post.position.y = .47; g.add(post);
   // nicho caiado com fundo escuro e telhadinho de duas águas
   const box = new THREE.Mesh(new THREE.BoxGeometry(.62, .7, .44), lime); box.position.y = 1.62; g.add(box);
   const hole = new THREE.Mesh(new THREE.BoxGeometry(.48, .54, .06), dark); hole.position.set(0, 1.6, .2); g.add(hole);

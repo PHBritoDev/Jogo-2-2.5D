@@ -58,7 +58,7 @@ export function buildFarRidges(THREE, { segments = 360, lowSpec = false } = {}) 
         float relief = (ribs - .5) * .34 + (strata - .5) * .12;
         body *= 1. + relief * smoothstep(.15, .7, vT) * (.55 + k);
         float snowLine = .8 - (1. - k) * .12 + (vn(vec2(q.x * 4., 3.)) - .5) * .16;
-        float snow = smoothstep(snowLine, snowLine + .05, vT) * smoothstep(.45, .7, ribs + .25) * (1. - k * .9);
+        float snow = smoothstep(snowLine, snowLine + .05, vT) * smoothstep(.45, .7, ribs + .25) * (1. - k * .9) * smoothstep(0., 20., vR.y - (vL < .5 ? 54. : vL < 1.5 ? 74. : 94.)); // Mod 461: neve só nos cumes; nas selas baixas virava um muro branco listrado no fim do vale
         body = mix(body, mix(uSky, vec3(1.), .55), snow * .7);
         gl_FragColor = vec4(body, 1.0);
         #include <colorspace_fragment>

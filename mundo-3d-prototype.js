@@ -72,6 +72,7 @@ import {createFauna,habitatOk as faunaHabitatOk,insectLevel} from './fauna3d.js'
 import {createAshDissolve} from './cinzas3d.js';
 import {buildForestPlaces} from './eldoria-forest-places3d.js';
 import {buildFarRidges} from './eldoria-far-ridges3d.js';
+import {vestirMontanha} from './montanha-viva3d.js';
 import { MASSACRE_SPOT, SEWER_DOOR, SEWER_TRAIL, JOURNEY_ENEMIES, CAGE_CLEARING, CAGE_TRAIL, PROLOGUE_MEADOW, FALL_SPOT, ROAD_JUNCTION, TEREN_ROAD, TEREN_ORIGIN, ORIGIN_LIMIT, nearestAlong as nearestAlongRoad, ROAD_TERRAIN_PATCH, BROKEN_WHEEL, TEREN_STOP, CART_ROUTE, ROAD_BANDITS, RIVER_POINTS, RIVER, BRIDGE, bridgeDeck, insideMeadow, ELDORIA_DROP } from './act1-world-layout.js';
 import {mountEldoriaLiveVillage} from './eldoria-live-village3d.js';
 import {VZ_FILE,VZ_ROLES,VZ_IN_PLACE,VZ_TIME,VZ_MOVES,hipStart,recenterClip} from './vhazrael-rig3d.js';
@@ -399,8 +400,10 @@ if(terrainLowSpec&&!GLTFLoader.prototype.__cap401){const parse0=GLTFLoader.proto
 // MOD 291 — o retalho começa exatamente na última linha da grade fina (z = cz + passos·célula) para dividir os vértices.
 const terrainCell=terrainLowSpec?2.5:2,terrainPatchRect={...ROAD_TERRAIN_PATCH,z0:-126+Math.round(166/terrainCell)*terrainCell};
 var oldTerrainGrid=null;/* MOD 326: grade desenhada da malha antiga (para a mistura da borda da jornada) */
+/* Mod 461: linhas em z comuns à malha grossa e ao retalho do prado (3 células do retalho cada) */
+const terrainPatchKnots=(()=>{const r=terrainPatchRect,n=Math.ceil((r.z1-r.z0)/terrainCell),d=(r.z1-r.z0)/n,k=[];for(let i=0;i<n;i+=3)k.push(r.z0+i*d);k.push(r.z1);return k;})();
 const terrainMesh=(()=>{
- const built=oldTerrainGrid=buildTerrainArrays(terrain3D,{cx:-2,cz:-126,fineHalf:206,fineHalfZ:166,fineCell:terrainLowSpec?2.5:2,outerSteps:terrainLowSpec?32:40,growth:terrainLowSpec?1.095:1.075,holes:[terrainPatchRect,...JOURNEY_HOLES]});
+ const built=oldTerrainGrid=buildTerrainArrays(terrain3D,{cx:-2,cz:-126,fineHalf:206,fineHalfZ:166,fineCell:terrainLowSpec?2.5:2,outerSteps:terrainLowSpec?32:40,growth:terrainLowSpec?1.095:1.075,holes:[terrainPatchRect,...JOURNEY_HOLES],zKnots:terrainPatchKnots});
  const geo=new THREE.BufferGeometry();
  geo.setAttribute('position',new THREE.BufferAttribute(built.positions,3));geo.setIndex(new THREE.BufferAttribute(built.indices,1));geo.computeVertexNormals();
  geo.setAttribute('color',new THREE.BufferAttribute(colorTerrain(terrain3D,built.positions,geo.attributes.normal.array),3));
@@ -409,10 +412,10 @@ const terrainMesh=(()=>{
  geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.computeBoundingSphere();
  // Textura neutra de detalhe: a cor vem do relevo (grama, musgo, rocha, neve).
  const detail=makeSoilTexture('#ececec',['#ffffff','#c4c4c4','#f4f4f4','#b4b4b4'],1863);
- const material=new THREE.MeshStandardMaterial({color:0xffffff,map:detail,vertexColors:true,roughness:1,metalness:0});patchAuroraGround(THREE,material);/* MOD 327: a aurora ilumina o chão de Eldória (faixas + oclusão) */
+ const material=new THREE.MeshStandardMaterial({color:0xffffff,map:detail,vertexColors:true,roughness:1,metalness:0});vestirMontanha(THREE,material,{low:terrainLowSpec});patchAuroraGround(THREE,material);/* MOD 327: a aurora ilumina o chão de Eldória (faixas + oclusão) */
  const mesh=new THREE.Mesh(geo,material);mesh.receiveShadow=true;mesh.castShadow=false;mesh.name='terrain-mod186';scene.add(mesh);
  // MOD 291 — retalho fino do prado/estrada do prólogo (fora da grade fina principal), mesmo material e relevo.
- const patch=buildTerrainPatch(terrain3D,{...terrainPatchRect,cell:terrainCell});
+ const patch=buildTerrainPatch(terrain3D,{...terrainPatchRect,cell:terrainCell,snapZ:terrainPatchKnots});
  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(patch.positions,3));pg.setIndex(new THREE.BufferAttribute(patch.indices,1));pg.computeVertexNormals();
  pg.setAttribute('color',new THREE.BufferAttribute(colorTerrain(terrain3D,patch.positions,pg.attributes.normal.array),3));
  const puv=new Float32Array(patch.positions.length/3*2);for(let i=0,k=0;i<puv.length;i+=2,k+=3){puv[i]=patch.positions[k]*.12;puv[i+1]=patch.positions[k+2]*.12;}
@@ -1734,7 +1737,7 @@ function checkSecretRuin(){
 }
 
 // Clareira natural com tronco caído e pedras pequenas: sem runas e sem personagem freira.
-const fallenLog=new THREE.Mesh(new THREE.CylinderGeometry(.17,.22,3.1,7),barkMat);fallenLog.position.set(-2.5,.22,CLEARING.z-.7);fallenLog.rotation.z=Math.PI/2;fallenLog.rotation.y=.25;fallenLog.castShadow=true;scene.add(fallenLog);
+const fallenLog=new THREE.Mesh(new THREE.CylinderGeometry(.17,.22,3.1,7),barkMat);fallenLog.position.set(-2.5,.14,CLEARING.z-.7);/* Mod 461: meio enterrado; pousado na altura do raio, a ponta fina ficava no ar */fallenLog.rotation.z=Math.PI/2;fallenLog.rotation.y=.25;fallenLog.castShadow=true;scene.add(fallenLog);
 walkableObstacles.push({type:'capsule',x:-2.5,z:CLEARING.z-.7,axisX:Math.cos(.25),axisZ:-Math.sin(.25),halfLength:1.55,radius:.22,height:.44});
 for(const p of [{x:2.4,z:CLEARING.z-1.4,s:.55},{x:1.7,z:CLEARING.z+1.8,s:.42},{x:-2.9,z:CLEARING.z+1.6,s:.38}]){
  const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(p.s,0),rockMat);stone.position.set(p.x,p.s*.45,p.z);stone.scale.y=.65;stone.castShadow=true;scene.add(stone);
