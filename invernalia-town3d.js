@@ -58,6 +58,7 @@ export const TOWN_TREE = at(10, 21);
 export const TOWN_STORY = {
   villager: at(-11, 9),
   folk: [at(-4, -3), at(6, 4), at(-8, -15), at(4, 18), at(-21, 4)],
+  captives: [{ ...at(-4.5, -10), r: .5 }, { ...at(8.5, 3.5), r: -1.6 }, { ...at(2.5, -15), r: .1, a: .6 }], // Mod 466: moradores acorrentados na noite do ataque
   raid: [at(-2, 3), at(3, 3), at(-4, -2), at(4, -3)],
   anjoPath: [[-4.5, -5], [4, -9], [12, -11], [21, -12], [29, -11], [34.6, -9.6]].map(([u, v]) => { const p = at(u, v); return [p.x, p.z]; }),
   // Marcos da subida (castelo → vila), a poucos metros da estrada.

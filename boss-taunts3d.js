@@ -94,7 +94,7 @@ export function createTauntLine(doc = globalThis.document) {
     doc.body.appendChild(el); return el;
   };
   return {
-    show(name, text, sec = 2.4) { const e = ensure(); if (!e) return; e.innerHTML = '<b style="color:#ff6b8a;font-size:.82em;letter-spacing:.12em">' + name + '</b><br>' + text; e.style.opacity = '1'; hideAt = performance.now() + sec * 1000; },
+    show(name, text, sec = 2.4, alto = false) { const e = ensure(); if (!e) return; e.style.bottom = alto ? '37%' : '22%'; /* Mod 466: acima do botão de interagir */ e.innerHTML = '<b style="color:#ff6b8a;font-size:.82em;letter-spacing:.12em">' + name + '</b><br>' + text; e.style.opacity = '1'; hideAt = performance.now() + sec * 1000; },
     tick() { if (el && hideAt && performance.now() > hideAt) { el.style.opacity = '0'; hideAt = 0; } },
     hide() { if (el) el.style.opacity = '0'; hideAt = 0; }
   };

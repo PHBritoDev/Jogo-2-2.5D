@@ -402,7 +402,7 @@ async function walkTo(stone, label) {
       const maxSteps = waypointStepBudget(initialDistance);
       assert.ok(maxSteps > 0, label + ': distância inicial inválida no waypoint ' + waypointIndex);
       const progressWatch = createProgressWatch(initialDistance, { threshold: 0.04, now: Date.now() });
-      let reached = false;
+      let reached = false, stalledSteps = 0;
       for (let step = 0; step < maxSteps; step++) {
         const p = await playerState();
         const distance = Math.hypot(waypoint.x - p.x, waypoint.z - p.z);
@@ -424,7 +424,10 @@ async function walkTo(stone, label) {
           stalledMs: progress.stalledMs, frameWaitMs,
           control: 'touch #stick'
         });
-        if (progress.stalledMs >= 9000) {
+        // Um par de quadros pode levar mais de 9 s quando a máquina do CI compila shaders: só conta como preso depois de
+        // várias tentativas seguidas sem avançar.
+        stalledSteps = progress.progressed ? 0 : stalledSteps + 1;
+        if (progress.stalledMs >= 9000 && stalledSteps >= 6) {
           await shot(label + '-stalled');
           const diagnostics = await page.evaluate(({ x, z, dx, dz }) => {
             const api = window.SevenSinsDebug3D;

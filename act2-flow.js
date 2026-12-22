@@ -187,7 +187,9 @@ export function hallScene() {
   return [
     shot('galeria', 2.4, { cam: 'look', on: 'hero', off: [-1.6, 2.6, -3.4], at: [0, 1, 8] }, { with: [act('surgir-cinco')] }),
     say(S.demon, 'É ele, é o que anda apagando vela! O Arauto não recebe ninguém. Volta, que ainda dá tempo!'),
-    say(S.hero, 'Eu faço uma pergunta pra ele e vou embora. Sai da frente.')
+    say(S.hero, 'Eu faço uma pergunta pra ele e vou embora. Sai da frente.'),
+    say(S.demon, 'Pode bater à vontade. Enquanto a minha vela tiver acesa, eu levanto de novo. Foi isso que eu comprei.'),
+    say(S.hero, 'Obrigado por avisar.')
   ];
 }
 export function hallDefeatScene() {

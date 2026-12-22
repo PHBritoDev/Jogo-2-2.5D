@@ -30,6 +30,7 @@ export const SNOW_CITY = {
   folk: TOWN_STORY.folk,
   // Ataque à cidade (depois do porão): 4 Demonio3 de uma vez.
   raid: TOWN_STORY.raid,
+  captives: TOWN_STORY.captives,
   // Caminho do Anjo da guilhotina até a caverna.
   anjoPath: TOWN_STORY.anjoPath,
   // Legado (não usado pelo mundo atual): o A/B visual carrega o mundo-3d da base com estes módulos e ainda lê esta
