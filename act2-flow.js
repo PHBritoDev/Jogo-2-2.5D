@@ -237,6 +237,7 @@ export function vorgazhekIntroScene() {
 export function vorgazhekDefeatScene() {
   return [
     say(S.boss, 'Ela fica na janela, sabe? Olhando a rua. Todo dia eu chegava e contava como foi o dia. Ela nunca mais respondeu.'),
+    act('memoria'),
     say(S.boss, 'Ela não me pediu isso. Ela já tava cansada, e eu fingi que não vi. Fui eu que não consegui.'),
     say(S.hero, 'Eu vi um homem virar ouro na minha frente, e a filha dele vendo tudo. Eu não vou te dizer que é fácil deixar alguém ir.'),
     say(S.hero, 'Mas me ajuda numa coisa. Uma menina de fita amarela. A Lira. Ela passou por aqui?'),

@@ -511,6 +511,7 @@ export function vhazraelDefeatScene() {
     say(S.vhazrael, 'Que estranho… o ouro tá saindo. Faz trezentos anos que eu não sentia as mãos.'),
     say(S.hero, 'Pra onde ela foi? Me fala só isso.'),
     say(S.vhazrael, 'Pro oeste, pela garganta. Com os outros.'),
+    act('memoria'),
     say(S.vhazrael, 'Eu só queria que ninguém passasse fome. No começo… era só isso.')
   ];
 }
