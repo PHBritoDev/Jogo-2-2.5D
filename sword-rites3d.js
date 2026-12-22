@@ -421,6 +421,8 @@ export class SwordRites {
      if(blade){const desired=ctx.from.y+1.1,dy=blade.tip.y-blade.base.y,u=Math.abs(dy)>.001?clamp((desired-blade.base.y)/dy,0,1):.65;
       p.x=blade.base.x+(blade.tip.x-blade.base.x)*u;p.y=blade.base.y+dy*u;p.z=blade.base.z+(blade.tip.z-blade.base.z)*u;}
 
+     /* Mod 467: a espada da caveira é mais comprida que a antiga; sem este limite a terceira onda nascia tão à direita que passava ao lado de quem estava bem na frente */
+     {const rx=Math.cos(a.yaw),rz=-Math.sin(a.yaw),lado=(p.x-ctx.from.x)*rx+(p.z-ctx.from.z)*rz,sobra=lado-clamp(lado,-.95,.95);p.x-=rx*sobra;p.z-=rz*sobra;}
      if(segmentBlocked(ctx.from,p,this.api.blocked)){this.api.event('obstructed',{p,sword:a.sword});continue;}
      const lift=target?.alive&&target.y-p.y>1.6?clamp((target.y-p.y)/Math.max(1.5,Math.hypot(target.x-p.x,target.z-p.z)),0,1.4):0; // Mod 444 (B7): alvo voando → a onda sobe em rampa até o corpo
      const w={p,origin:copy(p),direction:{x:Math.sin(a.yaw),y:lift,z:Math.cos(a.yaw)},previous:copy(p),yaw:a.yaw,roll:[.12,-.78,1.24,.75][n],maxRadius:n===3?2.1:1.55,radius:(n===3?2.1:1.55)*.28,travel:0,speed:10+n*.7,range:18,damage:Math.round(a.damage*(n===3?1.5:.8)),hits:new Set(),n,age:0,serial:++this.serial};this.waves.push(w);this.api.event('wave',w);
