@@ -185,7 +185,7 @@ import { createVeraxionHeroBurnVFX } from './veraxion-blue-burn3d.js';
 import { DESERT_REGION, DESERT_PASS, DESERT, inDesert, fragmentsHeld, DESERT_GATE_REGION, DESERT_GATE_PASS, DESERT_GATE } from './desert3d.js';
 import { createGuardador, areiaMaterial } from './guardador3d.js';
 import { DEEP_PATH, DEEP_ARRIVAL, DEEP_EVENTS, DEEP_SITES, deepHeight, deepBoundary, deepWeight, inDeep, pathQuery as deepPathQuery, createDeepDesert } from './desert-deep3d.js';
-import { createSandworm, wormAllowed } from './sandworm3d.js'; // MOD 394: o Monstro de Areia // MOD 394: deserto profundo do Ato VI
+import { createWormPack, wormAllowed, wormReward, wormPackSize } from './sandworm3d.js?v=mod464'; // MOD 394: o Monstro de Areia // MOD 394: deserto profundo do Ato VI
 import { ACT5N, ROUNDS, CONTRATADOS, SPEAKERS5, roundForSub, subForRound, act5Presentation, bestSword, viaStartLines, liraWallLines, NICO_LINES, desertorBarkLines, desertorLines, veteranLines, questionLines, signScene, gateScene as colosseumGateScene, roundIntroScene, roundOutroScene, prizeScene, takePrizeScene, dropSwordScene } from './act5-flow.js';
 import { LEGACY_COLOSSEUM, LEGACY_COLOSSEUM_REGION, LEGACY_COLOSSEUM_PASS, COLOSSEUM, colosseumColliders, inArena } from './coliseum3d.js';
 import { buildColiseum, buildStall, MARKET_STALLS, stallPlace, pennantPoles } from './coliseum-build3d.js'; // MOD 394: coliseu novo e feira do portão
@@ -1339,13 +1339,13 @@ function normalizeEnemy1Model(model){
 // MOD 264: gerador de projéteis/cortes genéricos legados EXCLUÍDO do jogo. Poderes autorais usam módulos próprios.
 /* Mod 442 (C9): barra de chefe com emblema, rastro de dano e fúria da metade para baixo (boss-bar3d.js). */
 const bossBar=mountBossBar(()=>{const hud=document.getElementById('enemy-hud');return{visible:!!hud&&hud.style.display!=='none',boss:!!hud&&hud.classList.contains('boss'),pct:enemyHpPercent()};});
-let miniHud=false;
+let miniHud=false,wormViewW=0;
 function updateEnemyHud(){
  const p=enemy.position.clone().add(new THREE.Vector3(0,2.2,0)).project(camera);
  const hud=document.getElementById('enemy-hud');
  if(!hud)return;
  const mini=squadOn&&isMiniProfile(encounterProfile);if(mini!==miniHud){miniHud=mini;hud.classList.toggle('boss',mini);hud.classList.toggle('mini',mini);}/* Mod 445 (C5): mini-chefe usa a barra dos Bispos */
- const visible=(BOSS_PROFILES.includes(encounterProfile)||mini||dragonActive()||(p.z>-1&&p.z<1&&p.x>-1.2&&p.x<1.2&&p.y>-1.2&&p.y<1.2))&&enemyAlive&&enemy.visible;
+ const visible=(BOSS_PROFILES.includes(encounterProfile)||mini||dragonActive()||(p.z>-1&&p.z<1&&p.x>-1.2&&p.x<1.2&&p.y>-1.2&&p.y<1.2))&&enemyAlive&&enemy.visible||wormHud&&encounterProfile==='verme'&&!cineActive;/* a barra fica mesmo com ele debaixo da areia */
  hud.style.display=visible?'block':'none';
  if(visible){hud.style.left=((p.x*.5+.5)*innerWidth)+'px';hud.style.top=((-p.y*.5+.5)*innerHeight)+'px';}
  const fill=document.getElementById('enemy-hp-fill');
@@ -1445,6 +1445,7 @@ function startEnemyAttack(role='attack'){
 function enemyAttackContactIsValid(distance,heightDelta,facing){return Number.isFinite(distance)&&distance<=(BOSS_PROFILES.includes(encounterProfile)?3.1:2.4)&&heightDelta<=1.2;}
 function updateEnemyAI(dt){
  if(squadOn)return;// MOD 237: a esquadra tem IA própria; o inimigo legado é só o procurador do foco
+ if(wormHud&&encounterProfile==='verme')return;// Mod 464: o verme tem IA própria (sandworm3d.js)
  if(dragonActive())return;// Mod 423: o dragão também tem IA própria (dragao-boss3d.js)
   if(zarkSword&&zarkSword.holdBoss&&enemy.visible&&enemyAlive){
    enemyKnockback=0;enemyDashRemaining=0;enemyAttackResolved=true;enemyAttackElapsed=enemyAttackDuration;
@@ -2035,13 +2036,13 @@ function advanceDialogue(){
 function talkToGuide(){if(questStep!==0||dialogueOpen||namePromptOpen||cineActive)return;startAwakeningCine();}
 
 function finalePresentationFor(step){const pages={26:['ARCO FINAL · QUATRO FENDAS','Fale com o Anjo-Guia na vila'],27:['ARCO FINAL · OS GUARDIÕES','Vá ao portal da montanha e enfrente os quatro guardiões'],28:['ARCO FINAL · O PECADO DA GANÂNCIA','Derrote as três formas da Ganância'],29:['EPÍLOGO','O mundo respira'],30:['GALÁXIA 1 · LIBERTADA','Escolha a próxima jornada na tela das galáxias']};const p=pages[step];return p?{title:p[0],objective:p[1]}:null;}
-var debugCombat=false;// MOD 302: só o QA (?debug3d) liga, para filmar golpes num cenário real do mundo
-function combatStepNow(){return debugCombat||dragonActive()||(dimBattle&&dimBattle.active)||(typeof pack!=="undefined"&&!!pack&&pack.active)||questStep===2||questStep===3||questStep===4||questStep===5||questStep===13||(lateSystemsReady&&(lateEngaged()||coliseum.active))||(finaleReady&&finaleCombatActive());}
+var wormHud=false,wormSpot=null,wormFall=null;/* Mod 464: luta com o Monstro de Areia */var debugCombat=false;// MOD 302: só o QA (?debug3d) liga, para filmar golpes num cenário real do mundo
+function combatStepNow(){return debugCombat||dragonActive()||(wormHud&&encounterProfile==='verme')||(dimBattle&&dimBattle.active)||(typeof pack!=="undefined"&&!!pack&&pack.active)||questStep===2||questStep===3||questStep===4||questStep===5||questStep===13||(lateSystemsReady&&(lateEngaged()||coliseum.active))||(finaleReady&&finaleCombatActive());}
 function enemyHpPercent(){return Math.max(0,Math.min(100,enemyHP/Math.max(1,enemyMaxHP)*100));}
 function nextDashCooldown(){if(encounterProfile==='warden')return 2.15;if(encounterProfile==='sentry'&&mountainIndex>0)return 1.65;return 2.7;}
-function syncEnemyLabel(){const el=document.getElementById('enemy-name');if(!el)return;if(encounterProfile==='dragao'){el.textContent=GASPAR.name;return;}const dimInfo=dimensionForProfile(encounterProfile);el.textContent=dimBattle&&dimBattle.active&&dimInfo?dimInfo.name+' · '+(dimInfo.order<5?dimInfo.order+'º BISPO':'PECADO'):(finaleReady&&finaleNameFor(encounterProfile))?finaleNameFor(encounterProfile):encounterProfile==='vorgazhek'?'VORGAZHEK · SEGUNDO BISPO':encounterProfile==='arena'?'ARENA DO VALE':(lateSystemsReady&&lateDef()&&lateDef().profile===encounterProfile)?lateDef().name:isMiniProfile(encounterProfile)?MINI_NAMES[encounterProfile]:(encounterProfile==='demon2'||encounterProfile==='demon3')?'DEMÔNIO DA GANÂNCIA':ROUND_NAMES[encounterProfile]?ROUND_NAMES[encounterProfile]:encounterProfile==='angel'?'ANJO-GUIA':encounterProfile==='demon4'?'GUARDIÃO DA TORRE':encounterProfile==='bandit4'?'BANDIDO':encounterProfile==='rival'?'DESCONHECIDO':encounterProfile==='sentry'?'SENTINELA DA SUBIDA':(questStep<=8&&(encounterProfile==='captor'||encounterProfile==='bandit1'))?'COBRADOR':'SEGUIDOR DA GANÂNCIA';if(wardenRing)wardenRing.visible=encounterProfile==='warden'&&enemy.visible;}
+function syncEnemyLabel(){const el=document.getElementById('enemy-name');if(!el)return;if(encounterProfile==='dragao'){el.textContent=GASPAR.name;return;}if(encounterProfile==='verme'){el.textContent=wormLabel();return;}const dimInfo=dimensionForProfile(encounterProfile);el.textContent=dimBattle&&dimBattle.active&&dimInfo?dimInfo.name+' · '+(dimInfo.order<5?dimInfo.order+'º BISPO':'PECADO'):(finaleReady&&finaleNameFor(encounterProfile))?finaleNameFor(encounterProfile):encounterProfile==='vorgazhek'?'VORGAZHEK · SEGUNDO BISPO':encounterProfile==='arena'?'ARENA DO VALE':(lateSystemsReady&&lateDef()&&lateDef().profile===encounterProfile)?lateDef().name:isMiniProfile(encounterProfile)?MINI_NAMES[encounterProfile]:(encounterProfile==='demon2'||encounterProfile==='demon3')?'DEMÔNIO DA GANÂNCIA':ROUND_NAMES[encounterProfile]?ROUND_NAMES[encounterProfile]:encounterProfile==='angel'?'ANJO-GUIA':encounterProfile==='demon4'?'GUARDIÃO DA TORRE':encounterProfile==='bandit4'?'BANDIDO':encounterProfile==='rival'?'DESCONHECIDO':encounterProfile==='sentry'?'SENTINELA DA SUBIDA':(questStep<=8&&(encounterProfile==='captor'||encounterProfile==='bandit1'))?'COBRADOR':'SEGUIDOR DA GANÂNCIA';if(wardenRing)wardenRing.visible=encounterProfile==='warden'&&enemy.visible;}
 function revealEncounter(profile,spot,hp,intro){if(enemy.visible)return;siegeEpoch++;encounterProfile=profile;enemyMaxHP=hp;enemyHP=hp;enemyAlive=true;enemy.position.set(spot.x,squadGroundAt(spot.x,spot.z,player.position.y),spot.z);enemy.rotation.set(0,0,0);enemy.scale.setScalar(1);enemyAttackElapsed=0;enemyAttackResolved=true;enemyAttackCooldown=.35;enemyKnockback=0;enemyDashRemaining=0;enemyCastResolved=true;wardenFanPending=false;if(profile!=='warden')wardenPhaseUsed=false;enemy.visible=true;checkpointX=spot.x;checkpointZ=profile==='bandit1'?spot.z+4:Math.min(12,spot.z+7.5);syncEnemyLabel();if(enemyActions.idle)playEnemyAnimation('idle',.05);status.textContent=intro;}
-function advanceAfterEnemyDefeat(){if(squadOn||performance.now()<squadSwallowUntil)return;if(dragonActive())return;/* Mod 423: a queda do dragão tem fluxo próprio */if(dimBattle&&dimBattle.active){if(dimBattle.test){dimensionVictory();return;}if(act6GreedDefeat())return;if(questStep===ACT6N.rematch&&!dimBattle.outro){const r=nextRematch(act1Sub);if(r&&r.key===dimBattle.key){dimBattle.outro=true;enemy.visible=true;playStory('revanche-cai',rematchOutroScene(r.key),{focus:'enemy',done:()=>dimensionVictory()});return;}}if(dimBattle.key==='bishop1'&&questStep<8&&!dimBattle.outro){dimBattle.outro=true;vhazraelOutro(()=>dimensionVictory());return;}if(dimBattle.key==='bishop2'&&questStep===ACT2.boss&&!dimBattle.outro){dimBattle.outro=true;playStory('vorgazhek-cai',vorgazhekDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}if(dimBattle.key==='bishop4'&&questStep===ACT4N.boss&&!dimBattle.outro){dimBattle.outro=true;enemy.visible=true;enemyAlive=true;playStory('veraxion-cai',veraxionDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}if(dimBattle.key==='bishop3'&&questStep===ACT3N.boss&&!dimBattle.outro){dimBattle.outro=true;enemy.visible=true;enemyAlive=true;playStory('zarkhael-cai',zarkhaelDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}dimensionVictory();return;}if(packHandleDefeat())return;if(finaleReady&&finaleHandleDefeat())return;if(lateSystemsReady&&lateHandleDefeat())return;if(encounterProfile==='vorgazhek'){registerEnemyDefeat('vorgazhek');act2Victory();return;}registerEnemyDefeat(encounterProfile);/* MOD 327: em vez de sumir de uma vez, o corpo vira cinza (uma vez) e só então some; chefes com cena de derrota não passam por aqui */{const reset=()=>{if(enemyAlive)return;enemy.visible=false;enemy.rotation.set(0,0,0);enemy.scale.setScalar(1);};if(!enemy.visible||!ashFx.start(enemy,/warden|boss|bispo|bishop/i.test(String(encounterProfile))?'boss':'demon',{onDone:reset}))reset();}enemyAttackCooldown=0;enemyAttackResolved=true;enemyDashRemaining=0;wardenFanPending=false;if(wardenRing)wardenRing.visible=false;}
+function advanceAfterEnemyDefeat(){if(squadOn||performance.now()<squadSwallowUntil)return;if(encounterProfile==='verme')return;if(dragonActive())return;/* Mod 423: a queda do dragão tem fluxo próprio */if(dimBattle&&dimBattle.active){if(dimBattle.test){dimensionVictory();return;}if(act6GreedDefeat())return;if(questStep===ACT6N.rematch&&!dimBattle.outro){const r=nextRematch(act1Sub);if(r&&r.key===dimBattle.key){dimBattle.outro=true;enemy.visible=true;playStory('revanche-cai',rematchOutroScene(r.key),{focus:'enemy',done:()=>dimensionVictory()});return;}}if(dimBattle.key==='bishop1'&&questStep<8&&!dimBattle.outro){dimBattle.outro=true;vhazraelOutro(()=>dimensionVictory());return;}if(dimBattle.key==='bishop2'&&questStep===ACT2.boss&&!dimBattle.outro){dimBattle.outro=true;playStory('vorgazhek-cai',vorgazhekDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}if(dimBattle.key==='bishop4'&&questStep===ACT4N.boss&&!dimBattle.outro){dimBattle.outro=true;enemy.visible=true;enemyAlive=true;playStory('veraxion-cai',veraxionDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}if(dimBattle.key==='bishop3'&&questStep===ACT3N.boss&&!dimBattle.outro){dimBattle.outro=true;enemy.visible=true;enemyAlive=true;playStory('zarkhael-cai',zarkhaelDefeatScene(),{focus:'enemy',done:()=>dimensionVictory()});return;}dimensionVictory();return;}if(packHandleDefeat())return;if(finaleReady&&finaleHandleDefeat())return;if(lateSystemsReady&&lateHandleDefeat())return;if(encounterProfile==='vorgazhek'){registerEnemyDefeat('vorgazhek');act2Victory();return;}registerEnemyDefeat(encounterProfile);/* MOD 327: em vez de sumir de uma vez, o corpo vira cinza (uma vez) e só então some; chefes com cena de derrota não passam por aqui */{const reset=()=>{if(enemyAlive)return;enemy.visible=false;enemy.rotation.set(0,0,0);enemy.scale.setScalar(1);};if(!enemy.visible||!ashFx.start(enemy,/warden|boss|bispo|bishop/i.test(String(encounterProfile))?'boss':'demon',{onDone:reset}))reset();}enemyAttackCooldown=0;enemyAttackResolved=true;enemyDashRemaining=0;wardenFanPending=false;if(wardenRing)wardenRing.visible=false;}
 function nearestVillageVendor(){let nearest=null,best=3.3;for(const vendor of villageVendors){if(vendor===villageVendors[0]&&questStep>=ACT7N.volta)continue; /* Mod 423: o Bento foi enterrado */const distance=Math.hypot(vendor.x-player.position.x,vendor.z-player.position.z);if(distance<best){best=distance;nearest=vendor;}}return nearest;}
 function talkToVillageVendor(vendor){if(!vendor||dialogueOpen||namePromptOpen)return;const idx=villageVendors.indexOf(vendor),root=vendorRoots[idx];
  /* Mod 407 — Bento deu pão às crianças da gaiola e virou ouro (etapa 4+): estátua, sem conversa */
@@ -2701,7 +2702,7 @@ function playerBlockedAt(x,z){
  if(!voidMode&&[...vendorRoots,...villagerWalkers.map(w=>w.holder)].some(o=>o.visible&&Math.hypot(x-o.position.x,z-o.position.z)<.8))return true;
  if(questStep>=2&&!childrenFreed&&CAGE_SPOTS.some(s=>Math.abs(x-s.x)<.72&&Math.abs(z-s.z)<.72))return true;
  if(squadBlocks(x,z))return true;
- return !!(enemy&&enemy.visible&&enemyAlive&&Math.hypot(x-enemy.position.x,z-enemy.position.z)<.86);
+ return !!(enemy&&enemy.visible&&enemyAlive&&encounterProfile!=="verme"/* a pele do verme empurra por conta própria */&&Math.hypot(x-enemy.position.x,z-enemy.position.z)<.86);
 }
 function enemyBlockedAt(x,z){
  if(inVolcano&&voidSpec.hazard?.(x-voidSpec.x,z-voidSpec.z))return true;
@@ -2795,7 +2796,8 @@ if(firstPerson){
  const camFrame=computeCameraTarget(target,dt);target.copy(camFrame.focus);target.y+=starfallCameraWeight*3.4;/* Mod 458: a câmera recua e sobe para a fênix caber no quadro */{const P=phoenix.active?phoenix.phase:'',w=P==='orbit'?.75:P==='ascend'?1.5:P==='dive'?1.3:P==='impact'?.6:P&&P!=='cast'&&P!=='burn'&&P!=='fade'?.6:0;phoenixViewWeight+=(w-phoenixViewWeight)*(1-Math.exp(-(w>phoenixViewWeight?3.2:2)*dt));if(phoenixViewWeight>.005)target.y+=phoenixViewWeight*THREE.MathUtils.clamp((phoenix.bird.y-player.position.y)*.34,.6,3.4);}const dk=dragonViewWeight,dh=judgmentDragon.head;target.y+=dk*Math.max(1.2,Math.min(3.1,(dh.y-player.position.y)*.4));
  const headFocus=.34+dragonDiveWeight*.26;target.x+=(dh.x-target.x)*dk*headFocus;target.z+=(dh.z-target.z)*dk*headFocus;
  {const gOn=dragonActive()&&dragonFight.anc&&!cineActive&&cameraDistance>=1.05&&!dragonFight.F.s.dead;gasparViewW+=((gOn?1:0)-gasparViewW)*(1-Math.exp(-2.5*dt));if(gasparViewW>.005&&dragonFight&&dragonFight.anc){const a=dragonFight.anc.chest,gw=gasparViewW;target.y+=gw*THREE.MathUtils.clamp((a.y-player.position.y)*.2,.4,2.2);target.x+=(a.x-target.x)*gw*.16;target.z+=(a.z-target.z)*gw*.16;}} // Mod 423: o Gaspar voando cabe no quadro
- lastCamEngaged=!!camFrame.engaged;const camDistUse=Math.max(dragonExternalView()?6:0,effectiveCameraDistance(camFrame.engaged,dt))+starfallCameraWeight*9.5+phoenixViewWeight*4.5+dk*(10.5-2.5*dragonDiveWeight)+(gasparViewW>.005&&dragonFight?gasparViewW*(2.6+Math.min(3,dragonFight.F.s.alt*.4)):0);
+ lastCamEngaged=!!camFrame.engaged;const camDistUse=Math.max(dragonExternalView()?6:0,effectiveCameraDistance(camFrame.engaged,dt))+starfallCameraWeight*9.5+phoenixViewWeight*4.5+dk*(10.5-2.5*dragonDiveWeight)+(gasparViewW>.005&&dragonFight?gasparViewW*(2.6+Math.min(3,dragonFight.F.s.alt*.4)):0)+wormViewW*5;
+ {/* Mod 464: com o verme de pé a câmera recua e sobe para a boca caber no quadro */const f=wormHud&&!cineActive&&cameraDistance>=1.05&&sandworm&&sandworm.focus,on=f&&f.holder.visible&&!f.st.dead;wormViewW+=((wormHeld?2.4:on?1:0)-wormViewW)*(1-Math.exp(-2*dt));if(wormViewW>.005&&f)target.y+=Math.min(1,wormViewW)*(wormHeld?.2:1)*THREE.MathUtils.clamp((f.rig.mouth.y-player.position.y)*.13,.6,3.6);}
  const allowShelterShoulder=!voidMode&&!cineActive&&!riteCinematicView&&!camFrame.engaged&&starfallCameraWeight<.01&&dk<.08&&!(ultCam.w>.01);
  let shelterDecision=null,shelterNearPillar=false,shelterCameraLimit=1,shelterTargetDistance=camDistUse,shelterVisualOccluderCount=0;
  if(allowShelterShoulder){
@@ -3625,7 +3627,7 @@ syncWaystoneVisuals();
 function alturaDeNascer(x,z){for(const v of waystoneVisuals){const d=Math.hypot(v.data.x-x,v.data.z-z);if(d<2.35)return v.shelter.center.y;if(d<3.35)return v.shelter.center.y-.22;}return terrainHeightAt(x,z);}
 function abrigoEscolhido(){return !voidMode&&mapState.spawn&&WAYSTONES.find(w=>w.id===mapState.spawn)||null;}
 /** Onde renascer: no ponto que o jogador definiu. Numa luta da história longe dele, ou caindo da ponte, vale o ponto seguro mais perto. */
-function pontoDeNascer(){const w=abrigoEscolhido(),P=player.position;if(!w||journeyFall.on)return{x:checkpointX,z:checkpointZ};
+function pontoDeNascer(){if(wormFall){const q=wormFall;wormFall=null;return q;}/* Mod 464: caiu para o Monstro de Areia: volta onde a luta começou, não num abrigo a quilômetros */const w=abrigoEscolhido(),P=player.position;if(!w||journeyFall.on)return{x:checkpointX,z:checkpointZ};
  const luta=!!pack||enemy.visible&&enemyAlive||act1Lock;if(luta&&Math.hypot(w.x-P.x,w.z-P.z)>120)return{x:checkpointX,z:checkpointZ};checkpointX=w.x;checkpointZ=w.z;return{x:w.x,z:w.z,abrigo:w};}
 function nearestWaystone(){let best=null,bd=1.35;for(const v of waystoneVisuals){const d=Math.hypot(v.data.x-player.position.x,v.data.z-player.position.z);if(d<bd&&player.position.y>v.shelter.center.y-.25){bd=d;best=v.data;}}return best;}
 function useWaystone(w){
@@ -9295,20 +9297,51 @@ function updateSandPhysics(dt){
  if(Math.abs(vx)+Math.abs(vz)<.02)return;const nx=P.x+vx*dt,nz=P.z+vz*dt;
  if(!playerBlockedAt(nx,nz)){P.x=nx;P.z=nz;if(grounded)P.y=terrainHeightAt(nx,nz);}else{wormPush.x=wormPush.z=0;}
 }
-/* MOD 394 — o Monstro de Areia: caça por baixo da areia na travessia e sai sob ou diante do herói (sandworm3d.js). */
+/* MOD 464 (C7) — o Monstro de Areia virou luta (sandworm3d.js): barra de vida, golpes avisados na areia, hora de bater, bando e prêmio.
+   Como no dragão, o procurador `enemy` fica no ponto da pele mais perto do herói e o dano nele passa para o verme em foco. */
+function wormBegin(){
+ if(wormHud)return;wormHud=true;wormTip=0;wormSpot={x:player.position.x,z:player.position.z};encounterProfile='verme';hideSquadProxy();enemyAlive=true;enemy.scale.setScalar(1);enemyKnockback=0;enemyAttackResolved=true;
+ const f=sandworm.focus;enemyMaxHP=f?f.st.maxHp:1;enemyHP=wormProxyHp=f?f.st.hp:1;const hud=document.getElementById('enemy-hud');if(hud){hud.style.display='';hud.classList.add('boss');}syncEnemyLabel();
+}
+function wormEnd(){
+ if(!wormHud)return;wormHud=false;if(encounterProfile!=='verme')return; // outra luta começou: ela já é dona da barra
+ enemy.visible=false;enemyModelRoot.visible=true;enemyGroundShadow.visible=true;enemySprite.visible=!enemyModel;encounterProfile='captor';enemyHP=enemyMaxHP=100;enemyAlive=true;
+ const hud=document.getElementById('enemy-hud');if(hud){hud.classList.remove('boss');hud.style.display='none';}
+}
+function wormEvent(t,v){
+ if(t==='start'){wormBegin();status.textContent=v>1?v+' Monstros de Areia estão te seguindo. Olhe o rastro na areia.':'Tem alguma coisa seguindo você por baixo da areia.';}
+ else if(t==='weak'){showCombatCallout(v==='stun'?'ELE TOMBOU':v==='tired'?'ELE CANSOU':'PRESO NA AREIA');if(wormTip<3){wormTip++;status.textContent='Agora! Bata na cabeça dele enquanto ele não se solta.';}}
+ else if(t==='grab')vibrate(90);
+ else if(t==='dead'){hitStop(120);vibrate(160);showCombatCallout('MONSTRO DE AREIA CAIU');}
+ else if(t==='lost')wormEnd();
+ else if(t==='win'){const first=!bestiaryKnown.has('verme'),r=wormReward(v,first);wormEnd();coins+=r.coins;bestiaryKnown.add('verme');bumpStat('kills',v);bumpStat('worms');worldAudio.reveal();gainXp(r.xp);showRewardPop('+'+r.coins+' MOEDAS · +'+r.xp+' XP');save3DProgress();updateQuestHud();
+  status.textContent=progressStats.worms<3&&!terrainLowSpec?'Você venceu. O barulho chamou outros: da próxima vez vêm '+wormPackSize(progressStats.worms)+'.':'Você venceu. A areia ficou quieta por um tempo.';}
+}
 function updateSandworm(dt,now,P){
  const want=deepDesert&&!voidMode&&inDeep(P.x,P.z,200);
- if(!want){if(sandworm){sandworm.holder.visible=false;sandworm.fx.visible=false;}return;}
- if(!sandworm){if(!wormLoading){wormLoading=true;new GLTFLoader().load('./MonstroDeAreia.glb?v=mod394',g=>{sandworm=createSandworm(THREE,g,{heightAt:(x,z)=>terrainHeightAt(x,z)});scene.add(sandworm.holder,sandworm.fx);},undefined,e=>{wormLoading=false;console.warn('MonstroDeAreia.glb não carregou.',e);});}return;}
- sandworm.fx.visible=true;
- const busy=cineActive||dialogueOpen||act1Busy()||!!pack||playerHP<=0||deepTravel||admGod&&wormCalm;
- sandworm.update(dt,{hero:P,vel:{x:moveVX,z:moveVZ},busy,allowed:wormAllowed(P.x,P.z,{inDeep,sites:DEEP_SITES,arrival:DEEP_ARRIVAL}),
-  hurt:(d,o)=>{const r=damagePlayerFromEnemyAttack(d);if(o.hold)return r===false&&!admGod?false:true;wormLaunch(o);return r;},
-  push:o=>wormLaunch(o),
+ if(!want){if(sandworm){if(sandworm.on)sandworm.stop();wormEnd();sandworm.holder.visible=sandworm.fx.visible=false;}return;}
+ if(!sandworm){if(!wormLoading){wormLoading=true;new GLTFLoader().load('./MonstroDeAreia.glb?v=mod394',g=>{sandworm=createWormPack(THREE,g,{heightAt:(x,z)=>terrainHeightAt(x,z),wins:progressStats.worms||0,low:terrainLowSpec});scene.add(sandworm.holder,sandworm.fx);},undefined,e=>{wormLoading=false;console.warn('MonstroDeAreia.glb não carregou.',e);});}return;}
+ sandworm.holder.visible=sandworm.fx.visible=true;
+ const busy=cineActive||dialogueOpen||act1Busy()||!!pack||!!dimBattle||playerHP<=0||deepTravel||wormCalm;
+ const ctx={hero:P,vel:{x:moveVX,z:moveVZ},busy,allowed:wormAllowed(P.x,P.z,{inDeep,sites:DEEP_SITES,arrival:DEEP_ARRIVAL}),
+  hurt:(d,o)=>{if(o.thrown)playerInvulnerableUntil=0;const r=damagePlayerFromEnemyAttack(d,{kind:'verme',area:!o.hold});if(o.hold)return admGod||r===true;/* esquiva ou escudo: a boca fecha no vazio */if(r!==false||admGod||o.thrown)wormLaunch(o);return r;},
+  push:o=>wormLaunch(o),pull:(vx,vz,t)=>{const nx=P.x+vx*t,nz=P.z+vz*t;if(!playerBlockedAt(nx,nz)){P.x=nx;P.z=nz;if(grounded)P.y=terrainHeightAt(nx,nz);}},
   hold:p=>{if(p){wormHeld=true;player.position.set(p.x,p.y,p.z);verticalVelocity=0;grounded=false;moveVX=moveVZ=0;wormPush.x=wormPush.z=0;}else wormHeld=false;},
-  shake:k=>{if(!userSettings.reduceShake)cameraShake(k);},audio:worldAudio});
+  shake:k=>{if(!userSettings.reduceShake)cameraShake(k);},audio:worldAudio,event:wormEvent};
+ if(wormHud&&encounterProfile==='verme'){const lost=wormProxyHp-enemyHP;if(lost>0){const was=sandworm.focus,real=sandworm.hurt(lost,ctx);if(real>lost&&was)damageNumber(enemy.position.clone().add(new THREE.Vector3(.5,2.3,0)),'+'+(real-lost),'crit');}}
+ if(wormHud&&wormSpot&&playerHP<=0&&!wormFall)wormFall=wormSpot;
+ sandworm.update(gamePaused?0:dt,ctx);
+ if(!sandworm.on){wormEnd();return;}
+ if(!wormHud){if(!busy)wormBegin();return;}
+ if(encounterProfile!=='verme'){wormHud=false;return;}
+ // a pele é sólida: quem encosta escorrega para fora
+ if(!wormHeld&&playerHP>0)for(const w of sandworm.team){if(w.st.mode==='pit'||w.st.mode==='swallow')continue;/* na cova a boca aberta é o buraco */const n=w.nearest(P);if(n&&n.d<.5){const s=Math.min(.5-n.d,14*dt),nx=P.x+n.nx*s,nz=P.z+n.nz*s;if(!playerBlockedAt(nx,nz)){P.x=nx;P.z=nz;if(grounded)P.y=terrainHeightAt(nx,nz);}}}
+ const f=sandworm.focus,n=sandworm.target(P);enemy.visible=!!n&&n.d<60&&!busy;if(n)enemy.position.set(n.x,Math.min(P.y,terrainHeightAt(n.x,n.z)+7),n.z);
+ if(f){enemyHP=wormProxyHp=f.st.hp;enemyMaxHP=f.st.maxHp;}enemyAlive=true;enemyKnockback=0;enemyAttackResolved=true;enemyAttackElapsed=enemyAttackDuration;enemyCastResolved=true;enemyDashRemaining=0;
+ const tag=sandworm.team.indexOf(f)+'/'+sandworm.alive();if(tag!==wormTag){wormTag=tag;syncEnemyLabel();}
 }
-let wormCalm=false,wormHeld=false;
+function wormLabel(){const n=sandworm?sandworm.alive():1;return'MONSTRO DE AREIA'+(sandworm&&sandworm.team.length>1?' · '+(n>1?'RESTAM '+n:'O ÚLTIMO'):'');}
+let wormCalm=false,wormHeld=false,wormProxyHp=0,wormTip=0,wormTag='';
 function wormLaunch(o){verticalVelocity=Math.max(verticalVelocity,o.up);grounded=false;wormPush.x=o.x*o.push;wormPush.z=o.z*o.push;}
 function act6Label(){
  if(cineActive||!isAct6Step(questStep)||voidMode)return '';const px=player.position.x,pz=player.position.z,d=(p,r)=>Math.hypot(p.x-px,p.z-pz)<=r,q=questStep,s=act1Sub;
@@ -11345,7 +11378,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
   return this.storyState();
  },
  act4State(){/* Mod 417 QA: Mira, mirante e torre */const W=act4World,h=act4Rival&&act4Rival.holder;return W?{met:!!W.met,arrived:!!W.arrived,mira:h?[+h.position.x.toFixed(1),+h.position.z.toFixed(1)]:null,tower:!!W.tower,inTower}:null;},
- worm(mode='under'){if(!sandworm)return 'carregando';sandworm.force(player.position,mode);return sandworm.state();},wormState(){return sandworm?{...sandworm.state(),held:wormHeld,hy:+player.position.y.toFixed(1),push:[+wormPush.x.toFixed(2),+wormPush.z.toFixed(2)],hp:playerHP,vy:+verticalVelocity.toFixed(2),grounded}:null;},sandMul(x,z){return sandMul(x,z);},
+ worm(mode='under',n=0){if(!sandworm)return 'carregando';sandworm.force(player.position,mode,n);return sandworm.state();},wormCalm(v){wormCalm=!!v;return wormCalm;},wormHit(n){enemyHP=Math.max(0,enemyHP-n);return enemyHP;},wormState(){return sandworm?{...sandworm.state(),target:enemy.visible?[+enemy.position.x.toFixed(1),+enemy.position.z.toFixed(1),+Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z).toFixed(1)]:null,hud:wormHud,bar:document.getElementById('enemy-hud')?.style.display,name:document.getElementById('enemy-name')?.textContent,coins,xp:playerXp,held:wormHeld,hy:+player.position.y.toFixed(1),push:[+wormPush.x.toFixed(2),+wormPush.z.toFixed(2)],hp:playerHP,vy:+verticalVelocity.toFixed(2),grounded}:null;},sandMul(x,z){return sandMul(x,z);},
  act1Ally(){const A=a1Ally;if(!A)return null;const p=A.c.holder.position;window.__a1AllyHolder=A.c.holder;return{x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),anim:A.anim,hits:A.hits,busy:+A.busy.toFixed(2),kit:Object.keys(sandraKit||{}),vfx:sandraVFX?sandraVFX.stats():null};},
  sandra5(){return act5Sandra?[act5Sandra.holder.position.x,act5Sandra.holder.position.z]:null;},
  act5(sub=0){
