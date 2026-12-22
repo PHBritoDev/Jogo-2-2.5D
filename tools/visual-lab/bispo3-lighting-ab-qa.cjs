@@ -137,6 +137,10 @@ async function capture(label,url,browser){
     // world-space source and shader slot as on the candidate.
     const legacyBaseline=label==='01-main'&&!Array.isArray(lighting.lights?.activeDetails);
     const expectedFill=expectedFillFor(legacyBaseline?'01-main':'current',arenaOrigin);
+    if(label==='01-main'&&!legacyBaseline){ // a base pode ter outro alcance de luz (a arena cresceu no Mod 463): vale o que está escrito nela
+      const preset=/light:\[0xdfe6f2,16,(\d+),\[0,8,2\]\]/.exec(fs.readFileSync(path.join(process.env.A4_BASELINE_ROOT,'zarkhael-dimension3d.js'),'utf8'));
+      assert.ok(preset,'the baseline worktree must contain the current fill preset');expectedFill.distance=Number(preset[1]);
+    }
     let lightingCheck;
     if(legacyBaseline){
       // The baseline predates A4's activeDetails telemetry. Verify its exact
