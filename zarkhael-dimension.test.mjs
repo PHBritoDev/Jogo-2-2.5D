@@ -5,9 +5,9 @@ import {DIMENSIONS,arenaSpots,arenaSpec,DIM_FLOOR_Y} from './dimensions3d.js';
 import {readFileSync} from 'node:fs';
 import {createLightBudget} from './light-budget3d.js';
 
-test('mushroom stems preserve the entire original 30m combat disc',()=>{
-  const items=mushroomLayout(30);assert.deepEqual(items,mushroomLayout(30));assert.equal(items.length,24);
-  for(const m of items) assert.ok(Math.hypot(m.x,m.z)-m.w*.27>30||m.z < -35,JSON.stringify(m));
+test('mushroom stems preserve the entire 42m combat disc',()=>{
+  const items=mushroomLayout(42);assert.deepEqual(items,mushroomLayout(42));assert.equal(items.length,24);
+  for(const m of items) assert.ok(Math.hypot(m.x,m.z)-m.w*.27>42||m.z < -47,JSON.stringify(m));
   assert.ok(items.filter(m=>m.x<0).some((m,i)=>Math.abs(m.z-items.filter(n=>n.x>0)[i].z)>1));
 });
 test('blinks have independent phases, fully close and recover in 280ms',()=>{
@@ -60,7 +60,7 @@ test('Zar’khael balances a raised camera-side fill across both combatants with
   assert.equal(env.bg,0x010102);assert.equal(env.fog,0x010102);
   assert.deepEqual(env.hemi,[0xb7b1af,0x110608,.48]);
   assert.deepEqual(env.sun,[0xffe8dc,1.0]);
-  assert.deepEqual(env.light,[0xdfe6f2,16,36,[0,8,2]]);
+  assert.deepEqual(env.light,[0xdfe6f2,16,50,[0,8,2]]);
   assert.ok(env.light[1]>=16&&env.light[3][1]>=7.5&&env.light[3][1]<=8.5,'fill must stay elevated to reduce the checker-floor hotspot');
   assert.equal(env.exposure,.85);
   const center=DIMENSIONS.bishop3.center,spots=arenaSpots('bishop3'),[lx,ly,lz]=env.light[3];
@@ -70,8 +70,8 @@ test('Zar’khael balances a raised camera-side fill across both combatants with
   assert.ok(bossDistance<8,'boss spawn must remain inside the brighter core');
   assert.ok(bossDistance<playerDistance,'the boss keeps a modest geometric priority over the player');
   assert.ok(playerDistance/bossDistance>1.3&&playerDistance/bossDistance<1.4,'the fill must favor the boss modestly while keeping both actors readable');
-  const edgeDistances=[[30,0],[-30,0],[0,30],[0,-30]].map(([x,z])=>Math.hypot(x-lx,1.7-ly,z-lz));
-  assert.ok(Math.max(...edgeDistances)<env.light[2],'the full 30m combat disc must remain inside the fill');
+  const edgeDistances=[[42,0],[-42,0],[0,42],[0,-42]].map(([x,z])=>Math.hypot(x-lx,1.7-ly,z-lz));
+  assert.ok(Math.max(...edgeDistances)<env.light[2],'the full 42m combat disc must remain inside the fill');
   assert.ok(Math.hypot(lx,3.5-ly,-210-lz)>env.light[2],'distant corridor must remain outside the local fill');
 });
 
@@ -207,7 +207,7 @@ test('A/B validates the original main fill separately from the new Zar’khael c
   assert.match(qa,/const localOffset = label === '01-main' \? \[0,18,4\] : \[0,8,2\]/);
   assert.match(qa,/arenaOrigin\.y \+ localOffset\[1\]/);
   assert.match(qa,/position, localOffset, intensity:3\.5, distance:110/);
-  assert.match(qa,/position, localOffset, intensity:16, distance:36/);
+  assert.match(qa,/position, localOffset, intensity:16, distance:50/);
   assert.match(qa,/expectedFillFor\(label,arenaOrigin\)/);
   assert.match(qa,/source\.worldPosition/);
   assert.match(qa,/expectedFill\.position\[1\]/,'world height must distinguish the original high fill from the lower candidate fill');

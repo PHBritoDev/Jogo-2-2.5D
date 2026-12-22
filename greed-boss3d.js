@@ -599,7 +599,7 @@ export function gkStateOf(a) { const g = a && a.gk; if (!g) return null; return 
 /** Cancelamento (saída da dimensão, morte): armas e projéteis somem, nada fica preso no ar. */
 export function gkCancel(sq, a) { const g = a.gk; if (!g) return; endArcana(sq, a); for (const q of g.suns) q.state = 'done'; if (g.sphere) g.sphere.state = 'done'; g.ents = []; g.away = {}; g.spear = null; g.suns = []; g.sphere = null; a.airY = 0; a.gkFlip = 0; a.gkDive = null; a.gkV3 = null; }
 
-const BASE = { ...E1.common, radius: .5, height: 2.2, poise: 80, flinch: 99, stamina: 180, sight: 44, leash: 70, boss: true, pref: [1.4, 2.6], phase2: -1, furyCd: .82, staggerArmor: 2,
+const BASE = { ...E1.common, radius: .5, height: 2.2, poise: 80, flinch: 99, stamina: 180, sight: 60, leash: 70, boss: true, pref: [1.4, 2.6], phase2: -1, furyCd: .82, staggerArmor: 2,
   speed: { walk: 2.9, run: 6.4, strafe: 3.3, back: 2.4, turn: 10 }, melee: { max: 3, reach: 2.8, arc: .1, windup: .4, hits: [.4], dur: 1, dmg: 13, cd: 1, knock: .45 }, aimWarp: { warp: 2, warpSpeed: 7 },
   dash: { speed: GK.dash.speed, time: GK.dash.time, cd: GK.dash.cd }, block: { chance: .14, dur: .5, cd: 3.4, cost: 14, reduce: .8 }, dodge: { chance: .24, cd: GK.dash.cd },
   counter: { ...E1.common.counter, chance: 0, cd: 99 }, leap: null, shield: SHIELD_SPECS.greed, shieldAI: { react: .14, chanceVsCast: .5, chanceVsMelee: .28, minGap: .8, maxGap: 10, gap: 2.2 }, // Mod 424: escudo de ouro

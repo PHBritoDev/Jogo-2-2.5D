@@ -49,11 +49,12 @@ async function main(){
      window.__qaManualBossSkills=true;
      d.god(true);d.skills();d.power();
      const timeScale=d.speed(0.1);
-     const x=a.center[0]+a.radius*.95,z=a.center[1];
+     const R=Math.min(30,a.radius); // Mod 463: a arena cresceu, a explosão continua com 30 m
+     const x=a.center[0]+R*.95,z=a.center[1];
      d.teleport(x,z);d.god(false);
-     const p=d.state(),safeDistance=Math.hypot(p.x-a.center[0],p.z-a.center[1]),dangerRadius=a.radius*Math.sqrt(.8);
+     const p=d.state(),safeDistance=Math.hypot(p.x-a.center[0],p.z-a.center[1]),dangerRadius=R*Math.sqrt(.8);
      if(Math.abs(p.y-a.floorY)>1)throw new Error("Jogador saiu do piso da dimensão: y="+p.y+" floor="+a.floorY);
-     if(!(safeDistance>dangerRadius+.25&&safeDistance<a.radius-.25))
+     if(!(safeDistance>dangerRadius+.25&&safeDistance<R-.25))
       throw new Error("Jogador não ficou na faixa segura externa: "+safeDistance+" / "+dangerRadius+" / "+a.radius);
      return {arena:a,player:{x:p.x,y:p.y,z:p.z},safeDistance,dangerRadius,hpBefore:s.hp,timeScale};
     });

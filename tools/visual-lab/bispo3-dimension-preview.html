@@ -10,7 +10,7 @@ import {buildDimensionArena} from '../../dimension-arenas3d.js?v=a4-zarkhael-fil
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,400);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(renderer.domElement);
 let arena;const player=new THREE.Vector3(0,0,0);let quality='high',running=true;
-function build(){arena=buildDimensionArena(THREE,'mushrooms',{x:0,y:0,z:0,radius:30});scene.add(arena.group);arena.group.visible=true;return arena;}
+function build(){arena=buildDimensionArena(THREE,'mushrooms',{x:0,y:0,z:0,radius:42});scene.add(arena.group);arena.group.visible=true;return arena;}
 build();const e=arena.env;scene.background=new THREE.Color(e.bg);scene.fog=new THREE.Fog(e.fog,e.fogNear,e.fogFar);renderer.toneMappingExposure=e.exposure;
 scene.add(new THREE.HemisphereLight(...e.hemi));const sun=new THREE.DirectionalLight(...e.sun);sun.position.set(14,32,18);scene.add(sun);
 const light=new THREE.PointLight(e.light[0],e.light[1],e.light[2],1.1);light.position.set(...e.light[3]);scene.add(light);

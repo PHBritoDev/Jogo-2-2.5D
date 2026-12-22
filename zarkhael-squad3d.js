@@ -73,7 +73,7 @@ export const ZK_SPIRAL = Object.freeze({ gap: [4.5, 13], cd: 10.5, prep: .45, lo
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = x => Math.atan2(Math.sin(x), Math.cos(x));
 const ZK = {
-  ...E1.common, hp: 2300, radius: .5, height: 2.15, poise: 70, flinch: 99, stamina: 160, sight: 40, leash: 60, boss: true, pref: [1.4, 2.4], phase2: .4, furyCd: .8, staggerArmor: 2,
+  ...E1.common, hp: 2300, radius: .5, height: 2.15, poise: 70, flinch: 99, stamina: 160, sight: 60, leash: 60, boss: true, pref: [1.4, 2.4], phase2: .4, furyCd: .8, staggerArmor: 2,
   speed: { walk: 2.7, run: 6.0, strafe: 3, back: 3.4, turn: 10 },
   melee: { max: 2.9, reach: 2.8, arc: .1, windup: .45, hits: [.45], dur: 1, dmg: 13, cd: 1, knock: .5 }, aimWarp: { warp: 2.4, warpSpeed: 8 }, // empurrão curto: o combo segue legível; passo de encurtamento maior (foice longa)
   dash: ZK_DASH, block: { chance: .2, dur: .5, cd: 1.6, cost: 12, reduce: .75 }, dodge: { chance: .3, cd: ZK_DASH.cd },

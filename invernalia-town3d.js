@@ -51,7 +51,7 @@ export const TOWN_GUILLOTINE = { ...at(-6.5, -8), yaw: face(at(-6.5, -8), at(0, 
 export const TOWN_GATES = [{ ...at(0, -40), yaw: face(at(0, -40), at(0, 0)) }, { ...at(0, 40), yaw: face(at(0, 40), at(0, 0)) }];
 /** Barracas de feira em volta da praça, lanternas e o poço/fogueira central. */
 export const TOWN_STALLS = [[-9, 7, .4], [9, 9, -.5], [8, -10, 2.6]].map(([u, v, turn]) => ({ ...at(u, v), yaw: face(at(u, v), at(0, 0)) + turn }));
-export const TOWN_LANTERNS = [[-6.5, -13], [6.5, -13], [-6.5, 13], [6.5, 13], [-6.5, 27], [6.5, 27], [-6.5, -29], [6.5, -29], [-13, 0], [-22, 6]].map(([u, v]) => at(u, v));
+export const TOWN_LANTERNS = [[-6.5, -13], [6.5, -13], [-6.5, 13], [6.5, 13], [-6.5, 27], [6.5, 27], [-6.5, -29], [6.5, -29], [-13, 0], [-20, 6]].map(([u, v]) => at(u, v));
 export const TOWN_WELL = at(-6.5, -1);
 export const TOWN_TREE = at(10, 21);
 /** Pontos de interesse da história (snow3d.js monta o SNOW_CITY com eles). */
@@ -89,6 +89,7 @@ export function townSolids() {
   add(TOWN_INN);
   for (const s of TOWN_STALLS) out.push({ x: s.x, z: s.z, radius: 1.3 });
   out.push({ x: TOWN_WELL.x, z: TOWN_WELL.z, radius: 1.25 }, { x: TOWN_TREE.x, z: TOWN_TREE.z, radius: 1.6 });
+  for (const l of TOWN_LANTERNS) out.push({ x: l.x, z: l.z, radius: .3 }); // Mod 463: o poste de luz tem massa
   // Pilares dos portões e as muretas curtas dos lados (eixo local x = atravessando a rua).
   for (const g of TOWN_GATES) for (const s of [-1, 1]) for (const [off, r] of [[3.6, .95], [5.2, .85], [6.7, .85], [8.2, .85]])
     out.push({ x: g.x + Math.cos(g.yaw) * off * s, z: g.z - Math.sin(g.yaw) * off * s, radius: r });

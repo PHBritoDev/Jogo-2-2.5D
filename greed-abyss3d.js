@@ -3,6 +3,7 @@
 export function createGreedAbyss(T, parent, radius) {
   const compact=globalThis.matchMedia?.('(pointer: coarse)')?.matches;
   const group = new T.Group(); parent.add(group);
+  const grow = radius - 30; // Mod 463: o que fica além do disco de luta recua junto com o limite
   const tau = Math.PI * 2, sin = Math.sin, cos = Math.cos;
   let seed = 2098524055;
   const random = () => ((seed = (Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -69,7 +70,7 @@ export function createGreedAbyss(T, parent, radius) {
   const chamberSeed=seed;
   const plates=[],tints=[],faces=[];
   for(let i=0;i<215;i++){
-    const z=-48+random()*76, axis=4*sin(z*.115);
+    const z=-48-grow+random()*(76+grow*2), axis=4*sin(z*.115);
     const shoulder=(random()-.5)*2, x=axis+shoulder*(3+random()*9);
     const outside=Math.max(0,Math.hypot(x,z)-radius);
     const floor=-.019+outside*(.12+.08*sin(7*Math.atan2(z,x)));
@@ -95,7 +96,7 @@ export function createGreedAbyss(T, parent, radius) {
   // flanks. The saddle between them leads to the figure on the horizon.
   surface(5,compact?18:26,(u,v,j)=>{
     const side=j%2?-1:1,layer=Math.floor(j/2);
-    const z=-32-layer*2.4-11*v,near=9+2.6*layer;
+    const z=-32-grow-layer*2.4-11*v,near=9+2.6*layer;
     const serration=sin(v*23+j)+.48*sin(36*v-j*.7);
     const x=side*(near+12*v+1.45*serration+3*u);
     const y=.6+layer*.88+2*v+.35*serration;
@@ -104,7 +105,7 @@ export function createGreedAbyss(T, parent, radius) {
       .021+.16*bevel**3*(.75+.25*sin(v*15+j))];
   },group,12);
   surface(compact?22:36,compact?84:128,(u,v)=>{
-    const a=v*tau,r=76*(1-.97*u*u)+4*sin(15*a+4*u)+2*sin(33*a-u*11);
+    const a=v*tau,r=(76+grow)*(1-.97*u*u)+4*sin(15*a+4*u)+2*sin(33*a-u*11);
     const y=-3+84*u,fold=.5+.5*cos(38*a+3*sin(u*6+a*7));
     return [r*cos(a),y,r*sin(a)*(sin(a)<0?1.74:1),.023+.085*fold*fold+.014*sin(17*u+a*12)];
   });
@@ -200,7 +201,7 @@ export function createGreedAbyss(T, parent, radius) {
   },skull);
   // A polished black nodule hangs in the gap under the arch. Its thin
   // mineral crescent and three divergent tethers read even in silhouette.
-  const nodule={x:-12,y:38,z:-56,r:2.65};
+  const nodule={x:-12,y:38,z:-56-grow,r:2.65};
   surface(compact?14:22,compact?22:32,(u,v)=>{
     const a=v*tau,lat=u*Math.PI,r=nodule.r*sin(lat);
     const rim=Math.exp(-((u-.81)**2)/.0018)*(.5+.5*cos(a+1.2));
@@ -217,7 +218,7 @@ export function createGreedAbyss(T, parent, radius) {
   // windows through to the farther wall instead of filling it with pillars.
   surface(compact?15:24,6,(u,v,j)=>{
     const side=j%2===0?-1:1,rank=Math.floor(j/2),a=.51+rank*.53;
-    const baseX=side*(39+5*sin(a)),baseZ=-53+rank*19;
+    const baseX=side*(39+grow+5*sin(a)),baseZ=-53-grow+rank*(19+grow*.4);
     const sag=sin(Math.PI*v)**.70,tear=.50+.50*cos(5*v+rank*2.1);
     const span=6+2*cos(rank),height=37+6*sin(a*3.8);
     const edge=height-(9+17*sag*tear);
@@ -238,7 +239,7 @@ export function createGreedAbyss(T, parent, radius) {
   const watchers=[];
   for(let i=0;i<13;i++){
     const a=tau*i/13+.16+.12*sin(i*8),d=radius+15+random()*9,x=d*cos(a),z=d*sin(a);
-    if(z < -24 && x > -10 && x < 32) continue;
+    if(z < -24-grow && x > -10 && x < 32) continue;
     const dx=-x*.82,dy=45+random()*26,dz=-z*.70,w=2.6+random()*3.3;
     surface(compact?18:30,compact?16:22,(u,v)=>{
       const [rx,rz,fold]=rootSection(x,z,dx,dz,w,a,u,v*tau);
@@ -320,7 +321,7 @@ export function createGreedAbyss(T, parent, radius) {
   for(let i=0;i<170;i++){
     const a=Math.floor(i/7)*2.399+random()*.06,r=radius+4+random()*18;
     const px=r*cos(a),pz=r*sin(a);
-    const silhouetteClearance=pz < -24 && Math.abs(px+4)<4;
+    const silhouetteClearance=pz < -24-grow && Math.abs(px+4)<4;
     dummy.position.set(px+(silhouetteClearance?-7:0),.4,pz);dummy.rotation.set(.16*random(),a,.22*sin(a));dummy.scale.set(.3+random(),2+7*random(),.45+random());dummy.updateMatrix();spires.setMatrixAt(i,dummy.matrix);
   }
   // A few threads actually bridge upper and lower gums along the flanks.
@@ -361,12 +362,12 @@ export function createGreedAbyss(T, parent, radius) {
   const dust=new T.Points(dustGeometry,new T.PointsMaterial({color:0x797b81,size:.055,transparent:true,opacity:.38,depthWrite:false}));
   group.add(dust);
   // Mineral backlight and lone hooded witness, well outside the combat disc.
-  const witness=new T.Group();witness.position.set(-4,1.1,-43);group.add(witness);
+  const witness=new T.Group();witness.position.set(-4,1.1,-43-grow);group.add(witness);
   surface(18,14,(u,v)=>{const a=v*tau,r=(u>.79?.17*sin(Math.PI*(u-.79)/.21):.13+.36*(1-u)**3);return[r*cos(a),3.1*u,r*sin(a),.004];},witness);
   const halo=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false,fog:false,toneMapped:false,blending:T.AdditiveBlending}));
   const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const c=canvas.getContext('2d'),grad=c.createRadialGradient(32,32,0,32,32,32);grad.addColorStop(0,'rgba(240,242,247,.90)');grad.addColorStop(.12,'rgba(224,229,232,.59)');grad.addColorStop(.38,'rgba(193,199,204,.17)');grad.addColorStop(1,'rgba(175,183,190,0)');c.fillStyle=grad;c.fillRect(0,0,64,64);
-  halo.material.map=new T.CanvasTexture(canvas);halo.position.set(-4,3.7,-46);halo.scale.set(11,11,1);group.add(halo);
-  return {env:{bg:0x07080a,fog:0x101116,fogNear:41,fogFar:160,hemi:[0xc4c5cc,0x575250,.95],sun:[0xf4eff0,1.15],light:[0xdde5f4,9,95,[-8,17,-23]],exposure:1.15},
+  halo.material.map=new T.CanvasTexture(canvas);halo.position.set(-4,3.7,-46-grow);halo.scale.set(11,11,1);group.add(halo);
+  return {env:{bg:0x07080a,fog:0x101116,fogNear:41,fogFar:160,hemi:[0xc4c5cc,0x575250,.95],sun:[0xf4eff0,1.15],light:[0xdde5f4,9,95+grow,[-8,17,-23-grow*.5]],exposure:1.15},
     update(t,dt,camera,options){
       skull.scale.y=1+.004*sin(t*.52);
       dust.position.set(.32*sin(t*.17),.18*sin(t*.24),0);

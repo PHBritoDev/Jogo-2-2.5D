@@ -26,14 +26,14 @@ export const DIMENSIONS = {
     kicker: 'DIMENSÃO III · O CORREDOR DOS JOELHOS', portrait: 'Zarkhael-vs.webp', rig: 'bishop3', profile: 'zarkhael', hp: 640,
     line: '“Fala baixo. Eles estão na noite mais feliz da vida.”',
     rage: 'Não vira esse espelho! Você não viu o que eu vi!',
-    center: { x: 1200, z: 0 }, radius: 30, accent: '#d8d8e8', theme: 'mushrooms'
+    center: { x: 1200, z: 0 }, radius: 42, accent: '#d8d8e8', theme: 'mushrooms'
   },
   bishop4: {
     key: 'bishop4', order: 4, name: 'VÉRAXION', title: 'O Quarto Bispo', epithet: 'O Guardião das Promessas',
     kicker: 'DIMENSÃO IV · O CORREDOR SEM FIM', portrait: 'Veraxion-vs.webp', rig: 'bishop4', profile: 'veraxion', hp: 760,
     line: '“Tem uma carta aqui que fala de você. Acho melhor você não ler.”',
     rage: 'Larga isso! Você não sabe o que está escrito aí!',
-    center: { x: 1600, z: 0 }, radius: 30, accent: '#9ab4ff', theme: 'hall'
+    center: { x: 1600, z: 0 }, radius: 34, limit: { x: 33.5, z0: -60, z1: 41 }, accent: '#9ab4ff', theme: 'hall'
   },
   reliquia: { // Mod 395: Loja Central em 3D — Relicário das Lâminas Caídas (provador TESTAR)
     key: 'reliquia', order: 0, name: 'RELICÁRIO', title: 'Loja Central', epithet: 'Das Lâminas Caídas',
@@ -74,7 +74,7 @@ export const DIMENSIONS = {
     key: 'greed', order: 5, name: 'GANÂNCIA', title: 'O Pecado Capital', epithet: 'A Raiz de Todos os Males',
     kicker: 'DIMENSÃO V · A RAIZ', portrait: 'Ganancia-vs.webp', rig: 'greed1', profile: 'greed1', hp: 520,
     line: '“Não precisei mentir. Bastou que alguém desejasse um pouco mais.”',
-    rage: '', center: { x: 0, z: 0 }, radius: 30, accent: '#ff4a3a', theme: 'root'
+    rage: '', center: { x: 0, z: 0 }, radius: 40, accent: '#ff4a3a', theme: 'root'
   }
 };
 
@@ -90,7 +90,7 @@ export function dimensionForProfile(profile) {
 export function arenaSpec(key) {
   const d = DIMENSIONS[key];
   if (!d) return null;
-  return { x: d.center.x, z: d.center.z, y: DIM_FLOOR_Y, radius: d.radius };
+  return { x: d.center.x, z: d.center.z, y: DIM_FLOOR_Y, radius: d.radius, limit: d.limit || null, accent: d.accent };
 }
 
 /** Dados do cartão "VS" exibido antes de cada luta. */

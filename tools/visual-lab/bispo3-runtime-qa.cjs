@@ -26,7 +26,7 @@ async function main(){
   await active();await p.evaluate(()=>{SevenSinsDebug3D.god(true);document.querySelector('#graphics-profile-3d').value='low';document.querySelector('#graphics-profile-3d').dispatchEvent(new Event('change'));});await p.waitForTimeout(2000);
   report.initial=await p.evaluate(()=>({state:SevenSinsDebug3D.state(),visual:SevenSinsDebug3D.dimensionVisualState(),memory:SevenSinsDebug3D.rinfo()}));
   assert.equal(report.initial.visual.eyes,336);assert.equal(report.initial.visual.quality,'low');
-  report.navigation=await p.evaluate(()=>{const d=SevenSinsDebug3D;d.motionQA({x:1200,z:10,enemyDistance:14});const before=d.state();const walk=d.motionStep(1,{z:-1});const attack=d.motionStep(.4,{x:1,z:0,attack:true});return {before,walk,attack,inside:d.collisionAt(1200,0),outside:d.collisionAt(1235,0)};});
+  report.navigation=await p.evaluate(()=>{const d=SevenSinsDebug3D;d.motionQA({x:1200,z:10,enemyDistance:14});const before=d.state();const walk=d.motionStep(1,{z:-1});const attack=d.motionStep(.4,{x:1,z:0,attack:true});return {before,walk,attack,inside:d.collisionAt(1200,0),outside:d.collisionAt(1245,0)};});
   assert.ok(report.navigation.walk.hero[2]<report.navigation.before.z-1);assert.equal(report.navigation.inside,false);assert.equal(report.navigation.outside,true);assert.ok(report.navigation.attack.active||report.navigation.attack.clip);
   await p.evaluate(()=>{const d=SevenSinsDebug3D;d.fly(null);d.view(.4,.12,7);d.speed(1);});await p.waitForTimeout(2500);await shot('01-combate-arena');
   report.quality=[];
