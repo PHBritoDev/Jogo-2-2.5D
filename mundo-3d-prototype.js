@@ -1339,7 +1339,7 @@ function normalizeEnemy1Model(model){
 // MOD 264: gerador de projéteis/cortes genéricos legados EXCLUÍDO do jogo. Poderes autorais usam módulos próprios.
 /* Mod 442 (C9): barra de chefe com emblema, rastro de dano e fúria da metade para baixo (boss-bar3d.js). */
 const bossBar=mountBossBar(()=>{const hud=document.getElementById('enemy-hud');return{visible:!!hud&&hud.style.display!=='none',boss:!!hud&&hud.classList.contains('boss'),pct:enemyHpPercent()};});
-let miniHud=false,wormViewW=0;
+let miniHud=false,wormViewW=0,wormHeldW=0;
 function updateEnemyHud(){
  const p=enemy.position.clone().add(new THREE.Vector3(0,2.2,0)).project(camera);
  const hud=document.getElementById('enemy-hud');
@@ -2796,8 +2796,8 @@ if(firstPerson){
  const camFrame=computeCameraTarget(target,dt);target.copy(camFrame.focus);target.y+=starfallCameraWeight*3.4;/* Mod 458: a câmera recua e sobe para a fênix caber no quadro */{const P=phoenix.active?phoenix.phase:'',w=P==='orbit'?.75:P==='ascend'?1.5:P==='dive'?1.3:P==='impact'?.6:P&&P!=='cast'&&P!=='burn'&&P!=='fade'?.6:0;phoenixViewWeight+=(w-phoenixViewWeight)*(1-Math.exp(-(w>phoenixViewWeight?3.2:2)*dt));if(phoenixViewWeight>.005)target.y+=phoenixViewWeight*THREE.MathUtils.clamp((phoenix.bird.y-player.position.y)*.34,.6,3.4);}const dk=dragonViewWeight,dh=judgmentDragon.head;target.y+=dk*Math.max(1.2,Math.min(3.1,(dh.y-player.position.y)*.4));
  const headFocus=.34+dragonDiveWeight*.26;target.x+=(dh.x-target.x)*dk*headFocus;target.z+=(dh.z-target.z)*dk*headFocus;
  {const gOn=dragonActive()&&dragonFight.anc&&!cineActive&&cameraDistance>=1.05&&!dragonFight.F.s.dead;gasparViewW+=((gOn?1:0)-gasparViewW)*(1-Math.exp(-2.5*dt));if(gasparViewW>.005&&dragonFight&&dragonFight.anc){const a=dragonFight.anc.chest,gw=gasparViewW;target.y+=gw*THREE.MathUtils.clamp((a.y-player.position.y)*.2,.4,2.2);target.x+=(a.x-target.x)*gw*.16;target.z+=(a.z-target.z)*gw*.16;}} // Mod 423: o Gaspar voando cabe no quadro
- lastCamEngaged=!!camFrame.engaged;const camDistUse=Math.max(dragonExternalView()?6:0,effectiveCameraDistance(camFrame.engaged,dt))+starfallCameraWeight*9.5+phoenixViewWeight*4.5+dk*(10.5-2.5*dragonDiveWeight)+(gasparViewW>.005&&dragonFight?gasparViewW*(2.6+Math.min(3,dragonFight.F.s.alt*.4)):0)+wormViewW*5;
- {/* Mod 464: com o verme de pé a câmera recua e sobe para a boca caber no quadro */const f=wormHud&&!cineActive&&cameraDistance>=1.05&&sandworm&&sandworm.focus,on=f&&f.holder.visible&&!f.st.dead;wormViewW+=((wormHeld?2.4:on?1:0)-wormViewW)*(1-Math.exp(-2*dt));if(wormViewW>.005&&f)target.y+=Math.min(1,wormViewW)*(wormHeld?.2:1)*THREE.MathUtils.clamp((f.rig.mouth.y-player.position.y)*.13,.6,3.6);}
+ lastCamEngaged=!!camFrame.engaged;const camDistUse=Math.max(dragonExternalView()?6:0,effectiveCameraDistance(camFrame.engaged,dt))+starfallCameraWeight*9.5+phoenixViewWeight*4.5+dk*(10.5-2.5*dragonDiveWeight)+(gasparViewW>.005&&dragonFight?gasparViewW*(2.6+Math.min(3,dragonFight.F.s.alt*.4)):0)+wormViewW*5+wormHeldW*21;
+ {/* Mod 464: com o verme de pé a câmera recua e sobe para a boca caber no quadro */const f=wormHud&&!cineActive&&cameraDistance>=1.05&&sandworm&&sandworm.focus,on=f&&f.holder.visible&&!f.st.dead;wormHeldW+=((wormHeld?1:0)-wormHeldW)*(1-Math.exp(-(wormHeld?9:1.6)*dt));/* preso na boca: a câmera sai de dentro do corpo dele */wormViewW+=((on?1:0)-wormViewW)*(1-Math.exp(-2*dt));if(wormViewW>.005&&f)target.y+=Math.min(1,wormViewW)*(wormHeld?.2:1)*THREE.MathUtils.clamp((f.rig.mouth.y-player.position.y)*.13,.6,3.6);}
  const allowShelterShoulder=!voidMode&&!cineActive&&!riteCinematicView&&!camFrame.engaged&&starfallCameraWeight<.01&&dk<.08&&!(ultCam.w>.01);
  let shelterDecision=null,shelterNearPillar=false,shelterCameraLimit=1,shelterTargetDistance=camDistUse,shelterVisualOccluderCount=0;
  if(allowShelterShoulder){
@@ -9340,7 +9340,7 @@ function updateSandworm(dt,now,P){
  if(f){enemyHP=wormProxyHp=f.st.hp;enemyMaxHP=f.st.maxHp;}enemyAlive=true;enemyKnockback=0;enemyAttackResolved=true;enemyAttackElapsed=enemyAttackDuration;enemyCastResolved=true;enemyDashRemaining=0;
  const tag=sandworm.team.indexOf(f)+'/'+sandworm.alive();if(tag!==wormTag){wormTag=tag;syncEnemyLabel();}
 }
-function wormLabel(){const n=sandworm?sandworm.alive():1;return'MONSTRO DE AREIA'+(sandworm&&sandworm.team.length>1?' · '+(n>1?'RESTAM '+n:'O ÚLTIMO'):'');}
+function wormLabel(){const n=sandworm?sandworm.alive():1;return n>1?'MONSTROS DE AREIA · '+n:'MONSTRO DE AREIA';}
 let wormCalm=false,wormHeld=false,wormProxyHp=0,wormTip=0,wormTag='';
 function wormLaunch(o){verticalVelocity=Math.max(verticalVelocity,o.up);grounded=false;wormPush.x=o.x*o.push;wormPush.z=o.z*o.push;}
 function act6Label(){
