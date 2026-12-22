@@ -177,6 +177,7 @@ export function raidScene() {
     say(S.hero, 'Tão puxando o povo pra fora de casa. Vão levar todo mundo pra escada por minha causa.'),
     say(S.demon, 'Vocês esconderam o homem da mão acesa! Quem esconde, ajoelha! É ordem do vigia!'),
     say(S.hero, 'Ninguém me escondeu! Eu tô aqui. Larga eles e vem falar comigo!'),
+    say(S.demon, 'Esses três já tão na corrente. Se quer tanto, vem soltar.'),
     act('surgir-quatro')
   ];
 }

@@ -446,3 +446,10 @@ No meio da última conversa, o herói anda dentro do dia em que o Bispo aceitou 
 | GANÂNCIA · Tudo o Que Ela Guardou | O mundo da Ganância | o que os Bispos deram; os brinquedos das crianças de garantia; a casa do primeiro pão escondido | ao contrário: o ouro solta e a cor volta |
 
 Regra: a memória só entra depois de o Bispo ter lutado e falado. Ela explica, não perdoa. Quem pula a conversa pula a memória e a história segue igual.
+
+## 14. O que se faz no meio das lutas (Mod 466)
+
+- **As velas dos Cobradores (Ato II):** o trato deles era cobrar a vela dos outros para a própria nunca apagar. Com a vela acesa eles levantam. O herói apaga as três da galeria e só então eles caem.
+- **Os acorrentados (Ato III):** na noite do ataque, três moradores ficam presos na praça: uma moça, o ferreiro (que fez a corrente) e uma menina. Quem é solto puxa a corrente e corre para a estalagem.
+- **A mala 1.204 (Ato IV, 2º piso):** o Joaquim não consegue mais ler os números. Quem acha a mala dele faz ele parar de lutar.
+- **As cartas fechadas (Ato IV, 4º piso):** "Aqui ninguém lê nada." O herói lê três em voz alta e os demônios param para escutar.

@@ -564,6 +564,8 @@ export class Enemy1Squad {
     if (a.hp === 0 && a.T.holdDeath && a.T.holdDeath(this, a)) { a.pendingDeath = true; a.deathDue = false; a.guard = false; this.event('deathPending', { actor: a }); return dmg; }
     // vida zerada durante um ato incancelável: o golpe termina primeiro, a morte vem no fim do ato (uma vez só)
     if (a.hp === 0 && unstoppable) { a.hp = 1; if (!a.deathDue) { a.deathDue = true; this.event('deathDeferred', { actor: a }); } return dmg; }
+    // Mod 466 (N4): enquanto a vela do trato queima, o demônio cai de joelhos e levanta (a queda do modo ADM passa direto)
+    if (a.hp === 0 && a.vela && !String(opts.by || '').startsWith('adm')) { a.hp = Math.max(1, Math.round(a.maxHp * a.vela)); a.act = null; this.stagger(a, 1.5, true); this.event('velaSegura', { actor: a }); return dmg; }
     if (a.hp === 0) { this.kill(a); return dmg; }
     if (a.T.boss && !a.phase2 && a.hp <= a.maxHp * a.T.phase2 && unstoppable) { a.phase2Due = true; return dmg; }
     if (a.T.boss && !a.phase2 && a.hp <= a.maxHp * a.T.phase2) { a.phase2 = true; a.cdMul = a.T.furyCd || .75; a.act = null; this.begin(a, { type: 'phase2', dur: 1.15, anim: 'block', armor: true }); this.event('phase2', { actor: a }); return dmg; }
