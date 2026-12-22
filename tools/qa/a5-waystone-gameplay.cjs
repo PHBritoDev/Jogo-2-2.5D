@@ -105,7 +105,7 @@ async function installThreeRoutes(ctx) {
     else await route.continue();
   });
 }
-async function waitForGameFrames(count = 2, timeoutMs = 6000) {
+async function waitForGameFrames(count = 2, timeoutMs = 20000) {
   const completed = await page.evaluate(({ count, timeoutMs }) => new Promise(resolve => {
     let frames = 0, settled = false;
     const timer = setTimeout(() => { settled = true; resolve(false); }, timeoutMs);
@@ -409,7 +409,7 @@ async function walkTo(stone, label) {
         if (distance <= .38) { reached = true; break; }
         await aimJoystick(waypoint.x - p.x, waypoint.z - p.z, 0);
         const frameWaitStarted = Date.now();
-        await waitForGameFrames(2, 6000);
+        await waitForGameFrames(2, 20000); // prova de vida, não de desempenho: em máquina lenta do CI um quadro por software passa de 3 s
         const frameWaitMs = Date.now() - frameWaitStarted;
         const after = await playerState();
         const nextDistance = Math.hypot(waypoint.x - after.x, waypoint.z - after.z);
