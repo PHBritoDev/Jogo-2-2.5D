@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 463;
-export const BUILD = 'mod463-arenas-rota-livre';
-export const DESCRIPTION = 'Mod 463: arenas de Zar\'khael, Véraxion e da Ganância maiores e com limite visível; o círculo da missão não aponta mais através de casa, fonte ou pedra.';
+export const MOD = 464;
+export const BUILD = 'mod464-monstro-de-areia';
+export const DESCRIPTION = 'Mod 464: o Monstro de Areia virou luta: barra de vida, boca que fecha sem deformar, salto que atravessa a areia, cova, cuspe, prêmio e bando de até três.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);
