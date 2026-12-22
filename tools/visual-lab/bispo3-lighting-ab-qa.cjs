@@ -86,7 +86,8 @@ async function capture(label,url,browser){
     }
     await page.waitForFunction(()=>{
       const d=window.SevenSinsDebug3D,s=d.dimState();
-      return s.battle?.active&&!s.vs&&s.voidMode&&d.dimensionVisualState()?.visible&&!s.cineActive&&!s.menuGate&&!s.paused;
+      // a luta fica ativa antes de o modelo do chefe carregar: espera ele entrar (perfil e corpo)
+      return s.battle?.active&&s.profile==='zarkhael'&&d.state().enemy?.visible&&!s.vs&&s.voidMode&&d.dimensionVisualState()?.visible&&!s.cineActive&&!s.menuGate&&!s.paused;
     },null,{timeout:180000,polling:250});
     await page.waitForFunction(()=>!document.querySelector('#portal-veil').classList.contains('on'),null,{timeout:30000});
     await page.evaluate(()=>{
