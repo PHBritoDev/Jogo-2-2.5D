@@ -2,7 +2,7 @@ import {blockedSegment} from './skill-path3d.js';
 import {sweptCapsule} from './skill-x-rupture3d.js';
 /** Two finite, straight, simultaneous attacks. Pressure pulses belong to the same bodies.
  * Pure 120 Hz simulation; no quality/renderer inputs. Optional target arrays use per-target budgets. */
-export const PORTALS=Object.freeze({range:32,open:.45,pressure:1.35,pulseTimes:[.3,.7,1.1],contact:6,pulse:4,finisher:22,compress:.42,burst:1.3,close:.6,side:2.1,height:2.1,radius:.8});
+export const PORTALS=Object.freeze({range:32,open:.45,pressure:1.35,pulseTimes:[.3,.7,1.1],contact:14,pulse:9,finisher:74,compress:.42,burst:1.3,close:.6,side:2.1,height:2.1,radius:.8});
 const copy=p=>({x:p.x,y:p.y,z:p.z});
 const targetList=input=>[...new Map((Array.isArray(input)?input:input?[input]:[]).filter(t=>t?.alive).map(t=>[t.id,t])).values()];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);

@@ -20,6 +20,7 @@
  *
  * Este arquivo: dados + relevo (puro, testado em node) + construtor das malhas (recebe THREE). Todo procedural e leve.
  */
+import { createTowerCyclone } from './ciclone3d.js';
 import { TOWER } from './tower3d.js';
 import { vestirMontanha } from './montanha-viva3d.js';
 
@@ -217,12 +218,6 @@ function textTexture(THREE, lines, { w = 512, h = 256, bg = '#6b5a45', fg = '#2a
   if (horn) { g.strokeStyle = fg; g.lineWidth = 9; g.beginPath(); g.arc(w / 2, h * .24, 34, Math.PI * .15, Math.PI * 1.85); g.stroke(); g.beginPath(); g.moveTo(w / 2 + 30, h * .24 - 18); g.lineTo(w / 2 + 92, h * .24 - 34); g.lineTo(w / 2 + 92, h * .24 + 2); g.closePath(); g.fill(); }
   lines.forEach((l, i) => g.fillText(l, w / 2, horn ? h * top + (i - (lines.length - 1) / 2) * 46 : step * (i + 1)));
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
-}
-function swirlTexture(THREE) {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.translate(128, 128); const R = rng(417);
-  for (let i = 0; i < 700; i++) { const a = R() * Math.PI * 2, r = 24 + R() * 100, arm = a + r * .035, x = Math.cos(arm) * r, y = Math.sin(arm) * r, s = 6 + R() * 18, k = Math.max(0, 1 - Math.abs(r - 78) / 60);
-    const gr = g.createRadialGradient(x, y, 0, x, y, s); gr.addColorStop(0, `rgba(${60 + R() * 40 | 0},${50 + R() * 30 | 0},${90 + R() * 50 | 0},${.16 * k})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, s, 0, Math.PI * 2); g.fill(); }
-  return new THREE.CanvasTexture(c);
 }
 
 /**
@@ -443,9 +438,8 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
   { const body = mergeGeos(THREE, [{ g: new THREE.CylinderGeometry(7.2, 12.2, 66, 12), m: M(0, 33, 0) }, { g: new THREE.CylinderGeometry(9.6, 7.4, 5, 12), m: M(0, 68, 0) },
       ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ g: new THREE.ConeGeometry(1.2, 7, 5), m: M(Math.sin(i * .785) * 8.6, 73.5, Math.cos(i * .785) * 8.6) }))]);
     far.add(new THREE.Mesh(body, farMat)); }
-  const swirlMat = new THREE.SpriteMaterial({ map: swirlTexture(THREE), color: 0x8c7fb0, transparent: true, opacity: .85, depthWrite: false, fog: false });
-  const swirl = new THREE.Sprite(swirlMat); swirl.scale.set(150, 150, 1); swirl.position.y = 86; far.add(swirl);
-  const swirl2 = new THREE.Sprite(swirlMat.clone()); swirl2.material.opacity = .55; swirl2.scale.set(220, 220, 1); swirl2.position.y = 90; far.add(swirl2);
+  /* Mod 468: de longe é o mesmo ciclone da torre (ciclone3d.js), não mais duas figuras giradas */
+  const ciclone = createTowerCyclone(THREE, { x: 0, z: 0, y: 74, baixo: true, longe: true }); far.add(ciclone.root);
   far.visible = false; far.frustumCulled = false; far.traverse(o => { o.frustumCulled = false; }); root.add(far);
   const farTmp = new THREE.Vector3(), towerTop = new THREE.Vector3(TOWER.base.x, towerY, TOWER.base.z);
 
@@ -467,7 +461,7 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
     // impostor: homotetia a partir da câmera — mesma projeção, sempre dentro do plano de corte
     if (opts.showFar && cam) { const D = cam.position.distanceTo(towerTop); const k = Math.min(1, 520 / Math.max(1, D)), fade = smooth(260, 420, D);
       far.visible = fade > .01; if (far.visible) { farTmp.copy(towerTop).sub(cam.position).multiplyScalar(k).add(cam.position); far.position.copy(farTmp); far.scale.setScalar(k);
-        farMat.opacity = fade; swirlMat.opacity = .85 * fade; swirl2.material.opacity = .55 * fade; swirl.material.rotation = t * .05; swirl2.material.rotation = -t * .03;
+        farMat.opacity = fade; ciclone.update(t, dt, opts.cicloneDePerto ? 0 : .3 * fade);
         if (opts.fogColor) { farMat.color.setRGB(.17, .15, .2).lerp(opts.fogColor, .38 * smooth(400, 1600, D)); } } }
     else far.visible = false;
     // cartas ao vento: em volta do herói quando ele está na estrada

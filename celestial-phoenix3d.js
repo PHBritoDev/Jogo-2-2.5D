@@ -12,12 +12,12 @@
 import { isAirborne } from './skill-path3d.js';
 export const PHOENIX = Object.freeze({
   cast: .7, form: .8, flight: 2.4, speed: 8,
-  capture: 3, captureTicks: 6, captureTick: 3,
-  burst: .8, burstDamage: 16,
+  capture: 3, captureTicks: 6, captureTick: 6,
+  burst: .8, burstDamage: 36,
   orbit: 2.4, turns: 2,
   ascend: 1.15, apex: 6.5, apexHold: .35,
-  dive: .55, final: 28, impact: .6,
-  burn: 3, burnTicks: 3, tick: 5
+  dive: .55, final: 70, impact: .6,
+  burn: 3, burnTicks: 3, tick: 9
 });
 export const PHOENIX_TOTAL = PHOENIX.captureTicks * PHOENIX.captureTick + PHOENIX.burstDamage + PHOENIX.final + PHOENIX.burnTicks * PHOENIX.tick;
 const smooth = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };

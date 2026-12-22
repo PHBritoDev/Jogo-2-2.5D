@@ -238,7 +238,7 @@ export function warpStep(a, def, from, target, dt, acc = { x: 0, z: 0 }) {
   const tx = target.x - from.x, tz = target.z - from.z, d = Math.hypot(tx, tz) || 1e-6;
   const want = Math.atan2(tx, tz) - aim.ang, turn = wrap(want - a.yaw);
   const yaw = a.t <= def.close ? a.yaw + Math.max(-dt * 16, Math.min(dt * 16, turn)) : a.yaw;
-  const window = def.open > 0 ? def.open : .2;
+  const window = def.warp.until || (def.open > 0 ? def.open : .2); // Mod 467: golpes de vários cortes aproximam até o segundo
   if (a.t > window || Math.abs(turn) > 2.5) return { dx: 0, dz: 0, yaw };
   // onde a cápsula deveria estar agora: alvo a `aim.r` na direção atual, mais o root motion já percorrido
   const cx = target.x - tx / d * aim.r + (acc.x || 0), cz = target.z - tz / d * aim.r + (acc.z || 0);

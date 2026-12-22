@@ -60,8 +60,12 @@ export function createSwordViewmodel(T,camera,hero,clone,guardClip){
   pos(hand,mount.position);hand.getWorldQuaternion(mount.quaternion);root.getWorldQuaternion(parentQ).invert();mount.quaternion.premultiply(parentQ);
   if(activeSword!==sword){activeSword=sword;for(const [id,m]of swords)m.visible=id===sword;}mount.updateWorldMatrix(true,true);
  }
- function equip(id,source){if(swords.has(id))return;const weapon=source.clone(true);weapon.visible=true;weapon.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.depthTest=false;o.material.depthWrite=false;o.castShadow=false;o.renderOrder=11;}});mount.add(weapon);swords.set(id,weapon);}
- function blade(base,tip){const s=swords.get(activeSword);if(!s)return false;base.set(0,.4,0);tip.set(0,-.951,0);s.localToWorld(base);s.localToWorld(tip);return true;}
+ /** Mod 467: espada esculpida (relevo) precisa de profundidade própria: limpa a do cenário só para ela, sem furar paredes. */
+ function equip(id,source,atlas){if(swords.has(id))return;const weapon=source.clone(true),relevo=!!weapon.getObjectByName('Espada467_'+id);let limpou=false;weapon.visible=true;weapon.traverse(o=>{if(!o.isMesh)return;o.material=o.material.clone();o.castShadow=false;
+   if(!relevo){o.material.depthTest=false;o.material.depthWrite=false;o.renderOrder=11;return;}
+   if(o.name==='Aura467'){o.material.uniforms.mapa.value=atlas(T);o.material.depthTest=false;o.renderOrder=11.1;return;}
+   o.material.transparent=true;o.material.depthWrite=true;o.renderOrder=11;if(!limpou){limpou=true;o.onBeforeRender=r=>{r.state.buffers.depth.setMask(true);r.clearDepth();};}});mount.add(weapon);swords.set(id,weapon);}
+ function blade(base,tip){const s=swords.get(activeSword);if(!s)return false;const b=s.userData.blade;base.set(...(b?.base||[0,.4,0]));tip.set(...(b?.tip||[0,-.951,0]));s.localToWorld(base);s.localToWorld(tip);return true;}
  root.visible=false;
  return{root,update,equip,blade,weapon:id=>swords.get(id),stats:()=>({visible:root.visible,meshes:meshes.length,triangles:meshes.reduce((n,m)=>n+m.geometry.index.count/3,0),hand:mount.position.toArray(),armBounds:meshes.map(m=>{m.skeleton.update();const box=new T.Box3(),v=new T.Vector3();for(const i of m.geometry.index.array){v.fromBufferAttribute(m.geometry.attributes.position,i);m.applyBoneTransform(i,v);m.localToWorld(v);root.worldToLocal(v);box.expandByPoint(v);}return{min:box.min.toArray(),max:box.max.toArray()};}),swords:swords.size}),dispose(){camera.remove(root);meshes.forEach(m=>{m.geometry.dispose();m.material.dispose();});swords.forEach(s=>s.traverse(o=>{if(o.isMesh)o.material.dispose();}));mixer.uncacheRoot(rig);}};
 }

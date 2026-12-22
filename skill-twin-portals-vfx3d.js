@@ -1,109 +1,59 @@
-import {PORTALS} from './skill-twin-portals3d.js?v=mod236-vfx2';
-import {energyBody,energyMaterial} from './vfx-flow3d.js?v=mod241-gemini-vfx-fixed';
-import {volumeTrail} from './vfx-trail3d.js?v=mod241-gemini-vfx-fixed';
-import {impactDirector} from './vfx-impact3d.js?v=mod241-gemini-vfx-fixed';
-import {smooth} from './celestial-fxkit3d.js?v=mod241-gemini-vfx-fixed';
-const PORTAL_VERT = 'varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-const DISC_FRAG = `varying vec2 vUv;uniform float time,alpha,open;uniform vec3 col;
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-void main(){
- vec2 p=vUv*2.-1.;float d=length(p);if(d>1.)discard;
- float a=atan(p.y,p.x),sw=a*4.+log(d+.04)*5.-time*3.8;
- float arms=smoothstep(.28,.95,.5+.5*sin(sw))*n2(vec2(a*4.,d*7.-time*2.4));
- float horizon=smoothstep(.22,.88,d);
- vec3 abyss=vec3(.01,0.,.008);
- vec3 c=mix(abyss,col*.65,horizon*.55)+col*arms*(.35+1.1*horizon);
- c+=mix(col,vec3(1.,.9,.88),.5)*exp(-pow((d-.93)/.045,2.))*1.1;
- float al=alpha*(1.-smoothstep(.92,1.,d))*(.92+.08*horizon);
- gl_FragColor=vec4(c*al,al);
-}`;
-const RIM_FRAG = `varying vec2 vUv;uniform float time,alpha;uniform vec3 col;
-void main(){
- float u=vUv.x,v=abs(vUv.y*2.-1.);
- float flow=.65+.35*sin(u*80.-time*14.)+.25*sin(u*23.+time*5.);
- vec3 c=mix(vec3(.02,0.,.01),col,1.-smoothstep(.2,.95,v));
- c=mix(c,vec3(1.,.92,.9),pow(1.-v,5.)*.85)*(.7+flow*.3);
- float a=alpha*pow(1.-v,1.3)*(.8+.2*flow);
- gl_FragColor=vec4(c*a,a);
-}`;
-/** Two quiet apertures and two continuous, volumetric lance bodies. No thread swarm.
- * MOD 238: bocas dimensionais com profundidade (túnel de energia girando atrás do disco), aro grosso e vivo, orientação
- * que nunca fica de lado para a câmera, corpos alongados em carmesim e violeta profundos (sem tom pastel) e sem as linhas
- * soltas que liam como rabiscos. */
-export function createTwinPortalsVFX(T,scene,{ground=()=>0}={}){
- const root=new T.Group();root.name='PortaisPerseguicao';root.visible=false;scene.add(root);
- const circle=new T.CircleGeometry(1,48),ring=new T.TorusGeometry(1,.085,12,64),tunnelGeo=new T.CylinderGeometry(.92,.26,.78,32,4,true);tunnelGeo.rotateX(-Math.PI/2);tunnelGeo.translate(0,0,-.38);
- const PAL=[{deep:[.012,0,.003],body:[.88,.01,.04],hot:[1,.3,.24]},{deep:[.015,0,.025],body:[.58,.01,.28],hot:[1,.22,.48]}],tint=(m,i)=>{for(const k of ['deep','body','hot'])m.uniforms[k].value.setRGB(...PAL[i][k]);return m;};
- const presets=['crimson','violet'],colors=[[.92,.02,.06],[.68,.03,.38]];
- const mat=(frag,c)=>new T.ShaderMaterial({vertexShader:PORTAL_VERT,fragmentShader:frag,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{time:{value:0},alpha:{value:1},open:{value:1},col:{value:new T.Color(...c)}}});
- const beamGeo=new T.CylinderGeometry(.16,.28,1,14,10,true);beamGeo.rotateX(Math.PI/2);beamGeo.translate(0,0,.5);
- const coreBeamGeo=new T.CylinderGeometry(.055,.095,1,10,1,false);coreBeamGeo.rotateX(Math.PI/2);coreBeamGeo.translate(0,0,.5);
- const shardGeo=new T.OctahedronGeometry(.11,0),shardMat=new T.MeshBasicMaterial({color:0x070104}),dummy=new T.Object3D();
- const portals=colors.map((c,i)=>{
-  const group=new T.Group();root.add(group);
-  const disc=new T.Mesh(circle,mat(DISC_FRAG,c)),rim=new T.Mesh(ring,mat(RIM_FRAG,c));
-  const tunnel=new T.Mesh(tunnelGeo,tint(energyMaterial(T,presets[i],{alpha:.72,warp:.02,frequency:2.4,seed:i*5}),i));tunnel.material.side=T.DoubleSide;
-  const crown=new T.InstancedMesh(shardGeo,shardMat,12);
-  for(let k=0;k<12;k++){const a=k/12*Math.PI*2;dummy.position.set(Math.cos(a)*1.08,Math.sin(a)*1.08,.03);dummy.rotation.set(0,0,a+Math.PI/4);dummy.scale.set(.8,1.8,.7);dummy.updateMatrix();crown.setMatrixAt(k,dummy.matrix);}
-  crown.instanceMatrix.needsUpdate=true;group.add(tunnel,disc,rim,crown);
-  return{group,disc,rim,tunnel,crown};
- });
- const beams=presets.map((p,i)=>{
-  const group=new T.Group();group.visible=false;root.add(group);
-  const sheathMat=tint(energyMaterial(T,p,{alpha:.92,warp:.035,frequency:3.2,seed:i*9+2,flame:1}),i);
-  const coreMat=new T.MeshBasicMaterial({color:i?0xffbad0:0xffd8d0,transparent:true,opacity:.94,toneMapped:false});
-  const sheath=new T.Mesh(beamGeo,sheathMat),core=new T.Mesh(coreBeamGeo,coreMat);
-  sheath.frustumCulled=core.frustumCulled=false;group.add(sheath,core);
-  return{group,sheath,core,sheathMat,coreMat};
- });
- const bodies=presets.map((p,i)=>energyBody(T,root,p,{tail:i?4.2:3.8,rings:48,sides:24,seed:i*4}));bodies.forEach((b,i)=>tint(b.material,i));
- const trails=presets.map((p,i)=>{const tr=volumeTrail(T,root,p,{capacity:36,life:.8,radius:.58});tint(tr.mesh.material,i);return tr;});
- const singularity=energyBody(T,root,'crimson',{tail:.8,rings:28,sides:20,seed:17});tint(singularity.material,0);singularity.mesh.visible=false;
- const impacts=impactDirector(T,root,ground,{capacity:5});let last=-1;
- const arcPos=new Float32Array(160*6),arcCol=new Float32Array(160*6),arcGeo=new T.BufferGeometry();arcGeo.setAttribute('position',new T.BufferAttribute(arcPos,3).setUsage(T.DynamicDrawUsage));arcGeo.setAttribute('color',new T.BufferAttribute(arcCol,3));
- const arcMat=new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.65,toneMapped:false}),arcs=new T.LineSegments(arcGeo,arcMat);arcs.frustumCulled=false;arcs.visible=false;root.add(arcs);
- const dir=new T.Vector3(),side=new T.Vector3(),up=new T.Vector3(),axis=new T.Vector3(0,1,0),v=new T.Vector3(),prev=new T.Vector3();
- function clear(){root.visible=false;last=-1;impacts.clear();trails.forEach(t=>t.clear());bodies.forEach(b=>b.mesh.visible=false);beams.forEach(b=>b.group.visible=false);singularity.mesh.visible=false;}
- function update(s,camera,quality=1){if(!s.active){if(last>=0)clear();return;}root.visible=true;if(s.time<last){impacts.clear();trails.forEach(t=>t.clear());}last=s.time;const t=s.time,ph=s.phase;
-  const opening=ph==='open'?smooth(s.age/PORTALS.open):ph==='close'?1-smooth(s.age/PORTALS.close):1;
-  let na=0;
-  for(let i=0;i<2;i++){
-   const f=s.flows[i],P=portals[i],at=s.portals[i];P.group.position.set(at.x,at.y,at.z);{const cx=camera.position.x-at.x,cz=camera.position.z-at.z,cl=Math.hypot(cx,cz)||1,fx=s.f.x*.55+cx/cl*.45,fz=s.f.z*.55+cz/cl*.45;P.group.lookAt(at.x+fx,at.y,at.z+fz);}P.group.scale.setScalar(opening);P.group.rotateZ(t*(i?-.8:.8));
-   for(const m of [P.disc.material,P.rim.material]){m.uniforms.time.value=t+i*2;m.uniforms.alpha.value=opening*.95;}P.tunnel.material.uniforms.time.value=t*1.5+i;P.tunnel.material.uniforms.alpha.value=opening*.68;P.tunnel.material.uniforms.detail.value=quality===0?.65:1;
-   const pressure=f.phase==='contact'&&['fire','pressure','compress'].includes(ph),flying=f.phase==='flight';
-   const swell=ph==='pressure'?1+.32*smooth(s.age/PORTALS.pressure)+.08*Math.max(0,Math.sin(s.age*18)):1;
-   const alive=flying||pressure,fade=ph==='compress'?1-smooth(s.age/PORTALS.compress):1;
-   bodies[i].mesh.visible=alive;if(alive)bodies[i].update(t,{position:f.p,dir:f.direction,radius:swell*(i?.72:.68)*(1+.05*Math.sin(t*12))*fade,length:Math.max(.03,Math.min(2.4,f.travel/(i?3.4:3))),quality,alpha:.96*fade});
-   const bm=beams[i],dist=Math.hypot(f.p.x-at.x,f.p.y-at.y,f.p.z-at.z);
-   bm.group.visible=alive&&dist>.15;
-   if(bm.group.visible){
-    bm.group.position.set(at.x,at.y,at.z);bm.group.lookAt(f.p.x,f.p.y,f.p.z);
-    const w=(.75+.25*swell)*fade*(1+.08*Math.sin(t*18+i));
-    bm.group.scale.set(w,w,dist);bm.sheath.rotation.z=t*(i?-6:6);
-    bm.sheathMat.uniforms.time.value=t*1.8;bm.sheathMat.uniforms.alpha.value=.9*fade;
-    bm.sheathMat.uniforms.detail.value=quality===0?.65:1;bm.coreMat.opacity=.92*fade;
-   }
-   trails[i].update(t,f.p,flying,quality);
-   if(f.endAt>=0&&['contact','wall'].includes(f.phase))impacts.emit({id:'flow'+i+'-'+f.endAt,time:f.endAt,point:f.at,size:f.phase==='wall'?1.8:2.2,preset:presets[i],kind:'lance',dir:f.direction});
-   if(alive){dir.set(f.direction.x,f.direction.y,f.direction.z);side.crossVectors(axis,dir).normalize();up.crossVectors(dir,side);
-    for(let branch=0;branch<(quality===0?2:4);branch++){const angle=branch*Math.PI/2+i*.4,length=Math.min(4.8,f.travel);for(let j=0;j<=12;j++){const u=j/12,twist=angle+u*1.7+.18*Math.sin(t*4+u*9),r=(.35+.55*Math.sin(u*Math.PI))*(1+.17*Math.sin(j*3.7+t*11));v.set(f.p.x,f.p.y,f.p.z).addScaledVector(dir,-u*length).addScaledVector(side,Math.cos(twist)*r).addScaledVector(up,Math.sin(twist)*r);
-     if(j&&na<160){prev.toArray(arcPos,na*6);v.toArray(arcPos,na*6+3);arcCol.set(colors[i],na*6);arcCol.set(colors[i],na*6+3);na++;}prev.copy(v);
-    }}
-   }
+import { PORTALS } from './skill-twin-portals3d.js';
+import { createChamas, createFaixas } from './chamas3d.js';
+import { createSupernova } from './supernova3d.js';
+import { createVortice } from './vortice3d.js';
+/**
+ * Mod 468 — Portais da Perseguição refeitos. Saíram os cones atrás dos aros, as pedras em volta e a energia com riscos pretos.
+ *  • Cada portal é um vórtice com fundo (vortice3d.js): carmim à esquerda, violeta à direita, girando em sentidos opostos.
+ *  • De dentro dele sai um jato de fogo com duas fitas enroladas; os dois se encontram no alvo e as cores se misturam.
+ *  • Na pressão o fogo se fecha em volta do alvo; no fim ele estoura em duas ondas, uma de cada cor.
+ * Só desenha: tempo, colisão e dano continuam em skill-twin-portals3d.js.
+ */
+const suave = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+const COR = ['carmim', 'vazio'], NP = 14;
+
+export function createTwinPortalsVFX(T, scene, { ground = () => 0 } = {}) {
+  const root = new T.Group(); root.name = 'PortaisPerseguicao'; root.visible = false; scene.add(root); let leve = false;
+  const chamas = createChamas(T, root, { max: 520 }), faixas = createFaixas(T, root, { faixas: 8, segs: 18 }), nova = createSupernova(T, root, { vagas: 2, leve: () => leve });
+  const bocas = COR.map((cor, i) => createVortice(T, root, { cor, giro: i ? -1 : 1 })), pts = new Float32Array(NP * 3), d = new T.Vector3(), l = new T.Vector3(), c = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
+  let t0 = 0, fim = 0, ultima = 'idle', conta = 0, segunda = -1, bateu = [false, false], sorte = .37; const al = () => (sorte = (sorte * 9301 + .49297) % 1);
+  function limpa() { chamas.clear(); faixas.clear(); nova.clear(); for (const b of bocas) b.some(); t0 = 0; ultima = 'idle'; segunda = -1; bateu = [false, false]; }
+  function estoura(p, g, n, forca, tam, cor) { for (let i = 0; i < n; i++) { const w = al() * 6.283, v = forca * (.35 + al() * .75); chamas.solta(p.x, Math.max(g + .3, p.y - .4), p.z, { cor, vx: Math.cos(w) * v, vz: Math.sin(w) * v, vy: forca * (.2 + al() * .6), vida: .45 + al() * .6, de: tam * .35, ate: tam, sobe: .5, estica: 1.6, chao: g }); } }
+
+  function update(s, camera, quality = 1) {
+    if (!s.active && fim <= 0) { if (root.visible) { root.visible = false; limpa(); } return; } leve = quality === 0; root.visible = true;
+    const t = s.active ? s.time : t0 + 1 / 60; if (t < t0) limpa(); const dt = Math.min(.05, Math.max(0, t - t0)); t0 = t; if (s.active) fim = 1.1; else fim -= dt;
+    const { phase, age: A, center: C } = s, muda = phase !== ultima; ultima = phase; const qt = leve ? .5 : 1; conta += dt * 60 * qt; let k = conta | 0; conta -= k; k = Math.min(3, k);
+    const abre = !s.active ? 0 : phase === 'open' ? suave(A / PORTALS.open) * (1 + .12 * Math.sin(Math.min(1, A / PORTALS.open) * Math.PI)) : phase === 'close' ? 1 - suave(A / PORTALS.close) : 1;
+    faixas.comeca(camera, t);
+    for (let i = 0; i < 2; i++) {
+      const f = s.flows[i], P = s.portals[i], cor = COR[i], M = bocas[i].mesh; bocas[i].set(t + i * 7, abre, Math.min(1, abre * 1.4)); if (!s.active) continue;
+      M.position.set(P.x, P.y, P.z); M.scale.setScalar(.98); const ex = camera.position.x - P.x, ez = camera.position.z - P.z, el = Math.hypot(ex, ez) || 1; M.lookAt(P.x - s.f.x * .6 + ex / el * .55, P.y, P.z - s.f.z * .6 + ez / el * .55);
+      /* fogo que escapa da boca */
+      if (abre > .2) for (let q = 0; q < k; q++) { const g = al() * 6.283, r = .96 * abre; d.set(Math.cos(g) * r, Math.sin(g) * r, 0).applyQuaternion(M.quaternion); l.set(-Math.sin(g), Math.cos(g), .3).applyQuaternion(M.quaternion).multiplyScalar(i ? -2.6 : 2.6); chamas.solta(P.x + d.x, P.y + d.y, P.z + d.z, { cor, vx: l.x, vy: l.y, vz: l.z, vida: .35 + al() * .35, de: .16, ate: .42, sobe: 1.5, estica: 1.8 }); }
+      const voa = f.phase === 'flight', segura = f.phase === 'contact' && (phase === 'fire' || phase === 'pressure' || phase === 'compress'), vivo = voa || segura, forca = phase === 'compress' ? 1 - suave(A / PORTALS.compress) : 1;
+      if (vivo) {
+        const pulso = phase === 'pressure' ? 1 + .22 * Math.max(0, Math.sin(A * 15.7)) : 1; d.set(f.direction.x, f.direction.y, f.direction.z); l.crossVectors(Y, d).normalize(); c.crossVectors(d, l); const L = Math.hypot(f.p.x - P.x, f.p.y - P.y, f.p.z - P.z);
+        /* o jato: miolo grosso e duas fitas enroladas, da boca até a ponta */
+        const trilha = (raio, volta, sem, larg, fr) => { for (let j = 0; j < NP; j++) { const u = j / (NP - 1), dist = L * u, a = volta * dist * 1.25 - t * 11 * (i ? -1 : 1) + sem, r = raio * Math.sin(Math.min(1, u * 1.15) * Math.PI) + (raio ? .05 : 0), o = j * 3; pts[o] = P.x + d.x * dist + (l.x * Math.cos(a) + c.x * Math.sin(a)) * r; pts[o + 1] = P.y + d.y * dist + (l.y * Math.cos(a) + c.y * Math.sin(a)) * r; pts[o + 2] = P.z + d.z * dist + (l.z * Math.cos(a) + c.z * Math.sin(a)) * r; }
+          faixas.poe(pts, NP, larg, fr * forca, cor, sem * .13 + i * .4, w => (.55 + .45 * Math.sin((1 - w) * 1.57)) * Math.min(1, .12 + w * 7)); };
+        if (L > .3) { trilha(0, 0, .3, .62 * pulso, 1); trilha(.12, 1, 2, .34 * pulso, 1); if (!leve) { trilha(.62, 1, 0, .2, .95); trilha(.62, 1, 3.14, .2, .95); } }
+        for (let q = 0; q < k * 3; q++) { const w = al() * 6.283, v = segura ? 3 + al() * 4 : 1.2; chamas.solta(f.p.x, f.p.y + (al() - .5) * .5, f.p.z, { cor, vx: (l.x * Math.cos(w) + c.x * Math.sin(w)) * v - d.x * 2, vy: Math.sin(w) * v, vz: (l.z * Math.cos(w) + c.z * Math.sin(w)) * v - d.z * 2, vida: .28 + al() * .3, de: .38 * pulso, ate: .85 * pulso, sobe: 1.5, estica: 1.35 }); }
+      }
+      if (f.phase === 'contact' && !bateu[i]) { bateu[i] = true; estoura(f.at, ground(f.at.x, f.at.z), 14 * qt, 7, .9, cor); }
+      if (f.phase === 'wall' && !bateu[i]) { bateu[i] = true; estoura(f.at, ground(f.at.x, f.at.z), 10 * qt, 5, .8, cor); }
+      if (f.phase === 'waiting') bateu[i] = false;
+    }
+    faixas.termina();
+    /* os dois fogos giram em volta do alvo e se fecham */
+    if (phase === 'pressure' || phase === 'compress') { const g = ground(C.x, C.z), u = phase === 'pressure' ? .55 * A / PORTALS.pressure : .55 + .45 * A / PORTALS.compress; nova.casulo.poe(C.x, C.y, C.z, g, 2.5 - .5 * u, 'usura'); nova.casulo.nivel(u, t);
+      for (let q = 0; q < k * 2; q++) { const w = t * 8 + q * 3.14 + al() * .5, r = 2.5 - 1.5 * u; chamas.solta(C.x + Math.cos(w) * r, C.y - .7 + al() * 1.6, C.z + Math.sin(w) * r, { cor: COR[q % 2], vx: -Math.sin(w) * 6 - Math.cos(w) * 3, vz: Math.cos(w) * 6 - Math.sin(w) * 3, vy: .6, vida: .34, de: .35, ate: .75, sobe: .5, estica: 2 }); } }
+    if (phase === 'burst' && muda) { const g = ground(C.x, C.z); nova.casulo.solta(); nova.explode({ x: C.x, y: Math.max(C.y, g + 1.2), z: C.z, gy: g, raio: 5, paleta: 'eclipse', dura: 1.5, pronta: true }); estoura(C, g, 34 * qt, 11, 1.6, 'carmim'); segunda = .13; }
+    if (phase === 'close' && muda) nova.casulo.solta();
+    if (segunda >= 0 && (segunda -= dt) < 0) { const g = ground(C.x, C.z); nova.explode({ x: C.x, y: Math.max(C.y, g + 1.8), z: C.z, gy: g, raio: 6, paleta: 'usura', dura: 1.6, pronta: true }); estoura(C, g, 30 * qt, 13, 1.5, 'vazio'); }
+    chamas.update(dt); nova.update(dt, camera, typeof innerHeight === 'number' ? innerHeight : 720);
   }
-  const showSingularity=ph==='pressure'||ph==='compress';singularity.mesh.visible=showSingularity;
-  if(showSingularity){
-   const k=ph==='pressure'?smooth(s.age/PORTALS.pressure):1-smooth(s.age/PORTALS.compress);
-   const r=(.45+.85*k)*(1+.12*Math.sin(t*24));
-   singularity.update(t,{position:s.center,dir:{x:Math.sin(t*5),y:.2,z:Math.cos(t*5)},radius:r,length:r,alpha:.95,quality});
-  }
-  if(s.pressureAt>=0)for(let n=0;n<s.pulses;n++)impacts.emit({id:'pressure'+n+'-'+s.pressureAt,time:s.pressureAt+PORTALS.pulseTimes[n],point:s.center,size:1.3+n*.35,preset:presets[n%2],kind:'pressure'});
-  if(ph==='burst'){impacts.emit({id:'burst-red-'+(t-s.age),time:t-s.age,point:s.center,size:5.8,preset:'crimson',kind:'burst'});impacts.emit({id:'burst-violet-'+(t-s.age),time:t-s.age+.12,point:s.center,size:4.7,preset:'violet',kind:'burst',dir:{x:.2,y:1,z:0}});}
-  if(ph==='compress'){for(let i=0;i<2;i++){const k=s.age/PORTALS.compress;bodies[i].update(t,{position:s.center,dir:{x:i?1:-1,y:.3,z:0},radius:1.5*(1-k)+.3,length:.7*(1-k),alpha:.65,quality});}}
-  arcGeo.setDrawRange(0,na*2);arcGeo.attributes.position.needsUpdate=arcGeo.attributes.color.needsUpdate=true;impacts.update(t,quality);
- }
- return{root,update,clear,stats:()=>({bodies:2,visible:bodies.filter(b=>b.mesh.visible).length,impacts:impacts.stats()}),dispose(){scene.remove(root);impacts.dispose();bodies.forEach(b=>b.dispose());singularity.dispose();trails.forEach(t=>t.dispose());
-  for(const b of beams){b.sheathMat.dispose();b.coreMat.dispose();}
-  beamGeo.dispose();coreBeamGeo.dispose();shardGeo.dispose();shardMat.dispose();circle.dispose();ring.dispose();for(const p of portals){p.disc.material.dispose();p.rim.material.dispose();p.tunnel.material.dispose();p.crown.dispose();}tunnelGeo.dispose();arcGeo.dispose();arcMat.dispose();}};
+  return { root, update, stats: () => ({ bocas: bocas.filter(b => b.mesh.visible).length, nova: nova.stats() }),
+    clear() { root.visible = false; fim = 0; limpa(); },
+    dispose() { scene.remove(root); chamas.dispose(); faixas.dispose(); nova.dispose(); for (const b of bocas) b.dispose(); } };
 }

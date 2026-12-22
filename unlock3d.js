@@ -41,13 +41,14 @@ export const HOWTO = Object.freeze({
   skill_x_rupture: ['Aperte {K}: dois cortes em X saem em linha reta.', 'É o poder mais rápido: serve para acertar quem está recuando ou voando.', 'Para trocar de botão, abra o inventário (I).'],
   skill_twin_portals: ['Aperte {K}: dois portais disparam energia sem parar no alvo.', 'A explosão vem no fim, quando as duas se juntam.', 'Melhor contra um inimigo parado ou preso.'],
   skill_judgment_dragon: ['Aperte {K}: o dragão avança, engole o alvo e explode.', 'Acerta também quem estiver no caminho.', 'Use quando os inimigos estiverem em fila.'],
+  skill_storm_eye: ['Aperte {K}: um ciclone nasce no alvo e puxa quem estiver em volta.', 'Quando ele aperta, falta menos de um segundo para o raio.', 'Use quando estiver cercado: junte todos e bata enquanto estão presos.'],
   magic_plus: ['Não tem tecla nova: melhora o Cerco que você já usa.', 'Cada lâmina passa de 14 para 16 de dano.'],
-  magic2_plus: ['Não tem tecla nova: melhora a Chuva de Estrelas.', 'Cada estrela passa de 6 para 8 de dano.'],
-  magic3_plus: ['Continua na tecla {K}, no lugar da Fênix.', 'Uma espada gigante sai do chão, embaixo do inimigo.', 'Como nasce no chão, pegue o inimigo pousado.'],
-  aurora: ['Equipe na loja ou no inventário (I).', 'Alcance maior que o da sua espada e 20% mais dano.', 'O botão do rito solta quatro ondas de corte.'],
-  vigilia: ['Equipe na loja ou no inventário (I).', '44% mais dano e alcance maior.'],
-  quantum: ['Equipe na loja ou no inventário (I).', '60% mais dano. O golpe que encerra a sequência explode.'],
-  celeste: ['Equipe na loja ou no inventário (I).', 'É a espada mais forte: 92% mais dano.']
+  magic2_plus: ['Não tem tecla nova: melhora a Chuva de Estrelas.', 'Cada estrela passa de 4 para 5 de dano.'],
+  magic3_plus: ['Não tem tecla nova: melhora a Fênix.', 'Quando ela cai, uma espada gigante sobe do chão no mesmo lugar.', 'São mais 60 de dano em quem estiver ali.'],
+  aurora: ['Equipe na loja ou no inventário (I).', 'Os golpes são lentos e pegam vários inimigos de uma vez. Comece um pouco antes de chegar perto.', 'O botão do rito solta quatro cortes de fogo que atravessam a luta.'],
+  vigilia: ['Equipe na loja ou no inventário (I).', 'Alguns golpes acertam duas ou três vezes. Fique colado no inimigo e não pare de bater.', 'O botão do rito corta em volta de você: use quando estiver cercado.'],
+  quantum: ['Equipe na loja ou no inventário (I).', 'Cada corte fere de novo um instante depois. Dá para bater e já sair de perto.', 'O botão do rito chama dois dragões em volta do alvo.'],
+  celeste: ['Equipe na loja ou no inventário (I).', 'É a mais forte e a que alcança mais longe. Espere a hora certa: errar custa tempo.', 'O botão do rito faz o sol cair no alvo e em quem estiver perto dele.']
 });
 /** Linhas prontas para o cartão da loja. slotKey = tecla do espaço (null quando ainda não está equipado). */
 export function howTo(id, slotKey = null) {

@@ -1,6 +1,6 @@
 /**
  * MOD 394 — Ato IV mais fundo, sem mudar o roteiro (docs/roteiro/M5-ATO4.md):
- *  - VÓRTICE sobre a torre: nuvens escuras girando em volta da coroa e relâmpagos frios — a torre é vista de longe
+ *  - CICLONE sobre a torre (Mod 468: `ciclone3d.js`): a torre é vista de longe
  *    e a luz da região escurece conforme o herói se aproxima (grade 'torre' em eldoria-nostalgic-light.js);
  *  - MEMORIAL na estrada da serra: pedras com velas de quem subiu antes (evento de descoberta único);
  *  - ECOS dos pisos: cada piso guarda restos de quem os inimigos eram antes (correntes, brinquedo, riscos na parede,
@@ -29,51 +29,6 @@ export function towerProximity(x, z, near = 40, far = 260) {
   const d = Math.hypot(x - TOWER.base.x, z - TOWER.base.z);
   const t = Math.max(0, Math.min(1, (far - d) / (far - near)));
   return t * t * (3 - 2 * t);
-}
-
-function swirlTexture(THREE) {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-  g.clearRect(0, 0, 256, 256); g.translate(128, 128);
-  for (let i = 0; i < 900; i++) { const a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 96, arm = a + r * .035;
-    const x = Math.cos(arm) * r, y = Math.sin(arm) * r, s = 6 + Math.random() * 18, k = (1 - Math.abs(r - 80) / 60);
-    const gr = g.createRadialGradient(x, y, 0, x, y, s); gr.addColorStop(0, `rgba(${70 + Math.random() * 40|0},${56 + Math.random() * 30|0},${96 + Math.random() * 50|0},${.11 * Math.max(0, k)})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr; g.beginPath(); g.arc(x, y, s, 0, Math.PI * 2); g.fill(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-
-/** Vórtice + relâmpagos sobre a coroa da torre. update(t, dt, mood) devolve true no instante de um relâmpago. */
-export function createTowerVortex(THREE, { x, z, y }) {
-  const root = new THREE.Group(); root.name = 'vortice-torre'; root.position.set(x, y, z);
-  const tex = swirlTexture(THREE), rings = [];
-  for (const [s, h, sp, op] of [[150, 0, .05, .85], [110, 6, -.08, .75], [70, 11, .13, .7]]) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide, fog: false }));
-    m.rotation.x = -Math.PI / 2; m.position.y = h; m.renderOrder = 2; root.add(m); rings.push({ m, sp, op });
-  }
-  const eye = new THREE.Mesh(new THREE.CircleGeometry(5, 32), new THREE.MeshBasicMaterial({ color: 0xc8ceff, transparent: true, opacity: .12, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-  eye.rotation.x = Math.PI / 2; eye.position.y = 3; root.add(eye);
-  // relâmpago: uma linha quebrada refeita a cada descarga, da borda do vórtice até a coroa
-  const N = 14, pos = new Float32Array(N * 3), bolt = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xe8ecff, transparent: true, opacity: 0, fog: false, toneMapped: false }));
-  bolt.geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3)); bolt.frustumCulled = false; root.add(bolt);
-  const flash = new THREE.PointLight(0xc8d2ff, 0, 220, 1.4); flash.position.y = -8; root.add(flash);
-  let next = 4, boltT = 9;
-  function strike() {
-    const a = Math.random() * Math.PI * 2, r0 = 30 + Math.random() * 35; let px = Math.cos(a) * r0, pz = Math.sin(a) * r0, py = 4;
-    for (let i = 0; i < N; i++) { const k = i / (N - 1); pos[i * 3] = px; pos[i * 3 + 1] = py; pos[i * 3 + 2] = pz;
-      px += (-px * .12) + (Math.random() - .5) * 5; pz += (-pz * .12) + (Math.random() - .5) * 5; py -= 1.2 + k * 1.6; }
-    bolt.geometry.attributes.position.needsUpdate = true; boltT = 0;
-  }
-  function update(t, dt, mood = 1) {
-    root.visible = mood > .01;
-    if (!root.visible) return false;
-    for (const r of rings) { r.m.rotation.z += dt * r.sp; r.m.material.opacity = r.op * Math.min(1, .35 + mood); }
-    eye.material.opacity = .08 + .05 * Math.sin(t * .7);
-    boltT += dt; let struck = false;
-    if ((next -= dt * (.4 + mood)) <= 0) { strike(); struck = true; next = 3 + Math.random() * 6; }
-    const f = boltT < .35 ? (boltT < .06 || (boltT > .12 && boltT < .18) ? 1 : .35) : 0;
-    bolt.material.opacity = f; flash.intensity = f * 9 * Math.min(1, mood + .2);
-    return struck;
-  }
-  return { root, update };
 }
 
 /** Memorial de pedras com velas. Devolve { root, update(t, heroDist) }. */
