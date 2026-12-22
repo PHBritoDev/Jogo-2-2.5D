@@ -29,7 +29,7 @@ function expectedFillFor(label,arenaOrigin) {
     color:[1,.863157,.737910], minSlotIntensity:3.1
   };
   return {
-    position, localOffset, intensity:16, distance:36, decay:1.1,
+    position, localOffset, intensity:16, distance:50, decay:1.1,
     color:[.737910,.791298,.887923], minSlotIntensity:15
   };
 }

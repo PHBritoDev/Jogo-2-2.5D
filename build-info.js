@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 462;
-export const BUILD = 'mod462-castelo-vulcao-luta';
-export const DESCRIPTION = 'Mod 462: primeira luta sem travar, castelo de Invernália firme no chão e caverna do vulcão sem objetos soltos nem lugares que se atravessa.';
+export const MOD = 463;
+export const BUILD = 'mod463-arenas-rota-livre';
+export const DESCRIPTION = 'Mod 463: arenas de Zar\'khael, Véraxion e da Ganância maiores e com limite visível; o círculo da missão não aponta mais através de casa, fonte ou pedra.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

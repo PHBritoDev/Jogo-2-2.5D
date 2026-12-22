@@ -9,6 +9,7 @@ import { createGreedAbyss } from './greed-abyss3d.js?v=colosso341';
 import { buildGoldenMeadow } from './bishop1-golden-meadow3d.js';
 import { buildReliquary } from './reliquary-arena3d.js?v=mod395';
 const { buildVorgazhekAbyss } = await import('./vorgazhek-abyss-dimension3d.js' + new URL(import.meta.url).search);
+import { createArenaVeil } from './arena-veil3d.js';
 import { buildHallDimension } from './veraxion-hall-dimension3d.js';
 import { buildMushroomDimension } from './zarkhael-dimension3d.js?v=a4-zarkhael-fill-5';
 const { buildVolcanoCave } = await import('./volcano-cave-scene.js' + new URL(import.meta.url).search);
@@ -286,12 +287,15 @@ const THEMES = {
   tower: buildTorre
 };
 
+const VEILED = new Set(['goldenMeadow', 'eyes', 'mushrooms', 'hall', 'root']);
 /** Cria a arena (invisível) de uma dimensão. Retorna {group, env, update(t, dt, camera, viewH), dispose()}. */
 export function buildDimensionArena(THREE, theme, spec) {
   const make = THEMES[theme] || THEMES.vault;
   const group = new THREE.Group(); group.position.set(spec.x, spec.y, spec.z); group.visible = false;
   const ctx = { eyes: [], swirls: [], tick: [], refs: {} };
   const env = make(THREE, group, spec, ctx);
+  const veil = VEILED.has(theme) ? createArenaVeil(THREE, group, { radius: spec.radius, limit: spec.limit, color: spec.accent }) : null;
+  if (veil) { ctx.refs.veil = veil; ctx.tick.push((t, dt, camera, options) => veil.update(t, options && options.player)); }
   let last = 0;
   return {
     group, env, refs: ctx.refs,
@@ -302,7 +306,7 @@ export function buildDimensionArena(THREE, theme, spec) {
       for (const s of ctx.swirls) s.uniforms.uTime.value = t;
       for (const fn of ctx.tick) fn(t, dt, camera, options);
     },
-    dispose() { ctx.refs.caveDispose?.(); if (ctx.refs.greedAbyss) ctx.refs.greedAbyss.dispose(); else if (ctx.refs.goldenMeadow) ctx.refs.goldenMeadow.dispose(); else if (ctx.refs.mushrooms) ctx.refs.mushrooms.dispose(); else if (ctx.refs.hall) ctx.refs.hall.dispose(); else if (ctx.refs.vorgazhekAbyss) ctx.refs.vorgazhekAbyss.dispose(); else dispose(group); }
+    dispose() { veil?.dispose(); ctx.refs.caveDispose?.(); if (ctx.refs.greedAbyss) ctx.refs.greedAbyss.dispose(); else if (ctx.refs.goldenMeadow) ctx.refs.goldenMeadow.dispose(); else if (ctx.refs.mushrooms) ctx.refs.mushrooms.dispose(); else if (ctx.refs.hall) ctx.refs.hall.dispose(); else if (ctx.refs.vorgazhekAbyss) ctx.refs.vorgazhekAbyss.dispose(); else dispose(group); }
   };
 }
 

@@ -95,6 +95,13 @@ export function cartasQuery(x, z) {
   const we = smooth(10, 60, Math.min(foraDe(ELDORIA, x, z), foraDe(TEREN, x, z)));
   return { d, s: bs, hw, ws, W: ws * wout * we };
 }
+/** Onde começa e acaba a malha do chão da estrada. */
+export const CARTAS_MALHA = Object.freeze({ x0: -1130, z0: -20, x1: 690, z1: 1180 });
+/** Mod 463: o chão vizinho só pode ser recortado onde a malha da estrada existe. O peso passava 28 m ao norte dela e sobrava um buraco na descida do castelo para a vila. */
+export function cartasCobre(x, z, folga = 0) {
+  if (x < CARTAS_MALHA.x0 + folga || x > CARTAS_MALHA.x1 - folga || z < CARTAS_MALHA.z0 + folga || z > CARTAS_MALHA.z1 - folga) return false;
+  const q = cartasQuery(x, z); return !!q && q.W > .02;
+}
 /** Relevo próprio do vale (sem mistura): chão da estrada, encostas e serras de alturas variadas. */
 export function cartasGround(x, z, q = cartasQuery(x, z)) {
   if (!q) return 0;
@@ -224,15 +231,18 @@ function swirlTexture(THREE) {
  */
 export function createCartasWorld(THREE, { heightAt, low = false, detail = null, softDot = null, near = { x: CARTAS_ROUTE[0].x, z: CARTAS_ROUTE[0].z }, apron = null, skipTile = null, skipHorizon = null } = {}) {
   const root = new THREE.Group(); root.name = 'estrada-das-cartas';
-  const R = rng(1417), cell = low ? 7 : 5, X0 = -1130, Z0 = -20, NX = Math.ceil((690 - X0) / cell) + 1, NZ = Math.ceil((1180 - Z0) / cell) + 1, TILE = 40;
+  const R = rng(1417), cell = low ? 7 : 5, X0 = CARTAS_MALHA.x0, Z0 = CARTAS_MALHA.z0, NX = Math.ceil((CARTAS_MALHA.x1 - X0) / cell) + 1, NZ = Math.ceil((CARTAS_MALHA.z1 - Z0) / cell) + 1, TILE = 40;
   const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0, map: detail || null, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, emissive: 0x1b1f16, emissiveIntensity: 1 }); vestirMontanha(THREE, groundMat, { low });
   const ground = new THREE.Group(); ground.name = 'estrada-chao'; root.add(ground);
   const tiles = []; for (let tj = 0; tj < NZ - 1; tj += TILE) for (let ti = 0; ti < NX - 1; ti += TILE) { const cx = X0 + (ti + TILE / 2) * cell, cz = Z0 + (tj + TILE / 2) * cell; tiles.push({ ti, tj, d: Math.hypot(cx - near.x, cz - near.z) }); }
   tiles.sort((a, b) => a.d - b.d);
   let tileCursor = 0, cellsBuilt = 0, trisBuilt = 0;
-  const C = { road: [.42, .35, .26], rut: [.29, .24, .18], grass: [.29, .39, .19], straw: [.47, .45, .26], moss: [.2, .29, .15], rock: [.35, .34, .33], rock2: [.47, .45, .41], lichen: [.38, .4, .27], snow: [.86, .87, .9], far: [.3, .34, .29], campo: [.062, .125, .036] };
+  const C = { road: [.42, .35, .26], rut: [.29, .24, .18], grass: [.29, .39, .19], straw: [.47, .45, .26], moss: [.2, .29, .15], rock: [.35, .34, .33], rock2: [.47, .45, .41], lichen: [.38, .4, .27], snow: [.86, .87, .9], far: [.3, .34, .29], campo: [.062, .125, .036], neve: [.50, .58, .68], gelo: [.10, .20, .32] };
   // Mod 461: onde a serra encosta em Eldória ela começa no verde de lá (o cinza-claro aparecia como uma faixa atrás dos morros do prado)
-  const borda = [0, 0, 0], corBorda = (x, z) => { const k = smooth(55, 130, Math.min(foraDe(ELDORIA, x, z), foraDe(TEREN, x, z))); for (let c = 0; c < 3; c++) borda[c] = C.campo[c] + (C.far[c] - C.campo[c]) * k; return borda; };
+  const borda = [0, 0, 0], corBorda = (x, z) => { const k = smooth(55, 130, Math.min(foraDe(ELDORIA, x, z), foraDe(TEREN, x, z))); for (let c = 0; c < 3; c++) borda[c] = C.campo[c] + (C.far[c] - C.campo[c]) * k;
+    const n = neveDaSaida(x, z); if (n > 0) { const m = smooth(.38, .66, fbm(x * .05, z * .05, 3, 29)), azul = smooth(26, -10, z); for (let c = 0; c < 3; c++) { const v = C.neve[c] + (C.gelo[c] - C.neve[c]) * azul * (.35 + .65 * m); borda[c] += (v - borda[c]) * n; } } return borda; };
+  // Mod 463: na saída de Invernália o chão começa na neve de lá e ela acaba em manchas (era uma linha reta entre a neve e o capim)
+  const neveDaSaida = (x, z) => { const a = smooth(212, 250, x) * smooth(150, 10, z); return a <= 0 ? 0 : smooth(.42, .62, a * 1.15 + (fbm(x * .045, z * .045, 3, 17) - .5) * .7 * (1 - smooth(20, -14, z))); };
   const mix = (a, b, t, o, k) => { for (let c = 0; c < 3; c++) o[k + c] = a[c] + (b[c] - a[c]) * t; };
   function buildTile(t) {
     const w = Math.min(TILE, NX - 1 - t.ti) + 1, h = Math.min(TILE, NZ - 1 - t.tj) + 1, W2 = w + 2, H2 = h + 2;

@@ -15,8 +15,8 @@ export function mushroomLayout(radius = 30) {
     const z = 27 - i * 27 + (r() - .5) * 9;
     const safeX = Math.abs(z) < radius + 5 ? Math.sqrt((radius + 5) ** 2 - z ** 2) : 13;
     const x = side * (Math.max(14, safeX) + r() * 3);
-    const w = z > -40 ? 14 + r() * 3 : 6.3 + r() * 2.3;
-    items.push({ x, z, h: z > -40 ? 18 + r() * 7 : 10 + r() * 7,
+    const w = z > -radius - 10 ? 14 + r() * 3 : 6.3 + r() * 2.3;
+    items.push({ x, z, h: z > -radius - 10 ? 18 + r() * 7 : 10 + r() * 7,
       w, sy: w * (.62 + r() * .12), phase: r() * 6.28, yaw: r() * 6.28 });
   }
   for (let i = 0; i < 6; i++) {
@@ -186,8 +186,8 @@ export function getZarkhaelLighting() {
     hemi:[0xb7b1af,0x110608,.48], sun:[0xffe8dc,1.0],
     // Raise the shared fill and shift it toward the player-facing side.
     // The 8m height softens the checker-floor hotspot; +2m Z improves the near-facing read of Zar’khael.
-    // Both combatants stay in the near field; the 30m disc remains inside 36m and the corridor stays outside.
-    light:[0xdfe6f2,16,36,[0,8,2]], exposure:.85
+    // Both combatants stay in the near field; the 42m disc remains inside 50m and the corridor stays outside.
+    light:[0xdfe6f2,16,50,[0,8,2]], exposure:.85
   };
 }
 export function buildMushroomDimension(THREE,group,spec,ctx) {

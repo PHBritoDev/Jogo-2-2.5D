@@ -1,6 +1,6 @@
 /** Véraxion: connected rectangular architecture, static combat floor and analytic
  * images of the actual ceiling lights. No offscreen render, textures or new lights.
- * The 30 m combat disc is unchanged; the twisted continuation is scenery only.
+ * A luta usa a largura toda do salão (Mod 463); the twisted continuation is scenery only.
  */
 export const HALL = Object.freeze({ halfWidth: 36, height: 52, start: 44, step: 22, count: 32, tile: 6 });
 export const HALL_QUALITY = Object.freeze({low:{detail:10,samples:1},medium:{detail:20,samples:3},high:{detail:32,samples:5}});
@@ -106,7 +106,7 @@ function batch(THREE,name,mat){
  mesh(){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.setIndex(indices);geo.computeVertexNormals();geo.computeBoundingSphere();const mesh=new THREE.Mesh(geo,mat);mesh.name=name;return mesh;}};
 }
 export function buildHallDimension(THREE,group,spec,ctx){
- if(spec.radius>32)throw new RangeError('Hall visual footprint expects the existing 30 m combat arena');
+ if(spec.radius>HALL.halfWidth-1.5)throw new RangeError('A arena não pode passar das paredes do salão');
  const layout=hallLayout(),uniforms={uHallCamera:{value:new THREE.Vector3()},uLampCenter:{value:[]},uLampRight:{value:[]},uLampForward:{value:[]},uSamples:{value:5},uReflection:{value:1},uPixelCone:{value:.002}};
  const mats={wall:material(THREE,'wall',uniforms),floor:material(THREE,'floor',uniforms),door:material(THREE,'door',uniforms),trim:material(THREE,'trim',uniforms)};
  const lampMat=new THREE.MeshBasicMaterial({color:0xe1e1df,toneMapped:false,fog:false,side:THREE.DoubleSide});lampMat.name='hall-luminaires';

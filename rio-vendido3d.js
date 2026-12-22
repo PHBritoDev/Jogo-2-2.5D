@@ -177,6 +177,21 @@ export function guiaNaRota(rota, x, z, adiante = 32) {
   const f = rota[rota.length - 1]; return { x: f.x, z: f.z, falta };
 }
 
+/** Mod 463: escolhe até onde a bússola pode mirar sem apontar através de casa, fonte, pedra ou barco. `livre(a, b)` diz se dá para ir
+ *  em linha reta de a até b. Encurta a mira; se a própria estrada estiver ocupada, mira ao lado dela, do lado que volta para a rota. */
+export function miraLivre(rota, x, z, adiante, livre) {
+  const eu = { x, z }, passos = [1, .65, .4, .22];
+  for (const k of passos) if (livre(eu, guiaNaRota(rota, x, z, adiante * k))) return { adiante: adiante * k, lado: 0 };
+  for (const k of [.4, .22, .65]) { const d = adiante * k; for (const lado of [2, -2, 3.5, -3.5, 5.5, -5.5, 8, -8]) { const g = pontoDaMira(rota, x, z, d, lado); if (livre(eu, g) && livre(g, guiaNaRota(rota, g.x, g.z, 6))) return { adiante: d, lado }; } }
+  return { adiante: adiante * .22, lado: 0 };
+}
+/** Ponto da rota `adiante` metros à frente, deslocado `lado` metros para a direita da estrada. */
+export function pontoDaMira(rota, x, z, adiante, lado = 0) {
+  const g = guiaNaRota(rota, x, z, adiante); if (!lado) return g;
+  const a = guiaNaRota(rota, x, z, Math.max(0, adiante - 1.5)), b = guiaNaRota(rota, x, z, adiante + 1.5), dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1;
+  return { x: g.x - dz / L * lado, z: g.z + dx / L * lado, falta: g.falta };
+}
+
 /* ===================== FALAS (Mod 449) ===================== */
 /** Abel, o medidor da kasria. who: 'heroi' vira o nome do jogador. */
 export const ABEL_LINES = Object.freeze({
