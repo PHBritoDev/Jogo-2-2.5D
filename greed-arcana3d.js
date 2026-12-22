@@ -35,12 +35,12 @@ export const arcanaLive = (sq, a) => sq.spells.some(s => s.owner === a.id && (s.
 registerSkill('gkVortex', {
   spawn(sq, a, t, ph = 2) { const V = GA.vortex, P = ph >= 3 ? { ...V, ...V.p3 } : V, lead = .35;
     let cx = t.x + (t.vx || 0) * lead, cz = t.z + (t.vz || 0) * lead; if (sq.blocked(cx, cz)) { cx = t.x; cz = t.z; }
-    const cy = sq.ground(cx, cz), ceil = sq.ceilingAt ? sq.ceilingAt(cx, cz) : null, H = ceil ? clamp(ceil - cy - 1.2, 5, P.H) : P.H; // nuvem sempre abaixo do teto real
+    const cy = sq.ground(cx, cz), ceil = sq.ceilingAt ? sq.ceilingAt(cx, cz) : null, H = ceil ? clamp(ceil - cy - 1.2, 5, P.H) : P.H;
     return open(sq, a, t, 'gkVortex', { T: P, ph, cx, cz, cy, H, k: 0, drop: 0, tick: 0 }); },
   step(sq, s, dt) { const T = s.T; s.cy = sq.ground(s.cx, s.cz);
     if (s.phase === 'form') { s.k = clamp(s.t / T.form, 0, 1); if (s.t >= T.form) { s.phase = 'active'; s.t = 0; s.tick = .12; sq.event('gkVortex', { spell: s, phase: 'strike' }); } return; }
     if (s.phase === 'active') { s.drop = clamp(s.t / T.drop, 0, 1);
-      const tg = sq.targets.find(x => x.id === s.tid && x.alive); // fase III: persegue devagar (legível), nunca entra em parede
+      const tg = sq.targets.find(x => x.id === s.tid && x.alive);
       if (T.chase && tg && s.drop >= 1) { const dx = tg.x - s.cx, dz = tg.z - s.cz, d = Math.hypot(dx, dz); if (d > .2) { const st = Math.min(d, T.chase * dt), nx = s.cx + dx / d * st, nz = s.cz + dz / d * st; if (!sq.blocked(nx, nz)) { s.cx = nx; s.cz = nz; } } }
       if (s.drop >= 1 && (s.tick -= dt) <= 0) { s.tick = T.tick;
         for (const tg2 of live(sq)) { if (Math.hypot(tg2.x - s.cx, tg2.z - s.cz) > T.R + (tg2.radius || .4) * .5 || Math.abs((tg2.y || 0) - s.cy) > 3) continue; if (evades(tg2)) continue;
@@ -56,11 +56,11 @@ registerSkill('gkVortex', {
 /* ---------------- Selos do Juízo ---------------- */
 registerSkill('gkSeals', {
   spawn(sq, a, t) { const S = GA.seals, fx = Math.sin(a.yaw), fz = Math.cos(a.yaw);
-    let fwd = S.fwd; while (fwd > .6 && !clear3(sq, a.x, a.y + S.up, a.z, a.x + fx * fwd, a.y + S.up, a.z + fz * fwd, .6)) fwd -= .4; // nunca dentro da parede
+    let fwd = S.fwd; while (fwd > .6 && !clear3(sq, a.x, a.y + S.up, a.z, a.x + fx * fwd, a.y + S.up, a.z + fz * fwd, .6)) fwd -= .4;
     const ox = a.x + fx * fwd, oz = a.z + fz * fwd, oy = a.y + S.up, dx = t.x - ox, dz = t.z - oz, l = Math.hypot(dx, dz) || 1;
     return open(sq, a, t, 'gkSeals', { T: S, ox, oy, oz, dx: dx / l, dz: dz / l, dy: 0, k: 0, len: S.len, sat: [] }); },
   step(sq, s, dt) { const T = s.T, o = ownerOk(sq, s), tg = sq.targets.find(x => x.id === s.tid && x.alive);
-    if ((s.phase === 'form' || s.phase === 'lock') && (!o || !o.act || o.act.spellId !== s.id)) { s.phase = 'fade'; s.t = 0; s.broken = true; sq.event('gkSeals', { spell: s, phase: 'break' }); return; } // interrompida: os selos se partem
+    if ((s.phase === 'form' || s.phase === 'lock') && (!o || !o.act || o.act.spellId !== s.id)) { s.phase = 'fade'; s.t = 0; s.broken = true; sq.event('gkSeals', { spell: s, phase: 'break' }); return; }
     if (o && s.phase !== 'fade') { const fx = Math.sin(o.yaw), fz = Math.cos(o.yaw); s.ox = o.x + fx * GA.seals.fwd * .95; s.oz = o.z + fz * GA.seals.fwd * .95; s.oy = o.y + T.up; if (!clear3(sq, o.x, s.oy, o.z, s.ox, s.oy, s.oz, .5)) { s.ox = o.x + fx * .7; s.oz = o.z + fz * .7; } }
     const aimTo = () => { if (!tg) return; const dx = tg.x - s.ox, dz = tg.z - s.oz, dy = ((tg.y || 0) + .9) - s.oy, l = Math.hypot(dx, dz) || 1; s.dx = dx / l; s.dz = dz / l; s.dy = clamp(dy / l, -.45, .1); };
     if (s.phase === 'form') { s.k = clamp(s.t / T.lock, 0, 1); aimTo(); if (o && tg) o.yaw = Math.atan2(tg.x - o.x, tg.z - o.z); if (s.t >= T.lock) { s.phase = 'lock'; s.t = 0; aimTo(); s.len = rayLen(sq, s, s.dx, s.dz); sq.event('gkSeals', { spell: s, phase: 'lock' }); } return; }
@@ -68,11 +68,11 @@ registerSkill('gkSeals', {
         sq.event('gkSeals', { spell: s, phase: 'fire' }); beam(sq, s, s.dx, s.dz, s.len, T.w, T.dmg, s.hit, 'gkSeal', T.knock); } return; }
     if (s.phase === 'fire') { if (s.t >= .22 && !s.satFired) { s.satFired = true; for (const q of s.sat) beam(sq, s, q.dx, q.dz, q.len, T.satW, T.satDmg, q.hit, 'gkSealSat', 0); sq.event('gkSeals', { spell: s, phase: 'sat' }); }
       if (s.ex === undefined) { s.ex = s.ox + s.dx * s.len; s.ez = s.oz + s.dz * s.len; s.ey = sq.ground(s.ex, s.ez); s.tickN = 0; s.tickHit = new Set();
-        area(sq, s, s.ex, s.ez, T.blastR, T.blastDmg, new Set(s.hit), 'gkSealBlast', 0); sq.event('gkSeals', { spell: s, phase: 'impact', x: s.ex, y: s.ey, z: s.ez }); } // explosão no ponto onde o feixe toca
-      const n = Math.floor(s.t / T.tick); if (n > s.tickN && s.t < T.fire - T.det) { s.tickN = n; s.tickHit.clear(); beam(sq, s, s.dx, s.dz, s.len, T.w, T.tickDmg, s.tickHit, 'gkSealTick', 0); } // pulsos enquanto o feixe queima
+        area(sq, s, s.ex, s.ez, T.blastR, T.blastDmg, new Set(s.hit), 'gkSealBlast', 0); sq.event('gkSeals', { spell: s, phase: 'impact', x: s.ex, y: s.ey, z: s.ez }); }
+      const n = Math.floor(s.t / T.tick); if (n > s.tickN && s.t < T.fire - T.det) { s.tickN = n; s.tickHit.clear(); beam(sq, s, s.dx, s.dz, s.len, T.w, T.tickDmg, s.tickHit, 'gkSealTick', 0); }
       if (!s.detonated && s.t >= T.fire - T.det) { s.detonated = true; const hit = new Set(); s.chainAt = [];
         for (let i = 1; i <= T.chain; i++) { const u = s.len * i / (T.chain + 1), x = s.ox + s.dx * u, z = s.oz + s.dz * u; s.chainAt.push({ x, z, y: sq.ground(x, z), d: i / T.chain * .22 }); area(sq, s, x, z, T.chainR, T.chainDmg, hit, 'gkSealChain', .2); }
-        area(sq, s, s.ex, s.ez, T.blastR * 1.15, T.blastDmg, hit, 'gkSealBlast', .45); sq.event('gkSeals', { spell: s, phase: 'detonate', x: s.ex, y: s.ey, z: s.ez }); } // a faixa inteira detona em cadeia
+        area(sq, s, s.ex, s.ez, T.blastR * 1.15, T.blastDmg, hit, 'gkSealBlast', .45); sq.event('gkSeals', { spell: s, phase: 'detonate', x: s.ex, y: s.ey, z: s.ez }); }
       if (s.t >= T.fire) { s.phase = 'fade'; s.t = 0; sq.event('gkSeals', { spell: s, phase: 'end' }); } return; }
     if (s.phase === 'fade' && s.t >= T.fade) s.dead = true;
   },
@@ -90,7 +90,6 @@ function beam(sq, s, dx, dz, L, w, dmg, hit, kind, knock) {
 }
 
 /* ---------------- Portais do Vazio ---------------- */
-/** posições candidatas em camadas (alto, laterais, centro, perto do herói) — validadas uma a uma */
 export function portalSpots(sq, a, t, n) {
   const P = GA.portals, out = [], gy = sq.ground(t.x, t.z), ceil = sq.ceilingAt ? sq.ceilingAt(t.x, t.z) : null, maxY = ceil ? ceil - 1.1 : gy + 9, bx = (a.x + t.x) / 2, bz = (a.z + t.z) / 2, base = Math.atan2(a.x - t.x, a.z - t.z);
   const kinds = ['high', 'side', 'center', 'near', 'side', 'high', 'near', 'center'];
@@ -99,11 +98,11 @@ export function portalSpots(sq, a, t, n) {
     else if (kd === 'side') { const sg = sq.rand() < .5 ? -1 : 1, an = base + sg * (1.1 + sq.rand() * .7), d = 5 + sq.rand() * 4; x = t.x + Math.sin(an) * d; z = t.z + Math.cos(an) * d; h = 2.2 + sq.rand() * 2.6; }
     else if (kd === 'center') { x = bx + (r - .5) * 4; z = bz + (sq.rand() - .5) * 4; h = 3.2 + sq.rand() * 2.4; }
     else { const an = r * 6.283, d = 3.6 + sq.rand() * 2.4; x = t.x + Math.sin(an) * d; z = t.z + Math.cos(an) * d; h = 2.6 + sq.rand() * 2; }
-    const g = sq.ground(x, z), y = Math.min(g + h, maxY); if (y - g < 1.9 || sq.blocked(x, z)) continue; // nada dentro do chão/parede/teto
+    const g = sq.ground(x, z), y = Math.min(g + h, maxY); if (y - g < 1.9 || sq.blocked(x, z)) continue;
     if (sq.ceilingAt) { const c = sq.ceilingAt(x, z); if (c && c - y < 1) continue; }
-    if (!clear3(sq, x, y, z, t.x, gy + 1, t.z, .3) || (sq.los && !sq.los(x, z, t.x, t.z))) continue; // precisa de linha livre até o herói
+    if (!clear3(sq, x, y, z, t.x, gy + 1, t.z, .3) || (sq.los && !sq.los(x, z, t.x, t.z))) continue;
     if (out.some(p => Math.hypot(p.x - x, p.y - y, p.z - z) < P.minSep)) continue;
-    const ang = Math.atan2(x - t.x, z - t.z); if (out.some(p => Math.abs(Math.atan2(Math.sin(ang - p.ang), Math.cos(ang - p.ang))) < .2 && Math.abs(p.y - y) > 1.5)) continue; // sem coluna vertical repetida
+    const ang = Math.atan2(x - t.x, z - t.z); if (out.some(p => Math.abs(Math.atan2(Math.sin(ang - p.ang), Math.cos(ang - p.ang))) < .2 && Math.abs(p.y - y) > 1.5)) continue;
     out.push({ x, y, z, ang, kind: kd }); }
   return out;
 }
@@ -113,7 +112,7 @@ registerSkill('gkPortals', {
     const portals = spots.map((p, i) => ({ ...p, i, open: 0, at: i * P.stagger, shots: salvo, next: P.open + i * P.stagger + (i % 3) * .09, nx: 0, ny: 0, nz: 1, state: 'opening', seed: sq.rand() * 100 }));
     return open(sq, a, t, 'gkPortals', { T: P, ph, rare: n >= P.rare, portals, shots: [], booms: [], fired: 0 }); },
   step(sq, s, dt) { const T = s.T, tg = sq.targets.find(x => x.id === s.tid && x.alive);
-    for (const p of s.portals) { if (s.t < p.at) continue; const u = s.t - p.at; // abertura/estabilização própria
+    for (const p of s.portals) { if (s.t < p.at) continue; const u = s.t - p.at;
       if (p.state === 'opening') { p.open = clamp(u / T.open, 0, 1); if (p.open >= 1) p.state = 'firing'; }
       if (tg) { const dx = tg.x - p.x, dy = (tg.y || 0) + .9 - p.y, dz = tg.z - p.z, l = Math.hypot(dx, dy, dz) || 1; p.nx += (dx / l - p.nx) * Math.min(1, dt * 6); p.ny += (dy / l - p.ny) * Math.min(1, dt * 6); p.nz += (dz / l - p.nz) * Math.min(1, dt * 6); }
       if (p.state === 'firing' && s.t >= p.next) { if (p.shots > 0 && tg && s.shots.length < T.maxShots) { p.shots--; p.next = s.t + T.gap + (s.rare ? .1 : 0);
@@ -133,7 +132,7 @@ registerSkill('gkPortals', {
         if (!b.big) b.state = 'small'; s.booms.push(b); sq.event('gkPortals', { spell: s, phase: 'impact', boom: b }); } }
     for (let i = s.booms.length - 1; i >= 0; i--) { const b = s.booms[i]; b.t += dt;
       if (b.state === 'small' && b.t > .6) { s.booms.splice(i, 1); continue; }
-      if (b.state === 'collapse' && b.t >= T.collapse) { b.state = 'pillar'; b.t = 0; sq.event('gkPortals', { spell: s, phase: 'pillar', boom: b }); // segunda explosão: coluna vertical colossal
+      if (b.state === 'collapse' && b.t >= T.collapse) { b.state = 'pillar'; b.t = 0; sq.event('gkPortals', { spell: s, phase: 'pillar', boom: b });
         for (const t2 of live(sq)) { if (Math.hypot(t2.x - b.x, t2.z - b.z) > T.r2 + (t2.radius || .4) * .5 || Math.abs((t2.y || 0) - b.y) > T.H2) continue; if (evades(t2)) { sq.event('evaded', { spell: { type: 'gkPortalBoom' }, target: t2.id }); continue; }
           sq.damageTarget(t2.id, T.dmg2, { kind: 'gkPortalBoom', spell: s.id, x: b.x, z: b.z, knock: 1.1, area: true }); } }
       if (b.state === 'pillar' && b.t > 1.5) s.booms.splice(i, 1); }

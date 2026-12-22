@@ -4,6 +4,7 @@ import { DEMON_AERIAL, DEMON_GUARD } from './demon-aerial3d.js';
 import { SHIELD_SPECS } from './combat-defense3d.js';
 import { DEMON4_MOVES, DEMON4_BOSS_MOVES, DEMON4_COMBOS, DEMON4_TACTICS, pickDemon4Combo } from './demonio4-combat3d.js';
 import { demon3Tactics } from './demonio3-combat3d.js';
+import { PROJECTILE_WALL_SAMPLE_STEP } from './projectile-occlusion3d.js';
 /**
  * Mod 389 — DEMÔNIO 4 (Demonio4.glb, rig completado em demonio4-rig3d.js). Perfis demon4 (e4) e mini-chefe (e4boss).
  * Lógica pura sobre a esquadra (120 Hz, semente). Toda área de perigo é travada no telegraph e nunca re-apontada.
@@ -33,8 +34,20 @@ const mark = (a, id) => { a.prevSkill = a.lastSkill; a.lastSkill = id; };
 function segDist(px, pz, x0, z0, x1, z1) { const dx = x1 - x0, dz = z1 - z0, l2 = dx * dx + dz * dz || 1; const k = clamp(((px - x0) * dx + (pz - z0) * dz) / l2, 0, 1); return [Math.hypot(px - x0 - dx * k, pz - z0 - dz * k), k]; }
 /** avança o ator sem atravessar obstáculo, degrau grande ou o alvo */
 function shove(sq, a, dx, dz, dist) { const n = Math.max(1, Math.ceil(dist / .12)); for (let i = 0; i < n; i++) { const x = a.x + dx * dist / n, z = a.z + dz * dist / n, f = sq.ground(x, z); if (!Number.isFinite(f) || Math.abs(f - sq.ground(a.x, a.z)) > .45 || sq.blocked(x, z)) return false; sq.move(a, dx * dist / n, dz * dist / n); } return true; }
-/** alcance livre de uma linha: anda até bater em obstáculo/degrau (passo de 0,25 m) */
-function rayLen(sq, x, z, dx, dz, max) { const y0 = sq.ground(x, z); for (let d = .25; d <= max; d += .25) { const px = x + dx * d, pz = z + dz * d; if (sq.blocked(px, pz) || sq.ground(px, pz) - y0 > 1.4) return Math.max(.5, d - .25); } return max; }
+/** alcance livre de uma linha. Passo de 8 mm em wallBlocked (consulta exata).
+ *  sq.blocked é o cache de 25 cm da locomoção: a primeira amostra livre da célula
+ *  esconde uma parede de 1 cm e a Fauce, a cauda e a mordida atravessam. Degrau
+ *  de chão acima de 1,4 m também corta. O feixe nunca nasce com menos de 0,5 m.
+ *  Chamado uma vez ao travar a mira, não por quadro. */
+function rayLen(sq, x, z, dx, dz, max) {
+  const y0 = sq.ground(x, z), wall = sq.wallBlocked || sq.blocked, step = PROJECTILE_WALL_SAMPLE_STEP;
+  const n = Math.max(1, Math.ceil(max / step));
+  for (let i = 1; i <= n; i++) {
+    const d = Math.min(max, i * step), px = x + dx * d, pz = z + dz * d;
+    if (wall(px, pz) || sq.ground(px, pz) - y0 > 1.4) return Math.max(.5, (i - 1) * step);
+  }
+  return max;
+}
 
 export const TAIL = { min: 1.6, max: 5.4, cast: 1.5, release: 0, cd: 6.5, anim: 'tail', channel: true, track: .56, lock: .62, hit: [.7, .84], end: 1.46, turn: 2.6, reach: 3.3, w: .62, lunge: 1.25, dmg: 10, knock: 1.7 };
 export const SWEEP = { min: 0, max: 2.8, cast: 1.2, release: 0, cd: 7.5, anim: 'tailspin', channel: true, warn: .3, spin: [.3, .78], turns: .92, R: 2.55, dmg: 9, knock: 2.1 };
