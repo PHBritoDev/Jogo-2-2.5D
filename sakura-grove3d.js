@@ -149,7 +149,9 @@ export function distantGrove(T,focus,limit){
  const mat=new T.MeshLambertMaterial({map:texture,alphaTest:.43,side:T.DoubleSide,emissive:0x462b3a,emissiveIntensity:.12});
  mat.onBeforeCompile=sh=>{sh.uniforms.groveFocus=focus;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 treeBase;uniform vec2 groveFocus;varying float vFar;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFar=step('+limit.toFixed(1)+',length(treeBase-groveFocus));');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vFar;').replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nif(vFar<.5)discard;');};
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vFar;').replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nif(vFar<.5)discard;')
+   // Mod 462: o verso da silhueta virava a normal para baixo e metade das árvores ao longe ficava marrom-escura.
+   .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal*=faceDirection;');};
  return function make(entries){
   const p=[],uv=[],anchors=[],norm=[];for(const [type,locations] of entries)for(const [x,y,z,s,rot] of locations){
    const w=(type<4?7.9:type===7?3.9:4.8)*s,h=(type<4?11.5:type===7?10.3:13.4+(type-4)*2.4)*s,col=type%4,row=Math.floor(type/4);

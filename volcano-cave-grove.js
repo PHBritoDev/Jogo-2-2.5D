@@ -1,5 +1,5 @@
 const { masonry } = await import('./volcano-cave-masonry.js' + new URL(import.meta.url).search);
-import {solids,supported,nodes,basin,fixedRocks,creek,tributary,bankDistance} from './volcano-cave-layout.js';
+import {addSkin,solids,supported,nodes,basin,fixedRocks,creek,tributary,bankDistance} from './volcano-cave-layout.js';
 
 // A rotating cross-section follows each branch's tangent. A split on the same
 // bark strip exposes the orange core, tapering out before the tips.
@@ -10,27 +10,31 @@ function limb(T,b,points,radii,hot,smooth=false,n=8){
   points=Array.from({length:count+1},(_,k)=>curve.getPoint(k/count).toArray());
   const rs=radii;radii=Array.from({length:count+1},(_,k)=>(rs[Math.floor(k/2)]+rs[Math.ceil(k/2)])*.5);
  }
- const rings=[],axis=new T.Vector3(),u=new T.Vector3(),v=new T.Vector3(),p=new T.Vector3();
+ const rings=[],tones=[],along=[0],wraps=Math.max(1,Math.round(radii[0]*1.9));
+ for(let k=1;k<points.length;k++)along.push(along[k-1]+Math.hypot(...points[k].map((q,i)=>q-points[k-1][i]))*.29);
+ const axis=new T.Vector3(),u=new T.Vector3(),v=new T.Vector3(),p=new T.Vector3();
  for(let k=0;k<points.length;k++){
   const a=points[Math.max(0,k-1)],c=points[Math.min(points.length-1,k+1)];
   axis.set(c[0]-a[0],c[1]-a[1],c[2]-a[2]).normalize();
   u.set(0,0,1).cross(axis);if(u.lengthSq()<.01)u.set(1,0,0).cross(axis);u.normalize();v.crossVectors(axis,u);
-  const ring=[];for(let j=0;j<n;j++){const angle=j*Math.PI*2/n+.19*k,r=radii[k]*(1+.12*Math.sin(j*4+k));
-   p.fromArray(points[k]).addScaledVector(u,Math.cos(angle)*r).addScaledVector(v,Math.sin(angle)*r);ring.push(p.toArray());}
-  rings.push(ring);
+  const ring=[],tone=[];for(let j=0;j<n;j++){const angle=j*Math.PI*2/n+.19*k,r=radii[k]*(1+.12*Math.sin(j*4+k));
+   p.fromArray(points[k]).addScaledVector(u,Math.cos(angle)*r).addScaledVector(v,Math.sin(angle)*r);ring.push(p.toArray());
+   const ny=u.y*Math.cos(angle)+v.y*Math.sin(angle),nx=u.x*Math.cos(angle)+v.x*Math.sin(angle);tone.push(.80+.24*ny+.13*nx+.09*Math.sin(j*2.4+k*.8));}
+  rings.push(ring);tones.push(tone);
  }
  for(let k=1;k<rings.length;k++)for(let j=0;j<n;j++){
   const m=(j+1)%n,a=rings[k-1][j],c=rings[k-1][m],d=rings[k][m],e=rings[k][j];
-  b.quad(a,c,d,e,[0x392e35,0x44383b,0x30272c,0x514047][(j+k)%4]);
+  const s0=j/n*wraps,s1=(j+1)/n*wraps,t0=tones[k-1],t1=tones[k];
+  b.soft([a,c,d,e],0x4a3c42,[t0[j],t0[m],t1[m],t1[j]],[[s0,along[k-1]],[s1,along[k-1]],[s1,along[k]],[s0,along[k]]]); // Mod 462: casca contínua (antes cada face tinha uma cor e virava xadrez)
   if(hot&&(j===2||j===6)&&radii[k]>.09){const mix=(a,z,f)=>a.map((x,i)=>x+(z[i]-x)*f);
-   const s=.3+.15*Math.sin(k*2.7+j),w=.045+.37*Math.pow(Math.abs(Math.sin(k*2.17+j)),2);
+   const at=q=>.36+.13*Math.sin(q*1.9+j),wide=q=>.05+.24*Math.pow(Math.sin(q*1.37+j),2),s=at(k-1),w=wide(k-1),s2=at(k),w2=wide(k); // Mod 462: a fenda acesa segue contínua de um gomo ao outro
    // Lift the exposed seam away from the bark. Coplanar strips flicker
    // at walking distance, particularly with a mobile depth buffer.
    const lifted=(left,right,f,center,scale)=>mix(center,mix(left,right,f),scale);
    const edge=(f,scale)=>lifted(a,c,f,points[k-1],scale);
    const end=(f,scale)=>lifted(e,d,f,points[k],scale);
-   b.quad(edge(s-.10,1.026),edge(s+w+.12,1.026),end(.57+w,1.026),end(.35,1.026),0xa23120);
-   b.quad(edge(s,1.045),edge(s+w,1.045),end(.43+w*(k%3?.64:.22),1.045),end(.43,1.045),k%3===1?0xffc17a:0xff6328);
+   b.quad(edge(s-.10,1.026),edge(s+w+.12,1.026),end(s2+w2+.12,1.026),end(s2-.10,1.026),0xa23120);
+   b.quad(edge(s,1.045),edge(s+w,1.045),end(s2+w2,1.045),end(s2,1.045),k%3===1?0xffc17a:0xff6328);
   }
  }
 }
@@ -44,9 +48,9 @@ function tree(T,type,clock,barkMap,low=false){
  [[0,0,0],[.8,1.9,.6],[2.2,3,1.2],[2,4.7,2.3],[.7,6.1,2.8],[-1,7.2,1.8]]];
  const pts=spines[type];limb(T,b,pts,[1.5,.99,.79,.54,.34,.10],true,!low,low?5:8);
  for(let j=0;j<7;j++){
-  const a=j*.90+rand()*.3,L=2+rand()*2;
+  const a=j*.90+rand()*.3,L=1.25+rand()*1.15;
   if(low)continue;
-  limb(T,b,[[0,1,0],[Math.cos(a),.45,Math.sin(a)],[Math.cos(a+.22)*L,.13,Math.sin(a+.22)*L],[Math.cos(a+.44)*(L+1),-.18,Math.sin(a+.44)*(L+1)]],[.65,.46,.18,.02],j%3===0);
+  limb(T,b,[[0,1,0],[Math.cos(a),.45,Math.sin(a)],[Math.cos(a+.22)*L,.13,Math.sin(a+.22)*L],[Math.cos(a+.44)*(L+.7),-.18,Math.sin(a+.44)*(L+.7)]],[.65,.46,.18,.02],j%3===0);
  }
  if(!low){
   // Fire in an exposed knot: concentric lips follow the tangent of the
@@ -94,7 +98,7 @@ function tree(T,type,clock,barkMap,low=false){
 }
 export function grove(T,b,l,group,crystals,clock){
  const random=b.random,stands=Array.from({length:6},()=>[]);
- const trees=[[-9,70,0,1.9],[6,62,2,1.55],[-11,45,1,1.5],[10,38,3,1.5],[-14,18,0,1.3],[7,9,1,1.35],[-30,54,2,1.3],[13,64,3,1.2]];
+ const trees=[[-9,70,0,1.9],[6,62,2,1.55],[-11,45,1,1.5],[14,33.5,3,1.5],[-14,23.3,0,1.3],[7,9,1,1.35],[-30,54,2,1.3],[13,64,3,1.2]];
  for(let i=0;i<160;i++){const x=(random()-.5)*103,z=-7+random()*92;if(supported(x,z)||Object.values(nodes).some(([a,c])=>Math.hypot(x-a,z-c)<8))continue;
   if(trees.some(t=>Math.hypot(t[0]-x,t[1]-z)<4.8))continue;trees.push([x,z,i%6,.61+random()*1.15]);}
  for(const [x,z,type,s] of trees){stands[type].push([x,z,s,random()*6]);b.cliff(x,-.65,z,3.8*s,4.4*s,6+random()*5,0x514349);
@@ -111,6 +115,9 @@ export function grove(T,b,l,group,crystals,clock){
   const row=i%3,x=(Math.floor(i/3)-6.5)*9.7+3*Math.sin(i),z=-32-row*21-4*Math.sin(i*1.6);
   stands[i%6].push([x,z,.95+.25*row+.5*Math.cos(i*1.7),i*.71,row*1.4-1,true]);
  }
+ // Mod 462: árvore de baixo que cairia dentro dos paredões não é desenhada (o tronco furava a pedra e parecia solto no ar).
+ const walls=Array.from({length:17},(_,j)=>{const a=j*2.399,z=41+Math.sin(a)*48,x=Math.cos(a)*60;return [(z<20||z>66)&&Math.abs(x)<48?(x<0?-48:48):x,z];});
+ for(let i=0;i<6;i++)stands[i]=stands[i].filter(([x,z,,,elevation=0,backdrop])=>backdrop||elevation>0||!walls.some(([u,v])=>Math.hypot((x-u)/15,(z-v)/16)<1));
  const barkMap=new T.TextureLoader().load(new URL('./volcano-cave-bark.webp',import.meta.url).href);
  barkMap.wrapS=barkMap.wrapT=T.RepeatWrapping;
  const dummy=new T.Object3D(),clusters=[];
@@ -125,6 +132,7 @@ export function grove(T,b,l,group,crystals,clock){
   const bounds=near.geometry.boundingSphere.clone().union(far.geometry.boundingSphere);
   const entries=arr.map(([x,z,s,yaw,elevation=-.15,backdrop=false])=>{
    dummy.position.set(x,elevation,z);dummy.rotation.set(0,yaw,0);dummy.scale.setScalar(s);dummy.updateMatrix();
+   if(!backdrop&&Math.abs(x)<48)addSkin(near.geometry.attributes.position.array,dummy.matrix.elements);
    return {x,z,backdrop,matrix:dummy.matrix.clone(),bounds:bounds.clone().applyMatrix4(dummy.matrix),level:-2};
   });
   clusters.push({parts,entries});
@@ -186,7 +194,6 @@ export function grove(T,b,l,group,crystals,clock){
  for(let j=0;j<17;j++){const a=j*2.399,z=41+Math.sin(a)*48;let x=Math.cos(a)*60;
   if((z<20||z>66)&&Math.abs(x)<48)x=(x<0?-1:1)*48;
   b.cliff(x,9+random()*7,z,13,14,22,0x403441);}
- for(let j=0;j<14;j++){const a=j*2.399,x=Math.cos(a)*36,z=43+Math.sin(a)*42;b.cliff(x,36+random()*9,z,16,15,4,0x372f39);}
  l.strip(tributary.map(([x,z,r],i)=>[x,-.134,z,r,0,i*1.7]));
  l.strip(creek.map(([x,z,r],i)=>[x,-.135,z,r,0,i*4]));
  b.arch(17,-1,65,3.3,2.1,2,0x71606a,.45);

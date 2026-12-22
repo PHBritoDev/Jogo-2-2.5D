@@ -33,7 +33,7 @@ export const MAP_POIS = [
   { id: 'clareira', name: 'Clareira do Tronco', x: 0, z: -29, kind: 'clearing' },
   { id: 'loja', name: 'Loja Central', x: -33, z: -45, kind: 'shop', revealRadius: 26 },
   { id: 'gaiolas', name: 'Gaiolas da Floresta', x: 66, z: -70, kind: 'danger' }, // Mod 305: clareira na mata da serra
-  { id: 'esgoto', name: 'Entrada do Esgoto', x: 22, z: -106, kind: 'danger' },
+  { id: 'esgoto', name: 'Boca do Celeiro', x: 73, z: -170, kind: 'danger' },
   { id: 'lago', name: 'Lago Escuro', x: -27, z: -88, kind: 'water' },
   { id: 'ruina', name: 'Ruína Esquecida', x: -18.5, z: -52, kind: 'secret', secret: true },
   { id: 'portal', name: 'Portal de VHAZRAEL', x: 44, z: -119, kind: 'portal', revealRadius: 34 },
@@ -57,23 +57,26 @@ export const MAP_POIS = [
   { id: 'arena-vale', name: 'Arena do Vale', x: 168, z: -70, kind: 'danger' }
 ];
 
-/* Mod 317 — POUCOS abrigos, cada um com função de rota: cidade, mata e caverna. O antigo Abrigo do Sopé ficava a 14 m do
-   da Mata Funda (redundante): saves que o tinham registrado ganham o da Mata (WAYSTONE_ALIASES), sem perder progresso.
-   Abrigos são viagem rápida/retorno; checkpoints de história e de chefe continuam separados. */
+/* Mod 460 (B13) — um ponto de renascer por cidade (Eldória, Cinzária, Dojo, Invernália, Coliseu, Kasria e Cidade Engolida) e
+   seis em lugares estratégicos (trilha do celeiro, caverna da fronteira, serra antes da ponte, gelo, correio e torre). Eram 19
+   espalhados pela estrada. Saves que tinham um dos que saíram ganham o mais próximo (WAYSTONE_ALIASES), sem perder progresso.
+   Registrar define onde o herói renasce; o mapa viaja entre os registrados. */
 export const WAYSTONES = [
-  { id: 'abrigo-vila', name: 'Abrigo da Vila', x: -4.6, z: -36.5 },
-  { id: 'abrigo-mata', name: 'Abrigo da Mata Funda', x: 6.5, z: -79 },
+  { id: 'abrigo-vila', name: 'Abrigo de Eldória', x: -4.6, z: -36.5 },
+  { id: 'abrigo-mata', name: 'Abrigo da Trilha da Mina', x: 55.1, z: -132.3 },
   { id: 'abrigo-caverna', name: 'Abrigo da Fronteira', x: -40, z: -219 },
-  // Mod 321 — abrigos da jornada: vale, antes da ponte e na nova cidade
-  { id: 'abrigo-vale', name: 'Abrigo do Vale', x: -236, z: -46 },
-  { id: 'abrigo-serra', name: 'Abrigo da Serra', x: -790, z: -54 },
+  { id: 'abrigo-serra', name: 'Abrigo da Serra', x: -794.8, z: -53 },
   { id: 'abrigo-cinzaria', name: 'Abrigo de Cinzária', x: -1228, z: -74 },
   ...SHELTERS,
   ...CARTAS_SHELTERS,
   ...VIA_SHELTERS,
-  ...RIO_SHELTERS
+  ...RIO_SHELTERS,
+  { id: 'abrigo-engolida', name: 'Abrigo da Cidade Engolida', x: 2500, z: 718 }
 ];
-export const WAYSTONE_ALIASES = Object.freeze({ 'abrigo-sope': 'abrigo-mata' });
+export const WAYSTONE_ALIASES = Object.freeze({
+  'abrigo-sope': 'abrigo-mata', 'abrigo-vale': 'abrigo-serra', 'abrigo-ato3-5': 'abrigo-cinzaria', 'abrigo-ato3-13': 'abrigo-ato3-22', 'abrigo-ato3-34': 'abrigo-ato3-22',
+  'abrigo-cartas-muda': 'abrigo-cartas-espera', 'abrigo-via-escola': 'abrigo-cartas-torre', 'abrigo-rio-barcos': 'abrigo-rio-kasria'
+});
 /** Mod 321 — POIs da Cidade 2 antiga: quem já tinha o Distrito descoberto ganha Cinzária; Mina/Canal deixam de existir. */
 export const POI_ALIASES = Object.freeze({ distrito: 'cinzaria' });
 
@@ -97,7 +100,8 @@ export function createMapState(saved) {
     for (const raw of Array.isArray(saved.pois) ? saved.pois : []) { const id = POI_ALIASES[raw] || raw; if (MAP_POIS.some(p => p.id === id)) pois.add(id); }
     for (const raw of Array.isArray(saved.waystones) ? saved.waystones : []) { const id = WAYSTONE_ALIASES[raw] || raw; if (WAYSTONES.some(w => w.id === id)) waystones.add(id); }
   }
-  return { cells, pois, waystones };
+  const dito = saved && typeof saved === 'object' && typeof saved.spawn === 'string' ? WAYSTONE_ALIASES[saved.spawn] || saved.spawn : null;
+  return { cells, pois, waystones, spawn: waystones.has(dito) ? dito : null }; // spawn: onde o herói renasce (Mod 460)
 }
 
 export function serializeMapState(state) {
@@ -105,7 +109,7 @@ export function serializeMapState(state) {
   for (let i = 0; i < state.cells.length; i++) if (state.cells[i]) bytes[i >> 3] |= 1 << (i & 7);
   let bin = ''; for (const b of bytes) bin += String.fromCharCode(b);
   const cells = typeof btoa === 'function' ? btoa(bin) : Buffer.from(bin, 'binary').toString('base64');
-  return { cells, pois: [...state.pois], waystones: [...state.waystones] };
+  return { cells, pois: [...state.pois], waystones: [...state.waystones], spawn: state.spawn || null };
 }
 
 /** Revela células ao redor do jogador. Retorna quantas foram descobertas agora. */

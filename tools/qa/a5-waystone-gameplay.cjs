@@ -105,7 +105,7 @@ async function installThreeRoutes(ctx) {
     else await route.continue();
   });
 }
-async function waitForGameFrames(count = 2, timeoutMs = 6000) {
+async function waitForGameFrames(count = 2, timeoutMs = 20000) {
   const completed = await page.evaluate(({ count, timeoutMs }) => new Promise(resolve => {
     let frames = 0, settled = false;
     const timer = setTimeout(() => { settled = true; resolve(false); }, timeoutMs);
@@ -146,7 +146,10 @@ async function waitForWorldCollisionReady(phase) {
   }, null, { timeout: 120000 });
   const readiness = await page.evaluate(() => {
     const dressing = window.EldoriaCityDressingQA;
-    const blocker = window.SevenSinsDebug3D.whyBlocked(dressing.pylon[0], dressing.pylon[1]);
+    // Mod 460: mede na altura do chão do pilar. Depois do reload o herói renasce no último abrigo (trilha da mina, bem mais alto),
+    // e na altura dele o pilar não bloqueia — o que é certo, ele não está ali.
+    const api = window.SevenSinsDebug3D, chao = api.heightGrid(dressing.pylon[0], dressing.pylon[0], dressing.pylon[1], dressing.pylon[1], 1)?.[0]?.[0]?.[0];
+    const blocker = api.whyBlocked(dressing.pylon[0], dressing.pylon[1], Number.isFinite(chao) ? chao : undefined);
     return { ...dressing, pylonBlocker: blocker };
   });
   assert.equal(readiness.pylonBlocker.walk, 'pilar da passarela',
@@ -311,7 +314,9 @@ async function findWalkPath(start, target, stone) {
       return { ok: false, reason: 'segmento adjacente do caminho bruto não é caminhável no eixo X→Z', explored, sampled };
     }
     // O controlador de produção testa X e depois Z; uma reta só é válida se ambos os passos forem livres.
-    const clearLine = (a, b) => window.__a5AxisSeparatedSegmentClear(a, b, blocked, .12);
+    // Mod 460: com folga dos dois lados. Sem ela a reta de 70 m até a trilha da mina raspava num tronco e o joystick parava nele.
+    // e no máximo 30 m por trecho: a cada ponto o joystick reaponta, e o orçamento de passos por ponto continua folgado.
+    const clearLine = (a, b) => Math.hypot(b.x - a.x, b.z - a.z) <= 30 && window.__a5CorridorClear(a, b, blocked, .3);
     const points = [];
     let at = 0;
     while (at < raw.length - 1) {
@@ -397,14 +402,14 @@ async function walkTo(stone, label) {
       const maxSteps = waypointStepBudget(initialDistance);
       assert.ok(maxSteps > 0, label + ': distância inicial inválida no waypoint ' + waypointIndex);
       const progressWatch = createProgressWatch(initialDistance, { threshold: 0.04, now: Date.now() });
-      let reached = false;
+      let reached = false, stalledSteps = 0;
       for (let step = 0; step < maxSteps; step++) {
         const p = await playerState();
         const distance = Math.hypot(waypoint.x - p.x, waypoint.z - p.z);
         if (distance <= .38) { reached = true; break; }
         await aimJoystick(waypoint.x - p.x, waypoint.z - p.z, 0);
         const frameWaitStarted = Date.now();
-        await waitForGameFrames(2, 6000);
+        await waitForGameFrames(2, 20000); // prova de vida, não de desempenho: em máquina lenta do CI um quadro por software passa de 3 s
         const frameWaitMs = Date.now() - frameWaitStarted;
         const after = await playerState();
         const nextDistance = Math.hypot(waypoint.x - after.x, waypoint.z - after.z);
@@ -419,7 +424,10 @@ async function walkTo(stone, label) {
           stalledMs: progress.stalledMs, frameWaitMs,
           control: 'touch #stick'
         });
-        if (progress.stalledMs >= 9000) {
+        // Um par de quadros pode levar mais de 9 s quando a máquina do CI compila shaders: só conta como preso depois de
+        // várias tentativas seguidas sem avançar.
+        stalledSteps = progress.progressed ? 0 : stalledSteps + 1;
+        if (progress.stalledMs >= 9000 && stalledSteps >= 6) {
           await shot(label + '-stalled');
           const diagnostics = await page.evaluate(({ x, z, dx, dz }) => {
             const api = window.SevenSinsDebug3D;
@@ -532,6 +540,7 @@ async function exposePathfinder() {
     const pathfinder = await import('/tools/qa/a5-waystone-pathfinding.mjs');
     window.__a5AxisSeparatedSegmentClear = pathfinder.isAxisSeparatedSegmentClear;
     window.__a5AxisSeparatedPathClear = pathfinder.isAxisSeparatedPathClear;
+    window.__a5CorridorClear = pathfinder.isCorridorClear;
     window.__a5RankShelterApproaches = pathfinder.rankShelterApproaches;
     return typeof window.__a5AxisSeparatedSegmentClear === 'function' &&
       typeof window.__a5AxisSeparatedPathClear === 'function' &&
@@ -647,6 +656,8 @@ async function exposePathfinder() {
     assert.equal(afterReload.coins, beforeReload.coins, 'moedas mudaram durante reload');
     assert.equal(afterReload.xp, beforeReload.xp, 'XP mudou durante reload');
     await shot('03-two-waystones-after-reload');
+    // Logo após recarregar, o runner sem GPU ainda compila a cena: aquece antes de cobrar o limite de 6 s por passo.
+    await waitForGameFrames(12, 180000);
 
     const lastStone = stones[2];
     await walkTo(lastStone, 'walk-to-' + lastStone.id);

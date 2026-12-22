@@ -43,11 +43,11 @@ test('cada lugar da via fica no chão andável e não é genérico (pesquisa no 
   for (const re of [/ludus/i, /palus/i, /rudis/i, /Celadus|Celado/, /stans missus/i, /missilia/i, /Urbico|Urbicus/, /Pompeia|Pompeii/, /cena libera/i]) assert.match(src, re);
 });
 
-test('mapa e abrigos: o Coliseu novo, os lugares da via e dois abrigos', () => {
+test('mapa e abrigos: o Coliseu novo, os lugares da via e o abrigo da cidade', () => {
   const col = POIS.find(p => p.id === 'coliseu');
   assert.equal(col.x, COLOSSEUM.center.x); assert.equal(col.z, COLOSSEUM.center.z);
   for (const id of ['via-porta', 'via-escola', 'via-muro', 'via-fichas', 'via-tumulos', 'via-festa']) assert.ok(POIS.some(p => p.id === id), id);
-  for (const id of ['abrigo-via-escola', 'abrigo-via-coliseu']) { const w = WAYSTONES.find(x => x.id === id); assert.ok(w && inside(w), id); }
+  for (const id of ['abrigo-via-coliseu']) { const w = WAYSTONES.find(x => x.id === id); assert.ok(w && inside(w), id); }
 });
 
 test('o jogo usa a via, o Coliseu novo e a escolha do prêmio', () => {

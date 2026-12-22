@@ -114,12 +114,13 @@
       else if (sy < 3 && sy > .5 && !ROCK.test(low.name) && lo - b[1] > sy * .55) out.push({ tipo: 'afundado', quanto: f2(lo - b[1]), ...base });
       // atravessa: amostras das paredes da peça na altura do corpo; o ponto 15 cm para DENTRO da face deve bloquear o herói
       const trunkish = sy > 3 && low.b[4] - low.b[1] > 1.2 && Math.max(low.b[3] - low.b[0], low.b[5] - low.b[2]) > .35 && low.b[3] - low.b[0] < 1.6 && low.b[5] - low.b[2] < 1.6 && low.b[1] < hi + .5; // árvore: só o tronco precisa bloquear (copa e saia de galhos se atravessam)
-      const soft = VEG.test(low.name) || c.parts.every(p => VEG.test(p.name)); // junco, samambaia, cipó, impostor: atravessável de propósito
+      const soft = VEG.test(low.name) || /figueira.*bark/.test(low.name) && sx < .6 && sz < .6 /* raiz aérea fina da figueira */ || c.parts.every(p => VEG.test(p.name)); // junco, samambaia, cipó, impostor: atravessável de propósito
       const ring = low.walls.filter(w => w[1] > low.b[1] + .8 && w[1] < low.b[1] + 2.4), tx = ring.length >= 3 ? ring.reduce((q, w) => q + w[0], 0) / ring.length : lx, tz = ring.length >= 3 ? ring.reduce((q, w) => q + w[2], 0) / ring.length : lz; // eixo do tronco na altura do peito (raízes largas deslocam a caixa)
       if (soft) {} else if (trunkish) { if (!blockedFeet(tx, tz, D.qaFloor(tx, tz, low.b[1] + .3))) out.push({ tipo: 'sem-colisao', livre: 1, amostras: 1, arvore: true, ...base }); }
       else if (sy > 1.2) { let tot = 0, free = 0;
         for (const p of c.parts) { const dep = Math.max(.1, Math.min(.6, (p.b[3] - p.b[0]) / 2, (p.b[5] - p.b[2]) / 2)); for (const [wx, wy, wz, nx, nz] of p.walls) { const fl = D.qaFloor(wx, wz, wy); if (wy < fl + .35 || wy > fl + 1.8) continue; const px = wx - nx * dep, pz = wz - nz * dep; if (wy - D.qaFloor(px, pz, wy + .3) < .35) continue; /* por dentro o chão já sobe até a face: é rocha/rampa em que se pisa, não atravessa */ /* fundo: até 60 cm para dentro (o corpo do herói tem ~35 cm de raio) */ tot++; if (!blockedFeet(px, pz, D.qaFloor(px, pz, fl + .3))) free++; } }
-        if (tot >= 4 && free / tot > .7) out.push({ tipo: 'sem-colisao', livre: f2(free / tot), amostras: tot, ...base }); }
+        const tronco = () => { for (let i = -3; i <= 3; i++) for (let k = -3; k <= 3; k++) { const px = cx + i * .5, pz = cz + k * .5; if (blockedFeet(px, pz, D.qaFloor(px, pz, b[1] + 1))) return true; } return false; }; // Mod 463: pinheiro com saia de galhos até o chão — o tronco bloqueia, os galhos se atravessam
+        if (tot >= 4 && free / tot > .7 && !(sy > 4 && tronco())) out.push({ tipo: 'sem-colisao', livre: f2(free / tot), amostras: tot, ...base }); }
     }
     // paredes invisíveis: ponto bloqueado sem geometria entre o joelho e a cabeça a até 0,6 m
     const walls = [];
@@ -139,7 +140,7 @@
     if (cracks && D.crackScan) {
       const pts = [{ x, z }, { x: x + r * .6, z }, { x: x - r * .6, z }, { x, z: z + r * .6 }, { x, z: z - r * .6 }].map(p => ({ ...p, y: D.qaFloor(p.x, p.z) }));
       let res = null; try { res = D.crackScan(pts, { yaws: 8 }); } catch (e) { res = null; }
-      if (Array.isArray(res)) for (const q of res) if (q && q.n > 3) out.push({ tipo: 'fresta', x: q.x, z: q.z, y: 0, quanto: q.n, yaw: q.yaw, nome: 'céu visto por baixo do horizonte' });
+      if (Array.isArray(res)) for (const q of res) if (q && q.n > 3) out.push({ tipo: 'fresta', x: q.x, z: q.z, y: f2(D.qaFloor(q.x, q.z)), quanto: q.n, yaw: q.yaw, nome: 'céu visto por baixo do horizonte' });
     }
     return { x, z, r, pecas: C.length, tris: G.tris.length / 6, defeitos: out };
   }

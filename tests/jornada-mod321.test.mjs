@@ -61,7 +61,7 @@ test('migração: saves no passo 10 (beco/desconhecido antigos) seguem para a en
 test('mapa: POIs da jornada, abrigos novos, alias do Distrito e névoa antiga convertida', () => {
   for (const id of ['vale', 'cachoeira', 'ponte-abismo', 'cinzas', 'cinzaria', 'vulcao']) assert.ok(MAP_POIS.some(p => p.id === id), id);
   assert.ok(!MAP_POIS.some(p => ['distrito', 'mina', 'canal'].includes(p.id)));
-  for (const id of ['abrigo-vale', 'abrigo-serra', 'abrigo-cinzaria']) { const w = WAYSTONES.find(x => x.id === id); assert.ok(w && !J.journeyBlocked(w.x, w.z, 99) && !houseAt(w.x, w.z, .8), id); }
+  for (const id of ['abrigo-serra', 'abrigo-cinzaria']) { const w = WAYSTONES.find(x => x.id === id); assert.ok(w && !J.journeyBlocked(w.x, w.z, 99) && !houseAt(w.x, w.z, .8), id); }
   assert.ok(createMapState({ pois: ['distrito', 'mina'] }).pois.has('cinzaria'));
   const legacyCells = new Uint8Array(LEGACY_MAP_BOUNDS.cells ** 2), cs = LEGACY_MAP_BOUNDS.size / LEGACY_MAP_BOUNDS.cells; const k = Math.floor((-44.5 - LEGACY_MAP_BOUNDS.z0) / cs) * LEGACY_MAP_BOUNDS.cells + Math.floor((-12.2 - LEGACY_MAP_BOUNDS.x0) / cs); legacyCells[k] = 1;
   const bytes = new Uint8Array(Math.ceil(legacyCells.length / 8)); for (let i = 0; i < legacyCells.length; i++) if (legacyCells[i]) bytes[i >> 3] |= 1 << (i & 7);

@@ -143,7 +143,8 @@ export const ACHIEVEMENTS = [
   { id: 'explorador', name: 'Explorador', desc: 'Descubra 5 locais da floresta.', reward: 10, goal: 5, stat: 'places' },
   { id: 'ruina', name: 'O Que Foi Esquecido', desc: 'Encontre a ruína escondida.', reward: 6, goal: 1, stat: 'ruins' },
   { id: 'cacador', name: 'Mão Firme', desc: 'Derrote 6 servos da Ganância.', reward: 15, goal: 6, stat: 'kills' },
-  { id: 'purificacao', name: 'Primeiro Selo', desc: 'Purifique VHAZRAEL, o Primeiro Bispo.', reward: 25, goal: 1, stat: 'bishops' }
+  { id: 'purificacao', name: 'Primeiro Selo', desc: 'Purifique VHAZRAEL, o Primeiro Bispo.', reward: 25, goal: 1, stat: 'bishops' },
+  { id: 'dunas', name: 'Senhor das Dunas', desc: 'Vença três lutas contra os Monstros de Areia.', reward: 40, goal: 3, stat: 'worms' }
 ];
 
 export function achievementState(a, stats = {}, claimed = new Set()) {
@@ -160,7 +161,7 @@ export const BESTIARY = [
   { id: 'demon2', act: 1, name: 'Demônio da Ganância', cls: 'Servo', img: 'Demonio2-ui.webp', discoveryReward: 4,
     lore: 'Anda em bando pelas trilhas e cobra em sangue o que os vivos não pagam em ouro.' },
   { id: 'warden', act: 1, name: 'Guardião do Portal', cls: 'Mini-chefe', img: 'Enemy1-ui.webp', discoveryReward: 6,
-    lore: 'Guarda a dimensão de VHAZRAEL no fundo do esgoto. Mais pesado, golpe largo e mais resistente. Implora quando perde.' },
+    lore: 'Guarda a dimensão de VHAZRAEL no alto da escadaria da caverna. Mais pesado, golpe largo e mais resistente. Implora quando perde.' },
   { id: 'vhazrael', act: 1, name: 'VHAZRAEL', cls: 'Primeiro Bispo · O Ceifador dos Condenados', img: 'Vhazrael-vs.webp', discoveryReward: 10,
     lore: 'O Ceifador dos Condenados. Cobrava cada dívida com uma alma e fez da floresta um livro-caixa de vidas.' },
   { id: 'vorgazhek', act: 2, name: 'VORGAZHEK', cls: 'Segundo Bispo', img: 'Vorgazhek-vs.webp', discoveryReward: 14,
@@ -174,7 +175,9 @@ export const BESTIARY = [
   { id: 'veraxion', act: 4, name: 'VÉRAXION', cls: 'Quarto Bispo', img: 'Veraxion-vs.webp', discoveryReward: 18,
     lore: 'O carteiro-mor do sul. Na peste escondeu uma carta triste, por pena. Depois escondeu todas, e também quem foi buscar a sua.' },
   { id: 'ganancia', act: 5, name: 'GANÂNCIA', cls: 'Pecado Capital', img: 'Ganancia-vs.webp', discoveryReward: 40,
-    lore: 'Não precisava mentir. Bastava que alguém desejasse um pouco mais. Três formas, uma só fome.' }
+    lore: 'Não precisava mentir. Bastava que alguém desejasse um pouco mais. Três formas, uma só fome.' },
+  { id: 'verme', act: 6, name: 'Monstro de Areia', cls: 'Fera do deserto', img: 'MonstroDeAreia-ui.webp', discoveryReward: 20,
+    lore: 'Vive debaixo das dunas e caça pelo barulho dos passos. Quando erra o bote, fica preso na areia.' }
 ];
 
 export function bestiaryEntry(entry, defeated = new Set()) {

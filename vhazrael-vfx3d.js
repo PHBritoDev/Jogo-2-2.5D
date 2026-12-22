@@ -1,6 +1,6 @@
 import { softParticles, groundDecals, groundNormal, ribbons, lightningBolt, smooth, easeOut, hash } from './celestial-fxkit3d.js';
-import { createRuptureVFX } from './vhazrael-crepusculo3d.js?v=mod402-carga'; // Mod 395: Lâmina do Crepúsculo (núcleo definido, sem fumaça)
-import { createThroneSkyVFX } from './vhazrael-throne-sky3d.js?v=mod395-ref';
+import { createRuptureVFX } from './vhazrael-crepusculo3d.js'; // Mod 459: Lâmina do Crepúsculo (a luz que sobe, vira coluna e cai)
+import { createThroneSkyVFX } from './vhazrael-throne-sky3d.js';
 import { createExtinctionVFX } from './vhazrael-extinction3d.js?v=mod320-orbital';
 import { createBombardVFX } from './vhazrael-bombard3d.js?v=mod255-bombardeio-dobro';
 /**
@@ -118,8 +118,8 @@ export function createVhazraelVFX(T, scene, { ground = () => 0 } = {}) {
   }
   /* ---------- Skill 2: Entidade + Mãos ---------- */
   /* ---------- Ruptura do Trono (MOD 249) ---------- */
-  const rupture = createRuptureVFX(T, { root, glow, rib, decals, shard, plate, ring, boltRib, ground });
-  const throneSky = createThroneSkyVFX(T, { root, rib, glow, boltRib, ground }); // Mod 320: céu na carga + segunda explosão
+  const rupture = createRuptureVFX(T, { root, ground });
+  const throneSky = createThroneSkyVFX(T, { root, ground }); // Mod 320: céu na carga + segunda explosão
   /* ---------- Extinção Orbital (MOD 253): módulo próprio vhazrael-extinction3d.js ---------- */
   const extinction = createExtinctionVFX(T, { root, glow, rib, decals, shard, plate, ring, ground });
   /* ---------- Bombardeio Abissal Perseguidor (MOD 254): módulo próprio ---------- */

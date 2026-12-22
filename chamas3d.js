@@ -12,9 +12,11 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const FOGOS = Object.freeze({
   fogo: [[1, .95, .74], [1, .58, .1], [.82, .13, .015], [.1, .025, .02]],
   astro: [[.97, .99, 1], [.5, .8, 1], [.13, .3, .95], [.03, .035, .16]],
-  ouro: [[1, .98, .88], [1, .8, .36], [.86, .42, .07], [.12, .06, .03]]
+  ouro: [[1, .98, .88], [1, .8, .36], [.86, .42, .07], [.12, .06, .03]],
+  carmim: [[1, .93, .88], [1, .24, .17], [.62, .015, .07], [.055, .002, .035]],
+  vazio: [[.97, .93, 1], [.64, .38, 1], [.27, .05, .72], [.035, .01, .1]]
 });
-const ORDEM = Object.keys(FOGOS);
+export const ORDEM = Object.keys(FOGOS);
 
 let RUIDO = null;
 /** Ruído 2D que se repete sem emenda (128², dois canais). Feito uma vez. */
@@ -27,9 +29,9 @@ export function ruidoFogo(T) {
   canal(4, 1, 0); canal(8, 11, 1); for (let i = 0; i < N * N; i++) d[i * 4 + 3] = 255;
   const t = new T.DataTexture(d, N, N, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return RUIDO = t;
 }
-const RAMPA = 'vec3 rampa(float h,vec3 a,vec3 b,vec3 c,vec3 d){return h<.33?mix(d,c,h*3.):h<.66?mix(c,b,(h-.33)*3.):mix(b,a,min(1.,(h-.66)*3.));}';
-const premult = T => ({ transparent: true, depthWrite: false, toneMapped: false, fog: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation });
-const cores = T => ({ value: ORDEM.flatMap(k => FOGOS[k].map(c => new T.Vector3(...c))) });
+export const RAMPA = 'vec3 rampa(float h,vec3 a,vec3 b,vec3 c,vec3 d){return h<.33?mix(d,c,h*3.):h<.66?mix(c,b,(h-.33)*3.):mix(b,a,min(1.,(h-.66)*3.));}';
+export const premult = T => ({ transparent: true, depthWrite: false, toneMapped: false, fog: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation });
+export const cores = T => ({ value: ORDEM.flatMap(k => FOGOS[k].map(c => new T.Vector3(...c))) });
 
 const CH_V = `attribute vec4 aP,aV,aS,aC;uniform float uT;varying vec2 vU;varying vec4 vD;varying float vF,vG;
 void main(){float e=uT-aP.w,k=e/aV.w;if(k<0.||k>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}
@@ -42,7 +44,7 @@ const CH_F = `uniform sampler2D uN;uniform vec3 uC[${ORDEM.length * 4}];varying 
 void main(){float k=vD.x;vec2 p=vU,q=p;q.x=(q.x+sin(p.y*2.6+vD.y*30.-vD.z*7.)*.2*smoothstep(-.6,1.,p.y))*(1.05+1.5*smoothstep(-.55,1.,p.y));q.y=p.y<-.25?(p.y+.25)*1.5:(p.y+.25)*.78;float r=length(q);if(r>1.25)discard;
  vec2 o=vec2(vD.y*7.3,vD.y*3.1);float n=texture2D(uN,p*vec2(.21,.12)+o+vec2(0.,-vD.z*.4)).r,m=texture2D(uN,p*vec2(.4,.2)+o*1.7+vec2(.05,-vD.z*.75)).g;
  float de=1.-r+(n-.5)*1.15+(m-.5)*.6,co=mix(.2,1.02,k*k*.75+k*.25),a=smoothstep(co,co+.2,de)*smoothstep(1.25,.8,r)*smoothstep(-.05,.1+.22*vG,vF)*min(1.,vD.z*22.);
- if(a<.01)discard;float h=clamp((de-co)*1.35,0.,1.)*(1.-k*.72)+.12*(1.-k);int i=int(vD.w)*4;vec3 c=rampa(h,uC[i],uC[i+1],uC[i+2],uC[i+3]);
+ if(a<.01)discard;float h=clamp((de-co)*1.35,0.,1.)*(1.-k*.72)+.12*(1.-k);int i=int(vD.w+.5)*4;vec3 c=rampa(h,uC[i],uC[i+1],uC[i+2],uC[i+3]);
  gl_FragColor=vec4(c*a*1.12,a*mix(.5,.85,k));}`;
 /** Línguas de fogo. solta(...) acende uma; a mais velha cede o lugar quando a lista enche. */
 export function createChamas(T, pai, { max = 700 } = {}) {

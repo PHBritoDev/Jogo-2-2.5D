@@ -155,8 +155,7 @@ export const RIO_READABLES = Object.freeze([
 ].map(({ yaw, s, rot, name, ...o }) => Object.freeze(o)));
 /** Abrigos (viagem rápida) e pontos do mapa. */
 export const RIO_SHELTERS = Object.freeze([
-  { id: 'abrigo-rio-kasria', name: 'Abrigo da Kasria', ...at(S_('kasria') - 26, -14) },
-  { id: 'abrigo-rio-barcos', name: 'Abrigo dos Barcos', ...at(S_('barcos') - 40, -12) }
+  { id: 'abrigo-rio-kasria', name: 'Abrigo da Kasria', ...at(S_('kasria') - 26, -14) }
 ].map(({ yaw, s, ...w }) => Object.freeze(w)));
 export const RIO_POIS = Object.freeze([
   { id: 'rio-acude', name: 'Açude do Ceifador', ...ACUDE, kind: 'danger', revealRadius: 28 },
@@ -176,6 +175,21 @@ export function guiaNaRota(rota, x, z, adiante = 32) {
   while (i < rota.length) { const a = rota[i - 1], b = rota[i], L = Math.hypot(b.x - a.x, b.z - a.z), rem = (1 - t) * L;
     if (rem >= left) { const u = t + left / L; return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, falta }; } left -= rem; i++; t = 0; }
   const f = rota[rota.length - 1]; return { x: f.x, z: f.z, falta };
+}
+
+/** Mod 463: escolhe até onde a bússola pode mirar sem apontar através de casa, fonte, pedra ou barco. `livre(a, b)` diz se dá para ir
+ *  em linha reta de a até b. Encurta a mira; se a própria estrada estiver ocupada, mira ao lado dela, do lado que volta para a rota. */
+export function miraLivre(rota, x, z, adiante, livre) {
+  const eu = { x, z }, passos = [1, .65, .4, .22];
+  for (const k of passos) if (livre(eu, guiaNaRota(rota, x, z, adiante * k))) return { adiante: adiante * k, lado: 0 };
+  for (const k of [.4, .22, .65]) { const d = adiante * k; for (const lado of [2, -2, 3.5, -3.5, 5.5, -5.5, 8, -8]) { const g = pontoDaMira(rota, x, z, d, lado); if (livre(eu, g) && livre(g, guiaNaRota(rota, g.x, g.z, 6))) return { adiante: d, lado }; } }
+  return { adiante: adiante * .22, lado: 0 };
+}
+/** Ponto da rota `adiante` metros à frente, deslocado `lado` metros para a direita da estrada. */
+export function pontoDaMira(rota, x, z, adiante, lado = 0) {
+  const g = guiaNaRota(rota, x, z, adiante); if (!lado) return g;
+  const a = guiaNaRota(rota, x, z, Math.max(0, adiante - 1.5)), b = guiaNaRota(rota, x, z, adiante + 1.5), dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1;
+  return { x: g.x - dz / L * lado, z: g.z + dx / L * lado, falta: g.falta };
 }
 
 /* ===================== FALAS (Mod 449) ===================== */

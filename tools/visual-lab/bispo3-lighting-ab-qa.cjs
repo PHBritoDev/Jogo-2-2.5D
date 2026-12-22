@@ -29,7 +29,7 @@ function expectedFillFor(label,arenaOrigin) {
     color:[1,.863157,.737910], minSlotIntensity:3.1
   };
   return {
-    position, localOffset, intensity:16, distance:36, decay:1.1,
+    position, localOffset, intensity:16, distance:50, decay:1.1,
     color:[.737910,.791298,.887923], minSlotIntensity:15
   };
 }
@@ -86,7 +86,8 @@ async function capture(label,url,browser){
     }
     await page.waitForFunction(()=>{
       const d=window.SevenSinsDebug3D,s=d.dimState();
-      return s.battle?.active&&!s.vs&&s.voidMode&&d.dimensionVisualState()?.visible&&!s.cineActive&&!s.menuGate&&!s.paused;
+      // a luta fica ativa antes de o modelo do chefe carregar: espera ele entrar (perfil e corpo)
+      return s.battle?.active&&s.profile==='zarkhael'&&d.state().enemy?.visible&&!s.vs&&s.voidMode&&d.dimensionVisualState()?.visible&&!s.cineActive&&!s.menuGate&&!s.paused;
     },null,{timeout:180000,polling:250});
     await page.waitForFunction(()=>!document.querySelector('#portal-veil').classList.contains('on'),null,{timeout:30000});
     await page.evaluate(()=>{
@@ -137,6 +138,10 @@ async function capture(label,url,browser){
     // world-space source and shader slot as on the candidate.
     const legacyBaseline=label==='01-main'&&!Array.isArray(lighting.lights?.activeDetails);
     const expectedFill=expectedFillFor(legacyBaseline?'01-main':'current',arenaOrigin);
+    if(label==='01-main'&&!legacyBaseline){ // a base pode ter outro alcance de luz (a arena cresceu no Mod 463): vale o que está escrito nela
+      const preset=/light:\[0xdfe6f2,16,(\d+),\[0,8,2\]\]/.exec(fs.readFileSync(path.join(process.env.A4_BASELINE_ROOT,'zarkhael-dimension3d.js'),'utf8'));
+      assert.ok(preset,'the baseline worktree must contain the current fill preset');expectedFill.distance=Number(preset[1]);
+    }
     let lightingCheck;
     if(legacyBaseline){
       // The baseline predates A4's activeDetails telemetry. Verify its exact

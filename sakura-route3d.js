@@ -38,8 +38,8 @@ const authored = [
 export const ROUTE = authored.map(p=>node(...p));
 export const DEPARTURE_NOTE = {x:CITY2.x+25,z:CITY2.z-10};
 // Follow the surveyed alleys around Cinzária's furnaces and occupied buildings.
-const alleys=[[-1255,-92],[-1271,-103],[-1278,-106],[-1281,-109],[-1281,-110],[-1284,-113]];
-export const FROM_CITY = [{x:DEPARTURE_NOTE.x+1.2,z:DEPARTURE_NOTE.z+1},...[...alleys,...TRAIL2.slice(0,-1)].map(([x,z])=>({x,z}))];
+export const CITY_ALLEYS=[[-1255,-92],[-1271,-103],[-1278,-106],[-1281,-109],[-1281,-110],[-1284,-113]];
+export const FROM_CITY = [{x:DEPARTURE_NOTE.x+1.2,z:DEPARTURE_NOTE.z+1},...[...CITY_ALLEYS,...TRAIL2.slice(0,-1)].map(([x,z])=>({x,z}))];
 export const CITY_ROAD = [[564,-197,84],[564,-224,81],[564,-267,81],[564,-304,79],[564,-355,69],[534,-361,68],[492,-337,70],[485,-295,74],[448,-261,66],
  [426,-176,52],[348,-117,34],[287,-55,19],[244,-39,11],[218,-38,7],[202,-37,5],[186,-35,4],[165,-36,4],[148,-40,4]].map(p=>node(...p));
 const paths=[
@@ -67,8 +67,7 @@ export const POIS = [
 // Pilgrim platforms clear the road and the dojo's suspended span. Their IDs
 // stay stable in map saves even when the orientation of the road changes.
 export const SHELTERS = [
- [5,'Abrigo das Lanternas',-1751,-828],[13,'Abrigo do Lago',-1397,-1544],[22,'Abrigo do Dojo',-1024,-1608],
- [34,'Abrigo da Alvorada',-46,-1804],[43,'Abrigo Glacial',983,-1677],[56,'Abrigo da Muralha',619,-374]
+ [22,'Abrigo do Dojo',-1053,-1630],[43,'Abrigo Glacial',969.2,-1708.1],[56,'Abrigo de Invernália',449.2,-190.6]
 ].map(([i,name,x,z])=>({id:'abrigo-ato3-'+i,name,x,z}));
 const cells=new Map(), grid=128;
 export const LENGTHS=[0];
@@ -209,7 +208,7 @@ export function landscape(x,z,p=sampleRoad(x,z)){
  }
  if(Math.abs(x-DOJO.x)<30&&Math.abs(z-DOJO.z)<27)y=127-1.2*smooth(12,27,Math.abs(z-DOJO.z));
  // MOD 392 — Invernália Baixa: platô plano da vila e o morro da caverna a leste.
- {const tw=townWeight(x,z);if(tw>0)y+=(TOWN.y-y)*tw;y+=townHill(x,z);}
+ {const tw=townWeight(x,z);if(tw>0)y+=(TOWN.y-y)*tw;y+=townHill(x,z)*(1-smooth(-88,-66,x-CASTLE.x));} // Mod 462: o morro da gruta morre no platô (subia 18 m por cima da muralha e da torre do castelo)
  for(const l of [SPRING_LAKE,ICE_LAKE]){
   const r=ellipse(x,z,l);if(r<1.22){const h=l===ICE_LAKE?l.y:l.y-1.2-(1-Math.min(r,1))*7;
    y+=(h-y)*(1-smooth(.91,1.22,r));}
@@ -234,15 +233,16 @@ export function roadBlocked(x,z,p=sampleRoad(x,z),lake=true){
  const section=bridgeSection(z);
  if(section&&X>=section.width-.32&&X<=section.width+.65)return true;
  X=Math.abs(x-CASTLE.x);Z=z-CASTLE.z;
+ if(X>18.8&&X<20.6&&Z>-101&&Z<-42)return true; // Mod 462: mureta da Escada do Sol
  if(X<85&&Z>-70&&Z<90){
-  if(Math.abs(X-45)<1.35 && Z>=-49.5 && Z<=25.5)return true;
+  if(Math.abs(X-45)<1.35 && Z>=-51 && Z<=67)return true;
   for(const [tx,tz,radius] of FLANK_TOWERS){
-   if((X-tx)**2+(Z-tz)**2<(radius*1.1)**2)return true;
+   if((X-tx)**2+(Z-tz)**2<(radius*1.18)**2)return true;
   }
  }
  if(Z>=-41&&Z<68&&X<28){
   if(X>26.4||Z>66.5||(Z<-39.7&&X>5))return true;
-  if(Math.abs(X-13.6)<.8&&Z>=-12&&Z<56)return true;
+  if(Math.abs(X-13.6)<.8&&Z>=-12&&Z<66)return true;
   if(X<4&&Z>62)return true;
  }
  return false;

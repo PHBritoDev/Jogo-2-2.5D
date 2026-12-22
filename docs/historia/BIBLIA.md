@@ -432,3 +432,24 @@ foram feitos por código (`dragao-rig3d.js`), com voo, batida de asa, inclinaç�
 **Mudança do Mod 449:** a **Bia** (irmã do Caetano, seção 7) volta para Eldória com a Lira. Na última cena ela pergunta do
 irmão e o herói conta que ele morreu no Coliseu e que lutou com ele: "Foi porque mentiram pra ele. Não foi por sua causa."
 Ela vai morar com eles, e a porta fica aberta à noite, como ele prometeu. Falas atuais em `act7-flow.js`.
+
+## 13. As memórias dos Bispos (Mod 465)
+
+No meio da última conversa, o herói anda dentro do dia em que o Bispo aceitou a troca. São três luzes, falas curtas e, no fim, a virada muda a matéria de tudo. A gente está parada no instante e só se mexe quando o herói chega perto.
+
+| Memória | Lugar | O que se vê | Virada |
+|---|---|---|---|
+| VHAZRAEL · A Grande Fome | Eldória, trezentos anos atrás | a mãe ferve casca de árvore; ele vende a casa e reparte o trigo; conta o que sobrou | ouro: a fila fica de pé, dourada |
+| VORGAZHEK · A Vez da Isaura | Cinzária, trinta anos atrás | a sineta de quem partiu; Isaura na cama; a corda do sino que a mão não puxou | cinza: Isaura na janela |
+| ZAR'KHAEL · A Festa do Sol | Invernália, cem anos atrás | os pães de Ragnhild; a escada ajoelhada e Leif com a trompa; as dezessete carroças da peste | gelo: a trompa nunca tocou |
+| VÉRAXION · Hoje Não Veio Nada | Estrada do sul, no ano da peste | dona Firmina no portão; a carta do coveiro lida na pedra; a primeira mentira | papel: as cartas guardadas |
+| GANÂNCIA · Tudo o Que Ela Guardou | O mundo da Ganância | o que os Bispos deram; os brinquedos das crianças de garantia; a casa do primeiro pão escondido | ao contrário: o ouro solta e a cor volta |
+
+Regra: a memória só entra depois de o Bispo ter lutado e falado. Ela explica, não perdoa. Quem pula a conversa pula a memória e a história segue igual.
+
+## 14. O que se faz no meio das lutas (Mod 466)
+
+- **As velas dos Cobradores (Ato II):** o trato deles era cobrar a vela dos outros para a própria nunca apagar. Com a vela acesa eles levantam. O herói apaga as três da galeria e só então eles caem.
+- **Os acorrentados (Ato III):** na noite do ataque, três moradores ficam presos na praça: uma moça, o ferreiro (que fez a corrente) e uma menina. Quem é solto puxa a corrente e corre para a estalagem.
+- **A mala 1.204 (Ato IV, 2º piso):** o Joaquim não consegue mais ler os números. Quem acha a mala dele faz ele parar de lutar.
+- **As cartas fechadas (Ato IV, 4º piso):** "Aqui ninguém lê nada." O herói lê três em voz alta e os demônios param para escutar.

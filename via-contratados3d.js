@@ -158,7 +158,6 @@ export const VIA_READABLES = Object.freeze([
 ].map(o => Object.freeze(o)));
 /** Abrigos (viagem rápida) e pontos do mapa. */
 export const VIA_SHELTERS = Object.freeze([
-  { id: 'abrigo-via-escola', name: 'Abrigo da Escola Vazia', ...at(S_('ludo') + 30, 14) },
   { id: 'abrigo-via-coliseu', name: 'Abrigo do Coliseu', ...at(S_('festa') - 34, 14) }
 ].map(({ yaw, s, ...w }) => Object.freeze(w)));
 export const VIA_POIS = Object.freeze([

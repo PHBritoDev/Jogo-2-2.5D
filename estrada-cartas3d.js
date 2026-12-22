@@ -21,6 +21,7 @@
  * Este arquivo: dados + relevo (puro, testado em node) + construtor das malhas (recebe THREE). Todo procedural e leve.
  */
 import { TOWER } from './tower3d.js';
+import { vestirMontanha } from './montanha-viva3d.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -54,6 +55,9 @@ export const CARTAS_SITES = Object.freeze([
 const BASE_HW = 20, OUTER = 210;
 /** Caixa jogável de Eldória (Ato I e arredores): o relevo de lá fica intocado pela estrada. */
 const ELDORIA = Object.freeze({ x0: -215, x1: 215, z0: -290, z1: 235 });
+/** Mod 461: a garganta por onde a estrada de Teren chega ao prado. A serra das Cartas fechava o fim dela com um paredão de 80 m. */
+const TEREN = Object.freeze({ x0: -30, x1: 150, z0: 200, z1: 300 });
+const foraDe = (c, x, z) => Math.hypot(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.z0 - z, 0, z - c.z1));
 export function halfWidth(s) {
   let hw = BASE_HW, lo = BASE_HW;
   for (const o of CARTAS_SITES) { const k0 = Math.max(0, 1 - Math.abs(s - o.s) / o.span), k = k0 * k0 * (3 - 2 * k0), v = BASE_HW + (o.w - BASE_HW) * k; if (o.w > BASE_HW) hw = Math.max(hw, v); else lo = Math.min(lo, v); }
@@ -88,8 +92,15 @@ export function cartasQuery(x, z) {
   for (const g of SEG) { const t = clamp(((x - g.a.x) * g.dx + (z - g.a.z) * g.dz) / g.L2, 0, 1), ex = x - g.a.x - g.dx * t, ez = z - g.a.z - g.dz * t, d2 = ex * ex + ez * ez; if (d2 < best) { best = d2; bs = g.s0 + t * g.L; } }
   const d = Math.sqrt(best), hw = halfWidth(bs), ws = smooth(40, 120, bs), wout = 1 - smooth(hw + OUTER - 60, hw + OUTER, d);
   // a borda larga do vale não pode entrar em Eldória (Ato I): fora da caixa de Eldória a mistura sobe em 50 m
-  const ex = Math.max(ELDORIA.x0 - x, 0, x - ELDORIA.x1), ez = Math.max(ELDORIA.z0 - z, 0, z - ELDORIA.z1), we = smooth(10, 60, Math.hypot(ex, ez));
+  const we = smooth(10, 60, Math.min(foraDe(ELDORIA, x, z), foraDe(TEREN, x, z)));
   return { d, s: bs, hw, ws, W: ws * wout * we };
+}
+/** Onde começa e acaba a malha do chão da estrada. */
+export const CARTAS_MALHA = Object.freeze({ x0: -1130, z0: -20, x1: 690, z1: 1180 });
+/** Mod 463: o chão vizinho só pode ser recortado onde a malha da estrada existe. O peso passava 28 m ao norte dela e sobrava um buraco na descida do castelo para a vila. */
+export function cartasCobre(x, z, folga = 0) {
+  if (x < CARTAS_MALHA.x0 + folga || x > CARTAS_MALHA.x1 - folga || z < CARTAS_MALHA.z0 + folga || z > CARTAS_MALHA.z1 - folga) return false;
+  const q = cartasQuery(x, z); return !!q && q.W > .02;
 }
 /** Relevo próprio do vale (sem mistura): chão da estrada, encostas e serras de alturas variadas. */
 export function cartasGround(x, z, q = cartasQuery(x, z)) {
@@ -175,9 +186,8 @@ export const LETTER_COINS = 3;
 
 /** Abrigos (viagem rápida) da estrada: fora da linha de caminhada, no chão plano do vale. */
 export const CARTAS_SHELTERS = Object.freeze([
-  { id: 'abrigo-cartas-muda', name: 'Abrigo da Muda', ...at(S_('posto') + 34, 13) },
   { id: 'abrigo-cartas-espera', name: 'Abrigo do Marco da Espera', ...at(S_('espera') + 34, -12) },
-  { id: 'abrigo-cartas-torre', name: 'Abrigo da Torre', ...at(S_('memorial') + 26, 15) }
+  { id: 'abrigo-cartas-torre', name: 'Abrigo da Torre', x: -810.6, z: 848.9 }
 ].map(({ yaw, ...w }) => Object.freeze(w)));
 /** Pontos do mapa. */
 export const CARTAS_POIS = Object.freeze([
@@ -221,13 +231,18 @@ function swirlTexture(THREE) {
  */
 export function createCartasWorld(THREE, { heightAt, low = false, detail = null, softDot = null, near = { x: CARTAS_ROUTE[0].x, z: CARTAS_ROUTE[0].z }, apron = null, skipTile = null, skipHorizon = null } = {}) {
   const root = new THREE.Group(); root.name = 'estrada-das-cartas';
-  const R = rng(1417), cell = low ? 7 : 5, X0 = -1130, Z0 = -20, NX = Math.ceil((690 - X0) / cell) + 1, NZ = Math.ceil((1180 - Z0) / cell) + 1, TILE = 40;
-  const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0, map: detail || null, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, emissive: 0x1b1f16, emissiveIntensity: 1 });
+  const R = rng(1417), cell = low ? 7 : 5, X0 = CARTAS_MALHA.x0, Z0 = CARTAS_MALHA.z0, NX = Math.ceil((CARTAS_MALHA.x1 - X0) / cell) + 1, NZ = Math.ceil((CARTAS_MALHA.z1 - Z0) / cell) + 1, TILE = 40;
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0, map: detail || null, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, emissive: 0x1b1f16, emissiveIntensity: 1 }); vestirMontanha(THREE, groundMat, { low });
   const ground = new THREE.Group(); ground.name = 'estrada-chao'; root.add(ground);
   const tiles = []; for (let tj = 0; tj < NZ - 1; tj += TILE) for (let ti = 0; ti < NX - 1; ti += TILE) { const cx = X0 + (ti + TILE / 2) * cell, cz = Z0 + (tj + TILE / 2) * cell; tiles.push({ ti, tj, d: Math.hypot(cx - near.x, cz - near.z) }); }
   tiles.sort((a, b) => a.d - b.d);
   let tileCursor = 0, cellsBuilt = 0, trisBuilt = 0;
-  const C = { road: [.42, .35, .26], rut: [.29, .24, .18], grass: [.29, .39, .19], straw: [.47, .45, .26], moss: [.2, .29, .15], rock: [.35, .34, .33], rock2: [.47, .45, .41], lichen: [.38, .4, .27], snow: [.86, .87, .9], far: [.3, .34, .29] };
+  const C = { road: [.42, .35, .26], rut: [.29, .24, .18], grass: [.29, .39, .19], straw: [.47, .45, .26], moss: [.2, .29, .15], rock: [.35, .34, .33], rock2: [.47, .45, .41], lichen: [.38, .4, .27], snow: [.86, .87, .9], far: [.3, .34, .29], campo: [.062, .125, .036], neve: [.50, .58, .68], gelo: [.10, .20, .32] };
+  // Mod 461: onde a serra encosta em Eldória ela começa no verde de lá (o cinza-claro aparecia como uma faixa atrás dos morros do prado)
+  const borda = [0, 0, 0], corBorda = (x, z) => { const k = smooth(55, 130, Math.min(foraDe(ELDORIA, x, z), foraDe(TEREN, x, z))); for (let c = 0; c < 3; c++) borda[c] = C.campo[c] + (C.far[c] - C.campo[c]) * k;
+    const n = neveDaSaida(x, z); if (n > 0) { const m = smooth(.38, .66, fbm(x * .05, z * .05, 3, 29)), azul = smooth(26, -10, z); for (let c = 0; c < 3; c++) { const v = C.neve[c] + (C.gelo[c] - C.neve[c]) * azul * (.35 + .65 * m); borda[c] += (v - borda[c]) * n; } } return borda; };
+  // Mod 463: na saída de Invernália o chão começa na neve de lá e ela acaba em manchas (era uma linha reta entre a neve e o capim)
+  const neveDaSaida = (x, z) => { const a = smooth(212, 250, x) * smooth(150, 10, z); return a <= 0 ? 0 : smooth(.42, .62, a * 1.15 + (fbm(x * .045, z * .045, 3, 17) - .5) * .7 * (1 - smooth(20, -14, z))); };
   const mix = (a, b, t, o, k) => { for (let c = 0; c < 3; c++) o[k + c] = a[c] + (b[c] - a[c]) * t; };
   function buildTile(t) {
     const w = Math.min(TILE, NX - 1 - t.ti) + 1, h = Math.min(TILE, NZ - 1 - t.tj) + 1, W2 = w + 2, H2 = h + 2;
@@ -247,7 +262,7 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
       const hx = hs[(j + 1) * W2 + i + 2] - hs[(j + 1) * W2 + i], hz = hs[(j + 2) * W2 + i + 1] - hs[j * W2 + i + 1], l = Math.hypot(hx, 2 * cell, hz);
       const nx = -hx / l, ny = 2 * cell / l, nz = -hz / l; N[k * 3] = nx; N[k * 3 + 1] = ny; N[k * 3 + 2] = nz;
       const q = qs[k] || cartasQuery(x, z), o = k * 3;
-      if (!q) { for (let c = 0; c < 3; c++) Cc[o + c] = C.far[c]; continue; }
+      if (!q) { const B = corBorda(x, z); for (let c = 0; c < 3; c++) Cc[o + c] = B[c]; continue; }
       const n = fbm(x * .03, z * .03, 3, 3), steep = smooth(.82, .55, ny), rel = y - floorAt(q.s);
       mix(C.grass, C.straw, smooth(.35, .7, n), Cc, o);
       if (q.d > q.hw) { const base = [Cc[o], Cc[o + 1], Cc[o + 2]]; mix(base, C.moss, smooth(0, 30, q.d - q.hw) * .6, Cc, o); }
@@ -259,7 +274,7 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
       if (q.s < 220) { const base = [Cc[o], Cc[o + 1], Cc[o + 2]]; mix(base, C.snow, smooth(220, 70, q.s) * smooth(.25, .6, fbm(x * .05, z * .05, 2, 2) + .25 * smooth(220, 70, q.s)) * .85, Cc, o); }
       if (q.d < 3.3) { const base = [Cc[o], Cc[o + 1], Cc[o + 2]], rut = Math.abs(q.d - 1.15) < .32 ? 1 : 0; mix(base, rut ? C.rut : C.road, smooth(3.3, 2.2, q.d), Cc, o); }
       const shade = .9 + .14 * hash2(x, z, 9); for (let c = 0; c < 3; c++) Cc[o + c] *= shade;
-      if (q.W < 1) { const base = [Cc[o], Cc[o + 1], Cc[o + 2]]; mix(C.far, base, q.W, Cc, o); }
+      if (q.W < 1) { const base = [Cc[o], Cc[o + 1], Cc[o + 2]]; mix(corBorda(x, z), base, q.W * q.W, Cc, o); }
     }
     const I = []; for (const a of keep) { const b = a + 1, c = a + w, d = c + 1; I.push(a, c, b, b, c, d); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); g.setAttribute('uv', new THREE.BufferAttribute(UV, 2)); g.setIndex(I); g.computeBoundingSphere();

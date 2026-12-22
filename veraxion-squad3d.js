@@ -130,7 +130,7 @@ export function vxAim(sq, a, act, t, dt) {
   const need = rel > slack ? rel - slack : rel < -slack ? rel + slack : 0, k = (n === 0 ? VX_AIM.turn : VX_AIM.between) * dt; a.yaw = wrap(a.yaw + clamp(need, -k, k));
 }
 const VX = {
-  ...E1.common, hp: 2400, radius: .5, height: 2.2, poise: 72, flinch: 99, stamina: 170, sight: 40, leash: 60, boss: true, pref: [1.4, 2.4], phase2: .35, furyCd: .82, staggerArmor: 2,
+  ...E1.common, hp: 2400, radius: .5, height: 2.2, poise: 72, flinch: 99, stamina: 170, sight: 70, leash: 90, boss: true, pref: [1.4, 2.4], phase2: .35, furyCd: .82, staggerArmor: 2,
   speed: { walk: 2.8, run: 6.2, strafe: 3.2, back: 2.2, turn: 10 },
   melee: { max: 2.8, reach: 2.6, arc: .1, windup: .4, hits: [.4], dur: 1, dmg: 12, cd: 1, knock: .45 }, aimWarp: { warp: 2, warpSpeed: 7 },
   dash: VX_DASH, block: { chance: .18, dur: VX_GUARD.dur, cd: VX_GUARD.cd, cost: 14, reduce: .85 }, dodge: { chance: .28, cd: VX_DASH.cd },

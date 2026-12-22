@@ -43,13 +43,13 @@
   Jogar da abertura ao fim do Ato VII: tempo por ato, trechos sem objetivo (> 3 min), missões confusas, bloqueios,
   inimigos fáceis ou impossíveis, quedas de FPS. Uma passada com ADM para inspecionar e outra sem ADM.
   Pronto: `docs/galaxia1/auditoria/JORNADA.md` com tempos e problemas. Onde parar, dizer onde e por quê.
-- [ ] **A3 · Desempenho do combate no mundo** · M · médio
+- [x] **A3 · Desempenho do combate no mundo** · M · médio — feito (Mod 462)
   "quando eu luto contra demônios pelo mapa, meu jogo trava demais, fica muito lagado, tipo, o combate tá muito lag, não tá nada fluido e tá muito ruim, horrível."
   Medir FPS, chamadas de desenho e picos (shader compilado na hora, VFX, IA) nas lutas do mundo. Corrigir a causa.
   Pronto: luta com 4 demônios sem queda abaixo da meta, com números antes/depois.
 
 ## ETAPA 2 · Fundação: o que quebra o jogo ou a luta
-- [ ] **B1 · Paredes invisíveis na jornada e nas dimensões** · M · médio — parcial (Mod 431): em volta de Cinzária o limite era chão plano; agora há barranco visível onde o herói para (teste `jornada-borda-visivel-mod431`). Faltam as arenas dos Bispos 3–4 e da Ganância.
+- [x] **B1 · Paredes invisíveis na jornada e nas dimensões** · Mod 431 e 463 — arenas dos Bispos 3–4 e da Ganância com 1,7 a 2,3 vezes mais chão, sem nada barrando no meio; onde a arena acaba sem parede, um véu aparece quando o herói chega perto. A bússola mira só até onde o caminho está livre e contorna o que está na estrada (`miraLivre`). Medição: `tools/qa/rota-guiada.cjs`.
   "ao redor da jornada, várias e várias vezes, quando eu tentei fazer a jornada pelo mapa ali, tipo seguindo os atos, encontrei várias paredes invisíveis até mesmo na frente da jornada, tipo tinha aquele negócio lá, o círculo me indicando aonde que eu devo ir. Aí eu segui esse círculo e simplesmente me deparava com uma parede invisível."
   "na dimensão do Bispo 3 ao 4 e a ganância, quero que aumente um pouco a área ali de se como mover, de andar, porque tá meio curta ali, tem umas partes que tá que eu não consigo muito, parece que tem uma parede invisível ali no meio do mapa. Veja certinho isso. Faça eu atravessar os objetos, por favor."
   Arquivos: `jornada3d.js`, `sakura-route3d.js`, `zarkhael-dimension3d.js`, `veraxion-hall-dimension3d.js`, `greed-abyss3d.js`, `arena-collide3d.js`.
@@ -85,22 +85,22 @@
 - [x] **B9 · Cinzária: "magma" onde o herói afunda** · P · baixo
   "Agora que falando da cidade de Cinzaria, te mandei até um print porque que diabo é isso? Tem sei lá, um negócio de magma, algo que eu tô afundando aqui dentro."
   Feito (Mod 427): era a crosta de Cinzária engolida (`brasa3d.js`). `CircleGeometry` só tem centro e borda, então o miolo era um cone liso acima do chão e o herói parecia afundar. Agora anéis radiais seguem o relevo. Conferido no jogo, antes e depois, no início do Ato III.
-- [ ] **B10 · Castelo de Invernália** · G · médio
+- [x] **B10 · Castelo de Invernália** · G · médio — feito (Mod 462)
   "Ele tá praticamente flutuando. Tem vários objetos flutuando ao redor dele. Tem umas casas coladas meio aleatória dentro, ao lado do castelo ali. Tem algumas árvores bugadas ali. Tem várias coisas flutuando, tem lugares que afundam, tem lugares que eu atravesso. Tem dentro do castelo tem parede, parede invisível, assim, em lugares aleatórios."
   Arquivos: `invernalia-town3d.js`, `invernalia-art3d.js`, `gelo3d.js`, `sakura-masonry3d.js`. Pronto: varredura A1 da área com zero erros e capturas.
-- [ ] **B11 · Ato II: caverna do vulcão** · M · médio
+- [x] **B11 · Ato II: caverna do vulcão** · M · médio — feito (Mod 462)
   "naquela caverna do subterrânea do vulcão. Então, queria que você visse se tá tudo certo, se as missões estão boas. Percebi também que tem alguns lugares que estão sem massa, sem matéria ali, consigo atravessar. Tem algumas falhas ali pelo mapa, vários objetos invisíveis ali, objetos em lugares que não faz sentido, objetos flutuando e várias coisas."
   Arquivos: `volcano-cave-*.js`, `volcano3d.js`, `act2-flow.js`.
-- [ ] **B12 · Ato I: montanhas furadas e objetos flutuando** · M · médio
+- [x] **B12 · Ato I: montanhas furadas e objetos flutuando** · M · médio — feito (Mod 461)
   "Tem algumas montanhas no início do jogo, aquelas montanhas mais verdes. Algumas delas tem tipo um buraco branco, como se fosse a linha, tipo do mapa, do fim do mapa. [...] E tem algumas montanhas que estão com textura, uma qualidade bem ruim, bem superficial. Recomendo você melhorar essa qualidade nessas montanhas ou eu recomendo você fazer outra montanha e colocar no lugar dessas."
   "no ato 1 ali também tem uns objetos meio flutuando. Por exemplo, tipo um negócio de sentar, sei lá"
   Arquivos: `eldoria-far-ridges3d.js`, `eldoria-valley-landscape.js`, `MontanhaEldoria01.glb`, `seated-pose3d.js`.
   Pronto: nenhuma fresta mostrando o fim do mapa; textura de rocha/grama no nível da régua.
-- [ ] **B13 · Pontos de renascer: um por cidade, com viagem rápida** · M · médio
+- [x] **B13 · Pontos de renascer: um por cidade, com viagem rápida** · M · médio — feito (Mod 460)
   "você colocou um monte de spawn ao redor de todo o mapa. Isso tá bem ruizinho, sabe? Eu queria que colocasse um ponto de spawn pra cada cidade. Cada cidade deve ter um ponto de spawn quando o jogador aperta pra definir os pontos lá. Aí ele nasce exatamente naquele lugar. E ele consegue se teleportar pelo mapa também pros lugares que ele já definiu com ponto de spawn. E tente colocar em lugares estratégicos também [...] pra não ficar afundando no mapa, né? Não ficar afundando nos pés do jogador"
   Arquivos: `eldoria-shelter3d.js`, abrigos em `jornada3d.js`/`estrada-cartas3d.js`/`via-contratados3d.js`, `map3d.js`.
   Pronto: um ponto por cidade (mais os estratégicos), base sólida, ativar → renascer ali → viajar pelo mapa.
-- [ ] **B14 · Caverna do Ato I: voltar a caverna da escada gigante** · M · médio
+- [x] **B14 · Caverna do Ato I: voltar a caverna da escada gigante** · M · médio — feito (Mod 460)
   "eu entrei na caverna do mundo 1. Eu achei algo estranho. Eu acho que é porque eu acho que tá usando a caverna errado, porque eu me lembro de ter tirado essa caverna. Eu coloquei outra caverna melhor, onde tem até mesmo, tipo, outra dimensão dentro dessa caverna, onde tem uma escada gigante. Nessa escada lá em cima tem outro lugar enorme lá que era pra ser a batalha final contra o mini boss pra depois enfrentar o boss final. Quero que você procure se ainda existe e coloque no lugar"
   Pista: a caverna da subida existe no código (`ascension-cave3d.js`, `ascension-ascent3d.js`, `ascension-layout.js`).
   Conferir qual caverna o Ato I usa hoje e ligar a certa. Pronto: entrar pela trilha do Ato I leva à caverna da escada.
@@ -148,7 +148,11 @@
   "pra começar a abertura do jogo. É a batalha dos Bispo e da ganância contra os NPC tá muito horrível. Os NPCs estão sem textura nenhuma e muito feios. E as espadas dele também estão muito feias e genéricas. [...] Os inimigos, só que os inimigos parece que não estão fazendo nenhum. Eles levam o ataque, só que eles parecem que não estão fazendo nenhum e os inimigos não conseguem simplesmente bater de volta [...] os bispos eles só, literalmente fica parado batendo, usa um dash e fica parado batendo. Peço que você diminua a quantidade de NPCs pra cada bispo e pra ganância. [...] E eu quero uma batalha de verdade. É, pode colocar as texturas nos NPCs, as caras, etc. Só não coloca, só deixa assim os bispos, deixa a Ganância e o Bispo da maneira que está. [...] Quero ataques melhores, mais emoção ali. [...] jump melhor, dash bem usado e ataques que realmente fazem sentido [...] E não quero uma batalha genérica só movendo as mãos"
   Arquivos: `loading-battle3d.js`, `loading-cinematic3d.js`, `loading-waves3d.js`, `loading-kit3d.js`. **Não mexer** nos
   modelos dos Bispos e da Ganância. Pronto: poucos inimigos por Bispo, com textura, rosto, espada nova, reação e contra-ataque.
-- [ ] **C7 · Monstro de areia do deserto** · G · médio
+- [x] **C7 · Monstro de areia do deserto** · G · médio — feito (Mod 464).
+  - Boca deformada: o rig girava duas metades de um anel e o lábio de baixo estava preso ao pescoço. Agora a boca redonda fecha por igual (`verme-rig3d.js`) e o corpo segue uma curva com o comprimento real, sem esticar.
+  - Golpes, todos avisados na areia: salto de boca aberta que atravessa a duna, leva o herói e o joga para o alto; emboscada por baixo; mordida; cuspe de três blocos; cova que puxa para a boca.
+  - Dá para bater: a barra de vida fica na tela, espada e magias acertam a pele, e a cabeça presa, cansada ou tombada sofre 50 % a mais.
+  - Vêm 1, depois 2, depois 3. Prêmio em moedas e XP (em dobro na primeira vitória), registro no Arquivo e a conquista Senhor das Dunas. Quem cai volta onde a luta começou.
   "quando ele vem me atacar com a boca dele, a boca dele se deforma todinha pra me morder e tá me mordendo de forma estranha. [...] Uma animação onde ele vem me atacar, me morder, me jogar pro alto, ele vem me atacar com a boca aberta e atravessaria junto [...] ele vai e atravessa o chão porque a área do chão é areia [...] atualmente eu não consigo atacar ele, né? Ele não tem barra de vida [...] quero que coloque uma barra de vida nele, ataques novos nele e uma forma de eu conseguir atacar eles [...] Ele tem que gerar alguma recompensa [...] E em vez de vir só umas vezes, pode vir mais, mais dois, três e etc"
   Arquivos: `sandworm3d.js`, `MonstroDeAreia.glb`. Meshy não faz rig de não-humanoide: animar no Blender ou por código.
 - [x] **C8 · Dragão Gaspar refeito** · G · alto — feito (Mod 439).
@@ -222,12 +226,12 @@
   "se você quiser remodelar a história por completa, fazer, pode fazer tudo que você quiser. Só eu quero uma história melhor, sem exagerada"
   Pesquisa: diálogo de Witcher 3 (subtexto, gente comum), Genshin (ritmo de cena). Mantém nomes dos Bispos (memória).
   Antes de reescrever: proposta curta por ato em `docs/galaxia1/HISTORIA-PROPOSTA.md` para o criador aprovar.
-- [ ] **N2 · Mostrar mais: flashbacks dos Bispos e o mundo da Ganância** · G · médio
+- [x] **N2 · Mostrar mais: flashbacks dos Bispos e o mundo da Ganância** · G · médio — feito (Mod 465).
   "eu queria que você mostrasse mais a história do jogo, mostrasse a história do bispo, das flashback, mostrasse mais como é que é o mundo aí, o mundo da ganância."
 - [x] **N3 · Falas de luta dos Bispos e da Ganância** (os quatro Bispos e a Ganância, nas duas formas, prontos) · M · baixo
   "lá no Bispo 1, por exemplo, no Bispo 1, ele fica repetindo sempre a mesma coisa, tipo, é só isso que você tem a fazer? Só tem isso? E fica repetindo essas frases genéricas, mesmo se eu atacar ele já fala isso. Então melhora a falas do bispo e só o Bispo 1 que tem falas, os outros nem têm. Coloque mais profundidade nesses bispos, tipo uma conversa melhor."
   Arquivo: `boss-taunts3d.js`. Falas por situação (abertura, fase, ultimate, herói ferido, queda), sem repetir.
-- [ ] **N4 · Missões com propósito** · G · médio — parcial (Mod 451): trechos vazios do gelo e do deserto preenchidos e Cobradores com vida por ato. Falta olhar as missões repetitivas uma a uma.
+- [x] **N4 · Missões com propósito** · G · médio — feito (Mod 451 e Mod 466). Revisão missão a missão em `docs/galaxia1/auditoria/MISSOES.md`.
   Mesmo texto do A2. Corrigir os trechos sem objetivo, as missões chatas e as fáceis demais achados na jornada real.
 - [x] **N5 · Progressão: nível, mana, vida, poderes e espadas** · G · alto — feito (Mod 445)
   - Mana máxima cresce com o nível (100 → 166). Aviso de nível com vida, mana, dano e próximo poder. Cartão de poder/espada liberado e setinha LOJA (tecla L), só fora de luta, conversa e cena; a volta é no mesmo lugar (`unlock3d.js`).
@@ -248,13 +252,13 @@
   Arquivos: `greed-runtime3d.js`, `sandra-ally-vfx3d.js`, `sandra-meshy3d.js`. Gasto possível: 2 armas no Meshy.
 
 ## ETAPA 7 · VFX, habilidades e apresentação
-- [ ] **G1 · Bispo 1: o poder inspirado no Saber** · M · médio
+- [x] **G1 · Bispo 1: o poder inspirado no Saber** · M · médio — feito (Mod 459)
   "Aquele poder dele que foi inspirado em Fate de Saber, eu não tô achando muito bom. Tenta dar uma melhorada nele porque ele tá meio genérico, feito de fumaça, não tá muito fluido, não tem muita animação boa."
-- [ ] **G2 · Bispo 2: poderes com fumaça** · M · médio
+- [x] **G2 · Bispo 2: poderes com fumaça** · M · médio — feito (Mod 459)
   "veja se os poderes deles não estão muito genéricos com efeito de fumaça, é muito simples. Aí pra você dar uma melhorada"
 - [x] **G3 · Bispo 3: a onda de choque do giro** · P · baixo
   "Tem um ataque onde ele gira e causa uma onda de choque, correto? Só que essa onda de choque tá muito exagerada, tipo ela aparece três vezes seguidas, algo do tipo. Corrija isso pra nós, deixe melhor, menos genérica"
-  Feito (Mod 429): a Sentença Omnidirecional (`zarkhael-circular-sword3d.js`) detonava 3 vezes; agora 1. A parede da onda caiu de 3,3 m para ~1 m, rente ao chão. O visual da onda ainda é anel + parede: refazer com distorção no G2/E3.
+  Feito (Mod 429): a Sentença Omnidirecional (`zarkhael-circular-sword3d.js`) detonava 3 vezes; agora 1. A parede da onda caiu de 3,3 m para ~1 m, rente ao chão. O visual da onda (anel + parede) foi refeito na Mod 459: crista de labaredas de ~2 m, rasgada, com eco violeta. Sem distorção da tela.
 - [x] **G4 · Alcance das ultimates** · P · baixo
   "Eu quero que você aumente também o alcance da ultimate do Bispo 1. A ultimate do Bispo 2 e a ultimate do Bispo 3. A ultimate da ganância não precisa porque já tá muito grande. Mas a do Bispo 4 veja se não tá muito grande, se não tiver bem pequena também o alcance da ultimate, você pode aumentar também."
   Feito (Mod 429): Extinção Orbital 15 → 19 m (domo 6 → 7,6); Juízo da Espada Cósmica 6,5 → 10 m (o aviso no chão acompanha); Seis Selos com 15% da arena segura (antes 20%); Devorador Lunar 4,2 → 6,5 m (era pequeno). Conferir no jogo se a faixa segura dos Seis Selos cabe dentro das paredes da arena.
@@ -330,7 +334,7 @@
 
 ## Extras propostos pelo Claude (fora da lista, com motivo)
 - (vão entrando aqui conforme a auditoria A1/A2 achar coisas. Cada extra diz o porquê.)
-- [ ] **X1 · Achados da varredura A1 (Mod 431)** — ver `docs/galaxia1/auditoria/VARREDURA.md`. Reais a corrigir: troncos do cinturão tropical sem colisão em alguns pontos (Ato I), pontes da jornada afundadas (-802/-934, 60), pedras pequenas enterradas no Dojo da Lua (Ato III), céu visível por baixo do horizonte na origem da carroça (B12). A contagem "sem-colisão" do Ato III (Dojo) ainda mistura folhagem: refinar o detector antes de mexer.
+- [x] **X1 · Achados da varredura A1 (Mod 431)** · Mod 463 — encontros da ponte da jornada inteiros acima do barranco, pedra grande fora da estrada da serra, postes de luz da vila e ossadas do deserto com massa. Buraco no chão entre o castelo e a vila fechado. Conferidos e sem defeito: troncos do cinturão (o que passava eram as raízes aéreas finas da figueira), céu por baixo do horizonte na origem da carroça (o detector via a cúpula do céu) e pedrinhas enterradas do Dojo (não aparecem). Detector refinado para pinheiro com galhos até o chão.
 
 ---
 
@@ -391,6 +395,14 @@
 - 17/12/2026: Mod 435 — C4 parcial (ultimate < 50 % e no máx. 2; dash + pulo).
 - 17/12/2026: Mod 434 — C1 parcial (combo aéreo de verdade, tranco do inimigo).
 - 17/12/2026: Mod 432 — B3 parcial (golpe de chefe que encosta agora dá dano); ferramenta `tools/qa/golpes-chefes.cjs`.
+- 21/12/2026: Mod 463 — B1 e X1. Arenas de Zar'khael (raio 42), Véraxion (salão inteiro, 67 × 101 m) e Ganância (raio 40) com limite visível; a visão dos chefes acompanha o tamanho. Robô andou as rotas da bússola dos sete atos com a colisão do herói: 18 pontos em que ela mandava contra casa, fonte, pedra, barco ou mureta viraram caminho livre. Em Cinzária a rota do vulcão entrava numa casa e agora sai pelas ruelas. Fechado um buraco no chão de neve entre o castelo e a vila (a malha da Estrada das Cartas começava 28 m depois do recorte).
+- 22/12/2026: Mod 464 — C7. O Monstro de Areia virou luta. Um robô jogou a luta com um e com três vermes: esquiva, bate, vence, recebe o prêmio e, quando cai, volta onde a luta começou.
+- 22/12/2026: Mod 466 — N4. Quatro lutas longas que eram só "derrote N demônios" ganharam uma coisa a fazer no meio (`proposito-flow.js`, `proposito3d.js`): velas que levantam os Cobradores na galeria do vulcão, moradores acorrentados na praça da Invernália, a mala 1.204 do Joaquim no 2º piso da torre e as cartas lidas em voz alta no 4º. A bússola aponta o que falta e a praça só segue quando todo mundo está solto.
+- 22/12/2026: Mod 465 — N2. Cinco memórias jogáveis no meio da última conversa de cada Bispo e da Ganância (`memorias-flow.js` textos e ritmo, `memorias3d.js` cenário). Um robô derrotou os cinco na luta da história e andou até cada luz.
+- 21/12/2026: Mod 462 — A3, B10 e B11, sem gastar créditos. A3: efeitos do bando e modelos dos inimigos preparam no carregamento, então a primeira luta não engasga. B10: torres, muralha e casas do castelo descem até o chão; as dez casas soltas viraram duas fileiras viradas para a Escada do Sol; o relevo que entrava no salão e o morro que subia por cima da muralha saíram; varredura da área: de 39 paredes invisíveis e 88 frestas para zero de cada (sobram 4 avisos de "sem colisão", conferidos andando contra as peças: todas barram). B11: colunas, troncos, estalagmites e pedras da caverna agora barram pelo mesmo formato que se vê; cristais presos ao teto por estalactites, arcada apoiada no chão, lascas soltas removidas, estátuas no pedestal, cela do ouro com paredes e tesouro de verdade, mesas e correntes no laboratório, casca das árvores contínua. Missão do vulcão jogada por robô da entrada ao portal do Bispo sem travar. Não testado em celular de verdade.
+- 20/12/2026: Mod 461 — B12, sem gastar créditos. A linha branca nas montanhas verdes era uma fresta entre a malha fina do prado e a malha grossa em volta: agora as duas dividem as mesmas linhas. Outra parte do "fim do mapa" era a serra da Estrada das Cartas fechando o vale do Teren; ela saiu de lá. Grama e rocha novas por pixel (`montanha-viva3d.js` + `assets/montanha-viva.webp`, 57 KB, feita por `tools/textura-montanha.cjs`) no chão de Eldória, da jornada do Ato II e da Estrada das Cartas. Serras do fundo: neve só nos cumes. Assentados no chão: o tronco da clareira, as 17 sebes da vila e as pedras do oratório. Custo por quadro igual ao de antes nas cinco vistas medidas no computador. Não testado em celular de verdade.
+- 20/12/2026: Mod 460 — B14 e B13, sem gastar créditos. B14: a missão do Ato I (celeiro, abismo, prisão, Guardião, portal do Bispo) passou para a caverna da escada gigante; a caverna antiga (`sewer3d.js`) saiu. Regras em `celeiro-caverna.js`, cenário em `celeiro-caverna3d.js`. B13: 13 abrigos no lugar de 19 (um em cada uma das 7 cidades e 6 estratégicos); ativar define onde o herói renasce, o mapa viaja entre os registrados e o jogo salvo a partir do Ato I começa no escolhido. Os pés afundavam porque o herói nascia no terreno, embaixo da laje; agora nasce em cima dela, e a laje fica acima do chão. Pilares com pedra lavrada e chama azul quando registrado. Testado no jogo: do massacre ao Bispo 1 com o robô, morte e saída nas zonas da caverna, 60 FPS no celeiro e no pé da escada. Não testado em celular de verdade.
+- 20/12/2026: Mod 459 — G1, G2 e a onda do G3, sem gastar créditos. Peças de desenho novas em `poder-abissal3d.js` (colunas de luz, cortes, redemoinhos, rasgos no ar, chão rachado), todas comidas por ruído. Bispo 1: a luz é puxada do chão para a lâmina, o dia escurece, a coluna cai de lado à vista do jogador e corre em duas asas até a explosão. Bispo 2: tornados de fogo carmim, portais recortados no ar, Eclipse com lua crescente de gume branco, ultimate com rastro na espada gigante e estrela que estoura no contato (presença, selos e lua continuam os mesmos). Bispo 3: onda em labaredas. Dano, alcance e tempo não mudaram. Os poderes dos Bispos 2 e 3 agora são montados na entrada da luta: a maior travada da ultimate caiu de ~210 ms para ~23 ms; 60 quadros por segundo no computador.
 - 20/12/2026: Mod 458 — G14, G15, G17 e D5, sem gastar créditos (não havia fênix na conta do Meshy). Fogo novo em `chamas3d.js` (labaredas, caudas e um jeito de vestir qualquer modelo de fogo). Fênix: corpo do `PassaroLava.glb` com as asas de penas do `AsasHeroi.glb`. Estrelas: o selo de runas virou um rasgo no céu com a noite dentro; estrelas descem como cometas e a última explode em supernova azul. Dragão do Julgamento: é o dragão do Gaspar, em chamas. Nos três, a câmera recua, olha para cima e escolhe o lado sem tronco. Anjo-guia e Mira: o clipe de parado girava a cabeça de +100° a -143° em 4 s; `parado-calmo3d.js` deixa só 10% do movimento. Altura: Anjo-guia 0,92 → 0,85 e Mira 1,04 → 0,93 da referência do herói (cabeças na mesma linha). FPS em 1280×720: 59 a 64 nos três poderes, pior quadro 37 ms.
 - 20/12/2026: Mod 457 — G13 e G11. Juízo do herói: as asas são as da Ganância separadas do modelo (`tools/asas-heroi.mjs` → `AsasHeroi.glb`, 1,5 MB), pintadas no branco do capuz com ponta violeta (`asas-juizo3d.js`); os dois braços estavam com os lados trocados e cruzavam por dentro do tronco (por isso um "sumia"); o buraco negro encolhia pela metade no arremesso e agora cresce; a explosão é a `supernova3d.js`. Dano e 17 s de cena iguais. Ultimate da Ganância: ela decola, ergue a espada (que fica na mão), a estrela cresce no alto, cai e explode; cena sem a fuga de 17 s para 10 s; saíram o combo parado, a tela azul de 7 s, os aros e cones. `greed-ultimate-plasma3d.js` e `greed-ultimate-blast3d.js` ficaram sem uso e saíram.
 - 20/12/2026: Mod 456 — G6, G7 e G10 (`supernova3d.js`). Voo: a inclinação do corpo era somada por cima da do quadro anterior e ele ia virando sozinho; o clipe de pouso tinha a cabeça 0,7 m abaixo do quadril. Agora agacha, sobe, plana deitado com as pernas atrasadas, freia com as asas e pousa de pé. Explosões: volume percorrido raio a raio (implosão, clarão, casca rasgada, núcleo que fica aceso), sem esfera, cone, anel ou cilindro; a estrela da boca foi de 24 para 42 m/s. Fim da fase 3: energia que cai para dentro do corpo e supernova no peito, com os mesmos tempos. Achado no teste: perto da parede ela anunciava quatro sóis e nenhum nascia; corrigido. De perto o clarão diminui para não cegar. 60 FPS no computador; não testado em celular de verdade.

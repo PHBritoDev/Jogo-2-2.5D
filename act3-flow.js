@@ -177,6 +177,7 @@ export function raidScene() {
     say(S.hero, 'Tão puxando o povo pra fora de casa. Vão levar todo mundo pra escada por minha causa.'),
     say(S.demon, 'Vocês esconderam o homem da mão acesa! Quem esconde, ajoelha! É ordem do vigia!'),
     say(S.hero, 'Ninguém me escondeu! Eu tô aqui. Larga eles e vem falar comigo!'),
+    say(S.demon, 'Esses três já tão na corrente. Se quer tanto, vem soltar.'),
     act('surgir-quatro')
   ];
 }
@@ -250,6 +251,7 @@ export function zarkhaelDefeatScene() {
   return [
     say(S.boss, 'Foi a noite mais feliz da minha vida. A Ragnhild segurando a minha mão, com farinha nos dedos. O menino enchendo o peito pra tocar.'),
     say(S.boss, 'Aí eu olhei pra estrada do sul. E pensei: só mais um pouco. Deixa eles terem só mais um pouco.'),
+    act('memoria'),
     say(S.hero, 'Eu entendo. Mas o dia era deles, Halvard. Mesmo com a peste vindo. Você não podia escolher por todo mundo.'),
     say(S.boss, 'A sua menina me falou igualzinho. Doze anos, batendo o queixo, e me dando bronca. O gelo não segurava ela.'),
     say(S.hero, 'Isso é bem a Lira. Pra onde você mandou ela?'),

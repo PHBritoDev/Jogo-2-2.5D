@@ -21,6 +21,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     ctx = await browser.newContext({ viewport: { width: 852, height: 480 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, recordVideo: { dir: out, size: { width: 852, height: 480 } } });
     const page = await ctx.newPage();
+    // Em máquina lenta cada quadro do jogo leva ~1,6 s e a foto nunca achava vez (150 s estourados, também na main): os quadros esperam a foto terminar.
+    await page.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); let hold = false, fila = [];
+      const gc = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return gc.call(this, t, /^webgl/.test(t) ? { ...o, preserveDrawingBuffer: true } : o); }; // o último quadro fica no canvas enquanto a foto espera
+      window.requestAnimationFrame = cb => hold ? (fila.push(cb), 0) : raf(t => hold ? fila.push(cb) : cb(t));
+      window.__segurarQuadros = v => { hold = v; if (!v) { const f = fila; fila = []; f.forEach(cb => raf(cb)); } }; });
     page.on('pageerror', e => report.errors.push(String(e.message || e).slice(0, 350)));
     page.on('response', r => { if (r.status() >= 400 && /\.(?:glb|js)(?:\?|$)/.test(r.url())) report.errors.push('HTTP ' + r.status() + ' ' + r.url().slice(0, 160)); });
     const base = process.env.VISUAL_BASE_URL || 'http://127.0.0.1:4173';
@@ -32,8 +37,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const baseline = new Set(await D(() => window.SevenSinsDebug3D.programList()));
     const shot = async (name, js, arg = null, ms = 1700) => { await D(js, arg); await D(() => window.SevenSinsDebug3D.motionStep(.6, { x: 0, z: 0 })); await wait(ms); // câmera assentada (determinística)
       // SwiftShader pode levar >30 s num quadro pesado (caverna): espera longa e uma nova tentativa antes de falhar
+      await D(() => window.__segurarQuadros(true));
       try { await page.screenshot({ path: path.join(out, name + '.png'), timeout: 150000 }); }
-      catch (e) { await wait(3000); await page.screenshot({ path: path.join(out, name + '.png'), timeout: 150000 }); } };
+      catch (e) { await wait(3000); await page.screenshot({ path: path.join(out, name + '.png'), timeout: 150000 }); }
+      finally { await D(() => window.__segurarQuadros(false)); } };
     // ---------------- âncoras × horas
     const anchors = [['prado', 54, 160, 2.83, 6.0, .12, 7], ['ponte', 0, 12, 3.1416, 0, .1, 7], ['praca', -10, -36, 3.1416, 0, .14, 7], ['lago', -14, -80, -1.5708, 1.5708, .12, 8], ['mata', 20, -118, 3.1416, 0, .1, 6], ['gaiolas', 62, -58, 3.1416, 0, .14, 7], ['serra', -40, -232, -1.5708, 1.5708, .12, 7]];
     for (const h of [9, 13, 17.5, 22]) for (const [n, x, z, y, vy, vp, vd] of anchors) {

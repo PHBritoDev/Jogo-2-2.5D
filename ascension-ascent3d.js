@@ -229,9 +229,9 @@ export function buildAscent(THREE, { GLTFLoader, prepareBaked, lowSpec = false, 
       // Preserva a vastidão, porém escurece discretamente o topo com névoa moderada.
       env.fogNear = lerp(12, 78, smooth(.05, .95, prog)); env.fogFar = lerp(130, 530, smooth(.05, .9, prog));
       const c = new THREE.Color(0x0a0c12).lerp(new THREE.Color(0x0b0917), smooth(.2, .9, prog)); env.fog = c.getHex(); env.bg = env.fog;
-      env.hemi = [new THREE.Color(0x9aa0b4).lerp(new THREE.Color(0x8f7cff), prog).getHex(), 0x0b0a10, lerp(.55, .75, prog)];
-      env.sun = [new THREE.Color(0xe8ecff).lerp(new THREE.Color(0xc8c0ff), prog).getHex(), lerp(1.0, .7, prog)];
-      isleLight.intensity = 2.2 * smooth(.6, 1, prog);
+      env.hemi = [new THREE.Color(0x9aa0b4).lerp(new THREE.Color(0x8f7cff), prog).getHex(), new THREE.Color(0x101014).lerp(new THREE.Color(0x2c2544), prog).getHex(), lerp(.55, 2.5, prog)]; // Mod 460: agora se luta na ilha, então o topo é mais claro
+      env.sun = [new THREE.Color(0xe8ecff).lerp(new THREE.Color(0xc8c0ff), prog).getHex(), lerp(1.0, 2.1, prog)];
+      isleLight.intensity = 26 * smooth(.6, 1, prog);
       for (const r of rings) r.rotation.y = Math.sin(t * .01) * .02;
     },
     dispose() { disposeGroup(group, new Set(), true); }, // zona descarregada: geometrias, materiais e texturas próprias

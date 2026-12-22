@@ -73,8 +73,8 @@ test('Mod 278: kit/IA usam espada exclusiva, GLB verdadeiro e não afetam outros
 });
 test('Mod 278: som e VFX por evento, sem fumaça, usa shader e instâncias',()=>{
  const src=fs.readFileSync(new URL('./zarkhael-circular-sword3d.js',import.meta.url),'utf8');
- assert.ok(src.includes('ShaderMaterial'));
- assert.ok(src.includes('InstancedMesh'));
+ assert.ok(src.includes('createPoderAbissal'),'Mod 459: shaders e lotes vêm do poder-abissal3d.js');
+ assert.ok(!/TorusGeometry|CylinderGeometry\(1,1/.test(src),'Mod 459: a onda não é mais anel com parede');
  assert.ok(src.includes('shape') || src.includes('ShapeGeometry'));
  assert.ok(!/smoke|fumaça\s*\(/i.test(src.slice(src.indexOf('export function createZarkhaelCircularSwordVFX'))));
 });
