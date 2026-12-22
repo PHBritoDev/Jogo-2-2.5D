@@ -35,8 +35,8 @@ test('Portais: duas fontes e dois lançamentos simultâneos, trajetória reta',(
  for(let i=0;i<400;i++){s.update(1/120,t);for(const f of s.flows)if(f.phase==='flight'){const d={x:f.p.x-f.origin.x,y:f.p.y-f.origin.y,z:f.p.z-f.origin.z},v=f.direction;assert(Math.hypot(d.y*v.z-d.z*v.y,d.z*v.x-d.x*v.z,d.x*v.y-d.y*v.x)<1e-7);}}
  assert.equal(s.flows.length,2);assert.equal(emitted.length,2);assert.equal(emitted[0],emitted[1]);assert(Math.abs(s.portals[0].x-s.portals[1].x)>4);
 });
-test('Portais: contato + pressão discreta + finalização somam 58 em todo FPS',()=>{
- const r=run(TwinPortals,60);assert.equal(r.hits.reduce((n,h)=>n+h[0],0),58);assert.equal(r.hits.filter(h=>h[2]==='contact').length,2);assert.equal(r.hits.filter(h=>h[2]==='pressure').length,6);
+test('Portais: contato + pressão discreta + finalização somam 156 em todo FPS',()=>{
+ const r=run(TwinPortals,60);assert.equal(r.hits.reduce((n,h)=>n+h[0],0),156);assert.equal(r.hits.filter(h=>h[2]==='contact').length,2);assert.equal(r.hits.filter(h=>h[2]==='pressure').length,6);
  for(const fps of [10,30,120])assert.deepEqual(run(TwinPortals,fps).hits,r.hits);assert(!r.s.active);
 });
 test('Portais: alvo sai da linha, sem perseguição ou dano fantasma; sem alvo é finito',()=>{

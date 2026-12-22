@@ -10,7 +10,7 @@ export const MANA = { max: 100, regenCalm: 6, regenCombat: 2.4, hitGain: 5, hitG
 export const SKILLS = {
   magic: { id: 'magic', name: 'Cerco das Cinco Lâminas Celestiais', key: '1', mana: 18, cooldown: 1800, unlockStep: 4,
     lockReason: 'Compre na Loja Central depois de libertar as crianças.' },
-  magic2: { id: 'magic2', name: 'Chuva de Estrelas Celestiais', key: '2', mana: 32, cooldown: 5200, unlockStep: 6,
+  magic2: { id: 'magic2', name: 'Chuva de Estrelas Celestiais', key: '2', mana: 42, cooldown: 10000, unlockStep: 6,
     lockReason: 'Compre na Loja Central depois de vencer as sentinelas.' },
   magic3: { id: 'magic3', name: 'Tornado da Fênix Celestial', key: '3', mana: 45, cooldown: 12000, unlockBishops: 1,
     lockReason: 'Compre na Loja Central depois de purificar VHAZRAEL.' },
@@ -27,9 +27,12 @@ Object.assign(SKILLS, {
   skill_twin_portals: { id: 'skill_twin_portals', name: 'Portais da Perseguição', key: '·', mana: 40, cooldown: 11000, extra: true,
     lockReason: 'Compre os Portais da Perseguição na Loja Central.' },
   skill_judgment_dragon: { id: 'skill_judgment_dragon', name: 'Dragão do Julgamento', key: '·', mana: 55, cooldown: 18000, extra: true,
-    lockReason: 'Compre o Dragão do Julgamento na Loja Central.' }
+    lockReason: 'Compre o Dragão do Julgamento na Loja Central.' },
+  /* Mod 468 — a única que junta inimigos: feita para quando o herói está cercado */
+  skill_storm_eye: { id: 'skill_storm_eye', name: 'Olho da Tempestade', key: '·', mana: 42, cooldown: 14000, extra: true,
+    lockReason: 'Compre o Olho da Tempestade na Loja Central.' }
 });
-export const EXTRA_SKILLS = ['skill_x_rupture', 'skill_twin_portals', 'skill_judgment_dragon'];
+export const EXTRA_SKILLS = ['skill_x_rupture', 'skill_twin_portals', 'skill_judgment_dragon', 'skill_storm_eye'];
 /** Palavras que podem ocupar os três espaços normais (botões 1, 2 e 3). */
 export const SLOT_SKILLS = ['magic', 'magic2', 'magic3', ...EXTRA_SKILLS];
 export const SLOT_IDS = ['magic', 'magic2', 'magic3'];                 // ids dos botões/atalhos (posições fixas no HUD)

@@ -125,7 +125,8 @@ fs.mkdirSync(dir, { recursive: true });
     assert.deepEqual(firstSide.map(e => e.targetId).sort(), [...report.steps.before.sideIds].sort());
     assert.equal(new Set(firstSide.map(e => e.waveSerial)).size, 1,
       'os dois alvos precisam ser tocados pela mesma primeira onda');
-    assert.ok(report.steps.firstImpact.vfx.cuts >= 5, 'os dois impactos laterais precisam manter cortes visíveis no frame de contato');
+    // Mod 467: o impacto das espadas da loja é desenhado por espadas-vfx3d.js, e não mais pelos cortes antigos do rito.
+    assert.ok(report.steps.firstImpact.vfx.espadas?.impactos >= 2 && report.steps.firstImpact.vfx.espadas.particulas, 'os dois impactos laterais precisam estar visíveis no frame de contato');
     await page.screenshot({ path: path.join(dir, '03-impactos-primeira-onda.png'), timeout: 120000 });
 
     report.steps.mid = await advanceCombat(page, { seconds: 1.2, sideImpacts: 4 });
@@ -232,15 +233,20 @@ fs.mkdirSync(dir, { recursive: true });
         actors: [primaryId, sides[0].id, sides[1].id, sides[2].id].map(pick),
         focusAfterSetup: synced.focus, eventCount: (D.riteState().events || []).length };
     });
-    report.steps.physicalImpact = await page.evaluate(eventStart => {
+    report.steps.physicalImpact = await page.evaluate(({ eventStart, sideIds }) => {
       const D = window.SevenSinsDebug3D;
       D.combatAction('attack');
-      D.combatStep(.3, { fps: 60, draw: true });
+      // Mod 467: a espada da caveira é pesada; o arco inteiro passa pelos dois corpos em ~0,46 s, não em 0,30 s.
+      const lados = new Set();
+      for (let i = 0; i < 36 && lados.size < sideIds.length; i++) {
+        D.combatStep(1 / 60, { fps: 60, draw: true });
+        for (const e of (D.riteState().events || []).slice(eventStart)) if (e.type === 'impact' && sideIds.includes(e.targetId)) lados.add(e.targetId);
+      }
       const r = D.riteState(), squad = D.squadState();
       return { events: (r.events || []).slice(eventStart).filter(e => e.type === 'impact')
           .map(e => ({ targetId: e.targetId, by: e.by, secondary: e.secondary, position: e.position })),
         actors: squad.snap.actors, vfx: r.vfx, active: r.active };
-    }, report.steps.physicalBefore.eventCount);
+    }, { eventStart: report.steps.physicalBefore.eventCount, sideIds: report.steps.physicalBefore.sideIds });
     const physicalBefore = new Map(report.steps.physicalBefore.actors.map(a => [a.id, a]));
     const physicalAfter = new Map(report.steps.physicalImpact.actors.map(a => [a.id, a]));
     const physicalSidePositions = report.steps.physicalBefore.sideIds.map(id => physicalBefore.get(id));
@@ -248,7 +254,8 @@ fs.mkdirSync(dir, { recursive: true });
       'os secundários físicos precisam permanecer separados, sem cápsulas sobrepostas');
     assert.ok(physicalSidePositions.every(a => Math.hypot(a.x - physicalBefore.get(report.steps.physicalBefore.primaryId).x, a.z - physicalBefore.get(report.steps.physicalBefore.primaryId).z) >= .9),
       'secundários físicos não podem sobrepor o foco');
-    const physicalSideEvents = report.steps.physicalImpact.events.filter(e => e.by === 'blade' && e.secondary);
+    // O foco pode passar para um dos laterais durante o avanço do golpe; o que importa é cada corpo receber o seu contato.
+    const physicalSideEvents = report.steps.physicalImpact.events.filter(e => e.by === 'blade' && report.steps.physicalBefore.sideIds.includes(e.targetId));
     assert.equal(physicalSideEvents.length, 2, 'golpe físico real precisa atingir os dois secundários');
     assert.deepEqual(physicalSideEvents.map(e => e.targetId).sort(), [...report.steps.physicalBefore.sideIds].sort());
     assert.ok(physicalSideEvents.every(e => e.position && Number.isFinite(e.position.x)), 'cada VFX físico precisa ter posição');
@@ -271,8 +278,8 @@ fs.mkdirSync(dir, { recursive: true });
       physicalSideEvents[0].position.z - physicalSideEvents[1].position.z
     );
     assert.ok(impactPointDistance > .15, 'os dois impactos físicos precisam ter pontos de contato distintos');
-    assert.ok(report.steps.physicalImpact.vfx.cuts >= 4,
-      'os dois impactos físicos secundários precisam deixar os dois cortes visíveis por contato');
+    assert.ok(report.steps.physicalImpact.vfx.espadas?.impactos >= 2 && report.steps.physicalImpact.vfx.espadas.particulas,
+      'os dois impactos físicos secundários precisam estar visíveis');
     for (const id of report.steps.physicalBefore.sideIds)
       assert.ok(physicalAfter.get(id).hp < physicalBefore.get(id).hp, `golpe físico precisa reduzir HP de ${id}`);
     assert.equal(physicalAfter.get(report.steps.physicalBefore.controlId).hp,
@@ -286,6 +293,7 @@ fs.mkdirSync(dir, { recursive: true });
     });
     assert.equal(report.steps.physicalAfter.active, null, 'golpe físico precisa terminar sem travar o rito');
     assert.equal(report.steps.physicalAfter.vfx.cuts, 0, 'cortes físicos precisam dissipar');
+    assert.equal(report.steps.physicalAfter.vfx.espadas.impactos, 0, 'impactos da espada precisam dissipar');
     assert.equal(report.steps.physicalAfter.vfx.particles, 0, 'partículas físicas precisam dissipar');
     await page.screenshot({ path: path.join(dir, '08-golpe-fisico-dissipacao.png'), timeout: 120000 });
     await page.evaluate(() => { SevenSinsDebug3D.fly(null); });

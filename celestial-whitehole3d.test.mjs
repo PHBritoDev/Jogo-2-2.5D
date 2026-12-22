@@ -6,7 +6,7 @@ test('sweep e onda independem da frequência do renderer',()=>{
   const hits=[],s=new CelestialWhiteHole({actors:()=>actors,hit:(...e)=>hits.push(e)});
   assert(s.start(source,t));while(s.active)s.update(dt,t);
   assert.deepEqual(hits.map(h=>h.slice(1)),[[1,'contact'],[1,'wave'],[2,'wave']]);
-  assert.equal(hits[0][0]+hits[1][0],160);assert(hits[2][0]<96);
+  assert.equal(hits[0][0]+hits[1][0],WHITE_HOLE.damage);assert(hits[2][0]<WHITE_HOLE.damage*.6);
  }
 });
 test('a mão define a origem e uma esquiva deixa o impacto no solo',()=>{

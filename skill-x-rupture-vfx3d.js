@@ -1,171 +1,55 @@
-import {FLOW_NOISE,energyMaterial} from './vfx-flow3d.js?v=mod241-gemini-vfx-fixed';
-import {volumeTrail} from './vfx-trail3d.js?v=mod241-gemini-vfx-fixed';
-import {impactDirector} from './vfx-impact3d.js?v=mod241-gemini-vfx-fixed';
-import { softParticles, groundDecals, groundNormal, ribbons, smooth, easeOut, hash } from './celestial-fxkit3d.js?v=mod241-gemini-vfx-fixed';
+import { XRUP } from './skill-x-rupture3d.js';
+import { createChamas, ruidoFogo, RAMPA, FOGOS, premult } from './chamas3d.js';
+import { createSupernova } from './supernova3d.js';
 /**
- * MOD 233 — Ruptura em X (VFX). Duas lâminas de energia 3D (malha com espessura e curvatura, não um sprite) se cruzam
- * num X: núcleo branco-quente, corpo carmesim, bordas magenta e filamentos pretos finos que correm pela lâmina.
- * cast: partículas são puxadas para o centro e as lâminas crescem do cruzamento para as pontas, com clarão ao completar.
- * travel: o X fica de frente para a direção do voo (o plano do X é perpendicular à velocidade, horizontal) com rastro
- * bifurcado saindo das quatro pontas e do núcleo, e faíscas que ficam para trás.
- * impact: dois cortes cruzados se abrem no ponto de contato, ruptura (casca), faíscas direcionais ao longo dos cortes,
- * onda de choque e marca no chão. wall: o mesmo contra o obstáculo, menor. fade: o X perde coesão e se desfaz.
- *
- * MOD 238 — o X da Mod 236 lia como "rabisco" (lâminas planas finas + linhas). Agora cada lâmina é um CRESCENTE
- * VOLUMÉTRICO: seção elíptica varrida ao longo de um arco curvado para trás, grossa no meio e afiada nas pontas, com
- * corpo de energia carmesim (material da VFX Engine 2.0, legível de qualquer ângulo, inclusive de lado) e núcleo
- * incandescente por dentro. Rastros volumétricos saem do cruzamento e das pontas; sem linhas finas soltas.
+ * Mod 468 — Ruptura em X refeita. O X era um par de peças grossas com riscos pretos; agora são dois cortes de espada no ar:
+ * fio branco e reto de um lado, fogo carmim rasgado do outro. Três cópias atrasadas dão corpo e velocidade.
+ *  cast: os cortes se abrem um depois do outro. travel: voa rente ao chão e deixa um sulco de fogo.
+ *  impact: os cortes crescem no alvo e o ponto do cruzamento estoura. wall: igual, menor. fade: some em farrapos.
+ * Só desenha: tempo, colisão e dano continuam em skill-x-rupture3d.js.
  */
-const BLADE_VERT = `varying vec2 vUv; varying vec3 vN; varying vec3 vV; uniform float time; void main(){ vUv=uv;vec3 p=position;p.z+=sin(p.x*19.-time*14.)*.035*(1.-abs(p.x));p.y+=sin(p.x*23.+time*11.)*.018;vec4 w=modelMatrix*vec4(p,1.); vN=normalize(mat3(modelMatrix)*normal); vV=normalize(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }`;
-const BLADE_FRAG = `varying vec2 vUv;varying vec3 vN;varying vec3 vV;uniform float time,alpha,grow,seed,detail;
-${FLOW_NOISE}
-void main(){
- float x=abs(vUv.x*2.-1.);if(x>grow)discard;
- float y=abs(vUv.y*2.-1.),w=1.-x*x;if(y>w)discard;
- float e=y/max(w,.001);
- float core=exp(-e*e*32.)*(1.-x*.45);
- float obsidian=1.-smoothstep(0.,.52,e);
- float flow=flowNoise(vec2(vUv.x*14.,vUv.y*3.+seed),time*1.8,detail);
- float flow2=flowNoise(vec2(vUv.x*31.,vUv.y*7.+seed),-time,detail);
- float fil=(1.-smoothstep(0.,.075,abs(flow-.5)-.022))*smoothstep(.1,.75,e);
- vec3 abyss=vec3(.015,0.,.005),crimson=vec3(.92,.01,.04),ruby=vec3(1.,.24,.18);
- vec3 c=mix(abyss,crimson,smoothstep(.18,.68,e+flow*.22));
- c=mix(c,ruby,clamp(smoothstep(.62,.98,e)+flow2*.2,0.,1.));
- c=mix(c,vec3(1.,.92,.88),core*.85);
- c=mix(c,abyss,max(fil*.9,obsidian*.65*(1.-core)));
- float rim=pow(1.-abs(dot(normalize(vN),vV)),1.75)*.55;
- float a=alpha*((1.-smoothstep(.72,1.,e))*.95+core)*(1.-smoothstep(grow-.08,grow,x)*.6);
- gl_FragColor=vec4((c+rim*crimson)*a,a);
-}`;
-/** Lâmina: faixa ao longo de X (−1..1), largura em Y, levemente arqueada para trás em Z e com espessura (duas faces). */
-function bladeGeometry(T) {
-  const nx=32,ny=6,pos=[],uv=[],idx=[];
-  for(const side of [1,-1])for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){
-   const u=i/nx,x=u*2-1,v=j/ny*2-1,w=1-x*x;pos.push(x,v*.23*w,-x*x*.22+side*.17*w*(1-v*v));uv.push(u,j/ny);
-  }
-  for(let face=0;face<2;face++)for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=face*(nx+1)*(ny+1)+i*(ny+1)+j,b=a+ny+1;idx.push(a,b,a+1,a+1,b,b+1);}
+const suave = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, abre = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+const V = 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const F = `uniform sampler2D uN;uniform float uT,uK,uRasga,uSem;uniform vec2 uG;uniform vec3 c0,c1,c2,c3;varying vec2 p;${RAMPA}
+/* um corte: x corre pelo fio, y atravessa. y>0 = lado do fio */
+vec2 corte(vec2 q,float g,float s){float x=q.x,ax=abs(x);if(ax>1.||g<=0.)return vec2(0.);float perfil=pow(1.-ax*ax,.8),y=q.y-.13*(1.-x*x)+.065;
+ float w=.030+.105*perfil,n=texture2D(uN,vec2(x*.55+s,y*.8-uT*1.1)).r,m=texture2D(uN,vec2(x*1.4-s,y*1.7-uT*2.3)).g;
+ float fio=smoothstep(.022*perfil+.004,0.,y-w*.18),cauda=1.-max(0.,-y+w*.18)/(w*(1.5+2.6*n)),de=min(fio,cauda)+(n-.5)*.85*clamp(-y/w,0.,1.)+(m-.5)*.45*clamp(-y/w,0.,1.)-uRasga*(.35+n);
+ float a=smoothstep(.10,.38,de)*smoothstep(1.,.88,ax)*smoothstep(g,g-.12,ax),h=exp(-pow((y-w*.02)/(w*.34),2.))*(.6+.4*perfil)+de*.34;return vec2(a,clamp(h,0.,1.)*a);}
+void main(){vec2 a=vec2(p.x+p.y,p.y-p.x)*.70710678,b=vec2(p.x-p.y,p.y+p.x)*.70710678;vec2 A=corte(a,uG.x,uSem),B=corte(b,uG.y,uSem+.43);
+ float al=max(A.x,B.x),h=max(A.y,B.y),r=length(p),no=exp(-r*r*70.)*min(uG.x,uG.y);h=min(1.,h+no);al=max(al,no);if(al<.01)discard;
+ gl_FragColor=vec4(rampa(h,c0,c1,c2,c3)*al*uK*1.12,al*uK*.86);}`;
 
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
-}
-
-/** Crescente volumétrico ao longo de X (−1..1): seção elíptica (largura em Y, espessura em Z) que afina nas pontas. */
-function slashGeometry(T, { nx = 36, ns = 12 } = {}) {
-  const pos = [], uv = [], idx = [];
-  for (let i = 0; i <= nx; i++) { const u = i / nx, x = u * 2 - 1, k = Math.pow(Math.max(0, 1 - x * x), .75), cz = -x * x * .38;
-    for (let j = 0; j <= ns; j++) { const a = j / ns * Math.PI * 2; pos.push(x, Math.cos(a) * .17 * k, cz + Math.sin(a) * .11 * k - .03 * k); uv.push(u, j / ns);
-      if (i < nx && j < ns) { const p = i * (ns + 1) + j, q = p + ns + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); } } }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
-}
-const CORE_FRAG = `varying vec3 vN;varying vec3 vV;uniform float alpha;
-void main(){
- float f=abs(dot(normalize(vN),normalize(vV))),rim=pow(1.-f,1.6);
- vec3 c=mix(vec3(.02,0.,.005),vec3(.95,.02,.08),rim);
- c=mix(c,vec3(1.,.88,.82),pow(rim,3.2)*.75);
- float a=alpha*(.82+.18*rim);gl_FragColor=vec4(c*a,a);
-}`;
-const CORE_VERT = `varying vec3 vN; varying vec3 vV; void main(){ vec4 w=modelMatrix*vec4(position,1.); vN=normalize(mat3(modelMatrix)*normal); vV=cameraPosition-w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 export function createXRuptureVFX(T, scene, { ground = () => 0 } = {}) {
-  const root = new T.Group(); root.name = 'RupturaEmX'; root.visible = false; scene.add(root);
-  const geo = bladeGeometry(T);
-  const mk = seed => new T.ShaderMaterial({ vertexShader: BLADE_VERT, fragmentShader: BLADE_FRAG, transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, fog: false,
-    blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { time: { value: 0 }, alpha: { value: 1 }, grow: { value: 1 }, seed: { value: seed }, detail:{value:1} } });
-  const X = new T.Group(); root.add(X);
+  const root = new T.Group(); root.name = 'RupturaEmX'; root.visible = false; scene.add(root); let leve = false;
+  const chamas = createChamas(T, root, { max: 420 }), nova = createSupernova(T, root, { vagas: 1, leve: () => leve }), geo = new T.PlaneGeometry(2.1, 2.1), N = ruidoFogo(T);
+  const faz = (sem, ordem) => { const u = { uN: { value: N }, uT: { value: 0 }, uK: { value: 1 }, uRasga: { value: 0 }, uSem: { value: sem }, uG: { value: new T.Vector2(0, 0) } }; FOGOS.carmim.forEach((c, i) => { u['c' + i] = { value: new T.Vector3(...c) }; }); const m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: u, vertexShader: V, fragmentShader: F, ...premult(T) })); m.renderOrder = ordem; m.visible = false; m.frustumCulled = false; root.add(m); return { m, u }; };
+  const X = [faz(.1, 14), faz(.37, 13), faz(.71, 12)], golpe = faz(.55, 15), NH = 24, hist = Array.from({ length: NH }, () => ({ x: 0, y: 0, z: 0, t: -9 })), v = new T.Vector3(), q = new T.Vector3();
+  let hi = 0, t0 = 0, fim = 0, ultima = 'idle', conta = 0, bateu = false, sulco = 0, sorte = .61; const al = () => (sorte = (sorte * 9301 + .49297) % 1);
+  function limpa() { chamas.clear(); nova.clear(); for (const o of [...X, golpe]) o.m.visible = false; for (const h of hist) h.t = -9; t0 = 0; bateu = false; ultima = 'idle'; sulco = 0; }
+  /* de frente para onde voa, mas nunca fica de lado para a câmera: um corte visto de perfil vira um risco */
+  function orienta(m, s, camera) { const ex = camera.position.x - m.position.x, ez = camera.position.z - m.position.z, el = Math.hypot(ex, ez) || 1, lado = Math.sign(ex * -s.dir.x + ez * -s.dir.z) || 1; m.lookAt(m.position.x - s.dir.x * .62 * lado + ex / el * .5, m.position.y, m.position.z - s.dir.z * .62 * lado + ez / el * .5); }
 
-  // cada lâmina: grupo inclinado ±45° com corpo volumétrico (energia carmesim) + núcleo incandescente + filete (shader antigo)
-  const sgeo = slashGeometry(T), coreMat = () => new T.ShaderMaterial({ vertexShader: CORE_VERT, fragmentShader: CORE_FRAG, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, toneMapped: false, fog: false, uniforms: { alpha: { value: 1 } } });
-  const knotGeo = new T.OctahedronGeometry(.26,1), knotMat = coreMat();
-  const centerKnot = new T.Mesh(knotGeo,knotMat);centerKnot.scale.set(1.3,1.3,.75);X.add(centerKnot);
-  const makeSlash = (parent, i, seed) => { const g = new T.Group(); g.rotation.z = i ? -Math.PI / 4 : Math.PI / 4; parent.add(g);
-    const bm = energyMaterial(T, 'crimson', { alpha: .97, warp: .025, seed, frequency: 2.2 }); bm.uniforms.deep.value.setRGB(.015, 0, .004); bm.uniforms.body.value.setRGB(.82, .008, .03); bm.uniforms.hot.value.setRGB(1, .22, .18);
-    const body = new T.Mesh(sgeo, bm), core = new T.Mesh(sgeo, coreMat()), edge = new T.Mesh(geo, mk(seed));
-    core.scale.set(.97, .55, .55); edge.scale.set(1, 1.05, 1); g.add(body, core, edge); for (const m of [body, core, edge]) m.frustumCulled = false;
-    return { g, body, core, edge, material: edge.material }; };
-  const blades = [0, 1].map(i => makeSlash(X, i, i + 1));
-  const cutGroup0 = new T.Group(); root.add(cutGroup0);
-  const cutSl = [0, 1].map(i => makeSlash(cutGroup0, i, 5 + i * 4)), cutMats = cutSl.map(c => c.material), cuts = cutSl.map(c => c.g);
-  const cutGroup = cutGroup0;
-  const glow = softParticles(T, 180), decals = groundDecals(T, 12), rib = ribbons(T, 900, { flow: 22 }); root.add(glow.mesh, decals.mesh, rib.mesh);
-  const impacts=impactDirector(T,root,ground,{capacity:2}),volume=volumeTrail(T,root,'crimson',{radius:.6,life:.45}),tipTrails=[0,1].map(()=>volumeTrail(T,root,'crimson',{radius:.32,life:.35,capacity:24}));
-  const arcGeo=new T.BufferGeometry(),arcPos=new Float32Array(80*6);arcGeo.setAttribute('position',new T.BufferAttribute(arcPos,3));const arcMat=new T.LineBasicMaterial({color:0x050008}),arcs=new T.LineSegments(arcGeo,arcMat);arcs.frustumCulled=false;arcs.visible=false;// MOD 238: sem linhas soltas
-
-  const HN = 26, hist = Array.from({ length: HN }, () => ({ x: 0, y: 0, z: 0, t: -9 })); let hi = 0, lastT = -1;
-  const q = new T.Quaternion(), fwd = new T.Vector3(), tip = new T.Vector3(), nrm = [0, 1, 0], UP = new T.Vector3(0, 1, 0), m4 = new T.Matrix4(), side = new T.Vector3(), upv = new T.Vector3();
-  const CR = [.95, .02, .08, 1], DK = [.03, 0, .01, 1], WH = [1, .92, .88, 1], c4 = (c, a) => [c[0], c[1], c[2], a];
-  function orient(obj, dx, dz) { fwd.set(dx, 0, dz).normalize(); side.crossVectors(UP, fwd).normalize(); upv.crossVectors(fwd, side); m4.makeBasis(side, upv, fwd); q.setFromRotationMatrix(m4); obj.quaternion.copy(q); }
   function update(s, camera, quality = 1) {
-    root.visible = s.active; if (!s.active) { lastT = -1;volume.clear();for(const v of tipTrails)v.clear();impacts.clear();return; }
-    const t = s.time, A = s.age, ph = s.phase, low = quality === 0;
-    for (const m of [...blades.map(b => b.material), ...cutMats]) m.uniforms.time.value = t;
-    for(const m of [...blades.map(b=>b.material),...cutMats])m.uniforms.detail.value=quality===0?.65:1;
-    rib.begin(camera, t); glow.begin(); decals.begin();if(t<lastT){volume.clear();impacts.clear();}
-    // ---- o X
-    X.visible = ph === 'cast' || ph === 'travel' || ph==='impact' || (ph === 'fade' && A < .6);
-    X.position.set(s.p.x, s.p.y, s.p.z); orient(X, s.dir.x, s.dir.z);
-    const grow = ph === 'cast' ? easeOut((A - .12) / .28) : 1, fade = ph === 'fade' ? 1 - A / .6 : 1, pulse = 1 + .045 * Math.sin(t * 42);
-    knotMat.uniforms.alpha.value=fade*grow;centerKnot.rotation.z=t*8;
-    for (const [i,b] of blades.entries()) { const gk = Math.max(.02,ph==='cast'?easeOut((A-.08-i*.12)/.25):1); b.material.uniforms.grow.value = gk; b.material.uniforms.alpha.value = fade*.8; const sc = 3.7 * pulse * (ph === 'fade' ? 1 + A * .6 : 1); b.g.scale.set(sc * gk, sc * (.6 + .4 * gk), sc);
-      b.body.material.uniforms.time.value = t; b.body.material.uniforms.alpha.value = .95 * fade; b.body.material.uniforms.dissolve.value = ph === 'fade' ? A / .6 * .9 : 0; b.body.material.uniforms.detail.value = low ? .65 : 1; b.core.material.uniforms.alpha.value = fade * (ph === 'cast' ? gk : 1); }
-    if (ph === 'cast') { // energia sugada para o centro
-      const n = low ? 24 : quality===1?40:60;
-      for (let i = 0; i < n; i++) { const u = ((i / n) + A * 2.2) % 1, a = i * 2.39996, r = (1 - u) * 2.4, y = Math.sin(i * 1.7) * (1 - u) * 1.4;
-        glow.add(s.p.x + Math.cos(a) * r, s.p.y + y, s.p.z + Math.sin(a) * r, .07, .32, 1, .25 + .3 * u, .45, u, 3, a + Math.PI / 2, i); }
-      glow.add(s.p.x, s.p.y, s.p.z, .6 + 1.6 * grow, .6 + 1.6 * grow, 1, .3, .5, .7, 0);
-      if (A > .38) { const k = 1 - (A - .38) / .07; glow.add(s.p.x, s.p.y, s.p.z, 4 * Math.max(0, k), 4 * Math.max(0, k), 1, .85, .9, Math.max(0, k), 2, 0); }
-    }
-    if (X.visible) {
-      glow.add(s.p.x, s.p.y, s.p.z, 1.4, 1.4, 1, .25, .45, .55 * fade, 0);
-      glow.add(s.p.x, s.p.y, s.p.z, .45, .45, 1, .95, .95, .9 * fade, 0);
-    }
-    // ---- rastro bifurcado (quatro pontas + núcleo), só no voo
-    if (ph === 'travel' || ph==='impact' || ph === 'fade') {
-      if (t !== lastT) { hi = (hi + 1) % HN; Object.assign(hist[hi], { x: s.p.x, y: s.p.y, z: s.p.z, t }); lastT = t; }
-      for (let k = 0; k < HN - 1; k++) {
-        const a = hist[(hi - k + HN) % HN], b = hist[(hi - k - 1 + HN) % HN]; if (b.t < 0 || t - b.t > .32) break;
-        const fa = 1 - (t - a.t) / .32, fb = 1 - (t - b.t) / .32;
-        rib.seg(a.x, a.y, a.z, b.x, b.y, b.z, .54 * fa, .54 * fb, c4(WH, fa * fade * .85), c4(CR, fb * .78 * fade), k / 12, (k + 1) / 12);
-      }
-      // Rastro duplo rubro-negro e sulcos tectônicos no solo durante o voo baixo.
-      for(let k=0;k<HN-1;k++){
-        const a=hist[(hi-k+HN)%HN],b=hist[(hi-k-1+HN)%HN];
-        if(b.t<0||t-b.t>.34)break;
-        const fa=Math.max(0,1-(t-a.t)/.34),fb=Math.max(0,1-(t-b.t)/.34);
-        rib.seg(a.x,a.y,a.z,b.x,b.y,b.z,.82*fa,.82*fb,c4(DK,fa*fade*.7),c4(CR,fb*.5*fade),k/12,(k+1)/12);
-      }
-      for(let k=0;k<5;k++){
-        const h=hist[(hi-k*3+HN)%HN];if(h.t<0||t-h.t>.3)continue;
-        const gy=ground(h.x,h.z);
-        if(h.y-gy<2.6){
-          groundNormal(ground,h.x,h.z,nrm);
-          const fk=Math.max(0,1-(t-h.t)/.3);
-          decals.add(h.x,gy,h.z,1.35*fk,.9,.02,.05,fk*.75,1,1-fk,k+1,nrm,Math.atan2(s.dir.x,s.dir.z));
-        }
-      }
-      // rastros volumétricos das duas pontas superiores do X (seguem a lâmina de verdade)
-      [[1, 1], [-1, 1]].forEach(([sx, sy], i) => { tip.set(sx * 2.2 * .707, sy * 2.2 * .707, -.6).applyQuaternion(X.quaternion).add(X.position); tipTrails[i].update(t, tip, ph === 'travel', quality); });
-      for (let i = 0; i < (low ? 6 : 16); i++) { const age = (t * 3 + hash(i)) % 1, k = 1 - age, back = age * 2.6;
-        glow.add(s.p.x - s.dir.x * back + (hash(i * 3) - .5) * .9 * age, s.p.y + (hash(i * 7) - .5) * .9 * age, s.p.z - s.dir.z * back + (hash(i * 5) - .5) * .9 * age, .05, .28, 1, .3, .5, k * fade, 3, Math.atan2(s.dir.x, s.dir.z) + Math.PI / 2, i); }
-    }
-    // ---- impacto: dois cortes cruzados no ponto de contato, ruptura e faíscas direcionais
-    cutGroup.visible = false;
-    const impactAge=s.hitAtTime<0?-1:t-s.hitAtTime;
-    if (impactAge>=0&&impactAge<1.8) {
-      const A=impactAge;
-      const sc = ph === 'wall' ? .75 : 1, P = s.at; cutGroup.visible = true; cutGroup.position.set(P.x, P.y, P.z); orient(cutGroup, s.dir.x, s.dir.z);
-      const open = easeOut(A / .12), out = 1 - smooth((A - .25) / .45);
-      cutSl.forEach((c, i) => { c.g.scale.set(3.6 * sc * (.25 + .9 * open), 2.2 * sc * (1 + A * .8), 2.2 * sc); c.material.uniforms.grow.value = Math.max(.02, open); c.material.uniforms.alpha.value = out; c.body.material.uniforms.time.value = t; c.body.material.uniforms.alpha.value = out; c.body.material.uniforms.dissolve.value = smooth((A - .2) / .6) * .9; c.core.material.uniforms.alpha.value = out * (1 - smooth(A / .35)); });
-      if (A < .5) { glow.add(P.x, P.y, P.z, 5 * sc * (1 - A), 5 * sc * (1 - A), 1, .3, .45, .7 * (1 - A * 2), 0); const gy = ground(P.x, P.z); if (P.y - gy < 2.5) { groundNormal(ground, P.x, P.z, nrm); decals.add(P.x, gy, P.z, (1.5 + easeOut(A / .5) * 5) * sc,  .95, .02, .06, 1 - A * 2, 0, A * 2, 7, nrm); } }
-      const nS = low ? 18 : quality===1?30:46;
-      for (let i = 0; i < nS && A < .6; i++) { // faíscas saindo ao longo das duas diagonais do X e de volta pelo caminho
-        const diag = i % 2 ? 1 : -1, along = (i % 4 < 2 ? 1 : -1), sp = (5 + hash(i) * 7) * sc, d = sp * A;
-        tip.set(along * .707, diag * .707, -(hash(i * 3) * .6)).applyQuaternion(cutGroup.quaternion);
-        glow.add(P.x + tip.x * d, P.y + tip.y * d - 4 * A * A, P.z + tip.z * d, .06, .45, 1, .4 + .4 * hash(i + 9), .6, 1 - A / .6, 3, Math.atan2(tip.y, tip.x) + Math.PI / 2, i);
-      }
-      impacts.emit({id:'x'+s.hitAtTime,time:s.hitAtTime,point:P,size:3.8,preset:'crimson',kind:'x',dir:{x:s.dir.x,y:0,z:s.dir.z}});
-    }
-    let ac=0;for(let branch=0;branch<4;branch++){let px=0,py=0,pz=0;for(let j=1;j<=12;j++){const u=j/12,a=branch*Math.PI/2+Math.PI/4,r=u*3.5,x=Math.cos(a)*r+Math.sin(j*3+t*16+branch)*.13,y=Math.sin(a)*r+Math.cos(j*4+t*13)*.14,z=.25+Math.sin(u*8+t*6)*.2;arcPos.set([px,py,pz,x,y,z],ac++*6);px=x;py=y;pz=z;}}arcGeo.setDrawRange(0,ac*2);arcGeo.attributes.position.needsUpdate=true;
-    if (ph === 'fade') for (let i = 0; i < (low ? 14 : quality===1?24:34); i++) { const a = i * 2.4, r = A * (2 + hash(i) * 2); glow.add(s.p.x + Math.cos(a) * r, s.p.y + Math.sin(a * 1.3) * r * .6, s.p.z + Math.sin(a) * r, .05, .25, 1, .3, .55, 1 - A / .6, 3, a, i); }
-    volume.update(t,s.p,ph==='travel'||ph==='impact',quality);impacts.update(t,quality);rib.end(); glow.end(); decals.end(t);
+    if (!s.active && fim <= 0) { if (root.visible) { root.visible = false; limpa(); } return; } leve = quality === 0; root.visible = true;
+    const t = s.active ? s.time : t0 + 1 / 60; if (t < t0) limpa(); const dt = Math.min(.05, Math.max(0, t - t0)); t0 = t; if (s.active) fim = 1; else fim -= dt;
+    const { phase, age: A } = s; ultima = phase; const qt = leve ? .5 : 1; conta += dt * 60 * qt; let k = conta | 0; conta -= k; k = Math.min(3, k);
+    const voa = phase === 'travel' || phase === 'impact'; if (dt > 0) { hi = (hi + 1) % NH; Object.assign(hist[hi], { x: s.p.x, y: s.p.y, z: s.p.z, t }); }
+    const some = phase === 'fade' ? suave(A / XRUP.fade) : phase === 'wall' ? suave(A / .3) : 0, mostra = s.active && (phase === 'cast' || voa || phase === 'fade' || phase === 'wall');
+    X.forEach((o, i) => { const h = hist[(hi - i * 2 + NH * 2) % NH], ok = mostra && !(leve && i === 2) && h.t > 0; o.m.visible = ok; if (!ok) return; const P = i && voa ? h : s.p; o.m.position.set(P.x, P.y, P.z); orienta(o.m, s, camera);
+      const g1 = phase === 'cast' ? abre((A - .10 - i * .05) / .24) : 1, g2 = phase === 'cast' ? abre((A - .30 - i * .05) / .24) : 1; o.m.scale.setScalar(XRUP.halfSize * (1.12 + some * .5) * (1 - i * .07)); o.u.uT.value = t; o.u.uSem.value = [.1, .37, .71][i]; o.u.uG.value.set(g1 * 1.1, g2 * 1.1); o.u.uRasga.value = i * .20 + some * 1.1; o.u.uK.value = (i ? .62 - i * .16 : 1) * (1 - some * .35); });
+    if (phase === 'cast') { const u = A / XRUP.cast; for (let i = 0; i < k * 2; i++) { const g = al() * 6.283, r = 2.3 * (1 - u * .5); chamas.solta(s.p.x + s.dir.z * Math.cos(g) * r, s.p.y + Math.sin(g) * r * .8, s.p.z - s.dir.x * Math.cos(g) * r, { cor: 'carmim', vx: -s.dir.z * Math.cos(g) * r * 4, vy: -Math.sin(g) * r * 3, vz: s.dir.x * Math.cos(g) * r * 4, vida: .3, de: .1, ate: .3, sobe: 0, estica: 2.6 }); } }
+    /* pontas soltam brasa e o chão abre um sulco de fogo */
+    if (voa) { for (let i = 0; i < k * 3; i++) { const e = i % 4, sx = e < 2 ? 1 : -1, sy = e % 2 ? 1 : -1, r = XRUP.halfSize * (.25 + .8 * al()) * .707; chamas.solta(s.p.x + s.dir.z * sx * r, s.p.y + sy * r, s.p.z - s.dir.x * sx * r, { cor: 'carmim', vx: -s.dir.x * 3, vz: -s.dir.z * 3, vy: 0, vida: .25 + al() * .25, de: .34, ate: .12, sobe: 2, estica: 1.7 }); }
+      sulco += dt * XRUP.speed; while (sulco > .55) { sulco -= .55; const g = ground(s.p.x, s.p.z); if (s.p.y - g < 2.6) for (const lado of [-1, 1]) chamas.solta(s.p.x + s.dir.z * lado * (.9 + al() * .4), g + .12, s.p.z - s.dir.x * lado * (.9 + al() * .4), { cor: 'carmim', vy: 1.6, vx: s.dir.z * lado * 1.5, vz: -s.dir.x * lado * 1.5, vida: .55 + al() * .5, de: .5, ate: 1.15, sobe: 2.6, estica: 1.5, chao: g }); } }
+    /* contato */
+    const idade = s.hitAtTime < 0 ? -1 : t - s.hitAtTime, forte = phase === 'wall' ? .7 : 1; golpe.m.visible = idade >= 0 && idade < .55;
+    if (golpe.m.visible) { const P = s.at, u = idade / .55; golpe.m.position.set(P.x, P.y, P.z); orienta(golpe.m, s, camera); golpe.m.scale.setScalar((2.2 + 2.3 * abre(u * 2.2)) * forte); golpe.u.uT.value = t; golpe.u.uG.value.set(1.1, 1.1); golpe.u.uRasga.value = u * 1.15; golpe.u.uK.value = 1 - u * .5; }
+    if (idade >= 0 && !bateu) { bateu = true; const P = s.at, g = ground(P.x, P.z); nova.explode({ x: P.x, y: Math.max(P.y, g + 1), z: P.z, gy: g, raio: 3.8 * forte, paleta: 'eclipse', dura: 1.2, pronta: true });
+      for (let i = 0; i < 44 * qt * forte; i++) { const a = Math.PI / 4 + (i % 4) * Math.PI / 2 + (al() - .5) * .3, f = 5 + al() * 11; v.set(s.dir.z * Math.cos(a), Math.sin(a), -s.dir.x * Math.cos(a)).multiplyScalar(f); q.set(s.dir.x, 0, s.dir.z).multiplyScalar(al() * 5); chamas.solta(P.x, P.y, P.z, { cor: 'carmim', vx: v.x + q.x, vy: v.y + 1, vz: v.z + q.z, vida: .4 + al() * .5, de: .7, ate: .25, sobe: -3, estica: 2.2, chao: g }); } }
+    if (s.hitAtTime < 0) bateu = false;
+    chamas.update(dt); nova.update(dt, camera, typeof innerHeight === 'number' ? innerHeight : 720);
   }
-  return { root, update, clear() { root.visible = false; lastT = -1;volume.clear();for(const v of tipTrails)v.clear();impacts.clear();for (const h of hist) h.t = -9; },
-    dispose() { scene.remove(root);volume.dispose();for(const v of tipTrails)v.dispose();sgeo.dispose();knotGeo.dispose();knotMat.dispose();impacts.dispose();arcGeo.dispose();arcMat.dispose(); geo.dispose(); for (const b of [...blades,...cutSl]) {b.material.dispose();b.body.material.dispose();b.core.material.dispose();} glow.dispose(); decals.dispose(); rib.dispose(); } };
+  return { root, update, stats: () => ({ x: X[0].m.visible, golpe: golpe.m.visible, nova: nova.stats() }), clear() { root.visible = false; fim = 0; limpa(); },
+    dispose() { scene.remove(root); chamas.dispose(); nova.dispose(); geo.dispose(); for (const o of [...X, golpe]) o.m.material.dispose(); } };
 }

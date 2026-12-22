@@ -268,7 +268,8 @@ export function createEspadasVFX(T, scene, { rastros = 6, seg = 168, estampas = 
     celeste(p, dir, f) { estampa('sol', p, { tam: .65 + 1.0 * f, vida: .38 + .22 * f }); rajada(3, p, 8 + 16 * f, 2.6 + 2.4 * f, .2, .75, dir, .3); if (f > .8) marca('celeste', p.x, p.z, 3, 1.1); },
   };
   /** Contato da lâmina. f = força 0..1 (finalizador = 1). */
-  function impacto(sword, p, dir, f = .4) { FX[sword]?.(p, dir, f); }
+  const batidas = []; // fim de cada impacto desenhado: é o que o laboratório visual confere
+  function impacto(sword, p, dir, f = .4) { if (!FX[sword]) return; FX[sword](p, dir, f); batidas.push(tempo + .4); if (batidas.length > 24) batidas.shift(); }
   /** Desenho dos ritos: 'start' (p = herói ou alvo) e cada batida de dano. */
   function rito(sword, p, { n = -1, final = false, r = 3, alto = 2 } = {}) {
     const chaoP = { x: p.x, y: p.y - 1, z: p.z };
@@ -326,6 +327,6 @@ export function createEspadasVFX(T, scene, { rastros = 6, seg = 168, estampas = 
     const g = new T.Group(); for (const m of [...pool[0].mats, ...chs[0].mats, ...ests.slice(0, nomes.length).map(e => e.m.material)]) g.add(new T.Mesh(plano, m)); g.add(new T.Mesh(pg, pm)); g.add(new T.Mesh(og, ondas[0].m.material));
     try { renderer.compile(g, camera, scene); } catch (e) { console.warn('aquecer espadas', e); }
   }
-  const stats = () => ({ rastros: pool.filter(r => r.m.visible).length, estampas: ests.filter(e => e.m.visible).length, ondas: ondas.filter(o => o.m.visible).length, marcas: chs.filter(c => c.m.visible).length, particulas: pMesh.visible, dragoes: !!dragoes?.m.some(m => m.visible) });
+  const stats = () => ({ rastros: pool.filter(r => r.m.visible).length, estampas: ests.filter(e => e.m.visible).length, ondas: ondas.filter(o => o.m.visible).length, marcas: chs.filter(c => c.m.visible).length, particulas: pMesh.visible, impactos: batidas.filter(f => f > tempo).length, dragoes: !!dragoes?.m.some(m => m.visible) });
   return { root, lamina, impacto, eco, rito, onda, fimDaOnda, estampa, marca, rajada, part, soltaDragoes, preparaDragoes, update, clear, aquece, stats };
 }

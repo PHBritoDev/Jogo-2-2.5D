@@ -122,6 +122,12 @@ const ART = {
       '<path d="M10 86 C20 60 46 74 40 52 C36 36 54 30 62 38" stroke="#ff9a2a" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M10 86 C20 60 46 74 40 52 C36 36 54 30 62 38" stroke="#ffe08a" stroke-width="3" fill="none" stroke-linecap="round"/>' +
       '<path d="M56 36 L84 26 L74 38 L90 42 L70 46 L60 50Z" fill="url(#bl' + id + ')" stroke="#fff6cf" stroke-width="1"/><path d="M60 50 L86 58 L66 54Z" fill="#c8861e"/><path d="M70 38 l2 4 l2 -4 M76 40 l2 4 l2 -4" stroke="#fff" stroke-width="1"/><circle cx="66" cy="34" r="2.4" fill="#fff"/><path d="M58 30 L52 12 L62 28" fill="#fff0c8"/>';
   },
+  // Mod 468 — Olho da Tempestade: braços de nuvem em espiral, olho branco e o raio que desce por ele.
+  skill_storm_eye(id) {
+    let br = ''; for (let i = 0; i < 5; i++) { const a = i * 72; br += '<path transform="rotate(' + a + ' 48 46)" d="M48 40 C62 34 80 42 84 62 C74 50 62 48 50 52Z" fill="url(#se' + id + ')" stroke="#dfe9ff" stroke-opacity=".55" stroke-width=".9"/>'; }
+    return '<defs><linearGradient id="se' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef4ff"/><stop offset=".45" stop-color="#7f93bd"/><stop offset="1" stop-color="#1a2340"/></linearGradient><radialGradient id="so' + id + '"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#cfdfff"/><stop offset="1" stop-color="#8fb0ff" stop-opacity="0"/></radialGradient></defs><rect width="96" height="96" fill="#070b16"/>' + sparks('#bcd0ff', 9, 67) + br +
+      '<circle cx="48" cy="46" r="15" fill="url(#so' + id + ')"/><path d="M52 44 L42 66 L50 65 L43 90 L62 58 L53 59 L59 44Z" fill="#fff" stroke="#7fa4ff" stroke-width="1.4"/>';
+  },
   lock(id) {
     return '<path d="M30 44 L30 34 C30 22 66 22 66 34 L66 44" fill="none" stroke="#c9a24d" stroke-width="6"/><rect x="22" y="44" width="52" height="38" rx="6" fill="#c9a24d"/><circle cx="48" cy="60" r="5" fill="#1a1208"/><rect x="46" y="62" width="4" height="12" fill="#1a1208"/>';
   }
