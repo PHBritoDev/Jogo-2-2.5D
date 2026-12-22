@@ -197,6 +197,7 @@ export function greedFallScene() {
   return [
     act('tudo-branco'), wait(1.6), act('ganancia-caida'), wait(.8),
     say(S.greed, 'Se eu soltar… o que é que fica?'),
+    act('memoria'),
     say(S.hero, 'O resto. A água descendo, o pão na mesa, as pessoas indo e voltando. Você nunca viu, porque nunca deixou nada andar.'),
     say(S.greed, 'Deve ser bonito.'),
     act('absorver'), wait(2.4),

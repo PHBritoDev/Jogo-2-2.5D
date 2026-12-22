@@ -250,6 +250,7 @@ export function zarkhaelDefeatScene() {
   return [
     say(S.boss, 'Foi a noite mais feliz da minha vida. A Ragnhild segurando a minha mão, com farinha nos dedos. O menino enchendo o peito pra tocar.'),
     say(S.boss, 'Aí eu olhei pra estrada do sul. E pensei: só mais um pouco. Deixa eles terem só mais um pouco.'),
+    act('memoria'),
     say(S.hero, 'Eu entendo. Mas o dia era deles, Halvard. Mesmo com a peste vindo. Você não podia escolher por todo mundo.'),
     say(S.boss, 'A sua menina me falou igualzinho. Doze anos, batendo o queixo, e me dando bronca. O gelo não segurava ela.'),
     say(S.hero, 'Isso é bem a Lira. Pra onde você mandou ela?'),

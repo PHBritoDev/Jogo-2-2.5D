@@ -116,3 +116,16 @@ body.cinematic #hint,body.cinematic #objective-arrow,body.cinematic #enemy-hud,b
 #cine-say b{margin-bottom:1px;font-size:11px}
 #cine-say p{font-size:15px}
 }
+/* Mod 465 — dentro da memória de um Bispo: só o que serve para andar e ouvir. */
+body.na-memoria #hud-hero,body.na-memoria #quest-box,body.na-memoria #top-right,body.na-memoria #actions,body.na-memoria #talk-button,body.na-memoria #enemy-hud,body.na-memoria #objective-arrow,body.na-memoria #hint,body.na-memoria #top{opacity:0!important;pointer-events:none!important;transition:opacity .5s}
+#memoria-ui[hidden]{display:none}
+#memoria-ui .mem-fala{position:fixed;left:50%;bottom:max(12vh,calc(env(safe-area-inset-bottom) + 64px));transform:translate(-50%,8px);width:min(calc(100vw - 330px),640px);padding:14px 26px 16px;text-align:center;z-index:9;color:#fff6e4;background:linear-gradient(90deg,transparent,#120c08cc 16%,#120c08cc 84%,transparent);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;touch-action:manipulation}
+#memoria-ui .mem-fala.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#memoria-ui .mem-fala b{display:block;font:600 12px system-ui,sans-serif;letter-spacing:.2em;color:#f3d48a;margin-bottom:6px}
+#memoria-ui .mem-fala p{margin:0;font:500 clamp(16px,2.3vw,21px)/1.42 Georgia,"Times New Roman",serif;text-shadow:0 1px 3px #000c;text-wrap:balance}
+#memoria-ui .mem-fala.pacto b{color:#ffc53d}
+#memoria-ui .mem-fala.pacto p{color:#ffe2a0;font-style:italic}
+#memoria-ui .mem-dica{position:fixed;left:0;right:0;bottom:max(9vh,calc(env(safe-area-inset-bottom) + 40px));text-align:center;font:500 15px system-ui,sans-serif;color:#fff3d6;text-shadow:0 1px 4px #000d;opacity:0;pointer-events:none;transition:opacity .6s ease .4s;z-index:8}
+#memoria-ui .mem-dica.on{opacity:.85}
+#memoria-ui .mem-pular{position:fixed;left:auto;bottom:auto;width:auto;max-width:none;height:auto;white-space:nowrap;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));z-index:10;min-height:44px;padding:0 16px;border:1px solid #f3d48a55;border-radius:6px;background:#120c08aa;color:#fff0cf;font:600 12px system-ui,sans-serif;letter-spacing:.08em;cursor:pointer}
+#memoria-ui .mem-pular:focus-visible{outline:2px solid #f3d48a;outline-offset:2px}
