@@ -144,15 +144,20 @@ async function main() {
       if (!a || !b || !unlit) throw new Error('Captura ausente: ' + key);
       comparisons[key] = imageDiff(unlit.file, b.file);
       publishedDelta[key] = imageDiff(a.file, b.file);
+      // O reflexo não pode custar nada: mesma cena com e sem ele (controle) tem que dar números iguais.
+      // Contra a base vale um teto de crescimento, porque o cenário da caverna pode mudar de propósito (Mod 462).
+      const c = unlit.metrics, m = b.metrics, o = a.metrics;
       budget[key] = {
-        callsEqual: a.metrics.calls === b.metrics.calls,
-        trianglesEqual: a.metrics.triangles === b.metrics.triangles,
-        geometriesEqual: a.metrics.geometries === b.metrics.geometries,
-        texturesEqual: a.metrics.textures === b.metrics.textures,
-        baseline: a.metrics,
-        candidate: b.metrics
+        callsEqual: c.calls === m.calls,
+        trianglesEqual: c.triangles === m.triangles,
+        geometriesEqual: c.geometries === m.geometries,
+        texturesEqual: c.textures === m.textures,
+        growthOk: m.calls <= o.calls + 3 && m.triangles <= o.triangles * 1.15 && m.geometries <= o.geometries + 3 && m.textures <= o.textures + 1,
+        baseline: o,
+        control: c,
+        candidate: m
       };
-      if (!budget[key].callsEqual || !budget[key].trianglesEqual || !budget[key].geometriesEqual || !budget[key].texturesEqual) {
+      if (!budget[key].callsEqual || !budget[key].trianglesEqual || !budget[key].geometriesEqual || !budget[key].texturesEqual || !budget[key].growthOk) {
         gateFailures.push('Orçamento de renderização mudou em ' + key + ': ' + JSON.stringify(budget[key]));
       }
     }

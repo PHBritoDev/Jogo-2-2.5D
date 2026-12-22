@@ -570,7 +570,7 @@ function applyDayNightVisual(t){
  const celestialK=eldoriaWeatherView.celestial(Wp);skyClearK=celestialK;
  if(sunDisk)sunDisk.visible=p<.55&&celestialK>.05;
  if(sunHalo){sunHalo.visible=p<.55&&celestialK>.05;sunHalo.material.opacity=celestialK;}
- if(moonRoot)moonRoot.visible=p>.35&&celestialK>.25;
+ if(moonRoot)moonRoot.visible=p>.35&&celestialK>.25&&!(typeof geloNight!=='undefined'&&geloNight>.02)/* Mod 462: na noite do vigia a única lua é a Foice */;
  if(starField&&starField.visible)starField.material.opacity*=celestialK;
  for(const light of villageTorchLights)light.intensity=THREE.MathUtils.lerp(dayPreset.torchInt,nightPreset.torchInt,p);
  // Gradiente do céu diurno → noturno (recalculado só quando a luz mudou de verdade: são centenas de vértices).
@@ -1274,7 +1274,7 @@ new GLTFLoader().load(ENEMY1_MODEL_URL,gltf=>{
  });
  const bounds=new THREE.Box3().setFromObject(imported),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
  if(size.y>.001){const scale=1.8/size.y;imported.scale.setScalar(scale);imported.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);}
- enemyModelRoot.add(imported);enemyModel=imported;enemySprite.visible=false;
+ enemyModelRoot.add(imported);enemyModel=imported;aqueceModelo(imported);enemySprite.visible=false;
  enemyClips=gltf.animations||[];enemyMixer=new THREE.AnimationMixer(imported);
  const key=c=>String(c&&c.name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
  const exact=name=>enemyClips.find(c=>key(c)===name);
@@ -1887,6 +1887,8 @@ function finishWorldPrep(){
  const cineOn=()=>!!(flow&&flow.step==='cinematic'&&!document.hidden);/* MOD 385: com a abertura na tela, uma fatia curta por quadro (a cena não engasga) */const yieldNext=f=>{if(cineOn()){requestAnimationFrame(()=>setTimeout(f,0));return;}if(window.scheduler&&scheduler.postTask)scheduler.postTask(f,{priority:'user-visible'});else setTimeout(f,0);};
  const finish=()=>{mk('end','aquecimento');P.doneAt=performance.now();loading.classList.add('hidden');if(flow&&flow.worldReady)flow.worldReady();};
  const afterCompile=()=>{mk('end','shaders');mk('begin','aquecimento');P.compileMs=Math.round(performance.now()-t0-P.uploadMs);prog(96);const w0=performance.now();window.__warmProgress=k=>prog(96+Math.floor(3*k));
+  /* A3 (Mod 462): o motor do bando monta os efeitos de todos os inimigos ao nascer; criado na 1ª luta, compilava ~100 shaders de uma vez (2,4 s parado). Agora nasce aqui e entra no aquecimento do carregamento. */
+  try{squadRuntime();if(squadRT.prewarm)squadRT.prewarm();}catch(e){console.warn('Motor do bando no carregamento:',e);}
   Promise.resolve(warmJourneyPrograms()).then(()=>{P.warmMs=Math.round(performance.now()-w0);finish();},finish);};
  const compile=()=>{mk('end','texturas');mk('begin','shaders');P.uploadMs=Math.round(performance.now()-t0);prog(95);precompileWorld();const wait=()=>{if(worldCompiled)afterCompile();else setTimeout(wait,50);};wait();};
  /* GLBs que terminam de chegar durante o envio trazem texturas novas: ao fim de cada passagem a cena é varrida de novo e
@@ -5399,6 +5401,9 @@ const RIG_DEFS={
  enemy4:{file:'./Demonio4.glb?v=mod389',height:1.12,roles:D4_ROLES,...(()=>{const r=createDemonio4Rig();return{prepare:r.prepare,synth:r.synth};})()} // Mod 389: Demônio 4 — rig completado no carregamento (cauda, mandíbula, boca abdominal, olhos) e clipes de gameplay sintetizados
 };
 const rigs={},rigLoads={};let enemy1Rig=null,activeRig='enemy1';
+/** A3 (Mod 462): compila os shaders do modelo assim que ele chega, em segundo plano (o Three percorre também o que está oculto).
+ *  Antes isso acontecia no primeiro quadro da luta: ~140–260 ms parado quando o bando aparecia. */
+function aqueceModelo(model){try{if(renderer.compileAsync)renderer.compileAsync(model,camera,scene).catch(()=>{});}catch(e){}}
 function loadRig(name){
  const canonicalName=name==='bishop2'?'bishop2n':name;
  if(rigLoads[name])return rigLoads[name];
@@ -5410,7 +5415,7 @@ function loadRig(name){
   if(canonicalName==='bandit'){model.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color.multiply(new THREE.Color(0x8a7a6a));o.material.metalness=0;o.material.metalnessMap=null;if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive=new THREE.Color(0x4a3e36);o.material.emissiveIntensity=.7;}}});dressTownsfolk(model,new THREE.Group(),{bandit:true});attachBanditBlade(model);}
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;for(const m of [].concat(o.material))if(m&&!enemyMaterials.includes(m)){m.metalness=Math.min(m.metalness||0,.35);enemyMaterials.push(m);}}});
   const box=measureModelBounds(model),size=box.getSize(new THREE.Vector3()),scale=size.y>.01?(playerReferenceHeight*def.height)/size.y:1;
-  model.scale.setScalar(scale);model.position.set(0,-box.min.y*scale,0);model.visible=false;enemyModelRoot.add(model);
+  model.scale.setScalar(scale);model.position.set(0,-box.min.y*scale,0);model.visible=false;enemyModelRoot.add(model);aqueceModelo(model);
    if(canonicalName==='bishop2n')attachCosmicSword(model); // MOD 400: espada cósmica nos dois fluxos do mesmo rig
   if(def.prepare)def.prepare(THREE,model,clips);
   if(def.synth)for(const c of def.synth(THREE,clips))clips.push(c);
@@ -5665,7 +5670,7 @@ function squadBlockedExact(x,z){return squadObstacle(x,z);}
 function squadRuntime(){
  if(squadRT)return squadRT;
  squadRT=createEnemy1SquadRuntime({T:THREE,scene,ash:ashFx,holdFallen:()=>!!(dimBattle&&dimBattle.outro&&!dimBattle.solta),ground:squadGroundAt,ceilingAt:greedCeilingAt,hangSpot:greedHangSpot,segClear:greedSegClear,wallSpot:greedWallSpot,abyssAnchor:greedAbyssAnchor,blocked:squadBlocked,wallBlocked:squadBlockedExact,los:(ax,az,bx,bz)=>{const n=Math.min(10,Math.ceil(Math.hypot(bx-ax,bz-az)/1.5));for(let i=1;i<n;i++){const k=i/n;if(squadBlocked(ax+(bx-ax)*k,az+(bz-az)*k))return false;}return true;},
-  source:k=>rigSource(k==='bandit'?'bandit':k==='e2'||k==='e2boss'?'demonio2':k==='e3'||k==='e3boss'?'demonio3':k==='e4'||k==='e4boss'?'enemy4':k==='vhazrael'?'bishop1':k==='vorgazhek'?'bishop2n':k==='zarkhael'?'bishop3n':k==='veraxion'?'bishop4n':k==='greedA'?'greed1n':k==='greedB'?'greed2n':'enemy1'),clone:cloneSkinned,measure:measureModelBounds,heroHeight:()=>playerReferenceHeight,damageTarget:squadDamageTarget,event:squadEvent,slash:slashVFX,shields:shieldVFX,pose:(root,kind,dur,yawFn)=>playPose(root,kind,dur,yawFn)});
+  source:k=>rigSource(k==='bandit'?'bandit':k==='e2'||k==='e2boss'?'demonio2':k==='e3'||k==='e3boss'?'demonio3':k==='e4'||k==='e4boss'?'enemy4':k==='vhazrael'?'bishop1':k==='vorgazhek'?'bishop2n':k==='zarkhael'?'bishop3n':k==='veraxion'?'bishop4n':k==='greedA'?'greed1n':k==='greedB'?'greed2n':'enemy1'),clone:cloneSkinned,measure:measureModelBounds,compile:()=>renderer.compileAsync?renderer.compileAsync(scene,camera):null,heroHeight:()=>playerReferenceHeight,damageTarget:squadDamageTarget,event:squadEvent,slash:slashVFX,shields:shieldVFX,pose:(root,kind,dur,yawFn)=>playPose(root,kind,dur,yawFn)});
  return squadRT;
 }
 const squadSq=()=>squadRT&&squadRT.squad;
@@ -7275,7 +7280,7 @@ function enterVolcano(at){
  const r=volcanoArena.refs;
  if(r.door){const open=questStep>ACT2.volcano||act1Sub>=2;r.door.position.y=open?-4.4:0;}
  if(r.bodies)r.bodies.visible=!(questStep>ACT2.volcano||act1Sub>=1);
- if(!volcanoStatues.length&&!volcanoStatuesLoading){volcanoStatuesLoading=true;loadRig('demonio2').then(()=>{if(!inVolcano)return;for(const s of r.statues){const cl=makeFoeClone('demonio2',volcanoLocal(s),{scale:1.7});if(!cl)continue;cl.mixer.update(.5);cl.mixer.timeScale=0;cl.holder.rotation.y=0;cl.holder.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshStandardMaterial({color:0x5a5450,roughness:.9});}});cl.holder.position.y=voidSpec.y+1.2;cl.static=true;volcanoStatues.push(cl);}},()=>{}).finally(()=>{volcanoStatuesLoading=false;});}
+ if(!volcanoStatues.length&&!volcanoStatuesLoading){volcanoStatuesLoading=true;loadRig('demonio2').then(()=>{if(!inVolcano)return;for(const s of r.statues){const cl=makeFoeClone('demonio2',volcanoLocal(s),{scale:1.7});if(!cl)continue;cl.mixer.update(.5);cl.mixer.timeScale=0;cl.holder.rotation.y=0;cl.holder.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshStandardMaterial({color:0x5a5450,roughness:.9});}});cl.holder.position.y=voidSpec.y+.86;/* Mod 462: a pose dele paira; a estátua precisa pousar no pedestal */cl.static=true;volcanoStatues.push(cl);}},()=>{}).finally(()=>{volcanoStatuesLoading=false;});}
  for(const s of volcanoStatues)s.holder.visible=true;
  syncVolcanoPortal();worldAudio.portalEnter();
 }

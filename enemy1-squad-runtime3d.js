@@ -78,6 +78,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
   /** Altura-alvo (topo da cabeça) por classe: comum ≈ a do herói (1,72–1,95 m), Guardião 1,22× o comum, sem virar gigante. */
   function heightFor(kind) { const hero = Math.max(1.4, Math.min(2.1, ctx.heroHeight() || 1.8)); const c = Math.min(1.95, Math.max(1.72, hero * .97)); return MINI[kind] ? c * MINI[kind].height : kind === 'e2' ? c * 1.03 : kind === 'e3' ? c * 1.1 : kind === 'e4' ? c * 1.05 : kind === 'vhazrael' ? c * 1.22 : kind === 'vorgazhek' ? c * 1.16 : kind === 'zarkhael' ? c * 1.2 : kind === 'veraxion' ? c * 1.2 : kind === 'greedA' ? c * 1.22 : kind === 'greedB' ? c * 1.36 : c; }
   const combatCache=new Map();
+  const warmedKinds = new Map();
   const miniLook = createMiniLook(T);
   function makeBody(a) {
     const src = ctx.source(a.kind); if (!src || !src.model) return null;
@@ -90,6 +91,10 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     if (a.kind === 'common') for (const mt of mats) demonAura(mt); // Mod 315: aura violeta (contorno elétrico, não mancha preta)
     for (const mt of mats) if (mt.emissive) { mt.userData.e0 = mt.emissive.getHex(); mt.userData.i0 = mt.emissiveIntensity || 0; }
     const holder = new T.Group(); holder.add(model); holder.position.set(a.x, a.y, a.z); holder.rotation.y = a.yaw; scene.add(holder);
+    /* A3 (Mod 462): o 1º corpo de cada tipo espera seus shaders (cópias de material com aura/brilho próprios) compilarem em segundo plano;
+       desenhado na hora, o bando aparecia com 150–300 ms de tela parada. No máximo 0,7 s invisível, na entrada da luta. */
+    if (ctx.compile) { let w = warmedKinds.get(a.kind); if (!w) { w = new Promise(res => { queueMicrotask(() => { try { Promise.resolve(ctx.compile()).then(res, res); } catch (e) { res(); } }); setTimeout(res, 700); }); w.then(() => { w.done = true; }); warmedKinds.set(a.kind, w); }
+      if (!w.done) { holder.visible = false; w.then(() => { if (!(b && b.dead > 0)) holder.visible = true; }); } } // todos os corpos do tipo esperam a mesma compilação
     const scales = []; model.traverse(o => scales.push([o, o.scale.clone()]));
     const mixer = new T.AnimationMixer(model), acts = {};
     for (const [role, act] of Object.entries(src.actions || {})) { const clip = act && act.getClip && act.getClip(); if (clip) acts[role] = mixer.clipAction(clip); }

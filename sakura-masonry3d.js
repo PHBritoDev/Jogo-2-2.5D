@@ -145,6 +145,7 @@ function belfry(m,x,y,z,r,h,distant=false){
 }
 function spire(m,x,y,z,r,h,distant=false){
  const p=dy=>[x,y+dy,z];
+ if(h>=48&&!y)m.tube(p(-9),p(.05),r*1.3,r*1.22,rock,8); // Mod 462: a torre desce até a rocha; no declive a base não fica no ar
  m.tube(p(0),p(h*.10),r*1.22,r,rock,8);
  m.tube(p(h*.10),p(h*.53),r,r*.89,rock,8);
  for(const n of [.26,.51])m.tube(p(h*n),p(h*n+.52),r*1.04,r,edge,8);
@@ -208,6 +209,34 @@ function westFront(m,far){
    m.tube([x,h,front],[x,h+1.35,front],.32,.035,edge,6);}
  }
 }
+// Mod 462: muro de arrimo da escadaria. Cada lance acompanha a rampa e termina num torreão com os pés no chão.
+export const STAIR_FLANK={x:19.7,towers:[-100,-80.5,-61]};
+const stairLevel=z=>12*Math.max(0,Math.min(1,(z+101)/60))-12;
+function stairFlank(m,s){
+ const x=s*STAIR_FLANK.x,span=[-100,-90.2,-80.5,-70.8,-61,-51.5,-42.6];
+ for(let i=1;i<span.length;i++){
+  const a=span[i-1],b=span[i],top=stairLevel(b)+1.15,z=(a+b)/2;
+  m.box(x,top-4.5,z,1.5,9,b-a,rock);m.box(x,top+.14,z,1.95,.3,b-a+.12,snow);
+  m.box(x-s*.8,top-.55,z,.16,.34,b-a-.8,edge);
+ }
+ STAIR_FLANK.towers.forEach((z,i)=>spire(m,x+s*.4,stairLevel(z)-3,z,1.7+i*.25,15+i*3.4));
+}
+// Mod 462: a galeria e as escadas laterais eram lajes soltas e o relevo aparecia por baixo. Agora têm parede de
+// verdade (arcos cegos, corrimão e pedestal) no mesmo lugar em que o herói é barrado.
+function galleryWall(m,s){
+ const x=s*13.6,face=s*12.86;
+ for(let i=0;i<10;i++){const z=-12+i*3,h=7*(i+1)/10;m.box(x,h/2-.4,z+1.5,1.35,h+.8,3,i%2?rock:0x4a637b);}
+ m.box(x,3.2,42,1.35,7.4,48,rock);m.box(x-s*.08,6.95,42,1.62,.34,48,edge);m.box(x-s*.08,.32,27,1.62,.62,78,edge);
+ for(const c of [22.1,26,29.9,38.1,42,45.9,54.1,58,61.9]){
+  m.quad([face,.6,c-1.35],[face,.6,c+1.35],[face,3.7,c+1.35],[face,3.7,c-1.35],deep);
+  m.tri([face,3.7,c-1.35],[face,3.7,c+1.35],[face,5.75,c],deep);
+  arch(m,face-s*.04,.6,c,1.42,5.3,'z',.2,edge);
+ }
+ const rail=z=>7*Math.max(0,Math.min(1,(z+12)/30))+1.5;
+ m.rib([[s*14.2,rail(-12),-12],[s*14.2,rail(18),18]],.19,ice);
+ for(let z=-10.5;z<18;z+=3)m.tube([s*14.2,rail(z)-1.6,z],[s*14.2,rail(z),z],.14,.11,edge);
+ m.box(s*14,1,-12.4,1.7,2.4,1.7,edge);m.tube([s*14,2.2,-12.4],[s*14,3.5,-12.4],.72,.05,ice,6);
+}
 export function castleBuilding(m){
  westFront(m,false);
  // Exterior: staggered curtain walls, asymmetric side districts, nave and a soaring crossing.
@@ -227,8 +256,8 @@ export function castleBuilding(m){
     m.tube([cx,base,face-.11],[cx,base+peak*.76,face-.11],.09,.07,edge,6);
    }
   }
-  m.box(s*45,4,-12,2.4,16,75,rock);
-  for(let i=-46;i<=33;i+=7){m.box(s*45,12.9,i,2.75,1.8,3.4,snow);}
+  m.box(s*45,2.5,8,2.4,19,118,rock); // Mod 462: o pano da muralha fecha até a torre de trás e as ameias ficam em cima dele
+  for(let i=-46;i<=66;i+=7){m.box(s*45,12.9,i,2.75,1.8,3.4,snow);}
   // A pointed peristyle with a real opening on the axis.
   m.box(s*27.9,11.8,13,2.7,24,108,rock);
   m.box(s*15.6,13,-41,20.7,26,3.4,rock);
@@ -240,6 +269,7 @@ export function castleBuilding(m){
    m.rib([[s*38,.3,z],[s*35,10,z],[s*32.5,18,z],[s*28.5,22,z]],1,edge,7);
    m.tube([s*35,8,z],[s*35,25,z],1.5,.05,ice,6);
    m.quad([0,32,z-8],[s*27,21,z-8],[s*27,21,z+8],[0,32,z+8],deep);
+   m.quad([0,32.45,z-8],[s*28.6,20.8,z-8],[s*28.6,20.8,z+8],[0,32.45,z+8],j%2?0xb9c8d4:0xaebfcd); // neve no telhado
   }
   for(let i=0;i<40;i++){const z=-101+i*1.5,h=12*i/40;m.box(s*9,h-12+.17,z,17.9,.35,1.52,i%4?edge:snow);}
   for(let i=0;i<20;i++){const z=-12+i*1.5;m.box(s*20.4,7*i/20+.15,z,12.6,.3,1.52,i%4?edge:snow);}
@@ -247,18 +277,27 @@ export function castleBuilding(m){
   for(let z=20;z<=62;z+=3)m.tube([s*14.2,7,z],[s*14.2,8.5,z],.14,.11,edge);
   m.rib([[s*14.2,8.5,18],[s*14.2,8.5,64]],.19,ice);
   for(let z=28;z<62;z+=7){m.box(s*24.4,8.5,z,1.2,3,4.2,deep);
-   for(let j=0;j<7;j++)m.box(s*23.7,8.1+j%3*.38,z-1.65+j*.53,.3,1.3,.35,j%2?0x8298a7:0x456281);}
-  for(let i=0;i<4;i++)spire(m,s*(17+i*6),-8,-84+i*9,1.5+i*.25,16+i*4);
+   for(const row of [7.18,8.58]){m.box(s*23.72,row-.07,z,.62,.14,4.2,edge);
+    for(let j=0;j<11;j++){const h=.72+.3*Math.abs(Math.sin(j*5.3+z+row));m.box(s*23.7,row+h/2,z-1.84+j*.368,.36,h,.27,[0x8298a7,0x456281,0x6d5a72,0x9aa9b4][(j*3+(row>8?1:0))%4]);}}}
+  stairFlank(m,s);galleryWall(m,s);
+  m.quad([0,32,58],[s*27,21,58],[s*27,21,69.1],[0,32,69.1],deep);m.quad([0,32.45,58],[s*28.6,20.8,58],[s*28.6,20.8,69.1],[0,32.45,69.1],0xaebfcd); // a cobertura parava 8 m antes da parede do fundo
  }
  arch(m,0,0,-42,5.8,17,'x',1.1,edge);arch(m,0,.3,-43,5.4,16.1,'x',.42,ice);
  for(let i=0;i<3;i++)arch(m,0,17+i*5,-41+i*1.6,7-i,13-i,'x',.52,edge);
- m.box(0,16,67.7,55,32,2.8,rock);
+ m.box(0,16,67.7,55,32,2.8,rock);m.box(0,-4,67.7,58,9,3.4,rock);
  for(let i=0;i<13;i++){const h=4+16*(1-Math.abs(i-6)/7)+Math.sin(i*7)*2.6,x=(i-6)*1.24;
   m.tube([x,2.9,63.8],[x*1.43,h,65+Math.cos(i)*1.8],1.3,.05,i%2?ice:0xc4e9f2,5);}
  m.box(0,3.65,61.1,4.7,1.4,3.4,ice);m.box(0,6,62.5,4.5,6,.8,0x90b8ce);
  for(const s of [-1,1])m.box(s*2.4,4.9,61.1,.7,2.3,3.8,ice);
+ m.box(0,1.42,62,24.4,3.1,9.2,edge); // piso do estrado do trono (antes era neve do relevo)
+ m.tri([-2.25,9,62.1],[2.25,9,62.1],[0,12.4,62.1],0x90b8ce);arch(m,0,3,62.02,2.5,9.6,'x',.22,edge);
+ for(const s of [-1,1])m.tube([s*2.4,6,61.1],[s*2.4,7.5,59.6],.4,.04,ice,6);
  for(let j=0;j<15;j++)m.box(0,(j+1)*.2-.12,42+j,24,.24,1.04,j%3?snow:edge);
- spire(m,0,29,41,8,106);
+ // Mod 462: a torre central nasce acima da abóbada (a base aparecia pendurada dentro da nave) e uma saia fecha o encontro com o telhado.
+ spire(m,0,31.2,41,8,103.8);
+ for(const s of [-1,1]){m.quad([s*9.6,27.7,31.6],[s*9.6,27.7,50.4],[s*9.6,32.6,50.4],[s*9.6,32.6,31.6],rock);
+  for(const z of [31.6,50.4]){m.tri([0,31.7,z],[s*9.6,27.7,z],[s*9.6,32.6,z],rock);m.tri([0,31.7,z],[s*9.6,32.6,z],[0,32.6,z],rock);}
+  m.quad([0,32.6,31.6],[s*9.6,32.6,31.6],[s*9.6,32.6,50.4],[0,32.6,50.4],snow);}
 }
 export function glacierHouse(m,variant=0){
  const w=2.65+variant*.25,h=4+variant*.32;m.box(0,h/2,0,w*2,h,5.5,rock);

@@ -1,6 +1,6 @@
 // Static masonry batches share vertices' world-space texture scale. No shadow
 // maps: rock faces retain the warm/cold bounce of the surrounding emitters.
-import {addStructure,addCliff} from "./volcano-cave-layout.js";
+import {addStructure,addCliff,addSkin} from "./volcano-cave-layout.js";
 
 export const LAVA_BOUNCE_CONFIG = Object.freeze({
  distanceFalloff: .002, regionStartZ: 78, regionFullZ: 90, sourceBlendStartZ: 127, sourceBlendEndZ: 143, facingFloor: .20, facingGain: .80,
@@ -133,6 +133,11 @@ export function masonry(T, group, seed, palette){
    col.push(red,green,blue);uv.push((horizontal||alongX?p[0]:p[2])*.29,(horizontal?p[2]:p[1])*.29);}
  }
  function quad(a,b,c,d,tint,k=1){face(a,b,c,tint,k);face(a,c,d,tint,k);}
+ // Mod 462: quatro cantos com luz e textura próprias (casca dos troncos, camadas de rocha), sem emenda entre faces vizinhas.
+ function soft(p,tint,k,w){
+  color.set(tint);
+  for(const i of [0,1,2,0,2,3]){pos.push(...p[i]);col.push(color.r*k[i],color.g*k[i],color.b*k[i]);uv.push(...w[i]);}
+ }
  function block(x,y,z,dx,dy,dz,tint,yaw=0){
   addStructure(x,y,z,dx,dy,dz,yaw);
   const cs=Math.cos(yaw),sn=Math.sin(yaw),p=[];
@@ -146,9 +151,8 @@ export function masonry(T, group, seed, palette){
   }
   for(let i=1;i<sides-1;i++)face(last[0],last[i+1],last[i],tint);
  }
- function cliff(x,y,z,rx,rz,h,tint){const n=13,rim=[];for(let i=0;i<n;i++){const a=i*2*Math.PI/n,r=.84+.25*random();rim.push([x+Math.cos(a)*rx*r,y+(random()-.5)*1.5,z+Math.sin(a)*rz*r]);}let ring=rim;
-  for(let j=1;j<=4;j++){const next=rim.map(p=>[x+(p[0]-x)*(1-.037*j)+(random()-.5)*2,y-j*h/4+(random()-.5)*2,z+(p[2]-z)*(1-.04*j)]);for(let i=0;i<n;i++){const k=(i+1)%n;quad(ring[i],next[i],next[k],ring[k],tint,.68+random()*.5);}ring=next;}
-  addCliff(rim,ring);
+ function cliff(x,y,z,rx,rz,h,tint){const n=13,rim=[];for(let i=0;i<n;i++){const a=i*2*Math.PI/n,r=.84+.25*random();rim.push([x+Math.cos(a)*rx*r,y+(random()-.5)*1.5,z+Math.sin(a)*rz*r]);}let ring=rim,tone=rim.map(()=>.93);
+  for(let j=1;j<=4;j++){const next=rim.map(p=>[x+(p[0]-x)*(1-.037*j)+(random()-.5)*2,y-j*h/4+(random()-.5)*2,z+(p[2]-z)*(1-.04*j)]);const low=rim.map(()=>.72+random()*.42);for(let i=0;i<n;i++){const k=(i+1)%n,at=col.length;quad(ring[i],next[i],next[k],ring[k],tint);[tone[i],low[i],low[k],tone[i],low[k],tone[k]].forEach((v,j)=>{for(let c=0;c<3;c++)col[at+j*3+c]*=v;});}addCliff(ring,next);ring=next;tone=low;} // Mod 462: cada camada com o contorno que se vê
   for(let i=0;i<n;i++)face([x,y+.5,z],rim[(i+1)%n],rim[i],tint);
  }
  // An arch is a ring of separate tapered voussoirs over two laden piers.
@@ -158,7 +162,7 @@ export function masonry(T, group, seed, palette){
    const ring=(w)=>[[r,a],[r,b],[r+th,b],[r+th,a]].map(([t,f])=>map(Math.cos(f)*t,h+Math.sin(f)*t,w));
    const A=ring(-depth/2),B=ring(depth/2),k=.85+random()*.25;quad(...A,tint,k);quad(...B,tint,k);for(let j=0;j<4;j++)quad(A[j],A[(j+1)%4],B[(j+1)%4],B[j],tint,k);}
  }
- function finish(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();g.computeBoundingSphere();const material=new T.MeshBasicMaterial({map:palette.stoneMap||tex,vertexColors:true,side:T.DoubleSide});
+ function finish(){if(palette.stoneMap)addSkin(pos);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();g.computeBoundingSphere();const material=new T.MeshBasicMaterial({map:palette.stoneMap||tex,vertexColors:true,side:T.DoubleSide});
  const lavaClock=palette.clock||{value:0};
  const lavaEnabled=lavaBounceEnabled(group.name,!!palette.clock);
  let pulsePhase=0;
@@ -185,5 +189,5 @@ export function masonry(T, group, seed, palette){
   lavaPulseUniform.value=lavaBouncePulse(lavaClock.value,pulsePhase);
  };
  group.add(m);return m;}
- return {random,face,quad,block,stalk,cliff,arch,finish,palette};
+ return {random,face,quad,soft,block,stalk,cliff,arch,finish,palette};
 }

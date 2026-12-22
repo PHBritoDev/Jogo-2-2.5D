@@ -142,7 +142,10 @@ function sanctuary(b,l,crystals,torches){
   for(let k=-3;k<=3;k++)b.arch(k*width*2,y,z,width*.84,6.4,4.7,0x967779);
   b.block(0,y+6.4+width,z,width*15,1,6.9,0x907573);
  }
- for(const x of [-18,0,18]){const z=61;
+ // Mod 462: a terceira arcada nascia no ar. Dois arcos grandes e pilares levam o peso até o chão, fora das trilhas.
+ for(const x of [-6.6,19.8])b.arch(x,-.4,65,10.5,.9,4.2,0x8a6f73);
+ for(const x of [-46.2,-33,-19.8,6.6,33,46.2])b.block(x,-1,65,3.2,14.2,4.4,0x866b70);
+ for(const x of [-18,0,18]){const z=64;
   b.block(x,23,z,5,9,5,0x9b7976);b.arch(x,32,z,2.45,2.2,3,0xbb978a);
   b.stalk([[x,37,z,4.2],[x,40,z,2.6],[x,46+(x===0?5:0),z,.08]],6,0x716173);}
  const cascades=[[-31,23,149,3.3],[29,12,122,2.9],[51,41,104,5],[-50,32,91,2.6],[83,35,69,2.2]];
@@ -169,7 +172,7 @@ function sanctuary(b,l,crystals,torches){
  for(let i=0;i<55;i++){const a=random()*6.28,rad=50+random()*35,x=Math.cos(a)*rad,z=126+Math.sin(a)*rad,y=52+random()*18;
   b.stalk([[x,y-12-random()*14,z,.04],[x+1,y-4,z+1,2+random()*2],[x,y+2,z,4+random()*4]],7,basalt,.65);
  }
- for(let i=0;i<18;i++){const a=i*.65,r=65+i%5*6;b.cliff(Math.cos(a)*r,68+random()*7,125+Math.sin(a)*r,35,29,7,0x372c42);}
+ for(let i=0;i<18;i++){const a=i*.65,r=65+i%5*6;b.cliff(Math.cos(a)*r,86+random()*7,125+Math.sin(a)*r,35,29,25,0x372c42);}
  // A shattered brass orrery on the high terrace gives the falls a
  // recognisable skyline. Through the broken rim the player sees the far nave.
  const ox=36,oz=101,oy=24;
@@ -188,7 +191,8 @@ function sanctuary(b,l,crystals,torches){
  }
  const colors=[0xd496ff,0xa8d4ff,0xe4a2eb,0x8e9cff,0xa3f3fb];
  for(const [x,y,z,k,hang] of [[-11,17,160,2.4,0],[12,10,124,2.8,0],[-28,24,128,5,0],[30,13,111,5.5,0],[-9,38,146,3.5,1],[13,45,129,5.5,1],[47,43,85,6.5,0],[-32,43,93,4,1]]){
-  if(!hang)b.cliff(x,y-.7,z,k*1.55,k*1.3,9,basalt);
+  if(!hang)b.cliff(x,y-.7,z,k*1.55,k*1.3,y+27,basalt); // Mod 462: o pedestal desce até o fundo da fenda (antes era um torrão no ar)
+  else b.stalk([[x,y-k*.15,z,k*.42],[x+.5,y+k*.8+2,z,k*.8],[x-.4,y+k*.8+12,z+.6,k*1.2+1],[x,92,z,k*1.9+4]],8,basalt,.45); // e o que pende do teto pende de uma estalactite
   crystals.push([x,y+(hang?-1:1)*k*.55,z,k,hang?Math.PI:.11,random()*6,colors[crystals.length%colors.length]]);
  }
  crystals.push([ox,oy-1.6,oz,1.7,0,.38,0xff724f]);
@@ -220,12 +224,17 @@ export function buildVolcanoCave(T,g,spec,ctx){
    lowerSpillways(b,l,crystals);
    const high=masonry(T,galleries,2491,{stoneMap,clock}),flow=molten(T,galleries,clock),gems=[],lamps=[];
    upperGalleries(high,flow,gems,lamps);
-   for(const [x,y,z,size,rotation] of gems)solids.push({x,z,base:y-(rotation>2?1.85*size:0),r:.7*size,h:1.85*size});
+   for(const [x,y,z,size] of gems)solids.push({x,z,base:y-.9*size,r:.7*size,h:1.8*size});for(const [x,y,z] of lamps)solids.push({x,z,base:y,r:.2,h:2});
    high.finish();flow.finish();flames(T,galleries,lamps,clock);
    assets(T,galleries,'CristalCaverna01.glb',gems,()=>active,assetUpdates[i]);
    assets(T,galleries,'TochaMedievalTripo.glb',lamps,()=>active,assetUpdates[i]);
   }
-  if(i===1){updateTrees=grove(T,b,l,s,crystals,clock);updateRavine=ravine(T,s);ritual(T,s,ctx.refs);}
+  if(i===1){for(const s of [-1,1]){b.block(-22.4,-.2,s*3.75,1.3,4.6,2.9,0x5d4f55);b.block(-22.4,4.4,s*3.75,1.6,.5,3.1,0x8a7470);}b.block(-22.4,3.6,0,1.1,1.3,4.7,0x6b5a60);
+   // A cela do ouro é fechada de verdade: as paredes ficam onde o jogador era barrado por nada.
+   for(const s of [-1,1]){const low=s<0?-16:-.4;b.block(-22.4,low,s*7.2,1.2,4.5-low,4.2,0x55484e);b.block(-31.4,low,s*8.9,18.4,4.5-low,1,0x55484e);b.block(-31.4,4.4,s*8.9,18.8,.45,1.5,0x82716c);b.block(-22.4,4.4,s*7.2,1.6,.45,4.6,0x82716c);
+    for(const x of [-22.6,-26.6,-30.8,-35])for(const side of [-1,1])b.stalk([[x,low,s*8.9+side*.62,.62],[x,3.1,s*8.9+side*.5,.42],[x,4.3,s*8.9+side*.4,.2]],6,0x6a5a60);} // Mod 462: batentes da porta da cela do ouro (a porta fechada barrava também os vãos dos lados)
+   for(const [x,z,a] of [[-8.3,4.6,.5],[8.7,-6.2,-.6],[8.3,3.4,.3]]){b.block(x,-.05,z,2.3,.72,.95,0x5c4e57,a);b.block(x,.67,z,2.9,.2,1.4,0x7b6c74,a);} // Mod 462: mesas de pedra do laboratório, com colisão
+   updateTrees=grove(T,b,l,s,crystals,clock);updateRavine=ravine(T,s);ritual(T,s,ctx.refs);solids.push({x:-34,z:-.2,base:-.2,r:1.05,h:1.4},{x:-33.7,z:1.4,base:-.2,r:.7,h:1},{x:-33.9,z:2.95,base:-.2,r:.6,h:1.4},{x:-33.3,z:-1.75,base:-.2,r:.4,h:1});}
   if(i===2)crowns(T,b,s,clock);
   if(i===0)caveShafts(T,s,[
    {start:[-29,27,148],end:[-27,-12,153],top:2,bottom:7,tint:0xff7d30,strength:.28},
@@ -238,9 +247,8 @@ export function buildVolcanoCave(T,g,spec,ctx){
    {start:[-15,74,-110],end:[-24,-42,-97],top:2,bottom:12,tint:0xc9c8da,strength:.14},
    {start:[-11,76,-109],end:[2,-39,-90],top:.9,bottom:8,tint:0xdddce9,strength:.13}]);
   for(const h of heatPools.filter(h=>sector(h.z)===i)){l.strip(Array.from({length:13},(_,j)=>{const a=Math.PI*j/12,dz=h.r*Math.cos(a);return [h.x,caveHeight(h.z+dz)+.065,h.z+dz,h.r*Math.sin(a),0,j*.22];}));}
-  for(const [x,y,z,s,rotation] of crystals){
-   solids.push({x,z,base:y-(rotation>2?1.85*s:0),r:.7*s,h:1.85*s});
-  }
+  for(const [x,y,z,s] of crystals)solids.push({x,z,base:y-.9*s,r:.7*s,h:1.8*s}); // Mod 462: a origem do cristal é o centro dele
+  for(const [x,y,z] of torches)solids.push({x,z,base:y,r:.2,h:2});
   l.finish();b.finish();flames(T,s,torches,clock);assets(T,s,'CristalCaverna01.glb',crystals,()=>active,assetUpdates[i]);assets(T,s,'TochaMedievalTripo.glb',torches,()=>active,assetUpdates[i]);
  }
  ctx.refs.lavaHeat=caveHeat;ctx.refs.statues=[{x:-9,z:-89},{x:9,z:-89}];

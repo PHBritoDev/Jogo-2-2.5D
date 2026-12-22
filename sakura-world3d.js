@@ -21,7 +21,7 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
  const dummy=new T.Object3D(),c=new T.Color(),tone=new T.Color(),shadow=new T.Color(0x667e88);
  const tileCache=new Map(),buildings=[],landmarks=[],landmarkSolids=[],clearings=[],groveSolids=new Map();
  const contacts=createContacts(),physicalFeatures=[];
- const solidFeatures=new Set([...DETOURS.map(d=>d.name),'Torii dos peregrinos','Bairro da muralha','Estátuas da memória','Guarita dos passos','Escada de peregrinação','Passarela da nascente','Falésia estratificada do dojo','Abóbada da gruta de vidro','Ponte de pedra da Vigia']);
+ const solidFeatures=new Set([...DETOURS.map(d=>d.name),'Torii dos peregrinos','Bairro da muralha','Estátuas da memória','Guarita dos passos','Escada de peregrinação','Passarela da nascente','Falésia estratificada do dojo','Abóbada da gruta de vidro','Ponte de pedra da Vigia','Abóbadas e relicários da nave']);
  const summer=new T.Color(0xdebdcb),winter=new T.Color(0x829bb3),night=new T.Color(0x424c67),air=new T.Color();
  function feature(name,p,fn,reach=300,mat=solid){
   const m=batch(T);fn(m);const o=new T.Mesh(m.geometry(),mat);o.name=name;o.position.set(p.x,p.y??ground(p.x,p.z),p.z);
@@ -127,8 +127,12 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
  building('Cidadela e salão do trono',CASTLE,distantCastle,castleBuilding,false);
  // Exterior streets on either side of the central stair, at the same altitude as their pavement.
  // MOD 392: as caixas de gelo genéricas viraram casas nórdicas (mesmo gerador da vila de baixo).
- for(const s of [-1,1])for(let j=0;j<5;j++){const x=CASTLE.x+s*(34+j%2*5),z=CASTLE.z-72+j*20;
-  const o=feature('Bairro da muralha',{x,z},m=>nordicHouse(m,null,{w:2.9,d:2.6,floors:1+(j+(s>0?1:0))%2,style:(j*3+(s>0?1:2))%4,seed:j+(s>0?7:2)}),300);o.rotation.y=s*1.26;}
+ // Mod 462: eram dez casas soltas, algumas dentro das torres e dos contrafortes, de costas para a escada. Agora são
+ // duas fileiras de três fora da muralha, com a porta para a escadaria, cada uma sobre um terraço que desce até a rocha.
+ for(const s of [-1,1])for(let j=0;j<3;j++){const x=CASTLE.x+s*29.5,z=CASTLE.z-95+j*12.4,cs=[-4,0,4];
+  const y=Math.max(...cs.flatMap(a=>cs.map(b=>landscape(x+a,z+b))))+.12;
+  const o=feature('Bairro da muralha',{x,z,y},m=>{nordicHouse(m,null,{w:2.9,d:2.6,floors:1+(j+(s>0?1:0))%2,style:(j*3+(s>0?1:2))%4,seed:j+(s>0?7:2)});
+   m.box(0,-3.6,.5,7.6,7.1,8.2,0x5a6b7d);m.box(0,-.02,.5,7.9,.16,8.5,0xc8d6df);},300);o.rotation.y=-s*Math.PI/2;}
  // MOD 392 — Invernália Baixa: vila nórdica no platô da estrada, abaixo da cidadela. Alvenaria e luzes quentes em duas
  // chamadas de desenho; fumaça das chaminés num Points; colisão por círculos (casas, barracas, poço, portões).
  const town=buildInvernalia(T,batch,(x,z)=>physical(x,z,sampleRoad(x,z)));
@@ -155,7 +159,7 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
    const o=feature('Escada de peregrinação',{x:a.x,z:a.z,y:a.y},m=>{
     for(let dist=span+2,count=0;dist<len-span-2;dist+=step,count++){const u=dist/len,w=span*(.93+.11*Math.sin(count*7.35));
      const yy=ground(a.x+dx*u,a.z+dz*u)-a.y;
-     m.box(0,yy-.055,dist,w*2,.27,step*.93,count%4?0x837c78:0x99918b);
+     m.box(0,yy-.055,dist,w*2,.27,step*.93,start>50?(count%4?0x7f92a6:0xb4c3d0):count%4?0x837c78:0x99918b);
      if(count%17===0&&dist>6&&len-dist>6)lantern(m,(count%2?1:-1)*(w+1.1),yy,dist,true,.88);}
    },430);o.rotation.y=Math.atan2(sn,cs);
   }
@@ -184,13 +188,16 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
  function physical(x,z,p){if(p.i>=2.5&&(p.kind!=='town'||x>265))return landscape(x,z,p);
   const w=regionWeight(x,z,p);if(w>=.999)return landscape(x,z,p);
   return ground(x,z)-(routeGround(x,z,p)-landscape(x,z,p))*w;}
+ // Mod 462: dentro da cidadela quem faz o piso é a construção. O relevo (malha de 4 m) subia até a galeria e virava
+ // um barranco de neve no meio do salão, que ainda vazava pela parede de fora.
+ const indoors=(x,z)=>Math.abs(x-CASTLE.x)<=32&&z>=CASTLE.z-40&&z<=CASTLE.z+72;
  const rockTone=new T.Color();
  function groundTile(ix,iz,steps){
   // MOD 392: alturas numa grade com uma volta extra para medir a inclinação real; encostas íngremes mostram rocha
   // (com menos neve e menos pétalas), as suaves ficam cobertas — como as montanhas nevadas de referência.
   const px=ix*TILE,pz=iz*TILE,h=[],colors=[],uv=[],mix=[],idx=[],n=steps+1,step=TILE/steps,E=steps+3;
   const HH=new Float32Array(E*E),RR=new Array(E*E);
-  for(let j=0;j<E;j++)for(let i=0;i<E;i++){const x=px+(i-1)*step,z=pz+(j-1)*step,p=sampleRoad(x,z);RR[j*E+i]=p;HH[j*E+i]=p?physical(x,z,p):22;}
+  for(let j=0;j<E;j++)for(let i=0;i<E;i++){const x=px+(i-1)*step,z=pz+(j-1)*step,p=sampleRoad(x,z);RR[j*E+i]=p;HH[j*E+i]=!p?22:indoors(x,z)?CASTLE.y-.6:physical(x,z,p);}
   for(let j=0;j<=steps;j++)for(let i=0;i<=steps;i++){
    const k=(j+1)*E+i+1,x=px+i*step,z=pz+j*step,p=RR[k],y=HH[k];
    const gx=(HH[k+1]-HH[k-1])/(2*step),gz=(HH[k+E]-HH[k-E])/(2*step),rock=smooth(.58,1.1,Math.hypot(gx,gz))*(p?smooth(4,16,p.d):1);

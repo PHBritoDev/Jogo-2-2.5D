@@ -43,33 +43,15 @@ function citadel(b,x,y,z,size){
   }
   for(let i=0;i<4;i++){const a=Math.PI*i/2,ax=px+Math.cos(a)*r*s,az=pz+Math.sin(a)*r*s;b.stalk([[ax,y,az,1.3*s],[ax,y+h*s*.63,az,.78*s],[ax,y+h*s*.89,az,.04]],4,0x827985);}
  }
- for(let j=-2;j<=2;j++)b.arch(x+j*4.7*s,y+2*s,z+6*s,1.9*s,4*s,2*s,0x807784);
+ for(let j=-2;j<=2;j++)b.arch(x+j*4.7*s,y-2*s,z+6*s,1.9*s,8*s,2*s,0x807784);
 }
-// Detached stone lamellae hang below the broken shelf. Their triangular
-// profiles have a lit rim, a dark hanging face and a slow lateral drift.
-function suspendedShale(T,b,group,clock){
- const positions=[],colors=[],phases=[];
- for(let i=0;i<72;i++){
-  const side=i%2?1:-1,x=side*(9+b.random()*35),z=-22-b.random()*111;
-  const y=(i%4===0?1:-1)*(2+b.random()*22),r=.14+b.random()*.65;
-  const a=[x-r,y,z],c=[x+r*.68,y+.1*r,z-.2*r],d=[x+.23*r,y+.18*r,z+r],tip=[x-.18*r,y-2.4*r,z+.36*r];
-  const phase=b.random()*6;
-  for(const [v,hue] of [[[a,c,d],0x948a91],[[a,d,tip],0x413945],[[d,c,tip],0x66545e],[[c,a,tip],0x322e38]]){
-   const color=new T.Color(hue);
-   for(const point of v){positions.push(...point);colors.push(color.r,color.g,color.b);phases.push(phase);}
-  }
+// Mod 462: as lajes da borda descem como penhasco até sumir na névoa (antes acabavam em ponta, soltas no ar).
+function footing(b,top,tints){
+ const cx=top.reduce((v,p)=>v+p[0],0)/4,cz=top.reduce((v,p)=>v+p[2],0)/4;let ring=top;
+ for(const [drop,k] of [[9,1.04],[26,1.2],[78,1.5]]){
+  const next=top.map((p,i)=>[cx+(p[0]-cx)*k+Math.sin(p[2]+drop+i)*.7,p[1]-drop,cz+(p[2]-cz)*k+Math.cos(p[0]+drop)*.7]);
+  for(let i=0;i<4;i++){const j=(i+1)%4;b.quad(ring[i],ring[j],next[j],next[i],tints[i],1-drop*.004);}ring=next;
  }
- const geo=new T.BufferGeometry();
- geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
- geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- geo.setAttribute('phase',new T.Float32BufferAttribute(phases,1));
- const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
- mat.onBeforeCompile=shader=>{
-  shader.uniforms.drift=clock;
-  shader.vertexShader='uniform float drift;attribute float phase;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-   '#include <begin_vertex>\ntransformed.y+=.28*sin(.47*drift+phase);transformed.x+=.13*cos(.39*drift+phase);');
- };
- const mesh=new T.Mesh(geo,mat);mesh.name='Lascas suspensas do abismo';group.add(mesh);
 }
 export function crowns(T,b,group,clock){
  // Distant luminous stone vault: the pale slit silhouettes the city while the
@@ -92,14 +74,14 @@ export function crowns(T,b,group,clock){
    b.quad([x-.08,y,z],[x+.08,y,z],[u+.07,y,v],[u-.07,y,v],0x211a22);
    b.quad([x-.018,y+.004,z],[x+.018,y+.004,z],[u+.017,y+.004,v],[u-.017,y+.004,v],k===1?0xcb514c:0x872933);x=u;z=v;}
  }
- for(const [x,z] of [[-4.2,-19],[1.8,-31],[-8,-47],[5,-58],[9,-81],[-12,-86]]){
+ for(const [x,z] of [[-4.2,-19],[-8.3,-27],[-8,-47],[6.4,-62.5],[9,-81],[-12,-86]]){
   for(let k=0;k<5;k++)b.stalk([[x+k*.54,-.1,z+.4*k,.32],[x+k*.52,.4+k*.08,z+.4*k,.2],[x+k*.52+.1,.7+k*.21,z+.4*k-.12,.01]],5,0x39343d);}
 
  for(const [x,y,z,s] of [[-10,-8,-149,1.7],[43,-20,-116,1.2],[-52,-24,-105,1.1],[86,-12,-177,1.9],[-95,-6,-179,1.35],[38,-3,-215,2.1]])citadel(b,x,y,z,s);
  for(const [x,y,z,w] of [[-24,-2,-39,9],[26,-5,-56,9],[-32,-7,-82,14],[32,1,-93,11],[48,-12,-70,7],[-18,-3,-118,9]]){
   b.cliff(x,y,z,w,w*.86,47+b.random()*19,0x5d5663);b.arch(x,y,z,2.6,3.7,2.8,0x8a7e84);
  }
- for(let i=0;i<8;i++){const x=-53+i*7.6;b.arch(x,-29,-103,3.3,16,3.8,0x6e6872);if(i!==4)b.block(x,-9.3,-103,7.8,.8,4.2,0x837883);}
+ for(let i=0;i<8;i++){const x=-53+i*7.6;b.arch(x,-80,-103,3.3,67,3.8,0x6e6872);if(i!==4)b.block(x,-9.3,-103,7.8,.8,4.2,0x837883);}
  thorn(T,b,[[-48,-48,-45],[-36,2,-47],[-33,24,-57],[-16,33,-68],[-4,29,-72],[0,21,-68],[-6,17,-63],[-10,21,-64]],6.6);
  thorn(T,b,[[47,-49,-74],[30,2,-66],[23,23,-53],[11,29,-38],[4,24,-31],[8,17,-35],[12,19,-39]],5.8);
  thorn(T,b,[[-28,-21,-23],[-21,-4,-23],[-16,6,-27],[-12,9,-30],[-9,7,-31]],4.4);
@@ -115,10 +97,7 @@ export function crowns(T,b,group,clock){
    const z=-28-j*16-tier*7,x=side*(13+tier*19+3*Math.sin(j)),y=-6-tier*13-j%3*2;
    const a=[x,y,z],c=[x+side*7,y+1,z-2],d=[x+side*9,y+.8,z-9],e=[x+side*1.2,y-.7,z-6];
    b.quad(a,c,d,e,0x837c85);
-   const tip=[x+side*5,y-11-tier*2,z-4];
-   b.face(e,d,tip,0x49434f);b.face(a,e,tip,0x514552);b.face(c,a,tip,0x635762);
-   const seam=t=>a.map((n,k)=>n+(tip[k]-n)*t);
-   b.face(seam(.12),[x+side*1.1,y-2.3,z-.4],seam(.78),0x973e49);
+   footing(b,[a,c,d,e],[0x635762,0x5a4e5b,0x49434f,0x514552]);
   }
  }
  thorn(T,b,[[55,-30,-112],[32,4,-120],[23,39,-112],[-8,47,-103],[-34,34,-94],[-32,19,-87],[-23,21,-89]],5.3);
@@ -126,6 +105,7 @@ export function crowns(T,b,group,clock){
  // Buttressed nave at the vanishing point. Its open rose window
  // silhouettes the farther spires; the inner tracery leaves real holes.
  const cx=-9,cy=19,cz=-133;
+ b.cliff(cx,-7.4,cz,17,7,62,0x524d59);
  b.arch(cx,-8,cz,7.3,17,4.4,0x776e79);
  for(const side of [-1,1]){
   const sx=cx+side*9.8;
@@ -160,24 +140,49 @@ export function crowns(T,b,group,clock){
   const x=side*(34+8*Math.cos(j*.61)),z=-13-j*6.8,top=-4+5*Math.sin(j*.57);
   const p=[x,top,z],q=[x+side*4,top+1.3,z+2.8],r=[x+side*9,top+3.7,z-3.7],u=[x+side*3,top-1,z-5.8];
   b.quad(p,q,r,u,0x847b85);
-  const end=[x+side*1.8,top-27-14*b.random(),z-2.6];
-  b.face(p,u,end,0x46414d);b.face(u,r,end,0x574953);b.face(q,p,end,0x655b64);
-  if(j%3===0)b.face([x,top-.2,z],[x+side*.52,top-3.3,z-.34],[end[0],end[1]+6,end[2]],0x833a43);
+  footing(b,[p,q,r,u],[0x655b64,0x5d525d,0x574953,0x46414d]);
  }
- suspendedShale(T,b,group,clock);
-
 }
 export function ritual(T,group,refs){
  const stone=new T.MeshStandardMaterial({color:0x61535c,roughness:.95}),iron=new T.MeshStandardMaterial({color:0x4c3c34,roughness:.56,metalness:.32});
  const make=(g,m,x,y,z,parent=group)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o;};
+ // Peças repetidas numa chamada de desenho só (as correntes soltas somavam 44 chamadas por quadro).
+ const many=(geometry,material,list,parent)=>{const mesh=new T.InstancedMesh(geometry,material,list.length),o=new T.Object3D();list.forEach(([x,y,z,rx=0,ry=0,rz=0,sx=1],i)=>{o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,1,1);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);});parent.add(mesh);return mesh;};
  const door=new T.Group();door.position.x=-22.4;group.add(door);refs.door=door;
  for(let i=-2;i<=2;i++)make(new T.BoxGeometry(.43,3.4,.22),iron,0,1.7,i*.83,door);
  for(const h of [.4,1.9,3])make(new T.BoxGeometry(.46,.2,4.5),iron,0,h,0,door);
  const bodies=new T.Group();bodies.name='Vestígios do círculo';group.add(bodies);refs.bodies=bodies;
- for(const [x,z] of [[-5,-2],[5,-3],[-4,5]]){make(new T.CylinderGeometry(1,1.25,.5,8),stone,x,.25,z,bodies);}
+ // Mod 462: correntes presas ao chão junto de cada aceso (antes eram três tambores lisos sem função); somem com a purificação.
+ const links=[],posts=[],rings=[];
+ for(const [x,z,a] of [[-6.4,-3.4,2.7],[6.2,-3.8,.4],[-3.6,-7.2,4.4],[4.4,5.4,1.1]]){
+  const sx=x+Math.cos(a)*1.9,sz=z+Math.sin(a)*1.9;
+  posts.push([sx,.1,sz]);rings.push([sx,.24,sz]);
+  for(let k=0;k<9;k++){const t=(k+.6)/9;links.push([sx+(x-sx)*t*.86,.085,sz+(z-sz)*t*.86+.05*Math.sin(k*1.9),k%2?Math.PI/2:1.1,0,a+(k%2?0:.25),1.45]);}
+ }
+ many(new T.TorusGeometry(.11,.026,6,12),iron,links,bodies);many(new T.CylinderGeometry(.24,.3,.16,8),stone,posts,bodies);many(new T.TorusGeometry(.15,.035,6,14),iron,rings,bodies);
  const rune=new T.MeshBasicMaterial({color:0xffdd92,transparent:true,opacity:0,depthWrite:false});
  const circle=make(new T.RingGeometry(3.2,3.38,64),rune,0,.09,-1);circle.rotation.x=-Math.PI/2;refs.circle=circle;
- const gold=new T.MeshStandardMaterial({color:0xdbad55,roughness:.48,metalness:.44,emissive:0x573315});
- for(let i=0;i<9;i++)make(new T.BoxGeometry(.64,.26,.32),gold,-31+Math.sin(i*7)*1.5,.18+(i%3===2?.25:0),Math.cos(i*4)*1.2);
+ // Mod 462: o ouro do Preço é um tesouro empilhado no fundo da cela, com moedas e baú (antes eram nove caixas soltas, duas no ar).
+ const shine=document.createElement('canvas');shine.width=shine.height=64;{const c=shine.getContext('2d'),fill=(x,y,r,stops)=>{const g=c.createRadialGradient(x,y,0,x,y,r);stops.forEach(([t,h])=>g.addColorStop(t,h));c.fillStyle=g;c.fillRect(0,0,64,64);};
+  fill(24,18,58,[[0,'#fff3bd'],[.16,'#f3c869'],[.42,'#b67a2c'],[.72,'#5e3514'],[1,'#2a1511']]);fill(52,50,16,[[0,'rgba(255,138,66,.75)'],[1,'rgba(255,138,66,0)']]);}
+ const glint=new T.CanvasTexture(shine);glint.colorSpace=T.SRGBColorSpace;
+ const gold=new T.MeshMatcapMaterial({matcap:glint,flatShading:true}),wood=new T.MeshStandardMaterial({color:0x7d5640,roughness:.86,side:T.DoubleSide});
+ const ingot=new T.CylinderGeometry(.13,.19,.17,4,1).rotateY(Math.PI/4).scale(1,1,2.1),bars=[],coins=[],at=new T.Object3D(),hx=-34;
+ const put=(list,x,y,z,rx,ry,rz)=>{at.position.set(x,y,z);at.rotation.set(rx,ry,rz);at.updateMatrix();list.push(at.matrix.clone());};
+ for(let layer=0;layer<5;layer++)for(let i=0;i<6-layer;i++)for(let r=0;r<(layer<3?2:1);r++)
+  put(bars,hx+(r-(layer<3?.5:0))*.62,.1+layer*.172,-1.05+(i+layer*.5)*.31,0,Math.PI/2+.05*Math.sin(i*5+layer*3+r),0);
+ for(const [cx,cz,R,H,n] of [[hx+.35,1.35,1.05,.52,150],[hx+.75,-1.75,.75,.34,90]]){
+  make(new T.ConeGeometry(R*.93,H*.92,14),gold,cx,H*.46,cz);
+  for(let i=0;i<n;i++){const a=i*2.39996,q=Math.sqrt((i+.5)/n)*1.12,y=Math.max(.02,H*(1-q));put(coins,cx+Math.cos(a)*q*R,y+.012,cz+Math.sin(a)*q*R,(q<1?.42:.05)*Math.sin(a),0,-(q<1?.42:.05)*Math.cos(a));}
+ }
+ for(const [geometry,list,name] of [[ingot,bars,'Barras do Preço'],[new T.CylinderGeometry(.085,.085,.022,10),coins,'Moedas do Preço']]){
+  const mesh=new T.InstancedMesh(geometry,gold,list.length);mesh.name=name;list.forEach((m,i)=>mesh.setMatrixAt(i,m));group.add(mesh);
+ }
+ const chest=new T.Group();chest.name='Baú do Preço';chest.position.set(hx+.1,0,2.95);chest.rotation.y=Math.PI/2+.35;group.add(chest);
+ make(new T.BoxGeometry(1.25,.55,.75),wood,0,.275,0,chest);make(new T.BoxGeometry(1.12,.06,.62),gold,0,.56,0,chest);
+ const lid=new T.Group();lid.position.set(0,.55,-.375);lid.rotation.x=-1.75;chest.add(lid);
+ make(new T.CylinderGeometry(.375,.375,1.25,12,1,false,0,Math.PI).rotateZ(Math.PI/2),wood,0,0,.375,lid);
+ many(new T.CylinderGeometry(.39,.39,.09,12,1,false,0,Math.PI).rotateZ(Math.PI/2),iron,[-.5,0,.5].map(x=>[x,0,.375]),lid);
+ many(new T.BoxGeometry(.09,.58,.79),iron,[-.5,0,.5].map(x=>[x,.285,0]),chest);
  refs.goldSpot={x:-31,z:0};refs.portal={x:0,z:-90};
 }

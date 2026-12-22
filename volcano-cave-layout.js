@@ -1,3 +1,4 @@
+import { createContacts } from './sakura-contacts3d.js';
 // Local metres in the existing Act II arena. A deck polygon is used by both the
 // mesh builder and the support query. Campaign rooms stay at datum zero.
 export const caveHeight = z => Math.max(0, Math.min(21, (z - 79) * .23) + Math.max(0, z - 172) * .16);
@@ -56,7 +57,28 @@ export const fixedRocks=[{x:15,z:20,base:-.2,r:2.4,h:3.3}];
 export const solids=[...fixedRocks];
 export const structures=[];
 const bins=new Map(),cell=5;
-export function resetStructures(){structures.length=0;bins.clear();}
+// Mod 462: as mesmas faces que o jogador vê barram o corpo (colunas, estalagmites, troncos, arcos e raízes não tinham
+// colisão nenhuma). Só entra no índice o que passa entre o joelho e a cabeça de quem está numa área onde se anda.
+let skin=createContacts();
+export function resetStructures(){structures.length=0;bins.clear();skin=createContacts();}
+const walkedNear=(x0,x1,z0,z1)=>{
+ for(const p of plates)if(p.minX-1<x1&&p.maxX+1>x0&&p.minZ-1<z1&&p.maxZ+1>z0)return true;
+ return x0<42&&x1>-43&&z0<81&&z1>-8;
+};
+export function addSkin(positions,matrix){
+ const out=[],p=new Array(9),m=matrix;
+ for(let i=0;i<positions.length;i+=9){
+  for(let j=0;j<9;j+=3){const x=positions[i+j],y=positions[i+j+1],z=positions[i+j+2];
+   if(m){p[j]=m[0]*x+m[4]*y+m[8]*z+m[12];p[j+1]=m[1]*x+m[5]*y+m[9]*z+m[13];p[j+2]=m[2]*x+m[6]*y+m[10]*z+m[14];}
+   else{p[j]=x;p[j+1]=y;p[j+2]=z;}}
+  const z0=Math.min(p[2],p[5],p[8]),z1=Math.max(p[2],p[5],p[8]);
+  if(Math.max(p[1],p[4],p[7])<caveHeight(z0)+.25||Math.min(p[1],p[4],p[7])>caveHeight(z1)+2.1)continue;
+  if(!walkedNear(Math.min(p[0],p[3],p[6]),Math.max(p[0],p[3],p[6]),z0,z1))continue;
+  out.push(...p);
+ }
+ if(out.length)skin.add(out);
+ return out.length/9;
+}
 export function addStructure(x,y,z,w,h,d,angle=0){
  if(x+w+d< -49||x-w-d>48||z+w+d< -107||z-w-d>275||y>95||y+h<-.25)return;
  const cs=Math.cos(angle),sn=Math.sin(angle),radX=(Math.abs(cs)*w+Math.abs(sn)*d)/2+.3,radZ=(Math.abs(sn)*w+Math.abs(cs)*d)/2+.3;
@@ -74,7 +96,7 @@ export function addCliff(rim,foot){
  const all=rim.concat(foot),xs=all.map(v=>v[0]),zs=all.map(v=>v[2]);
  const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
  const top=rim.reduce((v,p)=>v+p[1],0)/rim.length,bottom=foot.reduce((v,p)=>v+p[1],0)/foot.length;
- if(x1< -51||x0>51||z1< -108||z0>186||top<-.2||bottom>96)return;
+ if(x1< -51||x0>51||z1< -108||z0>276||top<-.2||bottom>96)return;
  const obj={rim,foot,top,bottom};indexBounds(obj,x0,x1,z0,z1);
 }
 function inCliff(o,x,y,z){
@@ -94,7 +116,7 @@ function inStructure(x,y,z,pad){
  const bucket=bins.get((Math.floor(x/cell)+512)*1024+Math.floor(z/cell));if(!bucket)return false;
  for(const o of bucket){if(o.rim){if(inCliff(o,x,y,z))return true;continue;}const dx=x-o.x,dz=z-o.z;if(y>o.y&&y<o.y+o.h&&Math.abs(dx*o.cs-dz*o.sn)<o.w+pad&&Math.abs(dx*o.sn+dz*o.cs)<o.d+pad)return true;}return false;
 }
-export function caveBlocked(x,z,doorOpen){const y=caveFloor(x,z)+.8;return inStructure(x,y,z,.20)||(!doorOpen&&x<-21.4&&Math.abs(z)<8.8)||solids.some(o=>y>o.base-.2&&y<o.base+o.h&&Math.abs(z-o.z)<o.r+.27&&Math.hypot(x-o.x,z-o.z)<o.r+.27);}
+export function caveBlocked(x,z,doorOpen){const y=caveFloor(x,z)+.8;return inStructure(x,y,z,.20)||skin.blocked(x,z,y-.8,.5,1.85)||(!doorOpen&&x<-21.4&&Math.abs(z)<8.8)||solids.some(o=>y>o.base-.2&&y<o.base+o.h&&Math.abs(z-o.z)<o.r+.27&&Math.hypot(x-o.x,z-o.z)<o.r+.27);}
 export function caveWall(x,y,z){return y>94||inStructure(x,y,z,.12)||solids.some(o=>y>o.base-.2&&y<o.base+o.h&&Math.hypot(x-o.x,z-o.z)<o.r);}
 export const heatPools=[{x:3,z:110.3,r:1.15},{x:-2.9,z:114.2,r:.95},{x:1,z:26,r:1.65},{x:25.5,z:40,r:1.35}];
 export const creek=[[-35,83,1.7],[-20,68,2],[-12,49,2.2],[9,33,1.7],[3,15,2.3],[-16,1,1.6]];
