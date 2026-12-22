@@ -171,3 +171,7 @@ cabelo vermelho comprido, coroa escura e vestido preto e vermelho (tarefa Meshy 
 - **19/12/2026 · falas (N1):** permissão total para refazer o roteiro onde a fala for sem sentido ou exagerada. Falas mais
   longas nas cenas importantes. Todo passo da missão diz **o que fazer e por quê**. Nenhum pedido genérico. Pesquisar
   histórias de outros jogos e psicologia antes. Não trocar o nome dos Bispos.
+- **22/12/2026 · espadas da loja (Mod 467):** Dívida de Sangue (caveira), Asa da Noite (gótica), Presa do Dragão (dragões) e Espada do Sol,
+  iguais às referências. Cada uma com golpes, rito, efeitos e som próprios, nada repetido. Os ids antigos (`aurora`, `vigilia`, `quantum`,
+  `celeste`) continuam no código para o salvamento de quem já comprou.
+- **22/12/2026 · gastos:** Meshy e Tripo sem crédito, não usar. ElevenLabs liberado só para o necessário.

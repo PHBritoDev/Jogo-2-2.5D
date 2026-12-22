@@ -102,7 +102,7 @@ test('Integração: botões 1–3 lançam a Palavra do espaço; loadout salvo; Q
   assert(m.includes("castHolyMagic(slotSkill(kind))"), 'o espaço decide qual Palavra sai');
   assert(/loadout:typeof skillLoadout!=='undefined'\?skillLoadout/.test(m), 'loadout entra no save');
   assert(m.includes('normalizeLoadout(saved3DProgress.loadout)'), 'save antigo sem loadout carrega o padrão');
-  assert(/id==='quantum'\?buildQuantumSword\(THREE\)/.test(m), 'Quantum usa malha própria, não a da Aurora recolorida');
+  assert(/carregarEspada\(THREE,new GLTFLoader\(\),id\)/.test(m), 'Mod 467: cada espada da loja usa o próprio modelo');
   for (const k of ["kind==='magic3'&&phoenix.active", 'beginWhiteHole()', "siege.start(", 'starfall.start(']) assert(m.includes(k), 'habilidade antiga preservada: ' + k);
   assert(/extraScene\[kind\]===siegeContext\(\)/.test(m), 'troca de cena cancela as Palavras novas');
 });

@@ -86,25 +86,25 @@ export const SHOP_ITEMS = [
     desc: 'Um portal rubro e um violeta lançam duas massas de energia em linha reta, sustentam a pressão e combinam uma explosão. 40 de mana; 11 s de recarga.' },
   { id: 'skill_judgment_dragon', sector: 'escrituras', kind: 'skill', name: 'Dragão do Julgamento', cost: 140, level: 7, step: 16, stepText: 'chegar a Invernália (Ato III)',
     desc: 'Fogo sagrado toma a forma de um dragão dourado que avança, engole o alvo e explode em luz. 55 de mana; 18 s de recarga.' },
-  { id: 'aurora', sector: 'arsenal', kind: 'sword', name: 'Lâmina da Aurora', cost: 30, level: 3, step: 4,
-    desc: 'Lâmina clara e mais longa: +20% de dano. Ritos escarlates e Eclipse das Lâminas: quatro ondas de longo alcance, 38 mana, 16 s de recarga.' },
-  { id: 'vigilia', sector: 'arsenal', kind: 'sword', name: 'Lâmina da Vigília', cost: 110, level: 7, step: 16, stepText: 'encontrar quem resiste no Vale do Altar (Ato III)',
-    desc: 'Aço azul-pálido para quem não dorme diante do mal: +44% de dano e alcance maior.' },
-  // MOD 233 — Quantum: à venda somente a partir da METADE do Ato III (etapa 17, a armadilha de Invernália, depois da
+  { id: 'aurora', sector: 'arsenal', kind: 'sword', name: 'Dívida de Sangue', cost: 30, level: 3, step: 4,
+    desc: 'Espada pesada, com uma caveira na guarda. Golpes lentos e largos que deixam fogo no caminho. +20% de dano. Rito Quatro Dívidas: quatro cortes de fogo que vão longe.' },
+  { id: 'vigilia', sector: 'arsenal', kind: 'sword', name: 'Asa da Noite', cost: 110, level: 7, step: 16, stepText: 'encontrar quem resiste no Vale do Altar (Ato III)',
+    desc: 'A guarda tem forma de asa de morcego. É a mais rápida: acerta muitas vezes em pouco tempo. +44% de dano. Rito Noite de Caça: um giro que corta tudo em volta.' },
+  // MOD 233 — Presa do Dragão (id 'quantum', para o salvamento antigo continuar valendo): à venda somente a partir da METADE do Ato III (etapa 17, a armadilha de Invernália, depois da
   // cidade e da estalagem). O ouro e o nível sozinhos nunca liberam a compra.
-  { id: 'quantum', sector: 'arsenal', kind: 'sword', name: 'Quantum', cost: 165, level: 8, step: 17, stepText: 'a metade do Ato III (a armadilha de Invernália)',
-    desc: 'Núcleo escuro em órbita dourada e violeta, lâmina de luz: +60% de dano, alcance longo e golpes que colapsam como pequenas estrelas.' },
+  { id: 'quantum', sector: 'arsenal', kind: 'sword', name: 'Presa do Dragão', cost: 165, level: 8, step: 17, stepText: 'a metade do Ato III (a armadilha de Invernália)',
+    desc: 'Lâmina curva com escamas de dragão. O corte fica aberto e fere o alvo outra vez, logo depois. +60% de dano. Rito Dragões Gêmeos: dois dragões de aço sobem em volta do inimigo.' },
   // MOD 208 — a relíquia do torneio do coliseu (Ato V): desbloqueada ao vencer o 8º round.
-  { id: 'celeste', sector: 'arsenal', kind: 'sword', name: 'Espada Celestial', cost: 220, level: 6, step: 27, stepText: 'vencer o torneio do coliseu (Ato V)', unlock: 'celeste',
-    desc: 'Caiu do céu e desintegra demônios que a tocam: +92% de dano, alcance longo e rastro branco.' }
+  { id: 'celeste', sector: 'arsenal', kind: 'sword', name: 'Espada do Sol', cost: 220, level: 6, step: 27, stepText: 'vencer o torneio do coliseu (Ato V)', unlock: 'celeste',
+    desc: 'Prêmio do torneio do coliseu. É a mais forte: +92% de dano e o maior alcance, com golpes que pedem calma. Rito Coroa do Meio-Dia: o sol desce em cima do alvo.' }
 ];
 
 export const SWORDS = {
   prota: { id: 'prota', name: 'Espada do Chamado', damage: 25, reach: 2.0, trail: 0xffe2a0 },
-  aurora: { id: 'aurora', name: 'Lâmina da Aurora', damage: 30, reach: 2.25, trail: 0xfff1b8 },
-  vigilia: { id: 'vigilia', name: 'Lâmina da Vigília', damage: 36, reach: 2.4, trail: 0xbfe0ff },
-  quantum: { id: 'quantum', name: 'Quantum', damage: 40, reach: 2.5, trail: 0xc89aff },
-  celeste: { id: 'celeste', name: 'Espada Celestial', damage: 48, reach: 2.6, trail: 0xffffff }
+  aurora: { id: 'aurora', name: 'Dívida de Sangue', damage: 30, reach: 2.25, trail: 0xff6a2a },
+  vigilia: { id: 'vigilia', name: 'Asa da Noite', damage: 36, reach: 2.4, trail: 0xff3048 },
+  quantum: { id: 'quantum', name: 'Presa do Dragão', damage: 40, reach: 2.5, trail: 0xffffff },
+  celeste: { id: 'celeste', name: 'Espada do Sol', damage: 48, reach: 2.6, trail: 0xffd25a }
 };
 
 /** Requisito de compra com motivo legível. owned: Set de ids. */

@@ -1,6 +1,6 @@
 /**
  * MOD 202 — Arte própria (SVG) das Palavras, ultimates, espadas e categorias da Loja e do HUD.
- * Nenhuma imagem externa: tudo é desenhado aqui, escala em qualquer tela e não pesa no carregamento.
+ * Quase tudo é desenhado aqui e escala em qualquer tela; só as quatro espadas da loja usam foto do modelo (Mod 467).
  */
 let uid = 0;
 
@@ -31,6 +31,11 @@ function sparks(color, n, seed) {
   for (let i = 0; i < n; i++) { r = (r * 9301 + 49297) % 233280; const x = 6 + (r / 233280) * 84; r = (r * 9301 + 49297) % 233280; const y = 6 + (r / 233280) * 84;
     s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (0.7 + (i % 3) * .45) + '" fill="' + color + '" opacity="' + (0.45 + (i % 4) * .13) + '"/>'; }
   return s;
+}
+
+/** Ícone feito do modelo real (assets/ui/espadas): o jogador vê na loja a mesma espada que vai segurar. */
+function foto(id, nome) {
+  return '<clipPath id="ft' + id + '"><rect width="96" height="96" rx="6"/></clipPath><image href="./assets/ui/espadas/' + nome + '.webp" width="96" height="96" preserveAspectRatio="xMidYMid slice" clip-path="url(#ft' + id + ')"/>';
 }
 
 const ART = {
@@ -72,18 +77,14 @@ const ART = {
     return defs(id, ['#f4f4fa', '#b8c0d0', '#6c7488'], ['#1a1d2a']) + '<rect width="96" height="96" fill="url(#bg' + id + ')"/><circle cx="48" cy="52" r="34" fill="url(#gl' + id + ')" opacity=".5"/>' +
       '<g transform="rotate(35 48 48)">' + blade(id, 48, 84, 74, 6.4, 0) + '</g>' + sparks('#dfe6f5', 8, 3);
   },
-  // Lâmina da Aurora — dourada, rastro de luz.
-  sword_aurora(id) {
-    return defs(id, ['#fffbe8', '#ffd870', '#c28a22'], ['#3a2606']) + '<rect width="96" height="96" fill="url(#bg' + id + ')"/><circle cx="52" cy="46" r="38" fill="url(#gl' + id + ')"/>' +
-      '<path d="M14 76 Q40 70 72 20" fill="none" stroke="#ffe9a8" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>' +
-      '<g transform="rotate(35 48 48)">' + blade(id, 48, 86, 80, 7, 0) + '</g>' + sparks('#fff1c0', 14, 17);
-  },
-  // Lâmina da Vigília — aço azul-pálido, mais longa.
-  sword_vigilia(id) {
-    return defs(id, ['#ffffff', '#a8d4ff', '#4a78c8'], ['#0c1c3a']) + '<rect width="96" height="96" fill="url(#bg' + id + ')"/><circle cx="50" cy="46" r="38" fill="url(#gl' + id + ')"/>' +
-      '<g transform="rotate(35 48 48)">' + blade(id, 48, 88, 88, 6, 0) + '</g>' +
-      '<circle cx="76" cy="22" r="3.4" fill="#fff"/><circle cx="76" cy="22" r="8" fill="url(#gl' + id + ')"/>' + sparks('#cfe6ff', 12, 23);
-  },
+  // Mod 467 — Dívida de Sangue: foto do próprio modelo 3D do jogo.
+  sword_aurora(id) { return foto(id, 'caveira'); },
+  // Asa da Noite: foto do próprio modelo 3D do jogo.
+  sword_vigilia(id) { return foto(id, 'asa'); },
+  // Presa do Dragão: foto do próprio modelo 3D do jogo.
+  sword_quantum(id) { return foto(id, 'dragao'); },
+  // Espada do Sol: foto do próprio modelo 3D do jogo.
+  sword_celeste(id) { return foto(id, 'sol'); },
   // Categorias.
   cat_escrituras(id) {
     return defs(id, GOLD, ['#2a1c06']) + '<rect width="96" height="96" fill="none"/><path d="M48 30 C36 22 22 22 12 26 L12 72 C22 68 36 68 48 76 C60 68 74 68 84 72 L84 26 C74 22 60 22 48 30Z" fill="#1a1208" stroke="url(#bl' + id + ')" stroke-width="3"/><path d="M48 30 L48 76" stroke="url(#bl' + id + ')" stroke-width="2.4"/>' +
@@ -120,13 +121,6 @@ const ART = {
     return defs(id, GOLD, ['#3a1a04']) + '<rect width="96" height="96" fill="url(#bg' + id + ')"/><circle cx="52" cy="46" r="38" fill="url(#gl' + id + ')"/>' + sparks('#ffd27a', 14, 51) +
       '<path d="M10 86 C20 60 46 74 40 52 C36 36 54 30 62 38" stroke="#ff9a2a" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M10 86 C20 60 46 74 40 52 C36 36 54 30 62 38" stroke="#ffe08a" stroke-width="3" fill="none" stroke-linecap="round"/>' +
       '<path d="M56 36 L84 26 L74 38 L90 42 L70 46 L60 50Z" fill="url(#bl' + id + ')" stroke="#fff6cf" stroke-width="1"/><path d="M60 50 L86 58 L66 54Z" fill="#c8861e"/><path d="M70 38 l2 4 l2 -4 M76 40 l2 4 l2 -4" stroke="#fff" stroke-width="1"/><circle cx="66" cy="34" r="2.4" fill="#fff"/><path d="M58 30 L52 12 L62 28" fill="#fff0c8"/>';
-  },
-  // MOD 233 — Quantum: núcleo negro, órbitas dourada e violeta, lâmina de luz e empunhadura rubra.
-  sword_quantum(id) {
-    return '<defs><linearGradient id="qb' + id + '" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd27a"/><stop offset=".6" stop-color="#ff5ab0"/><stop offset="1" stop-color="#b48aff"/></linearGradient></defs><rect width="96" height="96" fill="#0a0612"/>' + sparks('#d9b0ff', 10, 61) +
-      '<path d="M48 4 L52 56 L44 56Z" fill="url(#qb' + id + ')"/><path d="M48 8 L48 54" stroke="#fff" stroke-width="1"/>' +
-      '<ellipse cx="48" cy="62" rx="20" ry="7" fill="none" stroke="#ffd98a" stroke-width="2" transform="rotate(-18 48 62)"/><ellipse cx="48" cy="62" rx="18" ry="6" fill="none" stroke="#a06aff" stroke-width="2" transform="rotate(24 48 62)"/><circle cx="48" cy="62" r="7.5" fill="#000" stroke="#ffe7b0" stroke-width="1.4"/>' +
-      '<rect x="45" y="70" width="6" height="18" rx="2" fill="#a0141e"/><path d="M45 74 h6 M45 79 h6 M45 84 h6" stroke="#ffc85a" stroke-width="1"/><circle cx="48" cy="90" r="3.2" fill="#ffc85a"/>';
   },
   lock(id) {
     return '<path d="M30 44 L30 34 C30 22 66 22 66 34 L66 44" fill="none" stroke="#c9a24d" stroke-width="6"/><rect x="22" y="44" width="52" height="38" rx="6" fill="#c9a24d"/><circle cx="48" cy="60" r="5" fill="#1a1208"/><rect x="46" y="62" width="4" height="12" fill="#1a1208"/>';

@@ -85,10 +85,9 @@ test('Mod 302: combo encadeia os cinco golpes com buffer e cancelamento no follo
  assert.deepEqual(seen,[0,1,2,3,4].map(i=>'Prota302_ground_'+i));
 });
 
-test('Mod 302: integração só no protagonista (espada branca no slot prota, outras espadas medidas pelo desenho antigo)',()=>{
+test('Mod 302: integração só no protagonista (espada branca no slot prota; espadas da loja com repertório próprio, Mod 467)',()=>{
  const src=fs.readFileSync(new URL('../mundo-3d-prototype.js',import.meta.url),'utf8');
- assert.match(src,/moveset:\(sword,mode,step\)=>newHero&&sword==='prota'/);
- assert.match(src,/buildRiteSword\(THREE,'prota-legacy'\)/);
+ assert.match(src,/moveset:\(sword,mode,step\)=>\{if\(!golpesNativos\(sword\)\)return null;/);
  assert.match(src,/function dashBlockedAt/);assert.match(src,/protaVFX\.vanish/);assert.match(src,/protaVFX\.reappear/);
  const design=fs.readFileSync(new URL('../sword-design3d.js',import.meta.url),'utf8');
  assert.match(design,/if\(id==='prota'\)return buildWhiteSword\(T\)/);assert.match(design,/Espada_Branca_302/);

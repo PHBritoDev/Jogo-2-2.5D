@@ -1,0 +1,5 @@
+/** Mod 467 — recorta o dragão branco da referência do sabre para virar relevo 3D (o preto é o mesmo relevo, espelhado e com outro material). */
+import { createRequire } from 'module'; import path from 'path'; const sharp = createRequire(path.join(process.env.NODE_PATH, 'x.js'))('sharp'); const [IN, OUT] = process.argv.slice(2), W = 640, H = 2048;
+const X0 = 636, Y0 = 150, CW = 500, CH = 1300, k = 610 / CW, { data } = await sharp(IN).removeAlpha().extract({ left: X0, top: Y0, width: CW, height: CH }).resize(Math.round(CW * k), Math.round(CH * k), { kernel: 'lanczos3' }).raw().toBuffer({ resolveWithObject: true });
+const w = Math.round(CW * k), h = Math.round(CH * k), o = Buffer.alloc(W * H * 4), ox = 15, oy = 200; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const s = (y * w + x) * 3, d = ((y + oy) * W + x + ox) * 4, l = (data[s] * .4 + data[s + 1] * .4 + data[s + 2] * .2); for (let c = 0; c < 3; c++) o[d + c] = data[s + c]; o[d + 3] = Math.max(0, Math.min(255, (l - 62) * 3)); }
+await sharp(o, { raw: { width: W, height: H, channels: 4 } }).png().toFile(`${OUT}/a-dragaoaco.png`);

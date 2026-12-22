@@ -25,6 +25,17 @@ export function prepareWorldHero(gltf){
  window.WorldProtagonistReport={file:'Prota_otimizado_2K.glb',clips:[...sourceClips.keys()],height:1.9,scale,hand:!!raw.getObjectByName('RightHand'),fallback:'?prota=antigo'};
  return gltf;
 }
+/** Cópia do clipe em que o trecho [start,end] corre do fim para o começo (o resto do clipe não interessa). */
+const aoContrario=new Map();
+export function clipAoContrario(src,start,end){
+ const key=src.name+start+'_'+end;if(aoContrario.has(key))return aoContrario.get(key);
+ const n=Math.max(2,Math.round((end-start)*30)+1),tracks=src.tracks.map(t=>{
+  const size=t.getValueSize(),it=t.createInterpolant(),times=new Float32Array(n),vals=new Float32Array(n*size);
+  for(let i=0;i<n;i++){times[i]=start+i/30;vals.set(it.evaluate(Math.max(start,end-i/30)),i*size);}
+  return new t.constructor(t.name,times,vals);
+ });
+ const c=new T.AnimationClip(src.name,src.duration,tracks);aoContrario.set(key,c);return c;
+}
 /**
  * Mod 302: recorta os trechos do repertório do protagonista (prota-combat3d.js) e devolve, para cada um, o
  * deslocamento real do quadril no chão (root motion em metros, no espaço do modelo, a 30 Hz). O clipe fica no lugar
@@ -34,7 +45,7 @@ export function protaClips(segments){
  if(!newHero||!sourceClips||!heroRaw)return{clips:{},roots:{}};
  const hips=heroRaw.getObjectByName('Hips');heroRaw.updateMatrixWorld(true);const m3=new T.Matrix3().setFromMatrix4(hips.parent.matrixWorld),v=new T.Vector3();
  const clips={},roots={};
- for(const s of segments){const src=sourceClips.get(s.clip);if(!src)continue;
+ for(const s of segments){const src0=sourceClips.get(s.clip);if(!src0)continue;const src=s.rev?clipAoContrario(src0,s.start,s.end):src0;/* Mod 467: golpe tocado ao contrário */
   const c=T.AnimationUtils.subclip(src,s.id,Math.round(s.start*30),Math.round(s.end*30),30);c.duration=s.end-s.start;
   const track=src.tracks.find(t=>/Hips\.position$/i.test(t.name)),root=[];
   if(track){const at=time=>{const vals=track.values,ts=track.times;let i=0;while(i<ts.length-2&&ts[i+1]<time)i++;const u=Math.max(0,Math.min(1,(time-ts[i])/((ts[i+1]-ts[i])||1)));return[0,1,2].map(k=>vals[i*3+k]+(vals[i*3+3+k]-vals[i*3+k])*u);};

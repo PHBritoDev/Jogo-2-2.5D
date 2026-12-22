@@ -13,7 +13,7 @@ test('five families: finite trajectories, ordered windows and distinct five-hit 
 });
 test('each sword hits once per move at 20/30/60/120 FPS; queue advances five moves without special cooldown',()=>{
  for(const sword of Object.keys(WEAPON_STYLES))for(const fps of [20,30,60,120]){const w=duel();w.s.attack(sword,{target});for(let n=0;n<5;n++){const a=w.s.active;assert.equal(a.step,n);while(w.s.active===a){if(a.t>=a.def.buffer)w.s.attack(sword,{target});w.s.update(1/fps,w.ctx);}}
-  assert.equal(w.hits.length,5);assert.deepEqual(w.s.cooldowns,{prota:0,aurora:0});w.s.cancel();w.step(2);assert.equal(w.hits.length,5);
+  assert.equal(w.hits.length,5);assert.deepEqual(w.s.cooldowns,{prota:0,aurora:0,vigilia:0,quantum:0,celeste:0});w.s.cancel();w.step(2);assert.equal(w.hits.length,5);
  }
 });
 test('active frame cannot cancel, preparation/recovery can; queue never carries into a different weapon',()=>{

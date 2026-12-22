@@ -1,9 +1,18 @@
 import {combatMove,WEAPON_STYLES} from './combat-choreography3d.js';
 import {makeEnergy,energyStep,energyTouches,energyFalloff,PROTA_DASH} from './prota-combat3d.js';
 /** Mod 231. Deterministic sword combat, independent of Three, DOM and wall time. */
+/* Mod 467: cada espada da loja tem o seu rito. `beats` = instantes de dano em área: k = multiplicador do dano da espada,
+ * r = raio (m), at = em volta do herói ou do alvo marcado; `tempo` = [instante do rito, instante do clipe] (gesto com paradas);
+ * `corta` = trechos em que a lâmina risca o ar; `vira` = ajuste de frente do clipe; `segue` = m/s em direção ao alvo. */
 export const SWORD_RITES=Object.freeze({
  prota:{name:'Passagem do Julgamento',label:'PASSAGEM',mana:28,cooldown:12,duration:1.95,clip:'Rite_Judgment'},
- aurora:{name:'Eclipse das Lâminas',label:'ECLIPSE',mana:38,cooldown:16,duration:2.30,clip:'Rite_Eclipse'}
+ aurora:{name:'Quatro Dívidas',label:'DÍVIDAS',mana:38,cooldown:16,duration:2.30,clip:'Rite_Eclipse'},
+ vigilia:{name:'Noite de Caça',label:'CAÇADA',mana:30,cooldown:13,duration:1.95,clip:'Esp467_vigilia_rito_0',giros:2,segue:3.4,tempo:[[0,0],[1.95,2.46]],corta:[[.08,1.42]],
+  beats:[{t:.24,k:.32,r:3.4,at:'hero'},{t:.44,k:.32,r:3.4,at:'hero'},{t:.64,k:.32,r:3.4,at:'hero'},{t:.84,k:.32,r:3.4,at:'hero'},{t:1.04,k:.32,r:3.4,at:'hero'},{t:1.32,k:1.4,r:4.2,at:'hero'}]},
+ quantum:{name:'Dragões Gêmeos',label:'DRAGÕES',mana:36,cooldown:16,duration:2.10,clip:'Esp467_quantum_rito_0',range:11,vira:1.11,tempo:[[0,0],[.5,.40],[.64,.66],[.95,1.10],[2.1,1.62]],corta:[[.46,.68]],
+  beats:[{t:.62,k:.5,r:2.4,at:'alvo'},{t:.95,k:.3,r:3,at:'alvo'},{t:1.13,k:.3,r:3,at:'alvo'},{t:1.31,k:.3,r:3,at:'alvo'},{t:1.49,k:.3,r:3,at:'alvo'},{t:1.80,k:1.6,r:3.6,at:'alvo'}]},
+ celeste:{name:'Coroa do Meio-Dia',label:'MEIO-DIA',mana:42,cooldown:18,duration:1.95,clip:'Esp467_celeste_rito_0',vira:1.3,tempo:[[0,0],[.42,.40],[1.08,.52],[1.26,.84],[1.95,.95]],corta:[[.12,.40],[1.08,1.30]],
+  beats:[{t:.42,k:.3,r:2.6,at:'hero'},{t:.76,k:.3,r:3.6,at:'hero'},{t:1.22,k:1.9,r:6,at:'hero'},{t:1.46,k:.4,r:6,at:'hero'},{t:1.70,k:.4,r:6,at:'hero'}]}
 });
 export const SWORD_COMBO=Object.freeze([
  {clip:'Rite_Crescent',duration:.72,open:.235,close:.41,buffer:.28,multiplier:1},
@@ -200,8 +209,10 @@ function auroraWaveImpactPoint(w,o){
  const fx=Math.sin(w.yaw),fz=Math.cos(w.yaw),r=o.radius||.5;
  return{x:o.x-fx*r,y:o.y,z:o.z-fz*r};
 }
+/** Instante do clipe para o instante do rito (gesto com paradas e disparos). */
+export function tempoDoRito(def,t){const k=def?.tempo;if(!k)return t;for(let i=1;i<k.length;i++)if(t<=k[i][0])return k[i-1][1]+(k[i][1]-k[i-1][1])*(t-k[i-1][0])/(k[i][0]-k[i-1][0]);return k[k.length-1][1];}
 export class SwordRites {
- constructor(api={}){this.api={event(){},pose(){},hit(){},move(){},blocked:()=>false,...api};this.cooldowns={prota:0,aurora:0};this.active=null;this.waves=[];this.time=0;this.next=0;this.lastEnd=-100;this.serial=0;this.prevBlade=null;this.previousOthers=new Map();this.previousOthersEpoch=0;this.queued=false;this.energies=[];}
+ constructor(api={}){this.api={event(){},pose(){},hit(){},move(){},blocked:()=>false,...api};this.cooldowns=Object.fromEntries(Object.keys(SWORD_RITES).map(k=>[k,0]));this.ecos=[];this.active=null;this.waves=[];this.time=0;this.next=0;this.lastEnd=-100;this.serial=0;this.prevBlade=null;this.previousOthers=new Map();this.previousOthersEpoch=0;this.queued=false;this.energies=[];}
  get canCancel(){return !this.active||(this.active.kind==='basic'&&(this.active.t<this.active.def.open*.65||this.active.t>this.active.def.close+.04));}
  get busy(){return !!this.active;}
  get locksMovement(){return !!this.active&&this.active.kind!=='basic';}
@@ -220,11 +231,32 @@ export class SwordRites {
    if(!target?.alive||Math.abs(target.y-(target.height||1.75)*.52-from.y)>1.4)return{ok:false,reason:'Aproxime-se de um alvo no mesmo piso.'};
    path=passagePath(from,target,this.api.blocked);if(!path)return{ok:false,reason:'Sem passagem segura atrás do alvo.'};
   }
-  const def=SWORD_RITES[sword];this.cooldowns[sword]=def.cooldown;this.active={kind:sword,sword,clip:def.clip,duration:def.duration,t:0,damage,yaw,targetId:target?.id,markedTarget:target?copy(target):null,origin:copy(from),path,pathIndex:0,lastMovePoint:path?copy(path[0]):null,events:0,serial:++this.serial};this.prevBlade=null;this.queued=false;this.api.event('start',this.active);return{ok:true,cost:def.mana};
+  const def=SWORD_RITES[sword];this.cooldowns[sword]=def.cooldown;this.active={rito:def,kind:sword,sword,clip:def.clip,duration:def.duration,t:0,damage,yaw,targetId:target?.id,markedTarget:target?.alive?copy(target):null,origin:copy(from),path,pathIndex:0,lastMovePoint:path?copy(path[0]):null,events:0,serial:++this.serial};if(def.beats)this.active.mira=this.active.markedTarget&&dist(from,target)<=(def.range||9)?copy(target):{x:from.x+Math.sin(yaw)*4,y:from.y+1,z:from.z+Math.cos(yaw)*4};
+  this.prevBlade=null;this.queued=false;this.api.event('start',this.active);return{ok:true,cost:def.mana};
  }
  cancel(reason='cancel'){
-  if(this.active||this.waves.length||this.energies.length)this.api.event('cancel',{reason});this.active=null;this.waves.length=0;this.prevBlade=null;this.queued=false;this.next=0;this.lastEnd=-100;
+  if(this.active||this.waves.length||this.energies.length)this.api.event('cancel',{reason});this.active=null;this.waves.length=0;if(reason!=='weapon')this.ecos.length=0;this.prevBlade=null;this.queued=false;this.next=0;this.lastEnd=-100;
   for(const e of this.energies)e.done=true;this.energies.length=0;
+ }
+ /** Mod 467 (espada do dragão): o corte fica no ar e se abre pouco depois, no mesmo corpo. */
+ marcaEco(a,id,p){const e=a.def.eco;if(!e||id==null)return;this.ecos.push({id,at:this.time+e.at,damage:Math.max(1,Math.round(a.damage*a.def.multiplier*e.k)),sword:a.sword,final:!!a.def.finisher,p:copy(p)});if(this.ecos.length>24)this.ecos.shift();}
+ soltaEcos(ctx){
+  for(let i=this.ecos.length-1;i>=0;i--){const e=this.ecos[i];if(this.time<e.at)continue;this.ecos.splice(i,1);
+   const t=ctx.target,main=t?.alive&&(t.squadActorId??t.id)===e.id,o=main?t:ctx.others?.find(x=>x.alive&&x.id===e.id);if(!o)continue;
+   const applied=this.api.hit(e.damage,main?t.id:o.id,main?'eco':'energy-side',{target:o,wave:{kind:'eco',x:ctx.from.x,z:ctx.from.z},by:'eco'});
+   this.api.event('eco',{target:o,sword:e.sword,final:e.final,p:{x:o.x,y:o.y,z:o.z},applied:applied!==false&&applied!==0});}
+ }
+ /** Ritos por batidas: dano em área com linha de visão; cada batida atinge cada corpo uma vez. */
+ batidas(a,dt,ctx){
+  const R=a.rito,t=ctx.target,vivo=t?.alive&&t.id===a.targetId&&dist(ctx.from,t)<=(R.range||9)+3;
+  if(vivo)a.mira=copy(t);
+  if(R.segue&&vivo&&a.t<R.beats[R.beats.length-1].t){const dx=t.x-ctx.from.x,dz=t.z-ctx.from.z,d=Math.hypot(dx,dz);if(d>(t.radius||.5)+1.3)this.api.advance?.(dx/d*R.segue*dt,dz/d*R.segue*dt);}
+  while(a.events<R.beats.length&&a.t>=R.beats[a.events].t){const n=a.events++,b=R.beats[n],final=b.k===Math.max(...R.beats.map(x=>x.k)),c=b.at==='alvo'?a.mira:{x:ctx.from.x,y:ctx.from.y+1,z:ctx.from.z};
+   this.api.event('beat',{sword:a.sword,n,final,p:copy(c),r:b.r,at:b.at});
+   const sees=o=>!segmentBlocked(ctx.from,o,this.api.blocked,ENERGY_OCCLUSION_STEP),em=o=>o?.alive&&Math.hypot(o.x-c.x,o.z-c.z)<=b.r+(o.radius||.5)&&Math.abs(o.y-c.y)<3.2&&sees(o),main=t?.squadActorId??t?.id,meta={kind:'sector',x:c.x,z:c.z,yaw:a.yaw};
+   if(em(t)){const ok=this.api.hit(Math.round(a.damage*b.k),t.id,'rito',{target:t,wave:meta,by:'rito'});if(ok!==false&&ok!==0)this.api.event('impact',{target:t,sword:a.sword,final,by:'rito',p:{x:t.x,y:t.y,z:t.z},yaw:a.yaw});}
+   for(const o of ctx.others||[])if(o.id!==main&&em(o)){const ok=this.api.hit(Math.round(a.damage*b.k*.8),o.id,'energy-side',{target:o,wave:meta,by:'rito'});if(ok!==false&&ok!==0)this.api.event('impact',{target:o,sword:a.sword,final:false,by:'rito',secondary:true,p:{x:o.x,y:o.y,z:o.z},yaw:a.yaw,hitstop:0,shake:0});}
+  }
  }
  /** Solta a energia de um golpe a partir da lâmina real (altura do meio da lâmina, centrada no corpo para o setor). */
  release(a,blade,ctx){
@@ -269,7 +301,7 @@ export class SwordRites {
   if(trackPhysicalOthers)snapshotSquadActors(this.previousOthers,others,ctx.target,++this.previousOthersEpoch);
  }
  tick(dt,ctx){
-  this.time+=dt;for(const id of ['prota','aurora'])this.cooldowns[id]=Math.max(0,this.cooldowns[id]-dt);
+  this.time+=dt;for(const id in this.cooldowns)this.cooldowns[id]=Math.max(0,this.cooldowns[id]-dt);
   const a=this.active,target=ctx.target,physicalOthers=ctx.physicalOthers||ctx.others;
   if(a){
    if(ctx.sword!==undefined&&ctx.sword!==a.sword){this.cancel('weapon');return;}
@@ -280,6 +312,8 @@ export class SwordRites {
     if(a.def.drive)this.api.drive?.(a,sdt,target);
     else if(this.api.choreography&&a.mode==='ground'&&a.def.advance&&a.t<a.def.close&&a.t>a.def.open*.5&&!ctx.moving){const speed=a.def.advance/(a.def.close-a.def.open*.5);this.api.advance?.(Math.sin(a.yaw)*speed*dt,Math.cos(a.yaw)*speed*dt);}
    }
+   /* Mod 467: golpe de vários cortes — em cada instante medido a mesma lâmina pode acertar de novo */
+   if(a.kind==='basic'&&a.def.rehit)while(a.t>=a.def.rehit[a.rehits||0]){a.rehits=(a.rehits||0)+1;if(!a.clashed){a.hit=false;a.bladeSideHits=new Set();}}
    if(a.kind==='basic'&&a.t>=a.def.open&&!a.released){a.released=true;this.api.event('active',a);}
    if(a.kind==='basic'&&!a.def.drive&&Number.isFinite(ctx.yaw)&&(!this.api.choreography||a.t<a.def.open*.65)&&a.mode!=='dash')a.yaw=ctx.yaw;
    if(a.kind==='prota'&&a.t>=.30&&a.t<=.47){
@@ -293,7 +327,7 @@ export class SwordRites {
    }
    // Pose callback returns actual base/tip transformed from the authored rig.
    const blade=this.api.pose(a,dt);
-   const live=a.kind==='basic'?a.t>=a.def.open&&a.t<=a.def.close:a.kind==='prota'?a.t>=.3&&a.t<.48:[.4,.82,1.24,1.70].some(t=>a.t>=t-.08&&a.t<=t+.09);
+   const live=a.kind==='basic'?a.t>=a.def.open&&a.t<=a.def.close:a.kind==='prota'?a.t>=.3&&a.t<.48:a.rito?.corta?a.rito.corta.some(([x,y])=>a.t>=x&&a.t<=y):[.4,.82,1.24,1.70].some(t=>a.t>=t-.08&&a.t<=t+.09);
    if(blade){if(live)this.api.event('blade',{a,blade});
     if(a.kind==='basic'&&a.def.energy&&!a.energyOut&&a.t>=a.def.energy.at)this.release(a,blade,ctx);
     if(a.def?.drive&&live&&target?.alive){let m=Infinity;for(let j=0;j<=4;j++)m=Math.min(m,segmentDistance({x:target.x,y:target.y+(j/4-.5)*(target.height||1.7),z:target.z},blade.base,blade.tip));a.closest=Math.min(a.closest??Infinity,m-(target.radius||.48)-.2);}
@@ -352,6 +386,7 @@ export class SwordRites {
        if(primaryActorId!=null)a.bladeSideHits.add(primaryActorId);
        const applied=this.api.hit(Math.round(a.damage*a.def.multiplier),target.id,'basic',{target,by:'blade'});
        if(applied!==false&&applied!==0)this.api.event('impact',{target,sword:a.sword,final:a.def.drive?!!a.def.finisher:a.step===(this.api.choreography?4:2),pattern:a.def.pattern,mode:a.mode,by:'blade',p:contact,yaw:a.yaw,hitstop:a.def.hitstop,shake:a.def.shake});
+       if(applied!==false&&applied!==0)this.marcaEco(a,primaryActorId??target.id,contact);
       }
      }
     }
@@ -371,6 +406,7 @@ export class SwordRites {
       // The world bridge routes secondary actors through its side-hit handler (primary 'basic' only accepts siegeEpoch).
       const applied=this.api.hit(Math.round(a.damage*a.def.multiplier),other.id,'energy-side',{target:other,by:'blade'});
       if(applied!==false&&applied!==0)this.api.event('impact',{target:other,sword:a.sword,final:false,pattern:a.def.pattern,mode:a.mode,by:'blade',secondary:true,p:contact,yaw:a.yaw,hitstop:0,shake:0});
+      if(applied!==false&&applied!==0)this.marcaEco(a,other.id,contact);
      }
     }this.prevBlade={base:copy(blade.base),tip:copy(blade.tip)};
    }
@@ -390,9 +426,11 @@ export class SwordRites {
      const w={p,origin:copy(p),direction:{x:Math.sin(a.yaw),y:lift,z:Math.cos(a.yaw)},previous:copy(p),yaw:a.yaw,roll:[.12,-.78,1.24,.75][n],maxRadius:n===3?2.1:1.55,radius:(n===3?2.1:1.55)*.28,travel:0,speed:10+n*.7,range:18,damage:Math.round(a.damage*(n===3?1.5:.8)),hits:new Set(),n,age:0,serial:++this.serial};this.waves.push(w);this.api.event('wave',w);
     }
    }
+   if(a.rito?.beats)this.batidas(a,dt,ctx);
    // Mod 302: com golpe enfileirado, o follow-through vira o startup do próximo (cancelAt), sem esperar a recuperação inteira.
    if(a.t>=a.duration||(a.kind==='basic'&&this.queued&&a.def.cancelAt&&a.t>=a.def.cancelAt)){this.lastDef=a.kind==='basic'?a.def:null;this.lastEnd=this.time;this.next=a.kind==='basic'?(a.step+1)%(a.def.count||(this.api.choreography?5:3)):0;const queued=this.queued;this.active=null;this.prevBlade=null;this.queued=false;this.api.event('finish',a);if(queued&&a.kind==='basic')this.attack(a.sword,{damage:a.damage,yaw:a.yaw,target,mode:ctx.grounded===false?(this.api.airMode?.()||'air'):'ground'});}
   }
+  this.soltaEcos(ctx);
   // Mod 302: volumes de energia (setor que se expande / onda que viaja). O dano sai quando a FRENTE visível toca o corpo;
   // compartilha o "acertou" do golpe (híbrido nunca dá dano dobrado) e respeita parede/linha de visão.
   for(let i=this.energies.length-1;i>=0;i--){const e=this.energies[i],owner=e.owner;
