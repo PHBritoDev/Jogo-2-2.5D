@@ -118,7 +118,7 @@ async function menor(im, r) {
 }
 /** Chamar de tempos em tempos com as cenas vivas. Devolve quantas texturas saíram.
  * Uma limpeza por vez e poucas imagens em cada: num aparelho lento cada imagem leva ~0,5 s e, sem isto, as chamadas se empilhavam
- * refazendo o mesmo trabalho (medido: 12 imagens viravam 48) e travavam a entrada na dimensão do Bispo 2. */
+ * refazendo o mesmo trabalho (medido: 12 imagens viravam 48). */
 export async function faxina(cenas, limite = LIMITE[nivelAtual()], agora = performance.now(), fora = LIMITE.fora) {
   if (comum.limpando) return 0; comum.limpando = true;
   try { return await limpa(cenas, limite, agora, fora); } finally { comum.limpando = false; }
