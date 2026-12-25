@@ -5,8 +5,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { stepStride, stepEvent, spotGap, STEP_GAIN } from '../audio3d.js';
 import { indexManifest } from '../audio-banco3d.js';
+import { TRILHA, RITMO } from '../trilha3d.js';
 const rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const au = rd('audio3d.js'), world = rd('mundo-3d-prototype.js'), man = JSON.parse(rd('audio/audio-manifest.json')), idx = indexManifest(man);
+const tr = fs.readFileSync(new URL('../trilha3d.js', import.meta.url), 'utf8');
 
 test('cadência dos passos: andar e correr em ritmo humano (antes: 0,66 m fixo → 10 passos/s correndo)', () => {
   assert.equal(stepStride(2.8).toFixed(2), '0.70'); const run = 6.8 / stepStride(6.8), walk = 2.8 / stepStride(2.8);
@@ -40,8 +42,10 @@ test('ambiente: camadas longas sem costura, eventos pontuais aleatórios, grilos
   assert.match(au, /duckK \+= \(\(combat \? \.55 : 1\) - duckK\)/, 'ambiente abaixa sob combate');
 });
 test('trilha de exploração: nunca pré-carregada, toca inteira e depois longos silêncios; combate preservado', () => {
-  assert.match(au, /a\.categoria !== 'trilha_exploracao'/); assert.match(au, /expl\.nextAt = ctx\.currentTime \+ 90 \+ Math\.random\(\) \* 90/); assert.match(au, /bank\.release\(ev\)/);
-  assert.match(au, /music\.set\(realMusic \? 'silent' : \(!s\.music \|\| s\.music === 'explore'\) \? 'silent' : s\.music, night\)/, 'pads sintéticos fora; percussão de combate mantida');
+  assert.match(au, /a\.categoria !== 'trilha_exploracao'/); assert.match(au, /a\.categoria !== 'trilha471'/);
+  // Mod 471: o silêncio e a soltura da memória moram no diretor da trilha
+  assert.equal(TRILHA.lugar.laco, false); assert.ok(RITMO.silencio[0] >= 60 && RITMO.silencio[1] > RITMO.silencio[0]); assert.match(tr, /bank\.release\(ev\)/);
+  assert.match(au, /music\.set\(realMusic \? 'silent' : \(!s\.music \|\| s\.music === 'explore'\) && !s\.perigo \? 'silent' : s\.music === 'silent' \? 'silent' : 'combat', night\)/, 'pads sintéticos fora; percussão de combate mantida');
   for (const ev of ['mus:exploreDay', 'mus:exploreNight']) { const a = idx.get(ev)[0]; assert.equal(a.categoria, 'trilha_exploracao'); assert.ok(/no vocals/i.test(a.prompt)); }
   for (const k of ['swing', 'heavy', 'hit', 'dash']) assert.ok(idx.has('cb:' + k + ':prota'), 'combate Mod 378 intacto: ' + k);
 });

@@ -72,9 +72,9 @@ test('P6: manifesto rastreável — arquivo existe, hash confere, custo e origem
   for (const a of man.assets) {
     const buf = fs.readFileSync(new URL('../' + a.arquivo, import.meta.url)); assert.equal(createHash('sha256').update(buf).digest('hex'), a.sha256, a.assetId);
     assert.ok((a.custo_creditos_confirmado > 0 || a.custo_observacao) && /1 resultado por chamada/.test(a.origem) && a.prompt && a.evento);
-    assert.ok(a.pico_dbfs <= 0 && a.pico_dbfs >= (a.categoria === 'combate378' ? -8 : -3) || a.loop, a.assetId + ': pico normalizado (Mod 378: combate nivelado por loudness, pico ≤ 0)'); assert.ok(a.media_db > -30, a.assetId + ': não é arquivo mudo');
+    assert.ok(a.pico_dbfs <= 0 && a.pico_dbfs >= (a.categoria === 'combate378' || a.categoria === 'trilha471' /* −17 LUFS, como as dos Bispos */ ? -8 : -3) || a.loop, a.assetId + ': pico normalizado (Mod 378: combate nivelado por loudness, pico ≤ 0)'); assert.ok(a.media_db > -30, a.assetId + ': não é arquivo mudo');
     // Mod 386: camadas de ambiente longas (~51 s, sem costura) e trilhas de exploração esparsas (2,5 min) — baixadas só no bioma/na hora
-    const lim = a.categoria === 'musica' ? 1.6 : a.categoria === 'trilha_exploracao' ? 2 : a.loop ? .75 : 200 / 1024;
+    const lim = a.categoria === 'musica' ? 1.6 : a.categoria === 'trilha_exploracao' || a.categoria === 'trilha471' ? 2 : a.loop ? .75 : 200 / 1024;
     assert.ok(buf.length < lim * 1024 * 1024, a.assetId + ': leve para o celular');
   }
   for (const ev of ['swing:0', 'swing:1', 'swing:2', 'hit', 'block', 'parry', 'hurt', 'cb:swing:vhazrael', 'cb:heavy:vhazrael', 'cb:hit:vhazrael', 'whoosh', 'jump', 'land', 'step:grass', 'step:path', 'step:water', 'step:ash', 'thunder', 'amb:forestDay', 'amb:forestNight', 'amb:rain', 'amb:river', 'amb:falls', 'amb:cave', 'amb:dim:bishop1', 'step:dirt', 'step:wood', 'step:snow', 'amb:meadow', 'amb:villageNight', 'spot:bird', 'spot:owl', 'spot:leaves', 'spot:creak', 'spot:drip', 'mus:exploreDay', 'mus:exploreNight', 'mus:bishop1', 'mus:bishop2', 'mus:bishop3', 'mus:bishop4', 'mus:greed'])

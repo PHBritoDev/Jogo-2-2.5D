@@ -42,7 +42,8 @@ necessário. O criador está dormindo: decidir sozinho, pesquisar antes, testar 
   "tire essas asa superficiais do anjo e do player la na parte do ceu [...] aproveite as asas 3d q ja existem no projeto e coloca uns efeito nelas, e peço que coloque em algum ato da historia que libere o jogador de poder voar com as asas e voar por muito tempo consome mana [...] mas fo faça isso se for da certo pq coloca voo muito daria toda logica jogo praticamnete, principalmente na area de comnbate , entao veja se realmente vale apena"
 - [x] **R4 · Loja com uma mulher (N6)** · G · médio — feito (Mod 470).
   "eu prefiro q na loja vc coloque alkguma mulher , nunc ase esqueca de fazer pesquisas sobre tudo  n faça nada as cegas"
-- [ ] **R5 · Trilha sonora** · G · médio
+- [~] **R5 · Trilha sonora** · G · médio
+  - Mod 478: 8 faixas novas (menu, loja, luta 1 e 2, chefe pequeno, brasa, gelo, areia), 5.986 créditos do ElevenLabs. Medido: andamento pedido, −17 LUFS, nenhum estouro, laço em compassos inteiros sem degrau. Falta ouvir dentro do jogo e a opinião do criador.
   "melhore a trilha sonora do jogo inspirado em shadow fitgh2 , memory robot, etc pesquise bastante sobre trilha sonora tecnicas piscologicas quero q jogador sintasse se atraido pelo os sons do jogo nao pode ter nada enjoativo ou chato demais pode usa meu elevenlbs so nao gaste tokens atoas"
 - [ ] **R6 · N7, N8, H1, W1 e desempenho na web** · G · alto
   "nao se esqueca de redenriza jogo sem destruir a qualidade ele vai rodar na web mas tem que ter qualidade aburdas para aparelhos mas potentes"
