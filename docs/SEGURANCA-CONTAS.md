@@ -42,3 +42,18 @@ Mudou `<script>` embutido em `index.html` ou `mundo-3d-prototype.html`: `node to
 - Link de e-mail pedido em outro aparelho confirma o cadastro, mas não abre a conta aqui.
 - Sair ou trocar guarda o progresso na nuvem e tira do aparelho o progresso daquela conta.
 - A página proíbe `eval` e `<script>` injetado. Teste que precise disso roda a conta do lado de fora, nunca afrouxa a trava.
+
+## Antitrapaça e suspensão (Mod 476)
+
+A trapaça continua recusada pelas regras do save. A suspensão é um castigo por cima, por isso pode ser exigente com a prova.
+
+- **Escada:** 1, 7, 30, 90, 180 e 365 dias. Um ano limpo volta ao começo. Nunca é para sempre e nunca apaga o progresso.
+- **Prova** (suspende na hora): chamar `dar_moedas` ou `virar_adm`, funções isca que o jogo nunca chama.
+- **Indício** (valores, item, compras, bispo, campo): só exagero grande. Suspende com 3 tipos diferentes, com 10 minutos ou mais entre o primeiro e o último, em até 7 dias.
+- **Nunca conta:** save atrasado, outro aparelho, avanço rápido, vitórias demais, conquista sem estatística, item que o servidor não conhece, primeiro envio da conta, falta de rede. O mesmo save repetido vale um.
+- **Disjuntor:** 3 contas ou mais (e mais de 5% das ativas) na mesma regra em um dia: a regra desliga e as suspensões dela nos últimos 7 dias caem. Religar depois de corrigir o defeito: `update jogo.regra set ativa = true, desligada_em = null where motivo = '…'` e, junto, `delete from jogo.indicio where motivo = '…'`, para o defeito antigo não contar.
+- **Desligar tudo numa emergência:** `update jogo.regra set ativa = false`.
+- **Perdoar:** no jogo, com a conta do criador, Conta > Suspensões. A perdoada não conta para a próxima.
+- **Limite:** a suspensão fecha a conta, não o aparelho. A pessoa ainda joga sem conta, e quem apaga a conta perde tudo e começa outra.
+
+Ao criar item, preço ou etapa: rode `ataque-local.mjs`, que joga a jornada honesta inteira e exige zero indícios.

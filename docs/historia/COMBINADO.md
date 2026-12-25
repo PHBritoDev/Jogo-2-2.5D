@@ -186,3 +186,5 @@ cabelo vermelho comprido, coroa escura e vestido preto e vermelho (tarefa Meshy 
 - **25/12/2026 · tela inicial e conta (Mod 475):** o jogo abre numa tela inicial em 3D, bonita e com a cara do jogo, que muda com o progresso. Nada de
   modelo 3D feito em código: só o que já existe. Entrada com Google, Facebook, Discord, e-mail ou sem conta. Todo jogador com conta tem ID.
   Trocar de conta e sair da conta ficam também nas configurações.
+- **25/12/2026 · antitrapaça (Mod 476):** quem trapaceia com a conta leva suspensão que cresce: 1 dia, 1 semana, 1 mês, 3 meses, 6 meses, 1 ano.
+  Nunca punir inocente por defeito do jogo: na dúvida, só recusa o save. O jogador vê o prazo e pode contestar; o criador perdoa em Conta > Suspensões.

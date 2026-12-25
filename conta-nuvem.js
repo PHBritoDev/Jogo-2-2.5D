@@ -25,17 +25,23 @@ const ERROS = {
 export const MOTIVOS = {
   devagar: 'O servidor pediu calma. O jogo tenta de novo sozinho.', formato: 'O progresso deste aparelho está corrompido e não foi aceito.', outro_aparelho: 'Você jogou em outro aparelho.',
   etapa_volta: 'Este progresso está atrás do que já está na sua conta.', etapa_depressa: 'O avanço foi rápido demais para ser aceito.', item_proibido: 'Há um item que ainda não pode ser seu.', item_sumiu: 'Este progresso está atrás do que já está na sua conta.',
-  nivel_baixo: 'Há um item acima do seu nível.', gastou_demais: 'As compras passam do que dá para ganhar até aqui.', conquista_falsa: 'Há uma conquista que não foi cumprida.', bispo_falso: 'Há um Bispo vencido fora de hora.', vitorias_demais: 'Vitórias demais em pouco tempo.', xp_volta: 'Este progresso está atrás do que já está na sua conta.'
+  nivel_baixo: 'Há um item acima do seu nível.', gastou_demais: 'As compras passam do que dá para ganhar até aqui.', conquista_falsa: 'Há uma conquista que não foi cumprida.', bispo_falso: 'Há um Bispo vencido fora de hora.', vitorias_demais: 'Vitórias demais em pouco tempo.', xp_volta: 'Este progresso está atrás do que já está na sua conta.',
+  suspensa: 'Esta conta está suspensa.', texto_curto: 'Conte um pouco mais: pelo menos 10 letras.', ja_contestada: 'Sua contestação já foi enviada.'
 };
+/** Suspensão que o servidor mandou, conferida. Qualquer coisa estranha (ou falta de rede) nunca vira suspensão. */
+export function leSuspensao(s, agora = Date.now()) {
+  if (!s || typeof s !== 'object' || !(Number(s.falta) > 0) || !Number.isFinite(Date.parse(s.ate))) return null;
+  return { nivel: Math.max(1, Math.trunc(Number(s.nivel)) || 1), motivo: s.motivo === 'prova' ? 'prova' : 'indicios', ate: Date.parse(s.ate), acaba: agora + Number(s.falta) * 1000, contestada: s.contestada === true };
+}
 export const senhaBoa = s => typeof s === 'string' && s.length >= 10 && s.length <= 72 && /\p{L}/u.test(s) && /\d/.test(s);
 
 export function criaConta({ url = SUPABASE_URL, chave = SUPABASE_CHAVE_PUBLICA, loja = globalThis.localStorage, busca = (...a) => fetch(...a), agora = () => Date.now() } = {}) {
   const le = (k, d = null) => { try { return JSON.parse(loja.getItem(k) || 'null') ?? d; } catch (_) { return d; } };
   const poe = (k, v) => { try { v === null ? loja.removeItem(k) : loja.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };
-  let sessao = le(SESSAO_KEY), renovando = null;
+  let sessao = le(SESSAO_KEY), renovando = null, suspensa = null, adm = false;
   if (!sessao || typeof sessao.at !== 'string' || typeof sessao.rt !== 'string') sessao = null;
   const guarda = j => { sessao = { at: j.access_token, rt: j.refresh_token, fim: agora() + (Number(j.expires_in) || 3600) * 1000, id: j.user?.id || sessao?.id || '', email: j.user?.email || sessao?.email || '', ...(sessao?.numero && (!j.user?.id || j.user.id === sessao.id) ? { numero: sessao.numero } : {}) }; poe(SESSAO_KEY, sessao); return sessao; };
-  const esquece = () => { sessao = null; poe(SESSAO_KEY, null); poe(REV_KEY, null); };
+  const esquece = () => { sessao = null; suspensa = null; adm = false; poe(SESSAO_KEY, null); poe(REV_KEY, null); };
   async function pede(caminho, corpo, { token = null, metodo = 'POST', solto = false } = {}) {
     let r; try { r = await busca(url + caminho, { method: metodo, headers: { apikey: chave, 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: corpo === undefined ? undefined : JSON.stringify(corpo), keepalive: solto, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }); }
     catch (_) { return { ok: false, rede: true, erro: 'Sem conexão. Seu progresso continua salvo neste aparelho.' }; }
@@ -60,10 +66,14 @@ export function criaConta({ url = SUPABASE_URL, chave = SUPABASE_CHAVE_PUBLICA, 
     let r = await pede('/rest/v1/rpc/' + fn, corpo, { token: t, ...op });
     if (!r.ok && r.status === 401 && !op.solto && await renova()) r = await pede('/rest/v1/rpc/' + fn, corpo, { token: sessao.at });
     if (!r.ok) return { ok: false, motivo: r.rede ? 'rede' : 'erro', erro: r.erro };
-    const j = r.j || {}; return j.ok === false ? { ...j, erro: MOTIVOS[j.motivo] || 'O servidor não aceitou.' } : { ok: true, ...j };
+    const j = r.j || {}; if ('suspensao' in j || j.ok === true) suspensa = leSuspensao(j.suspensao, agora());
+    return j.ok === false ? { ...j, erro: MOTIVOS[j.motivo] || 'O servidor não aceitou.' } : { ok: true, ...j };
   }
   return {
-    get logado() { return !!sessao; }, get email() { return sessao?.email || ''; }, get id() { return sessao?.id || ''; }, get numero() { return sessao?.numero || ''; },
+    get logado() { return !!sessao; }, get email() { return sessao?.email || ''; }, get id() { return sessao?.id || ''; }, get numero() { return sessao?.numero || ''; }, get ehAdm() { return adm; },
+    /** null, ou { nivel, motivo, ate, acaba, contestada }. Só existe se o servidor disse, e some sozinha no fim do prazo. */
+    get suspensao() { return sessao && suspensa && suspensa.acaba > agora() ? suspensa : null; },
+    contesta: texto => chama('contestar_suspensao', { p_texto: String(texto).slice(0, 600) }), suspensoes: () => chama('adm_suspensoes'), perdoa: id => chama('adm_perdoa', { p_id: id }),
     /** Quais entradas estão ligadas no servidor (Google, Facebook, Discord). Sem rede, nenhuma: o e-mail continua valendo. */
     async provedores() { const r = await pede('/auth/v1/settings', undefined, { metodo: 'GET' }); const e = r.ok && r.j?.external || {}; return PROVEDORES.filter(p => e[p.id] === true); },
     /** Endereço para entrar pelo provedor (PKCE): o segredo fica neste aparelho e o código que volta não serve sem ele. */
@@ -78,7 +88,7 @@ export function criaConta({ url = SUPABASE_URL, chave = SUPABASE_CHAVE_PUBLICA, 
       poe(REV_KEY, null); sessao = null; guarda(r.j); return { ok: true };
     },
     /** Pergunta ao servidor quem é a conta e guarda o ID para mostrar mesmo sem rede. */
-    async quem() { const r = await chama('minha_conta'); if (r.ok && /^\d{9}$/.test(r.numero || '') && sessao) { sessao.numero = r.numero; poe(SESSAO_KEY, sessao); } return r; },
+    async quem() { const r = await chama('minha_conta'); if (r.ok) adm = r.adm === true; if (r.ok && /^\d{9}$/.test(r.numero || '') && sessao) { sessao.numero = r.numero; poe(SESSAO_KEY, sessao); } return r; },
     async entra(email, senha) { const r = await pede('/auth/v1/token?grant_type=password', { email: String(email).trim(), password: senha }); if (r.ok && r.j?.access_token) { poe(REV_KEY, null); guarda(r.j); return { ok: true }; } return { ok: false, erro: r.erro || 'Não deu certo agora.' }; },
     async cria(email, senha, volta) {
       if (!senhaBoa(senha)) return { ok: false, erro: ERROS.weak_password };
@@ -131,7 +141,8 @@ export function criaSincronia({ conta, loja = globalThis.localStorage, pergunta,
   const usaNuvem = s => { aplicaLocal(loja, s); const p = pacoteLocal(loja); poeRev(s.revisao, marca(p)); recarrega(); return 'nuvem'; };
   async function manda(p, r, op) {
     const q = await conta.chama('salvar_save', { p_dados: p.dados, p_extras: p.extras, p_revisao: r }, op);
-    if (q.ok) { recusas = 0; const cortou = Number(p.dados.coins) > q.moedas || Number(p.dados.xp) > q.xp; if (cortou) { p.dados.coins = q.moedas; p.dados.xp = q.xp; try { loja.setItem(PROGRESSO_KEY, JSON.stringify({ ...JSON.parse(loja.getItem(PROGRESSO_KEY)), coins: q.moedas, xp: q.xp })); } catch (_) {} corrige({ coins: q.moedas, xp: q.xp }); } poeRev(q.revisao, marca(p)); avisa('salvo'); return 'salvo'; }
+    if (q.ok) { recusas = 0; const cortou = Number(p.dados.coins) > q.moedas || Number(p.dados.xp) > q.xp; if (cortou) { p.dados.coins = q.moedas; p.dados.xp = q.xp; try { loja.setItem(PROGRESSO_KEY, JSON.stringify({ ...JSON.parse(loja.getItem(PROGRESSO_KEY)), coins: q.moedas, xp: q.xp })); } catch (_) {} corrige({ coins: q.moedas, xp: q.xp }); } poeRev(q.revisao, marca(p)); avisa(q.suspensao ? 'suspensa' : 'salvo'); return 'salvo'; }
+    if (q.motivo === 'suspensa') { proximo = agora() + 60000; avisa('suspensa', q.erro); return 'suspensa'; }
     if (q.motivo === 'outro_aparelho' && q.save) return decide(q.save);
     if (!['rede', 'devagar', 'sem_conta', 'erro'].includes(q.motivo)) recusas++;
     proximo = agora() + Math.min(600000, 30000 * 2 ** Math.min(recusas, 5)); avisa(q.motivo === 'rede' ? 'rede' : 'recusado', q.erro); return q.motivo;
@@ -146,7 +157,7 @@ export function criaSincronia({ conta, loja = globalThis.localStorage, pergunta,
     async abre() {
       if (!conta.logado || ocupado) return 'fora'; ocupado = true;
       try {
-        const q = await conta.chama('carregar_save'); if (!q.ok) { avisa(q.motivo === 'rede' ? 'rede' : 'recusado', q.erro); return q.motivo; }
+        const q = await conta.chama('carregar_save'); if (!q.ok) { avisa(q.motivo === 'rede' || q.motivo === 'suspensa' ? q.motivo : 'recusado', q.erro); return q.motivo; }
         if (loja.getItem(ZERA_KEY) && q.save) { const z = await conta.chama('recomecar_save', { p_revisao: q.save.revisao }); if (z.ok) { loja.removeItem(ZERA_KEY); poeRev(z.revisao, ''); return 'zerado'; } }
         loja.removeItem(ZERA_KEY);
         const p = pacoteLocal(loja); if (!q.save) return p ? manda(p, null) : 'vazio';
