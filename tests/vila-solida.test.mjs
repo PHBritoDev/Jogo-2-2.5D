@@ -32,7 +32,7 @@ test('barracas sólidas por inteiro (centro e pontas), praça livre, fora da vil
 
 test('integração: blockedAt consulta a máscara, com ?solidos=0 para comparar e sondas de QA', () => {
   assert.match(src, /const villageSolidAt=new URLSearchParams\(location\.search\)\.get\('solidos'\)==='0'\?\(\)=>false:createVillageSolidQuery\(\);/);
-  assert.match(src, / if\(villageSolidAt\(x,z\)\)return true;\n for\(const o of marketObstacles\)/);
+  assert.match(src, / if\(!\(alto&&feet>groundHeightAt\(x,z\)\+14\)&&villageSolidAt\(x,z\)\)return true;\n for\(const o of marketObstacles\)/);
   for (const k of ['villageSolidMask(', 'villageSolidAudit(', 'villageReach(', 'villagers()', 'villagerBones(']) assert.ok(src.includes(k), k);
 });
 
