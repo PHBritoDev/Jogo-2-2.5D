@@ -4161,6 +4161,8 @@ function updateFpsBadge(now){fpsFrames++;if(now-fpsSince<1000)return;const fps=M
  bindInstantTap(document.getElementById('pause-button'),()=>setPaused(!gamePaused));
  bindInstantTap(document.getElementById('pause-resume'),()=>setPaused(false));
  bindInstantTap(document.getElementById('pause-map'),()=>{setPaused(false);openWorldMap();});
+ bindInstantTap(document.getElementById('pause-conta'),()=>{if(window.__conta)window.__conta.abre();});
+ if(window.__conta){window.__conta.aoPausar=()=>{if(!menuGate)setPaused(true);};window.__conta.aoCorrigir=v=>{/* Mod 474: o servidor cortou o que passava do possível */coins=v.coins;playerXp=v.xp;save3DProgress();applyLevelStats(false);updateQuestHud();const w=document.querySelector('.gx-wallet b');if(w)w.textContent=coins.toLocaleString('pt-BR');};}
  bindInstantTap(document.getElementById('pause-galaxies'),()=>{setPaused(false);openGalaxyScreen();});
  addEventListener('keydown',e=>{if ((e.code !== 'Escape' && e.code !== 'KeyP') || e.repeat || !acceptsGameKey(e)) return;
   if (e.code === 'Escape') {
@@ -4461,7 +4463,7 @@ const GALAXY_STORE='seven-sins-galaxies';
 function openGalaxyScreen(){
  let save={};try{save=JSON.parse(localStorage.getItem(GALAXY_STORE)||'{}');}catch(_){}
  menuGate=true;closeWorldMap();closeShop();setPaused(false);
- return showGalaxyScreen({progress:{questStep,bishopsDefeated},save,coins,onSettings:()=>{const gb=document.getElementById('graphics-toggle-3d');if(gb)gb.click();},onCelebrated:()=>{try{delete save.celebrate;localStorage.setItem(GALAXY_STORE,JSON.stringify(save));}catch(_){}},isReady:()=>(window.__sinsFlow&&window.__sinsFlow.active&&window.__sinsFlow.step==='planets')||((!loading||loading.classList.contains('hidden')||loading.style.display==='none')&&worldCompiled),onEnter:()=>{const go=()=>{menuGate=false;worldAudio.unlock();if(pendingAwakening){pendingAwakening=false;startAwakeningCine();}};const flow=window.__sinsFlow;worldAudio.unlock();
+ return showGalaxyScreen({progress:{questStep,bishopsDefeated},save,coins,onConta:()=>{if(window.__conta)window.__conta.abre();},onSettings:()=>{const gb=document.getElementById('graphics-toggle-3d');if(gb)gb.click();},onCelebrated:()=>{try{delete save.celebrate;localStorage.setItem(GALAXY_STORE,JSON.stringify(save));}catch(_){}},isReady:()=>(window.__sinsFlow&&window.__sinsFlow.active&&window.__sinsFlow.step==='planets')||((!loading||loading.classList.contains('hidden')||loading.style.display==='none')&&worldCompiled),onEnter:()=>{const go=()=>{menuGate=false;worldAudio.unlock();if(pendingAwakening){pendingAwakening=false;startAwakeningCine();}};const flow=window.__sinsFlow;worldAudio.unlock();
   /* MOD 377: ENTRAR segue para o jogo. A abertura só existe depois do diálogo com Deus: um save que já passou pelo céu e ainda não
      a viu neste aparelho a vê UMA vez aqui (depois do mundo pronto); nunca no boot e nunca de novo. */
   if(flow&&flow.enter){/* MOD 385: a abertura começa NO TOQUE e cobre o carregamento (antes esperava o mundo ficar pronto: só aparecia com ~90–100 %) */if(!ADM_MODE&&heavenSeen&&flow.active&&!flow.openingSeen&&flow.step==='planets')flow.opening(go);else flow.enter(go);}else go();}});

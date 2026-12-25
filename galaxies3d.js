@@ -81,13 +81,13 @@ function el(tag, attrs = {}, html = '') {
   return e;
 }
 
-const NAV = [['GALÁXIAS', 'on'], ['LOJA', 'soon'], ['INVENTÁRIO', 'soon'], ['MISSÕES', 'soon'], ['CONFIGURAÇÕES', 'settings']];
+const NAV = [['GALÁXIAS', 'on'], ['LOJA', 'soon'], ['INVENTÁRIO', 'soon'], ['MISSÕES', 'soon'], ['CONFIGURAÇÕES', 'settings'], ['CONTA', 'conta']];
 
 /**
  * Mostra a tela. onEnter(galaxyId) é chamado ao tocar ENTRAR numa galáxia liberada.
  * isReady() informa se o mundo terminou de carregar (o botão espera por ele).
  */
-export function showGalaxyScreen({ progress = {}, save = {}, onEnter, isReady = () => true, onCelebrated, coins = 0, onSettings } = {}) {
+export function showGalaxyScreen({ progress = {}, save = {}, onEnter, isReady = () => true, onCelebrated, coins = 0, onSettings, onConta } = {}) {
   const open = unlockedGalaxies(save);
   // MOD 376: a tela nasce invisível ('gx-art-pending') e só aparece com a arte ORIGINAL aprovada (17/11) já decodificada;
   // a ilustração SVG procedural fica apenas como reserva para falha real dos dois WebP (nunca como placeholder).
@@ -122,6 +122,7 @@ export function showGalaxyScreen({ progress = {}, save = {}, onEnter, isReady = 
   });
   const settingsBtn = root.querySelector('.gx-nav-settings');
   if (settingsBtn) settingsBtn.addEventListener('click', () => { if (typeof onSettings === 'function') onSettings(); });
+  root.querySelector('.gx-nav-conta')?.addEventListener('click', () => { if (typeof onConta === 'function') onConta(); });
   // Ordem visual da referência; índices continuam sendo os IDs canônicos.
   const positions = [[535,86],[899,89],[806,91],[701,87],[390,89],[296,91],[204,87]];
   const pts = positions.map(([x,y]) => ({x,y}));

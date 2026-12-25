@@ -179,3 +179,7 @@ cabelo vermelho comprido, coroa escura e vestido preto e vermelho (tarefa Meshy 
 - **22/12/2026 · loja (Mod 470):** o Relicário, capela na mata fora de Eldória. Atende a Mira; quando ela não pode (Atos IV e V, e depois
   da Ganância), atende a Socorro de Cinzária. Antes da gaiola do Ato I o balcão está vazio, com um bilhete.
 - **22/12/2026 · gastos:** Meshy e Tripo sem crédito, não usar. ElevenLabs liberado só para o necessário.
+- **24/12/2026 · segurança (Mod 474):** o jogo vai para a web e a segurança é no nível máximo, em camadas, não só escondendo dado. O servidor
+  confere tudo antes de aceitar; modo de administrador só com a conta do criador. Como funciona: `docs/SEGURANCA-CONTAS.md`.
+- **24/12/2026 · som (Mod 471):** nada genérico, repetitivo, cansativo ou estourado. Estudar antes: Gravity Falls, Memory Reboot e a trilha do
+  Shadow Fight 2. São referência de clima; nenhuma melodia é copiada.
