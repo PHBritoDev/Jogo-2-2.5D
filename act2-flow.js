@@ -16,7 +16,7 @@ import { CITY2, GATE2, GUARDS2, VOLCANO2, CAVE2, cinzariaLayout } from './jornad
 export const ACT2 = {
   start: 8, talkGuide: 8, travel: 9, city: 10, gate: 11, volcano: 12, boss: 13, done: 14,
   gateEnemies: 2, labEnemies: 3, deepEnemies: 5,
-  enemy2Hp: 150, minibossHp: 480, bossHp: 520, reward: 60, xp: 260
+  enemy2Hp: 150, minibossHp: 480, bossHp: 1300, reward: 60, xp: 260
 };
 
 /* Mod 321 — a Cidade 2 antiga (distrito a 150 m de Eldória, beco dos bandidos, mina e canal) foi SUBSTITUÍDA pela

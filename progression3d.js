@@ -3,7 +3,8 @@
  * Nível/XP, Loja Central (setores, requisitos de ato + nível + ouro), conquistas e catálogo de inimigos.
  * O ouro sozinho nunca libera um item: cada oferta declara etapa da campanha e nível mínimos.
  */
-export const LEVELS = [0, 60, 150, 280, 450, 680, 980, 1350, 1800, 2350, 3000, 3750];
+/** Mod 472 (N7): 15 níveis. Com 12, o herói chegava ao máximo no começo do Ato V e o resto da história não rendia nada. */
+export const LEVELS = [0, 60, 150, 280, 450, 680, 980, 1350, 1800, 2350, 3000, 3750, 4600, 5550, 6600];
 export const XP_REWARDS = { captor: 22, demon2: 40, sentry: 32, warden: 70, rescue: 50, ruin: 15, vhazrael: 160, zealot: 45, hollow: 55 };
 
 /** Mod 445 (N5) — recompensa por inimigo vencido na jornada. beast = registro do Arquivo (null: gente comum não entra nele).
@@ -20,6 +21,10 @@ export const KILL_REWARDS = Object.freeze({
   miniboss3: { beast: 'zealot', xp: 130, gold: 50 },
   miniboss4: { beast: 'hollow', xp: 160, gold: 60 },
   leader4: { beast: 'hollow', xp: 200, gold: 70 },
+  // Mod 472 (N7): as lutas do Coliseu pagam bolsa; sem ela a Espada do Sol era prêmio que ninguém tinha como comprar
+  evo1: { beast: null, xp: 50, gold: 24 }, evo2: { beast: null, xp: 50, gold: 24 }, evo3: { beast: null, xp: 50, gold: 24 },
+  elite1: { beast: null, xp: 80, gold: 36 }, elite2: { beast: null, xp: 80, gold: 36 }, elite4: { beast: null, xp: 80, gold: 36 },
+  sombra: { beast: null, xp: 150, gold: 50 },
   zealot: { beast: 'zealot', xp: XP_REWARDS.zealot, gold: 10 }, hollow: { beast: 'hollow', xp: XP_REWARDS.hollow, gold: 12 }
 });
 export const killReward = profile => KILL_REWARDS[profile] || KILL_REWARDS.captor;

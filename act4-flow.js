@@ -13,7 +13,7 @@
  */
 export const ACT4N = {
   road: 21, tower: 22, boss: 23, after: 24, next: 25,
-  bandits: 3, banditHp: 140, enemy4Hp: 190, minibossHp: 560, leaderHp: 640, bossHp: 760, reward: 100, xp: 400, scrollBonus: .2
+  bandits: 3, banditHp: 140, enemy4Hp: 190, minibossHp: 560, leaderHp: 640, bossHp: 1650, reward: 100, xp: 400, scrollBonus: .2
 };
 /** Os sete pisos: quantos Enemy4, se há mini-chefe/líder e se é a sala de descanso. */
 export const FLOORS = [
@@ -179,6 +179,7 @@ export function veraxionDefeatScene() {
     say(S.boss, 'Uma linha só: "traga-o de volta". Ele não te salvou, menino. Ele te buscou.'),
     say(S.hero, 'Me buscou pra quê? Quem mandou?'),
     say(S.boss, 'Não tinha assinatura. Em toda a minha vida de correio, foi a única carta que me deu medo.'),
+    say(S.boss, 'O envelope não veio vazio. Tem uma coisa dentro, e não é do anjo. Eu guardei fechado. Leva, é seu.'),
     say(S.boss, 'Vá. Abra as janelas lá em cima por mim. E deixa as cartas chegarem.'),
     act('dimensao-desaba4'), act('correr-mao'), wait(2.4)
   ];

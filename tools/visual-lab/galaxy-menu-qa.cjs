@@ -49,7 +49,7 @@ async function capture(page,file){
    await page.waitForTimeout(1400);
    const poseAfter=await page.evaluate(()=>Number(document.querySelector('#galaxy-screen').dataset.gxArtYaw));
    if(view.reduced)assert.equal(poseAfter,0);else assert.notEqual(poseAfter,poseBefore,'relief meshes rotate in 3D');
-   assert.equal(await page.locator('.gx-nav button').count(),5);assert.equal(await page.locator('.gx-nav button:disabled').count(),3);
+   assert.equal(await page.locator('.gx-nav button').count(),6);assert.equal(await page.locator('.gx-nav button:disabled').count(),3);
    if(view.width<900){assert.ok((await page.locator('.gx-enter').boundingBox()).height>=44);assert.ok((await page.locator('.gx-nav-settings').boundingBox()).height>=44);}
    // One before/after image per required size; narrow is functional QA only.
    if(!view.reduced)await capture(page,path.join(output,view.name+'.png'));

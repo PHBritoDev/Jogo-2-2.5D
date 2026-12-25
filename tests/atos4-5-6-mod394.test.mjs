@@ -65,5 +65,5 @@ test('monstro de areia: rig com mandíbula e animações; emerge sob ou à frent
   assert.ok(WORM.scale >= 40 && WORM.catchR < WORM.biteR);
   const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
   assert.match(src, /hold:p=>\{if\(p\)\{wormHeld=true;player\.position\.set/);
-  assert.match(src, /\*swimMul\(\)\*sandMul\(worldX,worldZ\)/);
+  assert.match(src, /\*swimMul\(\)\*\(voo\.on\?1:sandMul\(worldX,worldZ\)\)/);
 });

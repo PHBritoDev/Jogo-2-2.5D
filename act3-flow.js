@@ -17,7 +17,7 @@
 export const ACT3N = {
   road: 15, city: 16, trap: 17, cave: 18, boss: 19, next: 21,
   cellarFoes: 3, raidFoes: 4, dimFoes: 2,
-  enemy3Hp: 170, minibossHp: 520, angelHp: 360, bossHp: 640, reward: 80, xp: 320
+  enemy3Hp: 170, minibossHp: 520, angelHp: 360, bossHp: 1600, reward: 80, xp: 320
 };
 export const SPEAKERS3 = {
   hero: 'heroi', guide: 'Aethraziel', seller: 'Eskil', fisher: 'Haldor', villager: 'Sunniva', keeper: 'Bjørn',

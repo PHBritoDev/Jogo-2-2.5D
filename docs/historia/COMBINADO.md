@@ -174,4 +174,17 @@ cabelo vermelho comprido, coroa escura e vestido preto e vermelho (tarefa Meshy 
 - **22/12/2026 · espadas da loja (Mod 467):** Dívida de Sangue (caveira), Asa da Noite (gótica), Presa do Dragão (dragões) e Espada do Sol,
   iguais às referências. Cada uma com golpes, rito, efeitos e som próprios, nada repetido. Os ids antigos (`aurora`, `vigilia`, `quantum`,
   `celeste`) continuam no código para o salvamento de quem já comprou.
+- **22/12/2026 · voo (Mod 469):** as asas voltam no começo do Ato V e liberam o voo (pulo três vezes). Voo longo gasta mana. Com inimigo por
+  perto as asas não abrem, para não estragar a luta. Asas sempre as de penas em 3D, nunca a chapa antiga.
+- **22/12/2026 · loja (Mod 470):** o Relicário, capela na mata fora de Eldória. Atende a Mira; quando ela não pode (Atos IV e V, e depois
+  da Ganância), atende a Socorro de Cinzária. Antes da gaiola do Ato I o balcão está vazio, com um bilhete.
 - **22/12/2026 · gastos:** Meshy e Tripo sem crédito, não usar. ElevenLabs liberado só para o necessário.
+- **24/12/2026 · segurança (Mod 474):** o jogo vai para a web e a segurança é no nível máximo, em camadas, não só escondendo dado. O servidor
+  confere tudo antes de aceitar; modo de administrador só com a conta do criador. Como funciona: `docs/SEGURANCA-CONTAS.md`.
+- **24/12/2026 · som (Mod 471):** nada genérico, repetitivo, cansativo ou estourado. Estudar antes: Gravity Falls, Memory Reboot e a trilha do
+  Shadow Fight 2. São referência de clima; nenhuma melodia é copiada.
+- **25/12/2026 · tela inicial e conta (Mod 475):** o jogo abre numa tela inicial em 3D, bonita e com a cara do jogo, que muda com o progresso. Nada de
+  modelo 3D feito em código: só o que já existe. Entrada com Google, Facebook, Discord, e-mail ou sem conta. Todo jogador com conta tem ID.
+  Trocar de conta e sair da conta ficam também nas configurações.
+- **25/12/2026 · antitrapaça (Mod 476):** quem trapaceia com a conta leva suspensão que cresce: 1 dia, 1 semana, 1 mês, 3 meses, 6 meses, 1 ano.
+  Nunca punir inocente por defeito do jogo: na dúvida, só recusa o save. O jogador vê o prazo e pode contestar; o criador perdoa em Conta > Suspensões.
