@@ -57,3 +57,10 @@ test('na descida do castelo para a vila o chão da neve só é recortado onde a 
   const m = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
   assert.match(m, /cut:\(x,z\)=>cartasCobre\(x,z,8\)/); assert.match(m, /if\(cartasCobre\(v\.getX\(i\),v\.getZ\(i\)\)\)inside/);
 });
+
+test('Mod 473: longe da estrada a bússola só mostra a direção e não testa colisão', async () => {
+  const { miraLivre, LONGE_DA_ROTA } = await import('../rio-vendido3d.js');
+  const rota = [{ x: 0, z: 0 }, { x: 100, z: 0 }]; let testes = 0; const livre = () => { testes++; return false; };
+  assert.deepEqual(miraLivre(rota, 50, LONGE_DA_ROTA + 900, 32, livre), { adiante: 32, lado: 0 }); assert.equal(testes, 0);
+  miraLivre(rota, 50, 5, 32, livre); assert.ok(testes > 0, 'perto da estrada continua desviando de casa e pedra');
+});

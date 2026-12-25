@@ -62,7 +62,7 @@ test('rochas: pedrinha se pisa, rocha média bloqueia andando, rocha alta não s
 });
 
 test('integração: herói usa domos de rocha, água funda explícita, clima no ciclo e vento pelo clima', () => {
-  assert.match(world, /function playerBlockedAt\(x,z\)\{\r?\n if\(!voidMode&&!trav\.swimming&&!heroSwimOk\(x,z\)&&!bridgeDeck\(x,z\)\)\{const w=terrain3D\.waterDepth\(x,z\);if\(w>=PLAYER_WADE_MAX&&[\s\S]{0,400}?\r?\n if\(blockedAt\(x,z,!voidMode,player\.position\.y,true\)\)return true;/); // MOD 394: nadando, o rio não prende quem já está na água
+  assert.match(world, /function playerBlockedAt\(x,z\)\{\r?\n if\(!voidMode&&!trav\.swimming&&!voo\?\.on&&!heroSwimOk\(x,z\)&&!bridgeDeck\(x,z\)\)\{const w=terrain3D\.waterDepth\(x,z\);if\(w>=PLAYER_WADE_MAX&&[\s\S]{0,400}?\r?\n if\(blockedAt\(x,z,!voidMode,player\.position\.y,true\)\)return true;/); // MOD 394: nadando, o rio não prende quem já está na água
   assert.match(world, /rocksBlock\(rockObstacles,x,z,player\.position\.y,terrainHeightAt,player\.position\.x,player\.position\.z\)/);
   assert.match(world, /function dashBlockedAt\(x,z\)\{\n if\(blockedAt\(x,z,!voidMode\)\)return true;\n if\(!voidMode&&rocksBlock/);
   assert.match(world, /rockSupportAt\(rockObstacles,player\.position\.x,player\.position\.z/);
@@ -72,5 +72,5 @@ test('integração: herói usa domos de rocha, água funda explícita, clima no 
   assert.match(world, /forestWindUniforms\)uniform\.value=weatherWindPhase;/);
   assert.match(world, /for\(const c of movingClouds\)c\.group\.visible=false;/);
   // NPCs/câmera/IA mantêm o teste antigo de rochas (sem mudança de comportamento)
-  assert.match(world, /if\(!skipRocks\)for\(const rock of rockObstacles\)\{if\(rock\.height<=\.68\)continue;/);
+  assert.match(world, /if\(!skipRocks&&!alto\)for\(const rock of rockObstacles\)\{if\(rock\.height<=\.68\)continue;/);
 });

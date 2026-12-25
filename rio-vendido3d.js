@@ -179,7 +179,11 @@ export function guiaNaRota(rota, x, z, adiante = 32) {
 
 /** Mod 463: escolhe até onde a bússola pode mirar sem apontar através de casa, fonte, pedra ou barco. `livre(a, b)` diz se dá para ir
  *  em linha reta de a até b. Encurta a mira; se a própria estrada estiver ocupada, mira ao lado dela, do lado que volta para a rota. */
+/** Mod 473: longe da estrada (o herói voltou a Eldória no meio do Ato III) as 28 tentativas andavam quilômetros de colisão, 5 vezes por
+ *  segundo: 220 ms cada, o jogo caía para 8 quadros. A mais de `LONGE_DA_ROTA` metros a bússola só mostra a direção. */
+export const LONGE_DA_ROTA = 45;
 export function miraLivre(rota, x, z, adiante, livre) {
+  const pe = guiaNaRota(rota, x, z, 0); if (Math.hypot(pe.x - x, pe.z - z) > LONGE_DA_ROTA) return { adiante, lado: 0 };
   const eu = { x, z }, passos = [1, .65, .4, .22];
   for (const k of passos) if (livre(eu, guiaNaRota(rota, x, z, adiante * k))) return { adiante: adiante * k, lado: 0 };
   for (const k of [.4, .22, .65]) { const d = adiante * k; for (const lado of [2, -2, 3.5, -3.5, 5.5, -5.5, 8, -8]) { const g = pontoDaMira(rota, x, z, d, lado); if (livre(eu, g) && livre(g, guiaNaRota(rota, g.x, g.z, 6))) return { adiante: d, lado }; } }
