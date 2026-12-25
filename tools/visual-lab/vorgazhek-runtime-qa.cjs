@@ -63,6 +63,9 @@ async function main(){
   // A failed movement assertion must be diagnosable from the uploaded JSON,
   // not only from transient CI stderr. Keep the video and partial captures.
   report.failure={name:err.name||'Error',message:err.message||String(err)};
+  // Where each page stopped: battle state, fight-card text and image counters.
+  for(const [nome,p] of [['paisagem',page],['retrato',portraitPage]])if(p)report.failure[nome]=await Promise.race([p.evaluate(()=>({dim:window.SevenSinsDebug3D?.dimState?.()||null,cartao:document.getElementById('vs-go')?.textContent||null,imagens:{...(window.__imagensLeves?.contas||{})}})).catch(e=>String(e)),new Promise(r=>setTimeout(()=>r('sem resposta em 20 s'),20000))]);
+  console.error(JSON.stringify(report.failure));
   throw err;
  }finally{
   // Finalize video even when an assertion fails; preserve evidence for diagnosis.

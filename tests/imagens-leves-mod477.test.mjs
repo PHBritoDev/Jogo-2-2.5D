@@ -25,6 +25,20 @@ test('faxina só tira o que passa do limite e está fora de cena há tempo, o ma
   const x = (visto, mb) => ({ visto, mb }), a = x(0, 20), b = x(10000, 20), c = x(195000, 20);
   assert.deepEqual(M.escolheSaida([c, b, a], 100, 200000, 90), []); assert.deepEqual(M.escolheSaida([c, b, a], 45, 200000, 90), [a]); assert.deepEqual(M.escolheSaida([c, b, a], 0, 200000, 90), [a, b]);
 });
+test('a faxina roda uma por vez e solta poucas imagens em cada passada', async () => {
+  const antes = { H: globalThis.HTMLImageElement, d: globalThis.document, c: globalThis.createImageBitmap, I: globalThis.Image, u: URL.createObjectURL };
+  let feitos = 0; class Im { constructor() { this.width = this.height = 2048; } set src(v) { setTimeout(() => this.onload?.(), 1); } }
+  globalThis.HTMLImageElement = globalThis.Image = Im; URL.createObjectURL = () => 'blob:x';
+  globalThis.createImageBitmap = async () => { feitos++; await new Promise(r => setTimeout(r, 5)); return { close() {} }; };
+  globalThis.document = { createElement: () => ({ getContext: () => ({ drawImage() {} }), toBlob: ok => ok(new Blob(['x'])) }) };
+  const G = globalThis.__imagensLeves.guarda, texs = [];
+  try {
+    for (let i = 0; i < 12; i++) { const t = { source: { data: new Im() }, userData: {}, get image() { return this.source.data; }, solta: 0, dispose() { this.solta++; G.delete(g); }, addEventListener() {}, removeEventListener() {} }, g = { ref: { deref: () => t }, r: 1, visto: i, mb: 0 }; G.add(g); texs.push(t); }
+    const r = await Promise.all([1, 2, 3, 4].map(() => M.faxina([], 1, 200000, 90)));
+    assert.deepEqual(r, [M.LIMITE.porVez, 0, 0, 0]); assert.equal(feitos, M.LIMITE.porVez, 'nenhuma imagem refeita');
+    assert.equal(await M.faxina([], 1, 200000, 90), M.LIMITE.porVez, 'a passada seguinte continua de onde parou'); assert.ok(texs.every(t => t.solta <= 1));
+  } finally { G.clear(); globalThis.HTMLImageElement = antes.H; globalThis.document = antes.d; globalThis.createImageBitmap = antes.c; globalThis.Image = antes.I; URL.createObjectURL = antes.u; }
+});
 test('todo módulo que carrega modelo passa pelo carregador leve', () => {
   for (const f of readdirSync(raiz).filter(f => /\.js$/.test(f) && f !== 'imagens-leves3d.js')) { const s = le(f); if (/^import *\{ *GLTFLoader/m.test(s)) assert.match(s, /imagens-leves3d\.js/, f); }
 });
