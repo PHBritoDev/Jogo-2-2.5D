@@ -8,6 +8,7 @@
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import './imagens-leves3d.js'; // Mod 477: imagens no tamanho do aparelho, sem cópia na memória
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 export const ESPADAS = Object.freeze({ prota: './EspadaProta.glb', aurora: './EspadaCaveira.glb', vigilia: './EspadaGotica.glb', quantum: './EspadaDragao.glb', celeste: './EspadaSol.glb' });

@@ -49,6 +49,12 @@ necessário. O criador está dormindo: decidir sozinho, pesquisar antes, testar 
 - [~] **R7 · Save no Supabase e segurança (penúltimo)** · G · alto · Mod 474: contas, save conferido no servidor e ADM fechado; falta o criador ajustar o painel e testar com conta de verdade
 - [~] **R9 · Tela inicial 3D, entrada social, ID e troca de conta** · M · alto · Mod 475; falta o criador ligar Google, Facebook e Discord no painel e testar com conta de verdade
 - [~] **R10 · Antitrapaça com suspensão que cresce e contestação** · M · alto · Mod 476; falta testar com conta de verdade
+- [~] **R11 · Jogo mais leve na memória** · G · alto · Mod 477; falta conferir em celular de verdade
+  - Medido na primeira aldeia, uma cópia só (`tools/qa/memoria.cjs`), nos dois processos do navegador que mais pesam: 3,4 GB antes; 2,0 GB em PC com placa; 1,6 GB no nível leve.
+  - Imagens de modelos na placa: 1.087 MB → 533 MB (PC com placa) e 218 MB (leve). Cópia repetida na memória comum: 1.037 MB → 100 e 39 MB.
+  - Nível leve: celular, até 4 GB, PC sem placa dedicada ou gráfico em Baixo. `?imagens=leve|cheia|maxima` força um nível.
+  - O que saiu de cena há 90 s sai da placa quando passa do limite do aparelho; forçado em teste, reabriu igual.
+  - Neste PC (16 GB) só uma cópia do jogo por vez em teste.
   "vai pro penultimo passo banco de dados recomendo usa supabase pra salva todo proguesso do jogador aonde ele estava quando deslogou etc e principalmente na area de segurança eu vou postar ese jogo na web entao pode ter muito trapaçeiros entao faça segurança extremamente pesada"
 - [ ] **R8 · Jogar tudo e julgar (último: Z1, Z2)** · G · médio
   "quando termina tudo peço que jogue jogo e veja se esta divertido desbalanceado impossivel de zerar ou chato"
