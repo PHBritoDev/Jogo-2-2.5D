@@ -101,7 +101,7 @@ function soltaDepois(tex, blob) {
 }
 
 /** Limite de imagens de modelos na placa, em MB, e quanto tempo (s) fora de cena até poder sair. */
-export const LIMITE = { leve: 260, cheia: 700, maxima: 1600, fora: 90 };
+export const LIMITE = { leve: 260, cheia: 700, maxima: 1600, fora: 90, porVez: 4 };
 const pesoMB = (t, r) => { const im = t.image; return im ? im.width * im.height / 4 ** r * 16 / 3 / 1048576 : 0; };
 export function usadas(cenas) {
   const s = new Set(); for (const c of cenas) c?.traverseVisible(o => { for (const m of o.material ? [].concat(o.material) : []) for (const k in m) { const v = m[k]; if (v?.isTexture) s.add(v); } }); return s;
@@ -116,12 +116,18 @@ async function menor(im, r) {
   const w = Math.max(1, Math.round(im.width / 2 ** r)), h = Math.max(1, Math.round(im.height / 2 ** r)), c = document.createElement('canvas'); c.width = w; c.height = h;
   try { const b = await createImageBitmap(im, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }); c.getContext('2d').drawImage(b, 0, 0); b.close(); const blob = await new Promise(ok => c.toBlob(ok, 'image/webp', .95)); return blob && await comImg(blob); } catch { return null; } finally { c.width = c.height = 0; }
 }
-/** Chamar de tempos em tempos com as cenas vivas. Devolve quantas texturas saíram. */
+/** Chamar de tempos em tempos com as cenas vivas. Devolve quantas texturas saíram.
+ * Uma limpeza por vez e poucas imagens em cada: num aparelho lento cada imagem leva ~0,5 s e, sem isto, as chamadas se empilhavam
+ * refazendo o mesmo trabalho (medido: 12 imagens viravam 48) e travavam a entrada na dimensão do Bispo 2. */
 export async function faxina(cenas, limite = LIMITE[nivelAtual()], agora = performance.now(), fora = LIMITE.fora) {
+  if (comum.limpando) return 0; comum.limpando = true;
+  try { return await limpa(cenas, limite, agora, fora); } finally { comum.limpando = false; }
+}
+async function limpa(cenas, limite, agora, fora) {
   let total = 0; for (const g of guarda) { const t = g.ref.deref(); if (!t) guarda.delete(g); else total += g.mb = pesoMB(t, g.r); }
   contas.naPlacaMB = Math.round(total); if (total < limite * .8) return 0;
   const emUso = usadas(cenas); for (const g of guarda) if (emUso.has(g.ref.deref())) g.visto = agora;
-  const sai = escolheSaida([...guarda], limite, agora, fora);
+  const sai = escolheSaida([...guarda], limite, agora, fora).slice(0, LIMITE.porVez);
   for (const g of sai) {
     const t = g.ref.deref(), im = t?.image; if (!t || !guarda.has(g) || !(im instanceof HTMLImageElement)) continue;
     if (g.r) { // guarda já no tamanho reduzido: ao voltar, abre rápido e ocupa o mesmo que antes
