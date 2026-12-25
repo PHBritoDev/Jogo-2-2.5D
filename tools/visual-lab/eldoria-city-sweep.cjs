@@ -131,7 +131,10 @@ async function captureMainBaseline(browser,base,output,report){
    context=await browser.newContext({viewport:{width:preset.width,height:preset.height},deviceScaleFactor:1,isMobile:preset.mobile,hasTouch:preset.mobile,recordVideo:{dir,size:{width:preset.width,height:preset.height}}});
    const page=await context.newPage();page.on("pageerror",e=>report.errors.push(e.message.slice(0,350)));page.on("console",m=>{if(m.type()==="error")report.consoleErrors.push(m.text().slice(0,350));});
    await page.goto(base+"/mundo-3d-prototype.html?debug3d=1&qaEldoria=1",{waitUntil:"domcontentloaded",timeout:35000});
-   const ready=await page.waitForFunction(()=>{const x=document.getElementById("loading")?.textContent||"";if(x.includes("Falha ao montar o mundo 3D"))return "failed";return window.SevenSinsDebug3D?.fly && window.EldoriaLiveCityQA?"ready":false;},null,{timeout:120000}).then(h=>h.jsonValue());
+   // Máquinas do GitHub variam ~1,8x (a mesma varredura leva de 871 a 1556 s): prazo com folga, e o tempo real fica no relatório.
+   const abriu=Date.now();
+   const ready=await page.waitForFunction(()=>{const x=document.getElementById("loading")?.textContent||"";if(x.includes("Falha ao montar o mundo 3D"))return "failed";return window.SevenSinsDebug3D?.fly && window.EldoriaLiveCityQA?"ready":false;},null,{timeout:240000}).then(h=>h.jsonValue());
+   (report.loadSeconds||={})[preset.name]=+((Date.now()-abriu)/1000).toFixed(1);
    if(ready!=="ready")throw Error("World did not load: "+ready);
    const plan=await page.evaluate(async()=>{
      const { treeStructurePlan }=await import("./eldoria-city-layout.js");
@@ -263,7 +266,7 @@ async function captureMainBaseline(browser,base,output,report){
      }
      // seamMode oculta o céu e objetos de fundo; recarregar restaura a cena normal antes do teste de escada/vídeo.
      await page.reload({waitUntil:"domcontentloaded",timeout:35000});
-     const restoredReady=await page.waitForFunction(()=>window.SevenSinsDebug3D?.fly&&window.EldoriaLiveCityQA?"ready":false,null,{timeout:120000}).then(h=>h.jsonValue());
+     const restoredReady=await page.waitForFunction(()=>window.SevenSinsDebug3D?.fly&&window.EldoriaLiveCityQA?"ready":false,null,{timeout:240000}).then(h=>h.jsonValue());
      if(restoredReady!=="ready")throw Error("World did not reload after seam diagnostics");
      await page.evaluate(()=>window.SevenSinsDebug3D.freeRoam());
      await page.waitForTimeout(1200);
@@ -403,6 +406,6 @@ async function captureMainBaseline(browser,base,output,report){
  finally {if(context)await context.close().catch(()=>{});if(browser)await browser.close().catch(()=>{});
    report.videos=fs.readdirSync(path.join(output,"android-landscape"),{withFileTypes:true}).filter(x=>x.name.endsWith(".webm")).map(x=>"android-landscape/"+x.name).concat(fs.existsSync(path.join(output,"desktop"))?fs.readdirSync(path.join(output,"desktop")).filter(x=>x.endsWith(".webm")).map(x=>"desktop/"+x):[]);
    fs.writeFileSync(path.join(output,"report.json"),JSON.stringify(report,null,2));
-   console.log(JSON.stringify({status:report.status,cases:report.cases.length,errors:report.errors.length,videos:report.videos.length,edgeTraversal:report["android-landscape"]?.edgeTraversal?.status||"not-run",error:report.error||""}));
+   console.log(JSON.stringify({status:report.status,cases:report.cases.length,errors:report.errors.length,videos:report.videos.length,loadSeconds:report.loadSeconds,edgeTraversal:report["android-landscape"]?.edgeTraversal?.status||"not-run",error:report.error||""}));
  }
 })().catch(e=>{console.error(e);process.exitCode=1;});
