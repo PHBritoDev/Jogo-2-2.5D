@@ -155,7 +155,7 @@ const P = GLTFLoader.prototype;
 if (!P.imagensLeves) {
   P.imagensLeves = true; const load = P.load, parse = P.parse;
   P.load = function (url, ...r) { const eu = Object.create(this); eu.arquivoLeve = decodeURIComponent(String(url).split(/[?#]/)[0].split('/').pop()); return load.call(eu, url, ...r); };
-  P.parse = function (data, caminho, pronto, erro) { const eu = Object.create(this), nome = this.arquivoLeve; eu.pluginCallbacks = [...this.pluginCallbacks, parser => { parser.options.arquivoLeve = nome; return leve(parser); }]; 
+  P.parse = function (data, caminho, pronto, erro) { const eu = Object.create(this), nome = this.arquivoLeve; eu.pluginCallbacks = [...this.pluginCallbacks, parser => { parser.options.arquivoLeve = nome; return leve(parser); }];
     return parse.call(eu, data, caminho, g => { try { pronto(g); } finally { g.parser?.soltaArquivo?.(); } }, erro); };
 }
 comum.faxina = faxina; comum.nivelAtual = nivelAtual;
