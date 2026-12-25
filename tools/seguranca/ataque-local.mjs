@@ -47,6 +47,11 @@ ok('cria tabela em public', (await como('authenticated', A, 'create table public
 await db.exec('create table public.nova(a int); create function public.novaf() returns int language sql as $$ select 1 $$;');
 ok('tabela nova nasce fechada', (await como('authenticated', A, 'select * from public.nova')).erro); ok('função nova nasce fechada', (await como('anon', null, 'select public.novaf()')).erro);
 await db.exec('drop table public.nova; drop function public.novaf()');
+{ // Mod 475: ID do jogador
+  const id = async u => (await como('authenticated', u, 'select public.minha_conta() r')).rows?.[0].r.numero, a = await id(A), b = await id(B);
+  ok('ID de nove algarismos', /^[1-9]\d{8}$/.test(a) && /^[1-9]\d{8}$/.test(b), a + ' ' + b); ok('IDs diferentes e fora de ordem', a !== b && Math.abs(a - b) > 1); ok('ID não muda', a === await id(A));
+  ok('escolhe o próprio ID', (await como('authenticated', A, 'update jogo.perfil set numero=777777777')).erro); ok('nem o servidor troca um ID dado', await db.exec('update jogo.perfil set numero=777777777').then(() => false, () => true));
+}
 ok('começa como jogador', (await como('authenticated', A, 'select public.minha_conta() r')).rows?.[0].r.adm === false);
 
 // ---- jogo honesto, do começo ao fim, com as tabelas do próprio jogo

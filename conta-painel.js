@@ -1,5 +1,5 @@
 /** Mod 474 — a tela da conta: entrar, criar, recuperar senha, save na nuvem. Todo texto entra como texto, nunca como HTML. */
-import { criaConta, criaSincronia, senhaBoa, PROGRESSO_KEY } from './conta-nuvem.js';
+import { criaConta, criaSincronia, senhaBoa, limpaLocal, PROGRESSO_KEY, LIMPA_KEY } from './conta-nuvem.js';
 import { levelFromXp } from './progression3d.js';
 
 const CSS = `
@@ -18,6 +18,7 @@ const CSS = `
 #conta-painel .fecha{position:absolute;right:8px;top:8px;width:44px;height:44px;min-height:44px;padding:0;border:0;background:none;font-size:24px}
 #conta-painel .linha{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
 #conta-painel .aviso{min-height:22px;margin:12px 0 0;font-size:14px;color:#f0c66f}#conta-painel .aviso.ruim{color:#ff9a84}
+#conta-painel .id{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:0 0 0 14px;border:1px solid #a9895240;background:#07050899;font:16px/1 Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:.03em;color:#f4e3c0}#conta-painel .id button{width:auto;border:0;background:none;color:#e4be78;font-size:13px}
 #conta-painel .saves{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #conta-painel .saves button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:14px;height:auto;text-align:left}
 #conta-painel .saves b{font-weight:500;color:#fff0d6}#conta-painel .saves span{font:14px/1.35 Georgia,serif;color:#cdb795}
@@ -26,6 +27,8 @@ const CSS = `
 const e = (tag, props = {}, ...filhos) => { const n = Object.assign(document.createElement(tag), props); n.append(...filhos); return n; };
 
 export function criaPainelConta({ conta = criaConta(), corrige, pausa = () => {}, ativo = true, recarrega = () => location.reload(), urlJogo = null } = {}) {
+  // quem saiu da conta não deixa o jogo dela para o próximo (antes de a tela inicial olhar o save)
+  try { if (localStorage.getItem(LIMPA_KEY)) { limpaLocal(localStorage); localStorage.removeItem(LIMPA_KEY); } } catch (_) {}
   let raiz = null, caixa = null, estado = '', nuvem = conta.logado ? 'Conectado' : '', ouvintes = new Set();
   const volta = urlJogo || new URL('./', location.href).href;
   const muda = t => { nuvem = t; for (const f of ouvintes) f(rotulo()); };
@@ -58,16 +61,24 @@ export function criaPainelConta({ conta = criaConta(), corrige, pausa = () => {}
     tela('entrar', 'Sua conta', 'Guarde seu progresso na nuvem e continue em qualquer aparelho. Sem conta, o jogo salva só aqui.', form);
   }
   function dentro(msg) {
-    const av = aviso(); av.diz(msg || nuvem); const salva = e('button', { type: 'button', className: 'forte', textContent: 'Salvar agora' }), sair = e('button', { type: 'button', textContent: 'Sair da conta' }), apaga = e('button', { type: 'button', className: 'fio', textContent: 'Apagar minha conta' });
+    const av = aviso(); av.diz(msg || nuvem); const salva = e('button', { type: 'button', className: 'forte', textContent: 'Salvar agora' }), troca = e('button', { type: 'button', textContent: 'Trocar de conta' }), sair = e('button', { type: 'button', className: 'fio', textContent: 'Sair da conta' }), apaga = e('button', { type: 'button', className: 'fio', textContent: 'Apagar minha conta' });
     salva.onclick = ocupa(async () => { const r = await sinc.grava({ ja: true }); if (r === 'igual') av.diz('Já está tudo salvo.'); else if (r === 'salvo') av.diz('Progresso salvo na nuvem.'); else av.diz(nuvem, true); }, salva);
-    sair.onclick = ocupa(async () => { await sinc.grava({ ja: true }); await conta.sai(); muda(''); entrar(); }, sair, salva);
+    troca.onclick = () => despedida(); sair.onclick = () => despedida(true);
     let certeza = false; apaga.onclick = ocupa(async () => { if (!certeza) { certeza = true; apaga.textContent = 'Toque de novo para apagar para sempre'; return av.diz('A conta e o progresso na nuvem serão apagados. Não dá para desfazer.', true); } const r = await conta.apaga(); if (!r.ok) return av.diz(r.erro, true); muda(''); entrar(); }, apaga);
-    tela('dentro', 'Sua conta', conta.email, e('div', { className: 'linha' }, salva, sair), apaga, av);
+    const num = e('div', { className: 'id' }); const poeId = () => { if (!conta.numero) return num.replaceChildren('ID do jogador aparece com internet'); const c = e('button', { type: 'button', textContent: 'Copiar' }); c.onclick = async () => { try { await navigator.clipboard.writeText(conta.numero); c.textContent = 'Copiado'; } catch (_) { c.textContent = conta.numero; } }; num.replaceChildren('ID ' + conta.numero.replace(/(\d{3})(?=\d)/g, '$1 '), c); }; poeId(); if (!conta.numero) conta.quem().then(poeId).catch(() => {});
+    tela('dentro', 'Sua conta', conta.email, num, e('div', { className: 'linha' }, salva, troca), sair, apaga, av);
+  }
+  /** Sair ou trocar: grava na nuvem, tira o progresso deste aparelho e volta à tela inicial. Sem gravar, avisa antes. */
+  function despedida(so = false) {
+    const av = aviso(), vai = e('button', { type: 'button', className: 'forte', textContent: 'Sair desta conta' }), fica = e('button', { type: 'button', textContent: 'Continuar nela' }); let forca = false; fica.onclick = () => (api.naTela ? fecha() : dentro());
+    vai.onclick = ocupa(async () => { if (!forca) { av.diz('Salvando antes de sair…'); const r = await sinc.grava({ ja: true }); if (!['igual', 'salvo'].includes(r) && localStorage.getItem(PROGRESSO_KEY)) { forca = true; vai.textContent = 'Sair mesmo assim'; return av.diz('Não deu para salvar agora. Se sair, o que você jogou depois do último salvamento se perde.', true); } }
+      try { localStorage.setItem(LIMPA_KEY, '1'); } catch (_) {} await conta.sai(); muda(''); fecha(); location.reload(); }, vai, fica);
+    tela('sair', so ? 'Sair da conta' : 'Trocar de conta', 'Seu progresso fica guardado em ' + conta.email + '. Este aparelho volta à tela inicial' + (so ? '.' : ', e você escolhe a outra conta.'), e('div', { className: 'linha' }, vai, fica), av);
   }
   function novaSenha() {
     const [l, s] = campo('Senha nova', 'password', 'new-password'), av = aviso(), ok = e('button', { type: 'submit', className: 'forte', textContent: 'Trocar senha' }), f = e('form', {}, l, ok, av);
     f.onsubmit = ev => { ev.preventDefault(); ocupa(async () => { const r = await conta.trocaSenha(s.value); if (!r.ok) return av.diz(r.erro, true); s.value = ''; dentro('Senha trocada.'); }, ok)(); };
-    tela('senha', 'Escolha a senha nova', 'Use 10 caracteres ou mais, com letras e números.', f);
+    tela('senha', 'Escolha a senha nova', 'Conta: ' + conta.email + '. Use 10 caracteres ou mais, com letras e números.', f);
   }
   const resumo = d => ['Nível ' + levelFromXp(d.xp), 'Etapa ' + (Number(d.questStep) || 0) + ' de 35', (Number(d.coins) || 0) + ' moedas'];
   const pergunta = ({ nuvem: n, aqui }) => new Promise(res => {
@@ -77,18 +88,28 @@ export function criaPainelConta({ conta = criaConta(), corrige, pausa = () => {}
     tela('escolha', 'Qual jogo continuar?', 'O progresso deste aparelho é diferente do que está na sua conta. O outro será substituído.', e('div', { className: 'saves' }, op('Da sua conta', n, 'nuvem', nuvemNaFrente), op('Deste aparelho', aqui, 'aqui', !nuvemNaFrente)));
   });
   const sinc = criaSincronia({ conta, pergunta, corrige, recarrega, avisa: (t, erro) => muda(t === 'salvo' ? 'Salvo na nuvem às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : erro || '') });
-  async function depois() { const r = ativo ? await sinc.abre() : 'fora'; if (estado !== 'escolha' && r !== 'nuvem') dentro(r === 'salvo' ? 'Progresso salvo na nuvem.' : undefined); }
-  return {
-    conta, sinc, rotulo, abre() { conta.logado ? dentro() : entrar(); }, aberto: () => !!raiz && !raiz.hidden, aoMudar(f) { ouvintes.add(f); f(rotulo()); },
+  async function depois() { const r = ativo ? await sinc.abre() : 'fora'; conta.quem().then(() => muda(nuvem)).catch(() => {}); if (estado !== 'escolha' && r !== 'nuvem') { if (api.naTela) { fecha(); muda('Conectado'); } else dentro(r === 'salvo' ? 'Progresso salvo na nuvem.' : undefined); } }
+  const api = {
+    conta, sinc, rotulo, volta, naTela: false, troca() { conta.logado ? despedida() : entrar(); },
+    /** Parte "Conta" dentro das configurações do jogo. */
+    poeNosAjustes(casa) {
+      if (!casa || casa.querySelector('#ajustes-conta')) return; const cx = e('div', { id: 'ajustes-conta' }), bt = (t, f, c = '') => { const b = e('button', { type: 'button', textContent: t, className: c }); b.onclick = ev => { ev.stopPropagation(); f(); }; return b; };
+      const pinta = () => { const id = conta.numero.replace(/(\d{3})(?=\d)/g, '$1 '); cx.replaceChildren(e('h2', { textContent: 'Conta' }), ...(conta.logado ? [e('p', { textContent: conta.email }), ...(id ? [e('p', { textContent: 'ID ' + id })] : []), bt('Sua conta', () => api.abre()), bt('Trocar de conta', () => despedida()), bt('Sair da conta', () => despedida(true))] : [e('p', { textContent: 'Você joga sem conta. O progresso fica só neste aparelho.' }), bt('Entrar ou criar conta', () => api.abre())])); };
+      casa.insertBefore(cx, casa.querySelector('.panel-close')); api.aoMudar(pinta);
+    }, abre() { conta.logado ? dentro() : entrar(); }, aberto: () => !!raiz && !raiz.hidden, aoMudar(f) { ouvintes.add(f); f(rotulo()); },
     /** Começo do jogo: link do e-mail, comparação com a nuvem e gravação periódica. */
     async inicia(hash) {
-      const link = hash ? await conta.doLink(hash) : null; if (link) muda('Conectado');
+      const h = new URLSearchParams(String(hash || '').replace(/^#/, '')), codigo = h.get('conta_code'); let link = null, falha = '';
+      if (codigo) { const r = await conta.volta(codigo); if (r.ok) link = 'social'; else falha = r.erro; } else if (h.has('conta_erro')) falha = 'A entrada foi cancelada. Você pode tentar de novo.'; else if (hash) link = await conta.doLink(hash);
+      if (link && link !== 'confirmado') { muda('Conectado'); conta.quem().then(() => muda(nuvem)).catch(() => {}); }
+      if (falha) tela('aviso', 'Não deu para entrar', falha, e('button', { type: 'button', className: 'forte', textContent: 'Voltar', onclick: fecha })); if (link === 'confirmado') tela('aviso', 'E-mail confirmado', 'Agora entre com seu e-mail e sua senha.', e('button', { type: 'button', className: 'forte', textContent: 'Entrar', onclick: entrar }));
       if (link === 'senha') novaSenha(); else if (/error_code=/.test(hash || '')) tela('aviso', 'Este link venceu', 'Entre com seu e-mail e senha ou peça um link novo.', e('button', { type: 'button', className: 'forte', textContent: 'Entrar', onclick: entrar }));
       if (!ativo) return link;
-      const r = await sinc.abre(); if (link === 'entrou' && estado !== 'escolha' && r !== 'nuvem') dentro('Conta confirmada.');
+      const r = await sinc.abre(); if (link === 'entrou' && estado !== 'escolha' && r !== 'nuvem' && !api.naTela) dentro('Conta confirmada.'); muda(nuvem);
       let etapa = null; setInterval(() => { let q = null; try { q = JSON.parse(localStorage.getItem(PROGRESSO_KEY) || '{}').questStep; } catch (_) {} const virou = etapa !== null && q !== etapa; etapa = q; sinc.grava({ ja: virou }); }, 15000);
       addEventListener('pagehide', () => sinc.grava({ solto: true, ja: true })); document.addEventListener('visibilitychange', () => { if (document.hidden) sinc.grava({ solto: true, ja: true }); });
       return link;
     }
   };
+  return api;
 }

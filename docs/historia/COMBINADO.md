@@ -183,3 +183,6 @@ cabelo vermelho comprido, coroa escura e vestido preto e vermelho (tarefa Meshy 
   confere tudo antes de aceitar; modo de administrador só com a conta do criador. Como funciona: `docs/SEGURANCA-CONTAS.md`.
 - **24/12/2026 · som (Mod 471):** nada genérico, repetitivo, cansativo ou estourado. Estudar antes: Gravity Falls, Memory Reboot e a trilha do
   Shadow Fight 2. São referência de clima; nenhuma melodia é copiada.
+- **25/12/2026 · tela inicial e conta (Mod 475):** o jogo abre numa tela inicial em 3D, bonita e com a cara do jogo, que muda com o progresso. Nada de
+  modelo 3D feito em código: só o que já existe. Entrada com Google, Facebook, Discord, e-mail ou sem conta. Todo jogador com conta tem ID.
+  Trocar de conta e sair da conta ficam também nas configurações.

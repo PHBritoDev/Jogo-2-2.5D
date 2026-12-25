@@ -32,3 +32,13 @@ Mudou `<script>` embutido em `index.html` ou `mundo-3d-prototype.html`: `node to
 - Authentication → Attack Protection: CAPTCHA (Turnstile) antes de divulgar o jogo. Precisa de ajuste no código junto.
 - Verificação em duas etapas na conta do Supabase e na do GitHub.
 - A chave secreta (`sb_secret_…`) nunca entra no projeto, no chat ou em print.
+
+## Entrada social, ID e troca de conta (Mod 475)
+
+- Google, Facebook e Discord usam PKCE: o código que volta no endereço só vale com o segredo guardado neste aparelho, uma vez, por 15 minutos.
+- O botão de cada um só aparece quando ele está ligado no painel do Supabase. Para ligar: criar o aplicativo no provedor com o retorno
+  `https://gmrejeyrvxtgwolbdbkb.supabase.co/auth/v1/callback` e colar o ID e o segredo no painel. O Facebook também pede endereço de política de privacidade.
+- O ID (9 números) é sorteado pelo servidor e não muda. Não dá acesso a nada.
+- Link de e-mail pedido em outro aparelho confirma o cadastro, mas não abre a conta aqui.
+- Sair ou trocar guarda o progresso na nuvem e tira do aparelho o progresso daquela conta.
+- A página proíbe `eval` e `<script>` injetado. Teste que precise disso roda a conta do lado de fora, nunca afrouxa a trava.

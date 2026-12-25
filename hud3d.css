@@ -120,7 +120,7 @@
 #pause-sheet h2{margin:0 0 12px;font:800 20px/1.1 var(--hud-serif);letter-spacing:.18em;color:#f3d58a}
 #pause-sheet button,#pause-sheet a{position:static!important;display:flex!important;align-items:center;justify-content:center;width:100%!important;height:42px!important;margin:7px 0!important;padding:0 12px!important;border:1px solid #c9a24d!important;border-radius:10px!important;background:linear-gradient(180deg,#2a2236,#0e0b16)!important;color:#fff0c8!important;font:800 12px/1 var(--hud-font)!important;letter-spacing:.08em;text-decoration:none;box-sizing:border-box;box-shadow:none!important;transform:none!important}
 #pause-sheet button.primary{background:linear-gradient(180deg,#7a5a1e,#3a2608)!important;border-color:#f0d07b!important}
-#graphics-panel-3d{top:50%!important;left:50%!important;right:auto!important;transform:translate(-50%,-50%);z-index:13!important;max-height:88vh;overflow:auto}
+#graphics-panel-3d{top:50%!important;left:50%!important;right:auto!important;transform:translate(-50%,-50%);z-index:45!important;max-height:88vh;overflow:auto}
 #graphics-panel-3d .panel-close{display:block;width:100%;height:36px;margin-top:10px;border-radius:9px;font-size:11px}
 #graphics-panel-3d .toggle-row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:11px;color:#d7e4d5}
 
@@ -737,3 +737,9 @@ body.shop-3d:not(.shop-demo) :is(#hud-hero,#quest-box,#objective-arrow,#top-righ
 body.whitehole-paused :is(#actions,#stick,#status,#quest-box,#hud-hero,#player-hud,#enemy-hud,#shop-arrow,#fps-badge),body.whitehole-paused #top-right>button:not(#pause-button){visibility:hidden}
 .beast-img{height:128px;background-position:center 12%}
 body.whitehole-paused :is(#talk-button,#objective-arrow){visibility:hidden}
+/* Mod 475 — configurações com a mesma cara do menu, e a parte da conta */
+#graphics-panel-3d{box-sizing:border-box;width:min(400px,calc(100vw - 24px))!important;padding:20px 22px 16px!important;border:1px solid #a9895270!important;border-radius:2px!important;background:linear-gradient(180deg,#171015fa,#0b080cfa)!important;box-shadow:0 24px 70px #000c,inset 0 0 0 4px #0a0709,inset 0 0 0 5px #a9895233!important;backdrop-filter:none!important;color:#e9d6b2;font-family:Georgia,serif;touch-action:pan-y}
+#graphics-panel-3d h2{margin:0 0 10px!important;font:500 19px/1.2 "Cinzel Menu",Georgia,serif!important;letter-spacing:0;color:#f4e3c0!important}#graphics-panel-3d label,#graphics-panel-3d .toggle-row,#graphics-panel-3d .audio-settings label{font-size:14px!important;color:#d8c39c!important}
+#graphics-panel-3d p{margin:6px 0 10px;font-size:13px!important;line-height:1.45;color:#b9a585!important}#graphics-panel-3d select,#graphics-panel-3d select#set-lang{height:40px!important;border:1px solid #a9895266!important;border-radius:2px!important;background:#070508!important;color:#fff3d8!important;font:15px Georgia,serif!important}
+#graphics-panel-3d .panel-close,#ajustes-conta button,#graphics-panel-3d button{position:static!important;display:block!important;width:100%!important;height:auto!important;min-height:44px!important;margin:8px 0 0!important;padding:0 12px!important;border:1px solid #a9895266!important;border-radius:2px!important;background:#140e12!important;box-shadow:none!important;color:#ead7b0!important;font:500 14px "Cinzel Menu",Georgia,serif!important;letter-spacing:0!important}
+#graphics-panel-3d .panel-close{margin-top:14px!important;border-color:#d1412199!important;background:linear-gradient(180deg,#8d1a10,#5b0f0a)!important;color:#fff0d6!important}#ajustes-conta{margin-top:16px;padding-top:14px;border-top:1px solid #a9895240}#ajustes-conta p{margin:0 0 4px;font-size:14px!important;overflow-wrap:anywhere}

@@ -47,6 +47,7 @@ necessário. O criador está dormindo: decidir sozinho, pesquisar antes, testar 
 - [ ] **R6 · N7, N8, H1, W1 e desempenho na web** · G · alto
   "nao se esqueca de redenriza jogo sem destruir a qualidade ele vai rodar na web mas tem que ter qualidade aburdas para aparelhos mas potentes"
 - [~] **R7 · Save no Supabase e segurança (penúltimo)** · G · alto · Mod 474: contas, save conferido no servidor e ADM fechado; falta o criador ajustar o painel e testar com conta de verdade
+- [~] **R9 · Tela inicial 3D, entrada social, ID e troca de conta** · M · alto · Mod 475; falta o criador ligar Google, Facebook e Discord no painel e testar com conta de verdade
   "vai pro penultimo passo banco de dados recomendo usa supabase pra salva todo proguesso do jogador aonde ele estava quando deslogou etc e principalmente na area de segurança eu vou postar ese jogo na web entao pode ter muito trapaçeiros entao faça segurança extremamente pesada"
 - [ ] **R8 · Jogar tudo e julgar (último: Z1, Z2)** · G · médio
   "quando termina tudo peço que jogue jogo e veja se esta divertido desbalanceado impossivel de zerar ou chato"

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/three@0.160.0/ 'wasm-unsafe-eval' blob: 'sha256-CT2d7Brhyo1DL8T8C+mqDx6m60CadZvME2acwwCtnI0=' 'sha256-wsXJSxGTecBQw+SojIPS6Vat+1beY0Fu/zmz3+TNU+g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://cdn.jsdelivr.net/npm/three@0.160.0/ https://gmrejeyrvxtgwolbdbkb.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/three@0.160.0/ 'wasm-unsafe-eval' blob: 'sha256-CT2d7Brhyo1DL8T8C+mqDx6m60CadZvME2acwwCtnI0=' 'sha256-v1XO113cF9OzVp/gjF9iAriqkfcVzKC75F1YHgIfPFA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://cdn.jsdelivr.net/npm/three@0.160.0/ https://gmrejeyrvxtgwolbdbkb.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <script>/* MOD 387 — proteção contra cópia: o jogo só abre no site oficial (ou localmente, para desenvolvimento/QA).
    Uma cópia hospedada em outro domínio para aqui, antes de baixar módulos e modelos. */(function(){var h=location.hostname,ok=location.protocol==='file:'||/^(phbritodev\.github\.io|localhost|127\.0\.0\.1|\[::1\]|[a-z0-9-]+\.local)$/i.test(h);if(ok)return;try{window.stop();}catch(_){}document.documentElement.innerHTML='<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#05030a;color:#cdb58e;font:16px Georgia,serif;text-align:center;padding:24px">A Batalha Contra os 7 Pecados Capitais só pode ser jogado no site oficial:<br><a style="color:#ff9a4a" href="https://phbritodev.github.io/Jogo-2-2.5D/">phbritodev.github.io/Jogo-2-2.5D</a><br><small style="opacity:.6">© PHBritoDev — todos os direitos reservados</small></body>';})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -62,7 +62,9 @@
   document.body.appendChild(frame);
   // Metadata único, atualizado sem tocar este shell ou o loader.
   Promise.all([import('./shell-navigation.js'), import('./build-info.js?stamp='+Date.now())])
-    .then(([nav,meta])=>{var volta=/access_token=|error_code=/.test(location.hash)?location.hash:'';/* Mod 474: link do e-mail da conta */if(volta)history.replaceState({},'',location.pathname+location.search);frame.src=nav.worldURL(params,meta.BUILD)+volta;})
+    .then(([nav,meta])=>{var volta=/access_token=|error_code=/.test(location.hash)?location.hash:'';/* Mod 474: link do e-mail da conta */
+      /* Mod 475: volta do Google, Facebook ou Discord; o código só serve com o segredo guardado neste aparelho */if(params.has('code')||params.has('error')){volta=params.has('code')?'#conta_code='+encodeURIComponent(params.get('code')):'#conta_erro=1';['code','error','error_code','error_description','sb'].forEach(function(k){params.delete(k);});}
+      if(volta)history.replaceState({},'',location.pathname+(params.toString()?'?'+params:''));frame.src=nav.worldURL(params,meta.BUILD)+volta;})
     .catch(()=>{frame.src='./mundo-3d-prototype.html?'+params;});
 })();
 </script>
