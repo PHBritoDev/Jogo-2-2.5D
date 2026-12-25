@@ -13,7 +13,7 @@
  */
 export const ACT4N = {
   road: 21, tower: 22, boss: 23, after: 24, next: 25,
-  bandits: 3, banditHp: 140, enemy4Hp: 190, minibossHp: 560, leaderHp: 640, bossHp: 760, reward: 100, xp: 400, scrollBonus: .2
+  bandits: 3, banditHp: 140, enemy4Hp: 190, minibossHp: 560, leaderHp: 640, bossHp: 1650, reward: 100, xp: 400, scrollBonus: .2
 };
 /** Os sete pisos: quantos Enemy4, se há mini-chefe/líder e se é a sala de descanso. */
 export const FLOORS = [

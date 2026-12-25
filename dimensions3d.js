@@ -9,28 +9,28 @@ export const DIM_FLOOR_Y = -2000;
 export const DIMENSIONS = {
   bishop1: {
     key: 'bishop1', order: 1, name: 'VHAZRAEL', title: 'O Primeiro Bispo', epithet: 'O Ceifador dos Condenados',
-    kicker: 'DIMENSÃO I · A CÂMARA DOS CONDENADOS', portrait: 'Vhazrael-vs.webp', rig: 'bishop1', profile: 'vhazrael', hp: 1040, // Mod 320: 4× (em jogo × squadHp 2,5: 650 → 2600)
+    kicker: 'DIMENSÃO I · A CÂMARA DOS CONDENADOS', portrait: 'Vhazrael-vs.webp', rig: 'bishop1', profile: 'vhazrael', hp: 1680, // Mod 320: 4× (em jogo × squadHp 2,5: 650 → 2600)
     line: '“Na grande fome eu dei pão a todos. Desde então, todos me devem.”',
     rage: 'Ninguém mais passa fome. E ninguém mais come.',
     center: { x: 400, z: 0 }, radius: 52, accent: '#e9be6f', theme: 'goldenMeadow' /* Mod 395: arena maior (30 → 52 m) para esquiva, saltos e perseguição */
   },
   bishop2: {
     key: 'bishop2', order: 2, name: 'VORGAZHEK', title: 'O Segundo Bispo', epithet: 'O Arauto das Almas Endividadas',
-    kicker: 'DIMENSÃO II · O OLHO QUE COBRA', portrait: 'Vorgazhek-vs.webp', rig: 'bishop2n', profile: 'vorgazhek', hp: 560,
+    kicker: 'DIMENSÃO II · O OLHO QUE COBRA', portrait: 'Vorgazhek-vs.webp', rig: 'bishop2n', profile: 'vorgazhek', hp: 1300,
     line: '“Eu sei o nome de todo mundo que já devia ter ido. O seu tá na lista.”',
     rage: 'Ninguém vai embora daqui. Ninguém!',
     center: { x: 800, z: 0 }, radius: 85, accent: '#e0303c', theme: 'eyes'
   },
   bishop3: {
     key: 'bishop3', order: 3, name: "ZAR'KHAEL", title: 'O Terceiro Bispo', epithet: 'O Vigia que Parou a Noite',
-    kicker: 'DIMENSÃO III · O CORREDOR DOS JOELHOS', portrait: 'Zarkhael-vs.webp', rig: 'bishop3', profile: 'zarkhael', hp: 640,
+    kicker: 'DIMENSÃO III · O CORREDOR DOS JOELHOS', portrait: 'Zarkhael-vs.webp', rig: 'bishop3', profile: 'zarkhael', hp: 1600,
     line: '“Fala baixo. Eles estão na noite mais feliz da vida.”',
     rage: 'Não vira esse espelho! Você não viu o que eu vi!',
     center: { x: 1200, z: 0 }, radius: 42, accent: '#d8d8e8', theme: 'mushrooms'
   },
   bishop4: {
     key: 'bishop4', order: 4, name: 'VÉRAXION', title: 'O Quarto Bispo', epithet: 'O Guardião das Promessas',
-    kicker: 'DIMENSÃO IV · O CORREDOR SEM FIM', portrait: 'Veraxion-vs.webp', rig: 'bishop4', profile: 'veraxion', hp: 760,
+    kicker: 'DIMENSÃO IV · O CORREDOR SEM FIM', portrait: 'Veraxion-vs.webp', rig: 'bishop4', profile: 'veraxion', hp: 1650,
     line: '“Tem uma carta aqui que fala de você. Acho melhor você não ler.”',
     rage: 'Larga isso! Você não sabe o que está escrito aí!',
     center: { x: 1600, z: 0 }, radius: 34, limit: { x: 33.5, z0: -60, z1: 41 }, accent: '#9ab4ff', theme: 'hall'
@@ -72,7 +72,7 @@ export const DIMENSIONS = {
   },
   greed: {
     key: 'greed', order: 5, name: 'GANÂNCIA', title: 'O Pecado Capital', epithet: 'A Raiz de Todos os Males',
-    kicker: 'DIMENSÃO V · A RAIZ', portrait: 'Ganancia-vs.webp', rig: 'greed1', profile: 'greed1', hp: 520,
+    kicker: 'DIMENSÃO V · A RAIZ', portrait: 'Ganancia-vs.webp', rig: 'greed1', profile: 'greed1', hp: 700,
     line: '“Não precisei mentir. Bastou que alguém desejasse um pouco mais.”',
     rage: '', center: { x: 0, z: 0 }, radius: 40, accent: '#ff4a3a', theme: 'root'
   }
