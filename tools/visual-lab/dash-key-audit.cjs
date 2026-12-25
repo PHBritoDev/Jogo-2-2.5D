@@ -11,10 +11,10 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
    const D=window.SevenSinsDebug3D;D.freeRoam();D.combatStep(2,{fps:30,draw:false});
    return {content:getComputedStyle(document.querySelector('#dash .btn-label'),'::after').content,left:D.combat315().mob.dashLeft};
   });
-  await page.screenshot({path:path.join(dir,'dash-key-before.png')});
+  await page.screenshot({path:path.join(dir,'dash-key-before.png'),timeout:90000});
   await page.keyboard.press('Shift');
   const after=await page.evaluate(()=>window.SevenSinsDebug3D.combat315().mob.dashLeft);
-  await page.screenshot({path:path.join(dir,'dash-key-after.png')});
+  await page.screenshot({path:path.join(dir,'dash-key-after.png'),timeout:90000});
   const ok=before.content.includes('SHIFT')&&before.left<.03&&after>.35;
   fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify({ok,before,after,errors},null,2));
   if(!ok)throw Error('Atalho visual ou tecla SHIFT do DASH não correspondem');
