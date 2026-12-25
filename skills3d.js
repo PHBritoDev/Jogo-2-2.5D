@@ -9,13 +9,13 @@ export const MANA = { max: 100, regenCalm: 6, regenCombat: 2.4, hitGain: 5, hitG
 
 export const SKILLS = {
   magic: { id: 'magic', name: 'Cerco das Cinco Lâminas Celestiais', key: '1', mana: 18, cooldown: 1800, unlockStep: 4,
-    lockReason: 'Compre na Loja Central depois de libertar as crianças.' },
+    lockReason: 'Compre no Relicário depois de libertar as crianças.' },
   magic2: { id: 'magic2', name: 'Chuva de Estrelas Celestiais', key: '2', mana: 42, cooldown: 10000, unlockStep: 6,
-    lockReason: 'Compre na Loja Central depois de vencer as sentinelas.' },
+    lockReason: 'Compre no Relicário depois de vencer as sentinelas.' },
   magic3: { id: 'magic3', name: 'Tornado da Fênix Celestial', key: '3', mana: 45, cooldown: 12000, unlockBishops: 1,
-    lockReason: 'Compre na Loja Central depois de purificar VHAZRAEL.' },
+    lockReason: 'Compre no Relicário depois de purificar VHAZRAEL.' },
   ultimate: { id: 'ultimate', name: 'Julgamento Divino — Colapso da Luz Eterna', key: '4', mana: 80, cooldown: 30000, unlockBishops: 2,
-    lockReason: 'Compre na Loja Central durante o Ato II, antes do Segundo Bispo.' }
+    lockReason: 'Compre no Relicário durante o Ato II, antes do Segundo Bispo.' }
 };
 export const SKILL_ORDER = ['magic', 'magic2', 'magic3', 'ultimate'];
 
@@ -23,14 +23,14 @@ export const SKILL_ORDER = ['magic', 'magic2', 'magic3', 'ultimate'];
    IDs novos e estáveis: as quatro magias antigas e os saves continuam iguais. */
 Object.assign(SKILLS, {
   skill_x_rupture: { id: 'skill_x_rupture', name: 'Ruptura em X', key: '·', mana: 26, cooldown: 6500, extra: true,
-    lockReason: 'Compre a Ruptura em X na Loja Central.' },
+    lockReason: 'Compre a Ruptura em X no Relicário.' },
   skill_twin_portals: { id: 'skill_twin_portals', name: 'Portais da Perseguição', key: '·', mana: 40, cooldown: 11000, extra: true,
-    lockReason: 'Compre os Portais da Perseguição na Loja Central.' },
+    lockReason: 'Compre os Portais da Perseguição no Relicário.' },
   skill_judgment_dragon: { id: 'skill_judgment_dragon', name: 'Dragão do Julgamento', key: '·', mana: 55, cooldown: 18000, extra: true,
-    lockReason: 'Compre o Dragão do Julgamento na Loja Central.' },
+    lockReason: 'Compre o Dragão do Julgamento no Relicário.' },
   /* Mod 468 — a única que junta inimigos: feita para quando o herói está cercado */
   skill_storm_eye: { id: 'skill_storm_eye', name: 'Olho da Tempestade', key: '·', mana: 42, cooldown: 14000, extra: true,
-    lockReason: 'Compre o Olho da Tempestade na Loja Central.' }
+    lockReason: 'Compre o Olho da Tempestade no Relicário.' }
 });
 export const EXTRA_SKILLS = ['skill_x_rupture', 'skill_twin_portals', 'skill_judgment_dragon', 'skill_storm_eye'];
 /** Palavras que podem ocupar os três espaços normais (botões 1, 2 e 3). */
