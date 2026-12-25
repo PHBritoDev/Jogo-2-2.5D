@@ -202,6 +202,7 @@ import { ACT4N, FLOORS, SPEAKERS4, act4Presentation, isAct4Step, floorFoes, next
 import { TOWER, TOWER_HALL, LEGACY_TOWER, towerWalkable, floorTint } from './tower3d.js';
 import { cartasQuery,cartasCobre, cartasGround, cartasFree, cartasGuide, createCartasWorld, CARTAS_EVENTS, CARTAS_LETTERS, CARTAS_CHECKPOINTS, CAIXA_NOTEBOOK, CELESTE_LINES, CELESTE_REWARD, LETTER_COINS, ESPERA, CAIXA, CARTAS_ROUTE, pointAt as cartasPoint } from './estrada-cartas3d.js'; // Mod 417: Ato IV · a Estrada das Cartas
 import { viaQuery, viaGround, viaFree, viaGuide, viaPoint, createViaWorld, VIA_EVENTS, VIA_READABLES, VIA_CHECKPOINTS, VIA_GATE_S, VIA_TOTAL, LUDUS, MURO, MISSILIA, DESERTOR, VETERANO, FESTA, CONTRATADOS_SEATS, TOMBS, VIA_ROUTE } from './via-contratados3d.js'; // Mod 418: Ato V · a Via dos Contratados
+import { linhaDe } from './polilinha3d.js';
 import { rioQuery, rioGround, guiaNaRota, miraLivre, pontoDaMira, createRioWorld, RIO_EVENTS, RIO_READABLES, RIO_CHECKPOINTS, RIO_WALK, GRADE, KASRIA, ARVORE, BARCOS, ABEL_LINES, ABEL_REWARD, miraTreeScene, S_, rioPoint, aguaBarkLines, aguaAfterLine, RIO_ROUTE } from './rio-vendido3d.js'; // Mod 419: Ato VI · o Rio Vendido
 import { createMemoria, MEMORIA_LUGAR } from './memorias3d.js';
 import { cortaNaMemoria } from './memorias-flow.js';
@@ -686,15 +687,8 @@ function addTrail(points,width){
  trailGeometries.push(geometry); // MOD 291: todas as trilhas viram uma malha só (1 draw call em vez de 12)
 }
 const trailGeometries=[];
-function closeToPolyline(x,z,points,radius){
- const limit=radius*radius;
- for(let i=0;i<points.length-1;i++){
-  const a=points[i],b=points[i+1],dx=b[0]-a[0],dz=b[1]-a[1],length=dx*dx+dz*dz;
-  const t=length>0?THREE.MathUtils.clamp(((x-a[0])*dx+(z-a[1])*dz)/length,0,1):0;
-  const ox=x-(a[0]+dx*t),oz=z-(a[1]+dz*t);if(ox*ox+oz*oz<limit)return true;
- }
- return false;
-}
+const PORTAL_SUBIDA=[[0,14],[0,4],[.1,-3],[-.4,-12.3]];
+function closeToPolyline(x,z,points,radius){return linhaDe(points).distancia(x,z,radius)<radius;} // Mod 473: polilinha3d.js
 for(const route of trailRoutes)if(!route.noMesh)addTrail(route.points,route.width);
 {const pos=[],uv=[],idx=[];for(const g of trailGeometries){const base=pos.length/3,p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++){pos.push(p.getX(i),p.getY(i),p.getZ(i));uv.push(u.getX(i),u.getY(i));}for(const i of g.index.array)idx.push(base+i);g.dispose();}
  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));tg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));tg.setIndex(idx);tg.computeVertexNormals();tg.computeBoundingSphere();
@@ -957,7 +951,7 @@ function beltFree(x,z,r){
  if(beltBlocks.some(b=>Math.hypot(x-b.x,z-b.z)<b.r+r))return false;
  if(closeToPolyline(x,z,RIVER_POINTS,RIVER.width*.5+2.6+r))return false;
  // corredor de chegada mais largo: da trilha inicial até a ponte (a mata emoldura, não fecha)
- if(closeToPolyline(x,z,[[0,14],[0,4],[.1,-3],[-.4,-12.3]],12+r)||closeToPolyline(x,z,startTrail,5+r))return false;
+ if(closeToPolyline(x,z,PORTAL_SUBIDA,12+r)||closeToPolyline(x,z,startTrail,5+r))return false;
  if(trailRoutes.some(t=>closeToPolyline(x,z,t.points,t.width*.5+1.8+r)))return false;
  return !treeObstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.radius+3+r);
 }
