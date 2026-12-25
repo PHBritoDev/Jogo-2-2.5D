@@ -174,4 +174,8 @@ cabelo vermelho comprido, coroa escura e vestido preto e vermelho (tarefa Meshy 
 - **22/12/2026 · espadas da loja (Mod 467):** Dívida de Sangue (caveira), Asa da Noite (gótica), Presa do Dragão (dragões) e Espada do Sol,
   iguais às referências. Cada uma com golpes, rito, efeitos e som próprios, nada repetido. Os ids antigos (`aurora`, `vigilia`, `quantum`,
   `celeste`) continuam no código para o salvamento de quem já comprou.
+- **22/12/2026 · voo (Mod 469):** as asas voltam no começo do Ato V e liberam o voo (pulo três vezes). Voo longo gasta mana. Com inimigo por
+  perto as asas não abrem, para não estragar a luta. Asas sempre as de penas em 3D, nunca a chapa antiga.
+- **22/12/2026 · loja (Mod 470):** o Relicário, capela na mata fora de Eldória. Atende a Mira; quando ela não pode (Atos IV e V, e depois
+  da Ganância), atende a Socorro de Cinzária. Antes da gaiola do Ato I o balcão está vazio, com um bilhete.
 - **22/12/2026 · gastos:** Meshy e Tripo sem crédito, não usar. ElevenLabs liberado só para o necessário.

@@ -35,9 +35,9 @@ export const DIMENSIONS = {
     rage: 'Larga isso! Você não sabe o que está escrito aí!',
     center: { x: 1600, z: 0 }, radius: 34, limit: { x: 33.5, z0: -60, z1: 41 }, accent: '#9ab4ff', theme: 'hall'
   },
-  reliquia: { // Mod 395: Loja Central em 3D — Relicário das Lâminas Caídas (provador TESTAR)
-    key: 'reliquia', order: 0, name: 'RELICÁRIO', title: 'Loja Central', epithet: 'Das Lâminas Caídas',
-    kicker: 'LOJA CENTRAL', portrait: 'AnjoGuia-ui.webp', rig: null, profile: null, hp: 0,
+  reliquia: { // Mod 395: a loja em 3D — Relicário das Lâminas Caídas (provador TESTAR)
+    key: 'reliquia', order: 0, name: 'RELICÁRIO', title: 'Loja', epithet: 'Das Lâminas Caídas',
+    kicker: 'LOJA', portrait: 'AnjoGuia-ui.webp', rig: null, profile: null, hp: 0,
     line: '', rage: '', center: { x: 2000, z: 0 }, radius: 22, accent: '#ffc463', theme: 'reliquary'
   },
   ceu: {

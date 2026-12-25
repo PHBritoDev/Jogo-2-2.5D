@@ -116,6 +116,22 @@ export function viaStartLines() {
     { who: 'heroi', text: 'Uma coisa de cada vez. A Lira passou pela porta do leste do Coliseu. Então é pra lá que eu vou.' }
   ];
 }
+/**
+ * Mod 469 — o envelope que o VÉRAXION guardou. O que tiraram do herói no céu volta pelo correio, sem remetente: é a primeira
+ * pista de que quem mandou o Aethraziel e quem devolveu as asas podem não ser a mesma pessoa. A partir daqui ele voa.
+ */
+export function asasVoltamScene() {
+  return [
+    { type: 'shot', id: 'envelope', dur: 1.6, args: { cam: 'look', on: 'hero', off: [-.9, 1.5, 2], at: [0, 1.3, .1] }, with: [{ id: 'envelope' }] },
+    { type: 'say', who: 'heroi', text: '"Traga-o de volta." Só isso. Nem um nome embaixo.' },
+    { type: 'shot', id: 'pena', dur: 2.6, args: { cam: 'look', on: 'hero', off: [-.7, 1.35, 2.5], at: [0, 1.75, .2] }, with: [{ id: 'pena-sai' }] },
+    { type: 'say', who: 'heroi', text: 'Uma pena. Tá queimada na ponta.' },
+    { type: 'shot', id: 'asas-voltam', dur: 4.4, args: { cam: 'orbit', on: 'hero', from: 2.5, to: 5.5, r: 4.8, h: 1.5 }, with: [{ id: 'asas-voltam' }] },
+    { type: 'say', who: 'heroi', text: 'São minhas. Eu lembro do peso delas.' },
+    { type: 'say', who: 'heroi', text: 'Alguém tirou isso de mim. E alguém pôs no correio pra eu ter de volta.' },
+    { type: 'say', who: 'heroi', text: 'Depois eu descubro quem. Agora eu chego na Lira mais rápido.' }
+  ];
+}
 /** Memória da Lira no Muro das Crianças; no canto, um desenho novo que só ela faria. */
 export function liraWallLines() {
   return [
