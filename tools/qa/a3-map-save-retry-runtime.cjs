@@ -99,7 +99,7 @@ async function main() {
     hasTouch: true
   });
   page = await context.newPage();
-  page.setDefaultTimeout(30000);
+  page.setDefaultTimeout(90000); // sem placa de vídeo um toque espera de 10 a 30 s pelo primeiro quadro; aqui se confere o salvamento, não o FPS
   page.on('pageerror', error => report.pageErrors.push(String(error.message || error).slice(0, 500)));
   page.on('console', message => {
     if (message.type() === 'error') report.consoleErrors.push(message.text().slice(0, 500));

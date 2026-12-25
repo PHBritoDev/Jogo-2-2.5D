@@ -27,15 +27,15 @@
  */
 export const ACT6N = { desert: 27, rematch: 28, greed: 29, done: 30, reward: 250, xp: 800 };
 export const REMATCH = [
-  { key: 'bishop1', name: 'VHAZRAEL', hp: 340 },
-  { key: 'bishop2', name: 'VORGAZHEK', hp: 380 },
-  { key: 'bishop3', name: "ZAR'KHAEL", hp: 420 },
-  { key: 'bishop4', name: 'VÉRAXION', hp: 460 }
+  { key: 'bishop1', name: 'VHAZRAEL', hp: 480 },
+  { key: 'bishop2', name: 'VORGAZHEK', hp: 430 },
+  { key: 'bishop3', name: "ZAR'KHAEL", hp: 480 },
+  { key: 'bishop4', name: 'VÉRAXION', hp: 540 }
 ];
 export const GREED_FORMS = [
-  { rig: 'greed1', profile: 'greed1', name: 'GANÂNCIA · PRIMEIRA FORMA', hp: 540 },
-  { rig: 'greed2', profile: 'greed2', name: 'GANÂNCIA · SEGUNDA FORMA', hp: 640 },
-  { rig: 'greed3', profile: 'greed3', name: 'GANÂNCIA · FORMA FINAL', hp: 900 }
+  { rig: 'greed1', profile: 'greed1', name: 'GANÂNCIA · PRIMEIRA FORMA', hp: 700 },
+  { rig: 'greed2', profile: 'greed2', name: 'GANÂNCIA · SEGUNDA FORMA', hp: 805 },
+  { rig: 'greed3', profile: 'greed3', name: 'GANÂNCIA · FORMA FINAL', hp: 875 }
 ];
 export function act6Presentation(step, sub = 0) {
   if (step === 27) return [{ title: 'ATO VI · A RAIZ', objective: 'Levaram a Lira para o deserto. Desça o rio seco e encontre a Mira no caminho' }, { title: 'ATO VI · O GUARDADOR', objective: 'A Lira está embaixo da estátua. Coloque os quatro pactos na esfera' },

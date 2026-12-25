@@ -26,26 +26,33 @@ vec4 bakedLod( sampler2D s, vec2 uv ) {
   vec2 sz = vec2( textureSize( s, 0 ) ), dx = dFdx( uv * sz ), dy = dFdy( uv * sz );
   float lod = 0.5 * log2( max( max( dot( dx, dx ), dot( dy, dy ) ), 1e-8 ) );
   return textureLod( s, uv, clamp( lod, 0.0, uBakedMaxLod ) );
+}
+vec4 bakedLodCorte( sampler2D s, vec2 uv, float corte ) {
+  vec2 sz = vec2( textureSize( s, 0 ) ), dx = dFdx( uv * sz ), dy = dFdy( uv * sz );
+  float lod = 0.5 * log2( max( max( dot( dx, dx ), dot( dy, dy ) ), 1e-8 ) );
+  return textureLod( s, uv, clamp( lod, 0.0, max( 0.0, uBakedMaxLod - corte ) ) );
 }`;
 
 /** Aplica o limite de mip a um material (idempotente, encadeia onBeforeCompile existente). */
 export function clampBakedMaterial(THREE, material, maxLod = 3) {
   if (!material || material.userData.bakedMaxLod !== undefined || !material.map) return false;
   material.userData.bakedMaxLod = maxLod;
+  /* Mod 477: a imagem pode ter aberto menor (metade = 1 nível). O limite foi medido na imagem original: desconta os níveis já cortados. */
+  const corte = k => material[k]?.userData?.reduzida || 0, cortes = CHUNKS.map(c => corte(c[2]));
   const prev = material.onBeforeCompile, prevKey = material.customProgramCacheKey;
   material.onBeforeCompile = (shader, renderer) => {
     if (prev) prev(shader, renderer);
     if (renderer && renderer.capabilities && renderer.capabilities.isWebGL2 === false) return; // textureLod/textureSize exigem GLSL 3
     shader.uniforms.uBakedMaxLod = { value: maxLod };
     let fs = shader.fragmentShader.replace('#include <common>', '#include <common>' + HELPER);
-    for (const [chunk, call, sampler, uv] of CHUNKS) {
+    for (const [i, [chunk, call, sampler, uv]] of CHUNKS.entries()) {
       const src = THREE.ShaderChunk[chunk]; if (!src || !src.includes(call)) continue;
-      fs = fs.replace('#include <' + chunk + '>', src.split(call).join(`bakedLod( ${sampler}, ${uv} )`));
+      fs = fs.replace('#include <' + chunk + '>', src.split(call).join(cortes[i] ? `bakedLodCorte( ${sampler}, ${uv}, ${cortes[i]}.0 )` : `bakedLod( ${sampler}, ${uv} )`));
     }
     shader.fragmentShader = fs;
   };
   const key = prevKey ? prevKey.call(material) : '';
-  material.customProgramCacheKey = () => key + '|baked-lod' + maxLod;
+  material.customProgramCacheKey = () => key + '|baked-lod' + maxLod + (cortes.some(Boolean) ? 'c' + cortes.join('') : '');
   material.needsUpdate = true;
   return true;
 }

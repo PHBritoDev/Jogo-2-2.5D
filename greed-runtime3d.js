@@ -6,6 +6,7 @@
  * com física até o chão, penas ocasionais e aura de contorno no próprio material.
  */
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import './imagens-leves3d.js'; // Mod 477: imagens no tamanho do aparelho, sem cópia na memória
 import { buildGreedArsenal } from './greed-weapons3d.js?v=mod342';
 import { GK_BONES, GK_WINGS } from './greed-boss3d.js?v=mod342';
 import { createGreedVFX } from './greed-vfx3d.js?v=mod342';
