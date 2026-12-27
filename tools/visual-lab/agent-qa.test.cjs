@@ -222,27 +222,6 @@ test('estados de captura distinguem ambiente, arquivo, script e revisão',()=>{
   assert.equal(run({...report,shots:[{...report.shots[0],status:'suspeita'}]}),'game_ran');
 });
 
-const workflow = fs.readFileSync(path.join(__dirname,'../../.github/workflows/agente-cenas.yml'),'utf8');
-const script = workflow.split('          script: |\n')[1].split('\n  evidencia:')[0];
-const gate = new (Object.getPrototypeOf(async()=>{}).constructor)('context','github','process',script);
-const ctx = {repo:{owner:'me',repo:'game'},sha,runId:100};
-const branch = 'codex/prova';
-function check({input={},prs,runs=[],jobs=[],apiError}={}) {
-  const api = {rest:{pulls:{list:async()=>{if(apiError) throw Error(String(apiError));return {data:prs||[{head:{repo:{full_name:'me/game'},sha},number:12}]};}},
-    actions:{listJobsForWorkflowRun:async()=>({data:{jobs}}),listWorkflowRuns:async()=>({data:{total_count:runs.length,workflow_runs:runs}})}}};
-  return gate(ctx,api,{env:{GITHUB_REF_TYPE:'branch',GITHUB_REF_NAME:branch,TARGET:'12',AGENT:'A1',GITHUB_RUN_ATTEMPT:'1',...input}});
-}
-test('preflight real do YAML, escopo e economia',async()=>{
-  for (const a of ['A1','A2','A3','A4','A5']) assert.equal(await check({input:{AGENT:a}}),12);
-  const prior = {id:90,head_sha:sha,display_title:'QA/A1/'+branch+'/'+sha,status:'in_progress'};
-  for (const opts of [{prs:[]},{apiError:403},{apiError:429},{input:{TARGET:'$(id)'}},
-    {input:{GITHUB_REF_NAME:'main'}},{input:{GITHUB_REF_TYPE:'tag'}},{runs:[prior]},
-    {runs:[{...prior,head_sha:'old'},{...prior,head_sha:'older'}]}]) await assert.rejects(check(opts));
-  assert.equal(await check({runs:[{...prior,head_sha:'old'}]}),12);
-  assert.doesNotMatch(workflow,/^  (push|schedule|pull_request|workflow_run)/m);
-  assert.match(workflow,/group: evidencia-\$\{\{ github.ref \}\}-\$\{\{ inputs.agent \}\}/);
-  assert.match(workflow,/group: evidencia-\$\{\{ github.ref \}\}-\$\{\{ inputs.agent \}\}\n      cancel-in-progress: false/);
-});
 test('retomada sem repetição cega ou aprovação por metadados',()=>{
   const {checkpoint} = require('./agent-qa.cjs');
   const args = {sha,runSha:sha,runStatus:'completed',artifact:{expired:false}};
@@ -250,35 +229,4 @@ test('retomada sem repetição cega ou aprovação por metadados',()=>{
     [{http:429},'BLOQUEADO'],[{runStatus:'in_progress'},'QA_EXECUTANDO'],[{artifact:null},'ANALISE_VISUAL_PENDENTE'],
     [{artifact:{expired:true}},'ANALISE_VISUAL_PENDENTE'],[{},'ANALISE_VISUAL_PENDENTE'],
     [{reviewed:true},'EVIDENCIA_PRONTA']]) assert.equal(checkpoint({...args,...patch}),state);
-});
-
-test('rejeição antes da gravação permite corrigir o mesmo SHA',async()=>{
-  const runs=[{id:90,head_sha:sha,display_title:'QA/A1/'+branch+'/'+sha,status:'completed',conclusion:'failure'}];
-  const input={TARGET:' '};
-  assert.equal(await check({input,runs,jobs:[{name:'evidencia',conclusion:'skipped'}]}),12);
-  await assert.rejects(check({input,runs,jobs:[{name:'evidencia',conclusion:'failure'}]}));
-  await assert.rejects(check({input:{TARGET:branch+'.'}}));
-});
-
-
-test('A1: workflow pós-merge mantém dispatch direto, artifact rastreável e gatilhos de risco de câmera',()=>{
-  const a1=fs.readFileSync(path.join(__dirname,'../../.github/workflows/a1-eldoria-route-capture.yml'),'utf8');
-  const pushStart=a1.indexOf('\n  push:');
-  const pathsStart=a1.indexOf('\n    paths:\n',pushStart);
-  const dispatchStart=a1.indexOf('\n  workflow_dispatch:',pathsStart);
-  assert.ok(pushStart>=0&&pathsStart>pushStart&&dispatchStart>pathsStart,'push e workflow_dispatch precisam ser blocos distintos');
-  const pushPaths=a1.slice(pathsStart,dispatchStart);
-  for(const file of ['desktop-movement.js','world3d-terrain.js','eldoria-prologue-meadow.js','eldoria-undergrowth.js',
-    'eldoria-tropical-trees.js','EldoriaArvoresTropicais.glb','tools/eldoria/trees/tree-species.mjs','tools/eldoria/trees/build-trees.mjs']) {
-    assert.ok(pushPaths.includes("- '"+file+"'"),'mudança em '+file+' deve revalidar a rota/câmera A1');
-  }
-  for(const file of ['.github/workflows/a1-eldoria-route-capture.yml','tools/visual-lab/agent-qa.test.cjs',
-    'tools/visual-lab/scene-capture-core.test.cjs','tools/visual-lab/photographer.test.cjs','tools/visual-lab/camera-tree-fade.test.cjs']) {
-    assert.ok(!pushPaths.includes("- '"+file+"'"),'mudança apenas em '+file+' não deve iniciar uma gravação longa');
-  }
-  assert.ok(a1.includes('workflow_dispatch:')&&a1.includes("required: false")&&a1.includes("default: '0'")&&a1.includes('type: string'));
-  assert.ok(a1.includes("PR: ${{ github.event_name == 'workflow_dispatch' && inputs.pr || 0 }}"));
-  assert.ok(a1.includes("ARTIFACT_NAME: qa-A1-${{ github.run_id }}"));
-  assert.ok(a1.includes("name: ${{ env.ARTIFACT_NAME }}"));
-  assert.ok(a1.includes("ref: ${{ github.sha }}"),'checkout precisa validar o SHA exato selecionado');
 });

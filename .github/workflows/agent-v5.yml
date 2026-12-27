@@ -51,6 +51,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: agentes-v5-${{ github.run_number }}
-          path: visual-lab-results/agentes-v5/
+          path: visual-lab-results/agentes-v5/**/*.json
           retention-days: 14
           if-no-files-found: warn

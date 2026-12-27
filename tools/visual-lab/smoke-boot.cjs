@@ -18,7 +18,6 @@ fs.mkdirSync(out,{recursive:true});
     await p.waitForFunction(()=>window.SevenSinsDebug3D&&SevenSinsDebug3D.riteState&&SevenSinsDebug3D.riteState().ready,null,{timeout:240000});
     await p.waitForTimeout(4000);
     r.seconds=Math.round((Date.now()-t0)/1000);
-    await p.screenshot({path:path.join(out,'boot.png'),timeout:60000});
     r.ok=!r.errors.length&&!r.assets.length;
   }catch(e){r.errors.push(String(e&&e.message||e));}
   finally{await b.close();}

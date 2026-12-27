@@ -35,6 +35,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dash-button-${{ github.run_number }}
-          path: visual-lab-results/dash-button/
+          path: visual-lab-results/dash-button/**/*.json
           retention-days: 14
           if-no-files-found: warn

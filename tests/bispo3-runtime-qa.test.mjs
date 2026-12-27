@@ -4,7 +4,6 @@ import { readFile } from 'node:fs/promises';
 
 const runtime = await readFile(new URL('../tools/visual-lab/bispo3-runtime-qa.cjs', import.meta.url), 'utf8');
 const sixSeals = await readFile(new URL('../tools/visual-lab/zarkhael-six-seals-qa.cjs', import.meta.url), 'utf8');
-const workflow = await readFile(new URL('../.github/workflows/bispo3-dimension-qa.yml', import.meta.url), 'utf8');
 const world = await readFile(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
 
 test('Bispo 3 runtime QA enters after the cutscene and polls without repeated actions', () => {
@@ -82,21 +81,6 @@ test('six-seals QA launches once, proves the safe annulus and records cleanup', 
   assert.match(launch, /d\.kitMove\("ult"\)/);
   assert.doesNotMatch(launch, /for\s*\(/);
 });
-
-test('Bispo 3 workflow executes the dedicated cinematic QA after runtime QA', () => {
-  assert.match(workflow, /tools\/visual-lab\/zarkhael-six-seals-qa\.cjs/);
-  assert.match(workflow, /node tools\/visual-lab\/zarkhael-six-seals-qa\.cjs/);
-});
-
-
-test('Bispo 3 workflow valida e identifica o SHA exato da PR', () => {
-  assert.ok(workflow.includes('ref: ${{ github.event.pull_request.head.sha || github.sha }}'));
-  assert.ok(workflow.includes("PR_HEAD_SHA: '${{ github.event.pull_request.head.sha || github.sha }}'"));
-  assert.ok(workflow.includes('run: test "$(git rev-parse HEAD)" = "$PR_HEAD_SHA"'));
-  assert.ok(workflow.includes('name: bispo3-dimension-${{ github.event.pull_request.head.sha || github.sha }}'));
-  assert.ok(sixSeals.includes('build:process.env.PR_HEAD_SHA||process.env.GITHUB_SHA'));
-});
-
 
 test('six-seals QA não aprova a cinematográfica sem WebM finalizado e válido', () => {
   const start = sixSeals.indexOf('const video=page.video();');

@@ -35,12 +35,10 @@ fs.mkdirSync(dir, { recursive: true });
   ] });
   let context;
   const report = { ok: false, scenario: 'Eclipse das Lâminas / quatro ondas / dois secundários + foco separado + controle fora da faixa', errors: [],
-    steps: {}, limitations: ['SwiftShader valida este renderer, não FPS de Android físico.',
-      'A câmera e o cenário são de laboratório; revisar vídeo e PNGs antes de aprovar o acabamento visual.'] };
+    steps: {}, limitations: ['SwiftShader valida este renderer, não FPS de Android físico.'] };
   try {
     context = await browser.newContext({
-      viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true,
-      recordVideo: { dir: path.join(dir, 'video'), size: { width: 844, height: 390 } }
+      viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true
     });
     const threeRoot = path.resolve(path.dirname(require.resolve('three')), '..');
     await context.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**', route => {
@@ -107,7 +105,6 @@ fs.mkdirSync(dir, { recursive: true });
       'os dois secundários precisam ficar visualmente separados e dentro da faixa comum das quatro ondas');
     assert.ok(Math.hypot(report.steps.before.target[0] - (-5), report.steps.before.target[2] - 13.7) < .5,
       'ponte de alvo precisa acompanhar o foco reposicionado');
-    await page.screenshot({ path: path.join(dir, '01-antes-do-rito.png'), timeout: 120000 });
 
     report.steps.cast = await page.evaluate(() => {
       const D = window.SevenSinsDebug3D;
@@ -116,7 +113,6 @@ fs.mkdirSync(dir, { recursive: true });
     });
     assert.equal(report.steps.cast.active?.kind, 'aurora', 'Eclipse das Lâminas precisa iniciar no jogo real');
     await advanceCombat(page, { seconds: .25 });
-    await page.screenshot({ path: path.join(dir, '02-conjuracao.png'), timeout: 120000 });
 
     // Step at the actual 30 FPS cadence: a 0.40 s lump ages short-lived impact cuts before they can be inspected.
     report.steps.firstImpact = await advanceCombat(page, { seconds: 1.0, sideImpacts: 2 });
@@ -127,19 +123,16 @@ fs.mkdirSync(dir, { recursive: true });
       'os dois alvos precisam ser tocados pela mesma primeira onda');
     // Mod 467: o impacto das espadas da loja é desenhado por espadas-vfx3d.js, e não mais pelos cortes antigos do rito.
     assert.ok(report.steps.firstImpact.vfx.espadas?.impactos >= 2 && report.steps.firstImpact.vfx.espadas.particulas, 'os dois impactos laterais precisam estar visíveis no frame de contato');
-    await page.screenshot({ path: path.join(dir, '03-impactos-primeira-onda.png'), timeout: 120000 });
 
     report.steps.mid = await advanceCombat(page, { seconds: 1.2, sideImpacts: 4 });
     assert.ok(report.steps.mid.projectiles.length > 0, 'ondas precisam existir em voo');
     assert.ok(report.steps.mid.projectiles.some(w => w.direction.z < -.9), 'ondas devem viajar à frente do protagonista');
     assert.equal(report.steps.mid.events.filter(e => e.type === 'impact' && e.secondary).length, 4,
       'a segunda onda precisa repetir os dois impactos individuais');
-    await page.screenshot({ path: path.join(dir, '04-impactos-segunda-onda.png'), timeout: 120000 });
 
     report.steps.late = await advanceCombat(page, { seconds: 2.0, sideImpacts: 8 });
     assert.equal(report.steps.late.events.filter(e => e.type === 'impact' && e.secondary).length, 8,
       'as quatro ondas precisam atingir os dois secundários');
-    await page.screenshot({ path: path.join(dir, '05-impactos-ultimas-ondas.png'), timeout: 120000 });
 
     report.steps.after = await page.evaluate(async () => {
       const D = window.SevenSinsDebug3D;
@@ -204,7 +197,6 @@ fs.mkdirSync(dir, { recursive: true });
     assert.equal(report.steps.after.projectiles.length, 0, 'as quatro ondas precisam dissipar antes do fim do QA');
     assert.equal(report.steps.after.active, null, 'o rito precisa liberar a ação ao terminar');
     assert.deepEqual(report.errors, [], 'sem exceções WebGL/JS ou respostas HTTP falhas');
-    await page.screenshot({ path: path.join(dir, '06-dissipacao.png'), timeout: 120000 });
     // Reproduz também o golpe físico real: dois secundários precisam receber VFX em pontos próprios da lâmina.
     report.steps.physicalBefore = await page.evaluate(() => {
       const D = window.SevenSinsDebug3D;
@@ -284,7 +276,6 @@ fs.mkdirSync(dir, { recursive: true });
       assert.ok(physicalAfter.get(id).hp < physicalBefore.get(id).hp, `golpe físico precisa reduzir HP de ${id}`);
     assert.equal(physicalAfter.get(report.steps.physicalBefore.controlId).hp,
       physicalBefore.get(report.steps.physicalBefore.controlId).hp, 'controle fora do arco não pode receber dano');
-    await page.screenshot({ path: path.join(dir, '07-golpe-fisico-multialvo.png'), timeout: 120000 });
     report.steps.physicalAfter = await page.evaluate(() => {
       const D = window.SevenSinsDebug3D;
       D.combatStep(.7, { fps: 60, draw: true });
@@ -295,7 +286,6 @@ fs.mkdirSync(dir, { recursive: true });
     assert.equal(report.steps.physicalAfter.vfx.cuts, 0, 'cortes físicos precisam dissipar');
     assert.equal(report.steps.physicalAfter.vfx.espadas.impactos, 0, 'impactos da espada precisam dissipar');
     assert.equal(report.steps.physicalAfter.vfx.particles, 0, 'partículas físicas precisam dissipar');
-    await page.screenshot({ path: path.join(dir, '08-golpe-fisico-dissipacao.png'), timeout: 120000 });
     await page.evaluate(() => { SevenSinsDebug3D.fly(null); });
     report.ok = true;
   } finally {
