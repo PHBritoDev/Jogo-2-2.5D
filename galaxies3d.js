@@ -81,13 +81,13 @@ function el(tag, attrs = {}, html = '') {
   return e;
 }
 
-const NAV = [['GALÁXIAS', 'on'], ['LOJA', 'soon'], ['INVENTÁRIO', 'soon'], ['MISSÕES', 'soon'], ['CONFIGURAÇÕES', 'settings'], ['CONTA', 'conta']];
+const NAV = [['GALÁXIAS', 'on'], ['LOJA', 'loja'], ['INVENTÁRIO', 'inventario'], ['MISSÕES', 'missoes'], ['CONFIGURAÇÕES', 'settings'], ['CONTA', 'conta']];
 
 /**
  * Mostra a tela. onEnter(galaxyId) é chamado ao tocar ENTRAR numa galáxia liberada.
  * isReady() informa se o mundo terminou de carregar (o botão espera por ele).
  */
-export function showGalaxyScreen({ progress = {}, save = {}, onEnter, isReady = () => true, onCelebrated, coins = 0, onSettings, onConta } = {}) {
+export function showGalaxyScreen({ progress = {}, save = {}, onEnter, isReady = () => true, onCelebrated, coins = 0, onSettings, onConta, onLoja, onInventario, onMissoes } = {}) {
   const open = unlockedGalaxies(save);
   // MOD 376: a tela nasce invisível ('gx-art-pending') e só aparece com a arte ORIGINAL aprovada (17/11) já decodificada;
   // a ilustração SVG procedural fica apenas como reserva para falha real dos dois WebP (nunca como placeholder).
@@ -95,7 +95,7 @@ export function showGalaxyScreen({ progress = {}, save = {}, onEnter, isReady = 
   root.innerHTML = '<div class="gx-backdrop">' + infernalBackdrop() + '</div><div class="gx-stars"></div>' +
     '<header class="gx-head"><span class="gx-sigil" aria-hidden="true"></span><div><span class="gx-kicker">A BATALHA CONTRA OS</span><h1><span>7</span> PECADOS CAPITAIS</h1><p>Sete mundos acorrentados. Um deles já pede por você.</p></div></header>' +
     '<div class="gx-wallet"><span class="gx-coin"></span><b>' + Number(coins || 0).toLocaleString('pt-BR') + '</b></div>' +
-    '<nav class="gx-nav">' + NAV.map(([n, k]) => '<button type="button" class="gx-nav-' + k + (k === 'on' ? ' on' : '') + '"' + (k === 'soon' ? ' disabled aria-disabled="true" title="Em breve"' : '') + '><i></i><span>' + n + '</span></button>').join('') + '</nav>' +
+    '<nav class="gx-nav">' + NAV.map(([n, k]) => '<button type="button" class="gx-nav-' + k + (k === 'on' ? ' on' : '') + '"' + '><i></i><span>' + n + '</span></button>').join('') + '</nav>' +
     '<div class="gx-track"><svg class="gx-chains" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"></svg><div class="gx-orbs"></div></div>' +
     '<div class="gx-detail"></div><footer class="gx-foot">7 GALÁXIAS · 7 PECADOS · 1 DESTINO</footer>';
   const svg = root.querySelector('.gx-chains'), orbs = root.querySelector('.gx-orbs'), detail = root.querySelector('.gx-detail');
@@ -122,6 +122,11 @@ export function showGalaxyScreen({ progress = {}, save = {}, onEnter, isReady = 
   });
   const settingsBtn = root.querySelector('.gx-nav-settings');
   if (settingsBtn) settingsBtn.addEventListener('click', () => { if (typeof onSettings === 'function') onSettings(); });
+  for (const [k, abre] of [['inventario', onInventario], ['missoes', onMissoes]]) root.querySelector('.gx-nav-' + k)?.addEventListener('click', () => { if (typeof abre === 'function') abre(); });
+  // GALÁXIAS volta para a que está em jogo (serve de "início" depois de olhar as seladas)
+  root.querySelector('.gx-nav-on')?.addEventListener('click', () => { selected = 1; renderDetail(); });
+  // a loja é um lugar do mundo: sai desta tela do mesmo jeito que o ENTRAR
+  root.querySelector('.gx-nav-loja')?.addEventListener('click', () => { if (typeof onLoja !== 'function' || !isReady() || closed || root.classList.contains('leaving')) return; root.classList.add('leaving'); enterTimer = setTimeout(() => { close(); onLoja(); }, 650); });
   root.querySelector('.gx-nav-conta')?.addEventListener('click', () => { if (typeof onConta === 'function') onConta(); });
   // Ordem visual da referência; índices continuam sendo os IDs canônicos.
   const positions = [[535,86],[899,89],[806,91],[701,87],[390,89],[296,91],[204,87]];

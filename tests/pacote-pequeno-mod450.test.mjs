@@ -36,11 +36,11 @@ test('Mod 450 · E4: a torre não tem mais papéis girando em volta', () => {
   assert.match(s, /TOWER\.radius \+ 70/);
 });
 
-test('Mod 450 · G19: moedas e corações têm fileira própria, e a missão fica abaixo dela', () => {
+test('Mod 450 · G19: as moedas têm fileira própria, e a missão fica abaixo dela', () => {
   assert.match(html, /<div id="hud-wallet"><div id="coin-pill">/);
   assert.match(css, /#quest-box\{top:calc\(12px \+ var\(--safe-t\) \+ max\(var\(--P\) \+ 10px,var\(--hw-top\) \+ var\(--hw-h\)\)/);
   assert.equal(css.match(/#coin-pill\{top:/g), null);
-  for (const id of ['coin-count', 'heart-count', 'heart-timer', 'hero-name-tag', 'quest-title', 'quest-objective']) assert.equal(html.split(`id="${id}"`).length, 2, id);
+  for (const id of ['coin-count', 'hero-name-tag', 'quest-title', 'quest-objective']) assert.equal(html.split(`id="${id}"`).length, 2, id);
 });
 
 test('Mod 450 · G16: a lâmina do Cerco tem desenho próprio e fecha em ponta', () => {

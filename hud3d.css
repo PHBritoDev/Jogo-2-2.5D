@@ -34,9 +34,8 @@
 /* Mod 450 (G19): moedas e corações saíram de cima da barra de vida e ganharam fileira própria, separados um do outro. */
 :root{--hw-top:calc(var(--P)*.14 + var(--hph) + clamp(6px,1.6vh,9px) + clamp(19px,4vh,26px));--hw-h:clamp(18px,4.4vh,25px)}
 #hud-wallet{position:absolute;left:calc(var(--P) + 4px);top:var(--hw-top);display:flex;align-items:center;gap:clamp(8px,2vh,14px);white-space:nowrap}
-#coin-pill,#heart-pill{position:relative;display:flex;align-items:center;gap:6px;height:var(--hw-h);padding:0 14px 0 4px;background:linear-gradient(90deg,rgba(9,8,16,.82),rgba(9,8,16,.6) 60%,rgba(9,8,16,0));border-radius:999px 0 0 999px;font:800 clamp(11px,2.7vh,15px)/1 var(--hud-font);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 3px #000}
-#coin-pill::after,#heart-pill::after{content:"";position:absolute;left:10px;right:0;bottom:0;height:1px;background:linear-gradient(90deg,#e2b653cc,#e2b65300)}
-#heart-pill::after{background:linear-gradient(90deg,#e0596fcc,#e0596f00)}
+#coin-pill{position:relative;display:flex;align-items:center;gap:6px;height:var(--hw-h);padding:0 14px 0 4px;background:linear-gradient(90deg,rgba(9,8,16,.82),rgba(9,8,16,.6) 60%,rgba(9,8,16,0));border-radius:999px 0 0 999px;font:800 clamp(11px,2.7vh,15px)/1 var(--hud-font);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 3px #000}
+#coin-pill::after{content:"";position:absolute;left:10px;right:0;bottom:0;height:1px;background:linear-gradient(90deg,#e2b653cc,#e2b65300)}
 #coin-pill .coin-ic{width:clamp(13px,3.4vh,18px);height:clamp(13px,3.4vh,18px);border-radius:50%;border:1.5px solid #7a5410;background:radial-gradient(circle at 35% 30%,#fffbe0,#f6c64a 55%,#b9801d);box-shadow:0 0 6px rgba(255,210,90,.55)}
 #hero-name-tag{color:#f0dcaa;font:700 clamp(10px,2.3vh,13px)/1 var(--hud-serif);letter-spacing:.1em;text-shadow:0 1px 3px #000,0 0 6px #000a}
 #hero-name-tag:empty{display:none}
@@ -270,9 +269,6 @@ body.cinematic #cine-bars::before,body.cinematic #cine-bars::after{height:11vh}
 body.cinematic #skip-awakening{top:calc(11vh + 10px)!important;bottom:auto!important;left:auto!important;right:16px!important;transform:none!important}
 
 /* ---------- MOD 190: corações e perfil ---------- */
-.heart-ic{color:#ff5a74;text-shadow:0 0 6px rgba(255,80,110,.7);font-size:1.05em}
-#heart-timer{font-size:.72em;color:#ffc2cc;margin-left:3px}
-#heart-timer[hidden]{display:none}
 #profile-panel{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;padding:12px;background:#05060acc;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #profile-panel[hidden]{display:none}
 #profile-sheet{position:relative;width:min(380px,100%);max-height:94vh;overflow:auto;padding:14px 16px 14px;border:1px solid #d9bd79;border-radius:16px 4px 16px 4px;background:linear-gradient(160deg,#1a1626f7,#0a0810fa);box-shadow:0 16px 40px #000c;color:#efe6cf;font-family:var(--hud-font);text-align:center}
@@ -447,7 +443,6 @@ body.no-hints #top{display:none!important}
  body.bishop2-battle{--u:clamp(40px,12.5vw,44px);--P:46px;--hpw:clamp(112px,28.8vw,130px);--hph:14px;--ctrl-scale:.88}
  body.bishop2-battle #quest-box,
  body.bishop2-battle #coin-pill,
- body.bishop2-battle #heart-pill,
  body.bishop2-battle #objective-arrow,
  body.bishop2-battle #top,
  body.bishop2-battle #talk-button{display:none!important}
@@ -716,7 +711,7 @@ body.cinematic #level-up,body.cinematic #unlock-card,body.cinematic #shop-arrow,
 /* a loja cobre metade da tela: a faixa de aviso do rodapé ficava cortada atrás dela */
 body.shop-3d:not(.shop-demo) #status{visibility:hidden}
 /* Mod 470 — Relicário: quem atende fala embaixo, à esquerda da folha; o resto da tela fica limpo para a cena */
-body.shop-3d:not(.shop-demo) :is(#hud-hero,#quest-box,#objective-arrow,#top-right,#coin-pill,#heart-pill,#marker,#fps-badge,#quest-toast){visibility:hidden}
+body.shop-3d:not(.shop-demo) :is(#hud-hero,#quest-box,#objective-arrow,#top-right,#coin-pill,#marker,#fps-badge,#quest-toast){visibility:hidden}
 #shop-voz{position:fixed;left:calc(22px + var(--safe-l,0px));bottom:calc(22px + var(--safe-b,0px));width:calc(100vw - min(560px,58vw) - 48px);max-width:640px;box-sizing:border-box;z-index:12;padding:11px 18px 12px;background:linear-gradient(90deg,#14080df2,#1c0b12e0 70%,#1c0b1200);border-left:3px solid #d2253a;color:#fbefd8;cursor:pointer;animation:vozEntra .45s cubic-bezier(.2,.9,.3,1) both}
 #shop-voz[hidden]{display:none}
 .voz-topo{display:flex;align-items:center;gap:10px}.voz-topo b{font:800 15px/1.1 var(--hud-serif);letter-spacing:.08em;color:#ff8f86}.voz-topo i{flex:1;height:1px;background:linear-gradient(90deg,#d2253a99,transparent)}
@@ -743,3 +738,41 @@ body.whitehole-paused :is(#talk-button,#objective-arrow){visibility:hidden}
 #graphics-panel-3d p{margin:6px 0 10px;font-size:13px!important;line-height:1.45;color:#b9a585!important}#graphics-panel-3d select,#graphics-panel-3d select#set-lang{height:40px!important;border:1px solid #a9895266!important;border-radius:2px!important;background:#070508!important;color:#fff3d8!important;font:15px Georgia,serif!important}
 #graphics-panel-3d .panel-close,#ajustes-conta button,#graphics-panel-3d button{position:static!important;display:block!important;width:100%!important;height:auto!important;min-height:44px!important;margin:8px 0 0!important;padding:0 12px!important;border:1px solid #a9895266!important;border-radius:2px!important;background:#140e12!important;box-shadow:none!important;color:#ead7b0!important;font:500 14px "Cinzel Menu",Georgia,serif!important;letter-spacing:0!important}
 #graphics-panel-3d .panel-close{margin-top:14px!important;border-color:#d1412199!important;background:linear-gradient(180deg,#8d1a10,#5b0f0a)!important;color:#fff0d6!important}#ajustes-conta{margin-top:16px;padding-top:14px;border-top:1px solid #a9895240}#ajustes-conta p{margin:0 0 4px;font-size:14px!important;overflow-wrap:anywhere}
+
+/* Mod 479 — o navegador não dá zoom na tela do jogo: toque duplo vira só dois toques (o iPhone ignora user-scalable=no) */
+:where(html,body,body *){touch-action:manipulation}
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+@media (pointer:coarse){input:not([type=range]):not([type=checkbox]),select,textarea{font-size:max(16px,1em)!important}} /* abaixo de 16px o iPhone aproxima a tela ao digitar */
+#queda-aviso{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:#07060c;color:#f2e8d0;font-family:var(--hud-font,system-ui);text-align:center}
+#queda-aviso b{font:600 20px/1.3 var(--hud-serif,Georgia,serif);color:#ffe2a0}#queda-aviso p{margin:10px 0 18px;color:#cfc2a4}
+#queda-aviso button{position:static;width:auto;height:46px;padding:0 24px;border:0;border-radius:3px;background:linear-gradient(180deg,#f3d281,#c28f35);color:#241704;font-weight:800}
+/* telas abertas a partir dos planetas ficam por cima deles */
+body.nos-planetas #inv-panel{z-index:46}
+#world-map #map-loja{margin-left:auto;margin-right:8px;height:36px;padding:0 16px;border:0;border-radius:3px;background:linear-gradient(180deg,#f3d281,#c28f35);color:#241704;font:800 13px/1 var(--hud-font,system-ui);letter-spacing:.06em}
+#missoes-panel{position:fixed;inset:0;z-index:46;display:flex;background:#0b0a10ee;color:#f2e8d0;font-family:var(--hud-font,system-ui)}
+.mi-folha{flex:1;display:grid;grid-template:auto minmax(0,1fr)/minmax(220px,34%) minmax(0,1fr);width:100%;max-width:1180px;margin:auto;height:100%;max-height:760px;padding:calc(12px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));box-sizing:border-box}
+.mi-topo{grid-column:1/3;display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid #c9a86255}
+.mi-topo h2{margin:0;font:600 24px/1 var(--hud-serif,Georgia,serif);color:#ffe2a0}
+#missoes-panel button{position:static;margin:0;box-shadow:none;font-family:inherit}
+#missoes-panel .mi-fechar{width:42px;height:40px;padding:0;border:1px solid #c9a86288;border-radius:4px;background:#0c0a12;color:#f7e0a8;font-size:15px}
+.mi-lista{overflow-y:auto;padding:4px 14px 10px 0;border-right:1px solid #c9a86233}
+.mi-lista h3{margin:14px 0 6px;font:600 14px/1 var(--hud-serif,Georgia,serif);color:#c9a862}
+#missoes-panel .mi-item{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;width:100%;height:auto;min-height:44px;padding:6px 10px 6px 6px;border:0;border-left:3px solid transparent;border-radius:0;background:none;color:#e9dfc6;text-align:left;font-size:14px;letter-spacing:0}
+.mi-item i{font:700 13px/1 var(--hud-serif,Georgia,serif);color:#c9a862;text-align:center}.mi-item b{font-weight:600}.mi-item small{color:#a99d82;font-size:11px}
+#missoes-panel .mi-item.sel{border-left-color:#f1c765;background:linear-gradient(90deg,#f1c7652e,transparent);color:#fff6dc}
+.mi-item.feita b{color:#a99d82}.mi-item.pronta small,.mi-item.nova small{color:#ffd65a}#missoes-panel .mi-item:disabled{opacity:.4}
+.mi-ficha{overflow-y:auto;padding:16px 6px 16px 26px;text-align:left}
+.mi-tipo{font-size:12px;font-weight:700;color:#c9a862}.mi-ficha h3{margin:4px 0 10px;font:600 clamp(22px,3.4vw,32px)/1.15 var(--hud-serif,Georgia,serif);color:#fff3d2}
+.mi-resumo{max-width:60ch;margin:0 0 16px;line-height:1.55;color:#d9cfb6}
+.mi-agora{max-width:60ch;padding:12px 14px;border-left:3px solid #f1c765;background:#f1c76514}.mi-agora span,.mi-premio span{font-size:12px;color:#c9a862}.mi-agora p{margin:4px 0 0;font-size:16px;line-height:1.4;color:#fff6dc}.mi-agora small{color:#ffd65a}
+.mi-premio{display:flex;align-items:center;gap:14px;margin-top:16px}.mi-moeda::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b8,#d9a43a 60%,#8a5c12)}
+.mi-feita,.mi-vazio{color:#a99d82;font-size:13px;line-height:1.45}
+#missoes-panel .mi-mapa{width:auto;height:46px;margin-top:20px;padding:0 24px;border:0;border-radius:3px;background:linear-gradient(180deg,#f3d281,#c28f35);color:#241704;font-size:13px;font-weight:800}
+@media (orientation:portrait){.mi-folha{grid-template:auto minmax(0,46%) minmax(0,1fr)/1fr;max-height:none}.mi-topo{grid-column:1}.mi-lista{border-right:0;border-bottom:1px solid #c9a86233;padding-right:0}.mi-ficha{padding:14px 2px}
+ .gx-nav{display:flex;top:auto;bottom:0;left:0;right:0;width:auto;z-index:3;flex-direction:row;overflow-x:auto;border-right:0;border-top:1px solid #c9a24d55;padding-bottom:var(--safe-b,0px);scrollbar-width:none}
+ .gx-nav button{flex:1 0 auto;flex-direction:column;justify-content:center;gap:4px;min-height:54px;min-width:62px;padding:6px 4px;border-bottom:0;font-size:9px;letter-spacing:.02em;text-align:center}.gx-nav button.on{border-left:0}.gx-foot{display:none}.gx-detail{bottom:calc(64px + var(--safe-b,0px))!important}}
+@media (orientation:landscape) and (max-height:430px){ /* celular deitado: regiões viram abas e sobra lugar para a lista de lugares */
+ #map-regioes{flex-direction:row;overflow-x:auto;flex:none;scrollbar-width:none}
+ #map-regioes .map-regiao{flex:none;grid-template-columns:auto auto auto;border-left:0;border-bottom:2px solid transparent;padding:4px 10px}
+ #map-regioes .map-regiao.ativa{border-bottom-color:#f1c765;background:linear-gradient(0deg,#f1c76530,transparent)}
+ #world-map-travel{padding-top:4px;border-top:0}}

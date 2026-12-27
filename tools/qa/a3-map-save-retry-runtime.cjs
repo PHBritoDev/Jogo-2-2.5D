@@ -182,8 +182,7 @@ async function main() {
   });
   await page.waitForFunction(() => {
     const toast = document.getElementById('quest-toast');
-    return toast?.textContent?.includes('LOCAL DESCOBERTO') &&
-      toast.textContent.includes('VILA DA CLAREIRA');
+    return toast?.textContent?.includes('VILA DA CLAREIRA');
   }, null, { timeout: 45000 });
   // A interação exige estar sobre o piso superior do abrigo, não no terreno sob a plataforma.
   // teleport(x,z) posiciona os pés no terreno; a plataforma tem dois degraus caminháveis de 0,22 m.
@@ -229,47 +228,15 @@ async function main() {
     };
   });
 
-  await page.waitForFunction(() => {
-    const button = document.getElementById('talk-button');
-    return button && !button.classList.contains('hidden') &&
-      button.textContent.includes('REGISTRAR ESTE ABRIGO');
-  }, null, { timeout: 30000 });
-  report.registrationProbe = await page.evaluate(() => {
-    const button = document.getElementById('talk-button');
-    const api = window.SevenSinsDebug3D;
-    return {
-      label: button?.textContent || null,
-      hidden: !!button?.classList.contains('hidden'),
-      state: api.state(),
-      walkState: api.walkState()
-    };
-  });
-  const registrationLabel = await page.locator('#talk-button').innerText();
-  const registrationHit = await page.locator('#talk-button').evaluate(element => {
-    const rect = element.getBoundingClientRect();
-    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    return {
-      buttonReceivesTouch: !!hit?.closest('#talk-button'),
-      hitId: hit?.id || hit?.closest('button')?.id || null,
-      hitText: (hit?.textContent || '').trim().slice(0, 80),
-      interceptor: hit?.closest('#actions')?.id || null
-    };
-  });
-  assert.equal(registrationHit.buttonReceivesTouch, true,
-    'o botão contextual precisa receber o toque; possível sobreposição do #actions: ' + JSON.stringify(registrationHit));
-  report.registrationHit = registrationHit;
-  await page.locator('#talk-button').tap();
-  await page.waitForFunction(() => {
-    const toast = document.getElementById('quest-toast');
-    return toast?.textContent?.includes('ABRIGO REGISTRADO') &&
-      toast.textContent.includes('ABRIGO DE ELDÓRIA');
-  }, null, { timeout: 15000 });
+  // Mod 479: não há mais botão de registrar; chegar à pedra já a acende e guarda.
+  await page.waitForFunction(() => window.SevenSinsDebug3D.sideQuestQA().registeredWaystones.includes('abrigo-vila'), null, { timeout: 30000 });
+  assert.equal(await page.evaluate(() => /REGISTRAR|RENASCER/.test(document.getElementById('talk-button')?.textContent || '')), false, 'nada para clicar no ponto');
   report.gameplayInteraction = {
     initialMap,
     preArmEventCount,
     teleportedTo: [-4.6, -36.5],
     discoveredPoi: 'vila',
-    registrationLabel,
+    registrationLabel: 'automático',
     registeredWaystone: 'abrigo-vila'
   };
 

@@ -5,7 +5,7 @@
  * terreno inexplorado é uma folha em branco do mesmo mapa, não um buraco preto.
  * As regras (regiões, câmera, nomes sem sobreposição) são puras e testadas; o resto é desenho em canvas 2D.
  */
-import { MAP_BOUNDS, FOG_CELLS } from './map3d.js';
+import { MAP_BOUNDS, FOG_CELLS, PEDRAS_DA_NARA } from './map3d.js';
 
 /** Regiões na ordem da história. `cor` pinta o chão do mapa; `caixa` = [x0, z0, x1, z1] é o enquadramento da região. */
 export const REGIOES = Object.freeze([
@@ -167,7 +167,7 @@ export function createMapaUI(fonte) {
   function marcas() {
     const L = [];
     for (const p of fonte.lugares) if (estado.pois.has(p.id)) L.push({ id: p.id, tipo: p.kind, nome: p.name, x: p.x, z: p.z, aceso: true });
-    for (const w of fonte.abrigos) if (estado.waystones.has(w.id) || visto(w.x, w.z)) L.push({ id: w.id, tipo: 'abrigo', nome: w.name, x: w.x, z: w.z, aceso: estado.waystones.has(w.id), abrigo: w });
+    for (const w of fonte.abrigos) if (PEDRAS_DA_NARA.includes(w.id) && estado.waystones.has(w.id)) L.push({ id: w.id, tipo: 'abrigo', nome: w.name, x: w.x, z: w.z, aceso: true });
     return L;
   }
   function desenhaHeroi(p) {
@@ -236,19 +236,17 @@ export function createMapaUI(fonte) {
   }
   function vaiRegiao(r) { regAtual = r; sel = null; alvoCam = enquadra(r.caixa, W, H); listaRegioes(); ficha(); }
   function ficha() {
-    const box = $('world-map-travel'), m = sel && marcas().find(q => q.id === sel), meus = fonte.abrigos.filter(w => estado.waystones.has(w.id)); box.textContent = '';
+    const box = $('world-map-travel'), M = marcas(), m = sel && M.find(q => q.id === sel), c = fonte.podeViajar(); box.textContent = '';
     if (m) {
-      box.append(el('span', 'map-tipo', TIPOS[m.tipo] || 'Lugar'), el('h3', '', m.nome), el('p', 'map-note', !m.abrigo ? regiaoDe(m.x, m.z).nome : m.aceso ? (estado.spawn === m.id ? 'Você renasce aqui.' : 'Abrigo registrado. Viajar para ele também muda onde você renasce.') : 'Vá até o centro do abrigo e registre para poder viajar.'));
-      const longe = w => Math.hypot(w.x - m.x, w.z - m.z), alvo = m.abrigo ? (m.aceso ? m.abrigo : null) : meus.sort((a, b) => longe(a) - longe(b))[0];
-      if (!alvo) return;
-      const c = fonte.podeViajar(), b = botao('map-viajar', m.abrigo ? 'VIAJAR' : 'VIAJAR PARA O ABRIGO MAIS PERTO', () => fonte.viajar(alvo)); b.disabled = !c.ok; box.append(b);
-      if (!m.abrigo) box.append(el('p', 'map-note', alvo.name + ', a ' + Math.round(longe(alvo)) + ' m daqui.'));
-      if (!c.ok) box.append(el('p', 'map-note', c.reason));
+      const p = fonte.heroi(), d = p ? Math.round(Math.hypot(p.x - m.x, p.z - m.z)) : 0;
+      box.append(el('span', 'map-tipo', TIPOS[m.tipo] || 'Lugar'), el('h3', '', m.nome), el('p', 'map-note', regiaoDe(m.x, m.z).nome + (d > 12 ? ' · a ' + (d < 1000 ? d + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km') + ' daqui' : ' · você está aqui')));
+      const b = botao('map-viajar', 'VIAJAR PARA CÁ', () => fonte.viajar({ id: m.id, name: m.nome, x: m.x, z: m.z })); b.disabled = !c.ok; box.append(b); if (!c.ok) box.append(el('p', 'map-note', c.reason));
       return;
     }
-    const reg = meus.filter(w => !regAtual || regiaoDe(w.x, w.z) === regAtual); box.append(el('span', 'map-tipo', 'Abrigos'));
-    if (!reg.length) box.append(el('p', 'map-note', 'Nenhum abrigo registrado aqui. Procure as plataformas de pedra com pilares e registre no centro delas.'));
-    for (const w of reg) box.append(botao('map-abrigo', estado.spawn === w.id ? w.name + ' · renasce aqui' : w.name, () => escolhe(w.id)));
+    const perto = (a, b) => { const p = fonte.heroi() || { x: 0, z: 0 }; return Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z); };
+    const reg = M.filter(q => !regAtual || regiaoDe(q.x, q.z) === regAtual).sort(perto); box.append(el('span', 'map-tipo', 'Lugares que você conhece'));
+    if (!reg.length) box.append(el('p', 'map-note', 'Você ainda não conhece nenhum lugar daqui. Chegue perto de um e ele aparece no mapa.'));
+    for (const q of reg) box.append(botao('map-abrigo', q.nome, () => escolhe(q.id)));
   }
   function escolhe(id) { sel = id; const m = marcas().find(q => q.id === id); if (m) alvoCam = { x: m.x, z: m.z, ppm: Math.max(cam.ppm, .8) }; ficha(); }
 
@@ -269,6 +267,7 @@ export function createMapaUI(fonte) {
   canvas.addEventListener('pointerup', solta); canvas.addEventListener('pointercancel', solta);
   canvas.addEventListener('wheel', e => { e.preventDefault(); alvoCam = null; cam = zoomEm(cam, Math.exp(-e.deltaY * .0014), e.offsetX, e.offsetY, W, H); }, { passive: false });
   const meio = f => { alvoCam = null; cam = zoomEm(cam, f, W / 2, H / 2, W, H); }, vaiPara = p => { if (p) alvoCam = { x: p.x, z: p.z, ppm: 1.4 }; };
+  $('map-loja')?.addEventListener('click', () => fonte.loja?.());
   $('map-mais').addEventListener('click', () => meio(1.5)); $('map-menos').addEventListener('click', () => meio(1 / 1.5));
   $('map-eu').addEventListener('click', () => vaiPara(fonte.heroi())); $('map-objetivo').addEventListener('click', () => vaiPara(fonte.objetivo()));
   function mede() { const r = canvas.getBoundingClientRect(); W = Math.max(50, r.width); H = Math.max(50, r.height); dpr = Math.min(2, window.devicePixelRatio || 1); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }

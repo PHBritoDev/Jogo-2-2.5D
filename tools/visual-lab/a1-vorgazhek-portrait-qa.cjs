@@ -213,7 +213,6 @@ async function inspect(page) {
           daynight: (() => { const e=document.querySelector('#daynight-toggle-3d'); return e ? { display:getComputedStyle(e).display, visibility:getComputedStyle(e).visibility } : null; })()
         },
         coins: rect('#coin-pill'),
-        hearts: rect('#heart-pill'),
         objective: rect('#objective-arrow'),
         actionButtons: Array.from(document.querySelectorAll('#actions button')).map(el => {
           const r = el.getBoundingClientRect(), s = getComputedStyle(el);
@@ -264,7 +263,6 @@ function assertPortrait(state, label) {
   assert.equal(h.quest.display, 'none', label + ': missão recolhida');
   assert.equal(h.top.display, 'none', label + ': status inferior recolhido');
   assert.equal(h.coins.display, 'none', label + ': moedas recolhidas');
-  assert.equal(h.hearts.display, 'none', label + ': corações recolhidos');
   assert.equal(h.objective.display, 'none', label + ': seta recolhida');
   assert.ok(h.actions.left >= 0 && h.actions.right <= w && h.actions.top >= height * .70 && h.actions.bottom <= height + 1, label + ': ações dentro da borda inferior direita');
   assert.ok(h.stick.left >= 0 && h.stick.right <= w && h.stick.top >= height * .70 && h.stick.bottom <= height + 1, label + ': joystick dentro da borda inferior esquerda');

@@ -25,7 +25,7 @@ jobs:
             const {owner,repo}=context.repo;
             const lista=['combat315.yml','agent-v5.yml','renascimento-f1-qa.yml','forest-stutter-mod314.yml',
               'eldoria-city-sweep.yml','eldoria-mod316-evidence.yml','eldoria-preview-qa.yml','prologue-mod317-evidence.yml',
-              'qa-a5-save-campaign.yml','qa-a1-shelter-camera.yml','qa-hearts-save.yml','child-npc-qa.yml',
+              'qa-a5-save-campaign.yml','qa-a1-shelter-camera.yml','child-npc-qa.yml',
               'focus-movement-qa.yml','water-wade-qa.yml','a3-map-save-retry.yml','ascension-zone-sweep.yml',
               'bispo3-dimension-qa.yml','galaxies-infernal-qa.yml','hud-shield-position.yml',
               'vhazrael-visual.yml','vhazrael-rupture-reference.yml'];

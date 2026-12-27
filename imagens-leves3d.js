@@ -26,7 +26,8 @@ export const TETOS = {
 export const MIUDOS = /^(Coelhinho|Grilo|Passaro|ArreiosCavalo|Espada|Tocha|Cristal|Jaula|Barraca|Poco|Grama|GuardadorEstatua|TronoCeleste|FiguraDeLuz|Cavalo|Carro)/i;
 
 /** Decide o nível do aparelho. `sinais` é injetável para teste. */
-export function nivelDeImagem({ ajuste = 'auto', toque = false, memoria = 8, placa = '', largura = 1280 } = {}) {
+export function nivelDeImagem({ ajuste = 'auto', toque = false, memoria = 8, placa = '', largura = 1280, caiu = false } = {}) {
+  if (caiu) return ajuste === 'max' && !toque ? 'cheia' : 'leve'; // Mod 479: o aparelho já ficou sem memória uma vez
   if (ajuste === 'max') return toque || memoria <= 4 ? 'cheia' : 'maxima';
   if (ajuste === 'low' || toque || memoria <= 4 || largura < 700) return 'leve';
   const forte = /RTX|GTX|Quadro|Radeon\s*(RX|Pro)|Arc\s*A|Apple\s*M\d/i.test(placa) && !/SwiftShader|llvmpipe|Basic Render/i.test(placa);
@@ -41,8 +42,8 @@ function lePlaca() {
 let nivel = null;
 export function nivelAtual() {
   if (nivel) return nivel;
-  let ajuste = 'auto', pedido = ''; try { ajuste = localStorage.getItem('seven-sins-3d-graphics') || 'auto'; pedido = new URLSearchParams(location.search).get('imagens') || ''; } catch { }
-  return nivel = TETOS[pedido] ? pedido : nivelDeImagem({ ajuste, toque: matchMedia('(pointer: coarse)').matches, memoria: navigator.deviceMemory || 8, largura: innerWidth, placa: lePlaca() });
+  let ajuste = 'auto', pedido = '', caiu = false; try { ajuste = localStorage.getItem('seven-sins-3d-graphics') || 'auto'; pedido = new URLSearchParams(location.search).get('imagens') || ''; caiu = !!localStorage.getItem('seven-sins-caiu'); } catch { }
+  return nivel = TETOS[pedido] ? pedido : nivelDeImagem({ ajuste, caiu, toque: matchMedia('(pointer: coarse)').matches, memoria: navigator.deviceMemory || 8, largura: innerWidth, placa: lePlaca() });
 }
 
 /** Lê largura e altura no cabeçalho do arquivo (png, jpg, webp), sem abrir a imagem. */

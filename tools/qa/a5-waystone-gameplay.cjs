@@ -2,7 +2,7 @@
 /* QA A5 — progressão real dos três abrigos de Eldória.
  * A missão é pré-semeada como ativa para isolar a correção técnica sem canonizar givers provisórios.
  * Caminhada usa CDP touch no #stick de produção; viewQA alinha yaw e fixa pitch/distância de observação sem mover o jogador.
- * Registro usa #talk-button real; sem walkMove, teleport ou sprint helper entre abrigos.
+ * Mod 479: a pedra acende sozinha quando o herói chega (não há botão); sem walkMove, teleport ou sprint helper entre abrigos.
  * Não valida oferta/entrega do NPC nem certifica Android físico.
  */
 const fs = require('node:fs');
@@ -48,9 +48,9 @@ let shelterGeometry = null, stepUpLimit = null;
 const report = {
   status: 'incomplete',
   scenario: 'Eldoria waystone quest progress + map save/reload',
-  method: 'real CDP touch on the shipped #stick; frame-synchronized movement; A* smoothing mirrors the production X-then-Z collision order; real talk-button registration; no teleport between shelters',
+  method: 'real CDP touch on the shipped #stick; frame-synchronized movement; A* smoothing mirrors the production X-then-Z collision order; automatic registration on arrival; no teleport between shelters',
   platform: 'Chromium SwiftShader · 852×393 · simulated touch on the production joystick, not Android hardware certification',
-  movementControl: 'CDP touchStart/touchMove on #stick; two rendered RAF frames per sample; A* checks X then Z at 0.12m intervals using runtime collision queries; real #talk-button tap; no walkMove/teleport/sprint helper',
+  movementControl: 'CDP touchStart/touchMove on #stick; two rendered RAF frames per sample; A* checks X then Z at 0.12m intervals using runtime collision queries; no button; no walkMove/teleport/sprint helper',
   narrativeScope: 'giver offer/turn-in intentionally excluded; Mara/Nara ↔ active vendor shortName mapping awaits canon review in issue 671',
   commit: process.env.A5_QA_COMMIT || process.env.GITHUB_SHA || 'local',
   workflowCommit: process.env.GITHUB_SHA || 'local',
@@ -504,24 +504,6 @@ async function registerStone(stone, expectedProgress, mapKey) {
     surface: support.surface, surfaceY: support.surfaceY, terrain: support.terrain, buttonBefore
   });
   await shot(stone.id + '-approach');
-  await page.waitForFunction(() => {
-    const b = document.getElementById('talk-button');
-    return b && !b.classList.contains('hidden') && b.textContent.includes('REGISTRAR ESTE ABRIGO');
-  }, null, { timeout: 30000 });
-  const buttonReady = await page.evaluate(() => {
-    const b = document.getElementById('talk-button');
-    return { exists: !!b, hidden: !!b?.classList.contains('hidden'), text: b?.textContent?.trim() || '' };
-  });
-  report.interactionChecks.push({ id: stone.id, phase: 'ready', button: buttonReady });
-  await page.evaluate(() => {
-    window.__a5InteractionPointerType = null;
-    document.getElementById('talk-button').addEventListener('pointerdown', e => {
-      window.__a5InteractionPointerType = e.pointerType;
-    }, { once: true });
-  });
-  await page.locator('#talk-button').tap();
-  await page.waitForFunction(() => window.__a5InteractionPointerType === 'touch', null, { timeout: 5000 });
-  report.input.interactionPointerTypes.push(await page.evaluate(() => window.__a5InteractionPointerType));
   await page.waitForFunction(({ id, expected, key }) => {
     const map = JSON.parse(localStorage.getItem(key) || '{}');
     const q = window.SevenSinsDebug3D.sideQuestQA();
@@ -691,8 +673,6 @@ async function exposePathfinder() {
     assert.equal(report.input.joystickLifecycle.length, 3, 'três ciclos de joystick precisam ter diagnóstico de captura');
     assert.ok(report.input.joystickLifecycle.every(s => s.events.some(e => e.type === 'pointerdown' && e.pointerType === 'touch')), 'um percurso não começou com pointerdown touch');
     assert.ok(report.input.joystickLifecycle.every(s => hasCompletedTouchLifecycle(s.events)), 'cada toque do joystick precisa terminar com pointerup/pointercancel touch do mesmo pointerId após touchEnd');
-    assert.equal(report.input.interactionPointerTypes.length, 3, 'três registros precisam usar pointerType touch');
-    assert.ok(report.input.interactionPointerTypes.every(type => type === 'touch'), 'botão de registro não recebeu toque real');
     const criticalConsole = report.consoleErrors.filter(e => !/KHR_parallel|PropertyBinding/i.test(e));
     assert.equal(report.errors.length, 0, 'erros JavaScript: ' + report.errors.join(' | '));
     assert.equal(report.httpErrors.length, 0, 'falhas de asset JS/GLB: ' + report.httpErrors.join(' | '));
