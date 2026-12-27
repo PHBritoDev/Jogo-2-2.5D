@@ -106,6 +106,9 @@ fs.mkdirSync(dir, { recursive: true });
     assert.ok(Math.hypot(report.steps.before.target[0] - (-5), report.steps.before.target[2] - 13.7) < .5,
       'ponte de alvo precisa acompanhar o foco reposicionado');
 
+    // O modelo da espada carrega depois de equipar; enquanto isso o jogo usa a lâmina e os cortes antigos.
+    // Antes as fotos davam esse tempo sem querer: agora o teste espera a espada de propósito.
+    await page.waitForFunction(() => window.SevenSinsDebug3D.espadas().prontas.includes('aurora'), null, { timeout: 120000 });
     report.steps.cast = await page.evaluate(() => {
       const D = window.SevenSinsDebug3D;
       const state = D.riteCast();
