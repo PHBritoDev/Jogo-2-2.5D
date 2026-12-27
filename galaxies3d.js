@@ -9,20 +9,20 @@ import { infernalBackdrop, infernalPlanetSvg } from './galaxies-infernal-art.js'
 
 export const GALAXIES = [
   { id: 1, name: 'Ganância', tag: 'Nada é suficiente. Sempre mais.', subtitle: 'Onde vidas viraram moeda', hue: 42, color: '#f3c25a', glow: '#ffcf6a',
-    lore: 'O primeiro pecado. O início de todos os outros. Neste mundo, tudo tem um preço — e você não é exceção. A ganância consome, corrompe e transforma até o mais puro em algo descartável.',
-    quote: 'A ganância nunca é saciada.', quoteBy: 'O Anjo Caído', access: ['Nível mínimo: 1', 'Conclua a missão inicial'] },
-  { id: 2, name: 'Inveja', tag: 'O que é do outro, também me pertence.', hint: 'Olhos que contam o que é dos outros', hue: 140, color: '#4f9a62', glow: '#7fe09a',
-    lore: 'Um mundo de raízes e olhares. Aqui ninguém possui nada — todos desejam o que o vizinho tem.', access: ['Liberte a Galáxia 1', 'Quebre a corrente da Ganância'] },
-  { id: 3, name: 'Preguiça', tag: 'Descanse. Para sempre.', hint: 'Um sono mais pesado que correntes', hue: 165, color: '#7fa79a', glow: '#b8e6d6',
-    lore: 'Cidades inteiras dormindo enquanto o mundo apodrece em volta. Aqui ninguém acorda — e ninguém quer.', access: ['Liberte a Galáxia 2'] },
-  { id: 4, name: 'Soberba', tag: 'Acima de tudo. Acima de todos.', hint: 'Uma coroa acima de todas as coroas', hue: 220, color: '#b8c4d8', glow: '#dfe8ff',
-    lore: 'Torres de prata que tocam o vazio. Quem sobe demais esquece de onde veio.', access: ['Liberte a Galáxia 3'] },
-  { id: 5, name: 'Gula', tag: 'Nunca é o bastante para a boca.', hint: 'Um banquete que devora quem se senta', hue: 320, color: '#c0487e', glow: '#ff7ab8',
-    lore: 'Um mundo de bocas abertas. Tudo cresce, tudo apodrece, tudo é consumido.', access: ['Liberte a Galáxia 4'] },
-  { id: 6, name: 'Ira', tag: 'Queime tudo. Comece de novo.', hint: 'Fogo que não aquece ninguém', hue: 8, color: '#b8322a', glow: '#ff5a44',
-    lore: 'Rachaduras de lava e punhos de ferro. A raiva aqui já esqueceu o que a provocou.', access: ['Liberte a Galáxia 5'] },
-  { id: 7, name: 'Luxúria', tag: 'Desejo sem fim, sem rosto.', hint: 'Uma beleza que consome quem toca', hue: 275, color: '#8a5ad0', glow: '#c39aff',
-    lore: 'Véus roxos sobre um abismo. Tudo é belo — até que se toca.', access: ['Liberte a Galáxia 6'] }
+    lore: 'Aqui tudo tem preço, até as pessoas. Quem deve e não paga perde a casa, depois a família. Foi aqui que levaram a sua irmã.',
+    quote: 'Ninguém aqui acha que já tem o bastante.', quoteBy: 'O Anjo Caído', access: ['Nível mínimo: 1', 'Conclua a missão inicial'] },
+  { id: 2, name: 'Inveja', tag: 'O que é do outro, também me pertence.', hint: 'Onde todo mundo quer o que é do vizinho', hue: 140, color: '#4f9a62', glow: '#7fe09a',
+    lore: 'Uma floresta onde todos se vigiam. Ninguém gosta do que tem, só do que é do vizinho.', access: ['Liberte a Galáxia 1', 'Quebre a corrente da Ganância'] },
+  { id: 3, name: 'Preguiça', tag: 'Descanse. Para sempre.', hint: 'Onde ninguém quer acordar', hue: 165, color: '#7fa79a', glow: '#b8e6d6',
+    lore: 'Cidades inteiras dormindo, com tudo caindo aos pedaços em volta. Ninguém acorda, e ninguém quer.', access: ['Liberte a Galáxia 2'] },
+  { id: 4, name: 'Soberba', tag: 'Acima de tudo. Acima de todos.', hint: 'Onde ninguém olha para baixo', hue: 220, color: '#b8c4d8', glow: '#dfe8ff',
+    lore: 'Torres de prata muito altas. Quem mora em cima já esqueceu de onde veio.', access: ['Liberte a Galáxia 3'] },
+  { id: 5, name: 'Gula', tag: 'Nunca é o bastante para a boca.', hint: 'Uma mesa que nunca fica vazia', hue: 320, color: '#c0487e', glow: '#ff7ab8',
+    lore: 'Comida por todo lado, e todos com fome. Quem senta para comer não consegue parar.', access: ['Liberte a Galáxia 4'] },
+  { id: 6, name: 'Ira', tag: 'Queime tudo. Comece de novo.', hint: 'Onde todos brigam e ninguém lembra por quê', hue: 8, color: '#b8322a', glow: '#ff5a44',
+    lore: 'Uma terra de lava em guerra há tanto tempo que ninguém lembra como começou.', access: ['Liberte a Galáxia 5'] },
+  { id: 7, name: 'Luxúria', tag: 'Desejo sem fim, sem rosto.', hint: 'Bonito de longe, perigoso de perto', hue: 275, color: '#8a5ad0', glow: '#c39aff',
+    lore: 'Um lugar lindo, feito para você não querer ir embora. Quem fica não volta.', access: ['Liberte a Galáxia 6'] }
 ];
 
 /** Arte própria de cada planeta (SVG): esfera iluminada + detalhes do pecado. */

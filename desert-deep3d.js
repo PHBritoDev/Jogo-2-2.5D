@@ -41,7 +41,7 @@ export const DEEP_EVENTS = Object.freeze([
   { id: 'chegada', x: mx(1100), z: mz(470), r: 14, title: 'O MAR QUE FOI GUARDADO', line: 'Aqui era fundo de mar. O rio que enchia ele foi vendido parte por parte. Lá no fundo, o Guardador.' },
   { id: 'caravana', x: mx(1262), z: mz(500), r: 46, title: 'CARAVANA PERDIDA', line: 'Uma carroça meio enterrada. No diário do condutor: "Dia 9. A água acabou. Se alguém achar isto, diga à minha filha que eu tentei voltar."' },
   { id: 'miragem', x: mx(1395), z: mz(380), r: 226, title: 'MIRAGEM', line: 'Um lago brilha ao norte, parado. Quem vai até lá só acha areia quente: o deserto mostra o que a sede quer ver.' },
-  { id: 'colosso', x: mx(1532), z: mz(528), r: 74, title: 'OSSADA DO COLOSSO', line: 'Costelas do tamanho de torres. Algo enorme morreu aqui muito antes dos Bispos — e o deserto ainda guarda a forma dele.' },
+  { id: 'colosso', x: mx(1532), z: mz(528), r: 74, title: 'OSSADA DO COLOSSO', line: 'Costelas do tamanho de torres. Um bicho enorme morreu aqui, muito antes de existir Bispo.' },
   { id: 'cidade', x: mx(1700), z: mz(590), r: 84, title: 'A CIDADE ENGOLIDA', line: 'Colunas e um arco quebrado saem da duna. Gravado na pedra: "Trocamos o rio por ouro. O ouro ficou; o rio, não."' },
   { id: 'obeliscos', x: mx(1880), z: mz(606), r: 20, title: 'O CAMINHO DOS OBELISCOS', line: 'As runas acendem uma a uma enquanto você passa. A estátua já sabe que você chegou.' }
 ]);

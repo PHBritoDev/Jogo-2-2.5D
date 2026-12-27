@@ -1550,7 +1550,7 @@ function heroDeathShow(now){
   el.innerHTML='<div data-t style="font:700 clamp(26px,6vw,54px)/1.1 Cinzel,Georgia,serif;letter-spacing:.32em;color:#e9d9c4;text-shadow:0 0 24px rgba(160,20,30,.75),0 2px 2px #000;transform:scale(1.08);transition:transform 1.6s cubic-bezier(.2,.8,.2,1)"></div><div data-s style="font:500 clamp(12px,2.2vw,16px)/1.3 system-ui;letter-spacing:.12em;color:rgba(233,217,196,.78)"></div>';
   document.body.appendChild(el);}
  el.querySelector('[data-t]').textContent=fall?'VOCÊ CAIU':'DERROTADO';
- el.querySelector('[data-s]').textContent=fall?'O vazio não devolve ninguém… mas a luz devolve você ao último ponto seguro.':'A luz recolhe o que restou de você. Levante-se.';
+ el.querySelector('[data-s]').textContent=fall?'Você caiu. Volte do último ponto seguro.':'Você caiu. Respire e tente de novo.';
  renderer.domElement.style.transition='filter .6s ease';renderer.domElement.style.filter='grayscale(.85) brightness(.78)';
  requestAnimationFrame(()=>{el.style.opacity='1';el.querySelector('[data-t]').style.transform='scale(1)';});
 }
@@ -1563,7 +1563,7 @@ function updatePlayerRespawn(now){
  if(model&&heroAsh.on){heroAsh.on=false;ashFx.cancel(model);model.visible=heroAsh.vis;if(model.visible)ashFx.start(model,'hero',{reverse:true});}
  ascFallFrom=null;
  const nasce=pontoDeNascer();player.position.set(nasce.x,voidMode?terrainHeightAt(nasce.x,nasce.z):alturaDeNascer(nasce.x,nasce.z),nasce.z);playerHP=playerMaxHP;playerInvulnerableUntil=now+1000;playerRespawnAt=0;
- moveVX=moveVZ=0;verticalVelocity=0;grounded=true;dashRemaining=0;actionUntil=0;pendingEnemyHitAt=0;if(mixer){mixer.stopAllAction();activeAction=null;}if(actions.idle)play('idle',.08);updatePlayerHud();status.textContent=nasce.abrigo?'Você renasceu no '+nasce.abrigo.name+'.':voidMode?'Você voltou ao último ponto seguro.':'Você voltou à trilha; o inimigo continua à espreita.';
+ moveVX=moveVZ=0;verticalVelocity=0;grounded=true;dashRemaining=0;actionUntil=0;pendingEnemyHitAt=0;if(mixer){mixer.stopAllAction();activeAction=null;}if(actions.idle)play('idle',.08);updatePlayerHud();status.textContent=nasce.abrigo?'Você renasceu no '+nasce.abrigo.name+'.':voidMode?'Você voltou ao último ponto seguro.':'Você voltou à trilha. O inimigo ainda está por perto.';
 }
 
 // Anjo-Guia: usa o modelo GLB original adicionado ao repositório.
@@ -1973,7 +1973,7 @@ function refreshSkillUnlocks(){
  for(const id of SKILL_ORDER){const ui=skillButtons[id];if(ui){renderSkillSlot(id);ui.el.classList.toggle('skill-locked',!skillSet.has(ui.skill));}}
  if(fresh.length)worldAudio.reveal();
  for(const id of fresh){const ui=skillButtons[id];if(!ui)continue;ui.el.classList.remove('skill-reveal');void ui.el.offsetWidth;ui.el.classList.add('skill-reveal');
-  const toast=document.getElementById('quest-toast');if(toast){toast.textContent='NOVA PALAVRA · '+SKILLS[id].name.toUpperCase()+' ('+SKILLS[id].key+')';toast.classList.remove('hidden');setTimeout(()=>toast.classList.add('hidden'),3200);}}
+  const toast=document.getElementById('quest-toast');if(toast){toast.textContent='PODER NOVO · '+SKILLS[id].name.toUpperCase()+' ('+SKILLS[id].key+')';toast.classList.remove('hidden');setTimeout(()=>toast.classList.add('hidden'),3200);}}
 }
 function updateSkillHud(now){
  for(const slot of SKILL_ORDER){const ui=skillButtons[slot];if(!ui)continue;const id=ui.skill;if(!skillSet||!skillSet.has(id))continue;
@@ -2310,7 +2310,7 @@ function setVfxLabMode(mode){
  if(!labWall){labWall=new THREE.Mesh(new THREE.BoxGeometry(8,4,.6),new THREE.MeshStandardMaterial({color:0x4b4242,roughness:.9}));scene.add(labWall);}
  labLane??=findVfxLabLane();const {x,z}=labLane;player.position.set(x,terrainHeightAt(x,z),z);playerYaw=Math.PI;player.rotation.y=playerYaw;enemy.position.set(x,terrainHeightAt(x,z-12),z-12);labAnchor={x,z:z-12};enemy.visible=mode!=='ground';enemyAlive=true;enemyHP=enemyMaxHP=10000;playerMana=100;for(const id of EXTRA_SKILLS)holyCooldowns[id]=0;
  labWall.position.set(x,terrainHeightAt(x,z-6)+2,z-6);labWall.visible=mode==='wall';updatePlayerCamera(1);
- document.getElementById('lab-scenario').value=mode;status.textContent=mode==='ground'?'Mire adiante: os impactos no solo não causam dano remoto.':mode==='wall'?'A parede bloqueia os ataques.':mode==='moving'?'Alvo móvel: os disparos dos portais mantêm a direção de lançamento.':'Alvo parado · três habilidades prontas.';
+ document.getElementById('lab-scenario').value=mode;status.textContent=mode==='ground'?'Mire à frente do alvo: acertar o chão não causa dano.':mode==='wall'?'A parede bloqueia os ataques.':mode==='moving'?'Alvo em movimento: os tiros dos portais vão em linha reta.':'Alvo parado · três habilidades prontas.';
 }
 function updateVfxLab(dt){
  if(!vfxLabRequested||!swordTraining)return;labAge+=dt;
@@ -3822,7 +3822,7 @@ function openVsCard(key,onGo){
  document.getElementById('vs-kicker').textContent=card.kicker;{const nu=document.getElementById('vs-num');if(nu)nu.textContent=(/DIMENSÃO ([IVX]+)/.exec(card.kicker)||[])[1]||'';}document.getElementById('vs-line').textContent=card.line;
  panel.style.setProperty('--vs-accent',card.accent);
  panel.hidden=true;void panel.offsetWidth;panel.hidden=false;vsOpen=true;showPortalVeil(false);vsFailed=false;
- go.disabled=true;go.textContent='INVOCANDO A DIMENSÃO…';
+ go.disabled=true;go.textContent='ABRINDO O PORTAL…';
  // Arena e modelo são preparados DURANTE o cartão (o mundo está parado atrás dele), nunca durante a luta.
  setTimeout(()=>{
   try{getDimArena(key);}catch(e){console.error(e);}
@@ -4418,7 +4418,7 @@ function relicCamera(){
 }
 document.getElementById('shop-voz')?.addEventListener('click',relicAvanca);
 const SHOP_ART={magic:'magic',magic2:'magic2',magic3:'magic3',ultimate:'ultimate',magic_plus:'magic_plus',magic2_plus:'magic2_plus',magic3_plus:'magic3_plus',aurora:'sword_aurora',vigilia:'sword_vigilia',celeste:'sword_celeste',quantum:'sword_quantum',skill_x_rupture:'skill_x_rupture',skill_twin_portals:'skill_twin_portals',skill_judgment_dragon:'skill_judgment_dragon',skill_storm_eye:'skill_storm_eye'};
-const SHOP_TAGS={magic:'HABILIDADE 1',magic2:'HABILIDADE 2',magic3:'HABILIDADE 3',ultimate:'ULTIMATE',magic_plus:'APRIMORAMENTO 1',magic2_plus:'APRIMORAMENTO 2',magic3_plus:'APRIMORAMENTO 3',aurora:'ESPADA PESADA',vigilia:'ESPADA VELOZ',celeste:'RELÍQUIA',quantum:'ESPADA RARA',skill_x_rupture:'NOVA PALAVRA',skill_twin_portals:'NOVA PALAVRA',skill_judgment_dragon:'NOVA PALAVRA',skill_storm_eye:'NOVA PALAVRA'};
+const SHOP_TAGS={magic:'HABILIDADE 1',magic2:'HABILIDADE 2',magic3:'HABILIDADE 3',ultimate:'ULTIMATE',magic_plus:'APRIMORAMENTO 1',magic2_plus:'APRIMORAMENTO 2',magic3_plus:'APRIMORAMENTO 3',aurora:'ESPADA PESADA',vigilia:'ESPADA VELOZ',celeste:'RELÍQUIA',quantum:'ESPADA RARA',skill_x_rupture:'PODER NOVO',skill_twin_portals:'PODER NOVO',skill_judgment_dragon:'PODER NOVO',skill_storm_eye:'PODER NOVO'};
 const SHOP_NAV={escrituras:['Habilidades','cat_escrituras'],arsenal:['Equipamentos','cat_arsenal'],conquistas:['Conquistas','cat_conquistas'],arquivo:['Arquivo','cat_arquivo'],fragmentos:['Especiais','cat_fragmentos']};
 document.getElementById('relic-skip')?.addEventListener('click',()=>{if(relicDemo)relicDemoEnd();});
 function relicTestButton(item){const b=document.createElement('button');b.type='button';b.className='relic-test';b.textContent='▶ TESTAR';b.title='Ver o herói usando de verdade, sem comprar';bindInstantTap(b,()=>relicTest(item));return b;}
@@ -4438,7 +4438,7 @@ function renderShop(){
   /* Mod 470: olhar uma carta (passar o mouse ou tocar) põe o item na vitrine e quem atende comenta */
   const focaCarta=(item,cria)=>{cria();const c=body.lastElementChild;if(!c)return;c.classList.toggle('na-vitrine',!!loja&&loja.visto===item.id);const f=cal=>{if(!loja||loja.visto===item.id&&cal)return;relicMostra(item,cal);for(const o of body.children)o.classList.toggle('na-vitrine',o===c);};c.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')f(true);});c.addEventListener('click',e=>{if(!e.target.closest('button'))f(false);});};
   if(sec.id==='arsenal'){const eq=document.createElement('button');eq.type='button';eq.textContent=equippedSword==='prota'?'EQUIPADA':'EQUIPAR';eq.disabled=equippedSword==='prota';bindInstantTap(eq,()=>{equipSword('prota');renderShop();});
-   focaCarta({id:'prota',kind:'sword'},()=>addCard('sword_prota','ESPADA INICIAL',SWORDS.prota.name,'Luz celestial e cortes precisos. Rito exclusivo: Passagem do Julgamento.','INICIAL','','owned','',[eq,relicTestButton({id:'prota',kind:'sword',name:SWORDS.prota.name})]));}
+   focaCarta({id:'prota',kind:'sword'},()=>addCard('sword_prota','ESPADA INICIAL',SWORDS.prota.name,'Leve e precisa. Rito exclusivo: Passagem do Julgamento.','INICIAL','','owned','',[eq,relicTestButton({id:'prota',kind:'sword',name:SWORDS.prota.name})]));}
   if(sec.id==='arsenal'&&coatOwned){const cb=document.createElement('button');cb.type='button';cb.textContent=coatOn?'DESEQUIPAR':'EQUIPAR';bindInstantTap(cb,()=>{setCoat(!coatOn);coatJustUnlocked=false;renderShop();status.textContent=coatOn?'Casaco equipado: o frio não te afeta.':'Casaco guardado.';});
    if(scrollOwned)addCard('sword_prota','ENCANTAMENTO','Pergaminho de Encantamento','Presente da pessoa misteriosa, na estrada da torre. A espada equipada causa +20% de dano.','ATIVO','','owned','',[]);
 
@@ -4468,10 +4468,10 @@ function renderShop(){
 function purchase(item){
  const r=buyItem(item,shopCtx());shopConfirm=null;if(!r.ok){status.textContent=r.reason;renderShop();return;}
  coins=r.coins;ownedItems.add(item.id);worldAudio.reveal();if(item.kind==='sword')equipSword(item.id);
- if(EXTRA_SKILLS.includes(item.id)){const slot=autoSlotFor(skillLoadout,ownedItems);const toast=document.getElementById('quest-toast');if(slot>=0){const r2=equipSlot(skillLoadout,slot,item.id,{owned:ownedItems});if(r2.ok)skillLoadout=r2.loadout;}if(toast){toast.textContent=slot>=0?'NOVA PALAVRA EQUIPADA NO ESPAÇO '+(slot+1):'NOVA PALAVRA · EQUIPE NO INVENTÁRIO (I)';toast.classList.remove('hidden');setTimeout(()=>toast.classList.add('hidden'),3200);}save3DProgress();refreshSkillUnlocks();}
+ if(EXTRA_SKILLS.includes(item.id)){const slot=autoSlotFor(skillLoadout,ownedItems);const toast=document.getElementById('quest-toast');if(slot>=0){const r2=equipSlot(skillLoadout,slot,item.id,{owned:ownedItems});if(r2.ok)skillLoadout=r2.loadout;}if(toast){toast.textContent=slot>=0?'PODER NOVO EQUIPADO NO ESPAÇO '+(slot+1):'PODER NOVO · EQUIPE NO INVENTÁRIO (I)';toast.classList.remove('hidden');setTimeout(()=>toast.classList.add('hidden'),3200);}save3DProgress();refreshSkillUnlocks();}
  save3DProgress();updateQuestHud();relicMostra(item,true);renderShop();
  {const B=relicBalcao();if(B&&loja){B.pagina();B.pesa();worldAudio.coins();relicDiz('compra');B.estado({quem:loja.quem.id,branco:loja.quem.fase==='depois',visiveis:paginasNoVaral(B.total,loja.mem.compras),saudade:loja.quem.id==='socorro'});}}
- const toast=document.getElementById('quest-toast');if(toast){toast.textContent=(item.kind==='sword'?'NOVA LÂMINA · ':'NOVA PALAVRA · ')+item.name.toUpperCase();toast.classList.remove('hidden');setTimeout(()=>toast.classList.add('hidden'),2600);}
+ const toast=document.getElementById('quest-toast');if(toast){toast.textContent=(item.kind==='sword'?'NOVA LÂMINA · ':'PODER NOVO · ')+item.name.toUpperCase();toast.classList.remove('hidden');setTimeout(()=>toast.classList.add('hidden'),2600);}
 }
 (function initShopUi(){bindInstantTap(document.getElementById('shop-close'),closeShop);addEventListener('keydown',e=>{if(e.code==='Escape'&&shopOpen){closeShop();e.stopImmediatePropagation();}},{capture:true});})();
 const swordHands={},espadasPedidas=new Set();
@@ -4497,7 +4497,7 @@ function equipSword(id){
    própria cena — câmera desce das serras até a clareira, com três frases. Pula com um toque. */
 let menuGate=!swordTrainingRequested&&!DIM_TEST&&(ADM_MODE||!new URLSearchParams(location.search).has('debug3d')||new URLSearchParams(location.search).has('galaxias'));
 let prologueActive=false,prologueT=0,pendingAwakening=false;
-const PROLOGUE_LINES=[[0,'Houve um tempo em que um nome valia mais que ouro.'],[4.6,'Então a Ganância aprendeu a cobrar — vidas, juramentos, crianças.'],[9.4,'E o Céu enviou alguém que não estava à venda.']];
+const PROLOGUE_LINES=[[0,'Antes, em Eldória, ninguém devia nada a ninguém.'],[4.6,'Aí chegaram os Cobradores. Quem não paga perde a casa. Ou um filho.'],[9.4,'Há três dias, eles levaram a sua irmã.']];
 const PROLOGUE_DURATION=14;
 const prologueCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(48,64,-175),new THREE.Vector3(10,40,-95),new THREE.Vector3(-14,20,-32),new THREE.Vector3(4,6.5,16)]);
 const prologueLook=new THREE.CatmullRomCurve3([new THREE.Vector3(0,8,-40),new THREE.Vector3(-6,2,-30),new THREE.Vector3(0,1.5,-5),new THREE.Vector3(0,1.4,4)]);
@@ -6018,9 +6018,9 @@ function greedAtomicTick(dt,paused=false){
    beat:phase=>{
     worldAudio.usura(phase);
     if(phase==='announce')showCombatCallout('JUÍZO DA USURA');
-    else if(phase==='escape')showCombatCallout('BUSQUE REFÚGIO ALÉM DA CORRENTE!');
+    else if(phase==='escape')showCombatCallout('SAIA DE DENTRO DA CORRENTE!');
     else if(phase==='detonate'&&!userSettings.reduceShake)cameraShake(.46);
-    else if(phase==='recover')showCombatCallout('A COROA SE DISSIPA');
+    else if(phase==='recover')showCombatCallout('O ATAQUE ACABOU');
    },
    damage:({actor})=>{
     if(playerHP<=0||!actor||!dimBattle?.active||dimBattle.key!=='greed')return;
@@ -6303,32 +6303,32 @@ function squadEvent(type,d){
   case 'orbital':status.textContent='VHAZRAEL ergue a espada para o céu…';worldAudio.abyss3&&worldAudio.abyss3('gravity',.6);break;
   case 'orbital_orbit':worldAudio.abyss3&&worldAudio.abyss3('storm',.8);break;
   case 'orbital_entry':worldAudio.abyss3&&worldAudio.abyss3('launch',1);worldAudio.abyss3&&worldAudio.abyss3('storm',1);break;
-  case 'orbital_fall':worldAudio.abyss3&&worldAudio.abyss3('heavy',.8);if(!userSettings.reduceShake)cameraShake(.08);showCombatCallout('O METEORO CAI NA MARCA — CORRA, SALTE, DASH OU DEFENDA');status.textContent='Extinção Orbital: o meteoro fere só quem ele TOCA; a explosão, só quem a onda alcança. Ultimate bloqueada até o fim.';break;
+  case 'orbital_fall':worldAudio.abyss3&&worldAudio.abyss3('heavy',.8);if(!userSettings.reduceShake)cameraShake(.08);showCombatCallout('O METEORO CAI NA MARCA — CORRA, SALTE, DASH OU DEFENDA');status.textContent='Fuja do meteoro e da onda da explosão. O poder supremo fica bloqueado até o fim.';break;
   case 'orbitalMeteorHit':if(d.target==='hero'&&d.result==='hit'){hitStop(55);vzMeteorIframe=playerInvulnerableUntil;}break;
   case 'orbitalBlastHit':if(d.target==='hero'&&d.result==='hit')hitStop(45);break;
   case 'deathPending':if(d.actor.kind==='vhazrael'){showCombatCallout('VHAZRAEL CAIU… MAS O METEORO AINDA VEM');status.textContent='Sobreviva ao impacto para vencer.';}break;
-  case 'deathPendingDefeat':showCombatCallout('A EXTINÇÃO LEVOU VOCÊ JUNTO — DERROTA');break;
+  case 'deathPendingDefeat':showCombatCallout('A EXPLOSÃO PEGOU VOCÊ — DERROTA');break;
   case 'orbital_impact':vzFlash('#fff6e0',userSettings.reduceFlash?.12:.4,90);hitStop(squadNear(d.spell.path?.ix??0,d.spell.path?.iz??0,d.spell.T.blastR+6)?60:20);worldAudio.abyss3&&worldAudio.abyss3('thunder',1);worldAudio.abyss3&&worldAudio.abyss3('heavy',1);worldAudio.abyss3&&worldAudio.abyss3('boom',1);if(!userSettings.reduceShake)cameraShake(.4);break;
-  case 'orbitalResult':if(d.target==='hero')showCombatCallout(d.meteor||d.blast?'A EXTINÇÃO TE ALCANÇOU':'VOCÊ ESCAPOU DA EXTINÇÃO');break;
+  case 'orbitalResult':if(d.target==='hero')showCombatCallout(d.meteor||d.blast?'A EXPLOSÃO PEGOU VOCÊ':'VOCÊ ESCAPOU');break;
   case 'd4tailLock':squadSfx('warn',d.spell.x0,d.spell.z0,120);break; // Mod 389: Demônio 4
   case 'd4tailStrike':worldAudio.whoosh&&worldAudio.whoosh();squadSfx('blade',d.spell.x0,d.spell.z0,90);break;
   case 'd4sweepSpin':worldAudio.whoosh&&worldAudio.whoosh();break;
   case 'd4bellyLock':squadSfx('warn',d.spell.x0,d.spell.z0,120);break;
   case 'd4bellyFire':squadSfx('launch',d.spell.x0,d.spell.z0,0);if(!userSettings.reduceShake&&squadNear(d.spell.x0,d.spell.z0,12))cameraShake(.06);break;
   case 'd4bellyBlast':squadSfx('boom',d.x,d.z,0);if(!userSettings.reduceShake&&squadNear(d.x,d.z,9))cameraShake(.1);break;
-  case 'd4biteLock':showCombatCallout('MORDIDA COLOSSAL');status.textContent='As mandíbulas vão fechar no círculo vermelho: saia dele.';break;
+  case 'd4biteLock':showCombatCallout('MORDIDA COLOSSAL');status.textContent='Saia do círculo vermelho: a mordida cai ali.';break;
   case 'd4biteSnap':squadSfx('heavy',d.spell.px,d.spell.pz,0);if(squadNear(d.spell.px,d.spell.pz,10)&&!userSettings.reduceShake)cameraShake(d.miss?.22:.14);break;
-  case 'd4rings':showCombatCallout('COROA DE ANÉIS');status.textContent='Os anéis dourados se fecham: saia da coluna antes da explosão.';break;
+  case 'd4rings':showCombatCallout('COROA DE ANÉIS');status.textContent='Saia do meio dos anéis dourados: eles vão explodir.';break;
   case 'd4ringsBlast':squadSfx('thunder',d.spell.cx,d.spell.cz,0);worldAudio.abyss3&&worldAudio.abyss3('boom',squadGain(d.spell.cx,d.spell.cz));if(squadNear(d.spell.cx,d.spell.cz,14)){if(!userSettings.reduceShake)cameraShake(.24);if(!userSettings.reduceFlash)vzFlash('#ffe2a0',.12,110);}break;
   case 'nadirWarn':squadSfx('warn',d.bolt.x,d.bolt.z,70);break;
   case 'nadirStrike':squadSfx(d.bolt.heavy?'heavy':'thunder',d.bolt.x,d.bolt.z,90);if(d.bolt.heavy&&squadNear(d.bolt.x,d.bolt.z,10)&&!userSettings.reduceShake)cameraShake(.16);break;
-  case 'nadirStorm':status.textContent='A Tempestade de Nadir cobre a arena: fuja das marcas vermelhas no chão.';break;
+  case 'nadirStorm':status.textContent='Fuja das marcas vermelhas no chão!';break;
   case 'barrageShot':squadSfx('blade',d.portal.x,d.portal.z,60);break;
   case 'swordStick':squadSfx('stick',d.sword.x,d.sword.z,80);break;
   case 'barrageFan':showCombatCallout('MIL LÂMINAS');break;
   case 'singularityLaunch':squadSfx('launch',s.x,s.z,0);break;
   case 'singularityImpact':squadSfx('boom',s.x,s.z,0);if(squadNear(s.x,s.z,12)&&!userSettings.reduceShake)cameraShake(.22);break;
-  case 'singularityFizzle':status.textContent='A singularidade se desfez: o conjurador foi interrompido.';break;
+  case 'singularityFizzle':status.textContent='Você interrompeu o ataque dele!';break;
   case 'rift':squadSfx('boom',s.x0,s.z0,0);if(!userSettings.reduceShake)cameraShake(.2);break;
   case 'vortexLunge':worldAudio.dark&&worldAudio.dark('spiral');break;
   case 'vortexImpact':worldAudio.dark&&worldAudio.dark('impact');break;
@@ -6338,7 +6338,7 @@ function squadEvent(type,d){
   case 'jumpedWave':if(d.target==='hero')showCombatCallout('SALTOU A ONDA!');break;
   case 'lunge':if(!dashSoundJust(a))worldAudio.whoosh();break;
   case 'clawsRise':worldAudio.dark&&worldAudio.dark('rise');if(squadNear(s.x,s.z,9))cameraShake(.1);break;
-  case 'grab':if(d.target==='hero'){showCombatCallout('PRESO — DASH PARA SE SOLTAR');status.textContent='As Garras do Abismo te prenderam. Use o DASH para se soltar.';worldAudio.hurt();}break;
+  case 'grab':if(d.target==='hero'){showCombatCallout('PRESO — DASH PARA SE SOLTAR');status.textContent='As garras te prenderam. Use o DASH para se soltar.';worldAudio.hurt();}break;
   case 'release':if(d.target==='hero'&&d.escaped)showCombatCallout('LIVRE!');break;
   case 'spiral':worldAudio.whoosh();break;
   case 'burst':if(s.type==='spiral'||s.why==='hit'){worldAudio.dark&&worldAudio.dark('impact');if(squadNear(s.x,s.z,7))cameraShake(s.why==='hit'?.16:.08);}break;
@@ -6352,7 +6352,7 @@ function squadEvent(type,d){
   case 'dodge':if(!dashSoundJust(a))worldAudio.whoosh();break;
   case 'dashStart':if(a){a.dashSndAt=performance.now();if(!combatCue('dash',a))worldAudio.whoosh();}break; // Mod 378: dash de chefe (Ganância/Bispos) com som próprio, inclusive os caminhos de dash que eram mudos
   case 'reap':showCombatCallout('CEIFA DO ABISMO');break;
-  case 'phase2':if(a&&a.kind==='vhazrael'){showCombatCallout('VHAZRAEL NÃO RECUA');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='VHAZRAEL ergue a aura carmesim: mais rápido, mais lacaios, mais pressão.';break;}if(a&&a.kind==='e4boss'){showCombatCallout('A MANDÍBULA DESPERTA');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='O mini-chefe da torre entra em fúria: a espada-mandíbula pulsa e os poderes voltam mais rápido.';break;}if(a&&a.kind==='e3boss'){showCombatCallout('FÚRIA DO DRAGÃO CARMIM');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='O Guardião da Distorção entra em fúria: a katana arde, os poderes voltam mais rápido.';break;}showCombatCallout('O GUARDIÃO DESPERTA');worldAudio.roar();cameraShake(.3);status.textContent='O Guardião do Portal desperta a fúria: mais rápido e com garras maiores.';break;
+  case 'phase2':if(a&&a.kind==='vhazrael'){showCombatCallout('VHAZRAEL NÃO RECUA');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='Ele ficou mais rápido e vai chamar mais Cobradores.';break;}if(a&&a.kind==='e4boss'){showCombatCallout('A MANDÍBULA DESPERTA');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='Ele ficou furioso: vai usar os poderes mais vezes.';break;}if(a&&a.kind==='e3boss'){showCombatCallout('FÚRIA DO DRAGÃO CARMIM');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='Ele ficou furioso: vai usar os poderes mais vezes.';break;}showCombatCallout('O GUARDIÃO DESPERTA');worldAudio.roar();cameraShake(.3);status.textContent='Ele ficou furioso: está mais rápido e alcança mais longe.';break;
   case 'gkPhase':greedPhaseEvent(d);break;
   case 'gkCine':greedPhaseEvent({...d,cine:true});break;
   case 'gkFly':break; /* Mod 389: voo/pendurar da Ganância é skill comum — a câmera de gameplay segue o protagonista (contrato de câmera) */
@@ -6372,7 +6372,7 @@ function vzOrbitState(){const o=squadOn&&squadRT?squadRT.orbit:null;return o&&o.
 function vzSkip(){const o=vzOrbitState();if(o&&/^(awaken|orbit|entry)$/.test(o.phase)){o.s.phase='fall';o.s.t=0;squadSq()?.event('orbital_fall',{spell:o.s});}} // Mod 320: PULAR só encurta as tomadas — a queda (lógica e dano) acontece inteira
 /** Mod 320: ultimate do herói bloqueada enquanto a Extinção Orbital do chefe não terminar (todas as outras ações livres). */
 function vzUltBlocked(){const o=vzOrbitState();return !!o&&o.phase!=='after';}
-function vzUltDenied(){const u=document.getElementById('ultimate');if(u){u.classList.add('vz-ult-locked');setTimeout(()=>u.classList.remove('vz-ult-locked'),700);}showCombatCallout('🔒 ULTIMATE BLOQUEADA DURANTE A EXTINÇÃO ORBITAL');}
+function vzUltDenied(){const u=document.getElementById('ultimate');if(u){u.classList.add('vz-ult-locked');setTimeout(()=>u.classList.remove('vz-ult-locked'),700);}showCombatCallout('🔒 PODER SUPREMO BLOQUEADO ATÉ O METEORO CAIR');}
 function vzUpdateLock(){
  const o=vzOrbitState(),lock=!!o&&/^(awaken|orbit|entry)$/.test(o.phase);vzHud(o);
  if(lock&&!vzLocked){vzLockPos=player.position.clone();setDefending(false);}
@@ -6566,7 +6566,7 @@ function labPanel(){
 function labHud(){const el=document.getElementById('enemy1-lab-hud');if(!el||!squadLab)return;const s=squadSq();const lines=(s?s.actors:[]).map((a,i)=>(a.kind==='warden'?'GUARDIÃO':a.kind==='e2boss'||a.kind==='e3boss'||a.kind==='e4boss'?'MINI-CHEFE':a.kind==='vhazrael'?'VHAZRAEL':a.kind==='e4'?'ENEMY4 #'+(i+1):a.kind==='e2'?'DEMÔNIO 2 #'+(i+1):a.kind==='e3'?'DEMÔNIO 3 #'+(i+1):'ENEMY1 #'+(i+1))+(a===squadFocus?' ◆ ':' · ')+(a.alive?a.hp+'/'+a.maxHp:'caído')+(squadLab.log&&a.alive?' · '+(a.act?(a.act.skill||a.act.type):a.intent.mode)+' · '+a.role:''));for(const al of squadAllies)lines.push('ALIADO · '+(al.hp>0?al.hp+'/'+al.max:'caído'));el.textContent=lines.join('\n');}
 function updateEnemy1Lab(dt){
  if(!squadLab)return;if((squadLab.hudT=(squadLab.hudT||0)-dt)<=0){squadLab.hudT=.25;labHud();labSkillSelector();}
- if(squadLab.mode==='clash'&&squadOn&&squadFocus){squadLab.clashT-=dt;if(squadLab.clashT<=0){squadLab.clashT=2.8;faceTo(player,squadFocus);spawnHolyProjectile(squadLab.clashN++%2?'sun':'arc');status.textContent='CLASH: o inimigo responde à sua magia com o Contra-selo.';}}
+ if(squadLab.mode==='clash'&&squadOn&&squadFocus){squadLab.clashT-=dt;if(squadLab.clashT<=0){squadLab.clashT=2.8;faceTo(player,squadFocus);spawnHolyProjectile(squadLab.clashN++%2?'sun':'arc');status.textContent='O inimigo usou o Contra-selo para barrar a sua magia.';}}
 }
 /** Laboratório: força o próximo poder (Vórtice → Trindade → Colapso) no inimigo em foco, zerando a recarga. */
 function labForceSkill(selected){
@@ -7724,7 +7724,7 @@ function storyDo2(id,args){
 function startBishop2Dimension(){
  clearVolcanoHazards();clearVolcanoVictims();inVolcano=false;voidSpec.walk=null;guidePinned=false;for(const s of volcanoStatues)s.holder.visible=false;if(volcanoPortal)volcanoPortal.setActive(false);
  const back={x:CITY.x+26,z:CITY.z};
- startDimensionBattle('bishop2',{hp:ACT2.bossHp,returnTo:back,onVictory:act2Victory,onAbort:()=>{const g=DISTRICT_SPOTS.volcanoExit;player.position.set(g.x,terrainHeightAt(g.x,g.z),g.z);status.textContent='Sem corações. Recupere um e volte ao portal, no fundo do vulcão.';}});
+ startDimensionBattle('bishop2',{hp:ACT2.bossHp,returnTo:back,onVictory:act2Victory,onAbort:()=>{const g=DISTRICT_SPOTS.volcanoExit;player.position.set(g.x,terrainHeightAt(g.x,g.z),g.z);status.textContent='Não foi desta vez. O portal continua aberto, no fundo do vulcão.';}});
 }
 let bishop2LoadState='idle';
 function loadBishop2(){if(bishop2LoadState!=='idle')return;bishop2LoadState='loading';loadRig('bishop2').then(()=>{bishop2LoadState='ready';},()=>{bishop2LoadState='failed';status.textContent='Falha ao carregar o Segundo Bispo. Recarregue a página.';});}
@@ -8600,7 +8600,7 @@ function act4Interact(){
 function startVeraxion(){
 
  inTower=false;voidSpec.walk=null;if(towerPortal)towerPortal.visible=false;for(const c of act4Clones.splice(0))disposeClone(c);delete storyAnchors.enemy;delete storyAnchors.sky;delete storyAnchors.portal;
- startDimensionBattle('bishop4',{hp:ACT4N.bossHp,returnTo:{x:TOWER.view.x,z:TOWER.view.z+6},onVictory:act4Victory,onAbort:()=>{enterTower(7);act4World.floorStarted=true;status.textContent='Sem corações. Recupere um e entre no portal de novo.';}});
+ startDimensionBattle('bishop4',{hp:ACT4N.bossHp,returnTo:{x:TOWER.view.x,z:TOWER.view.z+6},onVictory:act4Victory,onAbort:()=>{enterTower(7);act4World.floorStarted=true;status.textContent='Não foi desta vez. Entre no portal de novo quando quiser.';}});
 }
 function veraxionIntro(){if(!dimBattle||dimBattle.key!=='bishop4'||questStep!==ACT4N.boss)return;playStory('veraxion',veraxionIntroScene(),{focus:'enemy',face:'enemy'});}
 function act4Victory(){
@@ -8943,7 +8943,7 @@ function storyDo5(id,args){
  return false;
 }
 /* ---------- Inventário (espadas, roupa, encantamentos e poderes; "Equipar melhor") ---------- */
-const SKILL_INFO={skill_x_rupture:{dmg:'100',what:'X carmesim que viaja reto até o alvo e se rompe em dois cortes.'},skill_twin_portals:{dmg:'82 + 74',what:'Duas lanças simultâneas, pressão sustentada e explosão combinada.'},skill_judgment_dragon:{dmg:'55 + 75 + 110',what:'Dragão de fogo celestial: ascensão, bola de fogo, mergulho e mordida.'},skill_storm_eye:{dmg:'6 × 9 + 62',what:'Ciclone que puxa todos em volta para o centro e termina em raio.'},magic:{dmg:'5 × 14',what:'Cinco espadas no alvo; GOLPE dispara uma por vez.'},magic2:{dmg:'4 por impacto',what:'90 estrelas em ondas durante 10 s; dano depende da área atingida.'},magic3:{dmg:'36 + 36 + 70 + 27',what:'O tornado prende e estoura; a fênix mergulha e o fogo continua queimando.'},ultimate:{dmg:'340',what:'O golpe mais forte: um buraco negro cai no alvo e a onda pega quem está perto.'},magic_plus:{dmg:'5 × 16',what:'Aprimora as cinco lâminas.'},magic2_plus:{dmg:'5 por impacto',what:'Aprimora o dano das estrelas.'},magic3_plus:{dmg:'+60',what:'Quando a fênix cai, uma espada gigante sobe do chão no mesmo lugar.'}};
+const SKILL_INFO={skill_x_rupture:{dmg:'100',what:'Dois cortes vermelhos em X que vão reto até o alvo.'},skill_twin_portals:{dmg:'82 + 74',what:'Dois portais disparam juntos, seguram o alvo e explodem.'},skill_judgment_dragon:{dmg:'55 + 75 + 110',what:'Um dragão de fogo sobe, cospe fogo, mergulha e morde.'},skill_storm_eye:{dmg:'6 × 9 + 62',what:'Ciclone que puxa todos em volta para o centro e termina em raio.'},magic:{dmg:'5 × 14',what:'Cinco espadas no alvo; GOLPE dispara uma por vez.'},magic2:{dmg:'4 por impacto',what:'90 estrelas em ondas durante 10 s; dano depende da área atingida.'},magic3:{dmg:'36 + 36 + 70 + 27',what:'O tornado prende e estoura; a fênix mergulha e o fogo continua queimando.'},ultimate:{dmg:'340',what:'O golpe mais forte: um buraco negro cai no alvo e a onda pega quem está perto.'},magic_plus:{dmg:'5 × 16',what:'Aprimora as cinco lâminas.'},magic2_plus:{dmg:'5 por impacto',what:'Aprimora o dano das estrelas.'},magic3_plus:{dmg:'+60',what:'Quando a fênix cai, uma espada gigante sobe do chão no mesmo lugar.'}};
 function openInventory(){const p=document.getElementById('inv-panel');if(!p)return;inventoryOpen=true;setDefending(false);renderInventory();p.hidden=false;}
 function closeInventory(){inventoryOpen=false;const p=document.getElementById('inv-panel');if(p)p.hidden=true;}
 function equipBest(){const best=bestSword(SWORDS,ownedItems);if(best!==equippedSword)equipSword(best);if(coatOwned&&!coatOn)setCoat(true);renderInventory();status.textContent='Melhor equipamento: '+SWORDS[best].name+(coatOwned?' e Casaco de Pele':'')+'.';worldAudio.reveal();}
@@ -9076,14 +9076,14 @@ function rematchGo(){
  if(!r){act1Advance(ACT6N.rematch,4);status.textContent='Os quatro soltaram o pacto. Volte à estátua.';return;}
 
  delete storyAnchors.enemy;delete storyAnchors.sky;
- startDimensionBattle(r.key,{hp:r.hp,returnTo:{x:DS.mystery.x-8,z:DS.mystery.z},onVictory:()=>{act1Advance(ACT6N.rematch,act1Sub+1);setTimeout(openRematch,700);},onAbort:()=>{status.textContent='Sem corações. Recupere um e entre de novo na boca da Raiz.';}});
+ startDimensionBattle(r.key,{hp:r.hp,returnTo:{x:DS.mystery.x-8,z:DS.mystery.z},onVictory:()=>{act1Advance(ACT6N.rematch,act1Sub+1);setTimeout(openRematch,700);},onAbort:()=>{status.textContent='Não foi desta vez. Entre de novo na boca da Raiz quando quiser.';}});
 }
 function rematchIntro(){const r=nextRematch(act1Sub);if(!dimBattle||questStep!==ACT6N.rematch||!r||dimBattle.key!==r.key)return;{/* Mod 449: a conversa era a 14 m, longe demais para ver quem fala. O lugar do chefe vem da esquadra: o inimigo antigo pode ainda estar no mundo lá fora */const c=squadSq()?.actors.find(a=>a.alive)||pack&&pack.spots&&pack.spots[0];if(c&&Math.hypot(c.x-player.position.x,c.z-player.position.z)<40)heroiPerto(c,6.5);}playStory('revanche',rematchIntroScene(r.key),{focus:'enemy',face:'enemy'});}
 /* ---------- A Ganância: três formas no mesmo combate ---------- */
 function startGreedBattle(){
 
  act6Form=0;act6Chaos=0;delete storyAnchors.enemy;delete storyAnchors.sky;
- startDimensionBattle('greed',{hp:GREED_FORMS[0].hp,returnTo:{x:DS.offer.x-18,z:DS.offer.z+4},onVictory:greedVictory,onAbort:()=>{stopAllies6();miraFioOff();if(act6Sandra){disposeClone(act6Sandra);act6Sandra=null;}guidePinned=false;status.textContent='Sem corações. Recupere um e coloque os pactos na esfera de novo.';}});
+ startDimensionBattle('greed',{hp:GREED_FORMS[0].hp,returnTo:{x:DS.offer.x-18,z:DS.offer.z+4},onVictory:greedVictory,onAbort:()=>{stopAllies6();miraFioOff();if(act6Sandra){disposeClone(act6Sandra);act6Sandra=null;}guidePinned=false;status.textContent='Não foi desta vez. Coloque os pactos na esfera de novo quando quiser.';}});
 }
 function greedIntro(){if(!dimBattle||dimBattle.key!=='greed'||questStep!==ACT6N.greed)return;updateQuestHud();heroiPerto(squadSq()?.actors.find(a=>a.alive)||arenaSpots('greed').boss,5.6);/* Mod 451: logo depois do VÉRAXION, o inimigo antigo ainda estava na outra dimensão e o herói era jogado a 1,5 km da Ganância, sem volta *//* Mod 449: conversa de perto (antes ela era um ponto no fundo do salão) */playStory('ganancia',greedIntroScene(),{focus:'enemy',face:'enemy'});}
 function revealGreedForm(i){const battle=dimBattle,f=GREED_FORMS[i],sp=arenaSpots('greed').boss;loadRig(f.rig).then(()=>{
@@ -9176,7 +9176,7 @@ function dragonEvent(e,s,anc){
   case 'landSlam':shake(.32);A('heavy',.9);break;
   case 'takeoff':A('storm',.5);break;
   case 'crash':shake(e.death?.6:.42);A('heavy',1);A('thunder',.6);break;
-  case 'coreOpen':showCombatCallout('O SELO ENGOLIDO');A('gravity',1);status.textContent='O peito dele abriu: PULE e golpeie o núcleo antes que todo o ouro volte!';break;
+  case 'coreOpen':showCombatCallout('O SELO ENGOLIDO');A('gravity',1);status.textContent='O peito dele abriu: PULE e bata no núcleo antes que feche!';break;
   case 'absorb':A('tear',.4);break;
   case 'coreBreak':showCombatCallout('O SELO RACHOU');hitStop(120);shake(.5);vibrate(140);A('thunder',1);status.textContent='Ele desabou! O núcleo exposto sofre mais dano.';break;
   case 'coreWave':showCombatCallout(e.n>1?'DERRAME ×'+e.n:'DERRAME');A('boom',1);status.textContent='Anel de ouro no chão: PULE por cima dele.';break;
@@ -9583,7 +9583,7 @@ function wormEvent(t,v){
  else if(t==='dead'){hitStop(120);vibrate(160);showCombatCallout('MONSTRO DE AREIA CAIU');}
  else if(t==='lost')wormEnd();
  else if(t==='win'){const first=!bestiaryKnown.has('verme'),r=wormReward(v,first);wormEnd();coins+=r.coins;bestiaryKnown.add('verme');bumpStat('kills',v);bumpStat('worms');worldAudio.reveal();gainXp(r.xp);showRewardPop('+'+r.coins+' MOEDAS · +'+r.xp+' XP');save3DProgress();updateQuestHud();
-  status.textContent=progressStats.worms<3&&!terrainLowSpec?'Você venceu. O barulho chamou outros: da próxima vez vêm '+wormPackSize(progressStats.worms)+'.':'Você venceu. A areia ficou quieta por um tempo.';}
+  status.textContent=progressStats.worms<3&&!terrainLowSpec?'Você venceu. O barulho chamou outros. Na próxima vez, vêm '+wormPackSize(progressStats.worms)+'.':'Você venceu. A areia ficou quieta por um tempo.';}
 }
 function updateSandworm(dt,now,P){
  const want=deepDesert&&!voidMode&&inDeep(P.x,P.z,200);
@@ -9871,7 +9871,7 @@ function finaleHandleDefeat(){
  if(!finaleFighting)return false;
  if(questStep===FINALE.gauntlet){finaleFighting=false;enemy.visible=false;enemyAlive=true;const r=nextGauntlet(gauntletIndex);gauntletIndex=r.index;save3DProgress();
   if(!r.done){showRewardPop('Guardião '+gauntletIndex+'/4 em paz');setTimeout(()=>{const g=GAUNTLET[gauntletIndex];showDialogue([{who:g.name.split(' · ')[0],text:g.line}],()=>startGauntletFight());},1500);}
-  else{const hud=document.getElementById('enemy-hud');if(hud)hud.classList.remove('boss');setTimeout(()=>showDialogue([{who:'VÉRAXION',text:'…Então vai. E não deixes ela te chamar pelo nome.'},{who:'Anjo-Guia',text:'Segure firme. O portal vai puxar com força desta vez.'}],()=>{questStep=FINALE.sin;sinForm=0;save3DProgress();updateQuestHud();showPortalVeil(true);setTimeout(()=>{openVsCard('greed',()=>{enterVoid();showDialogue(sinIntroLines(playerName),()=>startSinForm());});},900);}),1200);}
+  else{const hud=document.getElementById('enemy-hud');if(hud)hud.classList.remove('boss');setTimeout(()=>showDialogue([{who:'VÉRAXION',text:'…Então vai. Ela vai te oferecer alguma coisa. Não aceita.'},{who:'Anjo-Guia',text:'Segure firme. O portal vai puxar com força desta vez.'}],()=>{questStep=FINALE.sin;sinForm=0;save3DProgress();updateQuestHud();showPortalVeil(true);setTimeout(()=>{openVsCard('greed',()=>{enterVoid();showDialogue(sinIntroLines(playerName),()=>startSinForm());});},900);}),1200);}
   return true;}
  if(questStep===FINALE.sin){finaleFighting=false;enemy.visible=false;enemyAlive=true;const r=nextSinForm(sinForm);sinForm=r.form;
   if(!r.done){cameraShake(.3);showCombatCallout('A GANÂNCIA SE TRANSFORMA');setTimeout(startSinForm,2200);}
@@ -9895,7 +9895,7 @@ function freeNextGalaxy(){
 function finalePlayerDown(){
  if(!finaleFighting)return;finaleFighting=false;enemy.visible=false;const hud=document.getElementById('enemy-hud');if(hud)hud.classList.remove('boss');
  const r=finaleAfterDeath();questStep=r.questStep;gauntletIndex=r.gauntletIndex;sinForm=r.sinForm;if(voidMode){leaveVoid();camera.position.set(FINAL_PORTAL.x,groundHeightAt(FINAL_PORTAL.x,FINAL_PORTAL.z+7)+3.5,FINAL_PORTAL.z+15);}
- checkpointX=FINAL_PORTAL.x;checkpointZ=FINAL_PORTAL.z+7;save3DProgress();updateQuestHud();status.textContent='Você caiu. O arco final recomeça do primeiro guardião — o resto da jornada continua seu.';
+ checkpointX=FINAL_PORTAL.x;checkpointZ=FINAL_PORTAL.z+7;save3DProgress();updateQuestHud();status.textContent='Você caiu. A luta final recomeça do primeiro guardião. O resto do seu progresso continua salvo.';
 }
 function updateFinale(dt,now){
  syncFinalPortal();updateVoid(dt,now);updateRelic(dt);
@@ -10055,7 +10055,7 @@ function castBlackHole(x,z){
  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));const pts=new THREE.Points(pg,new THREE.PointsMaterial({map:softDot,color:0xd08aff,size:.35,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));g.add(pts);
  Object.assign(blackHole,{g,core,halo,pts,pos,seeds,t:0,active:true,x,z});
  spawnHazard({x,z,radius:5.2,delay:3.2,damage:34,color:0xb02aff,pull:2.6});
- showCombatCallout('A FOME DA GANÂNCIA');status.textContent='Um núcleo de vazio puxa tudo ao redor — use o DASH para escapar!';
+ showCombatCallout('A FOME DA GANÂNCIA');status.textContent='Ela está puxando você: use o DASH para escapar!';
 }
 function updateBlackHole(dt,now){
  const b=blackHole;if(!b.active)return;b.t+=dt;const k=Math.min(1,b.t/3.2);
@@ -10131,7 +10131,7 @@ function startSupernova(){
  const N=160,pos=new Float32Array(N*3),seeds=[];for(let i=0;i<N;i++)seeds.push({a:Math.random()*6.28,r:3+Math.random()*16,y:Math.random()*8,s:.5+Math.random()*1.5});
  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));const pts=new THREE.Points(pg,new THREE.PointsMaterial({map:softDot,color:0xffd88a,size:.35,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));g.add(pts);
  bossUlt.fx={g,core,glow,rings,runes,shell,pillar,safe:{x:sx,z:sz},sDisk,sBeam,pts,pos,seeds,boom:false,R:17};bossUlt.kind='nova';bossUlt.t=0;
- showCombatCallout('SUPERNOVA');status.textContent='A Ganância concentra todo o ouro do mundo — entre no círculo de luz ou use o DASH no impacto!';
+ showCombatCallout('SUPERNOVA');status.textContent='Entre no círculo de luz, ou use o DASH na hora da explosão!';
  worldAudio.novaCharge&&worldAudio.novaCharge();slowMo(800,.3);vibrate(140);ultDim(.55,.8);
  camClaim('ultimate',{want:1,height:4.2,dist:17},new THREE.Vector3(e.x,ey+4,e.z));playPose(enemyPoseRoot(),'channel',3.2,foeYaw,.9);
 }
@@ -10146,7 +10146,7 @@ function tickSupernova(dt,now){
  else if(t<3.15){const k=(t-2.8)/.35;f.core.scale.setScalar(Math.max(.05,3.6*(1-k)));f.glow.scale.setScalar(20*(1-k)+1);ultDim(.85,.25);f.pts.visible=false;}
  else if(!f.boom){f.boom=true;impactFrame(110);storyFlash('white',900);cameraShake(.7);hitStop(170);vibrate(260);worldAudio.novaBlast&&worldAudio.novaBlast();ultDim(0,1.4);ultCam.want=0;
   const inSafe=Math.hypot(P.x-f.safe.x,P.z-f.safe.z)<2.4,inR=Math.hypot(P.x-enemy.position.x,P.z-enemy.position.z)<f.R;
-  if(inR&&!inSafe&&dashRemaining<=0)damagePlayerFromEnemyAttack(46);else if(inSafe){status.textContent='A luz te protegeu da Supernova!';}
+  if(inR&&!inSafe&&dashRemaining<=0)damagePlayerFromEnemyAttack(46);else if(inSafe){status.textContent='A luz protegeu você!';}
   f.core.visible=false;f.glow.visible=false;}
  if(f.boom){const k=t-3.15;f.shell.scale.setScalar(1+k*30);f.shell.material.opacity=Math.max(0,.7-k*.6);f.pillar.material.opacity=Math.max(0,.6-k*.5);
   f.rings.forEach(r=>{r.material.opacity=Math.max(0,r.material.opacity-dt*.8);});f.runes.material.opacity=Math.max(0,f.runes.material.opacity-dt);f.sDisk.material.opacity=Math.max(0,f.sDisk.material.opacity-dt);f.sBeam.material.opacity=Math.max(0,f.sBeam.material.opacity-dt*.5);
@@ -10383,7 +10383,7 @@ function startEclipseSword(m){
  if(eclipseSword||portalSwords||tornadoRitual||cosmicUlt)return; /* nunca empilha com os Vórtices, os portais nem a ultimate */
  montaEclipse();
  eclipseSword=createEclipseSword({dmg:m.dmg,ground:(x,z)=>fxGy(x,z),blocked:(x,z)=>blockedAt(x,z)}).start();
- showCombatCallout(m.name);status.textContent='VORGAZHEK ergue a espada sob o eclipse — saia da linha do corte!';
+ showCombatCallout(m.name);status.textContent='Saia da frente dele: o corte vem em linha reta!';
  if(!fpWasActive){camClaim('power',{want:.55,height:1.5,dist:9.5},new THREE.Vector3(enemy.position.x,enemy.position.y+3.4,enemy.position.z));} /* Mod 428: o Eclipse é poder comum: a câmera fica no herói */ /* introdução curta, sem tirar o controle */
  worldAudio.abyss3&&worldAudio.abyss3('thunder',.7);worldAudio.abyss3&&worldAudio.abyss3('gravity',.9);
 }
@@ -10431,7 +10431,7 @@ function startCosmicUlt(){
  const a=dimBattle&&dimBattle.active?arenaSpec(dimBattle.key):null,arena=a?{x:a.x,z:a.z,r:a.radius}:null;
  cosmicUlt=createCosmicUlt({dmg:powerStats(encounterProfile,kitFor(encounterProfile).ult).dmg,ground:(x,z)=>fxGy(x,z)}).start({x:player.position.x,z:player.position.z},{x:enemy.position.x,z:enemy.position.z},arena);
  bossUlt.kind='cosmic';bossUlt.t=0;bossUlt.fx=null;cosmicLastNow=performance.now();cosmicFovBase=camera.fov;moveVX=moveVZ=0;
- showCombatCallout('O JUÍZO DA ESPADA CÓSMICA');status.textContent='Uma presença colossal rasga o céu atrás de VORGAZHEK…';
+ showCombatCallout('O JUÍZO DA ESPADA CÓSMICA');status.textContent='Olhe para o céu, atrás dele…';
  playPose(enemyPoseRoot(),'channel',3.3,foeYaw,.35);worldAudio.abyss3&&worldAudio.abyss3('gravity',1);worldAudio.abyss3&&worldAudio.abyss3('warn',.4);
  return true;
 }
@@ -10450,8 +10450,8 @@ function tickCosmicUlt(dt,now){
  if(!enemy.visible||!enemyAlive||playerHP<=0||!isVorgazhekProfile(encounterProfile)||cineActive){stopCosmicUlt();return;}
  const st=u.st,hero={x:player.position.x,y:player.position.y,z:player.position.z,iframes:dashRemaining>0||performance.now()<playerInvulnerableUntil};
  for(const ev of u.step(rdt,hero)){
-  if(ev.type==='phase'){if(ev.n===2){status.textContent='Três selos se desenham no céu…';playPose(enemyPoseRoot(),'starfall',8.4,foeYaw,.25);worldAudio.abyss3&&worldAudio.abyss3('storm',.6);}
-   else if(ev.n===3){status.textContent='A espada cósmica atravessa o selo — SAIA DO CÍRCULO!';worldAudio.abyss3&&worldAudio.abyss3('tear',1);}
+  if(ev.type==='phase'){if(ev.n===2){status.textContent='Três marcas vão aparecer no chão…';playPose(enemyPoseRoot(),'starfall',8.4,foeYaw,.25);worldAudio.abyss3&&worldAudio.abyss3('storm',.6);}
+   else if(ev.n===3){status.textContent='A espada vai cair: SAIA DO CÍRCULO!';worldAudio.abyss3&&worldAudio.abyss3('tear',1);}
    else if(ev.n===4){worldAudio.abyss3&&worldAudio.abyss3('heavy',1);}}
   else if(ev.type==='circle'){worldAudio.abyss3&&worldAudio.abyss3('thunder',.35);}
   else if(ev.type==='release'){showCombatCallout('FUJA DO IMPACTO');camClaim('ultimate',{want:.38,height:6,dist:13},new THREE.Vector3(u.st.P.x,u.st.P.y+7,u.st.P.z));} /* câmera de jogo (controles coerentes) inclinada para o anel de perigo e a espada */
@@ -10503,7 +10503,7 @@ function startZarkhaelSword(m){
  zarkSword=createZarkhaelCircularSword({damage:m.dmg}).start({x:enemy.position.x,y:enemy.position.y,z:enemy.position.z});
  enemyKnockback=enemyDashRemaining=0;enemyAttackResolved=true;enemyAttackElapsed=enemyAttackDuration;
  playEnemyAnimation('cast',.10,true);
- showCombatCallout('SENTENÇA OMNIDIRECIONAL');status.textContent='ZAR\'KHAEL acende o selo rubro — fuja do raio da sentença!';
+ showCombatCallout('SENTENÇA EM TODAS AS DIREÇÕES');status.textContent='ZAR\'KHAEL vai soltar uma onda: afaste-se dele!';
  worldAudio.abyss3&&worldAudio.abyss3('gravity',.95);
  worldAudio.abyss3&&worldAudio.abyss3('warn',.6);
  return true;
@@ -10533,7 +10533,7 @@ function updateZarkhaelSword(dt){
  for(const ev of events){
   if(ev.type==='charge'){worldAudio.abyss3&&worldAudio.abyss3('storm',.65);}
   else if(ev.type==='spin'){playEnemyAnimation('attack',.07,true);worldAudio.abyss3&&worldAudio.abyss3('tear',.75);}
-  else if(ev.type==='release'){worldAudio.abyss3&&worldAudio.abyss3('launch',1);worldAudio.abyss3&&worldAudio.abyss3('blade',.8);status.textContent='ONDA OMNIDIRECIONAL — use o dash para atravessar a energia!';}
+  else if(ev.type==='release'){worldAudio.abyss3&&worldAudio.abyss3('launch',1);worldAudio.abyss3&&worldAudio.abyss3('blade',.8);status.textContent='Use o DASH para atravessar a onda!';}
   else if(ev.type==='hit'){pHit(ev.damage); /* dano só uma vez, sem empurrar o herói */}
   else if(ev.type==='burst'){worldAudio.abyss3&&worldAudio.abyss3(ev.n===1?'boom':'heavy',ev.n===1?.9:.7);
    const dist=Math.abs(Math.hypot(player.position.x-enemy.position.x,player.position.z-enemy.position.z)-ev.r);
@@ -10589,7 +10589,7 @@ function startZarkUlt(){
  bossUlt.kind='zarkhael6';bossUlt.t=0;bossUlt.fx=null;
  enemyKnockback=enemyDashRemaining=0;enemyAttackResolved=enemyCastResolved=true;pendingEnemyHitAt=0;
  showCombatCallout('OS SEIS SELOS DO JUÍZO ETERNO');
- status.textContent='ZAR’KHAEL exala o juízo. Corra para a BORDA da arena: lá é seguro!';
+ status.textContent='Corra para a BORDA da arena: lá é seguro!';
  playEnemyAnimation('cast',.07,true);
  // Segura a pose do elenco: movimento do Boss BLOQUEADO, jogador LIVRE.
  zarkUltBossLock={position:enemy.position.clone(),quaternion:enemy.quaternion.clone(),modelRootY:enemyModelRoot.position.y,
@@ -10634,12 +10634,12 @@ function tickZarkUlt(dt,now){
    // Corte do plano frontal para o ritual: nenhum cogumelo gigante fica
    // atravessando a lente dos seis círculos e das três detonações.
    zarkUltCinematicOcclusion(true);
-   status.textContent='Seis selos surgirão, um sobre outro! Corra para a faixa EXTERNA da arena!';
+   status.textContent='O meio da arena vai explodir. Corra para a BORDA!';
    // Não reinicia clipes: mantém o Boss totalmente imóvel.
    worldAudio.abyss3&&worldAudio.abyss3('storm',.75);
   }else if(ev.type==='phase'&&ev.name==='explosions'){
-   showCombatCallout('ERUPÇÃO — CATACLISMO ÚNICO');
-   status.textContent='UMA EXPLOSÃO GIGANTE VAI NASCER! CORRA PARA A BORDA EXTERNA!';
+   showCombatCallout('ERUPÇÃO');
+   status.textContent='VAI EXPLODIR! CORRA PARA A BORDA!';
    worldAudio.abyss3&&worldAudio.abyss3('tear',.85);
    // Nada de animação de ataque durante a cinematográfica.
   }else if(ev.type==='seal'){
@@ -10703,7 +10703,7 @@ function startHydra(m){
  if(hydraSkill||zarkSword||moonFlames||zarkUlt)return;if(!hydraVfx)hydraVfx=createHydraVFX(THREE,scene);
  const a=dimBattle&&dimBattle.active?arenaSpec(dimBattle.key):null,arena=a?{x:a.x,z:a.z,r:a.radius}:null;
  hydraSkill=createHydraJudgment({dmg:m.dmg,ground:(x,z)=>fxGy(x,z)}).start({x:enemy.position.x,z:enemy.position.z},{x:player.position.x,z:player.position.z},arena);
- showCombatCallout(m.name);status.textContent="ZAR'KHAEL abre o selo do juízo — algo enorme sobe do chão…";
+ showCombatCallout(m.name);status.textContent="ZAR'KHAEL vai chamar alguma coisa do chão. Afaste-se do círculo!";
  playPose(enemyPoseRoot(),'channel',4.6,foeYaw,.3);worldAudio.abyss3&&worldAudio.abyss3('gravity',1);worldAudio.abyss3&&worldAudio.abyss3('warn',.5);
 }
 function stopHydra(){hydraSkill=null;undoHydraShake();hydraFovAdd=0;zkKite=false;if(hydraVfx)hydraVfx.clear();}
@@ -10711,10 +10711,10 @@ function updateHydra(dt){
  hydraFovAdd*=Math.exp(-dt*5);if(!hydraSkill)return;const h=hydraSkill;
  if(!h.st.aborted&&(!enemy.visible||!enemyAlive||playerHP<=0||!isZarkhaelProfile(encounterProfile)||cineActive))h.abort();
  for(const ev of h.step(dt,{x:player.position.x,y:player.position.y,z:player.position.z,vx:moveVX,vz:moveVZ,iframes:dashRemaining>0||performance.now()<playerInvulnerableUntil})){
-  if(ev.type==='phase'&&ev.name==='emerge'){worldAudio.abyss3&&worldAudio.abyss3('storm',.7);status.textContent='A Hidra do Juízo emerge do selo!';}
+  if(ev.type==='phase'&&ev.name==='emerge'){worldAudio.abyss3&&worldAudio.abyss3('storm',.7);status.textContent='A Hidra saiu do chão!';}
   else if(ev.type==='roar'){worldAudio.abyss3&&worldAudio.abyss3('heavy',.5+.15*ev.i);}
   else if(ev.type==='orb_start'){worldAudio.abyss3&&worldAudio.abyss3('gravity',.45);}
-  else if(ev.type==='orb_ready'&&ev.i===2){status.textContent='Três esferas carregadas — prepare o dash!';}
+  else if(ev.type==='orb_ready'&&ev.i===2){status.textContent='Vêm três esferas: prepare o DASH!';}
   else if(ev.type==='fire'){worldAudio.abyss3&&worldAudio.abyss3('launch',.9);}
   else if(ev.type==='impact'){const d=Math.hypot(ev.x-player.position.x,ev.z-player.position.z);worldAudio.abyss3&&worldAudio.abyss3('boom',d<16?1:.6);worldAudio.abyss3&&worldAudio.abyss3('thunder',.45);
    if(d<16){hitStop(ev.hit?75:45);hydraFovAdd=-4;vibrate(ev.hit?120:60);}}
@@ -10737,7 +10737,7 @@ function startMoonFlames(m){
  if(moonFlames||hydraSkill||zarkSword||zarkUlt)return; /* nunca junto com a Hidra ou espada */
  if(!bfHazards)bfHazards=createFlameHazards({ground:(x,z)=>fxGy(x,z)});if(!bfVfx)bfVfx=createBlackFlameVFX(THREE,scene);
  moonFlames=createBlackMoonFlames({hazards:bfHazards,ground:(x,z)=>fxGy(x,z),dmgMul:m.dmg/4}).start();
- showCombatCallout(m.name);status.textContent="ZAR'KHAEL reúne chamas negras nas mãos — prepare-se!";
+ showCombatCallout(m.name);status.textContent="ZAR'KHAEL vai jogar fogo negro: prepare-se!";
  playPose(enemyPoseRoot(),'channel',1.5,foeYaw,.2);worldAudio.abyss3&&worldAudio.abyss3('gravity',.9);worldAudio.abyss3&&worldAudio.abyss3('warn',.4);
 }
 function stopMoonFlames(){moonFlames=null;if(bfHazards)bfHazards.clear();undoBfShake();if(bfVfx)bfVfx.clear();}
@@ -10755,11 +10755,11 @@ function updateMoonFlames(dt){
  for(const e of ev){
   if(e.type==='windup'){playPose(enemyPoseRoot(),'thrust',.6,foeYaw);}
   else if(e.type==='fire'){worldAudio.abyss3&&worldAudio.abyss3('launch',.55);}
-  else if(e.type==='final_charge'){playPose(enemyPoseRoot(),'channel',2.6,foeYaw,.35);worldAudio.abyss3&&worldAudio.abyss3('gravity',1);worldAudio.abyss3&&worldAudio.abyss3('storm',.8);status.textContent='A maior chama negra se forma — prepare o dash!';}
+  else if(e.type==='final_charge'){playPose(enemyPoseRoot(),'channel',2.6,foeYaw,.35);worldAudio.abyss3&&worldAudio.abyss3('gravity',1);worldAudio.abyss3&&worldAudio.abyss3('storm',.8);status.textContent='A última chama é a maior: prepare o DASH!';}
   else if(e.type==='final_fire'){playPose(enemyPoseRoot(),'thrust',.7,foeYaw);worldAudio.abyss3&&worldAudio.abyss3('launch',1);worldAudio.abyss3&&worldAudio.abyss3('tear',.9);}
   else if(e.type==='impact'){const d=Math.hypot(e.x-player.position.x,e.z-player.position.z);if(e.big){worldAudio.abyss3&&worldAudio.abyss3('boom',1);worldAudio.abyss3&&worldAudio.abyss3('heavy',1);if(d<18){hitStop(90);hydraFovAdd=-5;vibrate(160);}}else{worldAudio.abyss3&&worldAudio.abyss3(e.kind==='hero'?'stick':'blade',.45);if(e.kind==='hero')hitStop(35);}}
   else if(e.type==='hit'){damagePlayerFromEnemyAttack(e.dmg);}
-  else if(e.type==='burn'&&e.res!=='keep'){status.textContent=e.tier==='strong'?'O fogo negro te envolve inteiro!':'Você está queimando em fogo negro!';}
+  else if(e.type==='burn'&&e.res!=='keep'){status.textContent=e.tier==='strong'?'O fogo negro pegou você em cheio!':'Você está queimando!';}
   else if(e.type==='tick'){burnTick(e.dmg);}
   else if(e.type==='burn_end'){status.textContent='O fogo negro se apagou.';}
  }
@@ -10781,7 +10781,7 @@ function startVeraxionSwords(m){
  if(!vxVfx)vxVfx=createFourSwordsVFX(THREE,scene,{swordGeometry:vxSwordGeo,low:graphics3DIsLow()});
  const root=enemyPoseRoot();vxVfx.attachBoss(root);const e=enemy.position,a=dimBattle&&dimBattle.active?arenaSpec(dimBattle.key):null;
  vxSwords=createFourSwords({ground:(x,z)=>fxGy(x,z),dmgMul:m.dmg/12,blocked:(x,z)=>blockedAt(x,z),seed:Math.random()}).start({x:e.x,y:fxGy(e.x,e.z),z:e.z,yaw:foeYaw(),h:vxBossH()},a?{x:a.x,z:a.z,r:a.radius}:null);
- showCombatCallout(m.name);status.textContent='VÉRAXION exala a aura do abismo e ergue as duas mãos…';
+ showCombatCallout(m.name);status.textContent='VÉRAXION levantou as mãos: vem um ataque grande…';
  playPose(root,'vx4',vxSwords.T.releaseAt+1.1,foeYaw,0);worldAudio.abyss3&&worldAudio.abyss3('gravity',.8);
 }
 function stopVeraxionSwords(){if(vxSwords&&vxSwords._cam)ultCam.want=0;vxSwords=null;undoVxShake();vxFovAdd=0;if(vxVfx){vxVfx.clear();vxVfx.detachBoss();}}
@@ -10819,7 +10819,7 @@ function startVeraxionCyclone(m){
  cyBurnFx.setTarget(player,model);cyBurnFx.clear();
  const root=enemyPoseRoot();cyVfx.attachBoss(root);const e=enemy.position,a=dimBattle&&dimBattle.active?arenaSpec(dimBattle.key):null;
  cySkill=createBlueCyclone({ground:(x,z)=>fxGy(x,z),dmgMul:m.dmg/20,blocked:(x,z)=>blockedAt(x,z)}).start({x:e.x,y:fxGy(e.x,e.z),z:e.z,yaw:enemy.rotation.y},{x:player.position.x,z:player.position.z},a?{x:a.x,z:a.z,r:a.radius}:null);
- showCombatCallout(m.name);status.textContent='VÉRAXION aponta a espada: um círculo de juízo azul se desenha sob você!';
+ showCombatCallout(m.name);status.textContent='Saia do círculo azul embaixo de você!';
  playPose(root,'vxcy',cySkill.T.end,foeYaw,0);worldAudio.abyss3&&worldAudio.abyss3('warn',.5);worldAudio.abyss3&&worldAudio.abyss3('gravity',.6);
 }
 function stopVeraxionCyclone(){if(cySkill&&cySkill._cam)ultCam.want=0;cySkill=null;undoCyShake();cyFovAdd=0;if(cyBurnFx)cyBurnFx.clear();if(cyVfx){cyVfx.clear();cyVfx.detachBoss();}}
@@ -10841,9 +10841,9 @@ function updateVeraxionCyclone(dt){
  for(const ev of s.step(dt,{hero})){
   if(ev.type==='draw'){worldAudio.abyss3&&worldAudio.abyss3('tear',.5);}
   else if(ev.type==='spawn'){worldAudio.abyss3&&worldAudio.abyss3('storm',.55);}
-  else if(ev.type==='approach'){status.textContent='Quatro vórtices convergem para o centro — saia do círculo, use o DASH!';worldAudio.abyss3&&worldAudio.abyss3('storm',.8);}
+  else if(ev.type==='approach'){status.textContent='Os quatro redemoinhos vão se juntar no meio: saia do círculo!';worldAudio.abyss3&&worldAudio.abyss3('storm',.8);}
   else if(ev.type==='merge'){cyFovAdd=3;worldAudio.abyss3&&worldAudio.abyss3('gravity',1);}
-  else if(ev.type==='mega'){status.textContent='O mega vórtice suga tudo — corra contra o vento e use o DASH!';worldAudio.abyss3&&worldAudio.abyss3('storm',1);}
+  else if(ev.type==='mega'){status.textContent='Ele está puxando você: corra para longe e use o DASH!';worldAudio.abyss3&&worldAudio.abyss3('storm',1);}
   else if(ev.type==='implode'){cyFovAdd=-2.5;worldAudio.abyss3&&worldAudio.abyss3('tear',.9);}
   else if(ev.type==='silence'){worldAudio.abyss3&&worldAudio.abyss3('warn',.35);}
   else if(ev.type==='blast'){worldAudio.abyss3&&worldAudio.abyss3('boom',1);worldAudio.abyss3&&worldAudio.abyss3('heavy',1);worldAudio.abyss3&&worldAudio.abyss3('thunder',.7);if(Math.hypot(ev.x-player.position.x,ev.z-player.position.z)<26){hitStop(80);cyFovAdd=-5;vibrate(140);}}
@@ -10894,10 +10894,10 @@ function tickLunarUlt(dt){
   if(ev.type==='return'&&!lunarImpactStarted){lunarImpactStarted=true;
    lunarImpact.reset(enemy.position.x,groundHeightAt(enemy.position.x,enemy.position.z)+.08,enemy.position.z);
    impactFrame(userSettings.reduceShake?25:115);if(!userSettings.reduceShake)cameraShake(.6);vibrate(190);
-   status.textContent='A pressão do DEVORADOR atinge a dimensão!';}
-  if(ev.type==='warn'){document.body.classList.remove('lunar-ult-cine');lunarVeil(0);if(!lunarRing){lunarRing=new THREE.Mesh(new THREE.RingGeometry(.86,1,72).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff2a3a,transparent:true,opacity:.0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));lunarRing.renderOrder=6;scene.add(lunarRing);}lunarRing.visible=true;lunarRing.position.set(ev.x,groundHeightAt(ev.x,ev.z)+.06,ev.z);lunarRing.userData.t0=s.st.t;status.textContent='A onda do Devorador chega — use o DASH!';}
+   status.textContent='O Devorador vai soltar uma onda!';}
+  if(ev.type==='warn'){document.body.classList.remove('lunar-ult-cine');lunarVeil(0);if(!lunarRing){lunarRing=new THREE.Mesh(new THREE.RingGeometry(.86,1,72).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff2a3a,transparent:true,opacity:.0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));lunarRing.renderOrder=6;scene.add(lunarRing);}lunarRing.visible=true;lunarRing.position.set(ev.x,groundHeightAt(ev.x,ev.z)+.06,ev.z);lunarRing.userData.t0=s.st.t;status.textContent='A onda chegou: use o DASH!';}
   else if(ev.type==='hit'){if(pHit(Math.round(ev.dmg*(powerStats(encounterProfile,kitFor(encounterProfile).ult).dmg/32))))cameraShake(userSettings.reduceShake?.05:.3);vibrate(160);}
-  else if(ev.type==='dodge'){status.textContent='Você atravessou a onda do Devorador!';}
+  else if(ev.type==='dodge'){status.textContent='Você atravessou a onda!';}
   else if(ev.type==='end'){stopLunarUlt();kitState.t=Math.max(kitState.t,2.2);return false;}}
  if(!lunarUlt)return false;
  const t=s.st.t,T2=s.T,B=s._boss,aspect=innerWidth/Math.max(1,innerHeight);
@@ -10969,18 +10969,18 @@ function startKitUlt(kind){
  showCombatCallout(m.name);playEnemyAnimation('cast',.1,true);if(kit.book)showGrimoire(c1,dur,false);worldAudio.voidCharge&&worldAudio.voidCharge();slowMo(500,.35);vibrate(120);
  camClaim('ultimate',{want:.85,height:5.5,dist:14},new THREE.Vector3(e.x,e.y+2.5,e.z));ultDim(.4,.6);
  const P=()=>player.position,D=m.dmg;
- if(kind==='ritual'){status.textContent='O culto fecha o círculo do sacrifício — saia do centro!';const p=P().clone();for(let i=0;i<6;i++){const a=i/6*6.28;fxErupt(p.x+Math.cos(a)*3.6,p.z+Math.sin(a)*3.6,1+i*.12,1.4,Math.round(D*.5),c1,c2);}at(.6,()=>fxErupt(p.x,p.z,2,2.8,D,c1,0xffffff,8));dur=3.6;}
- else if(kind==='inferno'){status.textContent='Dois furacões de fogo caçam você — corra e use o DASH!';fxRing(e.x,e.z,6,.4,Math.round(D*.5),c1);at(.8,()=>fxVortex(4.5,3.4,Math.round(D*.35),c1,0xffd060));at(1.6,()=>fxVortex(3.6,3,Math.round(D*.35),0xffd060,c1));dur=5.6;}
- else if(kind==='execution'){status.textContent='O carrasco salta para a execução — saia da marca!';const p=P().clone();spawnHazard({x:p.x,z:p.z,radius:3,delay:1.3,damage:D,color:c1});at(1.25,()=>{if(!blockedAt(p.x,p.z)){enemy.position.x=p.x;enemy.position.z=p.z;}cameraShake(.5);impactFrame(70);scorch(p.x,p.z,3);burstSparks(p.clone().setY(fxGy(p.x,p.z)+.5),c1);fxRing(p.x,p.z,8,0,Math.round(D*.5),c1);});at(2,()=>fxWave(3,Math.round(D*.45),c1,c2,0));dur=3.4;}
- else if(kind==='barrage'){status.textContent='Rajadas de orbes sombrios — não pare de se mover!';for(let i=0;i<3;i++)at(.3+i*.8,()=>fxOrbs(7,8.5,Math.round(D*.3),c1,c2,.28));dur=4.6;}
- else if(kind==='reaper'){status.textContent='VHAZRAEL ergue a foice do Ceifador: fique ATRÁS dele ou use o DASH no corte!';const yaw=foeYaw();
+ if(kind==='ritual'){status.textContent='O círculo vai fechar: saia do meio!';const p=P().clone();for(let i=0;i<6;i++){const a=i/6*6.28;fxErupt(p.x+Math.cos(a)*3.6,p.z+Math.sin(a)*3.6,1+i*.12,1.4,Math.round(D*.5),c1,c2);}at(.6,()=>fxErupt(p.x,p.z,2,2.8,D,c1,0xffffff,8));dur=3.6;}
+ else if(kind==='inferno'){status.textContent='Dois furacões de fogo atrás de você: corra e use o DASH!';fxRing(e.x,e.z,6,.4,Math.round(D*.5),c1);at(.8,()=>fxVortex(4.5,3.4,Math.round(D*.35),c1,0xffd060));at(1.6,()=>fxVortex(3.6,3,Math.round(D*.35),0xffd060,c1));dur=5.6;}
+ else if(kind==='execution'){status.textContent='Ele vai cair em cima de você: saia da marca!';const p=P().clone();spawnHazard({x:p.x,z:p.z,radius:3,delay:1.3,damage:D,color:c1});at(1.25,()=>{if(!blockedAt(p.x,p.z)){enemy.position.x=p.x;enemy.position.z=p.z;}cameraShake(.5);impactFrame(70);scorch(p.x,p.z,3);burstSparks(p.clone().setY(fxGy(p.x,p.z)+.5),c1);fxRing(p.x,p.z,8,0,Math.round(D*.5),c1);});at(2,()=>fxWave(3,Math.round(D*.45),c1,c2,0));dur=3.4;}
+ else if(kind==='barrage'){status.textContent='Vêm muitos tiros: não fique parado!';for(let i=0;i<3;i++)at(.3+i*.8,()=>fxOrbs(7,8.5,Math.round(D*.3),c1,c2,.28));dur=4.6;}
+ else if(kind==='reaper'){status.textContent='Vem um corte largo: fique ATRÁS dele ou use o DASH!';const yaw=foeYaw();
   for(let i=0;i<5;i++)at(.3+i*.35,()=>fxGrab(P().x,P().z,1.6,.8,Math.round(D*.35),1,c1,c2,false));
   const sc=new THREE.Group(),bm=addMat(0xd8c8ff,0),blade=new THREE.Mesh(new THREE.TorusGeometry(4.5,.35,6,32,2.2),bm),handle=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,9,8),addMat(0x2a0a3a,0));blade.position.set(0,4.5,0);handle.position.set(4.3,0,0);sc.add(blade,handle);sc.position.set(e.x,e.y+5,e.z);sc.rotation.y=yaw;scene.add(sc);
   fxCone(e.x,e.z,yaw,9,4.4,2.4,D,c1,0xd8c8ff);fxPush(function(t){const a=Math.min(1,t/.8);bm.opacity=.8*a;handle.material.opacity=.7*a;if(t>2.4)sc.rotation.y+=.25;if(t>3.1){fxDispose(sc);return false;}});dur=3.6;}
- else if(kind==='sentence'){for(let i=0;i<5;i++)at(.6+i*.5,()=>lightning(P().x+(Math.random()-.5)*4,P().z+(Math.random()-.5)*4,0x9ae6ff));status.textContent="ZAR'KHAEL inverte o espaço: CONTROLES INVERTIDOS por alguns segundos!";foeInvertUntil=performance.now()+4200;showCombatCallout('CONTROLES INVERTIDOS');
+ else if(kind==='sentence'){for(let i=0;i<5;i++)at(.6+i*.5,()=>lightning(P().x+(Math.random()-.5)*4,P().z+(Math.random()-.5)*4,0x9ae6ff));status.textContent="ZAR'KHAEL trocou os lados: seus controles ficam INVERTIDOS por alguns segundos!";foeInvertUntil=performance.now()+4200;showCombatCallout('CONTROLES INVERTIDOS');
   for(let i=0;i<6;i++)at(.4+i*.45,()=>fxErupt(P().x,P().z,.9,1.9,Math.round(D*.45),c1,0xffffff,7));for(let i=0;i<6;i++)at(1.2,()=>fxLine(e.x,e.z,i/6*6.28,13,1,.8,Math.round(D*.5),c1,0xffffff));dur=4.6;}
  else if(kind==='gate'){for(let i=0;i<6;i++)at(.4+i*.7,()=>lightning(P().x+(Math.random()-.5)*7,P().z+(Math.random()-.5)*7,0xffe08a));status.textContent='Os portões da Ganância se abrem: centenas de espadas de ouro caem — não fique parado!';for(let i=0;i<4;i++)at(.2+i*1,()=>fxRain(P().x,P().z,4.2,40,1.2,Math.round(D*.55),0xffd040,false));dur=5.2;}
- else if(kind==='hands'){status.textContent='As mãos da Ganância vão esmagar você — saia da marca!';
+ else if(kind==='hands'){status.textContent='As mãos vão esmagar você: saia da marca!';
   for(let i=0;i<2;i++)at(.3+i*1.6,()=>{const p=P().clone(),hand=new THREE.Group(),gm=new THREE.MeshStandardMaterial({color:0xffcf50,emissive:0x6a4000,metalness:.9,roughness:.25});const palm=new THREE.Mesh(new THREE.BoxGeometry(3,.6,3.4),gm);hand.add(palm);for(let f=0;f<4;f++){const fg=new THREE.Mesh(new THREE.BoxGeometry(.55,.5,2.2),gm);fg.position.set(-1.1+f*.73,0,2.6);hand.add(fg);}const th=new THREE.Mesh(new THREE.BoxGeometry(.6,.5,1.6),gm);th.position.set(1.9,0,.6);th.rotation.y=-.6;hand.add(th);hand.position.set(p.x,fxGy(p.x,p.z)+14,p.z);hand.rotation.y=Math.random()*6;scene.add(hand);
    spawnHazard({x:p.x,z:p.z,radius:3.4,delay:1.2,damage:D,color:0xffb030});fxPush(function(t){if(t<1.2)hand.position.y=fxGy(p.x,p.z)+14-10*(t/1.2)**3;else if(t<1.25){hand.position.y=fxGy(p.x,p.z)+.4;if(!hand.userData.hit){hand.userData.hit=1;cameraShake(.45);impactFrame(60);scorch(p.x,p.z,3.4);}}if(t>2){hand.position.y+=.2;}if(t>2.6){fxDispose(hand);return false;}});});
   at(2.2,()=>fxVortex(3,3.4,Math.round(D*.3),0xffd060,c2));dur=5.4;}
@@ -11065,7 +11065,7 @@ function scorch(x,z,r){if(scorchCount>=12)return;scorchCount++;const m=new THREE
 let sprintToggle=false;
 function isSprinting(){return (keys.shift||sprintToggle)&&!defending;}
 /* MOD 260: VORGAZHEK/fallen2 não têm mais poder secundário genérico; as correntes ficam só na Ganância III. */
-function greedChains(){status.textContent='A Ganância estende o livro: as correntes da dívida caem sobre você!';const px=player.position.x,pz=player.position.z,vx=moveVX*.5,vz=moveVZ*.5;for(let i=0;i<3;i++)spawnHazard({x:px+vx*(i+1),z:pz+vz*(i+1),radius:2.1,delay:.9+i*.45,damage:18,color:0xd25a2a});}
+function greedChains(){status.textContent='Correntes vão cair em cima de você: saia das marcas!';const px=player.position.x,pz=player.position.z,vx=moveVX*.5,vz=moveVZ*.5;for(let i=0;i<3;i++)spawnHazard({x:px+vx*(i+1),z:pz+vz*(i+1),radius:2.1,delay:.9+i*.45,damage:18,color:0xd25a2a});}
 const BOSS_POWERS={
  /* MOD 342: Ganância sem buraco negro/correntes genéricos — kit autoral em greed-boss3d.js */
 };
@@ -11087,7 +11087,7 @@ function updateFoeWeaponSkills(dt){
  foeSkillCd-=dt;if(foeSkillCd>0)return;const d=Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z);if(d<3||d>9)return;
  foeSkillCd=6+Math.random()*3;const tx=player.position.x,tz=player.position.z;
  spawnHazard({x:tx,z:tz,radius:1.7,delay:1,damage:encounterProfile==='hollow'?18:14,color:encounterProfile==='hollow'?0x7a8aff:0xff8a3a});
- status.textContent=encounterProfile==='hollow'?'O servo marca o chão com um eco sombrio — afaste-se!':'O zelote mira as cinzas do incenso — afaste-se!';
+ status.textContent=encounterProfile==='hollow'?'Saia da marca no chão!':'Cinza quente vai cair na marca: afaste-se!';
 }
 // Espadas celestes do Julgamento Celestial II: caem com aviso dourado e ferem só o inimigo.
 const friendlyStrikes=[];

@@ -11,17 +11,17 @@ import { TOWER } from './tower3d.js';
 
 /** Memorial ao lado da estrada da serra, entre o reencontro e o mirante da torre (fora da linha de caminhada). */
 export const MEMORIAL = Object.freeze({ x: -806.5, z: 847.9, r: 3.2, hintR: 18, // Mod 417: na Estrada das Cartas, antes da praça da torre
-  line: 'Pedras empilhadas, uma para cada pessoa que subiu a torre. Algumas têm nomes riscados; outras, só um desenho de criança. As velas ainda queimam — alguém continua voltando aqui.' });
+  line: 'Pedras empilhadas, uma para cada pessoa que subiu a torre. Algumas têm um nome riscado, outras só um desenho de criança. As velas estão acesas: alguém ainda vem aqui.' });
 
 /** Um eco por piso (1–7): cor da luz de destaque, o que sobrou ali e o que está escrito na parede. */
 export const FLOOR_ECHOES = Object.freeze({
   1: { accent: 0x8fb4ff, props: 'chains', text: 'Riscado na pedra: "Dia 3. Disseram que era só uma noite de trabalho na torre."' },
   2: { accent: 0x9fd0ff, props: 'toy', text: 'Um cavalinho de madeira no chão. Na base, entalhado com cuidado: "para o Tomé, que faz 6 anos".' },
   3: { accent: 0xb6a4ff, props: 'tally', text: 'Centenas de risquinhos na parede, em grupos de cinco. Depois de um tempo, os riscos param.' },
-  4: { accent: 0xc98aff, props: 'cages', text: 'Jaulas abertas por dentro. Ninguém fugiu — o que estava nelas simplesmente deixou de caber.' },
-  5: { accent: 0xffc48a, props: null, text: 'Água morna, uma cama arrumada. Cuidado demais para um inimigo… ou para um brinquedo que ainda vai ser usado.' },
-  6: { accent: 0xff7a6a, props: 'candles', text: 'Velas derretidas em círculo e um nome repetido até a pedra gastar: "Salve-nos. Salve-nos."' },
-  7: { accent: 0xf0f2ff, props: 'masks', text: 'Máscaras penduradas como troféus. Por trás de cada uma, a pedra guarda o contorno de um rosto.' }
+  4: { accent: 0xc98aff, props: 'cages', text: 'Jaulas arrombadas de dentro para fora. O que estava preso aqui cresceu.' },
+  5: { accent: 0xffc48a, props: null, text: 'Água morna e uma cama arrumada. Alguém dormiu aqui há pouco tempo, e foi bem tratado.' },
+  6: { accent: 0xff7a6a, props: 'candles', text: 'Velas derretidas em círculo. Na parede, a mesma palavra riscada muitas vezes: "Socorro."' },
+  7: { accent: 0xf0f2ff, props: 'masks', text: 'Máscaras penduradas na parede. Na pedra atrás de cada uma ficou a marca de um rosto.' }
 });
 
 /** Quanto do clima da torre pesa no ponto (0–1): longe = nada, ao pé da torre = tudo. */
