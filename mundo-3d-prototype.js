@@ -23,7 +23,7 @@ import {createSakuraRelics,SAKURA_RELICS,RELIC_STORE,RELIC_OPEN_R,RELIC_HINT_R,n
 import {SPRING_LAKE,ellipse as lakeEllipse} from './sakura-route3d.js';
 import { VOO, novoVoo, abreVoo, passoVoo, porQueNaoVoa, zonaSemVoo } from './voo3d.js';
 import { createVooVisual, prendeAsas } from './voo-vfx3d.js';
-import { CAVALO, novoCavalo, passoCavalo, porQueNaoMonta, temCavalo } from './montaria.js';
+import { CAVALO, novoCavalo, passoCavalo, porQueNaoMonta, temCavalo, PELAGENS, pelagem } from './montaria.js';
 import { criaCavalo, criaPoeira } from './cavalo3d.js';
 import { createAsasJuizo, TINTAS } from './asas-juizo3d.js';
 import { createPenas, geometriaPena } from './penas3d.js';
@@ -3048,11 +3048,14 @@ function vooPose(dt){preparaVoo();if(vooQueda&&(grounded||trav.swimming)){/* fec
  vooVis.quadro({dt,modelo:model,yaw:player.rotation.y/* o corpo de verdade: ele ainda gira atrás do rumo pedido, e as asas nasciam tortas */,on:voo.on,vel:sp,vy:voo.vy,mergulho:voo.mergulho,curva:vooCurva,cansado:voo.cansado,mostra:vooMostra,modoCena:cineActive,pos:player.position,camera,chao:(x,z)=>terrainHeightAt(x,z),inclina:(m,p,l)=>travPoses.tilt(m,p,l)});
  const manda=vooVis.peso>.02;if(!manda&&model.rotation.z)model.rotation.z=0;return manda;}
 /* ===================== MOD 485 — CAVALO (montaria.js: regras e passadas · cavalo3d.js: corpo) ===================== */
-var monta={on:false,w:0,estado:'',t:0,c:novoCavalo(),x:0,z:0,y:0,x0:0,z0:0,lado:1,espera:0,sai:0,dano:0,avisou:false,ve:0};let cavalo=null,cavaloPediu=false,poeira=null,montaPernas=null,montaPiso='grass';
+var monta={on:false,w:0,estado:'',t:0,c:novoCavalo(),x:0,z:0,y:0,x0:0,z0:0,lado:1,espera:0,sai:0,dano:0,avisou:false,ve:0};let cavalo=null,cavaloPediu=false,poeira=null,montaPernas=null,montaPiso='grass',pelagemId='baio';try{pelagemId=localStorage.getItem('seven-sins-3d-pelagem')||'baio';}catch(e){}
+/** A cor escolhida só vale se o jogador já venceu os Bispos dela; mudar o navegador na mão não libera nada. */
+function cavaloUsado(){return pelagem(pelagemId,bishopsDefeated);}
+function escolheCavalo(id){const p=pelagem(id,bishopsDefeated);if(p.id!==id||monta.on||monta.estado==='vem'){status.textContent='Desça do cavalo antes de trocar.';return;}pelagemId=id;try{localStorage.setItem('seven-sins-3d-pelagem',id);}catch(e){}if(cavalo){cavalo.aparece(0);monta.estado='';}status.textContent='Seu cavalo agora é o '+p.nome+'.';}
 function montaTem(){return temCavalo(questStep,act1Sub)&&newHero&&!!model;}
 function montaAlto(){return monta.w*(CAVALO.assento-.86);}
 function preparaCavalo(){if(cavaloPediu||!montaTem())return;cavaloPediu=true;new GLTFLoader().load('./Cavalo.glb',g=>{try{const c=criaCavalo(THREE,g,cloneSkinned,{sombra:!terrainLowSpec,aoPisar:montaPisou});scene.add(c.raiz);poeira=criaPoeira(THREE,scene,{max:terrainLowSpec?36:72});
- /* os dois desenhos (inteiro e pontilhado) já ficam prontos: chamar o cavalo não engasga */for(const o of [.5,1]){c.aparece(o);renderer.compile(c.raiz,camera,scene);}c.aparece(0);cavalo=c;}catch(e){console.warn('Cavalo do herói',e);}},undefined,e=>{cavaloPediu=false;console.warn('Cavalo.glb',e);});}
+ /* os dois desenhos (inteiro e pontilhado) já ficam prontos: chamar o cavalo não engasga */for(const o of [.5,1]){c.aparece(o);renderer.compile(c.raiz,camera,scene);}c.aparece(0);c.pinta(cavaloUsado());cavalo=c;}catch(e){console.warn('Cavalo do herói',e);}},undefined,e=>{cavaloPediu=false;console.warn('Cavalo.glb',e);});}
 function montaFechado(){return voidMode||caveWalk||inTower;}
 function montaLutaGrande(){return dragonActive()||siege.active||coliseum.active||!!(pack&&pack.active)||!!(dimBattle&&dimBattle.active);}
 function montaMotivo(){const P=player.position;let preso=0;if(!montaFechado())for(let i=0;i<6;i++){const a=i*1.0472;if(playerBlockedAt(P.x+Math.sin(a)*1.3,P.z+Math.cos(a)*1.3))preso++;}
@@ -3061,7 +3064,7 @@ function journeyRide(){return !!(road&&road.ride);}
 function montaBotaoToca(){if(monta.on){desmonta();return;}if(monta.estado==='vem'||performance.now()<monta.espera)return;const m=montaMotivo();if(m){if(m!=='nada')status.textContent=m;return;}
  const P=player.position;monta.lado=Math.random()<.5?-1:1;/* aparece de lado, em chão livre e no mesmo nível, e para junto do herói (vindo de trás ele tapava a câmera) */
  if(monta.estado!=='vai'||Math.hypot(monta.x-P.x,monta.z-P.z)>CAVALO.vem*1.4){let ok=false;for(const r of [CAVALO.vem,6,4])for(let i=0;i<9&&!ok;i++){const a=playerYaw+monta.lado*(1.75+(i%2?1:-1)*Math.ceil(i/2)*.36),x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(!blockedAt(x,z)&&Math.abs(montaChao(x,z,P.y)-P.y)<2.6){monta.x=x;monta.z=z;ok=true;}}if(!ok){monta.x=P.x-Math.sin(playerYaw)*2.5;monta.z=P.z-Math.cos(playerYaw)*2.5;}monta.c.yaw=Math.atan2(P.x-monta.x,P.z-monta.z);monta.c.vel=8;cavalo.aparece(0);}
- monta.x0=monta.x;monta.z0=monta.z;monta.y=montaChao(monta.x,monta.z,P.y);monta.estado='vem';monta.t=0;monta.espera=performance.now()+CAVALO.espera*1000;worldAudio.assobio?.();}
+ monta.x0=monta.x;monta.z0=monta.z;monta.y=montaChao(monta.x,monta.z,P.y);cavalo.pinta(cavaloUsado());monta.estado='vem';monta.t=0;monta.espera=performance.now()+CAVALO.espera*1000;worldAudio.assobio?.();}
 function montaChao(x,z,y){let h=terrainHeightAt(x,z);const s=eldoriaWalk.supportAt(x,z,y+.6);if(s&&s.y>h)h=s.y;return h;}
 /** Desce. `ja` = conversa ou lugar fechado: o herói aparece de pé, sem o pulinho. */
 function desmonta(ja=false){if(!monta.on){if(ja&&monta.estado==='vem')montaVai();return;}const P=player.position;monta.on=false;monta.sai=ja?0:CAVALO.desce;monta.x=P.x;monta.z=P.z;monta.y=P.y;monta.espera=performance.now()+CAVALO.espera*1000;
@@ -3089,7 +3092,7 @@ function montaQuadro(dt,now){
  else if(e.estado==='vem'){const k=Math.min(1,e.t/CAVALO.chega),u=1-(1-k)*(1-k),ax=P.x+Math.cos(playerYaw)*e.lado*.9,az=P.z-Math.sin(playerYaw)*e.lado*.9,nx=e.x0+(ax-e.x0)*u,nz=e.z0+(az-e.z0)*u,d=Math.hypot(nx-e.x,nz-e.z);vel=Math.min(13,d/Math.max(dt,.001));const quer=k<.72&&d>.001?Math.atan2(nx-e.x,nz-e.z):playerYaw,g=Math.atan2(Math.sin(quer-c.yaw),Math.cos(quer-c.yaw));c.yaw+=g*(1-Math.exp(-(k<.72?8:11)*dt));e.x=nx;e.z=nz;e.y+=(montaChao(nx,nz,P.y)-e.y)*(1-Math.exp(-14*dt));cavalo.aparece(Math.min(1,e.t/.3));
   if(k>=1){const m=montaMotivo();if(m){montaVai();if(m!=='nada')status.textContent=m;}else{e.on=true;e.estado='on';e.t=0;e.dano=heroHurtAt;setDefending(false);rites.cancel('mount');if(dashRemaining>0){dashRemaining=0;protaDashEnd();}c.yaw=playerYaw;c.vel=Math.hypot(moveVX,moveVZ);vibrate(18);worldAudio.whoosh();if(!e.ensinou){e.ensinou=true;status.textContent='ontouchstart' in window?'CORRER ou DASH galopa · PULO salta · GOLPE desce lutando':'Q ou C galopa · Espaço salta · Z desce · atacar desce lutando';}}}}
  else if(e.estado==='vai'){const f=Math.min(1,Math.max(0,e.t-.35)/.7);c.vel+=(6.5*f-c.vel)*(1-Math.exp(-2.5*dt));vel=c.vel;const nx=e.x+Math.sin(c.yaw)*vel*dt,nz=e.z+Math.cos(c.yaw)*vel*dt;if(f>0&&(montaFechado()||blockedAt(nx+Math.sin(c.yaw)*1.2,nz+Math.cos(c.yaw)*1.2)))c.yaw+=2.6*dt;else{e.x=nx;e.z=nz;}e.y+=(montaChao(e.x,e.z,e.y)-e.y)*(1-Math.exp(-12*dt));const o=Math.min(1,(CAVALO.some-e.t)/.5);cavalo.aparece(Math.max(0,o));if(o<=0||voidMode){e.estado='';cavalo.aparece(0);}}
- if(cavalo.est.visivel>0){const yaw=e.on?playerYaw:c.yaw,fx=Math.sin(yaw)*.95,fz=Math.cos(yaw)*.95,inc=ar||Math.abs(terrainHeightAt(e.x,e.z)-e.y)>.35?0:Math.max(-.42,Math.min(.42,Math.atan2(terrainHeightAt(e.x-fx,e.z-fz)-terrainHeightAt(e.x+fx,e.z+fz),1.9)));cavalo.raiz.position.set(e.x,e.y,e.z);cavalo.raiz.rotation.y=yaw;cavalo.quadro({dt,vel,curva:e.on?c.curva:0,ar,sobe,inclinacao:inc});}
+ if(cavalo.est.visivel>0){cavalo.clareia(1-.78*dayNightState.t);const yaw=e.on?playerYaw:c.yaw,fx=Math.sin(yaw)*.95,fz=Math.cos(yaw)*.95,inc=ar||Math.abs(terrainHeightAt(e.x,e.z)-e.y)>.35?0:Math.max(-.42,Math.min(.42,Math.atan2(terrainHeightAt(e.x-fx,e.z-fz)-terrainHeightAt(e.x+fx,e.z+fz),1.9)));cavalo.raiz.position.set(e.x,e.y,e.z);cavalo.raiz.rotation.y=yaw;cavalo.quadro({dt,vel,curva:e.on?c.curva:0,ar,sobe,inclinacao:inc});}
  poeira?.quadro(dt,renderer.domElement.height);
 }
 const _ma=new THREE.Vector3(),_mb=new THREE.Vector3();
@@ -9016,10 +9019,10 @@ function renderInventory(){
  if(scrollOwned)itens.push({id:'pergaminho',nome:'Pergaminho de Encantamento',img:'./assets/ui/poderes/cerco-2.webp',cor:'#d9723a',selo:'ATIVO',on:true,texto:'Presente da pessoa misteriosa, na estrada da torre. Vale para qualquer espada que você usar.',dados:[['Dano da espada','+20%']]});
  const fr=questStep<ACT6N.desert?Math.min(4,bishopsDefeated):fragmentsHeld(questStep,act1Sub);
  const pactos=questStep<ACT6N.done?[['Vhazrael','Vhazrael','#c8372d'],['Vorgazhek','Vorgazhek','#e0761c'],["Zar'khael",'Zarkhael','#7d55e6'],['Véraxion','Veraxion','#2f8fd6']].map(([nome,f,cor],n)=>({nome,cor,img:'./'+f+'-vs.webp',tem:n<fr})):[];
- desenhaInventario(painel,{nome:playerName||'Sem nome',nivel:p.level,xp:p.max?1:p.into/p.need,retrato:heroVsPortraitSrc,vida:playerMaxHP,mana:MANA.max,moedas:coins,travado:inCombat||busy,espacos:[...skillLoadout],
+ desenhaInventario(painel,{nome:playerName||'Sem nome',nivel:p.level,xp:p.max?1:p.into/p.need,retrato:heroVsPortraitSrc,vida:playerMaxHP,mana:MANA.max,moedas:coins,travado:inCombat||busy,espacos:[...skillLoadout],cavalos:montaTem()?PELAGENS.map(p=>({...p,tem:p.bispos<=bishopsDefeated,usa:p.id===cavaloUsado().id})):[],
   espadas:Object.keys(SWORDS).filter(id=>id==='prota'||ownedItems.has(id)).map(id=>({id,nome:SWORDS[id].name,dano:Math.round(SWORDS[id].damage*scrollMul()),alcance:SWORDS[id].reach,equipada:id===equippedSword,melhor:id===best,texto:id==='prota'?'A espada que veio com o chamado. Leve, com cortes precisos.':daLoja(id).desc||''})),
   poderes:[...new Set([...(livre?skillLoadout:[]),...Object.keys(SKILL_INFO).filter(id=>ownedItems.has(id)&&!daLoja(id).disabled)])].map(poder),itens,pactos},{
-  espada:id=>{equipSword(id);renderInventory();},roupa:()=>{setCoat(!coatOn);renderInventory();},
+  espada:id=>{equipSword(id);renderInventory();},roupa:()=>{setCoat(!coatOn);renderInventory();},cavalo:id=>{escolheCavalo(id);renderInventory();},
   espaco:(i,id)=>{const r=equipSlot(skillLoadout,i,id,{owned:ownedItems,testAll:livre,inCombat,busy});if(r.ok){skillLoadout=r.loadout;save3DProgress();refreshSkillUnlocks();status.textContent='Espaço '+(i+1)+': '+SKILLS[id].name+'.';}else status.textContent=r.reason;renderInventory();}});
 }
 (function bindInventory(){const b=document.getElementById('inventory-btn'),c=document.getElementById('inv-close'),best=document.getElementById('inv-best');bindInstantTap(b,()=>{if(inventoryOpen)closeInventory();else openInventory();});bindInstantTap(c,closeInventory);bindInstantTap(best,equipBest);addEventListener('keydown',e=>{if((e.key==='i'||e.key==='I')&&!dialogueOpen&&!cineActive&&!(e.target&&/input/i.test(e.target.tagName))){if(inventoryOpen)closeInventory();else openInventory();}});})();

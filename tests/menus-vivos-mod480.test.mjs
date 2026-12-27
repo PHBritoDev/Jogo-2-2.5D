@@ -19,7 +19,7 @@ test('cada ato tem lugar, cor e clima que existem', () => {
 const base = { espacos: ['magic', 'magic2', 'magic3'], espadas: [{ id: 'prota', nome: 'A', dano: 25, alcance: 2, equipada: true, texto: '' }, { id: 'aurora', nome: 'B', dano: 30, alcance: 2.25, melhor: true, texto: '' }],
   poderes: [{ id: 'magic', nome: 'M', texto: '', dano: '1', mana: 18, recarga: 1.8, cabe: true }, { id: 'ultimate', nome: 'U', texto: '', dano: '340', mana: 60, recarga: 0, cabe: false }], itens: [], pactos: [{ nome: 'Véraxion', cor: '#2f8fd6', img: './x.webp', tem: false }] };
 test('cartas do inventário: ação certa em cada uma', () => {
-  assert.equal(ABAS.length, 3); const [a, b] = cartas(base, 'espadas'); assert.equal(a.acao, null); assert.equal(a.selo, 'EM USO'); assert.equal(b.acao.tipo, 'espada'); assert.equal(b.selo, 'MAIS FORTE');
+  assert.equal(ABAS.length, 4); const [a, b] = cartas(base, 'espadas'); assert.equal(a.acao, null); assert.equal(a.selo, 'EM USO'); assert.equal(b.acao.tipo, 'espada'); assert.equal(b.selo, 'MAIS FORTE');
   const [m, u] = cartas(base, 'poderes'); assert.equal(m.espaco, 0); assert.equal(m.selo, 'ESPAÇO 1'); assert.equal(u.espaco, null);
 });
 test('pacto que o jogador ainda não tem não entrega o nome do Bispo', () => { const [p] = cartas(base, 'itens'); assert.ok(p.sombra); assert.doesNotMatch(p.nome + p.texto, /Véraxion/); });
