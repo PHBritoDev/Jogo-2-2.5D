@@ -72,7 +72,8 @@
       "mundo-3d-prototype.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Mod 481 (27/12/2026): o criador mandou tirar este modelo do jogo (corpo deformado, sem conserto)"
   },
   {
     "file": "AnjoGuia-lod.glb",
@@ -5172,7 +5173,8 @@
       "mundo-3d-prototype.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Mod 481 (27/12/2026): o criador mandou tirar este modelo do jogo (corpo deformado, sem conserto)"
   },
   {
     "file": "biblia_celestial_aberta.glb",
