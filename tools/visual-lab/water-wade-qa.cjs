@@ -20,7 +20,6 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
     const before=d.heroState();d.setJoy(1,0);d.combatStep(.75,{fps:30,draw:false});d.setJoy(0,0);const after=d.heroState();
     return{candidate,before,after,travel:Math.hypot(after.p[0]-before.p[0],after.p[2]-before.p[2])};
   });
-  await page.screenshot({path:path.join(output,'wading-android.png')});
   result.errors=errors;result.passed=!!result.candidate&&result.travel>.65&&errors.length===0;
   if(!result.passed)throw Error('Travessia de água real não comprovada: '+JSON.stringify(result).slice(0,500));
  }finally{fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(result,null,2));await browser.close();}

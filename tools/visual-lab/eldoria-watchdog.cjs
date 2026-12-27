@@ -53,7 +53,7 @@ const report={date:new Date().toISOString(),commit:process.env.GITHUB_SHA||'loca
    if(st.calls>BUDGET.calls)flags.push('chamadas_de_desenho:'+st.calls);
    if(st.tris>BUDGET.tris)flags.push('triangulos:'+st.tris);
    const row={id:s.id,name:s.name,x:s.x,z:s.z,calls:st.calls,tris:st.tris,flags};
-   if(flags.length){row.image=s.id+'.png';fs.writeFileSync(path.join(out,row.image),png);report.problems.push(row);}
+   if(flags.length)report.problems.push(row);
    report.spots.push(row);
    console.log((flags.length?'PROBLEMA ':'ok ')+s.id+' calls='+st.calls+' tris='+st.tris+(flags.length?' '+flags.join(' | '):''));
   }

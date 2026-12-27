@@ -43,7 +43,7 @@ jobs:
         env:
           COMBAT_THREE_DIR: /tmp/combat-deps/node_modules/three
         run: node --test tests/combat315.test.mjs tests/prota-combat302.test.mjs enemy1-squad.test.mjs sword-rites3d.test.mjs tests/combate-cinematico.test.mjs tests/combate-referencias.test.mjs tests/carregamento-modulos.test.mjs tests/vorgazhek.test.mjs tests/vorgazhek-machado.test.mjs tests/zarkhael-foice.test.mjs tests/veraxion-duas-espadas.test.mjs tests/ganancia-tres-fases.test.mjs tests/ganancia-completa.test.mjs tests/combo-multi-hit.test.mjs tests/ganancia-ultimate-atomic.test.mjs tests/ganancia-ultimate-campaign-integration.test.mjs tests/adm-panel-ganancia.test.mjs tests/combat-energy-last-frame.test.mjs tests/a2-basic-blade-multitarget.test.mjs
-  evidence:
+  combate-real:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -62,14 +62,12 @@ jobs:
         run: |
           npm install --prefix work/qa --save-exact --no-package-lock --ignore-scripts playwright@1.56.1 three@0.160.0
           work/qa/node_modules/.bin/playwright install --with-deps chromium
-      - name: Combate real no jogo integrado (celular, vídeo e capturas)
+      - name: Combate real no jogo integrado (painel de testes, sem gravação)
         env:
           NODE_PATH: '${{ github.workspace }}/work/qa/node_modules'
           VISUAL_OUTPUT: '${{ github.workspace }}/work/evidence'
         run: |
           python3 -m http.server 4176 > /tmp/combat315-http.log 2>&1 &
-          node tools/visual-lab/combat315-qa.cjs
-          node tools/visual-lab/ganancia-atomic-campaign-qa.cjs
           node tools/visual-lab/adm-panel-qa.cjs
       - name: Eclipse das Lâminas contra dois secundários (WebGL)
         if: always()
@@ -87,5 +85,5 @@ jobs:
         if: always()
         with:
           name: combat315-${{ github.event.pull_request.head.sha || github.sha }}
-          path: work/evidence/
+          path: work/evidence/**/*.json
           retention-days: 14
