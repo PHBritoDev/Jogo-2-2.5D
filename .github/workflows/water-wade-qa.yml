@@ -39,6 +39,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: water-wade-${{ github.run_number }}
-          path: visual-lab-results/water-wade/
+          path: visual-lab-results/water-wade/**/*.json
           if-no-files-found: warn
           retention-days: 14

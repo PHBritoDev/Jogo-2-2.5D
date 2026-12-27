@@ -42,7 +42,6 @@ const fs=require('node:fs'),path=require('node:path');
    // sem placa de vídeo o clique espera de 10 a 22 s pelos primeiros quadros mesmo num PC bom; aqui se confere o mapa, não o FPS
    if(name==='mobile')await button.tap({timeout:90000});else await button.click({timeout:90000});
    await page.locator('#world-map').waitFor({state:'visible',timeout:60000});
-   await page.screenshot({path:path.join(output,'map-'+name+'.png'),timeout:90000});
    const ok=actual.unique&&actual.coliseu.id!==actual.arena.id&&actual.before.includes(actual.coliseu.id)&&actual.after.includes(actual.arena.id)&&actual.restored.includes(actual.coliseu.id)&&actual.restored.includes(actual.arena.id);
    results.push({name,ok,actual,errors});
    await page.close();

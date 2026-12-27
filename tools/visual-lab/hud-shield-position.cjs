@@ -20,7 +20,6 @@ const path=require('node:path');
     const bounds=shield.getBoundingClientRect();
     return {ids,shieldCount:document.querySelectorAll('#actions #shield').length,defCount:document.querySelectorAll('#actions #defend').length,shieldLabel:shield?.textContent?.trim(),shieldKey:shield?.dataset.key,visible:!!(bounds.width&&bounds.height),rect:{x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height}};
    });
-   await page.screenshot({path:path.join(dir,'hud-'+name+'.png'),fullPage:false});
    const ok=checks.defCount===0&&checks.shieldCount===1&&checks.ids.indexOf('shield')===checks.ids.indexOf('attack')+1&&checks.ids.indexOf('jump')===checks.ids.indexOf('shield')+1&&checks.shieldKey==='G'&&checks.visible;
    results.push({name,ok,checks,errors});
    await page.close();

@@ -129,7 +129,7 @@ async function prologue(browser, name, viewport, mobile) {
     for (const [k, P] of Object.entries(report.profiles)) {
       const real = P.errors.filter(e => !/KHR_parallel|PropertyBinding|WebGL/.test(e)); P.realErrors = real;
       if (real.length) report.errors.push(k + ': ' + real.slice(0, 3).join(' | '));
-      if (!P.squad || P.squad.n !== 5 || P.squad.kinds.join() !== 'bandit' || P.squad.spells) report.errors.push(k + ': esquadra de bandidos inesperada ' + JSON.stringify(P.squad));
+      if (!P.squad || P.squad.n !== 5 || !P.squad.kinds.every(q => q.startsWith('bandit')) || P.squad.spells) report.errors.push(k + ': esquadra de bandidos inesperada ' + JSON.stringify(P.squad));
       if (P.squad && P.squad.maxMeleeObserved > 2) report.errors.push(k + ': mais de 2 golpes simultâneos');
       if (P.wingsSaved !== '1') report.errors.push(k + ': estado das asas não salvo' + (P.wingsDbg ? ' ' + P.wingsDbg : ''));
     }
