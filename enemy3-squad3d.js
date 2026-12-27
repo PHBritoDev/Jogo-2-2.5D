@@ -58,7 +58,7 @@ const COMMON3 = {
   aerial: DEMON_AERIAL.e3, guardPose: DEMON_GUARD.e3, riposte: 'corte',
   dodge: { chance: .34, cd: 2.6 },
   counter: { ...E1.common.counter, chance: 0, cd: 99 },
-  decide: [.18, .28], gap: .5, spellGap: 3.6, maxBig: 2, kit: [], interrupt: true, pref: [.6, 1.6],
+  decide: [.18, .28], gap: .5, spellGap: 9, abre: 3.5, maxBig: 1, kit: ['barrage', 'singularity'], interrupt: true, pref: [.6, 1.6], // Mod 482: a tropa volta a usar as Espadas do Abismo e a Singularidade, uma por vez; a chuva (nadir) é só do Capataz
   nadir: NADIR, barrage: BARRAGE, singularity: SINGULARITY
 };
 const BOSS3 = {

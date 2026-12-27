@@ -46,7 +46,7 @@ function init(a) {
 /** Poderes que cabem agora (kit da espécie ou as magias clássicas do Demônio 1), respeitando a ficha de magia. */
 export function demonPowers(sq, a, t, skills) {
   const d = Math.hypot(t.x - a.x, t.z - a.z), T = a.T, out = [];
-  const kit = T.kit && T.kit.length ? T.kit : a.kind === 'common' ? ['claws', 'spiral', 'judgment'].filter(k => T[k]) : []; // só o Demônio 1 tem as magias clássicas; o Demônio 3 é esgrima pura
+  const kit = T.kit && T.kit.length ? T.kit : a.kind === 'common' ? ['claws', 'spiral', 'judgment'].filter(k => T[k]) : []; // só o Demônio 1 tem as magias clássicas; o Demônio 3 voltou a ter duas magias no Mod 482
   if (T.kit && T.kit.length && a.cds.spellGap) return out;
   for (const id of kit) { const ts = T[id]; if (!ts || a.cds[id] || !(d >= ts.min && d <= ts.max)) continue;
     if (id === 'judgment' && sq.time < (sq.judgmentUntil || 0)) continue;

@@ -195,11 +195,12 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
  function groundTile(ix,iz,steps){
   // MOD 392: alturas numa grade com uma volta extra para medir a inclinação real; encostas íngremes mostram rocha
   // (com menos neve e menos pétalas), as suaves ficam cobertas — como as montanhas nevadas de referência.
-  const px=ix*TILE,pz=iz*TILE,h=[],colors=[],uv=[],mix=[],idx=[],n=steps+1,step=TILE/steps,E=steps+3;
+  const px=ix*TILE,pz=iz*TILE,h=[],colors=[],uv=[],mix=[],idx=[],nor=[],cheia=new Set(),n=steps+1,step=TILE/steps,E=steps+3;
   const HH=new Float32Array(E*E),RR=new Array(E*E);
   for(let j=0;j<E;j++)for(let i=0;i<E;i++){const x=px+(i-1)*step,z=pz+(j-1)*step,p=sampleRoad(x,z);RR[j*E+i]=p;HH[j*E+i]=!p?22:indoors(x,z)?CASTLE.y-.6:physical(x,z,p);}
   for(let j=0;j<=steps;j++)for(let i=0;i<=steps;i++){
    const k=(j+1)*E+i+1,x=px+i*step,z=pz+j*step,p=RR[k],y=HH[k];
+   const viz=q=>RR[q]?HH[q]:y,ax=(viz(k+1)-viz(k-1))/(2*step),az=(viz(k+E)-viz(k-E))/(2*step),nl=Math.hypot(ax,1,az);nor.push(-ax/nl,1/nl,-az/nl);
    const gx=(HH[k+1]-HH[k-1])/(2*step),gz=(HH[k+E]-HH[k-E])/(2*step),rock=smooth(.58,1.1,Math.hypot(gx,gz))*(p?smooth(4,16,p.d):1);
    const ns=noise(x*.068,z*.068),cold=snowAt(p?.i??0),road=p?1-smooth(3,9,p.d):0;
    const n2=noise(x*.012,z*.012),kk=Math.min(3,Math.floor(ns*4)),far=p?smooth(50,125,p.d):1;
@@ -214,9 +215,13 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
    mix.push(flower*(.50+.5*ns),cold*(1-rock*.85),road);c.multiplyScalar(.91+.23*n2);h.push(x,y-.12,z);colors.push(c.r,c.g,c.b);uv.push(x*.15,z*.15);
    if(i&&j){const a=j*n+i-n-1,b=a+1,d=a+n,e=d+1;
     const cx=x-TILE/(2*steps),cz=z-TILE/(2*steps),q=sampleRoad(cx,cz);
-    if(q&&regionWeight(cx,cz,q)>.004&&!cutGround(cx,cz))idx.push(a,d,b,b,d,e);}
+    if(q&&regionWeight(cx,cz,q)>.004&&!cutGround(cx,cz)){idx.push(a,d,b,b,d,e);cheia.add((j-1)*steps+i-1);}}
   }
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(h,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('groundMix',new T.Float32BufferAttribute(mix,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+  // Mod 482: saia de 3 m na beira do bloco (o bloco fino e o grosso não casam a altura e o céu aparecia pela fresta)
+  {const saia=(a,b)=>{const m=h.length/3;for(const v of [a,b]){h.push(h[v*3],h[v*3+1]-3,h[v*3+2]);nor.push(nor[v*3],nor[v*3+1],nor[v*3+2]);colors.push(colors[v*3],colors[v*3+1],colors[v*3+2]);uv.push(uv[v*2],uv[v*2+1]);mix.push(mix[v*3],mix[v*3+1],mix[v*3+2]);}idx.push(a,b,m,b,m+1,m,a,m,b,b,m,m+1);};
+   const vazia=(i,j)=>i<0||j<0||i>=steps||j>=steps||!cheia.has(j*steps+i);
+   for(const c of cheia){const i=c%steps,j=(c-i)/steps,v=j*n+i;if(vazia(i,j-1))saia(v,v+1);if(vazia(i,j+1))saia(v+n,v+n+1);if(vazia(i-1,j))saia(v,v+n);if(vazia(i+1,j))saia(v+1,v+n+1);}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(h,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('groundMix',new T.Float32BufferAttribute(mix,3));g.setIndex(idx);g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));/* pelo relevo: igual dos dois lados da emenda (antes cada bloco tinha a sua luz e o chão ficava em quadrados) */g.computeBoundingSphere();
   return new T.Mesh(g,terrainMat);
  }
  const coarse=new Map();
@@ -242,7 +247,12 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
       const ax=Math.cos(a)*vr*rad,az=Math.sin(a)*lr*rad;
       points.push([xx+vx*ax+dx/len*az,y,zz+vz*ax+dz/len*az]);}
      if(cold>.65){if(i%3===0){for(const p of points){p[0]=xx+(p[0]-xx)*.22;p[2]=zz+(p[2]-zz)*.46;}}else continue;}
-     for(let k=0;k<points.length;k++)pebbles.tri([xx,y+.038,zz],points[k],points[(k+1)%7],col,.91+.09*(k%3)/2);drawn=true;}
+     // Mod 482: a pedra era um recorte chapado, na horizontal até em ladeira ("coisas 2D parecidas com papel"). Agora tem beira
+     // enterrada, lado e topo abaulado, e acompanha a inclinação do chão. Nenhum sorteio novo: tudo fica no mesmo lugar.
+     const e=.6,gx=(physical(xx+e,zz,sampleRoad(xx+e,zz))-physical(xx-e,zz,sampleRoad(xx-e,zz)))/(2*e),gz=(physical(xx,zz+e,sampleRoad(xx,zz+e))-physical(xx,zz-e,sampleRoad(xx,zz-e)))/(2*e);
+     const alto=.07+.1*Math.min(vr,lr),chao=(px,pz,up)=>y-.065+gx*(px-xx)+gz*(pz-zz)+up,fora=[],dentro=[];
+     for(let k=0;k<7;k++){const p=points[k],t=.74+.07*(k%3),ix=xx+(p[0]-xx)*t,iz=zz+(p[2]-zz)*t;fora.push([p[0],chao(p[0],p[2],-.07),p[2]]);dentro.push([ix,chao(ix,iz,alto*(.86+.14*(k%2))),iz]);}
+     for(let k=0;k<7;k++){const q=(k+1)%7,luz=.91+.09*(k%3)/2;pebbles.tri([xx,chao(xx,zz,alto*1.15),zz],dentro[k],dentro[q],col,luz);pebbles.tri(dentro[k],fora[k],fora[q],col,luz*.74);pebbles.tri(dentro[k],fora[q],dentro[q],col,luz*.74);}drawn=true;}
 
    }
   }
@@ -267,7 +277,9 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
     const h=(damp?.84:.32)*(.62+r()),w=.08+r()*.07;const xx=x+co*r()*.7,zz=z+si*r()*.7;
     const foot=[xx,base,zz],left=[xx-si*w+co*.14,base+h*.46,zz+co*w+si*.14],right=[xx+si*w+co*.14,base+h*.46,zz-co*w+si*.14];
     const tip=[xx+co*(damp?.38:.53),base+h,zz+si*(damp?.38:.53)];
-    trace.quad(foot,left,tip,right,damp?0x84957c:k%3?0x6e7866:0x8c9271);
+    // Mod 482: folha dobrada na nervura (era um losango chapado, com cara de papel recortado)
+    const nerv=[(left[0]+right[0])/2-co*w*.55,(left[1]+right[1])/2-w*.7,(left[2]+right[2])/2-si*w*.55],cor=damp?0x84957c:k%3?0x6e7866:0x8c9271;
+    trace.tri(foot,left,nerv,cor,1);trace.tri(left,tip,nerv,cor,1.06);trace.tri(foot,nerv,right,cor,.76);trace.tri(nerv,tip,right,cor,.82);
    }drawn=true;
   }
   if(drawn){group.add(new T.Mesh(pebbles.geometry(),solid),new T.Mesh(trace.geometry(),solid));}

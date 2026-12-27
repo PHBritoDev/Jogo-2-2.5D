@@ -11,6 +11,7 @@
  *    animais no jogo — só existe para o futuro). Uma entidade só se desfaz uma vez (start repetido é ignorado).
  *  - cancel()/clear() devolvem os materiais originais e descartam os clones (pular cena, teleporte, troca de ato).
  */
+import { pontoRedondo } from './ponto-redondo3d.js';
 export const ASH = Object.freeze({
   demon: { dur: 1.7, edge: [1, .38, .08], soot: [.07, .06, .06], glow: [1, .45, .12], parts: 26, crack: 0 },
   boss: { dur: 2.5, edge: [1, .55, .18], soot: [.06, .05, .05], glow: [1, .6, .2], parts: 40, crack: 1 },
@@ -42,7 +43,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,uAshSoot,smoothstep(.22,0.,ashD)*.85);}`)
 export function createAshDissolve(T, scene, { low = false } = {}) {
   const jobs = new Map(), N = low ? 0 : 72, box = new T.Box3(), tmp = new T.Vector3();
   const mk = (blending) => { const g = new T.BufferGeometry(), pos = new Float32Array(N * 3), col = new Float32Array(N * 3); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setDrawRange(0, 0);
-    const p = new T.Points(g, new T.PointsMaterial({ size: blending ? .09 : .12, vertexColors: true, transparent: true, opacity: blending ? .95 : .8, depthWrite: false, blending: blending ? T.AdditiveBlending : T.NormalBlending, sizeAttenuation: true }));
+    const p = new T.Points(g, new T.PointsMaterial({ map: pontoRedondo(T), size: blending ? .12 : .15, vertexColors: true, transparent: true, opacity: blending ? .95 : .8, depthWrite: false, blending: blending ? T.AdditiveBlending : T.NormalBlending, sizeAttenuation: true }));
     p.frustumCulled = false; p.name = blending ? 'cinzas-brasas' : 'cinzas-fuligem'; if (N) scene.add(p); return { p, pos, col, vel: new Float32Array(N * 3), life: new Float32Array(N), next: 0 }; };
   const soot = mk(false), glow = mk(true);
   function emit(sys, x, y, z, c, up, wind) { if (!N) return; const i = sys.next; sys.next = (sys.next + 1) % N; sys.pos.set([x, y, z], i * 3); sys.col.set(c, i * 3); sys.vel.set([(Math.random() - .5) * .5 + wind, up * (.6 + Math.random() * .9), (Math.random() - .5) * .5], i * 3); sys.life[i] = 1 + Math.random() * .9; }

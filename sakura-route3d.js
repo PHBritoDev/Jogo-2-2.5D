@@ -200,6 +200,7 @@ export function landscape(x,z,p=sampleRoad(x,z)){
  const b=buildingFloor(x,z);if(b!==null)return b;
  const n=noise(x*.013,z*.013),f=noise(x*.049,z*.049),d=p.d,base=p.soft===undefined?p.y:p.y+(p.soft-p.y)*smooth(5,45,d);
  let y=base+smooth(5,62,d)*((n-.37)*18+(f-.5)*4)+mountainLift(x,z,d)*openness(x,z);
+ if(d>158)y+=9*smooth(160,168,d); // Mod 482: o limite do mapa (164 m) é um paredão que se vê, não uma ladeira que para no nada
  y=castleMound(x,z,y);
  if(p.i>45&&p.i<49){const g=ravine(x,z);y-=g.cut*47;}
  // The rope bridge leaves the escarpment exposed on both sides of its deck.
