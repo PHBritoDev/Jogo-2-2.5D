@@ -75,8 +75,8 @@ for(const {uri} of [...model.buffers,...model.images]){
   copyAsset(path.posix.join(path.posix.dirname(fort),uri));
 }
 copyAsset('assets/ganancia/xisto-fossil.webp');
-// Mod 484: o filme da abertura e a capa.
-for(const file of ['abertura-1080.mp4','abertura-720.mp4','capa.webp'])copyAsset('assets/abertura/'+file);
+// Mod 484: a tela de entrada (três tamanhos, música e capa).
+for(const file of ['abertura-1080.mp4','abertura-720.mp4','abertura-480.mp4','musica.mp3','capa.webp'])copyAsset('assets/abertura/'+file);
 // Mod 480: fotos dos menus (cenas, espadas e poderes), que ficavam de fora deste pacote.
 for(const pasta of ['cenas','espadas','poderes'])for(const file of fs.readdirSync(path.join(src,'assets/ui',pasta)).filter(f=>/^[\w-]+\.webp$/.test(f)).sort())copyAsset(`assets/ui/${pasta}/${file}`);
 const audioFile='audio/audio-manifest.json';

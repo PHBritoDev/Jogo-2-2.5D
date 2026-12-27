@@ -108,7 +108,7 @@ const LENS_F = `${NOISE} uniform float uK,uDim,uAsp; varying vec2 vUv; void main
  c+=vec3(.6,.12,.04)*smoothstep(.06,0.,abs(p.x-lead))*.35; float a=max(cloth,uDim); gl_FragColor=vec4(mix(vec3(0.),c,cloth/max(a,.001)),a); }`;
 
 /* ---------------- montagem ---------------- */
-export function startLoadingCinematic({ host, base = new URL('./', import.meta.url).href, build = '', onFail, filme = false } = {}) { // filme: só o estúdio (tools/abertura) — modelos e armas do jogo com textura, sombra e luz de cinema
+export function startLoadingCinematic({ host, base = new URL('./', import.meta.url).href, build = '', onFail, filme = false, vivos = null } = {}) { // filme: só o estúdio (tools/abertura) — modelos e armas do jogo com textura, sombra e luz de cinema
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coarse = matchMedia('(pointer: coarse)').matches, mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
   const low = coarse && (mem <= 3 || cores <= 4);
@@ -267,7 +267,7 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
   const eyeGeo = keep(new T.PlaneGeometry(1, 1));
   /** Carrega uma silhueta: esteira em todos os clipes, escala pela altura-alvo, sombra de contato, olhos (só antagonistas). */
   async function loadActor(def, { npc = false, dissolve = false, src = null, clone = !!src, mill = !src, like = null, textured = false } = {}) {
-    const full = filme && !npc && SILHOUETTE_SOURCE[def.file]; // Mod 484: no filme, o modelo original do jogo no lugar da sombra simplificada
+    const full = filme && !npc && (SILHOUETTE_SOURCE[def.file] || (def.id === 'bispo4' && 'NewBispo4')); // Mod 484: no filme, o modelo original do jogo no lugar da sombra simplificada
     const pre = !src && !full && globalThis.__cinePrefetch && globalThis.__cinePrefetch.get(def.file), buf = pre ? await pre : null; // MOD 385: bytes baixados no boot
     const g = src || (buf ? await loader.parseAsync(buf, new URL('assets/loading/', base).href) : await loader.loadAsync(url(full ? full + '.glb' : 'assets/loading/' + def.file))); if (state.disposed) return null;
     if (full && !textured) { textured = true; if (def.clips) g.animations = g.animations.filter(c => def.clips.includes(c.name)); }
@@ -510,7 +510,7 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
   let battle = null, battleLoading = null;
   function prepareBattle() {
     if (battleLoading) return battleLoading;
-    battleLoading = import('./loading-battle3d.js' + VQ).then(m => m.createBattle({ filme, T, scene, camera, renderer, keep, lights, url, base, loader, low, reduced, coarse, state, byId, actors, kit, FX, explosions, smears, boom, loadActor, play, updateWeapons, placeMoon, skyU, groundU, curtains, cloneSkinned, log: s => state.log.push(s) }))
+    battleLoading = import('./loading-battle3d.js' + VQ).then(m => m.createBattle({ filme, vivos, T, scene, camera, renderer, keep, lights, url, base, loader, low, reduced, coarse, state, byId, actors, kit, FX, explosions, smears, boom, loadActor, play, updateWeapons, placeMoon, skyU, groundU, curtains, cloneSkinned, log: s => state.log.push(s) }))
       .then(b => { if (state.disposed || !b) return null; battle = b; b.layout(state.portrait); state.log.push('batalha pronta'); return b; })
       .catch(e => { state.log.push('batalha indisponível: ' + (e && e.message)); console.warn('[abertura] batalha indisponível:', e); return null; });
     return battleLoading;

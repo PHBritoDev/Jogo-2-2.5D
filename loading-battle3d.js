@@ -241,7 +241,7 @@ export async function createBattle(ctx) {
     a.wings = [bR, bL].map((bone, i) => bone && { bn: bone, q0: bone.quaternion.clone(), ax: bind(bone, new T.Vector3(0, 0, 1)), up: bind(bone, new T.Vector3(0, 1, 0)), s: i ? -1 : 1 }).filter(Boolean);
     a.flapPh = 0; a.airY = 0; a.hips0 = bn.Hips ? bn.Hips.quaternion.clone() : null; B.g2 = a; // MOD 377: quadril de repouso (voo com o tronco alinhado)
   }
-  function wings(a, dt, mode) { const f = mode === 'flap' ? 2.1 : mode === 'hover' ? 2.7 : .6, amp = mode === 'flap' ? .55 : mode === 'hover' ? .42 : .05; a.flapPh += dt * f * Math.PI * 2;
+  function wings(a, dt, mode) { const f = mode === 'flap' ? 2.1 : mode === 'hover' ? 2.7 : .6, amp = mode === 'flap' ? .55 : mode === 'hover' ? .42 : mode === 'calmo' ? .34 : .05; a.flapPh += dt * f * Math.PI * 2;
     const beat = Math.sin(a.flapPh) * amp, spread = mode === 'fold' ? .2 : .1; for (const w of a.wings) w.bn.quaternion.copy(w.q0).multiply(_q.setFromAxisAngle(w.ax, w.s * (beat + spread * .6 + .35))).multiply(_q2.setFromAxisAngle(w.up, -w.s * (spread * .5 + Math.cos(a.flapPh) * amp * .25))); }
   const _q2 = new T.Quaternion();
 
@@ -398,9 +398,9 @@ export async function createBattle(ctx) {
   function toUlt(seg, bt) { once('ult:' + seg.id, seg.from + seg.fight, bt, () => { if (!fight) return; fight.stopReinforcements(); fight.hold(true); dir.mode = 'lado'; dir.until = 0; }); }
 
   function update(bt, dt, rdt) {
-    B.t = bt; let slow = 1; const seg = SEGMENTS.find(s => bt >= s.from && bt < s.to) || SEGMENTS[SEGMENTS.length - 1]; B.seg = seg.id;
+    B.t = bt; let slow = 1; const seg = !ctx.vivos && SEGMENTS.find(s => bt >= s.from && bt < s.to) || SEGMENTS[SEGMENTS.length - 1]; B.seg = seg.id;
     flagU.uT.value += dt; for (const m of mists) m.material.uniforms.uT.value = state.real;
-    placeMoon(F(-16, -10), F(31, 36), -170, F(26, 21));
+    if (B.vivos) placeMoon(0, 48, -170, 60); else placeMoon(F(-16, -10), F(31, 36), -170, F(26, 21));
     if (seg.boss) { enter(seg, bt); toUlt(seg, bt); }
     const ft = seg.boss ? bt - seg.from : 0, inFight = !!(seg.boss && fight && ft < seg.fight);
     if (fight && fseg === seg) { runFight(dt); if (inFight) fightCam(dt); } // Mod 484: a pausa do golpe já freia a luta aqui dentro; frear também o relógio da cena esticava 0,07 s para 0,7 s (a luta parecia travar)
@@ -455,7 +455,8 @@ export async function createBattle(ctx) {
       else if (t < 5.6) lerpShot((t - 4.2) / 1.4, [cx + 11, 2.2, cz + 15, cx, 3.2, cz, F(40, 56)], [cx + 12, 2.6, cz + 16.5, cx, 3.6, cz, F(42, 58)]); // liberação: aberto (escala)
       else lerpShot((t - 5.6) / 3.4, [cx - 3, 1.4, cz + 7, cx, 4.6, cz, F(38, 54)], [cx - 1.6, 1.8, cz + 5.4, cx, 4.9, cz, F(36, 52)]); } // consequência
     /* ---- 6. os quatro Bispos e a Ganância acima; o título nasce ---- */
-    if (seg.id === 'final') { const t = bt - seg.from, G2 = B.g2, G = byId.ganancia;
+    if (B.vivos) { once('vivos', -1e9, bt, () => { tom('final'); stopFight(); for (const n of B.npcs) if (n.on) { n.on = false; n.a.holder.visible = false; } B.vivos.poe(); }); B.vivos.quadro(bt, dt); }
+    else if (seg.id === 'final') { const t = bt - seg.from, G2 = B.g2, G = byId.ganancia;
       once('s6', seg.from, bt, () => { tom('final'); stopFight(); corS.phase = 'idle'; corona.update(corS, state.real, corAnchor); for (const n of B.npcs) if (n.on) { n.on = false; n.a.holder.visible = false; }
         const xs = F([-3.4, -1.15, 1.15, 3.4], [-1.9, -.65, .65, 1.9]), zs = [.3, 0, 0, .3];
         stage('bispo1', xs[0], zs[0], .12, 'Axe_Spin_Attack', { speed: 0, from: .05 }); stage('bispo2', xs[1], zs[1], .05, 'Attack', { speed: 0, from: .15 }); stage('bispo3', xs[2], zs[2], -.05, 'Weapon_Combo', { speed: 0, from: .05 }); stage('bispo4', xs[3], zs[3], -.12, 'Idle_14', { loop: true, speed: .5 });
@@ -476,7 +477,7 @@ export async function createBattle(ctx) {
     else { camera.position.copy(cam.pos).add(_v.set(Math.sin(state.real * 37) * .12 * tr, Math.sin(state.real * 41 + 1) * .09 * tr, 0)); camera.lookAt(cam.look); camera.fov = cam.fov; }
     if (ctx.filme) for (const n of B.npcs) if (n.a.holder.visible && Math.hypot(n.a.holder.position.x - camera.position.x, n.a.holder.position.z - camera.position.z) < (inFight ? 1.25 : 2.6)) n.a.holder.visible = false;
     camera.updateProjectionMatrix();
-    return { slow, done: bt >= BATTLE_LEN };
+    return { slow, done: !B.vivos && bt >= BATTLE_LEN };
   }
 
   /* título por partículas, preso à câmera; largura cabe na tela em retrato e paisagem */
@@ -497,6 +498,7 @@ export async function createBattle(ctx) {
   // primeiro uso (buffers e uniformes) fatiado: um grupo por quadro, desenhado em 1 px
   for (const r of roots) { if (state.disposed) return null; await new Promise(res => requestAnimationFrame(res)); const sv = []; r.traverse(o => { sv.push([o, o.visible]); o.visible = true; });
     try { const sc = renderer.getScissorTest(); renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1); renderer.render(scene, camera); renderer.setScissorTest(sc); } catch (_) {} for (const [o, v] of sv) o.visible = v; }
+  if (ctx.vivos) B.vivos = await ctx.vivos({ T, B, byId, loader, url, wings, stage, updateWeapons, cam, state, field, keep, skyU, slash, hash, espadas: vxSwords, contra });
   B.ready = true;
   return { get ready() { return B.ready; }, B, field, begin, end, update, layout(portrait) { B.portrait = portrait; layoutTitle(); },
     stats() { return { seg: B.seg, t: +B.t.toFixed(2), npcsActive: B.active || 0, npcsMax: B.telemetry.maxNpcs, fight: fight ? fight.stats() : null, cap: fight ? fight.cap : null, slash: slash.stats ? slash.stats() : null, npcPool: B.npcs.length, g2: !!B.g2, embers: EN, titlePoints: B.title ? B.title.count : 0 }; },

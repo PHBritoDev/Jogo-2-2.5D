@@ -70,7 +70,7 @@ test('browser-side local JavaScript module imports exist in the distribution',()
 test('release contains the menu art, model dependencies and playable audio without production notes',()=>{
   for(const name of ['assets/ui/menu/cinematic/environment.webp','assets/ui/menu/cinematic/worlds-hero.webp',
     'assets/ui/menu/fonts/cinzel-latin.woff2','assets/ui/menu/fonts/OFL.txt','assets/ganancia/xisto-fossil.webp',
-    'assets/abertura/abertura-1080.mp4','assets/abertura/abertura-720.mp4','assets/abertura/capa.webp']){
+    'assets/abertura/abertura-1080.mp4','assets/abertura/abertura-720.mp4','assets/abertura/abertura-480.mp4','assets/abertura/musica.mp3','assets/abertura/capa.webp']){
     assert.ok(fs.existsSync(path.join(out,name)),name);
   }
   const fort='assets/ui/menu/polyhaven/modular_fort_01/modular_fort_01.gltf';

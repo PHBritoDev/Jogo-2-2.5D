@@ -164,6 +164,7 @@ button:active{transform:scale(.96);background:#31583d}
 #cine.ab-capa{background:#030102 center/cover no-repeat}
 #cine .ab-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;pointer-events:none}
 #cine .ab-video.ab-on{opacity:1}
+#cine .ab-foto{animation:ab-anda 22s ease-in-out infinite alternate}@keyframes ab-anda{from{transform:scale(1.02)}to{transform:scale(1.1) translate(.8%,-.9%)}}
 #cine .ab-titulo{position:absolute;left:0;right:0;top:max(5vh,env(safe-area-inset-top));z-index:1;padding:0 6vw;pointer-events:none;opacity:0;transform:translateY(14px) scale(1.03);filter:blur(6px);transition:opacity 1.5s ease,transform 2.2s cubic-bezier(.16,.8,.3,1),filter 1.5s ease;color:#fbeed6;font-family:Georgia,"Times New Roman",serif;text-shadow:0 2px 3px #000c,0 0 34px #ff4a1f73}
 #cine .ab-titulo.ab-on{opacity:1;transform:none;filter:none}
 #cine .ab-titulo span{display:block;font-size:clamp(11px,min(1.9vw,4vh),30px);letter-spacing:.24em;text-transform:uppercase;color:#f0c98a}
