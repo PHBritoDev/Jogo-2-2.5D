@@ -43,7 +43,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: eldoria-watchdog-${{ github.run_number }}
-          path: visual-lab-results/eldoria-watchdog/
+          path: visual-lab-results/eldoria-watchdog/**/*.json
           retention-days: 10
           if-no-files-found: warn
       - name: Avisar numa issue só quando a main tem problema

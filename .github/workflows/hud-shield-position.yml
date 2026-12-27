@@ -38,6 +38,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: hud-shield-${{ github.run_number }}
-          path: visual-lab-results/hud-shield/
+          path: visual-lab-results/hud-shield/**/*.json
           retention-days: 14
           if-no-files-found: warn
