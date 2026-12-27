@@ -1,6 +1,6 @@
 /* Mod 481 — leva os golpes de espada (CobradorClipes.glb) para o esqueleto do corpo de armadura (Protagonista.glb) e grava só os clipes.
-   Uso (com um servidor local na raiz do projeto): node tools/cobradores/clipes-armadura.cjs <pasta node_modules> http://127.0.0.1:4174 */
-const path = require('path'), nm = process.argv[2], base = process.argv[3], req = m => require(path.join(nm, m)), { chromium } = req('playwright');
+   Uso (com um servidor local na raiz do projeto): node tools/cobradores/clipes-armadura.cjs <pasta node_modules> http://127.0.0.1:4174 [origem.glb] [saida.glb] [Clipe,Clipe] */
+const path = require('path'), nm = process.argv[2], base = process.argv[3], origem = process.argv[4] || 'CobradorClipes.glb', saida = process.argv[5] || 'CobradorArmaduraClipes.glb', quais = process.argv[6] ? process.argv[6].split(',') : null, req = m => require(path.join(nm, m)), { chromium } = req('playwright');
 (async () => {
   const b = await chromium.launch({ headless: true }); let clipes, ossos;
   try {
@@ -8,9 +8,9 @@ const path = require('path'), nm = process.argv[2], base = process.argv[3], req 
     await p.route('**/__three/**', r => r.fulfill({ path: path.join(nm, 'three', r.request().url().split('/__three/')[1].split('?')[0]), contentType: 'text/javascript' }));
     await p.route('**/__assar.html', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><script type="importmap">{"imports":{"three":"/__three/build/three.module.js","three/addons/":"/__three/examples/jsm/"}}</script>' }));
     await p.goto(base + '/__assar.html');
-    [clipes, ossos] = await p.evaluate(async () => {
+    [clipes, ossos] = await p.evaluate(async ([origem, quais]) => {
       const T = await import('three'), { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'), { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js'), L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
-      const src = await L.loadAsync('/CobradorClipes.glb'), dst = await L.loadAsync('/Protagonista.glb'), Sn = src.scene, Tn = dst.scene;
+      const src = await L.loadAsync('/' + origem), dst = await L.loadAsync('/Protagonista.glb'), Sn = src.scene, Tn = dst.scene;
       const s = n => Sn.getObjectByName(n), t = n => Tn.getObjectByName('mixamorig' + n), W = o => o.getWorldPosition(new T.Vector3());
       const lados = f => ['Left', 'Right'].flatMap(f);
       const cadeia = [['Spine', 'Spine1', 'Spine', 'Chest'], ['Spine1', 'Spine2', 'Chest', 'UpperChest'], ['Spine2', 'Neck', 'UpperChest', 'Neck'], ['Neck', 'Head', 'Neck', 'Head'],
@@ -27,7 +27,7 @@ const path = require('path'), nm = process.argv[2], base = process.argv[3], req 
       const offH = bQuadril(tH, t('LeftUpLeg'), t('RightUpLeg'), t('Spine')).invert().multiply(Q(tH)), mx = new T.AnimationMixer(Sn), out = [], nomes = [tH, ...cadeia.map(c => t(c[0])), t('LeftHand'), t('RightHand')];
       const maos = {}; for (const d of ['Left', 'Right']) if (dedo(d, 'Index') && dedo(d, 'Middle') && dedo(d, 'Pinky')) maos[d] = bMao(t(d + 'Hand'), dedo(d, 'Index'), dedo(d, 'Middle'), dedo(d, 'Pinky')).invert().multiply(Q(t(d + 'Hand')));
       const pe = Math.min(W(t('LeftFoot')).y, W(t('RightFoot')).y), peS = Math.min(W(s('LeftFoot')).y, W(s('RightFoot')).y);
-      for (const c of src.animations) {
+      for (const c of src.animations.filter(c => !quais || quais.includes(c.name))) {
         mx.stopAllAction(); const ac = mx.clipAction(c); ac.play(); const n = Math.ceil(c.duration * 30), tempos = [], val = nomes.map(() => []), pos = [];
         for (let f = 0; f <= n; f++) {
           const tt = Math.min(c.duration * f / n, c.duration - 1e-3); tempos.push(c.duration * f / n); for (const [o, a, q] of repouso) { o.position.copy(a); o.quaternion.copy(q); } Tn.updateMatrixWorld(true);
@@ -40,7 +40,7 @@ const path = require('path'), nm = process.argv[2], base = process.argv[3], req 
         out.push({ nome: c.name, tempos, pos, val });
       }
       return [out, nomes.map(o => o.name)];
-    });
+    }, [origem, quais]);
   } finally { await b.close(); }
   const { Document, NodeIO } = req('@gltf-transform/core'), { ALL_EXTENSIONS } = req('@gltf-transform/extensions'), { resample, meshopt, dedup } = req('@gltf-transform/functions'), { MeshoptEncoder, MeshoptDecoder } = req('meshoptimizer'); await MeshoptEncoder.ready;
   const d = new Document(), buf = d.createBuffer(), cena = d.createScene(), nos = ossos.map(n => { const o = d.createNode(n); cena.addChild(o); return o; });
@@ -50,6 +50,6 @@ const path = require('path'), nm = process.argv[2], base = process.argv[3], req 
     poe(nos[0], 'translation', 'VEC3', c.pos); c.val.forEach((v, i) => poe(nos[i], 'rotation', 'VEC4', v));
   }
   await d.transform(resample({ tolerance: 2e-4 }), dedup(), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
-  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }); await io.write('CobradorArmaduraClipes.glb', d);
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }); await io.write(saida, d);
   console.log('ok', clipes.map(c => c.nome).join(' '));
 })();

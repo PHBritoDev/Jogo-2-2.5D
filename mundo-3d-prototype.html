@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/three@0.160.0/ 'wasm-unsafe-eval' blob: 'sha256-CT2d7Brhyo1DL8T8C+mqDx6m60CadZvME2acwwCtnI0=' 'sha256-tUjGdPsaMTgsh640WmfwEM5DB5e5Cyu+t9nTyGbPsJw=' 'sha256-UK9O+rbB3KhDsGQrE55qyNAJCpV7WHc47zV2U5f4bE4=' 'sha256-CoRpYyMBbwnApZL0cJJnMlwuulMuI8JTJ571UlIx4Qo=' 'sha256-PUgq8b6B6DukCk35SsBpyLOj4FAt5vGvPjgIR3qWRfU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://cdn.jsdelivr.net/npm/three@0.160.0/ https://gmrejeyrvxtgwolbdbkb.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/three@0.160.0/ 'wasm-unsafe-eval' blob: 'sha256-CT2d7Brhyo1DL8T8C+mqDx6m60CadZvME2acwwCtnI0=' 'sha256-tUjGdPsaMTgsh640WmfwEM5DB5e5Cyu+t9nTyGbPsJw=' 'sha256-UK9O+rbB3KhDsGQrE55qyNAJCpV7WHc47zV2U5f4bE4=' 'sha256-TkR1J6+x2cmoWnw1Oj1q6TEA5XVSqEhSRH2bRlzVSO0=' 'sha256-PUgq8b6B6DukCk35SsBpyLOj4FAt5vGvPjgIR3qWRfU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://cdn.jsdelivr.net/npm/three@0.160.0/ https://gmrejeyrvxtgwolbdbkb.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <script>/* MOD 387 — proteção contra cópia: o jogo só abre no site oficial (ou localmente, para desenvolvimento/QA).
    Uma cópia hospedada em outro domínio para aqui, antes de baixar módulos e modelos. */(function(){var h=location.hostname,ok=location.protocol==='file:'||/^(phbritodev\.github\.io|localhost|127\.0\.0\.1|\[::1\]|[a-z0-9-]+\.local)$/i.test(h);if(ok)return;try{window.stop();}catch(_){}document.documentElement.innerHTML='<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#05030a;color:#cdb58e;font:16px Georgia,serif;text-align:center;padding:24px">A Batalha Contra os 7 Pecados Capitais só pode ser jogado no site oficial:<br><a style="color:#ff9a4a" href="https://phbritodev.github.io/Jogo-2-2.5D/">phbritodev.github.io/Jogo-2-2.5D</a><br><small style="opacity:.6">© PHBritoDev — todos os direitos reservados</small></body>';})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -159,9 +159,17 @@ button:active{transform:scale(.96);background:#31583d}
 #cine{position:fixed;inset:0;z-index:60;overflow:hidden;background:#030102;color:#efe3cf;text-align:center;opacity:1;transition:opacity .8s ease,visibility 0s linear 0s}
 #cine[hidden]{display:none}
 #cine.cine-leaving{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .8s ease,visibility 0s linear .8s}
-#cine[data-state="ready"]{cursor:pointer}
-#cine .lc-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.1s ease}
-#cine.lc-ready .lc-canvas,#cine.lc-live .lc-canvas{opacity:1}
+#cine[data-state="ready"]{cursor:pointer} #cine .pl-track,#cine .pl-meta,#cine .pl-state{transition:opacity .6s ease} #cine[data-state="ready"] :is(.pl-track,.pl-meta,.pl-state){opacity:0}
+/* Mod 484 — a abertura é um filme gravado (abertura-video.js); aparelho leve fica só com a imagem. */
+#cine.ab-capa{background:#030102 center/cover no-repeat}
+#cine .ab-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;pointer-events:none}
+#cine .ab-video.ab-on{opacity:1}
+#cine .ab-foto{animation:ab-anda 22s ease-in-out infinite alternate}@keyframes ab-anda{from{transform:scale(1.02)}to{transform:scale(1.1) translate(.8%,-.9%)}}
+#cine .ab-titulo{position:absolute;left:0;right:0;top:max(5vh,env(safe-area-inset-top));z-index:1;padding:0 6vw;pointer-events:none;opacity:0;transform:translateY(14px) scale(1.03);filter:blur(6px);transition:opacity 1.5s ease,transform 2.2s cubic-bezier(.16,.8,.3,1),filter 1.5s ease;color:#fbeed6;font-family:Georgia,"Times New Roman",serif;text-shadow:0 2px 3px #000c,0 0 34px #ff4a1f73}
+#cine .ab-titulo.ab-on{opacity:1;transform:none;filter:none}
+#cine .ab-titulo span{display:block;font-size:clamp(11px,min(1.9vw,4vh),30px);letter-spacing:.24em;text-transform:uppercase;color:#f0c98a}
+#cine .ab-titulo strong{display:block;margin-top:.1em;font-size:clamp(28px,min(6.2vw,13vh),104px);line-height:1.02;font-weight:500;letter-spacing:.015em}
+@media(prefers-reduced-motion:reduce){#cine .ab-titulo{transition:none;transform:none;filter:none}}
 #loading[hidden]{display:none}
 /* MOD 376: o boot nunca é uma tela preta — título discreto no centro e a arte original do menu, escurecida, por trás
    (o mesmo arquivo pré-carregado que a tela das galáxias usa; sem a arte, fica só o gradiente) */
@@ -341,9 +349,9 @@ body.lunar-ult-cine #lunar-skip{display:block}
 </div>
 <script>/* MOD 376: avisa a casca (index.html) que o boot já está pintado */requestAnimationFrame(function(){requestAnimationFrame(function(){try{if(parent!==window)parent.postMessage({type:"SEVEN_SINS_BOOT_PAINTED"},location.origin);}catch(e){}});});</script>
 <div id="cine" hidden role="status" aria-live="polite" aria-label="Abertura: a marcha dos pecados" data-state="idle">
+  <div class="ab-titulo" aria-hidden="true"><span>A Batalha Contra os</span><strong>7 Pecados Capitais</strong></div>
   <div class="pl-vignette" aria-hidden="true"></div>
   <div class="pl-hud">
-    <div class="pl-lane" id="cine-runner-lane" aria-hidden="true"></div>
     <div class="pl-track" role="progressbar" aria-label="Preparação do mundo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cine-progress"><div class="pl-fill" id="cine-progress-fill"></div></div>
     <div class="pl-meta"><span id="cine-progress-label">AGUARDE</span><span class="pl-percent" id="cine-percent">0%</span></div>
     <div class="pl-state" id="cine-state">MONTANDO O MUNDO</div>
@@ -371,7 +379,7 @@ const ver=document.getElementById('loading-version');if(ver)ver.textContent='MOD
 const cineVer=document.getElementById('cine-version');if(cineVer)cineVer.textContent='MOD '+meta.MOD;
 try{const ap=await import('./aparelho3d.js');if(await ap.ligaAparelho())window.__caiuAntes=true;}catch(e){console.warn('[aparelho]',e&&e.message);}
 try{const gf=await import('./game-flow.js?v='+encodeURIComponent(meta.BUILD));
- const flow=gf.createGameFlow({build:meta.BUILD,loadCinematic:()=>import('./loading-cinematic3d.js?v='+encodeURIComponent(meta.BUILD))});window.__sinsFlow=flow;try{flow.prefetch();}catch(_){}import('./loading-perf3d.js?v='+encodeURIComponent(meta.BUILD)).then(m=>{const perf=m.createLoadPerf();perf.start();window.__sinsPerf=perf;flow.perf=perf;perf.progress(flow.progress);}).catch(()=>{});/* MOD 377: frame time e long tasks por faixa de progresso */
+ const flow=gf.createGameFlow({build:meta.BUILD,loadCinematic:()=>import('./abertura-video.js?v='+encodeURIComponent(meta.BUILD))});window.__sinsFlow=flow;try{flow.prefetch();}catch(_){}import('./loading-perf3d.js?v='+encodeURIComponent(meta.BUILD)).then(m=>{const perf=m.createLoadPerf();perf.start();window.__sinsPerf=perf;flow.perf=perf;perf.progress(flow.progress);}).catch(()=>{});/* MOD 377: frame time e long tasks por faixa de progresso */
  const cine=document.getElementById('cine');if(cine){cine.addEventListener('pointerdown',e=>flow.arm(e));cine.addEventListener('pointerup',e=>flow.go(e));addEventListener('keydown',e=>flow.go(e));}
 }catch(e){console.warn('[fluxo] etapas indisponíveis; mantendo o carregamento clássico:',e&&e.message);}
 // Mod 474 — quem tem conta compara o save com a nuvem ANTES de o mundo ler o progresso; sem rede, segue em 4 s com o que está no aparelho.

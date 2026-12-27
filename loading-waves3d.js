@@ -19,7 +19,7 @@
 /* Mod 438 (C6): o criador pediu MENOS NPCs por chefe e uma luta de verdade — 5–8 de cada vez, cada um reage, cai, levanta e
    devolve o golpe; o chefe não fica parado batendo (medido: parado 60–89 % do tempo, 0 saltos): agora fecha a distância com
    dash que já entra no golpe, emenda a corrente trocando de alvo com dash, salta sobre quem está longe e se reposiciona. */
-export const WAVE_CAPS = Object.freeze({ bispo1: 5, bispo2: 6, bispo3: 6, bispo4: 6, ganancia: 8 });
+export const WAVE_CAPS = Object.freeze({ bispo1: 3, bispo2: 3, bispo3: 4, bispo4: 4, ganancia: 5 });
 export const NPC_STATES = Object.freeze(['approach', 'circle', 'attack', 'combo', 'defend', 'evade', 'chase', 'airborne', 'recover', 'down', 'arise', 'defeated']);
 export const BOSS_STATES = Object.freeze(['approach', 'circle', 'attack', 'combo', 'defend', 'evade', 'chase', 'airborne', 'recover']);
 export const NPC_HP = 100;
@@ -27,28 +27,28 @@ const H = (t, dmg, reach, arc = 1.7, knock = 1.6, extra = {}) => ({ t, dmg, reac
 /** Golpes: clipe, início no clipe (s), duração útil (s), golpes em s desde o início do golpe (instantes medidos no QA). */
 export const STYLES = Object.freeze({
   // VHAZRAEL — superioridade: giro amplo do machado, combo pesado, poucos saltos, contra-ataque frio
-  bispo1: { name: 'VHAZRAEL', slash: 'vhazrael', run: 3.6, dash: 13, dashCd: 3.2, evadeAt: 5, counter: .45, guard: .55, air: .18, airH: 2.4, tokens: 3,
+  bispo1: { name: 'VHAZRAEL', slash: 'vhazrael', run: 3.6, dash: 14, dashCd: 2.2, evadeAt: 3, counter: .45, guard: .55, air: .34, airH: 2.4, tokens: 3,
     moves: { giro: { clip: 'Axe_Spin_Attack', from: .35, dur: 1.45, hits: [H(.65, 30, 2.5, 6.3, 2.2), H(1.1, 34, 2.5, 6.3, 2.4)] },
              combo3: { clip: 'Triple_Combo_Attack', from: .6, dur: 2.95, hits: [H(.5, 28, 2.3), H(1.65, 30, 2.3), H(2.7, 46, 2.5, 1.9, 3.2, { fin: true })] } },
     chains: [['combo3'], ['giro', 'combo3'], ['giro']] },
   // VORGAZHEK — pesado e paciente: lâminas duplas, contra-ataca muito, quase não salta, dash curto
-  bispo2: { name: 'VORGAZHEK', slash: 'vorgazhek', run: 3.0, dash: 10, dashCd: 4.2, evadeAt: 6, counter: .6, guard: .7, air: .08, airH: 1.8, tokens: 3,
+  bispo2: { name: 'VORGAZHEK', slash: 'vorgazhek', run: 3.2, dash: 12, dashCd: 2.8, evadeAt: 3, counter: .6, guard: .7, air: .26, airH: 1.8, tokens: 3,
     moves: { lam3: { clip: 'Triple_Combo_Attack', from: .4, dur: 3.1, hits: [H(.7, 30, 2.4), H(1.85, 30, 2.4), H(2.9, 44, 2.6, 2, 3, { fin: true })] },
              giro2: { clip: 'Double_Blade_Spin', from: 1.0, dur: 2.8, hits: [H(.3, 28, 2.6, 6.3, 2), H(1.4, 28, 2.6, 6.3, 2), H(2.6, 40, 2.8, 6.3, 2.8, { fin: true })] },
              estocada: { clip: 'Attack', from: .5, dur: 1.1, hits: [H(.7, 38, 3.0, 1.0, 3.2)] } },
     chains: [['lam3'], ['estocada', 'giro2'], ['giro2']] },
   // ZAR'KHAEL — circular e evasivo: gira em volta da horda, salta alto, troca golpes no ar
-  bispo3: { name: "ZAR'KHAEL", slash: 'zarkhael', run: 4.0, dash: 15, dashCd: 2.4, evadeAt: 4, counter: .35, guard: .35, air: .42, airH: 3.2, tokens: 4,
+  bispo3: { name: "ZAR'KHAEL", slash: 'zarkhael', run: 4.0, dash: 15, dashCd: 2.0, evadeAt: 3, counter: .35, guard: .35, air: .5, airH: 3.2, tokens: 4,
     moves: { foice: { clip: 'Weapon_Combo', from: .35, dur: 2.75, hits: [H(.8, 28, 2.6, 2.2), H(1.6, 28, 2.6, 2.2), H(2.65, 40, 2.8, 2.4, 2.8, { fin: true })] },
              roda: { clip: 'Axe_Spin_Attack', from: .3, dur: 1.4, hits: [H(.7, 30, 2.7, 6.3, 2.3), H(1.15, 30, 2.7, 6.3, 2.3)] } },
     chains: [['foice'], ['roda', 'foice'], ['roda']] },
   // VÉRAXION — sentenças: quase imóvel, desliza (dash) e as espadas telecinéticas golpeiam à distância
-  bispo4: { name: 'VÉRAXION', slash: 'veraxionA', slash2: 'veraxionB', run: 2.4, dash: 16, dashCd: 2.8, evadeAt: 4, counter: .4, guard: .3, air: .12, airH: 2, tokens: 4, ranged: true,
-    moves: { sentenca: { clip: 'Idle_14', from: 0, dur: 1.6, hits: [H(.55, 30, 4.6, .9, 1.8, { remote: true }), H(1.15, 32, 4.6, .9, 1.8, { remote: true })] },
-             rosario: { clip: 'Idle_14', from: .4, dur: 2.2, hits: [H(.5, 26, 3.4, 6.3, 1.6, { remote: true }), H(1.2, 26, 3.4, 6.3, 1.6, { remote: true }), H(1.9, 42, 3.6, 6.3, 2.6, { remote: true, fin: true })] } },
+  bispo4: { name: 'VÉRAXION', slash: 'veraxionA', slash2: 'veraxionB', run: 2.4, dash: 16, dashCd: 2.2, evadeAt: 3, counter: .4, guard: .3, air: .3, airH: 2, tokens: 4, ranged: true,
+    moves: { sentenca: { clip: 'Double_Combo_Attack', from: .45, dur: 1.6, hits: [H(.55, 30, 4.6, .9, 1.8, { remote: true }), H(1.25, 32, 4.6, .9, 1.8, { remote: true })] },
+             rosario: { clip: 'Weapon_Combo', from: .65, dur: 2.6, hits: [H(.5, 26, 3.4, 6.3, 1.6, { remote: true }), H(1.3, 26, 3.4, 6.3, 1.6, { remote: true }), H(2.35, 42, 3.6, 6.3, 2.6, { remote: true, fin: true })] } },
     chains: [['sentenca'], ['rosario'], ['sentenca', 'rosario']] },
   // GANÂNCIA — agressiva: dash constante, combos longos, salta muito e cai com peso
-  ganancia: { name: 'GANÂNCIA', slash: 'greedBlood', slash2: 'greedCosmic', run: 4.2, dash: 16, dashCd: 1.8, evadeAt: 5, counter: .5, guard: .4, air: .35, airH: 3.0, tokens: 4,
+  ganancia: { name: 'GANÂNCIA', slash: 'greedBlood', slash2: 'greedCosmic', run: 4.2, dash: 16, dashCd: 1.6, evadeAt: 4, counter: .5, guard: .4, air: .5, airH: 3.0, tokens: 4,
     moves: { tri: { clip: 'Triple_Combo_Attack', from: .5, dur: 2.9, hits: [H(.6, 30, 2.6), H(1.75, 30, 2.6), H(2.8, 46, 2.8, 2, 3.2, { fin: true })] },
              foices: { clip: 'Weapon_Combo', from: .45, dur: 2.65, hits: [H(.7, 28, 2.7, 2.2), H(1.5, 28, 2.7, 2.2), H(2.55, 42, 2.9, 2.4, 2.8, { fin: true })] },
              duplo: { clip: 'Double_Combo_Attack', from: .3, dur: 1.5, hits: [H(.7, 32, 2.5), H(1.4, 36, 2.5, 1.8, 2.4)] } },
@@ -59,7 +59,7 @@ function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export function createWaveFight({ boss = 'ganancia', cap = WAVE_CAPS[boss], seed = 377, arena = { x: 0, z: 0, r: 9 }, reinforce = true } = {}) {
-  const S = STYLES[boss], R = rng(seed), A = arena, POOL = cap + 8;
+  const S = STYLES[boss], R = rng(seed), A = arena, POOL = cap + 5;
   const B = { id: boss, x: A.x, z: A.z, y: 0, vy: 0, yaw: 0, st: 'circle', t: 0, move: null, mt: 0, chain: [], ci: 0, hitsDone: 0, target: -1, dashCd: 1, lastChain: -1, hp: 1000, cdAir: 2.2, air: null, flinch: 0, counterOf: -1, counters: 0, combosDone: 0, lastMove: null };
   const N = Array.from({ length: POOL }, (_, i) => ({ i, on: false, st: 'defeated', t: 0, x: 0, z: 0, y: 0, vy: 0, yaw: 0, hp: NPC_HP, ring: 3, a: 0, cd: 0, token: false, leader: false, kb: [0, 0], ev: null, jumps: 0, hitsTaken: 0, lastDmg: 0, guard: 0, iframe: 0, agi: .3, dis: 0, gen: 0 }));
   const F = { t: 0, cap, alive: 0, maxAlive: 0, spawned: 0, defeated: 0, pending: [], entry: 0, reinforce, events: [], stats: { npcStates: {}, bossMoves: {}, bossStates: {}, hits: 0, blocked: 0, evaded: 0, parries: 0, counters: 0, aborts: 0, whiffs: 0, oneHitKills: 0, airExchanges: 0, dashes: 0, npcHits: 0, overCap: 0, jumps: 0 } };
@@ -185,7 +185,7 @@ export function createWaveFight({ boss = 'ganancia', cap = WAVE_CAPS[boss], seed
       case 'down': n.x += n.kb[0] * dt; n.z += n.kb[1] * dt; n.kb[0] *= Math.max(0, 1 - dt * 3); n.kb[1] *= Math.max(0, 1 - dt * 3); if (n.y > 0) { n.vy -= 14 * dt; n.y = Math.max(0, n.y + n.vy * dt); }
         if (n.t > .95 && n.y <= 0) { setN(n, 'arise'); ev('arise', { n: n.i }); } break;
       case 'arise': n.iframe = Math.max(n.iframe, .1); if (n.t > 1.05) { setN(n, 'circle'); n.a = Math.atan2(n.x - B.x, n.z - B.z); n.cd = .3 + R() * .6; } break;
-      case 'evade': n.x += n.ev[0] * dt; n.z += n.ev[1] * dt; n.ev[0] *= Math.max(0, 1 - dt * 5); n.ev[1] *= Math.max(0, 1 - dt * 5); if (n.t > .42) { setN(n, 'circle'); n.a = Math.atan2(n.x - B.x, n.z - B.z); } break;
+      case 'evade': n.x += n.ev[0] * dt; n.z += n.ev[1] * dt; n.ev[0] *= Math.max(0, 1 - dt * 5); n.ev[1] *= Math.max(0, 1 - dt * 5); if (n.t > .55) { setN(n, 'circle'); n.a = Math.atan2(n.x - B.x, n.z - B.z); } break;
       case 'airborne': { n.vy -= 14 * dt; n.y += n.vy * dt; if (n.intercept) { const k = Math.min(d - 1.1, 3.6 * dt); if (k > 0) { n.x += Math.sin(toB) * k; n.z += Math.cos(toB) * k; } }
         if (n.leader && n.jumps === 1 && n.vy < 0 && n.y > 1) { n.vy = 5.2; n.jumps = 2; ev('npcDoubleJump', { n: n.i }); } // salto duplo dos líderes
         if (n.intercept && !n.airHit && B.air && Math.abs(n.y - B.y) < 1 && d < 1.8) { n.airHit = true; F.stats.airExchanges++; ev('airClash', { n: n.i }); B.hp = Math.max(300, B.hp - 6); }
