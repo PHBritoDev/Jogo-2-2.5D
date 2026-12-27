@@ -183,7 +183,7 @@ export function createWorldAudio() {
       pela passada que cresce com a velocidade. Nada durante o dash (ele tem som próprio). Sem amostra pronta: silêncio. */
   function stepsOnly(dt, s) {
     const now = performance.now();
-    if (!s.grounded || s.dash || !(s.speed > .4)) { stepDistance = stepStride(s.speed || 2.8) * .55; return; }
+    if (!s.grounded || s.dash || s.montado || !(s.speed > .4)) { stepDistance = stepStride(s.speed || 2.8) * .55; return; }
     let fire = false;
     if (s.footPlant) { fire = true; plantSeen = now; stepDistance = 0; }
     else if (now - plantSeen > 900) { stepDistance += s.speed * dt; if (stepDistance >= stepStride(s.speed)) { stepDistance = 0; fire = true; } }
@@ -193,6 +193,13 @@ export function createWorldAudio() {
   }
   /** Evento pontual do ambiente (pássaro, folhas, coruja, tronco, gota): pan, volume e altura sorteados. */
   function spot(ev, gain, pan = (Math.random() * 2 - 1) * .75) { return !!(bank && bank.play(ev, ambBus, { gain: gain * duckK, pan, rate: .97 + Math.random() * .06 })); }
+  /** Mod 485 — casco do cavalo: o passo do mesmo chão, mais grave e seco; k = velocidade 0..1. */
+  function casco(s, k, pan, perto = 1) {
+    if (!ready || !bank || perto <= 0) return;
+    bank.play(stepEvent(s), sfxBus, { gain: (.26 + .2 * k) * perto * (.82 + Math.random() * .18), rate: .66 + Math.random() * .07, pan });
+  }
+  /** Assobio curto para chamar o cavalo: sobe e desce, com um pouco de ar. */
+  function assobio() { if (!ready) return; tone('sine', 1250, 2050, .03, .2); burst('bandpass', 1700, 9, .02, .2, sfxBus, 2100); tone('sine', 2050, 1500, .026, .24, sfxBus, .2); }
   /** Mod 378: som do evento real de um combatente (swing/heavy/hit/dash). false = sem amostra pronta (o chamador usa o procedural). */
   function cue(kind, who, { when = 0, gain = 1, pan = 0, rate } = {}) {
     if (!ready || !bank) return false; const ev = 'cb:' + kind + ':' + who; if (!bank.has(ev)) return false;
@@ -210,6 +217,8 @@ export function createWorldAudio() {
   return {
     unlock,
     cue,
+    casco,
+    assobio,
 
     usura(phase){if(ready){usuraScore??=createUsuraScore(ctx,sfxBus);usuraScore.beat(phase);}},
     setCinematicGain(value){cinematicGain=Math.max(0,Math.min(1,value));applyVolumes();},
