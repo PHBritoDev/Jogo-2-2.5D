@@ -192,3 +192,4 @@ cabelo vermelho comprido, coroa escura e vestido preto e vermelho (tarefa Meshy 
 - **27/12/2026 · mapa e vida (Mod 479):** acabaram os 10 corações: quem cai volta e tenta de novo. Acabaram os pontos de clicar para salvar: todo lugar descoberto
   fica no mapa e dá para viajar até ele; o mapa tem um botão LOJA. Trabalho em rodadas (FILA, U1 a U8), uma por vez, sempre com pesquisa antes. Imagem nova só no Leonardo.
 - **27/12/2026 · menus (Mod 480):** nada de menu simples e escuro. Cada tela tem cor própria, arte do próprio jogo e movimento leve; texto de ler fica em ficha clara. Imagem de Bispo que o jogador ainda não venceu aparece só como sombra.
+- **27/12/2026 · inimigos (Mod 481):** nada de boneco deformado ou sem roupa no jogo: modelo feio sai, não se conserta. Inimigo comum tem de ter corpo, arma e jeito de lutar próprios; ataca em sequência, usa investida e mostra efeito no golpe. Nunca mais de dois Cobradores golpeando ao mesmo tempo.

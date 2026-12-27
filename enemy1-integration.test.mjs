@@ -53,7 +53,7 @@ test('Mod visível e cache atualizado: marcador, loader, BUILD e index na mesma 
 
 test('Mod 238: Enemy2 do Ato II em esquadra, mini-chefe com foice, ultimate genérico desligado na esquadra', () => {
   assert.match(src, /P\.rig==='demonio2'\?\(P\.profile==='miniboss2'\?'e2boss':'e2'\)/);
-  assert.match(src, /source:k=>rigSource\((?:k==='bandit'\?'bandit':)?k==='e2'\|\|k==='e2boss'\?'demonio2':k==='e3'\|\|k==='e3boss'\?'demonio3':k==='e4'\|\|k==='e4boss'\?'enemy4':k==='vhazrael'\?'bishop1':(?:k==='vorgazhek'\?'bishop2n':)?(?:k==='zarkhael'\?'bishop3n':)?(?:k==='veraxion'\?'bishop4n':)?(?:k==='greedA'\?'greed1n':k==='greedB'\?'greed2n':)?'enemy1'\)/);
+  assert.match(src, /source:k=>rigSource\((?:ehCobrador\(k\)\?k:)?k==='e2'\|\|k==='e2boss'\?'demonio2':k==='e3'\|\|k==='e3boss'\?'demonio3':k==='e4'\|\|k==='e4boss'\?'enemy4':k==='vhazrael'\?'bishop1':(?:k==='vorgazhek'\?'bishop2n':)?(?:k==='zarkhael'\?'bishop3n':)?(?:k==='veraxion'\?'bishop4n':)?(?:k==='greedA'\?'greed1n':k==='greedB'\?'greed2n':)?'enemy1'\)/);
   const ultStart=src.indexOf('function updateBossUltimates(dt,now){');
   const ultEnd=src.indexOf('\n}',ultStart);
   const ult=src.slice(ultStart,ultEnd);

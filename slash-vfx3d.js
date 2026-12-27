@@ -39,6 +39,13 @@ const STYLES = {
   // Mod 391 — Demonio4: três sulcos de brasa (garras) e crescente dourada larga nos finalizadores
   demonio4: { core: 0xfff3d6, body: 0xff4a14, rim: 0x2e0500, accent: 0xffb03a, dark: 0x080100, blend: 'normal', rakes: 3, width: .7, ext: 1.08, inner: .07, life: .22, sparks: 0xffa040, spark2: 0x3a0800, star: 0xffe6b0 },
   demonio4F: { core: 0xffffff, body: 0xffb028, rim: 0xc01a08, accent: 0xfff0b0, dark: 0x1a0400, blend: 'add', rakes: 1, width: 1.15, ext: 1.2, inner: .1, life: .32, sparks: 0xffd070, spark2: 0xff3a10, star: 0xffffff },
+  /* Mod 481 — Cobradores: aço com sangue (corte cheio), aço frio e fino (duas linhas) e brasa larga do Cobrador-Mor; F = golpe que fecha a sequência */
+  cobrador: { core: 0xfff4ee, body: 0xc22a22, rim: 0x3c0606, accent: 0xffb09a, dark: 0x100303, blend: 'normal', rakes: 1, width: .72, ext: .5, inner: .08, life: .26, sparks: 0xffa070, spark2: 0x5a0c08, star: 0xffe6da },
+  cobradorF: { core: 0xffffff, body: 0xf03a24, rim: 0x5a0a04, accent: 0xffd0a0, dark: 0x140302, blend: 'normal', rakes: 1, width: 1.05, ext: .8, inner: .08, life: .36, sparks: 0xffb060, spark2: 0x7a1408, star: 0xfff0dc },
+  cobradorR: { core: 0xffffff, body: 0x6fb4ff, rim: 0x12284a, accent: 0xd6ecff, dark: 0x03070f, blend: 'normal', rakes: 2, width: .5, ext: .55, inner: .06, life: .2, sparks: 0xbfe0ff, spark2: 0x1c3a66, star: 0xeef8ff },
+  cobradorRF: { core: 0xffffff, body: 0x9ad0ff, rim: 0x1b3d70, accent: 0xffffff, dark: 0x04090f, blend: 'normal', rakes: 1, width: .8, ext: .8, inner: .06, life: .3, sparks: 0xd8eeff, spark2: 0x2a5490, star: 0xffffff },
+  cobradorP: { core: 0xffe9c8, body: 0xe0561a, rim: 0x2a0a02, accent: 0xffb050, dark: 0x0c0301, blend: 'normal', rakes: 1, width: 1.1, ext: .6, inner: .1, life: .34, sparks: 0xffa040, spark2: 0x5a1a04, star: 0xffe2b0 },
+  cobradorPF: { core: 0xffffff, body: 0xff7a1e, rim: 0x4a1202, accent: 0xffd890, dark: 0x140501, blend: 'normal', rakes: 1, width: 1.45, ext: .9, inner: .1, life: .44, sparks: 0xffc060, spark2: 0x8a2a06, star: 0xfff2d0 },
   demon: { core: 0xf3d9ff, body: 0x8b2cff, rim: 0x4a0f8f, accent: 0x1a0626, dark: 0x07010d, blend: 'add', rakes: 3, width: .55, ext: .9, inner: .1, life: .22, sparks: 0xc57cff, spark2: 0x2b0a40, star: 0xe7c2ff },
 };
 const byStyle = f => Object.fromEntries(Object.keys(STYLES).map(k => [k, f(STYLES[k])]));

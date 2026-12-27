@@ -87,7 +87,7 @@ test('Missão P1 (Mod 398/407): Marco do Dízimo — Edrik cobrado diante de Nyr
   for (let k = 0; k < 1; k += .1) assert.ok(dawnHourAt(k + .1) >= dawnHourAt(k)); assert.ok(dawnHourAt(0) < 3 && dawnHourAt(1) > 6.5);
   assert.equal(roadPresentation(ROAD.done), null); assert.match(roadPresentation(ROAD.meet).objective, /estrada/);
   // Integração: bandido = morador humano com golpes emprestados do mesmo esqueleto; sem magia; checkpoint na estrada.
-  assert.match(src, /RIG_DEFS\.bandit=\{file:'\.\/Npc-lod2\.glb\?v=mod202',extra:'\.\/Anjo-rig\.glb\?v=mod215-anjo'/);
+  assert.match(src, /if\(ehCobrador\(name\)\)return carregaCobradores\(\)/); // Mod 481: três corpos com golpes de espada próprios
   assert.match(src, /checkpointZ=profile==='bandit1'\?spot\.z\+4:/);
   assert.match(src, /if\(roadInteract\(\)\)return;if\(act1Interact\(\)\)return;/);
   assert.match(src, /if\(act1Sub===0&&roadStage<ROAD\.done\)\{updateRoadQuest\(px,pz,near,mark\);return;\}/);
