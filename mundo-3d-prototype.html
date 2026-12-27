@@ -220,6 +220,9 @@ body.zark-ult-cine #coin-pill,
 body.zark-ult-cine #hero-name-tag {
  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
 }
+/* Mod 483: o aviso de como se salvar ("Corra para a BORDA") fica na tela; antes ele sumia junto com o resto. */
+body.zark-ult-cine #top {opacity:1!important;top:calc(8vh + var(--safe-t))!important;bottom:auto!important;max-width:76vw!important}
+body.zark-ult-cine #status {visibility:visible!important;opacity:1!important;font-size:clamp(13px,3.9vh,18px)!important;padding:8px 18px!important;border-color:#ff6a5a!important;background:#1a0508e6!important;color:#fff4e6!important}
 body.zark-ult-cine #top-right > button:not(#pause-button),
 body.zark-ult-cine #actions > button:not(#dash):not(#run),
 body.zark-ult-cine #actions > a {

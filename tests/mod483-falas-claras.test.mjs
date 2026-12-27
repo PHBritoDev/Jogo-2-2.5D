@@ -34,3 +34,9 @@ test('os títulos dos Bispos continuam os do criador', () => {
   assert.match(l('vhazrael'), /^O Ceifador dos Condenados\./);
   assert.match(l('vorgazhek'), /^O Arauto das Almas Endividadas\./);
 });
+
+test('nos seis selos do Terceiro Bispo o aviso de como se salvar fica na tela', () => {
+  const h = fs.readFileSync(new URL('../mundo-3d-prototype.html', import.meta.url), 'utf8');
+  assert.match(h, /body\.zark-ult-cine #status \{visibility:visible!important;opacity:1!important/);
+  assert.match(h, /body\.zark-ult-cine #top \{opacity:1!important;top:/);
+});
