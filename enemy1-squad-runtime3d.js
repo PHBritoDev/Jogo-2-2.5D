@@ -19,6 +19,7 @@ import { createVhazraelVFX } from './vhazrael-vfx3d.js?v=mod395-ref';
 import { createEnemy4VFX } from './enemy4-vfx3d.js';
 import { createGreedArcanaVFX } from './greed-arcana-vfx3d.js';
 import { createDashStreaks, DASH_COLORS, FEATHER_COLORS } from './dash-streak3d.js'; // Mod 389: dash novo + penas dos Bispos
+import { COBRADORES } from './cobradores3d.js'; // Mod 481
 import { NEW_DASH } from './enemy1-squad3d.js'; // Mod 389: vórtice, selos e portais da Ganância
 import { createD4Runtime } from './demonio4-runtime3d.js';
 import { createAbyssVFX } from './enemy3-abyss-vfx3d.js';
@@ -70,13 +71,13 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
   let squad = null, bodies = new Map(), time = 0, orbit = null; const smooth01 = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }; const measuredBy = new Map();
   function measureSource(src) {
     let measured = measuredBy.get(src.model); if (measured) return measured;
-    const probe = ctx.clone(src.model); probe.position.set(0, 0, 0); probe.rotation.set(0, 0, 0); probe.scale.copy(src.model.scale); probe.updateMatrixWorld(true);
+    const probe = ctx.clone(src.model); probe.position.set(0, 0, 0); probe.rotation.set(0, 0, 0); probe.scale.copy(src.model.scale); { const arma = probe.getObjectByName('EspadaCobrador'); if (arma) arma.removeFromParent(); } probe.updateMatrixWorld(true);
     const b = ctx.measure(probe); let top = null; probe.traverse(o => { if (top === null && o.isBone && /(HeadTop_End|HeadEnd|head_end)$/i.test(o.name)) top = o.getWorldPosition(new T.Vector3()).y; });
     // altura até o topo da cabeça (as asas do Enemy1 não contam)
     measured = { h: Math.max(.5, (top !== null && top > b.min.y + .3 ? top : b.max.y) - b.min.y), minY: b.min.y }; measuredBy.set(src.model, measured); return measured;
   }
   /** Altura-alvo (topo da cabeça) por classe: comum ≈ a do herói (1,72–1,95 m), Guardião 1,22× o comum, sem virar gigante. */
-  function heightFor(kind) { const hero = Math.max(1.4, Math.min(2.1, ctx.heroHeight() || 1.8)); const c = Math.min(1.95, Math.max(1.72, hero * .97)); return MINI[kind] ? c * MINI[kind].height : kind === 'e2' ? c * 1.03 : kind === 'e3' ? c * 1.1 : kind === 'e4' ? c * 1.05 : kind === 'vhazrael' ? c * 1.22 : kind === 'vorgazhek' ? c * 1.16 : kind === 'zarkhael' ? c * 1.2 : kind === 'veraxion' ? c * 1.2 : kind === 'greedA' ? c * 1.22 : kind === 'greedB' ? c * 1.36 : c; }
+  function heightFor(kind) { const hero = Math.max(1.4, Math.min(2.1, ctx.heroHeight() || 1.8)); const c = Math.min(1.95, Math.max(1.72, hero * .97)); return COBRADORES[kind] ? c * COBRADORES[kind].altura : MINI[kind] ? c * MINI[kind].height : kind === 'e2' ? c * 1.03 : kind === 'e3' ? c * 1.1 : kind === 'e4' ? c * 1.05 : kind === 'vhazrael' ? c * 1.22 : kind === 'vorgazhek' ? c * 1.16 : kind === 'zarkhael' ? c * 1.2 : kind === 'veraxion' ? c * 1.2 : kind === 'greedA' ? c * 1.22 : kind === 'greedB' ? c * 1.36 : c; }
   const combatCache=new Map();
   const warmedKinds = new Map();
   const miniLook = createMiniLook(T);
@@ -86,7 +87,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     const k = heightFor(a.kind) / m.h; model.scale.copy(src.model.scale).multiplyScalar(k); model.position.y = -m.minY * k;
     const mats = [];
     model.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
-      o.material = [].concat(o.material).map(mt => { const c = mt.clone(); if (a.kind === 'veraxion' && c.emissive) { c.emissive.setHex(0x2a0a24); c.emissiveIntensity = .5; if (c.map && !c.emissiveMap) c.emissiveMap = c.map; } if (a.kind === 'zarkhael' && c.emissive) { c.emissive.setHex(0x2a0a3a); c.emissiveIntensity = .55; if (c.map && !c.emissiveMap) c.emissiveMap = c.map; } /* missão 20/11: silhueta legível na Dimensão III */ if (a.kind === 'vorgazhek' && c.emissive) { c.emissive.setHex(0x1c1650); c.emissiveIntensity = .7; if (c.map && !c.emissiveMap) c.emissiveMap = c.map; } /* missão 19/11: o corpo novo é escuro e a Dimensão II também — brilho próprio contido (índigo) para a silhueta ler */ if (a.kind === 'e2boss') { if (c.color) c.color.multiplyScalar(.62); if (c.emissive) { c.emissive.setHex(0x2a0a02); c.emissiveIntensity = .5; } } if (a.kind === 'warden') { if (c.color) c.color.multiplyScalar(.5); if (c.emissive) { c.emissive.setHex(0x2a0306); c.emissiveIntensity = .55; } } if (a.kind === 'e3boss') { if (c.color) c.color.multiplyScalar(.7); if (c.emissive) { c.emissive.setHex(0x2a0208); c.emissiveIntensity = .45; } } if (a.kind === 'e4boss') { if (c.color) c.color.multiplyScalar(.68); if (c.emissive) { c.emissive.setHex(0x22041e); c.emissiveIntensity = .5; } } mats.push(c); return c; });
+      o.material = [].concat(o.material).map(mt => { const c = mt.clone(); if (mt.userData.cobrador) { c.onBeforeCompile = mt.onBeforeCompile; c.customProgramCacheKey = mt.customProgramCacheKey; } /* Mod 481: a cópia do material perde o tingimento */ if (a.kind === 'veraxion' && c.emissive) { c.emissive.setHex(0x2a0a24); c.emissiveIntensity = .5; if (c.map && !c.emissiveMap) c.emissiveMap = c.map; } if (a.kind === 'zarkhael' && c.emissive) { c.emissive.setHex(0x2a0a3a); c.emissiveIntensity = .55; if (c.map && !c.emissiveMap) c.emissiveMap = c.map; } /* missão 20/11: silhueta legível na Dimensão III */ if (a.kind === 'vorgazhek' && c.emissive) { c.emissive.setHex(0x1c1650); c.emissiveIntensity = .7; if (c.map && !c.emissiveMap) c.emissiveMap = c.map; } /* missão 19/11: o corpo novo é escuro e a Dimensão II também — brilho próprio contido (índigo) para a silhueta ler */ if (a.kind === 'e2boss') { if (c.color) c.color.multiplyScalar(.62); if (c.emissive) { c.emissive.setHex(0x2a0a02); c.emissiveIntensity = .5; } } if (a.kind === 'warden') { if (c.color) c.color.multiplyScalar(.5); if (c.emissive) { c.emissive.setHex(0x2a0306); c.emissiveIntensity = .55; } } if (a.kind === 'e3boss') { if (c.color) c.color.multiplyScalar(.7); if (c.emissive) { c.emissive.setHex(0x2a0208); c.emissiveIntensity = .45; } } if (a.kind === 'e4boss') { if (c.color) c.color.multiplyScalar(.68); if (c.emissive) { c.emissive.setHex(0x22041e); c.emissiveIntensity = .5; } } mats.push(c); return c; });
       if (o.material.length === 1) o.material = o.material[0]; });
     if (a.kind === 'common') for (const mt of mats) demonAura(mt); // Mod 315: aura violeta (contorno elétrico, não mancha preta)
     for (const mt of mats) if (mt.emissive) { mt.userData.e0 = mt.emissive.getHex(); mt.userData.i0 = mt.emissiveIntensity || 0; }
@@ -100,6 +101,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     for (const [role, act] of Object.entries(src.actions || {})) { const clip = act && act.getClip && act.getClip(); if (clip) acts[role] = mixer.clipAction(clip); }
     const b = { timeScales: src.timeScales || null, hasDeath: !!src.nativeDeath, /* só rigs que pedem (Demonio1); Enemy2 etc. mantêm a queda procedural */ height:heightFor(a.kind), holder, model, mixer, acts, mats, scales, cur: null, rev: -1, flash: 0, dead: 0, hand: null, lhand: null, head: null, weapon: null, fall: 0, k };
     model.traverse(o => { if (!b.hand && /^(mixamorig)?RightHand$/i.test(o.name)) b.hand = o; if (!b.lhand && /^(mixamorig)?LeftHand$/i.test(o.name)) b.lhand = o; if (!b.head && /^(mixamorig)?Head$/i.test(o.name)) b.head = o; });
+    if (COBRADORES[a.kind]) { b.fio = { base: model.getObjectByName('fio-base'), ponta: model.getObjectByName('fio-ponta'), rastro: COBRADORES[a.kind].rastro }; const v = 1 + ((parseInt(String(a.id).slice(1), 10) * 37) % 7 - 3) * .012; holder.scale.set(COBRADORES[a.kind].largura * v, v, COBRADORES[a.kind].largura * v); }
     if(a.kind==='common')attachDemonClaws(b);
     if(a.kind==='e3')attachD3(b); // Demonio3: brasa nas pontas das garras + pontos reais do rastro
     if(a.kind==='e2')attachD2(b); // Demonio2: pontos reais das mãos para as faixas de caos
@@ -205,6 +207,14 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
       if (h.hand === 'F') { const f = b.rfoot, l = b.rleg; if (f && l) { f.getWorldPosition(_ct); l.getWorldPosition(_cb); ctx.slash.sample(key + 'f', _cb, _ct, { style: 'demon', gain: .8, extend: .45, inner: .2 }); } continue; }
       for (const c of b.dclaws) { if (h.hand !== 'B' && h.hand !== c.side) continue; c.tip.getWorldPosition(_ct); c.base.getWorldPosition(_cb); ctx.slash.sample(key + c.side, _cb, _ct, { style: 'demon', gain: .9, extend: .55, inner: 0 }); } }
   }
+  /** Mod 481 — Cobradores: o rastro nasce do fio real da espada; o golpe que fecha a sequência brilha na ponta antes de sair. */
+  function cobradorSlashes(b, a) {
+    const act = a.act, m = act && act.nm, f = b.fio; if (!ctx.slash || !m || !f || !f.ponta || !f.base) return;
+    const n0 = m.hits[0].t; if (m.finisher && !act.brilhou && act.t > n0 - .3 && act.t < n0) { act.brilhou = true; f.ponta.getWorldPosition(_ct); for (let i = 0; i < 7; i++) { const g = i / 7 * Math.PI * 2; ctx.slash.spark(_ct, { x: Math.cos(g) * 1.6, y: .6 + Math.sin(g) * 1.6, z: Math.sin(g) * 1.6 }, f.rastro + 'F', .26, 1.5); } }
+    for (let n = 0; n < m.hits.length; n++) { const h = m.hits[n], q = act.t - h.t; if (q < -.15 || q > .1) continue; const fim = !!m.finisher && n === m.hits.length - 1;
+      f.ponta.getWorldPosition(_ct); f.base.getWorldPosition(_cb); ctx.slash.sample('cb:' + a.id + ':' + a.anim.rev + ':' + n, _cb, _ct, { style: f.rastro + (fim ? 'F' : ''), gain: fim ? 1.15 : .95, extend: fim ? .5 : .28, inner: 0 });
+      if (m.chao && fim && q >= 0 && !act.bateu) { act.bateu = true; const x = a.x + Math.sin(a.yaw) * 1.5, z = a.z + Math.cos(a.yaw) * 1.5, y = ctx.ground(x, z); if (ctx.slash.splash) ctx.slash.impact({ x, y: y + .15, z }, { x: 0, y: 1, z: 0 }, { style: 'cobradorPF', power: .9 }); onEvent('cobradorChao', { actor: a, x, y, z }); } }
+  }
   /** Demonio2: base/ponta presas às mãos (dedos médios quando existem) para as faixas de caos. */
   function attachD2(b) {
     b.d2pts = []; b.model.updateMatrixWorld(true);
@@ -291,7 +301,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     act.reset(); act.enabled = true; act.setEffectiveWeight(1); act.setEffectiveTimeScale(ts); act.setLoop(once ? T.LoopOnce : T.LoopRepeat, once ? 1 : Infinity); act.clampWhenFinished = !!once;
     if (ts < 0) act.time = act.getClip().duration; else if (from > 0) act.time = Math.min(from, act.getClip().duration - .01); act.fadeIn(fade).play(); b.cur = act; // Mod 315: trecho do clipe (golpes de garra recortados)
   }
-  const AIR_STYLE = { e2: 'demonio2G', e3: 'demonio3F', e4: 'demonio4F' }; // Mod 444: combo aéreo e apara na cor de cada demônio
+  const AIR_STYLE = { e2: 'demonio2G', e3: 'demonio3F', e4: 'demonio4F', bandit: 'cobradorF', banditR: 'cobradorRF', banditP: 'cobradorPF' }; // Mod 444: combo aéreo e apara na cor de cada demônio
   const POSE = { claws: 'slam', spiral: 'cast', judgment: 'channel', vortex: 'channel', trinity: 'slam', collapse: 'slam' };
   function onEvent(type, d) {
     if (type.startsWith('gk')) gkRT.event(type, d, bodies); // 21/11: Ganância — sóis, abismo, fases, armas
@@ -319,6 +329,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
       if (type === 'meleeHit' && d.result !== 'evaded' && d.actor.kind === 'e2') { const tg = squad && squad.targets.find(t => t.id === d.target), mv = d.actor.act && d.actor.act.nm, big = mv && (mv.finisher || mv.spin); if (tg) ctx.slash.impact({ x: tg.x, y: (tg.y || 0) + (tg.height || 1.8) * .55, z: tg.z }, { x: Math.sin(d.actor.yaw), y: .15, z: Math.cos(d.actor.yaw) }, { style: big ? 'demonio2G' : 'demonio2', power: big ? .7 : .4 }); }
       if (type === 'meleeHit' && d.result !== 'evaded' && (d.actor.kind === 'e4' || d.actor.kind === 'e4boss') && ctx.slash) { const tg = squad && squad.targets.find(t => t.id === d.target), mv = d.actor.act && d.actor.act.nm, fin = mv && ((mv.finisher && d.n === mv.hits.length) || mv.hits[d.n - 1]?.hand === 'B'); if (tg) { ctx.slash.impact({ x: tg.x, y: (tg.y || 0) + (tg.height || 1.8) * .55, z: tg.z }, { x: Math.sin(d.actor.yaw), y: mv && mv.hits[d.n - 1]?.launch ? .8 : .1, z: Math.cos(d.actor.yaw) }, { style: fin ? 'demonio4F' : 'demonio4', power: fin ? .85 : .4 }); if (fin) sak.emit({ id: 'e4m' + d.actor.id + '_' + time.toFixed(2), time, point: { x: tg.x, y: (tg.y || 0) + .3, z: tg.z }, dir: { x: Math.sin(d.actor.yaw), z: Math.cos(d.actor.yaw) }, size: .9, palette: 'crimson', rocks: 5 }); } }
       if (type === 'meleeHit' && d.result !== 'evaded' && d.actor.kind === 'e3') { const tg = squad && squad.targets.find(t => t.id === d.target), mv = d.actor.act && d.actor.act.nm, fin = mv && mv.finisher && d.n === mv.hits.length; if (tg) ctx.slash.impact({ x: tg.x, y: (tg.y || 0) + (tg.height || 1.8) * .55, z: tg.z }, { x: Math.sin(d.actor.yaw), y: .1, z: Math.cos(d.actor.yaw) }, { style: fin ? 'demonio3F' : 'demonio3', power: fin ? .8 : .38 }); }
+      if (type === 'meleeHit' && d.result !== 'evaded' && COBRADORES[d.actor.kind]) { const tg = squad && squad.targets.find(t => t.id === d.target), mv = d.actor.act && d.actor.act.nm, fim = !!(mv && mv.finisher); if (tg) ctx.slash.impact({ x: tg.x, y: (tg.y || 0) + (tg.height || 1.8) * .58, z: tg.z }, { x: Math.sin(d.actor.yaw), y: .1, z: Math.cos(d.actor.yaw) }, { style: COBRADORES[d.actor.kind].rastro + (fim ? 'F' : ''), power: fim ? .85 : .5 }); } // Mod 481
       if (type === 'meleeHit' && d.result !== 'evaded' && d.actor.kind === 'common') { const tg = squad && squad.targets.find(t => t.id === d.target); if (tg) ctx.slash.impact({ x: tg.x, y: (tg.y || 0) + (tg.height || 1.8) * .55, z: tg.z }, { x: Math.sin(d.actor.yaw), y: .1, z: Math.cos(d.actor.yaw) }, { style: 'demon', power: d.move === 'salto' ? .85 : .45 }); }
       if (type === 'clawWave') ctx.slash.wave(d.spell, { style: 'demon', gain: .95 });
       if (type === 'meleeHit' && d.result !== 'evaded' && d.actor.kind === 'vorgazhek') { const tg = squad && squad.targets.find(t => t.id === d.target), m = d.actor.act?.move; if (tg) ctx.slash.impact({ x: tg.x, y: (tg.y || 0) + (tg.height || 1.8) * .55, z: tg.z }, { x: Math.sin(d.actor.yaw), y: .15, z: Math.cos(d.actor.yaw) }, { style: 'vorgazhek', power: m?.heavy ? .9 : .5 }); }
@@ -432,7 +443,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
         if (a.kind === 'vorgazhek' && b.weapon) { const W = b.weapon.userData, ac = a.act; // missão 20/11: carga do núcleo (Maré Abissal) e rastro longo da lâmina de energia no corte descendente
           if ((b.vgCharge || 0) > .05) { b.weapon.updateWorldMatrix(true, false); vgfx.charge(_v.copy(W.core).applyMatrix4(b.weapon.matrixWorld), b.vgCharge); }
           if (ac && ac.rise && typeof ac.cut === 'number' && ac.cut < .3 && ctx.slash) { ac.vzKey = ac.vzKey || ++vzSlashSerial; b.weapon.updateWorldMatrix(true, false); ctx.slash.sample('vgr' + ac.vzKey, _v.copy(W.tipB).applyMatrix4(b.weapon.matrixWorld), W.energyTip(_v2).applyMatrix4(b.weapon.matrixWorld), { style: 'vorgazhek', gain: 1.35, extend: 1, inner: .05 }); } }
-        demonSlashes(b, a); if (a.kind === 'e3') d3Slashes(b, a); if (b.d4claw) d4Slashes(b, a); if (a.kind === 'e2') d2Slashes(b, a); if (a.shield && ctx.shields) ctx.shields.sync(a.id, a.shield, a, b.height, squad.time, a.shield.spec?.skin || 'abismo', dt);
+        demonSlashes(b, a); if (b.fio) cobradorSlashes(b, a); if (a.kind === 'e3') d3Slashes(b, a); if (b.d4claw) d4Slashes(b, a); if (a.kind === 'e2') d2Slashes(b, a); if (a.shield && ctx.shields) ctx.shields.sync(a.id, a.shield, a, b.height, squad.time, a.shield.spec?.skin || 'abismo', dt);
         b.seal?.update(a);
         poseClaws(b);if(b.tell){b.tell.visible=!!a.act?.move&&a.act.phase==='windup';b.tell.position.y=.05-(a.y-ctx.ground(a.x,a.z));b.tell.material.opacity=.12+.18*(a.act?.t/(a.act?.move?.open||1));}
         const act = a.act;

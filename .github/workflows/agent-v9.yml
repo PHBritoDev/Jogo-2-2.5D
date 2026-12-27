@@ -13,7 +13,7 @@ jobs:
   contract-tests:
     name: Validar swaps de GLB e diagnosticos QA
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

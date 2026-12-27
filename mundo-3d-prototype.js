@@ -9,6 +9,7 @@ import { createMiniLook } from './miniboss-look3d.js';
 import {createSeatPose} from './seated-pose3d.js';
 import {buildShelter} from './eldoria-shelter3d.js';
 import './bandit-squad3d.js';
+import { COBRADORES, ehCobrador, escalaCobradores, montaCobrador, armaCobrador } from './cobradores3d.js'; // Mod 481
 import {newHero,heroURL,heroFallbackURL,moveWorldHero,prepareWorldHero,nativeWorldCombos,retargetWorldRites,retargetWorldClips,worldSwordLayers,worldHeroShadows,installHeroSelector,protaClips,MESHY_RIG_NAMES} from './protagonist-aerial3d.js';
 import { bpAirStart, BP_KINDS } from './bishop-aerial3d.js'; // Mod 389: QA da investida aérea dos Bispos
 import { createDashStreaks, DASH_COLORS } from './dash-streak3d.js'; // Mod 389: dash novo (linha fina e brilhante)
@@ -1808,8 +1809,7 @@ function measureModelBounds(model){
 /* MOD 316 — Anjo-Guia definitivo: AnjoGuiador-otimizado.glb (Meshy; 83 ossos humanoides, PBR baked, 12 clipes).
    Validado antes da troca (tools/visual-lab/anjo-guiador-mod316.cjs): esqueleto Hips→Spine→Chest→UpperChest com braços
    Left/RightUpperArm/LowerArm/Hand; não traz clipe Idle — o repouso vem do trecho em pé, estável, do Stand_Up1 (79–94 %),
-   em vaivém (sem estalo no laço). Anjo-rig.glb continua no repositório porque aliados, anjos do Ato III e o kit dos
-   bandidos ainda o usam (RIG_DEFS.anjo / RIG_DEFS.bandit.extra). */
+   em vaivém (sem estalo no laço). Mod 481: o Anjo-rig.glb antigo saiu do jogo. */
 /* MOD 396 — Anjo-Guia NOVO (pedido do criador): AnjoGuia396.glb, Meshy (1 imagem → 1 modelo, 14,7 mil triângulos, 4,5 MB)
    com rig próprio e clipes autorais: Idle, Walking, Running, Talk, Agree, Listen, Bow, Cast, Slam (tools/visual-lab/glb-merge-clips.cjs). */
 new GLTFLoader().load('./AnjoGuia396.glb?v=mod396-anjo2',gltf=>{
@@ -5594,14 +5594,14 @@ const rigs={},rigLoads={};let enemy1Rig=null,activeRig='enemy1';
  *  Antes isso acontecia no primeiro quadro da luta: ~140–260 ms parado quando o bando aparecia. */
 function aqueceModelo(model){try{if(renderer.compileAsync)renderer.compileAsync(model,camera,scene).catch(()=>{});}catch(e){}}
 function loadRig(name){
+ if(ehCobrador(name))return carregaCobradores().then(()=>rigs[name]);
  const canonicalName=name==='bishop2'?'bishop2n':name;
  if(rigLoads[name])return rigLoads[name];
  if(rigLoads[canonicalName]){rigLoads[name]=rigLoads[canonicalName].then(rig=>{rigs[name]=rig;return rig;});return rigLoads[name];}
  const def=RIG_DEFS[canonicalName];
  rigLoads[canonicalName]=new Promise((resolve,reject)=>rigExtraClips(def).then(extra=>new GLTFLoader().load(def.file,gltf=>{
-  const model=gltf.scene;const known=canonicalName==='bandit'?new Set():null;if(known)model.traverse(o=>known.add(o.name));const rawClips=(canonicalName==='rival'||canonicalName==='sandra'?comRepousoCalmo(THREE,gltf.animations||[],.1):gltf.animations||[]).concat(known?extra.map(c=>{const k=c.clone();k.tracks=k.tracks.filter(t=>known.has(t.name.split('.')[0]));return k;}):extra),clips=['demonio2','rival','anjo','sandra','bandit'].includes(canonicalName)?repairHumanoidLocomotion(THREE,model,rawClips):rawClips,by=n=>clips.find(c=>c.name===n);
+  const model=gltf.scene;const rawClips=(canonicalName==='rival'||canonicalName==='sandra'?comRepousoCalmo(THREE,gltf.animations||[],.1):gltf.animations||[]).concat(extra),clips=['demonio2','rival','sandra'].includes(canonicalName)?repairHumanoidLocomotion(THREE,model,rawClips):rawClips,by=n=>clips.find(c=>c.name===n);
   if(canonicalName==='rival'||canonicalName==='sandra')prepareSandraMeshy(model); // Mod 426: modelo Meshy do criador + cabelo/saia/mangas com movimento secundário
-  if(canonicalName==='bandit'){model.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color.multiply(new THREE.Color(0x8a7a6a));o.material.metalness=0;o.material.metalnessMap=null;if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive=new THREE.Color(0x4a3e36);o.material.emissiveIntensity=.7;}}});dressTownsfolk(model,new THREE.Group(),{bandit:true});attachBanditBlade(model);}
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;for(const m of [].concat(o.material))if(m&&!enemyMaterials.includes(m)){m.metalness=Math.min(m.metalness||0,.35);enemyMaterials.push(m);}}});
   const box=measureModelBounds(model),size=box.getSize(new THREE.Vector3()),scale=size.y>.01?(playerReferenceHeight*def.height)/size.y:1;
   model.scale.setScalar(scale);model.position.set(0,-box.min.y*scale,0);model.visible=false;enemyModelRoot.add(model);aqueceModelo(model);
@@ -5760,6 +5760,14 @@ function updateStoryCine(dt,now){
 }
 /* ---------- Inimigos em grupo: um luta, os outros esperam visíveis ---------- */
 RIG_DEFS.demonio2={file:'./Demonio2.glb?v=d2-trindade',height:1.12,roles:{idle:'_01a15ab5_eeba_71ae_a438_b85a938940fc',walk:'Walking',run:'Running',attack:'Skill_03',cast:'Triple_Combo_Attack',dash:'_01a15ab0_deed_76a9_818c_47f5fc81ba40',death:'Dead',redemoinho:'Skill_03',ceifa:'Attack',tripla:'Triple_Combo_Attack',turbilhao:'_01a15ab0_deed_76a9_818c_47f5fc81ba40',contra:'Skill_03'},inPlace:['attack','cast','dash','death','redemoinho','ceifa','tripla','turbilhao','contra']};
+/* Mod 481 — os três Cobradores entram juntos; se um corpo falhar, quem carregou cobre o lugar dele. */
+function carregaCobradores(){
+ if(rigLoads.bandit)return rigLoads.bandit;
+ const p=import('three/addons/libs/meshopt_decoder.module.js').then(({MeshoptDecoder})=>{const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+  return Promise.all(Object.keys(COBRADORES).map(t=>montaCobrador({T:THREE,loader,clone:cloneSkinned,measure:measureModelBounds,altura:playerReferenceHeight},t).then(r=>{r.model.visible=false;enemyModelRoot.add(r.model);aqueceModelo(r.model);rigs[t]=r;},e=>console.warn('Cobrador '+t+' não carregou.',e))));
+ }).then(()=>{const ok=rigs.bandit||rigs.banditR||rigs.banditP;if(!ok)throw new Error('Cobradores não carregaram');for(const t of Object.keys(COBRADORES))rigs[t]=rigs[t]||ok;return rigs.bandit;});
+ rigLoads.bandit=p;p.catch(()=>{delete rigLoads.bandit;});return p;
+}
 function rigSource(name){if(name==='enemy1'){if(enemy1Rig)return enemy1Rig;if(activeRig==='enemy1'&&enemyModel)return{model:enemyModel,actions:enemyActions};return null;}return rigs[name]||null;}
 function makeFoeClone(rigName,spot,opts){
  const src=rigSource(rigName);if(!src||!src.model)return null;
@@ -5797,7 +5805,8 @@ function disposeClone(c){if(!c)return;ashFx.cancel(c.holder);if(miniClones.delet
 function startPack(o){
  clearPack();pendingRelease=false;const rigName=o.rig||'enemy1';
  const go=()=>{
-  pack={...o,rig:rigName,index:0,clones:o.spots.map(s=>makeFoeClone(rigName,s,isMiniProfile(o.profile)?{...o.cloneOpts,mini:o.profile}:o.cloneOpts)),active:false,squad:(rigName==='enemy1'||rigName==='demonio2')&&!SQUAD_LEGACY||e3SquadPack(rigName,o.profile)||e4SquadPack(rigName,o.profile)||banditSquadPack(rigName,o.profile)};
+  const tipos=rigName==='bandit'?escalaCobradores(o.spots.length):null;
+  pack={...o,rig:rigName,index:0,clones:o.spots.map((s,i)=>makeFoeClone(tipos?tipos[i]:rigName,s,isMiniProfile(o.profile)?{...o.cloneOpts,mini:o.profile}:o.cloneOpts)),active:false,squad:(rigName==='enemy1'||rigName==='demonio2')&&!SQUAD_LEGACY||e3SquadPack(rigName,o.profile)||e4SquadPack(rigName,o.profile)||banditSquadPack(rigName,o.profile)};
   if(rigName==='enemy1'&&!rigSource('enemy1'))completaPack(pack);
   if(!o.hold||pendingRelease){pendingRelease=false;packNext();}
  };
@@ -5900,7 +5909,7 @@ function squadBlockedExact(x,z){return squadObstacle(x,z);}
 function squadRuntime(){
  if(squadRT)return squadRT;
  squadRT=createEnemy1SquadRuntime({T:THREE,scene,ash:ashFx,holdFallen:()=>!!(dimBattle&&dimBattle.outro&&!dimBattle.solta),ground:squadGroundAt,ceilingAt:greedCeilingAt,hangSpot:greedHangSpot,segClear:greedSegClear,wallSpot:greedWallSpot,abyssAnchor:greedAbyssAnchor,blocked:squadBlocked,wallBlocked:squadBlockedExact,los:(ax,az,bx,bz)=>{const n=Math.min(10,Math.ceil(Math.hypot(bx-ax,bz-az)/1.5));for(let i=1;i<n;i++){const k=i/n;if(squadBlocked(ax+(bx-ax)*k,az+(bz-az)*k))return false;}return true;},
-  source:k=>rigSource(k==='bandit'?'bandit':k==='e2'||k==='e2boss'?'demonio2':k==='e3'||k==='e3boss'?'demonio3':k==='e4'||k==='e4boss'?'enemy4':k==='vhazrael'?'bishop1':k==='vorgazhek'?'bishop2n':k==='zarkhael'?'bishop3n':k==='veraxion'?'bishop4n':k==='greedA'?'greed1n':k==='greedB'?'greed2n':'enemy1'),clone:cloneSkinned,measure:measureModelBounds,compile:()=>renderer.compileAsync?renderer.compileAsync(scene,camera):null,heroHeight:()=>playerReferenceHeight,damageTarget:squadDamageTarget,event:squadEvent,slash:slashVFX,shields:shieldVFX,pose:(root,kind,dur,yawFn)=>playPose(root,kind,dur,yawFn)});
+  source:k=>rigSource(ehCobrador(k)?k:k==='e2'||k==='e2boss'?'demonio2':k==='e3'||k==='e3boss'?'demonio3':k==='e4'||k==='e4boss'?'enemy4':k==='vhazrael'?'bishop1':k==='vorgazhek'?'bishop2n':k==='zarkhael'?'bishop3n':k==='veraxion'?'bishop4n':k==='greedA'?'greed1n':k==='greedB'?'greed2n':'enemy1'),clone:cloneSkinned,measure:measureModelBounds,compile:()=>renderer.compileAsync?renderer.compileAsync(scene,camera):null,heroHeight:()=>playerReferenceHeight,damageTarget:squadDamageTarget,event:squadEvent,slash:slashVFX,shields:shieldVFX,pose:(root,kind,dur,yawFn)=>playPose(root,kind,dur,yawFn)});
  return squadRT;
 }
 const squadSq=()=>squadRT&&squadRT.squad;
@@ -6010,14 +6019,15 @@ function e3SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='demonio3'&&(profi
 /** Mod 389: Demônio 4 (demon4) e mini-chefe (miniboss4) no MESMO Demonio4.glb; o líder (leader4) segue no pacote antigo. */
 function e4SquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='enemy4'&&(profile==='demon4'||profile==='miniboss4'||profile==='leader4');}/* Mod 445: o líder da torre saiu do pacote antigo e luta como mini-chefe */
 /** Mod 317: os bandidos da estrada lutam como esquadra simultânea (espécie 'bandit', só espada). */
-function banditSquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='bandit'&&profile==='bandit1';}
+function banditSquadPack(rig,profile){return !SQUAD_LEGACY&&rig==='bandit'&&/^bandit[14]$/.test(profile);}
 function squadRig(P){return P.rig==='demonio2'||P.rig==='demonio3'||P.rig==='enemy4'||P.rig==='bishop1'||P.rig==='bishop2n'||P.rig==='bishop3n'||P.rig==='bishop4n'||P.rig==='greed1n'||P.rig==='bandit'?P.rig:'enemy1';}
 function squadHp(P,kind,n){return vidaDoInimigo(kind,P.hp,n);} // Mod 472 (N7): a tabela mora em equilibrio3d.js
 function startSquadPack(){
  const P=pack;if(!P)return;const rigN=squadRig(P),src=rigSource(rigN);if(!src||!src.model){P.waitRig=true;if(rigN==='enemy1')loadEnemyModel();else loadRig(rigN).catch(()=>{});return;}// espera o rig carregar
  P.waitRig=false;
  const kind=P.rig==='bishop1'?'vhazrael':P.rig==='bishop2n'?'vorgazhek':P.rig==='bishop3n'?'zarkhael':P.rig==='bishop4n'?'veraxion':P.rig==='greed1n'?'greedA':P.rig==='demonio2'?(P.profile==='miniboss2'?'e2boss':'e2'):P.rig==='enemy4'?(P.profile==='miniboss4'||P.profile==='leader4'?'e4boss':'e4'):P.rig==='demonio3'?(P.profile==='miniboss3'?'e3boss':'e3'):P.profile==='warden'?'warden':P.rig==='bandit'?'bandit':'common',n=P.spots.length,rt=squadRuntime();
- const spots=P.spots.map((s,i)=>{const c=P.clones[i],x=c?c.holder.position.x:s.x,z=c?c.holder.position.z:s.z;return{x,z,yaw:Math.atan2(player.position.x-x,player.position.z-z),kind,hp:squadHp(P,kind,n)};});
+ const tipos=rigN==='bandit'?escalaCobradores(n):null;
+ const spots=P.spots.map((s,i)=>{const c=P.clones[i],x=c?c.holder.position.x:s.x,z=c?c.holder.position.z:s.z;return{x,z,yaw:Math.atan2(player.position.x-x,player.position.z-z),kind:tipos?tipos[i]:kind,hp:Math.round(squadHp(P,kind,n)*(tipos?COBRADORES[tipos[i]].vida:1))};});
  for(let i=0;i<P.clones.length;i++)if(P.clones[i]){disposeClone(P.clones[i]);P.clones[i]=null;}
  squadBlockCache.clear();squadStopAt=0;rt.start(spots,{seed:(questStep*131+act1Sub*17+n*7+1)|0});if(P.profile==='leader4'){const L=squadSq()?.actors[0];if(L)L.lead=true;}
  squadOn=true;squadFocus=null;squadManual=false;squadEndAt=0;squadKnock=null;setTimeout(()=>{if(squadOn)warmDimensionPrograms();},P.dim?120:1200);/* MOD 391 · MOD 402: na dimensão aquece logo na entrada (antes, 1,2 s depois, as compilações caíam no meio da luta/cena e davam várias travadas) */
@@ -6217,8 +6227,10 @@ function vzTalkUpdate(dt){
 }
 function squadEvent(type,d){
  const a=d&&d.actor,s=d&&d.spell;vzAuditEvent(type,d);vzTalkEvent(type,d);
+ if(type==='windup'&&a&&ehCobrador(a.kind)&&d.move)for(const h of d.move.hits)worldAudio.cue(h.heavy?'heavy':'swing','prota',{when:Math.max(0,h.t-.07),gain:squadGain(a.x,a.z)*(a.kind==='banditR'?.45:.7),pan:combatPan(a.x,a.z)}); // Mod 481: cada corte do Cobrador tem o seu som, na hora da lâmina
  switch(type){
   case 'windup':if(a?.T.boss){const m=a.act?.move,r=m?.rate||1;if(d.label)status.textContent=d.label; /* Mod 378: corte do PRÓPRIO combatente (arma real) agendado para o 1º frame de dano do golpe; golpe pesado tem som próprio onde existe */if(!combatCue(m?.heavy?'heavy':'swing',a,{when:Math.max(0,(d.at||0)/r-.06)})&&d.label)worldAudio.whoosh();}break;
+  case 'cobradorChao':worldAudio.hit();if(!userSettings.reduceShake)cameraShake(.12*Math.max(0,1-Math.hypot(player.position.x-d.x,player.position.z-d.z)/9));break;
   case 'vzLink':
    if(vzA.on && a?.kind==='vhazrael'){const k='combo:'+d.links;vzA.events[k]=(vzA.events[k]||0)+1;}
    break;
@@ -7464,23 +7476,21 @@ function makeTownsfolk(b,tint,clipName,look){const c=cloneSkinned(b.base),h=new 
    look: número (figurante) ou {bandit:true, leader:true}. Tudo com geometria mínima e materiais compartilhados. */
 var townsfolkSeed=1;const TF_COLORS=[0x8a2a22,0x2a5a6a,0x6a5a1e,0x3e4a2a,0x5a2a5a,0x7a4a22,0x2a3a5a,0x9a8a6a,0x4a2a1e,0x6a6a72];const tfMats={};
 function tfMat(c){return tfMats[c]||(tfMats[c]=new THREE.MeshStandardMaterial({color:c,roughness:.85}));}
+/** Mod 481 — o chefe dos Cobradores nas cenas traz espada de verdade na mão, sem chapéu nem lenço montados por código. */
+function armaDoChefe(model){new GLTFLoader().load('./EspadaCaveira.glb',g=>{if(model.parent)armaCobrador(THREE,model,g.scene,{...COBRADORES.banditP,tam:.6});},undefined,()=>{});}
 function dressTownsfolk(model,holder,look){
  const r=(k=>()=>(k=(k*16807+11)%2147483647)/2147483647)(typeof look==='number'?look*7919+3:97);const bandit=look&&look.bandit,leader=look&&look.leader;
  const hs=leader?1.08:.93+r()*.12,ws=leader?1.12:.9+r()*.2;holder.scale.set(ws,hs,ws);
  model.updateMatrixWorld(true);const bone=n=>model.getObjectByName(n);const attach=(bn,mesh,x,y,z)=>{const bo=bone(bn);if(!bo)return;const sc=new THREE.Vector3();bo.getWorldScale(sc);const k=1/Math.max(1e-4,sc.x);mesh.scale.multiplyScalar(k);mesh.position.set(x*k,y*k,z*k);bo.add(mesh);};
  const col=TF_COLORS[(r()*TF_COLORS.length)|0],col2=TF_COLORS[(r()*TF_COLORS.length)|0];
- if(bandit){attach('Neck',new THREE.Mesh(new THREE.TorusGeometry(.085,.035,6,14),tfMat(0x8a1a14)),0,.02,0);
-  attach('Hips',new THREE.Mesh(new THREE.TorusGeometry(.17,.03,6,16),tfMat(0x2a1a14)),0,.05,0);
-  if(leader){const hat=new THREE.Group();hat.add(new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.02,16),tfMat(0x2a1e16)));const cr=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,.13,12),tfMat(0x2a1e16));cr.position.y=.07;hat.add(cr);attach('Head',hat,0,.2,0);}
-  return;}
+ if(bandit){armaDoChefe(model);return;}
  const kind=(r()*5)|0;
  if(kind===0)attach('UpperChest',new THREE.Mesh(new THREE.BoxGeometry(.42,.22,.26),tfMat(col)),0,.2,-.02);                         // capa curta nos ombros
  if(kind===1||kind===3)attach('Hips',new THREE.Mesh(new THREE.TorusGeometry(.17,.035,6,16),tfMat(col)),0,.06,0);                  // faixa na cintura
  if(kind===2||kind===3)attach('Neck',new THREE.Mesh(new THREE.TorusGeometry(.085,.04,6,14),tfMat(col2)),0,.03,0);                  // cachecol
  if(kind===4||r()<.3)attach('UpperChest',new THREE.Mesh(new THREE.BoxGeometry(.24,.3,.12),tfMat(0x4a3424)),0,0,-.17);            // bolsa nas costas
 }
-/** MOD 291 — lâmina curta e gasta na mão direita dos bandidos da estrada (sem magia). */
-function attachBanditBlade(model){model.updateMatrixWorld(true);let hand=null;model.traverse(o=>{if(!hand&&o.isBone&&/righthand$|hand_r$|right_hand$/i.test(o.name))hand=o;});if(!hand)return;const sc=new THREE.Vector3();hand.getWorldScale(sc);const k=1/Math.max(1e-4,sc.x),g=new THREE.Group();const blade=new THREE.Mesh(new THREE.BoxGeometry(.035,.62,.01),new THREE.MeshStandardMaterial({color:0x8d9196,roughness:.45,metalness:.6}));blade.position.y=.36;g.add(blade);const grip=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.14,6),tfMat(0x3a2818));g.add(grip);const guard=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,.03),tfMat(0x5a4a3a));guard.position.y=.07;g.add(guard);g.scale.setScalar(k);g.position.set(0,.05*k,.02*k);g.rotation.x=Math.PI/2;hand.add(g);}
+
 function updateBandits(dt){
  for(const bd of act2Bandits){bd.mixer.update(dt);const h=bd.holder;
   if(bd.target){const dx=bd.target.x-h.position.x,dz=bd.target.z-h.position.z,d=Math.hypot(dx,dz);if(d>.3){h.position.x+=dx/d*dt*3.2;h.position.z+=dz/d*dt*3.2;h.rotation.y=Math.atan2(dx,dz);}else if(!bd.crouched){bd.crouched=true;h.scale.y=.7;}}
@@ -7492,11 +7502,17 @@ const ASH_TINT=new THREE.Color(0x9a948c);let volcanoStatuesLoading=false,volcano
 /** MOD 217 — vítimas vivas no laboratório (ajoelhadas, exaustas, uma deitada), até a purificação. */
 function spawnVolcanoVictims(){
  if(volcanoVictims.length||questStep!==ACT2.volcano||act1Sub!==0)return;volcanoVictims.loading=true;
- loadRig('vitima').then(()=>{if(volcanoVictims.length||!inVolcano)return;const src=rigSource('vitima'),dead=src&&src.actions&&src.actions.death;
-  for(const v of VOLCANO.victims){const p=volcanoLocal(v),c=makeFoeClone('vitima',p,{role:'idle'});if(!c)continue;c.holder.position.y=voidSpec.y;c.holder.rotation.y=v.yaw;
-   if(dead){c.mixer.stopAllAction();const a=c.mixer.clipAction(dead.getClip());a.play();a.time=dead.getClip().duration*(v.pose==='lie'?.99:.55);c.mixer.update(0);a.paused=true;}
-   c.holder.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)){o.material=o.material.clone();o.material.color.multiplyScalar(.5).lerp(ASH_TINT,.55);o.material.metalness=0;}}); // Mod 421: os acesos são de cinza
-   volcanoVictims.push(c);}
+ /* Mod 481: no lugar dos corpos deformados, gente da vila de verdade (homens e mulheres diferentes), de joelhos ou caída */
+ Promise.all([import('three/addons/libs/meshopt_decoder.module.js').then(({MeshoptDecoder})=>{const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);return L.loadAsync('./CobradorClipes.glb?v=mod481');}),
+  ...VOLCANO.victims.map((v,i)=>townsfolkVariant({sex:i%2?'woman':'man',p:volcanoLocal(v),y:voidSpec.y,yaw:v.yaw}).catch(()=>null))]).then(([kit,...gente])=>{
+  if(volcanoVictims.length||!inVolcano){for(const c of gente)if(c)disposeClone(c);return;}
+  const queda=kit.animations.find(a=>a.name==='queda');
+  gente.forEach((c,i)=>{if(!c)return;const v=VOLCANO.victims[i];
+   if(queda){const nomes=new Set();c.holder.traverse(o=>nomes.add(o.name));const k=queda.clone();k.tracks=k.tracks.filter(t=>nomes.has(t.name.split('.')[0]));for(const t of k.tracks)if(/hips[^.]*\.position$/i.test(t.name))for(let j=0;j<t.values.length;j+=3){t.values[j]=0;t.values[j+2]=0;}
+    c.mixer.stopAllAction();const a=c.mixer.clipAction(k);a.play();a.time=k.duration*(v.pose==='lie'?.99:.56);c.mixer.update(0);a.paused=true;
+    const b=measureModelBounds(c.holder);if(Number.isFinite(b.min.y))c.holder.position.y+=voidSpec.y-b.min.y+(v.pose==='lie'?-.03:-.015);/* joelho e corpo encostam no chão */}
+   c.holder.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)){o.material=o.material.clone();o.material.color.multiplyScalar(.8).lerp(ASH_TINT,.4);o.material.metalness=0;}}); // Mod 421: os acesos são de cinza
+   volcanoVictims.push(c);});
   const k=volcanoVictims[0];if(k)storyAnchors.victim={x:k.holder.position.x,z:k.holder.position.z,y:voidSpec.y,yaw:k.holder.rotation.y};},()=>{});
 }
 function clearVolcanoVictims(){for(const c of volcanoVictims.splice(0))disposeClone(c);delete storyAnchors.victim;}
@@ -7834,7 +7850,7 @@ gorgeGate.sync();
    esgoto e o vulcão. Modelos novos do Blender: NeveKit.glb (cidade, estalagem, guilhotina) e Casaco.glb (o casaco). */
 var act3World=null,act3Void=null,act3Npcs={},act3Folk=[],coatOwned=!!saved3DProgress.coatOwned,coatOn=!!saved3DProgress.coatOn,zarkhaelClaimed=!!saved3DProgress.zarkhaelClaimed;
 var coldWarned=false,coatMesh=null,act3Clones=[],act3Portal=null,act3ZPortal=null,act3Raid=false,greedClone=null,act3Climate={cold:false,speed:1,mana:1,dps:0},act3ColdAcc=0,act3Ready=true;
-RIG_DEFS.anjo={file:'./Anjo-rig.glb?v=mod215-anjo',height:1.12,roles:{idle:'Idle',walk:'Walking',run:'Running',attack:'Attack',cast:'Skill_03',dash:'_01a15ab0_deed_76a9_818c_47f5fc81ba40',death:'Dead'},inPlace:['attack','cast','dash','death']};
+RIG_DEFS.anjo={file:'./AnjoGuia396.glb?v=mod396-anjo2',height:1.06,roles:{idle:'Idle',walk:'Walking',run:'Running',attack:'Slam',cast:'Cast'},inPlace:['attack','cast']};// Mod 481: o aliado do laboratório é o Anjo-Guia de verdade (o Anjo-rig deformado saiu do jogo)
 Object.assign(SPEAKER_ACTOR,{[SPEAKERS3.leif]:'leif',[SPEAKERS3.arne]:'arne',[SPEAKERS3.seller]:'seller',[SPEAKERS3.fisher]:'fisher',[SPEAKERS3.villager]:'villager',[SPEAKERS3.keeper]:'keeper',[SPEAKERS3.miniboss]:'enemy',[SPEAKERS3.boss]:'enemy',[SPEAKERS3.greed]:'greed'});
 Object.assign(STORY_EYE,{seller:1.5,fisher:1.3,villager:1.5,keeper:1.5,snowcity:2,greed:2.2});
 const SC=SNOW_CITY;
@@ -8927,10 +8943,6 @@ function renderInventory(){
    paga a página do herói, os Bispos soltam o pacto, a memória da noite da cobrança, o ouro na marca e o epílogo com o
    Aethraziel. Modelos do Blender: DesertoKit.glb (estátua, pacto, portais, deserto). */
 var act6World=null,act6Sandra=null,act6Parada=-1,act6Rota=null,act6Allies=[],act6Fx=[],act6Form=0,greedClaimed=!!saved3DProgress.finaleClaimed,act6Chaos=0;
-// MOD 217 — vítimas do vulcão (tools/blender/m12_anjo.py com ANJO_VARIANTE=vitima): homens de Cinzária, sem camisa.
-/* MOD 291 — bandidos humanos da estrada: morador Npc-lod2 + golpes emprestados do mesmo esqueleto humanoide (Anjo-rig). */
-RIG_DEFS.bandit={file:'./Npc-lod2.glb?v=mod202',extra:'./Anjo-rig.glb?v=mod215-anjo',height:1.0,roles:{idle:'Alert',walk:'Walking',run:'Running',attack:'Attack',cast:'Triple_Combo_Attack',dash:'_01a15ab0_deed_76a9_818c_47f5fc81ba40',death:'Dead'},inPlace:['attack','cast','dash','death']};
-RIG_DEFS.vitima={file:'./Vitima-rig.glb?v=mod217',height:1.0,roles:{idle:'Idle',death:'Dead'},inPlace:['death']};
 RIG_DEFS.sandra=RIG_DEFS.rival;
 Object.assign(SPEAKER_ACTOR,{[SPEAKERS6.greed]:'enemy',[SPEAKERS6.greedSky]:'sky',[SPEAKERS6.b1]:'enemy',[SPEAKERS6.b2]:'enemy',[SPEAKERS6.b3]:'enemy',[SPEAKERS6.b4]:'enemy'});
 Object.assign(STORY_EYE,{statue:20,angels:10});
@@ -11341,7 +11353,7 @@ if(new URLSearchParams(location.search).has('debug3d'))window.SevenSinsDebug3D={
  act(kind,x,z){if(x!==undefined){joyX=x;joyY=z;}action(kind);if(x!==undefined)joyX=joyY=0;return this.riteState();},
  pickAt(px,py){const rc=new THREE.Raycaster(),v=new THREE.Vector2(px/innerWidth*2-1,-(py/innerHeight)*2+1);rc.setFromCamera(v,camera);return rc.intersectObjects(scene.children,true).slice(0,6).map(h=>{let o=h.object,n=[];while(o&&n.length<4){n.push(o.name||o.type);o=o.parent;}return n.join('<')+' @'+h.distance.toFixed(1);});},
  vfxHide(which){const r={prota:protaVFX.root,rites:scene.getObjectByName('SwordRites231')}[which];if(r)r.visible=false;renderer.render(scene,camera);return !!r;},
- async ashDemo(rig='demonio2',boss=false){/* Mod 327 (QA): um clone real do rig morre na frente do herói e vira cinza pelo caminho do jogo */await loadRig(rig);const P=player.position,c=makeFoeClone(rig,{x:P.x+Math.sin(playerYaw)*3,z:P.z+Math.cos(playerYaw)*3});if(!c)return null;c.boss=boss;hordeClones.push(c);foeFinalBlow(c,false);return{n:fallenFoes.length};},ashState(){return{jobs:ashFx.count,fallen:fallenFoes.map(f=>({t:+f.t.toFixed(2),ash:!!f.ash,done:!!f.ashDone,vis:f.c.holder.visible})),heroAsh:{...heroAsh},hp:playerHP,heroVisible:!!(model&&model.visible)};},killHeroQA(){checkpointX=player.position.x;checkpointZ=player.position.z;playerHP=0;playerRespawnAt=performance.now()+1250;if(actions.death)playOnce('death',.08);return true;},auroraProbe(){const gl=renderer.getContext();return renderer.info.programs.map(p=>({name:p.name,aur:/aurGround/.test(gl.getShaderSource(p.fragmentShader)||''),n:p.usedTimes})).filter(x=>x.aur||/Standard/.test(x.name));},auroraMatProbe(){const out=[];scene.traverse(o=>{if(o.isMesh&&/jornada-bloco|terrain-mod186/.test(o.name)&&out.length<3){const pr=renderer.properties.get(o.material);const u=pr&&pr.uniforms;out.push({name:o.name,has:!!(u&&u.uAurK),k:u&&u.uAurK?u.uAurK.value:null,same:u&&u.uAurK===auroraUniforms(THREE).uAurK,key:o.material.customProgramCacheKey().slice(-40),prog:!!(pr&&pr.currentProgram)});}});return out;},auroraOff(v=true){auroraQAOff=!!v;return v;},auroraLight(){const u=auroraUniforms(THREE);return{k:+u.uAurK.value.toFixed(3),c:u.uAurC.value.toArray().map(v=>+v.toFixed(2)),sky:+skyAtmo.aurora.toFixed(3)};},audioBank(){/* missão áudio (QA) */return worldAudio.bankStats?worldAudio.bankStats():null;},faunaState(){/* Mod 327 (QA) */return fauna?{...JSON.parse(JSON.stringify(fauna.stats)),list:fauna.list()}:null;},async faunaSpawn(kind,x,z,yaw=0){if(!fauna)return false;await fauna.load(kind);return fauna.debugSpawnAt(kind,x,z,yaw);},faunaBiome(x,z){return faunaBiome(x,z);},act2Label(){/* Mod 327 (QA) */return act2StoryLabel();},leaveVolcanoQA(){/* Mod 327 (QA): sai do interior pelo caminho real */if(inVolcano)leaveVolcano();return{...this.walkState(),inVolcano,yaw:+playerYaw.toFixed(2)};},freeze(on=true){/* Mod 327 (QA): congela o laço real (dt 0) para capturar quadro a quadro só com combatStep */debugDtScale=on?0:1;return debugDtScale;},realtime(){debugDtScale=1;return true;},
+ async ashDemo(rig='demonio2',boss=false){/* Mod 327 (QA): um clone real do rig morre na frente do herói e vira cinza pelo caminho do jogo */await loadRig(rig);const P=player.position,c=makeFoeClone(rig,{x:P.x+Math.sin(playerYaw)*3,z:P.z+Math.cos(playerYaw)*3});if(!c)return null;c.boss=boss;hordeClones.push(c);foeFinalBlow(c,false);return{n:fallenFoes.length};},ashState(){return{jobs:ashFx.count,fallen:fallenFoes.map(f=>({t:+f.t.toFixed(2),ash:!!f.ash,done:!!f.ashDone,vis:f.c.holder.visible})),heroAsh:{...heroAsh},hp:playerHP,heroVisible:!!(model&&model.visible)};},killHeroQA(){checkpointX=player.position.x;checkpointZ=player.position.z;playerHP=0;playerRespawnAt=performance.now()+1250;if(actions.death)playOnce('death',.08);return true;},auroraProbe(){const gl=renderer.getContext();return renderer.info.programs.map(p=>({name:p.name,aur:/aurGround/.test(gl.getShaderSource(p.fragmentShader)||''),n:p.usedTimes})).filter(x=>x.aur||/Standard/.test(x.name));},auroraMatProbe(){const out=[];scene.traverse(o=>{if(o.isMesh&&/jornada-bloco|terrain-mod186/.test(o.name)&&out.length<3){const pr=renderer.properties.get(o.material);const u=pr&&pr.uniforms;out.push({name:o.name,has:!!(u&&u.uAurK),k:u&&u.uAurK?u.uAurK.value:null,same:u&&u.uAurK===auroraUniforms(THREE).uAurK,key:o.material.customProgramCacheKey().slice(-40),prog:!!(pr&&pr.currentProgram)});}});return out;},auroraOff(v=true){auroraQAOff=!!v;return v;},auroraLight(){const u=auroraUniforms(THREE);return{k:+u.uAurK.value.toFixed(3),c:u.uAurC.value.toArray().map(v=>+v.toFixed(2)),sky:+skyAtmo.aurora.toFixed(3)};},audioBank(){/* missão áudio (QA) */return worldAudio.bankStats?worldAudio.bankStats():null;},faunaState(){/* Mod 327 (QA) */return fauna?{...JSON.parse(JSON.stringify(fauna.stats)),list:fauna.list()}:null;},async faunaSpawn(kind,x,z,yaw=0){if(!fauna)return false;await fauna.load(kind);return fauna.debugSpawnAt(kind,x,z,yaw);},faunaBiome(x,z){return faunaBiome(x,z);},act2Label(){/* Mod 327 (QA) */return act2StoryLabel();},victimsQA(){return volcanoVictims.map(c=>({x:c.holder.position.x,y:c.holder.position.y,z:c.holder.position.z}));},leaveVolcanoQA(){/* Mod 327 (QA): sai do interior pelo caminho real */if(inVolcano)leaveVolcano();return{...this.walkState(),inVolcano,yaw:+playerYaw.toFixed(2)};},freeze(on=true){/* Mod 327 (QA): congela o laço real (dt 0) para capturar quadro a quadro só com combatStep */debugDtScale=on?0:1;return debugDtScale;},realtime(){debugDtScale=1;return true;},
  combatQA(on=true,hp=0){debugCombat=!!on;if(hp>0){enemyHP=enemyMaxHP=hp;}return debugCombat;},
  /* Mod 423 — Ato VII e o dragão (QA) */
  ato7(step=31,sub=0){jumpAct7(step,sub);return {questStep,act1Sub};},
