@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import './imagens-leves3d.js'; // Mod 477: imagens no tamanho do aparelho, sem cópia na memória
 import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
 
 const ASSETS=Object.freeze({

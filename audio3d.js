@@ -6,6 +6,7 @@ import {createUsuraScore} from './greed-ultimate-audio3d.js';
  * do celular), pausa quando a aba some e guarda os volumes do jogador.
  */
 import { createSampleBank } from './audio-banco3d.js';
+import { criaTrilha } from './trilha3d.js';
 const STORE_KEY = 'seven-sins-3d-audio';
 /* Mod 378 — identidade sonora de combate DEFINITIVA dos 6 combatentes (protagonista, VHAZRAEL, VORGAZHEK, ZAR'KHAEL,
    VÉRAXION, Ganância): corte, corte pesado, contato e dash com variações próprias (audio/sfx/cb_*), ligados aos eventos reais.
@@ -47,7 +48,7 @@ export function spotGap(kind, k = 1, rnd = Math.random) {
 export function combatantKey(kind) { return kind === 'greedA' || kind === 'greedB' ? 'greed' : kind || ''; }
 
 export function createWorldAudio() {
-  let ctx = null, master = null, ambBus = null, sfxBus = null, musicBus = null, music = null, noiseBuf = null, ready = false;
+  let ctx = null, master = null, ambBus = null, sfxBus = null, musicBus = null, musicLp = null, trilha = null, music = null, noiseBuf = null, ready = false;
   let cinematicGain=1,usuraScore=null;
   let pausedByGame=false;
   const cueAt = new Map(); let combatLoaded = false;
@@ -57,7 +58,6 @@ export function createWorldAudio() {
   let bank = null; // missão combate/áudio: banco de amostras reais (audio-banco3d.js); o procedural fica só de reserva
   let stepDistance = 0, lastStepAt = 0, plantSeen = -1e9, stepPan = 1, caveVerb = null, caveSend = null;
   const spotAt = { bird: 3, owl: 25, leaves: 8, creak: 30, drip: 1 }; let duckK = 1;
-  const expl = { src: null, g: null, ev: '', nextAt: 20 }; // trilha de exploração (Mod 386)
 
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(settings)); } catch (_) {} }
   function applyVolumes() {
@@ -88,9 +88,11 @@ export function createWorldAudio() {
     // Compressor suave evita picos quando vários efeitos coincidem.
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(master);
     ambBus = ctx.createGain(); sfxBus = ctx.createGain(); ambBus.connect(comp); sfxBus.connect(comp);
-    musicBus = ctx.createGain(); musicBus.connect(comp); music = createMusic();
+    musicBus = ctx.createGain(); music = createMusic();
+    // Mod 471: pouca vida abafa a música (some o agudo) em vez de gritar mais alto
+    musicLp = ctx.createBiquadFilter(); musicLp.type = 'lowpass'; musicLp.frequency.value = 18000; musicBus.connect(musicLp); musicLp.connect(comp);
     noiseBuf = makeNoise();
-    try { bank = createSampleBank(ctx); bank.preload((ev, a) => a.categoria !== 'ambiente' && a.categoria !== 'clima' && a.categoria !== 'trilha_exploracao' && a.categoria !== 'musica' && a.categoria !== 'combate378'); } catch (_) { bank = null; }
+    try { bank = createSampleBank(ctx); bank.preload((ev, a) => a.categoria !== 'ambiente' && a.categoria !== 'clima' && a.categoria !== 'trilha_exploracao' && a.categoria !== 'trilha471' && a.categoria !== 'musica' && a.categoria !== 'combate378'); trilha = criaTrilha(ctx, bank, musicBus); } catch (_) { bank = trilha = null; }
     // Mod 386: vento, folhas, lago, rio, cachoeira, chuva e tom de caverna procedurais REMOVIDOS (ruído filtrado genérico);
     // agora só as camadas gravadas do banco (amb:*), que entram em fade quando decodificam.
     // Zumbido grave do portal (duas senoides levemente desafinadas).
@@ -191,17 +193,6 @@ export function createWorldAudio() {
   }
   /** Evento pontual do ambiente (pássaro, folhas, coruja, tronco, gota): pan, volume e altura sorteados. */
   function spot(ev, gain, pan = (Math.random() * 2 - 1) * .75) { return !!(bank && bank.play(ev, ambBus, { gain: gain * duckK, pan, rate: .97 + Math.random() * .06 })); }
-  /** Trilha de exploração: toca uma faixa inteira e depois deixa 1,5–3 min só com o ambiente (nunca em loop contínuo). */
-  function exploreMusic(want, night) {
-    if (!bank || !bank.ready) return; const now = ctx.currentTime;
-    if (expl.src && !want) { const g = expl.g, src = expl.src; g.gain.setTargetAtTime(0, now, .9); try { src.stop(now + 3.5); } catch (_) {} expl.src = null; expl.nextAt = now + 45 + Math.random() * 40; return; }
-    if (expl.src || !want || now < expl.nextAt) return;
-    const ev = night > .5 ? 'mus:exploreNight' : 'mus:exploreDay', buf = bank.buffer(ev); if (!buf) return;
-    const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf; g.gain.value = 0; src.connect(g); g.connect(musicBus);
-    g.gain.setTargetAtTime(.5, now, 2.2); src.start(now); expl.src = src; expl.g = g; expl.ev = ev;
-    src.onended = () => { if (expl.src === src) { expl.src = null; expl.nextAt = ctx.currentTime + 90 + Math.random() * 90; } bank.release(ev); };
-  }
-
   /** Mod 378: som do evento real de um combatente (swing/heavy/hit/dash). false = sem amostra pronta (o chamador usa o procedural). */
   function cue(kind, who, { when = 0, gain = 1, pan = 0, rate } = {}) {
     if (!ready || !bank) return false; const ev = 'cb:' + kind + ':' + who; if (!bank.has(ev)) return false;
@@ -237,9 +228,11 @@ export function createWorldAudio() {
       if (bank && bank.ready) for (const k of ['bishop1', 'bishop2', 'bishop3', 'bishop4', 'greed']) { const on = s.dimension === k, ev = 'mus:' + k; if (!bank.has(ev)) continue; if (bank.loop(ev, musicBus, on ? .9 : 0, { release: true, window: on ? (a => musicWindow(a, s.musicLevel || 0)) : null }) && on) realMusic = true; }
       // Mod 386: os pads sintéticos de exploração saíram (genéricos); a exploração usa a trilha gravada com longos silêncios.
       // O combate fora das dimensões mantém a percussão procedural (som de batalha preservado).
-      if (music) { music.set(realMusic ? 'silent' : (!s.music || s.music === 'explore') ? 'silent' : s.music, night); music.tick(dt, night); }
-      const cv = s.cave || null, outdoor = !s.dimension, combat = s.music === 'combat' || !!s.dimension;
-      exploreMusic(!realMusic && s.music === 'explore' && outdoor && !cv, night);
+      // Mod 471: o diretor escolhe a faixa do menu, da loja, das memórias, das lutas de campo e de cada região (trilha3d.js)
+      if (trilha && bank.ready) { if (trilha.tick(dt, s)) realMusic = true; }
+      if (musicLp) musicLp.frequency.setTargetAtTime(s.vida > 0 && s.vida < .25 ? 900 : 18000, t, .7);
+      if (music) { music.set(realMusic ? 'silent' : (!s.music || s.music === 'explore') && !s.perigo ? 'silent' : s.music === 'silent' ? 'silent' : 'combat', night); music.tick(dt, night); }
+      const cv = s.cave || null, outdoor = !s.dimension, combat = s.music === 'combat' || s.perigo > 0 || !!s.dimension;
       // ambiente abaixa sob combate/dimensão (o ouvido descansa e o combate fica legível)
       duckK += ((combat ? .55 : 1) - duckK) * Math.min(1, dt * 1.5);
       const height = Math.max(0, s.altitude || 0), forest = Math.max(0, Math.min(1, s.forest || 0));
@@ -304,6 +297,9 @@ export function createWorldAudio() {
     wormBurst(k = 1) { if (!ready) return; burst('lowpass', 1400, .7, .42 * k, 1.1, sfxBus, 120); tone('sine', 70, 28, .3 * k, .9); },
     stroke(k = .5) { if (!ready) return; burst('bandpass', 1100 + Math.random() * 500, 1.4, .05 * k, .34, sfxBus, 520); },
     bodyFall() { if (ready && bank) bank.play('death', sfxBus, { gain: .8 }); },
+    /** Mod 471: o menu não chama update(); aqui só a trilha anda. */
+    menu(dt, cena = 'menu') { if (ready && ctx.state === 'running' && trilha && bank.ready) trilha.tick(dt, cena === 'menu' ? { menu: true } : { music: 'silent' }); },
+    trilhaEstado() { return trilha ? trilha.estado : null; },
     bankStats() { return bank ? bank.stats() : null; },
     /** Chuva do Ato II (0..1): chiado agudo + rumor grave. */
     /** MOD 208 — torcida do coliseu (0..1): murmúrio contínuo; roar() é a explosão de gritos pedindo morte. */

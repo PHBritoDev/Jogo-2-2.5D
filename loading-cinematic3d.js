@@ -22,6 +22,7 @@
  */
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import './imagens-leves3d.js'; // Mod 477: imagens no tamanho do aparelho, sem cópia na memória
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 // mesmos tokens de versão do módulo pai (?v=BUILD): os submódulos nunca vêm de um cache antigo

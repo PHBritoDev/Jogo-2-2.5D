@@ -6,7 +6,10 @@ const fs=require('node:fs'),path=require('node:path');
  const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist']});
  const results=[];
  try{
-  for(const [name,viewport] of [['desktop',{width:1365,height:768}],['mobile',{width:844,height:390}]]){
+  // MAP_VIEW=desktop|mobile confere só uma tela (o CI roda as duas ao mesmo tempo); sem ela, as duas em sequência
+  const telas=[['desktop',{width:1365,height:768}],['mobile',{width:844,height:390}]].filter(([n])=>!process.env.MAP_VIEW||n===process.env.MAP_VIEW);
+  if(!telas.length)throw Error('MAP_VIEW desconhecida: '+process.env.MAP_VIEW);
+  for(const [name,viewport] of telas){
    const page=await browser.newPage({viewport,deviceScaleFactor:1,isMobile:name==='mobile',hasTouch:name==='mobile'});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.addInitScript(()=>{
@@ -36,8 +39,9 @@ const fs=require('node:fs'),path=require('node:path');
    await page.reload({waitUntil:'domcontentloaded',timeout:60000});
    await page.waitForFunction(()=>document.querySelector('#loading')?.classList.contains('hidden'),null,{timeout:120000});
    const button=page.getByRole('button',{name:'Abrir mapa (M)',exact:true});
-   if(name==='mobile')await button.tap();else await button.click();
-   await page.locator('#world-map').waitFor({state:'visible',timeout:10000});
+   // sem placa de vídeo o clique espera de 10 a 22 s pelos primeiros quadros mesmo num PC bom; aqui se confere o mapa, não o FPS
+   if(name==='mobile')await button.tap({timeout:90000});else await button.click({timeout:90000});
+   await page.locator('#world-map').waitFor({state:'visible',timeout:60000});
    await page.screenshot({path:path.join(output,'map-'+name+'.png'),timeout:90000});
    const ok=actual.unique&&actual.coliseu.id!==actual.arena.id&&actual.before.includes(actual.coliseu.id)&&actual.after.includes(actual.arena.id)&&actual.restored.includes(actual.coliseu.id)&&actual.restored.includes(actual.arena.id);
    results.push({name,ok,actual,errors});

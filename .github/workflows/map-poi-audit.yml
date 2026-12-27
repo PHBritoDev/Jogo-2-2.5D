@@ -13,6 +13,10 @@ jobs:
   map-pois:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tela: [desktop, mobile]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,12 +37,14 @@ jobs:
           done
           exit 1
       - name: Conferir mapa real em desktop e mobile
+        env:
+          MAP_VIEW: ${{ matrix.tela }}
         run: NODE_PATH=./tools/visual-lab/node_modules node tools/visual-lab/map-poi-audit.cjs
       - name: Salvar fotos e relatório
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: map-poi-${{ github.run_number }}
+          name: map-poi-${{ matrix.tela }}-${{ github.run_number }}
           path: visual-lab-results/map-pois/
           retention-days: 14
           if-no-files-found: warn

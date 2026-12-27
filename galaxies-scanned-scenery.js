@@ -1,6 +1,7 @@
 /** Menu-only CC0 photogrammetry from Poly Haven; provenance beside the assets. */
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import './imagens-leves3d.js'; // Mod 477: imagens no tamanho do aparelho, sem cópia na memória
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 function dispose(root){const gs=new Set(),ms=new Set(),ts=new Set();root.traverse(o=>{if(o.geometry)gs.add(o.geometry);for(const m of(Array.isArray(o.material)?o.material:[o.material]))if(m?.isMaterial)ms.add(m);});ms.forEach(m=>{Object.values(m).forEach(t=>{if(t?.isTexture)ts.add(t);});m.dispose();});gs.forEach(g=>g.dispose());ts.forEach(t=>t.dispose());}
 function fit(object,height){object.updateMatrixWorld(true);const box=new T.Box3().setFromObject(object),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3()),pivot=new T.Group();object.position.sub(center);pivot.add(object);pivot.scale.setScalar(height/size.y);return pivot;}

@@ -72,6 +72,8 @@ test('runtime QA records landscape video at fixed size and captures portrait sep
   assert.match(runtimeQA, /browser\.newContext\(\{viewport:\{width:393,height:852\},deviceScaleFactor:1\}\)/);
   assert.doesNotMatch(runtimeQA, /page\.setViewportSize/);
   assert.match(runtimeQA, /report\.portraitState=/);
+  const fecha = runtimeQA.indexOf('await context.close();page=null;context=null;');
+  assert.ok(fecha > 0 && fecha < runtimeQA.indexOf('portraitContext=await'), 'um jogo aberto por vez');
 });
 
 test('mobile Fresnel soft knee improves moderate angles and remains monotonic', () => {

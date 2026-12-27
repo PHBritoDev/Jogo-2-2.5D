@@ -51,6 +51,6 @@ test('D2/D3 no jogo: carregador para (parado de verdade) e fala na conversa; di√
   assert.match(src, /if\(cityPorter&&\(dialogueOpen\|\|cineActive\)\)\{porterAnim\(cityPorter,false,dialogueOpen&&villageTalkPartner===cityPorter\.c\);return;\}/);
   assert.ok(!/P\.c\.action\)P\.c\.action\.paused=!r\.moving/.test(src), 'o passo n√£o segue tocando parado');
   assert.match(src, /function talkFacePartner\(/);
-  assert.match(src, /function showDialogue\(pages,onFinish\)\{\n if\(!cineActive&&!storyScene\)try\{[^\n]{0,120}talkFacePartner\(\);/);
+  assert.match(src, /function showDialogue\(pages,onFinish\)\{vooPousaJa\(\);\n if\(!cineActive&&!storyScene\)try\{[^\n]{0,120}talkFacePartner\(\);/);
   assert.match(src, /S\.heroX=P\.x;S\.heroZ=P\.z;/);
 });

@@ -345,8 +345,13 @@ async function runLandscapeThenPortrait(browser, url, stage, assertHead) {
 // A câmera interpola por quadro: no SwiftShader um tempo fixo mede a velocidade do runner, não a câmera. Espera a condição
 // (até 30 s) e devolve o estado final; quem chama continua conferindo cada valor.
 async function settle(page, test, arg) {
-  await page.waitForFunction(([src, a]) => (0, eval)('(' + src + ')')(window.SevenSinsDebug3D.actorScreen(), a), [test.toString(), arg], { timeout: 30000 }).catch(() => {});
-  return page.evaluate(() => window.SevenSinsDebug3D.actorScreen());
+  // A condição roda aqui fora: o jogo proíbe eval na página (trava de conteúdo do Mod 474).
+  const ate = Date.now() + 30000;
+  for (;;) {
+    const s = await page.evaluate(() => window.SevenSinsDebug3D.actorScreen());
+    if (test(s, arg) || Date.now() > ate) return s;
+    await page.waitForTimeout(100);
+  }
 }
 
 async function assertManualZoom(page, label) {

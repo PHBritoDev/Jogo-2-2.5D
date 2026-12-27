@@ -8,6 +8,7 @@
  */
 
 // ---------- ruído determinístico ----------
+import { linhaDe } from './polilinha3d.js';
 function hash2(ix, iz, seed) {
   let h = (ix * 374761393 + iz * 668265263 + seed * 2147483647) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -39,17 +40,6 @@ export function ridged(x, z, octaves = 5, seed = 7) {
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smoothstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-function distToPolyline(x, z, points) {
-  let best = Infinity;
-  for (let i = 0; i < points.length - 1; i++) {
-    const a = points[i], b = points[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], len = dx * dx + dz * dz;
-    const t = len > 0 ? clamp(((x - a[0]) * dx + (z - a[1]) * dz) / len, 0, 1) : 0;
-    const ox = x - (a[0] + dx * t), oz = z - (a[1] + dz * t), d = ox * ox + oz * oz;
-    if (d < best) best = d;
-  }
-  return Math.sqrt(best);
-}
-
 /** Área explorável: retângulo arredondado com borda orgânica. */
 export const PLAY_AREA = { cx: 0, cz: -64, hx: 82, hz: 98, round: 30, wobble: 7 };
 
@@ -64,11 +54,12 @@ export const PLAY_AREA = { cx: 0, cz: -64, hx: 82, hz: 98, round: 30, wobble: 7 
 export function createTerrain(opts = {}) {
   const hill = opts.hill || (() => 0);
   const keepouts = opts.keepouts || [];
-  const paths = opts.paths || [];
+  // Mod 473: cada linha entra preparada (polilinha3d.js); longe dela a conta para na caixa
+  const paths = (opts.paths || []).map(p => ({ ...p, linha: linhaDe(p.points) }));
   const ponds = opts.ponds || [];
   const extraAreas = (opts.extraAreas || []).map(a => Object.assign({ round: 20, wobble: 5 }, a));
-  const passes = opts.passes || [];
-  const channels = opts.channels || [];
+  const passes = (opts.passes || []).map(p => ({ ...p, linha: linhaDe(p.points) }));
+  const channels = opts.channels || [], linhas = channels.map(c => linhaDe(c.points));
   const area = Object.assign({}, PLAY_AREA, opts.area || {});
 
   /** Distância assinada até a borda explorável (negativa dentro do vale). */
@@ -84,7 +75,7 @@ export function createTerrain(opts = {}) {
   function boundaryDistance(x, z) {
     let d = rectDistance(area, x, z);
     for (const a of extraAreas) d = smin(d, rectDistance(a, x, z), 12);
-    for (const p of passes) d = smin(d, distToPolyline(x, z, p.points) - p.r, 8);
+    for (const p of passes) { const e = p.linha.distancia(x, z, Math.max(0, d + p.r + 8.001)); if (e !== Infinity) d = smin(d, e - p.r, 8); } // a mais de 8 m além de d, smin devolve d
     const wobble = (fbm(x * .021 + 40, z * .021 - 13, 3, 5) - .5) * 2 * area.wobble;
     return d + wobble;
   }
@@ -98,7 +89,7 @@ export function createTerrain(opts = {}) {
       if (m <= 0) return 0;
     }
     for (const p of paths) {
-      const d = distToPolyline(x, z, p.points);
+      const d = p.linha.distancia(x, z, p.r + (p.fade || 5)); if (d === Infinity) continue;
       m = Math.min(m, smoothstep(p.r, p.r + (p.fade || 5), d));
       if (m <= 0) return 0;
     }
@@ -132,8 +123,8 @@ export function createTerrain(opts = {}) {
   /** Bacia do lago: margem orgânica, fundo suave. */
   function pondCut(x, z) {
     let cut = 0;
-    for (const c of channels) {
-      const d = distToPolyline(x, z, c.points);
+    for (let i = 0; i < channels.length; i++) {
+      const c = channels[i], d = linhas[i].distancia(x, z, c.width);
       if (d < c.width) cut = Math.max(cut, c.depth * smoothstep(c.width, c.width * .45, d));
     }
     for (const p of ponds) {
@@ -151,7 +142,7 @@ export function createTerrain(opts = {}) {
   function waterDepth(x, z) {
     let depth = -99;
     for (const p of ponds) if (Math.hypot(x - p.x, z - p.z) < p.r * 1.4) depth = Math.max(depth, p.level - height(x, z));
-    for (const c of channels) if (distToPolyline(x, z, c.points) < c.width * 1.2) depth = Math.max(depth, c.level - height(x, z));
+    for (let i = 0; i < channels.length; i++) { const c = channels[i]; if (linhas[i].distancia(x, z, c.width * 1.2) < c.width * 1.2) depth = Math.max(depth, c.level - height(x, z)); }
     return depth;
   }
 

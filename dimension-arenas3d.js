@@ -289,10 +289,10 @@ const THEMES = {
 
 const VEILED = new Set(['goldenMeadow', 'eyes', 'mushrooms', 'hall', 'root']);
 /** Cria a arena (invisível) de uma dimensão. Retorna {group, env, update(t, dt, camera, viewH), dispose()}. */
-export function buildDimensionArena(THREE, theme, spec) {
+export function buildDimensionArena(THREE, theme, spec, { leve = false } = {}) {
   const make = THEMES[theme] || THEMES.vault;
   const group = new THREE.Group(); group.position.set(spec.x, spec.y, spec.z); group.visible = false;
-  const ctx = { eyes: [], swirls: [], tick: [], refs: {} };
+  const ctx = { eyes: [], swirls: [], tick: [], refs: {}, leve };
   const env = make(THREE, group, spec, ctx);
   const veil = VEILED.has(theme) ? createArenaVeil(THREE, group, { radius: spec.radius, limit: spec.limit, color: spec.accent }) : null;
   if (veil) { ctx.refs.veil = veil; ctx.tick.push((t, dt, camera, options) => veil.update(t, options && options.player)); }

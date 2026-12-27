@@ -29,35 +29,47 @@ async function session(browser, viewport, mobile, seed, out, rec) {
   await page.waitForFunction(() => window.SevenSinsDebug3D?.riteState?.().ready, null, { timeout: 240000 });
   return { ctx, page, errs };
 }
-const helpers = (page, out) => {
+const helpers = (page, out, R = () => ({ answers: [] })) => {
   const st = () => page.evaluate(() => window.SevenSinsDebug3D.cineState());
   const rs = () => page.evaluate(() => window.SevenSinsDebug3D.roadState());
   const snap = async n => { try { await page.screenshot({ path: path.join(out, n + '.png'), timeout: 150000 }); } catch (e) { await wait(3000); await page.screenshot({ path: path.join(out, n + '.png'), timeout: 150000 }); } };
   const tapUntil = async (pred, max = 80) => { for (let i = 0; i < max; i++) { const s = await st(); if (pred(s)) return s; if (s.waitingTap) await page.evaluate(() => document.getElementById('cine-continue').click()); await wait(450); } return st(); };
   const frames = async (ms = 6000) => page.evaluate(async ms => { const d = []; let last = null; const t0 = performance.now(); return new Promise(res => { function f(t) { if (last !== null) d.push(t - last); last = t; if (t - t0 > ms) { d.sort((a, b) => a - b); const q = x => d[Math.min(d.length - 1, Math.floor(x * (d.length - 1)))]; const p = window.SevenSinsDebug3D.perfProbe ? window.SevenSinsDebug3D.perfProbe(1) : {}; res({ n: d.length, p50: q(.5), p95: q(.95), p99: q(.99), max: q(1), calls: p.calls, tris: p.tris }); return; } requestAnimationFrame(f); } requestAnimationFrame(f); }); }, ms);
-  return { st, rs, snap, tapUntil, frames };
+  // Responde a pergunta aberta e só segue quando o jogo confirma. Antes a resposta era dada uma vez, com a falha engolida: a menos de
+  // 1 quadro/s o Playwright não acha o botão "parado" a tempo, e o roteiro ficava preso na pergunta do nome até o fim da rodada.
+  const answer = async (botao, campo, valor) => {
+    const feito = { botao, como: 'nenhuma', tentativas: 0, segundos: 0 }, t0 = Date.now(); R().answers.push(feito);
+    await tapUntil(s => s.waitingAsk, 400);
+    for (; Date.now() - t0 < 900000; feito.tentativas++) {
+      if (!(await st()).waitingAsk) break;
+      if (feito.tentativas === 0) { // primeiro como o jogador: digita e clica
+        try { if (campo) await page.fill('#' + campo, valor, { timeout: 60000 }); await page.click('#' + botao, { timeout: 60000 }); feito.como = 'clique'; } catch (e) { feito.erro = String(e.message || e).split('\n')[0]; }
+      } else { // depois direto na página, mas só com a pergunta visível de verdade
+        const ok = await page.evaluate(([botao, campo, valor]) => { const vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden', b = document.getElementById(botao), c = campo && document.getElementById(campo); if (!vis(b) || (campo && !vis(c))) return false; if (c) { c.value = valor; c.dispatchEvent(new Event('input', { bubbles: true })); } b.click(); return true; }, [botao, campo, valor]); if (ok) feito.como = 'direto';
+      }
+      await wait(700);
+    }
+    feito.segundos = Math.round((Date.now() - t0) / 1000); return feito;
+  };
+  return { st, rs, snap, tapUntil, frames, answer };
 };
 
 async function prologue(browser, name, viewport, mobile) {
-  const out = path.join(root, name); fs.mkdirSync(out, { recursive: true }); const R = report.profiles[name] = { shots: [], errors: [], metrics: {} };
+  const out = path.join(root, name); fs.mkdirSync(out, { recursive: true }); const R = report.profiles[name] = { shots: [], errors: [], metrics: {}, answers: [] };
   // ---- 1) céu e despertar (jogo novo)
-  { const { ctx, page, errs } = await session(browser, viewport, mobile, SEED, out, name === 'mobile'); const H = helpers(page, out);
+  { const { ctx, page, errs } = await session(browser, viewport, mobile, SEED, out, name === 'mobile'); const H = helpers(page, out, () => R);
     await page.evaluate(() => window.SevenSinsDebug3D.cine('ceu'));
     for (const id of ['ceu-panorama', 'ceu-caminhada', 'ceu-trono']) { const t0 = Date.now(); while (Date.now() - t0 < 90000) { const s = await H.st(); if (s.shot === id && s.u >= .5) break; await wait(400); } await H.snap('1-' + id); R.shots.push(id); }
     await H.tapUntil(s => !s.active, 60);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.SevenSinsDebug3D?.riteState?.().ready, null, { timeout: 240000 });
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 180000 }); await page.waitForFunction(() => window.SevenSinsDebug3D?.riteState?.().ready, null, { timeout: 240000 });
     await page.evaluate(() => window.SevenSinsDebug3D.cine('despertar')); await wait(1300); await H.snap('2-despertar-palpebras'); await wait(2400); await H.snap('2-despertar-ceu-pov');
     await H.tapUntil(s => s.shot === 'levantar' && s.u > .35, 120); await H.snap('2-levantando'); await H.tapUntil(s => s.shot !== 'levantar' || s.u > .95, 160); await wait(600); await H.snap('2-de-pe-anjo-presente');
-    // Pergunta do nome: no desktop com SwiftShader ela chega depois de 30 toques (CI parou em "levantar" com waitingAsk=true).
-    // Espera a pergunta e o campo visível de verdade antes de responder.
-    await H.tapUntil(s => s.waitingAsk, 140); await page.waitForSelector('#name-input', { state: 'visible', timeout: 60000 }).catch(() => {});
-    if (await page.$('#name-input')) { await page.fill('#name-input', 'Davi').catch(() => {}); await page.click('#name-confirm').catch(() => {}); }
+    // Pergunta do nome (CI parou em "levantar" com waitingAsk=true).
+    await H.answer('name-confirm', 'name-input', 'Davi');
     await H.tapUntil(s => s.shot === 'olhar-em-volta'); await wait(1800); await H.snap('2-olhar-garganta');
     // Pergunta da missão: no desktop com SwiftShader a cena chega à pergunta bem depois de 30 toques. Espera a pergunta
     // e o botão de verdade (o diagnóstico do CI mostrou a cena parada em "olhar-em-volta" com waitingAsk=true e q=0).
-    await H.tapUntil(s => s.waitingAsk, 140); await page.waitForSelector('#mission-accept', { state: 'visible', timeout: 60000 }).catch(() => {});
-    await page.click('#mission-accept').catch(() => {}); await wait(3500);
-    for (let i = 0; i < 20 && (await H.st()).waitingAsk; i++) { await page.click('#mission-accept').catch(() => {}); await wait(700); }
+    await H.answer('mission-accept'); await wait(2800);
     R.metrics.prado = await H.frames(5000);
     for (let i = 0; i < 10; i++) await page.evaluate(() => window.SevenSinsDebug3D.motionStep(.5, { x: 0, z: -1 }));
     await wait(1500); await H.snap('3-asas-pergunta'); await H.tapUntil(s => s.shot === 'asas-recolher', 160); await wait(900); await H.snap('3-asas-recolhendo');
@@ -126,7 +138,7 @@ async function prologue(browser, name, viewport, mobile) {
   finally {
     if (browser) await browser.close().catch(() => {});
     fs.writeFileSync(path.join(root, 'report.json'), JSON.stringify(report, null, 2));
-    console.log('MOD317_QA ' + JSON.stringify({ status: report.status, errors: report.errors.slice(0, 6), metrics: Object.fromEntries(Object.entries(report.profiles).map(([k, p]) => [k, p.metrics])), squad: Object.fromEntries(Object.entries(report.profiles).map(([k, p]) => [k, p.squad])) }));
+    console.log('MOD317_QA ' + JSON.stringify({ status: report.status, errors: report.errors.slice(0, 6), metrics: Object.fromEntries(Object.entries(report.profiles).map(([k, p]) => [k, p.metrics])), answers: Object.fromEntries(Object.entries(report.profiles).map(([k, p]) => [k, p.answers])), squad: Object.fromEntries(Object.entries(report.profiles).map(([k, p]) => [k, p.squad])) }));
     if (report.status !== 'captured') process.exitCode = 1;
   }
 })();

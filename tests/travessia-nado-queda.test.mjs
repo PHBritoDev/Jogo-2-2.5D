@@ -74,6 +74,6 @@ test('integração: física, câmera, ações e poses ligadas no mundo', () => {
   assert.match(world, /followCameraY\(camera\.position\.y,desired\.y/);
   assert.match(world, /if\(trav\.swimming&&swimAction\(kind\)\)return;/);
   assert.match(world, /updatePoses\(dt\);updateTraversalPoses\(dt\);/);
-  assert.match(world, /terrain3D\.waterDepth\(x,z\)>=1\.25&&!\(hero&&trav\.swimming\)/, 'rio continua bloqueando a pé (correnteza)');
+  assert.match(world, /terrain3D\.waterDepth\(x,z\)>=1\.25&&!\(hero&&\(trav\.swimming\|\|voo\.on\)\)/, 'rio continua bloqueando a pé (correnteza)');
   assert.ok(world.indexOf('const trav={') < world.indexOf('function blockedAt('), 'estado declarado antes do uso');
 });

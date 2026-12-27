@@ -36,12 +36,16 @@ async function main(){
   const armed=await page.evaluate(()=>SevenSinsDebug3D.gk('usura'));
   assert.equal(armed?.phase,3,'ultimate armada na fase III');
   async function capture(phase){
-   await page.waitForFunction(p=>!!window.__qaAtomic[p],phase,{timeout:180000});
+   const t=Date.now();await page.waitForFunction(p=>!!window.__qaAtomic[p],phase,{timeout:300000});(report.waitSeconds||={})[phase]=+((Date.now()-t)/1000).toFixed(1);
    const state=await page.evaluate(p=>({...window.__qaAtomic[p],shotPhase:SevenSinsDebug3D.atomicState()?.phase}),phase);
    report.phases.push({name:phase,state});const name=String(report.shots.length+1).padStart(2,'0')+'-'+phase+'.png';
    await page.screenshot({path:path.join(out,name),timeout:60000});report.shots.push(name);
   }
-  await capture('announce');await capture('charge');await capture('escape');await capture('detonate');await capture('aftermath');
+  await capture('announce');await capture('charge');await capture('escape');
+  // A fuga dura vários segundos de jogo, com no máximo 0,04 s por quadro: centenas de quadros, que em máquina lenta passam do prazo.
+  // Já fotografada em velocidade normal, só a espera restante é adiantada; o vigia volta ao normal no quadro em que ela acaba.
+  await page.evaluate(()=>{const d=SevenSinsDebug3D;if(d.atomicState()?.phase!=='escape')return;d.speed(3);const volta=()=>{if(d.atomicState()?.phase==='escape')requestAnimationFrame(volta);else d.speed(1);};volta();});
+  await capture('detonate');await capture('aftermath');
   await page.waitForFunction(()=>SevenSinsDebug3D.atomicState()?.phase==='idle',null,{timeout:90000});
   assert.deepEqual(report.errors,[],'sem erros WebGL/JS');
   report.ok=true;
@@ -50,6 +54,6 @@ async function main(){
   fs.writeFileSync(path.join(out,'resultado.json'),JSON.stringify(report,null,2)+'\n');
   await browser.close();
  }
- console.log(JSON.stringify({ok:report.ok,phases:report.phases.map(x=>x.name),shots:report.shots,errors:report.errors},null,2));
+ console.log(JSON.stringify({ok:report.ok,phases:report.phases.map(x=>x.name),shots:report.shots,waitSeconds:report.waitSeconds,errors:report.errors},null,2));
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

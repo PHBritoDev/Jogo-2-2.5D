@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 468;
-export const BUILD = 'mod468-ciclone-e-poderes';
-export const DESCRIPTION = 'Mod 468: ciclone no alto da torre, vórtices novos nos poderes, poder novo Olho da Tempestade, Espada do Círculo funcionando e dano dos poderes equilibrado.';
+export const MOD = 478;
+export const BUILD = 'mod478-trilha';
+export const DESCRIPTION = 'Mod 478: trilha própria no menu, na loja, nas lutas e nos lugares frios, de brasa e de areia; jogo mais leve na memória.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

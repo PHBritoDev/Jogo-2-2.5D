@@ -22,7 +22,7 @@ const PESO = { 'parede-invisivel': d => d.pontos, flutuando: d => d.quanto * Mat
   await page.waitForFunction(() => !!window.SevenSinsDebug3D, null, { timeout: 120000 });
   const entrar = page.getByText('ENTRAR', { exact: true }); try { await entrar.first().click({ timeout: 30000 }); } catch {}
   await page.waitForTimeout(8000);
-  await page.addScriptTag({ path: path.join(__dirname, 'varredura-mundo-pagina.js') });
+  await page.evaluate(require('node:fs').readFileSync(path.join(__dirname, 'varredura-mundo-pagina.js'), 'utf8') + ';0') /* a trava de conteúdo (Mod 474) não deixa injetar <script> */;
   const acts = (await page.evaluate(() => __varredura.plan())).filter(a => !only || only.split(',').includes(a.id));
   const rel = { data: new Date().toISOString(), base, atos: [], erros };
   for (const a of acts) {
