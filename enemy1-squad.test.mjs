@@ -42,7 +42,7 @@ test('golpe só causa dano se a lâmina alcança o alvo', () => {
   const [a] = sq.spawn([{ x: 0, z: 1.6, yaw: Math.PI }]); a.alert = 0;
   sq.startMelee(a, h); h.x = 6; // o alvo saiu do alcance durante a preparação
   run(sq, 1.2); assert.equal(dmg.filter(d => d.kind === 'melee').length, 0);
-  h.x = 0; a.cds = {}; a.act = null; sq.lastAttackAt = -9; sq.startMelee(a, h); run(sq, 1.2);
+  h.x = 0; a.cds = {}; a.act = null; sq.lastAttackAt = -9; sq.startNative(a, h, 'gancho'); run(sq, .7); // Mod 482: a sequência agora continua sozinha; aqui se mede um golpe só
   assert.equal(dmg.filter(d => d.kind === 'melee').length, 1);
 });
 

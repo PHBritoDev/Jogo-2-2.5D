@@ -20,6 +20,9 @@
  *
  * Este arquivo: dados + relevo (puro, testado em node) + construtor das malhas (recebe THREE). Todo procedural e leve.
  */
+import { BORDA_VALE } from './passo-heroi.js';
+import { assentaPedra } from './assenta-pedra.js';
+import { saiaDoChao } from './saia-chao.js';
 import { createTowerCyclone } from './ciclone3d.js';
 import { TOWER } from './tower3d.js';
 import { vestirMontanha } from './montanha-viva3d.js';
@@ -114,7 +117,7 @@ export function cartasGround(x, z, q = cartasQuery(x, z)) {
   return y0 + .045 * Math.max(0, q.hw - 5) + rise;
 }
 /** Verdadeiro se o ponto está no chão livre da estrada (o resto da colisão vem dos sólidos e do relevo antigo). */
-export function cartasFree(q) { return !!q && q.W > 0 && q.d < q.hw + 2; }
+export function cartasFree(q) { return !!q && q.W > 0 && q.d < q.hw + BORDA_VALE; }
 /** Sinal do vento (para onde as cartas voam): sempre para a torre, com redemoinho perto dela. */
 export function windAt(x, z) {
   const dx = TOWER.base.x - x, dz = TOWER.base.z - z, L = Math.hypot(dx, dz) || 1, swirl = smooth(90, 20, L);
@@ -224,7 +227,7 @@ function textTexture(THREE, lines, { w = 512, h = 256, bg = '#6b5a45', fg = '#2a
  * Constrói o mundo da estrada. `heightAt` = relevo final do jogo (já misturado). O chão é montado aos poucos
  * (`buildStep`, um bloco por quadro, do mais perto para o mais longe) para não travar o jogo.
  */
-export function createCartasWorld(THREE, { heightAt, low = false, detail = null, softDot = null, near = { x: CARTAS_ROUTE[0].x, z: CARTAS_ROUTE[0].z }, apron = null, skipTile = null, skipHorizon = null } = {}) {
+export function createCartasWorld(THREE, { heightAt, low = false, detail = null, softDot = null, near = { x: CARTAS_ROUTE[0].x, z: CARTAS_ROUTE[0].z }, apron = null, skipTile = null, skipHorizon = null, pesoVizinho = null } = {}) {
   const root = new THREE.Group(); root.name = 'estrada-das-cartas';
   const R = rng(1417), cell = low ? 7 : 5, X0 = CARTAS_MALHA.x0, Z0 = CARTAS_MALHA.z0, NX = Math.ceil((CARTAS_MALHA.x1 - X0) / cell) + 1, NZ = Math.ceil((CARTAS_MALHA.z1 - Z0) / cell) + 1, TILE = 40;
   const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0, map: detail || null, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, emissive: 0x1b1f16, emissiveIntensity: 1 }); vestirMontanha(THREE, groundMat, { low });
@@ -272,19 +275,22 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
       if (q.W < 1) { const base = [Cc[o], Cc[o + 1], Cc[o + 2]]; mix(corBorda(x, z), base, q.W * q.W, Cc, o); }
     }
     const I = []; for (const a of keep) { const b = a + 1, c = a + w, d = c + 1; I.push(a, c, b, b, c, d); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); g.setAttribute('uv', new THREE.BufferAttribute(UV, 2)); g.setIndex(I); g.computeBoundingSphere();
+    const S = saiaDoChao(keep, w, h, { P, N, C: Cc, UV }, I); // Mod 482: sem fresta de céu onde o chão da estrada acaba
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(S.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(S.N, 3)); g.setAttribute('color', new THREE.BufferAttribute(S.C, 3)); g.setAttribute('uv', new THREE.BufferAttribute(S.UV, 2)); g.setIndex(I); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, groundMat); m.receiveShadow = true; m.name = 'estrada-chao'; ground.add(m); cellsBuilt += keep.length; trisBuilt += keep.length * 2;
   }
 
   /* --- horizonte: serras grossas onde nenhuma outra malha existe (sul e oeste da estrada) --- */
   function buildHorizon() {
     const c2 = low ? 60 : 44, HX0 = -1800, HX1 = 980, HZ0 = 160, HZ1 = 1760, mx = Math.round((HX1 - HX0) / c2) + 1, mz = Math.round((HZ1 - HZ0) / c2) + 1;
-    const p = [], col = [], idx = [];
-    for (let j = 0; j < mz; j++) for (let i = 0; i < mx; i++) { const x = HX0 + i * c2, z = HZ0 + j * c2, y = heightAt(x, z) + 10 * ridge(x * .003, z * .003, 5); p.push(x, y, z); const k = .82 + .18 * fbm(x * .01, z * .01, 2, 2), sn = smooth(150, 230, y); col.push((C.far[0] + (C.snow[0] - C.far[0]) * sn) * k, (C.far[1] + (C.snow[1] - C.far[1]) * sn) * k, (C.far[2] + (C.snow[2] - C.far[2]) * sn) * k); }
+    const p = [], col = [], idx = [], peso = [];
+    // Mod 482: células de 44 m passavam por cima do vale do Rio Vendido como um teto cinza ("limbo do mapa"). Onde outra estrada
+    // já tem chão próprio a serra grossa afunda por baixo dele, e a célula toda coberta não é desenhada.
+    for (let j = 0; j < mz; j++) for (let i = 0; i < mx; i++) { const x = HX0 + i * c2, z = HZ0 + j * c2, wv = Math.max(cartasQuery(x, z)?.W || 0, pesoVizinho ? pesoVizinho(x, z) : 0), y = heightAt(x, z) + 10 * ridge(x * .003, z * .003, 5) * (1 - smooth(0, .1, wv)) - 14 * smooth(0, .25, wv); peso.push(wv); p.push(x, y, z); const k = .82 + .18 * fbm(x * .01, z * .01, 2, 2), sn = smooth(150, 230, y); col.push((C.far[0] + (C.snow[0] - C.far[0]) * sn) * k, (C.far[1] + (C.snow[1] - C.far[1]) * sn) * k, (C.far[2] + (C.snow[2] - C.far[2]) * sn) * k); }
     const covered = (x, z) => apron && x > apron.x0 && x < apron.x1 && z > apron.z0 && z < apron.z1 && !(x < -118 && z > -175);
     for (let j = 0; j < mz - 1; j++) for (let i = 0; i < mx - 1; i++) { const x = HX0 + (i + .5) * c2, z = HZ0 + (j + .5) * c2, q = cartasQuery(x, z);
       if (q && q.W >= 1) continue; if (covered(x, z) || (x < -112 && z < 300) || x > 990 || (skipHorizon && skipHorizon(x, z))) continue;
-      const a = j * mx + i, b = a + 1, c = a + mx, d = c + 1; idx.push(a, c, b, b, c, d); }
+      const a = j * mx + i, b = a + 1, c = a + mx, d = c + 1; if (Math.min(peso[a], peso[b], peso[c], peso[d]) > .02) continue; idx.push(a, c, b, b, c, d); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 6 })); m.name = 'estrada-horizonte'; m.frustumCulled = false; root.add(m); return idx.length / 3;
   }
@@ -392,7 +398,7 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
   trees.forEach((t, i) => { d.position.set(t.x, t.y - .2, t.z); d.rotation.set(0, t.yaw, 0); d.scale.setScalar(t.s); d.updateMatrix(); pineIM.setMatrixAt(i, d.matrix); }); pineIM.castShadow = true; pineIM.name = 'estrada-pinheiros'; root.add(pineIM);
   const rockGeo = new THREE.IcosahedronGeometry(1, 1); { const p = rockGeo.attributes.position; for (let i = 0; i < p.count; i++) { const v = 1 + .2 * Math.sin(p.getX(i) * 5.1 + p.getZ(i) * 3.7); p.setXYZ(i, p.getX(i) * v, p.getY(i) * .6 * v, p.getZ(i) * v); } rockGeo.computeVertexNormals(); }
   const rockIM = new THREE.InstancedMesh(rockGeo, stone, Math.max(1, rocks.length)); rockIM.count = rocks.length;
-  rocks.forEach((r, i) => { d.position.set(r.x, heightAt(r.x, r.z) - r.s * .22, r.z); d.rotation.set(0, r.yaw, 0); d.scale.set(r.s * 1.3, r.s, r.s); d.updateMatrix(); rockIM.setMatrixAt(i, d.matrix); if (r.s > .9) solids.push({ x: r.x, z: r.z, r: r.s * 1.05 }); });
+  rocks.forEach((r, i) => { assentaPedra(THREE, d, heightAt, r.x, r.z, r.s, r.yaw, r.s * .22); d.scale.set(r.s * 1.3, r.s, r.s); d.updateMatrix(); rockIM.setMatrixAt(i, d.matrix); if (r.s > .65) for (const l of [-.4, .4]) solids.push({ x: r.x + Math.cos(r.yaw) * r.s * l, z: r.z - Math.sin(r.yaw) * r.s * l, r: r.s }); /* Mod 482: a pedra é comprida (dois círculos) e as médias também seguram o herói */ });
   rockIM.castShadow = true; rockIM.receiveShadow = true; rockIM.name = 'estrada-rochas'; root.add(rockIM);
   for (const t of trees) if (cartasQuery(t.x, t.z).d < cartasQuery(t.x, t.z).hw + 6) solids.push({ x: t.x, z: t.z, r: .4 });
   { const tc = new THREE.Color(); trees.forEach((t, i) => { tc.setRGB(.78 + .4 * hash2(t.x, t.z, 3), .85 + .3 * hash2(t.x, t.z, 5), .78 + .3 * hash2(t.x, t.z, 7)); pineIM.setColorAt(i, tc); }); if (pineIM.instanceColor) pineIM.instanceColor.needsUpdate = true; }

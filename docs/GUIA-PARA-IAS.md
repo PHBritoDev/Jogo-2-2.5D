@@ -18,7 +18,8 @@
 | Mundo/câmera/combate integrado | `mundo-3d-prototype.js`, `world3d-terrain.js`, `combat-rig3d.js` | testes de terreno e combate + WebGL |
 | Campanha e atos 1–6 | `act1-flow.js` … `act6-flow.js`, `prologue-flow.js`, `cutscenes3d.js` | testes `act*-flow.test.mjs` e cenários |
 | Regras de poderes/loja/progressão | `powers3d.js`, `skills3d.js`, `progression3d.js`, `ultimates3d.js` | testes homônimos + integração |
-| Combate de esquadras e inimigos | `enemy1-squad3d.js`, `enemy1-squad-runtime3d.js`, `enemy2-squad3d.js`, `enemy3-squad3d.js`, `enemy4-squad3d.js` | testes `enemy*-squad.test.mjs` |
+| Combate de esquadras e inimigos | `enemy1-squad3d.js`, `enemy1-squad-runtime3d.js`, `enemy2-squad3d.js`, `enemy3-squad3d.js`, `enemy4-squad3d.js`; batalhas de estrada com os quatro demônios em `demonios-estrada.js` | testes `enemy*-squad.test.mjs`, `tests/mod482-demonios-estrada.test.mjs` |
+| Limite do mapa e colisão da borda | `passo-heroi.js` (largura do vale e deslize), `blockedAt` no mundo; pedra em encosta: `assenta-pedra.js` | `tests/mod482-bordas-do-mundo.test.mjs`; `tools/qa/varredura-mundo.cjs` |
 | Bispo 1 — VHAZRAEL | `vhazrael3d.js`, `vhazrael-rupture3d.js`, `vhazrael-vfx3d.js` | `vhazrael.test.mjs` + preview |
 | Bispo 2 — VORGAZHEK | `vorgazhek-*.js` | testes `vorgazhek-*.test.mjs` + preview |
 | Bispo 3 — ZAR’KHAEL | `zarkhael-hydra3d.js`, `zarkhael-blackflame3d.js`, `zarkhael-six-seals-ultimate3d.js` | testes `zarkhael-*.test.mjs` + fase WebGL |

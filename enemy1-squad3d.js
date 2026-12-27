@@ -117,7 +117,7 @@ export class Enemy1Squad {
     for (const s of spots) {
       const T = KINDS[s.kind] || DEMON1, hp = s.hp || T.hp;
       this.actors.push({ id: 'e' + this.nextId++, kind: s.kind || 'common', T, x: s.x, z: s.z, y: this.ground(s.x, s.z, s.y), yaw: s.yaw || 0, vx: 0, vz: 0, kx: 0, kz: 0,
-        hp, maxHp: hp, alive: true, deadT: 0, role: 'aggressor', targetId: null, targetT: 0, act: null, cds: {}, stamina: T.stamina, poise: T.poise, poiseT: 0,
+        hp, maxHp: hp, alive: true, deadT: 0, role: 'aggressor', targetId: null, targetT: 0, act: null, cds: T.abre ? { spellGap: T.abre + this.nextId % 3 * 1.6 } : {}, /* Mod 482: esgrimista abre a luta na lâmina, não na magia */ stamina: T.stamina, poise: T.poise, poiseT: 0,
         intent: { mode: 'hold', side: this.rand() < .5 ? -1 : 1, score: 0 }, decideT: .2 + this.rand() * .4, react: null, phase2: false, home: { x: s.x, z: s.z },
         anim: { role: 'idle', once: false, speed: 1, rev: 0 }, speed: 0, alert: .5 + this.rand() * .4, hitBy: null, cdMul: 1, cast: null,
         shield: T.shield ? new EnergyShield(T.shield) : null, jumps: 0, airY: 0, airV: 0, combo: null, lastDash: -9 });
@@ -476,7 +476,7 @@ export class Enemy1Squad {
       if (act.nm && t) { // Mod 315: continua o combo se o alvo segue ao alcance; senão recua e conjura (avanço→garras→recuo→magia)
         const gap = Math.hypot(t.x - a.x, t.z - a.z) - t.radius - a.T.radius;
         const nextM = a.combo && a.T.seqCombo && a.T.native[a.combo.list[a.combo.i]], chainReach = a.T.melee.reach + (nextM ? nextM.lunge * .7 : 0); // Demonio3: o próximo golpe da cadeia tem avanço próprio
-        const keepGap = this.lastAttackAt; if (a.T.seqCombo) this.lastAttackAt = -9; // a própria cadeia não espera o intervalo global entre ataques (só as fichas por alvo valem)
+        const keepGap = this.lastAttackAt; if (a.T.seqCombo || a.T.combos) this.lastAttackAt = -9; /* Mod 482: o Demônio 1 perdia a sequência inteira porque o próprio golpe contava como 'ataque recente' */ // a própria cadeia não espera o intervalo global entre ataques (só as fichas por alvo valem)
         if (a.combo && a.combo.i < a.combo.list.length && gap <= chainReach && this.canAttack(a, 'melee', t.id)) { a.cds.melee = 0; this.lastAttackAt = -9; this.startNative(a, t); return; }
         this.lastAttackAt = keepGap;
         a.combo = null;
@@ -486,7 +486,7 @@ export class Enemy1Squad {
       else if (then && t && !a.cds[then] && a.T[then]) this.startCast(a, t, then);
       else if (act.chain === 'melee' && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach) { a.cds.melee = 0; this.startMelee(a, t); }
       else if (act.chain === 'native' && (act.tactic || a.T.espera) && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach + .5 && this.canAttack(a, 'melee', t.id)) { a.cds.melee = 0; this.startNative(a, t); } // Demonio3: o dash tático emenda numa cadeia escolhida pelo contexto
-      else if (act.chain === 'native' && !a.T.espera /* Mod 481: Cobrador só ataca na sua vez, com sequência inteira */ && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach + .6 && !a.cds.counterHit) { a.cds.counterHit = 2.5; a.cds.melee = 0; this.lastAttackAt = -9; this.startNative(a, t, 'gancho'); this.event('counterAttack', { actor: a }); }
+      else if (act.chain === 'native' && !a.T.espera /* Mod 481: Cobrador só ataca na sua vez, com sequência inteira */ && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach + .6 && !a.cds.counterHit) { a.cds.counterHit = 2.5; a.cds.melee = 0; this.lastAttackAt = -9; this.startNative(a, t); /* Mod 482: depois da esquiva sai uma sequência escolhida, não sempre o mesmo gancho */ this.event('counterAttack', { actor: a }); }
     }
   }
   /** Intenção de movimento → velocidade, com separação entre aliados, desvio de obstáculos e sem colar no alvo. */

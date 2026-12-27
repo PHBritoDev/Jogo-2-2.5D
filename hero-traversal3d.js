@@ -9,6 +9,7 @@
  * sistema de poses do Marco 11: não depende dos eixos locais do rig). Nenhum GLB novo, nenhum download.
  */
 
+import { pontoRedondo } from './ponto-redondo3d.js';
 export const SWIM = Object.freeze({
   depth: 1.45,      // lâmina mínima (m) para nadar; abaixo disso é vau (wadeMul)
   float: 1.22,      // pés abaixo da superfície ao nadar (cabeça e ombros fora d'água)
@@ -198,7 +199,7 @@ export function createWaterFx(THREE, scene) {
   }
   const N = 64, pos = new Float32Array(N * 3).fill(-1e4), vel = new Float32Array(N * 3), life = new Float32Array(N);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xf4f9ff, size: .12, transparent: true, opacity: .85, depthWrite: false }));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: pontoRedondo(THREE), color: 0xf4f9ff, size: .15, transparent: true, opacity: .85, depthWrite: false }));
   pts.frustumCulled = false; scene.add(pts);
   let ri = 0, di = 0, alive = 0;
   function ring(x, y, z, size, lifeS, a = .5) { const r = rings[ri++ % rings.length]; r.m.position.set(x, y + .03, z); r.t = 0; r.life = lifeS; r.size = size; r.a = a; r.m.visible = true; r.m.scale.setScalar(size * .3); }

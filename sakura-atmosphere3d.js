@@ -31,9 +31,10 @@ export function skyVeil(T){
 export function underfoot(T){
  const make=(mode)=>{const t=atlas(T,256,(ctx,n)=>{const rand=seeded(447+mode),b=mode===0?'#a8a2a0':mode===1?'#dfc6c9':'#d1dbe3';
  ctx.fillStyle=b;ctx.fillRect(0,0,n,n);
- for(let i=0;i<170;i++){const x=rand()*n,y=rand()*n,r=6+rand()*28,g=ctx.createRadialGradient(x,y,1,x,y,r);
+ for(let i=0;i<170;i++){const x=rand()*n,y=rand()*n,r=6+rand()*28;
+ for(const ox of [-n,0,n])for(const oy of [-n,0,n]){const X=x+ox,Y=y+oy;if(X+r<0||X-r>n||Y+r<0||Y-r>n)continue;/* Mod 482: a mancha dá a volta na beira; cortada, desenhava linhas retas no chão a cada 18 m */const g=ctx.createRadialGradient(X,Y,1,X,Y,r);
  const a=mode===0?'64,60,61':mode===1?(i%3?'108,91,97':'93,111,82'):'111,138,157';g.addColorStop(0,'rgba('+a+',.39)');g.addColorStop(1,'rgba('+a+',0)');
- ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);}
+ ctx.fillStyle=g;ctx.fillRect(X-r,Y-r,2*r,2*r);}}
  for(let i=0;i<2600;i++){const x=rand()*n,y=rand()*n,s=rand(),a=rand()*6;ctx.save();ctx.translate(x,y);ctx.rotate(a);
   if(mode===1&&s>.30){ctx.fillStyle=['#f9c9d2','#e5a6bf','#c28ca6','#ffe1d7','#e5b7be'][i%5];ctx.beginPath();ctx.ellipse(0,0,1+rand()*2.35,.45+rand(),0,0,6.29);ctx.fill();}
   else if(mode===2){ctx.fillStyle=s>.56?'rgba(255,255,255,.59)':'rgba(84,116,145,.26)';ctx.fillRect(0,0,.45+rand()*2.9,.65);}
