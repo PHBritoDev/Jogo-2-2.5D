@@ -22,20 +22,33 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TROOPS, buildGear, gearMaterial, gearMesh, loadout } from './loading-gear3d.js';
 
-/* MOD 377: cinco confrontos em ONDAS (loading-waves3d.js) — tetos simultâneos 10/13/15/17/20, reforços contínuos, IA por
-   estados — e as ultimates ORIGINAIS na duração nativa (Espada Cósmica 14,9 s, Seis Selos 15,5 s), sem compressão. */
+/* MOD 377: cinco confrontos em ONDAS (loading-waves3d.js). Mod 484 (U5): a luta virou FILME (tools/abertura) — menos
+   soldados, lutas mais curtas e rápidas (RITMO) e as ultimates originais aceleradas (ULT) para não sobrar tela vazia.
+   `seed` é a tomada escolhida entre 1.500 de cada luta: a que tem mais investidas, saltos e contra-ataques, sem golpe no vazio. */
 export const SEGMENTS = [
-  { id: 'revelacao', from: 0, to: 3.2 },
-  { id: 'vhazrael', from: 3.2, to: 19.2, boss: 'bispo1', fight: 12, arena: [-6, -6] },
-  { id: 'vorgazhek', from: 19.2, to: 43.6, boss: 'bispo2', fight: 8.5, arena: [6, -12] },
-  { id: 'zarkhael', from: 43.6, to: 70.6, boss: 'bispo3', fight: 10.5, arena: [-4, -24] },
-  { id: 'veraxion', from: 70.6, to: 84.6, boss: 'bispo4', fight: 10.5, arena: [5, -30] },
-  { id: 'ganancia', from: 84.6, to: 104.6, boss: 'ganancia', fight: 11, arena: [0, -6] },
-  { id: 'final', from: 104.6, to: 112.6 }
+  { id: 'revelacao', from: 0, to: 3 },
+  { id: 'vhazrael', from: 3, to: 14.4, boss: 'bispo1', seed: 888, fight: 8.4, arena: [-6, -6] },
+  { id: 'vorgazhek', from: 14.4, to: 29.9, boss: 'bispo2', seed: 1126, fight: 7, arena: [6, -12] },
+  { id: 'zarkhael', from: 29.9, to: 46.3, boss: 'bispo3', seed: 1107, fight: 8, arena: [-4, -24] },
+  { id: 'veraxion', from: 46.3, to: 56.9, boss: 'bispo4', seed: 12, fight: 8, arena: [5, -30] },
+  { id: 'ganancia', from: 56.9, to: 73.9, boss: 'ganancia', seed: 697, fight: 9.4, arena: [0, -6] },
+  { id: 'final', from: 73.9, to: 81.5 }
 ];
-export const BATTLE_LEN = 112.6;
-/** Pool fixo de NPCs: o maior teto simultâneo (Ganância, 20) + margem para quem ainda se desfaz. */
-export const NPC_BUDGET = 14; // Mod 438 (C6): teto 5–8 por chefe + margem de quem ainda se desfaz
+export const BATTLE_LEN = 81.5;
+/** Mod 484 — cada luta tem o seu céu, a sua névoa e a sua luz: ninguém luta mais no mesmo vermelho do começo ao fim. */
+export const TONS = {
+  revelacao: { sky: [.34, .06, .05], glow: [1, .34, .13], key: 0xd9e2ff, nevoa: [.34, .07, .045] },
+  vhazrael: { sky: [.17, .045, .15], glow: [1, .2, .28], key: 0xffe6d2, nevoa: [.24, .05, .14] },
+  vorgazhek: { sky: [.03, .12, .16], glow: [.2, .72, .8], key: 0xffe2c0, nevoa: [.04, .17, .2] },
+  zarkhael: { sky: [.13, .085, .19], glow: [1, .46, .2], key: 0xe4e0ff, nevoa: [.2, .12, .17] },
+  veraxion: { sky: [.045, .07, .19], glow: [.42, .56, 1], key: 0xffe8cc, nevoa: [.08, .12, .28] },
+  ganancia: { sky: [.2, .11, .035], glow: [1, .66, .2], key: 0xe2e8ff, nevoa: [.26, .15, .04] },
+  final: { sky: [.27, .05, .055], glow: [1, .32, .13], key: 0xffeedd, nevoa: [.3, .06, .05] }
+};
+/** Velocidade da luta e das ultimates longas (Espada Cósmica 14,9 s, Seis Selos 15,5 s) em relação à duração do jogo. */
+export const RITMO = 1.2, ULT = { cosmic: 1.65, seals: 1.95 };
+/** Pool fixo de NPCs: o maior teto simultâneo (5) + margem para quem ainda se desfaz. */
+export const NPC_BUDGET = 10;
 export const TITLE = 'A Batalha Contra\nos 7 Pecados Capitais', TITLE_P = 'A Batalha\nContra os 7\nPecados Capitais';
 // instantes de golpe (s do clipe) medidos no QA da abertura; o arco nasce no instante e acerta quem está no alcance
 const HITS = { Triple_Combo_Attack: [1.1, 2.25, 3.3], Axe_Spin_Attack: [1.0, 1.45], Double_Blade_Spin: [1.3, 2.4, 3.6], Weapon_Combo: [1.15, 1.95, 3.0], Double_Combo_Attack: [1.0, 1.7], Attack: [1.2] };
@@ -68,7 +81,7 @@ export async function createBattle(ctx) {
   const spot = (i, rMin, rMax, seed, clr = 4.2) => { for (let k = 0; k < 40; k++) { const a = hash(i * 7.1 + seed + k) * 6.283, r = rMin + hash(i * 3.3 + seed * 2 + k) * (rMax - rMin), x = Math.cos(a) * r * 1.4, z = -14 + Math.sin(a) * r; if (clearOf(x, z, clr)) return [x, z]; } return [rMax * 1.6 + 20, -14 - rMax - 20]; };
   const swordGeo = (() => { const bl = new T.BoxGeometry(.11, 1.25, .025, 1, 4, 1), p = bl.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) + .625; p.setX(i, p.getX(i) * (1 - Math.pow(y / 1.25, 3) * .9)); } bl.translate(0, .625, 0);
     const gd = new T.BoxGeometry(.46, .05, .07).translate(0, 1.27, 0), gr = new T.CylinderGeometry(.022, .026, .3, 6).translate(0, 1.45, 0); const g = mergeGeometries([bl.toNonIndexed(), gd.toNonIndexed(), gr.toNonIndexed()]); [bl, gd, gr].forEach(x => x.dispose()); g.rotateX(Math.PI); g.translate(0, 1.6, 0); return g; })();
-  scatter(swordGeo, low ? 22 : 36, (o, i) => { const [x, z] = spot(i, 3, 24, 1); o.position.set(x, -.25 - hash(i) * .35, z); o.rotation.set((hash(i + 3) - .5) * .5, hash(i + 5) * 6.28, (hash(i + 9) - .5) * .5); o.scale.setScalar(.85 + hash(i + 11) * .5); });
+  scatter(swordGeo, low ? 22 : 36, (o, i) => { const [x, z] = spot(i, 3, 36, 1, 9.5); o.position.set(x, -.25 - hash(i) * .35, z); o.rotation.set((hash(i + 3) - .5) * .5, hash(i + 5) * 6.28, (hash(i + 9) - .5) * .5); o.scale.setScalar(.85 + hash(i + 11) * .5); });
   scatter(new T.CylinderGeometry(.42, .42, .06, 14, 1, false, 0, Math.PI * 1.3), low ? 8 : 14, (o, i) => { const [x, z] = spot(i, 2.5, 22, 2); o.position.set(x, .08, z); o.rotation.set((hash(i + 1) - .5) * 1.1 + .2, hash(i + 2) * 6.28, (hash(i + 4) - .5) * .9); o.scale.setScalar(.8 + hash(i + 6) * .5); });
   scatter(new T.SphereGeometry(.19, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), low ? 6 : 10, (o, i) => { const [x, z] = spot(i, 2.5, 20, 3); o.position.set(x, .02, z); o.rotation.set(hash(i + 7) * 2.6, hash(i + 8) * 6.28, hash(i + 2) * 1.2); });
   scatter(new T.CapsuleGeometry(.025, .42, 2, 5), low ? 5 : 8, (o, i) => { const [x, z] = spot(i, 3, 18, 4); o.position.set(x, .03, z); o.rotation.set(Math.PI / 2, 0, hash(i + 3) * 6.28); });
@@ -88,13 +101,14 @@ export async function createBattle(ctx) {
   flagGeo.setAttribute('aSeed', new T.InstancedBufferAttribute(fs, 1));
   const flags = new T.InstancedMesh(flagGeo, keep(new T.ShaderMaterial({ uniforms: flagU, vertexShader: FLAG_V, fragmentShader: FLAG_F, side: T.DoubleSide })), NF); flags.frustumCulled = false; field.add(flags);
   const poles = new T.InstancedMesh(keep(new T.CylinderGeometry(.045, .06, 5.4, 5).translate(0, 2.7, 0)), envMat, NF); poles.frustumCulled = false; field.add(poles);
-  { const o = new T.Object3D(); const spots = [[-8.5, -2], [9.5, -4], [-12, -16], [4, -20], [13, -26], [-15, -32], [1.5, -38]]; spots.forEach(([x, z], i) => { const tilt = (hash(i) - .5) * .4;
+  { const o = new T.Object3D(); const spots = [[-17, -1], [15.5, -2], [-18, -14], [25, -14], [-16, -34], [17, -36], [-5, -42]]; spots.forEach(([x, z], i) => { const tilt = (hash(i) - .5) * .4;
       o.position.set(x, 0, z); o.rotation.set(0, hash(i + 2) * 1.2 - .6, tilt); o.scale.setScalar(1); o.updateMatrix(); poles.setMatrixAt(i, o.matrix);
       o.position.set(x - Math.sin(tilt) * 5.1, Math.cos(tilt) * 5.1, z); o.rotation.set(0, hash(i + 2) * 1.2 - .6 + .4, tilt); o.updateMatrix(); flags.setMatrixAt(i, o.matrix); }); }
   /* névoa vermelha baixa e distante (atrás dos combates; nunca cobre os personagens) */
-  const MIST_F = `${kit.NOISE} uniform float uT,uSeed,uA; varying vec2 vUv; void main(){ vec2 p=vUv*2.-1.; float n=fbm(vec2(p.x*2.2+uT*.03+uSeed,p.y*1.6));
-    float a=smoothstep(1.,.2,abs(p.y)+(n-.5)*.6)*smoothstep(1.,.6,abs(p.x))*uA*(.55+.45*n); if(a<.01) discard; gl_FragColor=vec4(vec3(.38,.05,.035)*(.6+.5*n),a); }`;
-  const mists = [[-14, 2.2, -34, 46, 6], [16, 2.6, -44, 52, 7], [0, 1.6, -26, 40, 4.5], [-4, 3.4, -58, 70, 9]].map(([x, y, z, w, h], i) => { const m = new T.Mesh(ctx.curtains[0].geometry, keep(new T.ShaderMaterial({ uniforms: { uT: { value: 0 }, uSeed: { value: i * 3.7 }, uA: { value: .5 } },
+  const MIST_F = `${kit.NOISE} uniform float uT,uSeed,uA; uniform vec3 uCor; varying vec2 vUv; void main(){ vec2 p=vUv*2.-1.; float n=fbm(vec2(p.x*2.2+uT*.03+uSeed,p.y*1.6));
+    float a=smoothstep(1.,.2,abs(p.y)+(n-.5)*.6)*smoothstep(1.,.6,abs(p.x))*uA*(.55+.45*n); if(a<.01) discard; gl_FragColor=vec4(uCor*(.6+.5*n),a); }`;
+  const nevoaU = { value: new T.Vector3(.38, .05, .035) };
+  const mists = [[-14, 2.2, -34, 46, 6], [16, 2.6, -44, 52, 7], [0, 1.6, -26, 40, 4.5], [-4, 3.4, -58, 70, 9]].map(([x, y, z, w, h], i) => { const m = new T.Mesh(ctx.curtains[0].geometry, keep(new T.ShaderMaterial({ uniforms: { uT: { value: 0 }, uSeed: { value: i * 3.7 }, uA: { value: .5 }, uCor: nevoaU },
     vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; vec4 mv=modelViewMatrix*vec4(0.,0.,0.,1.); mv.xy+=position.xy*vec2(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz)); gl_Position=projectionMatrix*mv; }', fragmentShader: MIST_F, transparent: true, depthWrite: false, fog: false })));
     m.position.set(x, y, z); m.scale.set(w, h, 1); m.renderOrder = -2; m.frustumCulled = false; field.add(m); return m; });
 
@@ -128,6 +142,7 @@ export async function createBattle(ctx) {
     return { prop, gear, L };
   }
   async function loadNpcs() {
+    if (ctx.filme) return loadGuerreiros();
     let file = 'npc-guerreiro.glb', textured = true;
     let first = await loadActor({ id: 'npc0', file, h: 1.84, rim: AURAS[0], rimK: .3, rimDir: [1, .4] }, { npc: true, dissolve: true, textured }).catch(() => null);
     if (!first && !state.disposed) { file = npcFile; textured = false; first = await loadActor({ id: 'npc0', file, h: 1.84, rim: AURAS[0], rimK: .3, rimDir: [1, .4] }, { npc: true, dissolve: true }); } if (!first) return;
@@ -140,8 +155,35 @@ export async function createBattle(ctx) {
       B.npcs.push({ a, i, leader, kind, prop, troop: L.troop, shield: L.shield, on: false, st: 'idle', t: 0, tgt: new T.Vector3(), speed: 0, face: null, dis: -1, kb: new T.Vector3(), leap: null, yaw: 0, hp: 1, vst: '', gen: -1 });
     }
   }
+  /* Mod 484 — no filme, quem enfrenta os Pecados é uma ordem de armadura e capa: o corpo de armadura que o jogo já tem
+     (Protagonista.glb), as espadas do jogo e os golpes, rolamentos e saltos do herói levados para esse esqueleto
+     (tools/abertura/soldado-clipes.glb, feito por tools/cobradores/clipes-armadura.cjs). */
+  const TINTA = [0xf4ecdc, 0x7fa3dd, 0xe0a24e], OSSO = { Spine1: 'Chest', Spine2: 'UpperChest', LeftArm: 'LeftUpperArm', RightArm: 'RightUpperArm', LeftForeArm: 'LeftLowerArm', RightForeArm: 'RightLowerArm', LeftUpLeg: 'LeftUpperLeg', RightUpLeg: 'RightUpperLeg', LeftLeg: 'LeftLowerLeg', RightLeg: 'RightLowerLeg', LeftToeBase: 'LeftToes', RightToeBase: 'RightToes' };
+  async function loadGuerreiros() {
+    const [corpo, golpes, gotica, dragao, cob] = await Promise.all([loader.loadAsync(url('Protagonista.glb')), loader.loadAsync(url('tools/abertura/soldado-clipes.glb')), loader.loadAsync(url('EspadaGotica.glb')), loader.loadAsync(url('EspadaDragao.glb')), imp('./cobradores3d.js')]);
+    const nome = n => { const k = n.replace(/^mixamorig:?/, ''); return OSSO[k] || k; };
+    corpo.scene.traverse(o => { if (o.isBone) o.name = nome(o.name); });
+    const kip = corpo.animations.find(c => c.name === 'Kip Up'); corpo.animations = [...golpes.animations, kip].filter(Boolean);
+    for (const c of corpo.animations) for (const t of c.tracks) { const i = t.name.lastIndexOf('.'); t.name = nome(t.name.slice(0, i)) + t.name.slice(i); }
+    for (let i = 0; i < NPC_BUDGET; i++) { const leader = i % 5 === 4;
+      const a = await loadActor({ id: 'npc' + i, file: 'guerreiro', h: leader ? 2.02 : 1.78 + hash(i * 3.7) * .12, rim: TINTA[i % 3], rimK: .5, rimDir: [i % 2 ? 1 : -1, .4] }, { npc: true, dissolve: true, src: corpo, clone: true, mill: false, textured: true }); if (!a) return;
+      a.mat.color.setHex(TINTA[i % 3]); a.mat.userData.clothK.value = 0; a.holder.visible = false; a.mode = 'battle'; a.y0 = a.model.position.y;
+      const e = i % 2 ? [dragao.scene, { cabo: .29, lamina: [.92, 1.97], tam: .62, aco: [1.5, 1.6, 1.8], brilho: .5 }] : [gotica.scene, { cabo: .28, lamina: [.8, 1.97], tam: .62, aco: [1.6, 1.55, 1.5], brilho: .5 }];
+      const g = cob.armaCobrador(T, a.model, e[0], e[1]), fio = g && [g.getObjectByName('fio-base'), g.getObjectByName('fio-ponta')];
+      B.npcs.push({ a, i, leader, kind: 'sword', prop: g, fio, troop: i % 3, on: false, st: 'idle', t: 0, tgt: new T.Vector3(), speed: 0, face: null, dis: -1, kb: new T.Vector3(), leap: null, yaw: 0, hp: 1, vst: '', gen: -1 }); }
+  }
+  /** Os golpes do herói andam sozinhos: prende o quadril em cima da posição da luta (no salto, também a altura). */
+  function prende(v, st) { const a = v.a, h = a.bones.Hips; if (!v.fio || !h) return; a.model.position.set(0, a.y0, 0); a.holder.updateMatrixWorld(true); h.getWorldPosition(_v); a.holder.worldToLocal(_v); a.model.position.x = -_v.x; a.model.position.z = -_v.z; if (st === 'airborne') a.model.position.y += .56 * a.H - _v.y; a.holder.updateMatrixWorld(true); }
+  /** Clipe de cada estado no filme: [nome, começo, velocidade]; o começo faz o corte cair no instante em que a luta conta o golpe. */
+  const GOLPES = [['Weapon_Combo', .62, 1], ['Triple_Combo_Attack', .55, 1], ['Weapon_Combo_1', .62, 1], ['Skill_03', .1, 1]];
+  function clipeGuerreiro(n, i) { const k = n.gen * 7 + i * 3;
+    switch (n.st) {
+      case 'approach': case 'chase': return ['Running', 0, 1.15]; case 'circle': return ['Walking', 0, .9];
+      case 'attack': return GOLPES[k % 4]; case 'combo': return GOLPES[k % 3]; case 'defend': return ['Combat_Stance', .2, .6];
+      case 'evade': return k % 2 ? ['Roll_Dodge_1', .15, 1.9] : ['Quick_Step_and_Spin_Dodge', .1, 1.7]; case 'airborne': return n.intercept ? ['_360_Power_Spin_Jump', .75, 1.5] : ['Jump_Over_Obstacle_2', .1, .85];
+      case 'down': return ['Dead', .55, 1.5]; case 'arise': return ['Kip Up', .1, 1.1]; case 'defeated': return ['Dead', .5, 1.3]; default: return ['_01a1b3e6_e46e_7367_9007_2e104dc2e6b7', .1, 1.7]; } }
   const npcFree = () => B.npcs.find(n => !n.on);
-  function spawn(x, z, yaw, anim = 'Alert', from = Math.random() * 2) {
+  function spawn(x, z, yaw, anim = 'Alert', from = Math.random() * 2) { if (ctx.filme && anim === 'Alert') anim = 'Combat_Stance';
     const n = npcFree(); if (!n) return null; const a = n.a; n.on = true; n.st = 'idle'; n.t = 0; n.dis = -1; n.leap = null; n.kb.set(0, 0, 0); n.face = null; n.hp = 1;
     a.holder.visible = true; a.holder.position.set(x, 0, z); a.holder.rotation.set(0, yaw, 0); n.yaw = yaw; a.mat.userData.dis.value = 0; a.mixer.stopAllAction(); a.act = null;
     const act = play(a, anim, { fade: 0, loop: anim !== 'falling_down', from }); return n;
@@ -162,7 +204,7 @@ export async function createBattle(ctx) {
       if (n.dis > .3 && n.dis < 1.05 && Math.random() < dt * 14) ember(p.x + (Math.random() - .5) * .5, .3 + Math.random() * 1.3, p.z + (Math.random() - .5) * .5, 1);
       if (n.dis > 1.25) { n.on = false; a.holder.visible = false; a.mixer.stopAllAction(); a.act = null; } }
     if (n.face != null) { let d = n.face - n.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); n.yaw += d * Math.min(1, dt * 8); a.holder.rotation.y = n.yaw; }
-    a.mixer.update(dt);
+    a.mixer.update(dt); prende(n, '');
   }
   /* brasas/cinzas das derrotas (um Points fixo) */
   const EN = 140, eP = new Float32Array(EN * 3), eA = new Float32Array(EN), eV = new Float32Array(EN * 3), eG = keep(new T.BufferGeometry()); let eNext = 0;
@@ -188,7 +230,7 @@ export async function createBattle(ctx) {
 
   /* ================= Ganância, fase II (asas por ossos) ================= */
   async function loadG2() {
-    const g = await loader.loadAsync(url('assets/loading/ganancia2-silhueta.glb')); if (state.disposed) return;
+    const g = await loader.loadAsync(url(ctx.filme ? 'NewGanancia2.glb' : 'assets/loading/ganancia2-silhueta.glb')); if (state.disposed) return;
     for (const c of g.animations) c.tracks = c.tracks.filter(t => !/^Bone_0(4[89]|5[0-9]|8[0-9]|9[0-2]|3[01])\./.test(t.name)); // asas 100 % procedurais (como gkSynthB)
     const ar = g.animations.find(c => c.name === 'Arise'); if (ar) g.animations.push(T.AnimationUtils.subclip(ar, 'GK_cast', 40, 55, 30));
     const G = byId.ganancia, def = { ...G.def, file: 'ganancia2-silhueta.glb' }; // mesmo id: mesmos olhos e recorte
@@ -207,12 +249,18 @@ export async function createBattle(ctx) {
   // luz-chave quente pela frente/alto + céu/chão claros só no campo; corpos em cinza-escuro (não preto) para a luz revelar
   // volume e pose; recorte mais forte; névoa rala. A marcha continua em silhueta pura — aqui é combate e precisa leitura.
   const keyL = new T.DirectionalLight(0xffe2cc, 1.25); keyL.position.set(6, 14, 16); const skyL = new T.HemisphereLight(0xd08a78, 0x3a2420, .95); field.add(keyL, skyL);
+  // Mod 484 — filme: sombra de verdade embaixo de cada um (a luz-chave segue o quadro) e contraluz de fogo que separa o corpo do fundo
+  const contra = new T.DirectionalLight(0xff5a24, ctx.filme ? 2.6 : 0); contra.position.set(-8, 6, -20); if (ctx.filme) field.add(contra);
+  if (ctx.filme) { keyL.intensity = 2.6; skyL.intensity = 1.35; keyL.castShadow = true; keyL.shadow.mapSize.set(2048, 2048); const c = keyL.shadow.camera; c.left = c.bottom = -11; c.right = c.top = 11; c.near = 1; c.far = 60; keyL.shadow.bias = -.0006; keyL.shadow.normalBias = .03; field.add(keyL.target);
+    const chao = new T.Mesh(keep(new T.PlaneGeometry(80, 80).rotateX(-Math.PI / 2)), keep(new T.ShadowMaterial({ opacity: .62, color: 0x120404 }))); chao.position.y = .008; chao.receiveShadow = true; chao.renderOrder = -1; field.add(chao); B.chao = chao; }
+  function luzNoQuadro() { if (!ctx.filme) return; keyL.target.position.set(cam.look.x, 0, cam.look.z); const L = Math.hypot(cam.pos.x - cam.look.x, cam.pos.z - cam.look.z) || 1, dx = (cam.pos.x - cam.look.x) / L, dz = (cam.pos.z - cam.look.z) / L; /* luz de estúdio: chave a 45° da lente, contraluz sempre atrás de quem luta */
+    keyL.position.set(cam.look.x + (dx * .7 - dz * .75) * 15, 14, cam.look.z + (dz * .7 + dx * .75) * 15); contra.position.set(cam.look.x - dx * 17 + dz * 6, 8, cam.look.z - dz * 17 - dx * 6); B.chao.position.x = cam.look.x; B.chao.position.z = cam.look.z; }
   const lifted = new Map();
-  function readable(on) { const mats = new Set(); for (const id of ['ganancia', 'bispo1', 'bispo2', 'bispo3', 'bispo4']) { const a = byId[id]; if (a) { mats.add(a.mat); for (const w of a.weapons) if (w.mat) mats.add(w.mat); } }
+  function readable(on) { const mats = new Set(); for (const id of ['ganancia', 'bispo1', 'bispo2', 'bispo3', 'bispo4']) { const a = byId[id]; if (a) { mats.add(a.mat); for (const w of a.weapons) { if (w.mat) mats.add(w.mat); if (ctx.filme && w.real) w.real(on); } } }
     if (B.g2) mats.add(B.g2.mat); for (const n of B.npcs) if (!n.a.mat.map) mats.add(n.a.mat); // Mod 438: soldado texturizado mantém a cor da textura (só o recorte sobe)
     for (const n of B.npcs) if (n.a.mat.map) n.a.mat.userData.rimK.value = on ? .38 : .26;
     const fam = new Map(B.npcs.map(n => [n.a.mat, [0x40302c, 0x2c3440, 0x40382a][n.i % 3]])); // NPCs: três famílias com tom próprio (couro, aço, bronze)
-    for (const m of mats) { if (!m || !m.color) continue; if (on) { if (!lifted.has(m)) lifted.set(m, [m.color.getHex(), m.userData.rimK ? m.userData.rimK.value : 0]); m.color.setHex(fam.get(m) ?? 0x4a3c40); if (m.userData.rimK) m.userData.rimK.value = Math.max(.6, lifted.get(m)[1] * 2.2); }
+    for (const m of mats) { if (!m || !m.color) continue; if (m.map && !fam.has(m)) { m.color.setHex(on ? 0xffffff : 0x030304); if (m.userData.rimK) { if (!lifted.has(m)) lifted.set(m, [0, m.userData.rimK.value]); m.userData.rimK.value = on ? 1.1 : lifted.get(m)[1]; } continue; } if (on) { if (!lifted.has(m)) lifted.set(m, [m.color.getHex(), m.userData.rimK ? m.userData.rimK.value : 0]); m.color.setHex(fam.get(m) ?? 0x4a3c40); if (m.userData.rimK) m.userData.rimK.value = Math.max(.6, lifted.get(m)[1] * 2.2); }
       else if (lifted.has(m)) { const [c, k] = lifted.get(m); m.color.setHex(c); if (m.userData.rimK) m.userData.rimK.value = k; } }
     if (!on) lifted.clear(); groundU.uLift.value = on ? 1 : 0; renderer.toneMappingExposure = on ? 1.3 : 1.08; }
 
@@ -233,11 +281,13 @@ export async function createBattle(ctx) {
   let fight = null, fseg = null; const bv = { st: '', mrev: 0, hs: 0, slowT: 0 }, dir = { mode: 'geo', t: 0, ang: .6, until: 0, snap: true };
   // VÉRAXION: as duas espadas das sentenças (telecinéticas) — a mesma silhueta das espadas do campo, maiores
   const vxSwords = [0, 1].map(i => { const m = new T.Mesh(swordGeo, envMat); m.scale.setScalar(1.35); m.visible = false; m.frustumCulled = false; field.add(m); return { m, p: new T.Vector3(), from: new T.Vector3(), to: new T.Vector3(), tip: new T.Vector3(), base: new T.Vector3() }; });
+  if (ctx.filme) { const g = await loader.loadAsync(url('EspadaVeraxion.glb')); g.scene.traverse(o => { if (!o.isMesh) return; const geo = keep(o.geometry.clone().translate(0, .747, 0)), m = keep(o.material.clone()); m.emissiveIntensity = .28; m.metalness = .35; m.roughness = .32; m.color.setHex(0x8a2430); for (const s of vxSwords) { s.m.geometry = geo; s.m.material = m; s.m.scale.setScalar(1.75); s.m.castShadow = true; s.real = true; } }); }
+  const fioVx = s => s.m.localToWorld(s.base.set(0, s.real ? .7 : -1.1, 0));
   function startFight(seg) {
-    const [cx, cz] = seg.arena; fight = wavesM.createWaveFight({ boss: seg.boss, seed: 377 + Math.round(seg.from * 10), arena: { x: cx, z: cz, r: seg.boss === 'ganancia' ? 10 : 9 } }); fseg = seg;
+    const [cx, cz] = seg.arena; fight = wavesM.createWaveFight({ boss: seg.boss, seed: seg.seed, arena: { x: cx, z: cz, r: seg.boss === 'ganancia' ? 10 : 9 } }); fseg = seg; if (ctx.filme) for (let i = 0; i < 80; i++) fight.step(1 / 60); // a tropa já entra em cena perto, sem quadro vazio
     for (const n of B.npcs) { n.on = false; n.a.holder.visible = false; n.vst = ''; n.gen = -1; n.a.mixer.stopAllAction(); n.a.act = null; }
-    const a = stage(seg.boss, cx, cz, 0, seg.boss === 'bispo4' ? 'Idle_14' : 'Walking', { loop: true, speed: .4 }); fight.B.x = cx; fight.B.z = cz; bv.st = ''; bv.mrev++;
-    dir.mode = 'geo'; dir.t = 0; dir.until = 0; dir.ang = .6 + seg.from * .37; dir.snap = true; for (const s of vxSwords) s.m.visible = seg.boss === 'bispo4'; return a;
+    const a = stage(seg.boss, ctx.filme ? fight.B.x : cx, ctx.filme ? fight.B.z : cz, 0, seg.boss === 'bispo4' ? 'Idle_14' : 'Walking', { loop: true, speed: .4 }); if (!ctx.filme) { fight.B.x = cx; fight.B.z = cz; } bv.st = ''; bv.mrev++;
+    dir.mode = 'alto'; dir.t = 0; dir.until = 0; dir.ang = .6 + seg.from * .37; dir.snap = true; for (const s of vxSwords) s.m.visible = seg.boss === 'bispo4'; return a;
   }
   function stopFight() { if (!fight) return; fight = null; fseg = null; for (const n of B.npcs) { n.a.holder.visible = false; n.vst = ''; n.gen = -1; } for (const s of vxSwords) s.m.visible = false; }
   const weaponOf = (a, moveId) => { if (!a.weapons.length) return null; if (a.def.id === 'ganancia') return a.weapons[moveId === 'foices' ? 1 : 0]; return a.weapons[0]; };
@@ -250,7 +300,7 @@ export async function createBattle(ctx) {
         if (!(F.st === 'recover' && (prev === 'attack' || prev === 'combo'))) { const act = play(a, c, { fade: .22, loop: true, from: .2 }); if (act) act.timeScale = F.st === 'approach' ? 1.5 : F.st === 'circle' ? .5 : F.st === 'chase' || F.st === 'evade' ? .0 : .3; } } }
     bv.flinch = Math.max(0, (bv.flinch || 0) - dt * 5);
     a.model.rotation.x += ((F.st === 'chase' || F.st === 'evade' ? .2 : F.st === 'defend' ? -.1 : F.air ? .14 : 0) - .16 * bv.flinch - a.model.rotation.x) * Math.min(1, dt * 14); // inclinação do dash/guarda/salto
-    if ((F.st === 'chase' || F.st === 'evade') && a.bones.Chest) { a.bones.Chest.getWorldPosition(_v); slash.sample('dash' + F.id + bv.mrev + F.st, _v2.copy(_v).setY(_v.y - .55), _v3.copy(_v).setY(_v.y + .35), { style: 'dash', gain: .8, extend: .2 }); } else if (bv.st !== 'chase') bv.mrev += 0;
+    if ((F.st === 'chase' || F.st === 'evade') && a.bones.Chest) { a.bones.Chest.getWorldPosition(_v); slash.sample('dash' + F.id + bv.mrev + F.st, _v2.copy(_v).setY(_v.y - (ctx.filme ? .07 : .55)), _v3.copy(_v).setY(_v.y + (ctx.filme ? .07 : .35)), { style: 'dash', gain: ctx.filme ? .45 : .8, extend: .2 }); } else if (bv.st !== 'chase') bv.mrev += 0;
     // rastro do golpe REAL: base e ponta da arma do chefe na janela de cada golpe
     const m = F.move; if (m) m.hits.forEach((h, j) => { if (F.mt < h.t - .24 || F.mt > h.t + .05) return; const key = F.id + ':' + bv.mrev + ':' + j, style = j % 2 && S.slash2 ? S.slash2 : S.slash;
       if (h.remote) vxStrike(F, h, j, key, style); else { const w = weaponOf(a, m.id); if (w) { bladeOf(w, _v, _v2); slash.sample(key, _v, _v2, { style, gain: h.fin ? 1.15 : .85, extend: .55 }); } } });
@@ -261,49 +311,62 @@ export async function createBattle(ctx) {
   function vxStrike(F, h, j, key, style) { const s = vxSwords[j % 2], k = clamp((F.mt - (h.t - .24)) / .29, 0, 1); s.busy = k < 1;
     const tgt = F.target >= 0 ? fight.N[F.target] : null; if (h.arc > 6) { const ang = state.real * 9 + j * 2.1, r = h.reach * (.5 + .5 * k); s.m.position.set(F.x + Math.sin(ang) * r, 1.1, F.z + Math.cos(ang) * r); s.m.rotation.set(Math.PI / 2, ang + Math.PI / 2, 0); }
     else { const tx = tgt ? tgt.x : F.x + Math.sin(F.yaw) * h.reach, tz = tgt ? tgt.z : F.z + Math.cos(F.yaw) * h.reach; s.m.position.set(lerp(F.x, tx, k), lerp(1.9, 1.15, k), lerp(F.z, tz, k)); s.m.lookAt(tx, 1.1, tz); s.m.rotateX(Math.PI / 2); }
-    s.m.updateMatrixWorld(true); s.m.localToWorld(s.tip.set(0, 0, 0)); s.m.localToWorld(s.base.set(0, -1.1, 0)); slash.sample(key, s.base, s.tip, { style, gain: .9, extend: .5 }); }
+    s.m.updateMatrixWorld(true); s.m.localToWorld(s.tip.set(0, 0, 0)); fioVx(s); slash.sample(key, s.base, s.tip, { style, gain: .9, extend: .5 }); }
   function syncNpcs(dt) {
     let live = 0; for (let i = 0; i < B.npcs.length; i++) { const v = B.npcs[i], n = fight.N[i], a = v.a; if (!n || !n.on) { if (a.holder.visible) { a.holder.visible = false; a.mixer.stopAllAction(); a.act = null; } v.vst = ''; continue; }
       if (v.gen !== n.gen) { v.gen = n.gen; v.vst = ''; a.holder.visible = true; a.mat.userData.dis.value = 0; v.yaw = n.yaw; }
+      if (ctx.filme) a.holder.visible = true;
       a.holder.position.set(n.x, n.y, n.z); let d = n.yaw - v.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); v.yaw += d * Math.min(1, dt * 10); a.holder.rotation.y = v.yaw;
-      if (n.st !== v.vst) { v.vst = n.st; const c = NCLIP[n.st], one = /attack|combo|defeated|airborne|down|arise/.test(n.st);
-        const act = play(a, c, { fade: n.st === 'defeated' || n.st === 'down' ? .08 : .14, loop: !one, from: n.st === 'attack' || n.st === 'combo' ? .55 : n.st === 'defeated' || n.st === 'down' ? .5 : n.st === 'airborne' ? .3 : n.st === 'arise' ? .2 : hash(i + n.gen) * 1.5 });
-        if (act) act.timeScale = n.st === 'circle' ? .7 : n.st === 'evade' ? 1.7 : n.st === 'defend' ? .2 : n.st === 'combo' ? 1.35 : n.st === 'recover' ? .5 : n.st === 'down' ? 1.25 : n.st === 'arise' ? Math.max(1, (a.clips.Arise ? a.clips.Arise.duration - .2 : 1) / 1.05) : 1; }
+      if (n.st !== v.vst) { v.vst = n.st; const gz = v.fio && clipeGuerreiro(n, i), c = gz ? gz[0] : NCLIP[n.st], one = /attack|combo|defeated|airborne|down|arise/.test(n.st) || (gz && /evade|recover/.test(n.st));
+        const act = play(a, c, { fade: n.st === 'defeated' || n.st === 'down' ? .08 : .14, loop: !one, from: gz ? gz[1] : n.st === 'attack' || n.st === 'combo' ? .55 : n.st === 'defeated' || n.st === 'down' ? .5 : n.st === 'airborne' ? .3 : n.st === 'arise' ? .2 : hash(i + n.gen) * 1.5 });
+        if (act) act.timeScale = gz ? gz[2] : n.st === 'circle' ? .7 : n.st === 'evade' ? 1.7 : n.st === 'defend' ? .2 : n.st === 'combo' ? 1.35 : n.st === 'recover' ? .5 : n.st === 'down' ? 1.25 : n.st === 'arise' ? Math.max(1, (a.clips.Arise ? a.clips.Arise.duration - .2 : 1) / 1.05) : 1; }
       // Mod 438: reação legível ao golpe — clarão curto no corpo e no equipamento, tranco para trás com torção
       v.flash = Math.max(0, (v.flash || 0) - dt * 9); v.jolt = Math.max(0, (v.jolt || 0) - dt * 4.5); if (a.mat.userData.hit) a.mat.userData.hit.value = v.flash;
       if (n.st === 'defeated') a.mat.userData.dis.value = smooth((n.dis - .12) / .8); else live++;
       a.model.rotation.x = (n.st === 'defend' ? -.12 : 0) - .42 * v.jolt * v.jolt; a.model.rotation.z = .22 * v.jolt * v.jolt * (i % 2 ? 1 : -1);
       if ((n.st === 'attack' || n.st === 'combo')) { const hitAt = .55 + (n.hitN || 0) * .5; if (n.t > hitAt - .2 && n.t < hitAt + .05) { const key = 'n' + i + ':' + n.gen + ':' + (n.hitN || 0);
-          if (v.prop) { v.prop.updateWorldMatrix(true, false); v.prop.localToWorld(_v.set(0, v.kind === 'spear' ? .9 : .25, 0)); v.prop.localToWorld(_v2.set(0, v.kind === 'spear' ? 1.75 : .97, 0)); } else if (a.bones.RightHand && a.bones.RightLowerArm) { a.bones.RightLowerArm.getWorldPosition(_v); a.bones.RightHand.getWorldPosition(_v2); _v2.addScaledVector(_v3.subVectors(_v2, _v).normalize(), .25); }
-          slash.sample(key, _v, _v2, { style: NPC_STYLE[v.kind] || 'prota', gain: .26, extend: .08 }); } } // Mod 438: rastro fino do aço do soldado — o rastro grande fica com o chefe
-      const far = low && camera.position.distanceTo(a.holder.position) > 14; if (!far || (state.frames + i) % 2 === 0) a.mixer.update(far ? dt * 2 : dt); } // qualidade baixa: menos atualização de esqueleto ao longe, MESMO número de combatentes
+          if (v.fio) { v.prop.updateWorldMatrix(true, true); v.fio[0].getWorldPosition(_v); v.fio[1].getWorldPosition(_v2); } else if (v.prop) { v.prop.updateWorldMatrix(true, false); v.prop.localToWorld(_v.set(0, v.kind === 'spear' ? .9 : .25, 0)); v.prop.localToWorld(_v2.set(0, v.kind === 'spear' ? 1.75 : .97, 0)); } else if (a.bones.RightHand && a.bones.RightLowerArm) { a.bones.RightLowerArm.getWorldPosition(_v); a.bones.RightHand.getWorldPosition(_v2); _v2.addScaledVector(_v3.subVectors(_v2, _v).normalize(), .25); }
+          slash.sample(key, _v, _v2, { style: v.fio ? 'cobradorR' : NPC_STYLE[v.kind] || 'prota', gain: v.fio ? .6 : .26, extend: v.fio ? .15 : .08 }); } } // Mod 438: rastro fino do aço do soldado — o rastro grande fica com o chefe
+      const far = low && camera.position.distanceTo(a.holder.position) > 14; if (!far || (state.frames + i) % 2 === 0) a.mixer.update(far ? dt * 2 : dt); prende(v, n.st); } // qualidade baixa: menos atualização de esqueleto ao longe, MESMO número de combatentes
     B.active = live; B.telemetry.maxNpcs = Math.max(B.telemetry.maxNpcs, live);
   }
   function onEvents(evs) { const F = fight.B, S = fight.S;
-    for (const e of evs) { if (e.type === 'hit') { const vn = B.npcs[e.n]; if (vn) { vn.flash = e.blocked ? .45 : 1; vn.jolt = e.blocked ? .45 : e.kind === 'fin' ? 1 : .8; } _v.set(e.x, e.y, e.z); slash.impact(_v, _v2.set(e.x - F.x, 0, e.z - F.z).normalize(), { style: e.blocked ? 'prota' : S.slash, power: e.kind === 'fin' ? .95 : e.blocked ? .25 : .55 }); if (e.kind === 'fin') { bv.hs = Math.max(bv.hs, .07); B.trauma = Math.max(B.trauma, reduced ? .1 : .3); } }
+    if (ctx.filme && state.eventos) for (const e of evs) state.eventos.push([fight.id || F.id, e.type, e.kind || '', e.blocked ? 1 : 0]); // Mod 484: a gravação anota cada golpe para o som bater com a imagem
+    for (const e of evs) { if (e.type === 'hit') { const vn = B.npcs[e.n]; if (vn) { vn.flash = e.blocked ? .45 : 1; vn.jolt = e.blocked ? .45 : e.kind === 'fin' ? 1 : .8; } _v.set(e.x, e.y, e.z); slash.impact(_v, _v2.set(e.x - F.x, 0, e.z - F.z).normalize(), { style: e.blocked ? 'prota' : S.slash, power: e.kind === 'fin' ? .95 : e.blocked ? .25 : .55 }); if (e.kind === 'fin') { bv.hs = Math.max(bv.hs, .07); if (fight.N[e.n].hp <= 0) bv.slowT = Math.max(bv.slowT, .22); B.trauma = Math.max(B.trauma, reduced ? .1 : .3); } }
       else if (e.type === 'defeat') { const n = fight.N[e.n]; ember(n.x, 1.0, n.z, low ? 8 : 14); }
       else if (e.type === 'bossHurt') { const a = byId[F.id], vn = B.npcs[e.n]; if (a) { (a.bones.Chest || a.bones.Spine || a.bones.Hips).getWorldPosition(_v); slash.impact(_v, _v2.set(F.x - fight.N[e.n].x, 0, F.z - fight.N[e.n].z).normalize(), { style: NPC_STYLE[vn ? vn.kind : 'sword'] || 'prota', power: .38 }); bv.flinch = 1; } } // o golpe do soldado ENTRA: faísca no chefe e ele se abala
       else if (e.type === 'knockdown') { const n = fight.N[e.n]; ember(n.x, .4, n.z, low ? 4 : 8); B.trauma = Math.max(B.trauma, reduced ? .05 : .14); }
       else if (e.type === 'npcCounter') { const vn = B.npcs[e.n]; if (vn) vn.flash = .5; }
       else if (e.type === 'parry') { const a = byId[F.id]; (a.bones.Chest || a.bones.Hips).getWorldPosition(_v); slash.impact(_v, _v2.set(0, 0, 1), { style: 'prota', power: .4 }); B.trauma = Math.max(B.trauma, .2); }
-      else if (e.type === 'counter') { dir.mode = 'close'; dir.until = fight.F.t + 1.2; dir.snap = true; bv.slowT = .28; }
-      else if (e.type === 'jump' && e.who === 'boss') { dir.mode = 'air'; dir.until = fight.F.t + 1.6; dir.snap = true; const a = byId[F.id], ac = AIR_CLIP[F.id]; if (a && ac) { const act = play(a, ac[0], { fade: .1, from: ac[1] }); if (act) act.timeScale = 1.25; bv.st = 'airborne'; bv.mrev++; } }
+      else if (e.type === 'counter') { dir.mode = 'close'; dir.until = fight.F.t + 1.3; dir.snap = true; bv.slowT = .28; }
+      else if (e.type === 'jump' && e.who === 'boss') { dir.mode = 'ar'; dir.until = fight.F.t + 1.6; dir.snap = true; const a = byId[F.id], ac = AIR_CLIP[F.id]; if (a && ac) { const act = play(a, ac[0], { fade: .1, from: ac[1] }); if (act) act.timeScale = 1.25; bv.st = 'airborne'; bv.mrev++; } }
       else if (e.type === 'airStrike') { const a = byId[F.id]; if (a) { (a.bones.Hips || a.bones.Chest).getWorldPosition(_v); slash.impact(_v, _v2.set(0, -1, 0), { style: S.slash, power: .8 }); } }
       else if (e.type === 'land') { B.trauma = Math.max(B.trauma, reduced ? .15 : .5); ember(e.x, .2, e.z, low ? 6 : 12); }
-      else if (e.type === 'dash' && e.kind === 'attack' && dir.mode !== 'air') { dir.mode = 'wide'; dir.until = fight.F.t + 1.3; dir.snap = true; bv.mrev++; }
+      else if (e.type === 'dash' && e.kind === 'attack' && dir.mode !== 'ar' && dir.t > .7) { dir.mode = 'dash'; dir.until = fight.F.t + 1.2; dir.t = 0; dir.snap = true; bv.mrev++; }
       else if (e.type === 'airClash') { const n = fight.N[e.n]; slash.impact(_v.set(n.x, n.y + 1.2, n.z), _v2.set(0, 1, 0), { style: S.slash, power: .5 }); }
-      else if (e.type === 'bossMove') { const a = byId[F.id]; bv.mrev++; if (F.id === 'bispo4') { const act = play(a, 'Idle_14', { fade: .15, loop: true, from: .3 }); if (act) act.timeScale = 1.6; } else { const act = play(a, e.clip, { fade: .12, from: e.from }); if (act) act.timeScale = 1; } } }
+      else if (e.type === 'bossMove') { const a = byId[F.id]; bv.mrev++; if (!a.clips[e.clip]) { const act = play(a, 'Idle_14', { fade: .15, loop: true, from: .3 }); if (act) act.timeScale = 1.6; } else { const act = play(a, e.clip, { fade: .12, from: e.from }); if (act) act.timeScale = 1; } } }
   }
-  /** Câmera da luta: geografia aberta quando a ação muda de lugar, médio/baixo nas trocas, close no contra-ataque, aéreo no salto. */
-  function fightCam(dt) { const F = fight.B; dir.t += dt; dir.ang += dt * .1;
-    if (dir.until && fight.F.t > dir.until) { dir.until = 0; dir.mode = 'geo'; dir.t = 0; dir.snap = true; }
-    if (!dir.until && dir.t > 3.4) { dir.t = 0; dir.mode = { geo: 'mid', mid: 'low', low: 'geo' }[dir.mode] || 'geo'; dir.snap = true; dir.ang += 1.1; }
-    const md = dir.mode, R = { geo: F_(11, 13.5), mid: F_(8, 9.6), low: F_(7.2, 8.6), close: F_(5.6, 6.8), air: F_(8.4, 10), wide: F_(13, 15) }[md], h = { geo: 4.2, mid: 2.6, low: 1.1, close: 2.6, air: 1.2, wide: 5.2 }[md]; // MOD 377: sempre FORA do anel de NPCs (sem corpos tapando a lente)
-    const ang = dir.ang + (md === 'close' ? F.yaw + 1.1 : md === 'low' ? -.6 : 0);
-    _v.set(F.x + Math.sin(ang) * R, h + (md === 'air' ? F.y * .35 : 0), F.z + Math.cos(ang) * R); _v2.set(F.x, 1.25 + F.y * (md === 'air' ? .85 : .5), F.z);
-    if (dir.snap) { cam.pos.copy(_v); cam.look.copy(_v2); dir.snap = false; } else { cam.pos.lerp(_v, Math.min(1, dt * 2.4)); cam.look.lerp(_v2, Math.min(1, dt * 4)); }
-    cam.fov = { geo: F_(44, 60), mid: F_(46, 62), low: F_(50, 66), close: F_(42, 56), air: F_(50, 66), wide: F_(42, 58) }[md]; }
-  function runFight(dt) { if (!fight) return 1; let k = 1; if (bv.hs > 0) { bv.hs -= dt; k = .1; } else if (bv.slowT > 0) { bv.slowT -= dt; k = .35; } const fdt = dt * k;
+  /** Mod 484 — câmera de luta: PERTO e de LADO para a linha chefe→alvo (os dois inteiros no quadro), corte a cada ~2 s ou no
+   *  golpe que pede (dash, salto, contra-ataque). A cada corte mede os ângulos possíveis e fica com o que mostra o rosto do
+   *  chefe sem soldado na frente da lente. */
+  const PLANO = { lado: [3.5, 1.45, 40], baixo: [3.2, .45, 46], ombro: [4.1, 1.95, 38], alto: [4.3, 2.5, 42], close: [2.5, 1.5, 38], ar: [4.6, .7, 48], dash: [5.0, 1.0, 44] };
+  const ORDEM = { lado: 'baixo', baixo: 'ombro', ombro: 'alto', alto: 'lado', close: 'lado', ar: 'baixo', dash: 'lado' };
+  const alvoDe = F => { if (F.target >= 0 && fight.N[F.target].on) return fight.N[F.target]; let m = null, md = 99; for (const n of fight.N) if (n.on) { const d = Math.hypot(n.x - F.x, n.z - F.z); if (d < md) { md = d; m = n; } } return m; };
+  function corta(F, tg, R) { const eixo = tg ? Math.atan2(tg.x - F.x, tg.z - F.z) : F.yaw; let best = dir.ang, bs = -1e9;
+    for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, sx = Math.sin(a), sz = Math.cos(a); let s = 1.5 * Math.abs(Math.sin(a - eixo)) + .7 * Math.cos(a - F.yaw) + .25 * Math.cos(a) /* contraluz do céu atrás */ + .5 * Math.min(1, Math.abs(Math.atan2(Math.sin(a - dir.ang), Math.cos(a - dir.ang))));
+      for (const n of fight.N) { if (!n.on || n === tg) continue; const dx = n.x - F.x, dz = n.z - F.z, k = dx * sx + dz * sz; if (k > .4 && k < R + .8 && Math.abs(dx * sz - dz * sx) < .75 + .1 * k) s -= 1.6; }
+      if (s > bs) { bs = s; best = a; } } dir.ang = best; }
+  function fightCam(dt) { const F = fight.B; dir.t += dt;
+    if (dir.until && fight.F.t > dir.until) { dir.until = 0; dir.mode = ORDEM[dir.mode] || 'lado'; dir.t = 0; dir.snap = true; }
+    if (!dir.until && dir.t > 2.1) { dir.t = 0; dir.mode = ORDEM[dir.mode] || 'lado'; dir.snap = true; }
+    if (dir.t > .7 && fight.N.some(n => { if (!n.on || n === alvoDe(F)) return false; const dx = n.x - cam.pos.x, dz = n.z - cam.pos.z, ex = cam.look.x - cam.pos.x, ez = cam.look.z - cam.pos.z, L = Math.hypot(ex, ez) || 1, k = (dx * ex + dz * ez) / L; return Math.hypot(dx, dz) < 1.7 || (k > 0 && k < L * .75 && Math.abs(dx * ez - dz * ex) / L < .45); })) { dir.t = 0; dir.until = 0; dir.mode = ORDEM[dir.mode] || 'lado'; dir.snap = true; } // alguém tapou a lente: corta
+    const [r0, h0, fov] = PLANO[dir.mode] || PLANO.lado, tg = alvoDe(F), sep = tg ? Math.min(4, Math.hypot(tg.x - F.x, tg.z - F.z)) : 0, R = (r0 + sep * .55) * F_(1, 1.25);
+    if (dir.snap) corta(F, tg, R); else dir.ang += dt * .13;
+    const mx = tg ? lerp(F.x, tg.x, .32 * Math.min(1, 3 / Math.max(1, sep))) : F.x, mz = tg ? lerp(F.z, tg.z, .32 * Math.min(1, 3 / Math.max(1, sep))) : F.z;
+    _v.set(mx + Math.sin(dir.ang) * R, h0 + F.y * .25, mz + Math.cos(dir.ang) * R); _v2.set(mx, 1.2 + F.y * .62, mz);
+    if (dir.snap) { cam.pos.copy(_v); cam.look.copy(_v2); dir.snap = false; } else { cam.pos.lerp(_v, 1 - Math.exp(-dt * 4.5)); cam.look.lerp(_v2, 1 - Math.exp(-dt * 9)); }
+    cam.fov = F_(fov, fov + 14); }
+  function runFight(dt) { if (!fight) return 1; let k = 1; if (bv.hs > 0) { bv.hs -= dt; k = .1; } else if (bv.slowT > 0) { bv.slowT -= dt; k = .35; } const fdt = dt * k * RITMO; bv.k = k * RITMO;
     onEvents(fight.step(fdt)); syncBoss(fdt); syncNpcs(fdt); return k; }
 
   /* ================= câmera ================= */
@@ -316,7 +379,7 @@ export async function createBattle(ctx) {
   /* ================= linha do tempo ================= */
   function begin() {
     B.t = 0; B.fired.clear(); B.trauma = 0; field.visible = true; groundU.uRoad.value = 0; groundU.uScroll.value = 0; skyU.uCloud.value = 1; stopFight(); slash.clear && slash.clear();
-    skyU.uSky.value.set(.5, .07, .045); skyU.uGlow.value.set(1, .3, .12); scene.fog.color.setHex(0x3a120c); scene.fog.density = .0055; if (ctx.lights) ctx.lights('battle'); readable(true);
+    tom('revelacao'); scene.fog.density = .0055; if (ctx.lights) ctx.lights('battle'); readable(true);
     for (const n of B.npcs) { n.on = false; n.a.holder.visible = false; } if (B.g2) B.g2.holder.visible = false;
     // revelação: os cinco de costas, encarando o campo; a horda parada lá longe
     const xs = F([0, -2.3, -4.5, 2.3, 4.5], [0, -1.5, -2.9, 1.5, 2.9]); ids.forEach((id, i) => stage(id, xs[i], 4.2 + Math.abs(xs[i]) * .18, Math.PI, id === 'bispo4' ? 'Idle_14' : 'Walking', { loop: true, speed: 0, from: .2 + i * .1 }));
@@ -326,12 +389,13 @@ export async function createBattle(ctx) {
   }
   function end() { field.visible = false; stopFight(); readable(false); for (const n of B.npcs) { n.on = false; n.a.holder.visible = false; } if (B.g2) B.g2.holder.visible = false; cosmicVfx.clear(); sealsVfx.clear(); corS.phase = 'idle'; corona.update(corS, 0, corAnchor); judgeActor.act = null; judge.update(judgeActor); if (B.titles) for (const k in B.titles) B.titles[k].object.visible = false;
     const G = byId.ganancia; if (G) for (const w of G.weapons) w.hand = G.bones[w.side + 'Hand']; for (const id of ids) { const a = byId[id]; if (a) { a.holder.visible = true; a.holder.position.y = 0; a.model.rotation.x = 0; for (const w of a.weapons) w.root.visible = true; } } }
+  function tom(id) { const c = TONS[id] || TONS.revelacao; skyU.uSky.value.set(...c.sky); skyU.uGlow.value.set(...c.glow); nevoaU.value.set(...c.nevoa); keyL.color.setHex(c.key); contra.color.setRGB(...c.glow); scene.fog.color.setRGB(c.sky[0] * .55 + c.glow[0] * .06, c.sky[1] * .55 + c.glow[1] * .06, c.sky[2] * .55 + c.glow[2] * .06); }
   const segOf = id => SEGMENTS.find(s => s.id === id);
   /** Abre o confronto: esconde o anterior, monta a arena da onda. */
-  function enter(seg, bt) { once('in:' + seg.id, seg.from, bt, () => { for (const id of ids) if (id !== seg.boss) hide(id); judgeActor.act = null; judge.update(judgeActor); cosmicVfx.clear(); cosmic = null; sealsVfx.clear(); seals = null; corS.phase = 'idle'; corona.update(corS, 0, corAnchor); if (B.g2) B.g2.holder.visible = false;
+  function enter(seg, bt) { once('in:' + seg.id, seg.from, bt, () => { tom(seg.id); for (const id of ids) if (id !== seg.boss) hide(id); judgeActor.act = null; judge.update(judgeActor); cosmicVfx.clear(); cosmic = null; sealsVfx.clear(); seals = null; corS.phase = 'idle'; corona.update(corS, 0, corAnchor); if (B.g2) B.g2.holder.visible = false;
       for (const n of B.npcs) if (n.on) { n.on = false; n.a.holder.visible = false; } startFight(seg); }); }
   /** Fim da onda → a ultimate original assume: reforços param, o chefe sai da IA. */
-  function toUlt(seg, bt) { once('ult:' + seg.id, seg.from + seg.fight, bt, () => { if (!fight) return; fight.stopReinforcements(); fight.hold(true); dir.mode = 'geo'; dir.until = 0; }); }
+  function toUlt(seg, bt) { once('ult:' + seg.id, seg.from + seg.fight, bt, () => { if (!fight) return; fight.stopReinforcements(); fight.hold(true); dir.mode = 'lado'; dir.until = 0; }); }
 
   function update(bt, dt, rdt) {
     B.t = bt; let slow = 1; const seg = SEGMENTS.find(s => bt >= s.from && bt < s.to) || SEGMENTS[SEGMENTS.length - 1]; B.seg = seg.id;
@@ -339,7 +403,7 @@ export async function createBattle(ctx) {
     placeMoon(F(-16, -10), F(31, 36), -170, F(26, 21));
     if (seg.boss) { enter(seg, bt); toUlt(seg, bt); }
     const ft = seg.boss ? bt - seg.from : 0, inFight = !!(seg.boss && fight && ft < seg.fight);
-    if (fight && fseg === seg) { slow *= runFight(dt); if (inFight) fightCam(dt); }
+    if (fight && fseg === seg) { runFight(dt); if (inFight) fightCam(dt); } // Mod 484: a pausa do golpe já freia a luta aqui dentro; frear também o relógio da cena esticava 0,07 s para 0,7 s (a luta parecia travar)
     /* ---- 0. revelação ---- */
     if (seg.id === 'revelacao') { const k = bt / 3.2; lerpShot(k, [0, 1.25, 10.5, 0, 1.6, -20, F(38, 54)], [0, 2.4, 13.2, -1, 3.2, -30, F(36, 52)]); }
     /* ---- 1. VHAZRAEL: a onda e o SELO DO JUÍZO ---- */
@@ -352,31 +416,31 @@ export async function createBattle(ctx) {
     /* ---- 2. VORGAZHEK: a onda e o JUÍZO DA ESPADA CÓSMICA (duração nativa) ---- */
     if (seg.id === 'vorgazhek' && !inFight && fight) { const cx = fight.B.x, cz = fight.B.z, px = cx, pz = cz + 7.5;
       once('s2u', seg.from + seg.fight, bt, () => { const a = byId.bispo2, act = play(a, 'Attack', { fade: .25, from: 0 }); if (act) act.timeScale = .35; cosmic = cosmicM.createCosmicUlt({ U: COSMIC_U, ground: () => 0 }).start({ x: px, z: pz }, { x: cx, z: cz }, { x: cx, z: cz + 3, r: 40 }); });
-      if (cosmic && !cosmic.done) { for (const ev of cosmic.step(dt, { x: px, y: 0, z: pz, iframes: true })) {
+      if (cosmic && !cosmic.done) { for (const ev of cosmic.step(dt * ULT.cosmic, { x: px, y: 0, z: pz, iframes: true })) {
           if (ev.type === 'impact') { B.trauma = Math.max(B.trauma, reduced ? .2 : .7); bv.hs = .1; fight.special(px, pz, 9); }
           if (ev.type === 'detonate') { fight.special(cx, cz, 30); state.flash = Math.max(state.flash, reduced ? .15 : .35); } }
-        cosmicVfx.update(cosmic, { camera, boss: { x: cx, y: 0, z: cz, yaw: byId.bispo2.holder.rotation.y }, low }, dt); }
+        cosmicVfx.update(cosmic, { camera, boss: { x: cx, y: 0, z: cz, yaw: byId.bispo2.holder.rotation.y }, low }, dt * ULT.cosmic); }
       if (cosmic && cosmic.st.pi === 0) { const k = smooth(cosmic.st.pt / COSMIC_U.phases[0][1]); shot(cx + 2.6 - k * .6, .55, cz + 6.2 - k * 1.4, cx, 2.4 + 2.6 * k, cz, F(50, 66)); }
       else if (cosmic) { const c = cosmic.camera({ boss: { x: cx, y: 0, z: cz, yaw: 0 }, hero: { x: px, y: 0, z: pz }, camYaw: 0 }); if (c.w > 0) shot(c.pos[0], c.pos[1], c.pos[2], c.look[0], c.look[1], c.look[2], clamp(F(56, 70) + c.fov + (cosmic.st.fovAdd || 0), 30, 100)); else shot(px - 18, 7, pz + 18, px, 3, pz, F(40, 56)); } }
     /* ---- 3. ZAR'KHAEL: a onda circular e OS SEIS SELOS (duração e alturas nativas) ---- */
     if (seg.id === 'zarkhael' && !inFight && fight) { const cx = fight.B.x, cz = fight.B.z, t = ft - seg.fight;
       once('s3u', seg.from + seg.fight, bt, () => { const a = play(byId.bispo3, 'Skill_03', { fade: .2, from: 0 }); if (a) a.timeScale = .8; seals = sealsM.createZarkhaelSixSeals({ U: SEALS_U }).start({ x: cx, y: 0, z: cz, yaw: byId.bispo3.holder.rotation.y }, { x: cx, z: cz, y: 0, r: 11 }); });
-      if (seals && !seals.done) { for (const ev of seals.step(dt, null)) if (ev.type === 'burst') { fight.special(cx, cz, 30); B.trauma = Math.max(B.trauma, reduced ? .2 : .6); bv.hs = .08; }
-        sealsVfx.update(seals, { boss: { x: cx, y: 0, z: cz, yaw: byId.bispo3.holder.rotation.y }, camera, low, ground: () => 0 }, dt); }
+      if (seals && !seals.done) { for (const ev of seals.step(dt * ULT.seals, null)) if (ev.type === 'burst') { fight.special(cx, cz, 30); B.trauma = Math.max(B.trauma, reduced ? .2 : .6); bv.hs = .08; }
+        sealsVfx.update(seals, { boss: { x: cx, y: 0, z: cz, yaw: byId.bispo3.holder.rotation.y }, camera, low, ground: () => 0 }, dt * ULT.seals); }
       if (seals && !seals.done) { const st = seals.st, k = st.pi === 0 ? 0 : st.pi === 1 ? smooth(st.pt / SEALS_U.seals) : 1, h = SEALS_U.heights[5] * k;
         if (st.pi === 0) lerpShot(st.pt / SEALS_U.aura, [cx + 2.2, .9, cz + 3.2, cx, 1.7, cz, F(40, 56)], [cx + 1.8, .9, cz + 2.7, cx, 1.8, cz, F(38, 54)]); // a aura: perto, baixo
-        else if (st.pi === 1) shot(cx + F(9, 10) + k * 6, 1.6 + h * .62, cz + F(11, 13) + k * 8, cx, 1.6 + h * .55, cz, F(50, 66)); // sobe com a pilha de selos (alturas nativas)
-        else lerpShot(st.pt / SEALS_U.explosions, [cx + 18, 22, cz + 24, cx, 3, cz, F(52, 70)], [cx + 21, 25, cz + 27, cx, 4, cz, F(52, 70)]); } // a erupção: alto e aberto
-      else lerpShot(clamp((t - SEALS_U.total) / 1, 0, 1), [cx + 2.6, .8, cz + 3.4, cx, 1.6, cz, F(40, 56)], [cx + 2.3, .8, cz + 3.0, cx, 1.65, cz, F(40, 56)]); }
+        else if (st.pi === 1) shot(cx + 3.4 + k * 5, .8 + k * .5, cz + 4.6 + k * 7.5, cx, 1.8 + h * .42, cz, F(46 + 14 * k, 66 + 10 * k)); // sobe com a pilha de selos (alturas nativas)
+        else lerpShot(st.pt / SEALS_U.explosions, [cx + 9.5, 1.5, cz + 14, cx, 5.2, cz, F(56, 74)], [cx + 11.5, 1.9, cz + 17, cx, 6.2, cz, F(58, 76)]); } // a erupção: alto e aberto
+      else lerpShot(clamp((t - SEALS_U.total / ULT.seals) / 1, 0, 1), [cx + 2.6, .8, cz + 3.4, cx, 1.6, cz, F(40, 56)], [cx + 2.3, .8, cz + 3.0, cx, 1.65, cz, F(40, 56)]); }
     /* ---- 4. VÉRAXION: a onda das sentenças e a SENTENÇA FINAL (as espadas abrem em leque e varrem o campo) ---- */
     if (seg.id === 'veraxion' && !inFight && fight) { const cx = fight.B.x, cz = fight.B.z, t = ft - seg.fight, F2 = fight.B;
       const k = clamp(t / 1.5, 0, 1), r = 1 + 8 * smooth((t - 1.5) / .9); vxSwords.forEach((s, i) => { s.busy = true; const ang = state.real * (t < 1.5 ? 1.4 : 7) + i * Math.PI; s.m.position.set(cx + Math.sin(ang) * (t < 1.5 ? .95 + k * .5 : r), t < 1.5 ? 1.75 + k * 1.6 : 1.2, cz + Math.cos(ang) * (t < 1.5 ? .95 + k * .5 : r)); s.m.rotation.set(t < 1.5 ? Math.PI : Math.PI / 2, ang + Math.PI / 2, 0);
-        if (t >= 1.5 && t < 2.5) { s.m.updateMatrixWorld(true); s.m.localToWorld(s.tip.set(0, 0, 0)); s.m.localToWorld(s.base.set(0, -1.1, 0)); slash.sample('vxF' + i, s.base, s.tip, { style: i ? 'veraxionB' : 'veraxionA', gain: 1.1, extend: .6 }); } });
+        if (t >= 1.5 && t < 2.5) { s.m.updateMatrixWorld(true); s.m.localToWorld(s.tip.set(0, 0, 0)); fioVx(s); slash.sample('vxF' + i, s.base, s.tip, { style: i ? 'veraxionB' : 'veraxionA', gain: 1.1, extend: .6 }); } });
       once('s4k', seg.from + seg.fight + 2.1, bt, () => { fight.special(cx, cz, 30); B.trauma = Math.max(B.trauma, reduced ? .15 : .5); bv.hs = .08; });
-      if (t < 1.5) lerpShot(t / 1.5, [cx + 2.4, .7, cz + 3.6, cx, 1.9, cz, F(42, 58)], [cx + 2, .7, cz + 3.1, cx, 2.6, cz, F(40, 56)]); else lerpShot((t - 1.5) / 2.5, [cx + 9, 3.6, cz + 11, cx, 1, cz, F(46, 62)], [cx + 10, 4.2, cz + 12.5, cx, .9, cz, F(46, 62)]); }
+      if (t < 1.5) lerpShot(t / 1.5, [cx + 2.4, .7, cz + 3.6, cx, 1.9, cz, F(42, 58)], [cx + 2, .7, cz + 3.1, cx, 2.6, cz, F(40, 56)]); else lerpShot((t - 1.5) / 2.5, [cx + 5.6, 2.9, cz + 7.4, cx, 1.1, cz, F(46, 62)], [cx + 6.4, 3.4, cz + 8.6, cx, 1, cz, F(46, 62)]); }
     /* ---- 5. GANÂNCIA: a maior onda, a fase II no ar (corpo alinhado) e a COROA ---- */
     if (seg.id === 'ganancia' && !inFight && fight) { const t = ft - seg.fight, cx = fight.B.x, cz = fight.B.z, G = byId.ganancia, G2 = B.g2;
-      once('s5a', seg.from + seg.fight, bt, () => { if (!G2) return; hide('ganancia'); G2.holder.visible = true; G2.holder.position.set(cx, 0, cz); G2.holder.rotation.set(0, G.holder.rotation.y, 0); G2.model.rotation.set(0, 0, 0); G2.mixer.stopAllAction(); G2.act = null;
+      once('s5a', seg.from + seg.fight, bt, () => { if (!G2) return; hide('ganancia'); G2.holder.visible = true; G2.holder.position.set(cx, 0, cz); G2.holder.rotation.set(0, ctx.filme ? 0 : G.holder.rotation.y, 0); G2.model.rotation.set(0, 0, 0); G2.mixer.stopAllAction(); G2.act = null;
         play(G2, 'GK_cast', { fade: 0, loop: true }); if (G2.act) { G2.act.setLoop(T.LoopPingPong, Infinity); G2.act.timeScale = .6; } for (const w of G.weapons) { w.hand = G2.bones[w.side + 'Hand']; w.root.visible = true; w.boneWant = 1; w.bone = 1; } G2.airY = 0; });
       once('s5b', seg.from + seg.fight + 2.3, bt, () => { fight.jumpAll(); corS.phase = 'charge'; corS.progress = 0; });
       once('s5c', seg.from + seg.fight + 4.2, bt, () => { corS.phase = 'detonate'; corS.progress = 0; corS.front = 0; B.trauma = reduced ? .2 : .8; state.flash = Math.max(state.flash, reduced ? .15 : .4); fight.special(cx, cz, 30); bv.hs = .1; });
@@ -389,26 +453,28 @@ export async function createBattle(ctx) {
       if (t < 2.3) lerpShot(t / 2.3, [cx - 2.4, .6, cz + 4.4, cx, 1.8, cz, F(48, 64)], [cx - 3.2, .5, cz + 6.2, cx, 4.4, cz, F(48, 64)]); // a subida: baixo, olhando para cima
       else if (t < 4.2) lerpShot((t - 2.3) / 1.9, [cx - 2.2, .8, cz + 6.4, cx, 5.0, cz, F(48, 64)], [cx - 1.9, .7, cz + 6.0, cx, 5.2, cz, F(46, 62)]); // concentração
       else if (t < 5.6) lerpShot((t - 4.2) / 1.4, [cx + 11, 2.2, cz + 15, cx, 3.2, cz, F(40, 56)], [cx + 12, 2.6, cz + 16.5, cx, 3.6, cz, F(42, 58)]); // liberação: aberto (escala)
-      else lerpShot((t - 5.6) / 3.4, [cx - 5, 1.6, cz + 9, cx, 3.8, cz, F(38, 54)], [cx - 3.8, 1.8, cz + 7.6, cx, 4.2, cz, F(38, 54)]); } // consequência
+      else lerpShot((t - 5.6) / 3.4, [cx - 3, 1.4, cz + 7, cx, 4.6, cz, F(38, 54)], [cx - 1.6, 1.8, cz + 5.4, cx, 4.9, cz, F(36, 52)]); } // consequência
     /* ---- 6. os quatro Bispos e a Ganância acima; o título nasce ---- */
     if (seg.id === 'final') { const t = bt - seg.from, G2 = B.g2, G = byId.ganancia;
-      once('s6', seg.from, bt, () => { stopFight(); corS.phase = 'idle'; corona.update(corS, state.real, corAnchor); for (const n of B.npcs) if (n.on) { n.on = false; n.a.holder.visible = false; }
+      once('s6', seg.from, bt, () => { tom('final'); stopFight(); corS.phase = 'idle'; corona.update(corS, state.real, corAnchor); for (const n of B.npcs) if (n.on) { n.on = false; n.a.holder.visible = false; }
         const xs = F([-3.4, -1.15, 1.15, 3.4], [-1.9, -.65, .65, 1.9]), zs = [.3, 0, 0, .3];
         stage('bispo1', xs[0], zs[0], .12, 'Axe_Spin_Attack', { speed: 0, from: .05 }); stage('bispo2', xs[1], zs[1], .05, 'Attack', { speed: 0, from: .15 }); stage('bispo3', xs[2], zs[2], -.05, 'Weapon_Combo', { speed: 0, from: .05 }); stage('bispo4', xs[3], zs[3], -.12, 'Idle_14', { loop: true, speed: .5 });
-        if (G2) { G2.holder.visible = true; G2.holder.position.set(0, F(3.4, 3.7), -4.5); G2.holder.rotation.set(0, 0, 0); G2.model.rotation.set(0, 0, 0); for (const w of G.weapons) { w.hand = G2.bones[w.side + 'Hand']; w.root.visible = true; } } else stage('ganancia', 0, -1.4, 0, 'Idle_14', { loop: true, speed: .5 });
-        if (B.title) { B.title.object.visible = true; layoutTitle(); } });
-      if (G2 && G2.holder.visible) { G2.holder.position.y = F(3.4, 3.7) + Math.sin(bt * 1.4) * .1; wings(G2, dt, 'hover'); G2.blob.position.y = -G2.holder.position.y + .012; G2.mixer.update(dt); if (G2.bones.Hips && G2.hips0) G2.bones.Hips.quaternion.copy(G2.hips0); G2.model.updateMatrixWorld(true); updateWeapons(G, dt); for (const e of G2.eyes) e.material.uniforms.uT.value = state.real; }
-      lerpShot(t / 8, [0, .75, F(9.2, 9.8), 0, F(2.45, 3.3), -1, F(46, 62)], [0, .8, F(8.4, 9.0), 0, F(2.55, 3.4), -1, F(46, 62)]);
-      if (B.title) B.title.set(smooth((t - 1.2) / 2.8), smooth((t - 3.6) / 1.4), state.real, renderer.getPixelRatio());
+        if (G2) { G2.holder.visible = true; G2.holder.position.set(0, F(2.6, 3.7), -4.5); G2.holder.rotation.set(0, 0, 0); G2.model.rotation.set(0, 0, 0); for (const w of G.weapons) { w.hand = G2.bones[w.side + 'Hand']; w.root.visible = true; } } else stage('ganancia', 0, -1.4, 0, 'Idle_14', { loop: true, speed: .5 });
+        if (B.title && !ctx.filme) { B.title.object.visible = true; layoutTitle(); } });
+      if (G2 && G2.holder.visible) { G2.holder.position.y = F(2.6, 3.7) + Math.sin(bt * 1.4) * .1; wings(G2, dt, 'hover'); G2.blob.position.y = -G2.holder.position.y + .012; G2.mixer.update(dt); if (G2.bones.Hips && G2.hips0) G2.bones.Hips.quaternion.copy(G2.hips0); G2.model.updateMatrixWorld(true); updateWeapons(G, dt); for (const e of G2.eyes) e.material.uniforms.uT.value = state.real; }
+      lerpShot(t / 8, [0, .65, F(8.8, 9.8), 0, F(2.55, 3.3), -1, F(46, 62)], [0, .65, F(7.3, 9.0), 0, F(2.45, 3.4), -1, F(46, 62)]); // sobra céu em cima para o título
+      if (B.title && !ctx.filme) B.title.set(smooth((t - 1.2) / 2.8), smooth((t - 3.6) / 1.4), state.real, renderer.getPixelRatio());
     }
     // antagonistas em cena: animação, olhos e armas
-    for (const id of ids) { const a = byId[id]; if (!a || a.mode !== 'battle' || !a.holder.visible) continue; a.mixer.update(dt * (fight && fseg && fseg.boss === id && bv.hs > 0 ? .1 : 1)); a.model.updateMatrixWorld(true); for (const e of a.eyes) e.material.uniforms.uT.value = state.real; updateWeapons(a, dt); }
+    for (const id of ids) { const a = byId[id]; if (!a || a.mode !== 'battle' || !a.holder.visible) continue; a.mixer.update(dt * (fight && fseg && fseg.boss === id && inFight ? bv.k : 1)); a.model.updateMatrixWorld(true); for (const e of a.eyes) e.material.uniforms.uT.value = state.real; updateWeapons(a, dt); }
     if (!fight) { let active = 0; for (const n of B.npcs) if (n.on) { npcUpdate(n, dt); active++; } B.active = active; }
-    slash.update(dt, camera, low ? 'low' : 'high'); emberUpdate(dt); emberPts.material.uniforms.uPix.value = renderer.getPixelRatio();
+    slash.update(dt * (inFight ? Math.max(.3, Math.min(1, bv.k || 1)) : 1), camera, low ? 'low' : 'high'); emberUpdate(dt); emberPts.material.uniforms.uPix.value = renderer.getPixelRatio();
+    luzNoQuadro();
     // câmera final (QA pode fixar), tremor curto
     B.trauma = Math.max(0, B.trauma - rdt * 1.4); const tr = reduced ? 0 : B.trauma * B.trauma;
     if (B.qaCam) { camera.position.set(...B.qaCam[0]); camera.lookAt(...B.qaCam[1]); if (B.qaCam[2]) camera.fov = B.qaCam[2]; }
     else { camera.position.copy(cam.pos).add(_v.set(Math.sin(state.real * 37) * .12 * tr, Math.sin(state.real * 41 + 1) * .09 * tr, 0)); camera.lookAt(cam.look); camera.fov = cam.fov; }
+    if (ctx.filme) for (const n of B.npcs) if (n.a.holder.visible && Math.hypot(n.a.holder.position.x - camera.position.x, n.a.holder.position.z - camera.position.z) < (inFight ? 1.25 : 2.6)) n.a.holder.visible = false;
     camera.updateProjectionMatrix();
     return { slow, done: bt >= BATTLE_LEN };
   }

@@ -18,13 +18,15 @@ export const smooth = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 export const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
 /** Silhueta: quase preta + recorte (2º acento) pela borda, só do lado de uRimDir. dissolve: uDis 0..1 com borda de brasa. */
-export function silhouetteMaterial(T, rimHex, rimDir = [0, 1], k = 1, { dissolve = false, color = 0x030304, maps = null } = {}) {
+export function silhouetteMaterial(T, rimHex, rimDir = [0, 1], k = 1, { dissolve = false, color = 0x030304, maps = null, cloth = true } = {}) {
   // Mod 438 (C6): com `maps` (texturas do GLB) o NPC da batalha tem rosto e roupa; a roupa escura ganha a cor da tropa (uCloth)
   const m = maps ? new T.MeshStandardMaterial({ color: 0xffffff, map: maps.map, normalMap: maps.normalMap, roughnessMap: maps.roughnessMap, roughness: .9, metalness: 0, side: T.DoubleSide }) // o metal assado do Meshy escurecia a pele: pano e pele, sem metal
     : new T.MeshStandardMaterial({ color, roughness: 1, metalness: 0 });
   const rim = new T.Color(rimHex), dir = new T.Vector2(rimDir[0], rimDir[1]).normalize();
   m.userData.rim = { value: rim }; m.userData.rimK = { value: k }; m.userData.dir = { value: dir }; m.userData.dis = { value: 0 };
-  m.userData.cloth = { value: new T.Color(0x34404e) }; m.userData.clothK = { value: maps ? 1 : 0 }; m.userData.hit = { value: 0 };
+  m.userData.cloth = { value: new T.Color(0x34404e) }; m.userData.clothK = { value: maps && cloth ? 1 : 0 }; m.userData.hit = { value: 0 };
+  if (maps && !cloth && maps.metalnessMap) { m.metalnessMap = maps.metalnessMap; m.metalness = .55; m.roughness = 1; }
+  m.customProgramCacheKey = () => 'silhueta' + (dissolve ? 1 : 0) + (maps ? 1 : 0); // sem isto o three reaproveita o shader errado entre soldado (dissolve) e chefe
   m.onBeforeCompile = s => {
     s.uniforms.uRim = m.userData.rim; s.uniforms.uRimK = m.userData.rimK; s.uniforms.uRimDir = m.userData.dir; s.uniforms.uDis = m.userData.dis;
     s.uniforms.uCloth = m.userData.cloth; s.uniforms.uClothK = m.userData.clothK; s.uniforms.uHit = m.userData.hit;
@@ -40,7 +42,7 @@ float dh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float dn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(dh(i),dh(i+vec3(1,0,0)),f.x),mix(dh(i+vec3(0,1,0)),dh(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh(i+vec3(0,0,1)),dh(i+vec3(1,0,1)),f.x),mix(dh(i+vec3(0,1,1)),dh(i+vec3(1,1,1)),f.x),f.y),f.z);}` : ''))
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { vec3 vv=normalize(vViewPosition); float fr=1.-clamp(abs(dot(normal,vv)),0.,1.); float side=smoothstep(.15,.95,dot(normalize(normal.xy+1e-4),uRimDir)*.5+.5);
-        totalEmissiveRadiance+=uRim*uRimK*pow(fr,5.)*side+vec3(1.,.8,.62)*uHit*(.05+.42*fr); }` + (dissolve ? `
+        totalEmissiveRadiance+=uRim*uRimK*pow(fr,5.)*side+vec3(1.,.8,.62)*uHit*(.03+.26*fr); }` + (dissolve ? `
       if(uDis>0.){ float dn3=dn(vDisP*9.)*.65+dn(vDisP*23.)*.35; float th=uDis*1.15-.08; if(dn3<th) discard; float e=1.-smoothstep(0.,.07,dn3-th); totalEmissiveRadiance+=vec3(1.,.36,.08)*e*2.2*step(.001,uDis); }` : ''));
   };
   m.customProgramCacheKey = () => 'lc-sil' + (dissolve ? '-d' : '') + (maps ? '-tex' : '');
@@ -154,7 +156,8 @@ export function grips(T) {
 /** Silhueta da arma: metal vira sombra com recorte; acentos luminosos viram um tom fosco do próprio acento (identidade
     sem neon); chamas/energia/halos (shader, aditivos) somem. Escala pela extensão no eixo do cabo (Y). */
 export function silhouetteWeapon(T, w, key, a, keep) {
-  const wm = keep(silhouetteMaterial(T, a.def.rim, a.def.rimDir, .55)); const acc = new Map();
+  const wm = keep(silhouetteMaterial(T, a.def.rim, a.def.rimDir, .55)); const acc = new Map(), pairs = []; // Mod 484: guarda o material verdadeiro (o filme mostra a arma do jogo na luta)
+  w.traverse(o => { if (o.isMesh || o.isLine || o.isPoints) pairs.push([o, o.material]); });
   w.traverse(o => {
     if (!(o.isMesh || o.isLine || o.isPoints)) return; keep(o.geometry); o.frustumCulled = false;
     const m0 = Array.isArray(o.material) ? o.material[0] : o.material;
@@ -163,8 +166,10 @@ export function silhouetteWeapon(T, w, key, a, keep) {
     if (m0 && m0.isMeshBasicMaterial) { const hx = m0.color.getHex(); if (!acc.has(hx)) { const c = new T.Color(hx), l = c.r * .3 + c.g * .55 + c.b * .15; c.lerp(new T.Color(l, l, l), .45).multiplyScalar((/greed/.test(key) ? .16 : .09) * (l > .6 ? .45 : 1)); acc.set(hx, keep(new T.MeshBasicMaterial({ color: c, toneMapped: false }))); } o.material = acc.get(hx); } // acento fosco: identidade sem LED
     else o.material = wm;
   });
+  for (const p of pairs) p.push(p[0].material, p[0].visible);
+  const real = on => { for (const [o, m0, m1, vis] of pairs) { o.material = on ? m0 : m1; o.visible = on || vis; } };
   if (w.userData.fx) w.userData.fx.visible = false;
   const bb = new T.Box3().setFromObject(w), ext = bb.max.y - bb.min.y, want = { greedA: 1.0, greedB: 1.0, scythe: 1.06, axe: .64, throne: .62 }[key] || .8;
   const s = (a.H * want) / Math.max(.01, key === 'throne' ? Math.max(...bb.getSize(new T.Vector3()).toArray()) : ext); w.scale.setScalar(s);
-  return { mat: wm, s, bb, tip: w.userData.tip ? w.userData.tip.clone() : key === 'scythe' ? new T.Vector3(1.23, .94, 0) : new T.Vector3(0, bb.max.y, 0) };
+  return { mat: wm, real, s, bb, tip: w.userData.tip ? w.userData.tip.clone() : key === 'scythe' ? new T.Vector3(1.23, .94, 0) : new T.Vector3(0, bb.max.y, 0) };
 }

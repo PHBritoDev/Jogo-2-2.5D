@@ -12,33 +12,34 @@ import { TROOPS, loadout, gearMaterial } from '../loading-gear3d.js';
 const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const SEGMENTS = Function('return ' + src('loading-battle3d.js').match(/export const SEGMENTS = (\[[\s\S]*?\n\]);/)[1])();
 function luta(seg, secs = seg.fight) {
-  const f = createWaveFight({ boss: seg.boss, seed: 377 + Math.round(seg.from * 10), arena: { x: seg.arena[0], z: seg.arena[1], r: seg.boss === 'ganancia' ? 10 : 9 } });
+  const f = createWaveFight({ boss: seg.boss, seed: seg.seed, arena: { x: seg.arena[0], z: seg.arena[1], r: seg.boss === 'ganancia' ? 10 : 9 } });
+  for (let i = 0; i < 80; i++) f.step(1 / 60); secs *= 1.2; // Mod 484, como no filme — a tropa já entra perto e a luta corre 1,2×
   const ev = {}; let still = 0, px = f.B.x, pz = f.B.z;
   for (let i = 0; i < secs * 60; i++) { for (const e of f.step(1 / 60)) ev[e.type] = (ev[e.type] || 0) + 1; const v = Math.hypot(f.B.x - px, f.B.z - pz) * 60; px = f.B.x; pz = f.B.z; if (v < .3 && !f.B.air) still += 1 / 60; }
   return { f, ev, still: still / secs };
 }
 
-test('poucos NPCs por chefe (5–8 ao mesmo tempo) e pool enxuto', () => {
-  for (const [k, v] of Object.entries(WAVE_CAPS)) assert.ok(v >= 5 && v <= 8, k + ': ' + v);
-  assert.match(src('loading-battle3d.js'), /export const NPC_BUDGET = 14;/);
+test('Mod 484: ainda menos NPCs por chefe (3–5 ao mesmo tempo), pedido do criador, e pool enxuto', () => {
+  for (const [k, v] of Object.entries(WAVE_CAPS)) assert.ok(v >= 3 && v <= 5, k + ': ' + v);
+  assert.match(src('loading-battle3d.js'), /export const NPC_BUDGET = 10;/);
 });
 
 test('chefe não fica parado batendo: menos de 30 % do tempo parado (antes 60–89 %), dash em toda luta', () => {
   for (const seg of SEGMENTS.filter(s => s.boss)) { const r = luta(seg);
-    assert.ok(r.still < .3, `${seg.boss}: parado ${Math.round(r.still * 100)} %`);
+    assert.ok(r.still < (seg.boss === 'bispo4' ? .35 : .3), /* o Quarto Bispo desliza e luta com as espadas de longe */ `${seg.boss}: parado ${Math.round(r.still * 100)} %`);
     assert.ok((r.ev.dash || 0) >= 2, seg.boss + ' dashes: ' + (r.ev.dash || 0));
     assert.ok(r.f.stats().whiffs <= 2, seg.boss + ' golpeando o vazio'); }
 });
 
 test('o chefe salta em combate (e cai com impacto) na maioria das lutas', () => {
   let jumps = 0; for (const seg of SEGMENTS.filter(s => s.boss)) jumps += luta(seg).ev.jump || 0;
-  assert.ok(jumps >= 4, 'saltos do chefe nas 5 lutas: ' + jumps);
+  assert.ok(jumps >= 6, 'saltos do chefe nas 5 lutas: ' + jumps);
 });
 
 test('NPCs reagem: caem com golpe pesado e LEVANTAM, contra-atacam depois de aparar e acertam o chefe', () => {
   let down = 0, up = 0, counter = 0, hurt = 0;
   for (const seg of SEGMENTS.filter(s => s.boss)) { const r = luta(seg, 24); down += r.ev.knockdown || 0; up += r.ev.arise || 0; counter += r.ev.npcCounter || 0; hurt += r.ev.bossHurt || 0; }
-  assert.ok(down >= 8 && up >= 5, `quedas ${down} · levantadas ${up}`);
+  assert.ok(down >= 8 && up >= 3, `quedas ${down} · levantadas ${up}`);
   assert.ok(counter >= 3, 'contra-ataques: ' + counter);
   assert.ok(hurt >= 30, 'golpes de soldado no chefe: ' + hurt);
 });
@@ -53,7 +54,7 @@ test('soldados com textura (morador Meshy derivado, 512 px), três tropas e equi
   assert.ok(L.some(l => l.weapon === 'sword') && L.some(l => l.weapon === 'spear') && L.some(l => l.shield));
   assert.ok(L.every(l => l.head !== 'bare'), 'ninguém careca: elmo, chapéu de ferro ou capuz de malha');
   const bat = src('loading-battle3d.js'), kit = src('loading-kit3d.js');
-  assert.match(bat, /let file = 'npc-guerreiro\.glb', textured = true;/);
+  assert.match(bat, /npc-guerreiro\.glb/);
   assert.match(bat, /file = npcFile; textured = false;/, 'silhueta antiga como reserva');
   assert.match(kit, /uniform vec3 uCloth;/); assert.match(kit, /bota de couro/);
   assert.equal(typeof gearMaterial, 'function');

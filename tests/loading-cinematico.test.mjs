@@ -25,10 +25,10 @@ test('etapas explícitas (Mod 377): boot → planets → world → (diálogo com
   assert.ok(!/setTimeout|setInterval/.test(flowSrc), 'o fluxo não adivinha tempo');
 });
 
-test('a abertura NÃO roda no boot: o HTML só cria o fluxo; a cena é importada pela etapa cinematic', () => {
-  assert.ok(!/import\('\.\/loading-cinematic3d\.js[^)]*\)\.then/.test(html), 'nenhum start direto da abertura no boot');
+test('a abertura NÃO roda no boot: o HTML só cria o fluxo; o filme (Mod 484) é importado pela etapa cinematic, nunca a cena 3D', () => {
+  assert.ok(!/loading-cinematic3d\.js\?v/.test(html), 'o jogo não monta mais a cena 3D da abertura');
   assert.match(html, /import\('\.\/game-flow\.js\?v='\+encodeURIComponent\(meta\.BUILD\)\)/);
-  assert.match(html, /loadCinematic:\(\)=>import\('\.\/loading-cinematic3d\.js\?v='\+encodeURIComponent\(meta\.BUILD\)\)/);
+  assert.match(html, /loadCinematic:\(\)=>import\('\.\/abertura-video\.js\?v='\+encodeURIComponent\(meta\.BUILD\)\)/);
   const i = html.indexOf("import('./game-flow.js"), j = html.indexOf("await import('./mod181-loader.js"); assert.ok(i > 0 && j > i, 'o fluxo nasce antes do loader');
   assert.match(html.slice(i, j), /catch\(e\)\{console\.warn\('\[fluxo\]/, 'sem o fluxo, o carregamento clássico continua');
   assert.match(world, /window\.__sinsFlow\.planets\(\)/, 'o mundo avisa quando a tela dos planetas/portão está montada');
@@ -37,7 +37,7 @@ test('a abertura NÃO roda no boot: o HTML só cria o fluxo; a cena é importada
 test('boot discreto e #cine com HUD próprio, convite oculto até o READY', () => {
   for (const id of ['loading-state', 'loading-progress', 'loading-progress-fill', 'loading-percent', 'loading-progress-label', 'loading-error', 'load-retry', 'loading-copy', 'loading-version']) assert.match(bootMarkup, new RegExp('id="' + id + '"'), id);
   assert.ok(!/meta\.DESCRIPTION/.test(html)); assert.ok(!bootMarkup.includes('cine-enter'));
-  for (const id of ['cine-runner-lane', 'cine-progress', 'cine-progress-fill', 'cine-percent', 'cine-state', 'cine-version']) assert.match(cineMarkup, new RegExp('id="' + id + '"'), id);
+  for (const id of ['cine-progress', 'cine-progress-fill', 'cine-percent', 'cine-state', 'cine-version']) assert.match(cineMarkup, new RegExp('id="' + id + '"'), id);
   assert.match(cineMarkup, /<div id="cine" hidden/); assert.match(cineMarkup, /id="cine-enter"[^>]*hidden>TOQUE NA TELA PARA ENTRAR/);
   assert.match(html, /#cine\.cine-leaving\{opacity:0;visibility:hidden/);
 });
@@ -140,7 +140,7 @@ test('Mod 377 — execução: arrasto ATRÁS, antecipação, um corte, cabeça e
 });
 
 test('Campo da Última Guerra (Mod 377): cinco confrontos em ondas + final; ultimates ORIGINAIS na duração nativa; VFX do jogo real', () => {
-  const len = +battle.match(/export const BATTLE_LEN = ([\d.]+)/)[1]; assert.ok(len >= 90 && len <= 130, 'duração ' + len);
+  const len = +battle.match(/export const BATTLE_LEN = ([\d.]+)/)[1]; assert.ok(len >= 75 && len <= 100, 'duração ' + len);
   const ids = [...battle.matchAll(/\{ id: '(\w+)', from: ([\d.]+), to: ([\w.]+)/g)].map(m => m[1]);
   assert.deepEqual(ids, ['revelacao', 'vhazrael', 'vorgazhek', 'zarkhael', 'veraxion', 'ganancia', 'final'], 'os quatro Bispos e a Ganância lutam contra ondas');
   for (const f of ['vhazrael-judgment-vfx3d.js', 'vorgazhek-ultimate3d.js', 'vorgazhek-cosmic-sword3d.js', 'zarkhael-six-seals-ultimate3d.js', 'zarkhael-six-seals-vfx3d.js', 'greed-ultimate-corona3d.js', 'loading-waves3d.js', 'slash-vfx3d.js']) assert.ok(battle.includes(`imp('./${f}')`), f);
@@ -154,7 +154,7 @@ test('Campo da Última Guerra (Mod 377): cinco confrontos em ondas + final; ulti
 });
 
 test('NPCs: pool fixo (maior teto + margem), 3 famílias de aura; derrota com colapso e poeira escura (sem sangue nem corpos)', () => {
-  assert.match(battle, /export const NPC_BUDGET = 14;/); assert.equal((battle.match(/const AURAS = \[([^\]]+)\]/)[1].split(',')).length, 3);
+  assert.match(battle, /export const NPC_BUDGET = 10;/); assert.equal((battle.match(/const AURAS = \[([^\]]+)\]/)[1].split(',')).length, 3);
   assert.match(battle, /\{ npc: true, dissolve: true, src: first\.gltf, clone: true, mill: false, textured \}/, 'clones do mesmo soldado (Mod 438: texturizado)');
   assert.match(kit, /if\(dn3<th\) discard;/, 'o corpo se desfaz pela borda'); assert.match(battle, /defeated: 'falling_down'/);
   assert.match(battle, /npcsActive: B\.active/, 'telemetria de NPCs ativos'); assert.match(battle, /poeira ESCURA/);
@@ -173,7 +173,7 @@ test('silhuetas derivadas dos GLBs reais: sem textura, com os clipes usados; fas
     assert.equal((json.images || []).length, 0, f + ' sem imagens'); assert.equal((json.skins || []).length, 1, f + ' com esqueleto');
     const names = (json.animations || []).map(a => a.name); for (const c of clips) assert.ok(names.includes(c), f + ' tem ' + c); }
   assert.ok(total < 6 * 1024 * 1024, 'elenco + fase II + NPC abaixo de 6 MB');
-  assert.ok(!/(NewGanancia1|NewGanancia2|VHAZRAEL|NewBispo[234]|NewBispo2_Otimizado)\.glb/.test(cine + battle), 'não baixa os GLBs completos');
+  assert.match(cine, /filme/, 'os GLBs completos só entram na gravação do filme (tools/abertura), nunca no jogo');
   assert.ok(!/(import\(|from )[^;\n]*(greed-runtime3d|mundo-3d-prototype|enemy1-squad-runtime3d)/.test(cine + battle), 'não importa o runtime do jogo');
 });
 
@@ -181,21 +181,17 @@ test('lua: reaproveita o Lua.glb do mundo (mesma URL, sem segundo sistema de cé
   assert.match(cine, /'\.\/Lua\.glb\?v=mod181-moon'/); assert.match(world, /'\.\/Lua\.glb\?v=mod181-moon'/);
 });
 
-test('MOD 385: a abertura cobre o carregamento — começa no toque do planeta, elenco pré-baixado no boot, céu no 1º quadro', async () => {
+test('MOD 385: a abertura cobre o carregamento — começa no toque do planeta, capa pré-baixada no boot (Mod 484)', async () => {
   // o toque no planeta abre a abertura na hora (não espera o mundo ficar pronto)
   assert.match(world, /if\(!ADM_MODE&&heavenSeen&&flow\.active&&!flow\.openingSeen&&flow\.step==='planets'\)flow\.opening\(go\);else flow\.enter\(go\);/);
   assert.match(world, /window\.__sinsFlow\.step==='cinematic'\)\)\{const parado=clock\.getDelta\(\);[^{}]*return;\}/, 'o mundo não desenha por trás da abertura');
   assert.match(html, /window\.__sinsFlow=flow;try\{flow\.prefetch\(\);\}catch\(_\)\{\}/);
-  assert.match(html, /#cine\.lc-live \.lc-canvas\{opacity:1\}|#cine\.lc-ready \.lc-canvas,#cine\.lc-live \.lc-canvas\{opacity:1\}/);
-  assert.match(cine, /host\.classList\.add\('lc-live'\)/); assert.match(cine, /globalThis\.__cinePrefetch\.get\(def\.file\)/);
-  // prefetch real: só para quem ainda verá a abertura, as 5 silhuetas do elenco, com a versão da build
-  const urls = [], saved = globalThis.fetch; globalThis.fetch = (u, o) => { urls.push([u, o && o.priority]); return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(4)) }); };
+  // Mod 484: no boot vem só a capa (leve), com a versão da build; o filme é pedido quando a abertura começa
+  const urls = [], saved = globalThis.fetch; globalThis.fetch = (u, o) => { urls.push([u, o && o.priority]); return Promise.resolve({ ok: true, blob: () => Promise.resolve({}) }); };
   try {
-    delete globalThis.__cinePrefetch;
     const store = memStore(); const f = createGameFlow({ doc: fakeDoc(), storage: store, params: new URLSearchParams(''), webdriver: false, build: 'b1' });
-    assert.equal(f.prefetch(), true); assert.equal(urls.length, 5); assert.ok(urls.every(([u, p]) => /^assets\/loading\/.+-silhueta\.glb\?v=b1$/.test(u) && p === 'high'));
-    assert.ok((await globalThis.__cinePrefetch.get('bispo4-silhueta.glb')) instanceof ArrayBuffer);
-    delete globalThis.__cinePrefetch; store.setItem('seven-sins-3d-abertura-vista', '1');
+    assert.equal(f.prefetch(), true); assert.deepEqual(urls.map(u => u[0]), ['assets/abertura/capa.webp?v=b1']); assert.equal(f.prefetch(), false, 'uma vez só');
+    store.setItem('seven-sins-3d-abertura-vista', '1');
     const g = createGameFlow({ doc: fakeDoc(), storage: store, params: new URLSearchParams(''), webdriver: false });
     assert.equal(g.openingSeen, false, 'Mod 388: mesmo quem já viu volta a ver (e pré-baixa o elenco)');
     // a abertura aberta direto da etapa dos planetas espera o mundo para o READY e entra uma única vez
@@ -203,5 +199,5 @@ test('MOD 385: a abertura cobre o carregamento — começa no toque do planeta, 
     h.planets(); let went = 0; assert.equal(h.opening(() => went++), true); assert.equal(h.step, 'cinematic'); assert.equal(d.els.cine.hidden, false);
     assert.notEqual(d.els.cine.dataset.state, 'ready', 'sem READY antes do mundo'); h.worldReady(); assert.equal(d.els.cine.dataset.state, 'ready');
     h.arm(); assert.equal(h.go({ type: 'pointerup', preventDefault() {} }), true); assert.equal(went, 1); assert.equal(h.step, 'world');
-  } finally { globalThis.fetch = saved; delete globalThis.__cinePrefetch; }
+  } finally { globalThis.fetch = saved; }
 });
