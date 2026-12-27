@@ -13,16 +13,19 @@ const fs=require('node:fs'),path=require('node:path');
    await page.waitForFunction(()=>document.getElementById('loading')?.classList.contains('hidden')&&window.SevenSinsDebug3D?.combat315,null,{timeout:120000});
    const setup=await page.evaluate(()=>{
      const D=window.SevenSinsDebug3D;D.freeRoam();D.combatStep(2,{fps:30,draw:false});
+     // A espera do DASH dura 0,5 s e corre no relógio do jogo: numa máquina lenta ela já baixou quando o teste vai ler.
+     // Por isso a leitura acontece no próprio toque, logo depois que o jogo o recebe, e vale o maior valor visto.
+     window.__dashPico=0;const le=()=>{window.__dashPico=Math.max(window.__dashPico,D.combat315().mob.dashLeft);};
+     for(const t of ['pointerdown','touchstart','pointerup','touchend','click'])addEventListener(t,()=>{setTimeout(le,0);},{capture:true,passive:true});
+     for(const t of ['pointerdown','touchstart','pointerup','touchend','click'])addEventListener(t,le,{passive:true});
      const b=document.getElementById('dash'),r=b.getBoundingClientRect();
      const x=r.x+r.width/2,y=r.y+r.height/2,top=document.elementFromPoint(x,y);
      return {x,y,enabled:!b.disabled,visible:r.width>0&&r.height>0,atPoint:top?.id||top?.closest?.('button')?.id||null,before:D.combat315().mob.dashLeft,prior:D.heroState().p};
    });
-   await page.screenshot({path:path.join(dir,'before-'+p.name+'.png'),timeout:120000});
    if(p.mobile)await page.touchscreen.tap(setup.x,setup.y);
    else await page.mouse.click(setup.x,setup.y);
-   const after=await page.evaluate(()=>({dashLeft:window.SevenSinsDebug3D.combat315().mob.dashLeft,pos:window.SevenSinsDebug3D.heroState().p}));
-   await page.screenshot({path:path.join(dir,'after-'+p.name+'.png'),timeout:120000});
-   const pass=setup.enabled&&setup.visible&&setup.atPoint==='dash'&&setup.before<.03&&after.dashLeft>.35;
+   const after=await page.evaluate(()=>({dashLeft:window.SevenSinsDebug3D.combat315().mob.dashLeft,pico:window.__dashPico,pos:window.SevenSinsDebug3D.heroState().p}));
+   const pass=setup.enabled&&setup.visible&&setup.atPoint==='dash'&&setup.before<.03&&after.pico>.35;
    results.push({profile:p.name,pass,setup,after,errors});
    await context.close();
   }

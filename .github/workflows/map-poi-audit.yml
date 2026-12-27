@@ -45,6 +45,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: map-poi-${{ matrix.tela }}-${{ github.run_number }}
-          path: visual-lab-results/map-pois/
+          path: visual-lab-results/map-pois/**/*.json
           retention-days: 14
           if-no-files-found: warn

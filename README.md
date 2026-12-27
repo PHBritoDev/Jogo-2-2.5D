@@ -26,6 +26,6 @@ Todos os direitos reservados — veja [LICENSE](LICENSE). O jogo só abre no sit
 - Biblioteca de sistemas e poderes: módulos `*.js` na raiz. Modelos `*.glb` e imagens também estão na raiz por dependências históricas de caminhos relativos.
 - Testes de regras: `node --test` (Node.js 22+).
 - Contrato do guia para IAs: `node tools/qa/check-ai-onboarding.mjs`.
-- Evidência visual no [laboratório GitHub Actions](https://github.com/PHBritoDev/Jogo-2-2.5D/actions/workflows/laboratorio-visual.yml); instruções em [tools/visual-lab/README.md](tools/visual-lab/README.md).
+- Testes automáticos no [GitHub Actions](https://github.com/PHBritoDev/Jogo-2-2.5D/actions/workflows/testes-completos.yml). Os robôs que gravavam fotos e vídeos saíram em 27/12/2026; os scripts continuam em [tools/visual-lab/README.md](tools/visual-lab/README.md) para uso no computador.
 
 **Importante:** não mova modelos, módulos ou páginas indiscriminadamente. O carregador reescreve caminhos no runtime e o projeto contém testes e URLs de prévias que dependem da estrutura atual. Refatorações devem ser graduais, com PR, regressão e teste no navegador. O teste WebGL em nuvem **não** equivale a FPS/controles no Android real.
