@@ -239,7 +239,7 @@ export function criaBalcao(T, { leve = false } = {}) {
   };
   function poeIcone(a) {
     let tx = texIcones.get(a.id);
-    if (!tx) { const c = document.createElement('canvas'); c.width = c.height = 320; tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; texIcones.set(a.id, tx); const im = new Image(); im.onload = () => { c.getContext('2d').drawImage(im, 0, 0, 320, 320); tx.needsUpdate = true; }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(a.svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); }
+    if (!tx) { const c = document.createElement('canvas'); c.width = c.height = 320; tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; texIcones.set(a.id, tx); const im = new Image(); im.onload = () => { c.getContext('2d').drawImage(im, 0, 0, 320, 320); tx.needsUpdate = true; }; im.src = a.img || 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(a.svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); }
     discoMat.map = tx; discoMat.needsUpdate = true;
   }
   return api;

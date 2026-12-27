@@ -145,10 +145,10 @@ export function createMapaUI(fonte) {
     c.putImageData(im, 0, 0); n.clearRect(0, 0, FOG_CELLS, FOG_CELLS); n.filter = 'blur(1.3px)'; n.drawImage(cru, 0, 0); n.filter = 'none';
     for (const t of ladrilhos.values()) t.vazio = false;
   }
-  const papel = mk(256, 256); { // folha em branco: papel escuro com fibras e uma malha fina
-    const c = papel.getContext('2d'); c.fillStyle = '#171a22'; c.fillRect(0, 0, 256, 256); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 900; i++) { c.fillStyle = r() < .5 ? '#1c202a' : '#13161d'; c.fillRect(r() * 256, r() * 256, 1 + r() * 14, 1); }
-    c.strokeStyle = '#222734'; for (let i = 0; i < 256; i += 64) { c.beginPath(); c.moveTo(i + .5, 0); c.lineTo(i + .5, 256); c.moveTo(0, i + .5); c.lineTo(256, i + .5); c.stroke(); }
+  const papel = mk(256, 256); { // folha em branco: pergaminho com fibras e uma malha fina (Mod 480; antes era quase preta)
+    const c = papel.getContext('2d'); c.fillStyle = '#dcc294'; c.fillRect(0, 0, 256, 256); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 900; i++) { c.fillStyle = r() < .5 ? '#e3cca1' : '#d3b685'; c.fillRect(r() * 256, r() * 256, 1 + r() * 14, 1); }
+    c.strokeStyle = '#c4a370'; for (let i = 0; i < 256; i += 64) { c.beginPath(); c.moveTo(i + .5, 0); c.lineTo(i + .5, 256); c.moveTo(0, i + .5); c.lineTo(256, i + .5); c.stroke(); }
   }
 
   /* ---- desenho ---- */
@@ -182,7 +182,7 @@ export function createMapaUI(fonte) {
     if (fora) { g.strokeStyle = '#ffd65a88'; g.beginPath(); g.arc(0, 0, 16, 0, 7); g.stroke(); } g.restore();
   }
   function desenha() {
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#171a22'; g.fillRect(0, 0, W, H); if (nevoaVelha) fazNevoa();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#dcc294'; g.fillRect(0, 0, W, H); if (nevoaVelha) fazNevoa();
     const nv = nivelDe(cam.ppm), lista = pedeLadrilhos(nv), grosso = nv > 3 ? pedeLadrilhos(nv - 2) : []; trabalha(grosso.some(t => t.im) ? grosso : lista); g.imageSmoothingEnabled = true;
     const poe = t => { if (t.pronto) { const [x, y] = tela(t.x, t.z); g.drawImage(t.c, x, y, t.s * cam.ppm + .6, t.s * cam.ppm + .6); } };
     grosso.forEach(poe); // o desenho grosso chega primeiro e segura o lugar enquanto o fino não fica pronto
