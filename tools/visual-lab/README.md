@@ -1,5 +1,7 @@
 # Laboratório visual automatizado — A Batalha Contra os 7 Pecados Capitais
 
+> **27/12/2026:** a pedido do criador, as automações do GitHub que gravavam fotos e vídeos foram retiradas. O que este texto diz sobre rodá-las no GitHub é histórico; os scripts continuam aqui para uso no computador.
+
 ## O que realmente acontece
 
 Este laboratório abre **o HTML real do jogo e seus arquivos locais**, não uma simulação das magias. Um navegador Chromium com Playwright renderiza a dimensão do Bispo 3 usando WebGL em software (SwiftShader), e o script executa comandos **já existentes** de QA, ativados exclusivamente por `?debug3d=1`.

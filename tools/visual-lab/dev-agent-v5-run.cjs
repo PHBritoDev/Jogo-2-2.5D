@@ -67,7 +67,6 @@ async function measure(mode,{width,height}){
   });
   state.measured=state.samples.length>=10;
   state.summary=A.perfSummary(state.samples,{softwareRenderer:true,simulatedMobile:true});
-  await page.screenshot({path:path.join(root,"perf-"+mode+".png"),timeout:20000});
  }catch(e){state.error=String(e.message||e);process.exitCode=1;}
  finally{if(context)await context.close().catch(()=>{});await browser.close().catch(()=>{});}
  return state;

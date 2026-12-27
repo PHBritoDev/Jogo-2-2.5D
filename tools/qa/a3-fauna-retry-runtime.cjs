@@ -31,8 +31,6 @@ const report = {
   firstFailureState: null,
   retryState: null,
   spawnedAnimal: null,
-  screenshot: null,
-  video: null,
   visualReviewRequired: true,
   limitations: ['Teste browser controlado com API de QA existente; não substitui caminhada manual nem Android físico.']
 };
@@ -42,7 +40,6 @@ let context;
 let page;
 let fatal = null;
 let requestCount = 0;
-let videoHandle = null;
 
 function classifyExpectedAbortConsole() {
   const expectedAbort = report.firstAttemptAborted &&
@@ -64,7 +61,7 @@ function commitSha() {
 }
 
 async function main() {
-  fs.mkdirSync(path.join(out, 'videos'), { recursive: true });
+  fs.mkdirSync(out, { recursive: true });
   report.testedSha = commitSha();
   assert.equal(report.testedSha, report.requestedSha, 'o artifact precisa corresponder ao SHA solicitado pelo evento PR');
 
@@ -77,8 +74,7 @@ async function main() {
     viewport,
     deviceScaleFactor: 1,
     isMobile: true,
-    hasTouch: true,
-    recordVideo: { dir: path.join(out, 'videos'), size: viewport }
+    hasTouch: true
   });
   page = await context.newPage();
   await page.addInitScript(() => {
@@ -86,7 +82,6 @@ async function main() {
     localStorage.setItem('seven-sins-3d-graphics', 'low');
     localStorage.setItem('sevenSins3DCampaignV6', JSON.stringify({ version: 6, act1Rev: 2, questStep: 1, awakeningSeen: true, playerName: 'A3 QA', actCardSeen: true }));
   });
-  videoHandle = page.video();
   page.setDefaultTimeout(30000);
   page.on('pageerror', e => report.pageErrors.push(String(e.message || e).slice(0, 500)));
   page.on('console', m => {
@@ -209,9 +204,6 @@ async function main() {
     D.fly([a.x + 2.8, a.y + 1.5, a.z + 2.8], [a.x, a.y + 0.2, a.z]);
   }, report.spawnedAnimal);
   await page.waitForTimeout(1400);
-  const screenshot = path.join(out, 'coelho-apos-retry.png');
-  await page.screenshot({ path: screenshot, fullPage: false });
-  report.screenshot = path.basename(screenshot);
   await page.waitForTimeout(4000);
 
   const finalState = await page.evaluate(() => window.SevenSinsDebug3D.faunaState());
@@ -232,18 +224,6 @@ async function main() {
   } finally {
     if (context) {
       await context.close().catch(() => {});
-      if (videoHandle) {
-        try {
-          const src = await videoHandle.path();
-          const dest = path.join(out, 'videos', 'a3-fauna-retry.webm');
-          if (fs.existsSync(src)) {
-            if (path.resolve(src) !== path.resolve(dest)) fs.renameSync(src, dest);
-            report.video = path.relative(out, dest);
-          }
-        } catch (e) {
-          report.videoError = String(e.message || e);
-        }
-      }
     }
     classifyExpectedAbortConsole();
     if (!fatal && report.consoleErrors.length) {

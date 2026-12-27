@@ -32,7 +32,7 @@ async function main(){
     assert.ok(sc.sw<=sc.cw+2,item.name+'/'+tab+' sem scroll horizontal');
     const small=await page.locator('#adm-p-'+tab+' .adm-btn').evaluateAll(l=>l.filter(x=>{const r=x.getBoundingClientRect();return r.height<44||r.width<100;}).length);
     assert.equal(small,0,item.name+'/'+tab+' alvos de toque grandes');
-    await page.screenshot({path:path.join(dir,item.name+'-'+tab+'.png'),timeout:60000});data.screens.push({name:item.name+'-'+tab,bounds:b});};
+    data.screens.push({name:item.name+'-'+tab,bounds:b});};
    await shot('combate');
    await shot('tp');for(const k of ['caverna1','caverna2','vale','cinzaria','invernalia'])assert.ok(await page.locator('#adm-tp-'+k).isVisible(),item.name+' TP '+k);
    await shot('dim');for(const k of ['bishop1','bishop2','bishop3','bishop4','greed'])assert.ok(await page.locator('#adm-dim-'+k).isVisible(),item.name+' dim '+k);

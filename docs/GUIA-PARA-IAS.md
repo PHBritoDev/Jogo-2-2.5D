@@ -27,7 +27,7 @@
 | Dimensões e arenas | `dimensions3d.js`, `dimension-arenas3d.js` | `dimensions3d.test.mjs` + gameplay |
 | HUD, áudio e controles | `hud3d.css`, `cine3d.css`, `audio3d.js`, `mundo-3d-prototype.html` | teste em retrato/paisagem e toque |
 | Modelos GLB e animação | GLBs na raiz, `tools/blender/`, `combat-rig3d.js` | auditar clips/rig/escala + browser + Android |
-| Agente de testes e gravações | `tools/visual-lab/`, `.github/workflows/laboratorio-visual.yml` | `node --test tools/visual-lab/*.test.cjs`; artifacts |
+| Testes automáticos | `.github/workflows/testes-completos.yml`; scripts de foto só no computador, em `tools/visual-lab/` | `node --test tools/visual-lab/*.test.cjs` |
 
 **Atenção:** os sistemas podem ter chamadas de integração em `mundo-3d-prototype.js`. Edite tanto o módulo específico quanto seu chamador somente após verificar assinaturas, ciclo de vida e limpeza.
 
@@ -57,7 +57,7 @@ node tools/qa/check-ai-onboarding.mjs
 node --input-type=module --check < mundo-3d-prototype.js
 ```
 
-Testes Playwright em nuvem: [GitHub Actions](https://github.com/PHBritoDev/Jogo-2-2.5D/actions/workflows/laboratorio-visual.yml). Em caso de falha, baixe o artifact e leia `rodadas/rodadas.json`, `rodada-N/executor.log`, `agente/agente-relatorio.json`, PNGs e vídeo. Nunca classifique uma habilidade como validada apenas porque `kitMove()` retornou um nome: exija fase observada no runtime.
+Testes em nuvem: [GitHub Actions](https://github.com/PHBritoDev/Jogo-2-2.5D/actions/workflows/testes-completos.yml). Desde 27/12/2026 o GitHub não grava mais fotos nem vídeos do jogo; para ver uma cena, rode o script de `tools/visual-lab/` no computador.
 
 ## Prompts antigos: política de descarte
 
