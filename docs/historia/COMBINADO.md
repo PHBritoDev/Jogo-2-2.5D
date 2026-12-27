@@ -189,3 +189,5 @@ cabelo vermelho comprido, coroa escura e vestido preto e vermelho (tarefa Meshy 
 - **25/12/2026 · antitrapaça (Mod 476):** quem trapaceia com a conta leva suspensão que cresce: 1 dia, 1 semana, 1 mês, 3 meses, 6 meses, 1 ano.
 - **25/12/2026 · peso do jogo (Mod 477):** o jogo tem de rodar em celular e PC fraco; imagem de modelo abre no tamanho que o aparelho aguenta, sem perder beleza no PC com placa.
   Nunca punir inocente por defeito do jogo: na dúvida, só recusa o save. O jogador vê o prazo e pode contestar; o criador perdoa em Conta > Suspensões.
+- **27/12/2026 · mapa e vida (Mod 479):** acabaram os 10 corações: quem cai volta e tenta de novo. Acabaram os pontos de clicar para salvar: todo lugar descoberto
+  fica no mapa e dá para viajar até ele; o mapa tem um botão LOJA. Trabalho em rodadas (FILA, U1 a U8), uma por vez, sempre com pesquisa antes. Imagem nova só no Leonardo.

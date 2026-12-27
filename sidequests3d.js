@@ -44,7 +44,7 @@ export const SIDE_QUESTS = [
       { who: 'Nara · Artesanato', text: 'Tem duas famílias querendo ir embora antes da próxima cobrança. São sete pessoas, uma ainda mama.' },
       { who: 'Nara · Artesanato', text: 'Eu não mando ninguém pra mata sem saber se as três ainda acendem. Você testa pra mim?' }
     ],
-    progressLine: 'Registre as três pedras de abrigo',
+    progressLine: 'Vá até as três pedras de abrigo e veja se acendem',
     turnIn: [
       { who: 'Nara · Artesanato', text: 'As três acenderam? Então dá pra ir. Eles saem hoje, assim que escurecer.' },
       { who: 'Nara · Artesanato', text: 'Eu fico. Alguém precisa abrir a banca amanhã e dizer pros Cobradores que não viu nada.' },
@@ -287,7 +287,7 @@ export function activeSideLines(state, availableGivers = ACTIVE_VILLAGE_VENDOR_C
     if (s.state === 'ready' && progress >= q.goal.count) {
       if (activeGivers.has(q.giver)) return q.title + ' · ' + (q.returnTo || 'volte a ' + q.offer[0].who.split(' · ')[0]);
       const status = q.goal.type === 'waystones'
-        ? progress + '/' + q.goal.count + ' abrigos registrados'
+        ? progress + '/' + q.goal.count + ' pedras acesas'
         : progress + '/' + q.goal.count + ' itens reunidos';
       return q.title + ' · ' + status;
     }

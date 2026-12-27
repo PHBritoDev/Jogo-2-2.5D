@@ -91,7 +91,7 @@ test('Gate 8 — abrigos: poucos, plataforma ritual autoral caminhável, registr
   assert.match(shelter, /walk\.addRing\(x, z, S\.r2, S\.r1, y \+ S\.step/); assert.ok(SHELTER.step < .55, 'degrau abaixo do STEP_UP do herói');
   assert.doesNotMatch(shelter, /GLTFLoader|\.jpg|\.png|cgmodel/i, 'nada de asset/textura da referência comercial');
   void w;
-  assert.match(world, /function nearestWaystone\(\)\{let best=null,bd=1\.35;/, 'só no centro da plataforma');
-  assert.match(world, /'REGISTRAR ESTE ABRIGO'/);
-  assert.match(world, /player\.position\.set\(x,v\?v\.shelter\.center\.y:terrainHeightAt\(x,z\),z\)/, 'viagem chega no centro, não no pilar/água');
+  // Mod 479: nada mais para clicar; só as três pedras da missão continuam no mundo
+  assert.doesNotMatch(world, /REGISTRAR ESTE ABRIGO|RENASCER AQUI/); assert.match(world, /WAYSTONES\.filter\(w=>SIDE_QUEST_WAYSTONES\.includes\(w\.id\)\)/);
+  assert.match(world, /p=v\?\{x:lugar\.x,y:v\.shelter\.center\.y,z:lugar\.z\}:pousoPerto/, 'viagem chega no centro da pedra ou em chão livre');
 });

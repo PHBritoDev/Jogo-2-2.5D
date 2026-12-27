@@ -91,7 +91,7 @@ export function worldSwordLayers(clips,locomotion){
 }
 export function worldHeroShadows(scene,root){return shadowPool(scene,root,3);}
 export function installHeroSelector(){
- const panel=document.getElementById('graphics-panel-3d');if(!panel)return;
+ const panel=document.getElementById('graphics-panel-3d');if(!panel||!new URLSearchParams(location.search).has('debug3d'))return; /* Mod 479: comparação é ferramenta de quem faz o jogo, não ajuste do jogador */
  const label=document.createElement('label');label.textContent='Protagonista · comparação';const select=document.createElement('select');select.setAttribute('aria-label','Modelo do protagonista');
  for(const[value,text]of [['novo','Novo'],['antigo','Antigo']])select.add(new Option(text,value));select.value=newHero?'novo':'antigo';select.onchange=()=>{const u=new URL(location.href);u.searchParams.set('prota',select.value);location.assign(u.href);};label.append(select);panel.append(label);
 }

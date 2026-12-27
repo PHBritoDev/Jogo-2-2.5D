@@ -75,6 +75,6 @@ test('Mod 421: o mundo liga o Ato II (estado salvo, rótulos, sino da torre, Mir
     /questStep=15;act1Sub=0;/, /lutaComFala\(familiaBarkLines\(\),\{rig:'bandit',profile:'bandit1',hp:ROAD\.banditHp\*COBRADOR_VIDA\[2\],spots:FAMILIA\.foes/])
     assert.match(w, re);
   for (const re of [/banditScene\b(?!4)/, /rivalDefeatScene/, /case 'buraco-negro'/, /case 'sombra-no-ceu'/, /bishop4Sky/, /function rivalDown/]) assert.doesNotMatch(w, re);
-  assert.match(w.slice(w.indexOf('function startBishop2Dimension'), w.indexOf('function startBishop2Dimension') + 400), /who:'Aethraziel'/);
+  assert.match(w.slice(w.indexOf('function startBishop2Dimension'), w.indexOf('function startBishop2Dimension') + 400), /enterDimension|startDimensionBattle|const back=/); assert.doesNotMatch(w, /spendHeart|heartState/, 'Mod 479: os corações saíram');
   assert.match(read('audio3d.js'), /bell\(k = 1\)/);
 });

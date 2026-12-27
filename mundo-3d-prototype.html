@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/three@0.160.0/ 'wasm-unsafe-eval' blob: 'sha256-CT2d7Brhyo1DL8T8C+mqDx6m60CadZvME2acwwCtnI0=' 'sha256-tUjGdPsaMTgsh640WmfwEM5DB5e5Cyu+t9nTyGbPsJw=' 'sha256-UK9O+rbB3KhDsGQrE55qyNAJCpV7WHc47zV2U5f4bE4=' 'sha256-xdsPHchhhDHGkEl8MDXayZEWh+c4LDHiL+f+F24Bitw=' 'sha256-PUgq8b6B6DukCk35SsBpyLOj4FAt5vGvPjgIR3qWRfU=' 'sha256-kYu72vRNxO1uFZD5WRJB++M2xUD+1mqkpeR95X5qGMk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://cdn.jsdelivr.net/npm/three@0.160.0/ https://gmrejeyrvxtgwolbdbkb.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/three@0.160.0/ 'wasm-unsafe-eval' blob: 'sha256-CT2d7Brhyo1DL8T8C+mqDx6m60CadZvME2acwwCtnI0=' 'sha256-tUjGdPsaMTgsh640WmfwEM5DB5e5Cyu+t9nTyGbPsJw=' 'sha256-UK9O+rbB3KhDsGQrE55qyNAJCpV7WHc47zV2U5f4bE4=' 'sha256-CoRpYyMBbwnApZL0cJJnMlwuulMuI8JTJ571UlIx4Qo=' 'sha256-PUgq8b6B6DukCk35SsBpyLOj4FAt5vGvPjgIR3qWRfU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://cdn.jsdelivr.net/npm/three@0.160.0/ https://gmrejeyrvxtgwolbdbkb.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <script>/* MOD 387 — proteção contra cópia: o jogo só abre no site oficial (ou localmente, para desenvolvimento/QA).
    Uma cópia hospedada em outro domínio para aqui, antes de baixar módulos e modelos. */(function(){var h=location.hostname,ok=location.protocol==='file:'||/^(phbritodev\.github\.io|localhost|127\.0\.0\.1|\[::1\]|[a-z0-9-]+\.local)$/i.test(h);if(ok)return;try{window.stop();}catch(_){}document.documentElement.innerHTML='<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#05030a;color:#cdb58e;font:16px Georgia,serif;text-align:center;padding:24px">A Batalha Contra os 7 Pecados Capitais só pode ser jogado no site oficial:<br><a style="color:#ff9a4a" href="https://phbritodev.github.io/Jogo-2-2.5D/">phbritodev.github.io/Jogo-2-2.5D</a><br><small style="opacity:.6">© PHBritoDev — todos os direitos reservados</small></body>';})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -216,7 +216,6 @@ body.zark-ult-cine #hint,
 body.zark-ult-cine #combat-callout,
 body.zark-ult-cine #objective-arrow,
 body.zark-ult-cine #coin-pill,
-body.zark-ult-cine #heart-pill,
 body.zark-ult-cine #hero-name-tag {
  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
 }
@@ -236,7 +235,7 @@ body.zark-ult-cine #actions {gap:8px!important;justify-content:flex-end!importan
 <style id="veraxion-lunar-ult-288">
 /* Mod 288 — ultimate cinematográfica do Bispo 4: o filme ocupa a tela; o combate está congelado. */
 body.lunar-ult-cine #top,body.lunar-ult-cine #top-right,body.lunar-ult-cine #hud-hero,body.lunar-ult-cine #player-hud,body.lunar-ult-cine #enemy-hud,body.lunar-ult-cine #quest-box,body.lunar-ult-cine #side-lines,
-body.lunar-ult-cine #hint,body.lunar-ult-cine #combat-callout,body.lunar-ult-cine #objective-arrow,body.lunar-ult-cine #coin-pill,body.lunar-ult-cine #heart-pill,body.lunar-ult-cine #hero-name-tag,body.lunar-ult-cine #actions,body.lunar-ult-cine #stick,body.lunar-ult-cine #look-area,body.lunar-ult-cine #dim-test-panel,body.lunar-ult-cine #marker{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.lunar-ult-cine #hint,body.lunar-ult-cine #combat-callout,body.lunar-ult-cine #objective-arrow,body.lunar-ult-cine #coin-pill,body.lunar-ult-cine #hero-name-tag,body.lunar-ult-cine #actions,body.lunar-ult-cine #stick,body.lunar-ult-cine #look-area,body.lunar-ult-cine #dim-test-panel,body.lunar-ult-cine #marker{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 #lunar-veil{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:#000}
 #lunar-bars{position:fixed;inset:0;pointer-events:none;z-index:39;display:none;box-shadow:inset 0 9vh 0 #000,inset 0 -9vh 0 #000}
 body.lunar-ult-cine #lunar-bars{display:block}
@@ -250,13 +249,13 @@ body.lunar-ult-cine #lunar-skip{display:block}
 <div id="look-area" aria-label="Arraste para olhar para cima/baixo; use dois dedos para aproximar/afastar"></div>
 <div id="top"><div id="title">A BATALHA CONTRA OS 7 PECADOS</div><div id="status">Preparando o mundo 3D…</div></div>
 <div id="top-right"><button id="inventory-btn" type="button" aria-label="Inventário (I)" title="Inventário (I)">INVENTÁRIO</button><button id="map-toggle-3d" type="button" aria-label="Abrir mapa (M)" title="Mapa (M)">MAPA</button><button id="camera-toggle-3d" type="button" aria-pressed="false" aria-label="Aproximar a câmera" title="Aproximar a câmera">CÂMERA PERTO</button><button id="fullscreen" type="button" aria-label="Entrar em tela cheia" title="Tela cheia">⛶</button><button id="pause-button" type="button" aria-label="Pausar (Esc)" title="Pausar">❚❚</button></div>
-<section id="pause-panel" hidden aria-label="Jogo pausado"><div id="pause-sheet"><h2>PAUSA</h2><div id="pause-agora"><b id="pause-ato"></b><span id="pause-missao"></span></div><button id="pause-resume" class="primary" type="button">CONTINUAR</button><button id="pause-map" type="button">MAPA</button><button id="pause-galaxies" type="button">SETE GALÁXIAS</button><button id="pause-conta" type="button">CONTA</button><button id="graphics-toggle-3d" type="button" aria-expanded="false" aria-controls="graphics-panel-3d">AJUSTES</button><button id="daynight-toggle-3d" type="button" aria-pressed="false" aria-label="Alternar entre dia e noite">DIA</button></div></section>
+<section id="pause-panel" hidden aria-label="Jogo pausado"><div id="pause-sheet"><h2>PAUSA</h2><div id="pause-agora"><b id="pause-ato"></b><span id="pause-missao"></span></div><button id="pause-resume" class="primary" type="button">CONTINUAR</button><button id="pause-map" type="button">MAPA</button><button id="pause-missoes" type="button">MISSÕES</button><button id="pause-galaxies" type="button">SETE GALÁXIAS</button><button id="pause-conta" type="button">CONTA</button><button id="graphics-toggle-3d" type="button" aria-expanded="false" aria-controls="graphics-panel-3d">AJUSTES</button><button id="daynight-toggle-3d" type="button" aria-pressed="false" aria-label="Alternar entre dia e noite">DIA</button></div></section>
 <section id="graphics-panel-3d" hidden aria-label="Configurações gráficas do mundo 3D"><h2>Qualidade gráfica</h2><label for="graphics-profile-3d">Perfil de desempenho</label><select id="graphics-profile-3d"><option value="auto">Automático (recomendado)</option><option value="low">Baixo — celular fraco</option><option value="medium">Médio — equilibrado</option><option value="high">Alto — mais detalhes</option><option value="max">Máximo — aparelhos fortes</option></select><p id="graphics-status-3d" aria-live="polite">Ajustando o mundo para seu aparelho…</p></section>
 <div id="marker" aria-label="Modificação">…</div>
 <div id="enemy-hud"><div id="enemy-name">SEGUIDOR DA GANÂNCIA</div><div id="enemy-hp-track"><div id="enemy-hp-fill"></div></div></div>
 <div id="hud-hero"><div id="hero-portrait"><img id="hero-portrait-img" alt=""><span class="monogram">✦</span><span id="level-badge">NV 1</span></div><span id="fps-badge">-- FPS</span>
 <div id="player-hud" hidden aria-label="Vida do protagonista"><div id="player-name"><span>PROTAGONISTA</span></div><div id="player-hp-track"><div id="player-hp-fill"></div><span id="player-hp-text">100 / 100</span></div><div id="player-mana-track" aria-label="Mana"><div id="player-mana-fill"></div></div><div id="xp-track" aria-label="Experiência"><div id="xp-fill"></div></div></div>
-<div id="hud-wallet"><div id="coin-pill"><span class="coin-ic"></span><strong id="coin-count">0</strong></div><div id="heart-pill" title="Corações"><span class="heart-ic">♥</span><strong id="heart-count">10</strong><span id="heart-timer" hidden></span></div><span id="hero-name-tag"></span></div></div>
+<div id="hud-wallet"><div id="coin-pill"><span class="coin-ic"></span><strong id="coin-count">0</strong></div><span id="hero-name-tag"></span></div></div>
 <div id="hint">ATO I · O PREÇO DE UMA VIDA</div>
 <div id="quest-box"><div id="quest-title">ATO I · O PREÇO DE UMA VIDA</div><div id="quest-objective">Fale com o Anjo-Guia</div><div id="side-lines" hidden></div><div id="hero-name" class="quest-name"></div></div>
 <button id="skip-awakening" class="hidden" type="button">PULAR ABERTURA</button>
@@ -276,7 +275,7 @@ body.lunar-ult-cine #lunar-skip{display:block}
     <p id="act-bishop">VHAZRAEL, o Primeiro Bispo</p>
   </div>
 </div>
-<section id="world-map" hidden aria-label="Mapa do mundo"><canvas id="world-map-canvas" width="360" height="360" aria-label="Mapa: arraste para andar, role ou use dois dedos para aproximar"></canvas><aside id="world-map-sheet"><nav id="map-regioes" aria-label="Regiões"></nav><div id="world-map-travel"></div></aside><div id="world-map-head"><span>MAPA</span><button id="world-map-close" type="button" aria-label="Fechar mapa">✕</button></div><div id="map-zoom"><button id="map-objetivo" type="button" aria-label="Ir para o objetivo" title="Objetivo">◆</button><button id="map-eu" type="button" aria-label="Voltar para onde estou" title="Onde estou">➤</button><button id="map-mais" type="button" aria-label="Aproximar" title="Aproximar">+</button><button id="map-menos" type="button" aria-label="Afastar" title="Afastar">−</button></div></section>
+<section id="world-map" hidden aria-label="Mapa do mundo"><canvas id="world-map-canvas" width="360" height="360" aria-label="Mapa: arraste para andar, role ou use dois dedos para aproximar"></canvas><aside id="world-map-sheet"><nav id="map-regioes" aria-label="Regiões"></nav><div id="world-map-travel"></div></aside><div id="world-map-head"><span>MAPA</span><button id="map-loja" type="button">LOJA</button><button id="world-map-close" type="button" aria-label="Fechar mapa">✕</button></div><div id="map-zoom"><button id="map-objetivo" type="button" aria-label="Ir para o objetivo" title="Objetivo">◆</button><button id="map-eu" type="button" aria-label="Voltar para onde estou" title="Onde estou">➤</button><button id="map-mais" type="button" aria-label="Aproximar" title="Aproximar">+</button><button id="map-menos" type="button" aria-label="Afastar" title="Afastar">−</button></div></section>
 <div id="travel-veil" aria-hidden="true"></div>
 <section id="vs-panel" hidden aria-label="Apresentação da luta"><div class="vs-bg"><i class="vs-num" id="vs-num" aria-hidden="true"></i><i class="vs-corte" aria-hidden="true"></i></div><div class="vs-kicker" id="vs-kicker"></div><div class="vs-stage"><figure class="vs-side vs-hero"><div class="vs-frame"><img id="vs-hero-img" alt=""></div><figcaption><strong id="vs-hero-name">PROTAGONISTA</strong><span>O PORTADOR DA PALAVRA</span></figcaption></figure><div class="vs-mark" aria-hidden="true"><span>VS</span></div><figure class="vs-side vs-boss"><div class="vs-frame"><img id="vs-boss-img" alt=""></div><figcaption><strong id="vs-boss-name"></strong><span id="vs-boss-title"></span></figcaption></figure></div><blockquote id="vs-line"></blockquote><button id="vs-go" type="button" disabled>INVOCANDO A DIMENSÃO…</button></section>
 <div id="portal-veil" aria-hidden="true"></div>
@@ -366,6 +365,7 @@ const ver=document.getElementById('loading-version');if(ver)ver.textContent='MOD
 // MOD 375 — fluxo em etapas (game-flow.js): boot → planetas → abertura cinematográfica → mundo. Sem o módulo do fluxo
 // (falha de rede), o mundo mantém o comportamento clássico.
 const cineVer=document.getElementById('cine-version');if(cineVer)cineVer.textContent='MOD '+meta.MOD;
+try{const ap=await import('./aparelho3d.js');if(await ap.ligaAparelho())window.__caiuAntes=true;}catch(e){console.warn('[aparelho]',e&&e.message);}
 try{const gf=await import('./game-flow.js?v='+encodeURIComponent(meta.BUILD));
  const flow=gf.createGameFlow({build:meta.BUILD,loadCinematic:()=>import('./loading-cinematic3d.js?v='+encodeURIComponent(meta.BUILD))});window.__sinsFlow=flow;try{flow.prefetch();}catch(_){}import('./loading-perf3d.js?v='+encodeURIComponent(meta.BUILD)).then(m=>{const perf=m.createLoadPerf();perf.start();window.__sinsPerf=perf;flow.perf=perf;perf.progress(flow.progress);}).catch(()=>{});/* MOD 377: frame time e long tasks por faixa de progresso */
  const cine=document.getElementById('cine');if(cine){cine.addEventListener('pointerdown',e=>flow.arm(e));cine.addEventListener('pointerup',e=>flow.go(e));addEventListener('keydown',e=>flow.go(e));}
@@ -386,28 +386,6 @@ await import('./mod181-loader.js?v='+encodeURIComponent(meta.BUILD));
 </script>
 <script>
 (function(){const b=document.getElementById('fullscreen');if(!b)return;function sync(){const active=!!document.fullscreenElement;b.setAttribute('aria-label',active?'Sair da tela cheia':'Entrar em tela cheia');b.title=active?'Sair da tela cheia':'Tela cheia';}b.addEventListener('click',async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();}else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();}else if(document.documentElement.webkitRequestFullscreen){document.documentElement.webkitRequestFullscreen();}else{document.getElementById('status').textContent='Seu navegador não oferece tela cheia para esta página.';}}catch(e){document.getElementById('status').textContent='Se a tela cheia não abrir, use o menu do navegador para Tela cheia.';}});document.addEventListener('fullscreenchange',sync);sync();})();
-</script>
-<script>
-/* Mobile: fullscreen na primeira interação real, sem exigir o botão dedicado.
-   A API bloqueia fullscreen sem ativação do usuário. Mantemos ⛶ como fallback. */
-(function(){
-  if (!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) return;
-  var attempted = false;
-  function enterOnFirstTouch(event){
-    if (attempted || document.fullscreenElement || document.webkitFullscreenElement) return;
-    if (event.target && event.target.closest && event.target.closest('#fullscreen')) return;
-    attempted = true;
-    var root = document.documentElement;
-    try {
-      var request = root.requestFullscreen || root.webkitRequestFullscreen;
-      if (!request) return;
-      var result = request.call(root);
-      if (result && typeof result.catch === 'function') result.catch(function(){ /* botão manual permanece disponível */ });
-    } catch (_) { /* browser não aceita ativação automática */ }
-  }
-  document.addEventListener('pointerdown', enterOnFirstTouch, {capture:true, passive:true});
-  document.addEventListener('touchstart', enterOnFirstTouch, {capture:true, passive:true});
-})();
 </script>
 </body>
 </html>
