@@ -77,3 +77,16 @@ export function casco(p, n, fase, v, anda = 1) {
   const k = (u - p.apoio) / (1 - p.apoio), s = k * k * (3 - 2 * k);
   return { z: lerp(-meio, meio, s) * anda, y: Math.sin(Math.PI * Math.pow(k, .85)) * p.sobe * anda, apoio: false, u: k };
 }
+
+/**
+ * Pelagens do cavalo (pedido do criador, 27/12/2026). É sempre o mesmo modelo dele: muda a cor do pelo e da crina, mais as marcas brancas.
+ * A primeira já é do herói; cada Bispo vencido traz outra. `meias` = quantas patas brancas (trás-esq., trás-dir., frente-esq., frente-dir.).
+ */
+export const PELAGENS = Object.freeze([
+  { id: 'baio', nome: 'Baio', cor: '#8a5a3a', bispos: 0, texto: 'O cavalo que o Teren deixou com você. Pelo castanho, crina e patas pretas.' },
+  { id: 'alazao', nome: 'Alazão', cor: '#b5622c', bispos: 1, texto: 'Pelo cor de cobre, crina clara, uma faixa branca na cara e duas patas brancas.', pelo: '#6f4029', crina: '#8a6242', meias: [1, 1, 0, 0], faixa: 1 },
+  { id: 'tordilho', nome: 'Tordilho', cor: '#a9adb8', bispos: 2, texto: 'Cinza-claro com manchas redondas e a crina escura.', pelo: '#a8a8ab', crina: '#4d4d54', rodado: 1 },
+  { id: 'palomino', nome: 'Palomino', cor: '#d9a64f', bispos: 3, texto: 'Pelo dourado e crina quase branca.', pelo: '#a07c50', crina: '#cfc4b0', faixa: 1, meias: [1, 0, 0, 0] },
+  { id: 'preto', nome: 'Preto', cor: '#4a4a5c', bispos: 4, texto: 'Preto por inteiro, com uma pata branca. O mais raro.', pelo: '#211f24', crina: '#121115', meias: [0, 0, 1, 0] },
+]);
+export function pelagem(id, bispos = 99) { const p = PELAGENS.find(x => x.id === id); return p && p.bispos <= bispos ? p : PELAGENS[0]; }

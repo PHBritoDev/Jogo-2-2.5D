@@ -3,7 +3,7 @@
  * O jogo entrega os dados prontos (`d`) e as ações; aqui só se desenha.
  */
 import { fotoDaEspada, fotoDoPoder, COR_ITEM, vidaDoMenu } from './menus-vivos3d.js';
-export const ABAS = Object.freeze([['espadas', 'Espadas'], ['poderes', 'Poderes'], ['itens', 'Itens']]);
+export const ABAS = Object.freeze([['espadas', 'Espadas'], ['poderes', 'Poderes'], ['itens', 'Itens'], ['cavalos', 'Cavalos']]);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined && txt !== '') e.textContent = txt; return e; };
 const num = v => Number(v || 0).toLocaleString('pt-BR');
 
@@ -11,6 +11,7 @@ const num = v => Number(v || 0).toLocaleString('pt-BR');
 export function cartas(d, aba) {
   if (aba === 'espadas') return d.espadas.map(s => ({ id: s.id, nome: s.nome, img: fotoDaEspada(s.id), cor: COR_ITEM[s.id], selo: s.equipada ? 'EM USO' : s.melhor ? 'MAIS FORTE' : '', on: s.equipada, texto: s.texto, dados: [['Dano', num(s.dano)], ['Alcance', s.alcance.toFixed(1).replace('.', ',')]], acao: s.equipada ? null : { txt: 'EQUIPAR', tipo: 'espada' } }));
   if (aba === 'poderes') return d.poderes.map(p => { const i = d.espacos.indexOf(p.id); return { id: p.id, nome: p.nome, img: fotoDoPoder(p.id), cor: COR_ITEM[p.id], selo: i >= 0 ? 'ESPAÇO ' + (i + 1) : p.id === 'ultimate' ? 'TECLA 4' : '', on: i >= 0, texto: p.texto, dados: [['Dano', p.dano], ['Mana', p.mana || '—'], ['Recarga', p.recarga ? p.recarga.toFixed(1).replace('.', ',') + ' s' : '—']], espaco: p.cabe ? i : null }; });
+  if (aba === 'cavalos') return (d.cavalos || []).map(c => ({ id: c.id, nome: c.nome, img: './assets/ui/cavalos/' + c.id + '.webp', cor: c.cor, selo: c.usa ? 'EM USO' : c.tem ? '' : 'FALTA', on: c.usa, sombra: !c.tem, texto: c.tem ? c.texto : c.bispos === 1 ? 'Vem com você depois que o primeiro Bispo cair.' : 'Vem com você depois que ' + c.bispos + ' Bispos caírem.', dados: [], acao: c.tem && !c.usa ? { txt: 'MONTAR ESTE', tipo: 'cavalo' } : null }));
   return [...d.itens.map(t => ({ ...t, dados: t.dados || [], cor: t.cor || '#c9823a' })), ...d.pactos.map(p => ({ id: 'pacto-' + p.nome, nome: p.tem ? p.nome : 'Pacto perdido', img: p.img, cor: p.cor, selo: p.tem ? 'PACTO' : '', on: p.tem, sombra: !p.tem, texto: p.tem ? 'Ficou com você quando ' + p.nome + ' caiu. Os quatro pactos abrem o caminho no deserto.' : 'Este pacto ainda está com o Bispo que o guarda.', dados: [] }))];
 }
 
@@ -25,7 +26,7 @@ export function desenhaInventario(painel, d, faz) {
   abas.textContent = ''; for (const [id, nome] of ABAS) { const b = el('button', id === st.aba ? 'on' : '', nome); b.type = 'button'; b.setAttribute('aria-pressed', String(id === st.aba)); b.addEventListener('click', () => { st.aba = id; st.sel = ''; desenhaInventario(painel, d, faz); corpo.scrollTop = 0; }); abas.append(b); }
   const L = cartas(d, st.aba), atual = L.find(c => c.id === st.sel) || L.find(c => c.on) || L[0]; corpo.textContent = '';
   const grade = el('div', 'inv-grade'), ficha = el('article', 'inv-ficha'); corpo.append(grade, ficha);
-  if (!atual) { ficha.append(el('p', 'inv-texto', st.aba === 'poderes' ? 'Você ainda não tem nenhum poder. A Mira vende na loja.' : 'Nada aqui por enquanto.')); return; }
+  if (!atual) { ficha.append(el('p', 'inv-texto', st.aba === 'poderes' ? 'Você ainda não tem nenhum poder. A Mira vende na loja.' : st.aba === 'cavalos' ? 'Você ainda não tem cavalo. O Teren deixa um com você em Eldória.' : 'Nada aqui por enquanto.')); return; }
   for (const c of L) { const b = el('button', 'inv-carta' + (c === atual ? ' sel' : '') + (c.on ? ' uso' : '') + (c.sombra ? ' sombra' : '')); b.type = 'button'; b.style.setProperty('--c', c.cor); b.setAttribute('aria-pressed', String(c === atual)); const f = el('span', 'inv-foto'); if (c.img) { const im = el('img'); im.src = c.img; im.alt = ''; im.loading = 'lazy'; f.append(im); } if (c.selo) f.append(el('em', '', c.selo)); b.append(f, el('b', '', c.nome)); b.addEventListener('click', () => { st.sel = c.id; desenhaInventario(painel, d, faz); }); grade.append(b); }
   ficha.style.setProperty('--c', atual.cor); ficha.append(el('h3', '', atual.nome)); const dentro = el('div', 'inv-dentro'); ficha.append(dentro); dentro.append(el('p', 'inv-texto', atual.texto));
   if (atual.dados.length) { const dl = el('dl', 'inv-dados'); for (const [k, v] of atual.dados) { const b = el('div'); b.append(el('dt', '', k), el('dd', '', String(v))); dl.append(b); } dentro.append(dl); }
