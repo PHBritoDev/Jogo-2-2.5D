@@ -5389,7 +5389,14 @@ function vibrate(ms){if(userSettings.vibration&&navigator.vibrate){try{navigator
 })();
 // Seta de objetivo: aponta para o marcador da missão quando ele está fora da tela, com a distância.
 const _arrowV=new THREE.Vector3();
+/** Mod 495: a história espera o bando inteiro cair. Quando o último fica longe (no Ato VI, um quase morto parou a 37 m), a seta mostra onde ele está. */
+function marcaInimigoLonge(){
+ if(!squadOn||voidMode||cineActive||!(pack&&pack.active)||propositoVivo()&&!proposito.estado.pronto)return;const s=squadSq();if(!s)return;let perto=null,d=Infinity;
+ for(const a of s.actors)if(a.alive){const k=Math.hypot(a.x-player.position.x,a.z-player.position.z);if(k<d){d=k;perto=a;}}
+ if(perto&&d>22){questMarker.visible=true;questMarker.position.set(perto.x,terrainHeightAt(perto.x,perto.z)+.06,perto.z);}
+}
 function updateObjectiveArrow(){
+ marcaInimigoLonge();
  const el=document.getElementById('objective-arrow');if(!el)return;
  const show=!swordTraining&&userSettings.arrow&&questMarker.visible!==false&&!dialogueOpen&&!prologueActive&&!awakeningActive&&!cineActive&&(questStep<15||isAct3Step(questStep)||isAct4Step(questStep)||questStep===ACT5N.step||isAct6Step(questStep)||isAct7Step(questStep))&&(!voidMode||inSewer||inVolcano||!!act3Void||inTower);
  if(!show||voidMode&&Math.abs(questMarker.position.y-player.position.y)>300/* Mod 487: dentro da caverna a seta apontava para um lugar lá de fora, a 1.596 m */){if(!el.hidden)el.hidden=true;return;}

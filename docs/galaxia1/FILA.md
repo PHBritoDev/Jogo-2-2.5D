@@ -381,7 +381,7 @@ necessário. O criador está dormindo: decidir sozinho, pesquisar antes, testar 
   Gasto previsto: 4 modelos no Meshy. Depende de C1 (base do combate) e N5 (nível de cada espada).
 
 ## ETAPA 8 · Balanceamento final
-- [~] **H1** · (Mod 495, 28/12/2026, só no PC: na partida do zero ao fim o bando dos Atos III a V tirava 1 a 8% da vida por luta; o golpe dele subiu. VORGAZHEK, ZAR'KHAEL e VÉRAXION recuperam 20% quando o herói cai. Jogado: torre até o 5º piso, 3º piso tirou 23% e o 4º 16%. Falta jogar Invernália, a estrada do Ato III, os três Bispos e os chefes em níveis diferentes.) Revisar N7 com a jornada real: vida, dano, mana, recompensas e o nível de cada poder e espada. Testar as
+- [~] **H1** · (Mod 495, 28/12/2026, só no PC: na partida do zero ao fim o bando dos Atos III a V tirava 1 a 8% da vida por luta; o golpe dele subiu. VORGAZHEK, ZAR'KHAEL e VÉRAXION recuperam 12% quando o herói cai. A seta da missão aponta para o inimigo que ficou longe, que parava a história no Ato VI. Jogado, números em `BALANCEAMENTO.md`. Falta: ver o ZAR'KHAEL até o fim, a Ganância e os chefes com o herói em níveis diferentes.) Revisar N7 com a jornada real: vida, dano, mana, recompensas e o nível de cada poder e espada. Testar as
   lutas dos chefes em níveis diferentes.
 
 ## ETAPA 8b · Pedidos depois do prompt (17/12/2026)

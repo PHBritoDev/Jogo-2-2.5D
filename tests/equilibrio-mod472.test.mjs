@@ -61,5 +61,6 @@ test('Mod 495: só o bando ficou mais pesado; mini-chefe, arena e dragão ficam 
   assert.equal(golpeNoHeroi(10, { step: 22, solo: true }), 14); assert.equal(golpeNoHeroi(10, { step: 22 }), 19); assert.equal(golpeNoHeroi(10, { step: 5 }), 10);
   for (const k of ['bishop1', 'bishop2', 'bishop3', 'bishop4']) assert.ok(RECUPERA[k] > 0 && RECUPERA[k] < .4, k);
   for (const k of ['bishop2', 'bishop3', 'bishop4']) assert.ok(vidaDoInimigo(DIMENSIONS[k].profile, 100) > 0 && DIMENSIONS[k].profile !== undefined);
+  assert.match(main, /function updateObjectiveArrow\(\)\{\n marcaInimigoLonge\(\);/);
   assert.match(main, /solo:dragonActive\(\)\|\|lutaSolo\(encounterProfile\)/); assert.match(main, /a\.kind===b\.profile\)a\.hp=Math\.min\(a\.maxHp/);
 });
