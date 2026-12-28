@@ -4528,7 +4528,7 @@ function renderShop(){
  if(gold)gold.textContent=String(coins);if(lvl)lvl.textContent='NÍVEL '+playerLevel();
  tabs.innerHTML='';for(const sec of SHOP_SECTORS){const nav=SHOP_NAV[sec.id]||[sec.name,'cat_arquivo'];const b=document.createElement('button');b.type='button';b.innerHTML='<span class="tab-ic">'+iconSvg(nav[1],{size:30})+'</span><span class="tab-tx">'+nav[0]+'</span>';b.className=sec.id===shopSector?'on':'';if(sec.lockedUntilGalaxy)b.classList.add('locked');bindInstantTap(b,()=>{shopSector=sec.id;shopConfirm=null;renderShop();body.scrollTop=0;relicMostra(relicItens()[0],true);});tabs.appendChild(b);}
  const sec=SHOP_SECTORS.find(x=>x.id===shopSector);body.innerHTML='<p class="shop-blurb">'+sec.blurb+'</p>';
- if(sec.lockedUntilGalaxy){body.insertAdjacentHTML('beforeend','<div class="shop-sealed">'+shopArt('cat_fragmentos',true)+'<strong>Selada</strong><span>Disponível a partir da Galáxia '+sec.lockedUntilGalaxy+'. Nada aqui pode ser comprado antes disso.</span></div>');return;}
+ if(sec.lockedUntilGalaxy){body.insertAdjacentHTML('beforeend','<div class="shop-sealed"><strong>Selada</strong><span>Disponível a partir da Galáxia '+sec.lockedUntilGalaxy+'. Nada aqui pode ser comprado antes disso.</span></div>');return;}
  if(sec.id==='escrituras'||sec.id==='arsenal'){
   const fresh=new Set(unlockedItems(shopCtx()).filter(i=>i.sector===sec.id&&!shopSeen.has(i.id)).map(i=>i.id)); /* Mod 445: o que o jogador vê pela primeira vez brilha e sai da contagem da setinha */
   const addCard=(art,tag,name,desc,priceTxt,lvTxt,st,reason,actions)=>{
@@ -4540,9 +4540,9 @@ function renderShop(){
   if(sec.id==='arsenal'){const eq=document.createElement('button');eq.type='button';eq.textContent=equippedSword==='prota'?'EQUIPADA':'EQUIPAR';eq.disabled=equippedSword==='prota';bindInstantTap(eq,()=>{equipSword('prota');renderShop();});
    focaCarta({id:'prota',kind:'sword'},()=>addCard('sword_prota','ESPADA INICIAL',SWORDS.prota.name,'Leve e precisa. Rito exclusivo: Passagem do Julgamento.','INICIAL','','owned','',[eq,relicTestButton({id:'prota',kind:'sword',name:SWORDS.prota.name})]));}
   if(sec.id==='arsenal'&&coatOwned){const cb=document.createElement('button');cb.type='button';cb.textContent=coatOn?'DESEQUIPAR':'EQUIPAR';bindInstantTap(cb,()=>{setCoat(!coatOn);coatJustUnlocked=false;renderShop();status.textContent=coatOn?'Casaco equipado: o frio não te afeta.':'Casaco guardado.';});
-   if(scrollOwned)addCard('sword_prota','ENCANTAMENTO','Pergaminho de Encantamento','Presente da pessoa misteriosa, na estrada da torre. A espada equipada causa +20% de dano.','ATIVO','','owned','',[]);
+   if(scrollOwned)addCard('arte_pergaminho','ENCANTAMENTO','Pergaminho de Encantamento','Presente da pessoa misteriosa, na estrada da torre. A espada equipada causa +20% de dano.','ATIVO','','owned','',[]);
 
-   addCard('cat_arsenal','ROUPA','Casaco de Pele','Couro forrado de pele, comprado na estrada da cidade de neve. +15 de vida, +10% de recuperação de mana e proteção contra o frio.',coatOn?'EQUIPADO':'ADQUIRIDO','','owned','',[cb,relicTestButton({id:'coat',kind:'coat',name:'Casaco de Pele'})]);if(coatJustUnlocked){const last=body.lastElementChild;if(last)last.classList.add('is-new');}}
+   addCard('arte_casaco','ROUPA','Casaco de Pele','Couro forrado de pele, comprado na estrada da cidade de neve. +15 de vida, +10% de recuperação de mana e proteção contra o frio.',coatOn?'EQUIPADO':'ADQUIRIDO','','owned','',[cb,relicTestButton({id:'coat',kind:'coat',name:'Casaco de Pele'})]);if(coatJustUnlocked){const last=body.lastElementChild;if(last)last.classList.add('is-new');}}
   for(const item of SHOP_ITEMS.filter(i=>i.sector===sec.id&&!i.disabled)){
    const st=shopStatus(item,shopCtx()),acts=[];
    if(st.state==='gold'||st.state==='level'){const nd=document.createElement('button');nd.type='button';nd.className='falta';nd.textContent=st.state==='gold'?'FALTAM '+Math.max(1,item.cost-coins)+' ◉':'NÍVEL '+item.level;bindInstantTap(nd,()=>{relicMostra(item,true);relicDiz(st.state==='gold'?'moedas':'nivel');});acts.push(nd);}
@@ -4553,13 +4553,13 @@ function renderShop(){
   }
  }else if(sec.id==='conquistas'){
   for(const a of ACHIEVEMENTS){const st=achievementState(a,progressStats,achievementsClaimed),card=document.createElement('div');card.className='shop-card ach'+(st.claimed?' state-owned':st.done?' state-buyable':' state-progress');
-   card.innerHTML=shopArt('cat_conquistas',!st.done&&!st.claimed)+'<div class="shop-info"><h3>'+a.name+'</h3><span class="shop-tag">✦ CONQUISTA</span><p class="shop-desc">'+a.desc+'</p><div class="ach-bar"><i style="width:'+Math.round(st.value/a.goal*100)+'%"></i></div><div class="shop-foot"><span class="shop-lv">'+st.value+' / '+a.goal+'</span><span class="shop-price">+'+a.reward+' ◉</span></div><div class="shop-actions"></div></div>';
+   card.innerHTML=shopArt('arte_conquista',!st.done&&!st.claimed)+'<div class="shop-info"><h3>'+a.name+'</h3><span class="shop-tag">✦ CONQUISTA</span><p class="shop-desc">'+a.desc+'</p><div class="ach-bar"><i style="width:'+Math.round(st.value/a.goal*100)+'%"></i></div><div class="shop-foot"><span class="shop-lv">'+st.value+' / '+a.goal+'</span><span class="shop-price">+'+a.reward+' ◉</span></div><div class="shop-actions"></div></div>';
    if(st.done&&!st.claimed){const b=document.createElement('button');b.type='button';b.className='buy';b.textContent='RESGATAR';bindInstantTap(b,()=>{achievementsClaimed.add(a.id);coins+=a.reward;worldAudio.reveal();save3DProgress();updateQuestHud();renderShop();});card.querySelector('.shop-actions').appendChild(b);}
    body.appendChild(card);}
  }else if(sec.id==='arquivo'){
   const grid=document.createElement('div');grid.className='bestiary';
   for(const e of BESTIARY){const v=bestiaryEntry(e,bestiaryKnown),card=document.createElement('div');card.className='beast'+(v.known?' known':'');
-   card.innerHTML='<div class="beast-img" style="background-image:url(./'+e.img+')"></div><strong>'+v.name+'</strong><span>'+v.cls+'</span><p>'+v.lore+'</p>';
+   card.innerHTML='<div class="beast-img" style="background-image:url(./'+(v.known?e.img:'assets/ui/artes/desconhecido.webp')+')"></div><strong>'+v.name+'</strong><span>'+v.cls+'</span><p>'+v.lore+'</p>';
    if(v.known&&!bestiaryRewarded.has(e.id)){const b=document.createElement('button');b.type='button';b.className='buy';b.textContent='REGISTRAR +'+e.discoveryReward+' ◉';bindInstantTap(b,()=>{bestiaryRewarded.add(e.id);coins+=e.discoveryReward;save3DProgress();updateQuestHud();renderShop();});card.appendChild(b);}
    grid.appendChild(card);}
   body.appendChild(grid);
@@ -9067,8 +9067,8 @@ function renderInventory(){
  const inCombat=enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<30,busy=Object.values(EXTRA_RUN).some(r=>r.active)||siege.active||starfall.active||phoenix.active||whiteLease.locked;
  const daLoja=id=>SHOP_ITEMS.find(i=>i.id===id)||{},poder=id=>{const k=SKILLS[id]||SKILLS[id.replace('_plus','')]||{},f=SKILL_INFO[id]||{};return{id,nome:SKILLS[id]?.name||daLoja(id).name||id,texto:f.what||'',dano:f.dmg||'—',mana:k.mana,recarga:k.cooldown?k.cooldown/1000:0,cabe:cabem.has(id)};};
  const itens=[];
- if(coatOwned)itens.push({id:'casaco',nome:'Casaco de Pele',img:heroVsPortraitSrc,cor:'#b9824a',selo:coatOn?'EM USO':'',on:coatOn,texto:'Protege do frio. Também dá mais vida e faz a mana voltar mais rápido.',dados:[['Vida','+15'],['Mana','+10%']],acao:{txt:coatOn?'TIRAR':'VESTIR',tipo:'roupa'}});
- if(scrollOwned)itens.push({id:'pergaminho',nome:'Pergaminho de Encantamento',img:'./assets/ui/poderes/cerco-2.webp',cor:'#d9723a',selo:'ATIVO',on:true,texto:'Presente da pessoa misteriosa, na estrada da torre. Vale para qualquer espada que você usar.',dados:[['Dano da espada','+20%']]});
+ if(coatOwned)itens.push({id:'casaco',nome:'Casaco de Pele',img:'./assets/ui/artes/casaco.webp',cor:'#b9824a',selo:coatOn?'EM USO':'',on:coatOn,texto:'Protege do frio. Também dá mais vida e faz a mana voltar mais rápido.',dados:[['Vida','+15'],['Mana','+10%']],acao:{txt:coatOn?'TIRAR':'VESTIR',tipo:'roupa'}});
+ if(scrollOwned)itens.push({id:'pergaminho',nome:'Pergaminho de Encantamento',img:'./assets/ui/artes/pergaminho.webp',cor:'#d9723a',selo:'ATIVO',on:true,texto:'Presente da pessoa misteriosa, na estrada da torre. Vale para qualquer espada que você usar.',dados:[['Dano da espada','+20%']]});
  const fr=questStep<ACT6N.desert?Math.min(4,bishopsDefeated):fragmentsHeld(questStep,act1Sub);
  const pactos=questStep<ACT6N.done?[['Vhazrael','Vhazrael','#c8372d'],['Vorgazhek','Vorgazhek','#e0761c'],["Zar'khael",'Zarkhael','#7d55e6'],['Véraxion','Veraxion','#2f8fd6']].map(([nome,f,cor],n)=>({nome,cor,img:'./'+f+'-vs.webp',tem:n<fr})):[];
  desenhaInventario(painel,{nome:playerName||'Sem nome',nivel:p.level,xp:p.max?1:p.into/p.need,retrato:heroVsPortraitSrc,vida:playerMaxHP,mana:MANA.max,moedas:coins,travado:inCombat||busy,espacos:[...skillLoadout],cavalos:montaTem()?PELAGENS.map(p=>({...p,tem:p.bispos<=bishopsDefeated,usa:p.id===cavaloUsado().id})):[],

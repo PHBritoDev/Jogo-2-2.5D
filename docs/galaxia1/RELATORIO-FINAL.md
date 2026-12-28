@@ -62,4 +62,4 @@ Sim, principalmente nas lutas grandes. Os pontos fortes:
 - Encurtar a viagem do Ato III ou colocar nela acontecimentos de história.
 - Dar uma regra própria a duas ou três das sete lutas da arena.
 - Clarear a encosta do vulcão.
-- Artes novas para a loja e o inventário pelo Leonardo, já conectado: 6 imagens, 120 créditos (20 cada). Só com o OK do criador.
+- Artes novas para a loja e o inventário: feitas no Mod 493 (6 imagens, 48 créditos).

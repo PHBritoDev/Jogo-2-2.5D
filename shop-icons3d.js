@@ -78,6 +78,8 @@ const ART = {
 /** Retorna o SVG completo (string) para o id de arte pedido, ou um selo genérico se o id for desconhecido. */
 // Mod 480: cada poder é uma foto do efeito de verdade, tirada dentro do jogo (antes eram desenhos feitos em código)
 for (const id of Object.keys(FOTO_PODER)) ART[id] = u => daFoto(u, fotoDoPoder(id));
+// Mod 493: casaco, pergaminho e medalha pintados no Leonardo (assets/ui/artes)
+for (const id of ['casaco', 'pergaminho', 'conquista']) ART['arte_' + id] = u => daFoto(u, './assets/ui/artes/' + id + '.webp');
 ART.sword_prota = u => daFoto(u, fotoDaEspada('prota'));
 
 export function iconSvg(name, { size = 96 } = {}) {
