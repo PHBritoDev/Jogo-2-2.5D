@@ -16,6 +16,9 @@ export function blossomTexture(T){return atlas(T,128,(ctx,n)=>{
   for(let k=0;k<5;k++){const a=1.2566*k;ctx.beginPath();ctx.ellipse(x+rad*.52*Math.cos(a),y+rad*.52*Math.sin(a),rad*.61,rad*.43,a,0,6.29);ctx.fill();}
   ctx.fillStyle='#e9a68c';ctx.fillRect(x-1,y-1,1.9,1.9);}
  });}
+/** Mod 487: galho ou tronco colado na câmera vira pontilhado e some, como as árvores de Eldória. Antes o pinheiro cobria a tela inteira na estrada do gelo. */
+export const PERTO_DA_CAMERA='#include <clipping_planes_fragment>\n{float perto=clamp((length(vViewPosition)-.6)/4.4,0.,1.);float trama=fract(dot(floor(gl_FragCoord.xy),vec2(.5,.25))+fract(floor(gl_FragCoord.y)*.5)*.5);if(perto<.999&&trama>perto)discard;}';
+const abrePerto=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <clipping_planes_fragment>',PERTO_DA_CAMERA);};
 export function treeLibrary(T){
  const barkColors=[0x73565d,0x6e554d,0x675367,0x795e55],lib=[];
  const flowerMap=blossomTexture(T),wind={value:0};
@@ -26,10 +29,10 @@ export function treeLibrary(T){
   ctx.lineWidth=3;ctx.strokeStyle='#bfd0c4';ctx.beginPath();ctx.moveTo(0,3);ctx.lineTo(n,3);ctx.stroke();
  });
  const needles=new T.MeshLambertMaterial({map:needleMap,alphaTest:.37,side:T.DoubleSide,vertexColors:true,emissive:0x28373f,emissiveIntensity:.12});
- const solid=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+ const solid=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),tronco=solid.clone();/* só das árvores: chão e casa usam o outro e não podem abrir buraco */tronco.onBeforeCompile=abrePerto;
  const leaves=new T.MeshLambertMaterial({map:flowerMap,alphaTest:.41,side:T.DoubleSide,vertexColors:true,emissive:0xa97886,emissiveIntensity:.34});
  for(const mat of [leaves,needles])mat.onBeforeCompile=sh=>{
-  sh.uniforms.groveTime=wind;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float groveTime;').replace('#include <begin_vertex>',`#include <begin_vertex>
+  abrePerto(sh);sh.uniforms.groveTime=wind;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float groveTime;').replace('#include <begin_vertex>',`#include <begin_vertex>
    #ifdef USE_INSTANCING
    float phase=instanceMatrix[3].x*.038+instanceMatrix[3].z*.042;
    transformed.x+=sin(groveTime*1.13+phase+position.y*.24)*smoothstep(2.,11.,position.y)*.16;
@@ -87,7 +90,7 @@ export function treeLibrary(T){
    }
   }
   const g=new T.BufferGeometry();for(const [k,a,l] of [['position',pos,3],['color',col,3],['uv',uv,2]])g.setAttribute(k,new T.Float32BufferAttribute(a,l));g.computeVertexNormals();g.computeBoundingSphere();
-  return [[m.geometry(),solid],[g,leaves]];
+  return [[m.geometry(),tronco],[g,leaves]];
  }
  function pine(n,far){
   const m=batch(T),r=seeded(209+n*86),green=n===3,ht=green?9.4:12.3+2.4*n;
@@ -115,7 +118,7 @@ export function treeLibrary(T){
    }
   }
   const g=new T.BufferGeometry();for(const [name,a,d] of [['position',pos,3],['color',col,3],['uv',uv,2]])g.setAttribute(name,new T.Float32BufferAttribute(a,d));g.computeVertexNormals();g.computeBoundingSphere();
-  return [[m.geometry(),solid],[g,needles]];
+  return [[m.geometry(),tronco],[g,needles]];
  }
  for(let n=0;n<4;n++)lib.push([sakura(n,false),sakura(n,true)]);
  for(let n=0;n<4;n++)lib.push([pine(n,false),pine(n,true)]);
