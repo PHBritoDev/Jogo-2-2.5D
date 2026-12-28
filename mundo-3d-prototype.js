@@ -2750,7 +2750,7 @@ const vigiaPreso=criaVigia();
 function soltaSePreso(dt,tentando){
  const P=player.position;if(voidMode||voo.on||trav.swimming||!grounded||cineActive||act1Lock||playerHP<=0)return;
  if(!vigiaPreso(P.x,P.z,tentando,dt))return;
- const livre=(x,z,dx,dz)=>!blockedAt(x,z,true,P.y,true)&&!rocksBlock(rockObstacles,x,z,Math.max(P.y,groundHeightAt(x,z)),terrainHeightAt,dx,dz);
+ const livre=(x,z,dx,dz)=>!blockedAt(x,z,true,P.y,true)&&!rocksBlock(rockObstacles,x,z,Math.max(P.y,groundHeightAt(x,z)),terrainHeightAt,dx,dz)&&!(walkRailingsOn&&eldoriaWalk.blocked(x,z,Math.max(P.y,groundHeightAt(x,z)),groundHeightAt));
  if(temSaida(P.x,P.z,livre))return;const s=saidaPerto(P.x,P.z,livre,groundHeightAt);if(!s)return;
  P.set(s.x,terrainHeightAt(s.x,s.z),s.z);moveVX=moveVZ=0;camFocusReady=false;status.textContent='Você se soltou das pedras.';
 }

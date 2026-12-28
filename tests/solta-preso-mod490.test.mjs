@@ -24,5 +24,6 @@ test('só confere quem insiste em andar sem sair do lugar', () => {
 test('ligado no mundo, fora das cenas, dos sonhos e do voo', () => {
   const w = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
   assert.match(w, /soltaSePreso\(dt,Math\.hypot\(worldX,worldZ\)>\.2\);/);
+  assert.match(w, /&&!\(walkRailingsOn&&eldoriaWalk\.blocked\(x,z,Math\.max\(P\.y,groundHeightAt\(x,z\)\),groundHeightAt\)\);\n if\(temSaida\(/, 'muro e ruína também contam');
   assert.match(w, /if\(voidMode\|\|voo\.on\|\|trav\.swimming\|\|!grounded\|\|cineActive\|\|act1Lock\|\|playerHP<=0\)return;/);
 });
