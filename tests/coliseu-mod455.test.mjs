@@ -31,5 +31,5 @@ test('Mod 455: a pessoa vira demônio uma vez só, com o corpo coberto, e a luta
 
 test('Mod 455: quem fala antes da luta é a pessoa da festa; derrotada, volta a ser gente', () => {
   assert.match(main, /contratadoGente\(CONTRATADOS\[n-1\],C\.foe\)/); assert.match(main, /dem\.holder\.visible=false;H\.pe\.holder\.visible=true/); assert.match(main, /done:\(\)=>tomaCorpo\(H,dem,R,/); assert.match(main, /if\(H&&H\.caido\)/);
-  for (const c of CONTRATADOS) assert(c.sex && c.look.variant !== undefined, c.id + ': aparência fixa, a mesma na festa, na arena e na derrota'); assert.match(main, /for\(const k in act5People\)\{const p=act5People\[k\];if\(p\.mixer&&perto\(p\.holder\)\)p\.mixer\.update\(dt\);\}/);
+  for (const c of CONTRATADOS) assert(c.sex && c.look.variant !== undefined, c.id + ': aparência fixa, a mesma na festa, na arena e na derrota'); assert.match(main, /for\(const k in act5People\)\{const p=act5People\[k\];if\(p\.mixer&&perto\(p\.holder\)\)\{p\.mixer\.update\(dt\);if\(p\.assento\)sentaNoBanco\(p\);\}\}/);
 });

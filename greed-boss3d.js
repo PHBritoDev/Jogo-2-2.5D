@@ -524,8 +524,16 @@ function stepChain(sq, a, t) { const act = a.act, m = act && act.move, g = a.gk,
   const next = C.list[C.i + 1], pool = BOSS_MOVES[a.kind], nm = pool && pool.find(x => x.id === next); if (!nm) { a.gkChain = null; return; }
   const gap = Math.hypot(t.x - a.x, t.z - a.z) - (t.radius || .4) - a.T.radius; if (gap > a.T.melee.reach + 1.4 || t.dashing || t.evading) { a.gkChain = null; return; }
   const base = (act.seqBase || 0) + m.hits.length; C.i++; a.act = null; a.cds.melee = 0; sq.startMelee(a, t, next); if (a.act && a.act.move) { a.act.seqKey = C; a.act.seqBase = base; } g.stats.chainSteps = (g.stats.chainSteps || 0) + 1; } // a corrente é UMA sequência de dano para o resolvedor (o 1º corte do golpe seguinte continua a contagem)
+/** Mod 487: o teto e as paredes onde ela se apoia ficam FORA do círculo em que o herói anda. Se o voo era interrompido ali (golpe, corrida de
+ *  estágio), ela pousava do lado de fora, sem conseguir voltar, e a luta não acabava. Só estes estágios podem estar fora; em qualquer outro ela volta. */
+const FORA_OK = new Set(['toCeil', 'hang', 'rupBrace', 'rupDive', 'toWall', 'wallPerch', 'drop']);
+export function gkVoltaArena(sq, a, dt, t) {
+  if (!sq.blocked(a.x, a.z)) { const q = a.gkDentro || (a.gkDentro = {}); q.x = a.x; q.z = a.z; return false; }
+  const act = a.act; if (act && act.type === 'gkFly' && FORA_OK.has(act.stage)) return false;
+  const q = a.gkDentro || t; if (!q) return false; const dx = q.x - a.x, dz = q.z - a.z, d = Math.hypot(dx, dz), stp = Math.min(d, 14 * dt); if (d > .001) { a.x += dx / d * stp; a.z += dz / d * stp; }
+  if (a.gkV) a.gkV.x = a.gkV.z = 0; a.y = sq.ground(a.x, a.z) + Math.max(0, a.airY || 0); return true; }
 export function gkBrain(sq, a, dt, t) {
-  const g = gkInit(sq, a); if (a.gkBaseHp === undefined) a.gkBaseHp = a.maxHp;
+  const g = gkInit(sq, a); if (a.gkBaseHp === undefined) a.gkBaseHp = a.maxHp; gkVoltaArena(sq, a, dt, t);
   if ((a.gkDive || a.gkV3) && !(a.act && a.act.type === 'gkFly')) { a.gkDive = null; a.gkV3 = null; } /* MOD 390: voo interrompido (golpe/reação) nunca deixa o corpo deitado */
   stepBlades(sq, a, dt, t); stepSpear(sq, a, dt, t); stepSuns(sq, a, dt, t); stepAbyss(sq, a, dt, t);
   if (a.pendingDeath && !(a.act && a.act.type === 'gkPhase')) { if (a.kind === 'greedA') startPhaseOut(sq, a); else startRevive(sq, a); return; }
