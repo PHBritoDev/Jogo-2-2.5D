@@ -233,14 +233,14 @@ export function createEspadasVFX(T, scene, { rastros = 6, seg = 168, estampas = 
 
   /* ---- os dois dragões: o relevo esculpido se dobra em espiral em volta do ponto ---- */
   let dragoes = null;
-  const DV = `uniform float k,lado,raio;uniform vec3 centro;varying vec3 vN,vV;varying vec2 vU;varying float vy;
-    void main(){vU=uv;vy=position.y;float s=position.y/1.7,th=lado*3.14159+k*7.5+s*2.05,ab=raio*(1.-.62*smoothstep(.55,.92,k)),h=-.2+k*2.6+s*1.15-1.1*smoothstep(.62,.95,k);
-    vec3 cN=vec3(cos(th),0.,sin(th)),tg=normalize(vec3(-sin(th),.42,cos(th))),bi=normalize(cross(cN,tg));vec3 p=centro+cN*(ab+position.z*1.6)+vec3(0.,h,0.)-bi*position.x*1.7;
+  const DV = `uniform float k,lado,raio,tam;uniform vec3 centro;varying vec3 vN,vV;varying vec2 vU;varying float vy;
+    void main(){vU=uv;vy=position.y;float s=position.y/1.7,th=lado*3.14159+k*7.5+s*2.05,ab=raio*(1.-.62*smoothstep(.55,.92,k)),h=(-.2+k*2.6+s*1.15-1.1*smoothstep(.62,.95,k))*tam;
+    vec3 cN=vec3(cos(th),0.,sin(th)),tg=normalize(vec3(-sin(th),.42,cos(th))),bi=normalize(cross(cN,tg));vec3 p=centro+cN*(ab+position.z*1.6*tam)+vec3(0.,h,0.)-bi*position.x*1.7*tam;
     vN=normalize(cN*normal.z+tg*normal.y-bi*normal.x);vV=cameraPosition-p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
-  const DF = `precision highp float;uniform float t,k,lado;varying vec3 vN,vV;varying vec2 vU;varying float vy;uniform sampler2D cor;${RUIDO}
+  const DF = `precision highp float;uniform float t,k,lado,tam;varying vec3 vN,vV;varying vec2 vU;varying float vy;uniform sampler2D cor;${RUIDO}
     void main(){float n=fbm(vU*vec2(9.,22.)+t*.4),nasce=smoothstep(0.,.18,k-vy*.05),morre=smoothstep(.80,1.,k);if(n<morre*1.05||n>nasce*1.3)discard;vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;
     float f=pow(1.-abs(dot(N,normalize(vV))),2.2),l=.45+.55*max(0.,dot(N,normalize(vec3(.4,.9,.3)))),tex=texture2D(cor,vU).r;
-    vec3 branco=vec3(.93,.95,1.)*(.35+.75*tex)*l+vec3(1.)*f*.6,preto=vec3(.03,.025,.035)*(.6+tex)*l*2.+vec3(1.,.03,.10)*f*1.25,c=mix(branco,preto,lado);
+    vec3 branco=vec3(.93,.95,1.)*(.35+.75*tex)*l+vec3(1.)*f*.6,preto=vec3(.03,.025,.035)*(.6+tex)*l*2.+vec3(1.,.03,.10)*f*(1.25+(tam-1.)*.9),c=mix(branco,preto,lado);
     float br=smoothstep(morre*1.05+.12,morre*1.05,n)*step(.01,morre);c=mix(c,mix(vec3(1.),vec3(1.,.05,.12),lado)*1.6,br);gl_FragColor=vec4(c,1.);}`;
   /** Prepara as malhas (chamado quando a espada do dragão é equipada). */
   function preparaDragoes(loader) {
@@ -248,14 +248,14 @@ export function createEspadasVFX(T, scene, { rastros = 6, seg = 168, estampas = 
     loader.load('./DragaoDeAco.glb', g => {
       let malha = null; g.scene.traverse(o => { if (o.isMesh && !malha) malha = o; }); if (!malha) return;
       for (const lado of [0, 1]) {
-        const mat = new T.ShaderMaterial({ side: T.DoubleSide, toneMapped: false, uniforms: { t: { value: 0 }, k: { value: 0 }, lado: { value: lado }, raio: { value: 1.7 }, centro: { value: v3() }, cor: { value: malha.material.map } }, vertexShader: DV, fragmentShader: DF });
-        const m = new T.Mesh(malha.geometry, mat); m.frustumCulled = false; m.visible = false; root.add(m); dragoes.m.push(m);
+        const mat = new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthWrite: true, toneMapped: false, uniforms: { t: { value: 0 }, k: { value: 0 }, lado: { value: lado }, raio: { value: 1.7 }, tam: { value: 1 }, centro: { value: v3() }, cor: { value: malha.material.map } }, vertexShader: DV, fragmentShader: DF });
+        const m = new T.Mesh(malha.geometry, mat); m.frustumCulled = false; m.visible = false; m.renderOrder = 5; root.add(m); dragoes.m.push(m);
       }
     }, undefined, () => { dragoes = null; });
   }
-  function soltaDragoes(p, { raio = 1.7, vida = 1.15 } = {}) {
+  function soltaDragoes(p, { raio = 1.7, vida = 1.15, tam = 1 } = {}) {
     if (!dragoes?.m.length) return false; dragoes.idade = 0; dragoes.vida = vida;
-    for (const m of dragoes.m) { m.material.uniforms.centro.value.set(p.x, p.y, p.z); m.material.uniforms.raio.value = raio; m.material.uniforms.k.value = 0; m.visible = true; }
+    for (const m of dragoes.m) { m.material.uniforms.centro.value.set(p.x, p.y, p.z); m.material.uniforms.raio.value = raio; m.material.uniforms.tam.value = tam; m.material.uniforms.k.value = 0; m.visible = true; }
     return true;
   }
 
@@ -270,26 +270,13 @@ export function createEspadasVFX(T, scene, { rastros = 6, seg = 168, estampas = 
   /** Contato da lâmina. f = força 0..1 (finalizador = 1). */
   const batidas = []; // fim de cada impacto desenhado: é o que o laboratório visual confere
   function impacto(sword, p, dir, f = .4) { if (!FX[sword]) return; FX[sword](p, dir, f); batidas.push(tempo + .4); if (batidas.length > 24) batidas.shift(); }
-  /** Desenho dos ritos: 'start' (p = herói ou alvo) e cada batida de dano. */
-  function rito(sword, p, { n = -1, final = false, r = 3, alto = 2 } = {}) {
-    const chaoP = { x: p.x, y: p.y - 1, z: p.z };
-    if (sword === 'vigilia') {
-      if (n < 0) { marca('vigilia', p.x, p.z, 3.8, 1.9); return; }
-      const q = Math.round((final ? 42 : 16) * (quality === 'low' ? .45 : quality === 'medium' ? .75 : 1));
-      for (let i = 0; i < q; i++) { const a = Math.random() * 6.283, d = R(1.1, r * .8), v = final ? R(5, 9) : R(4, 6.5); part(1, p.x + Math.cos(a) * d, p.y + R(-.7, 1.1), p.z + Math.sin(a) * d, -Math.sin(a) * v * (final ? .5 : 1) + Math.cos(a) * (final ? v : 0), final ? R(1, 4) : R(-.2, .8), Math.cos(a) * v * (final ? .5 : 1) + Math.sin(a) * (final ? v : 0), R(.3, .62), final ? R(.8, 1.5) : R(.4, .7)); }
-      if (final) { estampa('asa', { x: p.x, y: p.y + .5, z: p.z }, { tam: 2.6, vida: .5 }); marca('vigilia', p.x, p.z, r * 1.05, 1.1); }
-    } else if (sword === 'quantum') {
-      if (n < 0) { marca('quantum', p.x, p.z, 2.6, 2.2); return; }
-      if (n === 0) { soltaDragoes(chaoP, { raio: 2.25, vida: 1.55 }); for (let i = 0; i < 3; i++) estampa('vazio', { x: p.x, y: p.y + .1, z: p.z }, { tam: 1.7, vida: .3, giro: i * 1.05 + .3 }); }
-      else eco({ x: p.x + R(-.3, .3), y: p.y + R(-.4, .5), z: p.z + R(-.3, .3) }, final ? 1 : .3);
-      if (final) for (let i = 0; i < 2; i++) estampa('vazio', p, { tam: 2.8, vida: .55, giro: .8 + i * 1.5 });
-    } else if (sword === 'celeste') {
-      if (n < 0) { estampa('sol', { x: p.x, y: p.y + 2.1, z: p.z }, { tam: 1.5, vida: 1.5 }); return; }
-      if (n < 2) { marca('celeste', p.x, p.z, r, .8); rajada(3, { x: p.x, y: p.y + 1.6, z: p.z }, 14, 2.4, .22, .9); return; }
-      if (final) { marca('celeste', p.x, p.z, r, 1.5); estampa('pilar', { x: p.x, y: p.y + 2.6, z: p.z }, { tam: 3.8, vida: .8 }); estampa('sol', p, { tam: 2.6, vida: .7 }); rajada(3, p, 44, 6.5, .26, 1.1); return; }
-      for (let i = 0; i < 2; i++) { const a = Math.random() * 6.283, d = R(1.5, r * .8); estampa('pilar', { x: p.x + Math.cos(a) * d, y: p.y + 1.1, z: p.z + Math.sin(a) * d }, { tam: 2.1, vida: .5 }); }
-    } else if (sword === 'aurora' && n < 0) marca('aurora', p.x, p.z, 2.4, 2.3);
+  /** Morcegos que saem girando em volta do ponto (habilidade da Asa da Noite). */
+  function bando(p, n, r = 4) {
+    const q = Math.round(n * (quality === 'low' ? .45 : quality === 'medium' ? .75 : 1));
+    for (let i = 0; i < q; i++) { const a = Math.random() * 6.283, d = R(1.2, r), v = R(5, 10); part(1, p.x + Math.cos(a) * d, p.y + R(-.7, 2.2), p.z + Math.sin(a) * d, -Math.sin(a) * v + Math.cos(a) * v * .35, R(.2, 3.4), Math.cos(a) * v + Math.sin(a) * v * .35, R(.4, .95), R(.7, 1.35), R(0, .12)); }
   }
+  /** Lascas pretas e brancas do ar que se quebra (Presa do Dragão). */
+  const estilhacos = (p, n) => rajada(2, p, n, 13, .55, 1.15);
   /** Eco da espada do dragão: o corte antigo se abre e o alvo é atingido de novo. */
   function eco(p, f = .4) { estampa('vazio', p, { tam: 1.15 + 1.1 * f, vida: .42 + .2 * f, giro: giroEco + R(-.3, .3) }); rajada(2, p, 8 + 18 * f, 3.6 + 4 * f, .13 + .06 * f, .6); if (f > .8) marca('quantum', p.x, p.z, 2.6, 1); }
 
@@ -328,5 +315,5 @@ export function createEspadasVFX(T, scene, { rastros = 6, seg = 168, estampas = 
     try { renderer.compile(g, camera, scene); } catch (e) { console.warn('aquecer espadas', e); }
   }
   const stats = () => ({ rastros: pool.filter(r => r.m.visible).length, estampas: ests.filter(e => e.m.visible).length, ondas: ondas.filter(o => o.m.visible).length, marcas: chs.filter(c => c.m.visible).length, particulas: pMesh.visible, impactos: batidas.filter(f => f > tempo).length, dragoes: !!dragoes?.m.some(m => m.visible) });
-  return { root, lamina, impacto, eco, rito, onda, fimDaOnda, estampa, marca, rajada, part, soltaDragoes, preparaDragoes, update, clear, aquece, stats };
+  return { root, lamina, impacto, eco, bando, estilhacos, onda, fimDaOnda, estampa, marca, rajada, part, soltaDragoes, preparaDragoes, update, clear, aquece, stats };
 }
