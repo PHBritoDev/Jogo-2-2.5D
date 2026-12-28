@@ -6,11 +6,11 @@
  * "Failed to fetch dynamically imported module: blob:…", que esconde qual arquivo falhou — e o navegador guarda a
  * falha no mapa de módulos, então reimportar na mesma página não resolve.
  *
- * Aqui o grafo de módulos é percorrido ANTES do import, com fetch controlado: no máximo 6 requisições simultâneas,
- * até 3 tentativas por arquivo (a 2ª e a 3ª ignoram o cache) e erro com a URL real e o status HTTP. Depois disso o
+ * Aqui o grafo de módulos é percorrido ANTES do import, com fetch controlado: no máximo 24 requisições simultâneas
+ * (Mod 494; eram 6), até 3 tentativas por arquivo (a 2ª e a 3ª ignoram o cache) e erro com a URL real e o status HTTP. Depois disso o
  * import nativo encontra os arquivos no cache HTTP. Sem retry infinito: falha persistente vira mensagem precisa.
  */
-export const WARM_LIMITS = Object.freeze({ concurrency: 6, tries: 3, backoffMs: 350 });
+export const WARM_LIMITS = Object.freeze({ concurrency: 24, tries: 3, backoffMs: 350 });
 
 /** Especificadores de import/export estáticos e dinâmicos (literais) de um código ES module. */
 export function importSpecs(code, parentSearch = '') {
@@ -54,7 +54,7 @@ export async function fetchText(url, { fetchFn = fetch, tries = WARM_LIMITS.trie
  * Percorre o grafo a partir do código raiz (já reescrito) e baixa cada módulo uma vez.
  * Retorna { modules, failures:[{url, reason, from}] } — nunca lança: o import nativo decide, e as falhas explicam.
  */
-export async function warmModuleGraph(rootCode, rootUrl, { importMap = {}, fetchFn = fetch, concurrency = WARM_LIMITS.concurrency, tries, backoffMs, wait, onProgress } = {}) {
+export async function warmModuleGraph(rootCode, rootUrl, { importMap = {}, fetchFn = fetch, concurrency = WARM_LIMITS.concurrency, tries, backoffMs, wait, onProgress, sementes = [] } = {}) {
   const seen = new Set(), failures = [];
   let queue = [];
   const enqueue = (code, parent) => {
@@ -64,6 +64,9 @@ export async function warmModuleGraph(rootCode, rootUrl, { importMap = {}, fetch
       seen.add(u); queue.push({ url: u, from: parent });
     }
   };
+  // Mod 494: lista pronta do que a abertura usa — pede tudo junto; o que faltar nela ainda é descoberto lendo os arquivos
+  const casa = new URL('./', rootUrl).href;
+  for (const s of sementes) { const u = new URL(s, casa).href; if (!isScript(u) || seen.has(u)) continue; seen.add(u); queue.push({ url: u, from: rootUrl }); }
   enqueue(rootCode, rootUrl);
   let done = 0;
   while (queue.length) {
