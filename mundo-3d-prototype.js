@@ -232,6 +232,7 @@ import { buildCave } from './ascension-cave3d.js';
 import { buildAscent } from './ascension-ascent3d.js';
 import { ACT1, ACT1_ALLY, act1AllyDamage, SPEAKERS, sanitizePlayerName, migrateProgress, questPresentation, afterEnemyDefeated, afterWardenDefeat, vhazraelHandoffPlan, afterVhazraelVictory, personalizeLine, villageArrivalScene, vendorRefusalScene, vendorScene, forestFirstScene, forestSecondScene, keyFoundScene, cageScene, faintScene, massacreScene, clueScene, feedingScene, holeScene, wardenIntroScene, wardenDefeatScene, vhazraelIntroScene, vhazraelDefeatScene, afterVhazraelScene } from './act1-flow.js';
 import { temSaida, saidaPerto, criaVigia } from './solta-preso.js'; // Mod 490
+import { miraComHeroi } from './camera-heroi.js'; // Mod 491
 import { CELEIRO, celeiroEm, celeiroCheckpoint, celeiroBloqueia, passoAtePortal, lugaresDaHorda } from './celeiro-caverna.js';
 import { buildCeleiro, buildPortaDoBispo } from './celeiro-caverna3d.js';
 import { buildLiraTrail, loadLiraTrail, saveLiraTrail, nearestLiraClue, liraTrailActive, LIRA_CLUES, LIRA_TRAIL_DONE } from './lira-trail3d.js';
@@ -3017,6 +3018,7 @@ camera.position.copy(target).addScaledVector(camOffset,caveArmLen/len);
  }
  if(!voidMode&&!cineActive){const ws=heroWaterAt(camera.position.x,camera.position.z,-1e9);if(ws&&camera.position.y<ws.surface+.45)camera.position.y=ws.surface+.45;} // MOD 394: lago da Sakura
  if(wormViewW<.01&&wormHeldW<.01&&gasparViewW<.01){/* Mod 487: a mira só sobe para o poder o quanto o braço da câmera permite; no porão, no beco ou contra a parede ela mostrava o teto e o herói sumia */const P=player.position,hd=Math.hypot(camera.position.x-P.x,camera.position.z-P.z),teto=P.y+1.15+montaAlto()+Math.max(.15,.5*hd-1);if(target.y>teto)target.y=teto;const tx=target.x-P.x,tz=target.z-P.z,l=Math.hypot(tx,tz),m=Math.max(1,.7*hd);if(l>m){target.x=P.x+tx/l*m;target.z=P.z+tz/l*m;}if(hd<2.4){const k=hd/2.4;target.x=P.x+(target.x-P.x)*k;target.z=P.z+(target.z-P.z)*k;}/* braço curto: o herói no meio, sem ombro */}
+ if(starfallCameraWeight+dk+phoenixViewWeight>.03&&cameraDistance>=1.05)target.y=miraComHeroi(target.y,camera.position,target,player.position,camera.fov);/* Mod 491 */
  camera.lookAt(target);applyUltCam(dt,target);
 }
 }
