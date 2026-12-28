@@ -13,7 +13,7 @@ import { ACT7N, GASPAR } from '../../act7-flow.js';
 import { DIMENSIONS } from '../../dimensions3d.js';
 import { ROAD } from '../../prologue-road-flow.js';
 import { XP_REWARDS, KILL_REWARDS, killReward, levelFromXp, statsForLevel, SHOP_ITEMS, SWORDS, LEVELS } from '../../progression3d.js';
-import { vidaDoInimigo, pesoDoGolpe, PESO, alivio } from '../../equilibrio3d.js';
+import { vidaDoInimigo, pesoDoGolpe, PESO, alivio, lutaSolo, RECUPERA } from '../../equilibrio3d.js';
 
 /** Dano por segundo medido no jogo com golpe contínuo, sem poderes, no nível 1 (Mod 467). */
 export const DPS_ESPADA = Object.freeze({ prota: 66, aurora: 81, vigilia: 84, quantum: 98, celeste: 126 });
@@ -60,7 +60,7 @@ export function simula() {
   for (const l of lutas()) {
     compra(l.step); const nivel = levelFromXp(xp), s = statsForLevel(nivel), dps = DPS_ESPADA[espada] * (1 + s.damageBonus);
     const vida = l.vida === 'a do herói' ? s.maxHP : l.vida, total = vida * l.n;
-    linhas.push({ ...l, vida, total, nivel, heroi: s.maxHP, espada, ouroAntes: ouro, segundos: total / (dps * TEMPO_BATENDO), peso: pesoDoGolpe(l.step, !!l.chefe) });
+    linhas.push({ ...l, vida, total, nivel, heroi: s.maxHP, espada, ouroAntes: ouro, segundos: total / (dps * TEMPO_BATENDO), peso: pesoDoGolpe(l.step, !!l.chefe, l.kind === 'dragao' || lutaSolo(l.perfil)) });
     const r = l.perfil ? killReward(l.perfil) : { xp: 0, gold: 0 }; xp += r.xp * l.n + (l.xp || 0); ouro += r.gold * l.n + (l.ouro || 0);
   }
   compra(99);
@@ -76,9 +76,9 @@ export function documento() {
     '| Ato | Luta | Quantos | Vida de cada | Herói (nível · vida) | Espada | Tempo | Peso do golpe |', '|---|---|---|---|---|---|---|---|');
   for (const l of linhas) o.push(`| ${l.ato} | ${l.chefe ? '**' + l.nome + '**' : l.nome} | ${l.n} | ${l.vida} | ${l.nivel} · ${l.heroi} | ${SWORDS[l.espada].name} | ${min(l.segundos)} | ×${String(l.peso).replace('.', ',')} |`);
   o.push('', `No fim da história, sem nenhuma missão paralela: nível ${fim.nivel} de ${LEVELS.length}, ${fim.tem.size} de ${SHOP_ITEMS.length} itens da loja e ${fim.ouro} moedas na bolsa.`, '',
-    '## O golpe do inimigo por ato', '', 'O herói vai de ' + statsForLevel(1).maxHP + ' a ' + statsForLevel(LEVELS.length).maxHP + ' de vida. Sem peso, o fim do jogo seria a parte mais fácil.', '', '| Ato | Tropa | Chefe |', '|---|---|---|');
-  for (const p of PESO) o.push(`| ${p.ato} | ×${String(p.tropa).replace('.', ',')} | ×${String(p.chefe).replace('.', ',')} |`);
-  o.push('', 'Quem cai para o mesmo chefe passa a receber menos dano dele: ' + [1, 2, 3].map(q => Math.round((1 - alivio(q)) * 100) + '%').join(', ') + ' na 1ª, 2ª e 3ª queda. Lava e queimadura não mudam.', '',
+    '## O golpe do inimigo por ato', '', 'O herói vai de ' + statsForLevel(1).maxHP + ' a ' + statsForLevel(LEVELS.length).maxHP + ' de vida. Sem peso, o fim do jogo seria a parte mais fácil.', '', '| Ato | Bando | Mini-chefe, rival e bicho grande | Chefe |', '|---|---|---|---|');
+  for (const p of PESO) o.push(`| ${p.ato} | ×${String(p.tropa).replace('.', ',')} | ×${String(p.solo).replace('.', ',')} | ×${String(p.chefe).replace('.', ',')} |`);
+  o.push('', 'Quem cai para o mesmo chefe passa a receber menos dano dele: ' + [1, 2, 3].map(q => Math.round((1 - alivio(q)) * 100) + '%').join(', ') + ' na 1ª, 2ª e 3ª queda. Lava e queimadura não mudam. Em troca, o Bispo recupera parte da vida: ' + Math.round(RECUPERA.bishop1 * 100) + '% o VHAZRAEL, ' + Math.round(RECUPERA.bishop2 * 100) + '% os outros três.', '',
     '## O herói', '', '| Nível | XP somado | Vida | Mana | Dano |', '|---|---|---|---|---|');
   LEVELS.forEach((x, i) => { const s = statsForLevel(i + 1); o.push(`| ${i + 1} | ${x} | ${s.maxHP} | ${s.maxMana} | +${Math.round(s.damageBonus * 100)}% |`); });
   o.push('', '## Espadas e poderes', '', '| Item | Preço | Nível | Dano por golpe | Dano por segundo |', '|---|---|---|---|---|');

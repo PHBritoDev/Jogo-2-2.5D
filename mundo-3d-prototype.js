@@ -4,7 +4,7 @@ import {meshyHeadFrame,meshyHeadVertices,createMeshyNpcFactory,ELDORIA_NPC_MODEL
 import {createVillagerBrain,createVillagerDriver,measureWalkSpeed,VILLAGER_PROFILES} from './eldoria-npc-life.js';
 import {mountBossBar} from './boss-bar3d.js';
 import { MINI, MINI_PROFILE_KIND,miniHp,isMiniProfile,MINI_NAMES} from './miniboss-info3d.js';
-import { vidaDoInimigo, golpeNoHeroi } from './equilibrio3d.js';
+import { vidaDoInimigo, golpeNoHeroi, lutaSolo, RECUPERA } from './equilibrio3d.js';
 import { createMiniLook } from './miniboss-look3d.js';
 import {createSeatPose} from './seated-pose3d.js';
 import {buildShelter} from './eldoria-shelter3d.js';
@@ -1436,7 +1436,7 @@ function damagePlayerFromEnemyAttack(damage=ENEMY_ATTACK_DAMAGE,info=null){
  let raw=encounterProfile==='warden'?Math.max(1,Math.round((Number(damage)||ENEMY_ATTACK_DAMAGE)*1.15)):Math.max(1,Number(damage)||ENEMY_ATTACK_DAMAGE);
  // MOD 315: a MESMA resolução de dano para golpe, espada, arco, projétil e magia — i-frames acima, escudo aqui, corpo abaixo
  if(heroShield.active){const sh=heroShieldAbsorb(raw,info);if(sh.passed<=0)return 'shield';raw=sh.passed;}
- raw=golpeNoHeroi(raw,{step:questStep,chefe:!!(dimBattle&&dimBattle.active),kind:info?.kind,noite:!!nightFight,quedas:dimBattle?.quedas}); // Mod 472 (N7): o golpe pesa mais conforme o ato
+ raw=golpeNoHeroi(raw,{step:questStep,chefe:!!(dimBattle&&dimBattle.active),solo:dragonActive()||lutaSolo(encounterProfile),kind:info?.kind,noite:!!nightFight,quedas:dimBattle?.quedas}); // Mod 472 (N7): o golpe pesa mais conforme o ato
  const scaled=applyDefenseToHit(raw);if(scaled<=0){playerInvulnerableUntil=now+450;return false;}
  const pz=heroPoiseHit(heroPoise,now,scaled,playerMaxHP);if(pz.broke)rites.cancel('hit');fightHitTaken=true;onPlayerDamaged(scaled,defending);
  playerHP=Math.max(nightFight&&nightFight.phase!=='done'?NIGHT_FIGHT.minHp:0,playerHP-scaled);playerInvulnerableUntil=pz.breath?now+1100:now+850;heroHurtAt=now;updatePlayerHud();worldAudio.hurt();
@@ -4125,6 +4125,7 @@ function dimensionPlayerDown(){
  else if(b.key==='bishop3'&&questStep===ACT3N.boss){enemyHP=enemyMaxHP;bossRageAnnounced=false;}
  else if(b.key==='bishop4'&&questStep===ACT4N.boss){enemyHP=enemyMaxHP;bossRageAnnounced=false;}
  else lateBossPlayerDown();
+ if(b.key!=='bishop1'&&RECUPERA[b.key]&&squadOn){const s=squadSq();if(s){for(const a of s.actors)if(a.alive&&a.kind===b.profile)a.hp=Math.min(a.maxHp,Math.round(a.hp+a.maxHp*RECUPERA[b.key]));writeSquadProxy();}} // Mod 495
  if(!enemy.visible)abortDimensionBattle();
 }
 // ---- VHAZRAEL (Ato I) ----

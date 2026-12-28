@@ -55,7 +55,7 @@ modelos do Meshy e do Tripo que já existem podem ser usados; gasto em ElevenLab
   - Pedido novo de 27/12/2026, passa na frente das outras rodadas: "peco que der mas vida ao jogo, nao curto muito esses menu simples com essas cores simples e escura da uma pesqusias de menus de jogos e tebta melhorar o nosso"
   - Mod 480 (feito, falta a opinião do criador): cada tela com a sua cor; pausa mostra o mundo com a câmera passeando; inventário novo com o herói grande, cartas e troca de poder em dois toques; missões com o lugar e o Bispo de cada ato (sombra até a vitória); mapa em pergaminho; loja em veludo e ouro. Os ícones dos poderes viraram fotos dos efeitos de verdade, tiradas no jogo (nenhum crédito gasto). Corrigido: PULAR na demonstração da loja deixava o poder ligado.
   - Mod 493 (28/12/2026): seis pinturas do Leonardo no fundo do inventário, casaco, pergaminho, conquistas, arquivo e área selada da loja (`assets/ui/artes`).
-  - Mod 494 (28/12/2026), carregamento, **só no PC, sem publicar por ordem do criador**: os 433 módulos da abertura saem de uma lista pronta (`abertura-lista.js`, gerada por `tools/carregamento/lista.mjs`), 24 de cada vez em vez de 6. Entrou módulo novo: rodar o gerador (um teste avisa). Pedir os modelos 3D adiantado foi testado e retirado: não ajudou. Só a etapa do código, no site real com a CDN fria: antes 17,8 e 11,4 s; depois 6,9 e 3,8 s. Falta jogar a versão final (PC sem memória livre).
+  - Mod 494 (28/12/2026), carregamento, **só no PC, sem publicar por ordem do criador**: os 433 módulos da abertura saem de uma lista pronta (`abertura-lista.js`, gerada por `tools/carregamento/lista.mjs`), 24 de cada vez em vez de 6. Entrou módulo novo: rodar o gerador (um teste avisa). Pedir os modelos 3D adiantado foi testado e retirado: não ajudou. Só a etapa do código, no site real com a CDN fria: antes 17,8 e 11,4 s; depois 6,9 e 3,8 s. Versão final jogada por 1 minuto, sem erros.
 - [x] **U7 · Montaria** · M · médio · Mod 485: cavalo desde Eldória, no começo do Ato I, com o modelo que já estava no projeto (nenhum crédito gasto). Tecla Z ou botão CAVALO; galope é o dobro da corrida; desvia sozinho de árvore e pedra; atacar desce lutando. As asas continuam no Ato V. Monta em pelo: não há sela no projeto. **Mod 486 (pedido do criador):** cinco cavalos na aba Cavalos do inventário — baio, alazão, tordilho, palomino e preto; o baio é do começo e cada Bispo vencido traz outro
   "se jogador tive que sempre ir a pe correndo pode ser chato e cansativo entao eu te recomendaria coloca em algum ato algo como alguma montaria ou jogador desbloquear as asas"
 - [x] **U8 · Jogar do zero ao fim, corrigindo na hora, e o relatório** · G · alto (junta R8, Z1 e Z2)
@@ -306,11 +306,12 @@ necessário. O criador está dormindo: decidir sozinho, pesquisar antes, testar 
 - [x] **N6 · Loja num lugar próprio, com a Mira** · G · médio — feito (Mod 470). Quando a Mira não pode estar lá, quem atende é a Socorro, de Cinzária.
   "Eu não quero essa loja de equipamento na minha opinião, eu não prefiro que coloque essa loja de equipamento na cidade 1. Prefiro que você coloque em um lugar próprio pra essa loja [...] Nessa loja vai ter tipo aquela mulher lá de cabelo vermelho que tá no nosso jogo. [...] Eu quero tipo ela como recepcionista. Tipo ela vende as espadas pra mim, vende poderes [...] melhore o visual dessa loja. Tá muito genérica. Coloque mais cores, mais VFX, mais bonita [...] E não quero nada de ícones genéricos em nossa espada, em ícones genéricos em nossos poderes."
   Arquivos: `shop-demo3d.js`, `shop-icons3d.js`.
-- [ ] **N7 · Balanceamento geral** · G · médio (no fim da etapa 3, revisado na 8)
+- [x] **N7 · Balanceamento geral** · G · médio (no fim da etapa 3, revisado na 8)
   "já quero que você já vá aplicando o balanceamento, né? Tipo, o balanceamento de tudo, tipo quanto de vida os bosses vai ter, quanto de vida que os demônios vai ter, quanto de vida que eu vou ter. Qual será meu dano, o dano dos meus poderes."
   "na batalha contra os bispos, eu não quero nada de vida pouca pra eles não, viu? Eu quero uma vida realmente muito grande, absurda ali"
   "Não quero nada fácil demais e nada impossível demais."
   Pronto: tabela única de números em `docs/galaxia1/BALANCEAMENTO.md` + teste que confere o código contra ela.
+  Feito no Mod 472.
 - [ ] **N8 · Ganância fase 3: herói + Anjo + Mira** · G · alto
   "quando ele chegasse na fase 3, que é a fase mais forte da ganância, eu queria que o anjo guia e aquela mulher de cabelo vermelho, que é uma das principais do jogo, eu queria que juntasse nós três pra batalhar contra a ganância [...] eu quero poderes próprios pra eles. Por exemplo, o anjo guia, quero poderes próprios pro anjo guia. Quero poderes próprios pra aquela mulher de cabelo vermelho, tudo de acordo com a identidade deles. Você pode fazer uma arma de personalidade própria pra eles. [...] a arma daquela menina estivesse pegando fogo, porque o cabelo dela é vermelho"
   Arquivos: `greed-runtime3d.js`, `sandra-ally-vfx3d.js`, `sandra-meshy3d.js`. Gasto possível: 2 armas no Meshy.
@@ -380,7 +381,7 @@ necessário. O criador está dormindo: decidir sozinho, pesquisar antes, testar 
   Gasto previsto: 4 modelos no Meshy. Depende de C1 (base do combate) e N5 (nível de cada espada).
 
 ## ETAPA 8 · Balanceamento final
-- [ ] **H1** · Revisar N7 com a jornada real: vida, dano, mana, recompensas e o nível de cada poder e espada. Testar as
+- [~] **H1** · (Mod 495, 28/12/2026, só no PC: na partida do zero ao fim o bando dos Atos III a V tirava 1 a 8% da vida por luta; o golpe dele subiu. VORGAZHEK, ZAR'KHAEL e VÉRAXION recuperam 20% quando o herói cai. Jogado: torre até o 5º piso, 3º piso tirou 23% e o 4º 16%. Falta jogar Invernália, a estrada do Ato III, os três Bispos e os chefes em níveis diferentes.) Revisar N7 com a jornada real: vida, dano, mana, recompensas e o nível de cada poder e espada. Testar as
   lutas dos chefes em níveis diferentes.
 
 ## ETAPA 8b · Pedidos depois do prompt (17/12/2026)

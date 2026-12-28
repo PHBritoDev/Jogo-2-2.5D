@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { simula, documento, COBRADOR } from '../tools/balanco/jornada.mjs';
-import { vidaDoInimigo, golpeNoHeroi, pesoDoGolpe, alivio, PESO } from '../equilibrio3d.js';
+import { vidaDoInimigo, golpeNoHeroi, pesoDoGolpe, alivio, PESO, lutaSolo, RECUPERA } from '../equilibrio3d.js';
 import { LEVELS, SHOP_ITEMS, statsForLevel, killReward } from '../progression3d.js';
 import { DIMENSIONS } from '../dimensions3d.js';
 import { ACT2 } from '../act2-flow.js';
@@ -33,7 +33,7 @@ test('o golpe do inimigo acompanha a vida do herói: o fim do jogo não é a par
   const parte = l => pesoDoGolpe(l.step, !!l.chefe) / l.heroi, ini = parte(BISPOS[0]);
   for (const b of BISPOS.slice(1)) assert.ok(parte(b) > ini * .75, b.nome);
   for (let i = 1; i < PESO.length; i++) assert.ok(PESO[i].tropa >= PESO[i - 1].tropa);
-  for (const p of PESO) assert.ok(p.chefe >= p.tropa && p.chefe <= 2, p.ato);
+  for (const p of PESO) assert.ok(p.chefe >= p.solo && p.tropa >= p.solo && p.chefe <= 2 && p.tropa <= 2, p.ato);
 });
 test('golpe: lava, queimadura e a noite da abertura não mudam; queda repetida alivia só o chefe', () => {
   assert.equal(golpeNoHeroi(10, { step: 29, kind: 'burn', chefe: true }), 10); assert.equal(golpeNoHeroi(10, { step: 0, noite: true }), 10);
@@ -54,4 +54,12 @@ test('o jogo usa esta régua, e o teste das dimensões luta com a vida da campan
   assert.equal(DIMENSIONS.bishop2.hp, ACT2.bossHp); assert.equal(DIMENSIONS.bishop3.hp, ACT3N.bossHp); assert.equal(DIMENSIONS.bishop4.hp, ACT4N.bossHp); assert.equal(DIMENSIONS.greed.hp, GREED_FORMS[0].hp);
   const c = main.match(/COBRADOR_VIDA=Object\.freeze\(\{([^}]+)\}/)[1]; assert.deepEqual(Object.fromEntries(c.split(',').map(p => p.split(':').map(Number))), Object.fromEntries(Object.entries(COBRADOR).map(([k, v]) => [k, v])));
   assert.equal(vidaDoInimigo('common', 100, 1), 180); assert.equal(vidaDoInimigo('nada-disso', undefined, 1), 180);
+});
+test('Mod 495: só o bando ficou mais pesado; mini-chefe, arena e dragão ficam como estavam, e o Bispo recupera vida na queda', () => {
+  for (const p of ['warden', 'miniboss2', 'miniboss3', 'miniboss4', 'leader4', 'evo1', 'elite4', 'sombra', 'verme']) assert.ok(lutaSolo(p), p);
+  for (const p of ['captor', 'bandit1', 'bandit4', 'demon2', 'demon3', 'demon4', undefined]) assert.ok(!lutaSolo(p), String(p));
+  assert.equal(golpeNoHeroi(10, { step: 22, solo: true }), 14); assert.equal(golpeNoHeroi(10, { step: 22 }), 19); assert.equal(golpeNoHeroi(10, { step: 5 }), 10);
+  for (const k of ['bishop1', 'bishop2', 'bishop3', 'bishop4']) assert.ok(RECUPERA[k] > 0 && RECUPERA[k] < .4, k);
+  for (const k of ['bishop2', 'bishop3', 'bishop4']) assert.ok(vidaDoInimigo(DIMENSIONS[k].profile, 100) > 0 && DIMENSIONS[k].profile !== undefined);
+  assert.match(main, /solo:dragonActive\(\)\|\|lutaSolo\(encounterProfile\)/); assert.match(main, /a\.kind===b\.profile\)a\.hp=Math\.min\(a\.maxHp/);
 });
