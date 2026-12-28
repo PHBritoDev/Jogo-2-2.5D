@@ -9,20 +9,20 @@ import { infernalBackdrop, infernalPlanetSvg } from './galaxies-infernal-art.js'
 
 export const GALAXIES = [
   { id: 1, name: 'Ganância', tag: 'Nada é suficiente. Sempre mais.', subtitle: 'Onde vidas viraram moeda', hue: 42, color: '#f3c25a', glow: '#ffcf6a',
-    lore: 'O primeiro pecado. O início de todos os outros. Neste mundo, tudo tem um preço — e você não é exceção. A ganância consome, corrompe e transforma até o mais puro em algo descartável.',
-    quote: 'A ganância nunca é saciada.', quoteBy: 'O Anjo Caído', access: ['Nível mínimo: 1', 'Conclua a missão inicial'] },
-  { id: 2, name: 'Inveja', tag: 'O que é do outro, também me pertence.', hint: 'Olhos que contam o que é dos outros', hue: 140, color: '#4f9a62', glow: '#7fe09a',
-    lore: 'Um mundo de raízes e olhares. Aqui ninguém possui nada — todos desejam o que o vizinho tem.', access: ['Liberte a Galáxia 1', 'Quebre a corrente da Ganância'] },
-  { id: 3, name: 'Preguiça', tag: 'Descanse. Para sempre.', hint: 'Um sono mais pesado que correntes', hue: 165, color: '#7fa79a', glow: '#b8e6d6',
-    lore: 'Cidades inteiras dormindo enquanto o mundo apodrece em volta. Aqui ninguém acorda — e ninguém quer.', access: ['Liberte a Galáxia 2'] },
-  { id: 4, name: 'Soberba', tag: 'Acima de tudo. Acima de todos.', hint: 'Uma coroa acima de todas as coroas', hue: 220, color: '#b8c4d8', glow: '#dfe8ff',
-    lore: 'Torres de prata que tocam o vazio. Quem sobe demais esquece de onde veio.', access: ['Liberte a Galáxia 3'] },
-  { id: 5, name: 'Gula', tag: 'Nunca é o bastante para a boca.', hint: 'Um banquete que devora quem se senta', hue: 320, color: '#c0487e', glow: '#ff7ab8',
-    lore: 'Um mundo de bocas abertas. Tudo cresce, tudo apodrece, tudo é consumido.', access: ['Liberte a Galáxia 4'] },
-  { id: 6, name: 'Ira', tag: 'Queime tudo. Comece de novo.', hint: 'Fogo que não aquece ninguém', hue: 8, color: '#b8322a', glow: '#ff5a44',
-    lore: 'Rachaduras de lava e punhos de ferro. A raiva aqui já esqueceu o que a provocou.', access: ['Liberte a Galáxia 5'] },
-  { id: 7, name: 'Luxúria', tag: 'Desejo sem fim, sem rosto.', hint: 'Uma beleza que consome quem toca', hue: 275, color: '#8a5ad0', glow: '#c39aff',
-    lore: 'Véus roxos sobre um abismo. Tudo é belo — até que se toca.', access: ['Liberte a Galáxia 6'] }
+    lore: 'Aqui tudo tem preço, até as pessoas. Quem deve e não paga perde a casa, depois a família. Foi aqui que levaram a sua irmã.',
+    quote: 'Ninguém aqui acha que já tem o bastante.', quoteBy: 'O Anjo Caído', access: ['Nível mínimo: 1', 'Conclua a missão inicial'] },
+  { id: 2, name: 'Inveja', tag: 'O que é do outro, também me pertence.', hint: 'Onde todo mundo quer o que é do vizinho', hue: 140, color: '#4f9a62', glow: '#7fe09a',
+    lore: 'Uma floresta onde todos se vigiam. Ninguém gosta do que tem, só do que é do vizinho.', access: ['Liberte a Galáxia 1', 'Quebre a corrente da Ganância'] },
+  { id: 3, name: 'Preguiça', tag: 'Descanse. Para sempre.', hint: 'Onde ninguém quer acordar', hue: 165, color: '#7fa79a', glow: '#b8e6d6',
+    lore: 'Cidades inteiras dormindo, com tudo caindo aos pedaços em volta. Ninguém acorda, e ninguém quer.', access: ['Liberte a Galáxia 2'] },
+  { id: 4, name: 'Soberba', tag: 'Acima de tudo. Acima de todos.', hint: 'Onde ninguém olha para baixo', hue: 220, color: '#b8c4d8', glow: '#dfe8ff',
+    lore: 'Torres de prata muito altas. Quem mora em cima já esqueceu de onde veio.', access: ['Liberte a Galáxia 3'] },
+  { id: 5, name: 'Gula', tag: 'Nunca é o bastante para a boca.', hint: 'Uma mesa que nunca fica vazia', hue: 320, color: '#c0487e', glow: '#ff7ab8',
+    lore: 'Comida por todo lado, e todos com fome. Quem senta para comer não consegue parar.', access: ['Liberte a Galáxia 4'] },
+  { id: 6, name: 'Ira', tag: 'Queime tudo. Comece de novo.', hint: 'Onde todos brigam e ninguém lembra por quê', hue: 8, color: '#b8322a', glow: '#ff5a44',
+    lore: 'Uma terra de lava em guerra há tanto tempo que ninguém lembra como começou.', access: ['Liberte a Galáxia 5'] },
+  { id: 7, name: 'Luxúria', tag: 'Desejo sem fim, sem rosto.', hint: 'Bonito de longe, perigoso de perto', hue: 275, color: '#8a5ad0', glow: '#c39aff',
+    lore: 'Um lugar lindo, feito para você não querer ir embora. Quem fica não volta.', access: ['Liberte a Galáxia 6'] }
 ];
 
 /** Arte própria de cada planeta (SVG): esfera iluminada + detalhes do pecado. */
@@ -81,13 +81,13 @@ function el(tag, attrs = {}, html = '') {
   return e;
 }
 
-const NAV = [['GALÁXIAS', 'on'], ['LOJA', 'soon'], ['INVENTÁRIO', 'soon'], ['MISSÕES', 'soon'], ['CONFIGURAÇÕES', 'settings']];
+const NAV = [['GALÁXIAS', 'on'], ['LOJA', 'loja'], ['INVENTÁRIO', 'inventario'], ['MISSÕES', 'missoes'], ['CONFIGURAÇÕES', 'settings'], ['CONTA', 'conta']];
 
 /**
  * Mostra a tela. onEnter(galaxyId) é chamado ao tocar ENTRAR numa galáxia liberada.
  * isReady() informa se o mundo terminou de carregar (o botão espera por ele).
  */
-export function showGalaxyScreen({ progress = {}, save = {}, onEnter, isReady = () => true, onCelebrated, coins = 0, onSettings } = {}) {
+export function showGalaxyScreen({ progress = {}, save = {}, onEnter, isReady = () => true, onCelebrated, coins = 0, onSettings, onConta, onLoja, onInventario, onMissoes } = {}) {
   const open = unlockedGalaxies(save);
   // MOD 376: a tela nasce invisível ('gx-art-pending') e só aparece com a arte ORIGINAL aprovada (17/11) já decodificada;
   // a ilustração SVG procedural fica apenas como reserva para falha real dos dois WebP (nunca como placeholder).
@@ -95,7 +95,7 @@ export function showGalaxyScreen({ progress = {}, save = {}, onEnter, isReady = 
   root.innerHTML = '<div class="gx-backdrop">' + infernalBackdrop() + '</div><div class="gx-stars"></div>' +
     '<header class="gx-head"><span class="gx-sigil" aria-hidden="true"></span><div><span class="gx-kicker">A BATALHA CONTRA OS</span><h1><span>7</span> PECADOS CAPITAIS</h1><p>Sete mundos acorrentados. Um deles já pede por você.</p></div></header>' +
     '<div class="gx-wallet"><span class="gx-coin"></span><b>' + Number(coins || 0).toLocaleString('pt-BR') + '</b></div>' +
-    '<nav class="gx-nav">' + NAV.map(([n, k]) => '<button type="button" class="gx-nav-' + k + (k === 'on' ? ' on' : '') + '"' + (k === 'soon' ? ' disabled aria-disabled="true" title="Em breve"' : '') + '><i></i><span>' + n + '</span></button>').join('') + '</nav>' +
+    '<nav class="gx-nav">' + NAV.map(([n, k]) => '<button type="button" class="gx-nav-' + k + (k === 'on' ? ' on' : '') + '"' + '><i></i><span>' + n + '</span></button>').join('') + '</nav>' +
     '<div class="gx-track"><svg class="gx-chains" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"></svg><div class="gx-orbs"></div></div>' +
     '<div class="gx-detail"></div><footer class="gx-foot">7 GALÁXIAS · 7 PECADOS · 1 DESTINO</footer>';
   const svg = root.querySelector('.gx-chains'), orbs = root.querySelector('.gx-orbs'), detail = root.querySelector('.gx-detail');
@@ -122,6 +122,12 @@ export function showGalaxyScreen({ progress = {}, save = {}, onEnter, isReady = 
   });
   const settingsBtn = root.querySelector('.gx-nav-settings');
   if (settingsBtn) settingsBtn.addEventListener('click', () => { if (typeof onSettings === 'function') onSettings(); });
+  for (const [k, abre] of [['inventario', onInventario], ['missoes', onMissoes]]) root.querySelector('.gx-nav-' + k)?.addEventListener('click', () => { if (typeof abre === 'function') abre(); });
+  // GALÁXIAS volta para a que está em jogo (serve de "início" depois de olhar as seladas)
+  root.querySelector('.gx-nav-on')?.addEventListener('click', () => { selected = 1; renderDetail(); });
+  // a loja é um lugar do mundo: sai desta tela do mesmo jeito que o ENTRAR
+  root.querySelector('.gx-nav-loja')?.addEventListener('click', () => { if (typeof onLoja !== 'function' || !isReady() || closed || root.classList.contains('leaving')) return; root.classList.add('leaving'); enterTimer = setTimeout(() => { close(); onLoja(); }, 650); });
+  root.querySelector('.gx-nav-conta')?.addEventListener('click', () => { if (typeof onConta === 'function') onConta(); });
   // Ordem visual da referência; índices continuam sendo os IDs canônicos.
   const positions = [[535,86],[899,89],[806,91],[701,87],[390,89],[296,91],[204,87]];
   const pts = positions.map(([x,y]) => ({x,y}));

@@ -12,6 +12,8 @@
  * Este arquivo: dados + relevo (puro, testado em node) + construtor das malhas (recebe THREE).
  */
 
+import { pontoRedondo } from './ponto-redondo3d.js';
+import { assentaPedra } from './assenta-pedra.js';
 export const DEEP = Object.freeze({ x0: 1000, x1: 4000, z0: -1000, z1: 2000, base: 8, wall: 26 });
 /** O desenho original (1,4 km) esticado para 3 km: os lugares guardam a mesma ordem e direção, com o dobro de travessia. */
 export const DEEP_K = 3000 / 1400;
@@ -39,7 +41,7 @@ export const DEEP_EVENTS = Object.freeze([
   { id: 'chegada', x: mx(1100), z: mz(470), r: 14, title: 'O MAR QUE FOI GUARDADO', line: 'Aqui era fundo de mar. O rio que enchia ele foi vendido parte por parte. Lá no fundo, o Guardador.' },
   { id: 'caravana', x: mx(1262), z: mz(500), r: 46, title: 'CARAVANA PERDIDA', line: 'Uma carroça meio enterrada. No diário do condutor: "Dia 9. A água acabou. Se alguém achar isto, diga à minha filha que eu tentei voltar."' },
   { id: 'miragem', x: mx(1395), z: mz(380), r: 226, title: 'MIRAGEM', line: 'Um lago brilha ao norte, parado. Quem vai até lá só acha areia quente: o deserto mostra o que a sede quer ver.' },
-  { id: 'colosso', x: mx(1532), z: mz(528), r: 74, title: 'OSSADA DO COLOSSO', line: 'Costelas do tamanho de torres. Algo enorme morreu aqui muito antes dos Bispos — e o deserto ainda guarda a forma dele.' },
+  { id: 'colosso', x: mx(1532), z: mz(528), r: 74, title: 'OSSADA DO COLOSSO', line: 'Costelas do tamanho de torres. Um bicho enorme morreu aqui, muito antes de existir Bispo.' },
   { id: 'cidade', x: mx(1700), z: mz(590), r: 84, title: 'A CIDADE ENGOLIDA', line: 'Colunas e um arco quebrado saem da duna. Gravado na pedra: "Trocamos o rio por ouro. O ouro ficou; o rio, não."' },
   { id: 'obeliscos', x: mx(1880), z: mz(606), r: 20, title: 'O CAMINHO DOS OBELISCOS', line: 'As runas acendem uma a uma enquanto você passa. A estátua já sabe que você chegou.' }
 ]);
@@ -130,19 +132,36 @@ function mergeGeos(THREE, parts) {
 }
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
+const SAND_LO = [.58, .33, .16], SAND_HI = [.93, .66, .38], SAND_PATH = [.74, .53, .34];
+/** Cor da areia do deserto profundo num ponto (o Rio Vendido usa a mesma na emenda). */
+export function corDaAreia(x, z, o, k) {
+  const v = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453, dh = deepHeight(x + 3, z) - deepHeight(x - 3, z), lit = clamp(.55 + dh * .09, 0, 1), crest = smooth(.6, 1, ridge((x + 16 * Math.sin(x * .0021 + z * .0017)) * .0102 + z * .0036));
+  const onPath = 1 - smooth(4, 16, pathQuery(x, z).d), n = .94 + .12 * (v - Math.floor(v));
+  for (let c = 0; c < 3; c++) o[k + c] = (SAND_LO[c] + (SAND_HI[c] - SAND_LO[c]) * (lit * .75 + crest * .25)) * n * (1 - onPath * .25) + SAND_PATH[c] * onPath * .25;
+}
+/** Passo da malha do deserto (m): a malha vizinha encosta na mesma linha, sem fresta. */
+export const celulaDoDeserto = low => low ? 22 : 15;
+/** Ondulações do vento no chão (normal procedural); `peso` é uma expressão GLSL. */
+const ONDAS = peso => `#include <normal_fragment_maps>
+      { vec2 q=vDW.xz; float w=q.x*1.9+q.y*.55+sin(q.y*.31+q.x*.07)*2.4; float fade=(1.-smoothstep(18.,70.,length(vDW-cameraPosition)))*(${peso});
+        vec3 rip=vec3(cos(w)*.16,0.,cos(w)*.05)*fade; normal=normalize(normal+(viewMatrix*vec4(rip,0.)).xyz); }`;
+/** Mod 482: o chão do Rio Vendido vira a areia do deserto antes da emenda (x0→x1): some a textura de terra, entram as ondas. */
+export function vestirDeAreia(mat, x0, x1) {
+  mat.onBeforeCompile = sh => { const k = `smoothstep(${x0.toFixed(1)},${x1.toFixed(1)},vDW.x)`;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDW;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvDW=(modelMatrix*vec4(transformed,1.)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDW;').replace('#include <map_fragment>', '#ifdef USE_MAP\ndiffuseColor.rgb*=mix(texture2D(map,vMapUv).rgb,vec3(1.),' + k + ');\n#endif').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=1.-' + k + ';').replace('#include <normal_fragment_maps>', ONDAS(k)); };
+  mat.customProgramCacheKey = () => 'areia-' + x0 + '-' + x1; return mat;
+}
 export function createDeepDesert(THREE, { low = false, skipHorizon = null } = {}) {
   const root = new THREE.Group(); root.name = 'deserto-profundo';
-  const R = rng(394), cell = low ? 22 : 15, hash = (x, z) => { const v = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return v - Math.floor(v); };
+  const R = rng(394), cell = celulaDoDeserto(low), hash = (x, z) => { const v = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return v - Math.floor(v); };
   /* --- chão --- */
   const nx = Math.round((DEEP.x1 - DEEP.x0) / cell) + 1, nz = Math.round((DEEP.z1 - DEEP.z0) / cell) + 1;
   const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3);
-  const sandLo = [.58, .33, .16], sandHi = [.93, .66, .38], sandPath = [.74, .53, .34];
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const x = DEEP.x0 + i * cell, z = DEEP.z0 + j * cell, h = deepHeight(x, z), k = (j * nx + i) * 3;
     pos[k] = x; pos[k + 1] = h; pos[k + 2] = z;
-    const dh = deepHeight(x + 3, z) - deepHeight(x - 3, z), lit = clamp(.55 + dh * .09, 0, 1), crest = smooth(.6, 1, ridge((x + 16 * Math.sin(x * .0021 + z * .0017)) * .0102 + z * .0036));
-    const onPath = 1 - smooth(4, 16, pathQuery(x, z).d), n = .94 + .12 * hash(x, z);
-    for (let c = 0; c < 3; c++) col[k + c] = (sandLo[c] + (sandHi[c] - sandLo[c]) * (lit * .75 + crest * .25)) * n * (1 - onPath * .25) + sandPath[c] * onPath * .25;
+    corDaAreia(x, z, col, k);
   }
   // normais pelo relevo (iguais nas bordas dos blocos)
   const nor = new Float32Array(nx * nz * 3);
@@ -153,9 +172,8 @@ export function createDeepDesert(THREE, { low = false, skipHorizon = null } = {}
   // ondulações do vento (normal procedural, sem textura): leitura de "areia" de perto, somem com a distância
   sandMat.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDW;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvDW=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDW;').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      { vec2 q=vDW.xz; float w=q.x*1.9+q.y*.55+sin(q.y*.31+q.x*.07)*2.4; float fade=1.-smoothstep(18.,70.,length(vDW-cameraPosition));
-        vec3 rip=vec3(cos(w)*.16,0.,cos(w)*.05)*fade; normal=normalize(normal+(viewMatrix*vec4(rip,0.)).xyz); }`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDW;').replace('#include <normal_fragment_maps>', ONDAS('1.'));
+
   };
   const TILE = 40, ground = new THREE.Group(); ground.name = 'deserto-chao'; root.add(ground);
   for (let tj = 0; tj < nz - 1; tj += TILE) for (let ti = 0; ti < nx - 1; ti += TILE) {
@@ -179,7 +197,7 @@ export function createDeepDesert(THREE, { low = false, skipHorizon = null } = {}
   const rockMat = new THREE.MeshStandardMaterial({ color: 0xa86f48, roughness: .95, flatShading: true });
   const rocks = []; for (let i = 0; i < 1400 && rocks.length < (low ? 110 : 180); i++) { const x = DEEP.x0 + 60 + R() * (DEEP.x1 - DEEP.x0 - 120), z = DEEP.z0 + 60 + R() * (DEEP.z1 - DEEP.z0 - 120); if (edgeIn(x, z) < 60 || pathQuery(x, z).d < 16 || gassiQuery(x, z).d < GASSI_HW + 14 || Math.hypot(x - S.x, z - S.z) < 70 || Math.hypot(x - MIRAGE.x, z - MIRAGE.z) < 40) continue; rocks.push({ x, z, s: 1.5 + R() * R() * 7, yaw: R() * 6.28 }); }
   const rockIM = new THREE.InstancedMesh(rockGeo, rockMat, rocks.length), d = new THREE.Object3D();
-  rocks.forEach((r, i) => { d.position.set(r.x, deepHeight(r.x, r.z) - r.s * .25, r.z); d.rotation.set(0, r.yaw, 0); d.scale.set(r.s * 1.3, r.s, r.s); d.updateMatrix(); rockIM.setMatrixAt(i, d.matrix); });
+  rocks.forEach((r, i) => { assentaPedra(THREE, d, deepHeight, r.x, r.z, r.s, r.yaw, r.s * .25); d.scale.set(r.s * 1.3, r.s, r.s); d.updateMatrix(); rockIM.setMatrixAt(i, d.matrix); });
   rockIM.castShadow = true; rockIM.receiveShadow = true; rockIM.name = 'deserto-rochas'; root.add(rockIM);
   /* --- árvores secas --- */
   const M = (x, y, z, rx, rz, sy = 1, sx = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(sx, sy, sx));
@@ -237,7 +255,7 @@ export function createDeepDesert(THREE, { low = false, skipHorizon = null } = {}
   /* --- areia soprada (em volta do herói) --- */
   const N = low ? 220 : 420, sp = new Float32Array(N * 3); for (let i = 0; i < N; i++) { sp[i * 3] = (R() - .5) * 70; sp[i * 3 + 1] = R() * 5; sp[i * 3 + 2] = (R() - .5) * 70; }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-  const sand = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xf0d6a4, size: .09, transparent: true, opacity: .65, depthWrite: false })); sand.frustumCulled = false; root.add(sand);
+  const sand = new THREE.Points(sg, new THREE.PointsMaterial({ map: pontoRedondo(THREE), color: 0xf0d6a4, size: .12, transparent: true, opacity: .65, depthWrite: false })); sand.frustumCulled = false; root.add(sand);
 
   /** Colisão: rochas grandes, ossada (costelas por fora), colunas e obeliscos. */
   const solids = [];

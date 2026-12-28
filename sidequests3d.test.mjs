@@ -790,7 +790,7 @@ test('HUD não manda retornar a givers ausentes e preserva retorno quando a cate
   assert.deepEqual(activeSideLines(state), [
     'Flores de Vigília · 4/4 itens reunidos',
     'O Pingente do Neto · volte a Maren',
-    'Pedras que Lembram · 3/3 abrigos registrados'
+    'Pedras que Lembram · 3/3 pedras acesas'
   ]);
   assert.equal(state.ervas.state, 'ready');
   assert.equal(state.abrigos.state, 'ready');

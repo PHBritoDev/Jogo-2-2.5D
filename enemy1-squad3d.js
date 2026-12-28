@@ -82,7 +82,8 @@ export const E1 = Object.freeze({ common: COMMON, demon1: DEMON1, warden: WARDEN
 export const KINDS = { common: DEMON1, warden: WARDEN };
 export const SKILLS = {};
 /** Mod 389: quem usa o DASH NOVO (arranque explosivo + linha de luz). Os Demônios ficam com o antigo. */
-export const NEW_DASH = Object.freeze({ vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 });
+/** Mod 481: inclinação do corpo e risco de luz também na investida dos Cobradores (a curva de velocidade é a mesma). */
+export const NEW_DASH = Object.freeze({ bandit: 1, banditR: 1, banditP: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 });
 export function registerKind(name, T) { KINDS[name] = T; return T; }
 export function registerSkill(id, def) { SKILLS[id] = def; return def; }
 
@@ -116,7 +117,7 @@ export class Enemy1Squad {
     for (const s of spots) {
       const T = KINDS[s.kind] || DEMON1, hp = s.hp || T.hp;
       this.actors.push({ id: 'e' + this.nextId++, kind: s.kind || 'common', T, x: s.x, z: s.z, y: this.ground(s.x, s.z, s.y), yaw: s.yaw || 0, vx: 0, vz: 0, kx: 0, kz: 0,
-        hp, maxHp: hp, alive: true, deadT: 0, role: 'aggressor', targetId: null, targetT: 0, act: null, cds: {}, stamina: T.stamina, poise: T.poise, poiseT: 0,
+        hp, maxHp: hp, alive: true, deadT: 0, role: 'aggressor', targetId: null, targetT: 0, act: null, cds: T.abre ? { spellGap: T.abre + this.nextId % 3 * 1.6 } : {}, /* Mod 482: esgrimista abre a luta na lâmina, não na magia */ stamina: T.stamina, poise: T.poise, poiseT: 0,
         intent: { mode: 'hold', side: this.rand() < .5 ? -1 : 1, score: 0 }, decideT: .2 + this.rand() * .4, react: null, phase2: false, home: { x: s.x, z: s.z },
         anim: { role: 'idle', once: false, speed: 1, rev: 0 }, speed: 0, alert: .5 + this.rand() * .4, hitBy: null, cdMul: 1, cast: null,
         shield: T.shield ? new EnergyShield(T.shield) : null, jumps: 0, airY: 0, airV: 0, combo: null, lastDash: -9 });
@@ -295,10 +296,11 @@ export class Enemy1Squad {
     if (T.interrupt && t.casting && gap > T.melee.reach && gap < 8 && !a.cds.lunge && this.canAttack(a, 'melee', t.id)) opts.push(['lunge', 1 + r()]);
     if (T.tactics && t) { const vx = t.vx || 0, vz = t.vz || 0, closing = d > 1e-3 ? -((t.x - a.x) * vx + (t.z - a.z) * vz) / d : 0; // >0 alvo vindo; <0 fugindo
       for (const o of T.tactics({ gap, closing, blocking: !!t.blocking, see, reach: T.melee.reach, cds: a.cds, recovering, canAtk: this.canAttack(a, 'melee', t.id) })) opts.push([o[0], o[1] + r()]); }
-    const [lo, hi] = a.T.pref || PREF[R];
-    let move = gap > hi + .4 ? (R === 'flanker' && gap < 9 ? 'flank' : 'approach') : gap < lo - .5 && (R === 'controller' || R === 'ranged') ? 'retreat' : 'strafe';
+    const vez = !T.espera || this.canAttack(a, 'melee', t.id) || !!a.cds.melee && a.role === 'aggressor'; a.naEspera = !vez; // Mod 481: Cobrador sem a vez abre a roda
+    const [lo, hi] = vez ? a.T.pref || PREF[R] : T.espera;
+    let move = gap > hi + .4 ? (R === 'flanker' && gap < 9 ? 'flank' : 'approach') : gap < lo - .5 && (R === 'controller' || R === 'ranged' || !vez) ? 'retreat' : 'strafe';
     if (a.hp < a.maxHp * .25 && !a.T.boss && this.alive.length > 1 && gap < 3.5) move = 'retreat';
-    if ((R === 'aggressor' || R === 'flanker' || a.T.boss) && (T.boss ? gap + T.radius > T.melee.reach - .15 : gap > T.melee.max) && gap < hi + 3 && !opts.length) move = 'approach';
+    if ((R === 'aggressor' || R === 'flanker' || a.T.boss) && (T.boss || T.espera && vez && !a.cds.melee /* Mod 481: na vez dele, fecha até o alcance em vez de rodear um passo longe */ ? gap + T.radius > T.melee.reach - .15 : gap > T.melee.max) && gap < hi + 3 && !opts.length) move = 'approach';
     opts.push([move, .35 + (move === a.intent.mode ? .15 : 0) + r()]);
     opts.sort((x, y) => y[1] - x[1]); const [pick] = opts[0];
     // Guardião: finta ocasional (começa o golpe, recua e lança a espiral)
@@ -350,7 +352,7 @@ export class Enemy1Squad {
     this.begin(a, { type: 'melee', nm: m, dur: m.dur, hits: m.hits.map(h => h.t), done: 0, anim: m.role, animSpeed: m.speed, animFrom: m.from, token: 'melee', tid: t.id, landed: false, lunged: 0, seqKey: a.combo.key || undefined, seqBase: a.combo.hits || 0 });
     a.combo.hits = (a.combo.hits || 0) + m.hits.length;
     const more = a.combo.i < a.combo.list.length; // Demonio3: a cadeia emenda sem pausa artificial; fechar a cadeia dá a janela do herói
-    a.vx = a.vz = 0; a.cds.melee = (m.dur + (a.T.chainGap !== undefined ? (more ? a.T.chainGap : a.T.comboGap) : .35)) * a.cdMul;
+    a.vx = a.vz = 0; a.cds.melee = (m.dur + (a.T.chainGap !== undefined ? (more ? a.T.chainGap : a.T.comboGap * (a.T.espera && this.alive.length > 2 ? 2.4 : 1) /* Mod 481: em grupo, quem fechou a sequência cede a vez */) : .35)) * a.cdMul;
     this.event('windup', { actor: a, kind: m.id, at: m.hits[0].t, label: m.label, move: m });
   }
   /** Salto predatório: chão → 2º salto → dash aéreo para onde o alvo ESTÁ → garra descendente no pouso. */
@@ -474,7 +476,7 @@ export class Enemy1Squad {
       if (act.nm && t) { // Mod 315: continua o combo se o alvo segue ao alcance; senão recua e conjura (avanço→garras→recuo→magia)
         const gap = Math.hypot(t.x - a.x, t.z - a.z) - t.radius - a.T.radius;
         const nextM = a.combo && a.T.seqCombo && a.T.native[a.combo.list[a.combo.i]], chainReach = a.T.melee.reach + (nextM ? nextM.lunge * .7 : 0); // Demonio3: o próximo golpe da cadeia tem avanço próprio
-        const keepGap = this.lastAttackAt; if (a.T.seqCombo) this.lastAttackAt = -9; // a própria cadeia não espera o intervalo global entre ataques (só as fichas por alvo valem)
+        const keepGap = this.lastAttackAt; if (a.T.seqCombo || a.T.combos) this.lastAttackAt = -9; /* Mod 482: o Demônio 1 perdia a sequência inteira porque o próprio golpe contava como 'ataque recente' */ // a própria cadeia não espera o intervalo global entre ataques (só as fichas por alvo valem)
         if (a.combo && a.combo.i < a.combo.list.length && gap <= chainReach && this.canAttack(a, 'melee', t.id)) { a.cds.melee = 0; this.lastAttackAt = -9; this.startNative(a, t); return; }
         this.lastAttackAt = keepGap;
         a.combo = null;
@@ -483,8 +485,8 @@ export class Enemy1Squad {
       if (act.parried && a.T.riposte && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach + .8 && this.canAttack(a, 'melee', t.id)) { a.cds.melee = 0; this.startNative(a, t, a.T.riposte); this.event('counterAttack', { actor: a }); }
       else if (then && t && !a.cds[then] && a.T[then]) this.startCast(a, t, then);
       else if (act.chain === 'melee' && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach) { a.cds.melee = 0; this.startMelee(a, t); }
-      else if (act.chain === 'native' && act.tactic && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach + .5 && this.canAttack(a, 'melee', t.id)) { a.cds.melee = 0; this.startNative(a, t); } // Demonio3: o dash tático emenda numa cadeia escolhida pelo contexto
-      else if (act.chain === 'native' && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach + .6 && !a.cds.counterHit) { a.cds.counterHit = 2.5; a.cds.melee = 0; this.lastAttackAt = -9; this.startNative(a, t, 'gancho'); this.event('counterAttack', { actor: a }); }
+      else if (act.chain === 'native' && (act.tactic || a.T.espera) && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach + .5 && this.canAttack(a, 'melee', t.id)) { a.cds.melee = 0; this.startNative(a, t); } // Demonio3: o dash tático emenda numa cadeia escolhida pelo contexto
+      else if (act.chain === 'native' && !a.T.espera /* Mod 481: Cobrador só ataca na sua vez, com sequência inteira */ && t && Math.hypot(t.x - a.x, t.z - a.z) - t.radius <= a.T.melee.reach + .6 && !a.cds.counterHit) { a.cds.counterHit = 2.5; a.cds.melee = 0; this.lastAttackAt = -9; this.startNative(a, t); /* Mod 482: depois da esquiva sai uma sequência escolhida, não sempre o mesmo gancho */ this.event('counterAttack', { actor: a }); }
     }
   }
   /** Intenção de movimento → velocidade, com separação entre aliados, desvio de obstáculos e sem colar no alvo. */
@@ -495,8 +497,8 @@ export class Enemy1Squad {
       const m = a.intent.mode, S = a.T.speed;
       if (t && m !== 'home' && m !== 'hold') {
         const dx = t.x - a.x, dz = t.z - a.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, gap = d - t.radius - a.T.radius;
-        const [lo, hi] = a.T.pref || PREF[a.role];
-        if (m === 'approach') { const want = a.role === 'aggressor' || a.role === 'flanker' || a.T.boss ? a.T.melee.max * .7 : (lo + hi) / 2; if (gap > want) { wx = ux; wz = uz; speed = gap > 6 ? S.run : S.walk; } }
+        const [lo, hi] = a.naEspera ? a.T.espera : a.T.pref || PREF[a.role];
+        if (m === 'approach') { const want = a.naEspera ? (lo + hi) / 2 : a.role === 'aggressor' || a.role === 'flanker' || a.T.boss ? a.T.melee.max * .7 : (lo + hi) / 2; if (gap > want) { wx = ux; wz = uz; speed = gap > 6 ? S.run : S.walk; } }
         else if (m === 'flank') { const s = a.intent.side, fx = -uz * s, fz = ux * s; wx = ux * .55 + fx * .85; wz = uz * .55 + fz * .85; speed = gap > 5 ? S.run : S.walk; }
         else if (m === 'retreat') { wx = -ux; wz = -uz; speed = S.back; if (gap > hi + 1) a.intent.mode = 'strafe'; }
         else if (m === 'strafe') { const s = a.intent.side, radial = gap > hi ? .5 : gap < lo ? -.5 : 0; wx = -uz * s + ux * radial; wz = ux * s + uz * radial; speed = S.strafe; }
@@ -510,6 +512,11 @@ export class Enemy1Squad {
     }
     // separação: ninguém empilha
     let sx = 0, sz = 0;
+    if (a.T.espera && t && (!act || act.type === 'block')) { // Mod 481: a roda se abre — cada um procura o seu lado do alvo
+      const me = Math.atan2(a.x - t.x, a.z - t.z), abre = Math.min(1.25, TAU / Math.max(2, this.alive.length)); let g = 0;
+      for (const o of this.actors) if (o !== a && o.alive && Math.hypot(o.x - t.x, o.z - t.z) < 7) { const df = wrap(me - Math.atan2(o.x - t.x, o.z - t.z)); if (Math.abs(df) < abre) g += (df >= 0 ? 1 : -1) * (1 - Math.abs(df) / abre); }
+      if (g) { const s = clamp(g, -1, 1) * a.T.speed.strafe; sx += Math.cos(me) * s; sz -= Math.sin(me) * s; }
+    }
     for (const o of this.actors) { if (o === a || !o.alive) continue; const dx = a.x - o.x, dz = a.z - o.z, d = Math.hypot(dx, dz), min = a.T.radius + o.T.radius + .9; if (d < min && d > 1e-4) { const k = (min - d) / min; sx += dx / d * k * 2.2; sz += dz / d * k * 2.2; } }
     let vx = wx * speed + sx, vz = wz * speed + sz;
     if (act && act.type === 'dodge') vx = vz = 0;

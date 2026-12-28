@@ -1,7 +1,7 @@
 /**
- * MOD 202 — Arte própria (SVG) das Palavras, ultimates, espadas e categorias da Loja e do HUD.
- * Quase tudo é desenhado aqui e escala em qualquer tela; só as quatro espadas da loja usam foto do modelo (Mod 467).
+ * MOD 202 — ícones da Loja e do HUD. Poderes e espadas são fotos do próprio jogo (Mods 467 e 480); só as categorias e o cadeado são desenho.
  */
+import { FOTO_PODER, fotoDoPoder, fotoDaEspada } from './menus-vivos3d.js';
 let uid = 0;
 
 const GOLD = ['#fff6cf', '#f3c25a', '#a8741c'];
@@ -33,50 +33,15 @@ function sparks(color, n, seed) {
   return s;
 }
 
-/** Ícone feito do modelo real (assets/ui/espadas): o jogador vê na loja a mesma espada que vai segurar. */
-function foto(id, nome) {
-  return '<clipPath id="ft' + id + '"><rect width="96" height="96" rx="6"/></clipPath><image href="./assets/ui/espadas/' + nome + '.webp" width="96" height="96" preserveAspectRatio="xMidYMid slice" clip-path="url(#ft' + id + ')"/>';
+/** Foto dentro do SVG: cabe em qualquer lugar que já usa ícone. */
+function daFoto(id, caminho) {
+  return '<clipPath id="ft' + id + '"><rect width="96" height="96" rx="6"/></clipPath><image href="' + caminho + '" width="96" height="96" preserveAspectRatio="xMidYMid slice" clip-path="url(#ft' + id + ')"/>';
 }
+/** Ícone feito do modelo real: o jogador vê na loja a mesma espada que vai segurar. */
+function foto(id, nome) { return daFoto(id, './assets/ui/espadas/' + nome + '.webp'); }
 
 const ART = {
   // Espadas da Palavra — três lâminas de luz em leque.
-  magic(id) {
-    return defs(id, GOLD, ['#3a2a0a']) + '<rect width="96" height="96" fill="url(#bg' + id + ')"/><circle cx="48" cy="54" r="38" fill="url(#gl' + id + ')"/>' + sparks('#ffe9a8', 14, 11) +
-      blade(id, 48, 84, 62, 5, -24) + blade(id, 48, 84, 62, 5, 24) + blade(id, 48, 84, 70, 6, 0);
-  },
-  // Chuva de Estrelas — círculo celeste e três estrelas descendentes.
-  magic2(id) {
-    let stars='';for(const [x,y] of [[25,55],[48,73],[71,57]])stars+='<path d="M'+x+' 33 V'+y+'" stroke="#83cfff" stroke-width="2"/><path d="M'+x+' '+(y-10)+' l3 7 7 3 -7 3 -3 10 -3 -10 -7 -3 7 -3Z" fill="#fff0bd" stroke="#9bddff" stroke-width="1"/>';
-    return defs(id,ICE,['#0c1c3a'])+'<rect width="96" height="96" fill="url(#bg'+id+')"/><ellipse cx="48" cy="27" rx="36" ry="14" fill="none" stroke="#9fdcff" stroke-width="2"/><ellipse cx="48" cy="27" rx="28" ry="10" fill="none" stroke="#ffe3a0" stroke-width="1.5"/><ellipse cx="48" cy="27" rx="32" ry="12" fill="none" stroke="#fff" stroke-dasharray="2 4"/>'+stars;
-  },
-  // Fênix com asas e coluna helicoidal: ícone da Skill 3.
-  magic3(id) {
-    return defs(id,['#fff2a3','#ff9d16','#d52a05'],['#240833'])+'<rect width="96" height="96" fill="url(#bg'+id+')"/><path d="M36 84 C84 74 8 67 63 54 C86 45 19 44 58 31" fill="none" stroke="#ff7616" stroke-width="6"/><path d="M48 48 L15 22 26 48 8 37 30 61 46 55 60 67 84 36 69 45 80 18 51 44 57 32 48 34Z" fill="url(#bl'+id+')" stroke="#ffd45d"/>';
-  },
-  // Julgamento Divino — espada colossal entre asas.
-  ultimate(id) {return '<rect width="96" height="96" fill="#080b13"/><ellipse cx="48" cy="48" rx="43" ry="12" fill="#fff" opacity=".3"/><circle cx="48" cy="48" r="34" fill="#000" stroke="#fff" stroke-width="10"/><circle cx="48" cy="48" r="43" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="1 4"/>';},
-  // Espadas da Palavra II — lâminas que perseguem (curvas com ponta).
-  magic_plus(id) {
-    let p = '';
-    for (const [x, c] of [[18, -12], [33, 8], [48, -6], [63, 8], [78, -12]]) {
-      p += '<path d="M' + x + ' 86 C' + (x + c * 2) + ' 62 ' + (48 + c) + ' 40 48 18" fill="none" stroke="url(#bl' + id + ')" stroke-width="3.2" stroke-linecap="round" opacity=".92"/>' +
-        '<path d="M' + (48 - 4) + ' 24 L48 14 L' + (48 + 4) + ' 24Z" fill="#fff6cf" opacity=".9"/>';
-    }
-    return defs(id, GOLD, ['#3a2a0a']) + '<rect width="96" height="96" fill="url(#bg' + id + ')"/><circle cx="48" cy="22" r="22" fill="url(#gl' + id + ')"/><circle cx="48" cy="20" r="7" fill="none" stroke="#ffe9a8" stroke-width="1.6"/><circle cx="48" cy="20" r="2.4" fill="#fff"/>' + p +
-      '<g opacity=".9">' + blade(id, 48, 90, 40, 4, 0) + '</g>' + sparks('#ffe9a8', 10, 41);
-  },
-  // Aprimoramento da Chuva de Estrelas.
-  magic2_plus(id) { return ART.magic2(id); },
-  magic3_plus(id) {
-    return defs(id, ['#fff2c4', '#ffc24a', '#8a5a10'], ['#2a1a06']) + '<rect width="96" height="96" fill="url(#bg' + id + ')"/><ellipse cx="48" cy="80" rx="38" ry="10" fill="url(#gl' + id + ')"/>' +
-      '<ellipse cx="48" cy="80" rx="34" ry="8" fill="none" stroke="#ffe39a" stroke-width="1.6"/><ellipse cx="48" cy="80" rx="22" ry="5" fill="none" stroke="#ffe39a" stroke-width="1"/>' +
-      blade(id, 48, 82, 70, 9, 0) + sparks('#ffe9b0', 14, 31);
-  },
-  // Espada inicial.
-  sword_prota(id) {
-    return defs(id, ['#f4f4fa', '#b8c0d0', '#6c7488'], ['#1a1d2a']) + '<rect width="96" height="96" fill="url(#bg' + id + ')"/><circle cx="48" cy="52" r="34" fill="url(#gl' + id + ')" opacity=".5"/>' +
-      '<g transform="rotate(35 48 48)">' + blade(id, 48, 84, 74, 6.4, 0) + '</g>' + sparks('#dfe6f5', 8, 3);
-  },
   // Mod 467 — Dívida de Sangue: foto do próprio modelo 3D do jogo.
   sword_aurora(id) { return foto(id, 'caveira'); },
   // Asa da Noite: foto do próprio modelo 3D do jogo.
@@ -105,35 +70,18 @@ const ART = {
     return defs(id, ['#ffd6d6', '#ff5a5a', '#8a1420'], ['#2a0608']) + '<path d="M48 6 L74 34 L62 90 L34 90 L22 34Z" fill="url(#bl' + id + ')" stroke="#ffd6d6" stroke-opacity=".8" stroke-width="1.6"/><path d="M48 6 L48 90 M22 34 L74 34 M34 90 L48 34 L62 90" stroke="#fff" stroke-opacity=".45" fill="none" stroke-width="1.2"/>';
   },
   // MOD 233 — Ruptura em X: duas lâminas carmesim cruzadas com núcleo branco-quente e filamentos pretos.
-  skill_x_rupture(id) {
-    const g = '<linearGradient id="xr' + id + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a0010"/><stop offset=".5" stop-color="#ff3a6a"/><stop offset="1" stop-color="#5a0010"/></linearGradient>';
-    const bladeX = r => '<g transform="rotate(' + r + ' 48 48)"><path d="M8 48 Q48 30 88 48 Q48 66 8 48Z" fill="url(#xr' + id + ')"/><path d="M14 48 Q48 42 82 48 Q48 54 14 48Z" fill="#fff2f4"/><path d="M20 46 Q34 44 44 47 M54 50 Q66 52 78 49" stroke="#1a0006" stroke-width="1.2" fill="none"/></g>';
-    return '<defs>' + g + '<radialGradient id="xg' + id + '"><stop offset="0" stop-color="#ff6a9a" stop-opacity=".9"/><stop offset="1" stop-color="#ff6a9a" stop-opacity="0"/></radialGradient></defs><rect width="96" height="96" fill="#12030a"/><circle cx="48" cy="48" r="40" fill="url(#xg' + id + ')"/>' + sparks('#ff8fb0', 12, 31) + bladeX(45) + bladeX(-45) + '<circle cx="48" cy="48" r="6" fill="#fff"/>';
-  },
-  // MOD 233 — Portais da Perseguição: portal rubro e violeta com fios curvos convergindo.
-  skill_twin_portals(id) {
-    const portal = (cx, c1, c2) => '<ellipse cx="' + cx + '" cy="40" rx="15" ry="19" fill="#0a020c" stroke="' + c1 + '" stroke-width="4"/><path d="M' + (cx - 8) + ' 40 Q' + cx + ' 26 ' + (cx + 8) + ' 40 Q' + cx + ' 54 ' + (cx - 8) + ' 40Z" fill="' + c2 + '" opacity=".55"/>';
-    return '<rect width="96" height="96" fill="#0b0612"/>' + sparks('#d9b0ff', 10, 41) + portal(24, '#ff2a40', '#ff6a7a') + portal(72, '#9a4aff', '#c49aff') +
-      '<path d="M30 52 Q36 80 48 78" stroke="#ff4a5a" stroke-width="2.4" fill="none"/><path d="M66 52 Q60 80 48 78" stroke="#a86aff" stroke-width="2.4" fill="none"/><path d="M24 22 Q48 0 50 74" stroke="#ff8a9a" stroke-width="1.6" fill="none" opacity=".8"/><path d="M72 22 Q90 70 50 76" stroke="#c49aff" stroke-width="1.6" fill="none" opacity=".8"/><circle cx="48" cy="77" r="6" fill="#fff"/>';
-  },
-  // MOD 233 — Dragão do Julgamento: cabeça dourada de boca aberta, olho branco e corpo em espiral de fogo.
-  skill_judgment_dragon(id) {
-    return defs(id, GOLD, ['#3a1a04']) + '<rect width="96" height="96" fill="url(#bg' + id + ')"/><circle cx="52" cy="46" r="38" fill="url(#gl' + id + ')"/>' + sparks('#ffd27a', 14, 51) +
-      '<path d="M10 86 C20 60 46 74 40 52 C36 36 54 30 62 38" stroke="#ff9a2a" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M10 86 C20 60 46 74 40 52 C36 36 54 30 62 38" stroke="#ffe08a" stroke-width="3" fill="none" stroke-linecap="round"/>' +
-      '<path d="M56 36 L84 26 L74 38 L90 42 L70 46 L60 50Z" fill="url(#bl' + id + ')" stroke="#fff6cf" stroke-width="1"/><path d="M60 50 L86 58 L66 54Z" fill="#c8861e"/><path d="M70 38 l2 4 l2 -4 M76 40 l2 4 l2 -4" stroke="#fff" stroke-width="1"/><circle cx="66" cy="34" r="2.4" fill="#fff"/><path d="M58 30 L52 12 L62 28" fill="#fff0c8"/>';
-  },
-  // Mod 468 — Olho da Tempestade: braços de nuvem em espiral, olho branco e o raio que desce por ele.
-  skill_storm_eye(id) {
-    let br = ''; for (let i = 0; i < 5; i++) { const a = i * 72; br += '<path transform="rotate(' + a + ' 48 46)" d="M48 40 C62 34 80 42 84 62 C74 50 62 48 50 52Z" fill="url(#se' + id + ')" stroke="#dfe9ff" stroke-opacity=".55" stroke-width=".9"/>'; }
-    return '<defs><linearGradient id="se' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef4ff"/><stop offset=".45" stop-color="#7f93bd"/><stop offset="1" stop-color="#1a2340"/></linearGradient><radialGradient id="so' + id + '"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#cfdfff"/><stop offset="1" stop-color="#8fb0ff" stop-opacity="0"/></radialGradient></defs><rect width="96" height="96" fill="#070b16"/>' + sparks('#bcd0ff', 9, 67) + br +
-      '<circle cx="48" cy="46" r="15" fill="url(#so' + id + ')"/><path d="M52 44 L42 66 L50 65 L43 90 L62 58 L53 59 L59 44Z" fill="#fff" stroke="#7fa4ff" stroke-width="1.4"/>';
-  },
   lock(id) {
     return '<path d="M30 44 L30 34 C30 22 66 22 66 34 L66 44" fill="none" stroke="#c9a24d" stroke-width="6"/><rect x="22" y="44" width="52" height="38" rx="6" fill="#c9a24d"/><circle cx="48" cy="60" r="5" fill="#1a1208"/><rect x="46" y="62" width="4" height="12" fill="#1a1208"/>';
   }
 };
 
 /** Retorna o SVG completo (string) para o id de arte pedido, ou um selo genérico se o id for desconhecido. */
+// Mod 480: cada poder é uma foto do efeito de verdade, tirada dentro do jogo (antes eram desenhos feitos em código)
+for (const id of Object.keys(FOTO_PODER)) ART[id] = u => daFoto(u, fotoDoPoder(id));
+// Mod 493: casaco, pergaminho e medalha pintados no Leonardo (assets/ui/artes)
+for (const id of ['casaco', 'pergaminho', 'conquista']) ART['arte_' + id] = u => daFoto(u, './assets/ui/artes/' + id + '.webp');
+ART.sword_prota = u => daFoto(u, fotoDaEspada('prota'));
+
 export function iconSvg(name, { size = 96 } = {}) {
   const fn = ART[name] || ART.cat_arquivo;
   const id = ++uid;

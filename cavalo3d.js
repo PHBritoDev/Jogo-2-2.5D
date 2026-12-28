@@ -1,0 +1,112 @@
+/**
+ * Mod 485 (U7) — o corpo do cavalo do herói: modelo do criador (Cavalo.glb, o mesmo da carroça), sem nada desenhado a código.
+ * O arquivo só traz um clipe de passo; trote, galope, salto e repouso são poses dos ossos dele: cada casco segue a passada de
+ * montaria.js e a perna dobra até lá (duas juntas), com tronco, pescoço e cauda acompanhando.
+ */
+import { CAVALO, passada, casco } from './montaria.js';
+
+const PERNAS = [ // ordem de PASSADAS: trás-esq., frente-esq., trás-dir., frente-dir.
+  { nomes: ['backleg', 'backleg0', 'backleg1', 'backleg2'], tras: true }, { nomes: ['frontleg', 'frontleg0', 'frontleg1', 'frontleg2'], tras: false },
+  { nomes: ['R_backleg', 'R_backleg0', 'R_backleg1', 'R_backleg2'], tras: true }, { nomes: ['R_frontleg', 'R_frontleg0', 'R_frontleg1', 'R_frontleg2'], tras: false }];
+const ALTURA = 2.3; // casco até a orelha: a cernelha fica em ~1,6 m
+
+/** Troca a cor sem trocar a textura: o pelo é a parte quente da imagem, crina e patas são a parte cinza. Marcas brancas pela posição no corpo de pé. */
+function pintavel(T, m, u) {
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPe; varying float vFr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPe=position; vFr=normal.z*.6+normal.y;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vPe; varying float vFr; uniform vec3 uPelo,uCrina,uMin,uMax; uniform vec4 uMeias; uniform vec3 uMarca;
+float cvR(vec2 p){ return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5); }
+float cvN(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(cvR(i),cvR(i+vec2(1,0)),f.x),mix(cvR(i+vec2(0,1)),cvR(i+vec2(1,1)),f.x),f.y); }
+vec3 cvTinta(vec3 c){ if(uMarca.x<.5) return c; float M=max(c.r,max(c.g,c.b)),n=min(c.r,min(c.g,c.b)),l=dot(c,vec3(.3,.59,.11)),q=smoothstep(.34,.62,(M-n)/max(M,.0001)); vec3 h=(vPe-uMin)/(uMax-uMin);
+ float luz=clamp(pow(l/.055,.55),.42,1.5); vec3 pelo=uPelo*luz, crina=uCrina*clamp(pow(l/.012,.3),.6,1.45);
+ if(uMarca.z>.5){ float d=cvN(vec2(h.z*26.,h.y*20.)+3.); pelo*=mix(.62,1.12,smoothstep(.3,.62,d)); pelo*=mix(.55,1.,smoothstep(.2,.55,h.y)); }
+ vec3 o=mix(crina,pelo,q); o=mix(o,c*1.5,(1.-q)*smoothstep(.85,.88,h.z)*(1.-smoothstep(.87,.9,h.y))); /* olhos e focinho ficam escuros */ float tras=1.-step(.5,h.z),esq=step(.5,h.x),pata=tras>.5?(esq>.5?uMeias.x:uMeias.y):(esq>.5?uMeias.z:uMeias.w); float meia=pata*(1.-smoothstep(.15,.19,h.y+(cvN(vec2(h.x*40.,h.z*60.))-.5)*.035))*smoothstep(.028,.04,h.y);
+ float faixa=uMarca.y*smoothstep(.87,.89,h.z)*(1.-smoothstep(.035,.06,abs(h.x-.5)+(cvN(h.zy*50.)-.5)*.02))*smoothstep(.35,.6,vFr);
+ return mix(o,vec3(.62,.58,.52)*clamp(luz,.75,1.15),max(meia,faixa)); }`)
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=cvTinta(diffuseColor.rgb);').replace('#include <emissivemap_fragment>', '#ifdef USE_EMISSIVEMAP\ntotalEmissiveRadiance*=cvTinta(texture2D(emissiveMap,vEmissiveMapUv).rgb);\n#endif'); };
+  m.customProgramCacheKey = () => 'cavalo-pelagem';
+}
+
+export function criaCavalo(T, gltf, clona, { sombra = true, aoPisar = null } = {}) {
+  const corpo = clona(gltf.scene), raiz = new T.Group(), ossos = {}, mats = [], tinta = { uPelo: { value: new T.Color() }, uCrina: { value: new T.Color() }, uMin: { value: new T.Vector3() }, uMax: { value: new T.Vector3(1, 1, 1) }, uMeias: { value: new T.Vector4() }, uMarca: { value: new T.Vector3() } }; raiz.name = 'cavalo-do-heroi';
+  const mix = new T.AnimationMixer(corpo); if (gltf.animations[0]) mix.clipAction(gltf.animations[0]).play(); mix.update(.4); corpo.updateMatrixWorld(true);
+  const v = new T.Vector3(); let pele = null;
+  corpo.traverse(o => { if (o.isBone) ossos[o.name] = o;
+    if (o.isMesh) { if (o.isSkinnedMesh) pele = o; o.castShadow = sombra; o.receiveShadow = true; o.frustumCulled = false; o.material = o.material.clone(); pintavel(T, o.material, tinta); mats.push(o.material); } });
+  // o clipe só traz o passo: o repouso é a pose em que o cavalo foi esculpido (de pé), que vem guardada na pele
+  const esq = pele.skeleton, H = ossos.Hips, pele0 = n => esq.boneInverses[esq.bones.indexOf(ossos[n])].clone().invert(), qDe = m => { const r = new T.Quaternion(); m.decompose(new T.Vector3(), r, new T.Vector3()); return r; };
+  for (const o of esq.bones) if (o !== H && esq.bones.includes(o.parent)) o.quaternion.copy(qDe(esq.boneInverses[esq.bones.indexOf(o.parent)].clone().multiply(pele0(o.name))));
+  H.quaternion.copy(H.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(qDe(pele0('Hips')))); corpo.updateMatrixWorld(true);
+  pele.geometry.computeBoundingBox(); const bb = pele.geometry.boundingBox; tinta.uMin.value.copy(bb.min); tinta.uMax.value.copy(bb.max); const em = n => new T.Vector3().setFromMatrixPosition(pele0(n)), noMundo = n => ossos[n].getWorldPosition(new T.Vector3());
+  const uni = ALTURA / (bb.max.y - bb.min.y), k = uni * em('Hips').distanceTo(em('chest')) / noMundo('Hips').distanceTo(noMundo('chest')), hB = em('Hips').multiplyScalar(uni), meioZ = (bb.min.z + bb.max.z) / 2 * uni;
+  corpo.scale.multiplyScalar(k); raiz.add(corpo); raiz.updateMatrixWorld(true); H.getWorldPosition(v); corpo.position.x -= v.x; corpo.position.y += hB.y - bb.min.y * uni - v.y; corpo.position.z += hB.z - meioZ - v.z; raiz.updateMatrixWorld(true);
+  const base = Object.values(ossos).map(b => ({ b, q: b.quaternion.clone(), p: b.position.clone() })), hp = H.position.clone();
+  const L = n => raiz.worldToLocal(noMundo(n)), pernas = PERNAS.map(P => { const p = P.nomes.map(L), d = (i, j) => p[i].distanceTo(p[j]); return { ...P, o: P.nomes.map(n => ossos[n]), a: d(0, 1), b: P.tras ? d(1, 3) : d(1, 2), c: d(2, 3), p, x: p[3].x, z: p[3].z, pe: p[3].y }; });
+  const A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), D = new T.Vector3(), X = new T.Vector3(), q = new T.Quaternion(), q2 = new T.Quaternion(), pisou = [true, true, true, true];
+  /** Aponta o osso para uma direção do mundo, pelo caminho mais curto. */
+  function aponta(b, filho, dir, w = 1) { b.updateWorldMatrix(true, false); filho.updateWorldMatrix(false, false); B.setFromMatrixPosition(filho.matrixWorld).sub(C.setFromMatrixPosition(b.matrixWorld)); if (B.lengthSq() < 1e-10) return;
+    q.setFromUnitVectors(B.normalize(), dir); if (w < 1) q.slerp(q2.identity(), 1 - w); b.getWorldQuaternion(q2); q.multiply(q2); b.parent.getWorldQuaternion(q2).invert(); b.quaternion.copy(q2.multiply(q)); b.updateMatrixWorld(true); }
+  /** Gira o osso em torno do eixo lateral do cavalo (+ = para baixo/para a frente). */
+  function vira(b, eixo, ang) { if (!b || !ang) return; b.updateWorldMatrix(true, false); q.setFromAxisAngle(eixo, ang); b.getWorldQuaternion(q2); q.multiply(q2); b.parent.getWorldQuaternion(q2).invert(); b.quaternion.copy(q2.multiply(q)); b.updateMatrixWorld(true); }
+  /** Primeiro osso de um par que alcança `alvo`; s = para que lado a junta dobra (-1 = para trás). */
+  function junta(b, filho, a, c, s) { b.updateWorldMatrix(true, false); A.setFromMatrixPosition(b.matrixWorld); D.copy(alvo).sub(A); const d = Math.max(Math.abs(a - c) + .02, Math.min(D.length(), a + c - .008)); D.normalize(); const co = Math.max(-1, Math.min(1, (a * a + d * d - c * c) / (2 * a * d)));
+    X.crossVectors(lado, D).normalize(); if ((X.dot(frente) > 0) !== (s > 0)) X.negate(); X.multiplyScalar(Math.sqrt(1 - co * co)).addScaledVector(D, co).normalize(); aponta(b, filho, X); }
+  const D2 = new T.Vector3(), lado = new T.Vector3(), cima = new T.Vector3(), frente = new T.Vector3(), alvo = new T.Vector3(), est = { t: 0, fase: 0, vel: 0, salto: 0, assentoY: CAVALO.assento, assentoP: 0, visivel: 0, cauda: 0, rot: 0 };
+
+  /** e: { dt, vel, curva (-1..1), ar (0..1 no salto), sobe (vel. vertical), inclinacao (rad, + = descendo) } */
+  function quadro(e) {
+    const dt = e.dt, t = est.t += dt; est.vel += (e.vel - est.vel) * (1 - Math.exp(-14 * dt)); const vel = Math.max(0, est.vel), p = passada(vel), anda = Math.min(1, vel / .9);
+    est.fase = (est.fase + dt * p.ciclo * (vel > .05 ? 1 : 0)) % 1; est.salto += ((e.ar || 0) - est.salto) * (1 - Math.exp(-12 * dt)); est.rot += ((e.inclinacao || 0) - est.rot) * (1 - Math.exp(-9 * dt));
+    for (const o of base) { o.b.quaternion.copy(o.q); o.b.position.copy(o.p); }
+    const sal = est.salto, chao = 1 - sal, f = est.fase * Math.PI * 2, galopa = Math.max(0, Math.min(1, (vel - 5.2) / 4)), respira = Math.sin(t * 1.7) * (1 - anda);
+    // trote sobe duas vezes por ciclo; galope, uma
+    const sobe = (Math.sin(f * 2 + .6) * (1 - galopa) + Math.sin(f + 2.5) * galopa) * p.balanco * anda * chao + respira * .004, incl = Math.sin(f + 1.1) * p.inclina * galopa * anda * chao - Math.max(-.32, Math.min(.32, (e.sobe || 0) * .045)) * sal;
+    raiz.rotation.set(est.rot * chao, raiz.rotation.y, -(e.curva || 0) * Math.min(.17, vel * .016) * chao, 'YXZ');
+    H.position.y = hp.y; raiz.updateMatrixWorld(true); lado.setFromMatrixColumn(raiz.matrixWorld, 0).normalize(); cima.setFromMatrixColumn(raiz.matrixWorld, 1).normalize(); frente.setFromMatrixColumn(raiz.matrixWorld, 2).normalize();
+    // o tronco sobe e desce no eixo vertical do cavalo, seja qual for o eixo do esqueleto
+    H.getWorldPosition(A).addScaledVector(cima, sobe - .03 * anda); H.position.copy(H.parent.worldToLocal(A)); vira(H, lado, incl);
+    // pescoço: estica no galope e bate na contramão do corpo; parado, olha em volta
+    const pesc = galopa * .2 + Math.sin(f + 3.6) * (.05 * galopa + .012) * anda - .1 * sal; vira(ossos.chest, lado, pesc * .42 - incl * .3); vira(ossos.head, lado, pesc * .55 - galopa * .28 + Math.sin(f * 2) * .03 * anda * (1 - galopa) + respira * .02 + Math.max(0, Math.sin(t * .23) - .75) * 1.6 * (1 - anda));
+    vira(ossos.head, cima, (e.curva || 0) * .3 + Math.sin(t * .41) * Math.sin(t * .17) * .28 * (1 - anda));
+    for (const [n, s] of [['earend', 1], ['R_earend', -1]]) if (ossos[n]) vira(ossos[n], cima, Math.max(0, Math.sin(t * 1.3 + s)) ** 8 * .5 * s);
+    // cauda: levanta com a velocidade e atrasa na curva
+    est.cauda += ((e.curva || 0) - est.cauda) * (1 - Math.exp(-3 * dt)); ['tailstart', 'tail1', 'tail2'].forEach((n, i) => { vira(ossos[n], lado, (galopa * .42 + anda * .08) * (i ? .55 : 1) + Math.sin(f - i * .9) * .09 * anda); vira(ossos[n], frente, Math.sin(t * (1.4 + anda * 2.2) - i * .8) * (.1 + .05 * galopa) + est.cauda * .3); });
+    pernas.forEach((P, n) => {
+      const c = casco(p, n, est.fase, vel, anda), O = P.o, tr = P.tras;
+      if (c.apoio !== pisou[n]) { pisou[n] = c.apoio; if (c.apoio && chao > .8 && anda > .6 && aoPisar) aoPisar(raiz.localToWorld(alvo.set(P.x, 0, P.z + c.z)), n, vel); }
+      // no salto as da frente se recolhem e as de trás ficam para trás
+      const z = P.z + c.z * chao + (tr ? -.5 : .3) * sal, y = c.y * chao + (tr ? .28 : .5) * sal;
+      if (tr) { // coxa e canela: o jarrete aponta para trás; no ar a quartela fica para trás
+        alvo.set(P.x * (1 - .2 * anda), y + P.pe, z); raiz.localToWorld(alvo); junta(O[0], O[1], P.a, P.b, -1);
+        A.setFromMatrixPosition(O[1].matrixWorld); X.copy(alvo).sub(A).normalize(); vira(O[1], lado, Math.asin(Math.max(-1, Math.min(1, B.setFromMatrixPosition(O[3].matrixWorld).sub(A).normalize().cross(X).dot(lado)))));
+      } else { // ombro e antebraço: o cotovelo aponta para trás, e do joelho para baixo a perna dobra para trás enquanto está no ar
+        const dob = c.apoio ? Math.max(0, c.u - .8) * 1.6 : 1.25 * Math.sin(Math.PI * Math.min(1, c.u * 1.12)), g = dob * anda * chao * Math.min(1, p.sobe / .3) + sal * 1.2, inc = c.apoio ? -c.z * .35 : 0;
+        X.copy(cima).multiplyScalar(-Math.cos(g + inc)).addScaledVector(frente, -Math.sin(g + inc)).normalize(); alvo.set(P.x * (1 - .2 * anda), y + P.pe, z); raiz.localToWorld(alvo); alvo.addScaledVector(X, -P.c); const fim = D2.copy(X);
+        junta(O[0], O[1], P.a, P.b, -1); A.setFromMatrixPosition(O[1].matrixWorld); X.copy(alvo).sub(A).normalize(); aponta(O[1], O[2], X); aponta(O[2], O[3], fim);
+      }
+    });
+    raiz.updateMatrixWorld(true); est.assentoY = CAVALO.assento + sobe - .03 * anda; est.assentoP = incl * .6 + est.rot * chao;
+  }
+  /** 0 = sumido, 1 = inteiro. Pontilhado, para não brigar com a transparência do mundo. */
+  function aparece(o) { if (o === est.visivel) return; est.visivel = o; raiz.visible = o > .01; for (const m of mats) { const parcial = o < .995; if (m.alphaHash !== parcial) { m.alphaHash = parcial; m.needsUpdate = true; } m.opacity = o; } }
+  function pinta(p) { tinta.uMarca.value.set(p.pelo ? 1 : 0, p.faixa || 0, p.rodado || 0); if (p.pelo) { tinta.uPelo.value.set(p.pelo); tinta.uCrina.value.set(p.crina); } tinta.uMeias.value.fromArray(p.meias || [0, 0, 0, 0]); }
+  /** O modelo brilha sozinho; de noite esse brilho baixa junto com o céu. */
+  function clareia(k) { for (const m of mats) m.emissiveIntensity = k; }
+  aparece(0); quadro({ dt: 0, vel: 0 });
+  return { raiz, quadro, aparece, pinta, clareia, est, ossos, pernas, solta() { for (const m of mats) m.dispose(); raiz.removeFromParent(); } };
+}
+
+/** Poeira dos cascos: um punhado de pontos macios, um desenho só. */
+export function criaPoeira(T, cena, { max = 72 } = {}) {
+  const pos = new Float32Array(max * 3), dado = new Float32Array(max * 2), cor = new Float32Array(max * 3), vel = new Float32Array(max * 3), g = new T.BufferGeometry(); let prox = 0, vivos = 0;
+  for (const [n, a, i] of [['position', pos, 3], ['aD', dado, 2], ['aC', cor, 3]]) g.setAttribute(n, new T.BufferAttribute(a, i).setUsage(T.DynamicDrawUsage));
+  const pts = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uH: { value: 800 } },
+    vertexShader: 'attribute vec2 aD; attribute vec3 aC; uniform float uH; varying float vA; varying vec3 vC; void main(){ vC=aC; float k=1.-aD.x; vA=smoothstep(0.,.12,k)*aD.x*aD.x; vec4 m=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*m; gl_PointSize=aD.x<=0.?0.:min(160.,uH*aD.y*(.5+k*1.5)/max(.5,-m.z)); }',
+    fragmentShader: 'varying float vA; varying vec3 vC; void main(){ vec2 p=gl_PointCoord*2.-1.; float r=length(p); if(r>1.) discard; gl_FragColor=vec4(vC,(1.-r)*(1.-r)*vA*.5); }' }));
+  pts.frustumCulled = false; pts.visible = false; cena.add(pts);
+  return {
+    pts, solta(p, forca, rgb) { const n = forca > .7 ? 3 : 2; for (let i = 0; i < n; i++) { const k = prox++ % max; pos.set([p.x + (Math.random() - .5) * .3, p.y + .06, p.z + (Math.random() - .5) * .3], k * 3); vel.set([(Math.random() - .5) * 1.1, .35 + Math.random() * .8 * forca, (Math.random() - .5) * 1.1], k * 3); cor.set(rgb, k * 3); dado[k * 2] = 1; dado[k * 2 + 1] = .28 + Math.random() * .34 * forca; } vivos = 1; pts.visible = true; g.attributes.aC.needsUpdate = true; },
+    quadro(dt, altura) { if (!vivos) return; vivos = 0; pts.material.uniforms.uH.value = altura; for (let k = 0; k < max; k++) { if (dado[k * 2] <= 0) continue; vivos = 1; dado[k * 2] = Math.max(0, dado[k * 2] - dt * 1.25); for (let a = 0; a < 3; a++) pos[k * 3 + a] += vel[k * 3 + a] * dt; vel[k * 3] *= 1 - dt * 1.8; vel[k * 3 + 2] *= 1 - dt * 1.8; vel[k * 3 + 1] *= 1 - dt * 1.4; } pts.visible = !!vivos; g.attributes.position.needsUpdate = g.attributes.aD.needsUpdate = true; }
+  };
+}

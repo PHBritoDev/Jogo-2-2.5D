@@ -21,8 +21,12 @@
  *
  * Este arquivo: dados + relevo (puro, testado em node) + construtor das malhas (recebe THREE) + falas.
  */
+import { BORDA_VALE } from './passo-heroi.js';
+import { assentaPedra } from './assenta-pedra.js';
+import { saiaDoChao } from './saia-chao.js';
+import { pontoRedondo } from './ponto-redondo3d.js';
 import { COLOSSEUM } from './coliseum3d.js';
-import { DEEP, DEEP_GASSI, DEEP_ARRIVAL, GASSI_HW, gassiFloor, deepHeight } from './desert-deep3d.js';
+import { DEEP, DEEP_GASSI, DEEP_ARRIVAL, GASSI_HW, gassiFloor, deepHeight, corDaAreia, celulaDoDeserto, vestirDeAreia } from './desert-deep3d.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -115,7 +119,7 @@ export function rioGround(x, z, q = rioQuery(x, z)) {
   if (x > SEAM0) { const k = seamWeight(x); if (k > 0) h += (deepHeight(x, z) - h) * k; }
   return h;
 }
-export function rioFree(q) { return !!q && q.W > 0 && q.d < q.hw + 2; }
+export function rioFree(q) { return !!q && q.W > 0 && q.d < q.hw + BORDA_VALE; }
 
 /* ===================== LUGARES ===================== */
 const at = (s, off = 0) => { const p = rioPoint(s, off); return { x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10, yaw: p.yaw, s }; };
@@ -179,7 +183,11 @@ export function guiaNaRota(rota, x, z, adiante = 32) {
 
 /** Mod 463: escolhe até onde a bússola pode mirar sem apontar através de casa, fonte, pedra ou barco. `livre(a, b)` diz se dá para ir
  *  em linha reta de a até b. Encurta a mira; se a própria estrada estiver ocupada, mira ao lado dela, do lado que volta para a rota. */
+/** Mod 473: longe da estrada (o herói voltou a Eldória no meio do Ato III) as 28 tentativas andavam quilômetros de colisão, 5 vezes por
+ *  segundo: 220 ms cada, o jogo caía para 8 quadros. A mais de `LONGE_DA_ROTA` metros a bússola só mostra a direção. */
+export const LONGE_DA_ROTA = 45;
 export function miraLivre(rota, x, z, adiante, livre) {
+  const pe = guiaNaRota(rota, x, z, 0); if (Math.hypot(pe.x - x, pe.z - z) > LONGE_DA_ROTA) return { adiante, lado: 0 };
   const eu = { x, z }, passos = [1, .65, .4, .22];
   for (const k of passos) if (livre(eu, guiaNaRota(rota, x, z, adiante * k))) return { adiante: adiante * k, lado: 0 };
   for (const k of [.4, .22, .65]) { const d = adiante * k; for (const lado of [2, -2, 3.5, -3.5, 5.5, -5.5, 8, -8]) { const g = pontoDaMira(rota, x, z, d, lado); if (livre(eu, g) && livre(g, guiaNaRota(rota, g.x, g.z, 6))) return { adiante: d, lado }; } }
@@ -261,7 +269,9 @@ export function createRioWorld(THREE, { heightAt, low = false, detail = null, ne
   // grade alinhada com a da Via dos Contratados (X0 = -1130, Z0 = -20): as malhas se encontram sem fresta
   const R = rng(1419), cell = low ? 7 : 5, X0 = -1130 + Math.floor((BOX.x0 + 1130) / cell) * cell, Z0 = -20 + Math.floor((BOX.z0 + 20) / cell) * cell;
   const NX = Math.ceil((BOX.x1 - X0) / cell) + 1, NZ = Math.ceil((BOX.z1 - Z0) / cell) + 1, TILE = 40;
-  const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0, map: detail || null, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, emissive: 0x1c160e, emissiveIntensity: 1 });
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0, map: detail || null, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, emissive: 0x1c160e, emissiveIntensity: 1 }); vestirDeAreia(groundMat, SEAM1 - 70, SEAM1 - 8);
+  // Mod 482: na emenda, o chão do rio encosta na mesma linha reta da malha do deserto (15 m), sem degrau nem fio de luz
+  const cd = celulaDoDeserto(low), naEmenda = z => { const j = Math.floor((z - DEEP.z0) / cd), t = (z - DEEP.z0) / cd - j, a = DEEP.z0 + j * cd; return heightAt(SEAM1, a) * (1 - t) + heightAt(SEAM1, a + cd) * t; }, areia = [0, 0, 0];
   const ground = new THREE.Group(); ground.name = 'rio-chao'; root.add(ground);
   const tiles = []; for (let tj = 0; tj < NZ - 1; tj += TILE) for (let ti = 0; ti < NX - 1; ti += TILE) { const cx = X0 + (ti + TILE / 2) * cell, cz = Z0 + (tj + TILE / 2) * cell; tiles.push({ ti, tj, d: Math.hypot(cx - near.x, cz - near.z) }); }
   tiles.sort((a, b) => a.d - b.d);
@@ -275,13 +285,13 @@ export function createRioWorld(THREE, { heightAt, low = false, detail = null, ne
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = X0 + (t.ti + i) * cell, z = Z0 + (t.tj + j) * cell, q = rioQuery(x, z); qs[j * w + i] = q; if (q) any = true; }
     if (!any) return;
     const keep = []; for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) { const a = j * w + i; if (!(qs[a] || qs[a + 1] || qs[a + w] || qs[a + w + 1])) continue;
-      if (X0 + (t.ti + i + 1) * cell > SEAM1) continue; // a caixa do deserto profundo tem malha própria
+      if (X0 + (t.ti + i) * cell > SEAM1 - .5) continue; // a caixa do deserto profundo tem malha própria
       if (skipTile && skipTile(X0 + (t.ti + i + .5) * cell, Z0 + (t.tj + j + .5) * cell)) continue; keep.push(a); }
     if (!keep.length) return;
     for (let j = 0; j < H2; j++) for (let i = 0; i < W2; i++) hs[j * W2 + i] = heightAt(X0 + (t.ti + i - 1) * cell, Z0 + (t.tj + j - 1) * cell);
     const P = new Float32Array(w * h * 3), N = new Float32Array(w * h * 3), Cc = new Float32Array(w * h * 3), UV = new Float32Array(w * h * 2);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const k = j * w + i, x = X0 + (t.ti + i) * cell, z = Z0 + (t.tj + j) * cell, y = hs[(j + 1) * W2 + i + 1];
+      const k = j * w + i, x = Math.min(SEAM1, X0 + (t.ti + i) * cell), z = Z0 + (t.tj + j) * cell, y = x === SEAM1 ? naEmenda(z) : hs[(j + 1) * W2 + i + 1];
       P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z; UV[k * 2] = x * .12; UV[k * 2 + 1] = z * .12;
       const hx = hs[(j + 1) * W2 + i + 2] - hs[(j + 1) * W2 + i], hz = hs[(j + 2) * W2 + i + 1] - hs[j * W2 + i + 1], l = Math.hypot(hx, 2 * cell, hz);
       const nx = -hx / l, ny = 2 * cell / l, nz = -hz / l; N[k * 3] = nx; N[k * 3 + 1] = ny; N[k * 3 + 2] = nz;
@@ -301,9 +311,11 @@ export function createRioWorld(THREE, { heightAt, low = false, detail = null, ne
       const sk = Math.max(seamWeight(x), smooth(480, 600, q.s) * smooth(q.hw + 4, q.hw + 60, q.d)); if (sk > 0) { const b = [Cc[o], Cc[o + 1], Cc[o + 2]]; mix(b, n > .5 ? C.sand : C.sand2, sk, Cc, o); }
       const shade = .9 + .14 * hash2(x, z, 11); for (let c = 0; c < 3; c++) Cc[o + c] *= shade;
       if (q.W < 1) { const b = [Cc[o], Cc[o + 1], Cc[o + 2]]; mix(C.far, b, q.W, Cc, o); }
+      if (x > SEAM1 - 70) { corDaAreia(x, z, areia, 0); const b = [Cc[o], Cc[o + 1], Cc[o + 2]]; mix(b, areia, smooth(SEAM1 - 70, SEAM1 - 8, x), Cc, o); }
     }
     const I = []; for (const a of keep) { const b = a + 1, c = a + w, d = c + 1; I.push(a, c, b, b, c, d); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); g.setAttribute('uv', new THREE.BufferAttribute(UV, 2)); g.setIndex(I); g.computeBoundingSphere();
+    const S = saiaDoChao(keep, w, h, { P, N, C: Cc, UV }, I); // Mod 482: sem fresta de céu onde o chão da estrada acaba
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(S.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(S.N, 3)); g.setAttribute('color', new THREE.BufferAttribute(S.C, 3)); g.setAttribute('uv', new THREE.BufferAttribute(S.UV, 2)); g.setIndex(I); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, groundMat); m.receiveShadow = true; m.name = 'rio-chao'; ground.add(m); cellsBuilt += keep.length; trisBuilt += keep.length * 2;
   }
 
@@ -447,14 +459,14 @@ export function createRioWorld(THREE, { heightAt, low = false, detail = null, ne
     for (let i = 0; i < 900 && rocks.length < (low ? 70 : 130); i++) { const s = R() * RIO_TOTAL, side = R() < .5 ? -1 : 1, off = side * (rioHalfWidth(s) + 2 + R() * 26), p = rioPoint(s, off); if (p.x > SEAM1 - 10) continue; rocks.push({ x: p.x, z: p.z, s: .6 + R() * 2.2, y: R() * 6 }); }
     for (let i = 0; i < 900 && shrubs.length < (low ? 60 : 120); i++) { const s = R() * 520, off = (R() - .5) * 2 * (rioHalfWidth(s) + 18), p = rioPoint(s, off); if (Math.abs(off) < 5) continue; shrubs.push({ x: p.x, z: p.z, s: .5 + R() * .7 }); }
     const d = new THREE.Object3D(), rim = new THREE.InstancedMesh(rockGeo, stone, rocks.length), sim = new THREE.InstancedMesh(shrubGeo, new THREE.MeshStandardMaterial({ color: 0x6b5a36, roughness: 1, flatShading: true }), shrubs.length);
-    rocks.forEach((r, i) => { d.position.set(r.x, heightAt(r.x, r.z) - r.s * .3, r.z); d.rotation.set(0, r.y, 0); d.scale.set(r.s * 1.3, r.s * .8, r.s); d.updateMatrix(); rim.setMatrixAt(i, d.matrix); });
+    rocks.forEach((r, i) => { assentaPedra(THREE, d, heightAt, r.x, r.z, r.s, r.y, r.s * .3); d.scale.set(r.s * 1.3, r.s * .8, r.s); d.updateMatrix(); rim.setMatrixAt(i, d.matrix); });
     shrubs.forEach((r, i) => { d.position.set(r.x, heightAt(r.x, r.z) + r.s * .2, r.z); d.rotation.set(0, i, 0); d.scale.set(r.s * 1.4, r.s * .7, r.s * 1.4); d.updateMatrix(); sim.setMatrixAt(i, d.matrix); });
     rim.castShadow = true; rim.receiveShadow = true; rim.name = 'rio-pedras'; sim.name = 'rio-arbustos-secos'; root.add(rim, sim);
-    for (const r of rocks) if (r.s > 1.3) { const q = rioQuery(r.x, r.z); if (q && q.d < q.hw + 2) solids.push({ x: r.x, z: r.z, r: r.s * 1.05 }); } }
+    for (const r of rocks) if (r.s > 1.3) { const q = rioQuery(r.x, r.z); if (q && q.d < q.hw + BORDA_VALE + 2) solids.push({ x: r.x, z: r.z, r: r.s * 1.05 }); } }
 
   /* Poeira de sal soprando no leito (pontos baratos, perto do herói). */
   const dustN = low ? 160 : 320, dustPos = new Float32Array(dustN * 3), dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xe8dcc8, size: .22, transparent: true, opacity: .5, depthWrite: false })); dust.frustumCulled = false; dust.name = 'rio-poeira-de-sal'; root.add(dust);
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: pontoRedondo(THREE), color: 0xe8dcc8, size: .26, transparent: true, opacity: .5, depthWrite: false })); dust.frustumCulled = false; dust.name = 'rio-poeira-de-sal'; root.add(dust);
   const dustSeed = Array.from({ length: dustN }, () => [R() * 60 - 30, R() * 4, R() * 60 - 30, .6 + R()]);
 
   let gradeOpen = false, gradeT = 0;

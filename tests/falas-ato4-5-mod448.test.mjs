@@ -34,5 +34,5 @@ test('Mod 448: a traição da Mira tem pistas antes da confissão, e quem fala n
 test('quem continua o jogo salvo vê o adversário antes da luta: o modelo do Enemy1 é esperado', () => {
   const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
   assert.match(src, /f\.rig==='enemy1'\?enemy1Pronto\(\)/);
-  assert.match(src, /if\(rigName==='enemy1'&&!rigSource\('enemy1'\)\)completaPack\(pack\);/);
+  assert.match(src, /if\(rigName==='enemy1'&&!o\.mistura&&!rigSource\('enemy1'\)\)completaPack\(pack\);/);
 });

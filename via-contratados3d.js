@@ -22,6 +22,9 @@
  *
  * Este arquivo: dados + relevo (puro, testado em node) + construtor das malhas (recebe THREE).
  */
+import { BORDA_VALE } from './passo-heroi.js';
+import { assentaPedra } from './assenta-pedra.js';
+import { saiaDoChao } from './saia-chao.js';
 import { COLOSSEUM } from './coliseum3d.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -101,7 +104,7 @@ export function viaGround(x, z, q = viaQuery(x, z)) {
   const r = Math.hypot(x - COLOSSEUM.center.x, z - COLOSSEUM.center.z); if (r < PAD_R + 14) { const k = smooth(PAD_R + 14, PAD_R, r); h = h + (VIA_ROUTE[16].y - h) * k; }
   return h;
 }
-export function viaFree(q) { return !!q && q.W > 0 && q.d < q.hw + 2; }
+export function viaFree(q) { return !!q && q.W > 0 && q.d < q.hw + BORDA_VALE; }
 /** Ponto-guia ~32 m à frente (marcador enquanto o herói anda). */
 export function viaGuide(x, z, target = VIA_GATE_S) {
   const q = viaQuery(x, z); if (!q || q.d > q.hw + 40) return viaPoint(0);
@@ -141,6 +144,17 @@ export const FESTA = Object.freeze({
 });
 export const CONTRATADOS_SEATS = Object.freeze([0, 1, 2, 3, 4, 5].map(i => { const side = i % 2 ? 1 : -1, p = festaAt(-10 + i * 4, side * 4.15), talk = festaAt(-10 + i * 4, side * 5.7);
   return Object.freeze({ ...p, yaw: Math.atan2(-FN.x * side, -FN.z * side), talk: Object.freeze(talk) }); }));
+/** Mod 491: as duas mesas da festa têm 26 m e não se atravessam. A seta escolhe o convidado mais perto (antes ia de um lado
+    para o outro das mesas, na ordem da lista) e, se houver mesa no meio, aponta primeiro para a ponta dela. */
+const festaLocal = p => { const dx = p.x - FB.x, dz = p.z - FB.z; return [dx * FU.x + dz * FU.z, dx * FN.x + dz * FN.z]; };
+const festaFaixa = v => v > 3.1 ? 1 : v < -3.1 ? -1 : 0, PONTA = 14.8;
+export function festaProximo(P, faltam) { return faltam.reduce((m, i) => { const t = CONTRATADOS_SEATS[i].talk, d = Math.hypot(t.x - P.x, t.z - P.z); return !m || d < m.d ? { i, d } : m; }, null)?.i ?? -1; }
+export function festaCaminho(P, alvo) {
+  const [u, v] = festaLocal(P), [tu, tv] = festaLocal(alvo), a = festaFaixa(v), b = festaFaixa(tv);
+  if (a === b || Math.abs(u) > 24 || Math.abs(u) > PONTA - 1 && Math.abs(tu) > PONTA - 1 && u * tu > 0) return alvo;
+  const e = Math.abs(u) > PONTA - 1 ? Math.sign(u) : Math.abs(PONTA - u) + Math.abs(PONTA - tu) < Math.abs(PONTA + u) + Math.abs(PONTA + tu) ? 1 : -1;
+  return Math.abs(u) > PONTA - 1 ? festaAt(e * PONTA, b ? b * 5.4 : 0) : festaAt(e * PONTA, a ? a * 5.4 : v);
+}
 /** Eventos de descoberta (uma vez por aparelho). r = raio. */
 export const VIA_EVENTS = Object.freeze([
   { id: 'porta', ...at(S_('porta')), r: 16, title: 'A PORTA DO SUL', line: 'A serra se fecha numa fenda. Na rocha caiada, em letras vermelhas: "O COLISEU DEVOLVE O QUE VOCÊ PERDEU." Embaixo, à faca: "devolveu meu pai em ouro".' },
@@ -261,7 +275,8 @@ export function createViaWorld(THREE, { heightAt, low = false, detail = null, so
       if (q.W < 1) { const b = [Cc[o], Cc[o + 1], Cc[o + 2]]; mix(C.far, b, q.W, Cc, o); }
     }
     const I = []; for (const a of keep) { const b = a + 1, c = a + w, d = c + 1; I.push(a, c, b, b, c, d); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); g.setAttribute('uv', new THREE.BufferAttribute(UV, 2)); g.setIndex(I); g.computeBoundingSphere();
+    const S = saiaDoChao(keep, w, h, { P, N, C: Cc, UV }, I); // Mod 482: sem fresta de céu onde o chão da estrada acaba
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(S.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(S.N, 3)); g.setAttribute('color', new THREE.BufferAttribute(S.C, 3)); g.setAttribute('uv', new THREE.BufferAttribute(S.UV, 2)); g.setIndex(I); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, groundMat); m.receiveShadow = true; m.name = 'via-chao'; ground.add(m); cellsBuilt += keep.length; trisBuilt += keep.length * 2;
   }
 
@@ -360,7 +375,7 @@ export function createViaWorld(THREE, { heightAt, low = false, detail = null, so
   const rockGeo = new THREE.IcosahedronGeometry(1, 1); { const p = rockGeo.attributes.position; for (let i = 0; i < p.count; i++) { const v = 1 + .2 * Math.sin(p.getX(i) * 5.1 + p.getZ(i) * 3.7); p.setXYZ(i, p.getX(i) * v, p.getY(i) * .6 * v, p.getZ(i) * v); } rockGeo.computeVertexNormals(); }
   const rocks = []; for (let i = 0; i < 4000 && rocks.length < (low ? 110 : 200); i++) { const s = 60 + R() * (VIA_GATE_S - 120), off = (R() < .5 ? -1 : 1) * (viaHalfWidth(s) * (.55 + R() * .9)), p = viaPoint(s, off), q = viaQuery(p.x, p.z); if (!q || q.W < .9 || q.d < 6 || !okSpot(p.x, p.z, 10)) continue; rocks.push({ x: p.x, z: p.z, s: .5 + R() * 1.5, yaw: R() * 6.28 }); }
   const rockIM = new THREE.InstancedMesh(rockGeo, tuff, Math.max(1, rocks.length)); rockIM.count = rocks.length;
-  rocks.forEach((r, i) => { d.position.set(r.x, heightAt(r.x, r.z) - r.s * .22, r.z); d.rotation.set(0, r.yaw, 0); d.scale.set(r.s * 1.3, r.s, r.s); d.updateMatrix(); rockIM.setMatrixAt(i, d.matrix); if (r.s > .9) solids.push({ x: r.x, z: r.z, r: r.s * 1.05 }); });
+  rocks.forEach((r, i) => { assentaPedra(THREE, d, heightAt, r.x, r.z, r.s, r.yaw, r.s * .22); d.scale.set(r.s * 1.3, r.s, r.s); d.updateMatrix(); rockIM.setMatrixAt(i, d.matrix); if (r.s > .65) for (const l of [-.4, .4]) solids.push({ x: r.x + Math.cos(r.yaw) * r.s * l, z: r.z - Math.sin(r.yaw) * r.s * l, r: r.s }); /* Mod 482: a pedra é comprida (dois círculos) e as médias também seguram o herói */ });
   rockIM.castShadow = true; rockIM.receiveShadow = true; rockIM.name = 'via-rochas'; root.add(rockIM);
   const tuft = (() => { const P = [], Nn = []; for (let k = 0; k < 7; k++) { const a = k * 2.399, r = .05 + .12 * (k % 3), lean = .2 + .1 * (k % 2), h = .4 + .1 * ((k * 5) % 4), cx = Math.cos(a) * r, cz = Math.sin(a) * r, px = -Math.sin(a) * .045, pz = Math.cos(a) * .045, tx = cx + Math.cos(a) * lean, tz = cz + Math.sin(a) * lean;
       P.push(cx - px, 0, cz - pz, cx + px, 0, cz + pz, tx, h, tz); for (let v = 0; v < 3; v++) Nn.push(Math.cos(a) * .3, .95, Math.sin(a) * .3); }

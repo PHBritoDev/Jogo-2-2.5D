@@ -11,6 +11,7 @@
  *    de lâminas, queda da foice, sangue com física até o chão, penas que planam.
  * Tudo em pools fixos, shaders com uniform de tempo, sem luzes dinâmicas, sem alocação por quadro.
  */
+import { escondeMoldes } from './molde-oculto.js'; // Mod 492
 import { createSupernova } from './supernova3d.js';
 const NOISE = `float h31(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -75,7 +76,7 @@ export function createGreedVFX(T, scene, opt = {}) {
   feathers.instanceMatrix.setUsage(T.DynamicDrawUsage); feathers.frustumCulled = false; root.add(feathers); const F = Array.from({ length: FN }, () => ({ on: false, p: new T.Vector3(), v: new T.Vector3(), r: 0, age: 0 })); let fc = 0;
   /* ---------- auras das armas ---------- */
   const TINT = { A: [[.75, .55, 1], [1, 1, 1]], B: [[1, .1, .06], [.5, 0, .02]], C: [[1, .85, .4], [1, .55, .1]], D: [[1, .78, .35], [.6, .2, 1]] };
-  let auraAcc = 0;
+  let auraAcc = 0; escondeMoldes(parts, shards, drops, splats, feathers);
   function api() {}
   return {
     prewarm() { ensureRup(); }, // MOD 391: materiais criados sob demanda entram no aquecimento de shaders da luta

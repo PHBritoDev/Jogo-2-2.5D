@@ -16,8 +16,8 @@ const run = (sq, secs, dt = 1 / 60, each) => { const n = Math.round(secs / dt); 
 const idle = a => { a.alert = 1e9; a.decideT = 1e9; return a; };
 const cast = (sq, a, t, id) => { a.cds[id] = 0; sq.startCast(a, t, id); return () => sq.spells.find(s => s.type === id); };
 
-test('Demonio3 (substitui o Enemy3) luta só com garras; o mini-chefe3 mantém as três magias; mini-chefe maior, fúria a 40%', () => {
-  assert.deepEqual(E3.common.kit, []); assert.ok(E3.common.native && E3.common.seqCombo, 'garras nativas em cadeia');
+test('Demonio3 (substitui o Enemy3) luta com garras e duas magias; o mini-chefe3 mantém as três magias; mini-chefe maior, fúria a 40%', () => {
+  assert.deepEqual(E3.common.kit, ['barrage', 'singularity'], 'Mod 482: a tropa usa duas magias; a chuva é só do Capataz'); assert.ok(E3.common.native && E3.common.seqCombo, 'garras nativas em cadeia');
   assert.deepEqual(E3.boss.kit, ['nadir', 'barrage', 'singularity']); for (const k of E3.boss.kit) assert.ok(SKILLS[k], k);
   assert.ok(!E3.boss.native, 'o mini-chefe da katana não herda as garras');
   assert.ok(E3.boss.boss && E3.boss.phase2 === .4 && E3.boss.hp > E3.common.hp * 2.4);
@@ -26,7 +26,7 @@ test('Demonio3 (substitui o Enemy3) luta só com garras; o mini-chefe3 mantém a
   sq.spawn([{ x: 9, z: 0, kind: 'e3' }, { x: -9, z: 2, kind: 'e3' }, { x: 0, z: 11, kind: 'e3' }, { x: 2, z: -10, kind: 'e3' }]);
   run(sq, 26);
   const casts = log.filter(e => e.type === 'cast').map(e => e.skill);
-  assert.deepEqual(casts, [], 'Demonio3 não conjura: ' + casts.join(','));
+  assert.ok(!casts.includes('nadir'), 'a chuva é só do Capataz: ' + casts.join(','));
   assert.ok(log.some(e => e.type === 'meleeHit' || e.type === 'meleeMiss'), 'atacou com as garras');
 });
 

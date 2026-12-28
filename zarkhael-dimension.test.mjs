@@ -261,8 +261,6 @@ test('A/B resolves arena-local light offsets into the dimension world floor',()=
 
 test('A/B supports main legacy light telemetry and verifies the baseline worktree separately',()=>{
   const qa=readFileSync(new URL('./tools/visual-lab/bispo3-lighting-ab-qa.cjs',import.meta.url),'utf8');
-  const workflow=readFileSync(new URL('./.github/workflows/bispo3-lighting-ab-qa.yml',import.meta.url),'utf8');
-  assert.ok(workflow.includes("A4_BASELINE_ROOT: '/tmp/bispo3-baseline'"));
   assert.ok(qa.includes('function verifyBaselinePreset()'));
   assert.ok(qa.includes('A4_BASELINE_ROOT'));
   assert.ok(qa.includes("label==='01-main'&&!Array.isArray(lighting.lights?.activeDetails)"));

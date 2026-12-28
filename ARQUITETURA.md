@@ -107,7 +107,7 @@ Impacto: `impactFrame` (filtro no canvas), `lightning`, `scorch`.
 
 ## Marco 12 — Anjo-Guia novo (Mod 215)
 
-`docs/roteiro/M12-ANJO.md`. `Anjo-rig.glb` (`tools/blender/m12_anjo.py`): MakeHuman masculino no esqueleto da Misteriosa,
+`docs/roteiro/M12-ANJO.md`. `Anjo-rig.glb` (apagado na Mod 481; era feito em `tools/blender/m12_anjo.py`): MakeHuman masculino no esqueleto da Misteriosa,
 usado pelo Anjo-Guia do mundo e por `RIG_DEFS.anjo` (clipes próprios, sem `extra`). `AnjoGuia-lod.glb` não é mais carregado.
 
 ## Mod 217 — revisão dos Atos II e III

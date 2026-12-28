@@ -1,5 +1,7 @@
 > **Histórico (até 09/12/2026).** As regras em vigor estão em [`00-CONTRATO-ATUAL.md`](00-CONTRATO-ATUAL.md). Onde este texto discordar, vale o 00.
 
+> **27/12/2026:** a pedido do criador, as automações do GitHub que gravavam fotos e vídeos foram retiradas. O que este texto diz sobre rodá-las no GitHub é histórico; os scripts continuam aqui para uso no computador.
+
 # QA visual entre rodadas
 
 ## Protocolo executivo prioritário — conclusão de captura e continuidade (21/11/2026)

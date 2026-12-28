@@ -42,6 +42,9 @@ async function main(){
   const [forward,backward]=report.motion;
   assert.ok(forward.dx*backward.dx+forward.dz*backward.dz<0,'W/S must move in opposite directions');
   // Keep the recorded landscape video fixed at 960x540; portrait gets its own non-recording context.
+  // One game at a time: both pages share a single software GPU process. With Mod 477 the landscape game renders ~7x faster and
+  // starved the portrait one (each GL call waited 100-250 ms; load alone: 21 s, same as before). Players never run two copies.
+  {const video=page.video();await page.close();if(video)report.video=await video.path();await context.close();page=null;context=null;}
   portraitContext=await browser.newContext({viewport:{width:393,height:852},deviceScaleFactor:1});
   portraitPage=await portraitContext.newPage();
   portraitPage.on('pageerror',err=>report.errors.push(err.message));
@@ -63,6 +66,9 @@ async function main(){
   // A failed movement assertion must be diagnosable from the uploaded JSON,
   // not only from transient CI stderr. Keep the video and partial captures.
   report.failure={name:err.name||'Error',message:err.message||String(err)};
+  // Where each page stopped: battle state, fight-card text and image counters.
+  for(const [nome,p] of [['paisagem',page],['retrato',portraitPage]])if(p)report.failure[nome]=await Promise.race([p.evaluate(()=>({dim:window.SevenSinsDebug3D?.dimState?.()||null,cartao:document.getElementById('vs-go')?.textContent||null,imagens:{...(window.__imagensLeves?.contas||{})}})).catch(e=>String(e)),new Promise(r=>setTimeout(()=>r('sem resposta em 20 s'),20000))]);
+  console.error(JSON.stringify(report.failure));
   throw err;
  }finally{
   // Finalize video even when an assertion fails; preserve evidence for diagnosis.

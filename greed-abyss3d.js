@@ -1,5 +1,6 @@
 // A continuous folded shell travels from the back of the skull over the lip
 // and down the throat. Coordinates are local to the existing combat arena.
+import { pontoRedondo } from './ponto-redondo3d.js';
 export function createGreedAbyss(T, parent, radius) {
   const compact=globalThis.matchMedia?.('(pointer: coarse)')?.matches;
   const group = new T.Group(); parent.add(group);
@@ -359,7 +360,7 @@ export function createGreedAbyss(T, parent, radius) {
   }
   const dustGeometry=new T.BufferGeometry();
   dustGeometry.setAttribute('position',new T.BufferAttribute(specks,3));
-  const dust=new T.Points(dustGeometry,new T.PointsMaterial({color:0x797b81,size:.055,transparent:true,opacity:.38,depthWrite:false}));
+  const dust=new T.Points(dustGeometry,new T.PointsMaterial({map:pontoRedondo(T),color:0x797b81,size:.075,transparent:true,opacity:.38,depthWrite:false}));
   group.add(dust);
   // Mineral backlight and lone hooded witness, well outside the combat disc.
   const witness=new T.Group();witness.position.set(-4,1.1,-43-grow);group.add(witness);

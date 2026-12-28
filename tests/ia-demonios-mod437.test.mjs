@@ -36,7 +36,8 @@ for (const kind of ['common', 'e2', 'e3', 'e4']) {
   test(`${kind}: com diretor ataca mais, emenda sequências e usa dash/recuo`, () => {
     const off = luta(kind, { off: true }), on = luta(kind);
     const st = ddStats(on.sq.actors[0]);
-    assert.ok(on.count('windup') > off.count('windup'), `golpes ${off.count('windup')} → ${on.count('windup')}`);
+    const acoes = r => r.count('windup') + r.count('cast'); // Mod 482: o Demônio 3 voltou a ter magia; magia também é ataque
+    assert.ok(acoes(on) > acoes(off), `ataques ${acoes(off)} → ${acoes(on)}`);
     assert.ok(st.strings >= 2, 'sequências completas: ' + st.strings);
     assert.ok(st.maxString >= 2, 'sequência mais longa: ' + st.maxString);
     assert.ok(st.kite + st.chase >= 2, `recuo ${st.kite} · perseguição ${st.chase}`);
@@ -44,9 +45,9 @@ for (const kind of ['common', 'e2', 'e3', 'e4']) {
   });
 }
 
-test('quem tem poder combina esgrima e poder (Demônio 1, 2 e 4); o Demônio 3 fica na esgrima pura', () => {
+test('quem tem poder combina esgrima e poder (Demônio 1 a 4); o Demônio 3 continua sendo, antes de tudo, esgrimista', () => {
   for (const kind of ['common', 'e2', 'e4']) { const r = luta(kind, { secs: 60 }); assert.ok(r.count('cast') >= 2, kind + ' poderes: ' + r.count('cast')); assert.ok(r.count('windup') >= 4, kind + ' golpes: ' + r.count('windup')); }
-  assert.equal(luta('e3', { secs: 40 }).count('cast'), 0);
+  const r = luta('e3', { secs: 40 }), m = r.count('cast'), g = r.count('windup'); assert.ok(m >= 1 && g > m * 4, `Demônio 3: ${g} golpes, ${m} magias`);
 });
 
 test('herói fugindo é perseguido com dash', () => {

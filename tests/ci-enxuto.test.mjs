@@ -28,10 +28,22 @@ test('QA diário dispara os pesados na main e junta falhas numa issue',()=>{
   const w=r('qa-diario.yml');
   assert.match(w,/cron: '47 8 \* \* \*'/);assert.match(w,/createWorkflowDispatch/);assert.match(w,/\[qa diário\] falhas/);
   const lista=[...w.matchAll(/'([a-z0-9-]+\.yml)'/g)].map(m=>m[1]);
-  assert.ok(lista.length>=20);
+  assert.ok(lista.length>=10);
   for(const f of lista){
     const on=onBlock(r(f));
     assert.match(on,/workflow_dispatch:/,f+' precisa aceitar disparo manual');
     assert.doesNotMatch(r(f),/required: true/,f+' não pode exigir entrada no disparo diário');
+  }
+});
+
+// Pedido do criador, 27/12/2026: os robôs que só gravavam fotos e vídeos do jogo saíram do GitHub.
+test('nenhuma automação do GitHub grava fotos ou vídeos do jogo',()=>{
+  for(const f of readdirSync(dir).filter(f=>f.endsWith('.yml'))){
+    const w=r(f);
+    for(const [,alvo] of w.matchAll(/node (?:\S*\/)?(tools\/[\w/.-]+\.cjs)/g)){
+      if(/\.test\.cjs$/.test(alvo))continue;
+      const s=readFileSync(new URL('../'+alvo,import.meta.url),'utf8');
+      assert.doesNotMatch(s,/recordVideo|screenshot\(\{\s*path/,f+' -> '+alvo);
+    }
   }
 });

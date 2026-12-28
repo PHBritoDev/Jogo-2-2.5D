@@ -11,8 +11,7 @@ const specs=[
  ['historia-e-checkpoint','act1-flow.test.mjs'],
  ['dimensoes-e-chefes','dimensions3d.test.mjs'],
  ['terreno-base','world3d-terrain.test.mjs'],
- ['npc-sem-travada','tests/npcs-vivos.test.mjs'],
- ['fotografo','tools/visual-lab/scene-capture-core.test.cjs','tools/visual-lab/photographer.test.cjs']
+ ['npc-sem-travada','tests/npcs-vivos.test.mjs']
 ];
 const results=[];
 for(const [name,...files] of specs){

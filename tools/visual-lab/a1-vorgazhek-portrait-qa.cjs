@@ -213,7 +213,6 @@ async function inspect(page) {
           daynight: (() => { const e=document.querySelector('#daynight-toggle-3d'); return e ? { display:getComputedStyle(e).display, visibility:getComputedStyle(e).visibility } : null; })()
         },
         coins: rect('#coin-pill'),
-        hearts: rect('#heart-pill'),
         objective: rect('#objective-arrow'),
         actionButtons: Array.from(document.querySelectorAll('#actions button')).map(el => {
           const r = el.getBoundingClientRect(), s = getComputedStyle(el);
@@ -264,7 +263,6 @@ function assertPortrait(state, label) {
   assert.equal(h.quest.display, 'none', label + ': missão recolhida');
   assert.equal(h.top.display, 'none', label + ': status inferior recolhido');
   assert.equal(h.coins.display, 'none', label + ': moedas recolhidas');
-  assert.equal(h.hearts.display, 'none', label + ': corações recolhidos');
   assert.equal(h.objective.display, 'none', label + ': seta recolhida');
   assert.ok(h.actions.left >= 0 && h.actions.right <= w && h.actions.top >= height * .70 && h.actions.bottom <= height + 1, label + ': ações dentro da borda inferior direita');
   assert.ok(h.stick.left >= 0 && h.stick.right <= w && h.stick.top >= height * .70 && h.stick.bottom <= height + 1, label + ': joystick dentro da borda inferior esquerda');
@@ -345,8 +343,13 @@ async function runLandscapeThenPortrait(browser, url, stage, assertHead) {
 // A câmera interpola por quadro: no SwiftShader um tempo fixo mede a velocidade do runner, não a câmera. Espera a condição
 // (até 30 s) e devolve o estado final; quem chama continua conferindo cada valor.
 async function settle(page, test, arg) {
-  await page.waitForFunction(([src, a]) => (0, eval)('(' + src + ')')(window.SevenSinsDebug3D.actorScreen(), a), [test.toString(), arg], { timeout: 30000 }).catch(() => {});
-  return page.evaluate(() => window.SevenSinsDebug3D.actorScreen());
+  // A condição roda aqui fora: o jogo proíbe eval na página (trava de conteúdo do Mod 474).
+  const ate = Date.now() + 30000;
+  for (;;) {
+    const s = await page.evaluate(() => window.SevenSinsDebug3D.actorScreen());
+    if (test(s, arg) || Date.now() > ate) return s;
+    await page.waitForTimeout(100);
+  }
 }
 
 async function assertManualZoom(page, label) {

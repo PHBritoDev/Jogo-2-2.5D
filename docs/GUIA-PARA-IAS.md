@@ -18,7 +18,8 @@
 | Mundo/câmera/combate integrado | `mundo-3d-prototype.js`, `world3d-terrain.js`, `combat-rig3d.js` | testes de terreno e combate + WebGL |
 | Campanha e atos 1–6 | `act1-flow.js` … `act6-flow.js`, `prologue-flow.js`, `cutscenes3d.js` | testes `act*-flow.test.mjs` e cenários |
 | Regras de poderes/loja/progressão | `powers3d.js`, `skills3d.js`, `progression3d.js`, `ultimates3d.js` | testes homônimos + integração |
-| Combate de esquadras e inimigos | `enemy1-squad3d.js`, `enemy1-squad-runtime3d.js`, `enemy2-squad3d.js`, `enemy3-squad3d.js`, `enemy4-squad3d.js` | testes `enemy*-squad.test.mjs` |
+| Combate de esquadras e inimigos | `enemy1-squad3d.js`, `enemy1-squad-runtime3d.js`, `enemy2-squad3d.js`, `enemy3-squad3d.js`, `enemy4-squad3d.js`; batalhas de estrada com os quatro demônios em `demonios-estrada.js` | testes `enemy*-squad.test.mjs`, `tests/mod482-demonios-estrada.test.mjs` |
+| Limite do mapa e colisão da borda | `passo-heroi.js` (largura do vale e deslize), `blockedAt` no mundo; pedra em encosta: `assenta-pedra.js` | `tests/mod482-bordas-do-mundo.test.mjs`; `tools/qa/varredura-mundo.cjs` |
 | Bispo 1 — VHAZRAEL | `vhazrael3d.js`, `vhazrael-rupture3d.js`, `vhazrael-vfx3d.js` | `vhazrael.test.mjs` + preview |
 | Bispo 2 — VORGAZHEK | `vorgazhek-*.js` | testes `vorgazhek-*.test.mjs` + preview |
 | Bispo 3 — ZAR’KHAEL | `zarkhael-hydra3d.js`, `zarkhael-blackflame3d.js`, `zarkhael-six-seals-ultimate3d.js` | testes `zarkhael-*.test.mjs` + fase WebGL |
@@ -27,7 +28,7 @@
 | Dimensões e arenas | `dimensions3d.js`, `dimension-arenas3d.js` | `dimensions3d.test.mjs` + gameplay |
 | HUD, áudio e controles | `hud3d.css`, `cine3d.css`, `audio3d.js`, `mundo-3d-prototype.html` | teste em retrato/paisagem e toque |
 | Modelos GLB e animação | GLBs na raiz, `tools/blender/`, `combat-rig3d.js` | auditar clips/rig/escala + browser + Android |
-| Agente de testes e gravações | `tools/visual-lab/`, `.github/workflows/laboratorio-visual.yml` | `node --test tools/visual-lab/*.test.cjs`; artifacts |
+| Testes automáticos | `.github/workflows/testes-completos.yml`; scripts de foto só no computador, em `tools/visual-lab/` | `node --test tools/visual-lab/*.test.cjs` |
 
 **Atenção:** os sistemas podem ter chamadas de integração em `mundo-3d-prototype.js`. Edite tanto o módulo específico quanto seu chamador somente após verificar assinaturas, ciclo de vida e limpeza.
 
@@ -57,7 +58,7 @@ node tools/qa/check-ai-onboarding.mjs
 node --input-type=module --check < mundo-3d-prototype.js
 ```
 
-Testes Playwright em nuvem: [GitHub Actions](https://github.com/PHBritoDev/Jogo-2-2.5D/actions/workflows/laboratorio-visual.yml). Em caso de falha, baixe o artifact e leia `rodadas/rodadas.json`, `rodada-N/executor.log`, `agente/agente-relatorio.json`, PNGs e vídeo. Nunca classifique uma habilidade como validada apenas porque `kitMove()` retornou um nome: exija fase observada no runtime.
+Testes em nuvem: [GitHub Actions](https://github.com/PHBritoDev/Jogo-2-2.5D/actions/workflows/testes-completos.yml). Desde 27/12/2026 o GitHub não grava mais fotos nem vídeos do jogo; para ver uma cena, rode o script de `tools/visual-lab/` no computador.
 
 ## Prompts antigos: política de descarte
 

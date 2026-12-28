@@ -174,4 +174,30 @@ cabelo vermelho comprido, coroa escura e vestido preto e vermelho (tarefa Meshy 
 - **22/12/2026 · espadas da loja (Mod 467):** Dívida de Sangue (caveira), Asa da Noite (gótica), Presa do Dragão (dragões) e Espada do Sol,
   iguais às referências. Cada uma com golpes, rito, efeitos e som próprios, nada repetido. Os ids antigos (`aurora`, `vigilia`, `quantum`,
   `celeste`) continuam no código para o salvamento de quem já comprou.
+- **22/12/2026 · voo (Mod 469):** as asas voltam no começo do Ato V e liberam o voo (pulo três vezes). Voo longo gasta mana. Com inimigo por
+  perto as asas não abrem, para não estragar a luta. Asas sempre as de penas em 3D, nunca a chapa antiga.
+- **22/12/2026 · loja (Mod 470):** o Relicário, capela na mata fora de Eldória. Atende a Mira; quando ela não pode (Atos IV e V, e depois
+  da Ganância), atende a Socorro de Cinzária. Antes da gaiola do Ato I o balcão está vazio, com um bilhete.
 - **22/12/2026 · gastos:** Meshy e Tripo sem crédito, não usar. ElevenLabs liberado só para o necessário.
+- **24/12/2026 · segurança (Mod 474):** o jogo vai para a web e a segurança é no nível máximo, em camadas, não só escondendo dado. O servidor
+  confere tudo antes de aceitar; modo de administrador só com a conta do criador. Como funciona: `docs/SEGURANCA-CONTAS.md`.
+- **24/12/2026 · som (Mod 471):** nada genérico, repetitivo, cansativo ou estourado. Estudar antes: Gravity Falls, Memory Reboot e a trilha do
+  Shadow Fight 2. São referência de clima; nenhuma melodia é copiada.
+- **25/12/2026 · tela inicial e conta (Mod 475):** o jogo abre numa tela inicial em 3D, bonita e com a cara do jogo, que muda com o progresso. Nada de
+  modelo 3D feito em código: só o que já existe. Entrada com Google, Facebook, Discord, e-mail ou sem conta. Todo jogador com conta tem ID.
+  Trocar de conta e sair da conta ficam também nas configurações.
+- **25/12/2026 · antitrapaça (Mod 476):** quem trapaceia com a conta leva suspensão que cresce: 1 dia, 1 semana, 1 mês, 3 meses, 6 meses, 1 ano.
+- **25/12/2026 · peso do jogo (Mod 477):** o jogo tem de rodar em celular e PC fraco; imagem de modelo abre no tamanho que o aparelho aguenta, sem perder beleza no PC com placa.
+  Nunca punir inocente por defeito do jogo: na dúvida, só recusa o save. O jogador vê o prazo e pode contestar; o criador perdoa em Conta > Suspensões.
+- **27/12/2026 · mapa e vida (Mod 479):** acabaram os 10 corações: quem cai volta e tenta de novo. Acabaram os pontos de clicar para salvar: todo lugar descoberto
+  fica no mapa e dá para viajar até ele; o mapa tem um botão LOJA. Trabalho em rodadas (FILA, U1 a U8), uma por vez, sempre com pesquisa antes. Imagem nova só no Leonardo.
+- **27/12/2026 · menus (Mod 480):** nada de menu simples e escuro. Cada tela tem cor própria, arte do próprio jogo e movimento leve; texto de ler fica em ficha clara. Imagem de Bispo que o jogador ainda não venceu aparece só como sombra.
+- **27/12/2026 · inimigos (Mod 481):** nada de boneco deformado ou sem roupa no jogo: modelo feio sai, não se conserta. Inimigo comum tem de ter corpo, arma e jeito de lutar próprios; ataca em sequência, usa investida e mostra efeito no golpe. Nunca mais de dois Cobradores golpeando ao mesmo tempo.
+- **27/12/2026 · demônios (Mod 482):** os quatro demônios deram muito trabalho ao criador e têm de aparecer bastante: "eles tem que ser bastante aproveitados". Doze batalhas nas estradas dos Atos II a VI, sem repetir formação, com fala curta e motivo. Demônio comum usa todos os golpes e poderes que tem.
+- **27/12/2026 · mundo (Mod 482):** nada de parede invisível. Onde o herói para, existe barranco, água ou construção que se vê, e o jogo avisa por quê.
+- **27/12/2026 · falas (Mod 483):** "use frases melhores e que dê pra entender". Aviso de luta diz primeiro o que fazer ("Saia do círculo!"), sem descrever o golpe. Descrição de poder diz o que ele faz. Nada de "tu", "rubro", "carmesim", "singularidade" e parecidos (`tests/mod483-falas-claras.test.mjs`). Nome e título de Bispo não mudam.
+- **27/12/2026 · abertura (Mod 484):** nada de marcha nem batalha na abertura. É só a tela de título com a Ganância e os quatro Bispos se mexendo (nunca parados) e a música que o criador escolheu (1:10 do filme antigo) em volta contínua. Robôs de fotos e vídeos saíram do GitHub a pedido do criador; ficam só os testes.
+- **27/12/2026 · cavalo (Mod 485):** ninguém atravessa o mundo só a pé. O Teren deixa um cavalo para o herói em Eldória; ele vem na hora e serve em todos os atos, menos em lugar fechado e perto de luta. As asas continuam sendo o prêmio do Ato V.
+- **27/12/2026 · variações do cavalo (Mod 486):** o criador pediu variações. São cinco cores do mesmo cavalo, com crina, faixa e patas brancas próprias; mudam só a aparência. Uma já é do herói e cada um dos quatro Bispos vencidos traz outra.
+- **28/12/2026 · quem cai volta perto (Mod 487):** em qualquer ato, depois de cair numa luta o herói volta a poucos metros dela. Durante a luta ninguém despenca em abismo. Na arena da Véspera, o herói bebe água entre as lutas.
+- **28/12/2026 · espadas (Mod 488):** o criador pediu para refazer a habilidade de TODAS as espadas, com efeitos grandes e exagerados, no nível de Genshin Impact e Arknights: Endfield. Espada nova só entra no jogo com habilidade própria.

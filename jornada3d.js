@@ -12,6 +12,7 @@
  *   6 Sopé do vulcão      portão em (-1336, -66), dois guardas Enemy2 e a caverna (interior em volcano3d.js)
  * Mod 421: a narrativa do Ato II (A Brasa) está em brasa3d.js e act2-flow.js; o plano e a pesquisa, na docs/historia/BIBLIA.md (seção 10).
  */
+import { linhaDe } from './polilinha3d.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 function hash2(ix, iz, seed) { let h = (ix * 374761393 + iz * 668265263 + seed * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967295; }
@@ -20,15 +21,7 @@ export function fbm2(x, z, oct = 4, seed = 3) { let s = 0, a = .5, n = 0, f = 1;
 function ridge(x, z, oct = 4, seed = 9) { let s = 0, a = .5, n = 0, f = 1, w = 1; for (let i = 0; i < oct; i++) { let v = 1 - Math.abs(vnoise(x * f, z * f, seed + i * 31) * 2 - 1); v *= v * w; w = Math.min(1, v * 1.6); s += v * a; n += a; a *= .5; f *= 2.1; } return s / n; }
 
 /** Projeção num segmento/polilinha: distância e parâmetro de comprimento (s, em metros). */
-export function polyProject(x, z, pts, cum) {
-  let best = Infinity, bs = 0, bi = 0;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz, t = L2 > 0 ? clamp(((x - a[0]) * dx + (z - a[1]) * dz) / L2, 0, 1) : 0;
-    const ox = x - (a[0] + dx * t), oz = z - (a[1] + dz * t), d = ox * ox + oz * oz;
-    if (d < best) { best = d; bi = i; bs = cum[i] + Math.sqrt(L2) * t; }
-  }
-  return { d: Math.sqrt(best), s: bs, i: bi };
-}
+export function polyProject(x, z, pts, cum) { return linhaDe(pts).projeta(x, z, cum); } // Mod 473: polilinha3d.js
 const cumulative = pts => { const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return c; };
 
 /* ---------------- percurso e regiões ---------------- */
@@ -72,7 +65,7 @@ function routeY(x) {
 const VALLEY = { cx: -366, cz: -52, hx: 262, hz: 116, round: 60 };
 const ASH = { cx: -1070, cz: -56, hx: 128, hz: 84, round: 46 };
 const APPROACH = { cx: -1312, cz: -66, hx: 22, hz: 20, round: 9 };
-const ASCENT = ROUTE.slice(9, 17), CROSS = ROUTE.slice(16, 19), ASCENT_CUM = cumulative(ASCENT);
+const ASCENT = ROUTE.slice(9, 17), CROSS = ROUTE.slice(16, 19), ASCENT_CUM = cumulative(ASCENT), CROSS_CUM = cumulative(CROSS);
 const TRAIL2_CUM = cumulative(TRAIL2);
 /** distância à trilha da caverna (m) */
 export function trailDistance(x, z) { return polyProject(x, z, TRAIL2, TRAIL2_CUM).d; }
@@ -96,7 +89,7 @@ export function journeyBoundary(x, z) {
   d = smin(d, Math.hypot(x - CITY2.x, z - CITY2.z) - CITY2.r, 12);
   d = smin(d, rect(APPROACH, x, z), 8);
   d = smin(d, polyProject(x, z, TRAIL2, TRAIL2_CUM).d - 7.5, 8); // Mod 327: trilha da caverna (corredor de cinza em volta do cone)
-  d = Math.min(d, polyProject(x, z, CROSS, cumulative(CROSS)).d - 7); // pontas firmes da ponte
+  d = Math.min(d, polyProject(x, z, CROSS, CROSS_CUM).d - 7); // pontas firmes da ponte
   if (inAbyss(x, z)) d = Math.min(d, -1);
   return d + (fbm2(x * .03, z * .03, 2, 41) - .5) * 6;
 }
@@ -158,7 +151,8 @@ function journeyHeight0(x, z) {
   const B = JOURNEY_BOUNDS, fadeB = sstep(0, 170, Math.min(x - B.x0, z - B.z0, B.z1 - z)); // (o canto da Ascensão a sudeste fica como estava: as serras escondem a muralha da fronteira)
   // Mod 431 (B1): perto do vulcão as serras sumiam e o limite do corredor (d > 7) virava parede invisível na planície de cinza;
   // agora a primeira subida (~7 m) da encosta existe em todo o limite: quem chega na borda vê o barranco que o segura.
-  let h = py + roll * (1 - city) + mountains(x, z, d) * Math.max(sstep(VOLCANO2.r * 1.05, VOLCANO2.r * 1.75, vr), sstep(-2, 6, d)) * fadeB;
+  // Mod 482: a encosta subia só 27° no limite e parecia caminho; agora o limite é um barranco de verdade (~60°)
+  let h = py + roll * (1 - city) + 5.5 * sstep(4, 9.5, d) * fadeB + mountains(x, z, d) * Math.max(sstep(VOLCANO2.r * 1.05, VOLCANO2.r * 1.75, vr), sstep(-2, 6, d)) * fadeB;
   // o rio do vale: leito raso (≤ 0,7 m de água) que nasce na cachoeira e corre para leste
   const rv = polyProject(x, z, RIVER2, RIVER2_CUM).d; if (rv < 7) h -= 1.1 * sstep(7, 2.5, rv);
   const pd = Math.hypot(x - FALL_POOL.x, z - FALL_POOL.z); if (pd < FALL_POOL.r + 3) h = Math.min(h, py - .2 + 2.6 * sstep(FALL_POOL.r - 3, FALL_POOL.r + 3, pd) * (h - py + 1.8) / 2.6 - 1.1 * sstep(FALL_POOL.r, FALL_POOL.r - 3, pd));

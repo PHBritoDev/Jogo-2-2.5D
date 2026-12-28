@@ -1,3 +1,4 @@
+import { pontoRedondo } from './ponto-redondo3d.js';
 import { createGreedAbyss } from './greed-abyss3d.js?v=colosso341';
 /**
  * MOD 202 — Arenas e portais das dimensões dos Bispos (geometria procedural, sem arquivos novos).
@@ -289,10 +290,10 @@ const THEMES = {
 
 const VEILED = new Set(['goldenMeadow', 'eyes', 'mushrooms', 'hall', 'root']);
 /** Cria a arena (invisível) de uma dimensão. Retorna {group, env, update(t, dt, camera, viewH), dispose()}. */
-export function buildDimensionArena(THREE, theme, spec) {
+export function buildDimensionArena(THREE, theme, spec, { leve = false } = {}) {
   const make = THEMES[theme] || THEMES.vault;
   const group = new THREE.Group(); group.position.set(spec.x, spec.y, spec.z); group.visible = false;
-  const ctx = { eyes: [], swirls: [], tick: [], refs: {} };
+  const ctx = { eyes: [], swirls: [], tick: [], refs: {}, leve };
   const env = make(THREE, group, spec, ctx);
   const veil = VEILED.has(theme) ? createArenaVeil(THREE, group, { radius: spec.radius, limit: spec.limit, color: spec.accent }) : null;
   if (veil) { ctx.refs.veil = veil; ctx.tick.push((t, dt, camera, options) => veil.update(t, options && options.player)); }
@@ -349,7 +350,7 @@ const PORTALS = {
     const N = 26, sp = new Float32Array(N * 3), r = rng(5);
     for (let i = 0; i < N; i++) { sp[i * 3] = (r() - .5) * 8; sp[i * 3 + 1] = r() * 18; sp[i * 3 + 2] = 1 + r(); }
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-    const souls = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xff6a70, size: .28, transparent: true, opacity: .6, depthWrite: false, blending: THREE.AdditiveBlending })); souls.frustumCulled = false; g.add(souls);
+    const souls = new THREE.Points(sg, new THREE.PointsMaterial({ map: pontoRedondo(THREE), color: 0xff6a70, size: .34, transparent: true, opacity: .6, depthWrite: false, blending: THREE.AdditiveBlending })); souls.frustumCulled = false; g.add(souls);
     ctx.tick.push((t, dt) => { const a = sg.attributes.position; for (let i = 0; i < N; i++) { let y = a.array[i * 3 + 1] + dt * (1.2 + (i % 4) * .3); if (y > 19) y = 1; a.array[i * 3 + 1] = y; a.array[i * 3] += Math.sin(t * 1.3 + i) * dt * .3; } a.needsUpdate = true; });
     const ring = new THREE.Mesh(new THREE.RingGeometry(7.4, 8, 48), new THREE.MeshBasicMaterial({ color: 0xff2a3a, transparent: true, opacity: .55, side: THREE.DoubleSide, toneMapped: false })); ring.rotation.x = -Math.PI / 2; ring.position.set(0, .06, 3.2); g.add(ring);
     return { height: 26, radius: 9 };

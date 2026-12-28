@@ -20,8 +20,9 @@
 export const STEPS = Object.freeze(['boot', 'planets', 'world', 'cinematic']);
 export const MODULES_SHARE = 90; // o grafo de módulos vale até 90%; o resto é a preparação real do mundo
 export const OPENING_STORE = 'seven-sins-3d-abertura-vista';
-/** Silhuetas do elenco da abertura (loading-cinematic3d.js CAST), baixadas no boot para a cena aparecer de imediato. */
-export const CINE_PREFETCH = Object.freeze(['ganancia-silhueta.glb', 'bispo1-silhueta.glb', 'bispo2-silhueta.glb', 'bispo3-silhueta.glb', 'bispo4-silhueta.glb']);
+/** Mod 484: a abertura virou um filme gravado (abertura-video.js). No boot só vem a capa: ela segura a tela até o vídeo tocar
+    e é tudo o que um aparelho leve baixa. */
+export const CINE_PREFETCH = Object.freeze(['capa.webp']);
 
 export function createGameFlow({ storage = (() => { try { return globalThis.localStorage || null; } catch (_) { return null; } })(), doc = globalThis.document, params = new URLSearchParams(globalThis.location ? location.search : ''), webdriver = !!(globalThis.navigator && navigator.webdriver), loadCinematic = null, build = '' } = {}) {
   const $ = id => doc && doc.getElementById(id);
@@ -45,12 +46,10 @@ export function createGameFlow({ storage = (() => { try { return globalThis.loca
       this.preload(); return true;
     },
     preload() { if (!this.cine && loadCinematic) this.cine = loadCinematic().catch(e => { this.log.push('cine indisponível: ' + (e && e.message)); return null; }); return this.cine; },
-    /** MOD 385: baixa JÁ no boot (prioridade alta) as silhuetas do elenco da abertura, só para quem ainda vai vê-la. A abertura
-        usa esses bytes direto (globalThis.__cinePrefetch) e começa no primeiro segundo, sem esperar a fila de GLBs do mundo. */
+    /** Traz a capa da abertura já no boot (o navegador guarda e usa a mesma cópia). O filme só é pedido quando a abertura começa. */
     prefetch(files = CINE_PREFETCH, base = '') {
-      if (!active || this.openingSeen || globalThis.__cinePrefetch || typeof fetch !== 'function') return false;
-      const map = globalThis.__cinePrefetch = new Map();
-      for (const f of files) map.set(f, fetch(base + 'assets/loading/' + f + (build ? '?v=' + encodeURIComponent(build) : ''), { priority: 'high' }).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null));
+      if (!active || this.openingSeen || this.capa || typeof fetch !== 'function') return false;
+      this.capa = files.map(f => fetch(base + 'assets/abertura/' + f + (build ? '?v=' + encodeURIComponent(build) : '')).then(r => r.ok && r.blob()).catch(() => null));
       this.log.push('prefetch ' + files.length); return true;
     },
     /** Já viu a abertura neste aparelho? (o diálogo com Deus só acontece uma vez por save; a abertura, uma vez por aparelho) */

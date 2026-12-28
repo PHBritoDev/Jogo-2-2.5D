@@ -42,7 +42,7 @@
 #galaxy-screen .gx-bar em{top:-2.4vh;right:0;font:400 clamp(9px,1.6vh,14px)/1 "Cinzel Menu",Georgia;color:#e8d3ad}
 #galaxy-screen .gx-enter{position:relative;width:100%!important;max-width:none;height:6.2vh!important;min-height:30px;flex-shrink:0;margin:0!important;padding:0!important;color:#f4dfbd!important;border:1px solid #cb8345!important;border-radius:2px!important;background:linear-gradient(#661b0b,#270405 53%,#66150a)!important;box-shadow:inset 0 0 0 2px #230907,inset 0 0 10px #d53c2040!important;font:400 clamp(17px,3.7vh,33px)/1 "Cinzel Menu",Georgia,serif!important;letter-spacing:.08em!important;clip-path:polygon(0 50%,5% 0,95% 0,100% 50%,95% 100%,5% 100%);transition:filter .2s}
 #galaxy-screen .gx-enter:hover{filter:brightness(1.2)}
-#galaxy-screen .gx-enter:disabled{opacity:.55}
+#galaxy-screen .gx-enter:disabled{opacity:.55;font-size:clamp(11px,2.2vh,17px)!important;white-space:nowrap}
 #galaxy-screen .gx-access{display:none}
 #galaxy-screen .gx-detail.is-locked .gx-info{height:auto;gap:.3vh}
 #galaxy-screen .gx-detail.is-locked .gx-tag{display:none}
@@ -75,6 +75,7 @@
 #galaxy-screen .gx-nav button:nth-child(3) i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 11H28L25 28H7ZM11 13V8A5 5 0 0 1 21 8V13' stroke='%23f8ab56' stroke-width='2' fill='none'/%3E%3C/svg%3E")}
 #galaxy-screen .gx-nav button:nth-child(4) i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 5H28V28H4ZM10 10H22M10 16H22M10 22H17' fill='none' stroke='%23f8ab56' stroke-width='2'/%3E%3C/svg%3E")}
 #galaxy-screen .gx-nav button:nth-child(5) i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2V7M16 25V30M2 16H7M25 16H30M6 6L10 10M22 22L26 26M26 6L22 10M10 22L6 26' stroke='%23f8ab56' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23f8ab56' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='none' stroke='%23f8ab56' stroke-width='2'/%3E%3C/svg%3E")}
+#galaxy-screen .gx-nav button:nth-child(6) i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4A6 6 0 0 1 16 16A6 6 0 0 1 16 4ZM5 28C5 21 10 19 16 19S27 21 27 28Z' fill='none' stroke='%23f8ab56' stroke-width='2'/%3E%3C/svg%3E")}
 
 /* Authored art remains a set of separate objects in the non-WebGL reserve. */
 #galaxy-screen.gx-cinematic-ready .gx-backdrop>svg{visibility:hidden}

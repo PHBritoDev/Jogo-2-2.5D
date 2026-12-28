@@ -22,6 +22,8 @@
  */
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { SILHOUETTE_SOURCE } from './eye-sockets3d.js';
+import './imagens-leves3d.js'; // Mod 477: imagens no tamanho do aparelho, sem cópia na memória
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 // mesmos tokens de versão do módulo pai (?v=BUILD): os submódulos nunca vêm de um cache antigo
@@ -56,20 +58,29 @@ export const VIGNETTE = { id: 'execucao', who: 'ganancia', at: 7.6, approach: 2.
 const SKY_V = `varying vec3 vD; void main(){ vD=normalize(position); vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position=p.xyww; }`;
 const SKY_F = `${NOISE} uniform vec3 uSky,uGlow; uniform float uT,uFlash,uCloud; varying vec3 vD;
 void main(){ float h=vD.y; vec3 top=vec3(.006,.003,.006); vec3 c=mix(uSky,top,smoothstep(-.02,.5+.2*uCloud,h));
- float az=atan(vD.x,-vD.z); float cl=fbm(vec2(az*2.6+uT*.012,h*5.-uT*.04)); float cl2=fbm(vec2(az*5.1-uT*.02,h*9.+3.));
+ float az=vD.x*1.7+vD.z*1.15; float cl=fbm(vec2(az*2.6+uT*.012,h*5.-uT*.04)); float cl2=fbm(vec2(az*5.1-uT*.02,h*9.+3.));
  float smoke=smoothstep(.35-.12*uCloud,.85,cl)*smoothstep(.75+.2*uCloud,.02,h); c=mix(c,vec3(.02,.006,.005),smoke*.85);
  c+=uGlow*.06*uCloud*smoothstep(.45,.75,cl2)*smoothstep(.0,.25,h)*smoothstep(.7,.3,h); // bordas das nuvens pesadas lambidas de vermelho
  float band=exp(-max(h,0.)*9.)*(.55+.45*fbm(vec2(az*6.,uT*.08))); c+=uGlow*band*.42;
  c+=uGlow*uFlash*exp(-max(h,0.)*3.)*.45; gl_FragColor=vec4(c,1.); }`;
 const GROUND_V = `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
-const GROUND_F = `${NOISE} uniform float uScroll,uT,uRoad,uLift; uniform vec3 uGlow; varying vec3 vW;
+const GROUND_F = `${NOISE} uniform float uScroll,uT,uRoad,uLift; uniform vec3 uGlow,uSky; varying vec3 vW;
 vec3 vor(vec2 p){ vec2 i=floor(p),f=fract(p); float d1=8.,d2=8.; vec2 id=vec2(0.); for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y); vec2 o=vec2(h1(i+g),h1(i+g+17.))*.85; vec2 r=g+o-f; float d=dot(r,r); if(d<d1){d2=d1;d1=d;id=i+g;}else if(d<d2)d2=d; } return vec3(sqrt(d2)-sqrt(d1),h1(id),h1(id+5.)); }
-void main(){ vec2 p=vec2(vW.x,vW.z+uScroll); vec3 v=vor(p*vec2(1.7,1.35)); float joint=smoothstep(.02,.14,v.x);
+/* Mod 484 — campo de batalha: terra revolvida com relevo, pedras meio enterradas e poças que espelham o céu vermelho; some na névoa do horizonte */
+float relevo(vec2 p){ float s=vor(p*2.3).x; return fbm(p*.45)*1.1+fbm(p*1.9+7.)*.34+smoothstep(0.,.5,s)*.10*smoothstep(.45,.7,fbm(p*.8+3.)); }
+vec3 campo(){ vec2 p=vW.xz; vec3 V=cameraPosition-vW; float d=length(V); V/=d; float e=.035+d*.0025, h=relevo(p);
+ vec3 N=normalize(vec3(h-relevo(p+vec2(e,0.)),e*1.35,h-relevo(p+vec2(0.,e)))); float water=smoothstep(.50,.42,fbm(p*.45)*.75+fbm(p*.16+11.)*.35); N=normalize(mix(N,vec3(0.,1.,0.),water*.96));
+ vec3 alb=mix(vec3(.17,.105,.075),vec3(.30,.215,.165),fbm(p*1.3+2.))*(.72+.5*fbm(p*6.)); alb=mix(alb,vec3(.085,.055,.05),water);
+ float key=max(dot(N,normalize(vec3(6.,14.,16.))),0.), rasa=max(dot(N,normalize(vec3(-8.,3.2,-20.))),0.); vec3 c=alb*(vec3(1.05,.86,.74)*key*1.05+vec3(.34,.2,.19)+uGlow*rasa*.75);
+ vec3 R=reflect(-V,N); float fr=pow(1.-max(dot(N,V),0.),4.); vec3 ceu=mix(uSky*1.05+uGlow*.34,uSky*.35,smoothstep(0.,.55,R.y)); c=mix(c,ceu,water*(.22+.7*fr)); c+=uGlow*pow(max(dot(R,normalize(vec3(-8.,5.,-22.))),0.),28.)*(.10+.75*water);
+ float f=1.-exp(-pow(d*.0125,2.)); return mix(c,uSky*.86+uGlow*.23,f); }
+void main(){ if(uRoad<.5){ gl_FragColor=vec4(campo(),1.); return; } vec2 p=vec2(vW.x,vW.z+uScroll); vec3 v=vor(p*vec2(1.7,1.35)); float joint=smoothstep(.02,.14,v.x);
  float stone=.03+.03*v.y+.018*fbm(p*3.)-.012*smoothstep(.6,1.,v.z);
  float road=smoothstep(4.6,3.2,abs(vW.x))*uRoad; vec3 c=mix(vec3(.018,.012,.01),vec3(stone*1.1,stone*.9,stone*.8),road)*mix(.45,1.,mix(1.,joint,uRoad));
  float mud=fbm(p*.35); c=mix(c,vec3(.028,.014,.011)*(.6+mud),(1.-uRoad)*(.7+.3*fbm(p*2.1))); // campo: terra escura irregular
  float fc=fbm(p*.55+3.); float crack=smoothstep(.012,0.,abs(fc-.56))*(1.-joint*.4*uRoad); float emb=crack*(.55+.45*sin(uT*2.+p.y*1.3))*step(.6,h1(floor(p*.25)));
- c+=uGlow*emb*(.35*road+.12*(1.-uRoad)); c+=vec3(.13,.075,.06)*uLift*(.75+.5*fbm(p*.6)); float dist=smoothstep(-10.,-55.,vW.z); c=mix(c,c*.4,dist*uRoad); // MOD 377: campo de batalha LEGÍVEL (chão em meio-tom, as figuras recortam)
+ c+=uGlow*emb*(.35*road+.12*(1.-uRoad)); c+=vec3(.13,.075,.06)*uLift*(.75+.5*fbm(p*.6)); float dist=smoothstep(-10.,-55.,vW.z); c=mix(c,c*.4,dist*uRoad); c=mix(c,uSky*.8+uGlow*.2,smoothstep(28.,130.,length(vW-cameraPosition))); // Mod 484: a estrada some na névoa (antes: linha dura no horizonte)
+ // MOD 377: campo de batalha LEGÍVEL (chão em meio-tom, as figuras recortam)
  gl_FragColor=vec4(c,1.); }`;
 const FLAME_F = `${NOISE} uniform float uT,uSeed,uI; varying vec2 vUv;
 void main(){ vec2 p=vUv; float y=p.y; float n=fbm(vec2(p.x*4.+uSeed,y*3.-uT*2.8)), m=fbm(vec2(p.x*9.-uSeed,y*6.-uT*4.6));
@@ -97,7 +108,7 @@ const LENS_F = `${NOISE} uniform float uK,uDim,uAsp; varying vec2 vUv; void main
  c+=vec3(.6,.12,.04)*smoothstep(.06,0.,abs(p.x-lead))*.35; float a=max(cloth,uDim); gl_FragColor=vec4(mix(vec3(0.),c,cloth/max(a,.001)),a); }`;
 
 /* ---------------- montagem ---------------- */
-export function startLoadingCinematic({ host, base = new URL('./', import.meta.url).href, build = '', onFail } = {}) {
+export function startLoadingCinematic({ host, base = new URL('./', import.meta.url).href, build = '', onFail, filme = false, vivos = null } = {}) { // filme: só o estúdio (tools/abertura) — modelos e armas do jogo com textura, sombra e luz de cinema
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coarse = matchMedia('(pointer: coarse)').matches, mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
   const low = coarse && (mem <= 3 || cores <= 4);
@@ -108,6 +119,7 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
   host.prepend(canvas);
   const dprMax = coarse ? (low ? 1 : 1.25) : 1.5; let dpr = Math.min(devicePixelRatio || 1, dprMax);
   renderer.setPixelRatio(dpr); renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
+  if (filme) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; }
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(40, 1, .1, 420); scene.add(camera);
   scene.fog = new T.FogExp2(ACTS[0].fog, .022);
   const trash = new Set(), keep = o => (trash.add(o), o);
@@ -129,8 +141,8 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
   const sky = new T.Mesh(keep(new T.SphereGeometry(300, 32, 16)), keep(new T.ShaderMaterial({ uniforms: skyU, vertexShader: SKY_V, fragmentShader: SKY_F, side: T.BackSide, depthWrite: false, fog: false })));
   sky.renderOrder = -10; scene.add(sky);
   /* chão: estrada de pedra queimada (marcha, corre como esteira) ou terra escura do campo (batalha, parado) */
-  const groundU = { uScroll: { value: 0 }, uT: { value: 0 }, uGlow: skyU.uGlow, uRoad: { value: 1 }, uLift: { value: 0 } };
-  const ground = new T.Mesh(keep(new T.PlaneGeometry(160, 180).rotateX(-Math.PI / 2)), keep(new T.ShaderMaterial({ uniforms: groundU, vertexShader: GROUND_V, fragmentShader: GROUND_F })));
+  const groundU = { uScroll: { value: 0 }, uT: { value: 0 }, uGlow: skyU.uGlow, uSky: skyU.uSky, uRoad: { value: 1 }, uLift: { value: 0 } };
+  const ground = new T.Mesh(keep(new T.PlaneGeometry(900, 900).rotateX(-Math.PI / 2)), keep(new T.ShaderMaterial({ uniforms: groundU, vertexShader: GROUND_V, fragmentShader: GROUND_F })));
   ground.position.z = -60; scene.add(ground);
 
   /* partículas: brasas subindo e cinzas caindo (um único Points cada) */
@@ -255,13 +267,15 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
   const eyeGeo = keep(new T.PlaneGeometry(1, 1));
   /** Carrega uma silhueta: esteira em todos os clipes, escala pela altura-alvo, sombra de contato, olhos (só antagonistas). */
   async function loadActor(def, { npc = false, dissolve = false, src = null, clone = !!src, mill = !src, like = null, textured = false } = {}) {
-    const pre = !src && globalThis.__cinePrefetch && globalThis.__cinePrefetch.get(def.file), buf = pre ? await pre : null; // MOD 385: bytes baixados no boot
-    const g = src || (buf ? await loader.parseAsync(buf, new URL('assets/loading/', base).href) : await loader.loadAsync(url('assets/loading/' + def.file))); if (state.disposed) return null;
+    const full = filme && !npc && (SILHOUETTE_SOURCE[def.file] || (def.id === 'bispo4' && 'NewBispo4')); // Mod 484: no filme, o modelo original do jogo no lugar da sombra simplificada
+    const pre = !src && !full && globalThis.__cinePrefetch && globalThis.__cinePrefetch.get(def.file), buf = pre ? await pre : null; // MOD 385: bytes baixados no boot
+    const g = src || (buf ? await loader.parseAsync(buf, new URL('assets/loading/', base).href) : await loader.loadAsync(url(full ? full + '.glb' : 'assets/loading/' + def.file))); if (state.disposed) return null;
+    if (full && !textured) { textured = true; if (def.clips) g.animations = g.animations.filter(c => def.clips.includes(c.name)); }
     const model = clone ? cloneSkinned(g.scene) : g.scene, holder = new T.Group(); holder.add(model);
     const bones = {}; model.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) o.frustumCulled = false; });
     if (textured && !g.userData.maps) model.traverse(o => { if (o.isMesh && !g.userData.maps) { const m0 = o.material; g.userData.maps = { map: m0.map, normalMap: m0.normalMap, roughnessMap: m0.roughnessMap, metalnessMap: m0.metalnessMap }; } }); // Mod 438: guarda as texturas antes de trocar o material
-    const mat = keep(silhouetteMaterial(T, def.rim || 0x5a6070, def.rimDir || [0, 1], def.rimK || .5, { dissolve, maps: textured ? g.userData.maps : null }));
-    model.traverse(o => { if (o.isMesh) { o.material = mat; trash.add(o.geometry); } });
+    const mat = keep(silhouetteMaterial(T, def.rim || 0x5a6070, def.rimDir || [0, 1], def.rimK || .5, { dissolve, maps: textured ? g.userData.maps : null, cloth: npc }));
+    model.traverse(o => { if (o.isMesh) { o.material = mat; trash.add(o.geometry); if (filme) { o.castShadow = true; o.receiveShadow = true; } } });
     const hips = bones.Hips || bones.mixamorigHips, clips = {}; for (const c of g.animations) clips[c.name] = c;
     // velocidade nativa (unidades do modelo SEM escala): avanço do quadril; se o clipe for "no lugar", a do pé apoiado
     const feet = [bones.LeftFoot || bones.LeftToeBase || bones.mixamorigLeftFoot, bones.RightFoot || bones.RightToeBase || bones.mixamorigRightFoot];
@@ -297,7 +311,7 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
         try { const m = await import(new URL('./vhazrael-rig3d.js', base).href); grip = m.calibrateGrip(T, a.model, cloneSkinned, a.walk && a.walk.getClip()); } catch (e) { grip = new T.Quaternion(); } }
       // palma: do pulso (origem do osso da mão) até o meio dos dedos, no referencial da mão
       const kid = hand.children.find(c => c.isBone); const palm = kid ? kid.position.clone().normalize() : new T.Vector3(0, 1, 0), palmLen = (kid ? kid.getWorldPosition(new T.Vector3()).distanceTo(hand.getWorldPosition(new T.Vector3())) : .08 * a.H / 1.8) * .55;
-      a.weapons.push({ root, w, key, pose, hand, side: handName.startsWith('Left') ? 'Left' : 'Right', grip, gripInv: grip.clone().invert(), s: info.s, tip: info.tip, mat: info.mat, palm, palmLen, bone: pose === 'bone' ? 1 : 0, boneWant: pose === 'bone' ? 1 : 0, scrape: 0 });
+      a.weapons.push({ root, w, key, pose, hand, side: handName.startsWith('Left') ? 'Left' : 'Right', grip, gripInv: grip.clone().invert(), s: info.s, tip: info.tip, mat: info.mat, real: info.real, palm, palmLen, bone: pose === 'bone' ? 1 : 0, boneWant: pose === 'bone' ? 1 : 0, scrape: 0 });
     }
   }
 
@@ -496,7 +510,7 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
   let battle = null, battleLoading = null;
   function prepareBattle() {
     if (battleLoading) return battleLoading;
-    battleLoading = import('./loading-battle3d.js' + VQ).then(m => m.createBattle({ T, scene, camera, renderer, keep, lights, url, base, loader, low, reduced, coarse, state, byId, actors, kit, FX, explosions, smears, boom, loadActor, play, updateWeapons, placeMoon, skyU, groundU, curtains, cloneSkinned, log: s => state.log.push(s) }))
+    battleLoading = import('./loading-battle3d.js' + VQ).then(m => m.createBattle({ filme, vivos, T, scene, camera, renderer, keep, lights, url, base, loader, low, reduced, coarse, state, byId, actors, kit, FX, explosions, smears, boom, loadActor, play, updateWeapons, placeMoon, skyU, groundU, curtains, cloneSkinned, log: s => state.log.push(s) }))
       .then(b => { if (state.disposed || !b) return null; battle = b; b.layout(state.portrait); state.log.push('batalha pronta'); return b; })
       .catch(e => { state.log.push('batalha indisponível: ' + (e && e.message)); console.warn('[abertura] batalha indisponível:', e); return null; });
     return battleLoading;
@@ -522,7 +536,7 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
     if (state.seg === 'march') {
       const mt = state.segT % MARCH;
       // a troca para o campo só acontece no fim de uma volta da marcha (nunca no meio da ameaça implícita)
-      if (mt >= MARCH - .5 && state.wipe < 0 && battle && battle.ready) startWipe('battle');
+      if (mt >= (filme ? VIGNETTE.at + VIGNETTE.end + .3 : MARCH - .5) && state.wipe < 0 && battle && battle.ready) startWipe('battle'); // filme: a marcha acaba logo depois da execução
       else if (mt >= MARCH - .5 && !battle) prepareBattle();
       updateMarch(mt, dt);
     } else if (battle) { const r = battle.update(state.segT, gdt, dt) || {}; state.slow = r.slow || 1; if (r.done && state.wipe < 0) startWipe('march'); }
@@ -543,7 +557,7 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
   function updateMarch(mt, dt) {
     state.vk = marchFactor(mt); state.V = MARCH_SPEED * state.vk; state.scroll += state.V * dt; groundU.uScroll.value = state.scroll; groundU.uRoad.value = 1;
     for (const u of [emberU, ashU]) u.uScroll.value = state.scroll;
-    const act = Math.floor(mt / ACT_LEN) % 3, inAct = mt % ACT_LEN, trans = smooth(1 - Math.abs(inAct - 0) / 1.2) + smooth(1 - Math.abs(inAct - ACT_LEN) / 1.2);
+    if (filme) renderer.toneMappingExposure = 1.35; const act = Math.floor(mt / ACT_LEN) % 3, inAct = mt % ACT_LEN, trans = smooth(1 - Math.abs(inAct - 0) / 1.2) + smooth(1 - Math.abs(inAct - ACT_LEN) / 1.2);
     if (act !== state.act) { state.act = act; buildAct(act); buildAct((act + 1) % 3); if (mt > .5) { boom(0, 3.4, -26, 2.4); state.flash = Math.max(state.flash, .6); } }
     const A = ACTS[act], B = ACTS[(act + 1) % 3], kb = smooth((inAct - (ACT_LEN - 1.3)) / 1.3);
     skyU.uSky.value.set(lerp(A.sky[0], B.sky[0], kb), lerp(A.sky[1], B.sky[1], kb), lerp(A.sky[2], B.sky[2], kb)); skyU.uGlow.value.set(lerp(A.glow[0], B.glow[0], kb), lerp(A.glow[1], B.glow[1], kb), lerp(A.glow[2], B.glow[2], kb)); skyU.uCloud.value = 0;
@@ -621,10 +635,10 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
     layout(); host.classList.add('lc-ready'); state.ready = performance.now(); state.log.push('elenco pronto ' + actors.length);
     await Promise.all(actors.map(a => arm(a)));
     loadKneeler().catch(e => state.log.push('passante falhou: ' + e.message));
-    loadRunner().catch(e => state.log.push('miniatura falhou: ' + e.message));
+    if (!filme) loadRunner().catch(e => state.log.push('miniatura falhou: ' + e.message));
     setTimeout(() => { if (!state.disposed) prepareBattle(); }, reduced ? 0 : 1500); // a batalha carrega sem disputar com o elenco
     let f0 = state.frames, t0 = performance.now(); const fpsTimer = setInterval(() => { if (state.disposed) return clearInterval(fpsTimer); const now = performance.now(); state.fps = Math.round((state.frames - f0) * 1000 / (now - t0)); f0 = state.frames; t0 = now;
-      if (state.fps && state.fps < (coarse ? 22 : 34) && dpr > .75) { dpr = Math.max(.75, dpr * .8); renderer.setPixelRatio(dpr); layout(); } }, 2000);
+      if (!filme && state.fps && state.fps < (coarse ? 22 : 34) && dpr > .75) { dpr = Math.max(.75, dpr * .8); renderer.setPixelRatio(dpr); layout(); } }, 2000);
   })();
   return api;
 }

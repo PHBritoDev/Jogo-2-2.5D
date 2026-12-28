@@ -11,7 +11,7 @@ const base = String(arg('base', 'http://localhost:4175')).replace(/\/$/, ''), on
   await p.goto(base + '/mundo-3d-prototype.html?debug3d=1&adm=1', { waitUntil: 'domcontentloaded', timeout: 120000 });
   await p.waitForFunction(() => !!window.SevenSinsDebug3D, null, { timeout: 120000 });
   try { await p.getByText('ENTRAR', { exact: true }).first().click({ timeout: 30000 }); } catch {}
-  await p.waitForTimeout(8000); await p.addScriptTag({ path: path.join(__dirname, 'varredura-mundo-pagina.js') });
+  await p.waitForTimeout(8000); await p.evaluate(require('node:fs').readFileSync(path.join(__dirname, 'varredura-mundo-pagina.js'), 'utf8') + ';0') /* a trava de conteúdo (Mod 474) não deixa injetar <script> */;
   let ruins = 0;
   const atos = [['ato1', ['act1', 1]], ['ato2', ['act2', 9]], ['ato3', ['act3', 15, 2]], ['ato4', ['act4', 21]], ['ato5', ['act5', 0]], ['ato6', ['act6', 27]], ['ato7', ['act7', 32]]].filter(a => !only || only.split(',').includes(a[0]));
   for (const [id, salto] of atos) {

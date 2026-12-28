@@ -2,7 +2,7 @@
 /* QA A5 — progressão real dos três abrigos de Eldória.
  * A missão é pré-semeada como ativa para isolar a correção técnica sem canonizar givers provisórios.
  * Caminhada usa CDP touch no #stick de produção; viewQA alinha yaw e fixa pitch/distância de observação sem mover o jogador.
- * Registro usa #talk-button real; sem walkMove, teleport ou sprint helper entre abrigos.
+ * Mod 479: a pedra acende sozinha quando o herói chega (não há botão); sem walkMove, teleport ou sprint helper entre abrigos.
  * Não valida oferta/entrega do NPC nem certifica Android físico.
  */
 const fs = require('node:fs');
@@ -48,9 +48,9 @@ let shelterGeometry = null, stepUpLimit = null;
 const report = {
   status: 'incomplete',
   scenario: 'Eldoria waystone quest progress + map save/reload',
-  method: 'real CDP touch on the shipped #stick; frame-synchronized movement; A* smoothing mirrors the production X-then-Z collision order; real talk-button registration; no teleport between shelters',
+  method: 'real CDP touch on the shipped #stick; frame-synchronized movement; A* smoothing mirrors the production X-then-Z collision order; automatic registration on arrival; no teleport between shelters',
   platform: 'Chromium SwiftShader · 852×393 · simulated touch on the production joystick, not Android hardware certification',
-  movementControl: 'CDP touchStart/touchMove on #stick; two rendered RAF frames per sample; A* checks X then Z at 0.12m intervals using runtime collision queries; real #talk-button tap; no walkMove/teleport/sprint helper',
+  movementControl: 'CDP touchStart/touchMove on #stick; two rendered RAF frames per sample; A* checks X then Z at 0.12m intervals using runtime collision queries; no button; no walkMove/teleport/sprint helper',
   narrativeScope: 'giver offer/turn-in intentionally excluded; Mara/Nara ↔ active vendor shortName mapping awaits canon review in issue 671',
   commit: process.env.A5_QA_COMMIT || process.env.GITHUB_SHA || 'local',
   workflowCommit: process.env.GITHUB_SHA || 'local',
@@ -59,7 +59,6 @@ const report = {
   walks: [],
   registrations: [],
   interactionChecks: [],
-  screenshots: [],
   errors: [],
   consoleErrors: [],
   httpErrors: [],
@@ -69,12 +68,8 @@ const report = {
   worldReadiness: []
 };
 
-let browser = null, context = null, page = null, video = null, cdp = null, fatal = null;
+let browser = null, context = null, page = null, cdp = null, fatal = null;
 
-function shot(name) {
-  return page.screenshot({ path: path.join(OUT, name + '.png'), timeout: 120000 })
-    .then(() => report.screenshots.push(name + '.png'));
-}
 async function qa() {
   return page.evaluate(() => window.SevenSinsDebug3D.sideQuestQA());
 }
@@ -428,7 +423,6 @@ async function walkTo(stone, label) {
         // várias tentativas seguidas sem avançar.
         stalledSteps = progress.progressed ? 0 : stalledSteps + 1;
         if (progress.stalledMs >= 9000 && stalledSteps >= 6) {
-          await shot(label + '-stalled');
           const diagnostics = await page.evaluate(({ x, z, dx, dz }) => {
             const api = window.SevenSinsDebug3D;
             const length = Math.hypot(dx, dz) || 1, ux = dx / length, uz = dz / length;
@@ -503,25 +497,6 @@ async function registerStone(stone, expectedProgress, mapKey) {
     distance: +d.toFixed(3), grounded: !!support.grounded,
     surface: support.surface, surfaceY: support.surfaceY, terrain: support.terrain, buttonBefore
   });
-  await shot(stone.id + '-approach');
-  await page.waitForFunction(() => {
-    const b = document.getElementById('talk-button');
-    return b && !b.classList.contains('hidden') && b.textContent.includes('REGISTRAR ESTE ABRIGO');
-  }, null, { timeout: 30000 });
-  const buttonReady = await page.evaluate(() => {
-    const b = document.getElementById('talk-button');
-    return { exists: !!b, hidden: !!b?.classList.contains('hidden'), text: b?.textContent?.trim() || '' };
-  });
-  report.interactionChecks.push({ id: stone.id, phase: 'ready', button: buttonReady });
-  await page.evaluate(() => {
-    window.__a5InteractionPointerType = null;
-    document.getElementById('talk-button').addEventListener('pointerdown', e => {
-      window.__a5InteractionPointerType = e.pointerType;
-    }, { once: true });
-  });
-  await page.locator('#talk-button').tap();
-  await page.waitForFunction(() => window.__a5InteractionPointerType === 'touch', null, { timeout: 5000 });
-  report.input.interactionPointerTypes.push(await page.evaluate(() => window.__a5InteractionPointerType));
   await page.waitForFunction(({ id, expected, key }) => {
     const map = JSON.parse(localStorage.getItem(key) || '{}');
     const q = window.SevenSinsDebug3D.sideQuestQA();
@@ -532,7 +507,6 @@ async function registerStone(stone, expectedProgress, mapKey) {
   assert.ok(after.registeredWaystones.includes(stone.id), stone.id + ': Set de runtime não contém o abrigo');
   assert.equal(after.side.abrigos.progress, expectedProgress);
   report.registrations.push({ id: stone.id, progress: after.side.abrigos.progress, state: after.side.abrigos.state });
-  await shot(stone.id + '-registered');
 }
 // Navegação/reload recria o contexto da página; os helpers QA em window precisam ser reinstalados.
 async function exposePathfinder() {
@@ -571,8 +545,7 @@ async function exposePathfinder() {
       viewport: { width: 852, height: 393 },
       deviceScaleFactor: 1,
       isMobile: true,
-      hasTouch: true,
-      recordVideo: { dir: OUT, size: { width: 852, height: 393 } }
+      hasTouch: true
     });
     await installThreeRoutes(context);
     await context.addInitScript(({ sideKey, mapKey }) => {
@@ -587,7 +560,6 @@ async function exposePathfinder() {
     page = await context.newPage();
     cdp = await context.newCDPSession(page);
     page.setDefaultTimeout(30000);
-    video = page.video();
     page.on('pageerror', e => report.errors.push(String(e.message || e).slice(0, 700)));
     page.on('console', m => { if (m.type() === 'error') report.consoleErrors.push(m.text().slice(0, 700)); });
     page.on('response', r => {
@@ -614,7 +586,6 @@ async function exposePathfinder() {
     assert.equal(initialControl.story.scene, null, 'cena de história bloqueia a caminhada');
     assert.equal(initialControl.regression.busy, false, 'controle do protagonista ainda está bloqueado pela história');
     report.initial = { questStep: initial.questStep, side: initial.side.abrigos, coins: initial.coins, xp: initial.xp, control: initialControl };
-    await shot('00-initial-active');
 
     await page.waitForFunction(ids => {
       const current = window.SevenSinsDebug3D.sideQuestQA().waystones.filter(w => ids.includes(w.id));
@@ -634,7 +605,6 @@ async function exposePathfinder() {
     const beforeReload = await qa();
     assert.equal(beforeReload.side.abrigos.progress, 2);
     assert.equal(beforeReload.side.abrigos.state, 'active');
-    await shot('02-two-waystones-before-reload');
 
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 90000 });
     await waitRuntime();
@@ -655,7 +625,6 @@ async function exposePathfinder() {
     for (const id of SIDE_QUEST_WAYSTONES.slice(0, 2)) assert.ok(afterReload.registeredWaystones.includes(id), 'abrigo perdido no reload: ' + id);
     assert.equal(afterReload.coins, beforeReload.coins, 'moedas mudaram durante reload');
     assert.equal(afterReload.xp, beforeReload.xp, 'XP mudou durante reload');
-    await shot('03-two-waystones-after-reload');
     // Logo após recarregar, o runner sem GPU ainda compila a cena: aquece antes de cobrar o limite de 6 s por passo.
     await waitForGameFrames(12, 180000);
 
@@ -667,7 +636,6 @@ async function exposePathfinder() {
     assert.equal(completed.side.abrigos.progress, 3);
     assert.deepEqual(completed.registeredWaystones.filter(id => SIDE_QUEST_WAYSTONES.includes(id)).sort(),
       [...SIDE_QUEST_WAYSTONES].sort());
-    await shot('04-three-waystones-ready');
 
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 90000 });
     await waitRuntime();
@@ -681,9 +649,7 @@ async function exposePathfinder() {
     assert.equal(final.coins, completed.coins, 'moedas alteradas sem entrega');
     assert.equal(final.xp, completed.xp, 'XP alterado sem entrega');
     report.final = { side: final.side.abrigos, registeredWaystones: final.registeredWaystones, coins: final.coins, xp: final.xp };
-    await shot('05-ready-after-final-reload');
 
-    assert.equal(report.screenshots.length, 11, 'capturas de estado incompletas');
     assert.equal(report.input.joystickPointerTypes.length, 3, 'três percursos precisam usar pointerType touch');
     assert.ok(report.input.joystickPointerTypes.every(type => type === 'touch'), 'joystick não recebeu toque real');
     assert.equal(report.input.joystickPointerMoves.length, 3, 'três percursos precisam mover o knob pelo pointermove touch');
@@ -691,8 +657,6 @@ async function exposePathfinder() {
     assert.equal(report.input.joystickLifecycle.length, 3, 'três ciclos de joystick precisam ter diagnóstico de captura');
     assert.ok(report.input.joystickLifecycle.every(s => s.events.some(e => e.type === 'pointerdown' && e.pointerType === 'touch')), 'um percurso não começou com pointerdown touch');
     assert.ok(report.input.joystickLifecycle.every(s => hasCompletedTouchLifecycle(s.events)), 'cada toque do joystick precisa terminar com pointerup/pointercancel touch do mesmo pointerId após touchEnd');
-    assert.equal(report.input.interactionPointerTypes.length, 3, 'três registros precisam usar pointerType touch');
-    assert.ok(report.input.interactionPointerTypes.every(type => type === 'touch'), 'botão de registro não recebeu toque real');
     const criticalConsole = report.consoleErrors.filter(e => !/KHR_parallel|PropertyBinding/i.test(e));
     assert.equal(report.errors.length, 0, 'erros JavaScript: ' + report.errors.join(' | '));
     assert.equal(report.httpErrors.length, 0, 'falhas de asset JS/GLB: ' + report.httpErrors.join(' | '));
@@ -705,20 +669,6 @@ async function exposePathfinder() {
     process.exitCode = 1;
   } finally {
     try { if (context) await context.close(); } catch (_) {}
-    try {
-      if (video) {
-        const p = await video.path();
-        if (!fs.existsSync(p)) throw new Error('arquivo WebM não foi finalizado');
-        const bytes = fs.statSync(p).size;
-        if (bytes < 1024) throw new Error('arquivo WebM vazio/inválido: ' + bytes + ' bytes');
-        fs.copyFileSync(p, path.join(OUT, 'a5-waystones-gameplay.webm'));
-        report.video = { file: 'a5-waystones-gameplay.webm', bytes };
-      } else throw new Error('Playwright não criou gravação WebM');
-    } catch (e) {
-      report.errors.push('video: ' + String(e.message || e));
-      report.status = 'failed';
-      process.exitCode = 1;
-    }
     if (cdp) { try { await cdp.detach(); } catch (_) {} }
     try { if (browser) await browser.close(); } catch (_) {}
     report.finishedAt = new Date().toISOString();
@@ -730,7 +680,6 @@ async function exposePathfinder() {
       initial: report.initial,
       registrations: report.registrations,
       legs: report.legs.length,
-      screenshots: report.screenshots.length,
       errors: report.errors.slice(0, 4),
       consoleErrors: report.filteredConsoleErrors.slice(0, 4),
       httpErrors: report.httpErrors.slice(0, 4)

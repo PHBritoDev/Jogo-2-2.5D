@@ -80,6 +80,7 @@ export function createSampleBank(ctx, { base = './', manifestUrl = './audio/audi
     },
     /** Mod 386: buffer decodificado de um evento longo (trilha de exploração) para tocar uma vez; null = ainda carregando. */
     buffer(ev) { if (!ready) return null; const list = byEvent.get(ev); if (!list) return null; const a = list[0]; if (buffers.has(a.assetId)) return buffers.get(a.assetId); load(a); return null; },
+    info(ev) { return byEvent.get(ev)?.[0] || null; },
     /** Libera da memória o que um evento longo decodificou (≈50 MB por faixa de 2,5 min). */
     release(ev) { for (const a of byEvent.get(ev) || []) buffers.delete(a.assetId); },
     stats() { return { ready, eventos: byEvent.size, decodificados: buffers.size, vozes: voices.length, loops: loops.size, audiveis: [...loops].filter(([, L]) => L.g.gain.value > .05).map(([k]) => k), secoes: Object.fromEntries([...loops].filter(([, L]) => L.secao).map(([k, L]) => [k, L.secao])) }; }

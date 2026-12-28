@@ -3,7 +3,8 @@
  * Nível/XP, Loja Central (setores, requisitos de ato + nível + ouro), conquistas e catálogo de inimigos.
  * O ouro sozinho nunca libera um item: cada oferta declara etapa da campanha e nível mínimos.
  */
-export const LEVELS = [0, 60, 150, 280, 450, 680, 980, 1350, 1800, 2350, 3000, 3750];
+/** Mod 472 (N7): 15 níveis. Com 12, o herói chegava ao máximo no começo do Ato V e o resto da história não rendia nada. */
+export const LEVELS = [0, 60, 150, 280, 450, 680, 980, 1350, 1800, 2350, 3000, 3750, 4600, 5550, 6600];
 export const XP_REWARDS = { captor: 22, demon2: 40, sentry: 32, warden: 70, rescue: 50, ruin: 15, vhazrael: 160, zealot: 45, hollow: 55 };
 
 /** Mod 445 (N5) — recompensa por inimigo vencido na jornada. beast = registro do Arquivo (null: gente comum não entra nele).
@@ -20,6 +21,10 @@ export const KILL_REWARDS = Object.freeze({
   miniboss3: { beast: 'zealot', xp: 130, gold: 50 },
   miniboss4: { beast: 'hollow', xp: 160, gold: 60 },
   leader4: { beast: 'hollow', xp: 200, gold: 70 },
+  // Mod 472 (N7): as lutas do Coliseu pagam bolsa; sem ela a Espada do Sol era prêmio que ninguém tinha como comprar
+  evo1: { beast: null, xp: 50, gold: 24 }, evo2: { beast: null, xp: 50, gold: 24 }, evo3: { beast: null, xp: 50, gold: 24 },
+  elite1: { beast: null, xp: 80, gold: 36 }, elite2: { beast: null, xp: 80, gold: 36 }, elite4: { beast: null, xp: 80, gold: 36 },
+  sombra: { beast: null, xp: 150, gold: 50 },
   zealot: { beast: 'zealot', xp: XP_REWARDS.zealot, gold: 10 }, hollow: { beast: 'hollow', xp: XP_REWARDS.hollow, gold: 12 }
 });
 export const killReward = profile => KILL_REWARDS[profile] || KILL_REWARDS.captor;
@@ -53,13 +58,13 @@ export function statsForLevel(level) {
 
 /** Etapas da campanha usadas como requisito (questStep do Ato I). */
 export const STEP_NAMES = {
-  4: 'libertar as crianças das gaiolas', 5: 'vencer as sentinelas da subida', 6: 'derrotar o guarda da passagem', 8: 'purificar VHAZRAEL, o Primeiro Bispo'
+  4: 'libertar as crianças das gaiolas', 5: 'vencer as sentinelas da subida', 6: 'derrotar o guarda da passagem', 8: 'vencer VHAZRAEL, o Primeiro Bispo'
 };
 
 export const SHOP_SECTORS = [
-  { id: 'escrituras', name: 'Câmara das Escrituras', blurb: 'Palavras celestiais que despertam com a jornada.' },
-  { id: 'arsenal', name: 'Arsenal das Lâminas', blurb: 'Espadas forjadas para quem não se vende.' },
-  { id: 'conquistas', name: 'Salão das Conquistas', blurb: 'Feitos que o céu registra e recompensa.' },
+  { id: 'escrituras', name: 'Câmara das Escrituras', blurb: 'Poderes novos, liberados conforme você avança na história.' },
+  { id: 'arsenal', name: 'Arsenal das Lâminas', blurb: 'Cada espada tem um peso, um alcance e um jeito de lutar.' },
+  { id: 'conquistas', name: 'Salão das Conquistas', blurb: 'Cumpra os desafios e pegue a recompensa.' },
   { id: 'arquivo', name: 'Arquivo dos Inimigos', blurb: 'O que você já enfrentou e o que ainda falta encontrar.' },
   { id: 'fragmentos', name: 'Câmara dos Fragmentos', blurb: 'Selada até a Galáxia 4.', lockedUntilGalaxy: 4 }
 ];
@@ -70,9 +75,9 @@ export const SHOP_ITEMS = [
   { id: 'magic2', sector: 'escrituras', kind: 'skill', name: 'Chuva de Estrelas Celestiais', cost: 35, level: 3, step: 5,
     desc: 'Lance luz ao céu para abrir um círculo e chover 90 estrelas em ondas durante 10 s. 42 de mana; recarga de 10 s.' },
   { id: 'magic3', sector: 'escrituras', kind: 'skill', name: 'Tornado da Fênix Celestial', cost: 70, level: 4, step: 8,
-    desc: 'Tornado guiado que prende o inimigo num ciclone por 3 s e explode; a fênix dá 2 voltas, sobe e mergulha; 3 s de queimadura. 45 de mana; 12 s de recarga.' },
+    desc: 'O tornado prende o inimigo por 3 s e explode. Depois uma fênix cai em cima dele e o deixa queimando por 3 s. 45 de mana; 12 s de recarga.' },
   { id: 'ultimate', sector: 'escrituras', kind: 'skill', name: 'Julgamento Divino — Colapso da Luz Eterna', cost: 160, level: 6, step: 11,
-    desc: 'Ascensão, coroa de luz e colapso celestial. 80 de mana, 30 s de recarga.', stepText: 'ouvir a família Arruda no Ato II — A Dívida dos Vivos' },
+    desc: 'O golpe mais forte: um buraco negro cai no alvo e a onda pega quem estiver perto. 80 de mana, 30 s de recarga.', stepText: 'ouvir a família Arruda no Ato II — A Dívida dos Vivos' },
   { id: 'magic_plus', sector: 'escrituras', kind: 'upgrade', name: 'Cerco Celestial II', cost: 90, level: 7, step: 16, stepText: 'chegar ao Vale do Altar (Ato III)',
     desc: 'Aprimora o dano de cada lâmina de 14 para 16. Requer Cerco das Cinco Lâminas Celestiais.', requires: 'magic' },
   { id: 'magic2_plus', sector: 'escrituras', kind: 'upgrade', name: 'Chuva de Estrelas II', cost: 120, level: 8, step: 16, stepText: 'chegar ao Vale do Altar (Ato III)',
@@ -81,11 +86,11 @@ export const SHOP_ITEMS = [
     desc: 'Aprimora a Fênix: quando ela cai, uma espada gigante sobe do chão no mesmo lugar e tira mais 60 de vida. Requer Tornado da Fênix Celestial.', requires: 'magic3' },
   // MOD 233 — Palavras novas: compráveis e equipáveis em qualquer um dos três espaços normais (Inventário → PALAVRAS).
   { id: 'skill_x_rupture', sector: 'escrituras', kind: 'skill', name: 'Ruptura em X', cost: 55, level: 4, step: 8,
-    desc: 'Duas lâminas carmesim se cruzam num X que viaja reto até o alvo e se rompe em dois cortes. 26 de mana; 6,5 s de recarga.' },
+    desc: 'Dois cortes vermelhos em X que vão reto até o alvo e acertam duas vezes. 26 de mana; 6,5 s de recarga.' },
   { id: 'skill_twin_portals', sector: 'escrituras', kind: 'skill', name: 'Portais da Perseguição', cost: 95, level: 6, step: 12, stepText: 'entrar no vulcão de Cinzária (Ato II)',
-    desc: 'Um portal rubro e um violeta lançam duas massas de energia em linha reta, sustentam a pressão e combinam uma explosão. 40 de mana; 11 s de recarga.' },
+    desc: 'Dois portais disparam em linha reta, seguram o inimigo e explodem juntos. 40 de mana; 11 s de recarga.' },
   { id: 'skill_judgment_dragon', sector: 'escrituras', kind: 'skill', name: 'Dragão do Julgamento', cost: 140, level: 7, step: 16, stepText: 'chegar a Invernália (Ato III)',
-    desc: 'Fogo sagrado toma a forma de um dragão dourado que avança, engole o alvo e explode em luz. 55 de mana; 18 s de recarga.' },
+    desc: 'Um dragão de fogo dourado avança, engole o alvo e explode. 55 de mana; 18 s de recarga.' },
   // Mod 468 — a Palavra que junta inimigos; nasce do ciclone da torre, que o herói vê no Ato IV
   { id: 'skill_storm_eye', sector: 'escrituras', kind: 'skill', name: 'Olho da Tempestade', cost: 150, level: 9, step: 23, stepText: 'ouvir Tomé na serra (Ato IV)',
     desc: 'Um ciclone nasce no alvo, puxa quem estiver em volta, aperta e chama um raio no centro. Fere todos que estão dentro; chefes não são arrastados. 42 de mana; 14 s de recarga.' },
@@ -146,7 +151,7 @@ export const ACHIEVEMENTS = [
   { id: 'explorador', name: 'Explorador', desc: 'Descubra 5 locais da floresta.', reward: 10, goal: 5, stat: 'places' },
   { id: 'ruina', name: 'O Que Foi Esquecido', desc: 'Encontre a ruína escondida.', reward: 6, goal: 1, stat: 'ruins' },
   { id: 'cacador', name: 'Mão Firme', desc: 'Derrote 6 servos da Ganância.', reward: 15, goal: 6, stat: 'kills' },
-  { id: 'purificacao', name: 'Primeiro Selo', desc: 'Purifique VHAZRAEL, o Primeiro Bispo.', reward: 25, goal: 1, stat: 'bishops' },
+  { id: 'purificacao', name: 'Primeiro Selo', desc: 'Vença VHAZRAEL, o Primeiro Bispo.', reward: 25, goal: 1, stat: 'bishops' },
   { id: 'dunas', name: 'Senhor das Dunas', desc: 'Vença três lutas contra os Monstros de Areia.', reward: 40, goal: 3, stat: 'worms' }
 ];
 
@@ -160,17 +165,17 @@ export function achievementState(a, stats = {}, claimed = new Set()) {
 /** Catálogo por ato. Silhueta até a primeira vitória; descoberta rende um bônus único. */
 export const BESTIARY = [
   { id: 'captor', act: 1, name: 'Seguidor da Ganância', cls: 'Servo', img: 'Enemy1-ui.webp', discoveryReward: 3,
-    lore: 'Vendeu a voz para cobrar a de outros. Ataca com garras e recua quando ferido.' },
+    lore: 'Trabalha para os Cobradores. Ataca com garras e recua quando está ferido.' },
   { id: 'demon2', act: 1, name: 'Demônio da Ganância', cls: 'Servo', img: 'Demonio2-ui.webp', discoveryReward: 4,
-    lore: 'Anda em bando pelas trilhas e cobra em sangue o que os vivos não pagam em ouro.' },
+    lore: 'Anda em bando pelas trilhas, atrás de quem não pagou. Ataca em grupo.' },
   { id: 'warden', act: 1, name: 'Guardião do Portal', cls: 'Mini-chefe', img: 'Enemy1-ui.webp', discoveryReward: 6,
-    lore: 'Guarda a dimensão de VHAZRAEL no alto da escadaria da caverna. Mais pesado, golpe largo e mais resistente. Implora quando perde.' },
+    lore: 'Guarda a entrada de VHAZRAEL, no alto da escadaria da caverna. É lento e forte, com golpes largos.' },
   { id: 'vhazrael', act: 1, name: 'VHAZRAEL', cls: 'Primeiro Bispo · O Ceifador dos Condenados', img: 'Vhazrael-vs.webp', discoveryReward: 10,
-    lore: 'O Ceifador dos Condenados. Cobrava cada dívida com uma alma e fez da floresta um livro-caixa de vidas.' },
+    lore: 'O Ceifador dos Condenados. Na grande fome deu pão a todos e anotou cada um. Quem não pode pagar perde a família.' },
   { id: 'vorgazhek', act: 2, name: 'VORGAZHEK', cls: 'Segundo Bispo', img: 'Vorgazhek-vs.webp', discoveryReward: 14,
-    lore: 'O Arauto das Almas Endividadas. Escrevia o nome dos devedores em três livros e cobrava dos vivos o que os mortos não pagaram.' },
+    lore: 'O Arauto das Almas Endividadas. Tocava o sino para a despedida dos mortos. Quando perdeu a esposa, calou o sino, e em Cinzária ninguém mais morre.' },
   { id: 'zealot', act: 3, name: 'Zelote do Altar', cls: 'Servo', img: 'Demonio3-ui.webp', discoveryReward: 5,
-    lore: 'Ajoelhou-se tanto que esqueceu como se levanta. Golpeia em trio e lança cinzas de incenso.' },
+    lore: 'Ajudante do Terceiro Bispo. Ataca em trio e joga cinza quente.' },
   { id: 'zarkhael', act: 3, name: "ZAR'KHAEL", cls: 'Terceiro Bispo', img: 'Zarkhael-vs.webp', discoveryReward: 16,
     lore: 'Halvard, o vigia do sol. Viu a peste vindo pela estrada e parou a noite, para o povo dele não sofrer.' },
   { id: 'hollow', act: 4, name: 'Servo sem Eco', cls: 'Servo', img: 'Enemy4-ui.webp', discoveryReward: 6,
@@ -178,7 +183,7 @@ export const BESTIARY = [
   { id: 'veraxion', act: 4, name: 'VÉRAXION', cls: 'Quarto Bispo', img: 'Veraxion-vs.webp', discoveryReward: 18,
     lore: 'O carteiro-mor do sul. Na peste escondeu uma carta triste, por pena. Depois escondeu todas, e também quem foi buscar a sua.' },
   { id: 'ganancia', act: 5, name: 'GANÂNCIA', cls: 'Pecado Capital', img: 'Ganancia-vs.webp', discoveryReward: 40,
-    lore: 'Não precisava mentir. Bastava que alguém desejasse um pouco mais. Três formas, uma só fome.' },
+    lore: 'Não precisava mentir. Bastava que alguém desejasse um pouco mais. Luta em três formas.' },
   { id: 'verme', act: 6, name: 'Monstro de Areia', cls: 'Fera do deserto', img: 'MonstroDeAreia-ui.webp', discoveryReward: 20,
     lore: 'Vive debaixo das dunas e caça pelo barulho dos passos. Quando erra o bote, fica preso na areia.' }
 ];

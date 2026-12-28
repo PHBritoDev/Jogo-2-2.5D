@@ -22,7 +22,7 @@ permissions:
 jobs:
   regressao:
     runs-on: ubuntu-24.04
-    timeout-minutes: 80
+    timeout-minutes: 130 # 50 a 80 min conforme a máquina do GitHub
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,5 +55,5 @@ jobs:
         if: always()
         with:
           name: a5-waystone-gameplay-${{ github.event.pull_request.head.sha || github.sha }}
-          path: work/a5-waystones/
+          path: work/a5-waystones/**/*.json
           retention-days: 14

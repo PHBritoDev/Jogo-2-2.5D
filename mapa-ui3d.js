@@ -5,7 +5,7 @@
  * terreno inexplorado é uma folha em branco do mesmo mapa, não um buraco preto.
  * As regras (regiões, câmera, nomes sem sobreposição) são puras e testadas; o resto é desenho em canvas 2D.
  */
-import { MAP_BOUNDS, FOG_CELLS } from './map3d.js';
+import { MAP_BOUNDS, FOG_CELLS, PEDRAS_DA_NARA } from './map3d.js';
 
 /** Regiões na ordem da história. `cor` pinta o chão do mapa; `caixa` = [x0, z0, x1, z1] é o enquadramento da região. */
 export const REGIOES = Object.freeze([
@@ -145,10 +145,10 @@ export function createMapaUI(fonte) {
     c.putImageData(im, 0, 0); n.clearRect(0, 0, FOG_CELLS, FOG_CELLS); n.filter = 'blur(1.3px)'; n.drawImage(cru, 0, 0); n.filter = 'none';
     for (const t of ladrilhos.values()) t.vazio = false;
   }
-  const papel = mk(256, 256); { // folha em branco: papel escuro com fibras e uma malha fina
-    const c = papel.getContext('2d'); c.fillStyle = '#171a22'; c.fillRect(0, 0, 256, 256); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 900; i++) { c.fillStyle = r() < .5 ? '#1c202a' : '#13161d'; c.fillRect(r() * 256, r() * 256, 1 + r() * 14, 1); }
-    c.strokeStyle = '#222734'; for (let i = 0; i < 256; i += 64) { c.beginPath(); c.moveTo(i + .5, 0); c.lineTo(i + .5, 256); c.moveTo(0, i + .5); c.lineTo(256, i + .5); c.stroke(); }
+  const papel = mk(256, 256); { // folha em branco: pergaminho com fibras e uma malha fina (Mod 480; antes era quase preta)
+    const c = papel.getContext('2d'); c.fillStyle = '#dcc294'; c.fillRect(0, 0, 256, 256); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 900; i++) { c.fillStyle = r() < .5 ? '#e3cca1' : '#d3b685'; c.fillRect(r() * 256, r() * 256, 1 + r() * 14, 1); }
+    c.strokeStyle = '#c4a370'; for (let i = 0; i < 256; i += 64) { c.beginPath(); c.moveTo(i + .5, 0); c.lineTo(i + .5, 256); c.moveTo(0, i + .5); c.lineTo(256, i + .5); c.stroke(); }
   }
 
   /* ---- desenho ---- */
@@ -167,7 +167,7 @@ export function createMapaUI(fonte) {
   function marcas() {
     const L = [];
     for (const p of fonte.lugares) if (estado.pois.has(p.id)) L.push({ id: p.id, tipo: p.kind, nome: p.name, x: p.x, z: p.z, aceso: true });
-    for (const w of fonte.abrigos) if (estado.waystones.has(w.id) || visto(w.x, w.z)) L.push({ id: w.id, tipo: 'abrigo', nome: w.name, x: w.x, z: w.z, aceso: estado.waystones.has(w.id), abrigo: w });
+    for (const w of fonte.abrigos) if (PEDRAS_DA_NARA.includes(w.id) && estado.waystones.has(w.id)) L.push({ id: w.id, tipo: 'abrigo', nome: w.name, x: w.x, z: w.z, aceso: true });
     return L;
   }
   function desenhaHeroi(p) {
@@ -182,7 +182,7 @@ export function createMapaUI(fonte) {
     if (fora) { g.strokeStyle = '#ffd65a88'; g.beginPath(); g.arc(0, 0, 16, 0, 7); g.stroke(); } g.restore();
   }
   function desenha() {
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#171a22'; g.fillRect(0, 0, W, H); if (nevoaVelha) fazNevoa();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#dcc294'; g.fillRect(0, 0, W, H); if (nevoaVelha) fazNevoa();
     const nv = nivelDe(cam.ppm), lista = pedeLadrilhos(nv), grosso = nv > 3 ? pedeLadrilhos(nv - 2) : []; trabalha(grosso.some(t => t.im) ? grosso : lista); g.imageSmoothingEnabled = true;
     const poe = t => { if (t.pronto) { const [x, y] = tela(t.x, t.z); g.drawImage(t.c, x, y, t.s * cam.ppm + .6, t.s * cam.ppm + .6); } };
     grosso.forEach(poe); // o desenho grosso chega primeiro e segura o lugar enquanto o fino não fica pronto
@@ -236,19 +236,17 @@ export function createMapaUI(fonte) {
   }
   function vaiRegiao(r) { regAtual = r; sel = null; alvoCam = enquadra(r.caixa, W, H); listaRegioes(); ficha(); }
   function ficha() {
-    const box = $('world-map-travel'), m = sel && marcas().find(q => q.id === sel), meus = fonte.abrigos.filter(w => estado.waystones.has(w.id)); box.textContent = '';
+    const box = $('world-map-travel'), M = marcas(), m = sel && M.find(q => q.id === sel), c = fonte.podeViajar(); box.textContent = '';
     if (m) {
-      box.append(el('span', 'map-tipo', TIPOS[m.tipo] || 'Lugar'), el('h3', '', m.nome), el('p', 'map-note', !m.abrigo ? regiaoDe(m.x, m.z).nome : m.aceso ? (estado.spawn === m.id ? 'Você renasce aqui.' : 'Abrigo registrado. Viajar para ele também muda onde você renasce.') : 'Vá até o centro do abrigo e registre para poder viajar.'));
-      const longe = w => Math.hypot(w.x - m.x, w.z - m.z), alvo = m.abrigo ? (m.aceso ? m.abrigo : null) : meus.sort((a, b) => longe(a) - longe(b))[0];
-      if (!alvo) return;
-      const c = fonte.podeViajar(), b = botao('map-viajar', m.abrigo ? 'VIAJAR' : 'VIAJAR PARA O ABRIGO MAIS PERTO', () => fonte.viajar(alvo)); b.disabled = !c.ok; box.append(b);
-      if (!m.abrigo) box.append(el('p', 'map-note', alvo.name + ', a ' + Math.round(longe(alvo)) + ' m daqui.'));
-      if (!c.ok) box.append(el('p', 'map-note', c.reason));
+      const p = fonte.heroi(), d = p ? Math.round(Math.hypot(p.x - m.x, p.z - m.z)) : 0;
+      box.append(el('span', 'map-tipo', TIPOS[m.tipo] || 'Lugar'), el('h3', '', m.nome), el('p', 'map-note', regiaoDe(m.x, m.z).nome + (d > 12 ? ' · a ' + (d < 1000 ? d + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km') + ' daqui' : ' · você está aqui')));
+      const b = botao('map-viajar', 'VIAJAR PARA CÁ', () => fonte.viajar({ id: m.id, name: m.nome, x: m.x, z: m.z })); b.disabled = !c.ok; box.append(b); if (!c.ok) box.append(el('p', 'map-note', c.reason));
       return;
     }
-    const reg = meus.filter(w => !regAtual || regiaoDe(w.x, w.z) === regAtual); box.append(el('span', 'map-tipo', 'Abrigos'));
-    if (!reg.length) box.append(el('p', 'map-note', 'Nenhum abrigo registrado aqui. Procure as plataformas de pedra com pilares e registre no centro delas.'));
-    for (const w of reg) box.append(botao('map-abrigo', estado.spawn === w.id ? w.name + ' · renasce aqui' : w.name, () => escolhe(w.id)));
+    const perto = (a, b) => { const p = fonte.heroi() || { x: 0, z: 0 }; return Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z); };
+    const reg = M.filter(q => !regAtual || regiaoDe(q.x, q.z) === regAtual).sort(perto); box.append(el('span', 'map-tipo', 'Lugares que você conhece'));
+    if (!reg.length) box.append(el('p', 'map-note', 'Você ainda não conhece nenhum lugar daqui. Chegue perto de um e ele aparece no mapa.'));
+    for (const q of reg) box.append(botao('map-abrigo', q.nome, () => escolhe(q.id)));
   }
   function escolhe(id) { sel = id; const m = marcas().find(q => q.id === id); if (m) alvoCam = { x: m.x, z: m.z, ppm: Math.max(cam.ppm, .8) }; ficha(); }
 
@@ -269,6 +267,7 @@ export function createMapaUI(fonte) {
   canvas.addEventListener('pointerup', solta); canvas.addEventListener('pointercancel', solta);
   canvas.addEventListener('wheel', e => { e.preventDefault(); alvoCam = null; cam = zoomEm(cam, Math.exp(-e.deltaY * .0014), e.offsetX, e.offsetY, W, H); }, { passive: false });
   const meio = f => { alvoCam = null; cam = zoomEm(cam, f, W / 2, H / 2, W, H); }, vaiPara = p => { if (p) alvoCam = { x: p.x, z: p.z, ppm: 1.4 }; };
+  $('map-loja')?.addEventListener('click', () => fonte.loja?.());
   $('map-mais').addEventListener('click', () => meio(1.5)); $('map-menos').addEventListener('click', () => meio(1 / 1.5));
   $('map-eu').addEventListener('click', () => vaiPara(fonte.heroi())); $('map-objetivo').addEventListener('click', () => vaiPara(fonte.objetivo()));
   function mede() { const r = canvas.getBoundingClientRect(); W = Math.max(50, r.width); H = Math.max(50, r.height); dpr = Math.min(2, window.devicePixelRatio || 1); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }

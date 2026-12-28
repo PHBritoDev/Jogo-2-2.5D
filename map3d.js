@@ -31,7 +31,7 @@ export const MAP_POIS = [
   { id: 'inicio', name: 'Despertar', x: 52, z: 10, kind: 'camp' },
   { id: 'vila', name: 'Vila da Clareira', x: -12.2, z: -44.5, kind: 'village' },
   { id: 'clareira', name: 'Clareira do Tronco', x: 0, z: -29, kind: 'clearing' },
-  { id: 'loja', name: 'Loja Central', x: -33, z: -45, kind: 'shop', revealRadius: 26 },
+  { id: 'loja', name: 'Relicário', x: -57, z: -48, kind: 'shop', revealRadius: 26 } /* Mod 470: a loja saiu de Eldória (loja-mira3d.js) */,
   { id: 'gaiolas', name: 'Gaiolas da Floresta', x: 66, z: -70, kind: 'danger' }, // Mod 305: clareira na mata da serra
   { id: 'esgoto', name: 'Boca do Celeiro', x: 73, z: -170, kind: 'danger' },
   { id: 'lago', name: 'Lago Escuro', x: -27, z: -88, kind: 'water' },
@@ -73,6 +73,8 @@ export const WAYSTONES = [
   ...RIO_SHELTERS,
   { id: 'abrigo-engolida', name: 'Abrigo da Cidade Engolida', x: 2500, z: 718 }
 ];
+/* Mod 479: ponto seguro onde o herói volta se cair; o jogo registra sozinho. Só as três pedras da missão da Nara existem no mundo e aparecem no mapa. */
+export const PEDRAS_DA_NARA = Object.freeze(['abrigo-vila', 'abrigo-mata', 'abrigo-caverna']);
 export const WAYSTONE_ALIASES = Object.freeze({
   'abrigo-sope': 'abrigo-mata', 'abrigo-vale': 'abrigo-serra', 'abrigo-ato3-5': 'abrigo-cinzaria', 'abrigo-ato3-13': 'abrigo-ato3-22', 'abrigo-ato3-34': 'abrigo-ato3-22',
   'abrigo-cartas-muda': 'abrigo-cartas-espera', 'abrigo-via-escola': 'abrigo-cartas-torre', 'abrigo-rio-barcos': 'abrigo-rio-kasria'

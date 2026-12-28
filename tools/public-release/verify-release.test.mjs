@@ -22,9 +22,9 @@ test('release excludes non-browser source, hidden files, scripts and development
     assert.ok(!/\.(?:md|mjs|cjs|py|pdf|blend|map|pem|key|log)$/i.test(n),n);
     assert.ok(!/^(AGENTS|PROMPT_MESTRE|ARQUITETURA|CLAUDE_|tools|docs|tests)/.test(n),n);
     if(n.includes('/')){
-      assert.match(n,/^(?:assets\/(?:ui\/menu|ganancia)\/|audio\/|experiments\/aerial-combat\/(?:world-protagonist|rig|controller|shadows)\.js$)/,n);
+      assert.match(n,/^(?:assets\/(?:ui\/(?:menu|cenas|espadas|poderes)|ganancia|abertura)\/|audio\/|experiments\/aerial-combat\/(?:world-protagonist|rig|controller|shadows)\.js$)/,n);
       assert.doesNotMatch(n,/(?:^|\/)\.|(?:^|\/)(?:tests?|qa|docs)\//i,n);
-      assert.match(n,/\.(?:js|bin|glb|gltf|hdr|woff2|webp|mp3)$|^audio\/audio-manifest\.json$|^assets\/ui\/menu\/fonts\/OFL\.txt$/,n);
+      assert.match(n,/\.(?:js|bin|glb|gltf|hdr|woff2|webp|mp3|mp4)$|^audio\/audio-manifest\.json$|^assets\/ui\/menu\/fonts\/OFL\.txt$/,n);
     }
   }
   assert.ok(names.some(n=>n.toLowerCase().endsWith('.glb')),'expected runtime 3D models');
@@ -69,7 +69,8 @@ test('browser-side local JavaScript module imports exist in the distribution',()
 
 test('release contains the menu art, model dependencies and playable audio without production notes',()=>{
   for(const name of ['assets/ui/menu/cinematic/environment.webp','assets/ui/menu/cinematic/worlds-hero.webp',
-    'assets/ui/menu/fonts/cinzel-latin.woff2','assets/ui/menu/fonts/OFL.txt','assets/ganancia/xisto-fossil.webp']){
+    'assets/ui/menu/fonts/cinzel-latin.woff2','assets/ui/menu/fonts/OFL.txt','assets/ganancia/xisto-fossil.webp',
+    'assets/abertura/abertura-1080.mp4','assets/abertura/abertura-720.mp4','assets/abertura/abertura-480.mp4','assets/abertura/musica.mp3','assets/abertura/capa.webp']){
     assert.ok(fs.existsSync(path.join(out,name)),name);
   }
   const fort='assets/ui/menu/polyhaven/modular_fort_01/modular_fort_01.gltf';
