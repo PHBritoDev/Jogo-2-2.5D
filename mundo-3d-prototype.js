@@ -8789,7 +8789,7 @@ function updateAct5World(dt,now){
  if(W.falling&&W.col){W.fallT+=dt;const k=Math.min(1,W.fallT/5);W.col.position.y=W.colY-k*k*26;W.col.rotation.z=Math.sin(W.fallT*9)*.01*(1-k);for(const c of W.crowd){if(c.userData.y0===undefined)c.userData.y0=c.position.y;c.position.y=c.userData.y0-k*k*26;}if(k>=1){W.falling=false;W.fell=true;syncAct5World();}}
  if(W.dust.visible){W.dustT+=dt;const a=W.dust.geometry.attributes.position,C=COLOSSEUM.center,gy=groundHeightAt(C.x,C.z);for(let i=0;i<W.dustV.length;i++){const v=W.dustV[i],rr=v.r+W.dustT*v.v*.6;a.array[i*3]=C.x+Math.cos(v.a)*rr;a.array[i*3+1]=gy+1+Math.min(18,W.dustT*v.v*.7);a.array[i*3+2]=C.z+Math.sin(v.a)*rr;}a.needsUpdate=true;W.dust.material.opacity=Math.max(0,.6-W.dustT*.05);if(W.dustT>12)W.dust.visible=false;}
  for(const a of act5Auras)a.tick(dt,now);
- {const P=player.position,perto=h=>h.visible&&Math.hypot(h.position.x-P.x,h.position.z-P.z)<55;/* Mod 455: a gente da Via, da festa, da feira e da arena ficava parada como estátua */for(const k in act5People){const p=act5People[k];if(p.mixer&&perto(p.holder))p.mixer.update(dt);}if(coliseumMarket)for(const v of coliseumMarket.vendors)if(v.mixer&&perto(v.holder))v.mixer.update(dt);const H=W.humano;if(H)for(const c of[H.pe,H.caido])if(c&&c.mixer&&c.holder.visible)c.mixer.update(dt);}
+ {const P=player.position,perto=h=>h.visible&&Math.hypot(h.position.x-P.x,h.position.z-P.z)<55;/* Mod 455: a gente da Via, da festa, da feira e da arena ficava parada como estátua */for(const k in act5People){const p=act5People[k];if(p.mixer&&perto(p.holder)){p.mixer.update(dt);if(p.assento)sentaNoBanco(p);}}if(coliseumMarket)for(const v of coliseumMarket.vendors)if(v.mixer&&perto(v.holder))v.mixer.update(dt);const H=W.humano;if(H)for(const c of[H.pe,H.caido])if(c&&c.mixer&&c.holder.visible)c.mixer.update(dt);}
  for(let i=act5Fx.length-1;i>=0;i--){const f=act5Fx[i];f.t+=dt;if(f.tick(f.t,dt)===false)act5Fx.splice(i,1);}
  if(act5Sandra)act5Sandra.mixer.update(dt);
 }
@@ -8871,8 +8871,11 @@ function tintGold(holder,k=.65){holder.traverse(o=>{if(o.isMesh&&o.material){con
 function spawnPerson(key,o,after){
  if(act5People[key]||act5PeopleLoading[key])return;act5PeopleLoading[key]=true;
  npcFactory.create({sex:o.sex,age:o.age,role:o.role||'idle',x:o.x,z:o.z,yaw:o.yaw||0,look:o.look||{}}).then(c=>{act5PeopleLoading[key]=false;
-  if(act5People[key]){scene.remove(c.holder);return;}c.holder.name='ato5-'+key;c.holder.position.set(o.x,terrain3D.height(o.x,o.z)+(o.dy||0),o.z);c.holder.rotation.y=o.yaw||0;if(o.scale)c.holder.scale.setScalar(o.scale);if(o.gold)tintGold(c.holder,o.gold);scene.add(c.holder);act5People[key]={...c,spot:o};if(after)after(c);}).catch(()=>{act5PeopleLoading[key]=false;});
+  if(act5People[key]){scene.remove(c.holder);return;}c.holder.name='ato5-'+key;c.holder.position.set(o.x,terrain3D.height(o.x,o.z)+(o.dy||0),o.z);c.holder.rotation.y=o.yaw||0;if(o.scale)c.holder.scale.setScalar(o.scale);if(o.gold)tintGold(c.holder,o.gold);scene.add(c.holder);act5People[key]={...c,spot:o};if(o.banco!=null){const s=createSeatPose(THREE,c.holder);if(s.ok){act5People[key].assento=s;sentaNoBanco(act5People[key]);}}if(after)after(c);}).catch(()=>{act5PeopleLoading[key]=false;});
 }
+/* Mod 487: quem está na mesa senta no banco (antes o clipe de sentar no chão deixava a pessoa embaixo dele). */
+const bancoFrente=new THREE.Vector3();
+function sentaNoBanco(p){const h=p.holder,y=h.rotation.y;bancoFrente.set(Math.sin(y),0,Math.cos(y));p.assento.apply({forward:bancoFrente,t:performance.now()/1000+p.spot.x});h.position.y=terrain3D.height(p.spot.x,p.spot.z)+p.spot.banco-p.assento.hipHeight(h);h.updateMatrixWorld(true);}
 function dropPerson(key){const p=act5People[key];if(!p)return;scene.remove(p.holder);delete act5People[key];}
 function personNear(key,r=3){const p=act5People[key];if(!p||!p.holder.visible)return false;const P=player.position;return Math.hypot(p.holder.position.x-P.x,p.holder.position.z-P.z)<r;}
 /** u = ao longo da mesa, v = lado (±2,05 banco de dentro, ±4,15 banco de fora). */
@@ -8885,9 +8888,9 @@ function updateAct5People(P,inRegion){
  want('dourado1',{sex:'man',x:MISSILIA.cart.x+2.4,z:MISSILIA.cart.z-3,yaw:MISSILIA.cart.yaw,gold:.75},q>=ACT4N.next&&q<=ACT5N.step);
  want('vero',{sex:'man',age:'elder',x:VETERANO.x,z:VETERANO.z,yaw:VETERANO.yaw+Math.PI/2,look:{outfit:3}},before&&!(on&&s>=ACT5N.arena));
  want('fausto',{sex:'man',role:st.fausto>=1?'sit':'idle',x:DESERTOR.spot.x,z:DESERTOR.spot.z,yaw:DESERTOR.spot.yaw},on&&s===ACT5N.via||st.fausto>=1&&before);
- CONTRATADOS_SEATS.forEach((seat,i)=>{const c=CONTRATADOS[i];want('c-'+c.id,{sex:c.sex,role:'sit',x:seat.x,z:seat.z,yaw:seat.yaw,look:c.look,gold:c.id==='ivo'?.7:0},before&&q>=ACT4N.next);});
+ CONTRATADOS_SEATS.forEach((seat,i)=>{const c=CONTRATADOS[i];want('c-'+c.id,{sex:c.sex,role:'idle',banco:.56,x:seat.x,z:seat.z,yaw:seat.yaw,look:c.look,gold:c.id==='ivo'?.7:0},before&&q>=ACT4N.next);});
  /* Mod 487: a festa tinha seis pessoas para duas mesas de 26 m. Quem veio assistir também se senta, entre os que vão lutar. */
- for(const [i,g] of FESTEIROS.entries())if(i<(terrainLowSpec?7:FESTEIROS.length)){const a=FESTA.local(g.u,g.v),b=FESTA.local(g.u,g.v+(g.de||(g.v>0?1:-1)*(Math.abs(g.v)<3?1:-1)));want('festa-'+i,{sex:g.sex,age:g.age,role:g.em||'sit',x:a.x,z:a.z,yaw:Math.atan2(b.x-a.x,b.z-a.z),look:{outfit:g.r}},on&&s===ACT5N.feast);}
+ for(const [i,g] of FESTEIROS.entries())if(i<(terrainLowSpec?7:FESTEIROS.length)){const a=FESTA.local(g.u,g.v),b=FESTA.local(g.u,g.v+(g.de||(g.v>0?1:-1)*(Math.abs(g.v)<3?1:-1)));want('festa-'+i,{sex:g.sex,age:g.age,role:'idle',banco:g.em?null:.56,x:a.x,z:a.z,yaw:Math.atan2(b.x-a.x,b.z-a.z),look:{outfit:g.r}},on&&s===ACT5N.feast);}
  want('editor',{sex:'man',x:FESTA.editor.x,z:FESTA.editor.z,yaw:FESTA.editor.yaw,gold:.35,look:{outfit:3}},before&&q>=ACT4N.next);
  for(const k of Object.keys(act5People)){const h=act5People[k].holder;if(k==='editor'||k==='editor-arena')storyAnchors.editor={x:h.position.x,z:h.position.z,yaw:h.rotation.y};if(k==='vero'||k==='vero-portao'||k==='vero-arena')storyAnchors.vero={x:h.position.x,z:h.position.z,yaw:h.rotation.y};}
  // no Coliseu: Vero de juiz na beira da arena, Mira na arquibancada (do portão de manhã até a última luta)
