@@ -1,6 +1,7 @@
 /**
  * Mod 480 — menus com vida: cor própria em cada tela, foto de lugar e de poder tirada do próprio jogo e partículas leves no fundo.
- * As fotos dos poderes (assets/ui/poderes) e dos lugares (assets/ui/cenas) são capturas do jogo; nada aqui é imagem gerada.
+ * As fotos dos poderes (assets/ui/poderes) e dos lugares (assets/ui/cenas) são capturas do jogo.
+ * Só as seis pinturas de assets/ui/artes (Mod 493) foram geradas, no Leonardo, com o OK do criador.
  */
 export const FOTO_PODER = Object.freeze({
   magic: 'cerco', magic_plus: 'cerco-2', magic2: 'chuva-estrelas', magic2_plus: 'chuva-estrelas-2', magic3: 'fenix-2', magic3_plus: 'fenix', ultimate: 'buraco-branco',
