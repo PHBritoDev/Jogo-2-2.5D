@@ -231,6 +231,7 @@ import { buildSerraCleft } from './ascension-serra-cleft3d.js';
 import { buildCave } from './ascension-cave3d.js';
 import { buildAscent } from './ascension-ascent3d.js';
 import { ACT1, ACT1_ALLY, act1AllyDamage, SPEAKERS, sanitizePlayerName, migrateProgress, questPresentation, afterEnemyDefeated, afterWardenDefeat, vhazraelHandoffPlan, afterVhazraelVictory, personalizeLine, villageArrivalScene, vendorRefusalScene, vendorScene, forestFirstScene, forestSecondScene, keyFoundScene, cageScene, faintScene, massacreScene, clueScene, feedingScene, holeScene, wardenIntroScene, wardenDefeatScene, vhazraelIntroScene, vhazraelDefeatScene, afterVhazraelScene } from './act1-flow.js';
+import { temSaida, saidaPerto, criaVigia } from './solta-preso.js'; // Mod 490
 import { CELEIRO, celeiroEm, celeiroCheckpoint, celeiroBloqueia, passoAtePortal, lugaresDaHorda } from './celeiro-caverna.js';
 import { buildCeleiro, buildPortaDoBispo } from './celeiro-caverna3d.js';
 import { buildLiraTrail, loadLiraTrail, saveLiraTrail, nearestLiraClue, liraTrailActive, LIRA_CLUES, LIRA_TRAIL_DONE } from './lira-trail3d.js';
@@ -2743,6 +2744,15 @@ function playerBlockedAt(x,z){
  if(squadBlocks(x,z))return true;
  return !!(enemy&&enemy.visible&&enemyAlive&&encounterProfile!=="verme"/* a pele do verme empurra por conta própria */&&Math.hypot(x-enemy.position.x,z-enemy.position.z)<.86);
 }
+/** Mod 490: buraco entre pedras de onde não se sai andando (empurrão, esquiva, queda): o herói volta para o chão aberto mais perto. Gente e inimigo em volta não contam como parede. */
+const vigiaPreso=criaVigia();
+function soltaSePreso(dt,tentando){
+ const P=player.position;if(voidMode||voo.on||trav.swimming||!grounded||cineActive||act1Lock||playerHP<=0)return;
+ if(!vigiaPreso(P.x,P.z,tentando,dt))return;
+ const livre=(x,z,dx,dz)=>!blockedAt(x,z,true,P.y,true)&&!rocksBlock(rockObstacles,x,z,Math.max(P.y,groundHeightAt(x,z)),terrainHeightAt,dx,dz);
+ if(temSaida(P.x,P.z,livre))return;const s=saidaPerto(P.x,P.z,livre,groundHeightAt);if(!s)return;
+ P.set(s.x,terrainHeightAt(s.x,s.z),s.z);moveVX=moveVZ=0;camFocusReady=false;status.textContent='Você se soltou das pedras.';
+}
 function enemyBlockedAt(x,z){
  if(inVolcano&&voidSpec.hazard?.(x-voidSpec.x,z-voidSpec.z))return true;
  if(blockedAt(x,z))return true;
@@ -3280,6 +3290,7 @@ if(dashRemaining>0){
  if(monta.on){if(now>actionUntil&&actions.idle)play('idle',.2);}else if(newHero){if(grounded&&now>actionUntil&&!protaPoseBusy()&&actions.walk){const sp=Math.hypot(moveVX,moveVZ);protaLocomotion(sp,duel&&(moveVX*Math.sin(playerYaw)+moveVZ*Math.cos(playerYaw))<-.45*sp);}}
  else if(grounded&&now>actionUntil&&actions.walk){const sp=Math.hypot(moveVX,moveVZ);if(actions.run&&sp>5.2){play('run');actions.run.setEffectiveTimeScale(THREE.MathUtils.clamp(sp/5.2,.65,1.65));}else{play('walk');const walkAction=actions.walk;if(walkAction)walkAction.setEffectiveTimeScale(THREE.MathUtils.clamp(sp/3.4,.55,1.45));}}
 }else if(playerHP>0&&grounded&&now>actionUntil&&actions.idle&&!(newHero&&protaPoseBusy()))play('idle');
+soltaSePreso(dt,Math.hypot(worldX,worldZ)>.2);
 // Física vertical com altura do terreno: o personagem pode subir e descer pelas pedras.
 updateRiteLocomotion(dt);
 heroShadows?.update(dt);
