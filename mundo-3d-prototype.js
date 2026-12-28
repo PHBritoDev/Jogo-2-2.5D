@@ -2693,7 +2693,7 @@ function blockedAt(x,z,skipRocks=false,feet=player.position.y,hero=false){
 /* MOD 321 */ if(journeyBlocked(x,z,player.position.y)||journeyWorld&&journeyWorld.solidAt(x,z,player.position.y))return true;
  if(!alto&&brasaWorld&&inJourney(x,z)&&brasaWorld.solidAt(x,z))return true; // Mod 421: cruzes, forja, marco, quadro e cadeira do Ato II
  if(frontierBlocked(x,z))return true; // MOD 311: muralha da fronteira (mesma linha da malha do penhasco) — só o túnel da boca é livre
- if(terrain3D.boundaryDistance(x,z)>45||terrain3D.waterDepth(x,z)>=1.25&&!(hero&&(trav.swimming||voo.on)))return true;
+ if(terrain3D.boundaryDistance(x,z)>45||terrain3D.waterDepth(x,z)>=(hero?limiteVau():1.25)&&!(hero&&(trav.swimming||voo.on)))return true;
  if(!alto&&deepDesert&&inDeep(x,z)&&deepDesert.solidAt(x,z))return true; // MOD 394: rochas, colunas, ossada e obeliscos do deserto
  if(!alto)for(const o of treeObstacles){const dx=x-o.x,dz=z-o.z;if(dx*dx+dz*dz<o.radius*o.radius)return true;}
  if(!(alto&&feet>groundHeightAt(x,z)+14)&&villageSolidAt(x,z))return true;
@@ -2721,6 +2721,8 @@ function dashBlockedAt(x,z){
  return questStep>=2&&!childrenFreed&&CAGE_SPOTS.some(s=>Math.abs(x-s.x)<.72&&Math.abs(z-s.z)<.72);
 }
 const PLAYER_WADE_MAX=1.25; // RENASCIMENTO F1: o herói não nada; mesma profundidade do contrato water-wade (margens 0,9–1,25 m são atravessáveis) — além disso para COM aviso, não numa parede muda
+/** Mod 489: o leito do rio de Eldória tem 1,25 m, igual ao limite: por fração de milímetro um passo era livre e o seguinte era parede, e quem entrava ficava preso na água para sempre. Agora a correnteza barra com folga quem vem da margem (1,2 m), e quem já está dentro (empurrão, pulo, queda) anda até sair, por qualquer lado. */
+function limiteVau(){const P=player.position,aqui=terrain3D.waterDepth(P.x,P.z),margem=PLAYER_WADE_MAX-.05;return aqui>=margem?Math.max(PLAYER_WADE_MAX+.06,aqui+1e-6):margem;}
 let deepWaterHintAt=0,bordaAvisoEm=0;
 /** Mod 482: o herói encostou no fim do mapa (encosta/serra), e não num objeto? Então o jogo diz por quê, uma vez a cada 12 s. */
 function avisaBorda(x,z){
@@ -2730,7 +2732,7 @@ function avisaBorda(x,z){
  if(!fim)return;bordaAvisoEm=now+12000;status.textContent=vale?'O barranco é íngreme demais. A estrada segue pelo vale.':'Daqui para cima é só paredão. O caminho fica para trás.';
 }
 function playerBlockedAt(x,z){
- if(!voidMode&&!trav.swimming&&!voo?.on&&!heroSwimOk(x,z)&&!bridgeDeck(x,z)){const w=terrain3D.waterDepth(x,z);if(w>=PLAYER_WADE_MAX&&terrain3D.height(x,z)+w-Math.max(player.position.y-.3,terrain3D.height(x,z))>PLAYER_WADE_MAX){const now=performance.now();if(now>deepWaterHintAt){deepWaterHintAt=now+9000;if(typeof status!=='undefined'&&status&&!cineActive)status.textContent='A água fica funda e a correnteza é forte: atravesse pela ponte'+(RIVER_BANKS_ON?' ou pelo vau, a leste.':'.');}return true;}}
+ if(!voidMode&&!trav.swimming&&!voo?.on&&!heroSwimOk(x,z)&&!bridgeDeck(x,z)){const w=terrain3D.waterDepth(x,z);if(w>=limiteVau()&&terrain3D.height(x,z)+w-Math.max(player.position.y-.3,terrain3D.height(x,z))>=PLAYER_WADE_MAX-.05){const now=performance.now();if(now>deepWaterHintAt){deepWaterHintAt=now+9000;if(typeof status!=='undefined'&&status&&!cineActive)status.textContent='A água fica funda e a correnteza é forte: atravesse pela ponte'+(RIVER_BANKS_ON?' ou pelo vau, a leste.':'.');}return true;}}
  if(blockedAt(x,z,!voidMode,player.position.y,true))return true;
  // RENASCIMENTO F1: rochas do herói são domos (eldoria-rock-collider.js) — pedrinha se pisa, rocha alta só por cima
  if(!voidMode&&rocksBlock(rockObstacles,x,z,player.position.y,terrainHeightAt,player.position.x,player.position.z))return true;
@@ -6915,7 +6917,7 @@ function updateAct1(dt,now){updateAct1Ally(dt);
  updatePack(dt);updateFlies(now);updateRoad(dt);
  if(questStep<1||questStep>8)return;
  if(questStep>=3&&questStep<=4&&!rigLoads.demonio2)loadRig('demonio2').catch(()=>{});
- const px=player.position.x,pz=player.position.z,near=(p,r)=>Math.hypot(p.x-px,p.z-pz)<r,mark=p=>questMarker.position.set(p.x,terrainHeightAt(p.x,p.z)+.06,p.z);
+ const px=player.position.x,pz=player.position.z,near=(p,r)=>Math.hypot(p.x-px,p.z-pz)<r,mark=p=>{p=pelaPonte(p,player.position);questMarker.position.set(p.x,terrainHeightAt(p.x,p.z)+.06,p.z);};/* Mod 489: no Ato I a seta também leva à ponte, não ao meio do rio */
  if(!cineActive)guide.visible=questStep===0||questStep>=8||guideFighting;
  roadCompanion(dt);
  if(questStep===1){
