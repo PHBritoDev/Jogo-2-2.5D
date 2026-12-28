@@ -209,7 +209,7 @@ import { pontoRedondo } from './ponto-redondo3d.js'; // Mod 482
 import { ESPECIES, lutaPerto, rigsDa, vencidasValidas, RAIO_AVISTA, RAIO_CARREGA, RAIO_FUGA } from './demonios-estrada.js'; // Mod 482
 import { TOWER, TOWER_HALL, LEGACY_TOWER, towerWalkable, floorTint } from './tower3d.js';
 import { cartasQuery,cartasCobre, cartasGround, cartasFree, cartasGuide, createCartasWorld, CARTAS_EVENTS, CARTAS_LETTERS, CARTAS_CHECKPOINTS, CAIXA_NOTEBOOK, CELESTE_LINES, CELESTE_REWARD, LETTER_COINS, ESPERA, CAIXA, CARTAS_ROUTE, pointAt as cartasPoint } from './estrada-cartas3d.js'; // Mod 417: Ato IV · a Estrada das Cartas
-import { viaQuery, viaGround, viaFree, viaGuide, viaPoint, createViaWorld, VIA_EVENTS, VIA_READABLES, VIA_CHECKPOINTS, VIA_GATE_S, VIA_TOTAL, LUDUS, MURO, MISSILIA, DESERTOR, VETERANO, FESTA, CONTRATADOS_SEATS, TOMBS, VIA_ROUTE } from './via-contratados3d.js'; // Mod 418: Ato V · a Via dos Contratados
+import { viaQuery, viaGround, viaFree, viaGuide, viaPoint, createViaWorld, VIA_EVENTS, VIA_READABLES, VIA_CHECKPOINTS, VIA_GATE_S, VIA_TOTAL, LUDUS, MURO, MISSILIA, DESERTOR, VETERANO, FESTA, CONTRATADOS_SEATS, festaProximo, festaCaminho, TOMBS, VIA_ROUTE } from './via-contratados3d.js'; // Mod 418: Ato V · a Via dos Contratados
 import { linhaDe } from './polilinha3d.js';
 import { rioQuery, rioGround, guiaNaRota, miraLivre, pontoDaMira, createRioWorld, RIO_EVENTS, RIO_READABLES, RIO_CHECKPOINTS, RIO_WALK, GRADE, KASRIA, ARVORE, BARCOS, ABEL_LINES, ABEL_REWARD, miraTreeScene, S_, rioPoint, aguaBarkLines, aguaAfterLine, RIO_ROUTE } from './rio-vendido3d.js'; // Mod 419: Ato VI · o Rio Vendido
 import { createMemoria, MEMORIA_LUGAR } from './memorias3d.js';
@@ -8950,9 +8950,9 @@ function updateAct5(dt,now){
   return;
  }
  if(s===ACT5N.feast){
-  const next=CONTRATADOS.findIndex(c=>!st.talk.includes(c.id));
+  const next=festaProximo(player.position,CONTRATADOS.map((c,i)=>st.talk.includes(c.id)?-1:i).filter(i=>i>=0));/* Mod 491 */
   if(st.talk.length>=6&&!st.q&&!act1Busy()){st.q=1;saveViaState();act1Toast('OS SEIS DA MESA');showDialogue(cartasPages(questionLines()));}
-  mark(next>=0&&st.talk.length<3?CONTRATADOS_SEATS[next].talk:FESTA.table);return;
+  mark(festaCaminho(player.position,next>=0&&st.talk.length<3?CONTRATADOS_SEATS[next].talk:FESTA.table));return;
  }
  if(s===ACT5N.arena){
   const G=COLOSSEUM.gate;mark(W.gateTold?COLOSSEUM.gateInner:G);
