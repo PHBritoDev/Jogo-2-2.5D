@@ -209,7 +209,7 @@ import { pontoRedondo } from './ponto-redondo3d.js'; // Mod 482
 import { ESPECIES, lutaPerto, rigsDa, vencidasValidas, RAIO_AVISTA, RAIO_CARREGA, RAIO_FUGA } from './demonios-estrada.js'; // Mod 482
 import { TOWER, TOWER_HALL, LEGACY_TOWER, towerWalkable, floorTint } from './tower3d.js';
 import { cartasQuery,cartasCobre, cartasGround, cartasFree, cartasGuide, createCartasWorld, CARTAS_EVENTS, CARTAS_LETTERS, CARTAS_CHECKPOINTS, CAIXA_NOTEBOOK, CELESTE_LINES, CELESTE_REWARD, LETTER_COINS, ESPERA, CAIXA, CARTAS_ROUTE, pointAt as cartasPoint } from './estrada-cartas3d.js'; // Mod 417: Ato IV · a Estrada das Cartas
-import { viaQuery, viaGround, viaFree, viaGuide, viaPoint, createViaWorld, VIA_EVENTS, VIA_READABLES, VIA_CHECKPOINTS, VIA_GATE_S, VIA_TOTAL, LUDUS, MURO, MISSILIA, DESERTOR, VETERANO, FESTA, CONTRATADOS_SEATS, TOMBS, VIA_ROUTE } from './via-contratados3d.js'; // Mod 418: Ato V · a Via dos Contratados
+import { viaQuery, viaGround, viaFree, viaGuide, viaPoint, createViaWorld, VIA_EVENTS, VIA_READABLES, VIA_CHECKPOINTS, VIA_GATE_S, VIA_TOTAL, LUDUS, MURO, MISSILIA, DESERTOR, VETERANO, FESTA, CONTRATADOS_SEATS, festaProximo, festaCaminho, TOMBS, VIA_ROUTE } from './via-contratados3d.js'; // Mod 418: Ato V · a Via dos Contratados
 import { linhaDe } from './polilinha3d.js';
 import { rioQuery, rioGround, guiaNaRota, miraLivre, pontoDaMira, createRioWorld, RIO_EVENTS, RIO_READABLES, RIO_CHECKPOINTS, RIO_WALK, GRADE, KASRIA, ARVORE, BARCOS, ABEL_LINES, ABEL_REWARD, miraTreeScene, S_, rioPoint, aguaBarkLines, aguaAfterLine, RIO_ROUTE } from './rio-vendido3d.js'; // Mod 419: Ato VI · o Rio Vendido
 import { createMemoria, MEMORIA_LUGAR } from './memorias3d.js';
@@ -231,6 +231,8 @@ import { buildSerraCleft } from './ascension-serra-cleft3d.js';
 import { buildCave } from './ascension-cave3d.js';
 import { buildAscent } from './ascension-ascent3d.js';
 import { ACT1, ACT1_ALLY, act1AllyDamage, SPEAKERS, sanitizePlayerName, migrateProgress, questPresentation, afterEnemyDefeated, afterWardenDefeat, vhazraelHandoffPlan, afterVhazraelVictory, personalizeLine, villageArrivalScene, vendorRefusalScene, vendorScene, forestFirstScene, forestSecondScene, keyFoundScene, cageScene, faintScene, massacreScene, clueScene, feedingScene, holeScene, wardenIntroScene, wardenDefeatScene, vhazraelIntroScene, vhazraelDefeatScene, afterVhazraelScene } from './act1-flow.js';
+import { temSaida, saidaPerto, criaVigia } from './solta-preso.js'; // Mod 490
+import { miraComHeroi } from './camera-heroi.js'; // Mod 491
 import { CELEIRO, celeiroEm, celeiroCheckpoint, celeiroBloqueia, passoAtePortal, lugaresDaHorda } from './celeiro-caverna.js';
 import { buildCeleiro, buildPortaDoBispo } from './celeiro-caverna3d.js';
 import { buildLiraTrail, loadLiraTrail, saveLiraTrail, nearestLiraClue, liraTrailActive, LIRA_CLUES, LIRA_TRAIL_DONE } from './lira-trail3d.js';
@@ -2743,6 +2745,15 @@ function playerBlockedAt(x,z){
  if(squadBlocks(x,z))return true;
  return !!(enemy&&enemy.visible&&enemyAlive&&encounterProfile!=="verme"/* a pele do verme empurra por conta própria */&&Math.hypot(x-enemy.position.x,z-enemy.position.z)<.86);
 }
+/** Mod 490: buraco entre pedras de onde não se sai andando (empurrão, esquiva, queda): o herói volta para o chão aberto mais perto. Gente e inimigo em volta não contam como parede. */
+const vigiaPreso=criaVigia();
+function soltaSePreso(dt,tentando){
+ const P=player.position;if(voidMode||voo.on||trav.swimming||!grounded||cineActive||act1Lock||playerHP<=0)return;
+ if(!vigiaPreso(P.x,P.z,tentando,dt))return;
+ const livre=(x,z,dx,dz)=>!blockedAt(x,z,true,P.y,true)&&!rocksBlock(rockObstacles,x,z,Math.max(P.y,groundHeightAt(x,z)),terrainHeightAt,dx,dz)&&!(walkRailingsOn&&eldoriaWalk.blocked(x,z,Math.max(P.y,groundHeightAt(x,z)),groundHeightAt));
+ if(temSaida(P.x,P.z,livre))return;const s=saidaPerto(P.x,P.z,livre,groundHeightAt);if(!s)return;
+ P.set(s.x,terrainHeightAt(s.x,s.z),s.z);moveVX=moveVZ=0;camFocusReady=false;status.textContent='Você se soltou das pedras.';
+}
 function enemyBlockedAt(x,z){
  if(inVolcano&&voidSpec.hazard?.(x-voidSpec.x,z-voidSpec.z))return true;
  if(blockedAt(x,z))return true;
@@ -3007,6 +3018,7 @@ camera.position.copy(target).addScaledVector(camOffset,caveArmLen/len);
  }
  if(!voidMode&&!cineActive){const ws=heroWaterAt(camera.position.x,camera.position.z,-1e9);if(ws&&camera.position.y<ws.surface+.45)camera.position.y=ws.surface+.45;} // MOD 394: lago da Sakura
  if(wormViewW<.01&&wormHeldW<.01&&gasparViewW<.01){/* Mod 487: a mira só sobe para o poder o quanto o braço da câmera permite; no porão, no beco ou contra a parede ela mostrava o teto e o herói sumia */const P=player.position,hd=Math.hypot(camera.position.x-P.x,camera.position.z-P.z),teto=P.y+1.15+montaAlto()+Math.max(.15,.5*hd-1);if(target.y>teto)target.y=teto;const tx=target.x-P.x,tz=target.z-P.z,l=Math.hypot(tx,tz),m=Math.max(1,.7*hd);if(l>m){target.x=P.x+tx/l*m;target.z=P.z+tz/l*m;}if(hd<2.4){const k=hd/2.4;target.x=P.x+(target.x-P.x)*k;target.z=P.z+(target.z-P.z)*k;}/* braço curto: o herói no meio, sem ombro */}
+ if(starfallCameraWeight+dk+phoenixViewWeight>.03&&cameraDistance>=1.05)target.y=miraComHeroi(target.y,camera.position,target,player.position,camera.fov);/* Mod 491 */
  camera.lookAt(target);applyUltCam(dt,target);
 }
 }
@@ -3280,6 +3292,7 @@ if(dashRemaining>0){
  if(monta.on){if(now>actionUntil&&actions.idle)play('idle',.2);}else if(newHero){if(grounded&&now>actionUntil&&!protaPoseBusy()&&actions.walk){const sp=Math.hypot(moveVX,moveVZ);protaLocomotion(sp,duel&&(moveVX*Math.sin(playerYaw)+moveVZ*Math.cos(playerYaw))<-.45*sp);}}
  else if(grounded&&now>actionUntil&&actions.walk){const sp=Math.hypot(moveVX,moveVZ);if(actions.run&&sp>5.2){play('run');actions.run.setEffectiveTimeScale(THREE.MathUtils.clamp(sp/5.2,.65,1.65));}else{play('walk');const walkAction=actions.walk;if(walkAction)walkAction.setEffectiveTimeScale(THREE.MathUtils.clamp(sp/3.4,.55,1.45));}}
 }else if(playerHP>0&&grounded&&now>actionUntil&&actions.idle&&!(newHero&&protaPoseBusy()))play('idle');
+soltaSePreso(dt,Math.hypot(worldX,worldZ)>.2);
 // Física vertical com altura do terreno: o personagem pode subir e descer pelas pedras.
 updateRiteLocomotion(dt);
 heroShadows?.update(dt);
@@ -8937,9 +8950,9 @@ function updateAct5(dt,now){
   return;
  }
  if(s===ACT5N.feast){
-  const next=CONTRATADOS.findIndex(c=>!st.talk.includes(c.id));
+  const next=festaProximo(player.position,CONTRATADOS.map((c,i)=>st.talk.includes(c.id)?-1:i).filter(i=>i>=0));/* Mod 491 */
   if(st.talk.length>=6&&!st.q&&!act1Busy()){st.q=1;saveViaState();act1Toast('OS SEIS DA MESA');showDialogue(cartasPages(questionLines()));}
-  mark(next>=0&&st.talk.length<3?CONTRATADOS_SEATS[next].talk:FESTA.table);return;
+  mark(festaCaminho(player.position,next>=0&&st.talk.length<3?CONTRATADOS_SEATS[next].talk:FESTA.table));return;
  }
  if(s===ACT5N.arena){
   const G=COLOSSEUM.gate;mark(W.gateTold?COLOSSEUM.gateInner:G);

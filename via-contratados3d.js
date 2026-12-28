@@ -144,6 +144,17 @@ export const FESTA = Object.freeze({
 });
 export const CONTRATADOS_SEATS = Object.freeze([0, 1, 2, 3, 4, 5].map(i => { const side = i % 2 ? 1 : -1, p = festaAt(-10 + i * 4, side * 4.15), talk = festaAt(-10 + i * 4, side * 5.7);
   return Object.freeze({ ...p, yaw: Math.atan2(-FN.x * side, -FN.z * side), talk: Object.freeze(talk) }); }));
+/** Mod 491: as duas mesas da festa têm 26 m e não se atravessam. A seta escolhe o convidado mais perto (antes ia de um lado
+    para o outro das mesas, na ordem da lista) e, se houver mesa no meio, aponta primeiro para a ponta dela. */
+const festaLocal = p => { const dx = p.x - FB.x, dz = p.z - FB.z; return [dx * FU.x + dz * FU.z, dx * FN.x + dz * FN.z]; };
+const festaFaixa = v => v > 3.1 ? 1 : v < -3.1 ? -1 : 0, PONTA = 14.8;
+export function festaProximo(P, faltam) { return faltam.reduce((m, i) => { const t = CONTRATADOS_SEATS[i].talk, d = Math.hypot(t.x - P.x, t.z - P.z); return !m || d < m.d ? { i, d } : m; }, null)?.i ?? -1; }
+export function festaCaminho(P, alvo) {
+  const [u, v] = festaLocal(P), [tu, tv] = festaLocal(alvo), a = festaFaixa(v), b = festaFaixa(tv);
+  if (a === b || Math.abs(u) > 24 || Math.abs(u) > PONTA - 1 && Math.abs(tu) > PONTA - 1 && u * tu > 0) return alvo;
+  const e = Math.abs(u) > PONTA - 1 ? Math.sign(u) : Math.abs(PONTA - u) + Math.abs(PONTA - tu) < Math.abs(PONTA + u) + Math.abs(PONTA + tu) ? 1 : -1;
+  return Math.abs(u) > PONTA - 1 ? festaAt(e * PONTA, b ? b * 5.4 : 0) : festaAt(e * PONTA, a ? a * 5.4 : v);
+}
 /** Eventos de descoberta (uma vez por aparelho). r = raio. */
 export const VIA_EVENTS = Object.freeze([
   { id: 'porta', ...at(S_('porta')), r: 16, title: 'A PORTA DO SUL', line: 'A serra se fecha numa fenda. Na rocha caiada, em letras vermelhas: "O COLISEU DEVOLVE O QUE VOCÊ PERDEU." Embaixo, à faca: "devolveu meu pai em ouro".' },
