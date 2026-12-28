@@ -50,10 +50,12 @@ const NIVEL = [0, 0, 1, 1, 2, 3, 4, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10
       if (!ref || now - tRef > 4000) { const chaveM = M.marca ? M.marca.map(Math.round).join() : '-'; if (ref && ref[3] === chaveM && Math.hypot(H[0] - ref[0], H[2] - ref[2]) < 2.5) { P.preso.push([chave, H.map(Math.round), M.marca && M.marca.map(Math.round), M.objetivo.slice(0, 60)]); /* contorna como gente: insiste uns metros do mesmo lado antes de tentar o outro */ P.nP = (P.nP || 0) + 1; if (P.nP % 3 === 1) lado = -lado; desvio = lado * (1.1 + Math.random() * .6); if (P.nP % 2) tecla('Space'); tRef = now + 3000 * (P.nP % 4); } else { if (!desvio) P.nP = 0; desvio = 0; tRef = now; } ref = [...H, chaveM]; }
     }, 110);
   });
-  const fim = Date.now() + MIN * 60000; let vi = 0, ultima = '', parado = Date.now(), k = 0;
+  const fim = Date.now() + MIN * 60000; let vi = 0, novidade = Date.now(), ultima = '', parado = Date.now(), k = 0;
   while (Date.now() < fim) { await p.waitForTimeout(1500); let R; try { R = await p.evaluate(() => ({ l: __piloto.linhas, M: __piloto.M, n: __piloto.preso.length, m: __piloto.mortes })); } catch (e) { console.log('página recarregou', e.message.slice(0, 80)); break; }
-    for (; vi < R.l.length; vi++) console.log(String(R.l[vi][0]).padStart(5) + 's ' + R.l[vi][1]);
+    for (; vi < R.l.length; vi++, novidade = Date.now()) console.log(String(R.l[vi][0]).padStart(5) + 's ' + R.l[vi][1]);
     const c = R.M.etapa + '.' + R.M.sub + (R.M.heroi.map(v => Math.round(v / 12)).join()); if (c !== ultima) { ultima = c; parado = Date.now(); } else if (Date.now() - parado > 60000) { console.log('TRAVOU 60 s:', JSON.stringify(R.M)); await p.screenshot({ path: `${OUT}/travou-${R.M.etapa}-${R.M.sub}.png` }).catch(() => {}); break; }
+    if (require('node:os').freemem() < 1.5 * 2 ** 30) { console.log('PAREI: menos de 1,5 GB de memória livre no PC, em', c); break; }
+    if (Date.now() - novidade > 480000) { console.log('SEM NOVIDADE há 8 min:', JSON.stringify(R.M)); await p.screenshot({ path: `${OUT}/perdido-${R.M.etapa}-${R.M.sub}.png` }).catch(() => {}); break; } // anda em círculos: não adianta esperar o prazo inteiro
     const ft = await p.evaluate(() => { const f = __piloto.foto; __piloto.foto = null; return f; }).catch(() => null); if (ft) await p.screenshot({ path: `${OUT}/${ft}.jpg`, type: 'jpeg', quality: 60 }).catch(() => {});
     if (++k % 20 === 0) await p.screenshot({ path: `${OUT}/e${de}-${String(Math.round(k * 1.5)).padStart(4, '0')}s.jpg`, type: 'jpeg', quality: 60 }).catch(() => {}); if (R.M.etapa >= 35) break; }
   await p.screenshot({ path: `${OUT}/fim-${de}.png` }).catch(() => {}); console.log("fim:", JSON.stringify(await p.evaluate(() => __piloto.M).catch(() => null)));
