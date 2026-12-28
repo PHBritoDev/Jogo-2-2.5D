@@ -74,7 +74,7 @@ import {createEspadaCirculo,CIRCULO} from './espada-circulo3d.js';
 import {StormEye} from './skill-storm-eye3d.js';import {createStormEyeVFX} from './skill-storm-eye-vfx3d.js';
 import {JudgmentDragon} from './skill-judgment-dragon3d.js';import {createDragonVFX} from './skill-judgment-dragon-vfx3d.js';
 import {DestructionSphere,CelestialExplosion} from './sakuga-skills3d.js';import {createSakugaXVFX,createSphereVFX,createCelestialVFX} from './sakuga-skills-vfx3d.js';
-import {ESPADAS_NOVAS,espadaMoveDef,espadaSegments,giroDoGolpe,saltoDoGolpe} from './repertorio-espadas3d.js';import {carregarEspada,atlasEspadas} from './espadas3d.js';import {createEspadasVFX} from './espadas-vfx3d.js'; // Mod 467: quatro espadas com esgrima e efeitos próprios
+import {ESPADAS_NOVAS,espadaMoveDef,espadaSegments,giroDoGolpe,saltoDoGolpe} from './repertorio-espadas3d.js';import {carregarEspada,atlasEspadas} from './espadas3d.js';import {createEspadasVFX} from './espadas-vfx3d.js';import {createRitosEspadas} from './ritos-espadas3d.js'; // Mod 467: quatro espadas com esgrima e efeitos próprios
 import { FOREST_TRAILS, FOREST_CLEARINGS } from './act1-world-layout.js';
 import {buildWaterfall,WATERFALL} from './eldoria-waterfall3d.js';
 import {createBirdFlocks} from './eldoria-birds3d.js';
@@ -2506,7 +2506,13 @@ function updateExtraSkills(dt){
  updateEspadas(dt,q);
 }
 /* Mod 467 — aura viva da espada equipada: discreta parada, cresce no golpe e nos ritos. */
-let espVFX=null,auraForca=0;
+let espVFX=null,auraForca=0,ritosVFX=null;
+/* Mod 488 — habilidades das espadas em tamanho de ultimate (ritos-espadas3d.js). O modelo gigante é o da própria espada na mão. */
+function ritosFX(){if(!ritosVFX)ritosVFX=createRitosEspadas(THREE,scene,{chao:(x,z)=>fxGy(x,z),heroi:()=>player.position,quadro:ms=>{if(!userSettings.reduceShake)impactFrame(ms);hitStop(ms);},treme:k=>{if(!userSettings.reduceShake)cameraShake(k);},
+ som:(n,g)=>worldAudio.abyss3&&worldAudio.abyss3(n,g),estampa:(n,p,o)=>espadasFX().estampa(n,p,o),dragoes:(p,o)=>espadasFX().soltaDragoes(p,o),bando:(p,n,r)=>espadasFX().bando(p,n,r),estilhacos:(p,n)=>espadasFX().estilhacos(p,n)});return ritosVFX;}
+const COR_RITO={prota:'astro',aurora:'fogo',vigilia:'carmim',quantum:'prata',celeste:'ouro'};
+function preparaRito(id,modelo){const X=ritosFX();if(!X.temEspada(id))X.preparaEspada(id,modelo,{cor:COR_RITO[id],invertida:true});X.aquece(renderer,camera);}
+function comecaRito(e){const t=e.markedTarget,h=t?(riteTarget().height||1.75)*.5:0;ritosFX().comeca(e.sword,{heroi:player.position,alvo:t?{x:t.x,y:t.y,z:t.z,pe:Math.max(fxGy(t.x,t.z),t.y-h)}:null,yaw:t&&e.sword==='prota'?Math.atan2(t.x-player.position.x,t.z-player.position.z):e.yaw});}
 function espadasFX(){if(!espVFX)espVFX=createEspadasVFX(THREE,scene,{chao:(x,z)=>fxGy(x,z)});return espVFX;}
 function updateEspadas(dt,q){
  if(equippedSword==='prota')return;const a=rites.active,quer=!a?.sword?.length?.1:a.kind!=='basic'?1:a.phase==='active'?1:.35;auraForca+=(quer-auraForca)*(1-Math.exp(-(quer>auraForca?22:6)*dt));
@@ -4562,13 +4568,13 @@ function montaEspada(id){
  if(id==='prota'||!swordRoot?.parent||espadasPedidas.has(id))return;espadasPedidas.add(id);
  carregarEspada(THREE,new GLTFLoader(),id).then(arma=>{
   const wrap=new THREE.Group();wrap.position.copy(swordRoot.position);wrap.quaternion.copy(swordRoot.quaternion);wrap.scale.copy(swordRoot.scale);wrap.userData.blade=arma.userData.blade;wrap.add(arma);
-  const F=espadasFX();if(id==='quantum')F.preparaDragoes(new GLTFLoader());F.aquece(renderer,camera);try{renderer.compile(wrap,camera,scene);}catch{}
+  const F=espadasFX();if(id==='quantum')F.preparaDragoes(new GLTFLoader());F.aquece(renderer,camera);preparaRito(id,arma);try{renderer.compile(wrap,camera,scene);}catch{}
   swordRoot.parent.add(wrap);swordHands[id]=wrap;rites.prevBlade=null;mostraEspada();
  }).catch(e=>{console.warn('Espada '+id+' não carregou:',e);setTimeout(()=>espadasPedidas.delete(id),6000);});
 }
 function equipSword(id){
  if(!SWORDS[id]||(id!=='prota'&&!ownedItems.has(id)))return;espVFX?.clear();if(id!==equippedSword)rites.cancel('weapon');equippedSword=id;save3DProgress();
- montaEspada(id);mostraEspada();
+ montaEspada(id);mostraEspada();if(id==='prota')ritosVFX?.cancela();
  slashTrail.material.color.setHex(SWORDS[id].trail);
 
 }
@@ -10052,7 +10058,7 @@ function computeCameraTarget(base,dt){
  const foe=newHero&&squadOn&&squadFocus?.alive?squadFocus:enemy.position,foeOn=newHero&&squadOn&&squadFocus?.alive?true:enemy.visible&&enemyAlive;
  const sep=Math.hypot(foe.x-player.position.x,foe.z-player.position.z),portrait=portraitBishop2Profile(foeOn,sep);
  const engaged=combatStepNow()&&foeOn&&(sep<12||!!portrait),shoulder=portrait?.shoulder??.42,rx=Math.cos(cameraYaw),rz=-Math.sin(cameraYaw);
- const t=base.clone();t.x+=rx*shoulder;t.z+=rz*shoulder;
+ const t=base.clone();t.x+=rx*shoulder;t.z+=rz*shoulder;if(ritosVFX&&cameraDistance>=1.05)t.y+=ritosVFX.camera.alto;
  // MOD 302: no esquadrão, enquadra o alvo em foco (não o líder escondido); em retrato, divide o foco entre os dois atores.
  if(engaged&&!lockOnActive){const k=portrait?.focusBlend??(newHero&&rites.active?.def?.drive?.3:.22);t.x+=(foe.x-player.position.x)*k;t.z+=(foe.z-player.position.z)*k;}
  else if(lockOnActive&&foeOn){/* lock-on: enquadra os dois — o foco vai ~35 % para o alvo (no máx. 4 m), herói sempre no quadro */const fx=foe.x-player.position.x,fz=foe.z-player.position.z,fd=Math.hypot(fx,fz)||1,k=Math.min(.35,4/fd);t.x+=fx*k;t.z+=fz*k;}
@@ -10064,7 +10070,7 @@ function computeCameraTarget(base,dt){
 function effectiveCameraDistance(engaged,dt){
  const foe=newHero&&squadOn&&squadFocus?.alive?squadFocus:enemy.position,foeOn=newHero&&squadOn&&squadFocus?.alive?true:enemy.visible&&enemyAlive;
  const sep=Math.hypot(foe.x-player.position.x,foe.z-player.position.z),portrait=portraitBishop2Profile(foeOn,sep);
- const baseWant=riteCinematicView?4.8:cameraDistance+(lockOnActive&&cameraDistance>=1.05?Math.min(3.2,Math.max(0,lockSep-3)*.35):engaged&&newHero&&cameraDistance>=1.05?duelPull:0);
+ const baseWant=riteCinematicView?4.8:cameraDistance+(lockOnActive&&cameraDistance>=1.05?Math.min(3.2,Math.max(0,lockSep-3)*.35):engaged&&newHero&&cameraDistance>=1.05?duelPull:0)+(ritosVFX&&cameraDistance>=1.05?ritosVFX.camera.recua:0);
  const fittedWant=Math.max(baseWant,portrait?.minDistance??baseWant);
  const want=portrait&&!riteCinematicView?(portraitZoomOverride?cameraDistance:baseWant+(fittedWant-baseWant)*(portrait.release??1)):baseWant;
  camDistSmooth+=(want-camDistSmooth)*Math.min(1,dt*3);return camDistSmooth;
@@ -10098,7 +10104,7 @@ function updateFovKick(dt){
  if(riteCamFov)return; /* MOD 377: o Rito do Olho dita o FOV */
  if(ultCam.usuraFov!=null && ultCam.want>.01)return;
  const fp=cameraDistance<1.05&&!riteCinematicView,base=fp?FP_FOV:56,want=monta.on?6*Math.min(1,Math.hypot(moveVX,moveVZ)/CAVALO.galope):voo.on?(voo.mergulho?13:Math.min(1,Math.hypot(moveVX,moveVZ)/VOO.velCorrer)*7):dashRemaining>0?7:(isSprinting()&&Math.hypot(moveVX,moveVZ)>5.2?4:0);fovKick+=(want-fovKick)*Math.min(1,dt*(want?14:5));
- prota302.punch*=Math.exp(-7*dt);const fov=base+fovKick+(fp?0:vzFovAdd+hydraFovAdd+vxFovAdd+cyFovAdd+prota302.punch);if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
+ prota302.punch*=Math.exp(-7*dt);const fov=base+fovKick+(fp?0:vzFovAdd+hydraFovAdd+vxFovAdd+cyFovAdd+prota302.punch+(ritosVFX?ritosVFX.camera.fov:0));if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
 }
 // ---------- Primeira pessoa: mira com alvo, golpes variados, guarda ----------
 let fpSwingDir=0,hitMarkT=0;
@@ -11231,8 +11237,13 @@ function espadaEvento(sword,type,e){
  else if(type==='eco'){F.eco(e.p,e.final?1:.42);if(e.applied){enemyHitFlash=.07;hitStop(e.final?60:30);worldAudio.cue?.('hit','prota',{gain:.65,rate:1.12})||worldAudio.hit();if(!userSettings.reduceShake)cameraShake(e.final?.06:.02);}}
  else if(type==='wave')F.onda(e);
  else if(type==='waveEnd')F.fimDaOnda(e);
- else if(type==='start'&&e.rito)F.rito(sword,e.rito.beats?.[0].at==='alvo'?e.mira:{x:player.position.x,y:player.position.y+1,z:player.position.z});
- else if(type==='beat'){F.rito(sword,e.p,{n:e.n,final:e.final,r:e.r});worldAudio.whoosh();if(e.final&&!userSettings.reduceShake)cameraShake(.09);}
+ else if(type==='beat')worldAudio.whoosh(); /* Mod 488: o desenho das habilidades saiu daqui para ritos-espadas3d.js */
+}
+/* Mod 488: a simulação manda no tempo; o desenho grande só responde a ela. */
+function ritoEvento(type,e){
+ if(type==='start'){if(e.kind!=='basic'){if(!ritosVFX?.temEspada(e.sword))preparaRito(e.sword,laminaAtual());comecaRito(e);}return;}
+ if(!ritosVFX)return;
+ if(type==='judgment')ritosVFX.corte(e.n);else if(type==='wave')ritosVFX.onda(e);else if(type==='waveEnd')ritosVFX.ondaFim(e);else if(type==='beat')ritosVFX.batida(e.n);else if(type==='cancel')ritosVFX.cancela();
 }
 const rites=new SwordRites({
  choreography:true,
@@ -11256,6 +11267,7 @@ const rites=new SwordRites({
  event:(type,e)=>{
   if(window.SevenSinsDebug3D&&['judgment','wave','impact'].includes(type)){const rawTargetId=e.target?.id??null;const targetId=squadOn&&squadFocus&&rawTargetId===siegeEpoch?squadFocus.id:rawTargetId;riteAudit.push({type,n:e.n,at:rites.active?.t,targetId,secondary:!!e.secondary,waveSerial:e.energy?.serial??e.wave?.serial??e.serial??null,by:e.by??null,position:e.p?{...e.p}:null});if(riteAudit.length>80)riteAudit.shift();}
   const espada=e?.a?.sword||e?.sword||(type==='wave'||type==='waveEnd'?'aurora':'');if(espada!=='prota'&&swordHands[espada])espadaEvento(espada,type,e);else riteVFX.event(type,e);
+  ritoEvento(type,e);
   // MOD 315: espada inicial — crescente varrido amostrado da lâmina real, onda (= volume de dano) e impacto estrelado
   if(type==='blade'&&e.a.kind==='basic'&&e.a.def?.drive)tryBladeClash(e.a,e.blade);
   if(type==='blade'&&e.a.kind==='basic'&&e.a.sword==='prota'){const d=e.a.def||{},gain=d.finisher?1.2:e.a.mode==='air'||e.a.mode==='plunge'?1:d.launcher?1.05:.92;slashVFX.sample(e.a.serial,e.blade.base,e.blade.tip,{style:'prota',gain,extend:d.finisher?1.65:d.launcher||e.a.mode==='plunge'?1.4:1.2});}
@@ -11355,6 +11367,7 @@ function updateCombat314(dt){
  combatClock+=dt;heroShield.update(combatClock);
  shieldVFX.sync('hero',heroShield,player.position,playerReferenceHeight||1.85,combatClock,'celeste',dt);
  espVFX?.update(dt,camera,graphics3DIsLow()?'low':graphics3DMode==='max'?'high':'medium');
+ ritosVFX?.update(dt,camera,graphics3DIsLow()?'low':graphics3DMode==='max'?'high':'medium');
  slashVFX.update(dt,camera,graphics3DIsLow()?'low':graphics3DMode==='max'?'high':'medium');heroDashFx.sample('hero',player.position.x,player.position.y+.95,player.position.z,DASH_COLORS.hero,dashRemaining>0&&!prota302.hidden);heroDashFx.update(dt,camera,graphics3DIsLow()?0:1,terrainHeightAt);updateCombatHud();
 }
 const dashButton=document.getElementById('dash'),shieldButton=document.getElementById('shield'),combatHudLast={d:-1,s:''};

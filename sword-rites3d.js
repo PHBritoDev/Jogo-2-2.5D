@@ -8,11 +8,11 @@ export const SWORD_RITES=Object.freeze({
  prota:{name:'Passagem do Julgamento',label:'PASSAGEM',mana:28,cooldown:12,duration:1.95,clip:'Rite_Judgment'},
  aurora:{name:'Quatro Dívidas',label:'DÍVIDAS',mana:38,cooldown:16,duration:2.30,clip:'Rite_Eclipse'},
  vigilia:{name:'Noite de Caça',label:'CAÇADA',mana:30,cooldown:13,duration:1.95,clip:'Esp467_vigilia_rito_0',giros:2,segue:3.4,tempo:[[0,0],[1.95,2.46]],corta:[[.08,1.42]],
-  beats:[{t:.24,k:.32,r:3.4,at:'hero'},{t:.44,k:.32,r:3.4,at:'hero'},{t:.64,k:.32,r:3.4,at:'hero'},{t:.84,k:.32,r:3.4,at:'hero'},{t:1.04,k:.32,r:3.4,at:'hero'},{t:1.32,k:1.4,r:4.2,at:'hero'}]},
+  beats:[{t:.24,k:.32,r:4.8,at:'hero'},{t:.44,k:.32,r:4.8,at:'hero'},{t:.64,k:.32,r:4.8,at:'hero'},{t:.84,k:.32,r:4.8,at:'hero'},{t:1.04,k:.32,r:4.8,at:'hero'},{t:1.32,k:1.4,r:7,at:'hero'}]},
  quantum:{name:'Dragões Gêmeos',label:'DRAGÕES',mana:36,cooldown:16,duration:2.10,clip:'Esp467_quantum_rito_0',range:11,vira:1.11,tempo:[[0,0],[.5,.40],[.64,.66],[.95,1.10],[2.1,1.62]],corta:[[.46,.68]],
-  beats:[{t:.62,k:.5,r:2.4,at:'alvo'},{t:.95,k:.3,r:3,at:'alvo'},{t:1.13,k:.3,r:3,at:'alvo'},{t:1.31,k:.3,r:3,at:'alvo'},{t:1.49,k:.3,r:3,at:'alvo'},{t:1.80,k:1.6,r:3.6,at:'alvo'}]},
+  beats:[{t:.62,k:.5,r:2.4,at:'alvo'},{t:.95,k:.3,r:3,at:'alvo'},{t:1.13,k:.3,r:3,at:'alvo'},{t:1.31,k:.3,r:3,at:'alvo'},{t:1.49,k:.3,r:3,at:'alvo'},{t:1.80,k:1.6,r:6.5,at:'alvo'}]},
  celeste:{name:'Coroa do Meio-Dia',label:'MEIO-DIA',mana:42,cooldown:18,duration:1.95,clip:'Esp467_celeste_rito_0',vira:1.3,tempo:[[0,0],[.42,.40],[1.08,.52],[1.26,.84],[1.95,.95]],corta:[[.12,.40],[1.08,1.30]],
-  beats:[{t:.42,k:.3,r:2.6,at:'hero'},{t:.76,k:.3,r:3.6,at:'hero'},{t:1.22,k:1.9,r:6,at:'hero'},{t:1.46,k:.4,r:6,at:'hero'},{t:1.70,k:.4,r:6,at:'hero'}]}
+  beats:[{t:.42,k:.3,r:2.6,at:'hero'},{t:.76,k:.3,r:3.6,at:'hero'},{t:1.22,k:1.9,r:8.5,at:'hero'},{t:1.46,k:.4,r:8.5,at:'hero'},{t:1.70,k:.4,r:8.5,at:'hero'}]}
 });
 export const SWORD_COMBO=Object.freeze([
  {clip:'Rite_Crescent',duration:.72,open:.235,close:.41,buffer:.28,multiplier:1},
@@ -258,6 +258,8 @@ export class SwordRites {
    for(const o of ctx.others||[])if(o.id!==main&&em(o)){const ok=this.api.hit(Math.round(a.damage*b.k*.8),o.id,'energy-side',{target:o,wave:meta,by:'rito'});if(ok!==false&&ok!==0)this.api.event('impact',{target:o,sword:a.sword,final:false,by:'rito',secondary:true,p:{x:o.x,y:o.y,z:o.z},yaw:a.yaw,hitstop:0,shake:0});}
   }
  }
+ /** Mod 488: a espada gigante que fecha a Passagem do Julgamento também fere quem está perto do alvo (60 % do golpe final). */
+ quedaDaEspada(a,ctx){const t=ctx.target,id=t?.squadActorId??t?.id;if(!t?.alive)return;for(const o of ctx.others||[])if(o?.alive&&o.id!=null&&o.id!==id&&Math.hypot(o.x-t.x,o.z-t.z)<=5+(o.radius||.5)&&Math.abs(o.y-t.y)<3.2&&!segmentBlocked(t,o,this.api.blocked,ENERGY_OCCLUSION_STEP))this.api.hit(Math.round(judgmentDamage(a.damage,15)*.6),o.id,'energy-side',{target:o,wave:{kind:'sector',x:t.x,z:t.z,yaw:a.yaw},by:'rito'});}
  /** Solta a energia de um golpe a partir da lâmina real (altura do meio da lâmina, centrada no corpo para o setor). */
  release(a,blade,ctx){
   a.energyOut=true;const from=ctx.from||{x:0,y:0,z:0},spec=a.def.energy,mid=blade?{x:(blade.base.x+blade.tip.x)/2,y:(blade.base.y+blade.tip.y)/2,z:(blade.base.z+blade.tip.z)/2}:{x:from.x,y:from.y+1.05,z:from.z};
@@ -412,7 +414,7 @@ export class SwordRites {
    }
    if(a.kind==='prota'){
     const moments=JUDGMENT_TIMES;while(a.events<moments.length&&a.t>=moments[a.events]){
-     const n=a.events++;if(target?.alive&&target.id===a.targetId&&dist(ctx.from,target)<4.5&&!segmentBlocked(ctx.from,target,this.api.blocked)){const applied=this.api.hit(judgmentDamage(a.damage,n),target.id,'judgment',{target,kind:'spell',by:'judgment'});if(applied!==false&&applied!==0)this.api.event('judgment',{target,from:copy(ctx.from),origin:copy(a.origin||ctx.from),n,sword:a.sword,final:n===15});}
+     const n=a.events++;if(n===15)this.quedaDaEspada(a,ctx);if(target?.alive&&target.id===a.targetId&&dist(ctx.from,target)<4.5&&!segmentBlocked(ctx.from,target,this.api.blocked)){const applied=this.api.hit(judgmentDamage(a.damage,n),target.id,'judgment',{target,kind:'spell',by:'judgment'});if(applied!==false&&applied!==0)this.api.event('judgment',{target,from:copy(ctx.from),origin:copy(a.origin||ctx.from),n,sword:a.sword,final:n===15});}
     }
    }else if(a.kind==='aurora'){
     const moments=[.40,.82,1.24,1.70];while(a.events<moments.length&&a.t>=moments[a.events]){
