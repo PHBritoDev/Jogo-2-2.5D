@@ -382,6 +382,7 @@ necessário. O criador está dormindo: decidir sozinho, pesquisar antes, testar 
 
 ## ETAPA 8 · Balanceamento final
 - [~] **H1** · (Mod 495, 28/12/2026, só no PC: na partida do zero ao fim o bando dos Atos III a V tirava 1 a 8% da vida por luta; o golpe dele subiu. VORGAZHEK, ZAR'KHAEL e VÉRAXION recuperam 12% quando o herói cai. A seta da missão aponta para o inimigo que ficou longe, que parava a história no Ato VI. Jogado, números em `BALANCEAMENTO.md`. Falta: ver o ZAR'KHAEL até o fim, a Ganância e os chefes com o herói em níveis diferentes.) Revisar N7 com a jornada real: vida, dano, mana, recompensas e o nível de cada poder e espada. Testar as
+- [~] **Viagem do Ato III** · (Mod 496, 28/12/2026, só no PC, `viagem3d.js`.) Na estrada o galope vai de 13,6 a 16,2 m/s, o cavalo acompanha a curva para quem só segura para a frente, e há seis conversas curtas do herói com o cavalo nos vazios. Medido com o piloto, uma partida de cada: do começo da estrada à Escada do Sol eram 778 s e agora são 806 s. Sem contar as lutas, caiu de 662 s para 627 s; as sete lutas subiram de 116 s para 179 s. **A viagem ainda não encurtou.** Para encurtar de verdade falta decidir com o criador: atalho, menos estrada ou menos lutas de bandido (os demônios ficam).
   lutas dos chefes em níveis diferentes.
 
 ## ETAPA 8b · Pedidos depois do prompt (17/12/2026)
