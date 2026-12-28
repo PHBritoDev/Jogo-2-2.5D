@@ -8,11 +8,12 @@
  * Pools fixos, uma InstancedMesh de estilhaços escuros e uma de faíscas claras, sem luz dinâmica nem alocação por quadro.
  */
 const V = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+import { escondeMoldes } from './molde-oculto.js'; // Mod 492
 export function createVeraxionVFX(T, scene) {
   const root = new T.Group(); root.name = 'VeraxionVFX'; scene.add(root); let time = 0, low = false;
   const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _s = new T.Vector3(), _v = new T.Vector3();
   // ---- partículas instanciadas: estilhaços escuros (normal) e faíscas/pétalas claras (aditivas) ----
-  function pool(N, geo, mat) { const m = new T.InstancedMesh(geo, mat, N); m.frustumCulled = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(N * 3), 3); root.add(m);
+  function pool(N, geo, mat) { const m = new T.InstancedMesh(geo, mat, N); m.frustumCulled = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(N * 3), 3); escondeMoldes(m); root.add(m);
     return { m, N, P: Array.from({ length: N }, () => ({ on: false, p: new T.Vector3(), v: new T.Vector3(), age: 0, life: .4, s: 1, spin: 0, g: 0 })), c: 0 }; }
   const shardS = new T.Shape(); shardS.moveTo(0, 0); shardS.lineTo(.22, .04); shardS.lineTo(.07, .1); shardS.lineTo(.12, -.05); shardS.closePath();
   const shardGeo = new T.ExtrudeGeometry(shardS, { depth: .012, bevelEnabled: false }); shardGeo.center();

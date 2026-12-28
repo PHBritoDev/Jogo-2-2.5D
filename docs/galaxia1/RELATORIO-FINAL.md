@@ -44,6 +44,7 @@ Sim, principalmente nas lutas grandes. Os pontos fortes:
 - **Buraco entre pedras (Mod 490/491):** o herói ficou preso na boca do vulcão. Agora quem tenta andar num espaço fechado volta sozinho para o caminho.
 - **Câmera nas magias do céu (Mod 491):** o herói saía por baixo da tela. No Gaspar não acontece mais; contra a Ganância ainda acontece por instantes nos poderes supremos.
 - **Festa do Ato V (Mod 491):** a seta mandava atravessar as mesas. O trecho caiu de uns 7 minutos para 21 segundos.
+- **Bola vermelha na estrada de Eldória (Mod 492):** peças de efeito sem uso ficavam empilhadas no meio do caminho, em tamanho cheio, à vista de quem chegava à vila. Sumiram.
 - **Antes, no Mod 487:** a Ganância podia terminar fora da arena e travar o final; quem caía longe renascia a quase 1 km.
 
 ## O que falta

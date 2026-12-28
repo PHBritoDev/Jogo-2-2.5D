@@ -7,13 +7,14 @@
  * Pool fixo de 72 estilhaços instanciados, sem luz dinâmica, sem alocação por quadro.
  */
 const V = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+import { escondeMoldes } from './molde-oculto.js'; // Mod 492
 export function createZarkhaelSpiralVFX(T, scene) {
   const root = new T.Group(); root.name = 'ZarkhaelEspiralVFX'; scene.add(root); let time = 0, low = false;
   // ---- estilhaços (fragmento de lâmina em crescente) instanciados ----
   const shard = new T.Shape(); shard.moveTo(0, 0); shard.quadraticCurveTo(.09, .05, .2, 0); shard.quadraticCurveTo(.1, .02, 0, -.03); shard.closePath();
   const shardGeo = new T.ExtrudeGeometry(shard, { depth: .01, bevelEnabled: false }); shardGeo.center();
   const shardMat = new T.MeshBasicMaterial({ color: 0xff5ad0, toneMapped: false, transparent: true, opacity: .95, blending: T.AdditiveBlending, depthWrite: false });
-  const N = 72, shards = new T.InstancedMesh(shardGeo, shardMat, N); shards.frustumCulled = false; shards.renderOrder = 12; shards.instanceMatrix.setUsage(T.DynamicDrawUsage); root.add(shards);
+  const N = 72, shards = new T.InstancedMesh(shardGeo, shardMat, N); shards.frustumCulled = false; shards.renderOrder = 12; shards.instanceMatrix.setUsage(T.DynamicDrawUsage); escondeMoldes(shards); root.add(shards);
   const col = new Float32Array(N * 3); shards.instanceColor = new T.InstancedBufferAttribute(col, 3);
   const P = Array.from({ length: N }, () => ({ on: false, p: new T.Vector3(), v: new T.Vector3(), age: 0, life: .4, s: 1, spin: 0, mode: 0, tgt: null }));
   let cur = 0; const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _s = new T.Vector3(), _v = new T.Vector3(), HOT = new T.Color(0xff4a1e), MAG = new T.Color(0xff4fd8), VIO = new T.Color(0x9b3cff);
