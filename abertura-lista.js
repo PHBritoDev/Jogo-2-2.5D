@@ -387,6 +387,7 @@ export const MODULOS = [
 'vhazrael3d.js?v=mod395-ref',
 'via-contratados3d.js',
 'via-contratados3d.js?v=@BUILD@',
+'viagem3d.js?v=@BUILD@',
 'vida-ambiente3d.js?v=@BUILD@',
 'village-requests3d.js?v=@BUILD@',
 'volcano-cave-asset-lod.js',

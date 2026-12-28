@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 495;
-export const BUILD = 'mod495-equilibrio';
-export const DESCRIPTION = 'Mod 495: o bando pesa mais a partir do Ato III, os Bispos recuperam vida quando o herói cai e a seta mostra o inimigo que ficou longe.';
+export const MOD = 496;
+export const BUILD = 'mod496-viagem';
+export const DESCRIPTION = 'Mod 496: na estrada do Ato III o cavalo galopa mais e acompanha as curvas, e o herói conversa com ele nos trechos vazios.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

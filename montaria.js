@@ -11,7 +11,7 @@
  * Passadas: passo em 4 tempos, trote em 2 (diagonais juntas), galope em 4 com um instante no ar (Horse gait; vanat.ahc.umn.edu).
  */
 export const CAVALO = Object.freeze({
-  passo: 2.4, trote: 7.6, galope: 13.6, re: 1.2,
+  passo: 2.4, trote: 7.6, galope: 13.6, estrada: 16.2 /* Mod 496: galope embalado na estrada batida; abaixo das asas (16.5) */, re: 1.2,
   acel: 1.9, freio: 2.6, giroParado: 5.4, giroGalope: 1.9, pulo: 7.4,
   assento: 1.6, focinho: 1.35, vem: 9, chega: 1.05, monta: .42, desce: .34, espera: .9, some: 2.6, perigo: 13
 });
@@ -34,7 +34,7 @@ const lerp = (a, b, k) => a + (b - a) * k, prende = (v, a, b) => Math.max(a, Mat
 export function novoCavalo() { return { vel: 0, yaw: 0, curva: 0, fase: 0 }; }
 
 /**
- * Um quadro. e: { dt, dx, dz (rumo pedido no mundo, 0..1), corre, lento (0..1: água, areia) }.
+ * Um quadro. e: { dt, dx, dz (rumo pedido no mundo, 0..1), corre, lento (0..1: água, areia), estrada (0..1: embalo na estrada batida) }.
  * O cavalo anda para onde o focinho aponta: primeiro vira, depois embala.
  */
 export function passoCavalo(c, e) {
@@ -45,7 +45,7 @@ export function passoCavalo(c, e) {
     c.yaw = curto(c.yaw + (Math.abs(passo) > Math.abs(falta) ? falta : passo)); c.curva += (prende(falta, -1, 1) - c.curva) * (1 - Math.exp(-6 * dt));
     const frente = prende((Math.cos(falta) + .15) / 1.05, 0, 1); // de costas para o rumo ele não avança: gira
     if (Math.abs(falta) > 1.9) freia = 6; // meia-volta: finca as patas e gira
-    alvo = (e.corre ? CAVALO.galope : quer < .55 ? CAVALO.passo : CAVALO.trote) * (e.corre ? Math.max(.6, quer) : quer < .55 ? quer / .55 : 1) * frente * (e.lento ?? 1);
+    alvo = (e.corre ? CAVALO.galope + (CAVALO.estrada - CAVALO.galope) * prende(e.estrada || 0, 0, 1) : quer < .55 ? CAVALO.passo : CAVALO.trote) * (e.corre ? Math.max(.6, quer) : quer < .55 ? quer / .55 : 1) * frente * (e.lento ?? 1);
   } else c.curva *= Math.exp(-6 * dt);
   c.vel += (alvo - c.vel) * (1 - Math.exp(-(alvo > c.vel ? CAVALO.acel : freia) * dt)); if (alvo === 0 && c.vel < .12) c.vel = 0;
   return { x: Math.sin(c.yaw) * c.vel, z: Math.cos(c.yaw) * c.vel, falta };
