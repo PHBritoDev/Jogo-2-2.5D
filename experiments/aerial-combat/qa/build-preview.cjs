@@ -14,5 +14,5 @@ function copy(dir,relative=''){
  }
 }
 copy(root);
-for(const file of ['mundo-3d-prototype.html','mundo-3d-prototype.js','Prota_otimizado_2K.glb','Protagonista.glb','protagonist-aerial3d.js','experiments/aerial-combat/index.html'])if(!fs.existsSync(path.join(output,file)))throw Error('Preview missing '+file);
+for(const file of ['mundo-3d-prototype.html','mundo-3d-prototype.js','Prota_otimizado_2K.glb','protagonist-aerial3d.js','experiments/aerial-combat/index.html'])if(!fs.existsSync(path.join(output,file)))throw Error('Preview missing '+file);
 console.log(JSON.stringify({files,bytes,output:'aerial-preview-dist'}));

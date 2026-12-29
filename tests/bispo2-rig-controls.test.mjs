@@ -8,7 +8,7 @@ const rig=readFileSync(new URL('../vorgazhek3d.js',import.meta.url),'utf8');
 test('ADM e campanha carregam o mesmo modelo, animações e espada do Bispo 2',()=>{
  assert.match(game,/RIG_DEFS\.bishop2n=\{file:VG_FILE,height:1\.4,roles:VG_ROLES/);
  assert.doesNotMatch(game,/bishop2:\{file:VG_FILE/);
- assert.match(game,/canonicalName=name==='bishop2'\?'bishop2n':name/);
+ assert.match(game,/RIG_ATUAL=Object\.freeze\(\{bishop2:'bishop2n'/);
  assert.match(game,/if\(rigLoads\[canonicalName\]\)\{rigLoads\[name\]=rigLoads\[canonicalName\]\.then/);
  assert.match(game,/if\(canonicalName==='bishop2n'\)attachCosmicSword\(model\)/);
  assert.match(dimensions,/portrait: 'Vorgazhek-vs\.webp', rig: 'bishop2n'/);

@@ -10,7 +10,7 @@ import {createSeatPose} from './seated-pose3d.js';
 import {buildShelter} from './eldoria-shelter3d.js';
 import './bandit-squad3d.js';
 import { COBRADORES, ehCobrador, escalaCobradores, montaCobrador, armaCobrador } from './cobradores3d.js'; // Mod 481
-import {newHero,heroURL,heroFallbackURL,moveWorldHero,prepareWorldHero,nativeWorldCombos,retargetWorldRites,retargetWorldClips,worldSwordLayers,worldHeroShadows,installHeroSelector,protaClips,MESHY_RIG_NAMES} from './protagonist-aerial3d.js';
+import {newHero,heroURL,moveWorldHero,prepareWorldHero,nativeWorldCombos,retargetWorldRites,retargetWorldClips,worldSwordLayers,worldHeroShadows,protaClips,MESHY_RIG_NAMES} from './protagonist-aerial3d.js';
 import { bpAirStart, BP_KINDS } from './bishop-aerial3d.js'; // Mod 389: QA da investida aérea dos Bispos
 import { createDashStreaks, DASH_COLORS } from './dash-streak3d.js'; // Mod 389: dash novo (linha fina e brilhante)
 import {PROTA_LOCO,PROTA_JUMP,PROTA_DASH,protaMoveDef,protaSegments,pickTarget,warpStep,dashSettle,dashApproach,dashStepLen,chooseAttackTarget,attackStrafe,ATTACK_AIM} from './prota-combat3d.js';
@@ -1378,7 +1378,7 @@ function tryPlayerAttack(){
  // MOD 187 — o golpe sai sempre (treino, exploração); o dano só é resolvido quando há um inimigo ativo.
  if(defending)setDefending(false);
  const engaged=combatStepNow()&&enemy.visible&&enemyAlive;if(engaged)assistAimAtEnemy();else if(cameraDistance<1.05){playerYaw=cameraYaw+Math.PI;player.rotation.y=playerYaw;}
- if(!model||!mixer||!attackClips.length){status.textContent='Não foi encontrado um clipe de ataque válido no Protagonista.glb.';return;}
+ if(!model||!mixer||!attackClips.length){status.textContent='O golpe não carregou. Recarregue a página.';return;}
  const attackClip=attackClips[attackClipIndex++%attackClips.length],duration=Number(attackClip&&attackClip.duration);
  if(!validAttackClip(attackClip)||!Number.isFinite(duration)||duration<=0){status.textContent='O ataque não tem uma animação válida; nenhum dano foi aplicado.';return;}
  attackCooldown=now+560;worldAudio.swing();{const step=nextComboStep(now);if(step===3){showCombatCallout(isNightHour(gameClock.hour)?'CORTE NEGRO':'CORTE DE LUZ');spawnHolyProjectile('arc',0,.16);worldAudio.whoosh();}}const attackAction=mixer.clipAction(attackClip);
@@ -2186,7 +2186,7 @@ function loadPlayerSword(modelRoot){
   }
  },undefined,err=>{console.warn('EspadaProta.glb não carregou:',err);});
 }
-installHeroSelector();let heroShadows=null,protaRoots={},protaClipSet=null;const protaVFX=createProtaVFX(THREE,scene);
+let heroShadows=null,protaRoots={},protaClipSet=null;const protaVFX=createProtaVFX(THREE,scene);
 /* MOD 315 — combate cinematográfico: relógio de combate (avança com o passo do jogo, inclusive no combatStep), mobilidade
    única (dash 0,50 s desde a ativação, 2 saltos), escudo hexagonal com resolução de dano única e cortes cinematográficos. */
 let combatClock=0;const heroMob=new Mobility2(),heroShield=new EnergyShield(SHIELD_SPECS.hero),slashVFX=createSlashVFX(THREE,scene),heroDashFx=createDashStreaks(THREE,scene)/* Mod 389: linha de luz do dash novo */,shieldVFX=createShieldVFX(THREE,scene,{ground:(x,z)=>terrainHeightAt(x,z)});if(new URLSearchParams(location.search).has('debug3d'))window.__combat315={slashVFX,shieldVFX,heroShield,heroMob};
@@ -2205,11 +2205,11 @@ new GLTFLoader().load(heroURL,gltf=>{
  if(hit)actions.hit=mixer.clipAction(hit);{const kip=chooseClip(clips,/kip/i);if(kip)actions.kipUp=mixer.clipAction(kip);}if(death)actions.death=mixer.clipAction(death);if(dash)actions.dash=mixer.clipAction(dash);if(block)actions.block=mixer.clipAction(block);
  play(actions.idle?'idle':actions.walk?'walk':'idle',0);
  if(newHero){const pc=protaClips([...protaSegments(),...espadaSegments()]);protaRoots=pc.roots;protaClipSet=pc.clips;for(const k of ['Prota302_jump','Prota302_land','Prota302_arrive','Prota302_dash','Prota302_rise','Prota302_back'])if(pc.clips[k])actions[k]=mixer.clipAction(pc.clips[k]);}
- window.ProtagonistAnimationReport=clips.map(c=>c.name);setupHeroKit();console.info('Protagonista.glb animações:',window.ProtagonistAnimationReport);
+ window.ProtagonistAnimationReport=clips.map(c=>c.name);setupHeroKit();console.info('Herói, animações:',window.ProtagonistAnimationReport);
  }
  fitGuideModel();addVillageVendors();
  player.userData.ready=true;finishWorldPrep();spawnAct1Children();status.textContent=questStep===0?'Ato I · o Anjo-Guia espera no começo da trilha':((isAct6Step(questStep)&&act6Presentation(questStep,act1Sub))||((isAct7Step(questStep)||questStep===ACT7N.done)&&act7Presentation(questStep,act1Sub))||finalePresentationFor(questStep)||act3Presentation(questStep,act1Sub)||(isAct4Step(questStep)&&act4Presentation(questStep,act1Sub))||(questStep<=ACT2.done?null:latePresentation(questStep))||act2Presentation(questStep,act1Sub)||questPresentation(questStep,act1Sub)).objective;
-},undefined,err=>{console.error(err);loading.textContent='Não foi possível carregar '+(newHero?'Prota_otimizado_2K.glb':'Protagonista.glb')+'. ';const fallback=document.createElement('a');fallback.href=heroFallbackURL;fallback.textContent='Usar protagonista antigo';loading.append(fallback);status.textContent='Falha ao carregar modelo';});
+},undefined,err=>{console.error(err);loading.textContent='Não foi possível carregar '+'o herói'+'. ';const denovo=document.createElement('a');denovo.href=location.href;denovo.textContent='Tentar de novo';loading.append(denovo);status.textContent='Falha ao carregar modelo';});
 import { acceptsGameKey, bindMovementKeys } from './desktop-movement.js';
 /* Mod 395 (QA): ?debug3d=1&rafBg=1 mantém o laço rodando com a aba oculta (agentes testando sem a janela à vista). Nunca no jogo normal. */
 const RAF_BG=new URLSearchParams(location.search).has('rafBg')&&new URLSearchParams(location.search).has('debug3d');
@@ -2254,7 +2254,7 @@ function updateStarfall(dt){
  const rig=model&&poseRig(model);if(rig?.rh)rig.rh.getWorldPosition(starfallHand);else {starfallHand.copy(player.position);starfallHand.y+=1.7;}
  starfall.update(dt,siegeTarget(false,starfall),{hand:starfallHand,valid:playerHP>0&&!cineActive&&!dialogueOpen&&!awakeningActive&&starfallScene===siegeContext()});
  if(starfallVFX)starfallVFX.update(starfall,camera,graphics3DMode==='low'||(graphics3DMode==='auto'&&graphics3DScale<.75));
- starfallCameraWeight+=((starfall.active?1:stormEye.active&&stormEye.phase!=='some'?.5:0)-starfallCameraWeight)*(1-Math.exp(-dt*4));
+ starfallCameraWeight+=((stormEye.active&&stormEye.phase!=='some'?.5:0)-starfallCameraWeight)*(1-Math.exp(-dt*4));
 }
 
 function spawnHolyProjectile(kind,angleOffset=0,delay=0){
@@ -2845,7 +2845,7 @@ if(firstPerson){
  const cp=Math.cos(cameraPitch),lookDir=new THREE.Vector3(-Math.sin(cameraYaw)*cp,-Math.sin(cameraPitch),-Math.cos(cameraYaw)*cp);
  camera.lookAt(camera.position.clone().add(lookDir.multiplyScalar(12)));
 }else{
- const camFrame=computeCameraTarget(target,dt);target.copy(camFrame.focus);target.y+=starfallCameraWeight*3.4;/* Mod 458: a câmera recua e sobe para a fênix caber no quadro */{const P=phoenix.active?phoenix.phase:'',w=P==='orbit'?.75:P==='ascend'?1.5:P==='dive'?1.3:P==='impact'?.6:P&&P!=='cast'&&P!=='burn'&&P!=='fade'?.6:0;phoenixViewWeight+=(w-phoenixViewWeight)*(1-Math.exp(-(w>phoenixViewWeight?3.2:2)*dt));if(phoenixViewWeight>.005)target.y+=phoenixViewWeight*THREE.MathUtils.clamp((phoenix.bird.y-player.position.y)*.34,.6,3.4);}const dk=dragonViewWeight,dh=judgmentDragon.head;target.y+=dk*Math.max(1.2,Math.min(3.1,(dh.y-player.position.y)*.4));
+ const camFrame=computeCameraTarget(target,dt);target.copy(camFrame.focus);/* Mod 497: o poder das estrelas não mexe mais na câmera; só o céu da tempestade ainda sobe um pouco */target.y+=starfallCameraWeight*3.4;/* Mod 458: a câmera recua e sobe para a fênix caber no quadro */{const P=phoenix.active?phoenix.phase:'',w=P==='orbit'?.75:P==='ascend'?1.5:P==='dive'?1.3:P==='impact'?.6:P&&P!=='cast'&&P!=='burn'&&P!=='fade'?.6:0;phoenixViewWeight+=(w-phoenixViewWeight)*(1-Math.exp(-(w>phoenixViewWeight?3.2:2)*dt));if(phoenixViewWeight>.005)target.y+=phoenixViewWeight*THREE.MathUtils.clamp((phoenix.bird.y-player.position.y)*.34,.6,3.4);}const dk=dragonViewWeight,dh=judgmentDragon.head;target.y+=dk*Math.max(1.2,Math.min(3.1,(dh.y-player.position.y)*.4));
  const headFocus=.34+dragonDiveWeight*.26;target.x+=(dh.x-target.x)*dk*headFocus;target.z+=(dh.z-target.z)*dk*headFocus;
  {const gOn=dragonActive()&&dragonFight.anc&&!cineActive&&cameraDistance>=1.05&&!dragonFight.F.s.dead;gasparViewW+=((gOn?1:0)-gasparViewW)*(1-Math.exp(-2.5*dt));if(gasparViewW>.005&&dragonFight&&dragonFight.anc){const a=dragonFight.anc.chest,gw=gasparViewW;target.y+=gw*THREE.MathUtils.clamp((a.y-player.position.y)*.2,.4,2.2);target.x+=(a.x-target.x)*gw*.16;target.z+=(a.z-target.z)*gw*.16;}} // Mod 423: o Gaspar voando cabe no quadro
  lastCamEngaged=!!camFrame.engaged;const camDistUse=Math.max(dragonExternalView()?6:0,effectiveCameraDistance(camFrame.engaged,dt))+starfallCameraWeight*9.5+phoenixViewWeight*4.5+dk*(10.5-2.5*dragonDiveWeight)+(gasparViewW>.005&&dragonFight?gasparViewW*(2.6+Math.min(3,dragonFight.F.s.alt*.4)):0)+wormViewW*5+wormHeldW*21+vooVisual_peso()*(cameraDistance>=1.05?2.6:0)+monta.w*(cameraDistance>=1.05?1.2:0);
@@ -3111,7 +3111,7 @@ function desmonta(ja=false){if(!monta.on){if(ja&&monta.estado==='vem')montaVai()
 function montaVai(){monta.estado='vai';monta.t=0;monta.c.vel*=.4;}
 function montaSome(){desmonta(true);monta.estado='';cavalo?.aparece(0);}
 /** Botões em cima do cavalo: golpe, magia e escudo descem e já lutam; esquiva vira galope; pulo é do cavalo. */
-function montaAcao(kind){if(kind==='dash'){if(!sprintToggle)toggleSprint();return true;}if(kind==='jump'){if(grounded){grounded=false;verticalVelocity=CAVALO.pulo;prota302.airborneT=0;worldAudio.jump?.();}return true;}desmonta();monta.t=.5;monta.c.vel=6;/* sai logo da frente da luta */return false;}
+function montaAcao(kind){if(kind==='dash'){if(!sprintToggle)toggleSprint();return true;}if(kind==='jump'){if(grounded){grounded=false;verticalVelocity=CAVALO.pulo;prota302.airborneT=0;worldAudio.jump?.();}return true;}/* Mod 497 (pedido do criador): montado, o golpe é ignorado e o escudo funciona sem descer; magia e técnica ainda descem para lutar */if(kind==='attack')return true;if(kind==='shield')return false;desmonta();monta.t=.5;monta.c.vel=6;/* sai logo da frente da luta */return false;}
 /** Rumo e velocidade do herói montado; o cavalo sente o que vem à frente e desvia sozinho de árvore, pedra e barraca. */
 function montaAnda(dt,wx,wz){const P=player.position,c=monta.c,q=Math.hypot(wx,wz);let x=wx,z=wz,lento=act3SpeedMul()*foeSlowMul()*wadeMul()*sandMul(wx,wz),noRumo=false;
  /* Mod 496: na estrada do Ato III o cavalo acompanha a curva e embala; ao chegar no dojo ou na escada quem manda é só o jogador (a seta da estrada anda junto e não conta como chegada) */
@@ -3137,7 +3137,7 @@ function montaQuadro(dt,now){prosaQuadro(performance.now());
  const e=monta,P=player.position,c=e.c;e.t+=dt;let vel=0,ar=0,sobe=0;
  if(e.on){vel=Math.hypot(moveVX,moveVZ);ar=grounded?0:1;sobe=verticalVelocity;const k=Math.min(1,e.t/CAVALO.monta),j=1-k*k*(3-2*k);e.x=P.x+Math.cos(playerYaw)*e.lado*.9*j;e.z=P.z-Math.sin(playerYaw)*e.lado*.9*j;e.y=P.y;cavalo.aparece(1);}
  else if(e.estado==='vem'){const k=Math.min(1,e.t/CAVALO.chega),u=1-(1-k)*(1-k),ax=P.x+Math.cos(playerYaw)*e.lado*.9,az=P.z-Math.sin(playerYaw)*e.lado*.9,nx=e.x0+(ax-e.x0)*u,nz=e.z0+(az-e.z0)*u,d=Math.hypot(nx-e.x,nz-e.z);vel=Math.min(13,d/Math.max(dt,.001));const quer=k<.72&&d>.001?Math.atan2(nx-e.x,nz-e.z):playerYaw,g=Math.atan2(Math.sin(quer-c.yaw),Math.cos(quer-c.yaw));c.yaw+=g*(1-Math.exp(-(k<.72?8:11)*dt));e.x=nx;e.z=nz;e.y+=(montaChao(nx,nz,P.y)-e.y)*(1-Math.exp(-14*dt));cavalo.aparece(Math.min(1,e.t/.3));
-  if(k>=1){const m=montaMotivo();if(m){montaVai();if(m!=='nada')status.textContent=m;}else{e.on=true;e.estado='on';e.t=0;e.dano=heroHurtAt;setDefending(false);rites.cancel('mount');if(dashRemaining>0){dashRemaining=0;protaDashEnd();}c.yaw=playerYaw;c.vel=Math.hypot(moveVX,moveVZ);vibrate(18);worldAudio.whoosh();if(!e.ensinou){e.ensinou=true;status.textContent='ontouchstart' in window?'CORRER ou DASH galopa · PULO salta · GOLPE desce lutando':'Q ou C galopa · Espaço salta · Z desce · atacar desce lutando';}}}}
+  if(k>=1){const m=montaMotivo();if(m){montaVai();if(m!=='nada')status.textContent=m;}else{e.on=true;e.estado='on';e.t=0;e.dano=heroHurtAt;setDefending(false);rites.cancel('mount');if(dashRemaining>0){dashRemaining=0;protaDashEnd();}c.yaw=playerYaw;c.vel=Math.hypot(moveVX,moveVZ);vibrate(18);worldAudio.whoosh();if(!e.ensinou){e.ensinou=true;status.textContent='ontouchstart' in window?'CORRER ou DASH galopa · PULO salta · ESCUDO protege':'Q ou C galopa · Espaço salta · Z desce · G protege';}}}}
  else if(e.estado==='vai'){const f=Math.min(1,Math.max(0,e.t-.35)/.7);c.vel+=(6.5*f-c.vel)*(1-Math.exp(-2.5*dt));vel=c.vel;const nx=e.x+Math.sin(c.yaw)*vel*dt,nz=e.z+Math.cos(c.yaw)*vel*dt;if(f>0&&(montaFechado()||blockedAt(nx+Math.sin(c.yaw)*1.2,nz+Math.cos(c.yaw)*1.2)))c.yaw+=2.6*dt;else{e.x=nx;e.z=nz;}e.y+=(montaChao(e.x,e.z,e.y)-e.y)*(1-Math.exp(-12*dt));const o=Math.min(1,(CAVALO.some-e.t)/.5);cavalo.aparece(Math.max(0,o));if(o<=0||voidMode){e.estado='';cavalo.aparece(0);}}
  if(cavalo.est.visivel>0){cavalo.clareia(1-.78*dayNightState.t);const yaw=e.on?playerYaw:c.yaw,fx=Math.sin(yaw)*.95,fz=Math.cos(yaw)*.95,inc=ar||Math.abs(terrainHeightAt(e.x,e.z)-e.y)>.35?0:Math.max(-.42,Math.min(.42,Math.atan2(terrainHeightAt(e.x-fx,e.z-fz)-terrainHeightAt(e.x+fx,e.z+fz),1.9)));cavalo.raiz.position.set(e.x,e.y,e.z);cavalo.raiz.rotation.y=yaw;cavalo.quadro({dt,vel,curva:e.on?c.curva:0,ar,sobe,inclinacao:inc});}
  poeira?.quadro(dt,renderer.domElement.height);
@@ -4099,7 +4099,7 @@ function greedPhaseEvent(d){const a=d.actor,b=dimBattle,story=b&&!b.test&&questS
   if(story){enemy.position.set(a.x,a.y,a.z);heroiPerto(a,6);playStory('ganancia-2',greedPhase3Scene().filter(s=>s.id!=='transformar'),{focus:'enemy',done:()=>startAllies6()});}}
 }
 function zarkhaelSquadDone(){const b=dimBattle;if(!b||b.key!=='bishop3')return;if(revancheCai('zarkhael'))return;if(!b.test&&questStep===ACT3N.boss&&!b.outro){quedaDoBispo('zarkhael','zarkhael-cai',zarkhaelDefeatScene());return;}dimensionVictory();}
-function vhazraelSquadDone(){const b=dimBattle;if(!b||b.key!=='bishop1')return;if(b.test){dimensionVictory();return;}if(revancheCai('vhazrael'))return;if(questStep<8&&!b.outro){b.outro=true;enemy.visible=true;contaAQueda('vhazrael','vhazrael-cai',vhazraelDefeatScene());}else dimensionVictory();}
+function vhazraelSquadDone(){const b=dimBattle;if(!b||b.key!=='bishop1')return;if(b.test){dimensionVictory();return;}if(revancheCai('vhazrael'))return;if(questStep<8&&!b.outro){quedaDoBispo('vhazrael','vhazrael-cai',vhazraelDefeatScene());/* Mod 497: antes o Demônio I aparecia em cima do corpo dele */}else dimensionVictory();}
 function resetEnemyAfterDimension(){
   greedAtomicEnd();
  if(pack&&pack.dim)clearPack();
@@ -5716,8 +5716,6 @@ function updateAct2Weather(dt,now){
 // ---------- Rigs extras (Bispos 2–4, Enemy3, Demônio 4) usando o mesmo sistema de combate ----------
 // Papéis conferidos por prévia visual e pelo movimento do quadril (ver ARQUITETURA.md).
 const RIG_DEFS={
- bishop3:{file:'./Bispo3-lod.glb?v=mod196',height:1.5,roles:{idle:'Swim Idle',walk:'Walk Backward',attack:'Sword Light Combo',cast:'Sword Regular Combo',hit:'Lift Air Hit Left',death:'Lift Air Fall Root Motion'},inPlace:['attack','cast','death','walk'],timeScales:{walk:-1}},
- bishop4:{file:'./Bispo4-lod.glb?v=mod196',height:1.5,roles:{idle:'Idle Torch',walk:'Walk',attack:'Sword Aerial Combo',cast:'Sword Light Combo',hit:'Hit Chest',death:'Lift Air Fall Root Motion'},inPlace:['attack','cast','death']},
  demonio3:{file:'./Demonio3.glb?v=d3-garras',height:1.1,roles:{idle:'D3_guarda',walk:'Walking',run:'Running',attack:'Right_Hand_Sword_Slash',cast:'Skill_01',dash:'Running',death:'Dead',jump:'Jump_Over_Obstacle_2_inplace',gancho:'Left_Hook_from_Guard',corte:'Right_Hand_Sword_Slash',rasgo:'Skill_01',duplo:'Double_Combo_Attack',triplo:'Triple_Combo_Attack',ascendente:'Charged_Upward_Slash',queda:'Attack',furia:'Weapon_Combo_2'},inPlace:['attack','cast','dash','death','jump','gancho','corte','rasgo','duplo','triplo','ascendente','queda','furia'],timeScales:{dash:1.7},synth:(T,clips)=>{/* Demonio3: sem respiração — a guarda parada é o 1º quadro do gancho (postura de garras erguidas) */const g=clips.find(c=>c.name==='Left_Hook_from_Guard');return g?[T.AnimationUtils.subclip(g,'D3_guarda',0,2,24)]:[];}},
  enemy4:{file:'./Demonio4.glb?v=mod389',height:1.12,roles:D4_ROLES,...(()=>{const r=createDemonio4Rig();return{prepare:r.prepare,synth:r.synth};})()} // Mod 389: Demônio 4 — rig completado no carregamento (cauda, mandíbula, boca abdominal, olhos) e clipes de gameplay sintetizados
 };
@@ -5725,9 +5723,11 @@ const rigs={},rigLoads={};let enemy1Rig=null,activeRig='enemy1';
 /** A3 (Mod 462): compila os shaders do modelo assim que ele chega, em segundo plano (o Three percorre também o que está oculto).
  *  Antes isso acontecia no primeiro quadro da luta: ~140–260 ms parado quando o bando aparecia. */
 function aqueceModelo(model){try{if(renderer.compileAsync)renderer.compileAsync(model,camera,scene).catch(()=>{});}catch(e){}}
+/** Mod 497: os corpos antigos dos Bispos e da Ganância saíram do jogo; todo nome antigo abre o corpo atual. */
+const RIG_ATUAL=Object.freeze({bishop2:'bishop2n',bishop3:'bishop3n',bishop4:'bishop4n',greed1:'greed1n',greed2:'greed2n',greed3:'greed2n'});
 function loadRig(name){
  if(ehCobrador(name))return carregaCobradores().then(()=>rigs[name]);
- const canonicalName=name==='bishop2'?'bishop2n':name;
+ const canonicalName=RIG_ATUAL[name]||name;
  if(rigLoads[name])return rigLoads[name];
  if(rigLoads[canonicalName]){rigLoads[name]=rigLoads[canonicalName].then(rig=>{rigs[name]=rig;return rig;});return rigLoads[name];}
  const def=RIG_DEFS[canonicalName];
@@ -5744,7 +5744,7 @@ function loadRig(name){
   const inPlace=clip=>{const c=clip.clone();for(const t of c.tracks){if(!/hips[^.]*\.position$/i.test(t.name))continue;const v=t.values;for(let i=3;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}return c;};
   const hipRef=hipStart(by(def.roles.idle)||by(def.roles.walk)); // Mod 444 (B3): todo golpe preso no lugar começa sobre a pose de guarda
   for(const [role,clipName] of Object.entries(def.roles)){const c=by(clipName);if(c)actions[role]=mixer.clipAction((def.inPlace||[]).includes(role)?inPlace(role==='death'?c:recenterClip(c,hipRef)):c);}
-  rigs[canonicalName]={model,mixer,actions,hasDeath:!!actions.death,timeScales:def.timeScales||null};if(name!==canonicalName)rigs[name]=rigs[canonicalName];if(canonicalName==='bishop3')loadZarkhaelSwordModel();resolve(rigs[canonicalName]);
+  rigs[canonicalName]={model,mixer,actions,hasDeath:!!actions.death,timeScales:def.timeScales||null};if(name!==canonicalName)rigs[name]=rigs[canonicalName];resolve(rigs[canonicalName]);
  },undefined,err=>{console.error(def.file+' não carregou.',err);delete rigLoads[canonicalName];delete rigLoads[name];reject(err);})))
  if(name!==canonicalName)rigLoads[name]=rigLoads[canonicalName].then(rig=>{rigs[name]=rig;return rig;});
  return rigLoads[name]||rigLoads[canonicalName];
@@ -7488,7 +7488,7 @@ function storyDo(id,args){
   case 'horda-chega':{for(const p of lugaresDaHorda(ACT1.pathEnemies+1).slice(1).map(celeiroEm)){const cl=makeFoeClone('enemy1',p,{role:'walk',approach:5.4});if(cl)hordeClones.push(cl);}worldAudio.corrupt();break;}
   case 'anjo-luta':{guideFighting=true;guideGesture('Slam',{loop:true,force:true});const m=celeiroEm(CELEIRO.muro),c=celeiroEm(CELEIRO.cage),l=Math.hypot(c.x-m.x,c.z-m.z),gx=m.x+(c.x-m.x)/l*(CELEIRO.muro.r+.9),gz=m.z+(c.z-m.z)/l*(CELEIRO.muro.r+.9);guide.position.set(gx,terrainHeightAt(gx,gz),gz);faceTo(guide,m);const lug=lugaresDaHorda(40).map(celeiroEm).filter(p=>Math.hypot(p.x-gx,p.z-gz)>2.1);hordeClones.forEach((cl,i)=>{const p=lug[i%lug.length];cl.holder.position.set(p.x,terrainHeightAt(p.x,p.z),p.z);cl.lookAt=guide.position;cl.approach=null;});worldAudio.celestial();break;}
   case 'surgir-guardiao':storyFlash('#300010',600);worldAudio.corrupt();if(pack&&pack.clones[0]){const h=pack.clones[0].holder;storyAnchors.enemy={x:h.position.x,z:h.position.z,y:h.position.y,yaw:h.rotation.y};}break;
-  case 'desfazer-guardiao':{const c=act1WardenClone;storyFlash('#100008',800);worldAudio.corrupt();if(c)storyFx.push({t:0,tick(t){c.holder.scale.setScalar(1.35*Math.max(.01,1-t/1.2));c.holder.position.y+=.01;if(t>1.2){c.holder.visible=false;return false;}},finish(){c.holder.visible=false;}});break;}
+  case 'desfazer-guardiao':{const c=act1WardenClone;storyFlash('#100008',800);worldAudio.corrupt();if(c&&!ashFx.start(c.holder,'boss',{onDone:()=>{c.holder.visible=false;}}))c.holder.visible=false;/* Mod 497: vira cinza como todo chefe; antes encolhia */break;}
   case 'escuro':setCineFade(1,1.1,false);break;
  }
 }
@@ -9960,9 +9960,6 @@ RIG_DEFS.bishop4n={file:VX_FILE,height:1.4,roles:VX_ROLES,inPlace:VX_IN_PLACE,ti
 RIG_DEFS.bishop3n={file:ZK_FILE,height:1.4,roles:ZK_ROLES,inPlace:ZK_IN_PLACE,timeScales:{idle:1,block:1,dash:ZK_TIME.dash.speed},synth:zkSynthClips};
 RIG_DEFS.bishop2n={file:VG_FILE,height:1.4,roles:VG_ROLES,inPlace:VG_IN_PLACE,timeScales:{idle:1,block:1,jump:VG_TIME.jump.speed,dash:VG_TIME.dash.speed},synth:vgSynthClips};
 RIG_DEFS.bishop1={file:VZ_FILE,height:1.4,roles:VZ_ROLES,inPlace:VZ_IN_PLACE,timeScales:{idle:.85,look:1,stride:1,jump:VZ_TIME.jump.speed,dash:VZ_TIME.dash.speed,block:1}}; // Mod 320: VHAZRAEL.glb substitui o Bispo1-lod.glb (mesmo bispo, mesmos IDs)
-RIG_DEFS.greed1={file:'./Ganancia1-lod.glb?v=mod197',height:1.7,roles:{idle:'_01a15a96_67a9_773a_89e1_3990f76b968d',walk:'Walking',run:'Running',attack:'Triple_Combo_Attack',cast:'Skill_03',dash:'_01a15a9f_d25c_70e1_bcee_3b20cf78b1d2',death:'Dead',arise:'Arise'},inPlace:['attack','dash','death']};
-RIG_DEFS.greed2={file:'./Ganancia2-lod.glb?v=mod197',height:1.9,roles:{idle:'_01a156cd_69c5_76fe_b170_51aba82e74db',walk:'Walking',run:'Running',attack:'Triple_Combo_Attack',cast:'Skill_01',death:'Dead',arise:'Arise'},inPlace:['attack','death']};
-RIG_DEFS.greed3={file:'./Ganancia3-lod.glb?v=mod197',height:2.15,roles:{idle:'_01a156df_e232_77c3_9887_dc9edce1e064',walk:'Unsteady_Walk',run:'Running',attack:'Skill_03',cast:'Skill_03',death:'Dead',arise:'Arise'},inPlace:['attack','death']};
 for(const p of ['fallen1','fallen2','fallen3','fallen4','greed1','greed2','greed3'])BOSS_PROFILES.push(p);
 var finaleEpilogueOpen=false,gauntletIndex=Number(saved3DProgress.gauntletIndex)||0,sinForm=0,finaleClaimed=!!saved3DProgress.finaleClaimed,voidMode=false,finaleFighting=false;
 // ---------- Portal reaberto (vermelho-escuro) quando os quatro selos caem ----------
@@ -10623,7 +10620,7 @@ const ZARK_SWORD_TEST=new URLSearchParams(location.search).has('testSwordBispo3'
 let zarkSword=null,zarkSwordVfx=null,zarkSwordWeapon=null,zarkSwordLoad=null,zarkSwordYaw=0;
 function loadZarkhaelSwordModel(){
  if(zarkSwordWeapon||zarkSwordLoad)return zarkSwordLoad||Promise.resolve(zarkSwordWeapon);
- const rig=rigs.bishop3;if(!rig)return Promise.resolve(null);
+ const rig=ZARK_SWORD_TEST?rigs.bishop3:null;if(!rig)return Promise.resolve(null);/* Mod 497: o Zar'khael atual luta de foice; a espada só entra no teste */
  zarkSwordLoad=mountZarkhaelSword(THREE,GLTFLoader,rig.model,'./EspadaBispo3.glb?v=278').then(w=>{
   zarkSwordWeapon=w;if(zarkSwordVfx)zarkSwordVfx.setWeapon(w);return w;
  }).catch(err=>{console.error('EspadaBispo3.glb não carregou:',err);zarkSwordLoad=null;return null;});
@@ -11261,7 +11258,7 @@ function riteBlocked(p,body=true){
 }
 /* Mod 467 — espadas da loja: golpes nativos do protagonista novo (repertorio-espadas3d.js), modelo próprio e efeitos próprios. */
 let saltoVisual=0,giroResto=0;// giroResto: quanto o corpo ainda está virado em relação à frente do herói quando o golpe acaba (some em ~0,2 s)
-function golpesNativos(sword){return newHero&&(sword==='prota'?!!riteClips.Prota302_ground_0:ESPADAS_NOVAS.includes(sword)&&!!riteClips['Esp467_'+sword+'_ground_0']);}
+function golpesNativos(sword){return (sword==='prota'?!!riteClips.Prota302_ground_0:ESPADAS_NOVAS.includes(sword)&&!!riteClips['Esp467_'+sword+'_ground_0']);}
 function espadaEvento(sword,type,e){
  const F=espadasFX();
  if(type==='blade'){const a=e.a,d=a.def||{};F.lamina(a.kind==='basic'?a.serial:a.serial+'r'+(a.rito?.corta?a.rito.corta.findIndex(([x,y])=>a.t>=x&&a.t<=y):a.events),sword,e.blade.base,e.blade.tip,{ganho:d.finisher?1.15:1,escala:d.finisher?1.35:d.launcher||a.mode==='plunge'||a.rito?1.15:1});}
@@ -11381,7 +11378,7 @@ function protaAttack(){
 }
 function castSwordRite(){
  if(!riteReady()||!grounded||dashRemaining>0||(activeAction===actions.hit&&performance.now()<actionUntil)||siege.active||whiteLease.locked){status.textContent='Conclua a ação atual antes de usar o rito.';return;}
- if(!riteClips[SWORD_RITES[equippedSword].clip]){status.textContent='O herói antigo não conhece este rito. Troque de herói para usar.';return;}
+ if(!riteClips[SWORD_RITES[equippedSword].clip]){status.textContent='Este rito ainda está carregando. Tente de novo em instantes.';return;}
  const result=rites.cast(equippedSword,{mana:playerMana,owned:equippedSword==='prota'||ownedItems.has(equippedSword),damage:Math.round(SWORDS[equippedSword].damage*(1+statsForLevel(playerLevel()).damageBonus)*scrollMul()),yaw:riteFacing(),from:player.position,target:riteTarget()});
  if(result.ok){playerMana-=result.cost;const t=riteTarget();status.textContent=SWORD_RITES[equippedSword].name+(equippedSword==='aurora'&&t.alive&&Math.hypot(t.x-player.position.x,t.z-player.position.z)>18?' · Alvo fora do alcance (18 m). Mire para lançar.':'');}else status.textContent=result.reason;
  updateRiteHud();

@@ -5,10 +5,8 @@ import {COMBAT_MOVES} from '../../combat-choreography3d.js';
 import {shadowPool} from './shadows.js';
 export {moveWithCollision as moveWorldHero} from './controller.js';
 
-export const newHero=new URLSearchParams(location.search).get('prota')!=='antigo';
-export const heroURL=newHero?'./Prota_otimizado_2K.glb':'./Protagonista.glb?mod172-grounding';
-const fallback=new URL(location.href);fallback.searchParams.set('prota','antigo');
-export const heroFallbackURL=fallback.href;
+export const newHero=true; // Mod 497: o herói antigo foi excluído do jogo
+export const heroURL='./Prota_otimizado_2K.glb';
 let sourceClips=null,reference=null,heroRaw=null;
 export function prepareWorldHero(gltf){
  if(!newHero)return gltf;
@@ -90,11 +88,6 @@ export function worldSwordLayers(clips,locomotion){
  return{upper:Object.fromEntries(Object.entries(clips).map(([k,c])=>[k,split(c,false)])),lower:Object.fromEntries(Object.entries(locomotion).filter(([,c])=>c).map(([k,c])=>[k,split(c,true)]))};
 }
 export function worldHeroShadows(scene,root){return shadowPool(scene,root,3);}
-export function installHeroSelector(){
- const panel=document.getElementById('graphics-panel-3d');if(!panel||!new URLSearchParams(location.search).has('debug3d'))return; /* Mod 479: comparação é ferramenta de quem faz o jogo, não ajuste do jogador */
- const label=document.createElement('label');label.textContent='Protagonista · comparação';const select=document.createElement('select');select.setAttribute('aria-label','Modelo do protagonista');
- for(const[value,text]of [['novo','Novo'],['antigo','Antigo']])select.add(new Option(text,value));select.value=newHero?'novo':'antigo';select.onchange=()=>{const u=new URL(location.href);u.searchParams.set('prota',select.value);location.assign(u.href);};label.append(select);panel.append(label);
-}
 /* Mod 395 — retarget por DIREÇÃO de osso para clipes Mixamo de cinemática (ex.: o Ajoelhar do prólogo). O clipe mirava
    ossos "mixamorig*" que o herói atual não tem (só sobravam os braços abertos), e as poses de repouso dos dois esqueletos
    não coincidem. Aqui cada osso do herói gira para apontar o filho na MESMA direção de mundo do osso de origem (o quadril

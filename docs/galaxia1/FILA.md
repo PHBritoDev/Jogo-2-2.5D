@@ -35,7 +35,7 @@ Texto literal inteiro em [PEDIDO-2026-12-29.md](PEDIDO-2026-12-29.md); reler o t
 "não tente fazer tudo de uma vez só", "a sua maior arma vai ser a pesquisa": **cada item começa por referência** (Genshin, Endfield, Wuthering Waves) e a animação é comparada com a referência.
 Quando ele diz **excluir, é apagar o arquivo**. Imagem nova: Leonardo. 3D novo: Blender primeiro, Meshy por último e com pedido de crédito.
 
-- [~] **A1 · Personagem trocado e controles** (Mod 497)
+- [x] **A1 · Personagem trocado e controles** (Mod 497) **Mod 497:** `Protagonista.glb` e `Bispo3-lod.glb` excluídos (a tela inicial ainda mostrava o herói antigo); todo nome antigo de Bispo e da Ganância abre o corpo atual; o Cobrador-Mor usa o corpo encapuzado, maior e mais largo; a habilidade da espada corta o golpe comum; montado, o golpe é ignorado e o escudo funciona; o poder das estrelas não mexe na câmera; nada fica azul ao segurar; o Guardião vira cinza; o Demônio 1 não aparece mais sobre o Bispo 1. Sobraram no projeto, sem uso pelo jogo ou só de reserva: `Bispo4-lod`, `Ganancia1/2/3-lod`, `Npc`, `Npc-lod`, `AnjoGuia-lod`, `AnjoGuiador-otimizado`.
   - Bandido com a aparência do herói (`Protagonista.glb` no Cobrador-Mor); Bispos 3 e 4 e Ganância antigos que ainda apareciam em cenas; apagar os arquivos antigos.
   - Habilidade de espada e poderes saem mesmo atacando sem parar; no cavalo o escudo funciona e o ataque é ignorado; o poder das estrelas não levanta a câmera.
   - Textos do jogo não ficam selecionados em azul; mini-chefe vira pó em vez de encolher; nenhum demônio aparece em cima do Bispo 1 morto.

@@ -155,15 +155,14 @@ export async function createBattle(ctx) {
       B.npcs.push({ a, i, leader, kind, prop, troop: L.troop, shield: L.shield, on: false, st: 'idle', t: 0, tgt: new T.Vector3(), speed: 0, face: null, dis: -1, kb: new T.Vector3(), leap: null, yaw: 0, hp: 1, vst: '', gen: -1 });
     }
   }
-  /* Mod 484 — no filme, quem enfrenta os Pecados é uma ordem de armadura e capa: o corpo de armadura que o jogo já tem
-     (Protagonista.glb), as espadas do jogo e os golpes, rolamentos e saltos do herói levados para esse esqueleto
-     (tools/abertura/soldado-clipes.glb, feito por tools/cobradores/clipes-armadura.cjs). */
+  /* Mod 484 — no filme, quem enfrenta os Pecados é uma ordem de capuz: o corpo encapuzado que o jogo já tem
+     (Npc-lod2.glb desde o Mod 497), as espadas do jogo e os golpes, rolamentos e saltos do herói, que têm o mesmo esqueleto. */
   const TINTA = [0xf4ecdc, 0x7fa3dd, 0xe0a24e], OSSO = { Spine1: 'Chest', Spine2: 'UpperChest', LeftArm: 'LeftUpperArm', RightArm: 'RightUpperArm', LeftForeArm: 'LeftLowerArm', RightForeArm: 'RightLowerArm', LeftUpLeg: 'LeftUpperLeg', RightUpLeg: 'RightUpperLeg', LeftLeg: 'LeftLowerLeg', RightLeg: 'RightLowerLeg', LeftToeBase: 'LeftToes', RightToeBase: 'RightToes' };
   async function loadGuerreiros() {
-    const [corpo, golpes, gotica, dragao, cob] = await Promise.all([loader.loadAsync(url('Protagonista.glb')), loader.loadAsync(url('tools/abertura/soldado-clipes.glb')), loader.loadAsync(url('EspadaGotica.glb')), loader.loadAsync(url('EspadaDragao.glb')), imp('./cobradores3d.js')]);
+    const [corpo, golpes, gotica, dragao, cob] = await Promise.all([loader.loadAsync(url('Npc-lod2.glb')), loader.loadAsync(url('Prota_otimizado_2K.glb')), loader.loadAsync(url('EspadaGotica.glb')), loader.loadAsync(url('EspadaDragao.glb')), imp('./cobradores3d.js')]);
     const nome = n => { const k = n.replace(/^mixamorig:?/, ''); return OSSO[k] || k; };
     corpo.scene.traverse(o => { if (o.isBone) o.name = nome(o.name); });
-    const kip = corpo.animations.find(c => c.name === 'Kip Up'); corpo.animations = [...golpes.animations, kip].filter(Boolean);
+    corpo.animations = golpes.animations.map(c => c.clone());
     for (const c of corpo.animations) for (const t of c.tracks) { const i = t.name.lastIndexOf('.'); t.name = nome(t.name.slice(0, i)) + t.name.slice(i); }
     for (let i = 0; i < NPC_BUDGET; i++) { const leader = i % 5 === 4;
       const a = await loadActor({ id: 'npc' + i, file: 'guerreiro', h: leader ? 2.02 : 1.78 + hash(i * 3.7) * .12, rim: TINTA[i % 3], rimK: .5, rimDir: [i % 2 ? 1 : -1, .4] }, { npc: true, dissolve: true, src: corpo, clone: true, mill: false, textured: true }); if (!a) return;
@@ -181,7 +180,7 @@ export async function createBattle(ctx) {
       case 'approach': case 'chase': return ['Running', 0, 1.15]; case 'circle': return ['Walking', 0, .9];
       case 'attack': return GOLPES[k % 4]; case 'combo': return GOLPES[k % 3]; case 'defend': return ['Combat_Stance', .2, .6];
       case 'evade': return k % 2 ? ['Roll_Dodge_1', .15, 1.9] : ['Quick_Step_and_Spin_Dodge', .1, 1.7]; case 'airborne': return n.intercept ? ['_360_Power_Spin_Jump', .75, 1.5] : ['Jump_Over_Obstacle_2', .1, .85];
-      case 'down': return ['Dead', .55, 1.5]; case 'arise': return ['Kip Up', .1, 1.1]; case 'defeated': return ['Dead', .5, 1.3]; default: return ['_01a1b3e6_e46e_7367_9007_2e104dc2e6b7', .1, 1.7]; } }
+      case 'down': return ['Dead', .55, 1.5]; case 'arise': return ['Roll_Dodge_1', .1, 1.1]; case 'defeated': return ['Dead', .5, 1.3]; default: return ['_01a1b3e6_e46e_7367_9007_2e104dc2e6b7', .1, 1.7]; } }
   const npcFree = () => B.npcs.find(n => !n.on);
   function spawn(x, z, yaw, anim = 'Alert', from = Math.random() * 2) { if (ctx.filme && anim === 'Alert') anim = 'Combat_Stance';
     const n = npcFree(); if (!n) return null; const a = n.a; n.on = true; n.st = 'idle'; n.t = 0; n.dis = -1; n.leap = null; n.kb.set(0, 0, 0); n.face = null; n.hp = 1;

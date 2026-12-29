@@ -218,7 +218,7 @@ export class SwordRites {
  get locksMovement(){return !!this.active&&this.active.kind!=='basic';}
  get invulnerable(){return this.active?.kind==='prota'&&this.active.t>=.3&&this.active.t<.49;}
  get holdTarget(){return this.active?.kind==='prota'&&this.active.t>=.46&&this.active.t<.65?this.active.targetId:null;}
- status(sword,mana){const s=SWORD_RITES[sword];if(!s)return{ok:false,reason:'Esta espada não possui rito exclusivo.'};if(this.busy)return{ok:false,reason:'Conclua o movimento atual.'};if(this.cooldowns[sword]>0)return{ok:false,reason:`${s.name}: ${Math.ceil(this.cooldowns[sword])} s.`};if(mana<s.mana)return{ok:false,reason:`Mana insuficiente (${s.mana}).`};return{ok:true};}
+ status(sword,mana){const s=SWORD_RITES[sword];if(!s)return{ok:false,reason:'Esta espada não possui rito exclusivo.'};if(this.locksMovement)return{ok:false,reason:'Conclua o movimento atual.'};if(this.cooldowns[sword]>0)return{ok:false,reason:`${s.name}: ${Math.ceil(this.cooldowns[sword])} s.`};if(mana<s.mana)return{ok:false,reason:`Mana insuficiente (${s.mana}).`};return{ok:true};}
  attack(sword,{damage=25,yaw=0,target=null,mode='ground'}={}){
   if(!SWORD_RITES[sword]&&!(this.api.choreography&&WEAPON_STYLES[sword]))return false;
   if(this.busy){if(this.active.kind==='basic'&&this.active.t>=this.active.def.buffer)this.queued=true;return false;}
@@ -231,6 +231,7 @@ export class SwordRites {
    if(!target?.alive||Math.abs(target.y-(target.height||1.75)*.52-from.y)>1.4)return{ok:false,reason:'Aproxime-se de um alvo no mesmo piso.'};
    path=passagePath(from,target,this.api.blocked);if(!path)return{ok:false,reason:'Sem passagem segura atrás do alvo.'};
   }
+  /* Mod 497: a habilidade interrompe o golpe comum, como a magia já fazia; se ela for recusada, o golpe segue */if(this.active)this.cancel('rito');
   const def=SWORD_RITES[sword];this.cooldowns[sword]=def.cooldown;this.active={rito:def,kind:sword,sword,clip:def.clip,duration:def.duration,t:0,damage,yaw,targetId:target?.id,markedTarget:target?.alive?copy(target):null,origin:copy(from),path,pathIndex:0,lastMovePoint:path?copy(path[0]):null,events:0,serial:++this.serial};if(def.beats)this.active.mira=this.active.markedTarget&&dist(from,target)<=(def.range||9)?copy(target):{x:from.x+Math.sin(yaw)*4,y:from.y+1,z:from.z+Math.cos(yaw)*4};
   this.prevBlade=null;this.queued=false;this.api.event('start',this.active);return{ok:true,cost:def.mana};
  }

@@ -2,7 +2,7 @@
 <style>body{margin:0;background:#06040a;color:#eef;font:12px monospace}canvas{display:block}#i{position:absolute;top:6px;left:8px;pointer-events:none;white-space:pre}</style><div id="i"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-/* Prévia/QA da Skill 1 do Bispo 3 com a MESMA lógica, pose e VFX do jogo e o Bispo3-lod.glb real. ?t=segundos congela; ?cam=hero|wide|hydra|head|seal|impact; ?dodge=1; ?low=1 */
+/* Prévia/QA da Skill 1 do Bispo 3 com a MESMA lógica, pose e VFX do jogo e o NewBispo3.glb real. ?t=segundos congela; ?cam=hero|wide|hydra|head|seal|impact; ?dodge=1; ?low=1 */
 import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {createHydraJudgment,createHydraVFX} from './zarkhael-hydra3d.js';
 const q=new URLSearchParams(location.search),freeze=q.has('t')?+q.get('t'):null,camMode=q.get('cam')||'hero',low=q.has('low'),dodge=q.has('dodge');
 const scene=new T.Scene();scene.background=new T.Color(0x0a0d12);scene.fog=new T.Fog(0x0a0d12,30,160);const camera=new T.PerspectiveCamera(56,innerWidth/innerHeight,.1,500);
@@ -11,7 +11,7 @@ scene.add(new T.HemisphereLight(0x9ab0c8,0x202028,1.1));const sun=new T.Directio
 const tex=new T.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=(x+y)%2?'#1c2026':'#2a3038';g.fillRect(x*32,y*32,32,32);}return c;})());tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(8,8);
 const fl=new T.Mesh(new T.CircleGeometry(33,72),new T.MeshStandardMaterial({map:tex,roughness:.6}));fl.rotation.x=-Math.PI/2;scene.add(fl);
 const hero=new T.Mesh(new T.CapsuleGeometry(.32,1.1,6,12),new T.MeshStandardMaterial({color:0xe8e2d0}));scene.add(hero);
-const bg=await new GLTFLoader().loadAsync('./Bispo3-lod.glb');const boss=new T.Group();scene.add(boss);const m=bg.scene;const box=new T.Box3().setFromObject(m);const sc=(1.7*1.5)/(box.max.y-box.min.y);m.scale.setScalar(sc);m.position.y=-box.min.y*sc;boss.add(m);boss.position.set(0,0,-6);
+const bg=await new GLTFLoader().loadAsync('./NewBispo3.glb');const boss=new T.Group();scene.add(boss);const m=bg.scene;const box=new T.Box3().setFromObject(m);const sc=(1.7*1.5)/(box.max.y-box.min.y);m.scale.setScalar(sc);m.position.y=-box.min.y*sc;boss.add(m);boss.position.set(0,0,-6);
 const mixer=new T.AnimationMixer(m);mixer.clipAction(bg.animations.find(c=>c.name==='Swim Idle')).play();
 const H={x:0,z:8,y:0,vx:0,vz:0,iframes:false};const hj=createHydraJudgment({dmg:14}).start({x:0,z:-6},H,{x:0,z:0,r:30}),vfx=createHydraVFX(T,scene);let time=0,hits=0,last='';
 function step(dt){time+=dt;if(dodge&&hj.st.t>7){H.vx=7;H.x+=7*dt;}hero.position.set(H.x,.87,H.z);boss.rotation.y=Math.atan2(H.x,H.z+6);mixer.update(dt);for(const e of hj.step(dt,H)){last=e.type;if(e.type==='hit')hits++;}}

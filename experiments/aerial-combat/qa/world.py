@@ -25,7 +25,7 @@ async def main():
     await js('(()=>{const p=SevenSinsDebug3D.riteState().hero;SevenSinsDebug3D.fly([p[0]+3.5,p[1]+2.4,p[2]+4.5],[p[0],p[1]+1,p[2]]);SevenSinsDebug3D.combatStep(0);})()')
     await page.screenshot(path=str(out/name))
    await js('SevenSinsDebug3D.siegeQA();SevenSinsDebug3D.motionQA({x:40,z:21,enemyDistance:3});SevenSinsDebug3D.motionStep(.1,{x:0,z:0});')
-   r={'model':await js('window.WorldProtagonistReport||{file:"Protagonista.glb"}'),'initial':await js('SevenSinsDebug3D.riteState()')}
+   r={'model':await js('window.WorldProtagonistReport||{file:"Prota_otimizado_2K.glb"}'),'initial':await js('SevenSinsDebug3D.riteState()')}
    await capture(f'{kind}-world.png')
    r['run']=await js('SevenSinsDebug3D.motionStep(.45,{sprint:true})');r['gripRun']=await js('SevenSinsDebug3D.gripQA()')
    await capture(f'{kind}-run.png')

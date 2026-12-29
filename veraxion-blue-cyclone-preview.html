@@ -13,7 +13,7 @@ const GY=-1000,C={x:1600,z:0};const floorTex=(()=>{const c=document.createElemen
 const floor=new T.Mesh(new T.CircleGeometry(34,64).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:floorTex,roughness:.85,metalness:.1}));floor.position.set(C.x,GY,C.z);scene.add(floor);
 for(let i=0;i<14;i++){const a=i/14*6.283,p=new T.Mesh(new T.BoxGeometry(1.6,22,1.6),new T.MeshStandardMaterial({color:0x1c1f2a,roughness:.9}));p.position.set(C.x+Math.cos(a)*31,GY+11,C.z+Math.sin(a)*31);scene.add(p);}
 const heroRoot=new T.Group();scene.add(heroRoot);const hero=new T.Mesh(new T.CapsuleGeometry(.42,1,4,12),new T.MeshStandardMaterial({color:0xd8d0c0}));hero.position.y=.92;heroRoot.add(hero);
-const bg=await new GLTFLoader().loadAsync('./Bispo4-lod.glb?v=mod196');const boss=new T.Group();scene.add(boss);const m=bg.scene;const box=new T.Box3().setFromObject(m);const sc=(1.5*1.6)/(box.max.y-box.min.y);m.scale.setScalar(sc);m.position.y=-box.min.y*sc;boss.add(m);
+const bg=await new GLTFLoader().loadAsync('./NewBispo4.glb?v=mod196');const boss=new T.Group();scene.add(boss);const m=bg.scene;const box=new T.Box3().setFromObject(m);const sc=(1.5*1.6)/(box.max.y-box.min.y);m.scale.setScalar(sc);m.position.y=-box.min.y*sc;boss.add(m);
 const mixer=new T.AnimationMixer(m);const idle=bg.animations.find(a=>a.name==='Idle Torch');if(idle)mixer.clipAction(idle).play();
 boss.position.set(C.x,GY,C.z-9);boss.updateMatrixWorld(true);const BH=new T.Box3().setFromObject(m).getSize(new T.Vector3()).y;
 const vfx=createBlueCycloneVFX(T,scene,{low});vfx.attachBoss(m);const burnVfx=createVeraxionHeroBurnVFX(T,scene,{low,height:()=>1.8});burnVfx.setTarget(heroRoot,null);

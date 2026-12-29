@@ -69,8 +69,8 @@ export function criaCena({ tela, save = {}, leve = false, calmo = false, versao 
   const mede = (o, alto) => { o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o, true), k = alto / Math.max(.001, b.max.y - b.min.y); o.scale.multiplyScalar(k); o.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(o, true); o.position.y -= c.min.y; o.position.x -= (c.min.x + c.max.x) / 2; o.position.z -= (c.min.z + c.max.z) / 2; return o; };
   const carrega = u => L.loadAsync(q(u)).then(g => { if (!vivo) throw Error('fechada'); return g; });
   async function poeHeroi() {
-    const g = await carrega('./Protagonista.glb'), m = g.scene; m.traverse(o => { if (o.isMesh) o.frustumCulled = false; if (o.isBone && /Spine2$/.test(o.name)) costas = o; });
-    mix = new THREE.AnimationMixer(m); const c = g.animations.find(a => a.name === 'Idle'); if (c) { mix.clipAction(c).play(); mix.update(.3); } mede(m, 1.78); m.rotation.y = 0; const casca = new THREE.Group(); casca.add(m); casca.rotation.y = Math.PI + .32; heroi.add(casca); return casca;
+    const g = await carrega('./Prota_otimizado_2K.glb'), m = g.scene; m.traverse(o => { if (o.isMesh) o.frustumCulled = false; if (o.isBone && /^UpperChest$/.test(o.name)) costas = o; });
+    mix = new THREE.AnimationMixer(m); const c = g.animations.find(a => a.name === 'Combat_Stance'); if (c) { mix.clipAction(c).play(); mix.update(.3); } mede(m, 1.78); m.rotation.y = 0; const casca = new THREE.Group(); casca.add(m); casca.rotation.y = Math.PI + .32; heroi.add(casca); return casca;
   }
   async function poeEspada() { const g = await carrega(ESPADAS[R.espada]), e = g.scene, c = new THREE.Group(); e.traverse(o => { if (o.isMesh) o.frustumCulled = false; }); e.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(e, true), z = b.getSize(new THREE.Vector3()); if (z.x > z.y && z.x > z.z) e.rotation.z = Math.PI / 2; else if (z.z > z.y) e.rotation.x = Math.PI / 2; mede(e, 1.42);
     // fincada: a guarda (parte mais larga) fica em cima
