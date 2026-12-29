@@ -8,7 +8,7 @@ import { SIDE_QUESTS } from './sidequests3d.js';
 
 /** [ato, nome, primeira etapa, etapa em que o ato já acabou, do que se trata, sem contar o que vem depois] */
 export const ATOS = Object.freeze([
-  ['I', 'O preço de uma vida', 0, 8, 'A sua irmã, a Lira, foi levada pelos Cobradores. Eldória é o primeiro lugar onde alguém pode ter visto para onde.'],
+  ['I', 'O primeiro selo', 0, 8, 'Quatro selos protegem a Ganância. VHAZRAEL carrega o primeiro e se esconde embaixo de Eldória. Ache o Bispo e quebre o selo.'],
   ['II', 'A brasa', 8, 14, 'Levaram a Lira para o oeste. A estrada passa por Cinzária, uma cidade coberta pela cinza do vulcão.'],
   ['III', 'O altar da cobiça', 14, 20, 'O rastro segue pelo gelo até Invernália, onde a noite parou.'],
   ['IV', 'A torre', 20, 25, 'As cartas que ninguém entregou levam até a torre do último Bispo.'],

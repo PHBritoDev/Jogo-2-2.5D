@@ -58,7 +58,7 @@ test('cada etapa e sub-etapa tem objetivo; há luta nas etapas 2 a 5', () => {
   }
   assert.match(questPresentation(1, 0).objective, /Eldória/);
   assert.match(questPresentation(2).objective, /mata/);
-  assert.match(questPresentation(4, 2).objective, /celeiro/);
+  assert.match(questPresentation(4, 2).objective, /prisioneiros/);
   for (const s of [2, 3, 4, 5]) assert.equal(combatStep(s), true);
   for (const s of [0, 1, 6, 7, 8]) assert.equal(combatStep(s), false);
 });
@@ -74,7 +74,7 @@ test('objetivos acompanham os eventos jogáveis do resgate até o celeiro', () =
   assert.match(questPresentation(4, 0).objective, /mina/i);
   assert.doesNotMatch(questPresentation(4, 0).objective, /celeiro/i);
   assert.match(questPresentation(4, 1).objective, /caverna/i);
-  assert.match(questPresentation(4, 2).objective, /celeiro/i);
+  assert.match(questPresentation(4, 2).objective, /prisioneiros/i);
   // Mod 460: primeiro a saída da prisão e o portal da caverna; já na escadaria, o Guardião.
   assert.match(questPresentation(5, 0).objective, /portal no fundo da caverna/);
   assert.match(questPresentation(5, 1).objective, /escadaria/);
@@ -120,17 +120,19 @@ test('sub-etapas avançam na ordem e fecham a etapa', () => {
 
 test('falas essenciais do roteiro estão presentes', () => {
   const t = text();
-  // Mod 407: história "O Pão" (docs/historia/BIBLIA.md) — batidas obrigatórias
-  for (const re of [/Dívida do pão, quatro meses\. Garantia: Lira/, /ajudei a cavar a sua cova/, /não é selo do Bispo/, /O morto tá andando por aí/, /cobro agora/,
-    /quanto ele ganhou pra te entregar/, /Eu contei do morto/, /agora são os juros/, /A caverna da encosta desce até lá embaixo/, /Esse chapéu\. Edrik\?/,
-    /Repassada ao oeste/, /Alguém para quem até ele deve/, /por que eu voltei/, /o Bispo… também deve|O Bispo… também deve/, /rouba as páginas do livro/,
-    /comprei cada colheita pra ninguém morrer/, /Eu só queria que ninguém passasse fome/, /Para o Bento, nós chegamos tarde/,
-    /partia o último pão no meio/, /Então eu vou pro oeste/])
+  // Mod 498: história nova (docs/historia/BIBLIA.md, v3) — batidas obrigatórias
+  for (const re of [/onde VHAZRAEL se esconde/, /Aquela menina que chegou com você/, /O Téo me entregou/, /Eu já te matei uma vez/, /Devolve elas/, /Deve ser uma caçadora/,
+    /Eu tive medo\. Quem não ajuda o Bispo vira ouro/, /Na caverna da encosta/, /Edrik\? Trouxeram você/, /eu deixo me prenderem/, /quebre o selo/,
+    /Voltou de novo para morrer/, /A vila inteira\. Foi barato/, /Eu faria tudo de novo/, /O primeiro selo quebrou/, /VORGAZHEK/, /se chama Mira/])
     assert.match(t, re);
   for (const re of [/arcanjos mais fortes/, /Demônios não merecem/, /Se não vai comprar nada, vaza/, /receptáculo/, /sobremesa/, /\bLia\b/, /Teren/,
     /Deve o próprio nome/, /paguei com o seu nome/, /Preço: um nome/, /desenho de uma pena/, /forasteiro/])
     assert.doesNotMatch(t, re, 'história antiga removida: ' + re);
   assert.doesNotMatch(JSON.stringify(all()), /Paulo/);
+});
+
+test('Mod 498: demônio comum não conversa — no máximo uma frase curta', () => {
+  for (const x of all()) if (x.type === 'say' && [SPEAKERS.demon, SPEAKERS.warden].includes(x.who)) assert.ok(x.text.length <= 40, x.text);
 });
 
 test('o nome digitado entra nas falas (inclusive o chamado em maiúsculas)', () => {
@@ -229,8 +231,8 @@ test('HUD não avança etapas por subetapa inválida restaurada de save', () => 
     assert.deepEqual(questPresentation(1, bad), base1);
     assert.deepEqual(questPresentation(3, bad), base3);
   }
-  assert.equal(questPresentation(1, 1).objective, 'Pergunte a Téo, o penhorista, para onde levaram a Lira');
-  assert.equal(SPEAKERS.vendor, 'Téo · Penhorista');
+  assert.equal(questPresentation(1, 1).objective, 'Pergunte a Téo, o comerciante, onde VHAZRAEL se esconde');
+  assert.equal(SPEAKERS.vendor, 'Téo · Comerciante');
   assert.doesNotMatch(questPresentation(1, 1).objective, /vendedor de frutas|· Provisões/i);
   assert.match(questPresentation(3, 2).objective, /marca parou de queimar/);
 });

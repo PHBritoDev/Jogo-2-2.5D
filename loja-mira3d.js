@@ -32,14 +32,14 @@ export function quemAtende({ step = 0, sub = 0, nomeDito = false } = {}) {
 /** Primeira visita com alguém no balcão: explica a loja sem parar o jogo (nível, moedas e TESTAR). */
 export const APRESENTA = fz({
   bilhete: fz(['"Fui trabalhar. Volto de noite."', '"Tudo aqui tem preço e um nível para usar. Dá para testar de graça, é só tocar em TESTAR."', '"Se for roubar, rouba direito e fecha a cortina."']),
-  mira: fz(['Você é o da gaiola, né? Você desmaiou. Eu peguei a minha página e saí antes do seu anjo chegar.', 'Isto aqui era um relicário. As espadas são de gente que assinou contrato e não voltou. Eu cuido delas.', 'Cada coisa tem um preço e um nível. Toca em TESTAR antes de gastar, é de graça. Não gosto de gente voltando pra reclamar.']),
+  mira: fz(['Você é o da gaiola, né? Você desmaiou. Eu matei o demônio que sobrou e saí antes do seu anjo chegar.', 'Isto aqui era uma capela. As espadas são de caçadores de demônio que não voltaram. Eu cuido delas.', 'Cada coisa tem um preço e um nível. Toca em TESTAR antes de gastar, é de graça. Não gosto de gente voltando pra reclamar.']),
   socorro: fz(['Entra, meu filho. A Mira me deu a chave. Ela me achou na estrada, depois que Cinzária acabou, e perguntou se eu sabia fazer conta.', 'Eu sei cantar pra morto. Conta eu tô aprendendo. Os preços ela deixou anotados, e dá pra testar tudo antes, viu?'])
 });
 
 /** Cumprimento por fase: gira sem repetir o último. */
 export const CUMPRIMENTO = fz({
   vazio: fz(['O balcão está vazio. Tem um bilhete preso com uma moeda.']),
-  ato1: fz(['Limpa o pé. Aqui dentro é o único chão que não deve nada pra ninguém.', 'Voltou inteiro. Eu tinha dúvida.', 'O seu anjo não gosta de mim. Ele tem razão, mas quem tem as espadas sou eu.', 'Pode olhar. Se eu sumir, é porque ouvi moeda caindo lá fora.']),
+  ato1: fz(['Limpa o pé. Aqui dentro demônio não entra.', 'Voltou inteiro. Eu tinha dúvida.', 'O seu anjo não gosta de mim. Ele tem razão, mas quem tem as espadas sou eu.', 'Pode olhar. Se eu sumir, é porque ouvi moeda caindo lá fora.']),
   ato2: fz(['Cheiro de cinza. Você foi pro oeste mesmo.', 'Lá em Cinzária não acende vela na porta de ninguém, tá? Eles contam as velas.', 'Você anda dormindo? Não parece.', 'Chegou página nova hoje. Aquela ali, a do canto. O dono faz doce de leite.']),
   ato3: fz(['Você tem neve no ombro. Eu conheço essa neve.', 'Se for subir a escadaria de Invernália, não encosta em ninguém. Eles quebram fácil.', 'Eu ia pra lá todo ano. Levava pão. Não sei por que eu levava pão.', 'Fala rápido que eu tô de saída. Tenho que ver uma pessoa.']),
   ato4: fz(['Ô meu filho, senta. Você tá com cara de quem subiu escada.', 'A Mira não veio. Deixou o dinheiro do pão embaixo da porta, então viva ela tá.', 'Hoje eu limpei todas as espadas. Falei com cada uma. Não custa.']),
@@ -53,8 +53,8 @@ export const CUMPRIMENTO = fz({
 export const CONVERSA = fz({
   vazio: fz(['O bilhete tem uma marca de copo. Quem escreveu tomou café sem pressa.', 'Atrás do balcão tem um banquinho, uma capa velha e um pote de mel fechado.']),
   ato1: fz([
-    fz(['Nome? Pra quê? Você já sabe onde me achar.', 'Tá vendo as páginas no varal? Cada uma é a dívida de alguém. Eu tiro do livro e devolvo pro dono.', 'O seu dinheiro paga a viagem. Você compra uma espada, alguém recebe a vida de volta. Acho um bom negócio.']),
-    fz(['O Bento me dava pão. Ele fingia que não via eu pegar, e eu fingia que tava roubando.', 'Agora ele é uma estátua na praça. Eu tinha a página dele quase solta.']),
+    fz(['Nome? Pra quê? Você já sabe onde me achar.', 'Tá vendo as páginas no varal? Cada uma tem o nome de alguém que os demônios levaram. Eu procuro todos.', 'O seu dinheiro paga a caçada. Você ganha uma espada, eu mato mais um demônio. Bom negócio.']),
+    fz(['O Bento me dá pão de graça quando eu passo na vila. Ele finge que esqueceu de cobrar.', 'Se VHAZRAEL fizer alguma coisa com ele, me chama.']),
     fz(['Esse pote? É mel. Ninguém compra o mel.'])
   ]),
   ato2: fz([
@@ -107,7 +107,7 @@ export const SOBRE = fz({
   skill_twin_portals: fz(['Dois portais, um alvo no meio. Segura o quanto der.', 'Abre um de cada lado e aperta. Parece minha tia fechando mala.']),
   skill_judgment_dragon: fz(['Um dragão. Você ainda tá lendo? É um dragão.', 'Ele é manso com você. Com os outros, não.']),
   skill_storm_eye: fz(['Junta todo mundo no meio e chama um raio. Os chefes são pesados demais pra puxar, mas o raio pega.', 'Vento, vento, e depois o clarão. Fecha a boca pra não engolir areia.']),
-  aurora: fz(['Era de um cobrador. A caveira é ele, dizem. Bate devagar e deixa fogo no chão.', 'Essa pesa. Eu levo com as duas mãos e paro no meio do caminho.']),
+  aurora: fz(['Era de um bandido. A caveira é ele, dizem. Bate devagar e deixa fogo no chão.', 'Essa pesa. Eu levo com as duas mãos e paro no meio do caminho.']),
   vigilia: fz(['Rápida. Gruda no inimigo e não para. É a minha preferida, não conta pras outras.', 'A Mira falava que essa era a preferida dela. Trata bem.']),
   quantum: fz(['O corte fica aberto e machuca de novo. Quem forjou tinha muita raiva e muito tempo.', 'Tem uns dragões aí dentro. De noite eles roncam.']),
   celeste: fz(['Era o prêmio do Coliseu. Caiu tudo em volta e ela ficou em pé. Eu só busquei.', 'Quente, né? Pão em cima dela assa. Eu não devia ter testado.']),

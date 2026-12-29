@@ -2,7 +2,7 @@
  * Mod 415 — O Santo do Pau Oco (BIBLIA.md, regras 6 e 7: nenhum morro sem objetivo, pedido pequeno e concreto).
  * Os morros entre a trilha da mina e a boca do esgoto estavam vazios. No Brasil colonial, mineiros escondiam ouro dentro
  * de santos de madeira ocos para fugir do "quinto" da Coroa. Aqui, um mineiro escondeu o ouro do mês dentro do santo do
- * oratório no morro leste; os Cobradores estão revirando o morro atrás dele. O ouro não paga dívida: é pão da semana.
+ * oratório no morro leste; os bandidos estão revirando o morro atrás dele. O ouro não vai para o Bispo: é pão da semana.
  * Só cenário, posições e falas: o estado do pedido fica em sidequests3d.js (id 'santo').
  */
 export const HILL_MINER = Object.freeze({ x: 50.6, z: -146.2, yaw: 2.2, giver: { shortName: 'MINEIRO', name: 'Mineiro da trilha' } });
@@ -12,8 +12,8 @@ export const ORATORY_TRIGGER = 11;
 export const ORATORY_KEY = 'seven-sins-3d-oratorio-limpo';
 
 export const ORATORY_BARK = Object.freeze([
-  { who: 'Cobrador', text: 'Ah, não. Você de novo? Some daqui que a gente tá trabalhando.' },
-  { who: 'Cobrador', text: 'A gente sabe que tem ouro escondido nesse morro. Se você veio buscar, vai ter que passar por nós.' }
+  { who: 'Bandido', text: 'Você de novo? Some daqui!' },
+  { who: 'Bandido', text: 'O ouro desse morro é nosso. Peguem ele!' }
 ]);
 export const ORATORY_PICKUP = 'É madeira, mas pesa feito pedra. O ouro tá aqui dentro mesmo.';
 
@@ -25,7 +25,7 @@ export function saveOratoryCleared(storage) { try { storage.setItem(ORATORY_KEY,
 
 /**
  * Oratório de beira de caminho: base de pedra, poste, nicho de madeira com telhadinho e um santo de madeira pintado.
- * Retorna {group, saint, item:{item,group,glow}} — o item só aparece depois que os Cobradores caem.
+ * Retorna {group, saint, item:{item,group,glow}} — o item só aparece depois que os bandidos caem.
  */
 export function buildOratory(THREE, ctx) {
   const { scene, groundHeightAt, softDot } = ctx;

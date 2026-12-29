@@ -35,7 +35,7 @@
  */
 export const ACT7N = { volta: 31, estrada: 32, prado: 33, metade: 34, done: 35, reward: 300, xp: 900 };
 export const GASPAR = { name: 'GASPAR · O QUE FICOU', hp: 5200 };
-export const SPEAKERS7 = { hero: 'heroi', guide: 'Vaelthar', angel: 'Aethraziel', lira: 'Lira', teo: 'Téo', nyra: 'Nyra', bia: 'Bia', gaspar: 'Gaspar', dragon: 'Gaspar (dragão)', villager: 'Moradora' };
+export const SPEAKERS7 = { hero: 'heroi', guide: 'Aethraziel', angel: 'Aethraziel', lira: 'Lira', teo: 'Téo', nyra: 'Nyra', bia: 'Bia', gaspar: 'Gaspar', dragon: 'Gaspar (dragão)', villager: 'Moradora' };
 
 export function isAct7Step(step) { return step >= ACT7N.volta && step <= ACT7N.metade; }
 export function act7Presentation(step, sub = 0) {
@@ -176,7 +176,7 @@ export function halfScene() {
     rosto('lira'), L('Come. Daí mesmo, do outro lado. Amanhã talvez eu chegue mais perto.', plano),
     act('lira-fica'),
     shot('o-que-sobrou', 4, { cam: 'two', a: 'hero', b: 'guide', side: 1, dist: 4.6 }),
-    say(S.hero, 'Ela tem medo da minha mão. E eu também. O que sobrou de mim, Vaelthar?'),
+    say(S.hero, 'Ela tem medo da minha mão. E eu também. O que sobrou de mim, Aethraziel?'),
     say(S.guide, 'O bastante para ela guardar a metade.', { actor: 'guide' }),
     say(S.hero, 'Faltam seis. E no fim você vai me contar quem mandou me trazer de volta.'),
     say(S.guide, 'Vou. Eu prometo.', { actor: 'guide' }),

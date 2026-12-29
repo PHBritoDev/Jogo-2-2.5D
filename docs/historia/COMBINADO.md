@@ -19,7 +19,8 @@
 - 10/12/2026: "não deixe trabalho para os outros": corrigir também os erros que já existiam (checks vermelhos antigos).
 
 ## História (aprovado)
-- A história foi refeita do zero e está na [BIBLIA.md](BIBLIA.md) (v2, aprovada em 09/12/2026).
+- **29/12/2026: história nova aprovada** ("pode sim, só cuidado pra não deixar nada confuso"). Está na [BIBLIA.md](BIBLIA.md) (v3) e substitui a v2. Entra no jogo um ato por rodada; o Ato I já mudou (Mod 498).
+- Salvar a irmã, dívida do pão, sino, badalo e poemas **saíram de vez**. A Lira é uma menina da vila, não é irmã.
 - Do roteiro antigo ficam **só os nomes**: VHAZRAEL, VORGAZHEK, ZARKHAEL, VÉRAXION (Bispos) e Aethraziel (anjo).
   O PDF antigo (`docs/GALAXIA-1-ROTEIRO-INTEGRAL-E-DIRECAO.pdf`) **não é mais** a fonte da verdade.
 - O jogo é sobre os **7 pecados capitais**: 7 galáxias, um pecado cada, com destruição real e em escala.

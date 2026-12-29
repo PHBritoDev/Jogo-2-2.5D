@@ -1,6 +1,6 @@
 /**
- * Eldória — conversas jogáveis com os moradores (Mod 319+; falas reescritas no Mod 407 para a história "O Pão", BIBLIA.md).
- * O herói nasceu aqui e foi enterrado três dias antes: todo mundo o conhece. Puro, sem Three: testável em Node.
+ * Eldória — conversas jogáveis com os moradores (Mod 319+; falas da história nova no Mod 498, BIBLIA.md v3).
+ * Ninguém conhece o herói, só a Lira. Regra das falas: português de hoje, uma ideia por linha, sempre útil para o jogador.
  *
  * Não é IA conversacional ilimitada nem LLM: é diálogo ramificado curto, escrito por personagem, que muda com o
  * momento do Ato I (fase da missão), a hora (noite), e uma memória leve por NPC (quantas conversas, tópicos já
@@ -9,8 +9,8 @@
  *
  * Mod 446: uma resposta pode ser uma conversa (lista dentro da lista); a linha que começa com ">" é do herói.
  *
- * Fases (a partir de questStep): chegada (0–1, antes de Téo falar), floresta (2–5: crianças, gaiola, esgoto),
- * portal (6–7), depois (8+: VHAZRAEL caiu). Bento vira ouro a partir da etapa 4 (o jogo mostra a estátua e não abre conversa).
+ * Fases (a partir de questStep): chegada (0–1, antes de Téo falar), floresta (2–5: gaiola, mina, prisioneiros),
+ * portal (6–7), depois (8+: VHAZRAEL caiu). Bento fica preso no ouro da etapa 4 à 7 (o jogo mostra a estátua) e volta quando VHAZRAEL morre.
  */
 export const TALK_STORE = 'seven-sins-3d-village-talk';
 
@@ -22,152 +22,163 @@ const pick = (arr, n) => arr[((n % arr.length) + arr.length) % arr.length];
 
 /** Quem é quem: nome mostrado, abertura por fase/memória e tópicos (rótulo, falas por fase, gesto). */
 export const VILLAGE_TALK = Object.freeze({
+  lira: {
+    name: 'Lira', gesture: 'none',
+    open: {
+      first: ['Você tá vivo?! Eu vi o VHAZRAEL te matar!'],
+      again: ['Oi! Achou o Bispo?', 'Toma cuidado, tá? Eu já te vi morrer uma vez.'],
+      night: ['Não consigo dormir. Fico olhando pro céu, esperando ele descer de novo.'],
+      depois: ['Você conseguiu! O ouro caiu de todo mundo!'],
+    },
+    topics: [
+      { id: 'vivo', label: 'Como você escapou?', gesture: 'none', say: {
+        chegada: [['Eu corri. O Bento me escondeu embaixo da banca.', 'E você? Você tava morto!', '>Deus me mandou de volta. Ainda tenho que matar VHAZRAEL.', 'Então dessa vez ganha dele.'], ['O Bento me escondeu. Ele é a única família que eu tenho.']],
+        floresta: ['Eu tô bem. Mas o Bento sumiu ontem à noite. Ele foi levar pão pras crianças da gaiola.'],
+        portal: ['As crianças voltaram! A Nyra me contou tudo. Só falta o Bento.'],
+        depois: ['O Bento acordou e a primeira coisa que ele fez foi pão!'] } },
+      { id: 'onde', label: 'Pra onde eu vou agora?', gesture: 'none', say: {
+        chegada: ['Fala com o Téo, na banca do lado. Ele conhece os bandidos. Se alguém sabe do Bispo, é ele.'],
+        floresta: ['A gaiola fica na mata, depois da ponte. A mina fica mais longe, subindo a trilha.'],
+        portal: ['A Nyra disse que tem um portal no fundo da caverna. É lá que ele fica.'],
+        depois: ['O anjo falou que o próximo Bispo tá em Cinzária. É pela garganta, a oeste.'] } },
+    ],
+  },
   bento: {
     name: 'Bento · Padeiro', gesture: 'inspect',
     open: {
-      first: ['Meu Deus do céu. Eu te enterrei, menino. Senta aqui, senta. Você comeu? Come primeiro, depois você me explica.'],
-      again: ['Comeu? Então come mais um pedaço. Ninguém viu.', 'Que bom que você passou aqui. Fico mais tranquilo quando eu te vejo.'],
-      night: ['Já apaguei o forno. Em noite de cobrança, cheiro de pão chama visita ruim.'],
-      depois: ['…'],
+      first: ['Então é você que a Lira achou no mato. Ela falou de você sem parar. Entra na sombra, os bandidos vigiam a praça.'],
+      again: ['Come alguma coisa antes de ir. Por conta da casa.', 'Que bom que você passou aqui.'],
+      night: ['Já apaguei o forno. De noite, luz acesa chama demônio.'],
+      depois: ['Eu lembro de tudo ficar escuro e frio. Depois acordei aqui, com a Lira me abraçando. Obrigado.'],
     },
     topics: [
-      { id: 'lira', label: 'Você viu a Lira?', gesture: 'none', say: {
-        chegada: [['Eu vi quando levaram. Ela não gritou mais depois que você caiu. Ficou só olhando pra você.', '>E ninguém fez nada?', 'Ninguém. Nem eu. Eu fiquei atrás da porta, com a mão na tranca. Penso nisso toda hora.'], ['Ela vinha buscar o pão toda manhã. Eu dizia que amanhã ia guardar dois, e nunca consegui guardar dois.']],
-        floresta: ['Se ela passou pela gaiola, foi há três noites. Vai logo, rapaz. E leva esse pedaço no bolso.'],
+      { id: 'lira', label: 'Você cuida da Lira?', gesture: 'none', say: {
+        chegada: [['Desde que os demônios levaram os pais dela. Ela dorme aqui em cima da padaria.', '>Ela me salvou.', 'Ela é assim. Traz pra casa tudo que acha machucado.']],
+        floresta: ['Ela tá bem. Pode ir tranquilo.'],
         portal: ['…'],
-        depois: ['…'] } },
-      { id: 'pao', label: 'Como você ainda tem pão?', gesture: 'inspect', say: {
-        chegada: [['O trigo é do Bispo e o forno também. Eu asso e entrego tudo contado.', 'Mas farinha cai no chão, né? Eu ando bem desastrado. No fim do dia dá quase um pão inteiro.', '>E se contarem?', 'Aí eu virei um velho desastrado que mentiu. Já tô velho mesmo.'], ['Não conta pra ninguém do pão. Se perguntarem, você trouxe de casa.']],
-        floresta: ['Ontem de noite eu levei pão pras crianças da gaiola. Acho que um Cobrador me viu. Paciência, elas tavam com fome.'],
+        depois: ['Ela já fez uma lista de tudo que quer comer. É uma lista grande.'] } },
+      { id: 'bispo', label: 'O que VHAZRAEL quer?', gesture: 'inspect', say: {
+        chegada: [['Tudo. Ele leva ouro, comida e gente. Quem não tem nada pra dar vira estátua de ouro.', '>E pra onde vão as pessoas?', 'Pra debaixo da terra. Ninguém voltou pra contar.']],
+        floresta: ['Ele leva as crianças primeiro. Eu vou deixar pão na gaiola hoje. Elas devem estar com fome.'],
         portal: ['…'],
-        depois: ['…'] } },
+        depois: ['Acabou. Hoje eu assei cem pães, e ninguém veio tomar nenhum.'] } },
       { id: 'conselho', label: 'Algum conselho?', gesture: 'none', hint: true },
     ],
   },
   teo: {
-    name: 'Téo · Penhorista', gesture: 'alert',
+    name: 'Téo · Comerciante', gesture: 'alert',
     open: {
-      first: ['Não. Não, não, não. Você tá morto. Eu vi. Eu ajudei.'],
-      again: ['De novo você? Fala baixo, pelo amor de Deus.', 'Você não pode ficar parado na minha porta. O que foi agora?'],
-      suspicious: ['Você pergunta demais. Eu tô falando sério, tem gente que conta pra eles quem conversa com quem.'],
-      night: ['Tá fechado. Em noite de cobrança eu não abro e não vi ninguém.'],
-      depois: ['Você voltou. Eu não sei o que falar pra você. Entra, se quiser. Hoje é de graça.'],
+      first: ['Compro, vendo e troco. E não faço pergunta. É melhor você também não fazer.'],
+      again: ['De novo você? Fala baixo.', 'Se não vai comprar, não fica parado aqui.'],
+      suspicious: ['Você pergunta demais. Quem pergunta demais vira ouro.'],
+      night: ['Tá fechado. De noite eu não abro pra ninguém.'],
+      depois: ['Você salvou a vila, e eu quase estraguei tudo. Desculpa.'],
     },
     topics: [
-      { id: 'penhor', label: 'O que se empenha aqui?', gesture: 'inspect', say: {
-        chegada: [['Ferramenta, anel, colcha de casamento. O povo deixa aqui pra comprar pão.', '>E depois vem buscar?', 'Em vinte anos? Duas pessoas. Eu guardo tudo assim mesmo, não tenho coragem de vender.']],
-        floresta: ['Hoje eu não anoto nada. E não me olha desse jeito.'],
-        portal: ['Rasguei a minha cópia do livro. Não adianta nada, eles têm o original. Mas eu dormi melhor.'],
-        depois: ['Tô devolvendo tudo que ficou na prateleira. Uma senhora chorou por causa de uma tesoura. Uma tesoura!'] } },
-      { id: 'livro', label: 'Que livro é esse?', gesture: 'alert', suspicion: 1, say: {
-        chegada: [['É o livro do Bispo. Cada grão que sai do celeiro tá anotado, e o nome de quem comeu também.', '>E se alguém rasgar a página?', 'Aqui só tem cópia. O original fica lá embaixo, com ele. Se perder o original… não, esquece. Ninguém nunca conseguiu.'], ['Já falei demais. Vai andando, vai.']],
-        floresta: ['Eu já te falei o que eu sabia. Você não devia estar na mata, não?'],
-        portal: ['Dizem que se o original queimar, as cópias queimam junto. Eu ia gostar de ver isso.'],
-        depois: ['Eu tava olhando pra prateleira e o livro virou cinza sozinho. Quase caí da cadeira.'] } },
-      { id: 'cobradores', label: 'Quem são os Cobradores?', gesture: 'alert', suspicion: 1, say: {
-        chegada: [['É gente daqui. Deviam tanto que o Bispo ofereceu trabalho: cada cobrança abate um pouco da dívida deles.', '>E algum deles já terminou de pagar?', 'Que eu saiba, não.']],
-        floresta: ['Eles prometem a mesma coisa pra todo mundo: apagar a sua dívida. Quando você tem filho pra criar, você quer acreditar.'],
-        portal: ['Faz dois dias que não aparece nenhum. Deve ter acontecido alguma coisa lá embaixo.'],
-        depois: ['Um deles veio me pedir emprego hoje. Eu dei uma vassoura pra ele. Não sabia o que mais fazer.'] } },
+      { id: 'mercadoria', label: 'De onde vêm essas coisas?', gesture: 'inspect', say: {
+        chegada: [['Os bandidos trazem, eu vendo. Não olha assim. Se eu recusar, viro estátua.']],
+        floresta: ['Hoje eu não vendo nada.'],
+        portal: ['Parei de comprar dos bandidos. Eu devia ter parado antes.'],
+        depois: ['Tô devolvendo tudo pros donos. Vai demorar.'] } },
+      { id: 'gaspar', label: 'Quem é o Gaspar?', gesture: 'alert', suspicion: 1, say: {
+        chegada: [['O chefe dos bandidos. Ele pega gente e entrega pro Bispo.', '>Eu já conheci. Ele fugiu.', 'Ele sempre foge. E sempre volta.']],
+        floresta: ['Ninguém viu o Gaspar desde aquela noite. Deve ter ido embora.'],
+        portal: ['Dizem que o Gaspar fugiu pro oeste, com o ouro que conseguiu carregar.'],
+        depois: ['Se encontrar o Gaspar por aí, não confia nele.'] } },
+      { id: 'demonios', label: 'O que são esses demônios?', gesture: 'alert', suspicion: 1, say: {
+        chegada: [['Gente que fez trato com a Ganância. Ela dá o que a pessoa quer e tira o resto.', '>Tira o quê?', 'Tudo. O nome, a memória, a família. No fim só sobra o bicho.']],
+        floresta: ['Eu conheci um deles. Era meu vizinho. Ele não me reconheceu mais.'],
+        portal: ['Hoje de manhã não passou nenhum. Eles estão com medo de você.'],
+        depois: ['Sumiram todos. Dormi a noite inteira pela primeira vez em anos.'] } },
     ],
   },
   lia: {
     name: 'Maren · Frutas', gesture: 'inspect',
     open: {
-      first: ['É você mesmo? Deixa eu ver o seu rosto. A vila inteira foi no seu enterro! Toma, pega uma fruta. Você tá gelado.'],
-      again: ['Você de novo! Que bom. Pega uma maçã, vai.', 'Ainda inteiro? Então tá ótimo.'],
-      night: ['Ainda acordado? Aqui em casa também ninguém consegue dormir.'],
-      depois: ['As crianças voltaram a brincar perto da fonte. A Nyra também. Ouviu?'],
+      first: ['Você não é daqui. Cuidado com quem te vê. Toma uma fruta, por minha conta.'],
+      again: ['Você de novo! Que bom. Pega uma maçã.', 'Ainda inteiro? Então tá ótimo.'],
+      night: ['Ainda acordado? Aqui ninguém dorme direito de noite.'],
+      depois: ['As crianças voltaram a brincar na praça. Tá ouvindo?'],
     },
     topics: [
       { id: 'nyra', label: 'Você conhece a Nyra?', gesture: 'none', say: {
-        chegada: [['Ela pega ameixa da minha banca e devolve o caroço, toda séria, "pra pagar". Nove anos, e já aprendeu a dever.', '>O pai dela…', 'Eu soube. Se a dívida dele passar pra ela hoje de noite, eu nem quero pensar.']],
-        floresta: ['Fiquei na janela a noite toda. Teve uma luz dourada na mata, bem forte, e depois mais nada. Cadê a menina?'],
-        portal: ['Ela voltou com as outras crianças, enrolada numa capa clara. Comeu três ameixas e guardou os caroços.'],
-        depois: ['Ela me pediu semente de cevada, pra plantar na roça do pai. Dei o saco inteiro.'] } },
-      { id: 'lira', label: 'Você lembra da Lira?', gesture: 'none', say: {
-        chegada: [['Claro que eu lembro. Ela vivia aqui, com o bolso cheio de caroço de ameixa.', '>Era pro pomar.', 'Ela me contou do pomar umas cem vezes. Ia me dar emprego e tudo.'], ['Ela trançava o cabelo da Nyra aqui do lado da banca, todo dia. A Nyra reclamava e voltava no dia seguinte.']],
-        floresta: ['Quando achar a Lira, avisa que eu guardei uns caroços pra ela.'],
-        portal: ['A Nyra voltou e a Lira não. Eu sinto muito. Mas você vai atrás, né? Claro que vai.'],
-        depois: ['Plantei um caroço da Lira do lado da fonte. Se pegar, é o primeiro pé do pomar dela.'] } },
+        chegada: [['A filha do Edrik? Claro. Ela vem aqui todo dia comer ameixa.', '>O pai dela virou ouro na estrada.', 'Meu Deus. Então eu cuido dela até ele voltar.'], ['Ela come ameixa e guarda o caroço no bolso. Diz que vai plantar um pomar.']],
+        floresta: ['Os demônios levaram a Nyra! Entraram aqui e levaram ela na frente de todo mundo!'],
+        portal: ['Ela voltou com as outras crianças. Já comeu três ameixas.'],
+        depois: ['Ela não larga o pai nem um minuto. E ele nem reclama.'] } },
       { id: 'mata', label: 'E a mata?', gesture: 'alert', say: {
-        chegada: ['De dia é mata normal, eu ia lá catar amora. Mas em noite de cobrança eles montam a gaiola na clareira.'],
-        floresta: ['Então você foi mesmo. Volta inteiro, tá? Eu não vou aguentar outro enterro seu.'],
-        portal: ['Dizem que a caverna da encosta vai dar no celeiro dele. Promete que volta?'],
-        depois: ['Semana que vem eu volto a catar amora lá. Vou fazer torta. Primeira vez em anos.'] } },
+        chegada: ['De dia dá pra andar. De noite os demônios montam uma gaiola na clareira, depois da ponte.'],
+        floresta: ['Então você vai mesmo. Leva alguma coisa pra beber. E volta inteiro.'],
+        portal: ['A caverna da encosta vai dar na casa do Bispo. Foi o que as crianças contaram.'],
+        depois: ['Semana que vem eu vou catar amora lá. Sem medo.'] } },
     ],
   },
   morador: {
     name: 'Morador da praça', gesture: 'alert',
     open: {
-      first: ['Opa! Não faz isso comigo! Eu carreguei o seu caixão, rapaz. Você era pesado!'],
-      again: ['Eu ainda levo um susto quando você aparece. Não é nada pessoal.'],
-      night: ['Vai pra dentro. Em noite de cobrança, quem tá na rua eles anotam.'],
-      depois: ['Todo mundo viu você voltar. Minha neta já tá brincando de ser você.'],
+      first: ['Forasteiro? Vai embora enquanto dá. Esta vila é do Bispo.'],
+      again: ['Você ainda tá aqui? Tem coragem.'],
+      night: ['Vai pra dentro! De noite eles pegam quem tá na rua.'],
+      depois: ['Você matou o Bispo! Minha neta já tá brincando de ser você.'],
     },
     topics: [
       { id: 'praca', label: 'O que aconteceu aqui?', gesture: 'none', say: {
-        chegada: [['Você vê essas barracas cheias de comida? Ninguém aqui pode tocar. Tá tudo anotado no nome do Bispo.', '>E se a pessoa comer assim mesmo?', 'Aí anotam o nome dela também. Começa com um pão. O meu avô morreu devendo a colher.'], ['Faz trezentos anos que ninguém morre de fome nesta vila. Eles repetem isso toda semana. E é verdade, esse é o problema.']],
-        floresta: ['A gente ouviu o grito na mata. Ninguém saiu de casa. Eu também não, não vou mentir.'],
-        portal: ['As crianças voltaram! Foi um choro só, acordou a rua inteira.'],
-        depois: ['Domingo a gente vai limpar a praça. Se você ainda estiver por aqui, tem almoço.'] } },
-      { id: 'fonte', label: 'Por que a fonte secou?', gesture: 'none', say: {
-        chegada: ['No ano da seca trocaram a água por trigo. Na hora pareceu bom negócio. Desde então a fonte é dele.'],
-        floresta: ['Hoje de manhã tinha um fio d’água. Só um fio.'],
-        portal: ['Secou de novo. Nem uma gota.'],
-        depois: ['Pingou a noite inteira! A moça do balde fez fila sozinha, tadinha.'] } },
+        chegada: [['Tá vendo a comida nas barracas? É tudo do Bispo. Quem pega sem pagar vira ouro.', '>E ninguém luta?', 'Quem lutou virou estátua. Os outros aprenderam a ficar quietos.']],
+        floresta: ['A gente ouviu gritos na mata. Ninguém teve coragem de sair.'],
+        portal: ['As crianças voltaram! A rua inteira acordou com o choro das mães.'],
+        depois: ['Domingo tem almoço na praça, com todo mundo junto. Você tá convidado.'] } },
       { id: 'bispo', label: 'Quem é VHAZRAEL?', gesture: 'alert', say: {
-        chegada: [['Fala baixo. Ele era daqui, sabia? Na grande fome vendeu tudo que tinha e comprou comida pra vila inteira.', '>Então ele era um homem bom.', 'Era. É isso que ninguém entende. Só que ele nunca parou de anotar.'], ['Tudo que nasce nesta terra é dele, até o que a gente planta no quintal.']],
-        floresta: ['Meu cunhado desceu pra pedir mais prazo. Voltou com ouro no pescoço e não quis falar nada.'],
-        portal: ['Hoje o chão tremeu aqui debaixo da praça. Uma vez só. Foi você?'],
-        depois: ['No fim era um homem como a gente. Eu fico pensando nisso quando vou dormir.'] } },
+        chegada: [['Era o homem mais rico daqui. Na grande fome, o celeiro dele tava cheio e ele não abriu.', '>Deixou a vila passar fome?', 'Deixou. Depois fez um trato com a Ganância e virou aquilo.']],
+        floresta: ['Ele mora embaixo da terra, mas ninguém daqui conhece a entrada.'],
+        portal: ['O chão tremeu hoje, bem aqui embaixo. Foi você?'],
+        depois: ['Abriram o celeiro dele. Tem comida pra vila inteira.'] } },
+      { id: 'fonte', label: 'Por que a fonte secou?', gesture: 'none', say: {
+        chegada: ['Foi o Bispo. Ele desviou a água e agora vende o balde.'],
+        floresta: ['Hoje de manhã caiu um fio d’água. Só um fio.'],
+        portal: ['Continua seca. Mas eu ouvi barulho no cano.'],
+        depois: ['A água voltou a pingar! Já tem fila com balde.'] } },
     ],
   },
   moradora: {
     name: 'Moradora com balde', gesture: 'inspect',
     open: {
-      first: ['Ai, que susto! Não chega assim por trás, ainda mais você!'],
-      again: ['Outra volta, outro balde vazio. Uma hora essa fonte enche.'],
+      first: ['Ai, que susto! Não chega assim por trás!'],
+      again: ['Outra volta, outro balde vazio.'],
       night: ['Shh. Vou só até a fonte e já volto. Não conta pra ninguém.'],
-      depois: ['Ouvi dizer que a fonte pingou a noite toda! Vou ver com os meus olhos.'],
+      depois: ['Ouvi dizer que a fonte voltou! Vou lá ver.'],
     },
     topics: [
       { id: 'ajuda', label: 'Precisa de ajuda?', gesture: 'none', say: {
-        chegada: ['Obrigada, mas balde vazio não pesa nada.'],
+        chegada: ['Preciso de água. Mas a fonte secou, e o Bispo cobra por balde.'],
         floresta: ['Ajuda as crianças primeiro. O meu balde espera.'],
-        portal: ['Se for pra encosta, leva água. Eu te daria a minha, mas olha o balde.'],
-        depois: ['Já ajudou. Olha, tá molhado! Faz meses que esse balde não ficava molhado.'] } },
-      { id: 'empenho', label: 'Você também deve?', gesture: 'inspect', say: {
-        chegada: ['Meu filho comeu um pão a mais no inverno. Ele tem quatro anos. Agora cobram até a água que eu pego.'],
-        floresta: ['Hoje apareceu ouro na unha do meu filho. Só na unha. Por enquanto.'],
-        portal: ['A unha dele limpou! Não sei se foi a água ou se foi você. Nem quero saber.'],
-        depois: ['Olhei a mão dele três vezes hoje. Nada de ouro. Ele já tá rindo de mim.'] } },
+        portal: ['Se vai enfrentar o Bispo, acaba logo com isso. É a melhor ajuda.'],
+        depois: ['Você já ajudou. Olha, o balde tá molhado!'] } },
       { id: 'familia', label: 'Mora sozinha?', gesture: 'none', say: {
-        chegada: ['Com o meu filho e o meu irmão, aquele que carrega saco o dia inteiro. Se puder, fala com ele. Ele anda quieto demais.'],
-        floresta: ['Meu irmão não dorme desde que montaram a gaiola. Fica sentado na porta do quarto do menino.'],
-        portal: ['Ele tá mais calmo. Ontem até dormiu sentado na mesa.'],
+        chegada: ['Com o meu filho e o meu irmão, que carrega sacos aqui na praça. Fala com ele, ele anda preocupado.'],
+        floresta: ['Meu irmão passa a noite na porta do quarto do meu filho, com um pau na mão.'],
+        portal: ['Ontem o meu irmão conseguiu dormir. Sentado na mesa, mas dormiu.'],
         depois: ['Meu irmão deu risada ontem. Eu nem lembrava como era.'] } },
     ],
   },
   carregador: {
     name: 'Carregador', gesture: 'none',
     open: {
-      first: ['Licença, licença, que tá pesado! Ah… é você. Então é verdade o que tão falando.'],
+      first: ['Licença, licença, que tá pesado!'],
       again: ['De novo no meu caminho? Fala, enquanto eu respiro.'],
-      night: ['Última viagem do dia. Depois, casa e tranca.'],
-      depois: ['Olha só, hoje eu tô carregando pra gente mesmo. Pesa igual, mas não parece.'],
+      night: ['Última viagem do dia. Depois é casa e porta trancada.'],
+      depois: ['Hoje eu tô carregando comida pra gente. Pesa igual, mas não parece.'],
     },
     topics: [
       { id: 'saco', label: 'O que você carrega?', gesture: 'none', say: {
-        chegada: ['Trigo, do largo da ponte até a mesa da praça. Eles contam na saída e na chegada. O que faltar, entra no meu nome.'],
-        floresta: ['Essa semana tem menos. Os Cobradores levaram uma parte, e nos sacos do Edrik ninguém quer encostar.'],
-        portal: ['Hoje é só palha, pras camas das crianças. Essa eu levo com gosto.'],
-        depois: ['Trigo! Pouco, mas é nosso. E ninguém contou na saída.'] } },
-      { id: 'marco', label: 'O que é o Marco do Dízimo?', gesture: 'none', say: {
-        chegada: ['Aquela pedra com o sino, na estrada. Quando ele toca, é porque alguém não conseguiu pagar.'],
-        floresta: ['De manhã o Edrik ainda tava lá, de ouro, ajoelhado. Passei de novo agora e só tem a marca no chão. Levaram ele.'],
-        portal: ['O sino tocou sozinho essa madrugada. Uma vez só. Arrepiei inteiro.'],
-        depois: ['Alguém amarrou um lenço na pedra. Acho que foi a Nyra. Ninguém vai tirar.'] } },
+        chegada: ['Trigo pro Bispo. Se faltar um saco, quem vira ouro sou eu.'],
+        floresta: ['Hoje ninguém veio buscar o trigo. Tem alguma coisa errada.'],
+        portal: ['Só palha, pra fazer cama pras crianças que voltaram.'],
+        depois: ['Trigo do celeiro do Bispo. Agora é de todo mundo.'] } },
+      { id: 'marco', label: 'E a pedra na estrada?', gesture: 'none', say: {
+        chegada: ['É onde os bandidos param quem passa. Melhor dar a volta.'],
+        floresta: ['Passei lá e o Edrik não tava mais. Levaram ele, de ouro e tudo.'],
+        portal: ['Não tem mais bandido na estrada. Passei sem ninguém me parar.'],
+        depois: ['O Edrik passou por ela hoje, andando. Ele deu um chute na pedra.'] } },
     ],
   },
 });
@@ -191,12 +202,13 @@ export function openConversation(id, ctx = {}, mem = { v: 1, npc: {} }) {
   let line;
   if (id === 'teo' && m.suspicion >= 3 && phase === 'chegada') line = pick(T.open.suspicious, m.n);
   else if (night && T.open.night) line = pick(T.open.night, m.n);
+  else if (id === 'lira' && m.n === 0 && phase !== 'depois') line = pick(T.open.first, 0); // ela viu o herói morrer: a primeira conversa é sempre esta
   else if (phase === 'depois' && T.open.depois) line = pick(T.open.depois, m.n);
   else if (m.n === 0 && phase === 'chegada') line = pick(T.open.first, 0);
   else if (m.n === 0) line = pick(T.open.again, 0); // o herói já passou pela vila nesta fase: não se apresenta de novo
   else line = pick(T.open.again, m.n);
   // reconhece que o herói voltou de uma etapa da missão (memória de fase)
-  const back = m.n > 0 && m.lastPhase && m.lastPhase !== phase && phase !== 'chegada' ? [{ who: T.name, text: phase === 'depois' ? 'Você conseguiu mesmo, hein?' : phase === 'portal' ? 'Você voltou! Tão dizendo que você foi parar debaixo da terra.' : 'Teve uma luz na mata essa noite. Era você?' }] : [];
+  const back = m.n > 0 && m.lastPhase && m.lastPhase !== phase && phase !== 'chegada' ? [{ who: T.name, text: phase === 'depois' ? 'Você conseguiu mesmo!' : phase === 'portal' ? 'Você voltou! As crianças contaram que você salvou todo mundo.' : 'Ouvi barulho de luta na mata. Era você?' }] : [];
   m.n++; m.lastPhase = phase;
   return { who: T.name, gesture: m.n === 1 ? 'wave' : T.gesture, opening: [...back, { who: T.name, text: line }], options: listOptions(id, ctx, mem) };
 }
@@ -209,13 +221,13 @@ export function listOptions(id, ctx = {}, mem = { v: 1, npc: {} }) {
 /** Resposta a um tópico: {pages:[{who,text}], gesture, done:boolean}. Repetições avançam pelas falas (sem repetir igual em seguida). */
 export function answerTopic(id, topicId, ctx = {}, mem = { v: 1, npc: {} }) {
   const T = VILLAGE_TALK[id]; if (!T) return { pages: [], gesture: 'none', done: true };
-  if (topicId === 'tchau') { const bye = id === 'teo' ? 'Hm.' : id === 'lia' ? 'Se cuida, viu?' : id === 'bento' ? 'Vai com cuidado, menino.' : 'Até.'; return { pages: [{ who: T.name, text: bye }], gesture: 'none', done: true }; }
+  if (topicId === 'tchau') { const bye = id === 'lira' ? 'Tchau! Volta logo!' : id === 'teo' ? 'Hm.' : id === 'lia' ? 'Se cuida, viu?' : id === 'bento' ? 'Vai com cuidado.' : 'Até.'; return { pages: [{ who: T.name, text: bye }], gesture: 'none', done: true }; }
   const t = T.topics.find(x => x.id === topicId); if (!t) return { pages: [], gesture: 'none', done: true };
   const m = npcMem(mem, id), k = m.topics[topicId] || 0; m.topics[topicId] = k + 1;
   if (t.suspicion) m.suspicion += t.suspicion;
   const phase = talkPhase(ctx.questStep);
   const text = t.hint ? ctx.hint : pick(t.say[phase] || t.say.chegada, k);
   const pages = (Array.isArray(text) ? text : [text]).map(l => l.startsWith('>') ? { who: ctx.heroName || 'Você', text: l.slice(1).trim() } : { who: T.name, text: l });
-  if (id === 'teo' && m.suspicion === 3 && phase === 'chegada') pages.push({ who: T.name, text: 'E para de rondar a minha porta. Se quer saber da sua irmã, vem com o dinheiro e a gente conversa direito.' });
+  if (id === 'teo' && m.suspicion === 3 && phase === 'chegada') pages.push({ who: T.name, text: 'Se quer saber do Bispo, traz o dinheiro e a gente conversa direito.' });
   return { pages, gesture: t.gesture || 'none', done: false };
 }

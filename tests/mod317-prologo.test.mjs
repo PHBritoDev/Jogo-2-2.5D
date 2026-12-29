@@ -41,19 +41,19 @@ test('Gate 3 — despertar: tela escura, POV do chão para o céu com piscadas, 
   assert.ok(s.filter(x => x.type === 'say').every(x => x.text.length < 125));
 });
 
-test('Gate 4 (Mod 469) — asas de penas presas às escápulas, penas raras, recolhidas antes do sino e persistentes', () => {
+test('Gate 4 (Mod 469) — asas de penas presas às escápulas, penas raras, recolhidas antes dos gritos e persistentes', () => {
   assert.match(world, /W\.asas=createAsasJuizo\(THREE,g,TINTAS\.anjo\)/);
   assert.match(world, /\/\^upperchest\$\/i/); assert.match(world, /prendeAsas\(THREE,g,guideModel,osso/);
   assert.match(world, /W\.penas=createPenas\(THREE,scene,\{quantas:terrainLowSpec\?10:22/, 'penas num lote só, com limite no celular');
   assert.match(world, /const GUIDE_WINGS_STORE='seven-sins-3d-guide-wings'/);
   const w = wingsScene(); const fold = w.findIndex(x => (x.with || []).some(q => q.id === 'anjo-recolhe-asas'));
-  assert.ok(fold >= 0 && fold < w.findIndex(x => x.id === 'sino-ouvido'));
-  assert.ok(w.some(x => x.who === GUIDE_NAME && /Vaelthar/.test(x.text)));
+  assert.ok(fold >= 0 && fold < w.findIndex(x => x.id === 'grito-ouvido'));
+  assert.ok(!/Vaelthar/.test(JSON.stringify(w)), 'o anjo tem um nome só');
 });
 
-test('Gate 5 (Mod 398) — sem carroça: o sino leva ao Marco do Dízimo; obelisco, devedores ajoelhados e cobradores', () => {
+test('Gate 5 (Mod 398) — sem carroça: os gritos levam até a estrada; pedra, moradores e bandidos', () => {
   assert.match(world, /function ensureTitheMarker\(\)/); assert.match(world, /function spawnDebtors\(\)/);
-  assert.match(world, /function updateRoad\(dt\)\{\s*tickTitheMarker\(dt\);\s*const need=false;/, 'a carroça nunca aparece');
+  assert.match(world, /function updateRoad\(dt\)\{\s*const need=false;/, 'a carroça nunca aparece');
   assert.ok(titheScene()[0].type === 'shot');
   // geografia antiga preservada: a estrada nasce numa garganta ao sul do prado
   assert.deepEqual(TEREN_ROAD.slice(0, TEREN_ORIGIN.length), TEREN_ORIGIN);

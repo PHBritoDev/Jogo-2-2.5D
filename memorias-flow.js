@@ -17,13 +17,13 @@ const V = 'VHAZRAEL', O = 'VORGAZHEK', Z = "ZAR'KHAEL", X = 'VÉRAXION', G = 'Ga
 
 export const MEMORIAS = Object.freeze({
   vhazrael: {
-    titulo: 'A GRANDE FOME', lugar: 'ELDORIA · TREZENTOS ANOS ATRÁS', virada: 'ouro',
+    titulo: 'O CELEIRO FECHADO', lugar: 'ELDÓRIA · O ANO DA GRANDE FOME', virada: 'ouro',
     momentos: [
-      { falas: [f('Mãe', 'É casca de árvore. Ferve bastante, que o gosto sai.'), f('Menino', 'Mãe, hoje é dia de comer?'), f(V, 'Eu ouvi isso de porta em porta. Naquela noite eu não dormi.')] },
-      { falas: [f('Lavrador', 'O senhor vendeu a casa pra comprar tudo isso?'), f(V, 'A casa, os bois e a aliança. Leva a saca. Não é pra pagar.'), f(V, 'Naquele inverno ninguém morreu.')] },
-      { falas: [f(V, 'Mas eu contei o que sobrou. Não dava pra outro inverno.'), f(G, 'Dá, se ninguém mexer. Anota quem pegou. Só pra não esquecer.'), f(V, 'Só anotar?'), f(G, 'Só anotar. O resto eu guardo pra você.')] }
+      { falas: [f('Menino', 'Mãe, hoje tem comida?'), f('Mãe', 'Hoje não. Só tem casca de árvore.'), f(V, 'Eu ouvia isso da minha janela. Toda noite.')] },
+      { falas: [f('Lavrador', 'Uma saca, senhor. Só uma. A minha filha está morrendo.'), f(V, 'O trigo é meu. Compre ou vá embora.'), f('Lavrador', 'O senhor tem trigo pra dez anos!'), f(V, 'E vou continuar tendo.')] },
+      { falas: [f(G, 'Você não deu nem um grão. Gostei de você.'), f(V, 'Quem está aí?'), f(G, 'Me dê esta vila, e ninguém nunca mais vai tirar nada de você.'), f(V, 'Só a vila? Pode levar.')] }
     ],
-    fim: [f(V, 'Na primavera a fila ainda estava lá. De ouro.')]
+    fim: [f(V, 'No dia seguinte a fila ainda estava na minha porta. Toda de ouro.')]
   },
   vorgazhek: {
     titulo: 'A VEZ DA ISAURA', lugar: 'CINZÁRIA · TRINTA ANOS ATRÁS', virada: 'cinza',

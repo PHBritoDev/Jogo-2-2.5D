@@ -9,15 +9,15 @@ export const SIDE_QUESTS = [
     goal: { type: 'collect', item: 'flor', count: 4 },
     reward: { coins: 10, xp: 30 },
     offer: [
-      { who: 'Mara · Ervas', text: 'Ninguém dorme nesta vila desde a última cobrança. Eu faço um chá de flor de vigília que ajuda, mas as minhas acabaram.' },
-      { who: 'Mara · Ervas', text: 'Elas brilham um pouco, no meio das árvores, longe da trilha. Eu sei onde estão todas. Só que eu… não consigo ir lá.' },
-      { who: 'Mara · Ervas', text: 'Traz quatro pra mim? E olha bem cada uma antes de colher.' }
+      { who: 'Mara · Ervas', text: 'Você vai pra mata? Preciso de quatro flores de vigília. Elas brilham no meio das árvores.' },
+      { who: 'Mara · Ervas', text: 'Eu plantei uma pra cada criança que os demônios levaram. Não tenho coragem de ir lá sozinha.' },
+      { who: 'Mara · Ervas', text: 'Cada flor tem um laço com um nome. Traz pra mim, por favor?' }
     ],
     progressLine: 'Encontre Flores de Vigília (brilham entre as árvores)',
     turnIn: [
-      { who: 'Mara · Ervas', text: 'Você leu os nomes, né? Eu planto uma pra cada criança que eles levam. Eu sei que é besteira.' },
-      { who: 'Mara · Ervas', text: 'Não era pelo chá. Eu queria que alguém fosse lá olhar, porque eu não tenho coragem.' },
-      { who: 'Mara · Ervas', text: 'Leva o dinheiro por três. A da Lira eu vou plantar de novo aqui na porta, pra ela ver quando voltar.' }
+      { who: 'Mara · Ervas', text: 'São elas. Agora eu sei que ninguém esqueceu essas crianças.' },
+      { who: 'Mara · Ervas', text: 'Vou plantar todas aqui na praça, pra quando elas voltarem.' },
+      { who: 'Mara · Ervas', text: 'Toma, é seu. E traz elas de volta.' }
     ]
   },
   {
@@ -25,14 +25,14 @@ export const SIDE_QUESTS = [
     goal: { type: 'collect', item: 'pingente', count: 1 },
     reward: { coins: 14, xp: 35 },
     offer: [
-      { who: 'Maren · Frutas', text: 'Meu neto foi levado na noite da cobrança. Arrastaram ele pela mata, e o pingente da mãe dele caiu perto do lago escuro.' },
-      { who: 'Maren · Frutas', text: 'Não é de ouro, por isso deixaram pra trás. Mas é a única coisa dela que sobrou, e ele dorme segurando.' },
+      { who: 'Maren · Frutas', text: 'Os demônios levaram o meu neto pela mata. O pingente da mãe dele caiu perto do lago escuro.' },
+      { who: 'Maren · Frutas', text: 'É a única coisa que sobrou dela. Ele dorme segurando.' },
       { who: 'Maren · Frutas', text: 'Se você passar por lá, procura pra mim? Quando ele voltar, eu quero ter isso na mão.' }
     ],
     progressLine: 'Procure o pingente perto do Lago Escuro',
     turnIn: [
-      { who: 'Maren · Frutas', text: 'É esse mesmo! Olha aqui atrás, ela gravou o nome do menino com a ponta da faca.' },
-      { who: 'Maren · Frutas', text: 'Toma. Eu sei que não paga, mas leva. E obrigada por não rir de mim por causa de um pingente.' }
+      { who: 'Maren · Frutas', text: 'É esse mesmo! Tem até o nome dele gravado atrás.' },
+      { who: 'Maren · Frutas', text: 'Muito obrigada. Leva isto, você mereceu.' }
     ]
   },
   {
@@ -40,15 +40,15 @@ export const SIDE_QUESTS = [
     goal: { type: 'waystones', count: 3 },
     reward: { coins: 12, xp: 40 },
     offer: [
-      { who: 'Nara · Artesanato', text: 'Meu avô talhou três pedras na mata pra ajudar quem precisava fugir de noite. Quem toca nelas acha o caminho de volta.' },
-      { who: 'Nara · Artesanato', text: 'Tem duas famílias querendo ir embora antes da próxima cobrança. São sete pessoas, uma ainda mama.' },
-      { who: 'Nara · Artesanato', text: 'Eu não mando ninguém pra mata sem saber se as três ainda acendem. Você testa pra mim?' }
+      { who: 'Nara · Artesanato', text: 'Meu avô deixou três pedras de abrigo na mata. Quem toca nelas acha o caminho de volta.' },
+      { who: 'Nara · Artesanato', text: 'Tem duas famílias querendo fugir do Bispo hoje à noite. São sete pessoas.' },
+      { who: 'Nara · Artesanato', text: 'Só posso mandar eles se as três pedras ainda acenderem. Você testa pra mim?' }
     ],
     progressLine: 'Vá até as três pedras de abrigo e veja se acendem',
     turnIn: [
       { who: 'Nara · Artesanato', text: 'As três acenderam? Então dá pra ir. Eles saem hoje, assim que escurecer.' },
-      { who: 'Nara · Artesanato', text: 'Eu fico. Alguém precisa abrir a banca amanhã e dizer pros Cobradores que não viu nada.' },
-      { who: 'Nara · Artesanato', text: 'Leva isto. Era do meu avô, e ele ia gostar de saber que as pedras serviram pra alguma coisa.' }
+      { who: 'Nara · Artesanato', text: 'Eu fico. Se os bandidos perguntarem, eu não vi nada.' },
+      { who: 'Nara · Artesanato', text: 'Leva isto. Você salvou sete pessoas hoje.' }
     ]
   }
 ];
@@ -56,18 +56,18 @@ export const SIDE_QUESTS = [
 // Mod 411 — pedidos dos moradores espalhados pela vila (BIBLIA.md, regras 6 e 7); cenário em village-requests3d.js.
 SIDE_QUESTS.push(
   {
-    id: 'agua', giver: 'MORADORA', title: 'Água Sem Dono', minStep: 1, returnTo: 'volte à moradora do balde',
+    id: 'agua', giver: 'MORADORA', title: 'Água do Remanso', minStep: 1, returnTo: 'volte à moradora do balde',
     goal: { type: 'collect', item: 'agua', count: 1 },
     reward: { coins: 10, xp: 30 },
     offer: [
-      { who: 'Moradora com balde', text: 'Você tem um minuto? Apareceu ouro na unha do meu filho. Só na unha, por enquanto.' },
-      { who: 'Moradora com balde', text: 'A fonte é do Bispo e o rio eles contam balde por balde. Mas lá no Remanso, dentro da mata, tem um olho-d’água que nunca entrou no livro.' },
-      { who: 'Moradora com balde', text: 'Minha mãe dizia que água sem dono limpa o selo. Eu não sei se é verdade, mas não tenho mais nada pra tentar. Enche pra mim?' }
+      { who: 'Moradora com balde', text: 'Me ajuda? Apareceu ouro na unha do meu filho. A maldição do Bispo tá começando nele.' },
+      { who: 'Moradora com balde', text: 'Dizem que a água pura do Remanso, dentro da mata, segura a maldição. Os bandidos ainda não acharam esse lugar.' },
+      { who: 'Moradora com balde', text: 'Eu não posso deixar ele sozinho. Enche o balde pra mim?' }
     ],
     progressLine: 'Encha o balde no olho-d’água do Recanto do Remanso',
     turnIn: [
       { who: 'Moradora com balde', text: 'Tá gelada! Vou lavar a mão dele agora mesmo.' },
-      { who: 'Moradora com balde', text: 'Se não funcionar, pelo menos hoje ele dorme achando que funcionou. Obrigada, viu?' }
+      { who: 'Moradora com balde', text: 'Parou de crescer! Obrigada! Agora só falta alguém acabar com aquele Bispo.' }
     ]
   },
   {
@@ -75,14 +75,14 @@ SIDE_QUESTS.push(
     goal: { type: 'collect', item: 'grao', count: 4 },
     reward: { coins: 12, xp: 35 },
     offer: [
-      { who: 'Carregador', text: 'Os sacos do Edrik ficaram lá na Reserva Oeste. Ninguém quer encostar, acham que dá azar.' },
-      { who: 'Carregador', text: 'Só que o Cobrador conta como dívida. E dívida de quem virou ouro passa pra filha. A Nyra tem nove anos.' },
-      { who: 'Carregador', text: 'Um saco rasgou e o trigo caiu pela trilha das samambaias. Se você juntar, eu entrego na mesa como se fosse meu.' }
+      { who: 'Carregador', text: 'O trigo do Edrik ficou na Reserva Oeste. Era a comida da Nyra pro inverno.' },
+      { who: 'Carregador', text: 'Um saco rasgou e o trigo caiu pela Trilha das Samambaias.' },
+      { who: 'Carregador', text: 'Eu não posso sair daqui, os bandidos me contam. Você junta pra ela?' }
     ],
     progressLine: 'Junte o trigo do Edrik na Trilha das Samambaias',
     turnIn: [
-      { who: 'Carregador', text: 'Tá tudo aqui. A conta do Edrik fecha e a menina não herda nada.' },
-      { who: 'Carregador', text: 'Olha a que ponto a gente chegou. Catando trigo do chão pra devolver pro homem que tem todo o trigo do mundo.' }
+      { who: 'Carregador', text: 'Tá tudo aqui! Vou esconder na casa da Maren, que tá cuidando da Nyra.' },
+      { who: 'Carregador', text: 'Pelo menos comida não vai faltar pra ela. Valeu mesmo.' }
     ]
   },
   {
@@ -90,14 +90,14 @@ SIDE_QUESTS.push(
     goal: { type: 'collect', item: 'nome', count: 1 },
     reward: { coins: 8, xp: 40 },
     offer: [
-      { who: 'Morador da praça', text: 'Quando alguém vira ouro, o Téo tem que riscar o nome do livro. No dia seguinte ninguém fala mais da pessoa.' },
-      { who: 'Morador da praça', text: 'Antigamente a gente escrevia os nomes na laje do Círculo de Pedras, no fundo da mata. Minha perna não chega mais lá.' },
-      { who: 'Morador da praça', text: 'O Edrik me ajudou a levantar a minha casa. Escreve o nome dele lá pra mim?' }
+      { who: 'Morador da praça', text: 'Quando alguém vira ouro, os bandidos proíbem a gente de falar o nome da pessoa.' },
+      { who: 'Morador da praça', text: 'A gente escreve escondido, numa laje do Círculo de Pedras, no fundo da mata. É pra ninguém esquecer.' },
+      { who: 'Morador da praça', text: 'O Edrik me ajudou a construir a minha casa. Escreve o nome dele lá pra mim?' }
     ],
     progressLine: 'Escreva o nome do Edrik na laje do Círculo de Pedras',
     turnIn: [
-      { who: 'Morador da praça', text: 'Você viu o seu nome lá, né? Fui eu que escrevi, na noite do seu enterro.' },
-      { who: 'Morador da praça', text: 'Agora eu não sei se risco. Dá azar riscar? Vou deixar. Se alguém perguntar, é outro com o mesmo nome.' }
+      { who: 'Morador da praça', text: 'Obrigado. Tem muitos nomes lá, né?' },
+      { who: 'Morador da praça', text: 'Se você matar o Bispo, eu mesmo vou lá apagar todos. Um por um.' }
     ]
   },
   {
@@ -106,15 +106,15 @@ SIDE_QUESTS.push(
     goal: { type: 'collect', item: 'santo', count: 1 },
     reward: { coins: 4, xp: 45 },
     offer: [
-      { who: 'Mineiro da trilha', text: 'Levaram tudo da mina. Quase tudo. Chega mais perto, que eu não quero falar alto.' },
-      { who: 'Mineiro da trilha', text: 'O ouro do mês tá dentro do santo do oratório, no morro do leste. O santo é oco. Meu avô já fazia assim.' },
-      { who: 'Mineiro da trilha', text: 'Os Cobradores tão revirando o morro. Se acharem, levam a minha menina no lugar do ouro. Pega o santo antes deles?' }
+      { who: 'Mineiro da trilha', text: 'Os demônios levaram quase tudo da mina. Fala baixo comigo.' },
+      { who: 'Mineiro da trilha', text: 'Eu escondi o resto do ouro dentro do santo oco do oratório, no morro do leste.' },
+      { who: 'Mineiro da trilha', text: 'Os bandidos tão procurando lá agora. Esse ouro é a comida da minha família. Pega o santo antes deles?' }
     ],
     progressLine: 'Traga o santo oco do oratório no morro leste',
     turnIn: [
-      { who: 'Mineiro da trilha', text: 'Ainda tá pesado. Nossa, eu nem tava respirando.' },
-      { who: 'Mineiro da trilha', text: 'Isso não vai pra dívida. Vai virar comida. Se eu pagar, eles inventam outra conta.' },
-      { who: 'Mineiro da trilha', text: 'Escuta, três noites atrás passaram aqui com uma menina. Ela gritava pelo irmão e olhava pra trás. Achei que você ia querer saber.' }
+      { who: 'Mineiro da trilha', text: 'Ainda tá pesado! O ouro tá todo aí dentro.' },
+      { who: 'Mineiro da trilha', text: 'Isso vai virar comida pra minha filha. Obrigado.' },
+      { who: 'Mineiro da trilha', text: 'Uma dica: vi os demônios levando gente pra caverna da encosta. Se procura alguém, é lá.' }
     ]
   }
 );

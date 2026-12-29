@@ -83,7 +83,7 @@ export function casco(p, n, fase, v, anda = 1) {
  * A primeira já é do herói; cada Bispo vencido traz outra. `meias` = quantas patas brancas (trás-esq., trás-dir., frente-esq., frente-dir.).
  */
 export const PELAGENS = Object.freeze([
-  { id: 'baio', nome: 'Baio', cor: '#8a5a3a', bispos: 0, texto: 'O cavalo que o Teren deixou com você. Pelo castanho, crina e patas pretas.' },
+  { id: 'baio', nome: 'Baio', cor: '#8a5a3a', bispos: 0, texto: 'O cavalo que o Bento emprestou. Pelo castanho, crina e patas pretas.' },
   { id: 'alazao', nome: 'Alazão', cor: '#b5622c', bispos: 1, texto: 'Pelo cor de cobre, crina clara, uma faixa branca na cara e duas patas brancas.', pelo: '#6f4029', crina: '#8a6242', meias: [1, 1, 0, 0], faixa: 1 },
   { id: 'tordilho', nome: 'Tordilho', cor: '#a9adb8', bispos: 2, texto: 'Cinza-claro com manchas redondas e a crina escura.', pelo: '#a8a8ab', crina: '#4d4d54', rodado: 1 },
   { id: 'palomino', nome: 'Palomino', cor: '#d9a64f', bispos: 3, texto: 'Pelo dourado e crina quase branca.', pelo: '#a07c50', crina: '#cfc4b0', faixa: 1, meias: [1, 0, 0, 0] },

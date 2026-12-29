@@ -25,7 +25,7 @@ button{width:64px;height:58px;border-radius:18px;border:1px solid #ffffff50;back
 button:active{transform:scale(.96);background:#31583d}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:26px;background:linear-gradient(#10251bdc,#08110feF);z-index:5;font-size:14px;line-height:1.6}
 
-#quest-box{position:fixed;left:10px;top:66px;z-index:3;max-width:min(260px,66vw);padding:10px 12px;border:1px solid #f0d78b55;border-radius:12px;background:#10190fd9;box-shadow:0 4px 16px #0004;pointer-events:none}#quest-title{font-size:10px;font-weight:900;letter-spacing:.08em;color:#ffe19a;margin-bottom:5px}#quest-objective{font-size:12px;line-height:1.35;color:#f4f4e8}.quest-coins{margin-top:7px;font-size:10px;color:#e8d7a2;letter-spacing:.08em}.quest-coins strong{font-size:13px;color:#fff;margin-left:6px}#talk-button{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);z-index:4;width:auto;min-width:100px;height:44px;padding:0 22px;border-color:#f4d16c;background:#644b13ed;color:#fff1bc}#dialog-panel{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;width:min(540px,calc(100vw - 24px));padding:16px;border:1px solid #d6bc72aa;border-radius:16px;background:linear-gradient(145deg,#1a211beF,#0a110ef5);box-shadow:0 8px 28px #0009}#dialog-who{font-size:13px;font-weight:900;color:#ffdc83;margin-bottom:8px}#dialog-text{font-size:14px;line-height:1.5;color:#fff;margin-bottom:13px}#dialog-continue{display:block;margin-left:auto;width:auto;min-width:112px;height:42px;padding:0 15px;color:#fff0b5;border-color:#f0d07b;background:#55421b}#quest-toast{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:5;padding:12px 18px;border:1px solid #e9d17c;border-radius:12px;background:#172217ed;color:#ffeb9d;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 6px 22px #0007}.hidden{display:none!important}
+#quest-box{position:fixed;left:10px;top:66px;z-index:3;max-width:min(260px,66vw);padding:10px 12px;border:1px solid #f0d78b55;border-radius:12px;background:#10190fd9;box-shadow:0 4px 16px #0004;pointer-events:none}#quest-title{font-size:10px;font-weight:900;letter-spacing:.08em;color:#ffe19a;margin-bottom:5px}#quest-objective{font-size:12px;line-height:1.35;color:#f4f4e8}#seal-count{display:flex;align-items:center;gap:7px;margin-top:8px;padding-top:7px;border-top:1px solid #f0d78b2e;font-size:10px;font-weight:800;letter-spacing:.1em;color:#d9c690}#seal-count[hidden]{display:none}#seal-count i{width:9px;height:9px;transform:rotate(45deg);border:1px solid #d9b25a;background:#d9b25a22}#seal-count i.on{background:linear-gradient(135deg,#fff0b4,#e0962c);box-shadow:0 0 8px #ffbe4acc}.quest-coins{margin-top:7px;font-size:10px;color:#e8d7a2;letter-spacing:.08em}.quest-coins strong{font-size:13px;color:#fff;margin-left:6px}#talk-button{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);z-index:4;width:auto;min-width:100px;height:44px;padding:0 22px;border-color:#f4d16c;background:#644b13ed;color:#fff1bc}#dialog-panel{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;width:min(540px,calc(100vw - 24px));padding:16px;border:1px solid #d6bc72aa;border-radius:16px;background:linear-gradient(145deg,#1a211beF,#0a110ef5);box-shadow:0 8px 28px #0009}#dialog-who{font-size:13px;font-weight:900;color:#ffdc83;margin-bottom:8px}#dialog-text{font-size:14px;line-height:1.5;color:#fff;margin-bottom:13px}#dialog-continue{display:block;margin-left:auto;width:auto;min-width:112px;height:42px;padding:0 15px;color:#fff0b5;border-color:#f0d07b;background:#55421b}#quest-toast{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:5;padding:12px 18px;border:1px solid #e9d17c;border-radius:12px;background:#172217ed;color:#ffeb9d;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 6px 22px #0007}.hidden{display:none!important}
 #enemy-hud{position:fixed;z-index:3;display:none;transform:translate(-50%,-50%);width:132px;text-align:center;pointer-events:none;text-shadow:0 1px 4px #000}
 #enemy-name{font-size:10px;font-weight:900;letter-spacing:.1em;color:#ffe7d9;margin-bottom:4px}
 #enemy-hp-track{height:7px;border:1px solid #e9d5c6aa;border-radius:8px;background:#171312d9;overflow:hidden;box-shadow:0 2px 7px #0008}
@@ -40,7 +40,7 @@ button:active{transform:scale(.96);background:#31583d}
 @media(min-width:800px){#stick{width:130px;height:130px;left:28px;bottom:28px}#knob{left:39px;top:39px}#actions{right:28px;bottom:28px;grid-template-columns:repeat(4,68px)}#actions button{width:68px;height:58px;font-size:10px}}
 
 /* MOD 153 — identidade de quadrinhos exclusiva para a narrativa 3D */
-#dialog-panel{width:min(680px,calc(100vw - 20px));max-height:31vh;overflow-y:auto;bottom:calc(9px + env(safe-area-inset-bottom));padding:10px 13px 9px;border:1px solid #d9bd79;border-radius:15px 4px 15px 4px;background:linear-gradient(100deg,#151d1bef,#080e0ff7);box-shadow:0 10px 30px #0009,inset 0 1px #fff2;backdrop-filter:blur(10px);animation:storyPanelIn .22s ease-out}
+#dialog-panel{width:min(680px,calc(100vw - 20px));max-height:50vh;overflow-y:auto;bottom:calc(9px + env(safe-area-inset-bottom));padding:10px 13px 9px;border:1px solid #d9bd79;border-radius:15px 4px 15px 4px;background:linear-gradient(100deg,#151d1bef,#080e0ff7);box-shadow:0 10px 30px #0009,inset 0 1px #fff2;backdrop-filter:blur(10px);animation:storyPanelIn .22s ease-out}
 #dialog-kicker{display:flex;justify-content:space-between;gap:12px;margin-bottom:7px;color:#d8c28c;font:800 8px/1.2 system-ui,sans-serif;letter-spacing:.19em}
 #dialog-page{color:#fff0bf;letter-spacing:.12em}
 #dialog-speaker-row{display:flex;align-items:center;gap:9px;margin-bottom:7px;min-height:39px}
@@ -59,8 +59,8 @@ button:active{transform:scale(.96);background:#31583d}
 #dialog-panel[data-speaker="Protagonista"] #dialog-monogram{color:#a9e2ff}
 #dialog-panel[data-speaker="Anjo-Guia"] #dialog-who{background:linear-gradient(120deg,#79602b,#332716);border-color:#f4d88d}
 @keyframes storyPanelIn{from{opacity:.5;transform:translate(-50%,7px) scale(.99)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
-@media(max-width:560px){#dialog-panel{width:calc(100vw - 12px);max-height:29vh;bottom:calc(5px + env(safe-area-inset-bottom));padding:7px 9px}#dialog-kicker{font-size:7px;margin-bottom:4px}#dialog-speaker-row{min-height:31px;margin-bottom:5px;gap:7px}#dialog-avatar{width:33px;height:35px;flex-basis:33px}#dialog-monogram{font-size:16px}#dialog-who{font-size:9px;min-height:22px;padding:4px 7px}#dialog-text{font-size:12px;line-height:1.3;padding:6px 8px;margin-bottom:5px}#dialog-hint{font-size:7px}#dialog-continue{height:31px;min-width:94px;font-size:8px}}
-@media(max-height:420px){#dialog-panel{max-height:36vh;padding:5px 9px}#dialog-kicker{margin-bottom:3px}#dialog-speaker-row{min-height:26px;margin-bottom:3px}#dialog-avatar{width:27px;height:28px;flex-basis:27px}#dialog-text{padding:5px 8px;line-height:1.22}}
+@media(max-width:560px){#dialog-panel{width:calc(100vw - 12px);max-height:50vh;bottom:calc(5px + env(safe-area-inset-bottom));padding:7px 9px}#dialog-kicker{font-size:7px;margin-bottom:4px}#dialog-speaker-row{min-height:31px;margin-bottom:5px;gap:7px}#dialog-avatar{width:33px;height:35px;flex-basis:33px}#dialog-monogram{font-size:16px}#dialog-who{font-size:9px;min-height:22px;padding:4px 7px}#dialog-text{font-size:12px;line-height:1.3;padding:6px 8px;margin-bottom:5px}#dialog-hint{font-size:7px}#dialog-continue{height:31px;min-width:94px;font-size:8px}}
+@media(max-height:420px){#dialog-panel{max-height:52vh;padding:5px 9px}#dialog-kicker{margin-bottom:3px}#dialog-speaker-row{min-height:26px;margin-bottom:3px}#dialog-avatar{width:27px;height:28px;flex-basis:27px}#dialog-text{padding:5px 8px;line-height:1.22}}
 
 
 /* MOD 176 — seletor leve de qualidade do mundo 3D */
@@ -270,8 +270,8 @@ body.lunar-ult-cine #lunar-skip{display:block}
 <div id="hud-hero"><div id="hero-portrait"><img id="hero-portrait-img" alt=""><span class="monogram">✦</span><span id="level-badge">NV 1</span></div><span id="fps-badge">-- FPS</span>
 <div id="player-hud" hidden aria-label="Vida do protagonista"><div id="player-name"><span>PROTAGONISTA</span></div><div id="player-hp-track"><div id="player-hp-fill"></div><span id="player-hp-text">100 / 100</span></div><div id="player-mana-track" aria-label="Mana"><div id="player-mana-fill"></div></div><div id="xp-track" aria-label="Experiência"><div id="xp-fill"></div></div></div>
 <div id="hud-wallet"><div id="coin-pill"><span class="coin-ic"></span><strong id="coin-count">0</strong></div><span id="hero-name-tag"></span></div></div>
-<div id="hint">ATO I · O PREÇO DE UMA VIDA</div>
-<div id="quest-box"><div id="quest-title">ATO I · O PREÇO DE UMA VIDA</div><div id="quest-objective">Fale com o Anjo-Guia</div><div id="side-lines" hidden></div><div id="hero-name" class="quest-name"></div></div>
+<div id="hint">ATO I · O PRIMEIRO SELO</div>
+<div id="quest-box"><div id="quest-title">ATO I · O PRIMEIRO SELO</div><div id="quest-objective">Fale com o Anjo-Guia</div><div id="seal-count" hidden></div><div id="side-lines" hidden></div><div id="hero-name" class="quest-name"></div></div>
 <button id="skip-awakening" class="hidden" type="button">PULAR ABERTURA</button>
 <div id="name-panel" class="hidden" role="dialog" aria-modal="true" aria-labelledby="name-title">
   <form id="name-sheet">
@@ -285,7 +285,7 @@ body.lunar-ult-cine #lunar-skip{display:block}
 <div id="act-card" class="hidden" role="dialog" aria-label="Abertura do Ato I">
   <div id="act-sheet">
     <p id="act-kicker">GALÁXIA 1 · GANÂNCIA</p>
-    <h2>O preço de uma vida</h2>
+    <h2>O primeiro selo</h2>
     <p id="act-bishop">VHAZRAEL, o Primeiro Bispo</p>
   </div>
 </div>

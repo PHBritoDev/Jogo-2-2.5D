@@ -29,12 +29,12 @@ test('Mod 413: o Caminho do Vau termina fora da casa da beira da vila', () => {
   assert.ok(segDist(16.4, -28.8, FORD_TRAIL.points) > 1.5, 'não cruza a casa');
 });
 
-test('Mod 413: Posto dos Cobradores no Mirante dá objetivo à área', () => {
+test('Mod 413: Posto dos bandidos no Mirante dá objetivo à área', () => {
   const mir = FOREST_CLEARINGS.find(c => c.id === 'mirante');
   assert.ok(Math.hypot(LOOKOUT.x - mir.x, LOOKOUT.z - mir.z) < mir.r);
   assert.ok(nearLookout(LOOKOUT.x + 1, LOOKOUT.z) && !nearLookout(LOOKOUT.x + 5, LOOKOUT.z));
   assert.equal(lookoutActive(0), false); assert.equal(lookoutActive(3), true);
-  assert.match(LOOKOUT_LINES.join(' '), /Chaminé acesa é pão assando/);
+  assert.match(LOOKOUT_LINES.join(' '), /escolhem quem levar pro Bispo/);
   const mem = new Map(), st = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
   assert.equal(loadLookout(st), false); saveLookout(st); assert.equal(loadLookout(st), true);
   const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');

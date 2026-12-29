@@ -10,9 +10,9 @@
 import { hipStart, recenterClip } from './vhazrael-rig3d.js';
 
 export const COBRADORES = Object.freeze({
-  bandit: { nome: 'Cobrador', corpo: './Npc-lod2.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod481', espada: './EspadaGotica.glb', cabo: .28, lamina: [.80, 1.97], tam: .56, cor: [2.5, 1.35, 1.2], aco: [1.5, 1.35, 1.35], brilho: 1.1, altura: 1, largura: 1, vida: 1, rastro: 'cobrador' },
+  bandit: { nome: 'Bandido', corpo: './Npc-lod2.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod481', espada: './EspadaGotica.glb', cabo: .28, lamina: [.80, 1.97], tam: .56, cor: [2.5, 1.35, 1.2], aco: [1.5, 1.35, 1.35], brilho: 1.1, altura: 1, largura: 1, vida: 1, rastro: 'cobrador' },
   banditR: { nome: 'Cortador', corpo: './Npc-lod2.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod481', espada: './EspadaDragao.glb', cabo: .29, lamina: [.92, 1.97], tam: .52, cor: [1.7, 2.35, 2.9], cinza: .85, aco: [1.4, 1.7, 2.1], brilho: 1.2, altura: .96, largura: .9, vida: .85, rastro: 'cobradorR' },
-  banditP: { nome: 'Cobrador-Mor', corpo: './Npc-lod2.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod481', espada: './EspadaCaveira.glb', cabo: .35, lamina: [.72, 1.97], tam: .74, cor: [.85, .72, .62], cinza: .75, aco: [1.3, 1.15, 1.15], brilho: 1.2, altura: 1.16, largura: 1.24, vida: 1.4, rastro: 'cobradorP' }
+  banditP: { nome: 'Bandido-Chefe', corpo: './Npc-lod2.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod481', espada: './EspadaCaveira.glb', cabo: .35, lamina: [.72, 1.97], tam: .74, cor: [.85, .72, .62], cinza: .75, aco: [1.3, 1.15, 1.15], brilho: 1.2, altura: 1.16, largura: 1.24, vida: 1.4, rastro: 'cobradorP' }
 });
 export const ehCobrador = k => !!COBRADORES[k];
 /** Quem vem em cada grupo: nunca dois iguais lado a lado, e o Cobrador-Mor só a partir de três. */

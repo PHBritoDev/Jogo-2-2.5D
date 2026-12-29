@@ -1,25 +1,24 @@
 /**
- * Mod 410 — rastros da Lira (Ato I, Bíblia: ela foi levada como "garantia" e repassada ao oeste).
- * Cinco coisas dela deixadas no caminho da mata e da trilha do esgoto. Cada uma conta um pedaço de quem ela é
- * (divide o pão, guarda a casca, nunca larga a boneca) e a última aponta para o oeste — o mesmo rumo da página rasgada.
- * Só aparecem depois que o herói sabe que levaram a Lira (questStep ≥ 1) e somem quando o Ato I termina.
+ * Mod 410 — rastros no caminho da mata e da mina. Mod 498 (história nova): são coisas que as crianças presas deixaram cair
+ * enquanto eram levadas. Cada uma mostra que passou gente por ali, e a última aponta a caverna da encosta.
+ * Aparecem durante o Ato I (questStep 1 a 8). A chave do save continua a mesma.
  */
 export const LIRA_TRAIL_KEY = 'seven-sins-3d-lira-trail';
 export const LIRA_CLUES = Object.freeze([
-  { id: 'fita', x: 57.6, z: -44.2, kind: 'ribbon', line: 'A fita do cabelo da Lira. Amarrada no galho com nó duplo… do jeito que eu ensinei. Ela deixou de propósito.' },
-  { id: 'casca', x: 63.4, z: -57.6, kind: 'crust', line: 'Casca de pão. Ela sempre comia o miolo primeiro e guardava a casca pra depois. Passou por aqui com fome.' },
-  { id: 'boneca', x: 29.2, z: -117.4, kind: 'doll', line: 'A boneca que a mãe costurou. Ela não larga essa boneca nem pra dormir. Largou aqui pra eu achar.' },
-  { id: 'sapato', x: 57.4, z: -148.6, kind: 'shoe', line: 'Um sapato só… e o chão riscado. Arrastaram ela daqui.' },
-  { id: 'desenho', x: 66.2, z: -159.4, kind: 'drawing', line: 'Carvão na pedra: dois bonecos de mão dada e uma seta pro oeste. Sou eu e ela.' },
+  { id: 'fita', x: 57.6, z: -44.2, kind: 'ribbon', line: 'Uma fita vermelha amarrada no galho. Alguma criança deixou isso pra marcar o caminho.' },
+  { id: 'casca', x: 63.4, z: -57.6, kind: 'crust', line: 'Casca de pão. Passou gente por aqui, com fome e com pressa.' },
+  { id: 'boneca', x: 29.2, z: -117.4, kind: 'doll', line: 'Uma boneca de pano. Uma criança não larga isso porque quer.' },
+  { id: 'sapato', x: 57.4, z: -148.6, kind: 'shoe', line: 'Um sapato pequeno e o chão riscado. Arrastaram alguém daqui.' },
+  { id: 'desenho', x: 66.2, z: -159.4, kind: 'drawing', line: 'Um desenho a carvão: várias crianças de mão dada e uma seta. Ela aponta pra caverna da encosta.' },
 ]);
-export const LIRA_TRAIL_DONE = 'Cinco coisas dela. Ela está deixando um caminho pra mim. Oeste.';
+export const LIRA_TRAIL_DONE = 'Foram as crianças. Elas deixaram um caminho até a caverna.';
 
 export function loadLiraTrail(storage) {
   try { const v = JSON.parse(storage.getItem(LIRA_TRAIL_KEY) || '[]'); return new Set(Array.isArray(v) ? v.filter(id => LIRA_CLUES.some(c => c.id === id)) : []); }
   catch (_) { return new Set(); }
 }
 export function saveLiraTrail(storage, found) { try { storage.setItem(LIRA_TRAIL_KEY, JSON.stringify([...found])); } catch (_) {} }
-/** Visível do momento em que o herói pergunta pela Lira até o fim do Ato I. */
+/** Visível durante todo o Ato I. */
 export function liraTrailActive(questStep) { return questStep >= 1 && questStep <= 8; }
 /** Pista ainda não achada a até `r` metros. */
 export function nearestLiraClue(x, z, found, r = 2.4) {

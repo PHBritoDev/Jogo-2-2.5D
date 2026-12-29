@@ -40,8 +40,8 @@ test('Mod 411: ciclo completo aceita, coleta e paga uma vez', () => {
   assert.equal(turnInSide(s, 'graos'), null);
 });
 
-test('Mod 411: fala do nome mostra o nome do herói', () => {
-  assert.match(requestPickupLine('nome', 'Davi'), /EDRIK.*Davi/);
+test('Mod 411: ao escrever o nome, o herói promete voltar', () => {
+  assert.match(requestPickupLine('nome', 'Davi'), /EDRIK.*apagar esse nome/);
   assert.equal(requestPickupLine('grao', 'Davi'), null);
 });
 
@@ -54,8 +54,8 @@ test('Mod 411: conversa com morador passa pelo pedido antes do papo', () => {
 test('Mod 446: pedidos com motivo — cada flor tem um nome e as pedras servem para uma fuga', () => {
   const q = id => SIDE_QUESTS.find(x => x.id === id);
   assert.equal(FLOWER_NOTES.length, q('ervas').goal.count);
-  assert.match(requestPickupLine('flor', 'Davi', 4), /Lira/); assert.equal(requestPickupLine('flor', 'Davi', 9), null);
-  assert.match(q('ervas').turnIn.map(p => p.text).join(' '), /pra cada criança/);
+  assert.match(requestPickupLine('flor', 'Davi', 4), /Nyra/); assert.equal(requestPickupLine('flor', 'Davi', 9), null);
+  assert.match(q('ervas').offer.map(p => p.text).join(' '), /pra cada criança/);
   assert.match(q('abrigos').offer.map(p => p.text).join(' '), /duas famílias/);
   for (const s of SIDE_QUESTS) for (const p of [...s.offer, ...s.turnIn]) assert.ok(p.text.length < 170, s.id + ': ' + p.text);
 });

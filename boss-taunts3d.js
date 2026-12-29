@@ -4,15 +4,15 @@
  * O texto aparece como legenda discreta acima dos botões; nenhuma fala trava controle, câmera ou tempo.
  */
 export const VHAZRAEL_TAUNTS = Object.freeze({
-  start: ['Última chance de ir embora.', 'Você também cresceu comendo do meu pão.'],
-  dodge: ['Correr não diminui a dívida.', 'Pode correr. Eu espero.', 'Uma hora você cansa.'],
-  heroHit: ['Esse doeu. Vou anotar.', 'Faz tempo que ninguém me acerta.', 'Você bate como quem tem fome.'],
-  block: ['Esse eu vi chegando.', 'De novo pelo mesmo lado?', 'Não foi dessa vez.'],
-  hurtHero: ['Fica no chão. É melhor pra você.', 'Eu não queria ter que fazer isso.'],
-  heroLow: ['Cadê o seu anjo agora?', 'Desiste. Sua irmã já tá longe.'],
+  start: ['Eu te matei com um golpe. Quer ver de novo?', 'Sem asas você não é nada.'],
+  dodge: ['Correr só adia.', 'Pode fugir. A porta está trancada.', 'Uma hora você cansa.'],
+  heroHit: ['Você acertou. Não vai se repetir.', 'Isso foi sorte.', 'Vai pagar por esse.'],
+  block: ['Fraco.', 'Eu vi esse chegando.', 'É só isso?'],
+  hurtHero: ['Fica no chão.', 'Dói, não é? Anjo também sangra.'],
+  heroLow: ['Cadê o seu Deus agora?', 'Você vai morrer aqui. Outra vez.'],
   repeat: ['Você só sabe esse?', 'Já decorei esse golpe.'],
-  fury: ['Chega! Eu não volto a passar fome!', 'Agora eu cobro tudo. De todo mundo.'],
-  nearDeath: ['Não… se eu cair, quem dá comida pra eles?', 'Espera. Eu ainda não terminei de pagar…']
+  fury: ['Chega! Ninguém tira nada de mim!', 'Agora eu vou te partir no meio!'],
+  nearDeath: ['Não… é meu! Tudo aqui é meu!', 'Ganância! Me dá mais poder!']
 });
 
 /** Mod 447 (N3): o Arauto sabe o nome de quem devia ter morrido; fala baixo, cansado, e só perde a calma pela Isaura. */

@@ -46,7 +46,7 @@ export function act2Presentation(step, sub = 0) {
   const vol = [['ATO II · A SALA DAS VELAS', 'Desça pelo vulcão: foi por aqui que levaram a Lira'], ['ATO II · A CHAVE', 'Use a chave do Cobrador: o livro do Arauto deve dizer para onde a Lira foi'],
     ['ATO II · MAIS FUNDO', 'A Lira não está no livro dos mortos. Desça e pergunte ao Arauto onde ela está'], ['ATO II · A GALERIA', 'Passe pelos Cobradores da Vela e chegue à sala do trono'], ['ATO II · O FUNDIDOR', 'Derrote o Fundidor: ele guarda o badalo do sino']];
   const pages = {
-    8: ['ATO I · CONCLUÍDO', 'O rastro da Lira leva a oeste'],
+    8: ['ATO I · CONCLUÍDO', 'O segundo selo está em Cinzária, a oeste. Siga pela estrada'],
     9: ['ATO II · A BRASA', 'Levaram a Lira para o oeste. Siga a estrada pelo vale e pela serra até ' + CITY_NAME],
     10: ['ATO II · ' + CITY_NAME.toUpperCase(), 'Siga as pegadas dos Cobradores na cinza, pelo sudoeste da cidade: elas levam até a Lira'],
     11: ['ATO II · A BOCA DO VULCÃO', 'Passe pelos dois Cobradores que guardam a caverna, no flanco sul do vulcão'],

@@ -165,13 +165,13 @@ export function achievementState(a, stats = {}, claimed = new Set()) {
 /** Catálogo por ato. Silhueta até a primeira vitória; descoberta rende um bônus único. */
 export const BESTIARY = [
   { id: 'captor', act: 1, name: 'Seguidor da Ganância', cls: 'Servo', img: 'Enemy1-ui.webp', discoveryReward: 3,
-    lore: 'Trabalha para os Cobradores. Ataca com garras e recua quando está ferido.' },
+    lore: 'Já foi uma pessoa. Fez um trato com a Ganância e virou isto. Ataca com garras e recua quando está ferido.' },
   { id: 'demon2', act: 1, name: 'Demônio da Ganância', cls: 'Servo', img: 'Demonio2-ui.webp', discoveryReward: 4,
-    lore: 'Anda em bando pelas trilhas, atrás de quem não pagou. Ataca em grupo.' },
+    lore: 'Anda em bando pelas trilhas e leva gente para o Bispo. Ataca em grupo.' },
   { id: 'warden', act: 1, name: 'Guardião do Portal', cls: 'Mini-chefe', img: 'Enemy1-ui.webp', discoveryReward: 6,
     lore: 'Guarda a entrada de VHAZRAEL, no alto da escadaria da caverna. É lento e forte, com golpes largos.' },
   { id: 'vhazrael', act: 1, name: 'VHAZRAEL', cls: 'Primeiro Bispo · O Ceifador dos Condenados', img: 'Vhazrael-vs.webp', discoveryReward: 10,
-    lore: 'O Ceifador dos Condenados. Na grande fome deu pão a todos e anotou cada um. Quem não pode pagar perde a família.' },
+    lore: 'O Ceifador dos Condenados. Era o homem mais rico de Eldória. Na grande fome, deixou a vila morrer com o celeiro cheio. Trocou todo mundo para nunca mais perder nada.' },
   { id: 'vorgazhek', act: 2, name: 'VORGAZHEK', cls: 'Segundo Bispo', img: 'Vorgazhek-vs.webp', discoveryReward: 14,
     lore: 'O Arauto das Almas Endividadas. Tocava o sino para a despedida dos mortos. Quando perdeu a esposa, calou o sino, e em Cinzária ninguém mais morre.' },
   { id: 'zealot', act: 3, name: 'Zelote do Altar', cls: 'Servo', img: 'Demonio3-ui.webp', discoveryReward: 5,

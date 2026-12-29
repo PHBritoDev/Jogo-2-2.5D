@@ -1,6 +1,6 @@
 # Proposta da história nova (29/12/2026)
 
-> **É só proposta.** Nada disto está no jogo. Só mexo depois do seu OK.
+> **Aprovada em 29/12/2026:** "Pode sim, só cuidado pra não deixar nada confuso." Está na [BIBLIA.md](BIBLIA.md) (v3) e entra no jogo um ato por rodada.
 > Mapas, chefes, nomes dos Bispos e modelos 3D continuam os mesmos. Muda o motivo de tudo e o que as pessoas falam.
 
 ## A história em cinco frases

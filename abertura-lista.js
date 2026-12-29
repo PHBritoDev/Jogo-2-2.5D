@@ -174,6 +174,7 @@ export const MODULOS = [
 'enemy2-squad3d.js?v=@BUILD@',
 'enemy3-abyss-vfx3d.js',
 'enemy3-runtime3d.js',
+'enemy3-runtime3d.js?v=@BUILD@',
 'enemy3-squad3d.js',
 'enemy4-squad3d.js',
 'enemy4-vfx3d.js',
