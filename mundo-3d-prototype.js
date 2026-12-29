@@ -26,7 +26,9 @@ import { VOO, novoVoo, abreVoo, passoVoo, porQueNaoVoa, zonaSemVoo } from './voo
 import { createVooVisual, prendeAsas } from './voo-vfx3d.js';
 import { RUMO, rumoDaEstrada, prosaAqui, tempoDaFala } from './viagem3d.js';
 import { CAVALO, novoCavalo, passoCavalo, porQueNaoMonta, temCavalo, PELAGENS, pelagem } from './montaria.js';
-import { criaCavalo, criaPoeira } from './cavalo3d.js';
+import { criaCavalo, criaPoeira, materialFogo } from './cavalo3d.js';
+import { abreCapim, clareiraCapim } from './jornada-grass-light.js';
+import { etapaDoCavalo, etapa as etapaCavalo, ETAPAS as ETAPAS_CAVALO, GOLPES as GOLPES_CAVALO, aguenta, maisRapido, VOO_CAVALO, planaCavalo, naPassada, BARRICADA, PAREDE_FOGO } from './evolucao-cavalo.js'; // Mod 504 (E5)
 import { createAsasJuizo, TINTAS } from './asas-juizo3d.js';
 import { createPenas, geometriaPena } from './penas3d.js';
 import {SWIM,FALL,waterAt,swimDecision,buoyancyStep,splashStrength,fallWeight,followFocusY,followCameraY,createTraversalPoses,createWaterFx} from './hero-traversal3d.js'; // MOD 394: nado, queda e câmera de queda
@@ -1245,7 +1247,7 @@ if(Math.abs(x-DISTRICT.cx)<DISTRICT.hx-2&&Math.abs(z-DISTRICT.cz)<DISTRICT.hz-2&
  grassRefresh(player.position.x,player.position.z);
 }
 const grassMaterial=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1,side:THREE.DoubleSide});
-addInstancedWind(grassMaterial,.045,'clamp(position.y*3.25,0.0,1.0)',1.05,'mod163-grass-wind');luzDosDoisLados(THREE,grassMaterial);
+addInstancedWind(grassMaterial,.045,'clamp(position.y*3.25,0.0,1.0)',1.05,'mod504-grass-wind');{const vento=grassMaterial.onBeforeCompile;grassMaterial.onBeforeCompile=sh=>{vento(sh);abreCapim(sh);};}luzDosDoisLados(THREE,grassMaterial);
 /* Mod 453 (E2): o capim é feito em capim3d.js; roda depois do módulo porque precisa da posição do herói */Promise.resolve().then(()=>scatterGrassTufts(geometriaCapim(THREE,terrainLowSpec?{laminas:10,largura:.024}:{}))).catch(err=>console.warn('Capim novo falhou; mantendo a vegetação de reserva.',err));
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,4);
 // Inimigo comum (Enemy1): modelo visual ÚNICO Demonio1.glb (Mod 289) com os clipes que realmente existem no arquivo.
@@ -1961,7 +1963,7 @@ function showRewardPop(text){const el=document.getElementById('reward-pop');if(!
 /* Mod 445 (N5) — poder/espada liberado: cartão com o ícone e setinha até a loja (unlock3d.js). */
 let announcedShop=new Set(saved3DProgress.announced||[]),shopSeen=new Set(saved3DProgress.shopSeen||[]),unlockUi=null;
 if(!saved3DProgress.announced)for(const i of unlockedItems(shopCtx()))announcedShop.add(i.id); /* save anterior ao Mod 445: só a setinha avisa, sem fila de cartões */
-function unlockCalm(){return questStep>0&&!squadOn&&!shopOpen&&!inventoryOpen&&!mapOpen&&!cineActive&&!dialogueOpen&&!namePromptOpen&&!awakeningActive&&!portalPull&&!voidMode&&!dimBattle&&!dimKey&&playerHP>0&&!(combatStepNow()&&enemy.visible&&enemyAlive)&&!(questStep===3&&childrenFreed)&&!evoCena;}
+function unlockCalm(){return questStep>0&&!fuga&&!squadOn&&!shopOpen&&!inventoryOpen&&!mapOpen&&!cineActive&&!dialogueOpen&&!namePromptOpen&&!awakeningActive&&!portalPull&&!voidMode&&!dimBattle&&!dimKey&&playerHP>0&&!(combatStepNow()&&enemy.visible&&enemyAlive)&&!(questStep===3&&childrenFreed)&&!evoCena;}
 function howSlot(id){if(id==='ultimate')return '4';const i=skillLoadout.indexOf(id==='magic3_plus'?'magic3':id);return i>=0?String(i+1):null;}
 function goToShop(sector){const c=travelState();if(!c.ok){status.textContent=c.reason.replace('viajar','ir à loja');return;}openShop(sector);}
 /* ---------- Mod 501 (E2): os fragmentos na luta, o Despertar e os dons (regras em evolucao.js, desenho em evolucao3d.js) ---------- */
@@ -3263,15 +3265,16 @@ var monta={on:false,w:0,estado:'',t:0,c:novoCavalo(),x:0,z:0,y:0,x0:0,z0:0,lado:
 function cavaloUsado(){return pelagem(pelagemId,bishopsDefeated);}
 function escolheCavalo(id){const p=pelagem(id,bishopsDefeated);if(p.id!==id||monta.on||monta.estado==='vem'){status.textContent='Desça do cavalo antes de trocar.';return;}pelagemId=id;try{localStorage.setItem('seven-sins-3d-pelagem',id);}catch(e){}if(cavalo){cavalo.aparece(0);monta.estado='';}status.textContent='Seu cavalo agora é o '+p.nome+'.';}
 function montaTem(){return temCavalo(questStep,act1Sub)&&newHero&&!!model;}
-function montaAlto(){return monta.w*(CAVALO.assento-.86);}
+function montaAlto(){return monta.w*(CAVALO.assento*(cavalo?cavalo.est.escala:1)-.86);}
 function preparaCavalo(){if(cavaloPediu||!montaTem())return;cavaloPediu=true;new GLTFLoader().load('./Cavalo.glb',g=>{try{const c=criaCavalo(THREE,g,cloneSkinned,{sombra:!terrainLowSpec,aoPisar:montaPisou});scene.add(c.raiz);poeira=criaPoeira(THREE,scene,{max:terrainLowSpec?36:72});
- /* os dois desenhos (inteiro e pontilhado) já ficam prontos: chamar o cavalo não engasga */for(const o of [.5,1]){c.aparece(o);renderer.compile(c.raiz,camera,scene);}c.aparece(0);c.pinta(cavaloUsado());cavalo=c;}catch(e){console.warn('Cavalo do herói',e);}},undefined,e=>{cavaloPediu=false;console.warn('Cavalo.glb',e);});}
+ /* os dois desenhos (inteiro e pontilhado) já ficam prontos: chamar o cavalo não engasga */for(const o of [.5,1]){c.aparece(o);renderer.compile(c.raiz,camera,scene);}c.aparece(0);c.pinta(cavaloUsado());cavalo=c;cavVeste();}catch(e){console.warn('Cavalo do herói',e);}},undefined,e=>{cavaloPediu=false;console.warn('Cavalo.glb',e);});}
 function montaFechado(){return voidMode||caveWalk||inTower;}
-function montaLutaGrande(){return dragonActive()||siege.active||coliseum.active||!!(pack&&pack.active)||!!(dimBattle&&dimBattle.active);}
+/* Mod 504: do Ato II em diante ele é cavalo de guerra e não foge de luta em campo aberto */
+function montaLutaGrande(){return dragonActive()||siege.active&&cavEtapa()<2||coliseum.active||!!(pack&&pack.active)&&(cavEtapa()<2||voidMode)||!!(dimBattle&&dimBattle.active);}
 function montaMotivo(){const P=player.position;let preso=0;if(!montaFechado())for(let i=0;i<6;i++){const a=i*1.0472;if(playerBlockedAt(P.x+Math.sin(a)*1.3,P.z+Math.cos(a)*1.3))preso++;}
  return porQueNaoMonta({tem:montaTem()&&!!cavalo,ocupado:cineActive||dialogueOpen||namePromptOpen||awakeningActive||gamePaused||seatedNow||act1Lock||!!rites.active&&rites.active.kind!=='basic'||journeyFall.on||playerHP<=0||!!relicDemo||!!portalPull||journeyRide()||voo.on||cosmicLock(),fechado:montaFechado(),agua:trav.swimming,ar:!grounded,perigo:montaLutaGrande()||enemy.visible&&enemyAlive&&combatStepNow()&&Math.hypot(enemy.position.x-P.x,enemy.position.z-P.z)<CAVALO.perigo,apertado:preso>=4});}
 function journeyRide(){return !!(road&&road.ride);}
-function montaBotaoToca(){if(monta.on){desmonta();return;}if(monta.estado==='vem'||performance.now()<monta.espera)return;const m=montaMotivo();if(m){if(m!=='nada')status.textContent=m;return;}
+function montaBotaoToca(){if(monta.on){desmonta();return;}if(cavChama())return;if(monta.estado==='vem'||performance.now()<monta.espera)return;const m=montaMotivo();if(m){if(m!=='nada')status.textContent=m;return;}
  const P=player.position;monta.lado=Math.random()<.5?-1:1;/* aparece de lado, em chão livre e no mesmo nível, e para junto do herói (vindo de trás ele tapava a câmera) */
  if(monta.estado!=='vai'||Math.hypot(monta.x-P.x,monta.z-P.z)>CAVALO.vem*1.4){let ok=false;for(const r of [CAVALO.vem,6,4])for(let i=0;i<9&&!ok;i++){const a=playerYaw+monta.lado*(1.75+(i%2?1:-1)*Math.ceil(i/2)*.36),x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(!blockedAt(x,z)&&Math.abs(montaChao(x,z,P.y)-P.y)<2.6){monta.x=x;monta.z=z;ok=true;}}if(!ok){monta.x=P.x-Math.sin(playerYaw)*2.5;monta.z=P.z-Math.cos(playerYaw)*2.5;}monta.c.yaw=Math.atan2(P.x-monta.x,P.z-monta.z);monta.c.vel=8;cavalo.aparece(0);}
  monta.x0=monta.x;monta.z0=monta.z;monta.y=montaChao(monta.x,monta.z,P.y);cavalo.pinta(cavaloUsado());monta.estado='vem';monta.t=0;monta.espera=performance.now()+CAVALO.espera*1000;worldAudio.assobio?.();}
@@ -3283,9 +3286,9 @@ function desmonta(ja=false){if(!monta.on){if(ja&&monta.estado==='vem')montaVai()
 function montaVai(){monta.estado='vai';monta.t=0;monta.c.vel*=.4;}
 function montaSome(){desmonta(true);monta.estado='';cavalo?.aparece(0);}
 /** Botões em cima do cavalo: golpe, magia e escudo descem e já lutam; esquiva vira galope; pulo é do cavalo. */
-function montaAcao(kind){if(kind==='dash'){if(!sprintToggle)toggleSprint();return true;}if(kind==='jump'){if(grounded){grounded=false;verticalVelocity=CAVALO.pulo;prota302.airborneT=0;worldAudio.jump?.();}return true;}/* Mod 497 (pedido do criador): montado, o golpe é ignorado e o escudo funciona sem descer; magia e técnica ainda descem para lutar */if(kind==='attack')return true;if(kind==='shield')return false;desmonta();monta.t=.5;monta.c.vel=6;/* sai logo da frente da luta */return false;}
+function montaAcao(kind){if(kind==='dash'){if(!sprintToggle)toggleSprint();return true;}if(kind==='jump'){if(grounded){grounded=false;verticalVelocity=CAVALO.pulo;prota302.airborneT=0;worldAudio.jump?.();}else cavBate();return true;}/* Mod 497 (pedido do criador): montado, o golpe é ignorado e o escudo funciona sem descer; magia e técnica ainda descem para lutar *//* Mod 504: do Ato II em diante o golpe montado é do cavalo */if(kind==='attack'){cavGolpe();return true;}if(kind==='shield')return false;desmonta();monta.t=.5;monta.c.vel=6;/* sai logo da frente da luta */return false;}
 /** Rumo e velocidade do herói montado; o cavalo sente o que vem à frente e desvia sozinho de árvore, pedra e barraca. */
-function montaAnda(dt,wx,wz){const P=player.position,c=monta.c,q=Math.hypot(wx,wz);let x=wx,z=wz,lento=act3SpeedMul()*foeSlowMul()*wadeMul()*sandMul(wx,wz),noRumo=false;
+function montaAnda(dt,wx,wz){const P=player.position,c=monta.c,q=Math.hypot(wx,wz);if(cav.inv||cav.pis||cav.voa){cavAnda(dt,wx,wz);return;}let x=wx,z=wz,lento=maisRapido(cavEtapa())*act3SpeedMul()*foeSlowMul()*wadeMul()*sandMul(wx,wz),noRumo=false;
  /* Mod 496: na estrada do Ato III o cavalo acompanha a curva e embala; ao chegar no dojo ou na escada quem manda é só o jogador (a seta da estrada anda junto e não conta como chegada) */
  if(q>.05&&grounded&&questStep===ACT3N.road&&!voidMode&&![MASTER,ESCADA.foot].some(d=>Math.hypot(d.x-P.x,d.z-P.z)<RUMO.perto)){const quer=Math.atan2(wx,wz),aq=sampleRoad(P.x,P.z),f=rumoDaEstrada(P,quer,aq,c.vel,userSettings.autoCamera&&performance.now()-lastLookInputAt>1200&&Math.abs(Math.atan2(Math.sin(quer-cameraYaw-Math.PI),Math.cos(quer-cameraYaw-Math.PI)))<.3);if(f!==null){wx=x=Math.sin(f)*q;wz=z=Math.cos(f)*q;noRumo=true;}}
  monta.estrada=noRumo&&isSprinting()?Math.min(1,monta.estrada+dt/RUMO.embala):Math.max(0,monta.estrada-dt*.8);
@@ -3300,19 +3303,162 @@ function prosaQuadro(now){
  const st=loadGeloState(),p=prosaAqui(r.i,st.ev);if(!p)return;st.ev.push(p.id);saveGeloState();prosa={p,n:0,em:now+300,no:false};}
 function montaPisou(p,n,v){if(!cavalo||cavalo.est.visivel<.4)return;const k=Math.min(1,v/CAVALO.galope),perto=Math.max(0,1-Math.hypot(p.x-player.position.x,p.z-player.position.z)/14),agua=!voidMode&&terrain3D.waterDepth(p.x,p.z)>.03;worldAudio.casco?.({biome:audioBiome(),surface:agua?'water':montaPiso},k,n%2?.12:-.12,perto);
  if(agua){travFx().splash(p.x,terrain3D.height(p.x,p.z)+terrain3D.waterDepth(p.x,p.z),p.z,.06+.1*k);return;}if(v>5&&poeira){const l=1-.72*dayNightState.t,t=montaPiso==='path';poeira.solta(p,t?k:k*.6,(t?[.66,.57,.44]:[.47,.47,.34]).map(a=>a*l));}}
-function montaQuadro(dt,now){prosaQuadro(performance.now());
+function montaQuadro(dt,now){prosaQuadro(performance.now());cavQuadro(dt);
  preparaCavalo();const b=document.getElementById('horse');if(b){const some=!montaTem()||!cavalo||montaFechado()||montaLutaGrande()||cineActive||journeyRide()||voo.on;if(b.hidden!==some)b.hidden=some;b.classList.toggle('on',monta.on);}
  if(!cavalo)return;if(!monta.avisou&&!b?.hidden&&!act1Busy()&&questStep<15&&grounded&&playerHP>0){monta.avisou=true;let visto=false;try{visto=!!localStorage.getItem('seven-sins-3d-cavalo');localStorage.setItem('seven-sins-3d-cavalo','1');}catch(e){}if(!visto){act1Toast('VOCÊ TEM UM CAVALO');status.textContent='ontouchstart' in window?'O Bento emprestou um cavalo para você. Toque em CAVALO para chamar.':'O Bento emprestou um cavalo para você. Aperte Z para chamar.';}}
- if(monta.on){if(montaFechado()||cineActive||dialogueOpen||playerHP<=0||trav.swimming||seatedNow||journeyFall.on||portalPull||relicDemo||voo.on||journeyRide()||cosmicLock()||awakeningActive)desmonta(true);else if(heroHurtAt>monta.dano)desmonta();else if(montaLutaGrande()){desmonta();status.textContent='O cavalo se assustou e foi embora.';}}
+ if(monta.on){if(montaFechado()||cineActive||dialogueOpen||playerHP<=0||trav.swimming||seatedNow||journeyFall.on||portalPull||relicDemo||voo.on||journeyRide()||cosmicLock()||awakeningActive)desmonta(true);else if(heroHurtAt>monta.dano&&performance.now()-cav.apanhaEm>350){monta.dano=heroHurtAt;cav.apanha=performance.now()-cav.apanhaEm<7000?cav.apanha+1:1;cav.apanhaEm=performance.now();if(cav.apanha>=aguenta(cavEtapa())){cav.apanha=0;desmonta();}}else if(montaLutaGrande()){desmonta();status.textContent='O cavalo se assustou e foi embora.';}}
  monta.w+=((monta.on?1:0)-monta.w)*(1-Math.exp(-(monta.on?9:14)*dt));if(monta.w<.004)monta.w=0;
  if(monta.sai>0){monta.sai-=dt;const P=player.position,x=P.x+Math.cos(playerYaw)*monta.lado*3.2*dt,z=P.z-Math.sin(playerYaw)*monta.lado*3.2*dt;if(!playerBlockedAt(x,z)){P.x=x;P.z=z;}}
  const e=monta,P=player.position,c=e.c;e.t+=dt;let vel=0,ar=0,sobe=0;
- if(e.on){vel=Math.hypot(moveVX,moveVZ);ar=grounded?0:1;sobe=verticalVelocity;const k=Math.min(1,e.t/CAVALO.monta),j=1-k*k*(3-2*k);e.x=P.x+Math.cos(playerYaw)*e.lado*.9*j;e.z=P.z-Math.sin(playerYaw)*e.lado*.9*j;e.y=P.y;cavalo.aparece(1);}
+ if(e.estado==='carga')vel=cavCarga(dt);else if(e.estado==='cena')vel=cavCena(dt);
+ else if(e.on){vel=Math.hypot(moveVX,moveVZ);ar=grounded?0:1;sobe=verticalVelocity;const k=Math.min(1,e.t/CAVALO.monta),j=1-k*k*(3-2*k);e.x=P.x+Math.cos(playerYaw)*e.lado*.9*j;e.z=P.z-Math.sin(playerYaw)*e.lado*.9*j;e.y=P.y;cavalo.aparece(1);}
  else if(e.estado==='vem'){const k=Math.min(1,e.t/CAVALO.chega),u=1-(1-k)*(1-k),ax=P.x+Math.cos(playerYaw)*e.lado*.9,az=P.z-Math.sin(playerYaw)*e.lado*.9,nx=e.x0+(ax-e.x0)*u,nz=e.z0+(az-e.z0)*u,d=Math.hypot(nx-e.x,nz-e.z);vel=Math.min(13,d/Math.max(dt,.001));const quer=k<.72&&d>.001?Math.atan2(nx-e.x,nz-e.z):playerYaw,g=Math.atan2(Math.sin(quer-c.yaw),Math.cos(quer-c.yaw));c.yaw+=g*(1-Math.exp(-(k<.72?8:11)*dt));e.x=nx;e.z=nz;e.y+=(montaChao(nx,nz,P.y)-e.y)*(1-Math.exp(-14*dt));cavalo.aparece(Math.min(1,e.t/.3));
   if(k>=1){const m=montaMotivo();if(m){montaVai();if(m!=='nada')status.textContent=m;}else{e.on=true;e.estado='on';e.t=0;e.dano=heroHurtAt;setDefending(false);rites.cancel('mount');if(dashRemaining>0){dashRemaining=0;protaDashEnd();}c.yaw=playerYaw;c.vel=Math.hypot(moveVX,moveVZ);vibrate(18);worldAudio.whoosh();if(!e.ensinou){e.ensinou=true;status.textContent='ontouchstart' in window?'CORRER ou DASH galopa · PULO salta · ESCUDO protege':'Q ou C galopa · Espaço salta · Z desce · G protege';}}}}
  else if(e.estado==='vai'){const f=Math.min(1,Math.max(0,e.t-.35)/.7);c.vel+=(6.5*f-c.vel)*(1-Math.exp(-2.5*dt));vel=c.vel;const nx=e.x+Math.sin(c.yaw)*vel*dt,nz=e.z+Math.cos(c.yaw)*vel*dt;if(f>0&&(montaFechado()||blockedAt(nx+Math.sin(c.yaw)*1.2,nz+Math.cos(c.yaw)*1.2)))c.yaw+=2.6*dt;else{e.x=nx;e.z=nz;}e.y+=(montaChao(e.x,e.z,e.y)-e.y)*(1-Math.exp(-12*dt));const o=Math.min(1,(CAVALO.some-e.t)/.5);cavalo.aparece(Math.max(0,o));if(o<=0||voidMode){e.estado='';cavalo.aparece(0);}}
- if(cavalo.est.visivel>0){cavalo.clareia(1-.78*dayNightState.t);const yaw=e.on?playerYaw:c.yaw,fx=Math.sin(yaw)*.95,fz=Math.cos(yaw)*.95,inc=ar||Math.abs(terrainHeightAt(e.x,e.z)-e.y)>.35?0:Math.max(-.42,Math.min(.42,Math.atan2(terrainHeightAt(e.x-fx,e.z-fz)-terrainHeightAt(e.x+fx,e.z+fz),1.9)));cavalo.raiz.position.set(e.x,e.y,e.z);cavalo.raiz.rotation.y=yaw;cavalo.quadro({dt,vel,curva:e.on?c.curva:0,ar,sobe,inclinacao:inc});}
+ if(cavalo.est.visivel>0){cavalo.clareia(1-.78*dayNightState.t);const yaw=e.on?playerYaw:c.yaw,fx=Math.sin(yaw)*.95,fz=Math.cos(yaw)*.95,inc=ar||Math.abs(terrainHeightAt(e.x,e.z)-e.y)>.35?0:Math.max(-.42,Math.min(.42,Math.atan2(terrainHeightAt(e.x-fx,e.z-fz)-terrainHeightAt(e.x+fx,e.z+fz),1.9)));cavalo.raiz.position.set(e.x,e.y,e.z);cavalo.raiz.rotation.y=yaw;cavalo.quadro({dt,vel,curva:e.on?c.curva:0,ar,sobe,inclinacao:inc,asas:!!cav.voa||cav.mostraAsas,mergulho:!!(cav.voa&&cav.voa.merg)});}
  poeira?.quadro(dt,renderer.domElement.height);
+}
+/* ---------- Mod 504 (E5): o cavalo evolui com a história (regras em evolucao-cavalo.js, corpo em cavalo3d.js) ---------- */
+var cav={et:0,inv:null,pis:null,voa:null,carga:null,cena:null,pode:{inv:0,pis:0,cham:0,merg:0,asa:0},apanha:0,apanhaEm:0,rx:1e9,rz:0,mostraAsas:false,calma:0,pediu:false,asasPediu:false,empurra:[],bar:null,chamou:false,dica:0,parede:null};
+const CAV_COR={fogo:0xff8a2a,raio:0x6fb2ff,ouro:0xffd879};
+function cavEtapa(){return cav.et||1;}
+function cavDado(){return etapaCavalo(cavEtapa());}
+function cavCor(){return CAV_COR[cavDado().cor||'fogo'];}
+function cavAlvo(){return etapaDoCavalo(questStep,act1Sub,ownedItems.has(VOO.item));}
+function cavVeste(){if(cav.pediu||!cavalo)return;cav.pediu=true;new GLTFLoader().load('./CavaloEvolucao.glb?v=mod504',g=>{try{cavalo.equipa(g);cavalo.evolui(cavEtapa(),true);const v=cavalo.est.visivel;cavalo.aparece(1);renderer.compile(cavalo.raiz,camera,scene);cavalo.aparece(v);}catch(e){console.warn('Arreios do cavalo',e);}},undefined,e=>{cav.pediu=false;console.warn('CavaloEvolucao.glb',e);});}
+/** Golpe montado: devagar ele pisa, correndo ele atropela, no ar ele mergulha. */
+function cavGolpe(){
+ const n=cavEtapa(),now=performance.now();if(n<2||cav.inv||cav.pis||playerHP<=0)return;
+ if(!grounded){if(!cav.voa||n<7||cav.voa.merg)return;if(now<cav.pode.merg)return;cav.voa.merg=true;cav.pode.merg=now+GOLPES_CAVALO.mergulho.espera*1000;playerInvulnerableUntil=Math.max(playerInvulnerableUntil,now+1400);worldAudio.whoosh();return;}
+ if(n>=4&&Math.hypot(moveVX,moveVZ)<GOLPES_CAVALO.pisada.ate){if(now<cav.pode.pis)return;cav.pis={t:0,bateu:false};cav.pode.pis=now+GOLPES_CAVALO.pisada.espera*1000;playerInvulnerableUntil=Math.max(playerInvulnerableUntil,now+500);worldAudio.whoosh();return;}
+ if(now<cav.pode.inv)return;const G=GOLPES_CAVALO.investida,P=player.position;cav.inv={t:0,ja:new Set(),po:0};cav.pode.inv=now+G.espera*1000;playerInvulnerableUntil=Math.max(playerInvulnerableUntil,now+G.dura*1000+200);
+ worldAudio.whoosh();vibrate(25);treme(.06);evoFx().onda(P.x,P.z,4.2,n>=3?cavCor():0xe8d9b8,{yaw:playerYaw+Math.PI,arco:1.3,alto:1,dura:.45});
+}
+/** Movimento do herói enquanto o cavalo ataca ou voa. */
+function cavAnda(dt,wx,wz){
+ const c=monta.c,q=Math.hypot(wx,wz),dx=q>.05?wx:Math.sin(c.yaw),dz=q>.05?wz:Math.cos(c.yaw);
+ if(cav.pis){c.vel*=Math.exp(-9*dt);passoCavalo(c,{dt:0,dx:0,dz:0,corre:false,lento:1});}
+ else{const v=c.vel;passoCavalo(c,{dt,dx,dz,corre:true,lento:1});c.vel=v;
+  const alvo=cav.inv?GOLPES_CAVALO.investida.vel:cav.voa.merg?17:VOO_CAVALO.vel*(q>.05?1:.62);c.vel+=(alvo-c.vel)*(1-Math.exp(-(cav.inv?9:2.2)*dt));}
+ playerYaw=c.yaw;player.rotation.y=playerYaw;moveVX=Math.sin(c.yaw)*c.vel;moveVZ=Math.cos(c.yaw)*c.vel;
+}
+/** Joga o inimigo para o lado, deslizando, e não de estalo. */
+function cavJoga(a,yaw,forca,x,z){const s=Math.sin(yaw),c=Math.cos(yaw),l=((a.x-x)*c-(a.z-z)*s)>=0?1:-1,k=a.pesado?.25:1;cav.empurra.push({id:a.id,x:(s*.75+c*l*.65)*forca*k,z:(c*.75-s*l*.65)*forca*k,t:.26});}
+function cavBateEm(a,dano,G,yaw,x,z){donUm(a.id,dano);cavJoga(a,yaw,G.joga,x,z);if(!a.pesado)atordoaAlvo(a.id,G.tonto);evoFx().clarao(new THREE.Vector3(a.x,a.y+1.1,a.z),cavEtapa()>=3?cavCor():0xffe6bd,3.4,.32);worldAudio.hit();worldAudio.energyImpact?.(.35);treme(.15);vibrate(35);}
+function cavFogoEm(x,z){if(cavEtapa()<3)return;evoFx().brasa(x,z,3,cavDado().cor);don.fogo.push({x,z,ate:performance.now()+3000});}
+function cavRastro(x,z,passo=1.5){if(Math.hypot(x-cav.rx,z-cav.rz)<passo)return;cav.rx=x;cav.rz=z;cavFogoEm(x,z);}
+/** Explosão no chão: pisada e mergulho. */
+function cavExplode(G,forte){
+ const P=player.position,n=cavEtapa(),x=P.x,z=P.z,L=alvosVivos();let bateu=0;for(const a of L)if(Math.hypot(a.x-x,a.z-z)<G.raio+a.radius){donUm(a.id,G.dano(n));cavJoga(a,Math.atan2(a.x-x,a.z-z),G.joga,x,z);if(!a.pesado)atordoaAlvo(a.id,G.tonto);bateu++;}
+ evoFx().onda(x,z,G.raio+1.6,cavCor(),{alto:forte?2.6:1.7,dura:.6});evoFx().onda(x,z,G.raio*.6,0xfff2d0,{alto:1.1,dura:.35});evoFx().clarao(new THREE.Vector3(x,P.y+.7,z),cavCor(),forte?9:5.5,.4);
+ if(forte)explodeMagia({x,y:P.y+1,z,gy:groundHeightAt(x,z),raio:G.raio*.52,paleta:cavDado().cor==='raio'?'astro':'solar'});const m=forte?10:7;for(let i=0;i<m;i++){const a=i/m*6.283;cavFogoEm(x+Math.sin(a)*G.raio*.72,z+Math.cos(a)*G.raio*.72);poeira?.solta({x:x+Math.sin(a)*1.6,y:P.y,z:z+Math.cos(a)*1.6},1,[.6,.5,.4]);}
+ treme(forte?.42:.28);vibrate(60);worldAudio.energyImpact?.(forte?1:.7);worldAudio.land();if(bateu)hitStop?.(forte?90:60);
+}
+/** PULO no ar: bate as asas. O fôlego volta quando ele pousa. */
+function cavBate(){
+ const n=cavEtapa(),now=performance.now();if(n<6||!cavalo||now<cav.pode.asa||cav.voa&&(cav.voa.merg||cav.voa.fol<=0))return;const zona=vooZona();if(zona||voidMode){status.textContent=zona||'Aqui não há espaço para voar.';return;}
+ if(!cav.voa){cav.voa={fol:VOO_CAVALO.folego(n),merg:false};cav.inv=null;}cav.voa.fol--;cav.pode.asa=now+VOO_CAVALO.entre*1000;verticalVelocity=Math.max(0,verticalVelocity)*.25+VOO_CAVALO.batida;cavalo.bateAsas();worldAudio.whoosh();vibrate(20);evoFx().onda(player.position.x,player.position.z,3.4,cavCor(),{alto:.7,dura:.4});
+ if(cav.voa.fol<=0)status.textContent='Última batida de asa. Procure onde pousar.';
+}
+function cavPlana(dt,chao){verticalVelocity=planaCavalo(cav.voa,verticalVelocity,dt,player.position.y-chao);trav.peakY=player.position.y;trav.airT=0;}
+/** Tocou o chão montado: o cavalo amortece a queda; no mergulho o chão explode. */
+function cavPousou(v){const voa=cav.voa;cav.voa=null;if(voa&&voa.merg)cavExplode(GOLPES_CAVALO.mergulho,true);monta.c.vel=Math.min(monta.c.vel,CAVALO.galope);return Math.max(v,-5);}
+function cavSolta(){cav.inv=cav.pis=cav.voa=null;if(cavalo)cavalo.est.empina=0;}
+/** Chamado: a pé, com inimigo por perto, ele vem sozinho, atropela e vai embora. */
+function cavChama(){
+ const n=cavEtapa();if(n<5&&!cav.chamou||!cavalo||montaFechado()||coliseum.active||dimBattle&&dimBattle.active||playerHP<=0||cineActive)return false;const P=player.position,L=alvosVivos().filter(a=>Math.hypot(a.x-P.x,a.z-P.z)<32);if(!L.length)return false;
+ const now=performance.now();if(monta.estado==='carga')return true;if(now<cav.pode.cham){status.textContent='O cavalo volta em '+Math.ceil((cav.pode.cham-now)/1000)+' segundos.';return true;}
+ cav.pode.cham=now+GOLPES_CAVALO.chamado.espera*1000;worldAudio.assobio?.();cavLanca(GOLPES_CAVALO.chamado.passadas(n));return true;
+}
+function cavLanca(resta,gira=0){
+ const P=player.position,L=alvosVivos(),G=GOLPES_CAVALO.chamado;if(!L.length&&!cav.carga){monta.estado='';return;}L.sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z));const perto=L.slice(0,4),m=perto.length?{x:perto.reduce((s,a)=>s+a.x,0)/perto.length,z:perto.reduce((s,a)=>s+a.z,0)/perto.length}:cav.carga.alvo;
+ const base=Math.atan2(m.x-P.x,m.z-P.z)+.55+gira,s=Math.sin(base),c=Math.cos(base),h=G.corre/2;cav.carga={x0:m.x-s*h,z0:m.z-c*h,yaw:base,d:0,ja:new Set(),resta:resta-1,gira:gira+2.1,alvo:m};monta.estado='carga';monta.on=false;monta.c.yaw=base;monta.c.vel=G.vel;monta.y=montaChao(cav.carga.x0,cav.carga.z0,P.y);cavalo.pinta(cavaloUsado());
+ showCombatCallout(cavEtapa()>=8?'TROPEL':'O CAVALO VEM AÍ');worldAudio.whoosh();
+}
+function cavCarga(dt){
+ const g=cav.carga,G=GOLPES_CAVALO.chamado,e=monta;if(!g||voidMode||cineActive){cav.carga=null;e.estado='';cavalo.aparece(0);return 0;}g.d+=G.vel*dt;const k=g.d/G.corre;e.x=g.x0+Math.sin(g.yaw)*g.d;e.z=g.z0+Math.cos(g.yaw)*g.d;e.y+=(montaChao(e.x,e.z,e.y)-e.y)*(1-Math.exp(-16*dt));cavalo.aparece(Math.min(1,k/.14,Math.max(0,(1-k)/.14)));
+ for(const a of naPassada(alvosVivos(),e.x,e.z,g.yaw,{frente:2.8,largura:G.largura},g.ja)){g.ja.add(a.id);cavBateEm(a,G.dano(cavEtapa()),G,g.yaw,e.x,e.z);}cavRastro(e.x,e.z);
+ if(k>=1){if(g.resta>0)cavLanca(g.resta,g.gira);else{if(cavEtapa()>=8){const m=g.alvo;explodeMagia({x:m.x,y:groundHeightAt(m.x,m.z)+1,z:m.z,gy:groundHeightAt(m.x,m.z),raio:5.4,paleta:'solar'});donArea(m.x,m.z,6,120);treme(.4);worldAudio.energyImpact?.(1);}cav.carga=null;e.estado='';cavalo.aparece(0);}}
+ return G.vel;
+}
+/** Cena: o cavalo anda de um ponto a outro e fica parado. */
+function cavCena(dt){const g=cav.cena,e=monta;if(!g){e.estado='';return 0;}g.t+=dt;const k=Math.min(1,g.t/g.dur),u=1-(1-k)*(1-k)*(.6+.4*(1-k)),x=g.x0+(g.x1-g.x0)*u,z=g.z0+(g.z1-g.z0)*u,v=Math.min(17,Math.hypot(x-e.x,z-e.z)/Math.max(.001,dt));e.x=x;e.z=z;e.y=montaChao(x,z,e.y);if(k>.75&&g.yaw!==undefined)e.c.yaw+=Math.atan2(Math.sin(g.yaw-e.c.yaw),Math.cos(g.yaw-e.c.yaw))*(1-Math.exp(-5*dt));cavalo.aparece(1);const a=storyAnchors.cavalo;if(a&&g.segue){a.x=x;a.z=z;a.y=e.y;}if(g.em&&k>=g.em.k){const f=g.em.fn;g.em=null;f();}return k<1?v:0;}
+function cavPoe(x0,z0,x1,z1,dur,yaw,extra={}){monta.on=false;monta.w=0;monta.estado='cena';monta.x=x0;monta.z=z0;monta.y=montaChao(x0,z0,player.position.y);monta.c.yaw=dur>.01?Math.atan2(x1-x0,z1-z0):yaw;cavalo.pinta(cavaloUsado());cav.cena={x0,z0,x1,z1,dur:Math.max(.01,dur),t:0,yaw,...extra};}
+function montaJa(){if(!cavalo||montaFechado())return;cav.cena=null;cavSolta();const P=player.position;Object.assign(monta,{on:true,estado:'on',t:CAVALO.monta,dano:heroHurtAt,x:P.x,z:P.z,y:P.y,sai:0});monta.c.yaw=playerYaw;monta.c.vel=0;setDefending(false);}
+/** O corpo muda na frente do jogador. */
+function cavCresce(n,frase=true){
+ cav.et=n;cavalo.evolui(n);cav.abre=1;const x=monta.on?player.position.x:monta.x,z=monta.on?player.position.z:monta.z,y=monta.y,E=etapaCavalo(n),cor=n<3?0xffe2a8:CAV_COR[E.cor||'fogo'];evoFx().onda(x,z,7,cor,{alto:2.4,dura:.9});evoFx().clarao(new THREE.Vector3(x,y+1.4,z),cor,9,.8);worldAudio.energyImpact?.(.8);worldAudio.reveal();treme(.22);vibrate(70);
+ for(let i=0;i<14;i++){const a=i/14*6.283;poeira?.solta({x:x+Math.sin(a)*1.4,y,z:z+Math.cos(a)*1.4},1,[.62,.54,.42]);}if(n>=6){cavAsas();cav.mostraAsas=true;cavalo.bateAsas();}
+ if(frase)storyTitle('SEU CAVALO EVOLUIU',E.nome.toUpperCase(),true);
+}
+function cavAsas(){if(cav.asasPediu||!cavalo)return;cav.asasPediu=true;pegaAsas().then(o=>cavalo.poeAsas(cloneSkinned(o))).catch(e=>{cav.asasPediu=false;console.warn('Asas do cavalo',e);});}
+function cavAviso(n){const E=etapaCavalo(n);act1Toast('PODER DO CAVALO: '+E.poder.toUpperCase());status.textContent=E.texto;}
+function cavSobe(n){
+ const P=player.position;let x=P.x,z=P.z,yaw=playerYaw;if(monta.on)desmonta(true);for(let i=0;i<14;i++){const a=playerYaw+(i%2?1:-1)*(.5+.4*Math.floor(i/2)),r=3.6,qx=P.x+Math.sin(a)*r,qz=P.z+Math.cos(a)*r;if(!blockedAt(qx,qz)&&!blockedAt(qx+Math.sin(a)*1.6,qz+Math.cos(a)*1.6)&&Math.abs(montaChao(qx,qz,P.y)-P.y)<1.2){x=qx;z=qz;yaw=a+1.9;break;}}
+ cavPedeAntes(n);cav.calma=0;const longe=n>=6?2.6:0;clareiraCapim.value=[x,z,11+longe,0];cav.abre=1;
+ playStory('cavalo-cresce',[{type:'do',id:'cavalo-entra',args:{x,z,yaw}},{type:'shot',id:'cav-1',dur:2.2,args:{cam:'orbit',on:'cavalo',from:1.25,to:.85,r:5+longe,h:1.9,y:1.3}},{type:'shot',id:'cav-2',dur:3.6,args:{cam:'orbit',on:'cavalo',from:.85,to:.3,r:5.6+longe,h:1.5,y:1.3},with:[{type:'do',id:'cavalo-cresce',args:{n}}]},{type:'shot',id:'cav-3',dur:2.4,args:{cam:'orbit',on:'cavalo',from:-.55,to:-.8,r:5.8+longe,h:.9,y:1.5}}],
+  {focus:'hero',noFace:true,done:()=>{if(cav.et!==n){cav.et=n;cavalo.evolui(n,true);}cav.mostraAsas=false;cav.abre=0;delete storyAnchors.cavalo;montaJa();cavAviso(n);save3DProgress();}});
+}
+function cavPedeAntes(n){if(n>=6)cavAsas();}
+/** Ações de cena do cavalo. */
+function cavDo(id,args={}){
+ if(id==='cavalo-entra'){storyAnchors.cavalo={x:args.x,z:args.z,y:groundHeightAt(args.x,args.z),yaw:args.yaw};cavPoe(args.x,args.z,args.x,args.z,0,args.yaw);monta.c.yaw=args.yaw;return true;}
+ if(id==='cavalo-cresce'){cavCresce(args.n);return true;}
+ if(id==='cavalo-volta'){const f=fuga,s=f?f.L.s:0,a=FUGA.em(PAREDE_FOGO.s+15),b=FUGA.em(s+3.4),l=1.5;storyAnchors.cavalo={x:a.x,z:a.z,yaw:0};cavPoe(a.x,a.z,b.x+Math.cos(b.yaw)*l,b.z-Math.sin(b.yaw)*l,2.6,b.yaw+Math.PI*.62,{em:{k:.24,fn:()=>{cavCresce(3,false);f&&cavParedeCruza();}}});return true;}
+ return false;
+}
+/* ---------- Ato II: a barricada antes da primeira carroça ---------- */
+function barricadaViva(){return !!(cav.bar&&!cav.bar.ok&&cav.bar.on);}
+function barricadaSolida(x,z){const b=cav.bar;if(!barricadaViva()||!b.g)return false;const dx=x-b.p.x,dz=z-b.p.z,s=Math.sin(b.p.yaw),k=Math.cos(b.p.yaw);return Math.abs(dx*k-dz*s)<BARRICADA.larga/2&&Math.abs(dx*s+dz*k)<BARRICADA.funda/2;}
+function barricadaFecha(){return questStep===ACT2.travel&&act1Sub===VIAGEM.c1&&!(cav.bar&&cav.bar.ok);}
+function barricadaMonta(){
+ const b=cav.bar={ok:false,on:true,g:null,pecas:[],p:ESTRADA.em(BARRICADA.s)},L=new GLTFLoader(),kit={};
+ Promise.all(['VilaKit','CercoKit'].map(f=>L.loadAsync('./'+f+'.glb?v=mod500').then(g=>{for(const c of g.scene.children.slice()){const q=new THREE.Group();q.add(c);kit[c.name]=q;}}))).then(()=>{
+  if(cav.bar!==b)return;const g=b.g=new THREE.Group(),s=Math.sin(b.p.yaw),c=Math.cos(b.p.yaw);g.name='barricada-ato2';
+  const poe=(n,l,f,y,esc,rot,inc=0)=>{const src=kit[n];if(!src)return;const o=src.clone(),x=b.p.x+c*l+s*f,z=b.p.z-s*l+c*f;o.traverse(m=>{if(m.isMesh){m.castShadow=!terrainLowSpec;m.receiveShadow=true;}});o.scale.setScalar(esc);o.rotation.set(inc,b.p.yaw+rot,0,'YXZ');o.position.set(x,groundHeightAt(x,z)+y,z);g.add(o);b.pecas.push({o,v:new THREE.Vector3(),w:new THREE.Vector3(),l});};
+  for(let i=0;i<6;i++){const l=-7.2+i*2.9;poe(i%2?'Caixote':'Barril',l,.35*(i%2?1:-1),0,1.25,i*.7);poe('Tronco',l+1.2,-.55,.1+(i%2)*.55,1,i%2?.12:-.1);if(i%2)poe('Barril',l+.3,.3,1.05,1,i*1.3);}
+  for(const l of [-5.5,-1.8,1.8,5.5])poe('Cerca',l,1.05,0,1.15,0,-.35);
+  scene.add(g);}).catch(e=>{console.warn('Barricada',e);b.ok=true;});
+}
+function barricadaQuebra(){const b=cav.bar;if(!barricadaViva()||!b.g)return;b.ok=true;const P=player.position,s=Math.sin(playerYaw),c=Math.cos(playerYaw);b.t=0;for(const q of b.pecas){const d=Math.abs(q.l-((P.x-b.p.x)*Math.cos(b.p.yaw)-(P.z-b.p.z)*Math.sin(b.p.yaw))),f=Math.max(.25,1.3-d*.13),l=(Math.random()-.5)*7;q.v.set(s*11*f+c*l,4+Math.random()*6*f,c*11*f-s*l);q.w.set((Math.random()-.5)*9,(Math.random()-.5)*7,(Math.random()-.5)*9);}
+ for(let i=0;i<20;i++)poeira?.solta({x:b.p.x+(Math.random()-.5)*7,y:P.y+Math.random(),z:b.p.z+(Math.random()-.5)*7},1,[.6,.5,.36]);evoFx().onda(b.p.x,b.p.z,7,0xffd9a0,{alto:2,dura:.5});worldAudio.energyImpact?.(1);worldAudio.block?.();treme(.34);hitStop?.(80);vibrate(80);showCombatCallout('CAMINHO ABERTO');status.textContent='A carroça está logo à frente. Galope!';updateQuestHud();}
+function barricadaTick(dt,sH){
+ const b=cav.bar,vez=questStep===ACT2.travel&&act1Sub===VIAGEM.c1;if(vez&&!b&&sH<BARRICADA.s-4)barricadaMonta();if(!b){return;}if(!vez&&!b.t){if(b.g)scene.remove(b.g);cav.bar=null;return;}
+ if(!b.ok&&sH>BARRICADA.s+7)b.ok=true;if(!b.ok&&b.g&&!cavalo&&(b.espera=(b.espera||0)+dt)>25)barricadaQuebra();/* o modelo do cavalo não baixou: a história não pode parar */if(!b.ok&&b.g&&!act1Busy()){const d=Math.hypot(player.position.x-b.p.x,player.position.z-b.p.z);if(d<26&&(cav.dica-=dt)<=0){cav.dica=7;status.textContent=monta.on?('ontouchstart' in window?'Galope e toque em GOLPE: a Investida derruba a barricada.':'Galope e clique: a Investida derruba a barricada.'):'Só um cavalo de guerra derruba isso. Chame o seu.';}}
+ if(b.t!==undefined&&b.ok){b.t+=dt;for(const q of b.pecas){const o=q.o,y=groundHeightAt(o.position.x,o.position.z);q.v.y-=17*dt;o.position.addScaledVector(q.v,dt);o.rotation.x+=q.w.x*dt;o.rotation.y+=q.w.y*dt;o.rotation.z+=q.w.z*dt;if(o.position.y<y+.15){o.position.y=y+.15;q.v.multiplyScalar(.45);q.v.y=Math.abs(q.v.y)*.4;q.w.multiplyScalar(.4);}if(b.t>3)o.scale.multiplyScalar(Math.exp(-2.6*dt));}if(b.t>4.6){scene.remove(b.g);b.g=null;b.pecas=[];b.t=undefined;b.on=false;}}
+}
+/* ---------- Ato II: a parede de fogo na saída da praça, durante a fuga ---------- */
+function cavParedeCria(){
+ const p=FUGA.em(PAREDE_FOGO.s),g=new THREE.Group(),v=c=>({value:new THREE.Vector3(...c)}),u={uTempo:{value:0},uFogo:{value:1.05},uVento:{value:0},uSome:{value:0},uF1:v([.75,.06,.01]),uF2:v([1,.32,.03]),uF3:v([1,.82,.38])},m=materialFogo(THREE,u,{uRep:{value:13},uAlt:{value:1.1},uBorda:{value:1},uBase:{value:1}});g.name='parede-de-fogo';
+ for(const [f,h,l] of [[-1.1,3.4,1],[0,4.6,1.05],[1.1,3.8,.96],[.5,2.6,1.1]]){const w=PAREDE_FOGO.larga*l,geo=new THREE.PlaneGeometry(w,h,24,1),a=geo.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),X=p.x+Math.cos(p.yaw)*x+Math.sin(p.yaw)*f,Z=p.z-Math.sin(p.yaw)*x+Math.cos(p.yaw)*f;a.setXYZ(i,X,groundHeightAt(X,Z)-.9+(a.getY(i)>0?h+.75:0),Z);}const o=new THREE.Mesh(geo,m);o.frustumCulled=false;o.renderOrder=6;g.add(o);}
+ scene.add(g);return{g,u,p,t:0,cruza:0};
+}
+function cavParedeCruza(){const w=fuga&&fuga.parede;if(!w)return;w.cruza=1;evoFx().clarao(new THREE.Vector3(w.p.x,groundHeightAt(w.p.x,w.p.z)+1.6,w.p.z),0xffa040,8,.5);worldAudio.whoosh();}
+function cavFuga(dt,corre){
+ const f=fuga,L=f.L,P=player.position;if(!f.parede&&!f.cruzou&&L.marco<3&&cavalo&&cavalo.armado)f.parede=cavParedeCria();const w=f.parede;if(!w)return;w.t+=dt;w.u.uTempo.value=w.t;w.cruza=Math.max(0,w.cruza-dt*1.4);w.u.uFogo.value=1.05-.5*w.cruza;if(!corre)return;
+ if(!f.cav&&L.s>=PAREDE_FOGO.busca){f.cav=1;act1Lock=true;const a=FUGA.em(L.s+3);playerYaw=Math.atan2(w.p.x-P.x,w.p.z-P.z);player.rotation.y=playerYaw;void a;
+  playStory('cavalo-volta',[{type:'say',who:'heroi',text:'O fogo fechou a saída…'},{type:'shot',id:'cav-volta',dur:3.6,args:{cam:'look',on:'hero',off:[-1.5,1.9,-4.8],at:[.4,1.7,16]},with:[{type:'do',id:'cavalo-volta',args:{}}]},{type:'say',who:'heroi',text:'Você atravessou o fogo por mim. Vamos sair daqui!'}],{focus:'hero',noFace:true,done:()=>{act1Lock=false;if(cav.et<3){cav.et=3;cavalo.evolui(3,true);}cavVolta(L);storyTitle('SEU CAVALO EVOLUIU','EM BRASA',true);status.textContent='O fogo não machuca mais o seu cavalo. Galope pela barreira!';}});return;}
+ if(!f.cruzou&&L.s>PAREDE_FOGO.s-1.7){if(monta.on){f.cruzou=1;cavParedeCruza();setTimeout(()=>cavAviso(3),2600);treme(.2);playerInvulnerableUntil=Math.max(playerInvulnerableUntil,performance.now()+1500);}else{const a=FUGA.em(PAREDE_FOGO.s-2.2);P.x+=(a.x-P.x)*Math.min(1,dt*9);P.z+=(a.z-P.z)*Math.min(1,dt*9);if((cav.dica-=dt)<=0){cav.dica=3;status.textContent='O fogo fechou o caminho. Só o cavalo atravessa: chame ele!';}}}
+}
+function cavVolta(L){const a=FUGA.em(L.s,3);playerYaw=a.yaw;player.rotation.y=playerYaw;cameraYaw=playerYaw+Math.PI;montaJa();if(!sprintToggle)toggleSprint();}
+/** Roda todo quadro, montado ou não. */
+function cavQuadro(dt){
+ if(!montaTem())return;const alvo=cavAlvo(),n=cavEtapa(),P=player.position,now=performance.now();
+ if(cav.qa)cav.calma=0;else if(!cav.et||alvo<cav.et&&!fuga){cav.et=alvo;cavalo?.evolui(alvo,true);}
+ else if(alvo>cav.et&&cavalo&&cavalo.armado&&!fuga&&unlockCalm()&&!act1Busy()&&grounded&&!trav.swimming&&!voo.on&&!montaFechado()&&!pack&&!gamePaused&&playerHP>0&&monta.estado!=='carga'){if((cav.calma+=dt)>.7)cavSobe(alvo);}else cav.calma=0;
+ if(n>=6)cavAsas();
+ {const v=clareiraCapim.value,q=cav.abre&&cineActive?1:0;if(v[3]!==q)v[3]=q?Math.min(1,v[3]+dt*2.6):Math.max(0,v[3]-dt*1.4);}
+ for(let i=cav.empurra.length-1;i>=0;i--){const q=cav.empurra[i],k=Math.min(dt,q.t)/.26;puxaAlvo(q.id,q.x*k,q.z*k);if((q.t-=dt)<=0)cav.empurra.splice(i,1);}
+ if(!monta.on){if(cav.inv||cav.pis||cav.voa)cavSolta();return;}if(!cavalo)return;const vel=Math.hypot(moveVX,moveVZ);
+ if(cav.inv){const g=cav.inv,G=GOLPES_CAVALO.investida;g.t+=dt;for(const a of naPassada(alvosVivos(),P.x,P.z,playerYaw,G,g.ja)){g.ja.add(a.id);cavBateEm(a,G.dano(n),G,playerYaw,P.x,P.z);}
+  if(barricadaViva()&&cav.bar.g){const b=cav.bar,d=Math.abs((P.x-b.p.x)*Math.sin(b.p.yaw)+(P.z-b.p.z)*Math.cos(b.p.yaw));if(d<3.6&&Math.hypot(P.x-b.p.x,P.z-b.p.z)<BARRICADA.larga*.7)barricadaQuebra();}
+  if(comboio&&comboio.L.podeParar(comboio.dist+1)&&!act1Busy())comboioUsa('PARAR A CARROÇA');
+  if((g.po-=dt)<=0){g.po=.05;const l=Math.random()<.5?.5:-.5;poeira?.solta({x:P.x+Math.cos(playerYaw)*l,y:P.y,z:P.z-Math.sin(playerYaw)*l},1,[.62,.54,.42]);}
+  if(g.t>=G.dura){cav.inv=null;monta.c.vel=Math.min(monta.c.vel,CAVALO.galope);}}
+ if(cav.pis){const g=cav.pis,G=GOLPES_CAVALO.pisada;g.t+=dt;const k=g.t/G.bate;cavalo.est.empina=k<1?.62*Math.sin(Math.PI*Math.min(1,k*.62)):Math.max(0,.62*Math.sin(Math.PI*.62)*(1-(k-1)*6));if(k>=1.12&&!g.bateu){g.bateu=true;cavExplode(G,false);}if(g.t>=G.dura){cav.pis=null;cavalo.est.empina=0;}}
+ if(n>=3&&grounded&&vel>9.5)cavRastro(P.x-Math.sin(playerYaw)*.9,P.z-Math.cos(playerYaw)*.9,cav.inv?1.1:1.9);
+ /* Ato III: passar galopando com a crina acesa acende os braseiros; antes da noite não gasta óleo */
+ if(n>=3&&vel>6&&cerco&&cerco3&&!voidMode&&(questStep===ACT3N.city&&act1Sub===1||questStep===ACT3N.trap))for(const f of cerco3.fogos)if(!cerco.fogo[f.i]&&Math.hypot(f.x-P.x,f.z-P.z)<3.9){if(questStep===ACT3N.city)cerco.oleo+=CERCO.custo;if(cerco.acende(f.i)){cerco3.acende(f.i,true);cercoSalva();worldAudio.magic&&worldAudio.magic('magic3');evoFx().clarao(new THREE.Vector3(f.x,P.y+1.4,f.z),0xff9a3a,5,.5);showCombatCallout('BRASEIRO ACESO');updateQuestHud();}}
 }
 const _ma=new THREE.Vector3(),_mb=new THREE.Vector3();
 /** Herói sentado no pelo: quadril no lombo, coxas abertas, canelas para baixo e mãos na crina. */
@@ -3504,11 +3650,12 @@ if(!voidMode&&sakuraWorld?.root.visible){
 if(!voo.on)updateSwim(dt,now,floorY);
 if(!trav.swimming&&!voo.on&&grounded&&!caveWalk&&!voidMode&&floorY<player.position.y-.6){grounded=false;verticalVelocity=0;} // saiu pela borda: cai em vez de teleportar para o chão
 if(trav.swimming){/* MOD 394: a flutuação já moveu o herói */}else if(voo.on){vooAr(dt,floorY);}else if(!grounded){
- if(newHero){prota302.airborneT+=dt;const hang=rites.active?.kind==='basic'&&rites.active.mode==='air'&&rites.active.t<=rites.active.def.close;verticalVelocity-=(hang?PROTA_JUMP.gravity*.35:PROTA_JUMP.gravity)*dt;if(dashRemaining>0)verticalVelocity=Math.max(verticalVelocity,-.4);/* MOD 391: esquiva aérea mantém a altura (dash+pulo+golpe no ar) */}else verticalVelocity-=gravity*dt;
+ if(monta.on&&cav.voa){/* as asas mandam na queda */}else if(newHero){prota302.airborneT+=dt;const hang=rites.active?.kind==='basic'&&rites.active.mode==='air'&&rites.active.t<=rites.active.def.close;verticalVelocity-=(hang?PROTA_JUMP.gravity*.35:PROTA_JUMP.gravity)*dt;if(dashRemaining>0)verticalVelocity=Math.max(verticalVelocity,-.4);/* MOD 391: esquiva aérea mantém a altura (dash+pulo+golpe no ar) */}else verticalVelocity-=gravity*dt;
+ if(monta.on&&cav.voa)cavPlana(dt,floorY);/* Mod 504: asas do cavalo */
  verticalVelocity=Math.max(verticalVelocity,FALL.terminal);player.position.y+=verticalVelocity*dt; // MOD 394: velocidade terminal
  // MOD 315: teto dos interiores (estalagem/caverna) — o salto duplo bate no teto e desce, sem atravessar
  if(voidMode&&voidSpec.ceil&&verticalVelocity>0){const top=voidSpec.y+voidSpec.ceil(player.position.x-voidSpec.x,player.position.z-voidSpec.z)-1.95;if(player.position.y>top){player.position.y=Math.max(floorY,top);verticalVelocity=Math.min(0,verticalVelocity);}}
- if(player.position.y<=floorY){player.position.y=floorY;const fall=verticalVelocity;verticalVelocity=0;grounded=true;worldAudio.land();prota302.airAttacks=0;if(newHero)protaLand(fall);heavyLanding(fall);}
+ if(player.position.y<=floorY){player.position.y=floorY;const fall=monta.on?cavPousou(verticalVelocity):verticalVelocity;verticalVelocity=0;grounded=true;worldAudio.land();prota302.airAttacks=0;if(newHero)protaLand(fall);heavyLanding(fall);}
 }else{
  player.position.y=floorY;
 }
@@ -6037,7 +6184,7 @@ function endStory(skipped){
  for(const fx of storyFx.splice(0))if(fx.finish)fx.finish();
  cineEnd();if(s&&s.done)s.done(skipped);
 }
-function storyTitle(kicker,title){const el=cineEl('cine-title');el.querySelector('span').textContent=kicker||'';el.querySelector('strong').textContent=title||'';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),4200);}
+function storyTitle(kicker,title,baixo=false){const el=cineEl('cine-title');el.classList.toggle('baixo',baixo);el.querySelector('span').textContent=kicker||'';el.querySelector('strong').textContent=title||'';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),4200);}
 function storyFlash(color,ms){if(cineSkipping)return;const el=cineEl('cine-fade');el.classList.toggle('white',color==='white');el.style.background=color&&color!=='white'?color:'';el.style.transition='opacity .08s';el.style.opacity='.85';setTimeout(()=>{el.style.transition='opacity '+(ms/1000)+'s ease';el.style.opacity='0';setTimeout(()=>{el.style.background='';},ms+50);},90);}
 /** Puxa a câmera para perto do alvo se houver parede/casa/banca no caminho (colisão 2D do mundo ou do interior). */
 /* Mod 414: na vila, lona, postes e paredes tampavam as câmeras das conversas (cena do Téo). Antes de cada fala ou plano,
@@ -6116,7 +6263,7 @@ function updateStoryCine(dt,now){
  if(a.cam==='crane'){const o=actorPos(a.anchor,_sc),f=a.from,to=a.to,lf=a.lookFrom,lt=a.lookTo;cineCam(o.x+L3(f[0],to[0],e),o.y+L3(f[1],to[1],e),o.z+L3(f[2],to[2],e),o.x+L3(lf[0],lt[0],e),o.y+L3(lf[1],lt[1],e),o.z+L3(lf[2],lt[2],e),0,dt);return;}
  if(a.cam==='two'){const p=actorPos(a.a,_sa),q=actorPos(a.b,_sb);let dx=q.x-p.x,dz=q.z-p.z;const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;const mx=(p.x+q.x)/2,mz=(p.z+q.z)/2,my=(p.y+q.y)/2;const side=a.side||1,dist=(a.dist||4)+e*.4;storyCam(mx+dz*side*dist,my+1.6,mz-dx*side*dist,mx,my+1.15,mz,0,dt);return;}
  if(a.cam==='look'||a.cam==='follow'){const p=actorLocal(a.on,a.off,_sa),q=actorLocal(a.on,a.at||[0,1,0],_sb);storyCam(p.x,p.y,p.z,q.x,q.y,q.z,a.cam==='follow'?5:0,dt,a.off[1]>4);return;}
- if(a.cam==='orbit'){const c=actorPos(a.on,_sa),yaw=actorYaw(a.on)+L3(a.from||0,a.to||1,e);storyCam(c.x+Math.sin(yaw)*a.r,c.y+a.h,c.z+Math.cos(yaw)*a.r,c.x,c.y+.6,c.z,0,dt);return;}
+ if(a.cam==='orbit'){const c=actorPos(a.on,_sa),yaw=actorYaw(a.on)+L3(a.from||0,a.to||1,e);storyCam(c.x+Math.sin(yaw)*a.r,c.y+a.h,c.z+Math.cos(yaw)*a.r,c.x,c.y+(a.y??.6),c.z,0,dt);return;}
  cineCam(cinePos.x,cinePos.y,cinePos.z,cineLook.x,cineLook.y,cineLook.z,0,dt);
 }
 /* ---------- Inimigos em grupo: um luta, os outros esperam visíveis ---------- */
@@ -7639,6 +7786,7 @@ function storyDo(id,args){
  const P=player.position;
  switch(id){
   case 'titulo':storyTitle(args.kicker,args.title);break;
+  case 'cavalo-entra':case 'cavalo-cresce':case 'cavalo-volta':cavDo(id,args);break; // Mod 504
   case 'som-descoberta':worldAudio.discovery();break;
   case 'despertar-luz':{const A=evoCena&&evoCena.A||ATOS_LUZ[0];worldAudio.celestial&&worldAudio.celestial();evoFx().desperta(A.cor,donPeito,()=>{storyFlash('#fff6dc',420);worldAudio.reveal();worldAudio.thunder&&worldAudio.thunder();cameraShake(.3);vibrate(160);});break;}
   case 'entregar-ouro':{
@@ -8000,11 +8148,11 @@ function minibossDown(){act1Lock=true;playStory('trono-cai',minibossDefeatScene(
 /* ---------- Mod 499 · as três carroças (comboio2.js: regras; comboio3d.js: desenho) ---------- */
 var comboio=null,comboiosIdos=[],carrocasFab=null,carrocasPediu=false;
 /** O alvo da seta: a carroça de agora ou, antes de ela aparecer, o lugar de onde ela sai. */
-function comboioAlvo(){const st=loadBrasaState();if(act1Sub===VIAGEM.c3&&!st.mira)return MIRANTE;if(comboio)return comboio.p;const d=CARROCAS[act1Sub-1];return ESTRADA.em(d.sai);}
+function comboioAlvo(){const st=loadBrasaState();if(barricadaFecha())return ESTRADA.em(BARRICADA.s);if(act1Sub===VIAGEM.c3&&!st.mira)return MIRANTE;if(comboio)return comboio.p;const d=CARROCAS[act1Sub-1];return ESTRADA.em(d.sai);}
 function estradaGuia(x,z,sH,alvo){const s=ESTRADA.s(alvo.x,alvo.z).s,d=s-sH;if(Math.abs(d)<30||Math.hypot(alvo.x-x,alvo.z-z)<30)return alvo;return ESTRADA.em(sH+Math.sign(d)*26);}
 function comboioObjetivo(){
  if(fuga&&!fuga.fim&&questStep===ACT2.done)return 'Corra para a estrada do leste! A nuvem está a '+Math.max(0,Math.round(fuga.L.folga/5)*5)+' m';
- if(questStep!==ACT2.travel)return '';const c=comboio;if(act1Sub===VIAGEM.c3&&!loadBrasaState().mira)return 'Fale com a Mira, no alto da serra';if(!c||c.n!==act1Sub)return '';
+ if(questStep!==ACT2.travel)return '';if(barricadaFecha())return 'Derrube a barricada com a Investida do cavalo';const c=comboio;if(act1Sub===VIAGEM.c3&&!loadBrasaState().mira)return 'Fale com a Mira, no alto da serra';if(!c||c.n!==act1Sub)return '';
  if(c.fase==='luta')return 'Derrote os soldados que guardam a carroça';if(c.fase==='abrir')return 'Abra a jaula e solte os presos';
  return c.def.tipo==='solta'&&c.L.seguro>.05?'Fique ao lado da carroça: '+Math.min(100,Math.round(c.L.seguro*10)*10)+'%':'';
 }
@@ -8019,7 +8167,7 @@ function criaComboio(sH){
 function largaComboio(c){c.fim=true;for(const g of c.guardas)disposeClone(g);for(const n of c.gente)if(n){n.holder.removeFromParent();disposeClone(n);}c.vis.solta();}
 function soltaComboio(){if(comboio){if(pack&&pack.comboio){clearPack();enemy.visible=false;}largaComboio(comboio);comboio=null;}}
 /** A carroça parada é um obstáculo, menos para quem ficou dentro dela quando ela parou. */
-function comboioSolido(x,z){for(const c of comboio?[comboio,...comboiosIdos]:comboiosIdos){if(!c.dura)continue;const dx=x-c.p.x,dz=z-c.p.z,s=Math.sin(c.p.yaw),k=Math.cos(c.p.yaw),lx=dx*k-dz*s,lz=dx*s+dz*k;if(Math.abs(lx)<1.35&&lz>-2.5&&lz<4.9)return true;}return false;}
+function comboioSolido(x,z){if(barricadaSolida(x,z))return true;for(const c of comboio?[comboio,...comboiosIdos]:comboiosIdos){if(!c.dura)continue;const dx=x-c.p.x,dz=z-c.p.z,s=Math.sin(c.p.yaw),k=Math.cos(c.p.yaw),lx=dx*k-dz*s,lz=dx*s+dz*k;if(Math.abs(lx)<1.35&&lz>-2.5&&lz<4.9)return true;}return false;}
 function comboioDesenha(c,dt,v){
  const p=c.p,h=(d)=>groundHeightAt(p.x+Math.sin(p.yaw)*d,p.z+Math.cos(p.yaw)*d),y=h(0),inc=Math.atan2(h(1.7)-h(-1.7),3.4),r=c.vis.raiz;r.visible=!voidMode;r.position.set(p.x,y,p.z);r.rotation.y=p.yaw;
  c.vis.quadro(dt,v,inc,c.def.tipo==='solta'?1-c.L.seguro*.8:0);const yc=h(3.75)-y;for(const q of c.vis.parelha){q.cav.raiz.position.y=yc;q.ar.position.y+=yc;}c.vis.clareia(1-.78*dayNightState.t);
@@ -8031,7 +8179,7 @@ function tickComboio(dt,P){
   if(questStep!==ACT2.travel||Math.hypot(c.p.x-P.x,c.p.z-P.z)>150){largaComboio(c);comboiosIdos.splice(i,1);}}
  if(questStep!==ACT2.travel||act1Sub<VIAGEM.c1||act1Sub>VIAGEM.c3){soltaComboio();if(questStep!==ACT2.travel||act1Sub>VIAGEM.c3)return;}
  if(!carrocasPediu){carrocasPediu=true;loadEnemyModel();if(!rigLoads.demonio2)loadRig('demonio2').catch(()=>{});carregaCarrocas(THREE,new GLTFLoader(),cloneSkinned,{sombra:!terrainLowSpec}).then(f=>{carrocasFab=f;},e=>{console.warn('Carroças',e);setTimeout(()=>{carrocasPediu=false;},4000);});}
- if(act1Sub<VIAGEM.c1||!carrocasFab)return;const sH=ESTRADA.s(P.x,P.z).s;
+ barricadaTick(dt,ESTRADA.s(P.x,P.z).s);if(act1Sub<VIAGEM.c1||!carrocasFab)return;const sH=ESTRADA.s(P.x,P.z).s;if(barricadaFecha())return;
  if(comboio&&comboio.n!==act1Sub)soltaComboio();
  if(!comboio){const d=CARROCAS[act1Sub-1];if(sH<d.sai-85||act1Busy()||act1Sub===VIAGEM.c3&&!loadBrasaState().mira||d.foes.some(([k])=>!rigSource(ESPECIES[k].rig)))return;criaComboio(sH);status.textContent=monta.on?'A carroça está logo à frente. Galope!':'Chame o cavalo e vá atrás da carroça!';}
  const c=comboio,L=c.L,parado=act1Busy(),dd=Math.hypot(c.p.x-P.x,c.p.z-P.z),ev=c.fase==='corre'&&!parado?L.tick(dt,sH,dd):'';c.dist=dd;c.p=L.em();
@@ -8067,11 +8215,11 @@ function comecaFuga(){
   const vai=()=>{act1Lock=false;fuga.mostra=false;guide.visible=false;fugaPoe(fuga.L.inicio());worldAudio.thunder&&worldAudio.thunder();cameraShake(.3);status.textContent='Corra para o leste! Não deixe a nuvem alcançar você!';};
   setCineFade(0,.8,false);if(act1Sub===0)playStory('erupcao',eruptionScene(),{focus:'guide',done:vai});else vai();},520);
 }
-function soltaFuga(){if(!fuga)return;for(const o of [fuga.nuvem.raiz,fuga.pedras.raiz,fuga.coluna.raiz]){scene.remove(o);o.traverse(q=>{q.material&&q.material.dispose&&q.material.dispose();});}fuga=null;}
+function soltaFuga(){if(!fuga)return;for(const o of [fuga.nuvem.raiz,fuga.pedras.raiz,fuga.coluna.raiz,fuga.parede&&fuga.parede.g].filter(Boolean)){scene.remove(o);o.traverse(q=>{q.material&&q.material.dispose&&q.material.dispose();});}fuga=null;}
 function tickFuga(dt,now,P){
  if(questStep!==ACT2.done||act2Abyss&&!fuga){soltaFuga();return;}
  if(!fuga){if(!act1Busy()&&!voidMode&&!veilGoing&&playerHP>0)comecaFuga();return;}
- const f=fuga,L=f.L,corre=!act1Busy()&&!f.fim;f.coluna.quadro(dt);let ev=corre?L.tick(dt,P.x,P.z,Math.hypot(moveVX,moveVZ)):'';
+ const f=fuga,L=f.L,corre=!act1Busy()&&!f.fim;f.coluna.quadro(dt);cavFuga(dt,corre);let ev=corre&&!act1Lock?L.tick(dt,P.x,P.z,Math.hypot(moveVX,moveVZ),Math.random,monta.on):'';
  {const s=f.mostra?L.s-Math.max(2,20-(now-f.mostraEm)*.006):L.frente,a=FUGA.em(Math.max(0,s),9),r=Math.min(0,s);f.nuvem.quadro(dt,now*.001,{x:a.x+Math.sin(a.yaw)*r,y:groundHeightAt(a.x,a.z)-1,z:a.z+Math.cos(a.yaw)*r,yaw:a.yaw},f.fim||cineActive&&!f.mostra?0:1,groundHeightAt);}
  for(const b of f.pedras.quadro(dt)){const d=Math.hypot(b.x-P.x,b.z-P.z);if(d<50&&!userSettings.reduceShake)cameraShake(d<8?.14:.05);if(d<30)worldAudio.hit?.();
   if(d<b.raio*.85&&corre&&dashRemaining<=0&&!rites.invulnerable&&!admGod){playerHP=Math.max(Math.ceil(playerMaxHP*.12),playerHP-Math.round(playerMaxHP*.05));heroHurtAt=performance.now();monta.dano=heroHurtAt;updatePlayerHud();worldAudio.hurt();vibrate(40);}}
@@ -8082,7 +8230,7 @@ function tickFuga(dt,now,P){
  /* pedras só de cenário, longe do caminho */ if((f.longeEm=(f.longeEm||0)-dt)<0){f.longeEm=.35+Math.random()*.5;const a=FUGA.em(Math.min(FUGA.total,L.s+18+Math.random()*45)),l=(Math.random()<.5?-1:1)*(11+Math.random()*24),x=a.x+Math.cos(a.yaw)*l,z=a.z-Math.sin(a.yaw)*l;f.pedras.cai(x,groundHeightAt(x,z),z,2.2+Math.random()*1.6,1.1);}
  if(ev&&ev.pedra)f.pedras.cai(ev.pedra.x,groundHeightAt(ev.pedra.x,ev.pedra.z),ev.pedra.z,2.6,1.25);
  else if(ev==='marco'){const m=L.inicio();act1Advance(ACT2.done,L.marco);checkpointX=m.x;checkpointZ=m.z;if(L.marco===2)status.textContent='Atravesse Cinzária. A saída é pelo leste!';if(L.marco===3)status.textContent='Falta pouco! O povo está na estrada!';}
- else if(ev==='pego'){act1Lock=true;setCineFade(1,.3,false);worldAudio.hurt();setTimeout(()=>{fugaPoe(L.recomeca());f.pedras.limpa();setCineFade(0,.5,false);act1Lock=false;status.textContent='A nuvem alcançou você. Tente de novo: não pare de correr!';},450);}
+ else if(ev==='pego'){act1Lock=true;setCineFade(1,.3,false);worldAudio.hurt();setTimeout(()=>{fugaPoe(L.recomeca());if(f.cav)montaJa();f.pedras.limpa();setCineFade(0,.5,false);act1Lock=false;status.textContent='A nuvem alcançou você. Tente de novo: não pare de correr!';},450);}
  else if(ev==='salvo')fimDoAto2();
 }
 /** A última cena: o povo no lado de fora, a cidade enterrada e a Mira com o próximo destino. */
@@ -8865,7 +9013,7 @@ function updateAct4(dt,now){
  const q=questStep,s=act1Sub;
  if(q===ACT4N.road){
   if(s===0){const B=TOWER.bandits[0];mark(near(B,70)?B:act4Guia(px,pz));if(!rigLoads.bandit)loadRig('bandit').catch(()=>{});if(near(B,10)&&rigs.bandit&&!act1Busy()&&!pack){act1Lock=true;startPack({rig:'bandit',profile:'bandit4',hp:ACT4N.banditHp,spots:TOWER.bandits,hold:true,onDone:()=>{act1Advance(ACT4N.road,1);status.textContent='Veja o livro da muda dentro do posto e siga a estrada até o Mirante do Correio.';}});
-    storyAnchors.bandit={...TOWER.bandits[0],yaw:0};playStory('bandidos4',banditScene4(),{focus:'bandit',done:()=>{act1Lock=false;releasePack();}});}}
+    storyAnchors.bandit={...TOWER.bandits[0],yaw:0};playStory('bandidos4',banditScene4(),{focus:'bandit',done:()=>{act1Lock=false;releasePack();if(cavalo&&cavalo.armado)setTimeout(()=>{if(pack&&!monta.on&&!cineActive&&playerHP>0){cav.chamou=true;cavLanca(1);status.textContent='ontouchstart' in window?'O cavalo entrou na luta! Toque em CAVALO para chamar de novo depois.':'O cavalo entrou na luta! Aperte Z para chamar de novo depois.';}},1500);}});}}
   else if(s===1){const M=TOWER.rivalMeet;if(!act4World.met)mark(near(M,70)?M:act4Guia(px,pz));
    if(!act4Rival&&rigs.rival&&near(M,160)){act4Rival=makeFoeClone('rival',M,{role:'idle'});}
    if(act4Rival&&near(M,8)&&!act1Busy()&&!act4World.met){act4World.met=true;act1Lock=true;faceTo(act4Rival.holder,player.position);faceTo(player,M);
@@ -9288,7 +9436,7 @@ function renderInventory(){
  if(scrollOwned)itens.push({id:'pergaminho',nome:'Pergaminho de Encantamento',img:'./assets/ui/artes/pergaminho.webp',cor:'#d9723a',selo:'ATIVO',on:true,texto:'Presente da pessoa misteriosa, na estrada da torre. Vale para qualquer espada que você usar.',dados:[['Dano da espada','+20%']]});
  const fr=questStep<ACT6N.desert?Math.min(4,bishopsDefeated):fragmentsHeld(questStep,act1Sub);
  const pactos=questStep<ACT6N.done?[['Vhazrael','Vhazrael','#c8372d'],['Vorgazhek','Vorgazhek','#e0761c'],["Zar'khael",'Zarkhael','#7d55e6'],['Véraxion','Veraxion','#2f8fd6']].map(([nome,f,cor],n)=>({nome,cor,img:'./'+f+'-vs.webp',tem:n<fr})):[];
- desenhaInventario(painel,{nome:playerName||'Sem nome',nivel:p.level,xp:p.max?1:p.into/p.need,retrato:heroVsPortraitSrc,vida:playerMaxHP,mana:MANA.max,moedas:coins,travado:inCombat||busy,espacos:[...skillLoadout],evolucao:{...evolucao,atos:ATOS_LUZ},cavalos:montaTem()?PELAGENS.map(p=>({...p,tem:p.bispos<=bishopsDefeated,usa:p.id===cavaloUsado().id})):[],
+ desenhaInventario(painel,{nome:playerName||'Sem nome',nivel:p.level,xp:p.max?1:p.into/p.need,retrato:heroVsPortraitSrc,vida:playerMaxHP,mana:MANA.max,moedas:coins,travado:inCombat||busy,espacos:[...skillLoadout],evolucao:{...evolucao,atos:ATOS_LUZ},cavaloEtapas:montaTem()?{n:cavAlvo(),todas:ETAPAS_CAVALO}:null,cavalos:montaTem()?PELAGENS.map(p=>({...p,tem:p.bispos<=bishopsDefeated,usa:p.id===cavaloUsado().id})):[],
   espadas:Object.keys(SWORDS).filter(id=>id==='prota'||ownedItems.has(id)).map(id=>({id,nome:SWORDS[id].name,dano:Math.round(SWORDS[id].damage*scrollMul()*(1+heroStats().damageBonus)),alcance:SWORDS[id].reach,equipada:id===equippedSword,melhor:id===best,texto:id==='prota'?'A espada que veio com o chamado. Leve, com cortes precisos.':daLoja(id).desc||''})),
   poderes:[...new Set([...(livre?skillLoadout:[]),...Object.keys(SKILL_INFO).filter(id=>ownedItems.has(id)&&!daLoja(id).disabled)])].map(poder),bispos:poderesGanhos(bishopsDefeated).map(p=>({id:p.id,nome:p.nome,de:p.de,texto:p.texto,cor:'#'+p.cor.toString(16).padStart(6,'0'),img:'./'+FOTO_DO_BISPO[p.bispo-1]+'-vs.webp',usa:p.id===maestria.poder,dano:danoDoPoder(p.id),recarga:p.recarga/1000})),itens,pactos},{
   caminho:(id,c)=>{usaCaminho(id,c);renderInventory();},bispo:id=>{if(escolhePoder(maestria,id,bishopsDefeated)){save3DProgress();worldAudio.reveal();bispoAviso='';status.textContent=PODERES.find(p=>p.id===id).nome+' está no botão do Bispo.';}renderInventory();},
@@ -10333,7 +10481,7 @@ let riteCamFov=0;
 function updateFovKick(dt){
  if(riteCamFov)return; /* MOD 377: o Rito do Olho dita o FOV */
  if(ultCam.usuraFov!=null && ultCam.want>.01)return;
- const fp=cameraDistance<1.05&&!riteCinematicView,base=fp?FP_FOV:56,want=monta.on?6*Math.min(1,Math.hypot(moveVX,moveVZ)/CAVALO.galope):voo.on?(voo.mergulho?13:Math.min(1,Math.hypot(moveVX,moveVZ)/VOO.velCorrer)*7):dashRemaining>0?7:(isSprinting()&&Math.hypot(moveVX,moveVZ)>5.2?4:0);fovKick+=(want-fovKick)*Math.min(1,dt*(want?14:5));
+ const fp=cameraDistance<1.05&&!riteCinematicView,base=fp?FP_FOV:56,want=monta.on&&cav.inv?12:monta.on&&!cav.voa?6*Math.min(1,Math.hypot(moveVX,moveVZ)/CAVALO.galope):cav.voa?(cav.voa.merg?13:9):voo.on?(voo.mergulho?13:Math.min(1,Math.hypot(moveVX,moveVZ)/VOO.velCorrer)*7):dashRemaining>0?7:(isSprinting()&&Math.hypot(moveVX,moveVZ)>5.2?4:0);fovKick+=(want-fovKick)*Math.min(1,dt*(want?14:5));
  prota302.punch*=Math.exp(-7*dt);const fov=base+fovKick+(fp?0:vzFovAdd+hydraFovAdd+vxFovAdd+cyFovAdd+prota302.punch+(ritosVFX?ritosVFX.camera.fov:0));if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
 }
 // ---------- Primeira pessoa: mira com alvo, golpes variados, guarda ----------
@@ -11900,7 +12048,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  navCatalog(x=0,z=0,r=400){const near=o=>Math.hypot(o.x-x,o.z-z)<r;return{rocks:rockObstacles.filter(near).map(o=>({x:+o.x.toFixed(2),z:+o.z.toFixed(2),r:+o.radius.toFixed(2),h:+o.height.toFixed(2),base:o.base!==undefined?+o.base.toFixed(2):null})),market:marketObstacles.filter(near).filter(o=>o.shape==='box'&&o.height>1.5).slice(0,40).map(o=>({x:+o.x.toFixed(2),z:+o.z.toFixed(2),hx:o.halfX,hz:o.halfZ,h:o.height})),trees:treeObstacles.filter(near).length,surfaces:eldoriaWalk.surfaces.map(s=>({n:s.name,t:s.type,x:+s.cx.toFixed(2),z:+s.cz.toFixed(2),y:+(s.y??s.y0).toFixed(2),y1:s.y1!==undefined?+s.y1.toFixed(2):null,hl:s.hl?+s.hl.toFixed(2):null,ux:s.ux!==undefined?+s.ux.toFixed(3):null,uz:s.uz!==undefined?+s.uz.toFixed(3):null}))};},
  heightGrid(x0,x1,z0,z1,step=6){const rows=[];for(let z=z0;z<=z1;z+=step){const r=[];for(let x=x0;x<=x1;x+=step)r.push([+terrainHeightAt(x,z).toFixed(1),+terrain3D.boundaryDistance(x,z).toFixed(0),terrain3D.waterDepth(x,z)>-.12?1:0,insideMeadow(x,z,0)?1:0]);rows.push(r);}return rows;},
  ceuShot(){return{s:cineShot,d:+cineDissolveT.toFixed(2)};},
- monta(cmd){if(cmd==='toca')montaBotaoToca();if(cmd==='motivo')return montaMotivo();return{on:monta.on,embalo:+monta.estrada.toFixed(2),prosa:prosa?prosa.p.id:'',estado:monta.estado,w:+monta.w.toFixed(2),vel:+Math.hypot(moveVX,moveVZ).toFixed(2),y:+player.position.y.toFixed(2),x:+player.position.x.toFixed(1),z:+player.position.z.toFixed(1),yaw:+playerYaw.toFixed(2),pronto:!!cavalo,vis:cavalo?cavalo.est.visivel:0,passo:questStep,sub:act1Sub,grounded};},
+ naFuga(s){const a=FUGA.em(s);player.position.set(a.x,terrainHeightAt(a.x,a.z),a.z);playerYaw=a.yaw;cameraYaw=a.yaw+Math.PI;return a;},monta(cmd,v){if(cmd==='toca')montaBotaoToca();if(cmd==='etapa'&&cavalo){cav.et=v;cav.qa=true;cavalo.evolui(v,true);if(v>=6)cavAsas();}if(cmd==='sobe')cavSobe(v);if(cmd==='golpe')cavGolpe();if(cmd==='pula')montaAcao('jump');if(cmd==='zera')for(const k in cav.pode)cav.pode[k]=0;if(cmd==='cav')return{et:cav.et,alvo:cavAlvo(),armado:!!(cavalo&&cavalo.armado),inv:!!cav.inv,pis:!!cav.pis,voa:cav.voa&&{...cav.voa},bar:cav.bar&&{ok:cav.bar.ok,pronta:!!cav.bar.g},cena:monta.estado,fuga:fuga&&{s:fuga.L.s,folga:fuga.L.folga,cav:fuga.cav,cruzou:fuga.cruzou}};if(cmd==='motivo')return montaMotivo();return{on:monta.on,embalo:+monta.estrada.toFixed(2),prosa:prosa?prosa.p.id:'',estado:monta.estado,w:+monta.w.toFixed(2),vel:+Math.hypot(moveVX,moveVZ).toFixed(2),y:+player.position.y.toFixed(2),x:+player.position.x.toFixed(1),z:+player.position.z.toFixed(1),yaw:+playerYaw.toFixed(2),pronto:!!cavalo,vis:cavalo?cavalo.est.visivel:0,passo:questStep,sub:act1Sub,grounded};},
  voo(cmd){if(cmd==='abre'){grounded=false;ownedItems.add(VOO.item);return tentaVoar();}if(cmd==='tem'){ownedItems.add(VOO.item);return true;}if(cmd==='mana'){playerMana=manaMax();return playerMana;}if(cmd==='motivo')return vooMotivo();if(cmd==='curva'){return vooCurva;}return{on:voo.on,vy:+voo.vy.toFixed(2),vel:+Math.hypot(moveVX,moveVZ).toFixed(2),mana:+playerMana.toFixed(1),altura:+(player.position.y-terrainHeightAt(player.position.x,player.position.z)).toFixed(2),pronta:!!vooVis?.pronta,cansado:voo.cansado,forcado:voo.forcado,batidas:voo.batidas,peso:+vooVisual_peso().toFixed(2),p:player.position.toArray().map(v=>+v.toFixed(1))};},
  walkState(){const p=player.position,s=eldoriaWalk.supportAt(p.x,p.z,p.y+.05);return{x:+p.x.toFixed(2),y:+p.y.toFixed(3),z:+p.z.toFixed(2),grounded,surface:s?s.s.name:null,surfaceY:s?+s.y.toFixed(3):null,terrain:+terrainHeightAt(p.x,p.z).toFixed(3),surfaces:eldoriaWalk.surfaces.length,walls:eldoriaWalk.walls.length};},
  walkRailings(on=true){walkRailingsOn=!!on;return walkRailingsOn;},

@@ -78,11 +78,11 @@ void main(){float n=fb(vec2(vUv.x*2.2+uS,vUv.y*2.4-uK*3.5)),y=vUv.y;float veio=s
     return poe({ t: 0, tick(t) { if (t > .34) { some(g); return false; } u.uF.value = (t < .06 ? 1.4 : 1 - t / .34) * (Math.floor(t * 40) % 3 === 1 ? .45 : 1); } });
   }
   /** Fogo no chão, por onde o dash passou. */
-  function brasa(x, z, dura) {
-    const y = chao(x, z), u = { uK: { value: 0 }, uT: { value: Math.random() * 20 } };
+  function brasa(x, z, dura, tom) {
+    const y = chao(x, z), u = { uK: { value: 0 }, uT: { value: Math.random() * 20 }, uA: { value: new THREE.Vector3(...(tom === 'raio' ? [.1, .2, 1] : tom === 'ouro' ? [1, .5, .08] : [1, .24, .03])) }, uB: { value: new THREE.Vector3(...(tom === 'raio' ? [.62, .82, 1] : tom === 'ouro' ? [1, .95, .62] : [1, .82, .35])) } };
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);c.xy+=position.xy;gl_Position=projectionMatrix*c;}',
-      fragmentShader: `uniform float uK,uT;varying vec2 vUv;${RUIDO}
-void main(){vec2 p=vUv;float x=(p.x-.5)*2.;x+=(fb(vec2(p.x*3.,p.y*2.5-uT*1.8))-.5)*(.3+p.y);float n=fb(vec2(x*3.,p.y*3.-uT*2.6));float a=smoothstep(.75,.1,abs(x)*(1.+p.y*1.3))*smoothstep(.92,.1,p.y+(.5-n)*.9)*smoothstep(0.,.34,p.y+(fb(vec2(p.x*5.,uT*.9))-.5)*.3-abs(x)*.12);a*=1.-uK*uK;vec3 c=mix(vec3(1.,.24,.03),vec3(1.,.82,.35),smoothstep(.35,.95,a*n*2.));gl_FragColor=vec4(c*a*1.5,1.);
+      fragmentShader: `uniform float uK,uT;uniform vec3 uA,uB;varying vec2 vUv;${RUIDO}
+void main(){vec2 p=vUv;float x=(p.x-.5)*2.;x+=(fb(vec2(p.x*3.,p.y*2.5-uT*1.8))-.5)*(.3+p.y);float n=fb(vec2(x*3.,p.y*3.-uT*2.6));float a=smoothstep(.75,.1,abs(x)*(1.+p.y*1.3))*smoothstep(.92,.1,p.y+(.5-n)*.9)*smoothstep(0.,.34,p.y+(fb(vec2(p.x*5.,uT*.9))-.5)*.3-abs(x)*.12);a*=1.-uK*uK;vec3 c=mix(uA,uB,smoothstep(.35,.95,a*n*2.));gl_FragColor=vec4(c*a*1.5,1.);
 #include <colorspace_fragment>
 }` })); m.position.set(x, y + 1.02, z); m.renderOrder = 4; scene.add(m);
     return poe({ t: 0, tick(t, dt) { if (t >= dura) { some(m); return false; } u.uT.value += dt; u.uK.value = t / dura; } });

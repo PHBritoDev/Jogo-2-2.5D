@@ -109,7 +109,7 @@ Os títulos dos Bispos são do criador e não mudam: VHAZRAEL, O Ceifador dos Co
 Ganância uma força que ninguém vencesse. O preço é gente: cada pessoa jogada no fogo do vulcão o deixa mais forte. A Ganância
 paga os soldados com ouro, e quem pega o ouro vira demônio.
 
-- **A Bela** (na estrada): o exército levou o pai, a avó e outras pessoas em três carroças com jaula. "Vai a cavalo!"
+- **A Bela** (na estrada): o exército levou o pai, a avó e outras pessoas em três carroças com jaula. Ela dá o peitoral do cavalo do pai: a estrada está fechada por uma barricada, e só um cavalo de guerra derruba.
 - **Carroça 1:** alcançar, parar e vencer os soldados. Solta o **Dário**, pai da Bela.
 - **Carroça 2:** o soldado pulou e largou os cavalos na serra. Ficar ao lado até ela parar, antes do abismo. A **Quitéria** conta quem é VORGAZHEK.
 - **A Mira**, no alto da serra: um Bispo congelou o irmão dela em Invernália. Ela vai por cima preparar a saída do povo.

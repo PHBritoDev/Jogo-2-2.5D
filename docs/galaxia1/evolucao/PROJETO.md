@@ -14,7 +14,8 @@ Pedido literal: [PEDIDO-2026-12-29-EVOLUCAO.md](../PEDIDO-2026-12-29-EVOLUCAO.md
 ## Depois
 - **E3 moedas:** ganho por ato ×1 · 2 · 3,5 · 6 · 10 · 16 · 25; conversão dos salvos e servidor juntos (`pesquisa-economia.md`).
 - **E4 magias:** pontos por uso, II=12, III=45, IV=110, V=250 (`pesquisa-niveis.md`); cada Bispo vencido dá um poder.
-- **E5 a E7:** cavalo, aparências por missão e variedade (`pesquisa-cavalo-missoes.md`).
+- **E5 (feita no Mod 504):** cavalo em oito etapas, regras em `evolucao-cavalo.js`.
+- **E6 e E7:** aparências por missão e variedade (`pesquisa-cavalo-missoes.md`).
 
 ## Estado da construção
 - **E2 pronta (Mod 501):** 25 níveis com limite por Despertar, 21 fragmentos (três por ato), dono marcado na luta, cena do Despertar, escolha de um dom entre três, aba Dons no inventário para trocar fora de luta, força fixa dos inimigos por ato. Regras em `evolucao.js`, imagem e tela em `evolucao3d.js`, lasca em `FragmentoLuz.glb` (feita no Blender por `tools/blender/m501_fragmento_luz.py`).

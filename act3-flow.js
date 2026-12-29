@@ -38,7 +38,7 @@ export function act3Presentation(step, sub = 0, city = 'Invernália') {
       ['ATO III · ' + C, 'O castelo está fechado. Desça até a vila e procure o Bjørn, na estalagem'],
       ['ATO III · ' + C, 'O castelo está fechado. Desça até a vila e procure o Bjørn, na estalagem']], 3),
     16: pega([['ATO III · A ESTALAGEM', 'Entre na estalagem e fale com o Bjørn'],
-      ['ATO III · ANTES DA NOITE', 'Acenda os três braseiros em volta da praça. O fogo queima os demônios de gelo'],
+      ['ATO III · ANTES DA NOITE', 'Acenda os três braseiros da praça: passe galopando por eles. O cavalo em brasa acende'],
       ['ATO III · ANTES DA NOITE', 'Quando estiver pronto, tranque a porta da estalagem. A noite começa']], 2),
     17: pega([1, 2, 3, 4].map(n => ['A NOITE · ONDA ' + n + ' DE 4', 'Não deixe os demônios quebrarem a porta da estalagem']), 3),
     18: pega([['ATO III · A INVASÃO', 'Os demônios saíram da gruta do morro. Entre por ela'],

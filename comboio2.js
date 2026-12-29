@@ -67,12 +67,14 @@ export const FUGA_MARCOS = Object.freeze([0, FUGA.s(-1440, -254.5).s, FUGA.s(-13
 export const LARGADA = 46; // metros de vantagem ao começar e a cada recomeço
 /** A nuvem: encosta em quem para, segue quem corre, nunca some de vista. */
 export function velNuvem(folga) { return prende(3.4 + (folga - 12) * .13, 3.4, 15); }
+/** Atrás do cavalo ela desce mais depressa: quem galopa ainda sente o calor nas costas. */
+export function velNuvemCavalo(folga) { return prende(3.4 + (folga - 12) * .3, 3.4, 21); }
 export function criaFuga(marco = 0) {
   let m = prende(marco | 0, 0, FUGA_MARCOS.length - 1), sH = FUGA_MARCOS[m], frente = sH - LARGADA, fase = 'corre', prox = 2.2, t = 0;
   return { get s() { return sH; }, get frente() { return frente; }, get marco() { return m; }, get fase() { return fase; }, get folga() { return sH - frente; }, inicio: () => FUGA.em(FUGA_MARCOS[m]),
     /** Devolve: '' · 'marco' · 'pego' · 'salvo' · {pedra} (onde cai a próxima, sempre à frente e com aviso) */
-    tick(dt, x, z, vel, rand = Math.random) {
-      if (fase !== 'corre') return ''; t += dt; const p = FUGA.s(x, z); if (p.d < 40) sH = p.s; frente = Math.max(frente + velNuvem(sH - frente) * dt, sH - 78);
+    tick(dt, x, z, vel, rand = Math.random, montado = false) {
+      if (fase !== 'corre') return ''; t += dt; const p = FUGA.s(x, z); if (p.d < 40) sH = p.s; frente = Math.max(frente + (montado ? velNuvemCavalo : velNuvem)(sH - frente) * dt, sH - 78);
       if (sH - frente < 3) { fase = 'pego'; return 'pego'; } if (sH >= FUGA_FIM) { fase = 'salvo'; return 'salvo'; }
       if (m < FUGA_MARCOS.length - 1 && sH >= FUGA_MARCOS[m + 1]) { m++; return 'marco'; }
       prox -= dt; if (prox <= 0 && t > 2) { prox = 1.35 + rand() * .7; const a = FUGA.em(Math.min(FUGA.total, sH + Math.max(6, vel * 1.35))), q = rand(), l = q > .7 ? (q - .85) * 6 : (q < .35 ? -1 : 1) * (3.7 + rand() * 2.8); return { pedra: { x: a.x + Math.cos(a.yaw) * l, z: a.z - Math.sin(a.yaw) * l } }; } return '';
@@ -85,7 +87,7 @@ const l = (who, text) => Object.freeze({ who, text }), H = 'heroi', fz = Object.
 export const FALA_BELA = fz([
   l('Bela', 'Moço, por favor! Levaram meu pai e minha vó!'), l(H, 'Quem levou?'), l('Bela', 'O exército do VORGAZHEK. São três carroças com jaula, indo pro vulcão.'),
   l(H, 'O que ele quer com eles?'), l('Bela', 'Ele joga as pessoas no fogo. Cada uma deixa ele mais forte.'),
-  l(H, 'Fica escondida aqui. Eu vou parar as três.'), l('Bela', 'Vai a cavalo! A pé você não alcança!')]);
+  l(H, 'Fica escondida aqui. Eu vou parar as três.'), l('Bela', 'Então leva isto. É o peitoral do cavalo do meu pai. Eles fecharam a estrada com uma barricada.'), l('Bela', 'Com isso no peito, o seu cavalo derruba tudo!')]);
 export const BELA_ESPERA = fz([l('Bela', 'Eles foram pela estrada, pro oeste. Traz meu pai e minha vó de volta!')]);
 export const BELA_PAI = fz([l('Bela', 'Meu pai voltou! Falta a minha vó. Ela está na última carroça!')]);
 export const BELA_AVO = fz([l('Bela', 'A minha vó está aqui! Agora traz os outros também, moço.')]);

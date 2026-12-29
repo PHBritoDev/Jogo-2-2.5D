@@ -9,6 +9,14 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const num = v => Number(v || 0).toLocaleString('pt-BR');
 
 /** Cartas de cada aba, sem tela (testável). */
+/** Mod 504: a trilha do cavalo. As etapas valem para todas as pelagens. */
+function evolucaoDoCavalo({ n, todas }) {
+  const w = el('section', 'inv-trilha'), agora = todas[n - 1], prox = todas[n], linha = el('ol'); w.append(el('h4', '', 'Cavalo ' + agora.nome + ' · etapa ' + n + ' de ' + todas.length));
+  for (const e of todas) { const li = el('li', e.n < n ? 'foi' : e.n === n ? 'foi agora' : '', String(e.n)); li.title = e.n <= n ? e.nome : 'Ainda não'; linha.append(li); } w.append(linha);
+  const lista = el('dl'), junta = (a, b) => { const q = el('div'); q.append(el('dt', '', a), el('dd', '', b)); lista.append(q); };
+  for (const e of todas) if (e.n <= n && e.poder) junta(e.poder, e.texto); w.append(lista);
+  if (prox) { const q = el('p', 'inv-prox'); q.append(el('b', '', 'Próxima etapa: '), prox.como); w.append(q); } return w;
+}
 export function cartas(d, aba) {
   if (aba === 'espadas') return d.espadas.map(s => ({ id: s.id, nome: s.nome, img: fotoDaEspada(s.id), cor: COR_ITEM[s.id], selo: s.equipada ? 'EM USO' : s.melhor ? 'MAIS FORTE' : '', on: s.equipada, texto: s.texto, dados: [['Dano', num(s.dano)], ['Alcance', s.alcance.toFixed(1).replace('.', ',')]], acao: s.equipada ? null : { txt: 'EQUIPAR', tipo: 'espada' } }));
   if (aba === 'poderes') return [...d.poderes.map(p => { const i = d.espacos.indexOf(p.id); return { id: p.id, nome: p.nome, img: fotoDoPoder(p.id), cor: COR_ITEM[p.id], selo: i >= 0 ? 'ESPAÇO ' + (i + 1) : p.id === 'ultimate' ? 'TECLA 4' : '', on: i >= 0, texto: p.texto, dados: [['Dano', p.dano], ['Mana', p.mana || '—'], ['Recarga', p.recarga ? p.recarga.toFixed(1).replace('.', ',') + ' s' : '—'], ...(p.nivel ? [['Nível', p.nivel]] : [])], evolui: p.evolui || null, espaco: p.cabe ? i : null }; }),
@@ -41,5 +49,6 @@ export function desenhaInventario(painel, d, faz) {
   if (atual.dados.length) { const dl = el('dl', 'inv-dados'); for (const [k, v] of atual.dados) { const b = el('div'); b.append(el('dt', '', k), el('dd', '', String(v))); dl.append(b); } dentro.append(dl); }
   if (atual.acao) { const b = el('button', 'inv-acao', atual.acao.txt); b.type = 'button'; b.addEventListener('click', () => { st.sel = atual.id; faz[atual.acao.tipo](atual.id); }); /* Mod 493: a ficha fica no item tocado */ dentro.append(b); }
   if (atual.evolui) dentro.append(evolucaoDaMagia(atual, d, faz));
+  if (st.aba === 'cavalos' && d.cavaloEtapas) dentro.append(evolucaoDoCavalo(d.cavaloEtapas));
   if (Number.isInteger(atual.espaco)) { const w = el('div', 'inv-espacos'); w.append(el('span', '', d.travado ? 'Troque os poderes fora de combate.' : 'Colocar no espaço')); d.espacos.forEach((id, i) => { const b = el('button', id === atual.id ? 'on' : ''); b.type = 'button'; b.disabled = d.travado || id === atual.id; b.setAttribute('aria-label', 'Espaço ' + (i + 1)); const im = el('img'); im.src = fotoDoPoder(id); im.alt = ''; b.append(im, el('b', '', String(i + 1))); b.addEventListener('click', () => faz.espaco(i, atual.id)); w.append(b); }); dentro.append(w); }
 }

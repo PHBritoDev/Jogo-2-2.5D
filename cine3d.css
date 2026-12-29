@@ -7,6 +7,7 @@
 #start-gate-go:disabled{opacity:.55;border-color:#8a7347;cursor:default}
 #cine-title{position:fixed;left:0;right:0;top:28vh;z-index:9;padding:16px 0;text-align:center;opacity:0;transition:opacity 1.2s ease;pointer-events:none;color:#fff6e0;text-shadow:0 1px 3px #0009,0 2px 22px #000c;background:linear-gradient(90deg,transparent,#140c0270 25%,#140c0270 75%,transparent)}
 #cine-title.show{opacity:1}
+#cine-title.baixo{top:auto;bottom:max(13vh,58px);padding:10px 0}
 #cine-title span{display:block;font:600 12px system-ui,sans-serif;letter-spacing:.42em;color:#f3d48a;margin-bottom:10px}
 #cine-title strong{display:block;font:500 clamp(28px,7vw,50px)/1.1 Georgia,"Times New Roman",serif}
 #cine-say{position:fixed;left:50%;bottom:calc(11vh + 14px);transform:translateX(-50%);z-index:10;width:min(720px,92vw);padding:14px 18px 10px;border-radius:14px;background:#0a0805d9;border:1px solid #f3c25a55;color:#f7ecd2;box-shadow:0 10px 40px #0008}

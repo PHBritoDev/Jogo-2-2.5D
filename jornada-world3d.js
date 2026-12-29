@@ -3,7 +3,7 @@ import { auroraUniforms, patchAuroraGround } from './aurora-luz3d.js';
 import { vestirMontanha } from './montanha-viva3d.js';
 import { createRippleSim, createWaterMaterial, riverGeometry, poolGeometry, createSpray, createFallMaterial, makeFall, createLava, lavaChannelPath } from './fluidos3d.js';
 import { diffInstanceBlocks, markInstanceUpload } from './instance-upload3d.js';
-import { journeyGrassLift, journeyGrassNormals, journeyGrassPositions, journeyGrassUVs } from './jornada-grass-light.js';
+import { abreCapim, journeyGrassLift, journeyGrassNormals, journeyGrassPositions, journeyGrassUVs } from './jornada-grass-light.js';
 /**
  * Mod 321/323 — o MUNDO VISÍVEL da jornada (o relevo e as regras vêm de jornada3d.js; a física usa a mesma função).
  *  • Terreno em BLOCOS com LOD e streaming: blocos finos de 64 m (célula 2 m, saia contra frestas) perto do herói e
@@ -191,7 +191,7 @@ export function createJourneyWorld(T, scene, opts = {}) {
     for (let i = 0; i < 30; i++) { const x = 6 + r() * (S - 12), w = 1.2 + r() * 2.6, h = S * (.35 + r() * .62), lean = (r() - .5) * 34, gr = g.createLinearGradient(0, S, 0, S - h); gr.addColorStop(0, '#9aa868'); gr.addColorStop(.55, `rgb(${215 + r() * 40 | 0},${222 + r() * 33 | 0},${170 + r() * 50 | 0})`); gr.addColorStop(1, '#fffbe6'); g.fillStyle = gr;
       g.beginPath(); g.moveTo(x - w, S); g.quadraticCurveTo(x + lean * .35, S - h * .6, x + lean, S - h); g.quadraticCurveTo(x + lean * .35 + .8, S - h * .6, x + w, S); g.fill();
       if (r() < .3) { g.fillStyle = '#f2e3a8'; g.beginPath(); g.ellipse(x + lean, S - h + 5, 1.8, 6, lean * .02, 0, 7); g.fill(); } } }, false);
-  const windShader = sh => { sh.uniforms.uWind = windU; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 wp=instanceMatrix*vec4(0.,0.,0.,1.);float gust=.6+.4*sin(uWind*.35+wp.x*.013);float sw=(sin(uWind*1.6+wp.x*.17+wp.z*.13)*.5+sin(uWind*2.7+wp.x*.41)*.25)*gust;transformed.x+=sw*.24*uv.y*uv.y;transformed.z+=sw*.13*uv.y*uv.y;'); };
+  const windShader = sh => { abreCapim(sh); sh.uniforms.uWind = windU; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 wp=instanceMatrix*vec4(0.,0.,0.,1.);float gust=.6+.4*sin(uWind*.35+wp.x*.013);float sw=(sin(uWind*1.6+wp.x*.17+wp.z*.13)*.5+sin(uWind*2.7+wp.x*.41)*.25)*gust;transformed.x+=sw*.24*uv.y*uv.y;transformed.z+=sw*.13*uv.y*uv.y;'); };
   const liftU = { value: journeyGrassLift(0) }, liftShader = sh => { windShader(sh); sh.uniforms.uLift = liftU; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLift;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse += diffuseColor.rgb * uLift;'); };
   const grassMat = new T.MeshLambertMaterial({ map: bladeTex, alphaTest: .42, side: T.DoubleSide }); grassMat.onBeforeCompile = liftShader; // DoubleSide inverte a normal; o sol baixo pega a face, o lift é só a sombra
   const GRASS_MAX = low ? 7000 : 18000, grass = new T.InstancedMesh(grassGeo, grassMat, GRASS_MAX); grass.count = 0; grass.frustumCulled = false; grass.name = 'jornada-capim'; root.add(grass);
