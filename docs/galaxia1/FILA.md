@@ -30,12 +30,38 @@
 
 ---
 
+## Pedido de 29/12/2026 — rodadas A1 a A16 (jogou do zero até o Ato III)
+Texto literal inteiro em [PEDIDO-2026-12-29.md](PEDIDO-2026-12-29.md); reler o trecho antes de cada rodada. Regras dele: "separe todo esse meu prompt em rodadas",
+"não tente fazer tudo de uma vez só", "a sua maior arma vai ser a pesquisa": **cada item começa por referência** (Genshin, Endfield, Wuthering Waves) e a animação é comparada com a referência.
+Quando ele diz **excluir, é apagar o arquivo**. Imagem nova: Leonardo. 3D novo: Blender primeiro, Meshy por último e com pedido de crédito.
+
+- [~] **A1 · Personagem trocado e controles** (Mod 497)
+  - Bandido com a aparência do herói (`Protagonista.glb` no Cobrador-Mor); Bispos 3 e 4 e Ganância antigos que ainda apareciam em cenas; apagar os arquivos antigos.
+  - Habilidade de espada e poderes saem mesmo atacando sem parar; no cavalo o escudo funciona e o ataque é ignorado; o poder das estrelas não levanta a câmera.
+  - Textos do jogo não ficam selecionados em azul; mini-chefe vira pó em vez de encolher; nenhum demônio aparece em cima do Bispo 1 morto.
+- [?] **A2 · Modelos certos do herói, Demônio 1 e Bispo 3**: ele diz que os três em uso são antigos, mas não há versão mais nova no projeto nem nas tarefas da conta do Meshy que dá para ver daqui. Falta ele mandar os arquivos ou dizer qual é. Depois: adaptar todas as espadas ao herói novo, cada uma com esgrima própria.
+- [ ] **A3 · História nova** (propor e esperar o OK antes de mexer): objetivo ligado aos 7 pecados e não só "salvar a irmã"; como cada demônio e Bispo virou o que é e por que segue a Ganância; demônio fala como demônio; tirar vela, sino, badalo, escada que congela e poema; quem trouxe o herói de volta (Deus ou o Anjo: hoje se contradiz); por que ninguém estranha as asas; quem derruba o herói na primeira luta.
+- [ ] **A4 · Falas e jornada**: português do Brasil de 2026, frase curta; tirar a conversa da Ragna e a luta de bandidos depois da Mestra; parar de repetir "anda, aparece um bando, fala, luta": variar com perseguição, escolta, armadilha, exploração, enigma; lembrança do Bispo 1 clara e forte.
+- [ ] **A5 · Inimigos: inteligência, velocidade e força**: Cobradores e demônios com golpe rápido sem atraso no dano, dash, pulo, recuo, combos de chão e de ar, mais vida e mais perigo (hoje a luta não dura 10 s); efeito grande em todos; consertar dano que não entra e depois mata de uma vez.
+- [ ] **A6 · Animações**: comparar parado, andar, correr, atacar, pular e dash com referências; respiração estranha; corpo que se contorce ao bater; parado estranho dos encapuzados, do Demônio 1 e do Bispo 1; NPC encolhido ou em "T"; NPC da estalagem; Bispo 2 mexendo a espada na conversa; Anjo exagerado ao abrir a cela; mão deformada no pão; pulo duro do cavalo; **espada mal encaixada na mão em todos**.
+- [ ] **A7 · Combate do herói**: combos de chão e de ar com giro e descida, esgrima diferente em cada espada; Magia 1: um clique lança todas as espadas juntas, com explosão e recarga maior; Juízo muito maior e asas no lugar certo.
+- [ ] **A8 · Bispos**: usar dash, pulo, combos e magias; Bispo 1 usa a ultimate e o golpe inspirado na Saber fica mais forte (ele gostou, manter); explosão maior na ultimate do Bispo 2; morrer volta para fora do portal, com a vida do Bispo cheia e provocação diferente; chamar cada Bispo pelo nome.
+- [ ] **A9 · Mini-chefe do Ato I e a Mira**: mini-chefe grande chama demônios e a Mira segura os demônios em luta de verdade; anda e ataca sem deslizar; duas espadas da [referência](referencias/espadas-sangue-mira.webp); três poderes de sangue e uma ultimate.
+- [ ] **A10 · Barras de vida e cartões**: barra de mini-chefe e Bispo no alto, com identidade; trocar o fogo da metade da vida; cartão de batalha do Bispo 2.
+- [ ] **A11 · Cenas**: abertura de ato com emoção; demônios desintegrando os moradores que pedem socorro; Anjo segurando a horda que ataca de verdade; erupção do vulcão com destruição; Björn, demônio que surge do nada e presos que "correm" acorrentados; demônios tremendo.
+- [ ] **A12 · Loja, arquivo, conquistas e botões**: loja refeita; fotos novas de todos os demônios, uma por uma, melhoradas no Leonardo; muito mais conquistas; ícones de poderes, habilidades de espada, botões da tela e moeda; registro da jornada com a foto de cada um e do herói (a do Anjo é antiga). Pedir OK do gasto antes.
+- [ ] **A13 · Mundo**: montanha rasgada e grama pixelada (foto 8); arena transparente de longe (foto 5); quem cai no buraco do Ato III morre (fotos 11 e 12); ponte flutuando; cavalo sobe a escada do dojo; lava queima; portal do Bispo 2 como na [referência](referencias/portal-bispo2.webp); câmera e quarto da estalagem; efeito parado no ar depois das lutas do Ato II; pessoa carregada sem textura; bússola.
+- [ ] **A14 · Moradores**: homens, mulheres e crianças mais bonitos; cabelo, barba, maquiagem e roupa variados.
+- [ ] **A15 · Cada ato com o seu demônio**: Ato I o 1, Ato II o 2, Ato III o 3, Ato IV o 4; do Ato V em diante, todos. Conferir e melhorar os Atos IV a VII, que ele não jogou.
+- [ ] **A16 · Entrada**: V1 a V3 abaixo.
+- [ ] **O que já estava na fila e continua:** Ganância fase 3 com herói, Anjo e Mira (N8), água fora de Eldória (W1), resto da trilha (R5, pedir antes de gastar), arena do Ato V variada, jogo mais leve, celular de verdade, login com o painel dele.
+
 ## Reclamações do criador jogando do zero (29/12/2026, Mod 496)
-**Só anotado. Ele disse "não é pra fazer nada ainda": esperar a ordem dele.**
+Ordem de fazer dada no mesmo dia; entram na rodada A16.
 - [ ] **V1 · Primeira tela travando:** "já na primeira tela do jogo tá meio lagado/travado".
 - [ ] **V2 · Personagens deformados na primeira tela:** "tem alguns personagens que anda meio deformado, quero que dê uma melhorada nessa tela aí". Descobrir quais.
 - [ ] **V3 · Tela "Galáxia 1 / Toque para começar"** (`#start-gate`): "tá muito simples e feia (...) dá um visual, uma identidade própria pra essa tela".
-- [ ] **V4 · Conferir a ordem do começo:** ele achou que a cena de Deus e a dos planetas tinham sumido. As duas estão no código: noite em casa com a Lira → luta → céu → planetas → despertar. Confirmar com ele se era a cena da noite e se quer essa ordem.
+- [x] **V4 · (ele nasceu de noite: ordem certa)** · Conferir a ordem do começo:** ele achou que a cena de Deus e a dos planetas tinham sumido. As duas estão no código: noite em casa com a Lira → luta → céu → planetas → despertar. Confirmar com ele se era a cena da noite e se quer essa ordem.
 
 ## Pedido urgente de 27/12/2026 — terminar o jogo, uma rodada por vez
 Regra dele: "PEÇO QUE NAO TENTE FAZER TUDO DE UMA VEZ , ESCOLHA QUAL FAEZR NESSA RODADA E FAZER CUIDADOSAMENTE E ORGANIZA TUDO" e "PEÇO QUE NAO SAIA
