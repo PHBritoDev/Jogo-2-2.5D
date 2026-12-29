@@ -30,6 +30,13 @@
 
 ---
 
+## Reclamações do criador jogando do zero (29/12/2026, Mod 496)
+**Só anotado. Ele disse "não é pra fazer nada ainda": esperar a ordem dele.**
+- [ ] **V1 · Primeira tela travando:** "já na primeira tela do jogo tá meio lagado/travado".
+- [ ] **V2 · Personagens deformados na primeira tela:** "tem alguns personagens que anda meio deformado, quero que dê uma melhorada nessa tela aí". Descobrir quais.
+- [ ] **V3 · Tela "Galáxia 1 / Toque para começar"** (`#start-gate`): "tá muito simples e feia (...) dá um visual, uma identidade própria pra essa tela".
+- [ ] **V4 · Conferir a ordem do começo:** ele achou que a cena de Deus e a dos planetas tinham sumido. As duas estão no código: noite em casa com a Lira → luta → céu → planetas → despertar. Confirmar com ele se era a cena da noite e se quer essa ordem.
+
 ## Pedido urgente de 27/12/2026 — terminar o jogo, uma rodada por vez
 Regra dele: "PEÇO QUE NAO TENTE FAZER TUDO DE UMA VEZ , ESCOLHA QUAL FAEZR NESSA RODADA E FAZER CUIDADOSAMENTE E ORGANIZA TUDO" e "PEÇO QUE NAO SAIA
 ALTERANDO TUDO DO MEU JOGO". Antes de cada item: pesquisar em vários sites e jogos de sucesso. Imagem nova só no **Leonardo** (o criador precisa conectar);
