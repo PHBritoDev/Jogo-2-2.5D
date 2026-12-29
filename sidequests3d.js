@@ -7,7 +7,7 @@ export const SIDE_QUESTS = [
   {
     id: 'ervas', giver: 'ERVAS', title: 'Flores de Vigília', minStep: 1,
     goal: { type: 'collect', item: 'flor', count: 4 },
-    reward: { coins: 10, xp: 30 },
+    reward: { coins: 100, xp: 30 },
     offer: [
       { who: 'Mara · Ervas', text: 'Você vai pra mata? Preciso de quatro flores de vigília. Elas brilham no meio das árvores.' },
       { who: 'Mara · Ervas', text: 'Eu plantei uma pra cada criança que os demônios levaram. Não tenho coragem de ir lá sozinha.' },
@@ -23,7 +23,7 @@ export const SIDE_QUESTS = [
   {
     id: 'pingente', giver: 'FRUTAS', title: 'O Pingente do Neto', minStep: 2,
     goal: { type: 'collect', item: 'pingente', count: 1 },
-    reward: { coins: 14, xp: 35 },
+    reward: { coins: 140, xp: 35 },
     offer: [
       { who: 'Maren · Frutas', text: 'Os demônios levaram o meu neto pela mata. O pingente da mãe dele caiu perto do lago escuro.' },
       { who: 'Maren · Frutas', text: 'É a única coisa que sobrou dela. Ele dorme segurando.' },
@@ -38,7 +38,7 @@ export const SIDE_QUESTS = [
   {
     id: 'abrigos', giver: 'ARTESANATO', title: 'Pedras que Lembram', minStep: 1,
     goal: { type: 'waystones', count: 3 },
-    reward: { coins: 12, xp: 40 },
+    reward: { coins: 120, xp: 40 },
     offer: [
       { who: 'Nara · Artesanato', text: 'Meu avô deixou três pedras de abrigo na mata. Quem toca nelas acha o caminho de volta.' },
       { who: 'Nara · Artesanato', text: 'Tem duas famílias querendo fugir do Bispo hoje à noite. São sete pessoas.' },
@@ -58,7 +58,7 @@ SIDE_QUESTS.push(
   {
     id: 'agua', giver: 'MORADORA', title: 'Água do Remanso', minStep: 1, returnTo: 'volte à moradora do balde',
     goal: { type: 'collect', item: 'agua', count: 1 },
-    reward: { coins: 10, xp: 30 },
+    reward: { coins: 100, xp: 30 },
     offer: [
       { who: 'Moradora com balde', text: 'Me ajuda? Apareceu ouro na unha do meu filho. A maldição do Bispo tá começando nele.' },
       { who: 'Moradora com balde', text: 'Dizem que a água pura do Remanso, dentro da mata, segura a maldição. Os bandidos ainda não acharam esse lugar.' },
@@ -73,7 +73,7 @@ SIDE_QUESTS.push(
   {
     id: 'graos', giver: 'CARREGADOR', title: 'O Trigo do Edrik', minStep: 1, returnTo: 'volte ao carregador',
     goal: { type: 'collect', item: 'grao', count: 4 },
-    reward: { coins: 12, xp: 35 },
+    reward: { coins: 120, xp: 35 },
     offer: [
       { who: 'Carregador', text: 'O trigo do Edrik ficou na Reserva Oeste. Era a comida da Nyra pro inverno.' },
       { who: 'Carregador', text: 'Um saco rasgou e o trigo caiu pela Trilha das Samambaias.' },
@@ -88,7 +88,7 @@ SIDE_QUESTS.push(
   {
     id: 'nomes', giver: 'MORADOR', title: 'O Nome na Pedra', minStep: 1, returnTo: 'volte ao morador da praça',
     goal: { type: 'collect', item: 'nome', count: 1 },
-    reward: { coins: 8, xp: 40 },
+    reward: { coins: 80, xp: 40 },
     offer: [
       { who: 'Morador da praça', text: 'Quando alguém vira ouro, os bandidos proíbem a gente de falar o nome da pessoa.' },
       { who: 'Morador da praça', text: 'A gente escreve escondido, numa laje do Círculo de Pedras, no fundo da mata. É pra ninguém esquecer.' },
@@ -104,7 +104,7 @@ SIDE_QUESTS.push(
     // Mod 415 — morros entre a mina e o esgoto (hill-oratory3d.js). "Santo do pau oco": ouro escondido do imposto.
     id: 'santo', giver: 'MINEIRO', title: 'O Santo do Pau Oco', minStep: 4, returnTo: 'volte ao mineiro da trilha',
     goal: { type: 'collect', item: 'santo', count: 1 },
-    reward: { coins: 4, xp: 45 },
+    reward: { coins: 40, xp: 45 },
     offer: [
       { who: 'Mineiro da trilha', text: 'Os demônios levaram quase tudo da mina. Fala baixo comigo.' },
       { who: 'Mineiro da trilha', text: 'Eu escondi o resto do ouro dentro do santo oco do oratório, no morro do leste.' },
@@ -130,7 +130,9 @@ function normalizePendingReward(value, quests) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const q = SIDE_QUESTS.find(item => item.id === value.questId);
   if (!q || quests[q.id]?.state !== 'done' || quests[q.id]?.progress !== q.goal.count || value.claimId !== 'side:' + q.id + ':v2') return null;
-  const { coins, xp, beforeCoins, afterCoins, beforeXp, afterXp } = value;
+  let { coins, xp, beforeCoins, afterCoins, beforeXp, afterXp } = value;
+  // Mod 502: entrega que ficou no meio do caminho com o prêmio antigo recebe o valor novo
+  if (coins * 10 === q.reward.coins && afterCoins === beforeCoins + coins) { coins = q.reward.coins; afterCoins = beforeCoins + coins; }
   if (![coins, xp, beforeCoins, afterCoins, beforeXp, afterXp].every(Number.isSafeInteger)) return null;
   if (coins !== q.reward.coins || xp !== q.reward.xp || coins < 0 || xp <= 0 || beforeCoins < 0 || beforeXp < 0) return null;
   if (afterCoins !== beforeCoins + coins || afterXp !== beforeXp + xp) return null;

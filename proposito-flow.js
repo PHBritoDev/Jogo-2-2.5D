@@ -13,7 +13,7 @@ export const ALCANCE = 2.6;
 export const PROPOSITOS = Object.freeze({
   // Coordenadas do vulcão (volcanoLocal).
   galeria: {
-    tipo: 'corrente', exige: true, premio: 6,
+    tipo: 'corrente', exige: true, premio: 120,
     itens: [{ x: -8.2, z: -43.4, r: 1.4 }, { x: 8.2, z: -43.4, r: -1.4 }, { x: -4.6, z: -54, r: .4 }],
     rotulo: () => 'QUEBRAR A CORRENTE',
     objetivo: (n, t, luta) => n < t ? `${luta ? 'Quebre as correntes dos presos' : 'Ainda tem gente presa aqui. Solte todo mundo'} (${n} de ${t})` : 'Todos soltos. Derrote os soldados que sobraram',
@@ -22,7 +22,7 @@ export const PROPOSITOS = Object.freeze({
   },
   // Coordenadas do mundo, preenchidas pela vila (SNOW_CITY.captives).
   vila: {
-    tipo: 'corrente', exige: true, premio: 9,
+    tipo: 'corrente', exige: true, premio: 180,
     rotulo: i => ['SOLTAR A MOÇA', 'SOLTAR O FERREIRO', 'SOLTAR A MENINA'][i],
     objetivo: (n, t, luta) => n < t ? `${luta ? 'Solte os moradores acorrentados' : 'Ainda tem gente presa na praça. Solte todo mundo'} (${n} de ${t})` : 'Todo mundo solto. Derrube os que sobraram',
     falas: [['MOÇA', 'Puxa daí que eu puxo daqui!'], ['FERREIRO', 'Essa corrente fui eu que fiz. Eu sei onde ela quebra!'], ['MENINA', 'Eu mordi ele, moço!']],
@@ -30,7 +30,7 @@ export const PROPOSITOS = Object.freeze({
   },
   // Coordenadas do cofre (act3Local 'distorcida').
   anos: {
-    tipo: 'ano', exige: true, premio: 9,
+    tipo: 'ano', exige: true, premio: 180,
     itens: [{ x: -12, z: 3, r: .5 }, { x: 12, z: 3, r: -.5 }, { x: 0, z: -11, r: 0 }],
     rotulo: () => 'QUEBRAR O CRISTAL',
     objetivo: (n, t, luta) => n < t ? `Quebre os cristais com os anos roubados (${n} de ${t})` : luta ? 'Os anos voltaram para os donos. Derrote os guardas' : 'Os anos voltaram para os donos',
@@ -38,7 +38,7 @@ export const PROPOSITOS = Object.freeze({
     fim: 'Os três cristais quebraram.'
   },
   torre2: {
-    tipo: 'mala', exige: false, premio: 8, certa: '1.204',
+    tipo: 'mala', exige: false, premio: 300, certa: '1.204',
     itens: [{ x: -9.6, z: -3.2, r: .5 }, { x: 9.3, z: -4.6, r: -.7 }, { x: -4.4, z: -10.2, r: .2 }, { x: 9.8, z: 1.2, r: -1.4 }],
     numeros: ['1.024', '1.240', '1.204', '2.104'],
     rotulo: (i, p) => 'VER A MALA ' + p.numeros[i],
@@ -48,7 +48,7 @@ export const PROPOSITOS = Object.freeze({
     fim: 'Ele parou de lutar.'
   },
   torre4: {
-    tipo: 'carta', exige: false, premio: 8,
+    tipo: 'carta', exige: false, premio: 500,
     itens: [{ x: -9.2, z: -5.4, r: .9 }, { x: 9.2, z: -5.4, r: -.9 }, { x: -7.2, z: 7.6, r: 2.3 }],
     rotulo: () => 'LER A CARTA EM VOZ ALTA',
     objetivo: (n, t) => n < t ? `Leia as cartas em voz alta (${n} de ${t}): eles param para escutar` : 'Você leu todas. Vença os que ainda guardam o piso',

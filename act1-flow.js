@@ -14,11 +14,11 @@
 export const ACT1 = {
   version: 6,
   rev: 2,
-  purse: 8,
-  bribe: 5,
-  rescueReward: 12,
-  portalReward: 8,
-  wardenReward: 18,
+  purse: 80,
+  bribe: 50,
+  rescueReward: 120,
+  portalReward: 80,
+  wardenReward: 180,
   enemyTotal: 3,
   childEnemies: 2,
   massacreEnemies: 3,
@@ -29,7 +29,7 @@ export const ACT1 = {
   sentryHp: 100,
   enemy2Hp: 140,
   wardenHp: 300,
-  vhazraelReward: 40
+  vhazraelReward: 400
 };
 
 const BANNED = ['porra', 'merda', 'caralho', 'fdp', 'puta', 'viado', 'cuzao', 'buceta'];
@@ -85,8 +85,9 @@ function baseProgress() {
 const STAT_KEYS = ['kills', 'rescues', 'perfectBlocks', 'flawless', 'places', 'ruins', 'bishops', 'worms'];
 const SKILL_IDS = ['magic', 'magic2', 'magic3', 'ultimate'];
 // Mod 445: Quantum, as três Palavras novas e a Espada do Círculo ficavam de fora e a compra sumia ao recarregar
-const ITEM_IDS = SKILL_IDS.concat(['aurora', 'vigilia', 'quantum', 'celeste', 'magic_plus', 'magic2_plus', 'magic3_plus', 'skill_x_rupture', 'skill_twin_portals', 'skill_judgment_dragon', 'skill_storm_eye', 'asas']); // Mod 474: sem 'asas' e 'worms' aqui, as asas e as vitórias nas dunas sumiam ao recarregar
+const ITEM_IDS = SKILL_IDS.concat(['aurora', 'vigilia', 'quantum', 'celeste', 'magic_plus', 'magic2_plus', 'magic3_plus', 'skill_x_rupture', 'skill_twin_portals', 'skill_judgment_dragon', 'skill_storm_eye', 'asas', ...DEGRAUS.map(f => f.id)]); // Mod 474: sem 'asas' e 'worms' aqui, as asas e as vitórias nas dunas sumiam ao recarregar
 import { leEvolucao, pisoDeXp } from './evolucao.js';
+import { DEGRAUS } from './moedas3d.js';
 import { normalizeLoadout } from './skills3d.js';
 /** Mod 188: XP, compras, espada equipada, estatísticas, conquistas e catálogo. */
 export function progressionFields(raw, questStep) {

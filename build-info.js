@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 501;
-export const BUILD = 'mod501-fragmentos-da-luz';
-export const DESCRIPTION = 'Mod 501: a luz do herói quebrou em 21 fragmentos. Tome três em cada ato, viva o Despertar da lâmina e escolha um dom entre três. Níveis até 25 e inimigos mais fortes a cada ato.';
+export const MOD = 502;
+export const BUILD = 'mod502-moedas-por-ato';
+export const DESCRIPTION = 'Mod 502: cada ato paga mais moedas e tem preços maiores, e a loja ganhou a Forja da Espada, com um degrau por ato. Quem já tinha moedas recebe o valor convertido.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

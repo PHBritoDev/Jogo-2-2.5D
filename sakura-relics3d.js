@@ -11,15 +11,15 @@ export const RELIC_STORE = 'seven-sins-3d-relicario-ato3-';
 /** Um relicário por desvio, na clareira do marco do desvio (gruta, torre, mirante…), entre o marco e a trilha. */
 export const SAKURA_RELICS = Object.freeze([
   // Mod 500: os fragmentos contam o que aconteceu com Invernália e quem é o ZAR'KHAEL.
-  { coins: 8, line: 'Um amuleto de raiz trançada, com um nome: Bo. Alguém passou correndo por aqui com uma criança.' },
-  { coins: 9, line: 'Um espelho de mão quebrado. Atrás está escrito: "Se ele encostar em você, já era. Não deixa ele encostar."' },
-  { coins: 8, line: 'Lanternas de papel. Uma para cada vizinho que ficou congelado na escadaria. São mais de trinta.' },
-  { coins: 10, line: 'Uma ordem do rei, assinada: "Que o carrasco cumpra as sete sentenças antes do almoço."' },
-  { coins: 10, line: 'Uma flor prensada num livro. "O gelo dele não mata. A Mestra viu uma mão se mexer lá dentro."' },
-  { coins: 9, line: 'Um machado de lenha e um cobertor dobrado. Um bilhete: "Para quem estiver fugindo. Pode levar."' },
-  { coins: 12, line: 'Cristais azuis iguais aos do castelo. Se você encosta o ouvido, dá para escutar gente conversando.' },
-  { coins: 11, line: 'O caderno do carrasco: "Hoje foram três. De noite sonhei que o quarto era eu."' },
-  { coins: 12, line: 'Uma luneta apontada para o castelo. Dá para ver a porta de gelo e, atrás dela, uma luz azul.' }
+  { coins: 160, line: 'Um amuleto de raiz trançada, com um nome: Bo. Alguém passou correndo por aqui com uma criança.' },
+  { coins: 180, line: 'Um espelho de mão quebrado. Atrás está escrito: "Se ele encostar em você, já era. Não deixa ele encostar."' },
+  { coins: 160, line: 'Lanternas de papel. Uma para cada vizinho que ficou congelado na escadaria. São mais de trinta.' },
+  { coins: 200, line: 'Uma ordem do rei, assinada: "Que o carrasco cumpra as sete sentenças antes do almoço."' },
+  { coins: 200, line: 'Uma flor prensada num livro. "O gelo dele não mata. A Mestra viu uma mão se mexer lá dentro."' },
+  { coins: 180, line: 'Um machado de lenha e um cobertor dobrado. Um bilhete: "Para quem estiver fugindo. Pode levar."' },
+  { coins: 240, line: 'Cristais azuis iguais aos do castelo. Se você encosta o ouvido, dá para escutar gente conversando.' },
+  { coins: 220, line: 'O caderno do carrasco: "Hoje foram três. De noite sonhei que o quarto era eu."' },
+  { coins: 240, line: 'Uma luneta apontada para o castelo. Dá para ver a porta de gelo e, atrás dela, uma luz azul.' }
 ].map((r, i) => {
   const d = DETOURS[i], site = TRAIL_SITES[i], pts = d.points;
   let bx = pts[0].x, bz = pts[0].z, bd = Infinity;

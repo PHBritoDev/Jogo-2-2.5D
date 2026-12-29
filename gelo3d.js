@@ -151,7 +151,7 @@ export const HALDOR_LINES = Object.freeze([
   L('Haldor', "Pro castelo. O ZAR'KHAEL precisa de gente toda noite, senão ele envelhece tudo de uma vez."),
   L('Haldor', 'Eu fico na vila de baixo, na estalagem do Bjørn. Se você vai enfrentar eles, leva fogo. Eles odeiam fogo.')
 ]);
-export const GELO_FIGHT_REWARD = fz({ coins: 6 });
+export const GELO_FIGHT_REWARD = fz({ coins: 150 });
 /** Eskil: óleo para os braseiros. */
 export const ESKIL_LINES = fz({
   da: [

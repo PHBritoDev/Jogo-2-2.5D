@@ -222,7 +222,7 @@ export const ABEL_LINES = Object.freeze({
   ],
   after: [{ who: 'Abel', text: 'Se você cruzar com a Zaira por aí, fala que o avô dela parou de medir ouro. Ela vai entender.' }]
 });
-export const ABEL_REWARD = Object.freeze({ coins: 6, xp: 60 });
+export const ABEL_REWARD = Object.freeze({ coins: 600, xp: 60 });
 /** A Mira na árvore sozinha: o que é cuidar e o que é guardar. */
 export function miraTreeLines() {
   return [

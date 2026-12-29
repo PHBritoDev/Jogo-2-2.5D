@@ -33,7 +33,7 @@
  *  34 a metade: 0 voltar à banca (a Lira guarda a metade maior)
  *  35 Galáxia 1 libertada
  */
-export const ACT7N = { volta: 31, estrada: 32, prado: 33, metade: 34, done: 35, reward: 300, xp: 900 };
+export const ACT7N = { volta: 31, estrada: 32, prado: 33, metade: 34, done: 35, reward: 30000, xp: 900 };
 export const GASPAR = { name: 'GASPAR · O QUE FICOU', hp: 5200 };
 export const SPEAKERS7 = { hero: 'heroi', guide: 'Aethraziel', angel: 'Aethraziel', lira: 'Lira', teo: 'Téo', nyra: 'Nyra', bia: 'Bia', gaspar: 'Gaspar', dragon: 'Gaspar (dragão)', villager: 'Moradora' };
 

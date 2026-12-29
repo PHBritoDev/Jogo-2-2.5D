@@ -23,11 +23,11 @@ test('ouro sozinho não compra: etapa e nível vêm antes', () => {
   assert.equal(shopStatus(item('magic'), { ...rich, questStep: 2 }).state, 'locked');
   assert.match(shopStatus(item('magic'), { ...rich, questStep: 2 }).reason, /crianças/);
   assert.equal(shopStatus(item('magic'), { ...rich, questStep: 4, level: 1 }).state, 'level');
-  assert.equal(shopStatus(item('magic'), { questStep: 4, level: 2, coins: 5 }).state, 'gold');
-  assert.equal(shopStatus(item('magic'), { questStep: 4, level: 2, coins: 20 }).state, 'buyable');
+  assert.equal(shopStatus(item('magic'), { questStep: 4, level: 2, coins: 50 }).state, 'gold');
+  assert.equal(shopStatus(item('magic'), { questStep: 4, level: 2, coins: 200 }).state, 'buyable');
   assert.equal(shopStatus(item('ultimate'), { ...rich, questStep: 8 }).state, 'locked', 'ultimate não aparece comprável no Ato I');
-  const bought = buyItem(item('magic'), { questStep: 4, level: 2, coins: 25, owned: new Set() });
-  assert.equal(bought.ok, true); assert.equal(bought.coins, 5);
+  const bought = buyItem(item('magic'), { questStep: 4, level: 2, coins: 250, owned: new Set() });
+  assert.equal(bought.ok, true); assert.equal(bought.coins, 50);
   assert.equal(shopStatus(item('magic'), { questStep: 4, level: 2, coins: 25, owned: new Set(['magic']) }).state, 'owned');
 });
 
@@ -47,8 +47,8 @@ test('catálogo esconde inimigos não derrotados', () => {
 test('Palavras do Ato III exigem a versão anterior e o Ato III', () => {
   const up = SHOP_ITEMS.find(i => i.id === 'magic_plus');
   assert.equal(shopStatus(up, { questStep: 16, level: 9, coins: 999, owned: new Set() }).state, 'locked');
-  assert.equal(shopStatus(up, { questStep: 12, level: 9, coins: 999, owned: new Set(['magic']) }).state, 'locked');
-  assert.equal(shopStatus(up, { questStep: 16, level: 9, coins: 999, owned: new Set(['magic']) }).state, 'buyable');
+  assert.equal(shopStatus(up, { questStep: 12, level: 9, coins: 9990, owned: new Set(['magic']) }).state, 'locked');
+  assert.equal(shopStatus(up, { questStep: 16, level: 9, coins: 9990, owned: new Set(['magic']) }).state, 'buyable');
 });
 
 test('MOD 211 — Espada do Círculo: aprimoramento do Sol da Justiça no Ato IV', () => {
@@ -63,7 +63,7 @@ test('saldo corrompido não permite comprar nem gravar moedas inválidas', () =>
     assert.notEqual(shopStatus(offer, ctx).state, 'buyable', 'saldo inválido não libera compra');
     assert.equal(buyItem(offer, ctx).ok, false, 'compra com saldo inválido deve falhar');
   }
-  assert.equal(buyItem(offer, { questStep: 4, level: 2, coins: 20, owned: new Set() }).coins, 0);
+  assert.equal(buyItem(offer, { questStep: 4, level: 2, coins: 200, owned: new Set() }).coins, 0);
 });
 
 
@@ -103,11 +103,11 @@ test('nível corrompido não contamina vida, mana ou dano do personagem', () => 
 test('progresso corrompido não ignora requisitos de ato e nível da loja', () => {
   const offer = item('magic');
   for (const questStep of [NaN, Infinity, -Infinity, 'inválido']) {
-    assert.notEqual(shopStatus(offer, { questStep, level: 2, coins: 100 }).state, 'buyable');
+    assert.notEqual(shopStatus(offer, { questStep, level: 2, coins: 1000 }).state, 'buyable');
   }
   for (const level of [NaN, Infinity, -Infinity, 'inválido']) {
-    assert.notEqual(shopStatus(offer, { questStep: 4, level, coins: 100 }).state, 'buyable');
+    assert.notEqual(shopStatus(offer, { questStep: 4, level, coins: 1000 }).state, 'buyable');
   }
-  assert.equal(shopStatus(offer, { questStep: '4', level: '2', coins: 100 }).state, 'buyable',
+  assert.equal(shopStatus(offer, { questStep: '4', level: '2', coins: 1000 }).state, 'buyable',
     'save legado com progresso numérico em string permanece aceito');
 });

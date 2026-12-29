@@ -30,7 +30,7 @@ export const WEAK_MODES = Object.freeze(['stuck', 'tired', 'stun']);
 /** Quantos vêm: 1 na primeira vez, 2 depois da primeira vitória, 3 daí em diante (2 no máximo em aparelho fraco). */
 export const wormPackSize = (wins, low = false) => Math.min(low ? 2 : 3, 1 + Math.max(0, wins | 0));
 /** Prêmio por luta vencida: cresce com o tamanho do bando. A primeira vitória paga em dobro. */
-export function wormReward(count, first) { const n = Math.max(1, count | 0), k = first ? 2 : 1; return { coins: (60 + (n - 1) * 35) * k, xp: (160 + (n - 1) * 80) * k }; }
+export function wormReward(count, first) { const n = Math.max(1, count | 0), k = first ? 2 : 1; return { coins: (1200 + (n - 1) * 700) * k, xp: (160 + (n - 1) * 80) * k }; }
 /** Altura da boca no SALTO, em escalas do verme. q = avanço na faixa (0 = onde está o herói). */
 export function leapHeight(q) { const k = (WORM.leapTop - WORM.leapHero) / (WORM.leapHalf * WORM.leapHalf); return WORM.leapTop - k * (q - WORM.leapHalf) ** 2; }
 const leapSlope = q => (leapHeight(q + .01) - leapHeight(q - .01)) / .02;

@@ -3,7 +3,7 @@
  * Achado único (luneta + tábua de riscos), com uma fala do herói e moedas.
  */
 export const LOOKOUT_KEY = 'seven-sins-3d-mirante-posto';
-export const LOOKOUT = Object.freeze({ x: 31.2, z: -126.2, yaw: -1.9, radius: 2.1, coins: 5 });
+export const LOOKOUT = Object.freeze({ x: 31.2, z: -126.2, yaw: -1.9, radius: 2.1, coins: 50 });
 export const LOOKOUT_LINES = Object.freeze([
   'Uma luneta apontada pra vila. E uma tábua com o nome de cada casa.',
   'Os bandidos do Gaspar vigiam daqui quem mora em cada lugar.',

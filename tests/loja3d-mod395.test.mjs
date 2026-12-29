@@ -11,6 +11,7 @@ test('todo item da loja tem demonstração com o item real', () => {
   for (const it of SHOP_ITEMS.filter(i => !i.disabled)) {
     const s = demoScript(it); assert.ok(s, it.id); assert.ok(s.dur >= 4 && s.dur <= 12, `${it.id} ${s.dur}`);
     if (it.kind === 'sword') { assert.ok(s.steps.some(x => x.act === 'equip' && x.arg === it.id)); assert.ok(s.steps.filter(x => x.act === 'attack').length >= 3); }
+    else if (it.kind === 'forja') assert.ok(s.steps.filter(x => x.act === 'attack').length >= 3 && s.grant.own.includes(it.id), it.id);
     else assert.ok(s.steps.some(x => x.act === 'cast'), it.id);
   }
   assert.deepEqual(demoScript({ id: 'magic3_plus', kind: 'upgrade', name: 'x' }).grant.own.sort(), ['magic3', 'magic3_plus']);

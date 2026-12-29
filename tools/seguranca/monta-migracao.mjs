@@ -8,9 +8,11 @@ import fs from 'node:fs';
 import { sql } from './tabelas.mjs';
 import { LEVELS } from '../../progression3d.js';
 import { ATOS } from '../../evolucao.js';
+import { TROCA, ECONOMIA } from '../../moedas3d.js';
 import { EXTRA_RE } from '../../conta-nuvem.js';
 const PASTA = '../../supabase/migrations/';
 export const DESTINO = new URL(PASTA + '20261225030000_contas_e_save.sql', import.meta.url);
+const ANTITRAPACA = new URL(PASTA + '20261225180000_antitrapaca.sql', import.meta.url);
 export const TETOS = new URL(PASTA + '20261229150000_tetos_das_etapas.sql', import.meta.url);
 /** A primeira migração sem as tabelas: os pedaços do modelo que têm de continuar iguais. */
 export const partesDoModelo = () => fs.readFileSync(new URL('./modelo.sql', import.meta.url), 'utf8').replace(/\r\n/g, '\n').split(/__NIVEIS__|__TABELAS__/);
@@ -42,4 +44,24 @@ export function evolucao() {
   const extras = pega('limpa_extras').replace(/key ~ '[^']+'/, () => "key ~ '" + EXTRA_RE.source + "'");
   return '-- Mod 501 — evolução: fragmentos, Despertar, dons e a pelagem do cavalo no save (gerado por tools/seguranca/monta-migracao.mjs).\n-- Aplicar antes de publicar a versão do jogo com a evolução.\n' + limpa + '\n\n' + extras + '\n';
 }
-if (process.argv[1] && /monta-migracao\.mjs$/.test(process.argv[1])) { fs.writeFileSync(TETOS, tetos()); fs.writeFileSync(EVOLUCAO, evolucao()); console.log('ok'); }
+export const MOEDAS = new URL(PASTA + '20261229170000_moedas.sql', import.meta.url);
+/** Mod 502: a escala nova das moedas. Save sem o campo `economia` é convertido com a mesma conta do jogo; os ganhos por minuto e as folgas acompanham. */
+export function moedas() {
+  const muda = (s, ...ps) => { for (const [a, b] of ps) { if (s.split(a).length !== 2) throw Error('servidor mudou: ' + a); s = s.replace(a, () => b); } return s; };
+  const pega = (arq, ini, nome) => { const v = fs.readFileSync(arq, 'utf8').replace(/\r\n/g, '\n'), i = v.indexOf('create function ' + ini + '('), j = v.indexOf('\nend $$;', i); if (i < 0) throw Error(ini); return v.slice(i, j + 8).replace('create function ' + ini, 'create or replace function ' + nome); };
+  const evo = evolucao(), a = evo.indexOf('create or replace function jogo.limpa('), limpa = evo.slice(a, evo.indexOf('\nend $$;', a) + 8);
+  const fator = 'case ' + TROCA.slice(0, -1).map(([ate, f]) => `when v_e <= ${ate} then ${f}`).join(' ') + ` else ${TROCA.at(-1)[1]} end`;
+  const L = muda(limpa, ['language plpgsql immutable', 'language plpgsql stable'], [' v_luz int;', ' v_luz int; v_e int; v_c bigint;'], ["jogo.inteiro(p->'coins', 0, 1000000)", "jogo.inteiro(p->'coins', 0, 100000000)"],
+    ['  -- Mod 501:', `  -- Mod 502: moeda da escala antiga vira a nova uma vez só. Rende de 10 vezes para cima, até pagar o que falta comprar.
+  if jogo.inteiro(p->'economia', 0, 99) < ${ECONOMIA} then
+    v_e := (v_out->>'questStep')::int; v_c := least(1000000, (v_out->>'coins')::bigint);
+    v_out := v_out || jsonb_build_object('coins', greatest(v_c * 10, least(v_c * ${fator},
+      (select coalesce(sum(i.custo), 0) from jogo.item i where i.etapa <= v_e and i.id !~ '^forja' and not v_out->'owned' ? i.id))));
+  end if;
+  v_out := v_out || jsonb_build_object('economia', ${ECONOMIA});
+  -- Mod 501:`]);
+  const S = muda(pega(DESTINO, 'public.salvar_save', 'jogo.salvar_base'), ['moedas + 2 * (v_ativo / 60) + 70 * (v_fim / 60)', 'moedas + 40 * (v_ativo / 60) + 5000 * (v_fim / 60)'], ['then 25 else 0 end into v_gasto', 'then 0 else 0 end into v_gasto']);
+  const V = muda(pega(ANTITRAPACA, 'jogo.vigia', 'jogo.vigia'), ["(r->>'moedas')::bigint + 5000", "(r->>'moedas')::bigint + 60000"], ['moedas + 2 * (a.tempo_ativo + 600) / 60 + 70 * (a.tempo_fim + 600) / 60', 'moedas + 40 * (a.tempo_ativo + 600) / 60 + 5000 * (a.tempo_fim + 600) / 60'], ['3 * v_teto + 300', '3 * v_teto + 3000']);
+  return '-- Mod 502 — moedas na escala nova (gerado por tools/seguranca/monta-migracao.mjs). Aplicar junto com as duas anteriores, antes de publicar.\n' + [L, S, V].join('\n\n') + '\n';
+}
+if (process.argv[1] && /monta-migracao\.mjs$/.test(process.argv[1])) { fs.writeFileSync(TETOS, tetos()); fs.writeFileSync(EVOLUCAO, evolucao()); fs.writeFileSync(MOEDAS, moedas()); console.log('ok'); }

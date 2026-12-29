@@ -17,54 +17,54 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 1 | Celeiro | 5 | 174 | 2 · 0 · 550 | Espada do Chamado | 28 s | ×1 |
 | 1 | Cobradores do Dízimo | 5 | 131 | 3 · 0 · 600 | Dívida de Sangue | 17 s | ×1 |
 | 1 | A chacina | 3 | 190 | 4 · 0 · 650 | Dívida de Sangue | 14 s | ×1 |
-| 1 | Guardião do Portal | 1 | 900 | 5 · 1 · 770 | Dívida de Sangue | 19 s | ×1 |
-| 1 | **VHAZRAEL** | 1 | 4200 | 5 · 1 · 770 | Dívida de Sangue | 86 s | ×1,3 |
+| 1 | Guardião do Portal | 1 | 900 | 5 · 1 · 770 | Dívida de Sangue | 18 s | ×1 |
+| 1 | **VHAZRAEL** | 1 | 4200 | 5 · 1 · 770 | Dívida de Sangue | 84 s | ×1,3 |
 | 2 | Família Arruda | 3 | 151 | 6 · 1 · 830 | Dívida de Sangue | 9 s | ×1,1 |
 | 2 | Portão do vulcão | 2 | 276 | 6 · 1 · 830 | Dívida de Sangue | 11 s | ×1,1 |
 | 2 | Laboratório | 3 | 235 | 6 · 1 · 830 | Dívida de Sangue | 14 s | ×1,1 |
-| 2 | Salão dos cinco | 5 | 235 | 7 · 1 · 880 | Dívida de Sangue | 23 s | ×1,1 |
-| 2 | Guardião do Trono | 1 | 1711 | 7 · 1 · 880 | Dívida de Sangue | 33 s | ×1,1 |
-| 2 | **VORGAZHEK** | 1 | 5382 | 7 · 2 · 970 | Dívida de Sangue | 1,5 min | ×1,49 |
-| 3 | Cerejeiras derrubadas | 3 | 299 | 8 · 2 · 1030 | Dívida de Sangue | 15 s | ×2,18 |
-| 3 | O trenó | 3 | 299 | 8 · 2 · 1030 | Dívida de Sangue | 15 s | ×2,18 |
-| 3 | Estalagem, onda 1 | 1 | 299 | 9 · 2 · 1090 | Dívida de Sangue | 5 s | ×2,18 |
-| 3 | Estalagem, onda 1 | 2 | 209 | 9 · 2 · 1090 | Dívida de Sangue | 7 s | ×2,18 |
+| 2 | Salão dos cinco | 5 | 235 | 7 · 1 · 880 | Dívida de Sangue | 22 s | ×1,1 |
+| 2 | Guardião do Trono | 1 | 1711 | 7 · 1 · 880 | Dívida de Sangue | 32 s | ×1,1 |
+| 2 | **VORGAZHEK** | 1 | 5382 | 7 · 2 · 970 | Dívida de Sangue | 85 s | ×1,49 |
+| 3 | Cerejeiras derrubadas | 3 | 299 | 8 · 2 · 1030 | Dívida de Sangue | 14 s | ×2,18 |
+| 3 | O trenó | 3 | 299 | 8 · 2 · 1030 | Dívida de Sangue | 14 s | ×2,18 |
+| 3 | Estalagem, onda 1 | 1 | 299 | 9 · 2 · 1090 | Dívida de Sangue | 4 s | ×2,18 |
+| 3 | Estalagem, onda 1 | 2 | 209 | 9 · 2 · 1090 | Dívida de Sangue | 6 s | ×2,18 |
 | 3 | Estalagem, onda 2 | 2 | 299 | 9 · 2 · 1090 | Dívida de Sangue | 9 s | ×2,18 |
 | 3 | Estalagem, onda 2 | 2 | 269 | 10 · 2 · 1150 | Dívida de Sangue | 8 s | ×2,18 |
 | 3 | Estalagem, onda 3 | 2 | 299 | 10 · 2 · 1150 | Dívida de Sangue | 9 s | ×2,18 |
 | 3 | Estalagem, onda 3 | 1 | 269 | 10 · 2 · 1150 | Asa da Noite | 4 s | ×2,18 |
-| 3 | Estalagem, onda 4 | 1 | 2154 | 10 · 2 · 1150 | Asa da Noite | 32 s | ×1,45 |
+| 3 | Estalagem, onda 4 | 1 | 2154 | 10 · 2 · 1150 | Asa da Noite | 30 s | ×1,45 |
 | 3 | Estalagem, onda 4 | 1 | 299 | 11 · 2 · 1210 | Asa da Noite | 4 s | ×2,18 |
 | 3 | Estalagem, onda 4 | 1 | 209 | 11 · 2 · 1210 | Asa da Noite | 3 s | ×2,18 |
-| 3 | Guarda do trono | 3 | 299 | 11 · 2 · 1210 | Asa da Noite | 13 s | ×2,18 |
-| 3 | Cofre dos Anos | 3 | 299 | 11 · 2 · 1210 | Asa da Noite | 13 s | ×2,18 |
-| 3 | **ZAR'KHAEL** | 1 | 7603 | 11 · 3 · 1330 | Asa da Noite | 1,6 min | ×2,12 |
-| 4 | Posto da Muda | 3 | 273 | 12 · 3 · 1400 | Asa da Noite | 10 s | ×2,66 |
-| 4 | 1º piso | 1 | 415 | 12 · 3 · 1400 | Asa da Noite | 5 s | ×2,66 |
-| 4 | 2º piso | 2 | 415 | 12 · 3 · 1400 | Asa da Noite | 10 s | ×2,66 |
-| 4 | 3º piso | 3 | 373 | 12 · 3 · 1400 | Asa da Noite | 14 s | ×2,66 |
-| 4 | 4º piso | 4 | 373 | 13 · 3 · 1460 | Asa da Noite | 18 s | ×2,66 |
-| 4 | Guardião do 6º Piso | 1 | 3232 | 14 · 3 · 1530 | Asa da Noite | 37 s | ×1,89 |
+| 3 | Guarda do trono | 3 | 299 | 11 · 2 · 1210 | Asa da Noite | 12 s | ×2,18 |
+| 3 | Cofre dos Anos | 3 | 299 | 11 · 2 · 1210 | Asa da Noite | 12 s | ×2,18 |
+| 3 | **ZAR'KHAEL** | 1 | 7603 | 11 · 3 · 1330 | Asa da Noite | 89 s | ×2,12 |
+| 4 | Posto da Muda | 3 | 273 | 12 · 3 · 1400 | Presa do Dragão | 8 s | ×2,66 |
+| 4 | 1º piso | 1 | 415 | 12 · 3 · 1400 | Presa do Dragão | 4 s | ×2,66 |
+| 4 | 2º piso | 2 | 415 | 12 · 3 · 1400 | Presa do Dragão | 8 s | ×2,66 |
+| 4 | 3º piso | 3 | 373 | 12 · 3 · 1400 | Presa do Dragão | 11 s | ×2,66 |
+| 4 | 4º piso | 4 | 373 | 13 · 3 · 1460 | Presa do Dragão | 14 s | ×2,66 |
+| 4 | Guardião do 6º Piso | 1 | 3232 | 14 · 3 · 1530 | Presa do Dragão | 30 s | ×1,89 |
 | 4 | 7º piso | 2 | 415 | 14 · 3 · 1530 | Presa do Dragão | 8 s | ×2,66 |
-| 4 | Líder dos Guardiões | 1 | 3694 | 14 · 3 · 1530 | Presa do Dragão | 36 s | ×1,89 |
-| 4 | **VÉRAXION** | 1 | 10670 | 15 · 4 · 1760 | Presa do Dragão | 89 s | ×2,24 |
-| 5 | O desertor | 3 | 562 | 16 · 4 · 1830 | Presa do Dragão | 14 s | ×3,15 |
-| 5 | IVO · O DOURADO | 1 | 2381 | 16 · 4 · 1830 | Presa do Dragão | 19 s | ×2,49 |
-| 5 | MARTA DO VAU | 1 | 1436 | 17 · 4 · 1900 | Presa do Dragão | 11 s | ×2,49 |
-| 5 | ANSELMO DE CINZÁRIA | 1 | 1550 | 17 · 4 · 1900 | Presa do Dragão | 12 s | ×2,49 |
-| 5 | GERO DE INVERNÁLIA | 1 | 2079 | 17 · 4 · 1900 | Presa do Dragão | 16 s | ×2,49 |
-| 5 | DALVA DA FIGUEIRA | 1 | 4014 | 18 · 4 · 1980 | Presa do Dragão | 31 s | ×2,49 |
-| 5 | CAETANO, IRMÃO DE BIA | 1 | 2457 | 18 · 4 · 1980 | Presa do Dragão | 19 s | ×2,49 |
-| 5 | A SUA SOMBRA | 1 | 2050 | 19 · 4 · 2050 | Presa do Dragão | 15 s | ×2,49 |
-| 6 | Cobradores da Água | 3 | 938 | 20 · 5 · 2340 | Presa do Dragão | 18 s | ×3,86 |
-| 6 | **Revanche · VHAZRAEL** | 1 | 2796 | 20 · 5 · 2340 | Presa do Dragão | 18 s | ×3,25 |
-| 6 | **Revanche · VORGAZHEK** | 1 | 3607 | 20 · 5 · 2340 | Presa do Dragão | 23 s | ×3,25 |
-| 6 | **Revanche · ZAR'KHAEL** | 1 | 4026 | 21 · 5 · 2420 | Presa do Dragão | 25 s | ×3,25 |
-| 6 | **Revanche · VÉRAXION** | 1 | 4530 | 21 · 5 · 2420 | Presa do Dragão | 28 s | ×3,25 |
-| 6 | **GANÂNCIA (três formas)** | 1 | 19893 | 21 · 6 · 2660 | Presa do Dragão | 1,8 min | ×3,25 |
-| 7 | GASPAR · O QUE FICOU | 1 | 14560 | 23 · 7 · 3120 | Espada do Sol | 51 s | ×3,82 |
+| 4 | Líder dos Guardiões | 1 | 3694 | 14 · 3 · 1530 | Presa do Dragão | 34 s | ×1,89 |
+| 4 | **VÉRAXION** | 1 | 10670 | 15 · 4 · 1760 | Presa do Dragão | 81 s | ×2,24 |
+| 5 | O desertor | 3 | 562 | 16 · 4 · 1830 | Presa do Dragão | 13 s | ×3,15 |
+| 5 | IVO · O DOURADO | 1 | 2381 | 16 · 4 · 1830 | Presa do Dragão | 18 s | ×2,49 |
+| 5 | MARTA DO VAU | 1 | 1436 | 17 · 4 · 1900 | Presa do Dragão | 10 s | ×2,49 |
+| 5 | ANSELMO DE CINZÁRIA | 1 | 1550 | 17 · 4 · 1900 | Presa do Dragão | 11 s | ×2,49 |
+| 5 | GERO DE INVERNÁLIA | 1 | 2079 | 17 · 4 · 1900 | Presa do Dragão | 15 s | ×2,49 |
+| 5 | DALVA DA FIGUEIRA | 1 | 4014 | 18 · 4 · 1980 | Presa do Dragão | 28 s | ×2,49 |
+| 5 | CAETANO, IRMÃO DE BIA | 1 | 2457 | 18 · 4 · 1980 | Presa do Dragão | 17 s | ×2,49 |
+| 5 | A SUA SOMBRA | 1 | 2050 | 19 · 4 · 2050 | Presa do Dragão | 14 s | ×2,49 |
+| 6 | Cobradores da Água | 3 | 938 | 20 · 5 · 2340 | Presa do Dragão | 16 s | ×3,86 |
+| 6 | **Revanche · VHAZRAEL** | 1 | 2796 | 20 · 5 · 2340 | Presa do Dragão | 16 s | ×3,25 |
+| 6 | **Revanche · VORGAZHEK** | 1 | 3607 | 20 · 5 · 2340 | Presa do Dragão | 21 s | ×3,25 |
+| 6 | **Revanche · ZAR'KHAEL** | 1 | 4026 | 21 · 5 · 2420 | Presa do Dragão | 22 s | ×3,25 |
+| 6 | **Revanche · VÉRAXION** | 1 | 4530 | 21 · 5 · 2420 | Presa do Dragão | 25 s | ×3,25 |
+| 6 | **GANÂNCIA (três formas)** | 1 | 22820 | 21 · 6 · 2660 | Presa do Dragão | 1,8 min | ×3,25 |
+| 7 | GASPAR · O QUE FICOU | 1 | 14560 | 23 · 7 · 3120 | Espada do Sol | 45 s | ×3,82 |
 
-No fim da história, sem nenhuma missão paralela: nível 24 de 25, 15 de 15 itens da loja e 320 moedas na bolsa.
+No fim da história, sem nenhuma missão paralela: nível 24 de 25, 21 de 22 itens da loja e 12570 moedas na bolsa.
 
 ## O golpe do inimigo por ato
 
@@ -119,47 +119,54 @@ Cada Despertar multiplica a vida por 1,10 e o dano por 1,15, e sobe o limite de 
 | Item | Preço | Nível | Dano por golpe | Dano por segundo |
 |---|---|---|---|---|
 | Espada do Chamado | a primeira | 1 | 25 | 66 |
-| Dívida de Sangue | 30 | 3 | 30 | 81 |
-| Asa da Noite | 110 | 7 | 36 | 84 |
-| Presa do Dragão | 165 | 8 | 40 | 98 |
-| Espada do Sol | 220 | 6 | 48 | 126 |
-| Cerco das Cinco Lâminas Celestiais | 20 | 2 | — | — |
-| Chuva de Estrelas Celestiais | 35 | 3 | — | — |
-| Tornado da Fênix Celestial | 70 | 4 | — | — |
-| Julgamento Divino — Colapso da Luz Eterna | 160 | 6 | — | — |
-| Cerco Celestial II | 90 | 7 | — | — |
-| Chuva de Estrelas II | 120 | 8 | — | — |
-| Espada do Círculo | 160 | 9 | — | — |
-| Ruptura em X | 55 | 4 | — | — |
-| Portais da Perseguição | 95 | 6 | — | — |
-| Dragão do Julgamento | 140 | 7 | — | — |
-| Olho da Tempestade | 150 | 9 | — | — |
+| Dívida de Sangue | 300 | 3 | 30 | 81 |
+| Asa da Noite | 2000 | 7 | 36 | 84 |
+| Presa do Dragão | 3200 | 8 | 40 | 98 |
+| Espada do Sol | 12000 | 6 | 48 | 126 |
+| Cerco das Cinco Lâminas Celestiais | 200 | 2 | — | — |
+| Chuva de Estrelas Celestiais | 350 | 3 | — | — |
+| Tornado da Fênix Celestial | 700 | 4 | — | — |
+| Julgamento Divino — Colapso da Luz Eterna | 2400 | 6 | — | — |
+| Cerco Celestial II | 1400 | 7 | — | — |
+| Chuva de Estrelas II | 1800 | 8 | — | — |
+| Espada do Círculo | 4500 | 9 | — | — |
+| Ruptura em X | 550 | 4 | — | — |
+| Portais da Perseguição | 1500 | 6 | — | — |
+| Dragão do Julgamento | 2600 | 7 | — | — |
+| Olho da Tempestade | 5500 | 9 | — | — |
+| Forja da Espada 1 | 300 | 4 | — | — |
+| Forja da Espada 2 | 1200 | 7 | — | — |
+| Forja da Espada 3 | 2500 | 9 | — | — |
+| Forja da Espada 4 | 5500 | 12 | — | — |
+| Forja da Espada 5 | 11000 | 14 | — | — |
+| Forja da Espada 6 | 22000 | 17 | — | — |
+| Forja da Espada 7 | 34000 | 20 | — | — |
 
 ## O que cada um paga
 
-| Inimigo | XP | Moedas |
+| Inimigo | XP | Moedas (um número por ato, do I ao VII, ou o preço próprio) |
 |---|---|---|
-| captor | 22 | 4 |
-| bandit1 | 18 | 4 |
-| bandit4 | 30 | 8 |
-| demon2 | 40 | 7 |
-| demon3 | 45 | 10 |
-| demon4 | 55 | 12 |
-| sentry | 32 | 6 |
+| captor | 22 | 40 · 80 · 140 · 240 · 400 · 650 · 1.000 |
+| bandit1 | 18 | 40 · 80 · 140 · 240 · 400 · 650 · 1.000 |
+| bandit4 | 30 | 40 · 80 · 140 · 240 · 400 · 650 · 1.000 |
+| demon2 | 40 | 70 · 130 · 230 · 380 · 500 · 800 · 1.250 |
+| demon3 | 45 | 70 · 130 · 230 · 380 · 500 · 800 · 1.250 |
+| demon4 | 55 | 70 · 130 · 230 · 380 · 500 · 800 · 1.250 |
+| sentry | 32 | 70 · 130 · 230 · 380 · 500 · 800 · 1.250 |
 | warden | 70 | 0 |
-| miniboss2 | 100 | 40 |
-| miniboss3 | 130 | 50 |
-| miniboss4 | 160 | 60 |
-| leader4 | 200 | 70 |
-| evo1 | 150 | 24 |
-| evo2 | 150 | 24 |
-| evo3 | 150 | 24 |
-| elite1 | 220 | 36 |
-| elite2 | 220 | 36 |
-| elite4 | 220 | 36 |
-| sombra | 500 | 50 |
-| zealot | 45 | 10 |
-| hollow | 55 | 12 |
+| miniboss2 | 100 | 500 |
+| miniboss3 | 130 | 900 |
+| miniboss4 | 160 | 1.300 |
+| leader4 | 200 | 1.600 |
+| evo1 | 150 | 1.300 |
+| evo2 | 150 | 1.300 |
+| evo3 | 150 | 1.300 |
+| elite1 | 220 | 1.900 |
+| elite2 | 220 | 1.900 |
+| elite4 | 220 | 1.900 |
+| sombra | 500 | 4.200 |
+| zealot | 45 | 70 · 130 · 230 · 380 · 500 · 800 · 1.250 |
+| hollow | 55 | 70 · 130 · 230 · 380 · 500 · 800 · 1.250 |
 
 ## Medido no jogo (Mod 472, 22/12/2026)
 

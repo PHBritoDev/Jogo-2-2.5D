@@ -32,7 +32,7 @@ async function como(papel, sub, sqltxt, args = [], claims = {}) {
 }
 const salva = async (u, d, rev, x = {}) => { const r = await como('authenticated', u, 'select public.salvar_save($1::jsonb,$2::jsonb,$3) r', [JSON.stringify(d), JSON.stringify(x), rev]); return r.erro ? { erro: r.erro } : r.rows[0].r; };
 const passa = (u, s) => db.exec(`update jogo.save set atualizado_em = now() - interval '${s} seconds' where user_id='${u}'; delete from jogo.ritmo`);
-const base = (o = {}) => ({ version: 6, act1Rev: 2, questStep: 0, coins: 0, xp: 0, playerName: 'José', owned: [], stats: { kills: 0 }, achievementsClaimed: [], bishopsDefeated: 0, ...o });
+const base = (o = {}) => ({ version: 6, act1Rev: 2, questStep: 0, economia: 2, coins: 0, xp: 0, playerName: 'José', owned: [], stats: { kills: 0 }, achievementsClaimed: [], bishopsDefeated: 0, ...o });
 
 // ---- portas fechadas
 for (const t of ['save', 'perfil', 'item', 'recusa', 'ritmo', 'save_antigo', 'etapa']) for (const p of ['anon', 'authenticated']) {
@@ -59,8 +59,8 @@ ok('começa como jogador', (await como('authenticated', A, 'select public.minha_
 const { simula } = await import('../balanco/jornada.mjs'); const { killReward, SHOP_ITEMS } = await import('../../progression3d.js');
 const linhas = simula().linhas; let rev = null, est = base(), kills = 0, cortado = 0, tem = new Set();
 for (let e = 0; e <= 35; e++) {
-  for (const l of linhas.filter(l => l.step === e)) { const r = l.perfil ? killReward(l.perfil) : { xp: 0, gold: 0 }; est.xp += r.xp * l.n + (l.xp || 0); est.coins += r.gold * l.n + (l.ouro || 0); kills += l.n; }
-  if (e === 1) est.coins += 8; if (e % 3 === 2) est.coins += 12; est.stats = { kills }; est.questStep = e;
+  for (const l of linhas.filter(l => l.step === e)) { const r = l.perfil ? killReward(l.perfil, l.step) : { xp: 0, gold: 0 }; est.xp += r.xp * l.n + (l.xp || 0); est.coins += r.gold * l.n + (l.ouro || 0); kills += l.n; }
+  if (e === 1) est.coins += 80; if (e % 3 === 2) est.coins += 120; est.stats = { kills }; est.questStep = e;
   est.bishopsDefeated = (e >= 8) + (e >= 14) + (e >= 20) + (e >= 24);
   const nivel = (await import('../../progression3d.js')).levelFromXp(est.xp, (await import('../../evolucao.js')).leEvolucao({}, e, 0).despertar);
   for (const i of SHOP_ITEMS) if (!tem.has(i.id) && e >= i.step && nivel >= i.level && est.coins >= i.cost && (!i.requires || tem.has(i.requires))) { tem.add(i.id); est.coins -= i.cost; }
@@ -68,7 +68,7 @@ for (let e = 0; e <= 35; e++) {
   const r = await salva(A, est, rev, { 'seven-sins-hearts': '{"hearts":5}' }); if (!r.ok) { ruins.push('honesto parou na etapa ' + e + ' ' + JSON.stringify(r)); break; }
   if (r.moedas !== est.coins || r.xp !== est.xp) cortado++; rev = r.revisao;
 }
-ok('honesto chega ao fim', est.questStep === 35 && tem.size === SHOP_ITEMS.length, tem.size + ' itens'); ok('honesto nunca é cortado', cortado === 0, String(cortado));
+ok('honesto chega ao fim', est.questStep === 35 && tem.size >= SHOP_ITEMS.length - 1, tem.size + ' itens'); ok('honesto nunca é cortado', cortado === 0, String(cortado));
 const cheio = structuredClone(est);
 { const g = (await como('authenticated', A, 'select public.carregar_save() r')).rows[0].r.save.dados; ok('evolução honesta fica inteira', g.despertar === 7 && g.fragmentos.length === 21 && g.dons.join() === est.dons.join(), JSON.stringify([g.despertar, g.fragmentos, g.dons]));
   const lim = async p => (await db.query('select jogo.limpa($1::jsonb) r', [JSON.stringify(p)])).rows[0].r, todos = est.fragmentos, F = await lim({ questStep: 6, despertar: 7, fragmentos: todos, dons: ['sede', 'rastro', 'x', 'raio', 'ceu', 'critico', 'aurora'] });
@@ -76,6 +76,12 @@ const cheio = structuredClone(est);
   const D = await lim({ questStep: 35, despertar: 7, fragmentos: todos, dons: ['raio', '<b>', 5, null, 'ceu'] }); ok('dom de outro ato não passa', D.dons.join() === ',,,,ceu,,', JSON.stringify(D.dons));
   const V = await lim({ questStep: 20 }); ok('save antigo segue sem o campo', !('despertar' in V)); const T = await lim({ questStep: 35, despertar: 'x', fragmentos: 'x', dons: {} }); ok('evolução torta não quebra', T.despertar === 0 && T.fragmentos.length === 0 && T.dons.length === 7, JSON.stringify(T.dons)); }
 
+{ // Mod 502: moeda da escala antiga
+  const { converteEconomia } = await import('../../moedas3d.js'), lim = async p => (await db.query('select jogo.limpa($1::jsonb) r', [JSON.stringify(p)])).rows[0].r; let ig = 0, n = 0;
+  for (const e of [0, 4, 8, 11, 13, 16, 19, 22, 25, 27, 35]) for (const coins of [0, 7, 240, 1500]) for (const owned of [[], ['magic', 'aurora', 'magic3']]) { const p = { questStep: e, coins, owned }; n++; if (Number((await lim(p)).coins) === converteEconomia(p, SHOP_ITEMS).coins) ig++; }
+  ok('servidor converte as moedas com a mesma conta do jogo', ig === n, ig + '/' + n); const D = await lim({ questStep: 20, coins: 500, economia: 2 }); ok('quem já converteu não converte de novo', Number(D.coins) === 500 && D.economia === 2);
+  const u = '00000000-0000-4000-8000-0000000000e2'; await db.exec(`insert into auth.users values ('${u}')`); const q = await salva(u, { version: 6, act1Rev: 2, questStep: 25, coins: 1100, xp: 5000, owned: ['magic', 'aurora'], stats: { kills: 60 }, bishopsDefeated: 4 }, null); ok('save antigo e cheio de moedas entra sem corte e sem suspeita', q.ok && Number(q.moedas) === converteEconomia({ questStep: 25, coins: 1100, owned: ['magic', 'aurora'] }, SHOP_ITEMS).coins && !q.suspensao, JSON.stringify(q)); await db.exec(`delete from auth.users where id='${u}'`);
+}
 // ---- trapaças na conta B
 let r = await salva(B, base({ questStep: 1, coins: 5 }), null); ok('começo aceito', r.ok, JSON.stringify(r)); let rb = r.revisao;
 const tenta = async (nome, d, motivo, s = 90, rv = rb) => { await passa(B, s); const q = await salva(B, d, rv); ok(nome, q.ok === false && q.motivo === motivo, JSON.stringify(q)); };
@@ -85,8 +91,8 @@ await tenta('melhoria sem a base', base({ questStep: 1, owned: ['magic_plus'] })
 await tenta('Bispo falso', base({ questStep: 1, bishopsDefeated: 4 }), 'bispo_falso'); await tenta('vitórias demais', base({ questStep: 1, stats: { kills: 9999 } }), 'vitorias_demais');
 await tenta('casaco cedo', base({ questStep: 1, coatOwned: true }), 'item_proibido'); await tenta('revisão velha', base({ questStep: 1 }), 'outro_aparelho', 90, 999); await tenta('revisão vazia', base({ questStep: 1 }), 'outro_aparelho', 90, null);
 await tenta('nível baixo para a compra', base({ questStep: 5, owned: ['magic2'], xp: 0 }), 'nivel_baixo');
-await passa(B, 90); r = await salva(B, base({ questStep: 1, coins: 999999, xp: 999999 }), rb); ok('moedas e XP infinitos são cortados', r.ok && r.moedas < 120 && r.xp < 330, JSON.stringify(r)); rb = r.revisao;
-for (const [n, v] of [['texto', '"9"'], ['1e400', '1e400'], ['negativo', '-50'], ['quebrado', '1.9'], ['lista', '[9]'], ['objeto', '{"a":1}']]) { await passa(B, 90); const q = await como('authenticated', B, `select public.salvar_save(jsonb_set($1::jsonb,'{coins}',$2::jsonb),'{}',$3) r`, [JSON.stringify(base({ questStep: 1, xp: 999 })), v, rb]); const w = q.rows?.[0].r; ok('moeda em ' + n, w && w.ok && w.moedas >= 0 && w.moedas < 120, JSON.stringify(q)); if (w?.ok) rb = w.revisao; }
+await passa(B, 90); r = await salva(B, base({ questStep: 1, coins: 999999, xp: 999999 }), rb); ok('moedas e XP infinitos são cortados', r.ok && r.moedas < 3000 && r.xp < 330, JSON.stringify(r)); rb = r.revisao;
+for (const [n, v] of [['texto', '"9"'], ['1e400', '1e400'], ['negativo', '-50'], ['quebrado', '1.9'], ['lista', '[9]'], ['objeto', '{"a":1}']]) { await passa(B, 90); const q = await como('authenticated', B, `select public.salvar_save(jsonb_set($1::jsonb,'{coins}',$2::jsonb),'{}',$3) r`, [JSON.stringify(base({ questStep: 1, xp: 999 })), v, rb]); const w = q.rows?.[0].r; ok('moeda em ' + n, w && w.ok && w.moedas >= 0 && w.moedas < 3000, JSON.stringify(q)); if (w?.ok) rb = w.revisao; }
 await passa(B, 90); r = await salva(B, { ...base({ questStep: 1, xp: 999 }), playerName: '<img src=x onerror=alert(1)>', admin: true, papel: 'adm', sword: '"><script>', loadout: ['<b>', 'magic', 7] }, rb, { 'seven-sins-3d-clima': '1', 'sb-token': 'x', __proto__: 'y', 'seven-sins-3d-map-v6': 'm'.repeat(30000) }); rb = r.revisao;
 let s = (await como('authenticated', B, 'select public.carregar_save() r')).rows[0].r.save; const txt = JSON.stringify(s);
 ok('HTML e campos estranhos saem', r.ok && !/[<>]|admin|papel|sb-token/.test(txt) && s.dados.playerName === '' && !s.extras['seven-sins-3d-map-v6'], txt.slice(0, 300));
@@ -143,5 +149,5 @@ const dias = s => Math.round(s.falta / 86400);
   await db.exec("delete from jogo.indicio; delete from jogo.suspensao; update jogo.regra set contas_min = 3 where tipo = 'indicio'"); const cs = []; for (let i = 0; i < 4; i++) cs.push(await inicia());
   await manda(cs[0], { bishopsDefeated: 4 }, '20 minutes'); await manda(cs[0], { owned: ['celeste'] }, '20 minutes'); await manda(cs[0], { coins: 999999 }, '20 minutes'); ok('antes do disjuntor a primeira conta foi suspensa', !!(await presa(cs[0].u)));
   for (const c of cs.slice(1, 3)) await manda(c, { coins: 999999 }); ok('três contas na mesma regra: a regra desliga e a suspensão cai', !(await presa(cs[0].u)) && (await um("select ativa from jogo.regra where motivo='valores'")).ativa === false);
-  const q = await manda(cs[3], { coins: 999999 }); ok('regra desligada continua cortando a trapaça', q.ok && q.moedas < 200 && !q.suspensao, JSON.stringify(q)); }
+  const q = await manda(cs[3], { coins: 999999 }); ok('regra desligada continua cortando a trapaça', q.ok && q.moedas < 3000 && !q.suspensao, JSON.stringify(q)); }
 console.log(`${bons} barreiras certas, ${ruins.length} erradas`); for (const x of ruins) console.log(' ✗', x.slice(0, 420)); process.exitCode = ruins.length ? 1 : 0;

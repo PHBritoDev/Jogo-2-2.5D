@@ -173,8 +173,8 @@ export const CAVE = Object.freeze({
   ],
   /** CAVERNA C5 — desvios com recompensa (coordenadas locais) e a saída alternativa (gatilho no fim do túnel). */
   relics: [
-    { id: 'nicho', x: -17.8, z: -107.7, name: 'Nicho do Vigia Antigo', coins: 8, line: 'Uma relíquia escondida pelos primeiros vigias da fronteira.' },
-    { id: 'mirante', x: -23.8, z: -76, name: 'Mirante do Abismo', coins: 5, line: 'Daqui se vê o salão inteiro, a ponte e o fundo do abismo.' },
+    { id: 'nicho', x: -17.8, z: -107.7, name: 'Nicho do Vigia Antigo', coins: 80, line: 'Uma relíquia escondida pelos primeiros vigias da fronteira.' },
+    { id: 'mirante', x: -23.8, z: -76, name: 'Mirante do Abismo', coins: 50, line: 'Daqui se vê o salão inteiro, a ponte e o fundo do abismo.' },
   ],
   serraExit: { a: [-37.6, -89.9], b: [-39, -88], r: 2.2 },
   /** abismo no salão (não caminhável) atravessado por uma ponte natural de pedra */

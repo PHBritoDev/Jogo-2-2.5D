@@ -25,7 +25,7 @@
  *  29 a Raiz: 0 a esfera de novo e as três formas da Ganância · 1 o que fica (Aethraziel)
  *  30 Galáxia 1 libertada (o planeta da Inveja é desbloqueado)
  */
-export const ACT6N = { desert: 27, rematch: 28, greed: 29, done: 30, reward: 250, xp: 800 };
+export const ACT6N = { desert: 27, rematch: 28, greed: 29, done: 30, reward: 10000, revanche: 3000, xp: 800 };
 export const REMATCH = [
   { key: 'bishop1', name: 'VHAZRAEL', hp: 480 },
   { key: 'bishop2', name: 'VORGAZHEK', hp: 430 },

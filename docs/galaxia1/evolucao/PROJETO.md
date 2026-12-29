@@ -22,4 +22,5 @@ Pedido literal: [PEDIDO-2026-12-29-EVOLUCAO.md](../PEDIDO-2026-12-29-EVOLUCAO.md
 - Servidor: `supabase/migrations/20261229160000_evolucao.sql` corta em silêncio o que a etapa não permite. **Aplicar junto com a dos tetos antes de publicar.**
 - Consertados: recompensa por soltar as crianças, conquista "Libertador", `loadout` que sumia ao recarregar, cor do cavalo na nuvem.
 - Limite conhecido: nas lutas da arena do Ato V com corpo que não é de demônio, o dono não leva a lasca acima da cabeça; o fragmento vem quando a rodada termina.
-- Faltam E3 a E7.
+- **E3 (Mod 502):** a régua está em `moedas3d.js`. A história paga cerca de 1.500 no Ato I, 3.000 no II, 9.100 no III, 11.400 no IV, 15.000 no V, 24.000 no VI e 30.000 no VII. A loja inteira custa 115.500, com sete degraus da Forja (+3% de dano cada, um por ato). Só com a história falta o último degrau: quem faz missões e achados compra tudo. Save antigo rende de 10 vezes para cima, até pagar o que falta comprar, e o valor de antes fica guardado em `seven-sins-3d-moedas-antigas`. A migração `20261229170000_moedas.sql` precisa ser aplicada junto com as duas anteriores, antes de publicar.
+- Faltam E4 a E7.

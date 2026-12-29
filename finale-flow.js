@@ -3,7 +3,7 @@
  * Dados e regras puras; testes em finale-flow.test.mjs. Passos 26–30.
  */
 const say = (who, text) => ({ who, text });
-export const FINALE = { talk: 26, gauntlet: 27, sin: 28, epilogue: 29, done: 30, reward: { coins: 250, xp: 800 } };
+export const FINALE = { talk: 26, gauntlet: 27, sin: 28, epilogue: 29, done: 30, reward: { coins: 10000, xp: 800 } };
 export const FINAL_PORTAL = { x: 44, z: -116 };
 /** Arena do vazio: abaixo do mundo, longe do alcance da câmera. */
 export const VOID = { x: 0, z: 0, y: -2000, radius: 30 };

@@ -265,6 +265,8 @@ export const MODULOS = [
 'miniboss-look3d.js?v=@BUILD@',
 'miniboss3d.js',
 'missoes3d.js?v=@BUILD@',
+'moedas3d.js',
+'moedas3d.js?v=@BUILD@',
 'molde-oculto.js',
 'montanha-viva3d.js',
 'montanha-viva3d.js?v=@BUILD@',

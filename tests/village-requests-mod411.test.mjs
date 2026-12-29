@@ -36,7 +36,7 @@ test('Mod 411: ciclo completo aceita, coleta e paga uma vez', () => {
   for (let i = 0; i < 4; i++) assert.equal(collectSide(s, 'grao').id, 'graos');
   assert.equal(s.graos.state, 'ready');
   assert.deepEqual(activeSideLines(s), ['O Trigo do Edrik · volte ao carregador']);
-  assert.deepEqual(turnInSide(s, 'graos'), { coins: 12, xp: 35 });
+  assert.deepEqual(turnInSide(s, 'graos'), { coins: 120, xp: 35 });
   assert.equal(turnInSide(s, 'graos'), null);
 });
 

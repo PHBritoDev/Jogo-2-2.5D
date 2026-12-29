@@ -158,7 +158,7 @@ export const CAIXA_NOTEBOOK = Object.freeze([
   { who: 'Caderno', text: '"Mãe, eu casei. Ele ronca igual ao vô. A senhora ia rir."' },
   { who: 'heroi', text: 'Se eu fosse escrever, era pra Lira. Mas ela ainda pode me responder. Então não é aqui que eu escrevo.' }
 ]);
-/** As seis cartas da estrada (coletáveis; +3 moedas cada). `holder` = quem a entrega no jogo. */
+/** As seis cartas da estrada (coletáveis; +80 moedas cada). `holder` = quem a entrega no jogo. */
 export const CARTAS_LETTERS = Object.freeze([
   { id: 'ana', ...at(128, -9), env: 'Para Ana, na padaria de Eldória.', line: '"Ana, escondi o que sobrou do soldo dentro do pão, então morde devagar. E não conta pra tua mãe. — Rui."' },
   { id: 'joaquim', x: POSTO.x, z: POSTO.z, inside: true, env: 'Lacrada. "Para Celeste, no marco da légua nove." A letra é apressada.', line: 'Alguém leu o endereço e não teve coragem de abrir. É para entregar, não para ler.' },
@@ -185,8 +185,8 @@ export const CELESTE_LINES = Object.freeze({
   ],
   done: [{ who: 'Celeste', text: 'Vou contar pro Tomé hoje, antes de escurecer. E vou olhar atrás daquele paiol.' }]
 });
-export const CELESTE_REWARD = Object.freeze({ coins: 25, xp: 80 });
-export const LETTER_COINS = 3;
+export const CELESTE_REWARD = Object.freeze({ coins: 700, xp: 80 });
+export const LETTER_COINS = 80;
 
 /** Abrigos (viagem rápida) da estrada: fora da linha de caminhada, no chão plano do vale. */
 export const CARTAS_SHELTERS = Object.freeze([

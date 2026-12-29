@@ -19,7 +19,7 @@ export const VIDA = Object.freeze({
   vorgazhek: { mult: 3.6, grupo: 1, ficha: 1300 },
   zarkhael: { mult: 3.6, grupo: 1, ficha: 1600 },
   veraxion: { mult: 3.6, grupo: 1, ficha: 1900 },
-  greedA: { mult: 3.4, grupo: 1, ficha: 700 }
+  greedA: { mult: 3.9, grupo: 1, ficha: 700 }
 });
 /** Mod 501 (E2): os inimigos de cada ato crescem junto com o herói que chega nele. A força é fixa por lugar: nunca segue o nível
  *  do jogador. Assim o Despertar, que vem no fim do ato, deixa a luta com o Bispo e os inimigos antigos mais fáceis de verdade.

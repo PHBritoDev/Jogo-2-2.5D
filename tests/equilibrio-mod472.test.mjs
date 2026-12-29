@@ -44,7 +44,7 @@ test('golpe: lava, queimadura e a noite da abertura não mudam; queda repetida a
 test('o nível sobe até o fim e a história sozinha paga a espada da vez', () => {
   assert.ok(de('GANÂNCIA').nivel < LEVELS.length); assert.ok(fim.nivel >= LEVELS.length - 1);
   assert.equal(BISPOS[0].espada, 'aurora'); assert.equal(BISPOS[2].espada, 'vigilia'); assert.ok(fim.tem.has('celeste'), 'a Espada do Sol cabe no bolso');
-  assert.ok(fim.ouro < 600, 'a loja não pode ficar sem sentido');
+  assert.ok(fim.ouro < 34000 && fim.tem.size >= SHOP_ITEMS.length - 1, 'a loja não pode ficar sem sentido');
   assert.ok(statsForLevel(LEVELS.length).damageBonus <= 1 && statsForLevel(LEVELS.length, 7).damageBonus < 4.5); for (let i = 1; i < LEVELS.length; i++) assert.ok(LEVELS[i] > LEVELS[i - 1]);
   for (const p of ['evo1', 'elite4', 'sombra']) assert.ok(killReward(p).gold > 4);
   assert.ok(SHOP_ITEMS.every(i => i.level <= LEVELS.length));
