@@ -205,11 +205,12 @@ export class Enemy1Squad {
     this.locomote(a, dt, tgt);
   }
   pickTarget(a, dt) {
+    if (a.alvo) { const o = this.target(a.alvo); if (o && o.alive) { if (a.targetId !== o.id) { a.targetId = o.id; a.targetT = .6; } return o; } } // Mod 500: mandado para um alvo (a porta da estalagem)
     a.targetT -= dt; let cur = a.targetId && this.target(a.targetId);
     if (cur && a.targetT > 0) return cur;
     let best = null, bs = -Infinity;
     for (const t of this.targets) {
-      if (!t.alive) continue; const d = Math.hypot(t.x - a.x, t.z - a.z); if (d > a.T.sight * (t === cur ? 1.5 : 1)) continue;
+      if (!t.alive || t.so) continue; const d = Math.hypot(t.x - a.x, t.z - a.z); if (d > a.T.sight * (t === cur ? 1.5 : 1)) continue;
       let s = (t.priority || 1) - d * .04 + (a.hitBy === t.id ? .35 : 0);
       if (t === cur) s += .25; // histerese: só troca se o outro alvo for claramente melhor
       for (const o of this.actors) if (o !== a && o.alive && o.targetId === t.id) s -= .06;

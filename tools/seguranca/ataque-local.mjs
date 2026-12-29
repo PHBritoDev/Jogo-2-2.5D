@@ -4,7 +4,7 @@
  */
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { monta } from './monta-migracao.mjs';
+import { tetos, TETOS } from './monta-migracao.mjs';
 const dir = process.env.PGLITE_DIR || 'C:/Users/Paulo henrique/Projetos/_ferramentas-jogo/node_modules/@electric-sql/pglite';
 const { PGlite } = await import(pathToFileURL(dir + '/dist/index.js').href);
 const db = new PGlite();
@@ -16,7 +16,7 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 grant usage on schema public to anon, authenticated;
 alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;`);
 const PASTA = new URL('../../supabase/migrations/', import.meta.url);
-if (fs.readFileSync(new URL('20261225030000_contas_e_save.sql', PASTA), 'utf8').replace(/\r\n/g, '\n') !== monta()) console.log('aviso: a primeira migração não bate com as regras atuais do jogo (faça uma migração nova)');
+if (fs.readFileSync(TETOS, 'utf8').replace(/\r\n/g, '\n') !== tetos()) console.log('aviso: a migração dos tetos não bate com as regras atuais do jogo (faça uma migração nova)');
 for (const f of fs.readdirSync(PASTA).sort()) await db.exec(fs.readFileSync(new URL(f, PASTA), 'utf8'));
 let bons = 0; const ruins = [];
 const ok = (nome, v, extra = '') => { if (v) bons++; else ruins.push(nome + ' ' + extra); };

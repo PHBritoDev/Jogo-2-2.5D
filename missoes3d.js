@@ -10,7 +10,7 @@ import { SIDE_QUESTS } from './sidequests3d.js';
 export const ATOS = Object.freeze([
   ['I', 'O primeiro selo', 0, 8, 'Quatro selos protegem a Ganância. VHAZRAEL carrega o primeiro e se esconde embaixo de Eldória. Ache o Bispo e quebre o selo.'],
   ['II', 'O comboio', 8, 15, 'VORGAZHEK leva moradores para o vulcão de Cinzária e usa o fogo para ficar mais forte. Solte os presos e quebre o segundo selo.'],
-  ['III', 'O altar da cobiça', 15, 20, 'O rastro segue pelo gelo até Invernália, onde a noite parou.'],
+  ['III', 'A noite longa', 15, 20, "ZAR'KHAEL congelou Invernália e ficou com os anos de todo mundo. Defenda a estalagem, invada o castelo e quebre o terceiro selo."],
   ['IV', 'A torre', 20, 25, 'As cartas que ninguém entregou levam até a torre do último Bispo.'],
   ['V', 'O prêmio', 25, 27, 'Uma estrada de festa, e um coliseu que não deixa ninguém sair.'],
   ['VI', 'A raiz', 27, 30, 'O deserto guarda o que começou tudo.'],

@@ -27,17 +27,17 @@ export const VORGAZHEK_TAUNTS = Object.freeze({
   fury: ['Eu não perco de novo!', 'Ninguém vai rir de mim outra vez!'],
   nearDeath: ['Não… de novo não!', 'Ganância! Me dá mais força!']
 });
-/** Mod 447 (N3): o vigia do sol trata o herói como visita; acredita que está protegendo todo mundo. */
+/** Mod 500: o carrasco. Calmo, conta o que os outros ainda têm para viver; só perde a calma quando a morte chega nele. */
 export const ZARKHAEL_TAUNTS = Object.freeze({
-  start: ['Fala baixo. Você vai acordar eles.', 'Ainda dá tempo de ajoelhar com os outros.'],
-  dodge: ['Cuidado, tá escorregando.', 'Você tem pressa. Eu tenho a noite toda.', 'Corre. Aqui a manhã não chega.'],
-  heroHit: ['Você bate quente. Isso derrete.', 'Essa mão… tira ela de perto do gelo.', 'Eu também já fui teimoso assim.'],
-  block: ['Frio segura qualquer coisa.', 'Não passa, rapaz.', 'Esse gelo tem cem anos.'],
-  hurtHero: ['Para de lutar. Lá na escada não dói.', 'Viu? É o dia que machuca.'],
-  heroLow: ['Você tá tremendo. Deixa a noite te cobrir.', 'Dorme. A sua irmã ia querer que você descansasse.'],
-  repeat: ['Cem anos olhando a mesma estrada. Eu reparo em repetição.', 'Esse golpe de novo?'],
-  fury: ['Não vira esse espelho! Você não viu o que eu vi!', 'Eram crianças! Eu não ia deixar chegar nelas!'],
-  nearDeath: ['Tá clareando… não, não, ainda não.', 'Ragnhild… segura a minha mão.']
+  start: ['Quantos anos você ainda tem? Vou descobrir.', 'Ajoelha. É mais rápido.'],
+  dodge: ['Todo condenado corre.', 'Correr só cansa.', 'Eu tenho tempo. Tenho o de todo mundo.'],
+  heroHit: ['Isso me custou um ano. Eu tenho milhares.', 'Essa mão… quem te deu isso?', 'Você acertou. E daí?'],
+  block: ['O gelo segura.', 'Já pararam golpe melhor que esse.', 'Nem rachou.'],
+  hurtHero: ['Menos dez anos para você.', 'Esfria primeiro na ponta dos dedos.'],
+  heroLow: ['Está no fim. Eu reconheço essa cara.', 'Falta pouco. Fica parado.'],
+  repeat: ['Eu matei gente a vida toda. Sei ver repetição.', 'Mesmo golpe, mesmo erro.'],
+  fury: ['Para! Esses anos são meus!', 'Eu não vou para aquele cemitério!'],
+  nearDeath: ['Não… eu ainda tenho tempo. Eu tenho tempo!', 'Espera. Me dá só mais um dia.']
 });
 /** VÉRAXION, o carteiro-mor (Mod 448, N3): educado como quem atende no balcão; perde a calma quando mexem nas cartas. */
 export const VERAXION_TAUNTS = Object.freeze({

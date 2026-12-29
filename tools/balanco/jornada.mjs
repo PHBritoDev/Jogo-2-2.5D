@@ -6,6 +6,8 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { ACT1 } from '../../act1-flow.js';
 import { ACT2 } from '../../act2-flow.js';
 import { ACT3N } from '../../act3-flow.js';
+import { ONDAS } from '../../cerco3.js';
+import { ESPECIES } from '../../demonios-estrada.js';
 import { ACT4N, FLOORS } from '../../act4-flow.js';
 import { ROUNDS } from '../../act5-flow.js';
 import { ACT6N, REMATCH, GREED_FORMS } from '../../act6-flow.js';
@@ -24,6 +26,11 @@ export { COBRADOR };
 
 const luta = (ato, nome, kind, n, ficha, perfil, step, mais = {}) => ({ ato, nome, kind, n, vida: vidaDoInimigo(kind, ficha, n), perfil, step, ...mais });
 const cobra = (ato, nome, n, step, mais) => luta(ato, nome, 'bandit', n, ROAD.banditHp * COBRADOR[ato === 1 ? 2 : ato], 'bandit1', step, mais);
+/** As quatro ondas da estalagem misturam espécies: uma linha por espécie; o prêmio da onda vai na primeira. */
+function ondasDoCerco() {
+  return ONDAS.flatMap((o, i) => { const kinds = [...new Set(o.foes.map(f => f[0]))], n = o.foes.length;
+    return kinds.map((k, j) => ({ ...luta(3, 'Estalagem, onda ' + (i + 1), k, o.foes.filter(f => f[0] === k).length, 0, ESPECIES[k].perfil, 17, j ? {} : { xp: XP_REWARDS.rescue + (o.presos ? XP_REWARDS.ruin : 0), ouro: 6 + (o.presos ? 9 : 0) }), vida: vidaDoInimigo(k, 0, n) })); });
+}
 export function lutas() {
   const L = [
     luta(1, 'Trilha', 'common', 1, 100, 'captor', 1), luta(1, 'Trilha (dois)', 'common', 2, 100, 'captor', 1), luta(1, 'Gaiolas', 'common', 2, 110, 'captor', 2),
@@ -33,8 +40,8 @@ export function lutas() {
     cobra(2, 'Família Arruda', 3, 9, { xp: XP_REWARDS.rescue }), luta(2, 'Portão do vulcão', 'e2', 2, ACT2.enemy2Hp, 'demon2', 11), luta(2, 'Laboratório', 'e2', 3, ACT2.enemy2Hp, 'demon2', 12),
     luta(2, 'Salão dos cinco', 'e2', 5, ACT2.enemy2Hp, 'demon2', 12), luta(2, 'Guardião do Trono', 'e2boss', 1, ACT2.minibossHp, 'miniboss2', 12),
     luta(2, 'VORGAZHEK', 'vorgazhek', 1, ACT2.bossHp, null, 13, { chefe: true, xp: ACT2.xp, ouro: ACT2.reward }),
-    cobra(3, 'Romeiros', 3, 15, { xp: XP_REWARDS.rescue, ouro: 6 }), cobra(3, 'Bonecos de neve', 3, 15, { xp: XP_REWARDS.rescue, ouro: 6 }), luta(3, 'Invernália', 'e3', 4, ACT3N.enemy3Hp, 'demon3', 17),
-    luta(3, 'Porão da estalagem', 'e3', 3, ACT3N.enemy3Hp, 'demon3', 17), luta(3, 'Guardião da Distorção', 'e3boss', 1, ACT3N.minibossHp, 'miniboss3', 17),
+    luta(3, 'Cerejeiras derrubadas', 'e3', 3, ACT3N.enemy3Hp, 'demon3', 15, { xp: XP_REWARDS.rescue, ouro: 6 }), luta(3, 'O trenó', 'e3', 3, ACT3N.enemy3Hp, 'demon3', 15, { xp: XP_REWARDS.rescue * 2, ouro: 6 }),
+    ...ondasDoCerco(), luta(3, 'Guarda do trono', 'e3', ACT3N.hallFoes, ACT3N.enemy3Hp, 'demon3', 18), luta(3, 'Cofre dos Anos', 'e3', ACT3N.vaultFoes, ACT3N.enemy3Hp, 'demon3', 18, { xp: XP_REWARDS.ruin, ouro: 9 }),
     luta(3, "ZAR'KHAEL", 'zarkhael', 1, ACT3N.bossHp, null, 19, { chefe: true, xp: ACT3N.xp, ouro: ACT3N.reward }),
     luta(4, 'Posto da Muda', 'bandit', 3, ACT4N.banditHp, 'bandit4', 21)
   ];

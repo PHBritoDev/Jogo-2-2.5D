@@ -8,6 +8,9 @@ import { unlockedItems, freshUnlocks, levelGains, nextGoal, shopBadge, HOWTO, ho
 import { migrateProgress, ACT1 } from '../act1-flow.js';
 import { ACT2 } from '../act2-flow.js';
 import { ACT3N } from '../act3-flow.js';
+import { CEREJEIRAS, TRENO } from '../gelo3d.js';
+import { ONDAS } from '../cerco3.js';
+import { ESPECIES } from '../demonios-estrada.js';
 import { ACT4N } from '../act4-flow.js';
 import { MINI, MINI_KINDS, MINI_MOVES, miniHp } from '../miniboss3d.js';
 import { KINDS } from '../enemy1-squad3d.js';
@@ -15,12 +18,13 @@ import { BOSS_MOVES } from '../boss-choreography3d.js';
 
 const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
 
+const CERCO_FOES = {}; for (const [k] of ONDAS.flatMap(o => o.foes)) CERCO_FOES[ESPECIES[k].perfil] = (CERCO_FOES[ESPECIES[k].perfil] || 0) + 1;
 /** Caminho principal, sem missões de lado: [etapa em que termina, inimigos, XP e moedas da história]. */
 const JOURNEY = [
   [2, { bandit1: 5 }, 0, ACT1.purse - ACT1.bribe], [3, { captor: 3 }, 0, 0], [4, { captor: 2 }, 0, ACT1.rescueReward],
   [5, { demon2: 3 }, 0, 0], [6, { captor: 5 }, 0, 0], [7, { warden: 1 }, 0, ACT1.wardenReward + ACT1.portalReward], [8, {}, XP_REWARDS.vhazrael, ACT1.vhazraelReward],
   [12, { demon2: ACT2.gateEnemies }, 0, 0], [13, { demon2: ACT2.labEnemies + ACT2.deepEnemies, miniboss2: 1 }, 0, 0], [14, {}, ACT2.xp, ACT2.reward],
-  [17, { demon3: ACT3N.raidFoes }, 0, 0], [18, { demon3: ACT3N.cellarFoes }, 0, 0], [19, { demon3: ACT3N.dimFoes, miniboss3: 1 }, 0, 0], [21, {}, ACT3N.xp, ACT3N.reward],
+  [16, { demon3: CEREJEIRAS.foes.length + TRENO.foes.length }, XP_REWARDS.rescue * 3, 12], [18, CERCO_FOES, XP_REWARDS.rescue * 4 + XP_REWARDS.ruin, 33], [19, { demon3: ACT3N.hallFoes + ACT3N.vaultFoes }, XP_REWARDS.ruin, 9], [21, {}, ACT3N.xp, ACT3N.reward],
   [22, { bandit4: ACT4N.bandits }, 0, 0], [23, { demon4: 12, miniboss4: 1, leader4: 1 }, 0, 0], [25, {}, ACT4N.xp, ACT4N.reward]
 ];
 function walk() {

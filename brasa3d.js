@@ -51,8 +51,6 @@ function paintTexture(THREE, lines, { w = 512, h = 256, bg = '#cdb48a', fg = '#3
   lines.forEach((l, i) => { g.fillText(l, w / 2, lh * (i + 1)); if (i === strike) { const m = g.measureText(l).width; g.fillRect(w / 2 - m / 2 - 6, lh * (i + 1) - 4, m + 12, 9); } });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-/** Perfil de sino (raio, altura) para LatheGeometry: ombro redondo, cintura, boca aberta. */
-const BELL = [[0, 1.62], [.3, 1.6], [.46, 1.48], [.52, 1.2], [.56, .8], [.66, .42], [.86, .12], [.98, 0]];
 
 /**
  * Props do Ato II. heightAt(x, z) = altura do chão da jornada. Devolve root (estrada), city (some quando a cidade é
@@ -66,7 +64,6 @@ export function createBrasaProps(THREE, { heightAt, low = false } = {}) {
   const M = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
   const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .9, ...o });
   const wood = std(0x5a4030), woodDark = std(0x3a2a20), stone = std(0x6a625a, { flatShading: true }), soot = std(0x2c2724, { flatShading: true });
-  const bronze = std(0x8a6a34, { metalness: .7, roughness: .42 });
   const panel = (tex, w, h) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: .85, side: THREE.DoubleSide }));
   const place = (o, x, z, yaw = 0, dy = 0, parent = root) => { o.position.set(x, heightAt(x, z) + dy, z); o.rotation.y = yaw; parent.add(o); return o; };
   const flameTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,240,200,1)'); gr.addColorStop(.35, 'rgba(255,170,60,.85)'); gr.addColorStop(1, 'rgba(255,90,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
@@ -95,8 +92,8 @@ export function createBrasaProps(THREE, { heightAt, low = false } = {}) {
     const sm = new THREE.Mesh(mergeGeos(THREE, stubs), soot); sm.castShadow = true; sm.name = 'tocos-de-parede'; buried.add(sm);
     const tw = CITY_PROPS.tower, tg = new THREE.Group(), th = 4.2; tg.add(new THREE.Mesh(new THREE.BoxGeometry(tw.w, th, tw.w), soot).translateY(th / 2));
     const arch = []; for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) arch.push({ g: new THREE.BoxGeometry(.5, 2.4, .5), m: M(x * (tw.w / 2 - .25), th + 1.2, z * (tw.w / 2 - .25)) }); arch.push({ g: new THREE.BoxGeometry(tw.w + .3, .4, tw.w + .3), m: M(0, th + 2.6, 0) });
-    tg.add(new THREE.Mesh(mergeGeos(THREE, arch), soot)); const bell = new THREE.Mesh(new THREE.LatheGeometry(BELL.map(([r, y]) => new THREE.Vector2(r * .8, y * .8)), 14), bronze); bell.position.y = th + .9; tg.add(bell);
-    tg.name = 'torre-do-sino-enterrada'; place(tg, tw.x, tw.z, 0, -.4, buried); solids.push({ x: tw.x, z: tw.z, r: tw.w * .72, tag: 'buried' });
+    tg.add(new THREE.Mesh(mergeGeos(THREE, arch), soot));
+    tg.name = 'torre-enterrada'; place(tg, tw.x, tw.z, 0, -.4, buried); solids.push({ x: tw.x, z: tw.z, r: tw.w * .72, tag: 'buried' });
     for (let i = 0; i < (low ? 4 : 8); i++) { const a = i / 8 * 6.28 + .3, d = 18 + (i % 3) * 14, x = C.x + Math.cos(a) * d, z = C.z + Math.sin(a) * d; flame(buried, x, heightAt(x, z) + .6, z, 1.4 + (i % 2)); } }
 
   let cityGone = false;

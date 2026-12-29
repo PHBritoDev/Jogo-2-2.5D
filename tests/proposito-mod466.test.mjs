@@ -36,6 +36,6 @@ test('todo item fica em chão que se anda, longe de onde os demônios nascem', (
 
 test('o jogo abre cada propósito na luta certa e a praça espera por quem está preso', () => {
   const m = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
-  for (const t of ["abreProposito('galeria',volcanoLocal)", "abreProposito('vila',null,SC.captives)", "abreProposito('torre'+n,towerLocal)", 'terminaProposito(raidCleared)']) assert.ok(m.includes(t), t);
+  for (const t of ["abreProposito('galeria',volcanoLocal)", "abreProposito('vila',null,SC.captives)", "abreProposito('torre'+n,towerLocal)", "abreProposito('anos',", 'W.presos?terminaProposito(cercoVence)']) assert.ok(m.includes(t), t);
   assert.ok(vila().def.exige && PROPOSITOS.galeria.exige && !PROPOSITOS.torre2.exige && !PROPOSITOS.torre4.exige);
 });

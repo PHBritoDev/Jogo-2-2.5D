@@ -19,9 +19,9 @@ test('Mod 446: nenhuma ação de cena tem o mesmo nome em dois atos', () => {
   assert.deepEqual(rep, []);
 });
 
-test('Mod 446: o amanhecer do Ato I é do Ato I, e a saída da Mira no Ato III é do Ato III', () => {
+test('Mod 446: o amanhecer do Ato I é do Ato I, e a manhã e o degelo do Ato III são do Ato III', () => {
   assert.ok(acts.get('storyDo').has('amanhecer'));
-  for (const id of ['ato3-amanhecer', 'ato3-mira-parte', 'ato3-anjo-cura', 'ato3-anjo-chega']) assert.ok(acts.get('storyDo3').has(id), id);
+  for (const id of ['ato3-manha', 'mira-sai', 'ato3-degelo-comeca', 'anjo-escada']) assert.ok(acts.get('storyDo3').has(id), id);
   assert.ok(acts.get('storyDo7').has('ato7-anjo-chega'));
 });
 

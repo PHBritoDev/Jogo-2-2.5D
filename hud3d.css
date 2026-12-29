@@ -764,3 +764,19 @@ body.nos-planetas #inv-panel{z-index:46}
  #map-regioes .map-regiao{flex:none;grid-template-columns:auto auto auto;border-left:0;border-bottom:2px solid transparent;padding:4px 10px}
  #map-regioes .map-regiao.ativa{border-bottom-color:#f1c765;background:linear-gradient(0deg,#f1c76530,transparent)}
  #world-map-travel{padding-top:4px;border-top:0}}
+
+/* Mod 500 — a noite na estalagem: ondas, porta e óleo, dentro do quadro do objetivo */
+#cerco-hud{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:9px;font:600 12px/1 var(--font-ui,inherit);letter-spacing:.08em;color:#f2e6c8}
+#quest-box #cerco-hud span,#quest-box #cerco-hud em{font:600 11px/1 inherit;font-size:11px;letter-spacing:.1em;color:#d8c79a}
+#cerco-hud[hidden],#cerco-hud [hidden]{display:none}
+#cerco-hud .cerco-ondas{display:flex;gap:6px}
+#cerco-hud .cerco-ondas i{width:9px;height:9px;transform:rotate(45deg);border:1px solid #d9a948;background:rgba(0,0,0,.35);transition:background .3s}
+#cerco-hud .cerco-ondas i.feita{background:#d9a948}
+#cerco-hud .cerco-ondas i.agora{background:#ff6a3a;border-color:#ffc09a;box-shadow:0 0 8px #ff6a3a}
+#cerco-hud .cerco-porta{display:flex;align-items:center;gap:7px;flex:1 1 110px}
+#cerco-hud .cerco-porta b{flex:1;height:7px;border:1px solid rgba(255,240,200,.45);background:rgba(0,0,0,.45);overflow:hidden}
+#cerco-hud .cerco-porta u{display:block;height:100%;background:linear-gradient(90deg,#c98a3c,#ffd98a);transform-origin:0 50%;transition:transform .25s}
+#cerco-hud.perigo .cerco-porta u{background:#ff4a32}
+#cerco-hud.perigo .cerco-porta span{color:#ff8a72}
+#cerco-hud .cerco-oleo em{font-style:normal;margin-left:6px;color:#ffc46a}
+#cerco-hud .cerco-folga{flex-basis:100%;font-weight:500;letter-spacing:.02em;color:#cfe0f5}

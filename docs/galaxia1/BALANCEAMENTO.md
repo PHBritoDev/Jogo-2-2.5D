@@ -25,38 +25,46 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 2 | Salão dos cinco | 5 | 204 | 7 · 800 | Dívida de Sangue | 23 s | ×1 |
 | 2 | Guardião do Trono | 1 | 1488 | 7 · 800 | Dívida de Sangue | 33 s | ×1 |
 | 2 | **VORGAZHEK** | 1 | 4680 | 7 · 800 | Dívida de Sangue | 1,7 min | ×1,35 |
-| 3 | Romeiros | 3 | 245 | 8 · 850 | Dívida de Sangue | 16 s | ×1,8 |
-| 3 | Bonecos de neve | 3 | 245 | 8 · 850 | Dívida de Sangue | 16 s | ×1,8 |
-| 3 | Invernália | 4 | 226 | 8 · 850 | Dívida de Sangue | 19 s | ×1,8 |
-| 3 | Porão da estalagem | 3 | 226 | 9 · 900 | Asa da Noite | 14 s | ×1,8 |
-| 3 | Guardião da Distorção | 1 | 1768 | 9 · 900 | Asa da Noite | 35 s | ×1,2 |
-| 3 | **ZAR'KHAEL** | 1 | 5760 | 9 · 900 | Asa da Noite | 1,9 min | ×1,75 |
-| 4 | Posto da Muda | 3 | 175 | 10 · 950 | Asa da Noite | 10 s | ×1,9 |
-| 4 | 1º piso | 1 | 266 | 10 · 950 | Asa da Noite | 5 s | ×1,9 |
-| 4 | 2º piso | 2 | 266 | 10 · 950 | Asa da Noite | 10 s | ×1,9 |
-| 4 | 3º piso | 3 | 239 | 10 · 950 | Asa da Noite | 14 s | ×1,9 |
-| 4 | 4º piso | 4 | 239 | 10 · 950 | Asa da Noite | 19 s | ×1,9 |
-| 4 | Guardião do 6º Piso | 1 | 2072 | 11 · 1000 | Asa da Noite | 39 s | ×1,35 |
-| 4 | 7º piso | 2 | 266 | 11 · 1000 | Asa da Noite | 10 s | ×1,9 |
-| 4 | Líder dos Guardiões | 1 | 2368 | 11 · 1000 | Asa da Noite | 45 s | ×1,35 |
-| 4 | **VÉRAXION** | 1 | 5940 | 11 · 1000 | Asa da Noite | 1,9 min | ×1,6 |
-| 5 | O desertor | 3 | 298 | 12 · 1050 | Presa do Dragão | 14 s | ×1,9 |
-| 5 | IVO · O DOURADO | 1 | 700 | 12 · 1050 | Presa do Dragão | 11 s | ×1,5 |
-| 5 | MARTA DO VAU | 1 | 760 | 12 · 1050 | Presa do Dragão | 12 s | ×1,5 |
-| 5 | ANSELMO DE CINZÁRIA | 1 | 820 | 12 · 1050 | Presa do Dragão | 13 s | ×1,5 |
-| 5 | GERO DE INVERNÁLIA | 1 | 1100 | 12 · 1050 | Presa do Dragão | 17 s | ×1,5 |
-| 5 | DALVA DA FIGUEIRA | 1 | 1180 | 12 · 1050 | Presa do Dragão | 19 s | ×1,5 |
-| 5 | CAETANO, IRMÃO DE BIA | 1 | 1300 | 12 · 1050 | Presa do Dragão | 20 s | ×1,5 |
-| 5 | A SUA SOMBRA | 1 | 1050 | 12 · 1050 | Presa do Dragão | 17 s | ×1,5 |
-| 6 | Cobradores da Água | 3 | 403 | 13 · 1100 | Presa do Dragão | 19 s | ×1,9 |
-| 6 | **Revanche · VHAZRAEL** | 1 | 1200 | 13 · 1100 | Presa do Dragão | 18 s | ×1,6 |
-| 6 | **Revanche · VORGAZHEK** | 1 | 1548 | 13 · 1100 | Presa do Dragão | 24 s | ×1,6 |
-| 6 | **Revanche · ZAR'KHAEL** | 1 | 1728 | 13 · 1100 | Presa do Dragão | 26 s | ×1,6 |
-| 6 | **Revanche · VÉRAXION** | 1 | 1944 | 13 · 1100 | Presa do Dragão | 30 s | ×1,6 |
-| 6 | **GANÂNCIA (três formas)** | 1 | 8538 | 13 · 1100 | Presa do Dragão | 2,2 min | ×1,6 |
+| 3 | Cerejeiras derrubadas | 3 | 226 | 8 · 850 | Dívida de Sangue | 15 s | ×1,8 |
+| 3 | O trenó | 3 | 226 | 8 · 850 | Dívida de Sangue | 15 s | ×1,8 |
+| 3 | Estalagem, onda 1 | 1 | 226 | 9 · 900 | Dívida de Sangue | 5 s | ×1,8 |
+| 3 | Estalagem, onda 1 | 2 | 158 | 9 · 900 | Dívida de Sangue | 7 s | ×1,8 |
+| 3 | Estalagem, onda 2 | 2 | 226 | 9 · 900 | Dívida de Sangue | 9 s | ×1,8 |
+| 3 | Estalagem, onda 2 | 2 | 204 | 9 · 900 | Dívida de Sangue | 8 s | ×1,8 |
+| 3 | Estalagem, onda 3 | 2 | 226 | 10 · 950 | Dívida de Sangue | 9 s | ×1,8 |
+| 3 | Estalagem, onda 3 | 1 | 204 | 10 · 950 | Asa da Noite | 4 s | ×1,8 |
+| 3 | Estalagem, onda 4 | 1 | 1632 | 10 · 950 | Asa da Noite | 32 s | ×1,2 |
+| 3 | Estalagem, onda 4 | 1 | 226 | 10 · 950 | Asa da Noite | 4 s | ×1,8 |
+| 3 | Estalagem, onda 4 | 1 | 158 | 10 · 950 | Asa da Noite | 3 s | ×1,8 |
+| 3 | Guarda do trono | 3 | 226 | 10 · 950 | Asa da Noite | 13 s | ×1,8 |
+| 3 | Cofre dos Anos | 3 | 226 | 10 · 950 | Asa da Noite | 13 s | ×1,8 |
+| 3 | **ZAR'KHAEL** | 1 | 5760 | 11 · 1000 | Asa da Noite | 1,8 min | ×1,75 |
+| 4 | Posto da Muda | 3 | 175 | 11 · 1000 | Asa da Noite | 10 s | ×1,9 |
+| 4 | 1º piso | 1 | 266 | 11 · 1000 | Asa da Noite | 5 s | ×1,9 |
+| 4 | 2º piso | 2 | 266 | 11 · 1000 | Asa da Noite | 10 s | ×1,9 |
+| 4 | 3º piso | 3 | 239 | 11 · 1000 | Asa da Noite | 14 s | ×1,9 |
+| 4 | 4º piso | 4 | 239 | 12 · 1050 | Asa da Noite | 18 s | ×1,9 |
+| 4 | Guardião do 6º Piso | 1 | 2072 | 12 · 1050 | Asa da Noite | 38 s | ×1,35 |
+| 4 | 7º piso | 2 | 266 | 12 · 1050 | Presa do Dragão | 8 s | ×1,9 |
+| 4 | Líder dos Guardiões | 1 | 2368 | 12 · 1050 | Presa do Dragão | 37 s | ×1,35 |
+| 4 | **VÉRAXION** | 1 | 5940 | 12 · 1050 | Presa do Dragão | 1,6 min | ×1,6 |
+| 5 | O desertor | 3 | 298 | 13 · 1100 | Presa do Dragão | 14 s | ×1,9 |
+| 5 | IVO · O DOURADO | 1 | 700 | 13 · 1100 | Presa do Dragão | 11 s | ×1,5 |
+| 5 | MARTA DO VAU | 1 | 760 | 13 · 1100 | Presa do Dragão | 12 s | ×1,5 |
+| 5 | ANSELMO DE CINZÁRIA | 1 | 820 | 13 · 1100 | Presa do Dragão | 13 s | ×1,5 |
+| 5 | GERO DE INVERNÁLIA | 1 | 1100 | 13 · 1100 | Presa do Dragão | 17 s | ×1,5 |
+| 5 | DALVA DA FIGUEIRA | 1 | 1180 | 13 · 1100 | Presa do Dragão | 18 s | ×1,5 |
+| 5 | CAETANO, IRMÃO DE BIA | 1 | 1300 | 13 · 1100 | Presa do Dragão | 20 s | ×1,5 |
+| 5 | A SUA SOMBRA | 1 | 1100 | 13 · 1100 | Presa do Dragão | 17 s | ×1,5 |
+| 6 | Cobradores da Água | 3 | 403 | 14 · 1150 | Presa do Dragão | 18 s | ×1,9 |
+| 6 | **Revanche · VHAZRAEL** | 1 | 1200 | 14 · 1150 | Presa do Dragão | 18 s | ×1,6 |
+| 6 | **Revanche · VORGAZHEK** | 1 | 1548 | 14 · 1150 | Presa do Dragão | 23 s | ×1,6 |
+| 6 | **Revanche · ZAR'KHAEL** | 1 | 1728 | 14 · 1150 | Presa do Dragão | 26 s | ×1,6 |
+| 6 | **Revanche · VÉRAXION** | 1 | 1944 | 14 · 1150 | Presa do Dragão | 29 s | ×1,6 |
+| 6 | **GANÂNCIA (três formas)** | 1 | 8538 | 14 · 1150 | Presa do Dragão | 2,1 min | ×1,6 |
 | 7 | GASPAR · O QUE FICOU | 1 | 5200 | 14 · 1150 | Espada do Sol | 60 s | ×1,6 |
 
-No fim da história, sem nenhuma missão paralela: nível 14 de 15, 15 de 15 itens da loja e 159 moedas na bolsa.
+No fim da história, sem nenhuma missão paralela: nível 15 de 15, 15 de 15 itens da loja e 320 moedas na bolsa.
 
 ## O golpe do inimigo por ato
 

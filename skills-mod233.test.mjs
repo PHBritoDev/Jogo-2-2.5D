@@ -91,7 +91,7 @@ test('Espaços: save antigo carrega o padrão; equipar só o que foi comprado, f
 });
 test('Quantum: bloqueada antes da metade do Ato III mesmo com ouro e nível; liberada na etapa 17', () => {
   const q = SHOP_ITEMS.find(i => i.id === 'quantum'); assert.equal(q.kind, 'sword'); assert.equal(q.step, 17);
-  for (const step of [15, 16]) { const st = shopStatus(q, { questStep: step, level: 99, coins: 9999 }); assert.equal(st.state, 'locked'); assert(/metade do Ato III/.test(st.reason)); assert(!buyItem(q, { questStep: step, level: 99, coins: 9999 }).ok); }
+  for (const step of [15, 16]) { const st = shopStatus(q, { questStep: step, level: 99, coins: 9999 }); assert.equal(st.state, 'locked'); assert(/estalagem \(Ato III\)/.test(st.reason)); assert(!buyItem(q, { questStep: step, level: 99, coins: 9999 }).ok); }
   assert(buyItem(q, { questStep: 17, level: 8, coins: q.cost }).ok);
   assert(SWORDS.quantum.damage > SWORDS.vigilia.damage && SWORDS.quantum.damage < SWORDS.celeste.damage);
   assert.equal(new Set(SHOP_ITEMS.map(i => i.id)).size, SHOP_ITEMS.length, 'nenhum id duplicado');

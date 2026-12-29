@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { ROUTE, DETOURS, CITY_ROAD, FROM_CITY, DOJO, THRONE } from '../sakura-route3d.js';
-import { ROMEIROS, GALERIA, LANTERNA, PESTE, SAPATOS, CORTE, VIGIA, BONECOS, MURALHA } from '../gelo3d.js';
+import { RAGNA, CEREJEIRAS, OLEOS, TRENO, POSTO, FUGITIVOS } from '../gelo3d.js';
 import { inDeep, DEEP_PATH, DEEP_SITES, DEEP_EVENTS, DEEP_ARRIVAL, pathQuery } from '../desert-deep3d.js';
 import { guiaNaRota } from '../rio-vendido3d.js';
 import { nodes, supported, inBasin } from '../volcano-cave-layout.js';
@@ -27,8 +27,8 @@ test('Mod 451: o deserto do Ato VI não invade a estrada de Invernália', () => 
 });
 test('Mod 451: quem segue a bússola do Ato III passa pelos encontros da estrada', () => {
   const ida = segue(FROM_CITY.concat(ROUTE.slice(0, 24)), 32), volta = segue(ROUTE.slice(24, 63), 32);
-  for (const [n, p] of Object.entries({ ROMEIROS, GALERIA, LANTERNA })) assert(perto(ida, p) < 14, n + ' a ' + perto(ida, p).toFixed(0) + ' m');
-  for (const [n, p] of Object.entries({ PESTE, SAPATOS, CORTE, VIGIA, BONECOS, MURALHA })) assert(perto(volta, p) < 14, n + ' a ' + perto(volta, p).toFixed(0) + ' m');
+  for (const [n, p] of Object.entries({ RAGNA, CEREJEIRAS, OLEO1: OLEOS[0] })) assert(perto(ida, p) < 14, n + ' a ' + perto(ida, p).toFixed(0) + ' m');
+  for (const [n, p] of Object.entries({ OLEO2: OLEOS[1], TRENO, POSTO, FUGITIVOS: FUGITIVOS[0] })) assert(perto(volta, p) < 14, n + ' a ' + perto(volta, p).toFixed(0) + ' m');
   assert(perto(ida, DOJO) < 33 && perto(volta, THRONE) < 33);
 });
 test('Mod 451: dentro do vulcão a bússola não manda o herói para o abismo', () => {
@@ -64,5 +64,5 @@ test('Mod 451: fechar o jogo no Ato VII (ou depois de zerar) não volta para o c
 test('Mod 451: os Cobradores ficam mais fortes a cada ato', () => {
   const m = main.match(/COBRADOR_VIDA=Object\.freeze\(\{2:([\d.]+),3:([\d.]+),5:([\d.]+),6:([\d.]+)\}\)/); assert(m);
   const v = m.slice(1).map(Number); for (let i = 1; i < v.length; i++) assert(v[i] > v[i - 1]);
-  assert.equal(main.split('ROAD.banditHp*COBRADOR_VIDA[').length - 1, 4, 'a estrada do Ato I e os três encontros depois do Ato II');
+  assert.equal(main.split('ROAD.banditHp*COBRADOR_VIDA[').length - 1, 3, 'a estrada do Ato I, o desertor e a água (Mod 500: o Ato III não tem mais Cobradores)');
 });

@@ -35,13 +35,13 @@ export const MEMORIAS = Object.freeze({
     fim: [f(O, 'Comecei por quem sabia que eu tinha fugido.')]
   },
   zarkhael: {
-    titulo: 'A FESTA DO SOL', lugar: 'INVERNÁLIA · CEM ANOS ATRÁS', virada: 'gelo',
+    titulo: 'O CARRASCO', lugar: 'INVERNÁLIA · ANTES DO GELO', virada: 'gelo',
     momentos: [
-      { falas: [f('Ragnhild', 'Prova, Halvard. Acho que exagerei no creme.'), f(Z, 'Ela tinha farinha até no cabelo.'), f('Menina', 'O sol já tá vindo?')] },
-      { falas: [f('Leif', 'Quando a luz bater no primeiro degrau, eu toco. Treinei o ano inteiro.'), f(Z, 'A cidade toda estava ajoelhada nesta escada. Eu sabia o nome de cada um.')] },
-      { falas: [f(Z, 'Daqui eu vi. Dezessete carroças de bandeira preta. A peste vinha pela estrada, e eles lá atrás, rindo.'), f(G, 'Quer mais tempo?'), f(Z, 'Só um pouco. Só até a festa acabar.'), f(G, 'Então ela não acaba. Eu guardo a noite inteira pra você.')] }
+      { falas: [f('Moradora', 'Vem para cá, filha. Não chega perto dele.'), f(Z, 'Eu era o carrasco do rei. Ninguém nesta rua me dava bom-dia.')] },
+      { falas: [f('Condenado', 'Eu só peguei um pão, moço.'), f(Z, 'Aquele dia o machado pesou. Eu olhei para ele e me vi no lugar.'), f(Z, 'Dali em diante eu só pensava no dia em que ia morrer.')] },
+      { falas: [f(Z, 'Está vendo aquelas pedras? Eu enchi esse cemitério sozinho.'), f(G, 'Quer ficar fora dele para sempre?'), f(Z, 'Quero. O que você cobra?'), f(G, 'Anos. Pode ser os dos outros.')] }
     ],
-    fim: [f(Z, 'O menino já tinha enchido o peito. A trompa nunca tocou.')]
+    fim: [f(Z, 'Voltei para a escada. Eles ainda estavam de joelhos.')]
   },
   veraxion: {
     titulo: 'HOJE NÃO VEIO NADA', lugar: 'ESTRADA DO SUL · O ANO DA PESTE', virada: 'papel',

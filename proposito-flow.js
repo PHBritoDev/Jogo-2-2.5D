@@ -3,10 +3,11 @@
  * Aqui cada uma tem uma coisa a fazer no meio da luta, tirada da própria fala da cena:
  *  - galeria do vulcão (Ato II): três presos acorrentados no meio de cinco soldados (Mod 499).
  *  - praça da Invernália (Ato III): três moradores acorrentados. Quem é solto puxa a corrente e derruba o demônio mais perto.
+ *  - Cofre dos Anos (Ato III, Mod 500): três cristais com os anos roubados. Quebrar um atordoa os guardas.
  *  - torre (Ato IV): no 2º piso o herói acha a mala 1.204 do Joaquim; no 4º, lê em voz alta as cartas que ninguém lê.
  * Só dados e regras, sem three.js (tests/proposito-mod466.test.mjs). A parte visual fica em proposito3d.js.
  */
-export const ATORDOA = { vila: 2.8, torre4: 3.4 };
+export const ATORDOA = { vila: 2.8, anos: 2.6, torre4: 3.4 };
 export const ALCANCE = 2.6;
 
 export const PROPOSITOS = Object.freeze({
@@ -26,6 +27,15 @@ export const PROPOSITOS = Object.freeze({
     objetivo: (n, t, luta) => n < t ? `${luta ? 'Solte os moradores acorrentados' : 'Ainda tem gente presa na praça. Solte todo mundo'} (${n} de ${t})` : 'Todo mundo solto. Derrube os que sobraram',
     falas: [['MOÇA', 'Puxa daí que eu puxo daqui!'], ['FERREIRO', 'Essa corrente fui eu que fiz. Eu sei onde ela quebra!'], ['MENINA', 'Eu mordi ele, moço!']],
     fim: 'Todo mundo solto.'
+  },
+  // Coordenadas do cofre (act3Local 'distorcida').
+  anos: {
+    tipo: 'ano', exige: true, premio: 9,
+    itens: [{ x: -12, z: 3, r: .5 }, { x: 12, z: 3, r: -.5 }, { x: 0, z: -11, r: 0 }],
+    rotulo: () => 'QUEBRAR O CRISTAL',
+    objetivo: (n, t, luta) => n < t ? `Quebre os cristais com os anos roubados (${n} de ${t})` : luta ? 'Os anos voltaram para os donos. Derrote os guardas' : 'Os anos voltaram para os donos',
+    falas: [['VOZ NO CRISTAL', 'Trinta anos! Eles são meus de novo!'], ['VOZ NO CRISTAL', 'A minha filha ainda está me esperando.'], ['VOZ NO CRISTAL', 'Obrigado. Agora acaba com ele.']],
+    fim: 'Os três cristais quebraram.'
   },
   torre2: {
     tipo: 'mala', exige: false, premio: 8, certa: '1.204',

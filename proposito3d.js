@@ -3,7 +3,7 @@
  * Tudo procedural e sem luz nova (uma PointLight a mais recompila os materiais no meio da luta): o brilho é emissivo.
  * Uso: const v = createProposito3D(THREE, estado, { chao:(x,z)=>y }); cena.add(v.root); v.tick(dt, t); v.usa(i, r).
  */
-export function createProposito3D(THREE, estado, { chao = () => 0 } = {}) {
+export function createProposito3D(THREE, estado, { chao = () => 0, kit = null } = {}) {
   const root = new THREE.Group(); root.name = 'proposito-' + estado.key;
   const lixo = [], guarda = o => (lixo.push(o), o), itens = [];
   const M = (c, r = .85, m = 0, e = null) => guarda(new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e ? { emissive: e, emissiveIntensity: .9 } : {}) }));
@@ -13,7 +13,7 @@ export function createProposito3D(THREE, estado, { chao = () => 0 } = {}) {
   const anelG = G(new THREE.RingGeometry(.86, .93, 48)), anelG2 = G(new THREE.RingGeometry(1.0, 1.02, 48));
   const anel = (pai, cor) => { const m = guarda(new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })), g = new THREE.Group(); for (const a of [anelG, anelG2]) { const o = new THREE.Mesh(a, m); o.rotation.x = -Math.PI / 2; g.add(o); } g.position.y = .05; pai.add(g); return { g, m }; };
 
-  const FAZ = { corrente, mala, carta };
+  const FAZ = { corrente, mala, carta, ano };
   estado.def.itens.forEach((it, i) => {
     const g = new THREE.Group(); g.position.set(it.x, chao(it.x, it.z), it.z); g.rotation.y = it.r || 0; root.add(g);
     itens.push({ g, k: 1, alvo: 1, usado: false, ...FAZ[estado.def.tipo](g, i, it) });
@@ -57,12 +57,25 @@ export function createProposito3D(THREE, estado, { chao = () => 0 } = {}) {
     return { folha, aba, selo, anel: anel(g, 0xffe2a0) };
   }
 
+  /* ---- cristal com os anos de alguém (CercoKit.glb): quebra em cacos que sobem ---- */
+  function ano(g) {
+    const base = kit && kit.AnoBase && kit.AnoBase.clone(), cristal = kit && kit.Ano ? kit.Ano.clone() : new THREE.Group();
+    if (base) g.add(base); g.add(cristal);
+    const caco = G(new THREE.TetrahedronGeometry(.17)), vidro = guarda(new THREE.MeshStandardMaterial({ color: 0xbfe8ff, roughness: .2, emissive: 0x5fb8ff, emissiveIntensity: 1.1 })), cacos = new THREE.Group(); cacos.visible = false; g.add(cacos);
+    for (let k = 0; k < 16; k++) { const a = k * 2.4; add(cacos, caco, vidro, Math.sin(a) * .3, .9 + k * .09, Math.cos(a) * .3, a, k, 0).castShadow = false; }
+    return { cristal, cacos, anel: anel(g, 0x9fdcff) };
+  }
+
   function tick(dt, t) {
     itens.forEach((o, i) => {
       o.k += (o.alvo - o.k) * Math.min(1, dt * 5);
       const vivo = estado.livre(i);
       o.anel.m.opacity = (vivo ? .5 + .25 * Math.sin(t * 2.6 + i) : 0) * (vivo ? 1 : o.k); o.anel.g.visible = vivo; o.anel.g.scale.setScalar(1 + .05 * Math.sin(t * 2.6 + i));
       if (o.elos && o.usado) { o.cai = (o.cai || 0) + dt; o.elos.children.forEach((e, k) => { const y0 = e.userData.y ?? (e.userData.y = e.position.y); e.position.y = Math.max(.03, y0 - 4.9 * o.cai * o.cai); e.rotation.x += dt * (o.cai < .5 ? 6 + k % 4 : 0); }); }
+      if (o.cristal) {
+        if (!o.usado) o.cristal.rotation.y = Math.sin(t * .5 + i) * .25;
+        else { o.cai = (o.cai || 0) + dt; o.cristal.visible = false; o.cacos.visible = o.cai < 2.2; o.cacos.children.forEach((e, k) => { const a = k * 2.4, v = 1.6 + k % 4 * .5; e.position.x += Math.sin(a) * v * dt; e.position.z += Math.cos(a) * v * dt; e.position.y += (1.6 - o.cai * .3) * dt; e.rotation.x += dt * 5; e.scale.setScalar(Math.max(.01, 1 - o.cai / 2.2)); }); }
+      }
       if (o.corpo && o.usado) { const r = o.certo ? 0 : -Math.PI / 2 + .02; o.corpo.rotation.x += (r - o.corpo.rotation.x) * Math.min(1, dt * 6); }
       if (o.folha && o.usado) { o.aba.rotation.x += (-2.6 - o.aba.rotation.x) * Math.min(1, dt * 5); o.folha.position.y += (.3 - o.folha.position.y) * Math.min(1, dt * 1.6); o.selo.visible = false; }
     });

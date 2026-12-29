@@ -22,10 +22,10 @@ export const DIMENSIONS = {
     center: { x: 800, z: 0 }, radius: 85, accent: '#e0303c', theme: 'eyes'
   },
   bishop3: {
-    key: 'bishop3', order: 3, name: "ZAR'KHAEL", title: 'O Terceiro Bispo', epithet: 'O Vigia que Parou a Noite',
-    kicker: 'DIMENSÃO III · O CORREDOR DOS JOELHOS', portrait: 'Zarkhael-vs.webp', rig: 'bishop3', profile: 'zarkhael', hp: 1600,
-    line: '“Fala baixo. Eles estão na noite mais feliz da vida.”',
-    rage: 'Não vira esse espelho! Você não viu o que eu vi!',
+    key: 'bishop3', order: 3, name: "ZAR'KHAEL", title: 'O Terceiro Bispo', epithet: 'O Carrasco de Invernália',
+    kicker: 'DIMENSÃO III · O REINO DO CARRASCO', portrait: 'Zarkhael-vs.webp', rig: 'bishop3', profile: 'zarkhael', hp: 1600,
+    line: '“Todo mundo morre. Eu resolvi que comigo ia ser diferente.”',
+    rage: 'Para! Esses anos são meus!',
     center: { x: 1200, z: 0 }, radius: 42, accent: '#d8d8e8', theme: 'mushrooms'
   },
   bishop4: {

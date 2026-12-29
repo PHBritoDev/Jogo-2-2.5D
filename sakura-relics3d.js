@@ -10,16 +10,16 @@ export const RELIC_STORE = 'seven-sins-3d-relicario-ato3-';
 
 /** Um relicário por desvio, na clareira do marco do desvio (gruta, torre, mirante…), entre o marco e a trilha. */
 export const SAKURA_RELICS = Object.freeze([
-  // Mod 422: os fragmentos contam a história nova do Ato III (o vigia do sol, a festa na escada, os romeiros da Baixa).
-  { coins: 8, line: 'Um amuleto de raiz trançada. "Os romeiros da Baixa plantam uma cerejeira para cada criança que viu o sol pela primeira vez aqui embaixo."' },
-  { coins: 9, line: 'Um espelho de mão, de prata, virado para o norte. Atrás, riscado: "A lua lá em cima não anda faz cem anos. Daqui se vê a ponta dela, fina como uma foice."' },
-  { coins: 8, line: 'Lanternas de papel apagadas, uma ainda morna. "Uma por quem ficou na escada. Este ano a Ragna trouxe óleo para trinta e duas."' },
-  { coins: 10, line: 'Penas de andorinha num ninho velho. "Elas descem para o sul três dias antes da festa do sol, todo ano. Naquele ano, não houve para onde voltar."' },
-  { coins: 10, line: 'Uma flor de cerejeira prensada num livro de rezas. "A Mestra diz: guarda a flor no livro, nunca a árvore no gelo."' },
-  { coins: 9, line: 'Um machado cravado num toco e um cobertor dobrado. "Lenha para quem sobe. Ninguém deveria morrer de frio no caminho da escada."' },
-  { coins: 12, line: 'Cristais que guardam a luz do dia por horas. Gravado na rocha: "O ajudante do vigia polia o espelho da torre com o pó destas pedras."' },
-  { coins: 11, line: 'Registros da vigia, as folhas presas no gelo. A última anotação: "Dia 21. Carroças de bandeira preta na estrada do sul. Avisar o vigia antes do raio."' },
-  { coins: 12, line: 'Uma luneta apontada para a cidadela e um bilhete: "Daqui se vê a escada inteira. Se um dia ela brilhar, o sol voltou."' }
+  // Mod 500: os fragmentos contam o que aconteceu com Invernália e quem é o ZAR'KHAEL.
+  { coins: 8, line: 'Um amuleto de raiz trançada, com um nome: Bo. Alguém passou correndo por aqui com uma criança.' },
+  { coins: 9, line: 'Um espelho de mão quebrado. Atrás está escrito: "Se ele encostar em você, já era. Não deixa ele encostar."' },
+  { coins: 8, line: 'Lanternas de papel. Uma para cada vizinho que ficou congelado na escadaria. São mais de trinta.' },
+  { coins: 10, line: 'Uma ordem do rei, assinada: "Que o carrasco cumpra as sete sentenças antes do almoço."' },
+  { coins: 10, line: 'Uma flor prensada num livro. "O gelo dele não mata. A Mestra viu uma mão se mexer lá dentro."' },
+  { coins: 9, line: 'Um machado de lenha e um cobertor dobrado. Um bilhete: "Para quem estiver fugindo. Pode levar."' },
+  { coins: 12, line: 'Cristais azuis iguais aos do castelo. Se você encosta o ouvido, dá para escutar gente conversando.' },
+  { coins: 11, line: 'O caderno do carrasco: "Hoje foram três. De noite sonhei que o quarto era eu."' },
+  { coins: 12, line: 'Uma luneta apontada para o castelo. Dá para ver a porta de gelo e, atrás dela, uma luz azul.' }
 ].map((r, i) => {
   const d = DETOURS[i], site = TRAIL_SITES[i], pts = d.points;
   let bx = pts[0].x, bz = pts[0].z, bd = Infinity;

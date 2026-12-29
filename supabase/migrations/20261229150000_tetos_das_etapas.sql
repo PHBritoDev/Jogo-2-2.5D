@@ -1,0 +1,71 @@
+-- Preços, tetos por etapa, conquistas e níveis de hoje do jogo (gerado por tools/seguranca/monta-migracao.mjs).
+-- Aplicar antes de publicar a versão do jogo que mudou as regras.
+insert into jogo.item (id, custo, nivel, etapa, requer) values
+  ('magic', 20, 2, 4, null),
+  ('magic2', 35, 3, 5, null),
+  ('magic3', 70, 4, 8, null),
+  ('ultimate', 160, 6, 11, null),
+  ('magic_plus', 90, 7, 16, 'magic'),
+  ('magic2_plus', 120, 8, 16, 'magic2'),
+  ('magic3_plus', 160, 9, 21, 'magic3'),
+  ('skill_x_rupture', 55, 4, 8, null),
+  ('skill_twin_portals', 95, 6, 12, null),
+  ('skill_judgment_dragon', 140, 7, 16, null),
+  ('skill_storm_eye', 150, 9, 23, null),
+  ('aurora', 30, 3, 4, null),
+  ('vigilia', 110, 7, 16, null),
+  ('quantum', 165, 8, 17, null),
+  ('celeste', 220, 6, 27, null),
+  ('asas', 0, 1, 25, null)
+on conflict (id) do update set custo = excluded.custo, nivel = excluded.nivel, etapa = excluded.etapa, requer = excluded.requer;
+insert into jogo.etapa (etapa, moedas, xp, segundos) values
+  (0, 60, 150, 3),
+  (1, 102, 299, 3),
+  (2, 139, 419, 8),
+  (3, 208, 695, 6),
+  (4, 260, 876, 10),
+  (5, 314, 1098, 7),
+  (6, 365, 1253, 6),
+  (7, 443, 1529, 8),
+  (8, 470, 1589, 28),
+  (9, 512, 1789, 3),
+  (10, 539, 1849, 5),
+  (11, 584, 2017, 3),
+  (12, 735, 2644, 6),
+  (13, 840, 3055, 20),
+  (14, 867, 3115, 29),
+  (15, 987, 3742, 3),
+  (16, 1014, 3802, 10),
+  (17, 1269, 4943, 3),
+  (18, 1386, 5388, 23),
+  (19, 1516, 5880, 10),
+  (20, 1543, 5940, 30),
+  (21, 1574, 6122, 3),
+  (22, 1930, 7559, 5),
+  (23, 2060, 8159, 35),
+  (24, 2060, 8219, 26),
+  (25, 2375, 9148, 3),
+  (26, 2375, 9208, 33),
+  (27, 2391, 9408, 3),
+  (28, 2391, 9468, 8),
+  (29, 2716, 10608, 27),
+  (30, 2716, 10668, 35),
+  (31, 2716, 10728, 3),
+  (32, 2716, 10788, 3),
+  (33, 3106, 12063, 3),
+  (34, 3106, 12123, 18),
+  (35, 3106, 12183, 3)
+on conflict (etapa) do update set moedas = excluded.moedas, xp = excluded.xp, segundos = excluded.segundos;
+insert into jogo.conquista (id, premio, meta, contador) values
+  ('primeiro-golpe', 6, 1, 'kills'),
+  ('libertador', 10, 1, 'rescues'),
+  ('defesa-perfeita', 8, 1, 'perfectBlocks'),
+  ('intocavel', 12, 1, 'flawless'),
+  ('explorador', 10, 5, 'places'),
+  ('ruina', 6, 1, 'ruins'),
+  ('cacador', 15, 6, 'kills'),
+  ('purificacao', 25, 1, 'bishops'),
+  ('dunas', 40, 3, 'worms')
+on conflict (id) do update set premio = excluded.premio, meta = excluded.meta, contador = excluded.contador;
+insert into jogo.nivel (nivel, xp) values (1, 0), (2, 60), (3, 150), (4, 280), (5, 450), (6, 680), (7, 980), (8, 1350), (9, 1800), (10, 2350), (11, 3000), (12, 3750), (13, 4600), (14, 5550), (15, 6600)
+on conflict (nivel) do update set xp = excluded.xp;

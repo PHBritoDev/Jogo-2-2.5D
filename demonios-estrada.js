@@ -12,7 +12,6 @@
  * Papel de cada um:  common (Demônio 1) salta e lança garras de longe · e2 (Demônio 2) controla a área com furacões ·
  *                    e3 (Demônio 3) esgrima colada, espadas do abismo · e4 (Demônio 4) pesado, cauda e bote.
  */
-import { ROUTE as SAKURA } from './sakura-route3d.js';
 import { CARTAS_ROUTE } from './estrada-cartas3d.js';
 import { VIA_ROUTE } from './via-contratados3d.js';
 import { RIO_ROUTE } from './rio-vendido3d.js';
@@ -22,9 +21,10 @@ export const ESPECIES = fz({
   common: fz({ rig: 'enemy1', perfil: 'captor', nome: 'SEGUIDOR DA GANÂNCIA' }),
   e2: fz({ rig: 'demonio2', perfil: 'demon2', nome: 'SOLDADO DO VULCÃO' }),
   e3: fz({ rig: 'demonio3', perfil: 'demon3', nome: 'DEMÔNIO DA FOICE' }),
-  e4: fz({ rig: 'enemy4', perfil: 'demon4', nome: 'DEMÔNIO DA TORRE' })
+  e4: fz({ rig: 'enemy4', perfil: 'demon4', nome: 'DEMÔNIO DA TORRE' }),
+  e3boss: fz({ rig: 'demonio3', perfil: 'miniboss3', nome: 'CAPATAZ DO GELO', chefe: true }) // Mod 500: só na última onda da estalagem
 });
-const ROTAS = fz({ gelo: SAKURA, cartas: CARTAS_ROUTE, via: VIA_ROUTE, rio: RIO_ROUTE });
+const ROTAS = fz({ cartas: CARTAS_ROUTE, via: VIA_ROUTE, rio: RIO_ROUTE });
 
 /** Ponto da estrada a `s` metros do começo; `lado` > 0 = direita de quem segue, `lado` < 0 = esquerda. */
 export function naEstrada(rota, s, lado = 0) {
@@ -40,26 +40,9 @@ const V = 'Demônio da Vela', F = 'Demônio da Foice', T = 'Demônio da Torre', 
 const l = (who, text) => fz({ who, text });
 /** etapa/sub: quando vale · onde: metros da estrada · foes: [espécie, metros à frente, lado] · pergunta: o que a formação testa. */
 const LUTAS = [
-  { id: 'foice-vinganca', rota: 'gelo', etapa: 'road3', s: 560, foes: [['e2', 5, 0], ['e2', 9, 4], ['common', 8, -4]], moedas: 8,
-    pergunta: 'furacões cruzados com garras vindo de longe',
-    falas: [l(V, 'É ele! Foi ele que matou o VORGAZHEK!'), l(H, 'Sai da frente e você vai embora inteiro.')],
-    fim: 'Ninguém mais veio atrás de você. Siga a estrada das cerejeiras.' },
-  { id: 'foice-flores', rota: 'gelo', etapa: 'road3', s: 1930, foes: [['common', 5, 0], ['common', 8, -4], ['common', 8, 4]], moedas: 7,
-    pergunta: 'três que saltam: esquivar no pouso e devolver',
-    falas: [l(S, 'O vigia paga bem por flor fresca. Por gente ele paga o dobro.'), l(S, 'Esse tá inteiro ainda. Cuidado com a mão dele, tá acesa.')],
-    fim: 'As flores ficaram na árvore.' },
-  { id: 'foice-duelo', rota: 'gelo', etapa: 'road3', s: 3430, foes: [['e3', 5, 0]], moedas: 9,
-    pergunta: 'duelo de esgrima: aparar e responder',
-    falas: [l(F, 'Mandei os outros irem na frente. Eu queria ver a mão acesa de perto.'), l(H, 'Já viu. Agora sai da frente.'), l(F, 'Lá onde eu nasci a gente se curva antes de lutar.')],
-    fim: 'Ele caiu de pé na estrada. Continue para o norte.' },
-  { id: 'foice-ponte', rota: 'gelo', etapa: 'road3', s: 6400, foes: [['e3', 5, 0], ['common', 10, -5], ['common', 10, 5]], moedas: 10,
-    pergunta: 'segurar o que cola sem esquecer os que atiram',
-    falas: [l(F, 'A ponte é do vigia. De noite não passa ninguém.'), l(H, 'E quando amanhece?'), l(F, 'Aqui não amanhece.')],
-    fim: 'A ponte do vigia está livre.' },
-
   { id: 'cartas-insones', rota: 'cartas', etapa: 'road4', s: 515, foes: [['e3', 5, -3], ['e3', 7, 3]], moedas: 12,
     pergunta: 'dois esgrimistas: separar um do outro',
-    falas: [l(F, 'Amanheceu em Invernália. Eu vi.'), l(F, 'Cem anos sem precisar dormir. Agora o corpo tá cobrando tudo de uma vez.'), l(H, 'Então vai dormir. Eu não quero brigar.'), l(F, 'Eu não lembro mais como é que faz.')],
+    falas: [l(F, "O ZAR'KHAEL morreu e Invernália acordou. Foi você."), l(H, 'Então larga a foice e vai embora.'), l(F, 'Sem chefe, é de mim que a Ganância cobra. Eu preciso levar alguém.')],
     fim: 'Os dois ficaram quietos. Parece que dormiram.' },
   { id: 'cartas-saco', rota: 'cartas', etapa: 'road4', s: 1070, foes: [['e3', 5, 0], ['e2', 9, 4], ['common', 9, -4]], moedas: 13,
     pergunta: 'três papéis diferentes ao mesmo tempo',

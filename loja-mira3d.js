@@ -41,7 +41,7 @@ export const CUMPRIMENTO = fz({
   vazio: fz(['O balcão está vazio. Tem um bilhete preso com uma moeda.']),
   ato1: fz(['Limpa o pé. Aqui dentro demônio não entra.', 'Voltou inteiro. Eu tinha dúvida.', 'O seu anjo não gosta de mim. Ele tem razão, mas quem tem as espadas sou eu.', 'Pode olhar. Se eu sumir, é porque ouvi moeda caindo lá fora.']),
   ato2: fz(['Cheiro de cinza. Você foi pro oeste mesmo.', 'Cinzária fica embaixo do vulcão. Se o chão tremer, corre. Não olha para trás.', 'Você anda dormindo? Não parece.', 'Chegou página nova hoje. Aquela ali, a do canto. O dono faz doce de leite.']),
-  ato3: fz(['Você tem neve no ombro. Eu conheço essa neve.', 'Se for subir a escadaria de Invernália, não encosta em ninguém. Eles quebram fácil.', 'Eu ia pra lá todo ano. Levava pão. Não sei por que eu levava pão.', 'Fala rápido que eu tô de saída. Tenho que ver uma pessoa.']),
+  ato3: fz(['Você tem neve no ombro. Eu conheço essa neve.', 'Na escadaria do castelo, cuidado por onde anda. Aquela gente congelada está viva.', 'Se for defender porta, compra antes. Depois não dá tempo.', 'Fala rápido que eu tô de saída. Tenho que ver uma pessoa.']),
   ato4: fz(['Ô meu filho, senta. Você tá com cara de quem subiu escada.', 'A Mira não veio. Deixou o dinheiro do pão embaixo da porta, então viva ela tá.', 'Hoje eu limpei todas as espadas. Falei com cada uma. Não custa.']),
   ato5: fz(['Ela veio de noite, viu? Ficou parada aí na cortina. Não quis entrar.', 'Dizem que no Coliseu devolvem o que a gente perdeu. Se devolvessem minha mãe, eu ia ter que enterrar ela de novo. Eu não quero não.', 'Come alguma coisa antes de comprar arma. Arma não some.']),
   ato6: fz(['Sem bilhete dessa vez. Eu mesma vim abrir a porta.', 'A Socorro arrumou tudo por cor. Eu não acho mais nada.', 'O deserto é longe. Leva o que você precisar, e não faz essa cara de despedida.']),
@@ -59,16 +59,16 @@ export const CONVERSA = fz({
   ]),
   ato2: fz([
     fz(['O VORGAZHEK comandava o exército de Cinzária. Perdeu uma guerra e nunca aceitou.', 'Ele queima gente para ficar mais forte. Solta os presos primeiro, luta depois.']),
-    fz(['Eu tenho cento e dezessete anos. Para de fazer conta com o dedo.', 'A Ganância guarda o que você não quer perder. Eu dei pra ela os meus anos. Ela guarda muito bem.']),
+    fz(['Meu irmão mora em Invernália. O nome dele é Leif.', 'Faz três invernos que eu não escuto a voz dele. Depois eu te conto.']),
     fz(['Tem uma mulher lá, a Socorro. Mora com o filho, o Tito. Se eles precisarem de ajuda, ajuda.'])
   ]),
   ato3: fz([
-    fz(['O Leif tocava trompa. Tocava mal. Ele treinou um outono inteiro e a vizinha quis comprar a trompa só pra quebrar.', 'Eu dava tudo pra ouvir aquela porcaria de novo.']),
-    fz(['Eu saí de casa pra buscar mel. Por isso eu não tava na escada.', 'É, é esse mel aí. Agora você sabe. Não fala nada.']),
-    fz(['Se ele acordar, e não me conhecer, você conta pra ele quem eu sou? Conta uma coisa boa.'])
+    fz(['O Leif é mais novo que eu. Teimoso. No dia do gelo ele foi buscar gente na escadaria.', 'Eu mandei ele ir. Eu penso nisso todo dia.']),
+    fz(['O ZAR\'KHAEL era carrasco. Quem ele toca congela, e os anos da pessoa ficam com ele.', 'Tira os anos dele e ele volta a ser só um homem com medo.']),
+    fz(['Se o Leif acordar antes de eu chegar, fala que eu estou indo. Só isso.'])
   ]),
   ato4: fz([
-    fz(['Ela chegou aqui, sentou no chão e contou do menino. Do Leif. Eu cantei pra ele a noite toda.', 'Ela não chorou. Dobrou a roupa dele e saiu pro sul. Quem não chora anda, meu filho. Eu já vi muito isso.']),
+    fz(['Ela passou aqui com o Leif. Os dois comeram tudo que eu tinha. Que alegria, meu filho.', 'Depois ela deixou o irmão comigo e saiu pro sul sozinha. Tem coisa que ela não me contou.']),
     fz(['Os meus velhos de Cinzária descansaram todos. Eu cantei até perder a voz.', 'A minha mãe foi a última. Ela riu, sabia? Eu nunca tinha visto estátua rir.']),
     fz(['Essa Mira esconde alguma coisa de você. Eu não sei o que é. Mas quem deve olha pro chão, e ela tava olhando.'])
   ]),
