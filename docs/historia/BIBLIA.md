@@ -104,6 +104,24 @@ Os títulos dos Bispos são do criador e não mudam: VHAZRAEL, O Ceifador dos Co
 - **Fim:** primeiro selo quebrado (**Selos 1/4**). Quem era ouro volta: Bento na banca, Edrik em casa com a Nyra. Próximo: VORGAZHEK, em Cinzária.
 - **Na tela:** o contador de selos fica junto do objetivo durante a campanha.
 
+### Ato II · O Comboio (como foi construído, Mod 499)
+**Quem é VORGAZHEK:** o comandante do exército de Cinzária. Perdeu uma guerra, fugiu e não aceitou que rissem dele. Pediu à
+Ganância uma força que ninguém vencesse. O preço é gente: cada pessoa jogada no fogo do vulcão o deixa mais forte. A Ganância
+paga os soldados com ouro, e quem pega o ouro vira demônio.
+
+- **A Bela** (na estrada): o exército levou o pai, a avó e outras pessoas em três carroças com jaula. "Vai a cavalo!"
+- **Carroça 1:** alcançar, parar e vencer os soldados. Solta o **Dário**, pai da Bela.
+- **Carroça 2:** o soldado pulou e largou os cavalos na serra. Ficar ao lado até ela parar, antes do abismo. A **Quitéria** conta quem é VORGAZHEK.
+- **A Mira**, no alto da serra: um Bispo congelou o irmão dela em Invernália. Ela vai por cima preparar a saída do povo.
+- **Carroça 3:** depois da ponte, a mais bem guardada. A **Benta**, avó da Bela, conta que a rua inteira dela está presa no vulcão.
+- **Cinzária:** os soldados levam um de cada casa. A **Socorro** pede o filho, o **Tito**, de nove anos.
+- **O vulcão:** soltar quem ia ser jogado no fogo; a chave da porta de ferro; o Tito e o ouro da Ganância; os três acorrentados da
+  galeria; o **Carcereiro**. A cada passo, VORGAZHEK fica sem gente para queimar.
+- **VORGAZHEK:** "Soltou os meus prisioneiros." Cai sem arrependimento: "Eu queimaria todos outra vez." O vulcão só obedecia a ele.
+- **A fuga:** segundo selo quebrado (**Selos 2/4**) e o vulcão explode. O herói corre da caverna até a estrada do leste com a nuvem
+  de fogo atrás e pedras caindo. Quem é alcançado recomeça do último ponto. Cinzária fica enterrada; o povo todo se salva.
+- **Fim:** o Tito volta para a mãe. A Mira aponta o próximo: ZAR'KHAEL, em Invernália, onde está o irmão dela.
+
 ---
 
 # História antiga, ainda no jogo (sai na rodada de cada ato)
@@ -267,52 +285,6 @@ do livro. Tudo bem. Anda." É o caminho para o sacrifício dela.
 - **No epílogo** o herói solta a carta. "Mira, sem bilhete" responde ao "Vem. Mas sem bilhete." do Coliseu.
 - As linhas citadas acima, do Mod 420, valem pelo sentido; a redação atual está em `act6-flow.js`.
 
-## 10. Ato II · A Brasa (como foi construído, Mod 421)
-**A ideia:** VORGAZHEK era o **Arauto** de Cinzária: andava com uma sineta dizendo o nome de quem tinha morrido. Quando foi
-a vez da esposa, a **Isaura**, a mão não tocou. Fez o pacto, tirou o badalo do sino da torre e, desde então, ninguém em
-Cinzária morre: os velhos viram estátuas de cinza acordadas, sentadas nas portas. As famílias pagam a **vela do mês** para
-eles "não irem". O ato termina quando o sino toca de novo e os mortos finalmente descansam.
-
-**Pesquisa usada (nada inventado no vazio):**
-- **Crieur des morts / clocheteur des trépassés** (França medieval; Normandia até a Revolução) e o *dead bell* britânico:
-  um homem pago anunciava pelas ruas, com sineta, o nome do morto e a hora do enterro. Daí o Arauto.
-- **Batismo dos sinos:** cada sino recebe um nome, gravado na borda de baixo. Daí a **Forja dos Sinos** na estrada (moldes
-  quebrados: São Brás, Bendita, a Pequena; o maior, inteiro, diz "ISAURA").
-- **Toraja** (Sulawesi): o morto é *to makula'*, "o doente", e fica em casa até o enterro. Daí os velhos nas portas.
-- **Moldes de Pompeia** (Fiorelli, 1863): o corpo de cinza que cai aos pedaços (o joelho do Anselmo na estrada).
-- **Cruzes de beira de estrada** (alminhas, capelinhas; Câmara Cascudo): muitas até trinta anos atrás, depois nenhuma.
-- **Carpideiras e incelências:** a **Socorro**, carpideira sem trabalho há trinta anos, que só lembra o começo de uma.
-- **Sakurajima:** a cinza que cai vai para sacos amarelos. Daí o **Tito**, que junta a avó num saco amarelo.
-- **Saint-Pierre, 1902** (Ludger Sylbaris): a cela de paredes grossas virada de costas para o fogo, dentro do vulcão.
-- **Heimaey, 1973:** a cidade inteira saiu de noite pela estrada. Daí a fuga para o leste quando o vulcão engole Cinzária.
-- **Compadre de fogueira** (São João): de mãos dadas, pular a fogueira três vezes "é como escolher um irmão". Daí a
-  memória da Lira com medo do fogo.
-
-**A estrada (Garganta → Cinzária, ~1,3 km):** as **Cruzes** (nenhuma nos últimos trinta anos) → a **cadeira de arruar**:
-Dário e a filha Bela levam a avó Benta, de cinza, para o leste, "onde ainda tem sino"; os **Cobradores da Vela** fecham a
-estrada (luta); depois a família volta para a cidade, para estar perto quando o sino tocar → a **Mira** no mirante ("A Lira
-está viva?" / "Em Cinzária, todo mundo está.") → a **Forja dos Sinos** (a fita amarela da Lira na bigorna; a memória da
-fogueira: "Eu não vou. Queima." / "Eu já sou tua irmã, bobo.") → o **Marco** com a palavra riscada e o **Anselmo**, 140
-anos, que vai para o sul pedir ao Coliseu "deitar e não acordar" (é ele que o herói reencontra no Ato V) → Cinzária.
-
-**A cidade:** seis de cinza nas portas, cada um com a vela acesa e virado para a fonte (Joana, Lurdes, Bertoldo, Cândida,
-Inácio, Quitéria). O sino da torre está lá em cima, sem badalo; ao pé da torre, o quadro do Arauto ("VELA DO MÊS").
-- **Socorro** pede para o herói olhar no livro do Arauto, dentro do vulcão, se o nome da mãe (Joana) está lá. Está: na sala
-  do ouro, o primeiro nome é "Isaura, esposa do Arauto"; a Lira não está no livro (a página foi arrancada).
-- **Tito** perdeu um saco amarelo (a mão esquerda da avó, "a que fazia carinho") na trilha das pegadas. Quando o herói
-  devolve, ele conta da menina da fita: os Cobradores pararam com ela na forja da estrada.
-
-**O vulcão:** a sala das velas (o herói apaga as velas), a cela virada de costas para o fogo, o livro, a galeria e
-**o Fundidor**, que guardava o **badalo**. VORGAZHEK: "Quem te tirou de lá sem eu chamar?" Ao cair: "Toca o sino. E fala o
-nome dela direito: Isaura."
-
-**O fim (TOCAR O SINO, na torre):** o herói põe o badalo e diz "Isaura." Socorro canta a incelência; os de cinza viram
-pó e luz, um por um (a Benta também, se a família voltou; "Vai, mãe. Eu lembrei o resto." se a Socorro pediu). O vulcão
-acorda ("Ele também estava esperando."), o povo foge para o leste e **Cinzária fica enterrada** sob uma crosta de lava
-(é o que o Ato VII vai encontrar). Na estrada, Aethraziel cura o herói e vai na frente, para o norte. A Mira traz a página
-do livro de garantias: **"Garantia: Lira. Repassada ao norte, a ZAR'KHAEL. Invernália."** — "Meu irmão está lá.
-Congelado há cem anos." O Ato III começa pelas costas do vulcão.
-
 ## 11. Ato III · O Gelo (como foi construído, Mod 422)
 **A ideia:** ZAR'KHAEL, a Foice, era **Halvard, o vigia do sol** de Invernália. Na festa da volta do sol, com a cidade
 inteira ajoelhada na **Escada do Sol** da cidadela esperando o primeiro raio, ele viu da torre as carroças de bandeira preta
@@ -418,7 +390,7 @@ No meio da última conversa, o herói anda dentro do dia em que o Bispo aceitou 
 | Memória | Lugar | O que se vê | Virada |
 |---|---|---|---|
 | VHAZRAEL · A Grande Fome | Eldória, trezentos anos atrás | a mãe ferve casca de árvore; ele vende a casa e reparte o trigo; conta o que sobrou | ouro: a fila fica de pé, dourada |
-| VORGAZHEK · A Vez da Isaura | Cinzária, trinta anos atrás | a sineta de quem partiu; Isaura na cama; a corda do sino que a mão não puxou | cinza: Isaura na janela |
+| VORGAZHEK · A Guerra Perdida | Cinzária, trinta anos atrás | o comandante na rua; a esposa, Isaura, pede a verdade; a oferta da Ganância no alto da torre | cinza: a cidade que sabia da fuga dele |
 | ZAR'KHAEL · A Festa do Sol | Invernália, cem anos atrás | os pães de Ragnhild; a escada ajoelhada e Leif com a trompa; as dezessete carroças da peste | gelo: a trompa nunca tocou |
 | VÉRAXION · Hoje Não Veio Nada | Estrada do sul, no ano da peste | dona Firmina no portão; a carta do coveiro lida na pedra; a primeira mentira | papel: as cartas guardadas |
 | GANÂNCIA · Tudo o Que Ela Guardou | O mundo da Ganância | o que os Bispos deram; os brinquedos das crianças de garantia; a casa do primeiro pão escondido | ao contrário: o ouro solta e a cor volta |
@@ -427,7 +399,7 @@ Regra: a memória só entra depois de o Bispo ter lutado e falado. Ela explica, 
 
 ## 14. O que se faz no meio das lutas (Mod 466)
 
-- **As velas dos Cobradores (Ato II):** o trato deles era cobrar a vela dos outros para a própria nunca apagar. Com a vela acesa eles levantam. O herói apaga as três da galeria e só então eles caem.
+- **Os presos da galeria (Ato II):** três pessoas acorrentadas no meio de cinco soldados. Cada corrente quebrada derruba o soldado mais perto. A luta só termina com todos soltos.
 - **Os acorrentados (Ato III):** na noite do ataque, três moradores ficam presos na praça: uma moça, o ferreiro (que fez a corrente) e uma menina. Quem é solto puxa a corrente e corre para a estalagem.
 - **A mala 1.204 (Ato IV, 2º piso):** o Joaquim não consegue mais ler os números. Quem acha a mala dele faz ele parar de lutar.
 - **As cartas fechadas (Ato IV, 4º piso):** "Aqui ninguém lê nada." O herói lê três em voz alta e os demônios param para escutar.

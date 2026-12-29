@@ -173,7 +173,7 @@ export const BESTIARY = [
   { id: 'vhazrael', act: 1, name: 'VHAZRAEL', cls: 'Primeiro Bispo · O Ceifador dos Condenados', img: 'Vhazrael-vs.webp', discoveryReward: 10,
     lore: 'O Ceifador dos Condenados. Era o homem mais rico de Eldória. Na grande fome, deixou a vila morrer com o celeiro cheio. Trocou todo mundo para nunca mais perder nada.' },
   { id: 'vorgazhek', act: 2, name: 'VORGAZHEK', cls: 'Segundo Bispo', img: 'Vorgazhek-vs.webp', discoveryReward: 14,
-    lore: 'O Arauto das Almas Endividadas. Tocava o sino para a despedida dos mortos. Quando perdeu a esposa, calou o sino, e em Cinzária ninguém mais morre.' },
+    lore: 'O Arauto das Almas Endividadas. Comandava o exército de Cinzária. Perdeu uma guerra, fugiu e pediu à Ganância uma força que ninguém vencesse. Cada pessoa jogada no fogo o deixa mais forte.' },
   { id: 'zealot', act: 3, name: 'Zelote do Altar', cls: 'Servo', img: 'Demonio3-ui.webp', discoveryReward: 5,
     lore: 'Ajudante do Terceiro Bispo. Ataca em trio e joga cinza quente.' },
   { id: 'zarkhael', act: 3, name: "ZAR'KHAEL", cls: 'Terceiro Bispo', img: 'Zarkhael-vs.webp', discoveryReward: 16,

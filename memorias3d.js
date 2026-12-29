@@ -158,7 +158,7 @@ const CENAS = {
     pontos: [{ x: 5.8, z: 8, r: 3.4 }, { x: -7.2, z: 1.2, r: 3.5 }, { x: 2.2, z: -9, r: 3.3 }],
     solidos: [[13, 9, 3], [13, 1.5, 3], [-13.5, 10, 3], [-10.3, .4, 2.1], [-12.6, .4, 2.4], [2.2, -13.6, 3], [10.5, -8, 2.7], [-6.5, -13, 2.8]],
     gente: [
-      p('man', 5, 5.7, .5, { clip: OLHA, quando: 0, look: { variant: 'Homem-Ferreiro' }, dono: true, sineta: true }), p('woman', 7.8, 6.6, -1.4, { clip: FALA, look: { variant: 'Mulher-Camponesa' } }), p('boy', 8.8, 7.8, -1.8, { look: { variant: 'Menino-Aprendiz' } }), p('man', 9, 5, -1.3, { look: { variant: 'Homem-Idoso' }, age: 'elder' }),
+      p('man', 5, 5.7, .5, { clip: OLHA, quando: 0, look: { variant: 'Homem-Ferreiro' }, dono: true }), p('woman', 7.8, 6.6, -1.4, { clip: FALA, look: { variant: 'Mulher-Camponesa' } }), p('boy', 8.8, 7.8, -1.8, { look: { variant: 'Menino-Aprendiz' } }), p('man', 9, 5, -1.3, { look: { variant: 'Homem-Idoso' }, age: 'elder' }),
       p('woman', -10.2, .2, 1.5, { role: 'sit', assento: .62, look: { variant: 'Mulher-Padeira', seat: true } }), p('man', -8.5, -.9, -1.1, { clip: OUVE, quando: 1, look: { variant: 'Homem-Ferreiro' }, dono: true }),
       p('man', 2.2, -10.75, Math.PI, { clip: OLHA, quando: 2, look: { variant: 'Homem-Ferreiro' }, dono: true })
     ],
@@ -373,7 +373,7 @@ void main(){vec3 d=normalize(vD);float y=max(d.y,0.);vec2 q=d.xz/(y+.32);float c
   const pecas = (c, h) => {
     const [ox, oz] = centro(h);
     if (c.casaco) { botas(h); if (c.role !== 'sit') manto(h, /spine|hips/i, [[.36, .35], [.6, .3], [.86, .235], [1.0, .205], [1.12, .215], [1.24, .235]], c.casaco, .78); const t = c.role === 'sit' ? -.38 : 0; manto(h, /upperchest|chest|spine0?2|spine1/i, [[.98 + t, .375], [1.12 + t, .37], [1.26 + t, .345], [1.37 + t, .3], [1.44 + t, .22], [1.5 + t, .12]], c.casaco, .74, .35); manto(h, /upperchest|chest|spine0?2|spine1/i, [[1.42 + t, .255], [1.475 + t, .235], [1.525 + t, .15], [1.545 + t, .105]], c.gola, .8, .35); }
-    if (c.sineta) { const g = new THREE.Group(), a = new THREE.Mesh(new THREE.CylinderGeometry(.045, .1, .15, 12, 1, true), bronze), b = new THREE.Mesh(new THREE.CylinderGeometry(.016, .02, .14, 7), couro); bronze.side = THREE.DoubleSide; a.position.y = -.12; b.position.y = .02; g.add(a, b); naMao(h, g); meu.push(a.geometry, b.geometry); }
+
     if (c.carta) { const a = new THREE.Mesh(new THREE.PlaneGeometry(.2, .27), papel); a.rotation.x = -.9; naMao(h, a, undefined, [.06, .06, .08]); meu.push(a.geometry); }
     if (c.trompa) { const a = new THREE.Mesh(new THREE.CylinderGeometry(.075, .014, .62, 9, 1, true), osso); osso.side = THREE.DoubleSide; a.rotation.x = 1.25; naMao(h, a, undefined, [-.05, .1, .2]); meu.push(a.geometry); }
     if (c.saco) { const a = new THREE.Mesh(new THREE.SphereGeometry(.24, 9, 7), new THREE.MeshStandardMaterial({ color: PANO, roughness: .95 })); pinta(a.material, false); a.scale.set(1, 1.2, .8); a.position.set(ox + .05, 1.0, oz + .3); h.add(a); meu.push(a.geometry, a.material); }

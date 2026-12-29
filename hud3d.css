@@ -696,6 +696,7 @@ body.cinematic #level-up,body.cinematic #unlock-card,body.cinematic #shop-arrow,
 /* Mod 453 (G20) — pausa: uma coluna à esquerda, no mesmo desenho do mapa; o jogo continua à vista do lado direito. */
 @keyframes pausaEntra{from{transform:translateX(-24px);opacity:0}}
 /* a loja cobre metade da tela: a faixa de aviso do rodapé ficava cortada atrás dela */
+#status{transition:opacity .5s}#status.aviso-velho{opacity:0}
 body.shop-3d:not(.shop-demo) #status{visibility:hidden}
 /* Mod 470 — Relicário: quem atende fala embaixo, à esquerda da folha; o resto da tela fica limpo para a cena */
 body.shop-3d:not(.shop-demo) :is(#hud-hero,#quest-box,#objective-arrow,#top-right,#coin-pill,#marker,#fps-badge,#quest-toast){visibility:hidden}

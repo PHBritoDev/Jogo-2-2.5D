@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 498;
-export const BUILD = 'mod498-primeiro-selo';
-export const DESCRIPTION = 'Mod 498: história nova no Ato I. VHAZRAEL mata você na frente da Lira, Deus manda você de volta com a missão dos quatro selos, e a tela mostra quantos já foram quebrados.';
+export const MOD = 499;
+export const BUILD = 'mod499-comboio';
+export const DESCRIPTION = 'Mod 499: história nova no Ato II. Persiga a cavalo as três carroças de prisioneiros, solte o povo dentro do vulcão, vença VORGAZHEK e fuja da erupção com a nuvem de fogo atrás de você.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

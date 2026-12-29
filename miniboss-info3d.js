@@ -17,7 +17,7 @@ export const MINI = Object.freeze({
 export const miniHp = (kind, base) => Math.round(base * MINI[kind].hpMul);
 /** Nome da barra de chefe, por perfil de luta. */
 export const MINI_NAMES = Object.freeze({
-  warden: 'GUARDIÃO DO PORTAL', miniboss2: 'GUARDIÃO DO TRONO', miniboss3: 'GUARDIÃO DA DISTORÇÃO', miniboss4: 'GUARDIÃO DO 6º PISO', leader4: 'LÍDER DOS GUARDIÕES'
+  warden: 'GUARDIÃO DO PORTAL', miniboss2: 'O CARCEREIRO', miniboss3: 'GUARDIÃO DA DISTORÇÃO', miniboss4: 'GUARDIÃO DO 6º PISO', leader4: 'LÍDER DOS GUARDIÕES'
 });
 /** Perfil da história → ficha de luta (as cenas usam o mesmo corpo, tamanho e peças da luta). */
 export const MINI_PROFILE_KIND = Object.freeze({ warden: 'warden', miniboss2: 'e2boss', miniboss3: 'e3boss', miniboss4: 'e4boss', leader4: 'e4boss' });

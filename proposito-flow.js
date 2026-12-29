@@ -1,25 +1,23 @@
 /**
  * Mod 466 (N4) — lutas de missão com propósito. Três lutas longas da história eram "derrote N demônios" num salão vazio.
  * Aqui cada uma tem uma coisa a fazer no meio da luta, tirada da própria fala da cena:
- *  - galeria do vulcão (Ato II): a vela deles nunca apaga ("esse era o trato"). Enquanto a vela queima, o demônio levanta.
+ *  - galeria do vulcão (Ato II): três presos acorrentados no meio de cinco soldados (Mod 499).
  *  - praça da Invernália (Ato III): três moradores acorrentados. Quem é solto puxa a corrente e derruba o demônio mais perto.
  *  - torre (Ato IV): no 2º piso o herói acha a mala 1.204 do Joaquim; no 4º, lê em voz alta as cartas que ninguém lê.
  * Só dados e regras, sem three.js (tests/proposito-mod466.test.mjs). A parte visual fica em proposito3d.js.
  */
-export const VELA_VOLTA = .35;      // fração da vida com que o demônio levanta enquanto a vela dele queima
-export const VELA_CUSTO = .25;      // fração da vida que ele perde quando a própria vela apaga
 export const ATORDOA = { vila: 2.8, torre4: 3.4 };
 export const ALCANCE = 2.6;
 
 export const PROPOSITOS = Object.freeze({
-  // Coordenadas do vulcão (volcanoLocal). `liga` = quais dos cinco demônios cada vela sustenta.
+  // Coordenadas do vulcão (volcanoLocal).
   galeria: {
-    tipo: 'vela', exige: true, premio: 6,
-    itens: [{ x: -8.2, z: -43.4, liga: [0, 2] }, { x: 8.2, z: -43.4, liga: [1, 3] }, { x: -4.6, z: -54, liga: [4] }],
-    rotulo: () => 'APAGAR A VELA',
-    objetivo: (n, t) => n < t ? `Apague as velas dos Cobradores (${n} de ${t}): enquanto elas queimam, eles não caem` : 'As velas apagaram. Agora eles caem: abra caminho até o trono',
-    falas: [['COBRADOR DA VELA', 'A minha vela! Você não sabe quanto eu paguei por ela!'], ['COBRADOR DA VELA', 'Tá frio. Por que é que ficou frio?'], ['COBRADOR DA VELA', 'Era só mais um ano… só mais um.']],
-    fim: 'As velas apagaram. Agora eles caem.'
+    tipo: 'corrente', exige: true, premio: 6,
+    itens: [{ x: -8.2, z: -43.4, r: 1.4 }, { x: 8.2, z: -43.4, r: -1.4 }, { x: -4.6, z: -54, r: .4 }],
+    rotulo: () => 'QUEBRAR A CORRENTE',
+    objetivo: (n, t, luta) => n < t ? `${luta ? 'Quebre as correntes dos presos' : 'Ainda tem gente presa aqui. Solte todo mundo'} (${n} de ${t})` : 'Todos soltos. Derrote os soldados que sobraram',
+    falas: [['BERTOLDO', 'Quebrou! Obrigado, moço!'], ['IVONE', 'Cuidado! Atrás de você!'], ['ZECA', 'Eu achei que ninguém vinha.']],
+    fim: 'Todos os presos estão soltos.'
   },
   // Coordenadas do mundo, preenchidas pela vila (SNOW_CITY.captives).
   vila: {
@@ -82,9 +80,7 @@ export function criaProposito(key, { itens = null, rand = Math.random } = {}) {
       usados.add(i);
       if (p.certa && p.numeros[i] !== p.certa) return { certo: false, fala: p.errada, fim: false };
       const fala = p.falas[p.tipo === 'corrente' ? i : feitos]; feitos++;
-      return { certo: true, fala, liga: p.itens[i].liga || [], fim: feitos >= total };
-    },
-    /** O demônio `n` ainda tem vela acesa? */
-    sustenta(n) { return p.tipo === 'vela' && p.itens.some((it, i) => !usados.has(i) && (it.liga || []).includes(n)); }
+      return { certo: true, fala, fim: feitos >= total };
+    }
   };
 }

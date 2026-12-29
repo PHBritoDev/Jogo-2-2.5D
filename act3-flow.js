@@ -34,7 +34,7 @@ const wait = dur => ({ type: 'wait', dur });
 export function act3Presentation(step, sub = 0, city = 'Invernália') {
   const C = city.toUpperCase();
   const pages = {
-    15: [['ATO III · O CAMINHO DAS PÉTALAS', 'Levaram a Lira para Invernália. Contorne o vulcão pelo norte e peça o caminho à Mestra do dojo'], ['ATO III · O GELO', 'Atravesse o pinhal e o lago. A Lira foi levada para a cidadela, no alto da Escada do Sol'],
+    15: [['ATO III · O CAMINHO DAS PÉTALAS', 'O terceiro selo está em Invernália. Contorne o vulcão pelo norte e peça o caminho à Mestra do dojo'], ['ATO III · O GELO', 'Atravesse o pinhal e o lago. A Lira foi levada para a cidadela, no alto da Escada do Sol'],
       ['ATO III · A ESCADA DO SOL', 'A Mira viu uma coisa no salão do trono que você precisa ver. Suba até lá'], ['ATO III · ' + C + ' BAIXA', 'A Lira já saiu daqui. Só o vigia sabe para onde: procure notícia dele na vila']][Math.max(0, Math.min(3, sub))],
     16: [['ATO III · ' + C + ' BAIXA', 'A velha que tricota na porta conhece a torre do vigia. Fale com ela'], ['ATO III · ' + C + ' BAIXA', 'O Anjo foi procurar a gruta que sobe até o vigia. Pergunte dele ao pescador'],
       ['ATO III · O SINO DAS NOVE', 'Ninguém sobe a gruta cansado. Passe a noite na estalagem'], ['ATO III · A ESTALAGEM', 'Fale com o estalajadeiro'], ['ATO III · A ESTALAGEM', 'Suba para o quarto e descanse: amanhã é a gruta']][Math.max(0, Math.min(4, sub))],

@@ -26,13 +26,13 @@ export const MEMORIAS = Object.freeze({
     fim: [f(V, 'No dia seguinte a fila ainda estava na minha porta. Toda de ouro.')]
   },
   vorgazhek: {
-    titulo: 'A VEZ DA ISAURA', lugar: 'CINZÁRIA · TRINTA ANOS ATRÁS', virada: 'cinza',
+    titulo: 'A GUERRA PERDIDA', lugar: 'CINZÁRIA · TRINTA ANOS ATRÁS', virada: 'cinza',
     momentos: [
-      { falas: [f(O, 'Eu andava por esta rua com a sineta e dizia o nome de quem tinha ido. A cidade parava pra se despedir.'), f('Moradora', 'O senhor falou o nome do meu pai tão bonito. Obrigada.')] },
-      { falas: [f('Isaura', 'Deixa a sineta lá fora hoje. Senta aqui comigo.'), f(O, 'Amanhã você melhora.'), f('Isaura', 'Não melhoro, meu bem. Quando chegar a hora, você toca pra mim?'), f(O, 'Eu mudei de assunto.')] },
-      { falas: [f(O, 'Foi numa madrugada. Eu subi até aqui, segurei a corda, e a mão não desceu.'), f(G, 'Então não toca. Se ninguém disser o nome dela, ninguém leva.'), f(O, 'E os outros? Os que estão esperando?'), f(G, 'Cala o sino pra todos. Assim fica justo.')] }
+      { falas: [f(O, 'Eu era o comandante. Nesta rua, todo mundo abria caminho para mim.'), f('Moradora', 'Comandante, o meu filho foi com o senhor. Ele volta?')] },
+      { falas: [f('Isaura', 'Você voltou sozinho. Onde estão os outros?'), f(O, 'Perdemos. Eu corri.'), f('Isaura', 'Então conta a verdade para as mães deles.'), f(O, 'Ninguém vai saber que eu corri. Ninguém.')] },
+      { falas: [f(O, 'Do alto da torre eu ouvi a cidade inteira rir de mim.'), f(G, 'Quer uma força que ninguém vença?'), f(O, 'Quero. O que você cobra?'), f(G, 'Gente. Joga no fogo, e cada um vira força sua.')] }
     ],
-    fim: [f(O, 'De manhã ela estava sentada na janela. Olhando pra rua, e não pra mim.')]
+    fim: [f(O, 'Comecei por quem sabia que eu tinha fugido.')]
   },
   zarkhael: {
     titulo: 'A FESTA DO SOL', lugar: 'INVERNÁLIA · CEM ANOS ATRÁS', virada: 'gelo',

@@ -15,17 +15,17 @@ export const VHAZRAEL_TAUNTS = Object.freeze({
   nearDeath: ['Não… é meu! Tudo aqui é meu!', 'Ganância! Me dá mais poder!']
 });
 
-/** Mod 447 (N3): o Arauto sabe o nome de quem devia ter morrido; fala baixo, cansado, e só perde a calma pela Isaura. */
+/** Mod 499: o comandante que perdeu uma guerra. Provoca e não aceita apanhar; nunca se arrepende. */
 export const VORGAZHEK_TAUNTS = Object.freeze({
-  start: ['O seu nome tá no meu livro, rapaz.', 'Ninguém vai embora daqui. Nem você.'],
-  dodge: ['Você corre igual a quem quer viver.', 'Fugir cansa. Eu sei bem.', 'Ainda escuto o seu coração.'],
-  heroHit: ['Doeu. Fazia trinta anos que nada doía.', 'Bate. Eu já passei por pior.', 'Era pra eu cair com isso?'],
-  block: ['Não. Ainda não.', 'Esse eu ouvi chegando.', 'Para com isso. Por favor.'],
-  hurtHero: ['Fica sentado. Todo mundo aqui fica.', 'Eu paro se você for embora.'],
-  heroLow: ['O seu coração tá devagar. Eu conheço esse som.', 'Se você cair, quem busca a menina?'],
-  repeat: ['De novo isso?', 'Você bate sempre no mesmo compasso.'],
-  fury: ['Deixa ela em paz! Deixa ela na janela!', 'Você não vai tocar aquele sino!'],
-  nearDeath: ['O fogo… eu não tô conseguindo segurar o fogo.', 'Isaura… me perdoa.']
+  start: ['Ajoelha. Eu só peço uma vez.', 'O fogo está com fome. Serve você.'],
+  dodge: ['Foge, covarde!', 'Correr não ganha guerra.', 'Para quieto!'],
+  heroHit: ['Só isso?', 'Já apanhei de exército inteiro.', 'Você me arranhou. Parabéns.'],
+  block: ['Que golpe fraco.', 'Eu li esse golpe antes de você.', 'Tenta outra vez.'],
+  hurtHero: ['Sentiu? Isso é força.', 'É assim que se luta!'],
+  heroLow: ['Já está caindo? Que pena.', 'Vou jogar você no fogo eu mesmo.'],
+  repeat: ['De novo isso?', 'Só sabe esse golpe?'],
+  fury: ['Eu não perco de novo!', 'Ninguém vai rir de mim outra vez!'],
+  nearDeath: ['Não… de novo não!', 'Ganância! Me dá mais força!']
 });
 /** Mod 447 (N3): o vigia do sol trata o herói como visita; acredita que está protegendo todo mundo. */
 export const ZARKHAEL_TAUNTS = Object.freeze({

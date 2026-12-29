@@ -64,5 +64,5 @@ test('Mod 451: fechar o jogo no Ato VII (ou depois de zerar) não volta para o c
 test('Mod 451: os Cobradores ficam mais fortes a cada ato', () => {
   const m = main.match(/COBRADOR_VIDA=Object\.freeze\(\{2:([\d.]+),3:([\d.]+),5:([\d.]+),6:([\d.]+)\}\)/); assert(m);
   const v = m.slice(1).map(Number); for (let i = 1; i < v.length; i++) assert(v[i] > v[i - 1]);
-  assert.equal(main.split('ROAD.banditHp*COBRADOR_VIDA[').length - 1, 5, 'os cinco encontros depois do Ato I');
+  assert.equal(main.split('ROAD.banditHp*COBRADOR_VIDA[').length - 1, 4, 'a estrada do Ato I e os três encontros depois do Ato II');
 });

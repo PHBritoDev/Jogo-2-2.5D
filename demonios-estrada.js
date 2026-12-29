@@ -1,5 +1,5 @@
 /**
- * Mod 482 — os Demônios 1 a 4 nas estradas dos Atos II a VI. Lógica pura (o mundo só desenha e chama).
+ * Mod 482 — os Demônios 1 a 4 nas estradas dos Atos III a VI (no Ato II eles guardam as carroças: comboio2.js). Lógica pura (o mundo só desenha e chama).
  *
  * Pedido do criador (27/12/2026): "veja se os demônios estão sendo usados de forma correta e se têm várias batalhas e
  * conflitos com eles". Levantamento: cada demônio só lutava em um ou dois atos, sempre em grupo da mesma espécie, e as
@@ -12,7 +12,6 @@
  * Papel de cada um:  common (Demônio 1) salta e lança garras de longe · e2 (Demônio 2) controla a área com furacões ·
  *                    e3 (Demônio 3) esgrima colada, espadas do abismo · e4 (Demônio 4) pesado, cauda e bote.
  */
-import { ROUTE as JORNADA } from './jornada3d.js';
 import { ROUTE as SAKURA } from './sakura-route3d.js';
 import { CARTAS_ROUTE } from './estrada-cartas3d.js';
 import { VIA_ROUTE } from './via-contratados3d.js';
@@ -21,11 +20,11 @@ import { RIO_ROUTE } from './rio-vendido3d.js';
 const fz = Object.freeze;
 export const ESPECIES = fz({
   common: fz({ rig: 'enemy1', perfil: 'captor', nome: 'SEGUIDOR DA GANÂNCIA' }),
-  e2: fz({ rig: 'demonio2', perfil: 'demon2', nome: 'DEMÔNIO DA VELA' }),
+  e2: fz({ rig: 'demonio2', perfil: 'demon2', nome: 'SOLDADO DO VULCÃO' }),
   e3: fz({ rig: 'demonio3', perfil: 'demon3', nome: 'DEMÔNIO DA FOICE' }),
   e4: fz({ rig: 'enemy4', perfil: 'demon4', nome: 'DEMÔNIO DA TORRE' })
 });
-const ROTAS = fz({ brasa: JORNADA.map(p => ({ x: p[0], z: p[1] })), gelo: SAKURA, cartas: CARTAS_ROUTE, via: VIA_ROUTE, rio: RIO_ROUTE });
+const ROTAS = fz({ gelo: SAKURA, cartas: CARTAS_ROUTE, via: VIA_ROUTE, rio: RIO_ROUTE });
 
 /** Ponto da estrada a `s` metros do começo; `lado` > 0 = direita de quem segue, `lado` < 0 = esquerda. */
 export function naEstrada(rota, s, lado = 0) {
@@ -41,18 +40,9 @@ const V = 'Demônio da Vela', F = 'Demônio da Foice', T = 'Demônio da Torre', 
 const l = (who, text) => fz({ who, text });
 /** etapa/sub: quando vale · onde: metros da estrada · foes: [espécie, metros à frente, lado] · pergunta: o que a formação testa. */
 const LUTAS = [
-  { id: 'vela-vale', rota: 'brasa', etapa: 'travel2', s: 255, foes: [['e2', 5, 0], ['common', 9, -4], ['common', 9, 4]], moedas: 6,
-    pergunta: 'sair do furacão enquanto os outros dois saltam',
-    falas: [l(V, 'Ô, para aí. Quem entra em Cinzária acende uma vela e fica.'), l(H, 'Eu só tô de passagem.'), l(V, 'Todo mundo tava.')],
-    fim: 'A estrada para Cinzária ficou livre.' },
-  { id: 'vela-cinzas', rota: 'brasa', etapa: 'travel2', s: 1060, foes: [['e2', 5, -3], ['e2', 6, 3]], moedas: 8,
-    pergunta: 'dois controlando a área: escolher um e não parar no meio',
-    falas: [l(V, 'Esse cheiro é da rua dos oleiros. Queimaram tudo que tinham pra pagar mais um ano.'), l(V, 'E esse aí? Cadê a vela dele?'), l(V, 'Não tem. Então, se cair, fica no chão.')],
-    fim: 'Cinzária está logo à frente.' },
-
   { id: 'foice-vinganca', rota: 'gelo', etapa: 'road3', s: 560, foes: [['e2', 5, 0], ['e2', 9, 4], ['common', 8, -4]], moedas: 8,
     pergunta: 'furacões cruzados com garras vindo de longe',
-    falas: [l(V, 'Foi ele. Foi esse aí que derrubou o Arauto.'), l(V, 'A minha vela tava naquela casa. Eu tinha mais onze anos.'), l(H, 'Eu não queria apagar a vela de ninguém.'), l(V, 'Mas apagou.')],
+    falas: [l(V, 'É ele! Foi ele que matou o VORGAZHEK!'), l(H, 'Sai da frente e você vai embora inteiro.')],
     fim: 'Ninguém mais veio atrás de você. Siga a estrada das cerejeiras.' },
   { id: 'foice-flores', rota: 'gelo', etapa: 'road3', s: 1930, foes: [['common', 5, 0], ['common', 8, -4], ['common', 8, 4]], moedas: 7,
     pergunta: 'três que saltam: esquivar no pouso e devolver',

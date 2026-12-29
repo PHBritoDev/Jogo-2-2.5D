@@ -32,13 +32,13 @@ test('Mod 447: o povo da escada fica em cima do degrau, com espaço para os pés
 });
 
 test('Mod 447: a Mira não some no começo da conversa nem volta depois de partir', () => {
-  assert.match(linha(/brasaMira\.brasaMirante&&!brasaMira\.leaving/), /!brasaMira\.falando/);
+  assert.match(linha(/brasaMira\.mirante&&!brasaMira\.leaving/), /!brasaMira\.falando/);
   assert.match(linha(/geloMira\.tag==='estrada'&&!geloMira\.leaving/), /!geloMira\.falando/);
   assert.match(linha(/const wantM=want&&/), /!geloMiraGone/);
   assert.match(linha(/case 'ato3-mira-parte'/), /geloMiraGone=true/);
 });
 
 test('Mod 447: quem provoca a luta na estrada já está lá quando fala', () => {
-  for (const f of ['familiaBarkLines()', 'desertorBarkLines()', 'aguaBarkLines()', 'bark()']) assert.ok(src.includes('lutaComFala(' + f), f);
+  for (const f of ['desertorBarkLines()', 'aguaBarkLines()', 'bark()']) assert.ok(src.includes('lutaComFala(' + f), f);
   assert.match(linha(/^function lutaComFala/), /startPack\(\{\.\.\.o,hold:true\}\)/);
 });
