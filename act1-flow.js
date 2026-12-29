@@ -88,6 +88,7 @@ const SKILL_IDS = ['magic', 'magic2', 'magic3', 'ultimate'];
 const ITEM_IDS = SKILL_IDS.concat(['aurora', 'vigilia', 'quantum', 'celeste', 'magic_plus', 'magic2_plus', 'magic3_plus', 'skill_x_rupture', 'skill_twin_portals', 'skill_judgment_dragon', 'skill_storm_eye', 'asas', ...DEGRAUS.map(f => f.id)]); // Mod 474: sem 'asas' e 'worms' aqui, as asas e as vitórias nas dunas sumiam ao recarregar
 import { leEvolucao, pisoDeXp } from './evolucao.js';
 import { DEGRAUS } from './moedas3d.js';
+import { leMaestria, gravaMaestria } from './maestria.js';
 import { normalizeLoadout } from './skills3d.js';
 /** Mod 188: XP, compras, espada equipada, estatísticas, conquistas e catálogo. */
 export function progressionFields(raw, questStep) {
@@ -109,6 +110,7 @@ export function progressionFields(raw, questStep) {
   return {
     xp: Math.max(antigo ? pisoDeXp(questStep) : 0, clampInt(r.xp, 0, Number.MAX_SAFE_INTEGER, 0)),
     ...evolucao,
+    ...gravaMaestria(leMaestria(r, questStep, owned, clampInt(r.bishopsDefeated, 0, 4, 0))), // Mod 503 (E4): pontos e caminhos das magias, poder do Bispo
     loadout: Array.isArray(r.loadout) ? normalizeLoadout(r.loadout) : undefined, // Mod 501: os poderes escolhidos voltavam ao padrão ao recarregar
     owned: [...new Set(owned)],
     sword: ['aurora', 'vigilia', 'quantum', 'celeste'].includes(r.sword) && owned.includes(r.sword) ? r.sword : 'prota',

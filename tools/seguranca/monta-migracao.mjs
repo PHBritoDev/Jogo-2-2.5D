@@ -9,6 +9,7 @@ import { sql } from './tabelas.mjs';
 import { LEVELS } from '../../progression3d.js';
 import { ATOS } from '../../evolucao.js';
 import { TROCA, ECONOMIA } from '../../moedas3d.js';
+import { IDS, MAGIAS as TABELA_MAGIAS, PODERES, NIVEIS, TETO_DOS_PONTOS } from '../../maestria.js';
 import { EXTRA_RE } from '../../conta-nuvem.js';
 const PASTA = '../../supabase/migrations/';
 export const DESTINO = new URL(PASTA + '20261225030000_contas_e_save.sql', import.meta.url);
@@ -64,4 +65,21 @@ export function moedas() {
   const V = muda(pega(ANTITRAPACA, 'jogo.vigia', 'jogo.vigia'), ["(r->>'moedas')::bigint + 5000", "(r->>'moedas')::bigint + 60000"], ['moedas + 2 * (a.tempo_ativo + 600) / 60 + 70 * (a.tempo_fim + 600) / 60', 'moedas + 40 * (a.tempo_ativo + 600) / 60 + 5000 * (a.tempo_fim + 600) / 60'], ['3 * v_teto + 300', '3 * v_teto + 3000']);
   return '-- Mod 502 — moedas na escala nova (gerado por tools/seguranca/monta-migracao.mjs). Aplicar junto com as duas anteriores, antes de publicar.\n' + [L, S, V].join('\n\n') + '\n';
 }
-if (process.argv[1] && /monta-migracao\.mjs$/.test(process.argv[1])) { fs.writeFileSync(TETOS, tetos()); fs.writeFileSync(EVOLUCAO, evolucao()); fs.writeFileSync(MOEDAS, moedas()); console.log('ok'); }
+export const MAGIAS = new URL(PASTA + '20261229180000_magias.sql', import.meta.url);
+/** Mod 503: pontos, caminho e poder do Bispo no save. O que a etapa não permite é cortado; save sem o campo continua sem ele. */
+export function magias() {
+  const m = moedas(), a = m.indexOf('create or replace function jogo.limpa('), base = m.slice(a, m.indexOf('\nend $$;', a) + 8), q = s => "'" + s + "'";
+  const teto = TETO_DOS_PONTOS.map(([ate, n]) => 'when v_e <= ' + ate + ' then ' + n).join(' '), pares = IDS.flatMap(id => TABELA_MAGIAS[id].caminhos.map(c => '(' + q(id) + ', ' + q(c.id) + ')')).join(', ');
+  const novo = `  -- Mod 503: magias que evoluem. Só id conhecido, com o teto da etapa; caminho só do nível III em diante; poder só de Bispo vencido.
+  if jsonb_typeof(p->'magias') = 'object' then
+    v_e := (v_out->>'questStep')::int; v_t := case ${teto} else 9999 end;
+    select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) into v_m from (select id, least(v_t, jogo.inteiro(p->'magias'->id, 0, 9999)) n from unnest(array[${IDS.map(q).join(',')}]) id) z where n > 0;
+    v_out := v_out || jsonb_build_object('magias', v_m,
+      'caminhos', (select coalesce(jsonb_object_agg(c.id, c.via), '{}'::jsonb) from (values ${pares}) c(id, via) where jsonb_typeof(p->'caminhos') = 'object' and p->'caminhos'->>c.id = c.via and coalesce((v_m->>c.id)::int, 0) >= ${NIVEIS[2]}),
+      'poderBispo', coalesce((select b.id from (values ${PODERES.map(x => '(' + q(x.id) + ', ' + x.bispo + ')').join(', ')}) b(id, n) where p->>'poderBispo' = b.id and b.n <= (v_out->>'bishopsDefeated')::int), ''));
+  end if;
+`;
+  const i = base.lastIndexOf('  return v_out;\n'); if (i < 0 || !base.includes(' v_c bigint;')) throw new Error('jogo.limpa mudou de forma');
+  return '-- Mod 503 — magias que evoluem e poder do Bispo no save (gerado por tools/seguranca/monta-migracao.mjs). Aplicar junto com as três anteriores, antes de publicar.\n' + (base.slice(0, i) + novo + base.slice(i)).replace(' v_c bigint;', ' v_c bigint; v_t int; v_m jsonb;') + '\n';
+}
+if (process.argv[1] && /monta-migracao\.mjs$/.test(process.argv[1])) { fs.writeFileSync(TETOS, tetos()); fs.writeFileSync(EVOLUCAO, evolucao()); fs.writeFileSync(MOEDAS, moedas()); fs.writeFileSync(MAGIAS, magias()); console.log('ok'); }

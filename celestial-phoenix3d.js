@@ -28,8 +28,8 @@ export class CelestialPhoenix {
       p: { x: 0, y: 0, z: 0 }, bird: { x: 0, y: 0, z: 0 }, aim: { x: 0, y: 0, z: 0 }, anchor: { x: 0, y: 0, z: 0 },
       hold: { active: false, x: 0, y: 0, z: 0, spin: 0, resist: false } });
   }
-  start(source, target, yaw = 0, mul = 1) {
-    if (this.active) return false;
+  start(source, target, yaw = 0, mul = 1, mais = 0) {
+    if (this.active) return false; this.prende = PHOENIX.capture + mais; this.batidas = Math.round(PHOENIX.captureTicks * this.prende / PHOENIX.capture); // Mod 503 (Ninho): segura mais tempo
     this.active = true; this.phase = 'cast'; this.age = this.time = this.acc = 0; this.id = target?.alive ? target.id : null;
     this.yaw = yaw; this.mul = mul; this.ticks = 0; this.angle = 0; this.source = { ...source }; this.resist = !!target?.resist;
     Object.assign(this.p, source);
@@ -71,9 +71,9 @@ export class CelestialPhoenix {
         if (this.air) { const k = Math.min(1, dt * 9); p.x += (t.x - p.x) * k; p.z += (t.z - p.z) * k; p.y += (Math.max(this.ground(p.x, p.z), t.y - .8) - p.y) * k; Object.assign(this.anchor, { x: p.x, y: t.y, z: p.z }); }
         const k = smooth(A / .55), w = A * 2.6 + A * A * .25, r = this.resist ? 0 : Math.min(1.25, (t.radius || .6) * .5 + .7) * k;
         Object.assign(this.hold, { x: Math.cos(w) * r, z: Math.sin(w) * r, y: this.resist ? Math.abs(Math.sin(A * 23)) * .06 : (1.5 + .3 * Math.sin(A * 3.1)) * k, spin: this.resist ? Math.sin(A * 30) * .08 : w * 1.6 });
-        const step = PHOENIX.capture / PHOENIX.captureTicks;
-        while (this.ticks < PHOENIX.captureTicks && A >= (this.ticks + 1) * step - 1e-9) { this.ticks++; this.damage(PHOENIX.captureTick, 'cyclone'); }
-        if (A >= PHOENIX.capture) { this.damage(PHOENIX.burstDamage, 'burst'); this.phaseTo('burst'); }
+        const step = this.prende / this.batidas;
+        while (this.ticks < this.batidas && A >= (this.ticks + 1) * step - 1e-9) { this.ticks++; this.damage(PHOENIX.captureTick, 'cyclone'); }
+        if (A >= this.prende) { this.damage(PHOENIX.burstDamage, 'burst'); this.phaseTo('burst'); }
         break;
       }
       case 'burst': {

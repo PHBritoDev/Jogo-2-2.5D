@@ -14,8 +14,8 @@ export class StormEye {
   constructor({ hit = () => {}, puxa = () => {}, alvos = () => [], blocked = () => false, ground = () => 0, event = () => {} } = {}) {
     Object.assign(this, { hit, puxa, alvos, blocked, ground, event, active: false, phase: 'idle', time: 0, age: 0, at: { x: 0, y: 0, z: 0 }, pulsos: 0, pegos: 0 });
   }
-  start(source, target, yaw = 0, mul = 1) {
-    if (this.active) return false;
+  start(source, target, yaw = 0, mul = 1, { puxao = 1, golpe = 1 } = {}) {
+    if (this.active) return false; this.kPuxao = puxao; this.kGolpe = golpe; // Mod 503 (Olho Largo)
     const d = target?.alive ? Math.hypot(target.x - source.x, target.z - source.z) : Infinity, perto = d <= STORM.range, L = perto ? 1 : 7;
     let x = source.x + (perto ? target.x - source.x : Math.sin(yaw) * L), z = source.z + (perto ? target.z - source.z : Math.cos(yaw) * L);
     /* sem alvo, o ciclone não nasce do outro lado da parede */
@@ -38,9 +38,9 @@ export class StormEye {
     if (this.phase === 'nasce') { if (A >= STORM.nasce) this.phaseTo('puxa'); return; }
     if (this.phase === 'puxa' || this.phase === 'aperta') {
       /* o puxão nasce fraco, cresce e nunca atravessa o centro; o giro leva o inimigo em curva, como água no ralo */
-      const f = STORM.forca * (this.phase === 'aperta' ? 1.2 : Math.min(1, .35 + A / 1.1)); for (const t of this.dentro(STORM.raioPuxao)) { if (t.pesado) continue; const x = C.x - t.x, z = C.z - t.z, d = Math.hypot(x, z); if (d < .9) continue; const v = Math.min(d - .8, f * dt * (.45 + .55 * Math.min(1, d / 4))), g = .42 * Math.min(1, d / 3); this.puxa(t.id, (x / d - z / d * g) * v, (z / d + x / d * g) * v); }
-      if (this.phase === 'puxa') { while (this.pulsos < STORM.pulsos && A >= (this.pulsos + 1) * STORM.puxa / STORM.pulsos - 1e-9) { this.pulsos++; const n = this.golpe(STORM.raioGolpe, STORM.pulso, 'vento'); this.event('pulso', { n: this.pulsos, pegos: n }); } if (A >= STORM.puxa) this.phaseTo('aperta'); }
-      else if (A >= STORM.aperta) { this.golpe(STORM.raioGolpe, STORM.final, 'raio'); this.phaseTo('raio'); }
+      const f = STORM.forca * (this.phase === 'aperta' ? 1.2 : Math.min(1, .35 + A / 1.1)); for (const t of this.dentro(STORM.raioPuxao * this.kPuxao)) { if (t.pesado) continue; const x = C.x - t.x, z = C.z - t.z, d = Math.hypot(x, z); if (d < .9) continue; const v = Math.min(d - .8, f * dt * (.45 + .55 * Math.min(1, d / 4))), g = .42 * Math.min(1, d / 3); this.puxa(t.id, (x / d - z / d * g) * v, (z / d + x / d * g) * v); }
+      if (this.phase === 'puxa') { while (this.pulsos < STORM.pulsos && A >= (this.pulsos + 1) * STORM.puxa / STORM.pulsos - 1e-9) { this.pulsos++; const n = this.golpe(STORM.raioGolpe * this.kGolpe, STORM.pulso, 'vento'); this.event('pulso', { n: this.pulsos, pegos: n }); } if (A >= STORM.puxa) this.phaseTo('aperta'); }
+      else if (A >= STORM.aperta) { this.golpe(STORM.raioGolpe * this.kGolpe, STORM.final, 'raio'); this.phaseTo('raio'); }
       return;
     }
     if (this.phase === 'raio') { if (A >= STORM.raio) this.phaseTo('some'); return; }

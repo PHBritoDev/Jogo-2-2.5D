@@ -42,7 +42,7 @@ export function createSiegeVFX(T,scene,{groundAt=null}={}){
  for(let edge=0;edge<2;edge++)for(let j=0;j<12;j++){const t=j/11,y=.12+t*1.5,z=y*CELESTIAL_BLADE.scale,x=(edge?1:-1)*bladeHalfWidth(y)*CELESTIAL_BLADE.scale,w=.016*Math.sin(Math.PI*t)+.007;for(let k=0;k<2;k++){ep.push(x+(k?1:-1)*w,.004,z);eu.push(t,k);ef.push(.8);}if(j<11){const k=edge*24+j*2;ei.push(k,k+1,k+2,k+1,k+3,k+2);}}
  edgeGeo.setAttribute('position',new T.Float32BufferAttribute(ep,3));edgeGeo.setAttribute('uv',new T.Float32BufferAttribute(eu,2));edgeGeo.setAttribute('fade',new T.Float32BufferAttribute(ef,1));edgeGeo.setIndex(ei);
  const blade=createCelestialBlade(T),sigil=createSiegeSigil(T,groundAt);group.add(sigil.mesh,sigil.pillar);
- const slots=Array.from({length:5},(_,i)=>{
+ const slots=Array.from({length:7},(_,i)=>{
   const pivot=new T.Group();pivot.add(blade.make());pivot.add(new T.Mesh(edgeGeo,material));group.add(pivot);
   const geo=new T.BufferGeometry(),pos=new Float32Array(24*2*3*3),uv=new Float32Array(24*2*2*3),fade=new Float32Array(48*3),indices=[];
   for(let band=0;band<3;band++)for(let j=0;j<24;j++){const v=band*24+j;uv[v*4]=uv[v*4+2]=j/23+band*2;uv[v*4+1]=0;uv[v*4+3]=1;if(j<23){const k=v*2;indices.push(k,k+1,k+2,k+1,k+3,k+2);}}
@@ -52,7 +52,7 @@ export function createSiegeVFX(T,scene,{groundAt=null}={}){
   return {pivot,ribbon,geo,pos,fade,history:Array.from({length:24},()=>new T.Vector3()),count:0,flash,halo,burst:-1,impact:new T.Vector3(),direction:new T.Vector3(0,0,1)};
  });
  let low=false,time=0,hits=0;const axisX=new T.Vector3(),axisY=new T.Vector3(),basis=new T.Matrix4(),roll=new T.Quaternion();
- function event(type,b){if(type==='summon'){hits=0;for(const s of slots){s.count=0;s.burst=-1;}}if(type==='impact'&&++hits===5)sigil.strike(b.aim);/* o cerco completo fecha com um feixe de luz */if(type==='impact'||type==='blocked'){const s=slots[b.i];s.burst=0;s.fresh=true;s.impact.set(b.p.x,b.p.y,b.p.z);s.flash.position.copy(s.impact);s.halo.position.copy(s.impact);}}
+ function event(type,b){if(type==='summon'){hits=0;for(const s of slots){s.count=0;s.burst=-1;}}if(type==='impact'&&++hits===(b.n||5))sigil.strike(b.aim);/* o cerco completo fecha com um feixe de luz */if(type==='impact'||type==='blocked'||type==='guarda'){const s=slots[b.i];s.burst=0;s.fresh=true;s.impact.set(b.p.x,b.p.y,b.p.z);s.flash.position.copy(s.impact);s.halo.position.copy(s.impact);}}
  function update(dt,state,target,camera,isLow=false){low=isLow;time+=dt;material.uniforms.time.value=time;blade.bodyMat.opacity=blade.lightMat.opacity=Math.min(1,state.time/.2);sigil.update(dt,state,target,camera);let particleCount=0;
   slots.forEach((s,i)=>{const b=state.blades[i],visible=state.active&&b&&b.phase!=='gone';s.pivot.visible=!!visible;
    if(visible){const p=b.p;/* descem do alto com a ponta para baixo, uma depois da outra, e só então apontam para o alvo */

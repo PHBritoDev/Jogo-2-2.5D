@@ -145,7 +145,24 @@ const I = {
   partilha: '<circle cx="32" cy="36" r="20"/><circle cx="64" cy="60" r="20" opacity=".65"/><path d="M32 26V46M22 36H42M64 50V70M54 60H74" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
   aurora: '<path d="M48 4 56 36 88 48 56 58 48 92 40 58 8 48 40 36Z"/><path d="M22 20 34 34M74 20 62 34M22 76 34 62M74 76 62 62" stroke-width="5" stroke-linecap="round" class="tr"/>',
   eterno: '<path d="M26 32C6 32 6 64 26 64 44 64 52 32 70 32 90 32 90 64 70 64 52 64 44 32 26 32Z" fill="none" stroke-width="9" class="tr"/>',
-  inteiro: '<path d="M48 4 76 38 48 92 20 38Z"/><path d="M20 38H76M48 4 38 38 48 92 58 38Z" fill="none" stroke="#fff" stroke-width="3"/>'
+  inteiro: '<path d="M48 4 76 38 48 92 20 38Z"/><path d="M20 38H76M48 4 38 38 48 92 58 38Z" fill="none" stroke="#fff" stroke-width="3"/>',
+  /* Mod 503: caminhos das magias */
+  laminas: '<path d="M48 6 54 20V66H42V20Z"/><path d="M30 14 35 26V66H26V24ZM66 14 70 24V66H61V26Z" opacity=".8"/><path d="M14 26 18 36V66H11V34ZM82 26 85 34V66H78V36Z" opacity=".55"/><path d="M8 72H88M48 72V90" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+  guarda: '<path d="M48 8 80 20V46C80 66 64 80 48 88 32 80 16 66 16 46V20Z" opacity=".55"/><path d="M48 18 54 30V60H42V30Z" fill="#fff"/><path d="M34 62H62M48 62V76" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+  concentrada: '<path d="M14 6 44 46M82 6 52 46M48 2V40" stroke-width="6" stroke-linecap="round" class="tr"/><path d="M48 40 55 58 74 60 59 72 64 90 48 80 32 90 37 72 22 60 41 58Z"/>',
+  ampla: '<path d="M20 12 24 23 35 24 26 32 29 43 20 37 11 43 14 32 5 24 16 23ZM76 12 80 23 91 24 82 32 85 43 76 37 67 43 70 32 61 24 72 23ZM48 30 52 41 63 42 54 50 57 61 48 55 39 61 42 50 33 42 44 41Z"/><ellipse cx="48" cy="76" rx="42" ry="13" fill="none" stroke="#fff" stroke-width="5"/>',
+  ninho: '<path d="M12 18C30 10 66 10 84 18 66 26 30 26 12 18ZM22 36C36 30 60 30 74 36 60 43 36 43 22 36ZM30 54C40 49 56 49 66 54 56 60 40 60 30 54ZM38 71C44 68 52 68 58 71 52 88 44 88 38 71Z"/><circle cx="48" cy="45" r="7" fill="#fff"/>',
+  brasa: '<path d="M48 8C52 28 72 36 72 58 72 72 62 80 48 80 34 80 24 72 24 58 24 46 32 42 36 30 42 34 44 40 44 46 50 36 48 22 48 8Z"/><path d="M48 50C56 58 58 74 48 76 38 74 40 60 48 50Z" fill="#fff"/><path d="M8 88H88" stroke-width="6" stroke-linecap="round" class="tr"/>',
+  perfura: '<path d="M6 48H70" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M66 30 92 48 66 66Z"/><path d="M22 20 44 48 22 76M40 20 62 48 40 76" fill="none" stroke-width="7" class="tr" stroke-linecap="round"/>',
+  volta: '<path d="M22 34C36 12 76 16 80 46 84 74 50 90 28 74" fill="none" stroke-width="9" class="tr" stroke-linecap="round"/><path d="M34 14 14 40 44 44Z"/><path d="M40 40 62 62M62 40 40 62" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+  larga: '<circle cx="48" cy="48" r="40" fill="none" stroke-width="5" class="tr"/><circle cx="48" cy="48" r="26" opacity=".5"/><path d="M48 26 53 41 69 38 58 50 66 64 51 59 46 74 42 59 27 62 36 49 27 36 43 41Z" fill="#fff"/>',
+  prisao: '<ellipse cx="48" cy="18" rx="32" ry="10"/><ellipse cx="48" cy="80" rx="32" ry="10"/><path d="M18 20V78M34 26V86M62 26V86M78 20V78" stroke-width="6" class="tr"/><circle cx="48" cy="50" r="9" fill="#fff"/>',
+  rugido: '<path d="M10 30 40 18 52 34 40 44 50 52 38 66 10 62 24 46Z"/><circle cx="32" cy="32" r="4" fill="#fff"/><path d="M58 30C66 40 66 54 58 64M70 20C84 36 84 58 70 74" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+  fornalha: '<path d="M14 88V46C14 24 82 24 82 46V88Z" opacity=".55"/><path d="M48 34C52 48 66 54 66 70 66 82 58 88 48 88 38 88 30 82 30 70 30 60 40 54 48 34Z"/><path d="M48 62C54 68 56 82 48 84 40 82 42 70 48 62Z" fill="#fff"/>',
+  largo: '<path d="M48 48C48 40 60 40 60 50 60 64 36 64 36 46 36 26 74 26 74 50 74 80 20 80 20 44 20 8 90 6 90 50" fill="none" stroke-width="7" class="tr" stroke-linecap="round"/><circle cx="48" cy="49" r="5" fill="#fff"/>',
+  raios: '<path d="M24 8 10 42H20L14 66 36 34H24L32 8ZM52 20 36 58H48L42 88 68 48H54L64 20ZM80 8 68 40H78L72 64 92 32H82L90 8Z"/>',
+  sentenca: '<path d="M48 4 56 18V60H40V18Z"/><path d="M26 60H70V68H26ZM43 68H53V90H43Z"/><path d="M12 24 26 34M84 24 70 34M8 48H24M88 48H72" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+  clemencia: '<path d="M48 78C26 62 18 50 20 38 24 26 40 24 48 38 56 24 72 26 76 38 78 50 70 62 48 78Z"/><path d="M48 40V62M37 51H59" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M10 84C30 92 66 92 86 84" fill="none" stroke-width="6" class="tr" stroke-linecap="round"/>'
 };
 const hex = c => '#' + (c >>> 0).toString(16).padStart(6, '0');
 /** Ícone do dom em SVG. */
@@ -161,9 +178,10 @@ export function createEvolucaoHud(doc = document) {
   return {
     /** q: { tem, de, dono, lugar } ou null */
     quadro(q) { if (!quadro) return; const k = q ? q.tem + q.dono : ''; if (k === chave) return; chave = k; quadro.hidden = !q; if (q) { quadro.innerHTML = '<span>' + [0, 1, 2].map(i => '<i' + (i < q.tem ? ' class="on"' : '') + '></i>').join('') + '</span><b></b>'; quadro.querySelector('b').textContent = 'Fragmento da luz: ' + q.dono + ', ' + q.lugar; } },
-    escolhe(ato, ganhos, ok) {
-      p.style.setProperty('--d', hex(ato.cor)); p.innerHTML = '<div class="dom-caixa"><p class="dom-k"></p><h2>Escolha um dom</h2><p class="dom-g"></p><div class="dom-linha"></div><p class="dom-n">Você pode trocar depois, no inventário.</p></div>';
-      p.querySelector('.dom-k').textContent = ato.nome; p.querySelector('.dom-g').textContent = ganhos; const L = p.querySelector('.dom-linha');
+    /** Mod 503: a mesma tela serve para o caminho da magia (dois cartões, título próprio). */
+    escolhe(ato, ganhos, ok, titulo = 'Escolha um dom') {
+      p.style.setProperty('--d', hex(ato.cor)); p.innerHTML = '<div class="dom-caixa"><p class="dom-k"></p><h2></h2><p class="dom-g"></p><div class="dom-linha"></div><p class="dom-n">Você pode trocar depois, no inventário.</p></div>';
+      p.setAttribute('aria-label', titulo); p.querySelector('h2').textContent = titulo; p.querySelector('.dom-k').textContent = ato.nome; p.querySelector('.dom-g').textContent = ganhos; const L = p.querySelector('.dom-linha'); L.classList.toggle('dois', ato.dons.length === 2);
       ato.dons.forEach((d, i) => { const b = doc.createElement('button'); b.type = 'button'; b.className = 'dom'; b.innerHTML = iconeDoDom(d.id, ato.cor) + '<strong></strong><span></span><kbd>' + (i + 1) + '</kbd>'; b.querySelector('strong').textContent = d.nome; b.querySelector('span').textContent = d.texto; b.addEventListener('click', () => pega(i)); L.append(b); });
       aberto = { ato, ok, vale: performance.now() + 450 }; p.hidden = false; void p.offsetWidth; p.classList.add('in'); L.firstChild.focus({ preventScroll: true });
     },

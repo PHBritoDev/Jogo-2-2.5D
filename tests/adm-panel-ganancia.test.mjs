@@ -39,7 +39,7 @@ test('invocar: Demônio 1/2/3/4 como encontro de laboratório (sem contar vitór
   assert.deepEqual(Object.fromEntries(Object.entries(ADM_SUMMONS).map(([k, v]) => [k, v.rig])), { d1: 'enemy1', d2: 'demonio2', d3: 'demonio3', e4: 'enemy4' });
   const f = world.slice(world.indexOf('function admSummon(k){'), world.indexOf('function admKill(){'));
   assert.match(f, /pack=\{lab:true,adm:true,squad:true/); assert.match(f, /startSquadPack\(\)/); assert.ok(!/questStep\s*=|save3DProgress/.test(f));
-  assert.match(world, /if\(!P\.lab&&!P\.dim\)registerEnemyDefeat\([^;]*P\.profile\)/, 'pack de laboratório não registra vitória');
+  assert.match(world, /if\(!P\.lab&&!P\.dim\)registerEnemyDefeat\([^;]*P\.profile,a\)/, 'pack de laboratório não registra vitória');
   assert.match(world, /if\(P&&P\.lab\)\{pack=null;enemy\.visible=false;enemyAlive=true;/, 'fim do encontro limpo');
 });
 

@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 502;
-export const BUILD = 'mod502-moedas-por-ato';
-export const DESCRIPTION = 'Mod 502: cada ato paga mais moedas e tem preços maiores, e a loja ganhou a Forja da Espada, com um degrau por ato. Quem já tinha moedas recebe o valor convertido.';
+export const MOD = 503;
+export const BUILD = 'mod503-magias-que-evoluem';
+export const DESCRIPTION = 'Mod 503: as magias sobem de nível conforme derrotam inimigos, ganham dois caminhos para escolher e um final novo. Cada Bispo vencido deixa um poder na marca do herói (tecla B).';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

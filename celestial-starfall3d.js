@@ -8,8 +8,9 @@ export class CelestialStarfall {
   // MOD 229: a última estrela de cada salva é pesada (só visual: o dano por estrela não muda).
   this.stars=Array.from({length:STARFALL.count},(_,i)=>({i,heavy:i%10===9,phase:'waiting',from:point(),p:point(),aim:point(),born:1.7+Math.floor(i/10)*.85+(i%10)*.055+(i%10===9?.12:0),impactAt:-1}));
  }
- start(source,target,damage=4) {
-  if(this.active)return false;
+ start(source,target,damage=4,abre=1) {
+  if(this.active)return false;this.abre=abre; // Mod 503: chuva concentrada fecha a roda de fora
+ 
   this.targetId=target?.alive?target.id:null;this.seen=null;this.vel={x:0,y:0,z:0};this.damage=damage;this.time=0;this.accumulator=0;this.phase='cast';this.active=true;
   Object.assign(this.source,source);Object.assign(this.launch,source);Object.assign(this.center,source);this.center.y=this.ground(source.x,source.z)+STARFALL.height;
   for(const s of this.stars){s.phase='waiting';s.impactAt=-1;}
@@ -35,7 +36,7 @@ export class CelestialStarfall {
   if(t>=1.5&&target?.alive){const k=1-Math.exp(-dt*2);this.center.x+=(target.x-this.center.x)*k;this.center.z+=(target.z-this.center.z)*k;this.center.y+=((air?Math.max(this.ground(target.x,target.z)+STARFALL.height,target.y+6):this.ground(target.x,target.z)+STARFALL.height)-this.center.y)*k;}
   for(const s of this.stars){
    if(s.phase==='waiting'&&t>=s.born){
-    const a=s.i*2.399963,r=s.i%3===2?2.8+(s.i%4)*.35:.25+(s.i%3)*.35;
+    const a=s.i*2.399963,r=s.i%3===2?(2.8+(s.i%4)*.35)*this.abre:.25+(s.i%3)*.35;
     const aim=target?.alive?target:this.center;
     s.aim.x=aim.x+Math.cos(a)*r;s.aim.z=aim.z+Math.sin(a)*r;s.aim.y=this.ground(s.aim.x,s.aim.z)+.08;s.air=air&&s.i%3!==2;if(s.air){s.aim.x+=this.vel.x*STARFALL.flight;s.aim.z+=this.vel.z*STARFALL.flight;s.aim.y=Math.max(s.aim.y,target.y+.4+this.vel.y*STARFALL.flight);}
     const angle=a-t*.16,open=1-Math.pow(1-Math.min(1,(t-1.5)/.35),3),R=s.heavy?.6:STARFALL.sigil*(.45+.5*((s.i*7)%10)/10),z=Math.sin(angle)*R*open;

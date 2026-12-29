@@ -82,6 +82,15 @@ const cheio = structuredClone(est);
   ok('servidor converte as moedas com a mesma conta do jogo', ig === n, ig + '/' + n); const D = await lim({ questStep: 20, coins: 500, economia: 2 }); ok('quem já converteu não converte de novo', Number(D.coins) === 500 && D.economia === 2);
   const u = '00000000-0000-4000-8000-0000000000e2'; await db.exec(`insert into auth.users values ('${u}')`); const q = await salva(u, { version: 6, act1Rev: 2, questStep: 25, coins: 1100, xp: 5000, owned: ['magic', 'aurora'], stats: { kills: 60 }, bishopsDefeated: 4 }, null); ok('save antigo e cheio de moedas entra sem corte e sem suspeita', q.ok && Number(q.moedas) === converteEconomia({ questStep: 25, coins: 1100, owned: ['magic', 'aurora'] }, SHOP_ITEMS).coins && !q.suspensao, JSON.stringify(q)); await db.exec(`delete from auth.users where id='${u}'`);
 }
+{ // Mod 503: magias que evoluem
+  const lim = async p => (await db.query('select jogo.limpa($1::jsonb) r', [JSON.stringify(p)])).rows[0].r, M = await import('../../maestria.js');
+  const V = await lim({ questStep: 20 }); ok('save sem magias segue sem o campo', !('magias' in V) && !('caminhos' in V));
+  const F = await lim({ questStep: 1, bishopsDefeated: 0, magias: { magic: 9000, deus: 50, magic2: -5, magic3: '9' }, caminhos: { magic: 'laminas', magic2: 'ampla' }, poderBispo: 'sentencas' });
+  ok('pontos falsos param no teto da etapa', Number(F.magias.magic) === M.tetoDosPontos(1) && !('deus' in F.magias) && !('magic2' in F.magias), JSON.stringify(F.magias)); ok('caminho sem o nível III não passa', JSON.stringify(F.caminhos) === '{}', JSON.stringify(F.caminhos)); ok('poder de Bispo vivo não passa', F.poderBispo === '');
+  const C = await lim({ questStep: 35, bishopsDefeated: 2, magias: { magic: 300, ultimate: 45 }, caminhos: { magic: 'ninho', ultimate: 'clemencia', x: '<b>' }, poderBispo: 'vortices' }); ok('caminho de outra magia não passa, o certo fica', JSON.stringify(C.caminhos) === '{"ultimate":"clemencia"}' && C.poderBispo === 'vortices', JSON.stringify(C));
+  const T = await lim({ questStep: 35, magias: { magic: { a: 1 } }, caminhos: 'x', poderBispo: 7 }); ok('magias tortas não quebram', JSON.stringify([T.magias, T.caminhos, T.poderBispo]) === '[{},{},""]', JSON.stringify(T)); const L = await lim({ questStep: 35, magias: [1], caminhos: {} }); ok('lista no lugar das magias é ignorada', !('magias' in L));
+  let ig = 0; for (let e = 0; e <= 35; e++) if (Number((await lim({ questStep: e, magias: { magic: 9999 } })).magias.magic) === M.tetoDosPontos(e)) ig++; ok('teto das magias é o mesmo no jogo e no servidor', ig === 36, String(ig));
+}
 // ---- trapaças na conta B
 let r = await salva(B, base({ questStep: 1, coins: 5 }), null); ok('começo aceito', r.ok, JSON.stringify(r)); let rb = r.revisao;
 const tenta = async (nome, d, motivo, s = 90, rv = rb) => { await passa(B, s); const q = await salva(B, d, rv); ok(nome, q.ok === false && q.motivo === motivo, JSON.stringify(q)); };

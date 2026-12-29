@@ -66,11 +66,11 @@ void main(){q=position.xy*2.;o=ob;float f=fract(ob.y+t*(.42+.25*fract(ob.x*7.)))
     bg.attributes.position.needsUpdate = bg.attributes.lado.needsUpdate = true; }
   let t0 = 0, fim = 0, ultima = 'idle', idade = 9, assentado = false;
   /* o chão da espiral segue o relevo: mede uma vez, quando o ciclone nasce */
-  function assenta(x, y, z) { root.position.set(x, y, z); const P = piso.geometry.attributes.position; for (let i = 0; i < P.count; i++) P.setY(i, Math.max(-2, Math.min(2.5, ground(x + P.getX(i), z + P.getZ(i)) - y)) + .10); P.needsUpdate = true; assentado = true; }
+  function assenta(x, y, z) { root.position.set(x, y, z); const P = piso.geometry.attributes.position; for (let i = 0; i < P.count; i++) P.setY(i, Math.max(-2, Math.min(2.5, ground(x + P.getX(i) * root.scale.x, z + P.getZ(i) * root.scale.z) - y)) + .10); P.needsUpdate = true; assentado = true; }
   function limpa() { nova.clear(); raio.visible = false; t0 = 0; idade = 9; ultima = 'idle'; assentado = false; com.k.value = com.clarao.value = 0; }
 
   function update(s, camera, quality = 1) {
-    if (!s.active && fim <= 0) { if (root.visible) { root.visible = false; limpa(); } return; } leve = quality === 0; root.visible = true;
+    if (!s.active && fim <= 0) { if (root.visible) { root.visible = false; limpa(); } return; } leve = quality === 0; root.visible = true; if (s.active) root.scale.set(s.kPuxao || 1, 1, s.kPuxao || 1);
     const t = s.active ? s.time : t0 + 1 / 60; if (t < t0) limpa(); const dt = Math.min(.05, Math.max(0, t - t0)); t0 = t; if (s.active) fim = .8; else fim -= dt; if (!assentado) assenta(s.at.x, s.at.y, s.at.z);
     const { phase, age: A } = s, muda = phase !== ultima; ultima = phase; idade += dt;
     com.t.value += dt * (phase === 'aperta' ? 2.2 : 1.25); com.aperta.value += ((phase === 'aperta' ? 1 : 0) - com.aperta.value) * (1 - Math.exp(-dt * 9)); gi.instanceCount = leve ? 50 : NC;
