@@ -18,8 +18,8 @@ export function unlockedItems({ questStep = 0, level = 1, owned = new Set() } = 
 /** Só o que acabou de ser liberado em relação ao que já foi anunciado. */
 export function freshUnlocks(ctx, seen = new Set()) { return unlockedItems(ctx).filter(i => !seen.has(i.id)); }
 /** O que mudou entre dois níveis, em números que o jogador entende. */
-export function levelGains(before, after) {
-  const a = statsForLevel(before), b = statsForLevel(after);
+export function levelGains(before, after, despertar = 0, antes = despertar) {
+  const a = statsForLevel(before, antes), b = statsForLevel(after, despertar);
   return { level: after, hp: b.maxHP - a.maxHP, mana: b.maxMana - a.maxMana, damage: Math.round((b.damageBonus - a.damageBonus) * 100) };
 }
 /** Próximo poder/espada pela frente: dá ao jogador um motivo para subir de nível. */

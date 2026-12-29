@@ -4,6 +4,7 @@
  */
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { ATOS } from '../../evolucao.js';
 import { tetos, TETOS } from './monta-migracao.mjs';
 const dir = process.env.PGLITE_DIR || 'C:/Users/Paulo henrique/Projetos/_ferramentas-jogo/node_modules/@electric-sql/pglite';
 const { PGlite } = await import(pathToFileURL(dir + '/dist/index.js').href);
@@ -61,14 +62,19 @@ for (let e = 0; e <= 35; e++) {
   for (const l of linhas.filter(l => l.step === e)) { const r = l.perfil ? killReward(l.perfil) : { xp: 0, gold: 0 }; est.xp += r.xp * l.n + (l.xp || 0); est.coins += r.gold * l.n + (l.ouro || 0); kills += l.n; }
   if (e === 1) est.coins += 8; if (e % 3 === 2) est.coins += 12; est.stats = { kills }; est.questStep = e;
   est.bishopsDefeated = (e >= 8) + (e >= 14) + (e >= 20) + (e >= 24);
-  const nivel = (await import('../../progression3d.js')).levelFromXp(est.xp);
+  const nivel = (await import('../../progression3d.js')).levelFromXp(est.xp, (await import('../../evolucao.js')).leEvolucao({}, e, 0).despertar);
   for (const i of SHOP_ITEMS) if (!tem.has(i.id) && e >= i.step && nivel >= i.level && est.coins >= i.cost && (!i.requires || tem.has(i.requires))) { tem.add(i.id); est.coins -= i.cost; }
-  est.owned = [...tem]; if (rev) await passa(A, 90);
+  est.owned = [...tem]; { const E = (await import('../../evolucao.js')).leEvolucao({}, e, 0); est.fragmentos = E.fragmentos; est.despertar = E.despertar; est.dons = ATOS.map((a, i) => i < E.despertar ? a.dons[i % 3].id : ''); } if (rev) await passa(A, 90);
   const r = await salva(A, est, rev, { 'seven-sins-hearts': '{"hearts":5}' }); if (!r.ok) { ruins.push('honesto parou na etapa ' + e + ' ' + JSON.stringify(r)); break; }
   if (r.moedas !== est.coins || r.xp !== est.xp) cortado++; rev = r.revisao;
 }
 ok('honesto chega ao fim', est.questStep === 35 && tem.size === SHOP_ITEMS.length, tem.size + ' itens'); ok('honesto nunca é cortado', cortado === 0, String(cortado));
 const cheio = structuredClone(est);
+{ const g = (await como('authenticated', A, 'select public.carregar_save() r')).rows[0].r.save.dados; ok('evolução honesta fica inteira', g.despertar === 7 && g.fragmentos.length === 21 && g.dons.join() === est.dons.join(), JSON.stringify([g.despertar, g.fragmentos, g.dons]));
+  const lim = async p => (await db.query('select jogo.limpa($1::jsonb) r', [JSON.stringify(p)])).rows[0].r, todos = est.fragmentos, F = await lim({ questStep: 6, despertar: 7, fragmentos: todos, dons: ['sede', 'rastro', 'x', 'raio', 'ceu', 'critico', 'aurora'] });
+  ok('Despertar falso é cortado no que a etapa permite', F.despertar === 1 && F.fragmentos.length === 3 && F.dons.join() === 'sede,,,,,,', JSON.stringify([F.despertar, F.fragmentos, F.dons]));
+  const D = await lim({ questStep: 35, despertar: 7, fragmentos: todos, dons: ['raio', '<b>', 5, null, 'ceu'] }); ok('dom de outro ato não passa', D.dons.join() === ',,,,ceu,,', JSON.stringify(D.dons));
+  const V = await lim({ questStep: 20 }); ok('save antigo segue sem o campo', !('despertar' in V)); const T = await lim({ questStep: 35, despertar: 'x', fragmentos: 'x', dons: {} }); ok('evolução torta não quebra', T.despertar === 0 && T.fragmentos.length === 0 && T.dons.length === 7, JSON.stringify(T.dons)); }
 
 // ---- trapaças na conta B
 let r = await salva(B, base({ questStep: 1, coins: 5 }), null); ok('começo aceito', r.ok, JSON.stringify(r)); let rb = r.revisao;

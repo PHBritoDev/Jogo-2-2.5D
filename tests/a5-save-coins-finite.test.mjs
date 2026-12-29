@@ -81,11 +81,12 @@ test('A5: corrupt XP, time, combat stats and narrative checkpoint counters canno
   assert.equal(restored.questStep, 7);
   assert.equal(restored.coins, 18);
   for (const value of [restored.xp, restored.playSeconds, restored.stats.kills,
-    restored.stats.rescues, restored.stats.bishops, restored.lateFoundStep,
+    restored.stats.bishops, restored.lateFoundStep,
     restored.lateFightIndex, restored.gauntletIndex]) {
     assert.ok(Number.isFinite(value));
     assert.equal(value, 0);
   }
+  assert.equal(restored.stats.rescues, 1); // Mod 501: quem passou da etapa 5 salvou as crianças
   assert.deepEqual(migrateProgress(restored), restored);
 });
 

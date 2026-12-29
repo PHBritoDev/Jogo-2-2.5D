@@ -18,13 +18,22 @@ export const VIDA = Object.freeze({
   vhazrael: { mult: 2.5, grupo: 1, ficha: 1680 },
   vorgazhek: { mult: 3.6, grupo: 1, ficha: 1300 },
   zarkhael: { mult: 3.6, grupo: 1, ficha: 1600 },
-  veraxion: { mult: 3.6, grupo: 1, ficha: 1650 },
+  veraxion: { mult: 3.6, grupo: 1, ficha: 1900 },
   greedA: { mult: 3.4, grupo: 1, ficha: 700 }
 });
-export function vidaDoInimigo(kind, ficha, n = 1) {
-  if (isMini(kind)) return miniHp(kind, ficha || 480);
+/** Mod 501 (E2): os inimigos de cada ato crescem junto com o herói que chega nele. A força é fixa por lugar: nunca segue o nível
+ *  do jogador. Assim o Despertar, que vem no fim do ato, deixa a luta com o Bispo e os inimigos antigos mais fáceis de verdade.
+ *  `vida` = dano esperado do herói na chegada ÷ o que ele tinha antes da evolução; `golpe` = o mesmo para a vida dele. */
+export const FORCA_DO_ATO = Object.freeze([
+  { ate: 8, vida: 1, golpe: 1 }, { ate: 14, vida: 1.15, golpe: 1.1 }, { ate: 20, vida: 1.32, golpe: 1.21 }, { ate: 24, vida: 1.56, golpe: 1.4 },
+  { ate: 26, vida: 1.89, golpe: 1.66 }, { ate: 30, vida: 2.33, golpe: 2.03 }, { ate: Infinity, vida: 2.8, golpe: 2.39 }
+].map(Object.freeze));
+export function forcaDoAto(step) { const s = Number(step); return Number.isFinite(s) ? FORCA_DO_ATO.find(q => s <= q.ate) : FORCA_DO_ATO[0]; }
+export function vidaDoInimigo(kind, ficha, n = 1, step = 0) {
+  const F = forcaDoAto(step).vida;
+  if (isMini(kind)) return Math.round(miniHp(kind, ficha || 480) * F);
   const V = VIDA[kind] || VIDA.common;
-  return Math.round((ficha || V.ficha) * V.mult * (n >= 3 ? V.grupo : 1));
+  return Math.round((ficha || V.ficha) * V.mult * (n >= 3 ? V.grupo : 1) * F);
 }
 
 /** Peso dos golpes inimigos por etapa da campanha (questStep). `solo` = mini-chefe, luta de um contra um e bicho grande.
@@ -47,7 +56,7 @@ export function pesoDoGolpe(step, chefe = false, solo = false) {
   const s = Number(step);
   if (!Number.isFinite(s)) return 1;
   const p = PESO.find(q => s <= q.ate);
-  return chefe ? p.chefe : solo ? p.solo : p.tropa;
+  return Math.round((chefe ? p.chefe : solo ? p.solo : p.tropa) * forcaDoAto(s).golpe * 100) / 100;
 }
 /** Mod 495: quando o herói cai, o Bispo recupera parte da vida (antes só o VHAZRAEL recuperava, e voltar era quase de graça). */
 export const RECUPERA = Object.freeze({ bishop1: .35, bishop2: .12, bishop3: .12, bishop4: .12 });

@@ -108,6 +108,7 @@
 #enemy-hp-track{height:8px!important;border:1.5px solid #d6a84d!important;border-radius:2px!important;background:linear-gradient(180deg,#180609,#0a0305)!important;box-shadow:0 0 0 1px #2a1606,0 3px 8px #000b!important}
 #enemy-hp-fill{background:linear-gradient(180deg,#ff6a64 0%,#dc2430 42%,#98101e 78%,#5e0812 100%)!important}
 #combat-callout{position:fixed;left:50%;top:36%;z-index:6;transform:translate(-50%,-50%);opacity:0;pointer-events:none;white-space:nowrap;font:900 clamp(18px,5.6vh,34px)/1 var(--hud-serif);letter-spacing:.12em;background:linear-gradient(180deg,#fff6cf,#f3c25a 52%,#b57a22);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px #000) drop-shadow(0 0 10px rgba(255,190,80,.5))}
+#combat-callout.longo{font-size:clamp(15px,3.8vh,24px);letter-spacing:.08em}/* Mod 501: aviso comprido não cobre a missão */
 #combat-callout.show{animation:calloutPop 1.1s ease-out}
 @keyframes calloutPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
 #quest-toast{border:1.5px solid #e2b653!important;background:linear-gradient(180deg,#221a0ef2,#0b0804f2)!important;color:#ffe6a0!important;font-family:var(--hud-serif)!important;letter-spacing:.1em!important;box-shadow:0 0 0 1px #000,0 0 18px rgba(255,200,90,.3)!important}
@@ -780,3 +781,22 @@ body.nos-planetas #inv-panel{z-index:46}
 #cerco-hud.perigo .cerco-porta span{color:#ff8a72}
 #cerco-hud .cerco-oleo em{font-style:normal;margin-left:6px;color:#ffc46a}
 #cerco-hud .cerco-folga{flex-basis:100%;font-weight:500;letter-spacing:.02em;color:#cfe0f5}
+
+/* Mod 501 — evolução: fragmentos na missão, escolha do dom e cura (evolucao3d.js) */
+.dmg-num.cura{color:#a8f7a0;text-shadow:0 2px 0 #14501c,0 0 8px #000}
+#frag-count{display:flex;align-items:flex-start;gap:8px;margin-top:7px;font:600 11px/1.35 var(--hud-font);color:#f3e6bd}#frag-count[hidden]{display:none}
+#frag-count span{display:flex;gap:3px;flex:none;padding-top:1px}#frag-count b{font-weight:600;min-width:0;white-space:normal}
+#frag-count i{width:7px;height:13px;clip-path:polygon(50% 0,100% 42%,50% 100%,0 42%);background:#ffffff2e}#frag-count i.on{background:linear-gradient(#fffbe6,#ffc45a)}
+#dom-escolha{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:14px;box-sizing:border-box;overflow-y:auto;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--d) 20%,#0a0614d9),#06030ceb 72%);opacity:0;transition:opacity .35s;color:#fff}
+#dom-escolha[hidden]{display:none}#dom-escolha.in{opacity:1}#dom-escolha.foi{opacity:0;transition-delay:.12s}
+.dom-caixa{width:min(1040px,100%);text-align:center}.dom-caixa h2{margin:2px 0 4px;font:700 clamp(22px,5vh,36px)/1.15 Cinzel,Georgia,serif}
+.dom-k{margin:0;font:800 13px/1.2 var(--hud-font);letter-spacing:.14em;color:var(--d)}.dom-g{margin:0 0 14px;font:700 14px/1.4 var(--hud-font);color:#ffe9b8}.dom-n{margin:12px 0 0;font:500 13px/1.3 var(--hud-font);color:#cfc3dc}
+.dom-linha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#dom-escolha .dom{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:auto;height:auto;margin:0;padding:18px 16px 20px;border:0;border-radius:4px 22px 4px 22px;background:linear-gradient(170deg,color-mix(in srgb,var(--d) 34%,#1b1030),#120a20 70%);color:#fff;letter-spacing:0;text-align:center;cursor:pointer;transform:translateY(18px);opacity:0;animation:domVem .45s ease-out forwards;transition:filter .15s,box-shadow .15s}
+#dom-escolha .dom:nth-child(2){animation-delay:.09s}#dom-escolha .dom:nth-child(3){animation-delay:.18s}@keyframes domVem{to{transform:none;opacity:1}}
+#dom-escolha .dom:hover,#dom-escolha .dom:focus-visible{filter:brightness(1.22);box-shadow:0 0 0 2px var(--d),0 10px 34px color-mix(in srgb,var(--d) 45%,#0000);outline:none}#dom-escolha .dom.sim{box-shadow:0 0 0 3px #fff,0 0 60px var(--d);filter:brightness(1.5)}
+.dom strong{font:800 21px/1.2 var(--hud-font)}.dom span{font:500 16px/1.42 var(--hud-font);color:#e9e1f2}.dom kbd{position:absolute;left:10px;top:8px;font:800 13px/1 var(--hud-font);color:var(--d)}
+.dom-ico{width:clamp(54px,17vh,128px);aspect-ratio:1;fill:var(--d)}.dom-ico .tr{stroke:var(--d)}.dom-ico path.tr{stroke:var(--d)}
+@media (max-width:700px){.dom-linha{grid-template-columns:1fr;gap:9px}#dom-escolha .dom{display:grid;grid-template-columns:52px 1fr;column-gap:12px;row-gap:2px;padding:11px 14px;text-align:left;align-items:center}#dom-escolha .dom .dom-ico{width:52px;grid-row:1/3}}
+@media (max-height:430px){.dom-caixa h2{font-size:20px}.dom-g{margin-bottom:8px}#dom-escolha .dom{padding:9px 12px 11px;gap:3px}.dom span{font-size:12.5px;line-height:1.3}.dom strong{font-size:15px}.dom-n{margin-top:7px}}
+@media (pointer:coarse){.dom kbd{display:none}}@media (prefers-reduced-motion:reduce){#dom-escolha .dom{animation:none;opacity:1;transform:none}}

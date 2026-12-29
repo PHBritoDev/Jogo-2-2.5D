@@ -3,9 +3,10 @@
  * Nível/XP, Loja Central (setores, requisitos de ato + nível + ouro), conquistas e catálogo de inimigos.
  * O ouro sozinho nunca libera um item: cada oferta declara etapa da campanha e nível mínimos.
  */
-/** Mod 472 (N7): 15 níveis. Com 12, o herói chegava ao máximo no começo do Ato V e o resto da história não rendia nada. */
-export const LEVELS = [0, 60, 150, 280, 450, 680, 980, 1350, 1800, 2350, 3000, 3750, 4600, 5550, 6600];
-export const XP_REWARDS = { captor: 22, demon2: 40, sentry: 32, warden: 70, rescue: 50, ruin: 15, vhazrael: 160, zealot: 45, hollow: 55 };
+import { teto, DESPERTAR } from './evolucao.js';
+/** Mod 501 (E2): 25 níveis, com limite por Despertar (evolucao.js). Nenhum XP já ganho vale menos do que valia com 15 níveis. */
+export const LEVELS = [0, 60, 150, 280, 450, 680, 980, 1350, 1800, 2250, 2700, 3200, 3700, 4000, 4350, 4700, 5050, 5500, 6000, 6600, 7250, 7950, 8650, 9300, 10000];
+export const XP_REWARDS = { captor: 22, demon2: 40, sentry: 32, warden: 70, rescue: 50, ruin: 15, revanche: 300, vhazrael: 160, zealot: 45, hollow: 55 };
 
 /** Mod 445 (N5) — recompensa por inimigo vencido na jornada. beast = registro do Arquivo (null: gente comum não entra nele).
     Antes, Demônio 3, Demônio 4, os mini-chefes e o líder da torre pagavam como um Seguidor (22 XP, 4 moedas). */
@@ -22,9 +23,9 @@ export const KILL_REWARDS = Object.freeze({
   miniboss4: { beast: 'hollow', xp: 160, gold: 60 },
   leader4: { beast: 'hollow', xp: 200, gold: 70 },
   // Mod 472 (N7): as lutas do Coliseu pagam bolsa; sem ela a Espada do Sol era prêmio que ninguém tinha como comprar
-  evo1: { beast: null, xp: 50, gold: 24 }, evo2: { beast: null, xp: 50, gold: 24 }, evo3: { beast: null, xp: 50, gold: 24 },
-  elite1: { beast: null, xp: 80, gold: 36 }, elite2: { beast: null, xp: 80, gold: 36 }, elite4: { beast: null, xp: 80, gold: 36 },
-  sombra: { beast: null, xp: 150, gold: 50 },
+  evo1: { beast: null, xp: 150, gold: 24 }, evo2: { beast: null, xp: 150, gold: 24 }, evo3: { beast: null, xp: 150, gold: 24 },
+  elite1: { beast: null, xp: 220, gold: 36 }, elite2: { beast: null, xp: 220, gold: 36 }, elite4: { beast: null, xp: 220, gold: 36 },
+  sombra: { beast: null, xp: 500, gold: 50 },
   zealot: { beast: 'zealot', xp: XP_REWARDS.zealot, gold: 10 }, hollow: { beast: 'hollow', xp: XP_REWARDS.hollow, gold: 12 }
 });
 export const killReward = profile => KILL_REWARDS[profile] || KILL_REWARDS.captor;
@@ -33,27 +34,31 @@ function safeXp(xp) {
   const value = Number(xp);
   return Number.isFinite(value) && value >= 0 ? value : 0;
 }
-export function levelFromXp(xp) {
+/** Nível de verdade: o que o XP paga, até o limite do Despertar. Sem o segundo número, é o nível do XP puro. */
+export function levelFromXp(xp, despertar = 7) {
   const value = safeXp(xp);
   let lvl = 1;
   for (let i = 1; i < LEVELS.length; i++) if (value >= LEVELS[i]) lvl = i + 1;
-  return lvl;
+  return Math.min(lvl, teto(despertar));
 }
-export function levelProgress(xp) {
+export function levelProgress(xp, despertar = 7) {
   const value = safeXp(xp);
-  const lvl = levelFromXp(value), cur = LEVELS[lvl - 1], next = LEVELS[lvl];
+  const lvl = levelFromXp(value, despertar), preso = lvl === teto(despertar) && lvl < LEVELS.length;
+  if (preso) return { level: lvl, into: 0, need: 0, max: true, preso };
+  const cur = LEVELS[lvl - 1], next = LEVELS[lvl];
   return { level: lvl, into: next === undefined ? 0 : value - cur, need: next === undefined ? 0 : next - cur, max: next === undefined };
 }
 /** Bônus por nível: vida e mana máximas crescem pouco, para o combate não ficar trivial. */
 /** Mod 320 — vida máxima do herói ×5 (pedido do criador para a luta longa com o VHAZRAEL). Só a vida máxima/base:
     corações, dano recebido e cura proporcional não mudam; a vida atual não é salva (recarrega cheia). */
 export const HERO_HP_MULT = 5;
-export function statsForLevel(level) {
+export function statsForLevel(level, despertar = 0) {
   // Saves corrompidos não devem gerar HP, mana ou dano NaN/Infinity.
   const raw = Number(level);
   const safeLevel = Number.isFinite(raw) && raw >= 1
     ? Math.min(LEVELS.length, Math.floor(raw)) : 1;
-  return { maxHP: (100 + (safeLevel - 1) * 10) * HERO_HP_MULT, maxMana: 100 + (safeLevel - 1) * 6, damageBonus: (safeLevel - 1) * .04 };
+  const d = Math.max(0, Math.min(7, Math.floor(Number(despertar)) || 0));
+  return { maxHP: Math.round((100 + (safeLevel - 1) * 10) * HERO_HP_MULT * DESPERTAR.vida ** d / 10) * 10, maxMana: 100 + (safeLevel - 1) * 6, damageBonus: Math.round(((1 + (safeLevel - 1) * .04) * DESPERTAR.dano ** d - 1) * 1e4) / 1e4 };
 }
 
 /** Etapas da campanha usadas como requisito (questStep do Ato I). */

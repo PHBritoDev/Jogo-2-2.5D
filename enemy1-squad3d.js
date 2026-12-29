@@ -557,12 +557,12 @@ export class Enemy1Squad {
     if (a.act && a.act.iframes) { this.event('evade', { actor: a }); return 0; }
     // Mod 315: escudo hexagonal do Demônio1 — mesma regra do herói (área por tiques, limiar de ruptura com dano integral)
     if (a.shield && a.shield.active) { const ox = (opts.x ?? a.x) - a.x, oz = (opts.z ?? a.z) - a.z, ol = Math.hypot(ox, oz) || 1;
-      const r = a.shield.absorb({ dmg: amount, kind: opts.kind || 'melee', source: opts.source ?? opts.by ?? opts.kind, area: opts.kind === 'area', dir: { x: ox / ol, y: .15, z: oz / ol } }, this.time);
+      const r = a.shield.absorb({ dmg: amount / (this.forca || 1), kind: opts.kind || 'melee', source: opts.source ?? opts.by ?? opts.kind, area: opts.kind === 'area', dir: { x: ox / ol, y: .15, z: oz / ol } }, this.time);
       this.event(r.broke ? 'shieldBreak' : 'shieldHit', { actor: a, result: r });
-      if (r.passed <= 0) return 0; amount = r.passed; }
+      if (r.passed <= 0) return 0; amount = r.passed * (this.forca || 1); }
     let dmg = amount*(a.act?.move&&a.act.phase==='recovery'?1.15:1);dmg=Math.round(dmg); const fx = Math.sin(a.yaw), fz = Math.cos(a.yaw), ox = (opts.x ?? a.x) - a.x, oz = (opts.z ?? a.z) - a.z, ol = Math.hypot(ox, oz) || 1, front = (ox * fx + oz * fz) / ol > .25;
     if (a.guard && front && opts.kind !== 'area') {
-      dmg = Math.max(1, Math.round(amount * (1 - a.T.block.reduce))); a.stamina -= a.T.block.cost * Math.max(.5, amount / 15);
+      dmg = Math.max(1, Math.round(amount * (1 - a.T.block.reduce))); a.stamina -= a.T.block.cost * Math.max(.5, amount / (this.forca || 1) / 15);
       if (a.stamina <= 0) { a.stamina = 0; this.stagger(a, .9, true); this.event('guardBreak', { actor: a }); } else { if (a.T.riposte && a.act && a.act.type === 'block' && !a.act.parried) { a.act.parried = true; a.act.dur = Math.min(a.act.dur, a.act.t + .2); } this.event('blocked', { actor: a, dmg }); } // Mod 444: aparou → contra-golpe
     }
     a.hp = Math.max(0, a.hp - dmg); if (opts.by) a.hitBy = opts.by;
@@ -576,9 +576,9 @@ export class Enemy1Squad {
     if (a.hp === 0) { this.kill(a); return dmg; }
     if (a.T.boss && !a.phase2 && a.hp <= a.maxHp * a.T.phase2 && unstoppable) { a.phase2Due = true; return dmg; }
     if (a.T.boss && !a.phase2 && a.hp <= a.maxHp * a.T.phase2) { a.phase2 = true; a.cdMul = a.T.furyCd || .75; a.act = null; this.begin(a, { type: 'phase2', dur: 1.15, anim: 'block', armor: true }); this.event('phase2', { actor: a }); return dmg; }
-    a.poise -= dmg; a.poiseT = 3;
+    const peso = dmg / (this.forca || 1); a.poise -= peso; a.poiseT = 3; // Mod 501: postura, escudo e guarda contam na força do ato; sem isso o fim do jogo viraria só cambaleio
     const armored = a.act && (a.act.armor || (a.T.boss && a.act.type === 'melee' && (a.act.move?a.act.phase==='active':a.act.done>0)));
-    if (!armored && !a.guard && (a.poise <= 0 || (!a.T.boss && dmg >= (a.T.flinch || 8)))) { if (a.poise <= 0) a.poise = a.T.poise; this.stagger(a, a.T.boss ? .22 : .3, false); }
+    if (!armored && !a.guard && (a.poise <= 0 || (!a.T.boss && peso >= (a.T.flinch || 8)))) { if (a.poise <= 0) a.poise = a.T.poise; this.stagger(a, a.T.boss ? .22 : .3, false); }
     return dmg;
   }
   /** MOD 249 — fim de um ato incancelável: a morte adiada acontece agora (uma vez); a transição de fúria adiada também. */

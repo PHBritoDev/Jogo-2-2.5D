@@ -338,9 +338,9 @@ export function createSandworm(THREE, gltf, { heightAt, scale = WORM.scale, hp =
 
 const REST = () => WORM.cooldown[0] + Math.random() * (WORM.cooldown[1] - WORM.cooldown[0]);
 /** O bando: quem existe, de quem é a vez, foco da barra de vida e vitória. */
-export function createWormPack(THREE, gltf, { heightAt, wins = 0, low = false } = {}) {
+export function createWormPack(THREE, gltf, { heightAt, wins = 0, low = false, forca = 1 } = {}) {
   const holder = new THREE.Group(), fx = new THREE.Group(), worms = []; let cd = WORM.firstDelay, on = false, turn = null, focus = null, bag = [], gap = 0, n = 0;
-  const grow = q => { while (worms.length < q) { const i = worms.length, w = createSandworm(THREE, gltf, { heightAt, scale: WORM.scales[i], hp: WORM.hp[i], young: i > 0 }); worms.push(w); holder.add(w.holder); fx.add(w.fx); } };
+  const grow = q => { while (worms.length < q) { const i = worms.length, w = createSandworm(THREE, gltf, { heightAt, scale: WORM.scales[i], hp: Math.round(WORM.hp[i] * forca), young: i > 0 }); worms.push(w); holder.add(w.holder); fx.add(w.fx); } };
   grow(1); let team = [worms[0]];
   const alive = () => team.filter(w => !w.st.dead);
   function start(H, q, from) { grow(q); team = worms.slice(0, q); on = true; turn = null; gap = 0; bag = []; team.forEach((w, i) => w.spawn(H, from + i * 25)); focus = team[0]; }

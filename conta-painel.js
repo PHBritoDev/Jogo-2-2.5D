@@ -1,6 +1,7 @@
 /** Mod 474 — a tela da conta: entrar, criar, recuperar senha, save na nuvem. Todo texto entra como texto, nunca como HTML. */
 import { criaConta, criaSincronia, senhaBoa, limpaLocal, PROGRESSO_KEY, LIMPA_KEY } from './conta-nuvem.js';
 import { levelFromXp } from './progression3d.js';
+import { leEvolucao } from './evolucao.js';
 
 const CSS = `
 #conta-painel{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 40%,#1a0c0ce0,#040204f2 75%);color:#e9d6b2;font-family:"Cinzel Menu",Georgia,serif;overflow:auto;touch-action:pan-y}
@@ -102,7 +103,7 @@ export function criaPainelConta({ conta = criaConta(), corrige, pausa = () => {}
     f.onsubmit = ev => { ev.preventDefault(); ocupa(async () => { const r = await conta.trocaSenha(s.value); if (!r.ok) return av.diz(r.erro, true); s.value = ''; dentro('Senha trocada.'); }, ok)(); };
     tela('senha', 'Escolha a senha nova', 'Conta: ' + conta.email + '. Use 10 caracteres ou mais, com letras e números.', f);
   }
-  const resumo = d => ['Nível ' + levelFromXp(d.xp), 'Etapa ' + (Number(d.questStep) || 0) + ' de 35', (Number(d.coins) || 0) + ' moedas'];
+  const resumo = d => ['Nível ' + levelFromXp(d.xp, leEvolucao(d, d.questStep, d.act1Sub).despertar), 'Etapa ' + (Number(d.questStep) || 0) + ' de 35', (Number(d.coins) || 0) + ' moedas'];
   const pergunta = ({ nuvem: n, aqui }) => new Promise(res => {
     pausa();
     const op = (t, d, v, forte) => { const b = e('button', { type: 'button', className: forte ? 'forte' : '' }, e('b', { textContent: t }), ...resumo(d).map(x => e('span', { textContent: x }))); b.onclick = () => { fecha(); res(v); }; return b; };

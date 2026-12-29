@@ -2,8 +2,9 @@
  * Mod 480 — inventário: o herói de corpo inteiro à esquerda; à direita, cartas com foto em três abas e a ficha clara do que foi tocado.
  * O jogo entrega os dados prontos (`d`) e as ações; aqui só se desenha.
  */
+import { imagemDoDom } from './evolucao3d.js';
 import { fotoDaEspada, fotoDoPoder, COR_ITEM, vidaDoMenu } from './menus-vivos3d.js';
-export const ABAS = Object.freeze([['espadas', 'Espadas'], ['poderes', 'Poderes'], ['itens', 'Itens'], ['cavalos', 'Cavalos']]);
+export const ABAS = Object.freeze([['espadas', 'Espadas'], ['poderes', 'Poderes'], ['itens', 'Itens'], ['dons', 'Dons'], ['cavalos', 'Cavalos']]);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined && txt !== '') e.textContent = txt; return e; };
 const num = v => Number(v || 0).toLocaleString('pt-BR');
 
@@ -11,6 +12,7 @@ const num = v => Number(v || 0).toLocaleString('pt-BR');
 export function cartas(d, aba) {
   if (aba === 'espadas') return d.espadas.map(s => ({ id: s.id, nome: s.nome, img: fotoDaEspada(s.id), cor: COR_ITEM[s.id], selo: s.equipada ? 'EM USO' : s.melhor ? 'MAIS FORTE' : '', on: s.equipada, texto: s.texto, dados: [['Dano', num(s.dano)], ['Alcance', s.alcance.toFixed(1).replace('.', ',')]], acao: s.equipada ? null : { txt: 'EQUIPAR', tipo: 'espada' } }));
   if (aba === 'poderes') return d.poderes.map(p => { const i = d.espacos.indexOf(p.id); return { id: p.id, nome: p.nome, img: fotoDoPoder(p.id), cor: COR_ITEM[p.id], selo: i >= 0 ? 'ESPAÇO ' + (i + 1) : p.id === 'ultimate' ? 'TECLA 4' : '', on: i >= 0, texto: p.texto, dados: [['Dano', p.dano], ['Mana', p.mana || '—'], ['Recarga', p.recarga ? p.recarga.toFixed(1).replace('.', ',') + ' s' : '—']], espaco: p.cabe ? i : null }; });
+  if (aba === 'dons') { const E = d.evolucao; if (!E) return []; return E.atos.slice(0, Math.min(7, E.despertar + 1)).flatMap((a, i) => a.dons.map(x => { const tem = i < E.despertar, on = E.dons[i] === x.id; return { id: x.id, nome: x.nome, img: imagemDoDom(x.id, a.cor, tem), cor: '#' + a.cor.toString(16).padStart(6, '0'), selo: on ? 'EM USO' : tem && !E.dons[i] ? 'ESCOLHA' : '', on, sombra: !tem, texto: tem ? x.texto : 'Junte os três fragmentos deste ato para escolher um destes dons.', dados: tem ? [['Despertar', (i + 1) + 'º'], ['Vale', '1 dos 3']] : [['Fragmentos', a.frag.filter(q => E.fragmentos.includes(q.id)).length + ' de 3']], acao: !tem || on || d.travado ? null : { txt: 'USAR ESTE DOM', tipo: 'dom' } }; })); }
   if (aba === 'cavalos') return (d.cavalos || []).map(c => ({ id: c.id, nome: c.nome, img: './assets/ui/cavalos/' + c.id + '.webp', cor: c.cor, selo: c.usa ? 'EM USO' : c.tem ? '' : 'FALTA', on: c.usa, sombra: !c.tem, texto: c.tem ? c.texto : c.bispos === 1 ? 'Vem com você depois que o primeiro Bispo cair.' : 'Vem com você depois que ' + c.bispos + ' Bispos caírem.', dados: [], acao: c.tem && !c.usa ? { txt: 'MONTAR ESTE', tipo: 'cavalo' } : null }));
   return [...d.itens.map(t => ({ ...t, dados: t.dados || [], cor: t.cor || '#c9823a' })), ...d.pactos.map(p => ({ id: 'pacto-' + p.nome, nome: p.tem ? p.nome : 'Pacto perdido', img: p.img, cor: p.cor, selo: p.tem ? 'PACTO' : '', on: p.tem, sombra: !p.tem, texto: p.tem ? 'Ficou com você quando ' + p.nome + ' caiu. Os quatro pactos abrem o caminho no deserto.' : 'Este pacto ainda está com o Bispo que o guarda.', dados: [] }))];
 }

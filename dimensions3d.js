@@ -30,7 +30,7 @@ export const DIMENSIONS = {
   },
   bishop4: {
     key: 'bishop4', order: 4, name: 'VÉRAXION', title: 'O Quarto Bispo', epithet: 'O Guardião das Promessas',
-    kicker: 'DIMENSÃO IV · O CORREDOR SEM FIM', portrait: 'Veraxion-vs.webp', rig: 'bishop4', profile: 'veraxion', hp: 1650,
+    kicker: 'DIMENSÃO IV · O CORREDOR SEM FIM', portrait: 'Veraxion-vs.webp', rig: 'bishop4', profile: 'veraxion', hp: 1900,
     line: '“Tem uma carta aqui que fala de você. Acho melhor você não ler.”',
     rage: 'Larga isso! Você não sabe o que está escrito aí!',
     center: { x: 1600, z: 0 }, radius: 34, limit: { x: 33.5, z0: -60, z1: 41 }, accent: '#9ab4ff', theme: 'hall'

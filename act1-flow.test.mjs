@@ -239,7 +239,7 @@ test('HUD não avança etapas por subetapa inválida restaurada de save', () => 
 
 test('descanso, recibos e progresso da campanha sobrevivem juntos ao reload e à migração', () => {
   const receipt = 'side:ervas:v2';
-  const progress = {version: 6, act1Rev: 2, questStep: 15, act1Sub: 1, sakuraRest: 23,
+  const progress = {version: 6, act1Rev: 2, questStep: 15, act1Sub: 1, sakuraRest: 23, despertar: 0,
     sideRewardClaims: [receipt, receipt, 123, 'broken'], coins: 98, xp: 40, playerName: 'Lia'};
   const loaded = migrateProgress(JSON.parse(JSON.stringify(progress)));
   assert.deepEqual(loaded.sideRewardClaims, [receipt]);

@@ -17,8 +17,9 @@ Pedido literal: [PEDIDO-2026-12-29-EVOLUCAO.md](../PEDIDO-2026-12-29-EVOLUCAO.md
 - **E5 a E7:** cavalo, aparências por missão e variedade (`pesquisa-cavalo-missoes.md`).
 
 ## Estado da construção
-- `evolucao.js`: regras escritas, ainda sem teste e sem ligação com o jogo.
-- `E2-niveis-e-inimigos.patch`: mudanças prontas em `progression3d.js` e `equilibrio3d.js`. Só aplicar junto com o resto da ligação; sozinhas, desequilibram a luta.
-- Falta em `mundo-3d-prototype.js`: função única da força do herói, passar a etapa a `vidaDoInimigo`, vida do Gaspar, do verme e do Coliseu, dono do fragmento, quadro na tela, cena e escolha do dom, efeito dos dons.
-- Falta no salvo: `despertar`, `fragmentos`, `dons` em `progressionFields` e numa migração nova com `create or replace function jogo.limpa`.
-- Erros achados, ainda por consertar: a recompensa por soltar as crianças nunca é paga (`childrenCleared`); a conquista "Libertador" é impossível (`rescues` nunca sobe); `loadout` some ao recarregar; a cor do cavalo não vai para a nuvem.
+- **E2 pronta (Mod 501):** 25 níveis com limite por Despertar, 21 fragmentos (três por ato), dono marcado na luta, cena do Despertar, escolha de um dom entre três, aba Dons no inventário para trocar fora de luta, força fixa dos inimigos por ato. Regras em `evolucao.js`, imagem e tela em `evolucao3d.js`, lasca em `FragmentoLuz.glb` (feita no Blender por `tools/blender/m501_fragmento_luz.py`).
+- Save antigo ganha os Despertares que a história já passou e um XP mínimo; os dons ficam para ele escolher no inventário.
+- Servidor: `supabase/migrations/20261229160000_evolucao.sql` corta em silêncio o que a etapa não permite. **Aplicar junto com a dos tetos antes de publicar.**
+- Consertados: recompensa por soltar as crianças, conquista "Libertador", `loadout` que sumia ao recarregar, cor do cavalo na nuvem.
+- Limite conhecido: nas lutas da arena do Ato V com corpo que não é de demônio, o dono não leva a lasca acima da cabeça; o fragmento vem quando a rodada termina.
+- Faltam E3 a E7.

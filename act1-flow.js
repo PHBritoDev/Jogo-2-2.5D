@@ -86,6 +86,8 @@ const STAT_KEYS = ['kills', 'rescues', 'perfectBlocks', 'flawless', 'places', 'r
 const SKILL_IDS = ['magic', 'magic2', 'magic3', 'ultimate'];
 // Mod 445: Quantum, as três Palavras novas e a Espada do Círculo ficavam de fora e a compra sumia ao recarregar
 const ITEM_IDS = SKILL_IDS.concat(['aurora', 'vigilia', 'quantum', 'celeste', 'magic_plus', 'magic2_plus', 'magic3_plus', 'skill_x_rupture', 'skill_twin_portals', 'skill_judgment_dragon', 'skill_storm_eye', 'asas']); // Mod 474: sem 'asas' e 'worms' aqui, as asas e as vitórias nas dunas sumiam ao recarregar
+import { leEvolucao, pisoDeXp } from './evolucao.js';
+import { normalizeLoadout } from './skills3d.js';
 /** Mod 188: XP, compras, espada equipada, estatísticas, conquistas e catálogo. */
 export function progressionFields(raw, questStep) {
   const r = raw && typeof raw === 'object' ? raw : {};
@@ -99,10 +101,14 @@ export function progressionFields(raw, questStep) {
   }
   const stats = {};
   for (const k of STAT_KEYS) stats[k] = clampInt(r.stats && r.stats[k], 0, Number.MAX_SAFE_INTEGER, 0);
+  if (questStep >= 5) stats.rescues = Math.max(1, stats.rescues); // Mod 501: o resgate das crianças nunca era contado e a conquista Libertador não saía
+  const antigo = r.despertar === undefined, evolucao = leEvolucao(r, questStep, clampInt(r.act1Sub, 0, 9, 0)); // Mod 501 (E2)
   // IDs de conquistas e bestiário representam registros únicos; saves antigos podem conter duplicatas.
   const list = v => (Array.isArray(v) ? [...new Set(v.filter(x => typeof x === 'string'))].slice(0, 64) : []);
   return {
-    xp: clampInt(r.xp, 0, Number.MAX_SAFE_INTEGER, 0),
+    xp: Math.max(antigo ? pisoDeXp(questStep) : 0, clampInt(r.xp, 0, Number.MAX_SAFE_INTEGER, 0)),
+    ...evolucao,
+    loadout: Array.isArray(r.loadout) ? normalizeLoadout(r.loadout) : undefined, // Mod 501: os poderes escolhidos voltavam ao padrão ao recarregar
     owned: [...new Set(owned)],
     sword: ['aurora', 'vigilia', 'quantum', 'celeste'].includes(r.sword) && owned.includes(r.sword) ? r.sword : 'prota',
     stats,

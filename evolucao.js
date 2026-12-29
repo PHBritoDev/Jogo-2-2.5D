@@ -15,23 +15,23 @@ const f = (id, dono, lugar, etapa, sub, luta = 0) => Object.freeze({ id, dono, l
 const d = (id, nome, texto) => Object.freeze({ id, nome, texto });
 /** `luta` = quantos inimigos tem o grupo em que o dono aparece (0 = não é uma luta de grupo: chefe, prova ou lugar). */
 export const ATOS = Object.freeze([
-  { ato: 1, nome: 'DESPERTAR DA LÂMINA', cor: 0xffd98a, frag: [f('mata', 'Rasga-Mato', 'na floresta de Eldória', 2, 9, 2), f('mina', 'Dente de Ouro', 'na entrada da mina', 4, 0, 3), f('guardiao', 'Guardião do Portal', 'no fundo da mina', 5, 9)],
+  { ato: 1, nome: 'DESPERTAR DA LÂMINA', cor: 0xffd98a, frag: [f('mata', 'Rasga-Mato', 'na floresta de Eldória', 2, 9, 2), f('mina', 'Dente de Ouro', 'na entrada da mina', 4, 0, 3), f('guardiao', 'Guardião do Portal', 'no fundo da mina', 5, 9, 1)],
     dons: [d('onda', 'Onda de Luz', 'O terceiro golpe seguido solta uma onda que corta todo mundo na sua frente.'),
       d('sede', 'Golpe que Cura', 'Cada inimigo derrotado devolve 6% da sua vida.'),
       d('fonte', 'Fonte de Mana', 'Cada inimigo derrotado devolve 15 de mana e adianta 2 segundos dos seus poderes.')] },
-  { ato: 2, nome: 'DESPERTAR DO FOGO', cor: 0xff8a3a, frag: [f('comboio', 'Capitão do Comboio', 'na terceira carroça', 9, 3, 4), f('galeria', 'Queima-Osso', 'na galeria do vulcão', 12, 2, 5), f('carcereiro', 'Carcereiro', 'na porta de ferro do vulcão', 12, 3)],
+  { ato: 2, nome: 'DESPERTAR DO FOGO', cor: 0xff8a3a, frag: [f('comboio', 'Capitão do Comboio', 'na terceira carroça', 9, 3, 3), f('galeria', 'Queima-Osso', 'na galeria do vulcão', 12, 2, 5), f('carcereiro', 'Carcereiro', 'na porta de ferro do vulcão', 12, 3, 1)],
     dons: [d('rastro', 'Rastro de Brasa', 'O DASH deixa fogo no chão. Quem pisar se queima.'),
       d('revide', 'Revide', 'A Defesa Perfeita explode e fere quem estiver em volta.'),
       d('furia', 'Fúria', 'Com menos de 35% da vida, você bate 35% mais forte.')] },
-  { ato: 3, nome: 'DESPERTAR DO GELO', cor: 0x8fd8ff, frag: [f('porta', 'Quebra-Porta', 'na segunda onda da noite', 17, 1, 4), f('capataz', 'Capataz do Gelo', 'na última onda da noite', 17, 3), f('cofre', 'Cofre dos Anos', 'debaixo do trono', 18, 3)],
+  { ato: 3, nome: 'DESPERTAR DO GELO', cor: 0x8fd8ff, frag: [f('porta', 'Quebra-Porta', 'na segunda onda da noite', 17, 1, 4), f('capataz', 'Capataz do Gelo', 'na última onda da noite', 17, 3, 1), f('cofre', 'Cofre dos Anos', 'debaixo do trono', 18, 3)],
     dons: [d('nevasca', 'Nevasca', 'A Esquiva Perfeita congela quem estiver perto por 2 segundos.'),
       d('couraca', 'Couraça de Gelo', 'A cada 20 segundos, um golpe inimigo perde 70% da força.'),
       d('estilhaco', 'Estilhaço', 'Depois de usar um poder, o seu próximo golpe de espada bate 80% mais forte.')] },
-  { ato: 4, nome: 'DESPERTAR DA SENTENÇA', cor: 0xb79bff, frag: [f('piso3', 'Fiscal do 3º Piso', 'na torre', 22, 3, 3), f('piso6', 'Guardião do 6º Piso', 'na torre', 22, 6), f('lider', 'Líder dos Guardiões', 'no último piso da torre', 22, 7)],
+  { ato: 4, nome: 'DESPERTAR DA SENTENÇA', cor: 0xb79bff, frag: [f('piso3', 'Fiscal do 3º Piso', 'na torre', 22, 3, 3), f('piso6', 'Guardião do 6º Piso', 'na torre', 22, 6, 1), f('lider', 'Líder dos Guardiões', 'no último piso da torre', 22, 7, 1)],
     dons: [d('raio', 'Raio da Sentença', 'A cada 8 golpes certos, um raio cai no alvo.'),
       d('execucao', 'Execução', 'Inimigo com menos de 25% da vida recebe 50% mais dano.'),
       d('pressa', 'Pressa', 'Todos os seus poderes voltam 20% mais rápido.')] },
-  { ato: 5, nome: 'DESPERTAR DAS ASAS', cor: 0xfff3c8, frag: [f('arena1', 'Anselmo de Cinzária', 'na terceira luta do Coliseu', 25, 5), f('arena2', 'Dalva da Figueira', 'na quinta luta do Coliseu', 25, 7), f('arena3', 'Caetano', 'na sexta luta do Coliseu', 25, 8)],
+  { ato: 5, nome: 'DESPERTAR DAS ASAS', cor: 0xfff3c8, frag: [f('arena1', 'Anselmo de Cinzária', 'na terceira luta do Coliseu', 25, 5, 1), f('arena2', 'Dalva da Figueira', 'na quinta luta do Coliseu', 25, 7, 1), f('arena3', 'Caetano', 'na sexta luta do Coliseu', 25, 8, 1)],
     dons: [d('queda', 'Queda do Anjo', 'O golpe de descida abre uma onda de choque em volta.'),
       d('ceu', 'Dono do Céu', 'No ar, você bate 40% mais forte.'),
       d('folego', 'Novo Fôlego', 'A Esquiva Perfeita cura 8% da sua vida, uma vez a cada 6 segundos.')] },
@@ -39,7 +39,7 @@ export const ATOS = Object.freeze([
     dons: [d('critico', 'Olho Certeiro', 'Um em cada quatro golpes de espada sai com 80% mais força.'),
       d('segunda', 'Segunda Chance', 'Uma vez por luta, o golpe que ia te matar deixa você com 30% da vida.'),
       d('partilha', 'Partilha', 'Cada poder que você usa cura 5% da sua vida.')] },
-  { ato: 7, nome: 'FORMA FINAL', cor: 0xffffff, frag: [f('volta1', 'Ouro da vila', 'em Eldória', 31, 0), f('volta2', 'Ouro da estrada', 'no Marco do Dízimo', 32, 0), f('volta3', 'Ouro do prado', 'perto do Gaspar', 32, 1)],
+  { ato: 7, nome: 'FORMA FINAL', cor: 0xffffff, frag: [f('volta1', 'Ouro da vila', 'em Eldória', 31, 0), f('volta2', 'Ouro da casa', 'na sua casa, com a Lira', 31, 1), f('volta3', 'Ouro da estrada', 'no Marco do Dízimo', 32, 0)],
     dons: [d('aurora', 'Aurora', 'O terceiro golpe seguido explode em luz e acerta tudo em volta do alvo.'),
       d('eterno', 'Luz Eterna', 'A sua mana volta sozinha, três vezes mais rápido.'),
       d('inteiro', 'Inteiro', 'Com a vida acima de 80%, você bate 30% mais forte.')] }
@@ -86,6 +86,12 @@ export function proximoFragmento(ev, etapa) {
 /** O dono do fragmento está nesta luta? Vale para o grupo do tamanho certo, no ponto certo da história. */
 export function donoNaLuta(ev, etapa, sub, n) { return FRAGMENTOS.find(x => x.luta > 0 && !ev.fragmentos.includes(x.id) && x.etapa === etapa && (x.sub === 9 || x.sub === sub) && n >= x.luta) || null; }
 
+/** Quem do grupo carrega o fragmento: o chefe do grupo ou, se não há chefe, o último. tipos: espécies em ordem. -1 = ninguém. */
+export function escolheDono(x, tipos) { const chefe = tipos.findIndex(k => /boss|warden/.test(k)); if (chefe >= 0) return chefe; return x.luta === 1 && tipos.length > 1 ? -1 : tipos.length - 1; }
+/** O fragmento sai na queda do dono; a história confirma depois. */
+export function ganha(ev, id) { if (!ORDEM.has(id) || ev.fragmentos.includes(id)) return false; ev.fragmentos.push(id); ev.fragmentos.sort((a, b) => ORDEM.get(a) - ORDEM.get(b)); return true; }
+/** O Despertar espera a história passar do terceiro fragmento, para não cortar a luta nem a cena. */
+export const despertarLiberado = (ev, etapa, sub = 0) => { const a = despertarPronto(ev); return a && a.frag.every(x => passou(x, etapa, sub)) ? a : null; };
 /** Força dos dons que dependem do momento do golpe. ctx: vida (0 a 1), alvo (0 a 1), ar, espada, carregado, sorte (0 a 1). */
 export function forcaDosDons(ev, ctx = {}) {
   let m = 1; const v = ctx.vida ?? 1;
