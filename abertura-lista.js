@@ -221,6 +221,7 @@ export const MODULOS = [
 'finale-flow.js?v=@BUILD@',
 'fluidos3d.js',
 'fog-tone3d.js?v=@BUILD@',
+'fogo-corpo3d.js?v=@BUILD@',
 'follow-camera-clearance3d.js?v=@BUILD@',
 'frontier3d.js?v=@BUILD@',
 'galaxies-cinematic-art.js',

@@ -51,3 +51,21 @@ export function createFogToneSync(THREE) {
     const c = inverseAces(intent, exp); f.color.setRGB(c[0], c[1], c[2]); outHex = f.color.getHex();
   };
 }
+
+/**
+ * Mod 529 — perspectiva aérea. A névoa tinha uma cor só: de baixo para cima a serra distante virava um recorte liso, verde-claro, contra o azul do
+ * céu, e parecia transparente. Agora a cor da névoa segue o degradê do céu (mais azul e mais funda quanto mais alto o olhar) e nunca cobre tudo,
+ * então a montanha guarda um resto de luz e sombra. Chamar uma vez, antes do primeiro material compilar.
+ */
+export const NEVOA = Object.freeze({ teto: .93, alto: [.5, .73, .95] });
+export function perspectivaAerea(THREE) {
+  const S = THREE.ShaderChunk; if (S.fog_vertex.includes('vFogAlto')) return;
+  S.fog_pars_vertex = S.fog_pars_vertex.replace('varying float vFogDepth;', 'varying float vFogDepth;\n\tvarying float vFogAlto;');
+  S.fog_vertex = S.fog_vertex.replace('vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z;\n\tvFogAlto = dot( mvPosition.xyz, ( viewMatrix * vec4( 0., 1., 0., 0. ) ).xyz );');
+  S.fog_pars_fragment = S.fog_pars_fragment.replace('varying float vFogDepth;', 'varying float vFogDepth;\n\tvarying float vFogAlto;');
+  const [r, g, b] = NEVOA.alto;
+  S.fog_fragment = S.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );',
+    `float fogEl = clamp( vFogAlto / max( vFogDepth, 1. ), 0., 1.2 ); fogEl = fogEl / sqrt( 1. + fogEl * fogEl );
+	float fogCeu = smoothstep( 0., 1., ( fogEl + .12 ) / .94 ) - .045;
+	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor * mix( vec3( 1. ), vec3( ${r}, ${g}, ${b} ), clamp( fogCeu, 0., 1. ) ), min( fogFactor, ${NEVOA.teto} ) );`);
+}

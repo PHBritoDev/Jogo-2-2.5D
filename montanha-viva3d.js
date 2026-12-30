@@ -64,7 +64,8 @@ const RELEVO = `
     vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition); float hx = dFdx(mvAlt), hy = dFdy(mvAlt);
     vec3 r1 = cross(py, normal), r2 = cross(normal, px); float det = dot(px, r1);
     vec3 g = sign(det) * (hx * r1 + hy * r2);
-    normal = normalize(abs(det) * normal - g * (1. - smoothstep(240., 480., mvD)));
+    // Mod 529: na saia dos blocos a face está de pé e a normal é a do chão; o relevo ali explodia numa linha clara pontilhada
+    if (abs(dot(normalize(cross(px, py)), normal)) > .5) normal = normalize(abs(det) * normal - g * (1. - smoothstep(240., 480., mvD)));
   }
 `;
 /** Veste um MeshStandardMaterial de terreno (malha no mundo, sem instâncias). `musgo` 0..1; `corPropria` 1 = a pedra usa a cor pintada no relevo. */

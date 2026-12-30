@@ -17,11 +17,11 @@ import { createDashStreaks, DASH_COLORS } from './dash-streak3d.js'; // Mod 389:
 import {PROTA_LOCO,PROTA_JUMP,PROTA_DASH,protaMoveDef,protaSegments,pickTarget,warpStep,dashSettle,dashApproach,dashStepLen,chooseAttackTarget,attackStrafe,ATTACK_AIM} from './prota-combat3d.js';
 import {createProtaVFX} from './prota-vfx3d.js';
 import {createSlashVFX} from './slash-vfx3d.js';import {createShieldVFX} from './shield-vfx3d.js';import {EnergyShield,SHIELD_SPECS} from './combat-defense3d.js';import {Mobility2,MOBILITY} from './combat-mobility3d.js';
-import {inJourney,journeyHeight,journeyBoundary,journeyBlocked,bridgeDeck as journeyDeck,inAbyss,riverDepth as journeyRiverDepth,BRIDGE as JBRIDGE,CHECKPOINTS as JOURNEY_CHECKPOINTS,SAFE_SPOTS,CITY_ROUTES2,CITY_PROPS,JOURNEY_HOLES,ROUTE,TRAIL2,polyProject} from './jornada3d.js';
+import {inJourney,JOURNEY_BOUNDS,journeyHeight,journeyBoundary,journeyBlocked,bridgeDeck as journeyDeck,inAbyss,riverDepth as journeyRiverDepth,BRIDGE as JBRIDGE,CHECKPOINTS as JOURNEY_CHECKPOINTS,SAFE_SPOTS,CITY_ROUTES2,CITY_PROPS,JOURNEY_HOLES,ROUTE,TRAIL2,polyProject} from './jornada3d.js';
 import {ROUTE as SAKURA_ROAD, CITY_ROAD as GLACIAL_ROAD, FROM_CITY, CITY_ALLEYS, MASTER, THRONE, DOJO, CASTLE, COAT_STALL, sampleRoad, regionWeight, routeGround, roadBlocked, lakeDepth, snowAt, leavesVolcano} from './sakura-route3d.js';
 import {createSakuraWorld} from './sakura-world3d.js';
 import {createSakuraRelics,SAKURA_RELICS,RELIC_STORE,RELIC_OPEN_R,RELIC_HINT_R,nearestRelic} from './sakura-relics3d.js'; // MOD 394: relicários dos desvios do Ato III
-import {SPRING_LAKE,ellipse as lakeEllipse} from './sakura-route3d.js';
+import {SPRING_LAKE,quedaNoDesfiladeiro,mountainLift,ellipse as lakeEllipse} from './sakura-route3d.js';
 import { VOO, novoVoo, abreVoo, passoVoo, porQueNaoVoa, zonaSemVoo } from './voo3d.js';
 import { createVooVisual, prendeAsas } from './voo-vfx3d.js';
 import { RUMO, rumoDaEstrada, prosaAqui, tempoDaFala } from './viagem3d.js';
@@ -120,7 +120,8 @@ import {loadTropicalTrees,mountTropicalForest,planTropicalBelt} from './eldoria-
 import {crystalPrismGeometry} from './eldoria-crystal-geometry.js';
 import {buildPrologueMeadow,boulderGeometry} from './eldoria-prologue-meadow.js';
 import {buildRiverMesh,buildLakeMesh,setWaterAurora} from './eldoria-water.js';
-import {createFogToneSync} from './fog-tone3d.js';
+import {createFogToneSync,perspectivaAerea} from './fog-tone3d.js';
+import {criaFogoNoCorpo} from './fogo-corpo3d.js';
 import {createFuryAura} from './vhazrael-fury-aura3d.js';
 import {criaMira,passoMira,fereMira,podeApanhar,danoDaMira,chamadoDoGuardiao,GOLPES as MIRA_GOLPES,SALTO as MIRA_SALTO,PODERES as MIRA_PODERES} from './mira-luta.js';
 import {createMiraSangue} from './mira-sangue3d.js';
@@ -278,7 +279,7 @@ const canvas=document.getElementById('scene'),status=document.getElementById('st
 if(status&&typeof MutationObserver==='function'){let some=0;new MutationObserver(()=>{status.classList.remove('aviso-velho');clearTimeout(some);some=setTimeout(()=>status.classList.add('aviso-velho'),9000);}).observe(status,{childList:true,characterData:true,subtree:true});}
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xb8d4d7);
-scene.fog=new THREE.Fog(0xa6bfc4,46,340);const syncFogTone=createFogToneSync(THREE);
+scene.fog=new THREE.Fog(0xa6bfc4,46,340);const syncFogTone=createFogToneSync(THREE);perspectivaAerea(THREE);
 const camera=new THREE.PerspectiveCamera(56,innerWidth/innerHeight,.1,760);
 camera.position.set(0,3.2,10);
 /* Mod 431 (W2): MSAA ligado. Sem antisserrilhado nenhum, bordas, folhas e cercas "chiavam" em qualquer nível — em GPU de celular (tile) o MSAA sai quase de graça, e no PC o automático baixa a resolução se faltar FPS. */
@@ -412,7 +413,11 @@ var journeyWorld=null,journeyFall={on:false,from:0,cp:null,reached:new Set()};
 // o bairro canônico de Invernália usam a malha anterior nas duas costuras.
 var sakuraWorld=null;
 {const old=terrain3D.height,edge=terrain3D.boundaryDistance,water=terrain3D.waterDepth,walk=terrain3D.walkable;
- terrain3D.height=(x,z)=>{const p=sampleRoad(x,z),w=regionWeight(x,z,p);if(!w)return old(x,z);const h=routeGround(x,z,p);return w===1||p.i>=2.5&&(p.kind!=='town'||x>265)?h:old(x,z)*(1-w)+h*w;};
+ /* Mod 529: longe de Eldória, fora dos vales, valia a serra antiga (300 a 400 m de altura) e ela aparecia como uma parede reta colada no vale */
+ const serraLonge=(x,z)=>{let d=1e9,y=90;for(let i=1;i<SAKURA_ROAD.length;i++){const a=SAKURA_ROAD[i-1],b=SAKURA_ROAD[i],dx=b.x-a.x,dz=b.z-a.z,u=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1))),q=Math.hypot(x-a.x-dx*u,z-a.z-dz*u);if(q<d){d=q;y=a.y+(b.y-a.y)*u;}}return y+9+mountainLift(x,z,Math.min(d,320))-Math.max(0,d-320)*.12;};
+ const fora=(x,z,p)=>{if(inJourney(x,z)||!(x<-1700&&z<300||z<-780||x<-300&&z<=-419))return null;const B=JOURNEY_BOUNDS,cx=Math.min(B.x1-1,Math.max(B.x0+1,x)),cz=Math.min(B.z1-1,Math.max(B.z0+1,z)),D=Math.hypot(x-cx,z-cz),k=D>=150?1:D*D*(450-2*D)/3375000,s=k>0?(p&&p.d<240?routeGround(x,z,p):serraLonge(x,z)):0;if(k===1)return s;const j=journeyHeight(cx,cz)??90;return j+(s-j)*k;};
+ const base=(x,z,p)=>{const f=fora(x,z,p);if(f===null)return old(x,z);if(x<=-560||x>-300||z<-780)return f;const m=(-300-x)/260;return old(x,z)+(f-old(x,z))*m*m*(3-2*m);};
+ terrain3D.height=(x,z)=>{const p=sampleRoad(x,z),w=regionWeight(x,z,p);if(!w){return base(x,z,p);}const h=routeGround(x,z,p);const emenda=x<340&&z<-250&&z>-780&&p.d>166||x<-300&&z<-419;/* Mod 529: atrás de Eldória a serra acabava num corte reto de 140 m; ali as duas se emendam em ladeira */return w===1||!emenda&&p.i>=2.5&&(p.kind!=='town'||x>265)?h:base(x,z,p)*(1-w)+h*w;};
  terrain3D.boundaryDistance=(x,z)=>{const p=sampleRoad(x,z);return leavesVolcano(z,p)||regionWeight(x,z,p)>.02?Math.min(edge(x,z),p.d-119):edge(x,z);};
  terrain3D.walkable=(x,z)=>{const p=sampleRoad(x,z);return leavesVolcano(z,p)||regionWeight(x,z,p)>.15?!roadBlocked(x,z,p)&&p.d<164:walk(x,z);};
  terrain3D.waterDepth=(x,z)=>{const p=sampleRoad(x,z);return regionWeight(x,z,p)>.12?lakeDepth(x,z):water(x,z);};
@@ -3353,8 +3358,9 @@ function montaAnda(dt,wx,wz){const P=player.position,c=monta.c,q=Math.hypot(wx,w
  /* Mod 496: na estrada do Ato III o cavalo acompanha a curva e embala; ao chegar no dojo ou na escada quem manda é só o jogador (a seta da estrada anda junto e não conta como chegada) */
  if(q>.05&&grounded&&questStep===ACT3N.road&&!voidMode&&![MASTER,ESCADA.foot].some(d=>Math.hypot(d.x-P.x,d.z-P.z)<RUMO.perto)){const quer=Math.atan2(wx,wz),aq=sampleRoad(P.x,P.z),f=rumoDaEstrada(P,quer,aq,c.vel,userSettings.autoCamera&&performance.now()-lastLookInputAt>1200&&Math.abs(Math.atan2(Math.sin(quer-cameraYaw-Math.PI),Math.cos(quer-cameraYaw-Math.PI)))<.3);if(f!==null){wx=x=Math.sin(f)*q;wz=z=Math.cos(f)*q;noRumo=true;}}
  monta.estrada=noRumo&&isSprinting()?Math.min(1,monta.estrada+dt/RUMO.embala):Math.max(0,monta.estrada-dt*.8);
- if(q>.05&&grounded){const rumo=Math.atan2(wx,wz),ve=1.7+c.vel*.3,livre=a=>{for(const d of [CAVALO.focinho,ve])if(playerBlockedAt(P.x+Math.sin(a)*d,P.z+Math.cos(a)*d))return false;return true;};
-  if(!livre(rumo)){let achou=false;for(const d of [.3,.6,.95]){const a=monta.ve>=0?[d,-d]:[-d,d];for(const k of a)if(livre(rumo+k)){monta.ve=k;x=Math.sin(rumo+k)*q;z=Math.cos(rumo+k)*q;achou=true;break;}if(achou)break;}if(!achou)lento*=.35;}else monta.ve*=.9;}
+ if(q>.05&&grounded){const rumo=Math.atan2(wx,wz),ve=1.7+c.vel*.3,livre=a=>{for(const d of [.4,.85,CAVALO.focinho,ve])if(playerBlockedAt(P.x+Math.sin(a)*d,P.z+Math.cos(a)*d))return false;return true;};
+  const perto=a=>!playerBlockedAt(P.x+Math.sin(a)*.4,P.z+Math.cos(a)*.4)&&!playerBlockedAt(P.x+Math.sin(a)*.85,P.z+Math.cos(a)*.85);/* Mod 529: com o focinho encostado na lanterna da escada do dojo ele travava; agora contorna de lado */
+  if(!livre(rumo)){let achou=false;for(const d of [.3,.6,.95,1.3,1.7]){const a=monta.ve>=0?[d,-d]:[-d,d];for(const k of a)if((d<1?livre:perto)(rumo+k)){monta.ve=k;x=Math.sin(rumo+k)*q;z=Math.cos(rumo+k)*q;achou=true;break;}if(achou)break;}if(!achou)lento*=.35;}else monta.ve*=.9;}
  const r=passoCavalo(c,{dt,dx:x,dz:z,corre:isSprinting(),lento,estrada:monta.estrada});playerYaw=c.yaw;player.rotation.y=playerYaw;moveVX=r.x;moveVZ=r.z;}
 /** Mod 496: o herói conversa com o cavalo nos vazios da estrada (viagem3d.js). Não para o jogo; luta, cena ou descer interrompe. */
 function prosaQuadro(now){
@@ -6220,6 +6226,9 @@ function updateJourney(dt,now){
  if(!journeyFall.on&&inAbyss(P.x,P.z)&&!journeyDeck(P.x,P.z)&&P.y<JBRIDGE.y-2){journeyFall.on=true;journeyFall.from=P.y;}
  if(journeyFall.on&&playerHP>0&&P.y<JBRIDGE.y-38){playerHP=0;playerRespawnAt=now+1250;moveVX=moveVZ=0;dashRemaining=0;status.textContent='Você caiu no abismo. Retornando ao último ponto seguro…';updatePlayerHud();}
  if(journeyFall.on&&playerHP>0&&!inAbyss(P.x,P.z))journeyFall.on=false;
+ /* Mod 529: os desfiladeiros das duas pontes do Ato III matam, como o abismo; volta na beira por onde veio, sem refazer o caminho */
+ const vale=playerHP>0&&!voo.on?quedaNoDesfiladeiro(P.x,P.y,P.z):null;
+ if(vale){playerHP=0;playerRespawnAt=now+1250;moveVX=moveVZ=0;dashRemaining=0;checkpointX=vale.x;checkpointZ=vale.z;wormFall={x:vale.x,z:vale.z};status.textContent='Você caiu da ponte. Voltando para a beira…';updatePlayerHud();}
 }
 /* MOD 326 — lava: tocar o contorno VISÍVEL da lava (poça, canal) causa dano pelo MESMO caminho de dano do jogo (i-frames
    do dash/rito, escudo, defesa, morte e volta ao checkpoint) em ticks — não por quadro — e acende a QUEIMADURA: dano
@@ -6239,7 +6248,8 @@ function updateLavaContact(dt,P){
  if(lavaBurn.until>now&&playerHP>0&&!cineActive){if(now>=lavaBurn.next){lavaBurn.next=(inVolc?lavaBurn.next:now)+LAVA_RULES.burnEvery;
  if(inVolc){if(damagePlayerFromEnemyAttack(LAVA_RULES.burnTick,{kind:'burn'}))lavaBurn.ticks++;}
  else{lavaBurn.ticks++;if(playerHP-LAVA_RULES.burnTick<=0){playerInvulnerableUntil=0;damagePlayerFromEnemyAttack(LAVA_RULES.burnTick,{kind:'burn'});}else if(!admGod){playerHP-=LAVA_RULES.burnTick;updatePlayerHud();}}}}
- const burning=lavaBurn.until>now&&playerHP>0,chip=document.getElementById('burn-chip'),veil=document.getElementById('burn-veil');
+ const burning=lavaBurn.until>now&&playerHP>0;/* Mod 529 */if(burning&&!lavaBurn.fogo)lavaBurn.fogo=criaFogoNoCorpo(THREE,scene);lavaBurn.fogo?.quadro(dt,burning,P,playerYaw,moveVX,moveVZ,monta.on?1.1:0);
+ const chip=document.getElementById('burn-chip'),veil=document.getElementById('burn-veil');
  if(chip){if(chip.hidden===burning)chip.hidden=!burning;if(burning){const t=document.getElementById('burn-chip-t');if(t)t.textContent='−'+LAVA_RULES.burnTick+(inVolc?' vida por queimadura':' vida a cada 0,5 s')+' · '+Math.ceil((lavaBurn.until-now)/1000)+' s';}}
  if(veil)veil.style.opacity=burning||onLava?String(Math.min(1,(onLava?.6:.28)+.12*Math.sin(now*.011))):'0';
 }
@@ -10629,7 +10639,7 @@ function updateZaira(P,on){const st=loadRioState(),q=zairaLugar(),want=on&&quest
 function updateRio(dt,now,P){
  const q=voidMode?null:rioQuery(P.x,P.z),inRegion=!!q;
  if(!rioWorld){if(now<rioCheckAt)return;rioCheckAt=now+1000;
-  if(!(questStep>=ACT5N.step||inRegion))return;
+  if(!(questStep>=ACT5N.step||inRegion||viaWorld?.built&&!voidMode&&P.x>150&&P.z>600))return;/* Mod 529: quem chega ao Coliseu já vê a serra do rio; sem ela a montanha aparecia rasgada */
   rioWorld=createRioWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,near:{x:P.x,z:P.z},skipTile:(x,z)=>!rioOwnsCell(x,z)});
   scene.add(rioWorld.root);rioWorld.setGradeOpen(questStep>=ACT6N.desert,true);}
  if(!rioWorld.built&&rioWorld.buildStep(inRegion?12:4)){rioWorld.built=true;cutOldTerrainForRio();window.SevenSinsRio=rioWorld.stats();}
@@ -12625,7 +12635,9 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  /** Mod 479: onde a viagem do mapa deixa o herói em cada lugar. */
  viagemQA(){return MAP_POIS.map(p=>{const q=pousoPerto(p.x,p.z);return{id:p.id,dist:q?+Math.hypot(q.x-p.x,q.z-p.z).toFixed(1):null,...(q||{})};});},viajaQA(id){const p=MAP_POIS.find(q=>q.id===id);mapState.pois.add(id);fastTravelTo({id,name:p.name,x:p.x,z:p.z});},
  pisa(x,z){return !blockedAt(x,z);},
- teleport(x,z,yaw,height){player.position.set(x,Number.isFinite(height)?height:terrainHeightAt(x,z),z);if(Number.isFinite(yaw)){cameraYaw=yaw;}},
+ /** Mod 529 — QA: efeitos ainda visíveis em volta do herói (o que sobrou de uma luta parado no ar) */
+ efeitos(raio=45){const o=[],v=new THREE.Vector3();scene.traverseVisible(m=>{if(!m.isMesh&&!m.isPoints&&!m.isSprite&&!m.isLine)return;const M=Array.isArray(m.material)?m.material[0]:m.material;if(!M||!(M.transparent||M.blending===THREE.AdditiveBlending)||M.opacity<.02||m.count===0||m.geometry?.drawRange?.count===0)return;m.getWorldPosition(v);if(v.distanceTo(player.position)>raio)return;let p=m,n=[];while(p&&p!==scene){if(p.name)n.push(p.name);p=p.parent;}o.push([m.uuid.slice(0,6),(n.join('<')||m.type)+':'+M.type+':'+(m.geometry?.type||'')+':'+(M.opacity??''),+v.x.toFixed(1),+v.y.toFixed(1),+v.z.toFixed(1),M.blending]);});return o;},
+ relevo:(x,z)=>terrain3D.height(x,z),carro:()=>comboio&&{...comboio.p,fase:comboio.fase,gente:comboio.gente.map(n=>n&&[n.holder.visible,n.holder.getWorldPosition(new THREE.Vector3()).toArray()])},naEstrada:s=>ESTRADA.em(s),preso(){const P=player.position,o=[+playerBlockedAt(P.x,P.z),monta.on,monta.c.vel,monta.c.yaw,monta.ve,moveVX,moveVZ,cameraYaw];for(let i=0;i<16;i++)o.push([.3,.8,1.4].map(d=>+playerBlockedAt(P.x+Math.sin(i*.3927)*d,P.z+Math.cos(i*.3927)*d)).join(""));return o;},mira(y){cameraYaw=y+Math.PI;return y;},quente:(x,z)=>journeyWorld.lavaHeat(x,z),teleport(x,z,yaw,height){player.position.set(x,Number.isFinite(height)?height:terrainHeightAt(x,z),z);if(Number.isFinite(yaw)){cameraYaw=yaw;}},
  view(yaw,pitch,dist){cameraYaw=yaw;cameraPitch=pitch;cameraDistance=dist;},
  state(){return{x:player.position.x,y:player.position.y,z:player.position.z,walkable:terrain3D.walkable(player.position.x,player.position.z),edge:terrain3D.boundaryDistance(player.position.x,player.position.z),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,terrain:window.SevenSinsTerrainReport,forest:window.SevenSinsForestReport,trees:treeSpecs.length,fog:scene.fog.color.getHexString(),fogFar:scene.fog.far,night:dayNightState.t,quest:questStep,coins,dialogueOpen,namePromptOpen,awakeningActive,hp:playerHP,enemy:{hp:enemyHP,visible:enemy.visible,alive:enemyAlive,x:+enemy.position.x.toFixed(1),z:+enemy.position.z.toFixed(1),y:+enemy.position.y.toFixed(2)},objective:(document.getElementById('quest-objective')||{}).textContent,audio:worldAudio.state,dim:{vs:vsOpen,battle:!!dimBattle,active:!!(dimBattle&&dimBattle.active),key:dimKey,sent:handoffSent,pull:!!portalPull,pt:portalPull&&portalPull.t,paused:gamePaused,gate:menuGate,voidMode:!!voidMode,hour:+gameClock.hour.toFixed(2),enemyHP,enemyMaxHP,hp:playerHP}};},
  /* QA A5 — leitura somente; só existe com ?debug3d=1, sem controles ou efeitos no gameplay normal. */

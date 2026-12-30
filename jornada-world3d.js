@@ -214,7 +214,8 @@ export function createJourneyWorld(T, scene, opts = {}) {
       if (x < -935 || !inJourney(x, z) || Math.hypot(x - CITY2.x, z - CITY2.z) < CITY2.r) continue;
       const dens = .25 + .75 * smooth(.32, .62, fbm2(x * .03, z * .03, 2, 81)); if (hash(k, t.i + t.j, 82) > dens) continue;
       if (lerpG(gR, x, z) < 2.1 + hash(k, 3, 83) || lerpG(gW, x, z) < 4.6 || lerpG(gB, x, z) > 9) continue; if (k % 160 === 159) yield;
-      const h = hAt(x, z), tall = smooth(.45, .72, fbm2(x * .021 + 3, z * .021, 2, 84)), s = .55 + hash(k, t.i, 33) * .5, sy = s * (.7 + tall * 1.5 + hash(k, 1, 35) * .45);
+      const h = hAt(x, z), ing = Math.hypot(hAt(x + 1, z) - hAt(x - 1, z), hAt(x, z + 1) - hAt(x, z - 1)) / 2; if (ing > .5 + hash(k, 9, 88) * .35) continue; // Mod 529: nada de tufo brotando do paredão
+      const tall = smooth(.45, .72, fbm2(x * .021 + 3, z * .021, 2, 84)), s = .55 + hash(k, t.i, 33) * .5, sy = s * (.7 + tall * 1.5 + hash(k, 1, 35) * .45);
       tmpQ.setFromAxisAngle(UP, hash(k, t.j, 34) * 6.28); tmpM.compose(tmpP.set(x, h - .06, z), tmpQ, tmpS.set(s * 1.15, sy, s * 1.15)); tmpM.toArray(G, g * 16);
       const gold = smooth(.5, .76, fbm2(x * .011, z * .011, 2, 7)); C.setHSL(.2 - gold * .07 + hash(k, 2, 36) * .04, .42 + gold * .12, .45 + hash(k, 3, 37) * .14 + tall * .06); GC[g * 3] = C.r; GC[g * 3 + 1] = C.g; GC[g * 3 + 2] = C.b; g++; }
     const pf = low ? 50 : 120, F = new Float32Array(pf * 16), FC = new Float32Array(pf * 3); let f = 0;
