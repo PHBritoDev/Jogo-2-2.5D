@@ -17,11 +17,11 @@ function run(move = () => {}, o = {}) {
 }
 const find = (L, t, f = () => true) => L.ev.find(e => e.type === t && f(e));
 
-test('Mod 262 — 4 fases em ordem (3,3 + 4,4 + 4,0 + 3,2 ≈ 14,9 s) num relógio real; nada fica para trás', () => {
+test('Mod 262 — 4 fases em ordem (3,3 + 4,4 + 4,0 + 4,2 ≈ 15,9 s) num relógio real; nada fica para trás', () => {
   const L = run(); const ph = L.ev.filter(e => e.type === 'phase').map(e => [e.name, +e.rt.toFixed(2)]);
   assert.deepEqual(ph.map(p => p[0]), ['boss_aura', 'circle_build', 'sword_emerge_and_fall', 'impact_and_return']);
   assert.ok(Math.abs(ph[1][1] - 3.3) < .08 && Math.abs(ph[2][1] - 7.7) < .08 && Math.abs(ph[3][1] - 11.7) < .08, JSON.stringify(ph));
-  const end = find(L, 'end'); assert.ok(end && Math.abs(end.rt - 14.9) < .25, 'fim ≈ 14,9 s (+ congelamento curto): ' + end.rt);
+  const end = find(L, 'end'); assert.ok(end && Math.abs(end.rt - 15.9) < .25, 'fim ≈ 15,9 s (+ congelamento curto): ' + end.rt);
   const s = L.u.st; assert.ok(s.done && !L.u.lockPlayer && s.white === 0 && s.fovAdd === 0 && s.trauma === 0, 'sem estado residual');
 });
 
@@ -73,7 +73,7 @@ test('Mod 262 — branco nasce no auge e some; FOV punch volta; câmera cinemato
   const u = createCosmicUlt({ ground }).start({ x: 800, z: 6 }, { x: 800, z: -7 }, ARENA), H = { x: 800, z: 6, y: 0 }, ctx = { boss: { x: 800, y: -2000, z: -7, yaw: 0 }, hero: { x: 800, y: -2000, z: 6 } }, ws = [];
   for (let i = 0; i < 60 * 16 && !u.done; i++) { u.step(1 / 60, H); const c = u.camera(ctx); ws.push([u.st.pi, u.st.pt, c.w, c.pos[1], c.look]); }
   assert.ok(ws.filter(x => x[0] === 0 && x[1] > .4).every(x => x[2] > .99), 'fase 1 em plano'); assert.ok(ws.filter(x => x[0] === 1).every(x => x[2] === 1), 'fase 2 em plano');
-  assert.ok(ws.filter(x => x[0] === 2 && x[1] > 1.9).every(x => x[2] < .01), 'na esquiva a câmera é a do jogo'); const p4 = ws.filter(x => x[0] === 3); assert.ok(p4.filter(x => x[1] > .3 && x[1] < 2.4).every(x => x[2] > .99) && p4.filter(x => x[1] > 2.5).every(x => x[2] === 0), 'fase 4: plano de fora da explosão, volta à câmera do jogo sob o branco');
+  assert.ok(ws.filter(x => x[0] === 2 && x[1] > 1.9).every(x => x[2] < .01), 'na esquiva a câmera é a do jogo'); const p4 = ws.filter(x => x[0] === 3); assert.ok(p4.filter(x => x[1] > .3 && x[1] < 3.4).every(x => x[2] > .99) && p4.filter(x => x[1] > 3.5).every(x => x[2] === 0), 'fase 4: plano de fora da explosão, volta à câmera do jogo sob o branco');
   const p1 = ws.filter(x => x[0] === 0 && x[1] > .4); assert.ok(p1.every(x => x[3] < -2000 + 1.2), 'fase 1: câmera baixa'); const p2 = ws.filter(x => x[0] === 1 && x[1] > 2); assert.ok(p2.every(x => x[4][1] > -2000 + 8), 'fase 2: olhando para os selos');
 });
 
@@ -102,7 +102,7 @@ test('Mod 265 (refino) — presença rubra por espaço negativo, sem criaturas; 
   assert.ok(sw.includes('const FLAME_V') && sw.includes("flames.name = 'ChamasNegras'") && sw.includes('if(vWy>clipY) discard;'), 'chamas negras na mesma espada, recortadas também na gigante');
   assert.ok(ult.includes('giant.userData.flameScale.value = .6'), 'gigante com chamas proporcionais');
   const S = COSMIC_ULT.stages; assert.ok(S.contact < S.compress && S.compress < S.form && S.form < S.deton && S.deton < COSMIC_ULT.whiteAt, 'contato → compressão → formação → detonação → cauda');
-  assert.ok(COSMIC_ULT.rings.every(r => r >= S.form) && COSMIC_ULT.whiteAt + COSMIC_ULT.whiteIn + COSMIC_ULT.whiteHold + COSMIC_ULT.whiteOut <= 3.2 + 1e-9, 'anéis só depois da formação; tudo dentro dos 3,2 s');
+  assert.ok(COSMIC_ULT.rings.every(r => r >= S.form) && COSMIC_ULT.whiteAt + COSMIC_ULT.whiteIn + COSMIC_ULT.whiteHold + COSMIC_ULT.whiteOut <= 4.2 + 1e-9, 'anéis só depois da formação; tudo dentro dos 4,2 s');
   const u = createCosmicUlt({ ground }).start({ x: 800, z: 6 }, { x: 800, z: -7 }, ARENA), seen = new Set(); let maxFlashContact = 0;
   while (!u.done) { u.step(1 / 60, { x: 800, z: 6 }); if (u.st.pi === 3) { seen.add(u.st.stage); if (u.st.pt < S.contact) maxFlashContact = Math.max(maxFlashContact, u.st.flash); } }
   assert.deepEqual([...seen].filter(Boolean), ['contact', 'compress', 'form', 'deton', 'tail']); assert.ok(maxFlashContact <= .31, 'no toque o clarão é pequeno');
