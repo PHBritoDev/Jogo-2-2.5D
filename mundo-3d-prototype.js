@@ -164,6 +164,7 @@ import { createBrasaProps, BRASA_EVENTS, BRASA_READABLES, MIRANTE, MARCO, REFUGI
 import { ESTRADA, VIAGEM, BELA, CARROCAS, etapaNaEstrada, criaCarroca, FUGA, FUGA_CIDADE, criaFuga, FALA_BELA, BELA_ESPERA, BELA_PAI, BELA_AVO, LIVRES, FALA_MIRA } from './comboio2.js'; // Mod 499: Ato II · O Comboio
 import { carregaCarrocas, criaNuvem, criaPedras} from './comboio3d.js';
 import { criaErupcao } from './erupcao3d.js';
+import { paradoVivo } from './parado-vivo.js';
 import { caveFloor, caveWall, supported, inBasin, nearestRest, VOLCANO, volcanoWalkable, volcanoCheckpoint } from './volcano3d.js';
 import { nodes as caveNodes } from './volcano-cave-layout.js'; // Mod 451: a bússola segue a passarela
 import { ACT6N, REMATCH, GREED_FORMS, SPEAKERS6, act6Presentation, isAct6Step, nextRematch, greedReward, desertArrivalScene, statueScene, mysteryPortalScene, rematchIntroScene, rematchOutroScene, returnStatueScene, greedIntroScene, greedPhase2Scene, greedPhase3Scene, greedFallScene, epilogueScene } from './act6-flow.js';
@@ -6421,7 +6422,7 @@ function updateAct2Weather(dt,now){
 // ---------- Rigs extras (Bispos 2–4, Enemy3, Demônio 4) usando o mesmo sistema de combate ----------
 // Papéis conferidos por prévia visual e pelo movimento do quadril (ver ARQUITETURA.md).
 const RIG_DEFS={
- demonio3:{file:'./Demonio3.glb?v=d3-garras',height:1.1,roles:{idle:'D3_guarda',walk:'Walking',run:'Running',attack:'Right_Hand_Sword_Slash',cast:'Skill_01',dash:'Running',death:'Dead',jump:'Jump_Over_Obstacle_2_inplace',gancho:'Left_Hook_from_Guard',corte:'Right_Hand_Sword_Slash',rasgo:'Skill_01',duplo:'Double_Combo_Attack',triplo:'Triple_Combo_Attack',ascendente:'Charged_Upward_Slash',queda:'Attack',furia:'Weapon_Combo_2'},inPlace:['attack','cast','dash','death','jump','gancho','corte','rasgo','duplo','triplo','ascendente','queda','furia'],timeScales:{dash:1.7},synth:(T,clips)=>{/* Demonio3: sem respiração — a guarda parada é o 1º quadro do gancho (postura de garras erguidas) */const g=clips.find(c=>c.name==='Left_Hook_from_Guard');return g?[T.AnimationUtils.subclip(g,'D3_guarda',0,2,24)]:[];}},
+ demonio3:{file:'./Demonio3.glb?v=d3-garras',height:1.1,roles:{idle:'D3_guarda',walk:'Walking',run:'Running',attack:'Right_Hand_Sword_Slash',cast:'Skill_01',dash:'Running',death:'Dead',jump:'Jump_Over_Obstacle_2_inplace',gancho:'Left_Hook_from_Guard',corte:'Right_Hand_Sword_Slash',rasgo:'Skill_01',duplo:'Double_Combo_Attack',triplo:'Triple_Combo_Attack',ascendente:'Charged_Upward_Slash',queda:'Attack',furia:'Weapon_Combo_2'},inPlace:['attack','cast','dash','death','jump','gancho','corte','rasgo','duplo','triplo','ascendente','queda','furia'],timeScales:{dash:1.7},synth:(T,clips)=>{/* Demonio3: a guarda parada é o 1º quadro do gancho (postura de garras erguidas), respirando (Mod 523) */const g=clips.find(c=>c.name==='Left_Hook_from_Guard');return g?[paradoVivo(T,g,'D3_guarda',0,{volta:5.2,forca:1.2})]:[];}},
  enemy4:{file:'./Demonio4.glb?v=mod389',height:1.12,roles:D4_ROLES,...(()=>{const r=createDemonio4Rig();return{prepare:r.prepare,synth:r.synth};})()} // Mod 389: Demônio 4 — rig completado no carregamento (cauda, mandíbula, boca abdominal, olhos) e clipes de gameplay sintetizados
 };
 const rigs={},rigLoads={};let enemy1Rig=null,activeRig='enemy1';

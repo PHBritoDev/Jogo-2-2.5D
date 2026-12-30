@@ -294,6 +294,8 @@ export const MODULOS = [
 'montaria.js',
 'montaria.js?v=@BUILD@',
 'parado-calmo3d.js?v=@BUILD@',
+'parado-vivo.js',
+'parado-vivo.js?v=@BUILD@',
 'passo-heroi.js',
 'passo-heroi.js?v=@BUILD@',
 'penas3d.js',

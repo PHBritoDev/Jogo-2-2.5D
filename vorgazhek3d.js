@@ -15,6 +15,7 @@
  * Mod 424: o treino temporário de 19/11 acabou — os poderes autorais (Vórtices, Lâminas Endividadas, Eclipse da Dívida e
  * o Juízo da Espada Cósmica) voltam na luta da esquadra pelo diretor de batalha (boss-director3d.js → ponte no jogo).
  */
+import { paradoVivo } from './parado-vivo.js';
 import { withAerial } from './bishop-aerial3d.js';
 import { withDirector, registerBossPowers } from './boss-director3d.js';
 import { VG_CRESCENT, vgStartCrescent } from './vorgazhek-crescent3d.js';
@@ -47,7 +48,7 @@ export function vgSynthClips(T, clips) {
   const by = n => clips.find(c => c.name === n), out = [], sub = (src, name, a, b) => { const s = by(src); if (!s) return; const c = T.AnimationUtils.subclip(s, name, a, b, 30);
     for (const tr of c.tracks) if (/hips[^.]*\.position$/i.test(tr.name)) { const v = tr.values, r = by('Attack').tracks.find(t => t.name === tr.name)?.values; if (r) for (let i = 0; i < v.length; i += 3) { v[i] = r[0]; v[i + 2] = r[2]; } } // pose recortada: quadril no neutro
     VG_ROOTED.add(c); out.push(c); };
-  sub('Attack', 'VG_idle', 0, 6); sub('Attack', 'VG_guard', 6, 12); sub('Double_Combo_Attack', 'VG_hit', 44, 56);
+  { const p = paradoVivo(T, by('Attack'), 'VG_idle', 0, { volta: 7.6, forca: 1.3 }); if (p) { VG_ROOTED.add(p); out.push(p); } } sub('Attack', 'VG_guard', 6, 12); sub('Double_Combo_Attack', 'VG_hit', 44, 56);
   return out;
 }
 
