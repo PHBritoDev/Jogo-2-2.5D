@@ -11,6 +11,7 @@ import { ESPECIES } from '../../demonios-estrada.js';
 import { ACT4N, FLOORS } from '../../act4-flow.js';
 import { PREMIO } from '../../provas-torre.js';
 import { ROUNDS } from '../../act5-flow.js';
+import { PREMIO5, ECO } from '../../arena5.js';
 import { ACT6N, REMATCH, GREED_FORMS } from '../../act6-flow.js';
 import { ACT7N, GASPAR } from '../../act7-flow.js';
 import { DIMENSIONS } from '../../dimensions3d.js';
@@ -52,7 +53,9 @@ export function lutas() {
   FLOORS.forEach((f, i) => { if (!f || f.rest) return; if (f.prova) { premio.xp += PREMIO.xp; premio.ouro += CENA[3] * PREMIO.cenas; } if (f.foes) L.push(luta(4, i + 'º piso', 'e4', f.foes, ACT4N.enemy4Hp, 'demon4', 22));
     if (f.leader) L.push(luta(4, 'Líder dos Guardiões', 'e4boss', 1, ACT4N.leaderHp, 'leader4', 22, premio)); });
   L.push(luta(4, 'VÉRAXION', 'veraxion', 1, ACT4N.bossHp, null, 23, { chefe: true, xp: ACT4N.xp, ouro: ACT4N.reward }), cobra(5, 'O desertor', 3, 25, { xp: XP_REWARDS.rescue }));
-  for (const r of ROUNDS) { const f = r.foes[0]; L.push({ ato: 5, nome: f.name, kind: 'coliseu', n: 1, vida: f.hp === 'hero' ? 'a do herói' : f.rig === 'enemy1' ? vidaDoInimigo('common', f.hp, 1, 25) : Math.round(f.hp * forcaDoAto(25).vida), perfil: f.profile, step: 25 }); }
+  for (const r of ROUNDS) { const mais = { xp: PREMIO5.xp, ouro: Math.round(CENA[4] * PREMIO5.cenas) }; // Mod 508: cinco lutas com espécies misturadas; a última é a sombra, com duas vidas do herói
+    if (r.sombra) { L.push({ ato: 5, nome: 'A sua sombra', kind: 'coliseu', n: 1, vida: 'a do herói', perfil: 'sombra', step: 25, ...mais }); continue; }
+    [...new Set(r.especies)].forEach((k, i) => L.push({ ...luta(5, 'Coliseu ' + r.n + ' · ' + r.nome, k, r.especies.filter(x => x === k).length, 0, ESPECIES[k].perfil, 25, i ? {} : mais), vida: vidaDoInimigo(k, 0, r.especies.length, 25) })); }
   L.push(cobra(6, 'Cobradores da Água', 3, 27, { xp: XP_REWARDS.rescue }));
   const RV = { bishop1: 'vhazrael', bishop2: 'vorgazhek', bishop3: 'zarkhael', bishop4: 'veraxion' };
   for (const r of REMATCH) L.push(luta(6, 'Revanche · ' + r.name, RV[r.key], 1, r.hp, null, 28, { chefe: true, xp: XP_REWARDS.revanche, ouro: ACT6N.revanche }));
@@ -71,7 +74,7 @@ export function simula() {
   const compra = step => { for (const id of COMPRAS) { const i = SHOP_ITEMS.find(q => q.id === id); if (!i) throw Error('poder sem ficha: ' + id); if (tem.has(id) || step < i.step || grau(step) < i.level || ouro < i.cost || (i.requires && !tem.has(i.requires))) continue; tem.add(id); ouro -= i.cost; if (i.kind === 'sword') espada = id; } };
   for (const l of lutas()) {
     compra(l.step); passo = l.step; const nivel = grau(passo), s = statsForLevel(nivel, luz(passo)), dps = DPS_ESPADA[espada] * (1 + s.damageBonus) * forcaDaForja(tem);
-    const vida = l.vida === 'a do herói' ? s.maxHP : l.vida, total = vida * l.n;
+    const vida = l.vida === 'a do herói' ? s.maxHP * ECO.vida : l.vida, total = vida * l.n;
     linhas.push({ ...l, vida, total, nivel, despertar: luz(passo), heroi: s.maxHP, espada, ouroAntes: ouro, segundos: total / (dps * TEMPO_BATENDO), peso: pesoDoGolpe(l.step, !!l.chefe, l.kind === 'dragao' || lutaSolo(l.perfil)) });
     const r = l.perfil ? killReward(l.perfil, l.step) : { xp: 0, gold: 0 }; xp += r.xp * l.n + (l.xp || 0); ouro += r.gold * l.n + (l.ouro || 0);
   }

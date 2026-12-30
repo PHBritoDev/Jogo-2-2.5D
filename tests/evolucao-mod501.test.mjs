@@ -25,7 +25,7 @@ test('o dono está mesmo na luta que o texto promete', () => {
   assert.equal(acha(2, 0, 2), 'mata'); assert.equal(acha(2, 0, 1), undefined); assert.equal(acha(9, 3, CARROCAS[2].foes.length), 'comboio'); assert.equal(acha(17, 1, ONDAS[1].foes.length), 'porta'); assert.equal(acha(17, 3, ONDAS[3].foes.length), 'capataz'); assert.equal(acha(22, 3, FLOORS[3].foes), 'piso3');
   const lider = E.FRAGMENTOS.find(f => f.id === 'lider'), cap = E.FRAGMENTOS.find(f => f.id === 'capataz'), mata = E.FRAGMENTOS.find(f => f.id === 'mata');
   assert.equal(E.escolheDono(lider, ['e4', 'e4']), -1, 'os guardas do 7º piso não são o líder'); assert.equal(E.escolheDono(lider, ['e4boss']), 0); assert.equal(E.escolheDono(cap, ONDAS[3].foes.map(f => f[0])), 0); assert.equal(E.escolheDono(mata, ['common', 'common']), 1);
-  for (const [id, n] of [['arena1', 3], ['arena2', 5], ['arena3', 6]]) { const f = E.FRAGMENTOS.find(x => x.id === id); assert.equal(f.sub, n + 2); assert.equal(ROUNDS[n - 1].foes[0].name.split(/[,·]/)[0].trim(), f.dono.toUpperCase(), id); }
+  for (const [id, n, kind] of [['arena1', 1, 'common'], ['arena2', 2, 'e2'], ['arena3', 4, 'e4']]) { const f = E.FRAGMENTOS.find(x => x.id === id), R = ROUNDS[n - 1]; assert.equal(f.sub, n + 2); assert.equal(acha(25, n + 2, R.especies.length), id); assert.ok(R.especies.includes(kind), id); }
 });
 test('save antigo recebe o que mereceu, sem escolher dom por ninguém; save falso é cortado', () => {
   const v = E.leEvolucao({}, 20, 0); assert.equal(v.despertar, 3); assert.equal(E.donsPorEscolher(v).length, 3);

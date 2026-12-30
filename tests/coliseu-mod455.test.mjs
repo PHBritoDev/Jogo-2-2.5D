@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildPlateia, buildBraseiros, criaAura, criaTransformacao, geoPessoa, pedraColiseu, TRANSFORMA } from '../coliseu-vida3d.js';
-import { CONTRATADOS } from '../act5-flow.js';
 import { buildColiseum } from '../coliseum-build3d.js';
 
 const base = process.env.COMBAT_THREE_DIR, THREE = base ? await import(base + '/build/three.module.js') : null, pula = { skip: !THREE };
@@ -27,9 +26,4 @@ test('Mod 455: a aura não tem anel, runa nem cilindro', pula, () => {
 test('Mod 455: a pessoa vira demônio uma vez só, com o corpo coberto, e a luta só começa depois', pula, () => {
   let n = 0, t = 0; const T = criaTransformacao(THREE, { cor: 0xffffff, aoTrocar: () => n++ }); while (T.passo(t, .02)) { assert.equal(n, t >= TRANSFORMA.troca ? 1 : 0); t += .02; } T.dispose(); assert.equal(n, 1);
   const U = criaTransformacao(THREE, { cor: 0, aoTrocar: () => n++ }); U.dispose(); assert.equal(n, 2, 'interrompida no meio, a troca ainda acontece');
-});
-
-test('Mod 455: quem fala antes da luta é a pessoa da festa; derrotada, volta a ser gente', () => {
-  assert.match(main, /contratadoGente\(CONTRATADOS\[n-1\],C\.foe\)/); assert.match(main, /dem\.holder\.visible=false;H\.pe\.holder\.visible=true/); assert.match(main, /done:\(\)=>tomaCorpo\(H,dem,R,/); assert.match(main, /if\(H&&H\.caido\)/);
-  for (const c of CONTRATADOS) assert(c.sex && c.look.variant !== undefined, c.id + ': aparência fixa, a mesma na festa, na arena e na derrota'); assert.match(main, /for\(const k in act5People\)\{const p=act5People\[k\];if\(p\.mixer&&perto\(p\.holder\)\)\{p\.mixer\.update\(dt\);if\(p\.assento\)sentaNoBanco\(p\);\}\}/);
 });

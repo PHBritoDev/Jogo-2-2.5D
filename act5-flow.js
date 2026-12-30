@@ -1,93 +1,34 @@
 /**
- * Mod 418 — Ato V · O PRÊMIO (BIBLIA.md v2). Dados e cenas puras; o diretor (cutscenes3d.js) toca as cenas.
+ * Mod 508 — Ato V · O COLISEU (BIBLIA.md v3). Dados e cenas puras; o diretor (cutscenes3d.js) toca as cenas.
  *
- * Pergunta do ato: "Eu faria o mesmo que eles?"  · Perda: o prêmio (o herói recusa para vencer a última rodada).
- * Memória da Lira: "Eu não quero um herói. Quero meu irmão." (no Muro das Crianças da Via dos Contratados).
- *
- * O Coliseu promete devolver o que cada um perdeu se ele vencer sete lutas. Os seis contratados são gente com nome e com
- * um pedido pequeno e concreto (regra 7); o contrato os transforma no que precisam ser para ganhar (por isso viram
- * demônios na arena). A sétima luta é contra a sombra do herói, que quer o prêmio mais do que todos. Quando a sombra cai,
- * o prêmio sobe do subterrâneo: a vida de antes, sem marca e sem morte. Pegar = assinar de novo (perde). Largar a espada =
- * "stans missus", os dois saem de pé: o contrato não tem vencedor para pagar e se desfaz. Mira, na arquibancada, tinha
- * roubado a página do herói do livro do Editor e joga para ele: é isso que a Ganância vai cobrar dela no Ato VI.
+ * Os quatro selos caíram. As asas do herói estão no Coliseu, e sem elas ninguém atravessa o deserto da Ganância. Ela o chama
+ * para jantar, oferece as asas e a vida de volta se ele parar, ele recusa. São cinco lutas, cada uma com uma armadilha
+ * (regras em arena5.js), e no fim ela pergunta de novo. Ele recusa outra vez e arranca as asas das correntes.
  *
  * Etapa 25 (sub-etapas salvas em act1Sub):
- *  0 a Via dos Contratados · 1 a festa da véspera (contratados e a mesa do Editor) · 2 de manhã, o portão do Coliseu
- *  3 a 9 as sete lutas (6 contratados + a sombra) · depois, o Ato VI (passo 27).
+ *  0 a estrada · 1 o jantar · 2 de manhã, o portão do Coliseu · 3 a 7 as cinco lutas · depois, o Ato VI (passo 27).
  */
 export const ACT5N = { step: 25, via: 0, feast: 1, arena: 2, firstRound: 3, next: 27, celestialCost: 220 };
 
-/** Os seis contratados e a sombra (rig = modelo do inimigo na arena; aura = cor do que cada um quer de volta). */
-export const CONTRATADOS = Object.freeze([
-  { id: 'ivo', name: 'Ivo', title: 'IVO · O DOURADO', from: 'Eldória', wants: 'voltar a ser carne', rig: 'enemy1', profile: 'evo1', hp: 700, scale: 1.05, aura: 0xffc23a, look: { outfit: 1, variant: 'Homem-Mercador' }, sex: 'man',
-    feast: [['Ivo', 'Não aperta a minha mão, não é falta de educação. O ouro já passou do cotovelo. Se eu fechar com força, quebro a tua.'],
-      ['heroi', 'Você é de Eldória? O Bispo do ouro caiu. Isso não devia ter saído?'],
-      ['Ivo', 'Saiu de quase todo mundo. O meu ficou, porque eu já tinha assinado aqui. Assinei uma semana antes de ele cair. Uma semana.'],
-      ['Ivo', 'A minha filha, a Nina, pega no meu dedo pra atravessar a rua. Eu vejo que ela tá pegando. Sentir, eu não sinto.'],
-      ['Ivo', 'É só isso que eu quero. Sentir a mão da menina. Não é muita coisa, é?']],
-    intro: [['Ivo', 'É você? Ah, não. Eu tava torcendo pra não ser você. A Nina tem quatro anos. Desculpa.'],
-      ['heroi', 'Eu sei. Não precisa pedir desculpa.']],
-    outro: [['Ivo', 'Eu ergui o dedo! Você viu, seu juiz? Eu ergui o dedo!'],
-      ['Editor', 'O público não se manifestou. Contrato é contrato.'],
-      ['heroi', 'Para com isso! Ele já perdeu, deixa ele ir embora!']] },
-  { id: 'marta', name: 'Marta', title: 'MARTA DO VAU', from: 'Eldória', wants: 'o filho afogado', rig: 'demonio2', profile: 'evo2', hp: 760, scale: 1, aura: 0x4a9ad8, look: { outfit: 2, variant: 'Mulher-Pescadora' }, sex: 'woman',
-    feast: [['Marta', 'Senta, come alguma coisa. Você tá magro. O Caio também não comia, eu tinha que inventar história pra cada colherada.'],
-      ['heroi', 'O Caio é seu filho?'],
-      ['Marta', 'Sete anos. Veio a cheia, a gente tava atravessando o Vau das Pedras, e a mão dele escorregou da minha. Foi isso. Escorregou.'],
-      ['Marta', 'Falaram que o Coliseu devolve. Eu não perguntei como, nem em que estado. Eu não quis saber.'],
-      ['heroi', 'E se não for ele que voltar?'],
-      ['Marta', 'Eu penso nisso toda noite. …Come, vai, que esfria.']],
-    intro: [['Marta', 'Eu nem sei lutar, sabia? Eles põem uma coisa dentro da gente e o braço vai sozinho. Se cuida, filho.']],
-    outro: [['Marta', 'Tudo bem, filho. Tudo bem. Você segurou firme. É assim que segura.']] },
-  { id: 'anselmo', name: 'Anselmo', title: 'ANSELMO DE CINZÁRIA', from: 'Cinzária', wants: 'poder morrer', rig: 'demonio3', profile: 'evo3', hp: 820, scale: 1, aura: 0x9a948c, look: { outfit: 0, variant: 'Homem-Idoso' }, sex: 'man',
-    feast: [['Anselmo', 'Opa, é o moço da estrada? Ou não é? Desculpa. Com cento e quarenta anos, todo rosto parece que eu já vi.'],
-      ['heroi', 'O sino tocou em Cinzária, seu Anselmo. Os outros descansaram.'],
-      ['Anselmo', 'Eu ouvi lá de longe. Parei, tirei o chapéu e esperei a minha vez. Não aconteceu nada. Foi todo mundo, e eu fiquei do lado de fora.'],
-      ['Anselmo', 'Aí eu continuei andando. Aqui perguntaram o que eu queria. Eu falei: deitar e não acordar. O homem anotou sem levantar a cabeça.'],
-      ['Anselmo', 'Minha mulher tá me esperando faz quarenta e dois anos. Ela nunca gostou de atraso.']],
-    intro: [['Anselmo', 'Bate com vontade, moço. Não fica com dó. Faz trinta anos que eu tô pronto.']],
-    outro: [['Anselmo', 'Ah… olha só. Deu sono. Faz tanto tempo que não me dá sono.'],
-      ['heroi', 'Descansa, seu Anselmo.']] },
-  { id: 'gero', name: 'Gero', title: 'GERO DE INVERNÁLIA', from: 'Invernália', wants: 'os cem anos de volta', rig: 'demonio2', profile: 'elite2', hp: 1100, scale: 1.3, aura: 0xbfe8ff, look: { outfit: 3, variant: 'Homem-Ferreiro' }, sex: 'man',
-    feast: [['Gero', 'Foi você que derreteu a escada? Falaram que foi um homem de mão acesa.'],
-      ['heroi', 'Fui eu.'],
-      ['Gero', 'Podia ter vindo dois invernos antes. Me descongelaram sozinho lá em Invernália, só pra mostrar que dava. Eu fui correndo pra casa.'],
-      ['Gero', 'Uma velhinha abriu a porta. Me chamou de "senhor" e perguntou se eu queria um copo de água. Era a minha filha.'],
-      ['Gero', 'Eu não tive coragem de falar quem eu era. Ela morreu naquele inverno. Eu quero os cem anos. Se não der cem, um já serve.']],
-    intro: [['Gero', 'Um ano. Eu só quero um ano com ela pequena. Sai da frente, por favor.']],
-    outro: [['Gero', 'Eu devia ter falado. "Sou eu, filha." Ela tava ali, com o copo na mão. Era só falar.']] },
-  { id: 'dalva', name: 'Dalva', title: 'DALVA DA FIGUEIRA', from: 'Eldória', wants: 'a casa penhorada', rig: 'enemy1', profile: 'elite1', hp: 1180, scale: 1.35, aura: 0x9a6a3a, look: { outfit: 1, variant: 'Mulher-Padeira' }, sex: 'woman',
-    feast: [['Dalva', 'Você é de Eldória? Então conhece a casa da figueira, ali na saída, do telhado torto. Era da minha mãe, e antes da mãe dela.'],
-      ['heroi', 'Conheço. Eu roubava figo lá quando era pequeno.'],
-      ['Dalva', 'Então era você! Minha mãe jurava que era morcego. …Eu penhorei a casa no Téo, no ano ruim, pra comprar pão.'],
-      ['Dalva', 'Três meses de atraso e ele trocou a fechadura. Eu ainda tenho a chave velha. Não abre nada, mas eu durmo com ela na mão.'],
-      ['Dalva', 'Não quero ouro nenhum. Eu quero entrar em casa e pôr a panela no fogo.']],
-    intro: [['Dalva', 'O ladrão de figo contra a dona da figueira. Que coisa, né? Se eu entrar em casa hoje, deixo você subir na árvore.']],
-    outro: [['Dalva', 'Se você passar por lá… pega um figo. Agora eu deixo.']] },
-  { id: 'caetano', name: 'Caetano', title: 'CAETANO, IRMÃO DE BIA', from: 'Eldória', wants: 'a irmã levada como garantia', rig: 'enemy4', profile: 'elite4', hp: 1300, scale: 1.4, aura: 0xd0102a, look: { outfit: 0, variant: null }, sex: 'man',
-    feast: [['Caetano', 'Eu vi você chegando e pensei: esse aí também veio por causa de alguém. Quem é?'],
-      ['heroi', 'A minha irmã, a Lira. Doze anos. Levaram ela como garantia.'],
-      ['Caetano', 'A minha é a Bia. Dez. Mesmo papel, mesma palavra. "Garantia". Parece que tão falando de um saco de farinha.'],
-      ['Caetano', 'Aqui me disseram: ganha as sete e ela volta. Eu assinei antes de o homem terminar a frase. Você não assinaria?'],
-      ['heroi', 'Assinaria.'],
-      ['Caetano', 'Então um de nós dois vai ter que explicar pra uma menina por que não voltou. Tomara que a gente não se cruze.']],
-    intro: [['Caetano', 'A gente se cruzou. Se eu ganhar, a Bia volta. E se você ganhar, quem busca ela?'],
-      ['heroi', 'Eu. Eu vou atrás das duas.'],
-      ['Caetano', 'Não promete isso. Ninguém aqui pode prometer nada.']],
-    outro: [['Caetano', 'Ela tem dez anos e uma pinta aqui, no queixo. Só dorme com a porta aberta. Não esquece da porta.'],
-      ['heroi', 'Não esqueço. Uma pinta no queixo e a porta aberta.']] }
-]);
-export const SHADOW = Object.freeze({ id: 'sombra', title: 'A SUA SOMBRA', rig: 'sombra', profile: 'sombra', hp: 'hero', scale: 1, aura: 0xffd36a });
-/** As sete lutas: uma por contratado e a sombra por último. */
-export const ROUNDS = Object.freeze([...CONTRATADOS, SHADOW].map((c, i) => Object.freeze({ n: i + 1, id: c.id, aura: c.aura, foes: [{ rig: c.rig, name: c.title, profile: c.profile, hp: c.hp, scale: c.scale }] })));
+/** As cinco lutas. especies = chaves de ESPECIES (demonios-estrada.js); dono = quem carrega o fragmento de luz (evolucao.js). */
+export const ROUNDS = Object.freeze([
+  { n: 1, id: 'jaulas', nome: 'AS JAULAS', especies: ['common', 'common', 'common'], xp: 160 },
+  { n: 2, id: 'fogo', nome: 'O CHÃO DE FOGO', especies: ['e2', 'e2', 'e2'], xp: 160 },
+  { n: 3, id: 'frio', nome: 'O FRIO', especies: ['e3', 'e3', 'e3'], xp: 160 },
+  { n: 4, id: 'escudo', nome: 'O ESCUDO DE OURO', especies: ['common', 'e2', 'e3', 'e4'], xp: 160 },
+  { n: 5, id: 'eco', nome: 'A SUA SOMBRA', sombra: true, aura: 0xffd36a, xp: 0 }
+].map(r => Object.freeze(r)));
 export function roundForSub(sub) { const i = sub - ACT5N.firstRound; return i >= 0 && i < ROUNDS.length ? ROUNDS[i] : null; }
 export function subForRound(n) { return ACT5N.firstRound + n - 1; }
+/** Save de antes do Mod 508 (eram sete lutas): quem estava depois da quinta fica na quinta. */
+export const limitaSub5 = sub => Math.max(0, Math.min(subForRound(ROUNDS.length), sub | 0));
+const FAZ = { jaulas: 'Quebre os três cadeados antes que as jaulas desçam', fogo: 'Vença os demônios e saia da tampa que brilhar', frio: 'Vença os demônios sem se afastar dos braseiros', escudo: 'Ataque só o demônio marcado de vermelho', eco: 'Vença a sua sombra. Ela devolve cada poder seu' };
 export function act5Presentation(sub = 0) {
-  if (sub <= ACT5N.via) return { title: 'ATO V · A VIA DOS CONTRATADOS', objective: 'A porta do leste do Coliseu leva até a Ganância. Siga a Via dos Contratados até lá' };
-  if (sub === ACT5N.feast) return { title: 'ATO V · A FESTA DA VÉSPERA', objective: 'Converse com quem vai lutar e procure o Editor: ele cuida da porta do leste, que leva até a Ganância' };
-  if (sub === ACT5N.arena) return { title: 'ATO V · O PRÊMIO', objective: 'A porta do leste só abre depois de sete lutas. Entre na arena' };
+  if (sub <= ACT5N.via) return { title: 'ATO V · A ESTRADA DO COLISEU', objective: 'As suas asas estão no Coliseu. Sem elas não dá para atravessar o deserto da Ganância. Siga a estrada' };
+  if (sub === ACT5N.feast) return { title: 'ATO V · O JANTAR', objective: 'A Ganância está na ponta da mesa. Vá até ela' };
+  if (sub === ACT5N.arena) return { title: 'ATO V · O COLISEU', objective: 'São cinco lutas até as suas asas. Entre na arena' };
   const r = roundForSub(sub);
-  return r ? { title: 'ATO V · LUTA ' + r.n + ' DE ' + ROUNDS.length, objective: r.id === 'sombra' ? 'Vença a sua sombra' : 'Vença ' + CONTRATADOS[r.n - 1].name } : null;
+  return r ? { title: 'ATO V · LUTA ' + r.n + ' DE ' + ROUNDS.length, objective: FAZ[r.id] } : null;
 }
 
 /** Inventário: a melhor espada que o jogador tem (maior dano). */
@@ -97,174 +38,188 @@ export function bestSword(swords, owned) {
   return best;
 }
 
-export const SPEAKERS5 = { hero: 'heroi', mira: 'Mira', editor: 'Editor', vero: 'Vero', fausto: 'Fausto', nico: 'Nico', lira: 'Lira (memória)', sombra: 'A sua sombra' };
+export const SPEAKERS5 = { hero: 'heroi', mira: 'Mira', greed: 'Ganância', vero: 'Vero', fausto: 'Fausto', nico: 'Nico', mae: 'Mãe do Nico', preso: 'Preso da jaula', davi: 'Davi', sombra: 'A sua sombra' };
 const S = SPEAKERS5;
 const say = (who, text, extra) => Object.assign({ type: 'say', who, text }, extra || {});
 const shot = (id, dur, args, extra) => Object.assign({ type: 'shot', id, dur, args: args || {} }, extra || {});
 const act = (id, args) => ({ type: 'do', id, args: args || {} });
 const wait = dur => ({ type: 'wait', dur });
 const ask = id => ({ type: 'ask', id });
-const lines = (L, actor, name) => L.map(([who, text]) => say(who === 'heroi' ? S.hero : who, text, who === name && actor ? { actor } : undefined));
+const G = text => say(S.greed, text, { actor: 'greed' }), H = text => say(S.hero, text), HP = text => say(S.hero, text, { actor: 'plano' });
 
-/* ---------- A Via (Mod 448, N1: conversa de gente) ----------
- * Pesquisa: em NieR: Automata e Undertale o inimigo com nome e pedido pesa mais do que o inimigo forte. Por isso cada
- * contratado conta uma coisa pequena e concreta na festa, e a luta dele volta nela. */
-/** Fala de saída na praça da torre (o herói sozinho; a Mira já foi). */
-export function viaStartLines() {
+/* ---------- A estrada ---------- */
+/** Na praça da torre: a pena que o VÉRAXION guardava puxa para o lugar onde estão as asas. */
+export function viaStartScene() {
   return [
-    { who: 'heroi', text: 'Os quatro selos caíram. Agora a Ganância pode morrer.' },
-    { who: 'heroi', text: 'A Mira falou do Coliseu, ao sul. A porta do leste de lá dá na casa da Ganância. É por ali que eu vou.' }
+    shot('envelope', 1.6, { cam: 'look', on: 'hero', off: [-.9, 1.5, 2], at: [0, 1.3, .1] }, { with: [act('envelope')] }),
+    H('Os quatro selos caíram. Agora a Ganância pode morrer.'),
+    shot('pena', 2.4, { cam: 'look', on: 'hero', off: [-.7, 1.35, 2.5], at: [0, 1.75, .2] }, { with: [act('pena-sai')] }),
+    H('A pena do lacre está quente. É uma pena das minhas asas.'),
+    H('Ela puxa para o sul, para o Coliseu. As minhas asas estão lá.'),
+    H('Ninguém atravessa o deserto da Ganância a pé. Primeiro eu pego as asas, depois eu vou atrás dela.')
   ];
 }
-/**
- * Mod 469 (texto do Mod 507) — a ordem que o VÉRAXION guardava tem uma pena do herói presa no lacre, guardada como prova.
- * Com a pena na mão dele, as asas voltam. A partir daqui ele voa.
- */
+/** Um homem de ouro na beira da estrada fala com a voz dela. */
+export function chamadoScene() {
+  return [
+    say(S.greed, 'Não se assuste. Este homem não usa mais a voz, então eu uso.', { actor: 'arauto' }),
+    H('Ganância.'),
+    say(S.greed, 'Você matou os meus quatro Bispos. Eu não estou com raiva. Estou curiosa.', { actor: 'arauto' }),
+    say(S.greed, 'Jante comigo hoje, na porta do Coliseu. Eu tenho uma coisa que é sua.', { actor: 'arauto' }),
+    H('Eu vou. Mas não é para jantar.')
+  ];
+}
+/** As asas de volta para quem já passou do Coliseu em um save antigo (a cena do ato mostra isso na arena). */
 export function asasVoltamScene() {
   return [
-    { type: 'shot', id: 'envelope', dur: 1.6, args: { cam: 'look', on: 'hero', off: [-.9, 1.5, 2], at: [0, 1.3, .1] }, with: [{ id: 'envelope' }] },
-    { type: 'say', who: 'heroi', text: '"No sétimo, ele morre com todos." Eu já li isso dez vezes.' },
-    { type: 'shot', id: 'pena', dur: 2.6, args: { cam: 'look', on: 'hero', off: [-.7, 1.35, 2.5], at: [0, 1.75, .2] }, with: [{ id: 'pena-sai' }] },
-    { type: 'say', who: 'heroi', text: 'A pena do lacre. Está queimada na ponta.' },
-    { type: 'shot', id: 'asas-voltam', dur: 4.4, args: { cam: 'orbit', on: 'hero', from: 2.5, to: 5.5, r: 4.8, h: 1.5 }, with: [{ id: 'asas-voltam' }] },
-    { type: 'say', who: 'heroi', text: 'É minha. Eu lembro do peso das minhas asas.' },
-    { type: 'say', who: 'heroi', text: 'Tiraram as minhas asas e guardaram uma pena como prova. Agora elas voltaram.' },
-    { type: 'say', who: 'heroi', text: 'Com elas eu chego no Coliseu mais rápido.' }
+    shot('envelope', 1.6, { cam: 'look', on: 'hero', off: [-.9, 1.5, 2], at: [0, 1.3, .1] }, { with: [act('envelope')] }),
+    H('A pena do lacre está quente. É uma pena das minhas asas.'),
+    shot('pena', 2.6, { cam: 'look', on: 'hero', off: [-.7, 1.35, 2.5], at: [0, 1.75, .2] }, { with: [act('pena-sai')] }),
+    H('Eu lembro do peso delas.'),
+    shot('asas-voltam', 4.4, { cam: 'orbit', on: 'hero', from: 2.5, to: 5.5, r: 4.8, h: 1.5 }, { with: [act('asas-voltam')] }),
+    H('Elas voltaram.'),
+    H('Agora eu posso voar de novo.')
   ];
 }
-/** Memória da Lira no Muro das Crianças; no canto, um desenho novo que só ela faria. */
-export function liraWallLines() {
+/** O muro onde as crianças desenham: o pai do Nico venceu, aceitou o prêmio e virou ouro. */
+export function muroLines() {
   return [
-    { who: S.lira, text: 'Olha, eu desenhei você. Com espada e tudo. Esse caído aqui é o gigante.' },
-    { who: 'heroi', text: 'Ficou bonito. Mas o meu braço é desse tamanho?' },
-    { who: S.lira, text: 'É pra dar medo. Eu ia te dar, mas aí eu risquei. O Téo falou que você queria lutar nos jogos pra pagar o pão.' },
-    { who: 'heroi', text: 'Eu só perguntei quanto pagavam.' },
-    { who: S.lira, text: 'E se você não voltar, quem é que me corrige quando eu conto errado? Eu não quero um herói. Quero meu irmão.' },
-    { who: 'heroi', text: 'Naquele ano eu não fui. …Espera. Esse desenho no canto é novo. Um pão partido, com uma metade maior que a outra.' },
-    { who: 'heroi', text: 'Foi ela. Ela passou por aqui, e deixou isso pra eu ver.' }
+    { who: S.hero, text: 'Uma criança desenhou o pai lutando. Escreveu "venci" embaixo dele.' },
+    { who: S.hero, text: 'No outro canto, o mesmo pai está sentado na arquibancada, pintado de amarelo.' },
+    { who: S.hero, text: 'Amarelo é ouro. Quem vence e aceita o prêmio também não volta para casa.' }
   ];
 }
 /** O menino da carroça das fichas (Nico) e a mãe. */
 export const NICO_LINES = Object.freeze({
-  ask: [{ who: S.nico, text: 'Moço, uma ficha caiu ali na estrada! Pega pra mim? A mãe não consegue mais abaixar, e eu não posso soltar a mão dela.' }],
-  thanks: [{ who: S.nico, text: 'Valeu! Cada ficha é um pão. Quem assiste à luta inteira ganha uma. Hoje a gente janta!' }, { who: 'Mãe do Nico', text: 'Ele acha que os lutadores brincam de brigar. Eu deixo. Já basta ele me ver ficando dourada.' }],
-  done: [{ who: S.nico, text: 'Amanhã eu vou te ver lutar. Eu sempre torço pra quem tá perdendo. Alguém tem que torcer, né?' }]
+  ask: [{ who: S.nico, text: 'Moço, a minha ficha caiu ali na estrada! Pega pra mim? Se eu sair da fila, perco a vez.' }],
+  thanks: [{ who: S.nico, text: 'Valeu! Cada ficha vale um pão. Dão uma para quem assiste a uma luta inteira.' }, { who: S.mae, text: 'O meu marido, o Davi, ganhou as cinco lutas. Era para ele ter voltado para casa.' },
+    { who: S.nico, text: 'Ele não voltou. Se você entrar lá, procura o meu pai? A barba dele é enorme.' }],
+  volta: [{ who: S.nico, text: 'Moço! Meu pai voltou! A barba ficou meio dourada, mas é ele!' }],
+  done: [{ who: S.nico, text: 'O nome do meu pai é Davi, e a barba é enorme. Não esquece.' }]
 });
-/** O desertor que os Cobradores arrastam de volta (luta na Via dos Túmulos) e o que ele diz depois. */
-export function desertorBarkLines() { return [{ who: S.fausto, text: 'Me solta! Eu já falei que desisto! Eu não quero mais nada!' }, { who: 'Cobrador', text: 'Não existe desistir, seu Fausto. Tá na cláusula nove. Colabora, que eu também quero ir pra casa.' }]; }
+/** O homem que fugiu da arena (luta na estrada) e o que ele conta depois. */
+export function desertorBarkLines() { return [{ who: S.fausto, text: 'Me solta! Eu desisti! Não quero mais prêmio nenhum!' }, { who: 'Cobrador', text: 'Ela já pagou por você. Você volta para a arena.' }]; }
 export function desertorLines() {
   return [
-    { who: S.fausto, text: 'Obrigado. São os mesmos Cobradores do Bispo, sabia? O patrão caiu e eles arrumaram outro na mesma semana.' },
-    { who: 'heroi', text: 'Por que você fugiu?' },
-    { who: S.fausto, text: 'Eu assinei pela Teresa, minha mulher. Febre, três dias. Disseram que devolviam ela. Eu cheguei a ganhar duas lutas.' },
-    { who: S.fausto, text: 'Na segunda, o outro me pediu desculpa antes de cair. Ele só queria o pai de volta. A Teresa ia ter vergonha de mim.' },
-    { who: 'heroi', text: 'Alguém já ganhou as sete?' },
-    { who: S.fausto, text: 'Eu vi um. Pegou o prêmio, sorriu, e foi sentar na arquibancada. Tá sentado lá até hoje. Eu vou pra casa, moço.' }
+    { who: S.fausto, text: 'Obrigado. Eu fugi depois da segunda luta.' },
+    { who: S.hero, text: 'Como é lá dentro?' },
+    { who: S.fausto, text: 'Cada luta tem uma armadilha: jaula, fogo no chão, frio. Olha a arena antes de olhar o inimigo.' },
+    { who: S.fausto, text: 'Na última, ela põe você para lutar contra você mesmo.' },
+    { who: S.hero, text: 'Tem gente presa lá?' },
+    { who: S.fausto, text: 'Muita, embaixo da arena. Eu ouvia eles batendo no chão. Eu não tive coragem de descer.' }
   ];
 }
-/** Vero, o veterano que virou juiz (o "summa rudis"): ensina a regra que decide o ato. */
+/** Vero ganhou as cinco lutas e disse não. É ele quem ensina o que olhar na oferta. */
 export function veteranLines() {
   return [
-    { who: S.vero, text: 'Você tem cara de quem vai assinar. Senta aí. Não vou tentar te convencer, já desisti disso. Só escuta a história de um velho.' },
-    { who: S.vero, text: 'Eu lutei lá dentro com o Prisco. Nove horas. Ninguém levantava mais o braço. Eu olhei pra ele e ergui o dedo, assim.' },
-    { who: 'heroi', text: 'O que quer dizer?' },
-    { who: S.vero, text: 'Quer dizer "pra mim chega". E ele ergueu o dele também. O juiz nunca tinha visto aquilo. Mandou os dois embora, vivos.' },
-    { who: 'heroi', text: 'E o contrato?' },
-    { who: S.vero, text: 'Contrato só paga quem vence. Sem vencedor, não tem a quem pagar nem de quem cobrar. Chama stans missus: os dois saem de pé.' },
-    { who: 'heroi', text: 'E por que ninguém mais faz isso?' },
-    { who: S.vero, text: 'Porque na hora a gente quer o prêmio. O Prisco quis tanto que voltou e assinou de novo. Tá enterrado ali atrás. Hoje o juiz sou eu.' }
+    { who: S.vero, text: 'Eu ganhei as cinco lutas, faz dez anos. Fui o único que saiu de lá andando.' },
+    { who: S.hero, text: 'Qual era o prêmio?' },
+    { who: S.vero, text: 'O meu filho, que tinha morrido. Ele veio andando até mim, com a roupa de que mais gostava.' },
+    { who: S.hero, text: 'E você disse não?' },
+    { who: S.vero, text: 'Ele não sabia o meu nome. Ela mostra o que você ganha e esconde o que você perde.' },
+    { who: S.vero, text: 'Quem disse sim está na arquibancada até hoje, feito de ouro. Quando ela te oferecer algo, olha o que falta.' }
   ];
 }
-/** Fala do herói quando já conversou com os seis: a pergunta do ato. */
-export function questionLines() { return [{ who: 'heroi', text: 'O Ivo quer sentir a mão da filha. A Marta quer o menino dela. O Anselmo só quer dormir. Não tem ninguém ruim nessa mesa.' }, { who: 'heroi', text: 'Se me oferecessem a Lira em casa agora, eu assinava sem ler. Eu faria o mesmo que eles?' }]; }
-/** A mesa do Editor: o contrato. O Editor é o enviado da Ganância que paga os jogos. */
-export function signScene() {
+
+/* ---------- O jantar ---------- */
+export function jantarScene() {
   return [
-    say(S.editor, 'Sente, sente. Prove o cordeiro, hoje é por conta da casa. Você é o rapaz da mão acesa, certo? Já me falaram de você.', { actor: 'editor' }),
-    say(S.hero, 'Eu não quero prêmio nenhum. Só quero passar. Levaram a minha irmã pela porta do leste.'),
-    say(S.editor, 'A menina de trança. Passou, sim, muito bem educada. Mas aquela porta só abre depois de sete lutas. Não sou eu que quero, é a porta.', { actor: 'editor' }),
-    say(S.editor, 'E quem vence as sete recebe de volta o que perdeu. No seu caso, a vida de antes, imagino. Três dias debaixo da terra devem pesar.', { actor: 'editor' }),
-    say(S.hero, 'E quem perde?'),
-    say(S.editor, 'Assiste. Amanhã, olhe a arquibancada. Casa cheia toda noite, e ninguém nunca pediu para ir embora.', { actor: 'editor' }),
-    say(S.hero, '"Não assina nada", ela falou. …Não tem outra porta, tem?'),
-    say(S.editor, 'Não tem. Repita comigo, é a tradição: eu aceito ser queimado, amarrado, ferido e morto pelo ferro.', { actor: 'editor' }),
-    say(S.hero, 'Eu aceito. Tudo isso aí. Me dá a pena.'),
-    act('assinar'), wait(1.4),
-    say(S.editor, 'Que letra bonita. Amanhã cedo, no portão. Tente dormir. Os outros nunca conseguem.', { actor: 'editor' }),
+    shot('mesa', 3.2, { cam: 'look', on: 'greed', off: [2.2, 1.9, 4.6], at: [0, 1.7, 0] }, { with: [act('ganancia-mesa')] }),
+    G('Sente. Não ligue para os convidados, eles não comem mais.'),
+    H('Você é a Ganância.'),
+    G('E você é o anjo que guardava a minha cela. Eu fugi por cima de você.'),
+    H('Eu vim te matar.'),
+    G('Quem me mata me carrega por dentro. São sete Pecados. Com sete aí dentro, você morre.'),
+    H('Eu já sei.'),
+    G('Então faça a conta comigo. Eu não quero morrer. Você também não.'),
+    G('Pare aqui. Eu devolvo as suas asas e a sua vida, e nunca mais te procuro.'),
+    H('E as pessoas deste mundo?'),
+    G('Ficam comigo. Quase todas já são minhas.'),
+    H('Então a resposta é não.'),
+    shot('estatua', 2.4, { cam: 'look', on: 'greed', off: [2.2, 1.9, 4.4], at: [0, 1.7, 0] }, { with: [act('golpe-na-mesa')] }),
+    HP('Ouro. Era só uma estátua com a voz dela.'),
+    say(S.greed, 'Amanhã, cinco lutas. As suas asas vão estar penduradas em cima da arena.', { actor: 'plano' }),
+    say(S.greed, 'Quem luta cinco vezes fica cansado. Aí eu pergunto de novo.', { actor: 'plano' }),
     act('escuro5'), wait(1.1), act('manha'), wait(2.8), act('fecha-cartao')
   ];
 }
-/** De manhã, no portão. O Vero repete a regra para quem passou direto por ele na estrada. */
+/** De manhã, no portão: a Mira entra por baixo enquanto a Ganância olha para o herói. */
 export function gateScene() {
   return [
-    shot('coliseu', 5, { cam: 'crane', anchor: 'colosseum', from: [-86, 10, -14], to: [-80, 28, -11], lookFrom: [0, 12, 0], lookTo: [0, 4, 0] }, { with: [act('titulo', { kicker: 'GALÁXIA 1 · ATO V', title: 'O Prêmio' }), act('som-descoberta'), act('torcida', { level: .5 })] }),
-    say(S.hero, 'A arquibancada tá lotada e eu não escuto nem uma tosse. São todos de ouro.', { actor: 'plano' }),
-    say(S.vero, 'São os que perderam. E uns que ganharam, também. Espera, menino. Escuta uma coisa antes de entrar.', { actor: 'vero' }),
-    say(S.vero, 'Os seis são gente boa, você já viu. Guarda a tua raiva pra sétima luta. É nela que o contrato paga.', { actor: 'vero' }),
-    say(S.hero, 'E quem é o sétimo?'),
-    say(S.vero, 'Quem mais quer o prêmio. Quando chegar a hora, lembra: contrato só paga vencedor. Eu sou o juiz. Eu vou estar olhando.', { actor: 'vero' })
+    shot('coliseu', 5, { cam: 'crane', anchor: 'colosseum', from: [-86, 10, -14], to: [-80, 28, -11], lookFrom: [0, 12, 0], lookTo: [0, 4, 0] }, { with: [act('titulo', { kicker: 'GALÁXIA 1 · ATO V', title: 'O Coliseu' }), act('som-descoberta'), act('torcida', { level: .5 })] }),
+    HP('A arquibancada está lotada e ninguém faz barulho. São todos de ouro.'),
+    say(S.mira, 'Tem gente presa embaixo da arena. Eu contei trinta.', { actor: 'mira' }),
+    H('Eu entro pela frente. Ela só vai olhar para mim.'),
+    say(S.mira, 'E eu desço pelo esgoto. Me dá cinco lutas de tempo.', { actor: 'mira' }),
+    say(S.vero, 'Lá dentro, a armadilha vem antes do inimigo. Olha a arena primeiro.', { actor: 'vero' })
   ];
 }
-/** Lutas: entrada e queda de cada contratado. */
-export function roundIntroScene(n) {
-  const c = CONTRATADOS[n - 1]; if (!c) return [act('round', { n }), wait(1.2)].concat(shadowIntro());
-  return [act('round', { n, name: c.title }), wait(1.4)].concat(lines(c.intro, 'enemy', c.name));
-}
-export function roundOutroScene(n) { const c = CONTRATADOS[n - 1]; return c ? lines(c.outro, 'enemy', c.name).concat([act('cobrar')]) : []; }
-function shadowIntro() {
-  return [
-    say(S.editor, 'Seis! Meus parabéns. A sétima luta é contra quem mais quer o prêmio. Olhe para o chão, rapaz.'),
-    act('sombra-sobe'), wait(1.6),
-    say(S.sombra, 'Oi. Sou eu. Você, com fome, com sono, e com essa mão que queima de noite. Isso você não contou pra ninguém.', { actor: 'enemy' }),
-    say(S.hero, 'Sai da minha frente.'),
-    say(S.sombra, 'Sem marca. Sem cova. A Lira dormindo no quarto do lado e você reclamando do preço do pão. Fala que você não quer.', { actor: 'enemy' }),
-    say(S.hero, 'Quero. É claro que eu quero.'),
-    say(S.sombra, 'Então me deixa ganhar. Eu pego pra nós dois.', { actor: 'enemy' })
-  ];
-}
-/** A sombra cai: o prêmio sobe. O jogador escolhe (cartão): LARGAR A ESPADA ou PEGAR O PRÊMIO. */
+
+/* ---------- As cinco lutas ---------- */
+const ENTRA = {
+  jaulas: () => [G('Três pessoas, três jaulas, e um poço embaixo. Elas descem enquanto você luta.'), say(S.preso, 'Moço! O cadeado! Quebra o cadeado!', { actor: 'jaula' }), H('Segura firme. Eu já vou.')],
+  fogo: () => [G('O chão desta luta queima. Ele brilha antes, para não dizerem que eu trapaceio.'), H('Se queima o meu pé, queima o deles também.')],
+  frio: () => [G('Você está suando. Eu abaixo a temperatura.'), H('Três braseiros. Se um apagar, eu acendo de novo com a espada.')],
+  escudo: () => [G('Um demônio de cada Bispo que você matou. E um escudo de ouro para eles dividirem.'), H('O escudo cobre três. Sempre sobra um.')],
+  eco: () => [G('A última luta é contra quem mais quer o prêmio. Olhe para o chão.'), act('sombra-sobe'), wait(1.6),
+    say(S.sombra, 'Eu sou você, cansado. Aceita a oferta e a gente para de lutar.', { actor: 'enemy' }), H('Sai da frente.'),
+    say(S.sombra, 'Todo poder que você usar, eu uso também. Um instante depois, no mesmo lugar.', { actor: 'enemy' })]
+};
+const SAI = {
+  jaulas: () => [say(S.preso, 'Obrigado, moço! Tem mais gente lá embaixo!', { actor: 'plano' }), G('Você se cansou por três desconhecidos. Eu não faria isso.'), H('Eu sei que não.')],
+  fogo: () => [G('Esses três me custaram caro.'), H('Manda os próximos.')],
+  frio: () => [G('Três lutas. Já pensou na minha oferta?'), H('Já. Continua sendo não.')],
+  escudo: () => [G('Falta uma. Olhe para cima. Elas estão bem ali.'), H('Eu estou vendo.')]
+};
+export function roundIntroScene(n) { const r = ROUNDS[n - 1]; return r ? [shot('arena5', 2.6, { cam: 'crane', anchor: 'colosseum', from: [-13, 7, 7], to: [-13, 4.6, 5], lookFrom: [0, 5, 0], lookTo: [2, 1, 0] }, { with: [act('round', { n, name: r.nome })] })].concat(ENTRA[r.id]()) : []; }
+export function roundOutroScene(n) { const r = ROUNDS[n - 1]; return r && SAI[r.id] ? SAI[r.id]() : []; }
+
+/* ---------- A oferta e as asas ---------- */
+/** A sombra cai: as asas descem presas nas correntes e ela pergunta de novo (cartão RECUSAR / ACEITAR). */
 export function prizeScene() {
   return [
-    act('premio-sobe'), wait(1.8),
-    say(S.editor, 'Sete! É seu, venha buscar. A vida de antes. Nenhuma marca, nenhuma cova, e a menina em casa fazendo barulho na cozinha.'),
-    say(S.sombra, 'Pega. Você já fez o bastante. Ninguém vai te culpar.', { actor: 'enemy' }),
-    say(S.vero, 'Menino! Lembra o que eu te falei no portão!', { actor: 'vero' }),
+    shot('asas-descem', 3.4, { cam: 'look', on: 'asas', off: [-6.5, .4, 3.4], at: [0, 1.6, 0] }, { with: [act('asas-descem')] }),
+    G('Cinco lutas. São as suas asas, pode olhar de perto. Eu não menti.'),
+    G('Fique com elas e com a sua vida. É só ir embora.'),
+    say(S.sombra, 'Aceita. A gente não aguenta mais seis Pecados.', { actor: 'enemy' }),
+    say(S.vero, 'Olha o que falta, rapaz! Olha o que ela não falou!', { actor: 'vero' }),
     ask('premio')
   ];
 }
-/** Se pegar: o ouro sobe pela mão e a sombra fica com o rosto dele. Volta à escolha (não há fim por aqui). */
+/** Se aceitar: o ouro sobe pela mão. Ele larga a tempo e a escolha volta. */
 export function takePrizeScene() {
   return [
     act('premio-ouro'), wait(1.6),
-    say(S.sombra, 'Obrigado. Eu tava com tanta saudade dela. Pode ir sentar na arquibancada. Eu digo pra Lira que você mandou um beijo.', { actor: 'enemy' }),
-    say(S.hero, 'Não… Não! Larga isso! Ela ia perceber que não sou eu!'),
+    H('A minha mão está virando ouro!'),
+    say(S.sombra, 'Fica parado. Já vai passar.', { actor: 'enemy' }),
+    H('Ela não devolve as asas. Ela guarda as asas e guarda quem veio buscar.'),
     act('premio-volta'), wait(1)
   ];
 }
-/** Larga a espada: stans missus. O contrato se desfaz, Mira joga a página, o Coliseu cai. */
-export function dropSwordScene() {
+/** Ele recusa e arranca as asas das correntes. Sem o ouro dela, a arquibancada acorda e o Coliseu cai. */
+export function recusaScene() {
   return [
-    shot('os-dois-de-pe', 2.2, { cam: 'two', a: 'hero', b: 'enemy', dist: 4.6 }, { with: [act('largar-espada')] }),
-    say(S.hero, 'Eu não venci ninguém. Olha aí: ele tá de pé, e eu também.', { actor: 'plano' }),
-    say(S.vero, 'Stans missus! Os dois de pé! Eu sou o juiz, e eu tô dizendo: esta luta não tem vencedor!', { actor: 'vero' }),
-    say(S.editor, 'Não pode! Tem que ter vencedor! Se o contrato não tem a quem pagar, ele… Não, não, não. Fecha o livro! Fecha!'),
-    act('contratos-caem'), wait(1.6),
+    H('Falta você dizer quantas pessoas ficam aqui quando eu for embora.'),
+    G('Todas. E você sai de mãos vazias.'),
+    H('Não. As asas são minhas. Eu não preciso que você me dê.'),
+    act('quebra-correntes'), wait(1.5),
+    shot('asas-voltam', 4.4, { cam: 'orbit', on: 'hero', from: 2.5, to: 5.5, r: 4.8, h: 1.5 }, { with: [act('asas-voltam')] }),
+    G('Isso não estava à venda!'),
+    act('ouro-solta'), wait(1.8),
+    say(S.vero, 'A arquibancada! Eles estão se mexendo!', { actor: 'vero' }),
+    act('davi'), wait(.4),
+    say(S.davi, 'Onde eu estou? Cadê o meu filho?', { actor: 'davi' }),
+    H('Davi? O Nico está na carroça do pão. Ele contou da sua barba.'),
     act('mira-desce'), wait(1),
-    say(S.mira, 'Procurando isto?', { actor: 'mira' }),
-    act('pagina'), wait(1.2),
-    say(S.hero, 'É o meu nome. É a minha página.'),
-    say(S.mira, 'Tirei ontem na festa, enquanto ele te empurrava cordeiro. Sem página, ninguém te cobra.', { actor: 'mira' }),
-    say(S.hero, 'Isso não apaga a torre, Mira.'),
-    say(S.mira, 'Não apaga mesmo. Mas hoje você dorme sem dono. Ela vai saber que fui eu. Tudo bem, eu corro bem.', { actor: 'mira' }),
+    say(S.mira, 'Trinta e dois presos, todos na rua. Eu tinha contado errado.', { actor: 'mira' }),
     act('tremor'),
-    say(S.mira, 'Falando em correr: isto aqui era feito de contrato. Vai, vai, vai!', { actor: 'mira' }),
+    say(S.mira, 'E este lugar só ficava de pé por causa do ouro dela. Corre!', { actor: 'mira' }),
     act('correr-saida'), wait(2.6),
     shot('coliseu-cai', 5.5, { cam: 'crane', anchor: 'colosseum', from: [-86, 14, -14], to: [-84, 18, -12], lookFrom: [0, 14, 0], lookTo: [0, 2, 0] }, { with: [act('coliseu-cai')] }),
-    say(S.hero, 'E os outros? A Marta, o Caetano?'),
-    say(S.mira, 'Saíram andando, com a arquibancada inteira atrás. O velhinho de Cinzária deitou na sombra do portão e dormiu. Tava sorrindo.', { actor: 'mira' }),
-    say(S.mira, 'A porta do leste abriu. Depois dela é o deserto, e a tua irmã tá lá. Eu conheço o caminho, se você ainda quiser andar comigo.', { actor: 'mira' }),
-    say(S.hero, 'Vem. Mas sem bilhete.'),
-    say(S.mira, 'Sem bilhete.', { actor: 'mira' }),
+    HP('Saiu todo mundo?'),
+    say(S.mira, 'Todo mundo. O Vero está levando eles pela estrada.', { actor: 'mira' }),
+    say(S.mira, 'Do outro lado começa o deserto. Ela correu para lá.', { actor: 'mira' }),
+    H('Agora eu tenho como atravessar.'),
     act('escuro5'), wait(1.2), act('ato-6'), wait(3.4), act('fecha-cartao')
   ];
 }

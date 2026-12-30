@@ -1,32 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as A from './act5-flow.js';
 import { SWORDS, SHOP_ITEMS } from './progression3d.js';
 import { COLOSSEUM, colosseumColliders, inArena, COLOSSEUM_REGION } from './coliseum3d.js';
 const { ACT5N, ROUNDS, roundForSub, subForRound, act5Presentation, bestSword } = A;
-const all = () => ['signScene', 'gateScene', 'prizeScene', 'takePrizeScene', 'dropSwordScene', 'viaStartLines', 'liraWallLines', 'desertorBarkLines', 'desertorLines', 'veteranLines', 'questionLines'].flatMap(n => A[n]())
-  .concat([1, 2, 3, 4, 5, 6, 7].flatMap(n => A.roundIntroScene(n).concat(A.roundOutroScene(n))), Object.values(A.NICO_LINES).flat(), A.CONTRATADOS.flatMap(c => c.feast.map(([who, text]) => ({ type: 'say', who, text }))));
-const text = () => all().filter(s => s.type === 'say' || (s.who && s.text)).map(s => s.text).join(' \n ');
+const CENAS = ['viaStartScene', 'chamadoScene', 'asasVoltamScene', 'muroLines', 'desertorBarkLines', 'desertorLines', 'veteranLines', 'jantarScene', 'gateScene', 'prizeScene', 'takePrizeScene', 'recusaScene'];
+const all = () => CENAS.flatMap(n => A[n]()).concat(ROUNDS.flatMap(r => A.roundIntroScene(r.n).concat(A.roundOutroScene(r.n))), Object.values(A.NICO_LINES).flat());
+const falas = () => all().filter(s => s.text), text = () => falas().map(s => s.text).join(' \n ');
 
-test('Mod 418: seis contratados com nome e pedido, e a sombra do herói na sétima luta', () => {
-  assert.equal(ROUNDS.length, 7);
-  assert.deepEqual(A.CONTRATADOS.map(c => c.id), ['ivo', 'marta', 'anselmo', 'gero', 'dalva', 'caetano']);
-  for (const c of A.CONTRATADOS) { assert.ok(c.wants && c.feast.length >= 3 && c.intro.length && c.outro.length, c.id); assert.ok(c.hp >= 200); }
-  assert.equal(ROUNDS[6].id, 'sombra'); assert.equal(ROUNDS[6].foes[0].rig, 'sombra'); assert.equal(ROUNDS[6].foes[0].hp, 'hero');
-  for (let n = 1; n <= 7; n++) { assert.equal(roundForSub(subForRound(n)).n, n); assert.match(act5Presentation(subForRound(n)).title, new RegExp('LUTA ' + n + ' DE 7')); }
+test('Mod 508: cinco lutas, cada uma com a sua armadilha, e a sombra do herói na última', () => {
+  assert.deepEqual(ROUNDS.map(r => r.id), ['jaulas', 'fogo', 'frio', 'escudo', 'eco']);
+  assert.deepEqual([...new Set(ROUNDS.flatMap(r => r.especies || []))].sort(), ['common', 'e2', 'e3', 'e4'], 'BIBLIA: os quatro tipos de demônio');
+  assert.ok(ROUNDS[4].sombra);
+  for (const r of ROUNDS) { assert.equal(roundForSub(subForRound(r.n)).n, r.n); assert.match(act5Presentation(subForRound(r.n)).title, new RegExp('LUTA ' + r.n + ' DE 5')); }
   for (const sub of [ACT5N.via, ACT5N.feast, ACT5N.arena]) assert.ok(act5Presentation(sub).objective);
-  // o cartão de escolha: a cena do prêmio pergunta; a de pegar não pergunta de novo (o laço do jogo pergunta)
-  assert.equal(A.prizeScene().at(-1).type, 'ask'); assert.ok(!A.takePrizeScene().some(s => s.type === 'ask'));
-  const drop = A.dropSwordScene().flatMap(s => [s].concat(s.with || [])).filter(s => s.type === 'do').map(s => s.id);
-  for (const id of ['largar-espada', 'contratos-caem', 'mira-desce', 'pagina', 'coliseu-cai', 'ato-6']) assert.ok(drop.includes(id), id);
+  assert.equal(A.limitaSub5(9), subForRound(5), 'save de quando eram sete lutas'); assert.equal(A.limitaSub5(4), 4);
 });
 
-test('falas da BIBLIA no Ato V: a pergunta, a memória da Lira, stans missus e a página da Mira', () => {
-  const t = text();
-  for (const re of [/Eu faria o mesmo que eles\?/, /Eu não quero um herói\. Quero meu irmão\./, /Stans missus/, /Ela vai saber que fui eu/, /Procurando isto\?/, /contrato só paga vencedor/, /uma metade maior que a outra/, /sem bilhete/,
-    /queimado, amarrado, ferido e morto pelo ferro/, /A porta do leste/, /A Nina tem quatro anos/, /Caio/, /Cinzária/, /Invernália/, /figueira/, /Bia/])
-    assert.match(t, re);
-  assert.doesNotMatch(t, /Paulo|pessoa misteriosa|demônios de baixo escalão/);
+test('a oferta: pergunta uma vez por cena, aceitar não acaba o jogo e recusar devolve as asas', () => {
+  assert.equal(A.prizeScene().at(-1).type, 'ask'); assert.ok(!A.takePrizeScene().some(s => s.type === 'ask'));
+  const ids = A.recusaScene().flatMap(s => [s].concat(s.with || [])).filter(s => s.type === 'do').map(s => s.id);
+  for (const id of ['quebra-correntes', 'asas-voltam', 'ouro-solta', 'davi', 'mira-desce', 'coliseu-cai', 'ato-6']) assert.ok(ids.includes(id), id);
+  assert.ok(ids.indexOf('quebra-correntes') < ids.indexOf('ouro-solta') && ids.indexOf('ouro-solta') < ids.indexOf('coliseu-cai'));
+  const main = readFileSync(new URL('./mundo-3d-prototype.js', import.meta.url), 'utf8'); for (const id of ids) assert.ok(main.includes("case '" + id + "'"), id + ' não existe no jogo');
+});
+
+test('falas: curtas, sem símbolo nem personagem que saiu da história', () => {
+  assert.ok(falas().length > 80);
+  for (const f of falas()) assert.ok(f.text.length <= 125, f.text.length + ': ' + f.text);
+  for (const re of [/suas asas/, /cinco lutas/, /Eu já vou/, /Cadê o meu filho/]) assert.match(text(), re);
+  assert.doesNotMatch(text(), /porta do leste|contrato|bilhete|Editor|Paulo|página/i);
 });
 
 test('inventário: "equipar melhor" escolhe a espada de maior dano que o jogador tem', () => {

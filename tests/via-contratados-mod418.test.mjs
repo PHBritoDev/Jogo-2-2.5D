@@ -37,7 +37,7 @@ test('cada lugar da via fica no chão andável e não é genérico (pesquisa no 
     ...V.CONTRATADOS_SEATS.flatMap(c => [c, c.talk]), ...V.VIA_CHECKPOINTS];
   for (const p of places) assert.ok(inside(p), JSON.stringify(p));
   assert.equal(V.CONTRATADOS_SEATS.length, 6);
-  assert.ok(V.TOMBS.length >= 4 && V.TOMBS.every(t => t.text.join(' ').length > 10));
+  assert.ok(V.TOMBS.length >= 3 && V.TOMBS.every(t => t.text.join(' ').length > 5));
   assert.ok(V.VIA_READABLES.length >= 6);
   const src = read('via-contratados3d.js');
   for (const re of [/ludus/i, /palus/i, /rudis/i, /Celadus|Celado/, /stans missus/i, /missilia/i, /Urbico|Urbicus/, /Pompeia|Pompeii/, /cena libera/i]) assert.match(src, re);
@@ -53,7 +53,7 @@ test('mapa e abrigos: o Coliseu novo, os lugares da via e o abrigo da cidade', (
 test('o jogo usa a via, o Coliseu novo e a escolha do prêmio', () => {
   const src = read('mundo-3d-prototype.js');
   for (const re of [/createViaWorld\(THREE/, /function updateVia\(/, /function act5Label\(/, /act5Interact\(\)\)return;/, /act5Label\(\)\|\|act6Label\(\)/,
-    /if\(id==='premio'\)/, /choiceMode==='premio'/, /function buildShadowRig\(/, /function prizeLoop\(/, /function act6EastLeg\(/, /case 'mira-desce'/, /case 'pagina'/])
+    /if\(id==='premio'\)/, /choiceMode==='premio'/, /function buildShadowRig\(/, /function prizeLoop\(/, /function act6EastLeg\(/, /case 'mira-desce'/, /case 'ganancia-mesa'/, /case 'ouro-solta'/])
     assert.match(src, re);
   assert.doesNotMatch(src, /journeyScene|arrivalScene|finalScene|ACT5N\.journey|ACT5N\.arrival/);
   const c = colosseumColliders(), hit = p => c.some(o => Math.hypot(o.x - p.x, o.z - p.z) < o.r);

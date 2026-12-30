@@ -116,19 +116,19 @@ const at = (s, off = 0) => { const p = viaPoint(s, off); return { x: Math.round(
 export const S_ = id => VIA_SITES.find(o => o.id === id).s;
 /** Editos pintados (cal branca, letras vermelhas), na rocha da beira da estrada. */
 export const EDICTS = Object.freeze([
-  { id: 'edito-porta', ...at(S_('porta') - 4, 10.5), lines: ['O COLISEU DEVOLVE', 'O QUE VOCÊ PERDEU', '· SETE LUTAS ·', 'ASSINE NA PORTA'] },
-  { id: 'edito-toldo', ...at(560, -17), lines: ['HAVERÁ TOLDO', 'HAVERÁ PÃO', 'PARA QUEM ASSISTIR'] },
-  { id: 'edito-festa', ...at(1196, 15), lines: ['O EDITOR SAÚDA', 'OS CONTRATADOS', 'FESTA NA VÉSPERA'] }
+  { id: 'edito-porta', ...at(S_('porta') - 4, 10.5), lines: ['O COLISEU DEVOLVE', 'O QUE VOCÊ PERDEU', '· CINCO LUTAS ·', 'ENTRADA LIVRE'] },
+  { id: 'edito-toldo', ...at(560, -17), lines: ['HOJE TEM LUTA', 'UM PÃO DE GRAÇA', 'PARA QUEM ASSISTIR'] },
+  { id: 'edito-festa', ...at(1196, 15), lines: ['JANTAR HOJE.', 'CONVIDADO:', 'O ANJO SEM ASAS'] }
 ].map(o => Object.freeze(o)));
 export const LUDUS = Object.freeze({ ...at(S_('ludo'), -21), r: 11 });
 export const MURO = Object.freeze({ ...at(S_('muro'), 15) });
 export const MISSILIA = Object.freeze({ cart: at(S_('missilia'), 12), token: at(S_('missilia') + 9, 4), child: at(S_('missilia') - 6, 9), mother: at(S_('missilia') - 4, 13.5) });
 /** Via dos Túmulos: túmulos dos dois lados; quatro têm epitáfio legível. */
 export const TOMBS = Object.freeze([
-  { id: 'tacio', ...at(870, -12.5), kind: 'altar', text: ['TÁCIO · 13 LUTAS · 22 ANOS', 'A MULHER, LAURA, E A FILHA DE', 'CINCO MESES PUSERAM ESTA PEDRA.', 'QUEM VENCER, QUE MATE.'] },
-  { id: 'mae', ...at(935, 12.5), kind: 'round', text: ['AQUI JACI, PADEIRA DE ELDÓRIA.', 'QUERIA O FORNO DE VOLTA.', 'GANHOU SEIS LUTAS.'] },
-  { id: 'prisco', ...at(1016, -12.5), kind: 'house', text: ['PRISCO, DUAS VEZES CONTRATADO.', 'GANHOU A ESPADA DE PAU.', 'ASSINOU DE NOVO.'] },
-  { id: 'proximo', ...at(1100, 12.5), kind: 'empty', text: ['PARA O PRÓXIMO.'] }
+  { id: 'tacio', ...at(870, -12.5), kind: 'altar', text: ['TÁCIO, 22 ANOS.', 'QUERIA PAGAR A CASA DA MÃE.', 'PERDEU NA TERCEIRA LUTA.'] },
+  { id: 'mae', ...at(935, 12.5), kind: 'round', text: ['JACI, PADEIRA DE ELDÓRIA.', 'QUERIA O FORNO DE VOLTA.', 'PERDEU NA QUARTA LUTA.'] },
+  { id: 'prisco', ...at(1016, -12.5), kind: 'house', text: ['PRISCO, AMIGO DO VERO.', 'GANHOU AS CINCO E ACEITOU.', 'A TUMBA ESTÁ VAZIA.'] },
+  { id: 'proximo', ...at(1100, 12.5), kind: 'empty', text: ['RESERVADO.'] }
 ].map(o => Object.freeze(o)));
 export const TOMB_FILLERS = Object.freeze([840, 900, 960, 990, 1050, 1075, 1125].map((s, i) => Object.freeze({ ...at(s, (i % 2 ? 1 : -1) * (12.5 + (i % 3))), kind: ['round', 'altar', 'house', 'cippus'][i % 4] })));
 export const DESERTOR = Object.freeze({ spot: at(1060, 3), guards: [at(1046, -3), at(1052, 6), at(1040, 2)].map(o => ({ x: o.x, z: o.z })) });
@@ -144,11 +144,9 @@ export const FESTA = Object.freeze({
 });
 export const CONTRATADOS_SEATS = Object.freeze([0, 1, 2, 3, 4, 5].map(i => { const side = i % 2 ? 1 : -1, p = festaAt(-10 + i * 4, side * 4.15), talk = festaAt(-10 + i * 4, side * 5.7);
   return Object.freeze({ ...p, yaw: Math.atan2(-FN.x * side, -FN.z * side), talk: Object.freeze(talk) }); }));
-/** Mod 491: as duas mesas da festa têm 26 m e não se atravessam. A seta escolhe o convidado mais perto (antes ia de um lado
-    para o outro das mesas, na ordem da lista) e, se houver mesa no meio, aponta primeiro para a ponta dela. */
+/** Mod 491: as duas mesas têm 26 m e não se atravessam: se houver mesa no meio, a seta aponta primeiro para a ponta dela. */
 const festaLocal = p => { const dx = p.x - FB.x, dz = p.z - FB.z; return [dx * FU.x + dz * FU.z, dx * FN.x + dz * FN.z]; };
 const festaFaixa = v => v > 3.1 ? 1 : v < -3.1 ? -1 : 0, PONTA = 14.8;
-export function festaProximo(P, faltam) { return faltam.reduce((m, i) => { const t = CONTRATADOS_SEATS[i].talk, d = Math.hypot(t.x - P.x, t.z - P.z); return !m || d < m.d ? { i, d } : m; }, null)?.i ?? -1; }
 export function festaCaminho(P, alvo) {
   const [u, v] = festaLocal(P), [tu, tv] = festaLocal(alvo), a = festaFaixa(v), b = festaFaixa(tv);
   if (a === b || Math.abs(u) > 24 || Math.abs(u) > PONTA - 1 && Math.abs(tu) > PONTA - 1 && u * tu > 0) return alvo;
@@ -157,18 +155,18 @@ export function festaCaminho(P, alvo) {
 }
 /** Eventos de descoberta (uma vez por aparelho). r = raio. */
 export const VIA_EVENTS = Object.freeze([
-  { id: 'porta', ...at(S_('porta')), r: 16, title: 'A PORTA DO SUL', line: 'A serra se fecha numa fenda. Na rocha caiada, em letras vermelhas: "O COLISEU DEVOLVE O QUE VOCÊ PERDEU." Embaixo, à faca: "devolveu meu pai em ouro".' },
-  { id: 'ludo', ...LUDUS, r: 22, title: 'A ESCOLA VAZIA', line: 'Postes de treino rachados de tanto golpe, espadas de pau, tigelas de cevada. Na parede: "QUEM ERGUE O DEDO PEDE A VIDA." Ao lado, outra mão: "Celado, o suspiro das moças. 3 vitórias."' },
-  { id: 'toldo', ...EDICTS[1], r: 14, title: 'O EDITO DO TOLDO', line: 'Pintura nova sobre pintura velha. "Haverá toldo, haverá pão para quem assistir." Por baixo ainda se lê a de antes: "Haverá chuva de moedas."' },
-  { id: 'missilia', ...MISSILIA.cart, r: 18, title: 'AS FICHAS DO PÃO', line: 'Uma carroça joga fichas de madeira para gente dourada até a cintura. Cada ficha vale um pão. "Um pão por luta assistida", diz a tábua.' },
-  { id: 'tumbas', ...TOMBS[0], r: 18, title: 'A VIA DOS TÚMULOS', line: 'Dos dois lados, túmulos de quem perdeu. Em cada um, o que a pessoa queria de volta. Nenhum diz se conseguiu.' },
-  { id: 'coliseu', x: COLOSSEUM.gate.x - 30, z: COLOSSEUM.gate.z, r: 30, title: 'O COLISEU', line: 'Três andares de arcos. Lá dentro, uma multidão que não se mexe quando ninguém luta. Quem perdeu fica: o Coliseu guarda tudo.' }
+  { id: 'porta', ...at(S_('porta')), r: 16, title: 'A PORTA DO SUL', line: 'Na rocha, em letras vermelhas: "O Coliseu devolve o que você perdeu." Alguém riscou embaixo: "mentira".' },
+  { id: 'ludo', ...LUDUS, r: 22, title: 'A ESCOLA VAZIA', line: 'Aqui treinavam para a arena. Os postes estão rachados de tanto golpe, e tem uma dica escrita na parede.' },
+  { id: 'toldo', ...EDICTS[1], r: 14, title: 'O CARTAZ DO PÃO', line: 'Ela paga com pão quem senta e assiste. É assim que a arquibancada enche.' },
+  { id: 'missilia', ...MISSILIA.cart, r: 18, title: 'A CARROÇA DO PÃO', line: 'Gente dourada até a cintura faz fila por fichas de madeira. Cada ficha vale um pão.' },
+  { id: 'tumbas', ...TOMBS[0], r: 18, title: 'OS TÚMULOS DA ESTRADA', line: 'Aqui ficou quem perdeu na arena. Cada pedra diz o que a pessoa queria de volta.' },
+  { id: 'coliseu', x: COLOSSEUM.gate.x - 30, z: COLOSSEUM.gate.z, r: 30, title: 'O COLISEU', line: 'Três andares de arcos cheios de gente de ouro. Nenhum deles se mexe.' }
 ].map(o => Object.freeze(o)));
 /** Textos curtos para ler de perto (botão LER). */
 export const VIA_READABLES = Object.freeze([
-  ...EDICTS.map(e => ({ id: e.id, x: e.x, z: e.z, r: 4.2, who: 'Edito pintado', text: '"' + e.lines.join(' ') + '"' })),
-  ...TOMBS.map(t => ({ id: 'tumulo-' + t.id, x: t.x, z: t.z, r: 4, who: 'Epitáfio', text: t.text.join(' ') })),
-  { id: 'celado', x: LUDUS.x, z: LUDUS.z, r: 6, who: 'Parede da escola', text: '"Quem ergue o dedo pede a vida. Se o juiz deixar, os dois saem de pé." Embaixo, em letra de aluno: "Celado, o suspiro das moças."' }
+  ...EDICTS.map(e => ({ id: e.id, x: e.x, z: e.z, r: 4.2, who: 'Cartaz', text: '"' + e.lines.join(' ') + '"' })),
+  ...TOMBS.map(t => ({ id: 'tumulo-' + t.id, x: t.x, z: t.z, r: 4, who: 'Túmulo', text: t.text.join(' ') })),
+  { id: 'celado', x: LUDUS.x, z: LUDUS.z, r: 6, who: 'Parede da escola', text: '"Três dicas para sair vivo: olhe o chão, faça o demônio pisar primeiro e nunca aceite o prêmio."' }
 ].map(o => Object.freeze(o)));
 /** Abrigos (viagem rápida) e pontos do mapa. */
 export const VIA_SHELTERS = Object.freeze([
@@ -180,7 +178,7 @@ export const VIA_POIS = Object.freeze([
   { id: 'via-muro', name: 'Muro das Crianças', ...MURO, kind: 'secret', revealRadius: 20 },
   { id: 'via-fichas', name: 'Carroça das Fichas', ...MISSILIA.cart, kind: 'camp', revealRadius: 30 },
   { id: 'via-tumulos', name: 'Via dos Túmulos', ...at(985), kind: 'danger', revealRadius: 34 },
-  { id: 'via-festa', name: 'Festa da Véspera', ...FESTA.center, kind: 'village', revealRadius: 34 }
+  { id: 'via-festa', name: 'Mesa do Jantar', ...FESTA.center, kind: 'village', revealRadius: 34 }
 ].map(({ yaw, s, ...p }) => Object.freeze(p)));
 export const VIA_CHECKPOINTS = Object.freeze([60, 200, 400, 600, 800, 1000, 1180, 1320].map((s, i) => Object.freeze({ id: 'via-cp' + i, ...at(s) })));
 
@@ -217,10 +215,8 @@ function charcoalTexture(THREE) {
   // dois irmãos de mão dada (o maior com uma espada riscada por cima, com força)
   const kid = (x, y, s) => { g.beginPath(); g.lineWidth = 4; g.arc(x, y - 52 * s, 10 * s, 0, 6.3); g.stroke(); line([[x, y - 42 * s], [x, y - 14 * s]]); line([[x, y - 14 * s], [x - 10 * s, y]]); line([[x, y - 14 * s], [x + 10 * s, y]]); };
   kid(760, 320, 1.3); kid(830, 320, 1); line([[760, 290], [796, 296], [830, 300]], 3);
-  line([[742, 300], [700, 236]], 3); g.lineWidth = 7; g.strokeStyle = 'rgba(25,20,18,.9)'; line([[690, 226], [760, 290]], 7); line([[694, 292], [758, 228]], 7);
-  // Mod 448: o desenho novo da Lira, mais escuro que os outros: um pão partido, com uma metade maior
-  g.strokeStyle = 'rgba(12,9,8,1)'; g.lineWidth = 7; g.beginPath(); g.ellipse(915, 250, 44, 33, 0, Math.PI * .5, Math.PI * 1.5); g.stroke(); g.beginPath(); g.ellipse(940, 250, 23, 20, 0, -Math.PI * .5, Math.PI * .5); g.stroke();
-  line([[915, 217], [922, 230], [911, 242], [922, 256], [912, 270], [915, 283]], 6); line([[940, 230], [934, 241], [943, 252], [935, 262], [940, 270]], 6); line([[890, 236], [900, 250]], 5); line([[884, 254], [894, 266]], 5);
+  // Mod 508: o pai no alto da arquibancada, pintado de amarelo
+  line([[872, 330], [872, 268], [992, 268], [992, 330]], 5); line([[872, 300], [992, 300]], 3); g.fillStyle = '#d9a21c'; g.beginPath(); g.arc(932, 176, 21, 0, 6.3); g.fill(); g.fillRect(908, 198, 48, 66); g.lineWidth = 5; g.beginPath(); g.arc(932, 176, 21, 0, 6.3); g.stroke(); line([[908, 198], [956, 198], [956, 264], [908, 264], [908, 198]], 4); for (let i = 0; i < 7; i++) line([[916 + i * 5, 190], [914 + i * 6, 214]], 3);
   g.strokeStyle = 'rgba(25,20,18,.9)';
   g.beginPath(); g.lineWidth = 3; g.arc(930, 70, 26, 0, 6.3); g.stroke(); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; line([[930 + Math.cos(a) * 34, 70 + Math.sin(a) * 34], [930 + Math.cos(a) * 48, 70 + Math.sin(a) * 48]], 2.5); }
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;

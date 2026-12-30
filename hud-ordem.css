@@ -1,0 +1,88 @@
+/* Mod 508 — a ordem do HUD: onde cada coisa mora (hud-ordem3d.js explica). Carregar DEPOIS de hud3d.css.
+   Unidade --u = um botão. No toque, os botões ficam em três arcos em volta do GOLPE, na ordem em que o dedão precisa deles. */
+
+/* ---------- Vida, mana, nível e moedas: tudo com a mesma margem ---------- */
+:root{--hpw:clamp(140px,22vw,280px);--hph:clamp(14px,3.6vh,20px);--hw-top:calc(var(--P)*.12 + var(--hph) + clamp(15px,3.8vh,21px));--ha:calc(var(--P) + 6px)}
+#player-hud{left:var(--ha)!important;top:calc(var(--P)*.12)!important}
+#player-mana-track{width:calc(var(--hpw) - 7px)!important;height:clamp(5px,1.3vh,7px)!important;margin:3px 0 0 0!important}
+#xp-track{width:calc(var(--hpw) - 7px)!important;height:2px!important;margin:3px 0 0 0!important;border:0!important}
+#hud-wallet{left:var(--ha)!important}#coin-pill{padding-left:0!important;background:none!important}#coin-pill::after{display:none}
+#hero-name-tag{display:none!important}
+#fps-badge{left:calc(34px)!important;top:auto!important;bottom:calc(-100vh + var(--P) + 20px)!important;padding:0!important;border:0!important;background:none!important;color:#fff8!important;white-space:nowrap}
+
+/* ---------- Missão: título e o que fazer; o resto aparece e some ---------- */
+#quest-box{width:clamp(190px,24vw,320px)!important;top:calc(12px + var(--safe-t) + max(var(--P) + 14px,var(--hw-top) + var(--hw-h)) + 10px)!important;transition:width .25s}
+#quest-box #seal-count,#quest-box #frag-count{overflow:hidden;max-height:60px;transition:max-height .35s,opacity .3s,margin .35s}
+#quest-box.resumo #seal-count,#quest-box.resumo #frag-count{max-height:0;opacity:0;margin-top:0;padding-top:0;border:0}
+
+/* ---------- Meio de cima: bússola, ou a regra da luta ---------- */
+#atividade-hud{position:fixed;left:50%;top:calc(12px + var(--safe-t));z-index:5;width:min(340px,38vw);box-sizing:border-box;margin:0!important;padding:8px 18px 9px;transform:translateX(-50%);pointer-events:none;text-align:center;font:600 clamp(11px,2.7vh,14px)/1.3 var(--hud-font);color:#fff1cf;text-shadow:0 1px 3px #000;background:linear-gradient(90deg,#07060d00,#07060dc7 16%,#07060dc7 84%,#07060d00)}
+#atividade-hud .ah-barra{flex-direction:column;gap:5px!important}#atividade-hud .ah-barra span{font:800 clamp(10px,2.4vh,13px)/1 var(--hud-font);letter-spacing:.12em;color:#ffdf96}#atividade-hud .ah-barra b{flex:none!important;width:100%;height:7px!important}
+#atividade-hud.perigo .ah-barra span{color:#ff9a82}#atividade-hud .ah-fichas{justify-content:center}
+body:not(.em-luta) #atividade-hud{top:calc(68px + var(--safe-t))}body.em-luta #objective-arrow{display:none!important}
+body.cinematic #atividade-hud,body.na-memoria #atividade-hud,body.shop-3d #atividade-hud,body.whitehole-paused #atividade-hud{visibility:hidden}
+
+/* ---------- Avisos: coluna da direita, embaixo dos menus, um de cada vez ---------- */
+#quest-toast{white-space:normal!important;left:auto!important;right:calc(12px + var(--safe-r))!important;top:calc(20px + var(--safe-t) + clamp(38px,10.5vh,52px))!important;bottom:auto!important;transform:none!important;max-width:min(330px,44vw);padding:9px 16px!important;border:0!important;border-right:3px solid #e2b653!important;border-radius:0!important;background:linear-gradient(270deg,#0b0804e6,#0b0804b3 70%,#0b080400)!important;box-shadow:none!important;text-align:right!important;font-size:clamp(11px,2.7vh,14px)!important;line-height:1.3!important;animation:avisoVem .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes avisoVem{from{opacity:0;translate:26px 0}}
+#combat-callout{top:27%!important}#reward-pop{top:47%!important}
+#level-up{top:34%!important}
+#enemy-hud:not(.boss) #enemy-name{position:relative;left:50%;width:max-content;transform:translateX(-50%);white-space:nowrap}
+
+/* ---------- Golpes no celular: três arcos ---------- */
+#actions{width:calc(var(--u)*5)!important;height:calc(var(--u)*4.4)!important}
+#actions button .btn-label{display:none}#actions #attack.celestial-siege .btn-label{display:block}
+#actions button .btn-icon{top:50%!important;left:50%;width:58%;height:58%;transform:translate(-50%,-50%)!important}#actions #bispo .btn-icon{inset:9%!important;width:auto;height:auto;transform:none!important}
+#actions .btn-icon.skill-art{width:74%!important;height:74%!important}
+body:not(.hud-teclado) #actions #attack{width:calc(var(--u)*1.62)!important;height:calc(var(--u)*1.62)!important;right:calc(var(--u)*0.19)!important;bottom:calc(var(--u)*0.24)!important}
+body:not(.hud-teclado) #actions #jump{width:calc(var(--u)*0.92)!important;height:calc(var(--u)*0.92)!important;right:calc(var(--u)*1.96)!important;bottom:calc(var(--u)*0.10)!important}
+body:not(.hud-teclado) #actions #dash{width:calc(var(--u)*0.92)!important;height:calc(var(--u)*0.92)!important;right:calc(var(--u)*1.95)!important;bottom:calc(var(--u)*1.10)!important}
+body:not(.hud-teclado) #actions #shield{width:calc(var(--u)*0.92)!important;height:calc(var(--u)*0.92)!important;right:calc(var(--u)*1.31)!important;bottom:calc(var(--u)*1.88)!important}
+body:not(.hud-teclado) #actions #ultimate{width:calc(var(--u)*1.12)!important;height:calc(var(--u)*1.12)!important;right:calc(var(--u)*0.12)!important;bottom:calc(var(--u)*2.12)!important}
+body:not(.hud-teclado) #actions #run{width:calc(var(--u)*0.8)!important;height:calc(var(--u)*0.8)!important;right:calc(var(--u)*3.08)!important;bottom:calc(var(--u)*0.03)!important}
+body:not(.hud-teclado) #actions #sword-skill{width:calc(var(--u)*0.98)!important;height:calc(var(--u)*0.98)!important;right:calc(var(--u)*3.03)!important;bottom:calc(var(--u)*1.00)!important}
+body:not(.hud-teclado) #actions #magic{width:calc(var(--u)*0.98)!important;height:calc(var(--u)*0.98)!important;right:calc(var(--u)*2.63)!important;bottom:calc(var(--u)*1.99)!important}
+body:not(.hud-teclado) #actions #magic2{width:calc(var(--u)*0.98)!important;height:calc(var(--u)*0.98)!important;right:calc(var(--u)*1.87)!important;bottom:calc(var(--u)*2.73)!important}
+body:not(.hud-teclado) #actions #magic3{width:calc(var(--u)*0.98)!important;height:calc(var(--u)*0.98)!important;right:calc(var(--u)*0.87)!important;bottom:calc(var(--u)*3.15)!important}
+body:not(.hud-teclado) #actions #horse{width:calc(var(--u)*0.84)!important;height:calc(var(--u)*0.84)!important;right:calc(var(--u)*4.13)!important;bottom:calc(var(--u)*0.75)!important}
+body:not(.hud-teclado) #actions #bispo{width:calc(var(--u)*0.94)!important;height:calc(var(--u)*0.94)!important;right:calc(var(--u)*3.82)!important;bottom:calc(var(--u)*1.91)!important}
+body:not(.hud-teclado) #actions #aim{width:calc(var(--u)*0.84)!important;height:calc(var(--u)*0.84)!important;right:calc(var(--u)*3.22)!important;bottom:calc(var(--u)*3.01)!important}
+body:not(.hud-teclado) #actions #defend{width:calc(var(--u)*0.84)!important;height:calc(var(--u)*0.84)!important;right:calc(var(--u)*2.36)!important;bottom:calc(var(--u)*3.70)!important}
+@media (orientation:landscape) and (max-height:480px){:root{--u:clamp(40px,12.4vh,54px)}}
+
+/* ---------- PC: sem joystick; uma fileira de poderes com a tecla embaixo ---------- */
+body.hud-teclado{--u:clamp(44px,7.4vh,64px)}
+body.hud-teclado #stick,body.hud-teclado #actions :is(#jump,#dash,#run){display:none!important}
+body.hud-teclado #actions #attack:not(.celestial-siege){display:none!important}
+body.hud-teclado #actions{display:flex!important;flex-direction:row;align-items:flex-end;justify-content:flex-end;gap:calc(var(--u)*.2);width:auto!important;height:auto!important;right:calc(26px + var(--safe-r))!important;bottom:calc(36px + var(--safe-b))!important}
+body.hud-teclado #actions button{position:relative!important;right:auto!important;bottom:auto!important;flex:none;width:var(--u)!important;height:var(--u)!important}
+body.hud-teclado #actions button#ultimate{width:calc(var(--u)*1.24)!important;height:calc(var(--u)*1.24)!important}
+body.hud-teclado #actions #horse{order:0}
+body.hud-teclado #actions #bispo{order:1}
+body.hud-teclado #actions #aim{order:2}
+body.hud-teclado #actions #shield{order:3}
+body.hud-teclado #actions #sword-skill{order:4}
+body.hud-teclado #actions #magic{order:5}
+body.hud-teclado #actions #magic2{order:6}
+body.hud-teclado #actions #magic3{order:7}
+body.hud-teclado #actions #ultimate{order:8}
+body.hud-teclado #actions #attack{order:-1}
+body.hud-teclado #actions #magic{margin-left:calc(var(--u)*.24)}
+body.hud-teclado #actions button .btn-label{display:block;position:absolute;left:50%;top:calc(100% + 9px);transform:translateX(-50%);font-size:0!important;line-height:1}
+body.hud-teclado #actions button .btn-label::after{content:attr(data-key);display:inline-block;min-width:20px;box-sizing:border-box;padding:4px 6px;border-radius:4px;background:#f2ead6;color:#17120a;font:800 12px/1 var(--hud-font);text-align:center;text-shadow:none;letter-spacing:0;box-shadow:0 1px 0 #8c7f63,0 2px 5px #0009}
+body.hud-teclado #talk-button{bottom:calc(20vh + var(--safe-b))!important}
+
+/* ---------- Celular em pé: tudo que fala vem embaixo da missão, uma linha por assunto ---------- */
+@media (orientation:portrait) and (max-width:700px){
+ #quest-box{width:calc(100vw - 96px)!important}
+ #atividade-hud,body:not(.em-luta) #atividade-hud{top:calc(var(--safe-t) + var(--P) + 118px);width:min(300px,76vw)}
+ #quest-toast{top:calc(var(--safe-t) + var(--P) + 182px)!important;right:0!important;max-width:78vw}
+ #top{top:calc(var(--safe-t) + var(--P) + 238px)!important}
+}
+
+/* A frase de ajuda do PC fica acima da fileira de poderes: comprida, ela entrava por baixo dos botões. */
+body.hud-teclado #top{bottom:calc(var(--u)*1.24 + 78px + var(--safe-b))!important}
+body.hud-teclado #talk-button{bottom:calc(var(--u)*1.24 + 122px + var(--safe-b))!important}
+
+/* Cartão da loja: menor no celular deitado, para não tampar o caminho. */
+@media (max-height:480px) and (orientation:landscape){#unlock-card{top:62px!important;width:min(320px,44vw)!important;padding:7px 10px!important;gap:9px}#unlock-card .uc-art,#unlock-card .uc-art svg{width:48px;height:48px}#unlock-card .uc-b button{height:34px!important}}

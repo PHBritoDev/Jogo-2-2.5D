@@ -31,7 +31,7 @@ export const ATOS = Object.freeze([
     dons: [d('raio', 'Raio da Sentença', 'A cada 8 golpes certos, um raio cai no alvo.'),
       d('execucao', 'Execução', 'Inimigo com menos de 25% da vida recebe 50% mais dano.'),
       d('pressa', 'Pressa', 'Todos os seus poderes voltam 20% mais rápido.')] },
-  { ato: 5, nome: 'DESPERTAR DAS ASAS', cor: 0xfff3c8, frag: [f('arena1', 'Anselmo de Cinzária', 'na terceira luta do Coliseu', 25, 5, 1), f('arena2', 'Dalva da Figueira', 'na quinta luta do Coliseu', 25, 7, 1), f('arena3', 'Caetano', 'na sexta luta do Coliseu', 25, 8, 1)],
+  { ato: 5, nome: 'DESPERTAR DAS ASAS', cor: 0xfff3c8, frag: [f('arena1', 'Carcereiro da Arena', 'na primeira luta do Coliseu', 25, 3, 3), f('arena2', 'Fornalheiro da Arena', 'na segunda luta do Coliseu', 25, 4, 3), f('arena3', 'Campeão de Ouro', 'na quarta luta do Coliseu', 25, 6, 4)],
     dons: [d('queda', 'Queda do Anjo', 'O golpe de descida abre uma onda de choque em volta.'),
       d('ceu', 'Dono do Céu', 'No ar, você bate 40% mais forte.'),
       d('folego', 'Novo Fôlego', 'A Esquiva Perfeita cura 8% da sua vida, uma vez a cada 6 segundos.')] },

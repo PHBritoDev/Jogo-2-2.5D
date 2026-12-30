@@ -27,7 +27,9 @@ test('nada curto demais nem comprido demais: tempo de cada luta dentro da faixa'
     if (l.chefe) { if (l.nome.startsWith('Revanche')) assert.ok(l.segundos > 15 && l.segundos < 60, l.nome); else assert.ok(l.segundos > 80 && l.segundos < 200, l.nome + ' ' + l.segundos); }
     else assert.ok(l.segundos < 75, l.nome + ' ' + l.segundos);
   }
-  for (const n of ['IVO', 'MARTA', 'ANSELMO', 'GERO', 'DALVA', 'CAETANO']) assert.ok(de(n).segundos > 10, n);
+  // Mod 508: no Coliseu a luta inteira (todas as espécies somadas) passa de 6 s só de golpe; a armadilha soma o resto (medido jogando: 21 a 45 s)
+  for (const n of [1, 2, 3, 4]) assert.ok(linhas.filter(l => l.nome.startsWith('Coliseu ' + n)).reduce((s, l) => s + l.segundos, 0) > 6, 'luta ' + n);
+  assert.ok(de('A sua sombra').segundos > 20);
 });
 test('o golpe do inimigo acompanha a vida do herói: o fim do jogo não é a parte mais fácil', () => {
   const parte = l => pesoDoGolpe(l.step, !!l.chefe) / l.heroi, ini = parte(BISPOS[0]);

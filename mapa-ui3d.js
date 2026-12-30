@@ -14,7 +14,7 @@ export const REGIOES = Object.freeze([
   { id: 'primavera', ato: 'III', nome: 'Estrada da Primavera', cor: [158, 118, 134], caixa: [-1840, -1760, -520, -780] },
   { id: 'inverno', ato: 'III', nome: 'Invernália', cor: [176, 194, 212], caixa: [-120, -2060, 1060, -190] },
   { id: 'cartas', ato: 'IV', nome: 'Estrada das Cartas', cor: [120, 128, 96], caixa: [-960, 64, 420, 960] },
-  { id: 'via', ato: 'V', nome: 'Via dos Contratados', cor: [160, 138, 92], caixa: [-860, 925, 590, 1090] },
+  { id: 'via', ato: 'V', nome: 'Estrada do Coliseu', cor: [160, 138, 92], caixa: [-860, 925, 590, 1090] },
   { id: 'rio', ato: 'VI', nome: 'Rio Vendido', cor: [184, 158, 112], caixa: [620, 560, 1060, 1030] },
   { id: 'deserto', ato: 'VI', nome: 'Deserto do Guardador', cor: [208, 176, 118], caixa: [1060, 330, 3140, 900] }
 ]);

@@ -175,55 +175,26 @@ pessoa vendida. Dentro da torre, o que ele fala vira lei. Cai sem se arrepender:
 - **Pistas do segredo, na ordem:** a marca que dói mais (fim do Ato III), o papel queimado da estrada, a última pergunta do 4º piso, o
   escrivão do 5º e a frase da porta: "Assinaram por você."
 
+### Ato V · O Coliseu (como foi construído, Mod 508)
+**O que está em jogo:** as asas do herói. Sem elas ninguém atravessa o deserto da Ganância, e é ela que está com elas.
+
+- **A estrada:** a pena do lacre puxa para o sul. O **muro das crianças** mostra um pai que venceu e virou ouro. O **Nico** vende fichas
+  por pão e procura o pai, o **Davi**, "de barba enorme". O **Fausto** fugiu da arena e conta que cada luta tem uma armadilha (luta para
+  salvá-lo). O **Vero** ganhou as cinco lutas há dez anos e disse não: "Ela mostra o que você ganha e esconde o que você perde."
+- **O jantar:** a Ganância chama o herói falando pela boca de um homem de ouro. Na mesa, diz a verdade: quem a mata a carrega por dentro,
+  e com sete Pecados ele morre. Oferece as asas e a vida de volta se ele parar. Ele diz não. O corpo na mesa era só uma estátua.
+- **As cinco lutas** (`arena5.js`): 1 **as jaulas** (três presos descem para o poço enquanto se luta; três golpes quebram o cadeado) ·
+  2 **o chão de fogo** (a tampa brilha antes; o fogo pega os demônios também) · 3 **o frio** (ficar perto do braseiro; um golpe acende de
+  novo) · 4 **o escudo de ouro** (um demônio de cada Bispo; só o marcado de vermelho sangra) · 5 **a sua sombra** (devolve cada poder no
+  lugar onde você estava). Quem não erra a regra ganha metade a mais.
+- **A segunda oferta:** as asas descem presas em correntes. ACEITAR faz a mão virar ouro, ele larga a tempo e a pergunta volta. RECUSAR:
+  "Falta você dizer quantas pessoas ficam aqui quando eu for embora." Ele arranca as asas das correntes.
+- **O fim:** sem o ouro dela a arquibancada acorda, o Davi volta para o Nico, a Mira tira trinta e dois presos por baixo e o Coliseu
+  desaba em blocos. A ruína fica no mapa. **O voo volta aqui e fica para sempre.**
+
 ---
 
 # História antiga, ainda no jogo (sai na rodada de cada ato)
-
-## 7. Ato V · O Prêmio (como foi construído, Mod 418)
-**Pesquisa usada (nada inventado no vazio):**
-- **Edicta munerum** (anúncios pintados nos muros de Pompeia): "haverá caça, toldo e aspersão". Daí as três pedras de
-  edital na saída da praça da torre.
-- **Ludus** (escola de gladiadores): o *palus* (poste de treino), a *rudis* (espada de pau, que também era o prêmio da
-  liberdade), os *hordearii* ("comedores de cevada") e o grafite de Pompeia "Celado, suspiro das meninas". Daí a **Escola
-  Vazia**: postes de treino, espadas de pau, tigelas de cevada e o grafite do Celado.
-- **Desenhos a carvão de crianças em Pompeia** (achado de 2024: gladiadores feitos de palito na parede de uma casa).
-  Daí o **Muro das Crianças**, com a memória da Lira: "Eu não quero um herói. Quero meu irmão."
-- **Missilia**: fichas jogadas para a plateia, trocadas por pão ou prêmios. Daí a **Carroça das Fichas** e o Nico.
-- **Via Appia**: os túmulos ficavam na estrada, fora da cidade. Epitáfio de **Urbico** (Milão: "lutou 13 vezes, viveu 22
-  anos; a esposa e a filha puseram esta pedra; quem vencer, que mate"). Daí a **Via dos Túmulos** (Tácio, Jaci, Prisco e
-  a cova vazia "PARA O PRÓXIMO").
-- **Stans missus** (Prisco e Vero, no poema de Marcial): os dois saem de pé, sem vencedor. Daí o fim do ato e o juiz **Vero**.
-- **Cena libera**: o banquete grátis na véspera dos jogos, com o público olhando quem ia lutar. Daí a **Festa da Véspera**.
-- **O juramento do gladiador** (Petrônio): "aceito ser queimado, amarrado, ferido e morto pelo ferro". É o que o Editor manda repetir.
-
-**O mapa:** o Coliseu saiu de perto de Eldória. Agora fica a ~1,5 km ao sul da praça da torre, no fim da **Via dos
-Contratados**: Porta do Sul (editais) → Escola Vazia → Muro das Crianças → Carroça das Fichas (Nico perdeu a ficha da mãe,
-que já está dourada) → Via dos Túmulos (os Cobradores arrastam o desertor Fausto de volta; luta) → Vero, o veterano →
-Festa da Véspera → feira do portão → Coliseu. Dois abrigos novos: Escola Vazia e Coliseu. O chão antigo do Coliseu perto de
-Eldória ficou como terreno (sem a arena).
-
-**Os seis contratados** (cada um quer uma coisa pequena e concreta): **Ivo**, o Dourado (voltar a ser carne; a Nina tem
-quatro anos) · **Marta** do Vau (o filho Caio, afogado) · **Anselmo** de Cinzária (poder morrer) · **Gero** de Invernália
-(os cem anos de volta) · **Dalva** da Figueira (a casa penhorada ao Téo) · **Caetano** (a irmã Bia, levada como garantia).
-Quem perde vira ouro e afunda na areia: a arquibancada é feita dos que perderam.
-
-**As lutas:** seis contratados e, na sétima, **a sombra do herói** (o modelo dele, preto com borda dourada, com o kit
-"O GOLPE PELAS COSTAS"). Quando a sombra cai, o prêmio sobe do subterrâneo. O cartão pergunta: **LARGAR A ESPADA** ou
-**PEGAR O PRÊMIO**. Pegar faz o ouro subir pela mão e a sombra dizer "você fica na arquibancada"; o cartão volta. Largar
-= *stans missus*: o contrato não tem vencedor para pagar, as páginas do livro do Editor queimam, a **Mira** desce da
-arquibancada e joga a página com o nome do herói ("Tirei do livro antes de ele fechar. Sem página, ninguém te cobra."
-· "Ela vai saber que fui eu. Tudo bem."). É isso que a Ganância cobra dela no Ato VI. O Coliseu cai e a porta do leste
-leva ao deserto.
-
-**Como ficou no Mod 448 (vale sobre o que está acima quando for diferente):**
-- **Por que lutar:** a porta do leste só abre depois das sete lutas. O herói assina sabendo do risco.
-- **O Muro das Crianças** tem um desenho novo no canto: um pão partido, uma metade maior. A Lira passou por ali.
-- **A regra que salva** é dita três vezes antes da hora: Vero na estrada, Vero no portão ("contrato só paga vencedor") e o
-  grito dele no prêmio. Largar a espada é conclusão do jogador, não surpresa.
-- **Os seis** contam a própria história na festa e voltam a falar dela na luta. O herói promete ao **Caetano** buscar a
-  **Bia** (dez anos, pinta no queixo, só dorme de porta aberta). Essa promessa tem de ser cumprida no Ato VII.
-- **A sombra** diz o que o herói não contou a ninguém: que ele queria a vida de antes.
-- **A Mira** devolve a página, mas a torre não é perdoada de graça: "Vem. Mas sem bilhete."
 
 ## 8. Ato VI · A Raiz: a travessia (como foi construída, Mod 419)
 **A ideia:** o deserto do Ato VI é o fundo de um mar que secou. "O deserto é o que sobra quando tudo é guardado": o rio que

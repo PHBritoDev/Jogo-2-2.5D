@@ -76,7 +76,7 @@ export const SHOP_SECTORS = [
   { id: 'fragmentos', name: 'Câmara dos Fragmentos', blurb: 'Selada até a Galáxia 4.', lockedUntilGalaxy: 4 }
 ];
 
-const FORJA_ONDE = ['libertar as crianças das gaiolas', 'entrar no vulcão de Cinzária (Ato II)', 'preparar a estalagem (Ato III)', 'entrar na Torre (Ato IV)', 'chegar ao fim do coliseu (Ato V)', 'chegar à boca da Raiz (Ato VI)', 'voltar ao prado (Ato VII)'];
+const FORJA_ONDE = ['libertar as crianças das gaiolas', 'entrar no vulcão de Cinzária (Ato II)', 'preparar a estalagem (Ato III)', 'entrar na Torre (Ato IV)', 'pegar as asas no Coliseu (Ato V)', 'chegar à boca da Raiz (Ato VI)', 'voltar ao prado (Ato VII)'];
 export const SHOP_ITEMS = [
   { id: 'magic', sector: 'escrituras', kind: 'skill', name: 'Cerco das Cinco Lâminas Celestiais', cost: 200, level: 2, step: 4,
     desc: 'Cinco cópias da espada cercam o inimigo por até 12 s. Toque GOLPE para disparar uma por vez. 18 de mana.' },
@@ -110,9 +110,9 @@ export const SHOP_ITEMS = [
   // cidade e da estalagem). O ouro e o nível sozinhos nunca liberam a compra.
   { id: 'quantum', sector: 'arsenal', kind: 'sword', name: 'Presa do Dragão', cost: 3200, level: 8, step: 17, stepText: 'preparar a estalagem (Ato III)',
     desc: 'Lâmina curva com escamas de dragão. O corte fica aberto e fere o alvo outra vez, logo depois. +60% de dano. Rito Dragões Gêmeos: dois dragões de aço sobem em volta do inimigo.' },
-  // MOD 208 — a relíquia do torneio do coliseu (Ato V): desbloqueada ao vencer o 8º round.
-  { id: 'celeste', sector: 'arsenal', kind: 'sword', name: 'Espada do Sol', cost: 12000, level: 6, step: 27, stepText: 'vencer o torneio do coliseu (Ato V)', unlock: 'celeste',
-    desc: 'Prêmio do torneio do coliseu. É a mais forte: +92% de dano e o maior alcance, com golpes que pedem calma. Rito Coroa do Meio-Dia: o sol desce em cima do alvo.' },
+  // MOD 208 — a relíquia do torneio do coliseu (Ato V): aparece na loja depois das cinco lutas.
+  { id: 'celeste', sector: 'arsenal', kind: 'sword', name: 'Espada do Sol', cost: 12000, level: 6, step: 27, stepText: 'vencer as cinco lutas do Coliseu (Ato V)', unlock: 'celeste',
+    desc: 'Veio da arena do Coliseu. É a mais forte: +92% de dano e o maior alcance, com golpes que pedem calma. Rito Coroa do Meio-Dia: o sol desce em cima do alvo.' },
   // Mod 502 (E3) — a Forja: um degrau por ato, vale para todas as espadas
   ...DEGRAUS.map((f, i) => ({ id: f.id, sector: 'arsenal', kind: 'forja', name: 'Forja da Espada ' + (i + 1), cost: f.custo, level: f.nivel, step: f.etapa, stepText: FORJA_ONDE[i], ...(i ? { requires: DEGRAUS[i - 1].id } : {}),
     desc: 'A lâmina volta para o fogo e sai mais forte. +3% de dano em todas as suas espadas, somando com os degraus que você já fez.' }))

@@ -45,22 +45,23 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 4 | Líder dos Guardiões | 1 | 3694 | 13 · 3 · 1460 | Presa do Dragão | 35 s | ×1,89 |
 | 4 | **VÉRAXION** | 1 | 10670 | 15 · 4 · 1760 | Presa do Dragão | 84 s | ×2,24 |
 | 5 | O desertor | 3 | 562 | 16 · 4 · 1830 | Presa do Dragão | 13 s | ×3,15 |
-| 5 | IVO · O DOURADO | 1 | 2381 | 16 · 4 · 1830 | Presa do Dragão | 18 s | ×2,49 |
-| 5 | MARTA DO VAU | 1 | 1436 | 17 · 4 · 1900 | Presa do Dragão | 10 s | ×2,49 |
-| 5 | ANSELMO DE CINZÁRIA | 1 | 1550 | 17 · 4 · 1900 | Presa do Dragão | 11 s | ×2,49 |
-| 5 | GERO DE INVERNÁLIA | 1 | 2079 | 17 · 4 · 1900 | Presa do Dragão | 15 s | ×2,49 |
-| 5 | DALVA DA FIGUEIRA | 1 | 4014 | 18 · 4 · 1980 | Presa do Dragão | 28 s | ×2,49 |
-| 5 | CAETANO, IRMÃO DE BIA | 1 | 2457 | 18 · 4 · 1980 | Presa do Dragão | 17 s | ×2,49 |
-| 5 | A SUA SOMBRA | 1 | 2050 | 19 · 4 · 2050 | Presa do Dragão | 14 s | ×2,49 |
-| 6 | Cobradores da Água | 3 | 938 | 20 · 5 · 2340 | Presa do Dragão | 16 s | ×3,86 |
-| 6 | **Revanche · VHAZRAEL** | 1 | 2796 | 20 · 5 · 2340 | Presa do Dragão | 16 s | ×3,25 |
+| 5 | Coliseu 1 · AS JAULAS | 3 | 299 | 16 · 4 · 1830 | Presa do Dragão | 7 s | ×3,15 |
+| 5 | Coliseu 2 · O CHÃO DE FOGO | 3 | 386 | 17 · 4 · 1900 | Presa do Dragão | 8 s | ×3,15 |
+| 5 | Coliseu 3 · O FRIO | 3 | 428 | 17 · 4 · 1900 | Presa do Dragão | 9 s | ×3,15 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 299 | 18 · 4 · 1980 | Presa do Dragão | 2 s | ×3,15 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 386 | 18 · 4 · 1980 | Presa do Dragão | 3 s | ×3,15 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 428 | 18 · 4 · 1980 | Presa do Dragão | 3 s | ×3,15 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 452 | 18 · 4 · 1980 | Presa do Dragão | 3 s | ×3,15 |
+| 5 | A sua sombra | 1 | 3960 | 18 · 4 · 1980 | Presa do Dragão | 28 s | ×2,49 |
+| 6 | Cobradores da Água | 3 | 938 | 19 · 5 · 2250 | Presa do Dragão | 16 s | ×3,86 |
+| 6 | **Revanche · VHAZRAEL** | 1 | 2796 | 19 · 5 · 2250 | Presa do Dragão | 16 s | ×3,25 |
 | 6 | **Revanche · VORGAZHEK** | 1 | 3607 | 20 · 5 · 2340 | Presa do Dragão | 21 s | ×3,25 |
-| 6 | **Revanche · ZAR'KHAEL** | 1 | 4026 | 21 · 5 · 2420 | Presa do Dragão | 23 s | ×3,25 |
+| 6 | **Revanche · ZAR'KHAEL** | 1 | 4026 | 20 · 5 · 2340 | Presa do Dragão | 23 s | ×3,25 |
 | 6 | **Revanche · VÉRAXION** | 1 | 4530 | 21 · 5 · 2420 | Espada do Sol | 20 s | ×3,25 |
 | 6 | **GANÂNCIA (três formas)** | 1 | 22820 | 21 · 6 · 2660 | Espada do Sol | 86 s | ×3,25 |
-| 7 | GASPAR · O QUE FICOU | 1 | 14560 | 23 · 7 · 3120 | Espada do Sol | 45 s | ×3,82 |
+| 7 | GASPAR · O QUE FICOU | 1 | 14560 | 22 · 7 · 3020 | Espada do Sol | 46 s | ×3,82 |
 
-No fim da história, sem nenhuma missão paralela: nível 24 de 25, 21 de 22 itens da loja e 11610 moedas na bolsa.
+No fim da história, sem nenhuma missão paralela: nível 24 de 25, 21 de 22 itens da loja e 10610 moedas na bolsa.
 
 ## O golpe do inimigo por ato
 

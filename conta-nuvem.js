@@ -11,7 +11,7 @@ export const PROGRESSO_KEY = 'sevenSins3DCampaignV6';
 export const PROVEDORES = Object.freeze([{ id: 'google', nome: 'Google' }, { id: 'facebook', nome: 'Facebook' }, { id: 'discord', nome: 'Discord' }]);
 const b64url = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 /** Mesma lista do servidor (jogo.limpa_extras): o teste compara as duas. */
-export const EXTRA_RE = /^(seven-sins-3d-(map-v6|side|coliseum|road|brasa-v1|gelo-v1|cartas-v1|via-v1|rio-v1|lugar-v1|clock|clima|posto-vigia|memorial-torre|prologo-ceu|cenas-vistas|mirante-posto|oratorio-limpo|lira-trail|village-talk|secret-ruin|guide-wings|pelagem|relicario-ato3-[a-z0-9_-]{1,40}|caverna-reliquia-[a-z0-9_-]{1,40}|deserto-[a-z0-9_-]{1,40})|seven-sins-(hearts|galaxies))$/;
+export const EXTRA_RE = /^(seven-sins-3d-(map-v6|side|coliseum|road|brasa-v1|gelo-v[12]|cartas-v1|via-v1|rio-v1|lugar-v1|clock|clima|posto-vigia|memorial-torre|prologo-ceu|cenas-vistas|mirante-posto|oratorio-limpo|lira-trail|village-talk|secret-ruin|guide-wings|pelagem|relicario-v1|relicario-ato3-[a-z0-9_-]{1,40}|caverna-reliquia-[a-z0-9_-]{1,40}|deserto-[a-z0-9_-]{1,40})|seven-sins-(hearts|galaxies))$/;
 /** Parâmetros de teste do criador: no site público só abrem para conta de administrador. */
 export const PARAM_ADM = /^(adm|debug3d|todasHabilidades|treino.*|teste?[A-Z].*|testar|vfx.*|jornadaInicio|qa|lab|asas|solidos|vale|rio|praca|fachadas|luzesTodas|perfFloresta|rafBg|esquadraLegada|vzSemPostura|galaxias)$/;
 export const ehLocal = h => /^(localhost|127\.0\.0\.1|\[::1\]|[a-z0-9-]+\.local|)$/i.test(h);

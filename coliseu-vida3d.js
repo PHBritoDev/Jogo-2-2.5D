@@ -32,29 +32,31 @@ export function geoPessoa(THREE, tipo = 0) {
 }
 export const ROUPAS = Object.freeze([0xb9924e, 0xa67c3c, 0xcdb37c, 0x8f6a35, 0x86593c, 0x6b362c, 0x4a5364, 0x7f735c]);
 /**
- * lugares: [{a, r, h}] (ângulo, raio, altura do degrau). time e excite são uniforms do jogo ({value}); excite 0..1 põe de pé quem torce.
+ * lugares: [{a, r, h}] (ângulo, raio, altura do degrau). time e excite são uniforms do jogo ({value}); excite 0..1 põe de pé quem torce;
+ * ouro 1 = estátuas paradas (a Ganância manda no Coliseu), 0 = gente viva de novo.
  * Devolve as malhas (3 tipos × 4 setores: o setor fora da tela não é desenhado).
  */
-export function buildPlateia(THREE, { centro, y, lugares, time, excite, semente = 455 }) {
+export function buildPlateia(THREE, { centro, y, lugares, time, excite, ouro = { value: 0 }, semente = 455 }) {
   const r = rng(semente), geos = [0, 1, 2].map(t => geoPessoa(THREE, t)), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   mat.onBeforeCompile = s => {
-    s.uniforms.uTime = time; s.uniforms.uExcite = excite;
-    s.vertexShader = ('attribute vec2 aPeca;uniform float uTime,uExcite;varying vec3 vTom;varying float vAlt;\n' + s.vertexShader)
+    s.uniforms.uTime = time; s.uniforms.uExcite = excite; s.uniforms.uOuro = ouro;
+    s.vertexShader = ('attribute vec2 aPeca;uniform float uTime,uExcite,uOuro;varying vec3 vTom;varying float vAlt;\n' + s.vertexShader)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
 float sd=fract(float(gl_InstanceID)*.61803+instanceMatrix[3].x*.137);float an0=atan(instanceMatrix[3].z,instanceMatrix[3].x);
 float ola=pow(max(0.,sin(an0-uTime*1.1)),10.);float anima=step(sd,.12+uExcite*.78);
-float bate=sin(uTime*(5.+sd*3.5)+sd*40.);float ergue=clamp(anima*uExcite*(1.15+.35*bate)+ola*uExcite*.9,0.,1.5);
-float gira=aPeca.x*(.1+ergue*1.75+.05*sin(uTime*1.3+sd*30.))*step(.5,abs(aPeca.x));float cg=cos(gira),sg=sin(gira);mat2 RB=mat2(cg,sg,-sg,cg);
+float bate=sin(uTime*(5.+sd*3.5)+sd*40.);float ergue=clamp(anima*uExcite*(1.15+.35*bate)+ola*uExcite*.9,0.,1.5);float vivo=1.-uOuro;ergue=mix(step(.8,sd)*(.35+sd*.9),ergue,vivo);
+float gira=aPeca.x*(.1+ergue*1.75+.05*vivo*sin(uTime*1.3+sd*30.))*step(.5,abs(aPeca.x));float cg=cos(gira),sg=sin(gira);mat2 RB=mat2(cg,sg,-sg,cg);
 objectNormal.xy=RB*objectNormal.xy;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 if(abs(aPeca.x)>.5){vec2 q=transformed.xy-vec2(aPeca.x*.21,1.27);transformed.xy=RB*q+vec2(aPeca.x*.21,1.27);}
-transformed.y+=abs(bate)*ergue*.11;transformed.x+=sin(uTime*(.7+sd)+sd*20.)*.035*transformed.y;transformed.z+=sin(uTime*.5+sd*50.)*.03*transformed.y+ergue*.04;
+transformed.y+=abs(bate)*ergue*.11*vivo;transformed.x+=sin(uTime*(.7+sd)*vivo+sd*20.)*.035*transformed.y;transformed.z+=sin(uTime*.5*vivo+sd*50.)*.03*transformed.y+ergue*.04;
 vTom=vec3(atan(position.x,position.z),aPeca.y*step(abs(aPeca.x),.5),sd);vAlt=position.y;`)
       .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.xyz=mix(color,color*instanceColor,aPeca.y);');
-    s.fragmentShader = ('varying vec3 vTom;varying float vAlt;\n' + s.fragmentShader).replace('#include <opaque_fragment>', `float beira=pow(1.-abs(normalize(vNormal).z),2.2);float dobra=.5+.5*sin(vTom.x*(8.+floor(vTom.z*4.))+vAlt*1.3+vTom.z*20.);outgoingLight*=mix(1.,.66+.46*dobra,vTom.y*smoothstep(1.3,.55,vAlt));outgoingLight*=mix(.55,1.1,smoothstep(0.,1.3,vAlt));outgoingLight+=diffuseColor.rgb*vec3(1.,.74,.34)*(beira*.34+.07);
+    s.fragmentShader = ('uniform float uOuro;varying vec3 vTom;varying float vAlt;\n' + s.fragmentShader).replace('#include <opaque_fragment>', `float beira=pow(1.-abs(normalize(vNormal).z),2.2);float dobra=.5+.5*sin(vTom.x*(8.+floor(vTom.z*4.))+vAlt*1.3+vTom.z*20.);outgoingLight*=mix(1.,.66+.46*dobra,vTom.y*smoothstep(1.3,.55,vAlt));outgoingLight*=mix(.55,1.1,smoothstep(0.,1.3,vAlt));outgoingLight+=diffuseColor.rgb*vec3(1.,.74,.34)*(beira*.34+.07);
+{vec3 N=normalize(vNormal);float lum=dot(outgoingLight,vec3(.3,.59,.11));float brilho=pow(max(0.,N.y*.55+N.x*.35+.45),9.);vec3 metal=vec3(.92,.6,.17)*(.3+lum*1.35)+vec3(1.,.8,.42)*brilho*.55;outgoingLight=mix(outgoingLight,metal,uOuro);}
 #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'mod455-plateia';
+  mat.customProgramCacheKey = () => 'mod508-plateia';
   const grupos = Array.from({ length: 12 }, () => []), d = new THREE.Object3D(), cor = new THREE.Color();
   for (const l of lugares) { const setor = Math.floor((((l.a % 6.2832) + 6.2832) % 6.2832) / 1.5708) % 4; grupos[setor * 3 + Math.floor(r() * 3)].push(l); }
   return grupos.map((L, k) => {

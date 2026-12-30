@@ -553,6 +553,7 @@ export class Enemy1Squad {
   damageActor(id, amount, opts = {}) {
     const a = typeof id === 'string' ? this.actor(id) : id; if (!a || !a.alive || !(amount > 0)) return 0;
     if (opts.by === 'hero' && this.heroDebuff && this.heroDebuff.hero && this.time < this.heroDebuff.hero.until) amount = Math.max(1, Math.round(amount * this.heroDebuff.hero.mul)); // 21/11: mordida da Fera (Bispo 3) — dano do herói ×0,8, uma vez por acerto
+    if (this.imune && this.imune(a, opts)) { this.aoBarrar && this.aoBarrar(a); return 0; } // Mod 508: escudo da Ganância na 4ª luta do Coliseu
     if (a.pendingDeath) return 0; // Mod 320: HP já em 0 aguardando a resolução da ultimate
     if (a.act && a.act.iframes) { this.event('evade', { actor: a }); return 0; }
     // Mod 315: escudo hexagonal do Demônio1 — mesma regra do herói (área por tiques, limiar de ruptura com dano integral)

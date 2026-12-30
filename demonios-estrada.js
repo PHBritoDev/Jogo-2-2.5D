@@ -51,12 +51,12 @@ const LUTAS = [
 
   { id: 'via-fila', rota: 'via', etapa: 'via5', s: 390, foes: [['e4', 5, 0], ['common', 10, -5], ['common', 10, 5]], moedas: 550,
     pergunta: 'cauda larga na frente e garras por trás',
-    falas: [l(T, 'O juiz morreu. Eu estou sem dono.'), l(S, 'A arena paga bem por uma cabeça dessas.'), l(T, 'Então a cabeça é minha.')],
-    fim: 'A Via está livre. O Coliseu fica à frente.' },
+    falas: [l(T, 'O anjo sem asas.'), l(S, 'Ela quer ele vivo.'), l(T, 'Vivo não quer dizer inteiro.')],
+    fim: 'A estrada está livre. O Coliseu fica à frente.' },
   { id: 'via-treino', rota: 'via', etapa: 'via5', s: 830, foes: [['e4', 5, -3], ['e3', 6, 3]], moedas: 600,
     pergunta: 'pesado e rápido juntos: usar um contra o tempo do outro',
-    falas: [l(F, 'Sete lutas pra entrar. Melhor aquecer antes.'), l(T, 'Aquece com esse aí. Ele tá sozinho.'), l(H, 'Vocês podiam só passar.'), l(F, 'Podia. Mas a gente nunca mais dormiu direito.')],
-    fim: 'O barulho do Coliseu já dá para ouvir daqui.' },
+    falas: [l(F, 'Cansa ele.'), l(T, 'Quebra ele.'), l(H, 'Um de cada vez ou os dois?'), l(F, 'Os dois.')],
+    fim: 'Falta pouco. Já dá para ver os arcos do Coliseu.' },
 
   { id: 'rio-gole', rota: 'rio', etapa: 'rio6', s: 85, foes: [['e4', 5, 2], ['e2', 8, -4]], moedas: 900,
     pergunta: 'furacão que segura e bote que castiga',

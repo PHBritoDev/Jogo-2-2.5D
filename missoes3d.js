@@ -12,7 +12,7 @@ export const ATOS = Object.freeze([
   ['II', 'O comboio', 8, 15, 'VORGAZHEK leva moradores para o vulcão de Cinzária e usa o fogo para ficar mais forte. Solte os presos e quebre o segundo selo.'],
   ['III', 'A noite longa', 15, 20, "ZAR'KHAEL congelou Invernália e ficou com os anos de todo mundo. Defenda a estalagem, invada o castelo e quebre o terceiro selo."],
   ['IV', 'A torre', 20, 25, 'As cartas que ninguém entregou levam até a torre do último Bispo.'],
-  ['V', 'O prêmio', 25, 27, 'Uma estrada de festa, e um coliseu que não deixa ninguém sair.'],
+  ['V', 'O Coliseu', 25, 27, 'A Ganância pendurou as suas asas em cima da arena. São cinco lutas até elas.'],
   ['VI', 'A raiz', 27, 30, 'O deserto guarda o que começou tudo.'],
   ['VII', 'O que fica', 30, 35, 'O caminho de volta para casa.']
 ].map(([n, nome, de, ate, resumo]) => Object.freeze({ n, nome, de, ate, resumo })));
