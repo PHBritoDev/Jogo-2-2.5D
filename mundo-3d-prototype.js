@@ -2332,7 +2332,10 @@ function selectDimensionAttack(clips){
  // Se não houver clipe confiável, o botão não aplica dano nem toca uma animação errada.
  return clips.filter(validAttackClip);
 }
-function play(name,fade=.18){const next=actions[name];if(!next||next===activeAction)return;if(activeAction)activeAction.fadeOut(fade);next.reset();next.setLoop(THREE.LoopRepeat,Infinity);next.clampWhenFinished=false;if(fade>0)next.fadeIn(fade);else next.stopFading().setEffectiveWeight(1);next.play();activeAction=next;}
+/* Mod 527: guarda de espada só com inimigo por perto; em conversa e passeio o herói fica de pé, solto. */
+let heroLutou=0;
+function heroCalmo(){if(!actions.calmo||trav.swimming||monta&&monta.on||rites&&rites.active)return false;const n=performance.now(),luta=enemy.visible&&enemyAlive||squadOn||!!pack&&(pack.active||cineActive)||!!(dimBattle&&dimBattle.active);if(luta)heroLutou=n;return !luta&&(cineActive||n-heroLutou>3500);}
+function play(name,fade=.18){if(name==='idle'&&heroCalmo()){name='calmo';fade=Math.max(fade,.35);}const next=actions[name];if(!next||next===activeAction)return;if(activeAction)activeAction.fadeOut(fade);next.reset();next.setLoop(THREE.LoopRepeat,Infinity);next.clampWhenFinished=false;if(fade>0)next.fadeIn(fade);else next.stopFading().setEffectiveWeight(1);next.play();activeAction=next;}
 function playOnce(name,fade=.08){const next=actions[name];if(!next)return false;if(activeAction&&activeAction!==next)activeAction.fadeOut(fade);next.reset();next.enabled=true;next.setEffectiveWeight(1);next.setLoop(THREE.LoopOnce,1);next.clampWhenFinished=true;next.fadeIn(fade).play();activeAction=next;return true;}
 function fitModel(root){
  // O GLB original do protagonista já foi validado perto de 1,9 m. Não recalcular escala pela caixa de ossos animados: isso já causou modelos gigantes em rigs anteriores.
@@ -2349,14 +2352,18 @@ function updatePlayerSwordMount(){if(!swordHand||!swordMount)return;swordHand.up
    lâmina no eixo dos dedos (+Y) deixava a espada "grudada" e o pulso torto. Nos clipes nativos (parado, andar, correr,
    salto, dash e o repertório 302) a lâmina sai do punho pelo eixo dos nós; golpes assados/ritos antigos (calibrados
    em +Y) mantêm o encaixe antigo, com transição suave entre os dois. */
-const swordGrip={k:0,ready:false,pos:new THREE.Vector3(),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,-Math.PI/2)),id:new THREE.Quaternion()};
+const swordGrip={k:0,ready:false,pos:new THREE.Vector3(),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,-Math.PI/2)),id:new THREE.Quaternion(),calma:0,punho:new THREE.Vector3(),alvo:new THREE.Vector3(),eixo:new THREE.Vector3(),vira:new THREE.Quaternion(),gira:new THREE.Quaternion(),inv:new THREE.Quaternion()};
 function swordGripWanted(){const a=rites.active;return newHero&&!!swordHand&&(!a||(a.kind==='basic'&&!!a.def?.drive)||!!a.rito?.tempo)?1:0;}
-function stepSwordGrip(dt){if(!newHero)return;const want=swordGripWanted();swordGrip.k+=(want-swordGrip.k)*(1-Math.exp(-16*Math.max(0,dt)));if(Math.abs(want-swordGrip.k)<.002)swordGrip.k=want;}
+function stepSwordGrip(dt){if(!newHero)return;swordGrip.calma+=((activeAction&&activeAction===actions.calmo?1:0)-swordGrip.calma)*(1-Math.exp(-7*Math.max(0,dt)));const want=swordGripWanted();swordGrip.k+=(want-swordGrip.k)*(1-Math.exp(-16*Math.max(0,dt)));if(Math.abs(want-swordGrip.k)<.002)swordGrip.k=want;}
 function applySwordGrip(){
  if(!newHero||!swordPivot||!swordRoot)return;
  if(!swordGrip.ready){swordGrip.ready=true;const hs=swordHand.getWorldScale(new THREE.Vector3()).x||1,handle=new THREE.Vector3(0,.63,0).multiplyScalar(swordRoot.scale.x).applyQuaternion(swordRoot.quaternion).add(swordRoot.position);
-  swordGrip.pos.set(-.07,.085,.02).multiplyScalar(hs).sub(handle.applyQuaternion(swordGrip.q));}
+  swordGrip.punho.set(-.07,.085,.02).multiplyScalar(hs);swordGrip.pos.set(-.07,.085,.02).multiplyScalar(hs).sub(handle.applyQuaternion(swordGrip.q));}
  const k=swordGrip.k;swordPivot.position.copy(swordGrip.pos).multiplyScalar(k);swordPivot.quaternion.slerpQuaternions(swordGrip.id,swordGrip.q,k);
+ /* Mod 527: parado e calmo, a lâmina desce ao lado da perna em vez de apontar para a frente. */
+ const G=swordGrip,c=G.calma*k;if(c>.002){const y=player.rotation.y;G.alvo.set(Math.sin(y)*.24-Math.cos(y)*.48,-.85,Math.cos(y)*.24+Math.sin(y)*.48).normalize();
+  G.eixo.set(0,1,0).applyQuaternion(G.q).applyQuaternion(swordMount.quaternion);G.vira.setFromUnitVectors(G.eixo,G.alvo);G.gira.copy(G.id).slerp(G.vira,c);
+  G.inv.copy(swordMount.quaternion).invert();G.gira.premultiply(G.inv).multiply(swordMount.quaternion);swordPivot.position.sub(G.punho).applyQuaternion(G.gira).add(G.punho);swordPivot.quaternion.premultiply(G.gira);}
 }
 function loadPlayerSword(modelRoot){
  const loader=new GLTFLoader();
@@ -2396,7 +2403,7 @@ new GLTFLoader().load(heroURL,gltf=>{
  const death=chooseClip(clips,/death|dead|dying|(^|[^a-z])die([^a-z]|$)|knockdown|collapse/i);
  const dash=chooseClip(clips,/dash|quickstep|evade/i),block=chooseClip(clips,/block|dodge/i);
  if(newHero){const run=clips.find(c=>c.name==='Run');if(run)actions.run=mixer.clipAction(run);}if(idle)actions.idle=mixer.clipAction(idle);if(walk){actions.walk=mixer.clipAction(walk);walkName=walk.name;}if(attackClips.length)actions.attack=mixer.clipAction(attackClips[0]);if(jump)actions.jump=mixer.clipAction(jump);
- if(hit)actions.hit=mixer.clipAction(hit);{const kip=chooseClip(clips,/kip/i);if(kip)actions.kipUp=mixer.clipAction(kip);}if(death)actions.death=mixer.clipAction(death);if(dash)actions.dash=mixer.clipAction(dash);if(block)actions.block=mixer.clipAction(block);
+ if(hit)actions.hit=mixer.clipAction(hit);{const calmo=newHero&&clips.find(c=>c.name==='Calmo');if(calmo)actions.calmo=mixer.clipAction(calmo);const kip=chooseClip(clips,/kip/i);if(kip)actions.kipUp=mixer.clipAction(kip);}if(death)actions.death=mixer.clipAction(death);if(dash)actions.dash=mixer.clipAction(dash);if(block)actions.block=mixer.clipAction(block);
  play(actions.idle?'idle':actions.walk?'walk':'idle',0);
  if(newHero){const pc=protaClips([...protaSegments(),...espadaSegments()]);protaRoots=pc.roots;protaClipSet=pc.clips;for(const k of ['Prota302_jump','Prota302_land','Prota302_arrive','Prota302_dash','Prota302_rise','Prota302_back'])if(pc.clips[k])actions[k]=mixer.clipAction(pc.clips[k]);}
  window.ProtagonistAnimationReport=clips.map(c=>c.name);setupHeroKit();console.info('Herói, animações:',window.ProtagonistAnimationReport);
@@ -5612,7 +5619,7 @@ function startNightFight(){
 /** Banco de madeira, lampião e pão na porta de casa (só existem nesta noite). */
 function buildNightBench(){
  const H=HOME_NIGHT.bench,g=new THREE.Group(),y=groundHeightAt(H.x,H.z);g.name='banco-da-porta';g.position.set(H.x,y,H.z);g.rotation.y=H.yaw;scene.add(g);
- const wood=new THREE.MeshStandardMaterial({color:0x5b3d26,roughness:.88}),crust=new THREE.MeshStandardMaterial({color:0x6f4a2a,roughness:1}),cut=new THREE.MeshStandardMaterial({color:0xd8b27c,roughness:.95}),crumb=new THREE.MeshStandardMaterial({color:0xe9cf9d,roughness:.95});
+ const wood=new THREE.MeshStandardMaterial({color:0x5b3d26,roughness:.88});
  const top=new THREE.Mesh(new THREE.BoxGeometry(1.7,.07,.44),wood);top.position.y=H.seat-.035;top.castShadow=true;g.add(top);
  for(const x of [-.68,.68]){const l=new THREE.Mesh(new THREE.BoxGeometry(.1,H.seat-.07,.38),wood);l.position.set(x,(H.seat-.07)/2,0);g.add(l);}
  const iron=new THREE.MeshStandardMaterial({color:0x2c2723,roughness:.6,metalness:.5}),glass=new THREE.MeshBasicMaterial({color:0xffc977});
@@ -5621,8 +5628,12 @@ function buildNightBench(){
  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,color:0xffb45a,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));halo.position.y=.16;halo.scale.set(1.1,1.1,1);lamp.add(halo);
  const light=new THREE.PointLight(0xffbd80,4.2,9,2);light.name='lampiao-da-porta';nightFight.luz=light;light.position.set(.55,1.25,1.15);g.add(light);
  /* o pão: inteiro no colo da Lira; partido, uma metade para cada um (a dele é a maior) */
- const loaf=(r,len)=>{const p=new THREE.Group(),m=new THREE.Mesh(new THREE.SphereGeometry(r,18,12),crust);m.scale.set(len,.72,1);p.add(m);for(const x of [-.5,0,.5]){const c=new THREE.Mesh(new THREE.TorusGeometry(r*.66,.007,5,12,Math.PI*.7),cut);c.position.set(x*r*len,r*.06,0);c.rotation.set(0,Math.PI/2+.5,0);c.rotateZ(Math.PI*.15);c.scale.y=1-Math.abs(x)*.25;p.add(c);}return p;};
- const half=k=>{const p=new THREE.Group(),m=new THREE.Mesh(new THREE.SphereGeometry(.078*k,16,10,0,Math.PI),crust);m.scale.set(1,.72,1.35);p.add(m);const c=new THREE.Mesh(new THREE.CircleGeometry(.074*k,16),crumb);c.scale.set(1,.72,1);c.rotation.y=Math.PI;p.add(c);return p;};
+ /* Mod 527: casca irregular, mais escura em cima e com farinha; a metade tem o miolo rasgado, não um corte liso */
+ const paoMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}),ru=(x,y,z)=>Math.sin(x*61+y*37)*Math.cos(z*53-x*29)*.6+Math.sin(x*140+z*121+y*90)*.4;
+ const assa=(r,len,parte)=>{const g=new THREE.SphereGeometry(1,40,28),P=g.attributes.position,C=[],a=new THREE.Color(),mio=new THREE.Color(0xe2c48c),esc=new THREE.Color(0x4f2c14),dou=new THREE.Color(0xa8692e),far=new THREE.Color(0xd9c3a0);for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const n=ru(x*.35,y*.35,z*.35),rasgo=parte&&z<0;const k=1+n*.045;a.copy(dou).lerp(esc,THREE.MathUtils.clamp(y*.8+.1+n*.3,0,1));if(ru(x*.8+3,z*.7,y)>.45&&y>.2)a.lerp(far,.4);
+  if(rasgo){const d=Math.hypot(x,y),b=1-THREE.MathUtils.smoothstep(d,.8,.97);z=-.1*b*(1+ru(x*.5+1,y*.5,2)*1.6);a.lerp(mio,b);a.multiplyScalar(1-.22*b*Math.max(0,ru(x*1.6,y*1.6,5)));}else if(!parte){const s=Math.abs(((x*2.6+.5+z*.5)%1+1)%1-.5);if(y>.35&&s<.13){y-=.09*(1-s/.13);a.lerp(mio,.55*(1-s/.13));}}
+  P.setXYZ(i,x*k*r*len,y*k*r*.74,z*k*r*(parte?1.35:1));C.push(a.r,a.g,a.b);}g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();const p=new THREE.Group();p.add(new THREE.Mesh(g,paoMat));return p;};
+ const loaf=(r,len)=>assa(r,len,false),half=k=>assa(.078*k,1,true);
  const whole=loaf(.07,1.75),big=half(1.12),small=half(.78);for(const b of [whole,big,small]){b.visible=false;scene.add(b);}
  nightFight.props={group:g,whole,big,small,halo};
 }
@@ -5635,8 +5646,8 @@ function applyNightSeats(){
  if(N.sister){const h=N.sister.holder,p=benchSpot('lira'),yaw=N.phase==='bread'?Math.atan2(hp.x-p.x,hp.z-p.z)+1.0:H.yaw;h.position.set(p.x,p.y,p.z);h.rotation.y+=(Math.atan2(Math.sin(yaw-h.rotation.y),Math.cos(yaw-h.rotation.y)))*.12;h.updateMatrixWorld(true);
   if(P&&P.small.visible&&N.sister.hand){N.sister.hand.getWorldPosition(P.small.position);P.small.position.y-=.07;P.small.position.x+=Math.sin(h.rotation.y)*.04;P.small.position.z+=Math.cos(h.rotation.y)*.04;P.small.rotation.y=HOME_NIGHT.bench.yaw+Math.PI-.4;}}
  if(P&&P.whole.visible){P.whole.position.set(H.x+Math.cos(H.yaw)*.2+Math.sin(H.yaw)*.06,groundHeightAt(H.x,H.z)+H.seat+.055,H.z-Math.sin(H.yaw)*.2+Math.cos(H.yaw)*.06);P.whole.rotation.y=H.yaw+.35;}
- if(N.phase==='bread'&&model){if(!heroSeat)heroSeat=createSeatPose(THREE,model,{reins:false});const p=benchSpot('hero');playerYaw=H.yaw+.32;player.rotation.y=playerYaw;player.position.set(p.x,p.y,p.z);_nsF.set(Math.sin(playerYaw),0,Math.cos(playerYaw));heroSeat.apply({forward:_nsF,t});player.position.y=p.y+H.seat+.09-heroSeat.hipHeight(player);player.updateMatrixWorld(true);
-  const b=heroSeat.bones,hands=(B,out)=>{B.lh.getWorldPosition(out);B.rh.getWorldPosition(_nsB);return out.add(_nsB).multiplyScalar(.5);};if(P&&P.big.visible&&b.lh&&b.rh){hands(b,_nsA);P.big.position.copy(_nsA).addScaledVector(_nsF,.08);P.big.position.y+=.07;P.big.rotation.y=playerYaw+Math.PI+.5;}}
+ if(N.phase==='bread'&&model){if(!heroSeat)heroSeat=createSeatPose(THREE,model,{reins:false});const p=benchSpot('hero');playerYaw=H.yaw+.32;player.rotation.y=playerYaw;player.position.set(p.x,p.y,p.z);_nsF.set(Math.sin(playerYaw),0,Math.cos(playerYaw));N.segura=(N.segura||0)+((P&&P.big.visible?1:0)-(N.segura||0))*.09;heroSeat.apply({forward:_nsF,t,segura:N.segura});player.position.y=p.y+H.seat+.09-heroSeat.hipHeight(player);player.updateMatrixWorld(true);
+  const b=heroSeat.bones,hands=(B,out)=>{B.lh.getWorldPosition(out);B.rh.getWorldPosition(_nsB);return out.add(_nsB).multiplyScalar(.5);};if(P&&P.big.visible&&b.lh&&b.rh){hands(b,_nsA);P.big.position.copy(_nsA).addScaledVector(_nsF,.06);P.big.position.y+=.03;P.big.rotation.set(.35,playerYaw+Math.PI+.5,0,'YXZ');}}
 }
 /** Câmera do jantar: na altura de quem está sentado, de frente para o banco; aproxima em quem fala. */
 function breadCam(st,dt){
@@ -6565,7 +6576,7 @@ function storyClearCam(st,px,py,pz,lx,ly,lz){
 function storyCam(px,py,pz,lx,ly,lz,follow,dt,high){
  if(!follow||follow===3){const c=storyClearCam(cineDirector.step,px,py,pz,lx,ly,lz);if(c){px=c[0];py=c[1];pz=c[2];}}
  if(!voidMode)py=Math.max(py,groundHeightAt(px,pz)+1.2); // MOD 291: nunca enterra a câmera na encosta; Mod 317: nem dentro do capim alto do prado
- if(!high&&!(storyScene&&storyScene.noPull)){const dx=px-lx,dz=pz-lz,len=Math.hypot(dx,dz);const rocha=ascKey&&voidSpec.camSolid;/* Mod 460 */if(len>.6)for(let i=2;i<=14;i++){const f=i/14;if(rocha?rocha(lx+dx*f-voidSpec.x,ly+(py-ly)*f-voidSpec.y,lz+dz*f-voidSpec.z):blockedAt(lx+dx*f,lz+dz*f)){const k=Math.max(.3/len,(i-1.6)/14);px=lx+dx*k;pz=lz+dz*k;if(len*k<1.6){px=lx+dx/len*2.4;pz=lz+dz/len*2.4;py=Math.max(py,ly+2.2);}break;}}}
+ if(act3Void==='estalagem'&&pz-voidSpec.z>-5){/* Mod 527: no salão a câmera passa por cima do balcão e das mesas; só as paredes seguram */px=voidSpec.x+THREE.MathUtils.clamp(px-voidSpec.x,-5.4,5.4);pz=voidSpec.z+THREE.MathUtils.clamp(pz-voidSpec.z,-3.9,3.9);}else if(!high&&!(storyScene&&storyScene.noPull)){const dx=px-lx,dz=pz-lz,len=Math.hypot(dx,dz);const rocha=ascKey&&voidSpec.camSolid;/* Mod 460 */if(len>.6)for(let i=2;i<=14;i++){const f=i/14;if(rocha?rocha(lx+dx*f-voidSpec.x,ly+(py-ly)*f-voidSpec.y,lz+dz*f-voidSpec.z):blockedAt(lx+dx*f,lz+dz*f)){const k=Math.max(.3/len,(i-1.6)/14);px=lx+dx*k;pz=lz+dz*k;if(len*k<1.6){px=lx+dx/len*2.4;pz=lz+dz/len*2.4;py=Math.max(py,ly+2.2);}break;}}}
  cineCam(px,py,pz,lx,ly,lz,follow,dt);
 }
 /** Mod 446: plano lateral dos dois — se uma gaiola, banca ou pedra tapa o lado pedido, usa o outro (antes a câmera era empurrada e mostrava só o chão).
@@ -6578,7 +6589,8 @@ function twoShotSide(mx,mz,rx,rz,dist,side){
  const a=free(side),b=a===Infinity?0:free(-side);twoShotMemo={scene:storyScene,want:side,x:mx,z:mz,side:b>a?-side:side};return twoShotMemo.side;
 }
 /** Câmera das cenas da história: falas em "por cima do ombro" de quem escuta; planos pelos argumentos do passo. */
-function updateStoryCine(dt,now){
+function updateStoryCine(dt,now){if(actions.idle&&(activeAction===actions.idle||activeAction===actions.calmo))play('idle',.4);questMarker.visible=false;/* Mod 527: o anel de missão não aparece no meio da cena */
+ if(act3Void==='estalagem'&&act3Npcs.keeperHall){const f=cineDirector.step;npcFala(act3Npcs.keeperHall,!!f&&f.type==='say'&&f.who!=='DAVI'&&(f.actor||SPEAKER_ACTOR[f.who])!=='hero');}
  const st=cineDirector.step,t=now*.001;
  if(storyMove){storyMove.t+=dt;const k=Math.min(1,storyMove.t/storyMove.dur),e=k*k*(3-2*k);player.position.x=THREE.MathUtils.lerp(storyMove.from.x,storyMove.to.x,e);player.position.z=THREE.MathUtils.lerp(storyMove.from.z,storyMove.to.z,e);faceTo(player,storyMove.to);if(k>=1){const cb=storyMove.done;storyMove=null;if(cb)cb();}}
  for(let i=storyFx.length-1;i>=0;i--){const fx=storyFx[i];fx.t+=dt;if(fx.tick(fx.t,dt)===false){storyFx.splice(i,1);}}
@@ -8378,6 +8390,8 @@ function freeStandSpot(p){
  return p;
 }
 function npcPlayClip(c,name){const cl=c&&c.mixer&&(c.animations||[]).find(a=>a.name===name);if(!cl)return false;c.mixer.stopAllAction();const a=c.mixer.clipAction(cl);a.reset();a.time=Math.random()*cl.duration;a.play();c.action=a;return true;}
+/** Mod 527: gesticula só enquanto fala; calado, respira e olha em volta. A troca é suave. */
+function npcFala(c,falando){const nome=falando?'Talk_with_Hands_Open':'Short_Breathe_and_Look_Around';if(!c||c.gesto===nome)return;const cl=(c.animations||[]).find(a=>a.name===nome);if(!cl)return;c.gesto=nome;const a=c.mixer.clipAction(cl),de=c.action;a.reset().fadeIn(.35).play();if(de&&de!==a)de.fadeOut(.35);c.action=a;}
 function makeTownsfolk(b,tint,clipName,look){const c=cloneSkinned(b.base),h=new THREE.Group();c.scale.setScalar(b.scale);c.position.y=-b.box.min.y*b.scale;h.add(c);
  c.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color.multiply(new THREE.Color(tint));o.material.metalness=0;o.material.metalnessMap=null;if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive=new THREE.Color(0x4a3e36);o.material.emissiveIntensity=.7;}}});
  const m=new THREE.AnimationMixer(c),clip=b.clips.find(k=>k.name===clipName)||b.clips.find(k=>k.name==='Alert');const a=clip?m.clipAction(clip):null;if(a)a.play();scene.add(h);
@@ -8787,7 +8801,7 @@ function geloNear(key,r=3.2){const c=geloNpc[key];return !!(c&&c.holder.visible&
 function geloThaw(c){if(!c||!c.holder.userData.ice)return;for(const [o,m] of c.holder.userData.orig||[])o.material=m;c.holder.userData.ice=false;const k=c.kneel;if(k&&c.mixer){c.mixer.timeScale=1;c.__statue=false;c.holder.position.y=k.y;c.levantou=true;}}/* o gelo sai e a pessoa se levanta */
 function geloMiraClear(){if(geloMira){disposeClone(geloMira);geloMira=null;}delete storyAnchors.rival;}
 /** no salão do castelo (o mundo de cima, não uma área interna) */
-const SALAO={saida:{x:CASTLE.x-8.5,z:CASTLE.z+60},cofre:{x:CASTLE.x+8.5,z:CASTLE.z+62},foes:[[-5,14],[5,14],[0,6]].map(([x,z])=>({x:CASTLE.x+x,z:CASTLE.z+z}))};
+const SALAO={saida:{x:CASTLE.x-8.5,z:CASTLE.z+60},cofre:{x:CASTLE.x+8.5,z:CASTLE.z+62},foes:[[-5,39],[5,41],[0,34]].map(([x,z])=>({x:CASTLE.x+x,z:CASTLE.z+z}))};
 function noSalao(P=player.position){return !voidMode&&Math.abs(P.x-CASTLE.x)<28&&P.z>CASTLE.z-41&&P.z<CASTLE.z+68&&P.y>CASTLE.y-4;}
 function geloMiraAt(x,z,yaw,tag,y){if(!rigLoads.rival){loadRig('rival').catch(()=>{});return null;}if(!rigs.rival)return null;
  if(geloMira&&geloMira.tag!==tag)geloMiraClear();if(!geloMira){geloMira=makeFoeClone('rival',{x,z},{role:'idle'});if(geloMira){geloMira.tag=tag;geloMira.holder.rotation.y=yaw;if(y!==undefined)geloMira.holder.position.y=y;}}return geloMira;}
@@ -9007,9 +9021,7 @@ function leaveAct3Void(to){
  const p=to||SC.inn.door;player.position.set(p.x,groundHeightAt(p.x,p.z),p.z);checkpointX=p.x;checkpointZ=p.z;syncAct3World();
 }
 function furnishInn(a){
- if(a.refs.furnished||!act3World||!act3World.kit)return;a.refs.furnished=true;const kit=act3World.kit,c=DIMENSIONS.estalagem.center,y=voidSpec.y;
- const put=(k,p,yaw,s)=>{const src=kit[k];if(!src)return null;const o=src.clone();o.position.set(p.x,0,p.z);o.rotation.y=yaw||0;if(s)o.scale.setScalar(s);o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});a.group.add(o);return o;};
- put('Balcao',INN.counter,0);const bed=put('Cama',INN.bed,0);if(bed)bed.position.y=INN.floorUp;
+ if(a.refs.furnished||!act3World||!act3World.kit)return;a.refs.furnished=true;
  if(cercoKit&&!loadGeloState().cerco.cama){const o=cercoKit.Oleo.clone();o.position.set(INN.bed.x-1.15,INN.floorUp,INN.bed.z+.2);a.group.add(o);a.refs.oleo=o;}
 }
 function decorateIceCave(a){
@@ -9033,7 +9045,7 @@ function updateAct3(dt,now){updateCaveWalk(dt);
  if(questStep>=ACT3N.city&&questStep<=ACT3N.cave){if(!rigLoads.demonio3)loadRig('demonio3').catch(()=>{});if(questStep===ACT3N.city||questStep===ACT3N.trap){if(!rigLoads.demonio2)loadRig('demonio2').catch(()=>{});loadEnemyModel();}}
  const px=player.position.x,pz=player.position.z,near=(p,r)=>Math.hypot(p.x-px,p.z-pz)<r,mark=p=>{questMarker.visible=true;questMarker.position.set(p.x,groundHeightAt(p.x,p.z)+.06,p.z);};
  storyAnchors.snowcity={x:SC.plaza.x,z:SC.plaza.z,yaw:0};if(act3World.caveY!==undefined)storyAnchors.cave={x:SC.cave.x,z:SC.cave.z,y:act3World.caveY,yaw:act3World.caveYaw};
- if(act3Void==='estalagem'){const a=dimArenas.estalagem,dr=a&&a.refs&&a.refs.roomDoor;if(dr){const dp=act3Local('estalagem',INN.roomDoor),open=Math.hypot(px-dp.x,pz-dp.z)<2.6?1:0;dr.rotation.y+=(open*1.75-dr.rotation.y)*Math.min(1,dt*5);if(open&&!dr.userData.creak){dr.userData.creak=true;worldAudio.whoosh();}if(!open)dr.userData.creak=false;}}
+ if(act3Void==='estalagem'){const a=dimArenas.estalagem;if(a)furnishInn(a);/* o kit pode chegar depois de entrar */if(!cineActive&&act3Npcs.keeperHall)npcFala(act3Npcs.keeperHall,false);const dr=a&&a.refs&&a.refs.roomDoor;if(dr){const dp=act3Local('estalagem',INN.roomDoor),open=Math.hypot(px-dp.x,pz-dp.z)<2.6?1:0;dr.rotation.y+=(open*1.75-dr.rotation.y)*Math.min(1,dt*5);if(open&&!dr.userData.creak){dr.userData.creak=true;worldAudio.whoosh();}if(!open)dr.userData.creak=false;}}
  for(const k of ['seller','fisher'])if(act3Npcs[k]){const h=act3Npcs[k].holder;storyAnchors[k]={x:h.position.x,z:h.position.z,yaw:h.rotation.y};}
  if(!act3World.resumed&&!act1Busy()){act3World.resumed=true;
   // jogo salvo antes do Mod 500 (ou no meio de uma área interna): volta ao começo da parte
@@ -9099,7 +9111,7 @@ function entraNoCofre(){if(act3Portal)act3Portal.visible=false;if(act1Sub>=4){en
 /** O salão da estalagem cheio de quem sobrou na vila. */
 function encheSalao(){
  const poe=(k,o)=>{if(act3Npcs[k])return;townsfolkVariant({y:voidSpec.y,...o,p:act3Local('estalagem',o.p)}).then(v=>{if(act3Void!=='estalagem'||act3Npcs[k]){scene.remove(v.holder);return;}act3Npcs[k]=v;}).catch(()=>{});};
- poe('keeperHall',{...INN_KEEPER_LOOK,p:INN.keeper,yaw:0,clip:'Agree_Gesture'});
+ poe('keeperHall',{...INN_KEEPER_LOOK,p:INN.keeper,yaw:0,clip:'Short_Breathe_and_Look_Around'});
  poe('salao1',{sex:'woman',variant:'Mulher-Padeira',p:{x:-4.9,z:1.2},yaw:1.2});poe('salao2',{sex:'boy',variant:'Menino-Aprendiz',p:{x:-4.9,z:-.4},yaw:1.5,role:'sit'});poe('salao3',{sex:'woman',variant:'Mulher-Idosa',p:{x:4.9,z:.4},yaw:-1.5,role:'sit'});
  if(loadGeloState().haldor>=2)poe('salao4',{sex:'man',variant:'Homem-Lavrador',p:{x:-2.6,z:-2.6},yaw:.6});
 }
@@ -12842,7 +12854,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
   else if(step>=4){enterSewer(celeiroCheckpoint(step,sub,step>5));}
   return this.storyState();
  },
- act3(step,sub=0){jumpAct3(step,sub);return this.storyState();},
+ estalagem(onde='hall'){enterAct3Void('estalagem',INN.spawn[onde]);return voidSpec.x+','+voidSpec.y+','+voidSpec.z;},act3(step,sub=0){jumpAct3(step,sub);return this.storyState();},
  cercoState(){return cerco&&{fase:cerco.fase,onda:cerco.onda,porta:cerco.porta,oleo:cerco.oleo,fogo:cerco.fogo.join(''),resta:+cerco.resta.toFixed(1),bate:cercoBate.length,foes:squadOn&&squadSq()?squadSq().alive.map(k=>[k.kind,+k.x.toFixed(0),+k.z.toFixed(0),Math.round(k.hp),k.targetId]):[]};},
  act3Folk(){return{voidMode,inCity:inSnowCity(player.position.x,player.position.z),folk:act3Folk.map(f=>({file:f.file,variant:f.variant,ok:!!f.spotOk,target:!!f.target,x:+f.holder.position.x.toFixed(2),z:+f.holder.position.z.toFixed(2)})),npcs:Object.fromEntries(Object.entries(act3Npcs).map(([k,v])=>[k,v.file||null]))};},
  act4(step,sub=0){

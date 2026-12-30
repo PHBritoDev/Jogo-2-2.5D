@@ -36,7 +36,7 @@ export function createSeatPose(THREE, root, { reins = false, legSpread = .1, flo
     q1.setFromUnitVectors(cur, dir); q2.identity().slerp(q1, w);
     b.getWorldQuaternion(q3); q2.multiply(q3); b.parent.getWorldQuaternion(q3).invert(); b.quaternion.copy(q3.multiply(q2)); b.updateMatrixWorld(true);
   }
-  function apply({ forward, lean = 0, t = 0 } = {}) {
+  function apply({ forward, lean = 0, t = 0, segura = 0 } = {}) {
     if (!ok || !forward) return false;
     side.set(forward.z, 0, -forward.x).normalize(); // direita do personagem
     // coxas para a frente (levemente abertas e um pouco abaixo da horizontal); canelas para baixo, pés à frente do joelho
@@ -54,6 +54,8 @@ export function createSeatPose(THREE, root, { reins = false, legSpread = .1, flo
         d.copy(forward).multiplyScalar(.95 + sw).add(v1.set(0, -.12 + sw, 0)).addScaledVector(side, -sx * .22).normalize(); aim(la, hand, d.clone()); }
       else { d.copy(forward).multiplyScalar(.28).add(v1.set(0, -.95, 0)).addScaledVector(side, sx * .12).normalize(); aim(ua, la, d.clone());
         d.copy(forward).multiplyScalar(.85).add(v1.set(0, -.5, 0)).addScaledVector(side, sx * .05).normalize(); aim(la, hand, d.clone()); }
+      // Mod 527: segurando algo com as duas mãos, os antebraços sobem e as palmas se encontram na frente do colo
+      if (segura > .01) { d.copy(forward).multiplyScalar(.36).add(v1.set(0, -.9, 0)).addScaledVector(side, -sx * .1).normalize(); aim(ua, la, d.clone(), segura); d.copy(forward).multiplyScalar(.8).add(v1.set(0, -.02, 0)).addScaledVector(side, sx * .24).normalize(); aim(la, hand, d.clone(), segura); }
     }
     // inclinação nas curvas e nos solavancos (o corpo compensa, a cabeça fica estável)
     if (B.chest && lean) { B.chest.rotateZ(lean * .5); B.chest.updateMatrixWorld(true); if (B.head) { B.head.rotateZ(-lean * .35); B.head.updateMatrixWorld(true); } }

@@ -215,7 +215,7 @@ export const MODULOS = [
 'experiments/aerial-combat/controller.js',
 'experiments/aerial-combat/rig.js',
 'experiments/aerial-combat/shadows.js',
-'experiments/aerial-combat/world-protagonist.js?v=mod397b',
+'experiments/aerial-combat/world-protagonist.js?v=mod527',
 'eye-sockets3d.js?v=mod377',
 'fauna3d.js?v=@BUILD@',
 'finale-flow.js?v=@BUILD@',

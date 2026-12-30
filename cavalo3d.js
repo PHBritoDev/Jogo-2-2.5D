@@ -92,22 +92,26 @@ export function criaCavalo(T, gltf, clona, { sombra = true, aoPisar = null } = {
   /** Primeiro osso de um par que alcança `alvo`; s = para que lado a junta dobra (-1 = para trás). */
   function junta(b, filho, a, c, s) { a *= est.escala; c *= est.escala; b.updateWorldMatrix(true, false); A.setFromMatrixPosition(b.matrixWorld); D.copy(alvo).sub(A); const d = Math.max(Math.abs(a - c) + .02, Math.min(D.length(), a + c - .008)); D.normalize(); const co = Math.max(-1, Math.min(1, (a * a + d * d - c * c) / (2 * a * d)));
     X.crossVectors(lado, D).normalize(); if ((X.dot(frente) > 0) !== (s > 0)) X.negate(); X.multiplyScalar(Math.sqrt(1 - co * co)).addScaledVector(D, co).normalize(); aponta(b, filho, X); }
-  const D2 = new T.Vector3(), lado = new T.Vector3(), cima = new T.Vector3(), frente = new T.Vector3(), alvo = new T.Vector3(), est = { t: 0, fase: 0, vel: 0, salto: 0, assentoY: CAVALO.assento, assentoP: 0, visivel: 0, cauda: 0, rot: 0, escala: 1, empina: 0, asas: 0 };
+  const D2 = new T.Vector3(), lado = new T.Vector3(), cima = new T.Vector3(), frente = new T.Vector3(), alvo = new T.Vector3(), est = { t: 0, fase: 0, vel: 0, salto: 0, assentoY: CAVALO.assento, assentoP: 0, visivel: 0, cauda: 0, rot: 0, escala: 1, empina: 0, asas: 0, arco: 0, queda: 0, pousoT: 9, pousoF: 0, noAr: false };
 
   /** e: { dt, vel, curva (-1..1), ar (0..1 no salto), sobe (vel. vertical), inclinacao (rad, + = descendo) } */
   function quadro(e) {
     const dt = e.dt, t = est.t += dt; est.vel += (e.vel / est.escala - est.vel) * (1 - Math.exp(-14 * dt)); const vel = Math.max(0, est.vel), p = passada(vel), anda = Math.min(1, vel / .9);
     est.fase = (est.fase + dt * p.ciclo * (vel > .05 ? 1 : 0)) % 1; est.salto += ((e.ar || 0) - est.salto) * (1 - Math.exp(-12 * dt)); est.rot += ((e.inclinacao || 0) - est.rot) * (1 - Math.exp(-9 * dt));
     for (const o of base) { o.b.quaternion.copy(o.q); o.b.position.copy(o.p); }
+    /* Mod 527: o salto tem fases. Subindo, o peito vai na frente com as mãos dobradas e as patas de trás empurram esticadas; no alto, tudo se recolhe;
+       descendo, as mãos se estendem para receber o chão. Ao tocar, o corpo afunda e volta (absorve a queda). */
+    est.arco += (Math.max(-1, Math.min(1, (e.sobe || 0) / 5.5)) - est.arco) * (1 - Math.exp(-16 * dt)); const noAr = (e.ar || 0) > .5; if (noAr) est.queda = Math.min(0, e.sobe || 0); else if (est.noAr) { est.pousoT = 0; est.pousoF = Math.min(1, -est.queda / 8); } est.noAr = noAr; est.pousoT += dt;
+    const sub = Math.max(0, est.arco), des = Math.max(0, -est.arco), alto = 1 - Math.abs(est.arco), amorte = est.pousoT < .42 ? Math.sin(Math.PI * Math.pow(est.pousoT / .42, .62)) * est.pousoF : 0;
     const sal = est.salto, chao = 1 - sal, f = est.fase * Math.PI * 2, galopa = Math.max(0, Math.min(1, (vel - 5.2) / 4)), respira = Math.sin(t * 1.7) * (1 - anda);
     // trote sobe duas vezes por ciclo; galope, uma
-    const sobe = (Math.sin(f * 2 + .6) * (1 - galopa) + Math.sin(f + 2.5) * galopa) * p.balanco * anda * chao + respira * .004, incl = Math.sin(f + 1.1) * p.inclina * galopa * anda * chao - est.empina * chao - Math.max(-.32, Math.min(.32, (e.sobe || 0) * .045)) * sal;
+    const sobe = (Math.sin(f * 2 + .6) * (1 - galopa) + Math.sin(f + 2.5) * galopa) * p.balanco * anda * chao + respira * .004 - amorte * .17, incl = amorte * .13 + Math.sin(f + 1.1) * p.inclina * galopa * anda * chao - est.empina * chao - Math.max(-.32, Math.min(.32, (e.sobe || 0) * .045)) * sal;
     raiz.rotation.set(est.rot * chao, raiz.rotation.y, -(e.curva || 0) * Math.min(.17, vel * .016) * chao, 'YXZ');
     H.position.y = hp.y; raiz.updateMatrixWorld(true); lado.setFromMatrixColumn(raiz.matrixWorld, 0).normalize(); cima.setFromMatrixColumn(raiz.matrixWorld, 1).normalize(); frente.setFromMatrixColumn(raiz.matrixWorld, 2).normalize();
     // o tronco sobe e desce no eixo vertical do cavalo, seja qual for o eixo do esqueleto
     H.getWorldPosition(A).addScaledVector(cima, (sobe - .03 * anda) * est.escala); H.position.copy(H.parent.worldToLocal(A)); vira(H, lado, incl);
     // pescoço: estica no galope e bate na contramão do corpo; parado, olha em volta
-    const pesc = galopa * .2 + Math.sin(f + 3.6) * (.05 * galopa + .012) * anda - .1 * sal; vira(ossos.chest, lado, pesc * .42 - incl * .3); vira(ossos.head, lado, pesc * .55 - galopa * .28 + Math.sin(f * 2) * .03 * anda * (1 - galopa) + respira * .02 + Math.max(0, Math.sin(t * .23) - .75) * 1.6 * (1 - anda) * (est.cabeca ? 0 : 1)); if (est.cabeca) { /* Mod 505: 1 = cabeça alta de susto, -1 = pastando */ vira(ossos.chest, lado, -est.cabeca * (est.cabeca > 0 ? .2 : .62)); vira(ossos.head, lado, -est.cabeca * (est.cabeca > 0 ? .22 : .5)); }
+    const pesc = galopa * .2 + Math.sin(f + 3.6) * (.05 * galopa + .012) * anda + (-.16 * sub + .2 * alto - .04 * des) * sal + amorte * .16; vira(ossos.chest, lado, pesc * .42 - incl * .3); vira(ossos.head, lado, pesc * .55 - galopa * .28 + Math.sin(f * 2) * .03 * anda * (1 - galopa) + respira * .02 + Math.max(0, Math.sin(t * .23) - .75) * 1.6 * (1 - anda) * (est.cabeca ? 0 : 1)); if (est.cabeca) { /* Mod 505: 1 = cabeça alta de susto, -1 = pastando */ vira(ossos.chest, lado, -est.cabeca * (est.cabeca > 0 ? .2 : .62)); vira(ossos.head, lado, -est.cabeca * (est.cabeca > 0 ? .22 : .5)); }
     vira(ossos.head, cima, (e.curva || 0) * .3 + Math.sin(t * .41) * Math.sin(t * .17) * .28 * (1 - anda));
     for (const [n, s] of [['earend', 1], ['R_earend', -1]]) if (ossos[n]) { vira(ossos[n], cima, Math.max(0, Math.sin(t * 1.3 + s)) ** 8 * .5 * s); if (est.cabeca > .05) vira(ossos[n], lado, -est.cabeca * .7); }
     // cauda: levanta com a velocidade e atrasa na curva
@@ -116,12 +120,12 @@ export function criaCavalo(T, gltf, clona, { sombra = true, aoPisar = null } = {
       const c = casco(p, n, est.fase, vel, anda), O = P.o, tr = P.tras; if (!tr && est.empina > .08) c.apoio = false;
       if (c.apoio !== pisou[n]) { pisou[n] = c.apoio; if (c.apoio && chao > .8 && anda > .6 && aoPisar) aoPisar(raiz.localToWorld(alvo.set(P.x, 0, P.z + c.z)), n, vel); }
       // no salto as da frente se recolhem e as de trás ficam para trás
-      const z = P.z + c.z * chao + (tr ? -.5 : .3) * sal, y = c.y * chao + (tr ? .28 : .5) * sal + (tr ? 0 : Math.max(0, est.empina) * (1.55 + .12 * Math.sin(t * 9 + n)));
+      const z = P.z + c.z * chao + (tr ? -.78 * sub - .42 * alto - .16 * des : .3 * sub + .26 * alto + .6 * des) * sal, y = c.y * chao + (tr ? .06 * sub + .34 * alto + .46 * des : .62 * sub + .56 * alto + .14 * des + (n % 2 ? .07 : 0)) * sal + (tr ? 0 : Math.max(0, est.empina) * (1.55 + .12 * Math.sin(t * 9 + n)));
       if (tr) { // coxa e canela: o jarrete aponta para trás; no ar a quartela fica para trás
         alvo.set(P.x * (1 - .2 * anda), y + P.pe, z); raiz.localToWorld(alvo); junta(O[0], O[1], P.a, P.b, -1);
         A.setFromMatrixPosition(O[1].matrixWorld); X.copy(alvo).sub(A).normalize(); vira(O[1], lado, Math.asin(Math.max(-1, Math.min(1, B.setFromMatrixPosition(O[3].matrixWorld).sub(A).normalize().cross(X).dot(lado)))));
       } else { // ombro e antebraço: o cotovelo aponta para trás, e do joelho para baixo a perna dobra para trás enquanto está no ar
-        const dob = c.apoio ? Math.max(0, c.u - .8) * 1.6 : 1.25 * Math.sin(Math.PI * Math.min(1, c.u * 1.12)), g = dob * anda * chao * Math.min(1, p.sobe / .3) + sal * 1.2 + Math.max(0, est.empina) * 2.2, inc = c.apoio ? -c.z * .35 : 0;
+        const dob = c.apoio ? Math.max(0, c.u - .8) * 1.6 : 1.25 * Math.sin(Math.PI * Math.min(1, c.u * 1.12)), g = dob * anda * chao * Math.min(1, p.sobe / .3) + sal * (1.5 * sub + 1.35 * alto + .2 * des) + Math.max(0, est.empina) * 2.2, inc = c.apoio ? -c.z * .35 : 0;
         X.copy(cima).multiplyScalar(-Math.cos(g + inc)).addScaledVector(frente, -Math.sin(g + inc)).normalize(); alvo.set(P.x * (1 - .2 * anda), y + P.pe, z); raiz.localToWorld(alvo); alvo.addScaledVector(X, -P.c * est.escala); const fim = D2.copy(X);
         junta(O[0], O[1], P.a, P.b, -1); A.setFromMatrixPosition(O[1].matrixWorld); X.copy(alvo).sub(A).normalize(); aponta(O[1], O[2], X); aponta(O[2], O[3], fim);
       }

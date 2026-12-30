@@ -10,9 +10,9 @@
 import { hipStart, recenterClip } from './vhazrael-rig3d.js';
 
 export const COBRADORES = Object.freeze({
-  bandit: { nome: 'Bandido', corpo: './Npc-lod2.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod481', espada: './EspadaGotica.glb', cabo: .28, lamina: [.80, 1.97], tam: .56, cor: [2.5, 1.35, 1.2], aco: [1.5, 1.35, 1.35], brilho: 1.1, altura: 1, largura: 1, vida: 1, rastro: 'cobrador' },
-  banditR: { nome: 'Cortador', corpo: './Npc-lod2.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod481', espada: './EspadaDragao.glb', cabo: .29, lamina: [.92, 1.97], tam: .52, cor: [1.7, 2.35, 2.9], cinza: .85, aco: [1.4, 1.7, 2.1], brilho: 1.2, altura: .96, largura: .9, vida: .85, rastro: 'cobradorR' },
-  banditP: { nome: 'Bandido-Chefe', corpo: './Npc-lod2.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod481', espada: './EspadaCaveira.glb', cabo: .35, lamina: [.72, 1.97], tam: .74, cor: [.85, .72, .62], cinza: .75, aco: [1.3, 1.15, 1.15], brilho: 1.2, altura: 1.16, largura: 1.24, vida: 1.4, rastro: 'cobradorP' }
+  bandit: { nome: 'Bandido', parado: 'Alert', corpo: './Npc-lod2.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod527', espada: './EspadaGotica.glb', cabo: .28, lamina: [.80, 1.97], tam: .56, cor: [2.5, 1.35, 1.2], aco: [1.5, 1.35, 1.35], brilho: 1.1, altura: 1, largura: 1, vida: 1, rastro: 'cobrador' },
+  banditR: { nome: 'Cortador', corpo: './Npc-lod2.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod527', espada: './EspadaDragao.glb', cabo: .29, lamina: [.92, 1.97], tam: .52, cor: [1.7, 2.35, 2.9], cinza: .85, aco: [1.4, 1.7, 2.1], brilho: 1.2, altura: .96, largura: .9, vida: .85, rastro: 'cobradorR' },
+  banditP: { nome: 'Bandido-Chefe', parado: 'parado', corpo: './Npc-lod2.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod527', espada: './EspadaCaveira.glb', cabo: .35, lamina: [.72, 1.97], tam: .74, cor: [.85, .72, .62], cinza: .75, aco: [1.3, 1.15, 1.15], brilho: 1.2, altura: 1.16, largura: 1.24, vida: 1.4, rastro: 'cobradorP' }
 });
 export const ehCobrador = k => !!COBRADORES[k];
 /** Quem vem em cada grupo: nunca dois iguais lado a lado, e o Cobrador-Mor só a partir de três. */
@@ -53,6 +53,6 @@ export async function montaCobrador({ T, loader, clone, conserta, measure, altur
   const por = n => clipes.find(x => x.name === n) || c.animations.find(x => x.name === n), ref = hipStart(por('guarda')), actions = {}, box = measure(model), h = box.max.y - box.min.y, s = altura / Math.max(.01, h) * V.altura;
   model.scale.multiplyScalar(s); model.position.y = -box.min.y * s; armaCobrador(T, model, e.scene, V);
   const mixer = new T.AnimationMixer(model), preso = a => { const n = a.clone(); for (const t of n.tracks) if (/hips[^.]*\.position$/i.test(t.name)) for (let i = 3; i < t.values.length; i += 3) { t.values[i] = t.values[0]; t.values[i + 2] = t.values[2]; } return n; };
-  for (const [papel, nome] of Object.entries(PAPEIS)) { const a = por(papel === 'idle' || papel === 'block' ? V.parado || nome : nome); if (a) { const p = preso(recenterClip(a, ref, .02)); p.name = papel; actions[papel] = mixer.clipAction(p); } }
+  for (const [papel, nome] of Object.entries(PAPEIS)) { const a = por(papel === 'idle' ? V.parado || nome : nome); if (a) { const p = preso(recenterClip(a, ref, .02)); p.name = papel; actions[papel] = mixer.clipAction(p); } }
   return { model, mixer, actions, hasDeath: true, nativeDeath: true, timeScales: { idle: .9, walk: 1, run: 1.05, dash: 1.7, hit: 1.9, block: 1 } };
 }

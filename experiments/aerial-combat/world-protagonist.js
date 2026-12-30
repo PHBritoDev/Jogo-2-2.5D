@@ -13,7 +13,7 @@ export function prepareWorldHero(gltf){
  sourceClips=new Map(gltf.animations.map(c=>[c.name,c]));reference=gltf.scene.getObjectByName('Hips').position.toArray();
  const normalized=(c,vertical=false)=>inPlace(c,{vertical,reference});
  const cut=(name,source,start,end)=>{const c=T.AnimationUtils.subclip(sourceClips.get(source),name,start*30,end*30,30);c.duration=end-start;return normalized(c,true);};
- const aliases=[['Idle','Combat_Stance'],['Walk','Walking'],['Run','Running'],['Death','Dead']].map(([name,source])=>{const c=normalized(sourceClips.get(source),name==='Death');c.name=name;return c;});
+ const aliases=[['Idle','Combat_Stance'],['Walk','Walking'],['Run','Running'],['Death','Dead'],['Calmo','_01a1b3e4_6f0c_705b_82f5_e9447d85cbef']].map(([name,source])=>{const c=normalized(sourceClips.get(source),name==='Death');c.name=name;return c;});
  aliases.push(cut('Jump','Jump_Over_Obstacle_2',0,.4),cut('Dash','Quick_Step_and_Spin_Dodge',0,.2),cut('HitReaction','_01a1b3e6_e46e_7367_9007_2e104dc2e6b7',.12,.55));
  const guard=aliases[0].clone();guard.name='Block';aliases.push(guard);
  for(const m of CLIP_CUTS)aliases.push(cut(m.id,m.clip,m.start,m.end));

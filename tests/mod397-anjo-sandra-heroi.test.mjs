@@ -45,7 +45,7 @@ test('retargetWorldClips: cada clipe parte da mesma pose; absY mede o quadril co
   assert.match(w, /export const MESHY_RIG_NAMES=/);
   assert.match(w, /for\(const \[o,p,r\] of rest\)\{o\.position\.copy\(p\);o\.quaternion\.copy\(r\);\}/);
   assert.match(w, /absY\?sRestY:s0\.y-sGround/);
-  assert.match(read('protagonist-aerial3d.js'), /world-protagonist\.js\?v=mod397b/);
+  assert.match(read('protagonist-aerial3d.js'), /world-protagonist\.js\?v=mod527/);
 });
 
 test('Mira (Mod 524): duas espadas na mão, cabeça de luta própria e o mesmo corpo nos Atos I e VI', () => {
