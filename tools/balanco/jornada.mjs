@@ -77,7 +77,7 @@ export function simula() {
   for (const l of lutas()) {
     compra(l.step); for (const v of FORJA.fundiveis(F, espada, tem)) ouro -= FORJA.funde(F, v, espada, ouro, tem); for (let g; (g = FORJA.melhoraEspada(F, espada, ouro, bolsa)); ) ouro -= g; passo = l.step; const nivel = grau(passo), s = statsForLevel(nivel, luz(passo)), dps = DPS_ESPADA[espada] * (1 + s.damageBonus) * FORJA.forca(F, espada);
     const vida = l.vida, total = vida * l.n;
-    linhas.push({ ...l, vida, total, nivel, despertar: luz(passo), heroi: s.maxHP, espada, ouroAntes: ouro, lamina: FORJA.nivelDa(F, espada), segundos: total / (dps * TEMPO_BATENDO), peso: pesoDoGolpe(l.step, !!l.chefe, l.kind === 'dragao' || lutaSolo(l.perfil)) });
+    linhas.push({ ...l, vida, total, estado: { xp, owned: [...tem], sword: espada, forja: { nivel: { ...F.nivel }, fundidas: [...F.fundidas], cavalo: F.cavalo || 0 } }, nivel, despertar: luz(passo), heroi: s.maxHP, espada, ouroAntes: ouro, lamina: FORJA.nivelDa(F, espada), segundos: total / (dps * TEMPO_BATENDO), peso: pesoDoGolpe(l.step, !!l.chefe, l.kind === 'dragao' || lutaSolo(l.perfil)) });
     const r = l.perfil ? killReward(l.perfil, l.step) : { xp: 0, gold: 0 }; xp += r.xp * l.n + (l.xp || 0); ouro += r.gold * l.n + (l.ouro || 0);
     if (l.perfil) for (let i = 0; i < l.n; i++) for (const d of larga({ ato: l.ato, chefe: /^(warden|miniboss|leader)/.test(l.perfil), azar, sorte })) bolsa[d.id] = (bolsa[d.id] || 0) + d.n;
   }

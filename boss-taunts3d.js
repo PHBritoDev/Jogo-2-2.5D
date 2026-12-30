@@ -93,7 +93,7 @@ export const BOSS_TALK = Object.freeze({
 });
 
 export function createTauntLine(doc = globalThis.document) {
-  let el = null, hideAt = 0;
+  let el = null, hideAt = 0; const marca = on => { const b = doc && doc.body; if (b && b.classList) b.classList.toggle('fala-chefe', on); }; // Mod 559: a frase de ajuda espera a fala dele acabar
   const ensure = () => {
     if (el || !doc) return el; el = doc.createElement('div'); el.id = 'boss-taunt-mod395'; el.setAttribute('aria-live', 'polite');
     el.style.cssText = 'position:fixed;left:50%;bottom:28%;transform:translateX(-50%);max-width:min(78vw,560px);padding:6px 14px;' +
@@ -103,9 +103,9 @@ export function createTauntLine(doc = globalThis.document) {
     doc.body.appendChild(el); return el;
   };
   return {
-    show(name, text, sec = 2.4, alto = false) { const e = ensure(); if (!e) return; e.style.bottom = alto ? '37%' : '28%'; /* Mod 466: acima do botão de interagir */ e.innerHTML = '<b style="color:#ff6b8a;font-size:.82em;letter-spacing:.12em">' + name + '</b><br>' + text; e.style.opacity = '1'; hideAt = performance.now() + sec * 1000; },
-    tick() { if (el && hideAt && performance.now() > hideAt) { el.style.opacity = '0'; hideAt = 0; } },
-    hide() { if (el) el.style.opacity = '0'; hideAt = 0; }
+    show(name, text, sec = 2.4, alto = false) { const e = ensure(); if (!e) return; e.style.bottom = alto ? '37%' : '28%'; /* Mod 466: acima do botão de interagir */ e.innerHTML = '<b style="color:#ff6b8a;font-size:.82em;letter-spacing:.12em">' + name + '</b><br>' + text; e.style.opacity = '1'; marca(true); hideAt = performance.now() + sec * 1000; },
+    tick() { if (el && hideAt && performance.now() > hideAt) { el.style.opacity = '0'; hideAt = 0; marca(false); } },
+    hide() { if (el) el.style.opacity = '0'; hideAt = 0; marca(false); }
   };
 }
 

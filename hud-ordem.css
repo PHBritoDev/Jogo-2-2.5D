@@ -122,3 +122,9 @@ body.em-luta #alvo-marca,body.cinematic #alvo-marca,body.na-memoria #alvo-marca,
 /* o atalho da loja mora ao lado da missão, não em cima dela */
 #shop-arrow{left:calc(12px + var(--safe-l,0px) + clamp(190px,24vw,320px) + 14px)!important;top:calc(12px + var(--safe-t) + max(var(--P) + 14px,var(--hw-top) + var(--hw-h)) + 10px)!important}
 @media (orientation:portrait) and (max-width:700px){#shop-arrow{left:auto!important;right:10px!important;top:calc(var(--safe-t) + var(--P) + 128px)!important}}
+/* Mod 559: aviso que já estava na tela não fica por cima do PULAR; o cartão da loja sai do meio da tela e vai para o canto dos avisos */
+body.cinematic #quest-toast,body.cinematic #unlock-card{visibility:hidden}
+@media (min-width:900px) and (min-height:481px){#unlock-card{left:auto;right:calc(14px + var(--safe-r));top:calc(28px + var(--safe-t) + clamp(38px,10.5vh,52px));transform:translate(14px,0)}#unlock-card.in{transform:none}}
+body.fala-chefe #status{opacity:0!important}
+body:has(#decreto.on) #combat-callout{top:42%!important}/* o nome do golpe fica embaixo da lei que vale agora */
+#enemy-hud.boss #boss-fury{top:auto;bottom:-1.7em}/* antes ficava em cima do fim do nome do Bispo */

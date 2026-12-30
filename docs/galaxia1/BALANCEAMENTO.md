@@ -25,30 +25,30 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 2 | Salão dos cinco | 5 | 887 | 15 · 1 · 1160 | Espada do Chamado (2) | 63 s | ×4,62 |
 | 2 | Guardião do Trono | 1 | 4262 | 17 · 1 · 1300 | Dívida de Sangue (1) | 47 s | ×3,54 |
 | 2 | **VORGAZHEK** | 1 | 13638 | 17 · 2 · 1420 | Dívida de Sangue (3) | 1,8 min | ×2,25 |
-| 3 | O trenó | 3 | 1392 | 19 · 2 · 1590 | Dívida de Sangue (3) | 31 s | ×6,55 |
-| 3 | Estalagem, onda 1 | 3 | 1557 | 20 · 2 · 1670 | Dívida de Sangue (3) | 33 s | ×7,24 |
-| 3 | Estalagem, onda 2 | 4 | 1557 | 21 · 2 · 1770 | Dívida de Sangue (3) | 42 s | ×7,24 |
-| 3 | Estalagem, onda 3 | 3 | 1557 | 23 · 2 · 1960 | Dívida de Sangue (4) | 27 s | ×7,24 |
+| 3 | O trenó | 3 | 1591 | 19 · 2 · 1590 | Dívida de Sangue (3) | 35 s | ×7,48 |
+| 3 | Estalagem, onda 1 | 3 | 1779 | 20 · 2 · 1670 | Dívida de Sangue (3) | 38 s | ×8,28 |
+| 3 | Estalagem, onda 2 | 4 | 1779 | 21 · 2 · 1770 | Dívida de Sangue (3) | 48 s | ×8,28 |
+| 3 | Estalagem, onda 3 | 3 | 1779 | 23 · 2 · 1960 | Dívida de Sangue (4) | 31 s | ×8,28 |
 | 3 | Estalagem, onda 4 | 1 | 6659 | 24 · 2 · 2070 | Dívida de Sangue (4) | 37 s | ×5,38 |
-| 3 | Estalagem, onda 4 | 2 | 1557 | 25 · 2 · 2190 | Asa da Noite (0) | 20 s | ×7,24 |
-| 3 | Guarda do trono | 3 | 1691 | 25 · 2 · 2190 | Asa da Noite (3) | 28 s | ×7,88 |
-| 3 | Cofre dos Anos | 3 | 1691 | 26 · 2 · 2310 | Asa da Noite (4) | 23 s | ×7,88 |
+| 3 | Estalagem, onda 4 | 2 | 1779 | 25 · 2 · 2190 | Asa da Noite (0) | 23 s | ×8,28 |
+| 3 | Guarda do trono | 3 | 1933 | 25 · 2 · 2190 | Asa da Noite (3) | 32 s | ×9 |
+| 3 | Cofre dos Anos | 3 | 1933 | 26 · 2 · 2310 | Asa da Noite (4) | 27 s | ×9 |
 | 3 | **ZAR'KHAEL** | 1 | 26427 | 27 · 3 · 2680 | Asa da Noite (4) | 1,7 min | ×4,27 |
-| 4 | Posto da Muda | 3 | 2093 | 28 · 3 · 2820 | Asa da Noite (4) | 23 s | ×10,15 |
-| 4 | 3º piso | 3 | 2450 | 29 · 3 · 2980 | Asa da Noite (4) | 26 s | ×10,94 |
-| 4 | 7º piso | 2 | 2722 | 30 · 3 · 3140 | Asa da Noite (4) | 18 s | ×10,94 |
+| 4 | Posto da Muda | 3 | 2392 | 28 · 3 · 2820 | Asa da Noite (4) | 26 s | ×11,56 |
+| 4 | 3º piso | 3 | 2800 | 29 · 3 · 2980 | Asa da Noite (4) | 30 s | ×12,46 |
+| 4 | 7º piso | 2 | 3111 | 30 · 3 · 3140 | Asa da Noite (4) | 21 s | ×12,46 |
 | 4 | Líder dos Guardiões | 1 | 14360 | 30 · 3 · 3140 | Asa da Noite (5) | 46 s | ×8,21 |
 | 4 | **VÉRAXION** | 1 | 49511 | 36 · 4 · 4770 | Asa da Noite (5) | 1,8 min | ×6,63 |
-| 5 | O desertor | 3 | 8617 | 39 · 4 · 5600 | Asa da Noite (5) | 49 s | ×20,2 |
-| 5 | Coliseu 1 · AS JAULAS | 3 | 3823 | 39 · 4 · 5600 | Asa da Noite (5) | 22 s | ×20,2 |
-| 5 | Coliseu 2 · O CHÃO DE FOGO | 3 | 4270 | 40 · 4 · 5910 | Asa da Noite (6) | 22 s | ×20,2 |
-| 5 | Coliseu 3 · O FRIO | 3 | 5262 | 41 · 4 · 6230 | Asa da Noite (6) | 26 s | ×20,2 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 3823 | 43 · 4 · 6940 | Presa do Dragão (1) | 6 s | ×20,2 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 4270 | 43 · 4 · 6940 | Presa do Dragão (3) | 6 s | ×20,2 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 5262 | 43 · 4 · 6940 | Presa do Dragão (4) | 7 s | ×20,2 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 5572 | 44 · 4 · 7320 | Presa do Dragão (4) | 8 s | ×20,2 |
+| 5 | O desertor | 3 | 10668 | 39 · 4 · 5600 | Asa da Noite (5) | 60 s | ×23,56 |
+| 5 | Coliseu 1 · AS JAULAS | 3 | 4733 | 39 · 4 · 5600 | Asa da Noite (5) | 27 s | ×23,56 |
+| 5 | Coliseu 2 · O CHÃO DE FOGO | 3 | 5286 | 40 · 4 · 5910 | Asa da Noite (6) | 27 s | ×23,56 |
+| 5 | Coliseu 3 · O FRIO | 3 | 6515 | 41 · 4 · 6230 | Asa da Noite (6) | 32 s | ×23,56 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 4733 | 43 · 4 · 6940 | Presa do Dragão (1) | 8 s | ×23,56 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 5286 | 43 · 4 · 6940 | Presa do Dragão (3) | 8 s | ×23,56 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 6515 | 43 · 4 · 6940 | Presa do Dragão (4) | 9 s | ×23,56 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 6898 | 44 · 4 · 7320 | Presa do Dragão (4) | 9 s | ×23,56 |
 | 5 | Campeão de ouro | 1 | 52242 | 44 · 4 · 7320 | Presa do Dragão (4) | 71 s | ×15,15 |
-| 6 | Cobradores da Água | 3 | 16607 | 46 · 5 · 8960 | Presa do Dragão (4) | 54 s | ×29,09 |
+| 6 | Cobradores da Água | 3 | 20562 | 46 · 5 · 8960 | Presa do Dragão (4) | 67 s | ×33,94 |
 | 6 | **Revanche · VHAZRAEL** | 1 | 39463 | 47 · 5 · 9450 | Presa do Dragão (5) | 39 s | ×15,58 |
 | 6 | **Revanche · VORGAZHEK** | 1 | 50845 | 48 · 5 · 9970 | Presa do Dragão (6) | 43 s | ×15,58 |
 | 6 | **Revanche · ZAR'KHAEL** | 1 | 56827 | 49 · 5 · 10520 | Presa do Dragão (6) | 46 s | ×15,58 |
@@ -66,11 +66,11 @@ O herói vai de 500 a 22940 de vida. Sem peso, o fim do jogo seria a parte mais 
 |---|---|---|---|
 | I | ×2,7 | ×2,2 | ×1,15 |
 | II | ×3 | ×2,3 | ×1,4 |
-| III | ×3,5 | ×2,6 | ×1,75 |
-| IV | ×3,6 | ×2,7 | ×1,75 |
-| V | ×3,6 | ×2,7 | ×1,75 |
-| VI | ×3,6 | ×2,8 | ×1,75 |
-| VII | ×3,6 | ×2,8 | ×1,75 |
+| III | ×4 | ×2,6 | ×1,75 |
+| IV | ×4,1 | ×2,7 | ×1,75 |
+| V | ×4,2 | ×2,7 | ×1,75 |
+| VI | ×4,2 | ×2,8 | ×1,75 |
+| VII | ×4,2 | ×2,8 | ×1,75 |
 
 Quem cai para o mesmo chefe passa a receber menos dano dele: 15%, 30%, 45% na 1ª, 2ª e 3ª queda. Lava e queimadura não mudam. Quem cai sai da dimensão, volta para a frente do portal e o Bispo recupera a vida toda (Mod 513). A Ganância segue a luta.
 

@@ -4,12 +4,12 @@
  * Sem fumaça, sem bola de energia e sem pontas (pedido do criador). Pesquisa: docs/galaxia1/evolucao/pesquisa-pedido-3112.md.
  */
 export const FORMA = Object.freeze({ cor: 0xff2a22, fitas: 8 });
-const RUIDO = `float fh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+export const RUIDO = `float fh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec2 fh2(vec2 p){return vec2(fh(p),fh(p+19.7));}
 float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return fn(p)*.55+fn(p*2.1+7.)*.3+fn(p*4.3+3.)*.15;}`;
 /** Distância até a rachadura mais próxima: o encontro de duas células. */
-const RACHA = `float racha(vec2 p){vec2 n=floor(p),f=fract(p);float a=9.,b=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j));vec2 r=g+fh2(n+g)*.9-f;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}`;
+export const RACHA = `float racha(vec2 p){vec2 n=floor(p),f=fract(p);float a=9.,b=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j));vec2 r=g+fh2(n+g)*.9-f;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}`;
 
 function vesteMaterial(THREE, m, U) {
   const c = m.clone(), antes = m.onBeforeCompile, chave = m.customProgramCacheKey ? m.customProgramCacheKey() : ''; c.side = THREE.DoubleSide;

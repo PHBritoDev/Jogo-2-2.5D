@@ -101,3 +101,15 @@
 ## Herói parado e falas (A1 e A2)
 - Parado calmo só respira; na guarda a cabeça anda no máximo 2,1 cm e o olhar fica no lugar.
 - Lidas as falas dos sete atos. Os moradores e os pedidos da vila agora mudam conforme o ponto da história, e nenhuma fala cita coisa que a tela desmente.
+
+## Visual da Ganância (G5)
+- **Metal de Genshin Impact** (bjayers.artstation.com, adrianmendez.artstation.com, h1fired.github.io, juejin.cn): o metal usa uma rampa presa à câmera, por cima da luz comum, só onde o mapa manda. É isso que faz o dourado brilhar em qualquer lugar escuro.
+- **Forma de chefe** (unity.com sobre personagem reconhecível, rocketbrush.com): silhueta e material primeiro, detalhe depois. A silhueta dela já era boa; o material é que estava errado.
+- **Aqui**: o mapa de metal do modelo separa o enfeite; ele vira ouro, o forro vira veludo, o preto vira seda e veios de ouro sobem pela roupa e pelas asas, mais a cada forma. O rosto continua de pele. O cartão de luta foi refeito com ela vestida assim.
+- **Visto no jogo**: as duas primeiras formas em luta, 60 quadros por segundo.
+
+## Dificuldade (B1)
+- **Dano em área com freio** (classic.wowhead.com/news=311954, warcraft.wiki.gg "Area damage and healing caps"): no World of Warcraft Classic o dano por alvo cai aos poucos quando a magia acerta muita gente. Num fórum de Project Gorgon pedem o contrário do corte seco: que o alvo principal sempre leve um golpe forte.
+- **Nível do mundo** (genshin-impact.fandom.com, gameriv.com): lá o inimigo sobe com o jogador. Aqui não: o criador quer que os inimigos antigos fiquem mais fáceis quando o herói evolui. A força continua fixa por lugar.
+- **Medido com um jogador mediano no nível que a história dá**: um lançamento só tirava 62% da vida de três elites no Castelo de Gelo. Agora cada lançamento bate cheio até 25% da vida de cada inimigo comum e o resto entra com 30%.
+- **Trigo na frente da luta** (godotshaders.com "camera occlusion dither", practiceflip.substack.com): o que tapa o personagem some só entre a câmera e ele. No campo do 1º Bispo o trigo deita nessa faixa.

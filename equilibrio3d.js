@@ -32,12 +32,14 @@ export const FORCA_VIDA = Object.freeze([1, 1, 1.05, 1.1, 1.26, 1.27, 1.34, 1.34
 export const FORCA_GOLPE = Object.freeze([1, 1, 1.02, 1.07, 1.22, 1.22, 1.22, 1.22, 1.31, 1.39, 1.42, 1.46, 1.54, 1.61, 1.74, 1.87, 1.97, 2.07, 2.25, 2.44, 2.63, 2.82, 3.04, 3.79, 4.7, 5.61, 6.85, 8.08, 8.9, 9.83, 10.66, 11.5, 12.33, 13.17, 13.17, 13.17]);
 export function forcaDoAto(step) { const s = Number(step), i = Number.isFinite(s) ? Math.max(0, Math.min(35, Math.floor(s))) : 0; return { vida: FORCA_VIDA[i], golpe: FORCA_GOLPE[i] }; }
 /** Mod 544 (B1): "mato todo mundo com um único hit". Tropa aguenta o dobro; mini-chefe e Bispo, metade a mais. */
-export const DURO = Object.freeze({ tropa: 2.1, mini: 1.6, chefe: 1.55 });
+/** Mod 559 (B1), medido no jogo com o herói no teto de nível: no Coliseu o bando caía em 11 s e tirava 9% da vida. No Castelo de Gelo três elites caíam em 19 s.
+ *  Do Ato III em diante a tropa aguenta e bate mais. */
+export const DURO = Object.freeze({ tropa: 2.1, tropaMeio: 2.4, tropaFim: 2.6, mini: 1.6, chefe: 1.55 });
 export function vidaDoInimigo(kind, ficha, n = 1, step = 0) {
   const F = forcaDoAto(step).vida;
   if (isMini(kind)) return Math.round(miniHp(kind, ficha || 480) * DURO.mini * F);
   const V = VIDA[kind] || VIDA.common;
-  return Math.round((ficha || V.ficha) * V.mult * (n >= 3 ? V.grupo : 1) * (/^(common|bandit|e[234])$/.test(VIDA[kind] ? kind : 'common') ? DURO.tropa : DURO.chefe) * F);
+  return Math.round((ficha || V.ficha) * V.mult * (n >= 3 ? V.grupo : 1) * (/^(common|bandit|e[234])$/.test(VIDA[kind] ? kind : 'common') ? (Number(step) >= 25 ? DURO.tropaFim : Number(step) >= 15 ? DURO.tropaMeio : DURO.tropa) : DURO.chefe) * F);
 }
 
 /** Peso dos golpes inimigos por etapa da campanha (questStep). `solo` = mini-chefe, luta de um contra um e bicho grande.
@@ -46,11 +48,11 @@ export function vidaDoInimigo(kind, ficha, n = 1, step = 0) {
 export const PESO = Object.freeze([
   { ate: 8, ato: 'I', tropa: 2.7, solo: 2.2, chefe: 1.15 },
   { ate: 14, ato: 'II', tropa: 3, solo: 2.3, chefe: 1.4 },
-  { ate: 20, ato: 'III', tropa: 3.5, solo: 2.6, chefe: 1.75 },
-  { ate: 24, ato: 'IV', tropa: 3.6, solo: 2.7, chefe: 1.75 },
-  { ate: 26, ato: 'V', tropa: 3.6, solo: 2.7, chefe: 1.75 },
-  { ate: 30, ato: 'VI', tropa: 3.6, solo: 2.8, chefe: 1.75 },
-  { ate: Infinity, ato: 'VII', tropa: 3.6, solo: 2.8, chefe: 1.75 }
+  { ate: 20, ato: 'III', tropa: 4, solo: 2.6, chefe: 1.75 },
+  { ate: 24, ato: 'IV', tropa: 4.1, solo: 2.7, chefe: 1.75 },
+  { ate: 26, ato: 'V', tropa: 4.2, solo: 2.7, chefe: 1.75 },
+  { ate: 30, ato: 'VI', tropa: 4.2, solo: 2.8, chefe: 1.75 },
+  { ate: Infinity, ato: 'VII', tropa: 4.2, solo: 2.8, chefe: 1.75 }
 ].map(Object.freeze));
 /** Dano do ambiente (lava, queimadura contínua) e golpe roteirizado não mudam com o ato. `medido` (Mod 542) já vem como parte da vida:
  *  com o peso do ato por cima, a faixa de fogo do Ato VII tirava 54% em vez de 12% e matava em dois toques. */

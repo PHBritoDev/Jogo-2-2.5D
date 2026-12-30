@@ -6,6 +6,7 @@ import {mountBossBar} from './boss-bar3d.js';
 import { MINI, MINI_PROFILE_KIND,miniHp,isMiniProfile,MINI_NAMES} from './miniboss-info3d.js';
 import { ECONOMIA, converteEconomia, daEtapa, CENA, FORTE, num, curto } from './moedas3d.js';import { ATOS as ATOS_LUZ, leEvolucao, colhe, ganha, despertarLiberado, desperta as despertaLuz, trocaDom, temDom, donsPorEscolher, proximoFragmento, donoNaLuta, escolheDono, forcaDosDons, FORMA_FINAL, comFormaFinal, fragmentosDosBispos, podeFormaFinal } from './evolucao.js';import { criaFormaFinal } from './forma-final3d.js';import { createEvolucaoVFX, createEvolucaoHud } from './evolucao3d.js';
 import { ruinaGeo } from './pedra-lavrada3d.js';
+import { LUTA_NO_TRIGO } from './bishop1-golden-meadow3d.js';
 import { vidaDoInimigo, golpeNoHeroi, lutaSolo, forcaDoAto } from './equilibrio3d.js';
 import { createMiniLook } from './miniboss-look3d.js';
 import {createSeatPose} from './seated-pose3d.js';
@@ -13,6 +14,7 @@ import {buildShelter} from './eldoria-shelter3d.js';
 import './bandit-squad3d.js';
 import { DUELO, PROIBIDO, CARTAO, podeDuelar, ofertaScene, aceitaScene, recusaDuelo, venceuScene, perdeuScene, depoisLinha, fase2Fala } from './duelo-mestra.js'; // Mod 549
 import { createFlorada } from './florada-vista3d.js';
+import { passaGanancia, vesteCorpoGanancia, OURO_DA_FORMA } from './ganancia-visual3d.js'; // Mod 559
 import { COBRADORES, BANDO, ehCobrador, escalaCobradores, montaCobrador, armaCobrador } from './cobradores3d.js'; // Mod 481
 import {newHero,heroURL,moveWorldHero,prepareWorldHero,nativeWorldCombos,retargetWorldRites,retargetWorldClips,worldSwordLayers,worldHeroShadows,protaClips,MESHY_RIG_NAMES} from './protagonist-aerial3d.js';
 import { bpAirStart, BP_KINDS } from './bishop-aerial3d.js'; // Mod 389: QA da investida aérea dos Bispos
@@ -150,7 +152,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { EXTRA_SKILLS, SLOT_SKILLS, SLOT_IDS, normalizeLoadout, equipSlot, ownedSlotSkills, autoSlotFor, habilidadeAtual, equipaHabilidade, BOTAO_DA_HABILIDADE, SKILLS, SKILL_ORDER, MANA, unlockedSkills, newlyUnlocked, canCast, regenMana, manaFromHit, cooldownFraction } from './skills3d.js';
 import { createWorldAudio, combatantKey } from './audio3d.js';
 import { showGalaxyScreen } from './galaxies3d.js';
-import { quemFala, moradorDaConversa, criaFotografo } from './retrato-fala.js';import { espelha, contadorDoPerfil, GRUPOS } from './conquistas.js';import { iconSvg } from './shop-icons3d.js';import { criaEnergia } from './energia3d.js';import { perigoDe, AVISOS } from './leitura-inimigos.js';import { criaBussola } from './bussola3d.js';import { ganhaPontos, nivelDosPontos, leMaestria, gravaMaestria, MAGIAS, ROMANO, PODERES, EFEITO, GOLPE_DO_PODER, nivelDaMagia, forcaDaMagia, recargaDaMagia, progresso as progressoDaMagia, temCaminho, marca as marcaMagia, paga as pagaMaestria, compra as compraMaestria, escolheCaminho, escolhePoder, porEscolher as caminhosPorEscolher, poderesGanhos, tetoDosPontos } from './maestria.js';import { criaMagiasVivas } from './magias3d.js';import { criaPoderesDosBispos } from './poderes-bispos3d.js';import { createSupernova, ligaEnergia } from './supernova3d.js';import { desenhaInventario, abaDoInventario } from './inventario3d.js';import { vestePausa, vidaDoMenu, fotoDoPoder, COR_ITEM , fotoDaEspada } from './menus-vivos3d.js';
+import { quemFala, moradorDaConversa, criaFotografo } from './retrato-fala.js';import { espelha, contadorDoPerfil, GRUPOS } from './conquistas.js';import { iconSvg } from './shop-icons3d.js';import { criaEnergia } from './energia3d.js';import { perigoDe, AVISOS } from './leitura-inimigos.js';import { criaBussola } from './bussola3d.js';import { FREIO, freiaMagia, ganhaPontos, nivelDosPontos, leMaestria, gravaMaestria, MAGIAS, ROMANO, PODERES, EFEITO, GOLPE_DO_PODER, nivelDaMagia, forcaDaMagia, recargaDaMagia, progresso as progressoDaMagia, temCaminho, marca as marcaMagia, paga as pagaMaestria, compra as compraMaestria, escolheCaminho, escolhePoder, porEscolher as caminhosPorEscolher, poderesGanhos, tetoDosPontos } from './maestria.js';import { criaMagiasVivas } from './magias3d.js';import { criaPoderesDosBispos } from './poderes-bispos3d.js';import { createSupernova, ligaEnergia } from './supernova3d.js';import { desenhaInventario, abaDoInventario } from './inventario3d.js';import { vestePausa, vidaDoMenu, fotoDoPoder, COR_ITEM , fotoDaEspada } from './menus-vivos3d.js';
 import { DIMENSIONS, dimensionForProfile, arenaSpec, vsCard, arenaSpots } from './dimensions3d.js';
 import { buildDimensionArena, buildDimensionPortal } from './dimension-arenas3d.js';
 import { arenaWalk } from './arena-veil3d.js';
@@ -1942,7 +1944,7 @@ function comMagia(id,fn){const antes=magiaDona;magiaDona=id;try{return fn();}fin
 function forcaMagia(id){return forcaHeroi()*forcaDaMagia(maestria,id);}
 /** Lembra qual magia (ou a espada) acertou este inimigo por último. */
 function marcaAlvo(a,quem){const now=performance.now();if(a){let M=marcasAtor.get(a);if(!M)marcasAtor.set(a,M={});marcaMagia(M,quem,now);return;}if(marcaSo.ep!==siegeEpoch)marcaSo={ep:siegeEpoch};marcaMagia(marcaSo,quem,now);}
-function donoDoGolpe(sq){if(sq.__magia)return;sq.__magia=true;const bate=sq.damageActor;sq.damageActor=function(a,n,o){const alvo=a&&typeof a==='object'?a:this.actor(a);if(alvo&&(magiaDona||o?.by==='hero'))marcaAlvo(alvo,magiaDona||'espada');return bate.call(this,a,n,o);};}
+function donoDoGolpe(sq){if(sq.__magia)return;sq.__magia=true;const bate=sq.damageActor;sq.damageActor=function(a,n,o){const alvo=a&&typeof a==='object'?a:this.actor(a);if(alvo&&(magiaDona||o?.by==='hero')){marcaAlvo(alvo,magiaDona||'espada');if(magiaDona&&FREIO.quem.test(alvo.kind))n=freiaMagia(marcasAtor.get(alvo),magiaDona,n,alvo.maxHp,performance.now());}return bate.call(this,a,n,o);};}
 function pagaMagia(ator,perfil){
  if(relicDemo||swordTraining||dimBattle?.test)return;const M=ator?marcasAtor.get(ator):marcaSo.ep===siegeEpoch?marcaSo:null;if(ator)marcasAtor.delete(ator);else marcaSo={ep:-1};
  for(const g of pagaMaestria(maestria,M,perfil,performance.now(),{tem:skillSet,teto:tetoDosPontos(questStep)})){if(g.para>g.de)magiaSobe(g.id,g.para);for(const s of SKILL_ORDER)if(skillButtons[s]?.skill===g.id)magiaNoBotao(s);}
@@ -4312,7 +4314,7 @@ function animate(){requestAnimationFrame(animate);const forestFrameStart=forestP
  if(!admFreezeNearby&&!zarkSword?.holdBoss&&!zarkUltBossLock&&combatStepNow()&&enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<6.5)enemy.rotation.y=Math.atan2(player.position.x-enemy.position.x,player.position.z-enemy.position.z);
  if(dialogueOpen&&actions.idle&&now>actionUntil)play('idle',.08);
 updatePlayerMovement(dt,now);applyTornadoSuction(dt);applyCycloneSuction(dt);
-updateSquadCombat(dt,now);updateKitHold(dt);admBossPowersTick(dt);if(!admFreezeNearby)updateEnemy1Lab(dt);if(!admFreezeNearby)updateEnemyAI(dt);updateDragonFight(dt,now);updateEnemyHud();if(admGod&&playerHP>0&&playerHP<playerMaxHP)playerHP=playerMaxHP;updatePlayerHud();playerMana=voo.on?playerMana:regenMana(playerMana,dt*act3ManaMul()*(temDom(evolucao,'eterno')?3:1),combatStepNow()&&enemy.visible&&enemyAlive,manaMax());if(unlockUi)unlockUi.tick(dt);if(miniClones.size)tickMiniClones(dt,now);updateSkillHud(now);tickEvolucao(dt,now);tickMagias(dt,now);updateDayNight(dt);applySquadDim();for(const ts of torchSets)ts.update(now*.001,dayNightState.t);applyVzTint();vzUpdateLock();updateZoneStreaming();updateEldoriaWater(now);checkSecretRuin();checkVigiaRuin(now);checkLiraTrail(now);checkLookout(now);
+updateSquadCombat(dt,now);updateKitHold(dt);admBossPowersTick(dt);if(!admFreezeNearby)updateEnemy1Lab(dt);if(!admFreezeNearby)updateEnemyAI(dt);updateDragonFight(dt,now);LUTA_NO_TRIGO.heroi=player.position;LUTA_NO_TRIGO.alvo=dimBattle&&dimBattle.active?(squadOn&&squadFocus?squadFocus:enemy.position):null;updateEnemyHud();if(admGod&&playerHP>0&&playerHP<playerMaxHP)playerHP=playerMaxHP;updatePlayerHud();playerMana=voo.on?playerMana:regenMana(playerMana,dt*act3ManaMul()*(temDom(evolucao,'eterno')?3:1),combatStepNow()&&enemy.visible&&enemyAlive,manaMax());if(unlockUi)unlockUi.tick(dt);if(miniClones.size)tickMiniClones(dt,now);updateSkillHud(now);tickEvolucao(dt,now);tickMagias(dt,now);updateDayNight(dt);applySquadDim();for(const ts of torchSets)ts.update(now*.001,dayNightState.t);applyVzTint();vzUpdateLock();updateZoneStreaming();updateEldoriaWater(now);checkSecretRuin();checkVigiaRuin(now);checkLiraTrail(now);checkLookout(now);
  undoCyShake();undoVxShake();undoBfShake();undoHydraShake();undoCosmicShake();updatePlayerCamera(dt);
 updatePoses(dt);updateTraversalPoses(dt);updatePlayerSwordMount();updateFirstPerson(dt,now);updateRites(dt);
 // Vegetação instanciada permanece imóvel; evita rotações por quadro de centenas de instâncias.
@@ -6758,7 +6760,7 @@ function carregaLutador(id){
 function rigSource(name){if(name==='enemy1'){if(enemy1Rig)return enemy1Rig;if(activeRig==='enemy1'&&enemyModel)return{model:enemyModel,actions:enemyActions};return null;}return rigs[name]||null;}
 function makeFoeClone(rigName,spot,opts){
  const src=rigSource(rigName);if(!src||!src.model)return null;
- const c=cloneSkinned(src.model);if(src.model.userData.onFoeClone)src.model.userData.onFoeClone(c);c.visible=true;c.traverse(o=>{if(o.isMesh){o.castShadow=false;o.frustumCulled=false;}});
+ const c=cloneSkinned(src.model);if(src.model.userData.onFoeClone)src.model.userData.onFoeClone(c);if(/^greed/.test(rigName))vesteCorpoGanancia(THREE,c,OURO_DA_FORMA[/^greed1/.test(rigName)?1:2]);c.visible=true;c.traverse(o=>{if(o.isMesh){o.castShadow=false;o.frustumCulled=false;}});
  const holder=new THREE.Group(),inner=new THREE.Group();inner.scale.copy(enemyModelRoot.scale);inner.add(c);holder.add(inner);
  holder.position.set(spot.x,terrainHeightAt(spot.x,spot.z),spot.z);const mini=opts&&MINI_PROFILE_KIND[opts.mini];if(mini)inner.scale.multiplyScalar(MINI[mini].height);else if(opts&&opts.scale)holder.scale.setScalar(opts.scale);scene.add(holder);
  const mixer=new THREE.AnimationMixer(c),role=(opts&&opts.role)||'idle',act=src.actions[role]||src.actions.idle;
@@ -6769,7 +6771,7 @@ function makeFoeClone(rigName,spot,opts){
 }
 /* Mod 445 (C5): o mini-chefe das cenas tem o mesmo tamanho e as mesmas peças do mini-chefe da luta. */
 var miniCloneLook=null;const miniClones=new Set();
-function tickMiniClones(dt,now){for(const c of miniClones)miniCloneLook.tick(c,{alive:true,phase2:false},dt,now*.001,c.holder.position.y);}
+function tickMiniClones(dt,now){passaGanancia(now*.001);for(const c of miniClones)miniCloneLook.tick(c,{alive:true,phase2:false},dt,now*.001,c.holder.position.y);}
 /* MOD 217 — golpe final: o herói ataca, o golpe acerta (som, tremor), o inimigo cai com o clipe de morte do rig (ou
    tomba para trás) e o corpo fica no chão um instante antes de afundar devagar. Substitui o "encolher até sumir". */
 var fallenFoes=[];

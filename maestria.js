@@ -48,7 +48,7 @@ export function valorDoInimigo(perfil) {
   const p = String(perfil);
   if (/^(vhazrael|vorgazhek|zarkhael|veraxion|fallen\d|ganancia|greed\w*|gaspar|dragao)$/.test(p)) return 20;
   if (/^(warden|miniboss\d|leader4)$/.test(p)) return 8;
-  if (/^(evo|elite)\d$|^(sombra|verme)$/.test(p)) return 3;
+  if (/^(evo|elite)\d$|^(campeao|verme)$/.test(p)) return 3;
   if (/^(demon[234]|sentry|zealot|hollow)$/.test(p)) return 2;
   return 1;
 }
@@ -78,6 +78,15 @@ export function escolheCaminho(ms, id, caminho) { if (nivelDaMagia(ms, id) < 3 |
 /** Magias no nível III ou mais que ainda não têm caminho escolhido. */
 export const porEscolher = ms => IDS.filter(id => nivelDaMagia(ms, id) >= 3 && !ms.caminhos[id]);
 
+/** Mod 559 (B1): "mato todo mundo com um único hit". Num bando amontoado, uma magia só tirava 62% da vida de três elites. Cada lançamento bate cheio até
+ *  uma parte da vida de cada inimigo comum; o que passa disso entra com 30%. Bispo e mini-chefe ficam de fora. Inimigo fraco de ato antigo cai do mesmo jeito. */
+export const FREIO = Object.freeze({ parte: .25, final: .45, sobra: .3, janela: 3500, quem: /^(common|bandit|e[234])$/ });
+export function freiaMagia(M, quem, dano, vidaMax, agora) {
+  if (!MAGIAS[quem] || !(dano > 0) || !(vidaMax > 0)) return dano;
+  const C = M.golpe || (M.golpe = {}); let g = C[quem]; if (!g || agora - g.em > FREIO.janela) g = C[quem] = { em: agora, soma: 0 };
+  const livre = Math.max(0, vidaMax * (quem === 'ultimate' ? FREIO.final : FREIO.parte) - g.soma); g.soma += dano;
+  return dano <= livre ? dano : Math.max(1, Math.round(livre + (dano - livre) * FREIO.sobra));
+}
 /** Quem ajudou a derrubar: marca de cada golpe num inimigo. `quem` é o id da magia, ou outra coisa (espada, dom, fogo). */
 export function marca(M, quem, agora) { M.ultimo = quem; if (MAGIAS[quem]) (M.t || (M.t = {}))[quem] = agora; return M; }
 /**
