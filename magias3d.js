@@ -11,7 +11,7 @@ export function criaMagiasVivas(ms, ctx) {
   const cam = (id, c) => temCaminho(ms, id, c), cor = id => MAGIAS[id].cor, depois = (t, f) => fila.push({ t, f });
   const area = (id, x, z, r, dano, serve) => ctx.com(id, () => ctx.area(x, z, r, dano * forcaDaMagia(ms, id), serve)), um = (id, alvo, dano) => ctx.com(id, () => ctx.um(alvo, dano * forcaDaMagia(ms, id)));
   const perto = (x, z, r) => ctx.alvos().filter(a => Math.hypot(a.x - x, a.z - z) - (a.radius || .5) <= r);
-  function estoura(id, x, z, r, dano, paleta) { const y = ctx.chao(x, z); ctx.explode({ x, y: y + 1.2, z, gy: y, raio: r * 1.25, paleta }); ctx.fx().onda(x, z, r * 1.15, cor(id), { alto: 1.8, dura: .6 }); ctx.treme(.18); ctx.som('estouro'); area(id, x, z, r, dano); }
+  function estoura(id, x, z, r, dano, paleta) { const y = ctx.chao(x, z); ctx.explode({ x, y: y + 1.2, z, gy: y, raio: r * 1.25, paleta, energia: id }); ctx.fx().onda(x, z, r * 1.15, cor(id), { alto: 1.8, dura: .6 }); ctx.treme(.18); ctx.som('estouro'); area(id, x, z, r, dano); }
   function chaoEmFogo(id, x, z, q) { for (let i = 0; i < 6; i++) { const a = i * 1.257, r = i === 5 ? 0 : q.raio * .62; ctx.fx().brasa(x + Math.cos(a) * r, z + Math.sin(a) * r, q.dura); } fogos.push({ id, x, z, r: q.raio, dano: q.dano, t: 0, n: 0, dura: q.dura }); }
   const atordoa = (x, z, r, dura, c) => { ctx.fx().onda(x, z, r, c, { alto: 2, dura: .7 }); for (const a of perto(x, z, r)) { ctx.atordoa(a.id, a.pesado ? .6 : dura); ctx.fx().clarao({ x: a.x, y: a.y + 1.2, z: a.z }, c, 2.4, .6); } };
 

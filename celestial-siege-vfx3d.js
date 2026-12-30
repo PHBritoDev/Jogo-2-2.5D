@@ -16,17 +16,12 @@ function createSiegeSigil(T,groundAt){
   vertexShader:'attribute float seg;attribute float along;uniform float lit[5];varying float vL;varying float vA;void main(){int i=int(seg+.5);vL=i==0?lit[0]:i==1?lit[1]:i==2?lit[2]:i==3?lit[3]:lit[4];vA=along;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform float k;varying float vL;varying float vA;void main(){float e=1.-abs(vA-.5)*2.;vec3 c=mix(vec3(.5,.78,1.),vec3(1.,.9,.62),clamp(vL*1.1,0.,1.));gl_FragColor=vec4(mix(c,vec3(1.),e*.45+max(0.,vL-1.)*.4),k*min(1.,vL)*(.45+.55*e));}'});
  const mesh=new T.Mesh(geo,mat);mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=2;
- // feixe final: uma folha de luz que gira para a câmera, sem borda dura nem tampa
- const pGeo=new T.PlaneGeometry(2.6,8);pGeo.translate(0,3.6,0);
- const pMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,toneMapped:false,uniforms:{k:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform float k;varying vec2 vUv;void main(){float x=abs(vUv.x-.5)*2.;float nucleo=exp(-x*x*90.),veu=exp(-x*x*9.)*.32;float y=smoothstep(0.,.07,vUv.y)*pow(1.-vUv.y,1.4);float a=(nucleo+veu)*y*k;gl_FragColor=vec4((vec3(1.,.96,.88)*nucleo+vec3(.55,.74,1.)*veu)*y*k*1.5,a);}'});
- const pillar=new T.Mesh(pGeo,pMat);pillar.visible=false;pillar.frustumCulled=false;let ax=1e9,az=1e9,k=0,burst=-1;const ys=new Float32Array(N);
+ let ax=1e9,az=1e9,k=0;const ys=new Float32Array(N);
  function seat(x,z,baseY){if(Math.hypot(x-ax,z-az)<.1)return;ax=x;az=z;const h=(a,b)=>groundAt?groundAt(a,b):baseY-1.15,c=h(x,z);for(let i=0;i<N;i++){const a=i/N*Math.PI*2;ys[i]=h(x+Math.sin(a)*R,z+Math.cos(a)*R);}
   for(let v=0;v<local.length;v++){const [lx,lz]=local[v],r=Math.min(1.15,Math.hypot(lx,lz)/R),a=(Math.atan2(lx,lz)/(Math.PI*2)+1)%1*N,i=Math.floor(a)%N,f=a-Math.floor(a),e=ys[i]*(1-f)+ys[(i+1)%N]*f;arr[v*3]=x+lx;arr[v*3+1]=c+(e-c)*r+.07;arr[v*3+2]=z+lz;}attr.needsUpdate=true;}
- return{mesh,pillar,strike(p){burst=0;pillar.position.set(p.x,(groundAt?groundAt(p.x,p.z):p.y-1.15)-.1,p.z);},
-  update(dt,state,target,camera){const on=state.active;k+=((on?1:0)-k)*Math.min(1,dt*(on?9:5));mesh.visible=k>.02;if(mesh.visible){if(on)seat(target.x,target.z,target.y);for(let i=0;i<5;i++){const b=state.blades[i],ready=on&&b&&b.phase==='ready',go=on&&b&&b.phase==='flight',want=ready?soft(i*.06,i*.06+.3,state.time)*.85:go?2.4:.1;lit[i]+=(want-lit[i])*Math.min(1,dt*(go?26:7));}mat.uniforms.k.value=k;}
-   if(burst>=0){burst+=dt;const t=burst/.6;pillar.visible=t<1;pMat.uniforms.k.value=Math.max(0,1-t)*Math.min(1,burst/.05);pillar.rotation.y=Math.atan2(camera.position.x-pillar.position.x,camera.position.z-pillar.position.z);pillar.scale.set(1.5-t*1.2,.55+ease(Math.min(1,t*2))*.6,1);if(t>=1)burst=-1;}},
-  clear(){k=0;burst=-1;ax=1e9;lit.fill(0);mesh.visible=pillar.visible=false;},dispose(){geo.dispose();mat.dispose();pGeo.dispose();pMat.dispose();}};
+ return{mesh,
+  update(dt,state,target,camera){const on=state.active;k+=((on?1:0)-k)*Math.min(1,dt*(on?9:5));mesh.visible=k>.02;if(mesh.visible){if(on)seat(target.x,target.z,target.y);for(let i=0;i<5;i++){const b=state.blades[i],ready=on&&b&&b.phase==='ready',go=on&&b&&b.phase==='flight',want=ready?soft(i*.06,i*.06+.3,state.time)*.85:go?2.4:.1;lit[i]+=(want-lit[i])*Math.min(1,dt*(go?26:7));}mat.uniforms.k.value=k;}},
+  clear(){k=0;ax=1e9;lit.fill(0);mesh.visible=false;},dispose(){geo.dispose();mat.dispose();}};
 }
 /** Five persistent blades + five reusable ribbon buffers and contact pools. No lights/post pass. */
 export function createSiegeVFX(T,scene,{groundAt=null}={}){
@@ -41,7 +36,7 @@ export function createSiegeVFX(T,scene,{groundAt=null}={}){
  const edgeGeo=new T.BufferGeometry(),ep=[],eu=[],ef=[],ei=[];
  for(let edge=0;edge<2;edge++)for(let j=0;j<12;j++){const t=j/11,y=.12+t*1.5,z=y*CELESTIAL_BLADE.scale,x=(edge?1:-1)*bladeHalfWidth(y)*CELESTIAL_BLADE.scale,w=.016*Math.sin(Math.PI*t)+.007;for(let k=0;k<2;k++){ep.push(x+(k?1:-1)*w,.004,z);eu.push(t,k);ef.push(.8);}if(j<11){const k=edge*24+j*2;ei.push(k,k+1,k+2,k+1,k+3,k+2);}}
  edgeGeo.setAttribute('position',new T.Float32BufferAttribute(ep,3));edgeGeo.setAttribute('uv',new T.Float32BufferAttribute(eu,2));edgeGeo.setAttribute('fade',new T.Float32BufferAttribute(ef,1));edgeGeo.setIndex(ei);
- const blade=createCelestialBlade(T),sigil=createSiegeSigil(T,groundAt);group.add(sigil.mesh,sigil.pillar);
+ const blade=createCelestialBlade(T),sigil=createSiegeSigil(T,groundAt);group.add(sigil.mesh);
  const slots=Array.from({length:7},(_,i)=>{
   const pivot=new T.Group();pivot.add(blade.make());pivot.add(new T.Mesh(edgeGeo,material));group.add(pivot);
   const geo=new T.BufferGeometry(),pos=new Float32Array(24*2*3*3),uv=new Float32Array(24*2*2*3),fade=new Float32Array(48*3),indices=[];
@@ -52,7 +47,7 @@ export function createSiegeVFX(T,scene,{groundAt=null}={}){
   return {pivot,ribbon,geo,pos,fade,history:Array.from({length:24},()=>new T.Vector3()),count:0,flash,halo,burst:-1,impact:new T.Vector3(),direction:new T.Vector3(0,0,1)};
  });
  let low=false,time=0;const tmp2=new T.Vector3();const axisX=new T.Vector3(),axisY=new T.Vector3(),basis=new T.Matrix4(),roll=new T.Quaternion();
- function event(type,b){if(type==='summon'){for(const s of slots){s.count=0;s.burst=-1;}}if(type==='explode')sigil.strike(b.p);if(type==='impact'||type==='blocked'||type==='guarda'){const s=slots[b.i];s.burst=0;s.fresh=true;s.impact.set(b.p.x,b.p.y,b.p.z);s.flash.position.copy(s.impact);s.halo.position.copy(s.impact);}}
+ function event(type,b){if(type==='summon'){for(const s of slots){s.count=0;s.burst=-1;}}if(type==='impact'||type==='blocked'||type==='guarda'){const s=slots[b.i];s.burst=0;s.fresh=true;s.impact.set(b.p.x,b.p.y,b.p.z);s.flash.position.copy(s.impact);s.halo.position.copy(s.impact);}}
  function update(dt,state,target,camera,isLow=false){low=isLow;time+=dt;material.uniforms.time.value=time;blade.bodyMat.opacity=blade.lightMat.opacity=Math.min(1,state.time/.2);sigil.update(dt,state,target,camera);let particleCount=0;
   slots.forEach((s,i)=>{const b=state.blades[i],visible=state.active&&b&&b.phase!=='gone';s.pivot.visible=!!visible;
    if(visible){const p=b.p;/* descem do alto com a ponta para baixo, uma depois da outra, e só então apontam para o alvo */

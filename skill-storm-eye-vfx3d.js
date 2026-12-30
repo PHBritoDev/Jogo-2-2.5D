@@ -11,7 +11,7 @@ import { createSupernova } from './supernova3d.js';
  * Nenhuma luz nova, nada é criado por quadro.
  */
 const suave = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-const ALTO = 7.4;
+const ALTO = 11;
 const CAB = 'precision highp float;uniform sampler2D mapa;uniform float t,k,clarao,aperta;const float TAU=6.2831853;float N(vec2 p){return textureLod(mapa,p,.5).r;}float M(vec2 p){return textureLod(mapa,p,0.).g;}\n';
 const FUNIL_V = `uniform float t,aperta;attribute float ang;varying float h,an;varying vec3 vN,vE;
 void main(){h=uv.y;an=ang;vec3 p=position;float s=sin(h*5.-t*3.1)*.22*h+sin(h*9.+t*2.3)*.08;p.x+=s;p.z+=cos(h*4.-t*2.6)*.20*h;p.xz*=mix(1.,.62,aperta*(1.-h*.5));
@@ -23,14 +23,14 @@ void main(){float e=an/TAU+h*.75-t*giro;float w=M(vec2(e*1.,h*.6-t*.25))-.5;
  /* a borda some no ruído: sem isso o funil vira um cone recortado */
  float al=smoothstep(.40,.66,d+(f-.5)*.42)*smoothstep(0.,.10,h+(a-.5)*.12)*(1.-smoothstep(.80,1.,h+(b-.5)*.25));
  float crista=pow(clamp(b*.75+c*.55-.28,0.,1.),2.2);
- vec3 cor=mix(vec3(.035,.045,.07),vec3(.22,.28,.41),smoothstep(.35,.75,d));cor+=vec3(.85,.92,1.)*crista*(.75+claro)+vec3(.7,.82,1.)*claro*pow(1.-h,3.)*.8+vec3(.75,.84,1.)*clarao*(.35+d);
+ vec3 cor=mix(vec3(.015,.05,.17),vec3(.10,.38,.86),smoothstep(.35,.75,d));cor+=vec3(.55,.86,1.)*crista*(1.35+claro*1.4)+vec3(.7,.82,1.)*claro*pow(1.-h,3.)*.8+vec3(.75,.84,1.)*clarao*(.35+d);
  al*=k*(.80-.25*claro);if(al<.01)discard;gl_FragColor=vec4(cor*al,al);}`;
 const DISCO_V = 'attribute float ang;varying vec3 vP;varying float an;void main(){vP=position;an=ang;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const DISCO_F = CAB + `uniform float R,chao;varying vec3 vP;varying float an;
 void main(){float r=length(vP.xz)/R,l=log(r+.09);float g=t*mix(.16,.30,chao);
  float n=N(vec2(an/TAU*2.+l*.7+g*.6,l*.7+g)),m=M(vec2(an/TAU*6.+l*1.6+g*1.7,l*2.1+g*2.2)),braco=.5+.5*cos(an*3.+l*7.+t*mix(3.,5.5,chao)+(n-.5)*4.);
  float d=n*.55+m*.25+braco*.34,olho=exp(-r*r*mix(26.,40.,chao)),al=smoothstep(.42,.80,d)*smoothstep(1.,.62,r+(n-.5)*.5);
- vec3 nuvem=mix(vec3(.02,.026,.04),vec3(.40,.48,.64),smoothstep(.45,.95,d)),po=mix(vec3(.10,.10,.10),vec3(.62,.66,.72),smoothstep(.45,1.,d));
+ vec3 nuvem=mix(vec3(.01,.025,.09),vec3(.16,.42,.88),smoothstep(.45,.95,d)),po=mix(vec3(.02,.06,.18),vec3(.30,.68,1.),smoothstep(.45,1.,d));
  vec3 c=mix(nuvem,po,chao)+vec3(.88,.94,1.)*(olho*1.1+pow(m,3.)*.45*exp(-r*2.2))+vec3(.7,.8,1.)*clarao*exp(-r*2.4)*1.1;
  al=clamp(al*mix(.92,.62,chao)+olho,0.,1.)*k;if(al<.01)discard;gl_FragColor=vec4(c*al,al);}`;
 
@@ -76,7 +76,7 @@ void main(){q=position.xy*2.;o=ob;float f=fract(ob.y+t*(.42+.25*fract(ob.x*7.)))
     com.t.value += dt * (phase === 'aperta' ? 2.2 : 1.25); com.aperta.value += ((phase === 'aperta' ? 1 : 0) - com.aperta.value) * (1 - Math.exp(-dt * 9)); gi.instanceCount = leve ? 50 : NC;
     const nasce = phase === 'nasce' ? suave(A / STORM.nasce) : 1, some = phase === 'raio' ? .25 * suave(A / STORM.raio) : phase === 'some' ? .25 + .75 * suave(A / STORM.some) : s.active ? 0 : 1; com.k.value = nasce * (1 - some);
     const sobe = phase === 'nasce' ? .15 + .85 * suave(A / STORM.nasce) : 1, abre = phase === 'raio' || phase === 'some' ? 1 + .55 * suave((phase === 'some' ? STORM.raio + A : A) / 1.2) : 1; for (const f of [fora, dentro]) f.scale.set(abre * (.5 + .5 * nasce), sobe, abre * (.5 + .5 * nasce)); teto.scale.setScalar((.35 + .65 * nasce) * (1 - .22 * com.aperta.value) * abre); piso.scale.set(.4 + .6 * nasce, 1, .4 + .6 * nasce); teto.material.uniforms.chao.value = 0;
-    if (phase === 'raio' && muda) { cai(camera); idade = 0; const g = s.at.y; nova.explode({ x: s.at.x, y: g + 1.3, z: s.at.z, gy: g, raio: 5, paleta: 'tormenta', dura: 1.4, pronta: true }); nova.poeira(s.at.x, g, s.at.z, 7); }
+    if (phase === 'raio' && muda) { cai(camera); idade = 0; const g = s.at.y; nova.explode({ x: s.at.x, y: g + 1.3, z: s.at.z, gy: g, raio: 7, paleta: 'tormenta', energia: 'skill_storm_eye', dura: 1.4, pronta: true }); nova.poeira(s.at.x, g, s.at.z, 7); }
     const f = idade < .07 ? 1 : idade < .11 ? .3 : idade < .2 ? .95 : idade < .5 ? .6 * (1 - (idade - .2) / .3) : 0; raio.visible = f > .02; uk.fk.value = f; const pisca = phase === 'puxa' ? Math.pow(Math.max(0, Math.sin(A * 13.96)), 14) * .35 : phase === 'aperta' ? .5 * suave(A / STORM.aperta) : 0; com.clarao.value = Math.max(f, pisca);
     nova.update(dt, camera, typeof innerHeight === 'number' ? innerHeight : 720);
   }

@@ -50,5 +50,5 @@ Autorizado: Leonardo, ChatGPT no Chrome dele, Tripo e Meshy (modelo e esqueleto)
 ## G · Telas de abertura (30/12, à tarde)
 - [x] **G1 Tela de carregamento em vídeo:** espada encaixada de verdade na mão; ninguém bate no ar; todos parados em pose de combate, só respirando.
 - [x] **G2 Tela principal (com conta ou sem conta):** tirar os dois Bispos; só a Ganância voando na frente do herói, em pose de ataque, só respirando, sem golpe. "Aceito melhorias na minha ideia também."
-- [ ] **G3 Habilidades das skills:** "muito genéricas, bem fraquinhas"; melhorar 1000 vezes, com muitas referências. Gosto dele: energia bem grande, impacto de onda de energia muito forte, explosão bem massa. Nada genérico.
+- [x] **G3 Habilidades das skills:** "muito genéricas, bem fraquinhas"; melhorar 1000 vezes, com muitas referências. Gosto dele: energia bem grande, impacto de onda de energia muito forte, explosão bem massa. Nada genérico.
 - [x] **G4 Inimigos espalhados pelo mapa (amplia C5, C6, C3, C8):** demônios em todo o mapa, em todos os mapas; morrem e renascem depois de um tempo; servem para juntar moedas quando faltar, e largam itens que valem de três jeitos: vender na loja, evoluir o cavalo, evoluir a espada (e os poderes). Balancear bem a renda por minuto contra os preços. "Adapta completamente e melhora"; pesquisar muito antes, nada do próprio entendimento.

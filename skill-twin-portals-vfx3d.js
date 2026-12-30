@@ -48,9 +48,9 @@ export function createTwinPortalsVFX(T, scene, { ground = () => 0 } = {}) {
     /* os dois fogos giram em volta do alvo e se fecham */
     if (phase === 'pressure' || phase === 'compress') { const g = ground(C.x, C.z), u = phase === 'pressure' ? .55 * A / PORTALS.pressure : .55 + .45 * A / PORTALS.compress; nova.casulo.poe(C.x, C.y, C.z, g, 2.5 - .5 * u, 'usura'); nova.casulo.nivel(u, t);
       for (let q = 0; q < k * 2; q++) { const w = t * 8 + q * 3.14 + al() * .5, r = 2.5 - 1.5 * u; chamas.solta(C.x + Math.cos(w) * r, C.y - .7 + al() * 1.6, C.z + Math.sin(w) * r, { cor: COR[q % 2], vx: -Math.sin(w) * 6 - Math.cos(w) * 3, vz: Math.cos(w) * 6 - Math.sin(w) * 3, vy: .6, vida: .34, de: .35, ate: .75, sobe: .5, estica: 2 }); } }
-    if (phase === 'burst' && muda) { const g = ground(C.x, C.z); nova.casulo.solta(); nova.explode({ x: C.x, y: Math.max(C.y, g + 1.2), z: C.z, gy: g, raio: 5, paleta: 'eclipse', dura: 1.5, pronta: true }); estoura(C, g, 34 * qt, 11, 1.6, 'carmim'); segunda = .13; }
+    if (phase === 'burst' && muda) { const g = ground(C.x, C.z); nova.casulo.solta(); nova.explode({ x: C.x, y: Math.max(C.y, g + 1.2), z: C.z, gy: g, raio: 6.6, paleta: 'eclipse', energia: 'skill_twin_portals', dura: 1.5, pronta: true }); estoura(C, g, 34 * qt, 11, 1.6, 'carmim'); segunda = .13; }
     if (phase === 'close' && muda) nova.casulo.solta();
-    if (segunda >= 0 && (segunda -= dt) < 0) { const g = ground(C.x, C.z); nova.explode({ x: C.x, y: Math.max(C.y, g + 1.8), z: C.z, gy: g, raio: 6, paleta: 'usura', dura: 1.6, pronta: true }); estoura(C, g, 30 * qt, 13, 1.5, 'vazio'); }
+    if (segunda >= 0 && (segunda -= dt) < 0) { const g = ground(C.x, C.z); nova.explode({ x: C.x, y: Math.max(C.y, g + 1.8), z: C.z, gy: g, raio: 8, paleta: 'usura', energia: 'skill_twin_portals', dura: 1.6, pronta: true }); estoura(C, g, 30 * qt, 13, 1.5, 'vazio'); }
     chamas.update(dt); nova.update(dt, camera, typeof innerHeight === 'number' ? innerHeight : 720);
   }
   return { root, update, stats: () => ({ bocas: bocas.filter(b => b.mesh.visible).length, nova: nova.stats() }),

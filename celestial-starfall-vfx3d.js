@@ -38,7 +38,7 @@ export function createStarfallVFX(T, scene, { ground = () => 0 } = {}) {
   const fases = new Array(STARFALL.count).fill('waiting'), P = new Float32Array(30); let t0 = 0, fim = 0, pulso = 0, sorte = .41; const al = () => (sorte = (sorte * 9301 + .49297) % 1);
   const queda = (s, u, o) => { P[o] = s.from.x + (s.aim.x - s.from.x) * u; P[o + 1] = s.from.y + (s.aim.y - s.from.y) * u * u; P[o + 2] = s.from.z + (s.aim.z - s.from.z) * u; };
   function bate(s) { const g = tamanhoEstrela(s.i), { x, z } = s.p, gy = ground(x, z), y = s.air ? s.p.y : gy + .12, q = leve ? .5 : 1, ult = s.i === STARFALL.count - 1;
-    if (s.heavy) { nova.explode({ x, y: y + .9, z, gy, raio: ult ? 7 : 1.7 + g, paleta: 'astro', dura: ult ? 2.3 : 1.15, pronta: true }); pulso = 1; }
+    if (s.heavy) { nova.explode({ x, y: y + .9, z, gy, raio: ult ? 8.4 : 2.1 + g, paleta: 'astro', energia: ult ? 'magic2' : 'estrela', dura: ult ? 2.3 : 1.15, pronta: true }); pulso = 1; }
     const n = (s.heavy ? ult ? 40 : 20 : 6) * q; for (let i = 0; i < n; i++) { const a = al() * 6.283, v = (s.heavy ? 4 : 2.2) * g * (.5 + al()) * (ult ? 1.8 : 1); chamas.solta(x + Math.cos(a) * .2, y + .1, z + Math.sin(a) * .2, { vx: Math.cos(a) * v * 1.5, vz: Math.sin(a) * v * 1.5, vy: v * (.5 + al() * 1.6), vida: (s.heavy ? .55 : .38) + al() * .4, de: .34 * g, ate: (s.heavy ? 1.5 : 1) * g, sobe: 2.4, estica: 1.6, cor: s.heavy && i % 2 ? 'ouro' : 'astro', chao: s.air ? -1e5 : gy }); }
     for (let i = 0; i < (s.heavy ? 9 : 2) * q; i++) { const l = L[il]; il = (il + 1) % NL; const a = al() * 6.283, v = 2 + al() * (s.heavy ? 7 : 4); Object.assign(l, { t: 0, x, y: y + .2, z, vx: Math.cos(a) * v, vy: 4 + al() * 5, vz: Math.sin(a) * v, s: g * (.7 + al() * .8), g: al() * 6, k: 1 }); } }
 

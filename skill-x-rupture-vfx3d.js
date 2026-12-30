@@ -45,7 +45,7 @@ export function createXRuptureVFX(T, scene, { ground = () => 0 } = {}) {
     /* contato */
     const idade = s.hitAtTime < 0 ? -1 : t - s.hitAtTime, forte = phase === 'wall' ? .7 : 1; golpe.m.visible = idade >= 0 && idade < .55;
     if (golpe.m.visible) { const P = s.at, u = idade / .55; golpe.m.position.set(P.x, P.y, P.z); orienta(golpe.m, s, camera); golpe.m.scale.setScalar((2.2 + 2.3 * abre(u * 2.2)) * forte); golpe.u.uT.value = t; golpe.u.uG.value.set(1.1, 1.1); golpe.u.uRasga.value = u * 1.15; golpe.u.uK.value = 1 - u * .5; }
-    if (idade >= 0 && !bateu) { bateu = true; const P = s.at, g = ground(P.x, P.z); nova.explode({ x: P.x, y: Math.max(P.y, g + 1), z: P.z, gy: g, raio: 3.8 * forte, paleta: 'eclipse', dura: 1.2, pronta: true });
+    if (idade >= 0 && !bateu) { bateu = true; const P = s.at, g = ground(P.x, P.z); nova.explode({ x: P.x, y: Math.max(P.y, g + 1), z: P.z, gy: g, raio: 6 * forte, paleta: 'eclipse', energia: 'skill_x_rupture', dura: 1.2, pronta: true });
       for (let i = 0; i < 44 * qt * forte; i++) { const a = Math.PI / 4 + (i % 4) * Math.PI / 2 + (al() - .5) * .3, f = 5 + al() * 11; v.set(s.dir.z * Math.cos(a), Math.sin(a), -s.dir.x * Math.cos(a)).multiplyScalar(f); q.set(s.dir.x, 0, s.dir.z).multiplyScalar(al() * 5); chamas.solta(P.x, P.y, P.z, { cor: 'carmim', vx: v.x + q.x, vy: v.y + 1, vz: v.z + q.z, vida: .4 + al() * .5, de: .7, ate: .25, sobe: -3, estica: 2.2, chao: g }); } }
     if (s.hitAtTime < 0) bateu = false;
     chamas.update(dt); nova.update(dt, camera, typeof innerHeight === 'number' ? innerHeight : 720);

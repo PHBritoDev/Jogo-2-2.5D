@@ -152,7 +152,7 @@ export function createBlackHoleVFX(T, scene, { ground = () => 0 } = {}) {
         threads.seg(P.x, P.y, P.z, Q.x, Q.y, Q.z, .10, .02, i % 3 ? VIO : LAV, LAV, 0, .1); }
       glow.add(g.x, gy + 1, g.z, .5 + 2.4 * (1 - k), .5 + 2.4 * (1 - k), .55, .3, 1, .7, 0); glow.add(g.x, gy + 1.6, g.z, 1.2 + 2.6 * k, 1.2 + 2.6 * k, 1, .95, 1, .6 + .4 * k, 0); glow.add(g.x, gy + 1.6, g.z, 2 + 15 * k ** 3, .5 + .6 * k, .8, .6, 1, .9 * k * k, 0); /* ponto compacto que ganha brilho antes da expansão */ }
     const age = since - BLACKHOLE.collapse; debris.count = 0; qual = quality;
-    if (age >= 0 && !estourou) { estourou = true; nova.explode({ x: g.x, y: Math.max(g.y, gy + 1.6), z: g.z, gy, raio: 14 + (BLACKHOLE.boom - 14) * porte, paleta: 'juizo', dura: 3, pronta: true }); } if (since < 0) estourou = false;
+    if (age >= 0 && !estourou) { estourou = true; nova.explode({ x: g.x, y: Math.max(g.y, gy + 1.6), z: g.z, gy, raio: 14 + (BLACKHOLE.boom - 14) * porte, paleta: 'juizo', energia: 'ultimate', dura: 3, pronta: true }); } if (since < 0) estourou = false;
     nova.update(Math.max(0, Math.min(.05, t - antes)), camera, typeof innerHeight === 'number' ? innerHeight : 720); antes = t;
     if (age >= 0 && age < 2.2) { const k = age / 2.2, ex = easeOut(Math.min(1, age / .9)), fade = 1 - smooth((age - .7) / 1.5);
       marks.add(g.x, gy, g.z, BLACKHOLE.damageRadius * 1.6 * ex / .86, .45, .2, .95, .8 * fade, 0, k, 5, nrm);

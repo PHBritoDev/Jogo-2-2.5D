@@ -12,6 +12,7 @@
  * Ordem de leitura de todo golpe: preparação (o cenário escurece) → golpe (clarão curto) → força (coluna, onda, pedras) → sumiço.
  * Tudo sai de reservas fixas do poder-abissal3d.js; nenhuma luz nova. No gráfico baixo há menos peças, a ideia continua igual.
  */
+import { CORES } from './energia3d.js';
 import { createPoderAbissal } from './poder-abissal3d.js';
 import { ruidoFogo, RAMPA, FOGOS } from './chamas3d.js';
 
@@ -101,7 +102,7 @@ export function createRitosEspadas(T, scene, api = {}) {
 
   /* ---- peças repetidas ---- */
   function impacto(p, g, { cor, nova, raio, treme = .16, quadro = 80, pedras = 26, chamas = 34 }) {
-    if (nova) P.nova.explode({ x: p.x, y: g + 1.6, z: p.z, gy: g, raio, paleta: nova, dura: 1.55 }); P.quebra(p.x, g + .1, p.z, qtd(pedras), raio * .85, .34);
+    P.nova.explode({ x: p.x, y: g + 1.6, z: p.z, gy: g, raio, paleta: nova || 'abismo', energia: 'rito', cor: CORES[cor] ? cor : 'gelo', dura: 1.55 }); P.quebra(p.x, g + .1, p.z, qtd(pedras), raio * .85, .34);
     P.faiscas(p.x, g + 1, p.z, qtd(130), raio * 1.5, cor, .15, 1); P.estouro(p.x, g + .4, p.z, qtd(chamas), raio * .95, { cor, de: .8, ate: 2.6, vida: .85, sobe: 2.4, chao: g });
     diz('quadro', quadro); diz('treme', treme); diz('som', 'boom', 1); diz('som', 'heavy', .8);
   }

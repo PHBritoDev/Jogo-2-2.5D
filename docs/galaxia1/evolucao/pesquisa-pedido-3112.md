@@ -21,3 +21,8 @@
 ## HUD e bússola (A4, A5)
 - Epic, "Designing for mobile": o polegar alcança o canto; o que se usa toda hora fica maior e mais perto.
 - gamedeveloper "Sense of direction: Insurgency compass": faixa por rumo, com marca e distância; não aponta o caminho como uma seta.
+
+## Explosões de energia (G3)
+- 80.lv (explosão estilizada inspirada em LoL, UE5; efeitos no estilo Zelda), jettelly (explosão em Godot), realtimevfx.com (Brais, Water Ball Explosion), fórum do three.js "Explosion Shockwave VFX" (54742).
+- Ordem das camadas: clarão curto, corpo com borda nítida que se rasga por ruído (não desbota), casca de pressão por cima, parede de choque no chão, marca quente que esfria devagar, faíscas e pedras.
+- Lições medidas aqui: somar luz em muitas camadas vira branco, então cada camada também cobre o que está atrás; a bola nunca passa de 43% da distância até a câmera; o desenho do chão muda por poder (5 pontas, X, espiral), para dar para reconhecer sem ver o nome.

@@ -123,6 +123,10 @@ void main(){vec2 p=v*2.-1.;float r=length(p),n=texture(uN,vec3(p*.9,uSem)).r,m=t
  float al=(luz+fr*.9)*uK*smoothstep(1.,.7,r);gl_FragColor=vec4((mix(c2,c1,clamp(luz*1.6+fr*.4,0.,1.))+c0*pow(luz,3.))*al,0.);}`;
 const UVV = 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 
+/** Mod 547: quem passa `energia` no explode() estoura com o corpo de energia (energia3d.js) no lugar da nuvem em volume. */
+// O arquivo principal entra com ?v= e os poderes sem: são duas cópias deste módulo. Por isso o estouro fica num lugar só, no globalThis.
+const CHAVE = Symbol.for('sete-pecados.energia');
+export function ligaEnergia(E) { globalThis[CHAVE] = E; }
 export function createSupernova(T, scene, { vagas = 3, leve = () => false } = {}) {
   const root = new T.Group(); root.name = 'Supernova'; scene.add(root); const N = ruido3D(T), geos = [], mats = []; let time = 0;
   const G = g => (geos.push(g), g), quad = G(new T.PlaneGeometry(2, 2)), chao = G(new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2));
@@ -140,7 +144,8 @@ export function createSupernova(T, scene, { vagas = 3, leve = () => false } = {}
   const V = Array.from({ length: vagas }, vaga); let prox = 0;
   function poe(S, x, y, z, gy, raio) { S.u.uC.value.set(x, y, z); S.vol.position.set(x, y, z); S.u.uR.value = raio; S.u.uChao.value = (gy - y) / raio; S.ub.uG.value = gy; S.ch.position.set(x, gy + .05, z); S.ch.scale.setScalar(raio * 1.5); }
   /** Explosão. raio = até onde a casca chega (metros). */
-  function explode({ x, y, z, gy = y - 1, raio = 6, paleta = 'abismo', dura = SUPERNOVA.dura, pronta = false }) {
+  function explode({ x, y, z, gy = y - 1, raio = 6, paleta = 'abismo', dura = SUPERNOVA.dura, pronta = false, energia = null, cor = null }) {
+    if (energia && globalThis[CHAVE]) { globalThis[CHAVE].estoura(x, z, { tipo: energia, cor, raio, y, base: gy }); return null; }
     let S = V.find(s => !s.on); if (!S) { S = V[prox]; prox = (prox + 1) % V.length; }
     pinta(S.C, paleta); poe(S, x, y, z, gy, raio / .84); S.t = pronta ? SUPERNOVA.implosao * .6 : 0; S.dura = dura; S.u.uGiro.value = 0; S.u.uSem.value = (x * .37 + z * .61 + prox * .23) % 1; S.mostra(true); return S; }
 
