@@ -107,9 +107,9 @@ export function criaCavalo(T, gltf, clona, { sombra = true, aoPisar = null } = {
     // o tronco sobe e desce no eixo vertical do cavalo, seja qual for o eixo do esqueleto
     H.getWorldPosition(A).addScaledVector(cima, (sobe - .03 * anda) * est.escala); H.position.copy(H.parent.worldToLocal(A)); vira(H, lado, incl);
     // pescoço: estica no galope e bate na contramão do corpo; parado, olha em volta
-    const pesc = galopa * .2 + Math.sin(f + 3.6) * (.05 * galopa + .012) * anda - .1 * sal; vira(ossos.chest, lado, pesc * .42 - incl * .3); vira(ossos.head, lado, pesc * .55 - galopa * .28 + Math.sin(f * 2) * .03 * anda * (1 - galopa) + respira * .02 + Math.max(0, Math.sin(t * .23) - .75) * 1.6 * (1 - anda));
+    const pesc = galopa * .2 + Math.sin(f + 3.6) * (.05 * galopa + .012) * anda - .1 * sal; vira(ossos.chest, lado, pesc * .42 - incl * .3); vira(ossos.head, lado, pesc * .55 - galopa * .28 + Math.sin(f * 2) * .03 * anda * (1 - galopa) + respira * .02 + Math.max(0, Math.sin(t * .23) - .75) * 1.6 * (1 - anda) * (est.cabeca ? 0 : 1)); if (est.cabeca) { /* Mod 505: 1 = cabeça alta de susto, -1 = pastando */ vira(ossos.chest, lado, -est.cabeca * (est.cabeca > 0 ? .2 : .62)); vira(ossos.head, lado, -est.cabeca * (est.cabeca > 0 ? .22 : .5)); }
     vira(ossos.head, cima, (e.curva || 0) * .3 + Math.sin(t * .41) * Math.sin(t * .17) * .28 * (1 - anda));
-    for (const [n, s] of [['earend', 1], ['R_earend', -1]]) if (ossos[n]) vira(ossos[n], cima, Math.max(0, Math.sin(t * 1.3 + s)) ** 8 * .5 * s);
+    for (const [n, s] of [['earend', 1], ['R_earend', -1]]) if (ossos[n]) { vira(ossos[n], cima, Math.max(0, Math.sin(t * 1.3 + s)) ** 8 * .5 * s); if (est.cabeca > .05) vira(ossos[n], lado, -est.cabeca * .7); }
     // cauda: levanta com a velocidade e atrasa na curva
     est.cauda += ((e.curva || 0) - est.cauda) * (1 - Math.exp(-3 * dt)); ['tailstart', 'tail1', 'tail2'].forEach((n, i) => { vira(ossos[n], lado, (galopa * .42 + anda * .08) * (i ? .55 : 1) + Math.sin(f - i * .9) * .09 * anda); vira(ossos[n], frente, Math.sin(t * (1.4 + anda * 2.2) - i * .8) * (.1 + .05 * galopa) + est.cauda * .3); });
     pernas.forEach((P, n) => {

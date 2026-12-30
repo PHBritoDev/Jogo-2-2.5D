@@ -60,7 +60,7 @@ export function afterZarkhael(progress) {
 }
 
 /* ---------- A escadaria do castelo: a cidade congelada ---------- */
-export function stairsScene() {
+export function stairsScene(achouCavalo = false) {
   return [
     shot('escadaria', 6, { cam: 'crane', anchor: 'stairs', from: [-26, 10, -34], to: [-12, 22, -16], lookFrom: [0, 4, 10], lookTo: [0, 8, 26] },
       { with: [act('titulo', { kicker: 'GALÁXIA 1 · ATO III', title: 'Invernália' }), act('som-descoberta')] }),
@@ -71,6 +71,7 @@ export function stairsScene() {
     say(S.rival, 'Ele rouba os anos que a pessoa ainda ia viver. Por isso ele não morre.', { actor: 'rival' }),
     shot('leif', 3, { cam: 'look', on: 'leif', off: [-1.2, 1.05, 2.1], at: [0, .8, 0] }),
     say(S.rival, 'Este é o Leif, meu irmão. Ele me empurrou para fora da fila e ficou no meu lugar.', { actor: 'rival' }),
+    ...(achouCavalo ? [say(S.hero, 'Leif? Eu achei um cavalo na nevasca com esse nome no arreio.'), say(S.rival, 'É dele. Então cuida bem dele até o meu irmão acordar.', { actor: 'rival' })] : []),
     say(S.rival, 'Eu aceitei um trato com a Ganância para salvar ele. Ganhei este poder de sangue. Ele continuou no gelo.', { actor: 'rival' }),
     say(S.hero, "Se o ZAR'KHAEL cair, eles acordam?"),
     say(S.rival, 'Acordam. Mas o castelo está fechado com gelo, e de noite os demônios descem para pegar mais gente.', { actor: 'rival' }),

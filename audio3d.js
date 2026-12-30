@@ -200,6 +200,10 @@ export function createWorldAudio() {
   }
   /** Assobio curto para chamar o cavalo: sobe e desce, com um pouco de ar. */
   function assobio() { if (!ready) return; tone('sine', 1250, 2050, .03, .2); burst('bandpass', 1700, 9, .02, .2, sfxBus, 2100); tone('sine', 2050, 1500, .026, .24, sfxBus, .2); }
+  /** Mod 505 — relincho: guincho trêmulo que desce, com sopro no fim. */
+  function relincho(perto = 1, pan = 0) { if (!ready || perto <= 0) return; const g = .05 * perto; for (let i = 0; i < 9; i++) { const f = 1150 - i * 72 + (i % 2 ? 130 : -60); tone('sawtooth', f, f * .92, g * (.35 + .65 * Math.sin(Math.PI * (i + 1) / 10)) * .55, .1, sfxBus, i * .075); tone('triangle', f * .5, f * .47, g * .6, .1, sfxBus, i * .075); } burst('bandpass', 900, 1.2, g * .8, .32, sfxBus, 420, .66); }
+  /** O cavalo solta o ar pelo nariz, calmo. */
+  function sopro() { if (!ready) return; burst('bandpass', 520, .9, .05, .42, sfxBus, 260); burst('lowpass', 300, 1, .03, .3, sfxBus, 160, .12); }
   /** Mod 378: som do evento real de um combatente (swing/heavy/hit/dash). false = sem amostra pronta (o chamador usa o procedural). */
   function cue(kind, who, { when = 0, gain = 1, pan = 0, rate } = {}) {
     if (!ready || !bank) return false; const ev = 'cb:' + kind + ':' + who; if (!bank.has(ev)) return false;
@@ -218,7 +222,7 @@ export function createWorldAudio() {
     unlock,
     cue,
     casco,
-    assobio,
+    assobio, relincho, sopro,
 
     usura(phase){if(ready){usuraScore??=createUsuraScore(ctx,sfxBus);usuraScore.beat(phase);}},
     setCinematicGain(value){cinematicGain=Math.max(0,Math.min(1,value));applyVolumes();},

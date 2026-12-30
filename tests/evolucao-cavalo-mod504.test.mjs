@@ -31,7 +31,7 @@ test('a barreira de fogo vem depois de buscar o herói e a nuvem aperta quem vai
   for (const f of [15, 25, 40, 60]) assert.ok(velNuvemCavalo(f) >= velNuvem(f) - .01, String(f)); assert.ok(velNuvemCavalo(12) < 5);
 });
 test('as missões do cavalo estão na história e não podem ser puladas', () => {
-  assert.match(mundo, /if\(act1Sub<VIAGEM\.c1\|\|!carrocasFab\)return;.*if\(barricadaFecha\(\)\)return;/); assert.match(mundo, /function comboioSolido\(x,z\)\{if\(barricadaSolida\(x,z\)\)return true;/);
+  assert.match(mundo, /if\(act1Sub<VIAGEM\.c1\|\|!carrocasFab\)return;.*if\(barricadaFecha\(\)\|\|soltoPendente\(\)\)return;/); assert.match(mundo, /function comboioSolido\(x,z\)\{if\(barricadaSolida\(x,z\)\)return true;/);
   assert.match(mundo, /cavFuga\(dt,corre\)/); assert.match(mundo, /BRASEIRO ACESO/); assert.match(mundo, /playStory\('bandidos4'[^\n]*cavLanca\(1\)/); assert.match(mundo, /unlockCalm\(\)\{return questStep>0&&!fuga&&/);
 });
 test('a etapa não vai para o save: não há campo para forjar', () => { assert.doesNotMatch(mundo, /cavaloEtapa\s*:\s*cav\.et/); });

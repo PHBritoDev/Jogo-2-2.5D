@@ -103,7 +103,9 @@ export function titheChoiceScene(takeNyra) {
     say(S.hero, 'E a marca? Ela acendeu.'),
     say(S.guide, 'Ela sente o poder dos Bispos. Quanto mais perto de um, mais queima.'),
     say(S.hero, 'Então vamos achar ele. Nyra, quem na vila conhece o Bispo?'),
-    say(T.nyra, 'O Téo. Ele compra as coisas que os bandidos roubam.', { actor: 'menina' })
+    say(T.nyra, 'O Téo. Ele compra as coisas que os bandidos roubam.', { actor: 'menina' }),
+    say(T.nyra, 'Mas eu torci o pé. O cavalo do Bento tá ali, o meu pai pegou emprestado.', { actor: 'menina' }),
+    say(S.hero, 'Então a gente vai nele. Segura firme em mim.')
   ]);
 }
 

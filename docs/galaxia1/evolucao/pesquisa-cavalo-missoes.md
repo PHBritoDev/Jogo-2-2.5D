@@ -232,3 +232,25 @@ As cinco primeiras já existem. As missões duram de 2 a 4 minutos e ficam **no 
 - **The Witcher 3:** não confirmei medo, antolhos nem sela.
 - **Toque:** nenhuma fonte sobre luta montada em celular. Os controles da seção 2 são proposta e precisam de teste em aparelho real.
 - **Opinião de jogador** aqui vem de críticas e fóruns; nenhuma é medição.
+
+---
+
+## 10. Missões dos cavalos (E6, 29/12/2026): o que cada fonte ensinou e o que ficou decidido
+
+| Fonte | Lição | Onde foi usada |
+|---|---|---|
+| Guia de doma do Red Dead 2 (rdr2.org) | Chegar devagar; um medidor mostra o susto; acalmar recupera; esvaziou, ele foge | Alazão |
+| RSPCA, Penn State Extension, Equus Magazine | Cavalo com medo levanta a cabeça e vira as orelhas; chegar pelo ombro, nunca por trás; parar e deixar ele olhar | Alazão |
+| CD Projekt sobre o Witcher 3 (opencritic.com/news/2692) | Rastro destacado demais vira linha pintada; usar som e aparecer pouco | Tordilho: pegada comum na neve, relincho e rajada que apaga |
+| Ghost of Tsushima (gamedeveloper.com, "the art of compelling quest design") | Objetivo aberto, pistas aos poucos e o prêmio mostrado no começo | Todas |
+| Escolta (gamedeveloper.com "protect the moron", bugnet.io) | Avisar antes de falhar, deixar recuperar e dizer o motivo exato | Todas |
+| Pony Express (postalmuseum.si.edu) | A bolsa de cartas trocava de cavalo sem parar | Palomino |
+| Análise de Dark Souls 3 (gamedeveloper.com) | Aviso de golpe claro; golpe novo pede mais tempo | Preto: 1,05 s de aviso |
+| Corridas (críticas a Crimson Desert e a checkpoints antigos) | Rival que trapaceia irrita; voltar pouco ao errar | Palomino corre contra o vento, sem rival |
+
+Decisões minhas, sem fonte direta: a justa do Preto virou desvio a pé (não achei fonte boa de justa em jogo e a sombra já luta na
+escada); levar ferido a cavalo também não tem fonte específica, então os números foram medidos jogando.
+
+**Regra de dono:** todas as missões ficam no caminho da história. O cavalo e o bônus saem do ponto da história, como as etapas do
+cavalo, então não há campo novo no save. Falhar volta ao último ponto e deixa a próxima tentativa um pouco mais fácil.
+Cinza-fantasma (VI) e Dourado (VII) entram nas rodadas de história desses atos.

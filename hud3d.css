@@ -782,6 +782,12 @@ body.nos-planetas #inv-panel{z-index:46}
 #cerco-hud .cerco-oleo em{font-style:normal;margin-left:6px;color:#ffc46a}
 #cerco-hud .cerco-folga{flex-basis:100%;font-weight:500;letter-spacing:.02em;color:#cfe0f5}
 
+/* Mod 505 — missão do cavalo */
+#cavalo-hud{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center;margin-top:9px;font:600 12px/1.25 var(--hud-font,inherit);color:#f2e6c8}#cavalo-hud[hidden],#cavalo-hud [hidden]{display:none}
+#cavalo-hud .ch-premio{display:contents}#cavalo-hud img{grid-row:1/3;width:44px;height:44px;object-fit:cover;border-radius:4px 14px 4px 14px;box-shadow:0 0 0 1px #d9a94888}#quest-box #cavalo-hud span{font:600 11px/1.2 var(--hud-font,inherit);letter-spacing:.04em;color:#e8d7a6}
+#cavalo-hud .ch-barra{display:flex;align-items:center;gap:8px}#quest-box #cavalo-hud .ch-barra span{white-space:nowrap;letter-spacing:.08em;font-size:10px}#cavalo-hud .ch-barra b{flex:1;min-width:52px;height:8px;border:1px solid #fff0c873;background:#00000073;overflow:hidden}#cavalo-hud u{display:block;height:100%;background:linear-gradient(90deg,#c98a3c,#ffd98a);transform-origin:0 50%;transition:transform .12s linear}
+#cavalo-hud.perigo u{background:#ff4a32}#cavalo-hud.perigo .ch-conta{color:#ffb29e}#cavalo-hud .ch-conta{grid-column:1/-1;font-weight:600;color:#fff1cf}
+
 /* Mod 501 — evolução: fragmentos na missão, escolha do dom e cura (evolucao3d.js) */
 .dmg-num.cura{color:#a8f7a0;text-shadow:0 2px 0 #14501c,0 0 8px #000}
 #frag-count{display:flex;align-items:flex-start;gap:8px;margin-top:7px;font:600 11px/1.35 var(--hud-font);color:#f3e6bd}#frag-count[hidden]{display:none}
