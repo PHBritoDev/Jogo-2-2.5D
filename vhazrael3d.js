@@ -41,10 +41,10 @@ const anyActive = (sq, type) => sq.spells.some(s => s.type === type && !s.dead &
 const channeling = (sq, s) => { const o = sq.actor(s.owner); return !!(o && o.alive && o.act && o.act.type === 'cast' && o.act.spellId === s.id); };
 
 /* Mod 395: Lâmina do Crepúsculo — carga curta (1,5 s) e corte a 1,95 s; o bispo não fica mais 9 s parado. */
-export const THRONE = { min: 4, max: 30, cast: 7.05, release: .02, cd: 15, anim: 'idle', channel: true, unstoppable: true, raise: .55, charge: 5.5, cut: 5.95, /* MOD 402: +4 s segurando a carga (pedido do criador) */ speed: 24, range: 32, w: 4.6, h: 6, dmg: 26, endR: 6, endDmg: 14, impact: 3.6, shockAt: .25, shockTravel: 1.6, blast: .6, fade: 2.8,
+export const THRONE = { min: 4, max: 30, cast: 7.05, release: .02, cd: 15, anim: 'idle', channel: true, unstoppable: true, raise: .55, charge: 5.5, cut: 5.95, /* MOD 402: +4 s segurando a carga (pedido do criador) */ speed: 24, range: 32, w: 4.6, h: 6, dmg: 66, endR: 6, endDmg: 34, impact: 3.6, shockAt: .25, shockTravel: 1.6, blast: .6, fade: 2.8,
   /* Mod 320: SEGUNDA explosão — mesmo epicentro do contato, .6 s após a primeira (compressão + detonação), frente que cresce até r em grow s;
      dano próprio por CONTATO da frente (no máximo 1 por alvo), telegrafado desde o impacto pelo anel no chão; pular acima de h, dash (iframes) ou sair do raio escapa. */
-  second: { r: 4.8, grow: .42, h: 3.2, dmg: 14 } };
+  second: { r: 4.8, grow: .42, h: 3.2, dmg: 40 } };
 export const THORNS = { min: 2, max: 18, cast: 1.1, release: .45, cd: 14, anim: 'idle', waves: 3, per: 6, gap: .75, warn: .85, active: .35, hold: .8, r: .42, len: 1.6, dmg: 9, ring: [1.2, 3.6], arc: 4.2, lead: .45 };
 export const BOMBARD = { min: 3, max: 26, cast: .9, release: .45, cd: 18, anim: 'idle', channel: false, rise: .6, dur: 5.6, every: .22, fall: .62, r: 1.45, dmg: 6, lead: .12, leadCap: 1.6, side: 2.6, jitter: .5, fireR: 1.45, fireLife: 2.6, fireTick: .6, fireDmg: 2, maxFires: 12, alt: 10.5 };
 /* Mod 320 — Extinção Orbital refeita (briefing §7/§8): 3 tomadas LONGAS travadas (awaken 3,2 s · orbit 6,4 s contínua · entry 2,6 s

@@ -23,7 +23,7 @@ export function laminaDeLuz(k) { const [a, b, c] = ARRANCOS, e = (x, d) => sai((
 export function quedaDaLuz(w, dx, dz) { const a = clamp(w, 0, 1) * 1.5, l = .85 * Math.sin(Math.PI * clamp(w, 0, 1) ** .85), x = dx * Math.sin(a) + dz * l, y = Math.cos(a), z = dz * Math.sin(a) - dx * l, n = Math.hypot(x, y, z); return [x / n, y / n, z / n]; }
 
 export function createRuptureVFX(T, kit) {
-  const { ground } = kit, root = new T.Group(); root.name = 'LaminaDoCrepusculo'; kit.root.add(root); const K = createPoderAbissal(T, root, { feixes: 14, cortes: 4, segsCorte: 34, trincas: 8, claroes: 8, pontos: 760, lascas: 34, chamas: 560, faixas: 6, segs: 22, novas: 3, veu: true });
+  const { ground } = kit, root = new T.Group(); root.name = 'LaminaDoCrepusculo'; kit.root.add(root); const K = createPoderAbissal(T, root, { feixes: 14, cortes: 4, segsCorte: 34, trincas: 8, claroes: 8, pontos: 760, lascas: 60, chamas: 760, faixas: 6, segs: 22, novas: 7, veu: true });
   let low = false, tint = 0, noite = 0, quer = 0, time = 0, st = null; const N = 24, pts = Array.from({ length: 6 }, () => new Float32Array(N * 3)), { al } = K, dir = { x: 0, y: 1, z: 0 };
   const quantos = (nome, porSeg) => { st[nome] = (st[nome] || 0) + porSeg * K.passo * (low ? .45 : 1); const n = Math.min(12, st[nome] | 0); st[nome] -= n; return n; };
 
@@ -69,25 +69,28 @@ export function createRuptureVFX(T, kit) {
 
   /** a onda no chão até o ponto de contato */
   function onda(s) {
-    const it = s.phase === 'wave' ? 0 : s.phase === 'fade' ? 9 : s.t || 0, L = s.front ?? s.len, gy = ground(s.x, s.z), yaw = Math.atan2(s.dx, s.dz), anda = sai(it / .13), vida = 1 - sm((it - .12) / .55), frio = 1 - sm((it - .5) / 2.6), alto = 5.2 * anda * (1 - .45 * sm(it / .6));
+    const it = s.phase === 'wave' ? 0 : s.phase === 'fade' ? 9 : s.t || 0, L = s.front ?? s.len, gy = ground(s.x, s.z), yaw = Math.atan2(s.dx, s.dz), anda = sai(it / .13), vida = 1 - sm((it - .12) / .55), frio = 1 - sm((it - .5) / 2.6), alto = 8.5 * anda * (1 - .45 * sm(it / .6));
     if (!st.onda) { st.onda = true; const n = low ? 9 : 22; for (let i = 0; i < n; i++) { const d = L * (i + al()) / n, lado = al() < .5 ? 1 : -1, x = s.x + s.dx * d, z = s.z + s.dz * d, y = ground(x, z), v = 2 + 5 * al();
         K.chamas.solta(x, y + .2, z, { vx: s.dz * lado * v + s.dx * 4, vz: -s.dx * lado * v + s.dz * 4, vy: 1 + 4 * al(), vida: .55 + .6 * al(), de: .45, ate: 1.5 + al(), cor: al() < .3 ? 'vazio' : 'carmim', sobe: 2.2, estica: 1.5, chao: y }); if (i % 2) K.quebra(x, y + .1, z, 1, 4.5, .2); }
       for (let i = 0; i < n * 3; i++) { const d = L * al(), lado = al() < .5 ? 1 : -1, v = 4 + 9 * al(); K.fagulhas.cai(s.x + s.dx * d, gy + .8, s.z + s.dz * d, s.dz * lado * v, 2 + 6 * al(), -s.dx * lado * v, .6 + .6 * al(), .1, i % 4 ? 'carmim' : 'vazio'); } }
     if (vida > .01) { const f = L * anda, bx = s.x + s.dx * f, bz = s.z + s.dz * f, by = ground(bx, bz) + 1.15, r = 1 - vida;
-      K.feixe(s.x, gy + 1.15, s.z, bx, by, bz, 1.5, 3.1, { forca: .7 * vida, cor: 'vazio', rasgo: .25 + .7 * r, vel: -2.4, duro: 0, pa: .1, pb: .08, sem: .6 });
-      K.feixe(s.x, gy + 1.15, s.z, bx, by, bz, .75, 1.7, { forca: vida, rasgo: r, vel: -3, duro: .2, pa: .05, pb: .05, sem: .1 });
+      K.feixe(s.x, gy + 1.15, s.z, bx, by, bz, 2.2, 4.6, { forca: .7 * vida, cor: 'vazio', rasgo: .25 + .7 * r, vel: -2.4, duro: 0, pa: .1, pb: .08, sem: .6 });
+      K.feixe(s.x, gy + 1.15, s.z, bx, by, bz, 1.1, 2.5, { forca: vida, rasgo: r, vel: -3, duro: .2, pa: .05, pb: .05, sem: .1 });
       for (const lado of [1, -1]) K.cortes.poe((w, o) => { /* duas asas de luz abrindo em V: a onda tem corpo mesmo vista de frente */ const d = f * (1 - w), x = s.x + s.dx * d, z = s.z + s.dz * d, y = ground(x, z), h = alto * (.35 + .65 * (1 - w) ** 1.5), ab = h * (.4 + .35 * (1 - vida)) * lado; o[0] = x; o[1] = y - .1; o[2] = z; o[3] = x - s.dx * h * .35 + s.dz * ab; o[4] = y + h; o[5] = z - s.dz * h * .35 - s.dx * ab; }, { forca: .9 * vida, rasgo: .1 + .8 * r, sem: s.id * .17 + lado * .23 });
       K.clarao(bx, by, bz, 4.2, .6 * vida, 'carmim', .4); }
+    /* Mod 516: o chão estoura em fila atrás da luz, do bispo até o alvo */
+    const furos = low ? 2 : 4; for (; (st.furo || 0) < furos && it > .1 + .085 * (st.furo || 0); st.furo = (st.furo || 0) + 1) { const d = L * ((st.furo || 0) + .8) / (furos + .9), x = s.x + s.dx * d, z = s.z + s.dz * d, y = ground(x, z); K.nova.explode({ x, y: y + 1.3, z, gy: y, raio: 2.5 + .35 * (st.furo || 0), paleta: 'abismo', dura: 1.05, pronta: true }); K.quebra(x, y + .1, z, low ? 2 : 6, 7, .3); K.faiscas(x, y + 1, z, low ? 8 : 20, 10, 'carmim', .12); }
     if (frio > .01) K.trinca(s.x + s.dx * L * .5, gy, s.z + s.dz * L * .5, 1.5, L * .5 + .6, { giro: yaw, forca: frio, calor: .1 + 1.1 * frio * frio, sem: .31, comprida: true, abre: Math.max(anda, .01) });
   }
 
   /** contato e segunda explosão, sempre no mesmo ponto */
   function impacto(s) {
     const it = s.phase === 'fade' ? s.T.impact + s.t : s.t || 0, x = s.ix, z = s.iz, y = s.iy ?? ground(x, z), tb = it - s.T.blast, R = s.T.second ? s.T.second.r : 4.8;
-    if (!st.contato) { st.contato = true; K.nova.explode({ x, y: y + 1.2, z, gy: y, raio: 2.8, paleta: 'abismo', dura: .95, pronta: true }); K.faiscas(x, y + 1, z, low ? 18 : 44, 11, 'carmim', .11); K.quebra(x, y + .1, z, low ? 4 : 10, 6, .24); }
+    if (!st.contato) { st.contato = true; K.nova.explode({ x, y: y + 1.2, z, gy: y, raio: 3.8, paleta: 'abismo', dura: .95, pronta: true }); K.faiscas(x, y + 1, z, low ? 18 : 44, 11, 'carmim', .11); K.quebra(x, y + .1, z, low ? 4 : 10, 6, .24); }
     if (tb > -.42 && tb < 0) { for (let i = quantos('volta', 190); i > 0; i--) { const g = al() * 6.283, r = 3 + 4 * al(); K.fagulhas.puxa(x + Math.cos(g) * r, y + .1 + 2.5 * al(), z + Math.sin(g) * r, x, y + 1.3, z, .3 + .12 * al(), .13); } K.clarao(x, y + 1.3, z, 3.4 * (1 + tb / .55), .9, 'carmim', .2); }
-    if (tb >= 0 && !st.estoura) { st.estoura = true; K.nova.explode({ x, y: y + 1.9, z, gy: y, raio: R, paleta: 'abismo', dura: 1.8, pronta: true }); K.estouro(x, y + .3, z, low ? 14 : 34, 13, { de: .6, ate: 1.9, vida: .8, alto: .3, chao: y }); K.estouro(x, y + .5, z, low ? 5 : 12, 5, { cor: 'vazio', de: .6, ate: 1.8, vida: 1, alto: 1.6, chao: y }); K.faiscas(x, y + 1.4, z, low ? 24 : 70, 15, 'carmim', .12, 1); K.quebra(x, y + .1, z, low ? 6 : 16, 8.5, .32); }
-    if (tb >= 0 && tb < .75) { const v = 1 - sm(tb / .75); coluna(x, y, z, 0, 1, 0, 24 * sai(tb / .16), 1.15 * v + .1, v, 1 - v, .5); }
+    if (tb >= 0 && !st.estoura) { st.estoura = true; K.nova.explode({ x, y: y + 1.9, z, gy: y, raio: R * 1.25, paleta: 'abismo', dura: 2.1, pronta: true }); K.nova.explode({ x, y: y + R * 2.7, z, gy: y - 20, raio: R * 1.4, paleta: 'eclipse', dura: 1.7, pronta: true }); /* Mod 516: a bola que sobe é maior que a do chão (a do chão continua do tamanho do dano) */ K.estouro(x, y + .3, z, low ? 14 : 34, 13, { de: .6, ate: 1.9, vida: .8, alto: .3, chao: y }); K.estouro(x, y + .5, z, low ? 5 : 12, 5, { cor: 'vazio', de: .6, ate: 1.8, vida: 1, alto: 1.6, chao: y }); K.faiscas(x, y + 1.4, z, low ? 24 : 70, 15, 'carmim', .12, 1); K.quebra(x, y + .1, z, low ? 6 : 16, 8.5, .32); }
+    if (tb >= 0 && tb < 1.3) { const v = 1 - sm(tb / 1.3); coluna(x, y, z, 0, 1, 0, 80 * sai(tb / .2), 2.6 * v + .1, v, 1 - v, .5); }
+    if (tb >= 0 && tb < .5) { const r = R * (.4 + .75 * sai(tb / .42)); for (let i = quantos('muro', 420); i > 0; i--) { const g = al() * 6.283; K.chamas.solta(x + Math.cos(g) * r, y + .1, z + Math.sin(g) * r, { vx: Math.cos(g) * 3, vz: Math.sin(g) * 3, vy: 3 + 5 * al(), vida: .45 + .35 * al(), de: .7, ate: 2.2, cor: al() < .3 ? 'vazio' : 'carmim', sobe: 3, estica: 1.9, chao: y }); } }
     const frio = 1 - sm((it - 1.4) / 3); if (frio > .01) K.trinca(x, y, z, 3 + 3.6 * sai(tb / .3), 3 + 3.6 * sai(tb / .3), { giro: s.id, forca: frio, calor: .1 + 1.1 * frio * frio, sem: .77, abre: .5 + .5 * sai(it / .2) });
   }
 

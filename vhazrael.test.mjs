@@ -118,7 +118,7 @@ test('Mod 252: hit imediato no feixe, contato único e choque depois no MESMO po
   assert.ok(Math.hypot(impact.spell.ix - h.x, impact.spell.iz - h.z) < 2,
     'explosão nasce no lugar do jogador, não no fim da arena');
   assert.ok(contact.at !== undefined && contact.at <= contact.spell.T.cut + .1, 'contato até 100 ms após o corte'); 
-  assert.deepEqual(dmg.filter(d => d.kind === 'throne').map(d => d.n), [26],
+  assert.deepEqual(dmg.filter(d => d.kind === 'throne').map(d => d.n), [66],
     'dano direto no toque sem esperar pelas explosões');
   assert.equal(log.some(e => e.type === 'throneShockwave'), false,
     'a onda de choque vem depois do contato');
