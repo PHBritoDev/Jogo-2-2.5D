@@ -101,9 +101,9 @@ void main(){ float u=vUv.x, e=vUv.y+u*1.15*frequency-time*.55+seed*.13;
   discs.frustumCulled = false; discs.count = 0; discs.renderOrder = 2; root.add(discs); let dn = 0;
   // --- cristais/detritos (iluminados pela cena)
   const shardGeo = new T.OctahedronGeometry(1, 0); shardGeo.scale(.3, 1.6, .3);
-  const shards = new T.InstancedMesh(shardGeo, new T.MeshStandardMaterial({ color: 0x14070f, roughness: .35, metalness: .3, emissive: 0x5a0428, emissiveIntensity: .55, flatShading: true }), 260);
+  const shards = new T.InstancedMesh(shardGeo, new T.MeshStandardMaterial({ color: 0x3a1430, roughness: .35, metalness: .3, emissive: 0x5a0428, emissiveIntensity: .55, flatShading: true }), 260);
   shards.material.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-    { float fr=1.-abs(dot(normal,normalize(vViewPosition))); totalEmissiveRadiance=mix(vec3(.03,0.,.02),vec3(1.1,.06,.5),fr*fr)+vec3(1.,.5,.8)*pow(fr,9.); }`); }; // Mod 525: cristal escuro com aresta acesa (era uma cor só, chapada)
+    { if(length(vViewPosition)<2.4)discard; float fr=1.-abs(dot(normal,normalize(vViewPosition))); totalEmissiveRadiance=mix(vec3(.11,.012,.07),vec3(1.1,.06,.5),fr*fr)+vec3(1.,.5,.8)*pow(fr,9.); }`); }; // Mod 525: cristal escuro com aresta acesa (era uma cor só, chapada)
   shards.frustumCulled = false; shards.count = 0; root.add(shards); let sn = 0;
   const glow = softParticles(T, 700), rib = ribbons(T, 760, { flow: 16 }), decals = groundDecals(T, 16); // Demonio2: sem pool de fumaça (substituída por espirais de sucção e brasas)
   root.add(glow.mesh, rib.mesh, decals.mesh);

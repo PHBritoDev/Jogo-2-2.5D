@@ -35,11 +35,15 @@ export function forcaDoAto(step) { const s = Number(step), i = Number.isFinite(s
 /** Mod 559 (B1), medido no jogo com o herói no teto de nível: no Coliseu o bando caía em 11 s e tirava 9% da vida. No Castelo de Gelo três elites caíam em 19 s.
  *  Do Ato III em diante a tropa aguenta e bate mais. */
 export const DURO = Object.freeze({ tropa: 2.1, tropaMeio: 2.4, tropaFim: 2.6, mini: 1.6, chefe: 1.55 });
+/** Mod 560: a primeira luta do jogo (cinco bandidos, herói no nível 1 com um poder só) matou o piloto quatro vezes e durou 275 s. Ela ensina: metade da
+ *  vida e golpe mais leve. O aperto de verdade começa na etapa seguinte. */
+export const PRIMEIRA_LUTA = Object.freeze({ step: 1, vida: .5, golpe: .62 });
+const naPrimeira = step => Math.floor(Number(step)) === PRIMEIRA_LUTA.step;
 export function vidaDoInimigo(kind, ficha, n = 1, step = 0) {
   const F = forcaDoAto(step).vida;
   if (isMini(kind)) return Math.round(miniHp(kind, ficha || 480) * DURO.mini * F);
   const V = VIDA[kind] || VIDA.common;
-  return Math.round((ficha || V.ficha) * V.mult * (n >= 3 ? V.grupo : 1) * (/^(common|bandit|e[234])$/.test(VIDA[kind] ? kind : 'common') ? (Number(step) >= 25 ? DURO.tropaFim : Number(step) >= 15 ? DURO.tropaMeio : DURO.tropa) : DURO.chefe) * F);
+  return Math.round((ficha || V.ficha) * V.mult * (n >= 3 ? V.grupo : 1) * (/^(common|bandit|e[234])$/.test(VIDA[kind] ? kind : 'common') ? (Number(step) >= 25 ? DURO.tropaFim : Number(step) >= 15 ? DURO.tropaMeio : DURO.tropa) : DURO.chefe) * F * (kind === 'bandit' && naPrimeira(step) ? PRIMEIRA_LUTA.vida : 1));
 }
 
 /** Peso dos golpes inimigos por etapa da campanha (questStep). `solo` = mini-chefe, luta de um contra um e bicho grande.
@@ -47,7 +51,7 @@ export function vidaDoInimigo(kind, ficha, n = 1, step = 0) {
  *  certos. Só a tropa subiu. O golpe dela é pequeno (8 a 10), então mesmo com peso maior dói menos que o do chefe. */
 export const PESO = Object.freeze([
   { ate: 8, ato: 'I', tropa: 2.7, solo: 2.2, chefe: 1.15 },
-  { ate: 14, ato: 'II', tropa: 3, solo: 2.3, chefe: 1.4 },
+  { ate: 14, ato: 'II', tropa: 3.4, solo: 2.3, chefe: 1.4 },
   { ate: 20, ato: 'III', tropa: 4, solo: 2.6, chefe: 1.75 },
   { ate: 24, ato: 'IV', tropa: 4.1, solo: 2.7, chefe: 1.75 },
   { ate: 26, ato: 'V', tropa: 4.2, solo: 2.7, chefe: 1.75 },
@@ -63,7 +67,7 @@ export function pesoDoGolpe(step, chefe = false, solo = false) {
   const s = Number(step);
   if (!Number.isFinite(s)) return 1;
   const p = PESO.find(q => s <= q.ate);
-  return Math.round((chefe ? p.chefe : solo ? p.solo : p.tropa) * forcaDoAto(s).golpe * 100) / 100;
+  return Math.round((chefe ? p.chefe : solo ? p.solo : p.tropa) * forcaDoAto(s).golpe * (naPrimeira(s) ? PRIMEIRA_LUTA.golpe : 1) * 100) / 100;
 }
 /** Mod 541: desde o Mod 513 o Bispo recupera a vida toda quando o herói cai; na partida inteira o piloto caiu cinco vezes para VHAZRAEL, o primeiro.
  *  Quem cai para o mesmo chefe recebe 15% menos dano por queda, até 45%. O jogo não avisa: só deixa de ser muro. */

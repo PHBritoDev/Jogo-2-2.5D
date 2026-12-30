@@ -1,3 +1,4 @@
+import { lascaGeo, lascaMat } from './lasca3d.js';
 /**
  * MOD 464 (C7) — O MONSTRO DE AREIA do deserto profundo (Ato VI): agora é uma luta.
  * Corpo e boca: verme-rig3d.js (o corpo segue uma curva e a boca redonda fecha por igual, sem rasgar).
@@ -88,8 +89,8 @@ export function createSandworm(THREE, gltf, { heightAt, scale = WORM.scale, hp =
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
   const dot = paintTex(THREE, 32, 32, g => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.5, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); });
   const pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xd9ac74, map: dot, size: 1.9, transparent: true, opacity: .8, depthWrite: false })); pts.frustumCulled = false;
-  const NC = 18, chunkMat = new THREE.MeshStandardMaterial({ color: 0x9c6a42, roughness: 1, flatShading: true });
-  const chunks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), chunkMat, NC); chunks.castShadow = true; chunks.frustumCulled = false;
+  const NC = 18, chunkMat = lascaMat(THREE, { cor: 0xb07a4c, calor: 0 });
+  const chunks = new THREE.InstancedMesh(lascaGeo(THREE), chunkMat, NC); chunks.castShadow = true; chunks.frustumCulled = false;
   const ch = Array.from({ length: NC }, () => ({ p: V(), v: V(), s: 1, life: 0, r: new THREE.Euler() })), dummy = new THREE.Object3D();
   for (let i = 0; i < NC; i++) { dummy.position.set(0, -1e4, 0); dummy.updateMatrix(); chunks.setMatrixAt(i, dummy.matrix); }
   let pi = 0;

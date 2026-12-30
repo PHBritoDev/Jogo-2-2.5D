@@ -1,3 +1,4 @@
+import { lascaGeo, lascaMat } from './lasca3d.js';
 /**
  * Impacto "sakuga" reutilizável (Enemy2, Mini-chefe Enemy2 e os poderes do herói atrás da flag ?vfxSakuga=1).
  * Só apresentação: recebe registros de colisão já confirmados pela lógica; não decide dano, não escreve save.
@@ -51,7 +52,7 @@ export function createSakugaImpacts(T, scene, { ground = () => 0, capacity = 6, 
   const cracks = mkInst(crackGeo, new T.ShaderMaterial({ vertexShader: FLAT_VERT, fragmentShader: CRACK_FRAG, transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), maxCracks);
   const slabMat = new T.MeshStandardMaterial({ color: 0x2b2420, roughness: .95, flatShading: true });
   const plates = new T.InstancedMesh(new T.BoxGeometry(1, .18, .7), slabMat, maxPlates); plates.frustumCulled = false; plates.count = 0; root.add(plates);
-  const rockMesh = new T.InstancedMesh(new T.DodecahedronGeometry(1, 0), new T.MeshStandardMaterial({ color: 0x241c22, roughness: .9, flatShading: true, emissive: 0x16030c, emissiveIntensity: .8 }), maxRocks); rockMesh.frustumCulled = false; rockMesh.count = 0; root.add(rockMesh);
+  const rockMesh = new T.InstancedMesh(lascaGeo(T), lascaMat(T), maxRocks); rockMesh.frustumCulled = false; rockMesh.count = 0; root.add(rockMesh);
   const hits = Array.from({ length: capacity }, () => ({ id: null, t: -99, p: { x: 0, y: 0, z: 0 }, dir: { x: 0, z: 1 }, size: 1, pal: SAKUGA_PALETTES.abyss, segs: [], plates: [], seed: 0 }));
   const rocks = Array.from({ length: maxRocks }, () => ({ alive: false, p: { x: 0, y: 0, z: 0 }, v: { x: 0, y: 0, z: 0 }, s: .1, r: 0, w: 0, t: 0 }));
   const seen = new Set(); let head = 0, rockHead = 0, time = 0;

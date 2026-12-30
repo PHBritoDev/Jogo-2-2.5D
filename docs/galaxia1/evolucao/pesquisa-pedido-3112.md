@@ -113,3 +113,10 @@
 - **Nível do mundo** (genshin-impact.fandom.com, gameriv.com): lá o inimigo sobe com o jogador. Aqui não: o criador quer que os inimigos antigos fiquem mais fáceis quando o herói evolui. A força continua fixa por lugar.
 - **Medido com um jogador mediano no nível que a história dá**: um lançamento só tirava 62% da vida de três elites no Castelo de Gelo. Agora cada lançamento bate cheio até 25% da vida de cada inimigo comum e o resto entra com 30%.
 - **Trigo na frente da luta** (godotshaders.com "camera occlusion dither", practiceflip.substack.com): o que tapa o personagem some só entre a câmera e ele. No campo do 1º Bispo o trigo deita nessa faixa.
+
+## Jogado do zero (Mod 560, F1/F2)
+- **Primeira luta** (gamedeveloper.com sobre o Cemitério de Cinza de Dark Souls 3, uxdesign.cc sobre a primeira luta de Ghost of Tsushima): a primeira luta ensina e deixa errar. O piloto morria quatro vezes nela; agora os bandidos têm metade da vida e o golpe vale 62%, e ele passa sem cair.
+- **Volta perto**: quem caía no Ato I renascia na vila e andava 84 segundos. Agora volta para onde a luta começou.
+- **Tela preta**: ao PULAR a cena do amanhecer, o escurecer atrasado chegava depois do clarear e a luta seguia no escuro. Corrigido na origem e com uma vigia que abre a tela se o jogador já está no controle.
+- **Arena do 2º Bispo** (cgworld.jp, CEDEC 2025, FromSoftware sobre fundo que guia o olhar; creativebloq.com, Arkheron, sobre silhueta): era preto sobre preto. A guerra que ele perdeu queima no horizonte e a silhueta dele aparece contra o fogo.
+- **Pedra dos golpes**: cinco efeitos usavam um sólido regular quase preto. Todos usam a mesma lasca irregular com veio e brasa (`lasca3d.js`).

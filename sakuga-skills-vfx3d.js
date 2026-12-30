@@ -1,3 +1,4 @@
+import { lascaGeo, lascaMat } from './lasca3d.js';
 import { softParticles, ribbons, lightningBolt, smooth, easeOut, hash } from './celestial-fxkit3d.js';
 import { createSakugaImpacts } from './sakuga-impact3d.js';
 import { SPHERE, CELESTIAL } from './sakuga-skills3d.js';
@@ -111,7 +112,7 @@ export function createSphereVFX(T, scene, { ground = () => 0 } = {}) {
   const rimMat = new T.ShaderMaterial({ vertexShader: LIT_VERT, fragmentShader: RIM_FRAG, uniforms: { alpha: { value: 1 } }, ...add(T) }), coreMat = new T.ShaderMaterial({ vertexShader: LIT_VERT, fragmentShader: CORE_FRAG, uniforms: { alpha: { value: 1 } }, ...add(T) });
   const ball = new T.Group(); root.add(ball); const shell = new T.Mesh(sgeo, shellMat), rim = new T.Mesh(sgeo, rimMat), core = new T.Mesh(sgeo, coreMat); rim.scale.setScalar(1.12); core.scale.setScalar(.45); core.renderOrder = 6; ball.add(shell, core, rim);
   const domeMesh = new T.Mesh(sgeo, shellMat.clone()); domeMesh.material.uniforms = { time: { value: 0 }, alpha: { value: 1 } }; root.add(domeMesh);
-  const rockGeo = new T.DodecahedronGeometry(1, 0), pebbles = new T.InstancedMesh(rockGeo, new T.MeshStandardMaterial({ color: 0x2a2026, roughness: .9, flatShading: true, emissive: 0x1a0208 }), 18); pebbles.frustumCulled = false; root.add(pebbles);
+  const rockGeo = lascaGeo(T), pebbles = new T.InstancedMesh(rockGeo, lascaMat(T, { brasa: 0xff3018 }), 18); pebbles.frustumCulled = false; root.add(pebbles);
   const glow = softParticles(T, 160), rib = ribbons(T, 500, { flow: 22 }); root.add(glow.mesh, rib.mesh);
   const DR = 220, dPos = new Float32Array(DR * 12), dIdx = new Uint32Array(DR * 6); for (let i = 0; i < DR; i++) dIdx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3], i * 6);
   const dGeo = new T.BufferGeometry(); dGeo.setAttribute('position', new T.BufferAttribute(dPos, 3).setUsage(T.DynamicDrawUsage)); dGeo.setIndex(new T.BufferAttribute(dIdx, 1));

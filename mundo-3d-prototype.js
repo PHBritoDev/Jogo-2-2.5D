@@ -4314,7 +4314,7 @@ function animate(){requestAnimationFrame(animate);const forestFrameStart=forestP
  if(!admFreezeNearby&&!zarkSword?.holdBoss&&!zarkUltBossLock&&combatStepNow()&&enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<6.5)enemy.rotation.y=Math.atan2(player.position.x-enemy.position.x,player.position.z-enemy.position.z);
  if(dialogueOpen&&actions.idle&&now>actionUntil)play('idle',.08);
 updatePlayerMovement(dt,now);applyTornadoSuction(dt);applyCycloneSuction(dt);
-updateSquadCombat(dt,now);updateKitHold(dt);admBossPowersTick(dt);if(!admFreezeNearby)updateEnemy1Lab(dt);if(!admFreezeNearby)updateEnemyAI(dt);updateDragonFight(dt,now);LUTA_NO_TRIGO.heroi=player.position;LUTA_NO_TRIGO.alvo=dimBattle&&dimBattle.active?(squadOn&&squadFocus?squadFocus:enemy.position):null;updateEnemyHud();if(admGod&&playerHP>0&&playerHP<playerMaxHP)playerHP=playerMaxHP;updatePlayerHud();playerMana=voo.on?playerMana:regenMana(playerMana,dt*act3ManaMul()*(temDom(evolucao,'eterno')?3:1),combatStepNow()&&enemy.visible&&enemyAlive,manaMax());if(unlockUi)unlockUi.tick(dt);if(miniClones.size)tickMiniClones(dt,now);updateSkillHud(now);tickEvolucao(dt,now);tickMagias(dt,now);updateDayNight(dt);applySquadDim();for(const ts of torchSets)ts.update(now*.001,dayNightState.t);applyVzTint();vzUpdateLock();updateZoneStreaming();updateEldoriaWater(now);checkSecretRuin();checkVigiaRuin(now);checkLiraTrail(now);checkLookout(now);
+updateSquadCombat(dt,now);updateKitHold(dt);admBossPowersTick(dt);if(!admFreezeNearby)updateEnemy1Lab(dt);if(!admFreezeNearby)updateEnemyAI(dt);updateDragonFight(dt,now);vigiaTela(now);LUTA_NO_TRIGO.heroi=player.position;LUTA_NO_TRIGO.alvo=dimBattle&&dimBattle.active?(squadOn&&squadFocus?squadFocus:enemy.position):null;updateEnemyHud();if(admGod&&playerHP>0&&playerHP<playerMaxHP)playerHP=playerMaxHP;updatePlayerHud();playerMana=voo.on?playerMana:regenMana(playerMana,dt*act3ManaMul()*(temDom(evolucao,'eterno')?3:1),combatStepNow()&&enemy.visible&&enemyAlive,manaMax());if(unlockUi)unlockUi.tick(dt);if(miniClones.size)tickMiniClones(dt,now);updateSkillHud(now);tickEvolucao(dt,now);tickMagias(dt,now);updateDayNight(dt);applySquadDim();for(const ts of torchSets)ts.update(now*.001,dayNightState.t);applyVzTint();vzUpdateLock();updateZoneStreaming();updateEldoriaWater(now);checkSecretRuin();checkVigiaRuin(now);checkLiraTrail(now);checkLookout(now);
  undoCyShake();undoVxShake();undoBfShake();undoHydraShake();undoCosmicShake();updatePlayerCamera(dt);
 updatePoses(dt);updateTraversalPoses(dt);updatePlayerSwordMount();updateFirstPerson(dt,now);updateRites(dt);
 // Vegetação instanciada permanece imóvel; evita rotações por quadro de centenas de instâncias.
@@ -4587,7 +4587,7 @@ syncWaystoneVisuals();
 function alturaDeNascer(x,z){for(const v of waystoneVisuals){const d=Math.hypot(v.data.x-x,v.data.z-z);if(d<2.35)return v.shelter.center.y;if(d<3.35)return v.shelter.center.y-.22;}return terrainHeightAt(x,z);}
 function abrigoEscolhido(){return !voidMode&&mapState.spawn&&WAYSTONES.find(w=>w.id===mapState.spawn)||null;}
 /** Onde renascer: no ponto que o jogador definiu. Numa luta da história longe dele, ou caindo da ponte, vale o ponto seguro mais perto. */
-function pontoDeNascer(){if(wormFall){const q=wormFall;wormFall=null;return q;}/* Mod 464: caiu para o Monstro de Areia: volta onde a luta começou, não num abrigo a quilômetros */const w=abrigoEscolhido(),P=player.position;if(!w||journeyFall.on)return{x:checkpointX,z:checkpointZ};
+function pontoDeNascer(){if(wormFall){const q=wormFall;wormFall=null;return q;}/* Mod 464: caiu para o Monstro de Areia: volta onde a luta começou, não num abrigo a quilômetros *//* Mod 560: caiu numa luta da história: volta onde ela começou. O piloto renascia na vila e andava 84 s de volta em cada queda */if(pack&&pack.volta&&!journeyFall.on)return{x:pack.volta.x,z:pack.volta.z};const w=abrigoEscolhido(),P=player.position;if(!w||journeyFall.on)return{x:checkpointX,z:checkpointZ};
  const luta=!!pack||enemy.visible&&enemyAlive||act1Lock;if(luta&&Math.hypot(w.x-P.x,w.z-P.z)>120)return{x:checkpointX,z:checkpointZ};checkpointX=w.x;checkpointZ=w.z;return{x:w.x,z:w.z,abrigo:w};}
 /** Passou por um ponto seguro: é ali que o herói volta se cair. As três pedras da Nara acendem com quem chega nelas. */
 function passaPorPonto(x,z){for(const w of WAYSTONES){const pedra=SIDE_QUEST_WAYSTONES.includes(w.id);if(Math.hypot(w.x-x,w.z-z)>(pedra?4:30))continue;const novo=!mapState.waystones.has(w.id);if(!novo&&mapState.spawn===w.id)return;
@@ -4670,6 +4670,7 @@ function warmTextures(root){const seen=new Set();root.traverse(o=>{const ms=o.ma
 function startDimensionBattle(key,opts){
  if(dimBattle||vsOpen)return;const d=DIMENSIONS[key];
  dimBattle={key,profile:d.profile,hp:opts.hp||d.hp,returnTo:opts.returnTo,onVictory:opts.onVictory,onAbort:opts.onAbort,active:false,test:!!opts.test,segue:!!opts.segue,quedas:opts.test?0:quedasDoBispo[key]||0};
+ if(!opts.segue&&playerHP>0){playerHP=playerMaxHP;playerMana=manaMax();updatePlayerHud();}/* Mod 560: a luta com um Bispo começa inteira; o piloto entrou nela com 301 de 850 */
  handoffSent=true;setDefending(false);showPortalVeil(true);worldAudio.portalEnter();
  status.textContent='O portal puxa você para a dimensão de '+d.name+'…';
  setTimeout(()=>openVsCard(key),700);
@@ -5508,7 +5509,10 @@ function disposeHeaven(){
  h.asas.descarta();h.penas.dispose();for(const o of [h.group,h.fx]){scene.remove(o);o.traverse(x=>{if(x.isMesh||x.isPoints||x.isSprite){if(x.geometry&&!x.isSprite)x.geometry.dispose();for(const m of [].concat(x.material||[]))if(m)m.dispose();}});}
  if(dimArenas.ceu){scene.remove(dimArenas.ceu.group);dimArenas.ceu.dispose();delete dimArenas.ceu;}
 }
-function setCineFade(to,dur,white){const el=cineEl('cine-fade');if(!el)return;el.classList.toggle('white',!!white);el.style.transition='opacity '+dur+'s ease';el.style.opacity=String(to);}
+/** Mod 560: rede de segurança. Sem cena, sem conversa e sem trava, a tela nunca fica tampada: o jogador já está no controle. */
+var fadeAlvo=0,fadeEm=0;
+function vigiaTela(now){if(fadeAlvo<1)return;if(cineActive||act1Lock||dialogueOpen||prologueActive||awakeningActive||nightFight||memoria.on||memoria.indo||menuGate){fadeEm=now;return;}if(now-fadeEm>(questStep<1?9000:2500))setCineFade(0,.5);}
+function setCineFade(to,dur,white){fadeAlvo=to;fadeEm=performance.now();const el=cineEl('cine-fade');if(!el)return;el.classList.toggle('white',!!white);el.style.transition='opacity '+dur+'s ease';el.style.opacity=String(to);}
 /** Mod 446: a cena começa num corte — quem já caiu na luta sai aqui, senão o corpo congela em pé no meio da cena (o esquadrão não anda durante as cenas). */
 function clearFallenSquad(){if(dimBattle&&dimBattle.outro){/* Mod 447: o Bispo caído fica na tela enquanto fala; some quando a dimensão fecha */squadStopAt=0;return;}if(!squadOn&&squadStopAt&&squadRT){squadStopAt=0;squadRT.stop();}}
 function cineBegin(){clearFallenSquad();vooPousaJa();montaSome();
@@ -6191,7 +6195,9 @@ function comboTick(){comboHits++;if(!comboEl){comboEl=document.createElement('di
 function hitStop(ms){hitStopUntil=Math.max(hitStopUntil,performance.now()+ms);debugHitstopLeft=Math.max(debugHitstopLeft,ms/1000);}
 function cameraShake(amount){shakeAmt=Math.min(.35,shakeAmt+amount);}
 const dmgPool=[];
+const dmgFala={};/* Mod 560: magia de muitos acertos empilhava três "ESQUIVOU" no mesmo lugar */
 function damageNumber(worldPos,text,kind){
+ if(kind==='blocked'){const n=performance.now();if(n-(dmgFala[text]||0)<650)return;dmgFala[text]=n;}
  let el=dmgPool.find(e=>!e.busy);if(!el){if(dmgPool.length>=10)return;const d=document.createElement('div');d.className='dmg-num';document.body.appendChild(d);el={el:d,busy:false};dmgPool.push(el);}
  el.busy=true;el.pos=worldPos.clone();el.t=0;el.el.textContent=text;el.el.className='dmg-num '+(kind||'');el.el.style.display='block';
 }
@@ -7166,6 +7172,7 @@ function startSquadPack(){
  squadOn=true;squadFocus=null;squadManual=false;squadEndAt=0;squadKnock=null;setTimeout(()=>{if(squadOn)warmDimensionPrograms();},P.dim?120:1200);/* MOD 391 · MOD 402: na dimensão aquece logo na entrada (antes, 1,2 s depois, as compilações caíam no meio da luta/cena e davam várias travadas) */
  enemy.visible=false;useRig(rigN);revealEncounter(P.profile,spots[0],spots[0].hp,P.intro||'');
  celeiroGuarda();
+ if(!voidMode&&!P.dim&&!P.lab&&!P.adm&&!P.selvagem&&!journeyFall.on&&!inVolcano)P.volta={x:player.position.x,z:player.position.z};
  P.active=true;P.index=0;squadLabelN=0;pickSquadFocus(true);writeSquadProxy();syncEnemyLabel();
  if(n>1&&!P.lab&&!P.dim)showCombatCallout(n+(P.mistura?' DEMÔNIOS':rigN==='bandit'?(questStep<=8?' BANDIDOS':' COBRADORES'):rigN==='demonio2'?' DEMÔNIOS':rigN==='demonio3'?' DEMÔNIOS ABISSAIS':rigN==='enemy4'?' DEMÔNIOS DA TORRE':questStep<=8?' DEMÔNIOS':' SEGUIDORES')+' ATACAM JUNTOS');
 }
@@ -7599,7 +7606,7 @@ function updateSquadCombat(dt,now){
  updateAllies(dt);
  // 5) foco e procurador
  pickSquadFocus(false);
- const nAlive=squadAlive().length;if(nAlive){writeSquadProxy();if(nAlive!==squadLabelN){squadLabelN=nAlive;syncEnemyLabel();const el=document.getElementById('enemy-name');if(el&&nAlive>1)el.textContent+=quantosNaBarra();}}
+ const nAlive=squadAlive().length;if(nAlive){writeSquadProxy();if(nAlive!==squadLabelN){squadLabelN=nAlive;syncEnemyLabel();const el=document.getElementById('enemy-name');if(el&&nAlive>1&&!el.closest('.boss'))el.textContent+=quantosNaBarra();}}
  else if(!squadEndAt&&!admFreezeNearby){squadEndAt=now+1300;enemyAlive=false;enemy.visible=false;document.getElementById('enemy-hud').style.display='none';squadSwallowUntil=now+2600;}
  if(!admFreezeNearby&&squadEndAt&&now>=squadEndAt)finishSquad();
 }
@@ -8478,8 +8485,8 @@ function storyDo(id,args){
     if(changed&&pack)for(const c of pack.clones)if(c)c.holder.scale.setScalar(Math.min(1,.35+(t-4.4)*.45));return t<6.4;
    },finish});
    break;}
-  case 'desmaiar':if(actions.knockDown)playOnce('knockDown',.25);else if(actions.ajoelhar)playOnce('ajoelhar',.4);setTimeout(()=>setCineFade(1,1.2,false),1100);break;
-  case 'amanhecer':setTimeout(()=>{setGameHour(7.5);act1Night=false;if(actions.kipUp){playOnce('kipUp',0);actions.kipUp.paused=true;actions.kipUp.time=0;}setCineFade(0,1.8,false);},300);break;
+  case 'desmaiar':if(actions.knockDown)playOnce('knockDown',.25);else if(actions.ajoelhar)playOnce('ajoelhar',.4);if(!cineSkipping)setTimeout(()=>{if(cineActive)setCineFade(1,1.2,false);},1100);/* Mod 560: com PULAR, este escurecer chegava depois do amanhecer e a tela ficava preta na luta seguinte */break;
+  case 'amanhecer':playerHP=playerMaxHP;playerMana=manaMax();updatePlayerHud();/* Mod 560: dormiu até de manhã: acorda inteiro. Antes entrava na luta da mina com a vida que sobrou da noite */setTimeout(()=>{setGameHour(7.5);act1Night=false;if(actions.kipUp){playOnce('kipUp',0);actions.kipUp.paused=true;actions.kipUp.time=0;}setCineFade(0,1.8,false);},300);break;
   case 'anjo-aparece':{const g=guideFreeSpot(P);guide.position.set(g.x,0,g.z);guide.position.y=terrainHeightAt(guide.position.x,guide.position.z);faceTo(guide,P);guide.visible=true;guide.scale.setScalar(.01);cineAngelT=0;worldAudio.celestial();
    storyFx.push({t:0,tick(t){guide.scale.setScalar(Math.max(.01,cineSmooth(t/1.2)));if(t>1.3)return false;},finish(){guide.scale.setScalar(1);}});break;}
   case 'chegar-no-edrik':{const c=celeiroEm(CELEIRO.counter);P.set(c.x+.5,terrainHeightAt(c.x+.5,c.z+3.1),c.z+3.1);faceTo(player,c);playerYaw=player.rotation.y;cameraYaw=playerYaw+Math.PI;break;}
@@ -13201,6 +13208,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  /** MOD 204 — leva o Ato I a uma etapa/sub-etapa e põe o jogador perto do gatilho dela. */
  /** MOD 291 — estrada de Teren: road(0) prado/encontro, road(1) lona presa, road(2) pós-bandidos. */
  road(stage=0){this.act1(1,0);roadStage=stage;road.met=stage>0;try{localStorage.setItem(ROAD_STORE,String(stage));}catch(_){}ensureRoadProps();placeRoadCart(stage>=2?RIDE.ambush:RIDE.start,true);const c=road.cart.position,x=stage===0?FALL_SPOT.x:c.x+2.6,z=stage===0?FALL_SPOT.z:c.z;player.position.set(x,terrainHeightAt(x,z),z);updateQuestHud();return this.roadState();},
+ /** Mod 560 — QA: o piloto compra como um jogador (poder, espada e melhoria que já cabem no bolso). */compraQA(){const T=['skill','sword','upgrade'],i=unlockedItems(shopCtx()).filter(x=>T.includes(x.kind)&&x.cost<=coins).sort((a,b)=>T.indexOf(a.kind)-T.indexOf(b.kind)||a.cost-b.cost)[0];if(!i)return '';purchase(i);return i.id;},
  fere(n){playerInvulnerableUntil=0;return damagePlayerFromEnemyAttack(n);},esquiva(){donsDaEsquiva();return playerHP;},maestria(cmd,id,v){if(cmd==='pontos')maestria.pontos[id]=v;if(cmd==='caminho')usaCaminho(id,v);if(cmd==='mata')pagaMagia(null,v);if(cmd==='poder'){bispoPronto=0;maestria.poder=id;preparaPoder();}if(cmd==='solta'){bispoPronto=0;soltaPoderDoBispo();}if(cmd==='bispos')bishopsDefeated=id;if(cmd==='sobe')magiaSobe(id,v);refreshSkillUnlocks();return{pontos:{...maestria.pontos},caminhos:{...maestria.caminhos},poder:maestria.poder,ativo:bispoPoder?.ativo||'',pronto:!!bispoPoder?.pronto(maestria.poder),vivos:magiasVivas?.vivos||0,marca:marcaSo,hp:enemyHP,alvos:alvosVivos().length};},evolucao(){return{...evolucao,nivel:playerLevel(),vida:playerHP,max:playerMaxHP,dano:+heroStats().damageBonus.toFixed(2),dono:donoVivo&&donoVivo.x.dono,cena:!!evoCena,fx:evoVfx?evoVfx.quantos:0,calmo:unlockCalm()};},dom(id){for(let i=0;i<7;i++)if(ATOS_LUZ[i].dons.some(d=>d.id===id)){evolucao.despertar=Math.max(evolucao.despertar,i+1);evolucao.dons[i]=id;applyLevelStats(true);}return this.evolucao();},
  roadState(){return{guide:guide?{x:+guide.position.x.toFixed(1),z:+guide.position.z.toFixed(1),vis:guide.visible,mv:!!(guideModel&&guideModel.visible),wings:!guideWingsHidden}:null,why:{cine:!!cineActive,q:questStep,sub:act1Sub,stage:roadStage,group:!!road.group,pack:!!pack,enemy:!!enemy.visible},label:roadTalkLabel(),met:road.met,pd:road.cart?+Math.hypot(road.cart.position.x-player.position.x,road.cart.position.z-player.position.z).toFixed(2):null,s:+road.s.toFixed(1),arrived:road.arrived,approach:road.approach,seated:seatedNow,teren:!!(road.teren&&road.teren.seat),stage:roadStage,visible:player.visible,yaw:road.yaw,horse:road.horse?(()=>{const b=new THREE.Box3().setFromObject(road.horse);return{min:b.min.toArray().map(v=>+v.toFixed(2)),max:b.max.toArray().map(v=>+v.toFixed(2))};})():null,met:road.met,s:+road.s.toFixed(1),ride:road.ride,cart:road.cart?{x:+road.cart.position.x.toFixed(1),z:+road.cart.position.z.toFixed(1)}:null,cartModel:!!road.cartModel,teren:!!road.teren,bandits:road.bandits.length,label:roadTalkLabel(),hour:+gameClock.hour.toFixed(2),pack:pack?{i:pack.index,n:pack.spots.length,active:pack.active,rig:pack.rig}:null,enemy:enemy.visible,profile:encounterProfile,hp:enemyHP,scene:cineActive?cineDirector.scene:null,choice:!cineEl('choice-card').hidden,player:{x:+player.position.x.toFixed(1),z:+player.position.z.toFixed(1)},q:questStep,sub:act1Sub,objective:(document.getElementById('quest-objective')||{}).textContent};},
  interact(){tryInteract();return this.roadState();},

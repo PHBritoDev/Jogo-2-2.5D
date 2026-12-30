@@ -293,6 +293,7 @@ export const MODULOS = [
 'jornada-world3d.js?v=@BUILD@',
 'jornada3d.js',
 'jornada3d.js?v=@BUILD@',
+'lasca3d.js',
 'leitura-inimigos.js',
 'leitura-inimigos.js?v=@BUILD@',
 'light-budget3d.js?v=@BUILD@',

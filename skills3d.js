@@ -9,9 +9,9 @@ export const MANA = { max: 100, regenCalm: 6, regenCombat: 2.4, hitGain: 5, hitG
 
 export const SKILLS = {
   magic: { id: 'magic', name: 'Cerco das Cinco Lâminas Celestiais', key: '1', mana: 24, cooldown: 8000, unlockStep: 4,
-    lockReason: 'Compre no Relicário depois de libertar as crianças.' },
+    lockReason: 'Este poder ainda não é seu. Ele chega à loja depois de salvar as crianças.' },
   magic2: { id: 'magic2', name: 'Chuva de Estrelas Celestiais', key: '2', mana: 42, cooldown: 10000, unlockStep: 6,
-    lockReason: 'Compre no Relicário depois de vencer as sentinelas.' },
+    lockReason: 'Este poder ainda não é seu. Ele chega à loja dentro da mina.' },
   magic3: { id: 'magic3', name: 'Tornado da Fênix Celestial', key: '3', mana: 45, cooldown: 12000, unlockBishops: 1,
     lockReason: 'Compre no Relicário depois de vencer VHAZRAEL.' },
   ultimate: { id: 'ultimate', name: 'Julgamento Divino — Colapso da Luz Eterna', key: '4', mana: 80, cooldown: 30000, unlockBishops: 2,

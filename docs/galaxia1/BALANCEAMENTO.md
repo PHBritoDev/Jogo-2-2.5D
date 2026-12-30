@@ -11,18 +11,18 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 
 | Ato | Luta | Quantos | Vida de cada | Herói (nível · Despertar · vida) | Espada (nível) | Tempo | Peso do golpe |
 |---|---|---|---|---|---|---|---|
-| 1 | Trilha | 1 | 504 | 1 · 0 · 500 | Espada do Chamado (0) | 17 s | ×2,7 |
-| 1 | Trilha (dois) | 2 | 504 | 1 · 0 · 500 | Espada do Chamado (0) | 34 s | ×2,7 |
+| 1 | Trilha | 1 | 504 | 1 · 0 · 500 | Espada do Chamado (0) | 17 s | ×1,67 |
+| 1 | Trilha (dois) | 2 | 504 | 1 · 0 · 500 | Espada do Chamado (0) | 34 s | ×1,67 |
 | 1 | Gaiolas | 2 | 582 | 3 · 0 · 560 | Espada do Chamado (1) | 34 s | ×2,75 |
 | 1 | Celeiro | 5 | 537 | 4 · 0 · 590 | Espada do Chamado (1) | 75 s | ×2,89 |
 | 1 | Cobradores do Dízimo | 5 | 556 | 8 · 0 · 730 | Espada do Chamado (1) | 65 s | ×3,29 |
 | 1 | A chacina | 3 | 789 | 9 · 0 · 770 | Espada do Chamado (1) | 53 s | ×3,29 |
 | 1 | Guardião do Portal | 1 | 1930 | 11 · 1 · 940 | Espada do Chamado (1) | 34 s | ×2,68 |
 | 1 | **VHAZRAEL** | 1 | 8723 | 11 · 1 · 940 | Espada do Chamado (2) | 2,4 min | ×1,4 |
-| 2 | Família Arruda | 3 | 719 | 13 · 1 · 1050 | Espada do Chamado (2) | 33 s | ×4,17 |
-| 2 | Portão do vulcão | 2 | 991 | 14 · 1 · 1100 | Espada do Chamado (2) | 29 s | ×4,38 |
-| 2 | Laboratório | 3 | 887 | 15 · 1 · 1160 | Espada do Chamado (2) | 38 s | ×4,62 |
-| 2 | Salão dos cinco | 5 | 887 | 15 · 1 · 1160 | Espada do Chamado (2) | 63 s | ×4,62 |
+| 2 | Família Arruda | 3 | 719 | 13 · 1 · 1050 | Espada do Chamado (2) | 33 s | ×4,73 |
+| 2 | Portão do vulcão | 2 | 991 | 14 · 1 · 1100 | Espada do Chamado (2) | 29 s | ×4,96 |
+| 2 | Laboratório | 3 | 887 | 15 · 1 · 1160 | Espada do Chamado (2) | 38 s | ×5,24 |
+| 2 | Salão dos cinco | 5 | 887 | 15 · 1 · 1160 | Espada do Chamado (2) | 63 s | ×5,24 |
 | 2 | Guardião do Trono | 1 | 4262 | 17 · 1 · 1300 | Dívida de Sangue (1) | 47 s | ×3,54 |
 | 2 | **VORGAZHEK** | 1 | 13638 | 17 · 2 · 1420 | Dívida de Sangue (3) | 1,8 min | ×2,25 |
 | 3 | O trenó | 3 | 1591 | 19 · 2 · 1590 | Dívida de Sangue (3) | 35 s | ×7,48 |
@@ -65,7 +65,7 @@ O herói vai de 500 a 22940 de vida. Sem peso, o fim do jogo seria a parte mais 
 | Ato | Bando | Mini-chefe, rival e bicho grande | Chefe |
 |---|---|---|---|
 | I | ×2,7 | ×2,2 | ×1,15 |
-| II | ×3 | ×2,3 | ×1,4 |
+| II | ×3,4 | ×2,3 | ×1,4 |
 | III | ×4 | ×2,6 | ×1,75 |
 | IV | ×4,1 | ×2,7 | ×1,75 |
 | V | ×4,2 | ×2,7 | ×1,75 |

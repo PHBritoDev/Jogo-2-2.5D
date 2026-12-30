@@ -1,8 +1,9 @@
+import { lascaGeo, lascaMat } from './lasca3d.js';
 import { escondeMoldes } from './molde-oculto.js'; // Mod 492
 import {hash} from './celestial-fxkit3d.js';
 /** Pooled solid shards and branching fissures. No terrain mutation, flat rings or per-hit allocations. */
 export function impactFragments(T,root,ground,max=360){
- const rockGeo=new T.IcosahedronGeometry(1,0),rockMat=new T.MeshStandardMaterial({color:0x605352,roughness:.9});
+ const rockGeo=lascaGeo(T),rockMat=lascaMat(T,{calor:.25,brasa:0xffa040});
  const lineGeo=new T.BoxGeometry(1,1,1),lineMat=new T.MeshBasicMaterial({color:0xffffff,toneMapped:false});
  const rocks=new T.InstancedMesh(rockGeo,rockMat,max),cracks=new T.InstancedMesh(lineGeo,lineMat,max);
  for(const m of [rocks,cracks]){m.frustumCulled=false;escondeMoldes(m);root.add(m);}cracks.instanceColor=new T.InstancedBufferAttribute(new Float32Array(max*3),3);

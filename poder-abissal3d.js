@@ -1,3 +1,4 @@
+import { lascaGeo, lascaMat } from './lasca3d.js';
 /**
  * Mod 459 — peças de desenho dos poderes dos Bispos 1 e 2 (itens G1 e G2 da FILA: "genérico, feito de fumaça, sem animação").
  *
@@ -121,13 +122,8 @@ function fagulhas(T, pai, { max = 500 } = {}) {
     clear() { for (let k = 0; k < max; k++) A[0].array[k * 4 + 3] = -1e6; A[0].needsUpdate = true; fim = -1; L.mesh.visible = false; }, dispose: L.dispose };
 }
 
-/** Lasca irregular (nunca um sólido regular): uma esfera tosca amassada por ruído, achatada e com as faces duras. */
-export function lascaGeo(T) {
-  const g = new T.IcosahedronGeometry(1, 1), p = g.attributes.position, h = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
-  for (let i = 0; i < p.count; i++) { const x = +p.getX(i).toFixed(3), y = +p.getY(i).toFixed(3), z = +p.getZ(i).toFixed(3), k = .55 + .75 * h(x, y, z); p.setXYZ(i, x * k * .62, y * k * .95, z * k * .46); } g.computeVertexNormals(); return g;
-}
 function pedras(T, pai, { max = 26, brasa = 0x5a0c12 } = {}) {
-  const g = lascaGeo(T), m = new T.MeshStandardMaterial({ color: 0x17120f, roughness: .92, emissive: brasa, emissiveIntensity: .55, flatShading: true }), I = new T.InstancedMesh(g, m, max); I.name = 'Lascas'; I.frustumCulled = false; I.count = 0; I.visible = false; pai.add(I);
+  const g = lascaGeo(T), m = lascaMat(T, { cor: 0x5a5048, brasa }), I = new T.InstancedMesh(g, m, max); I.name = 'Lascas'; I.frustumCulled = false; I.count = 0; I.visible = false; pai.add(I);
   const L = Array.from({ length: max }, () => ({ v: 0 })), M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = new T.Vector3(), S = new T.Vector3(); let i = 0;
   return { mesh: I, solta(x, y, z, vx, vy, vz, tam = .2, vida = 1.8) { const o = L[i]; i = (i + 1) % max; Object.assign(o, { x, y, z, vx, vy, vz, tam, vida, v: vida, chao: y, g: i * 1.7 }); },
     update(dt) { let n = 0; for (const o of L) { if (o.v <= 0) continue; o.v -= dt; o.vy -= 15 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; if (o.y < o.chao && o.vy < 0) { o.y = o.chao; o.vy *= -.3; o.vx *= .45; o.vz *= .45; } o.g += dt * (2 + Math.abs(o.vx) + Math.abs(o.vz)) * .7;

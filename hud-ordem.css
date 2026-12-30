@@ -128,3 +128,5 @@ body.cinematic #quest-toast,body.cinematic #unlock-card{visibility:hidden}
 body.fala-chefe #status{opacity:0!important}
 body:has(#decreto.on) #combat-callout{top:42%!important}/* o nome do golpe fica embaixo da lei que vale agora */
 #enemy-hud.boss #boss-fury{top:auto;bottom:-1.7em}/* antes ficava em cima do fim do nome do Bispo */
+/* Mod 560: em cena não sobra número de dano, peça colhida nem menu por cima do filme */
+body:is(.cinematic,.vz-cine,.zark-ult-cine,.lunar-ult-cine,.usura-cine,.whitehole-cinematic) :is(.dmg-num,#peca-lista),body.vz-cine #top-right{visibility:hidden!important}
