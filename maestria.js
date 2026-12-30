@@ -13,7 +13,7 @@ const c = (id, nome, texto) => Object.freeze({ id, nome, texto });
 const m = (nome, cor, caminhos, final) => Object.freeze({ nome, cor, caminhos: Object.freeze(caminhos), final });
 /** `final` = o que a magia ganha no nível IV. */
 export const MAGIAS = Object.freeze({
-  magic: m('Cerco das Lâminas', 0xb58aff, [c('laminas', 'Sete Lâminas', 'O cerco nasce com sete espadas em vez de cinco.'), c('guarda', 'Guarda', 'Espada que ainda não foi lançada segura um golpe inimigo e se quebra no lugar.')], 'A última espada explode e fere quem está em volta.'),
+  magic: m('Cerco das Lâminas', 0xb58aff, [c('laminas', 'Sete Lâminas', 'São sete espadas em vez de cinco, e a explosão alcança mais longe.'), c('guarda', 'Guarda', 'Duas espadas ficam girando em volta de você por 8 segundos. Cada uma segura um golpe e se quebra.')], 'O lugar explode outra vez, maior.'),
   magic2: m('Chuva de Estrelas', 0xe07bff, [c('concentrada', 'Chuva Concentrada', 'Quase todas as estrelas caem em cima do alvo.'), c('ampla', 'Chuva Ampla', 'As estrelas grandes ferem todo mundo em volta de onde caem.')], 'A chuva termina com um cometa.'),
   magic3: m('Fênix', 0xffa52a, [c('ninho', 'Ninho', 'O tornado segura o inimigo por mais 1,5 segundo e bate mais vezes.'), c('brasa', 'Brasa', 'Onde a fênix cai, o chão queima por 5 segundos.')], 'A fênix renasce e explode outra vez.'),
   skill_x_rupture: m('Ruptura em X', 0xff3a5a, [c('perfura', 'Corte que Atravessa', 'O corte passa pelo alvo e acerta todos que estiverem na linha.'), c('volta', 'Corte que Volta', 'Depois de acertar, o corte volta e bate de novo pela metade.')], 'O X se abre outra vez no lugar do golpe.'),
@@ -25,11 +25,11 @@ export const MAGIAS = Object.freeze({
 export const IDS = Object.freeze(Object.keys(MAGIAS));
 /** Medidas dos efeitos. O dano está na escala da magia no nível I e cresce com o herói. Um final vale perto de 20% da magia inteira. */
 export const EFEITO = Object.freeze({
-  laminas: { n: 7, dano: .8 }, guarda: { espera: 900 }, concentrada: { abre: .42 }, ampla: { raio: 4.5, dano: 9 }, ninho: { mais: 1.5, ticks: 3 }, brasa: { dura: 5, raio: 2.6, dano: 7 },
+  cerco: { raio: 4, dano: 48 }, laminas: { n: 7, dano: .8, raio: 5.4 }, guarda: { n: 2, espera: 900 }, concentrada: { abre: .42 }, ampla: { raio: 4.5, dano: 9 }, ninho: { mais: 1.5, ticks: 3 }, brasa: { dura: 5, raio: 2.6, dano: 7 },
   perfura: { largura: 1.9, dano: 60 }, volta: { dano: .5 }, larga: { raio: 5.2, dano: 45 }, prisao: { raio: 4.5, dura: 2 }, rugido: { raio: 8, dura: 1.6 }, fornalha: { dura: 5, raio: 3, dano: 9 },
   largo: { puxao: 1.35, golpe: 1.4 }, raios: { raio: 1.8, dano: 18 }, sentenca: { vida: .3, dano: 1.5 }, clemencia: { cura: .05 }
 });
-export const FINAL = Object.freeze({ magic: { raio: 3.6, dano: 18 }, magic2: { raio: 5, dano: 55 }, magic3: { raio: 4.2, dano: 36 }, skill_x_rupture: { raio: 3.4, dano: 24 }, skill_twin_portals: { raio: 7, forca: 3.4 }, skill_judgment_dragon: { raio: 6, dano: 48 }, skill_storm_eye: { raio: 1.9, dano: 24 }, ultimate: { raio: 8, dano: 70 } });
+export const FINAL = Object.freeze({ magic: { raio: 6, dano: 26 }, magic2: { raio: 5, dano: 55 }, magic3: { raio: 4.2, dano: 36 }, skill_x_rupture: { raio: 3.4, dano: 24 }, skill_twin_portals: { raio: 7, forca: 3.4 }, skill_judgment_dragon: { raio: 6, dano: 48 }, skill_storm_eye: { raio: 1.9, dano: 24 }, ultimate: { raio: 8, dano: 70 } });
 
 const inteiro = (v, max) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : 0; };
 export const nivelDosPontos = p => { let n = 1; for (let i = 1; i < 5; i++) if (p >= NIVEIS[i]) n = i + 1; return n; };

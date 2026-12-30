@@ -35,7 +35,7 @@ export function shopBadge(ctx, visited = new Set()) {
 
 /** COMO FUNCIONA: o que a loja ensina de cada poder. {K} vira a tecla do espaço onde o poder está. */
 export const HOWTO = Object.freeze({
-  magic: ['Aperte {K}: cinco espadas ficam girando em volta do inimigo.', 'Cada GOLPE seu dispara uma delas. Elas somem em 12 segundos.', 'Boa para começar a luta: cerque primeiro, depois entre batendo.'],
+  magic: ['Aperte {K}: cinco espadas descem em volta do inimigo.', 'Elas partem todas juntas, e o lugar explode.', 'A explosão pega quem está perto: use quando eles estiverem juntos.'],
   magic2: ['Aperte {K}: um círculo se abre no céu e as estrelas caem por 10 segundos.', 'Elas seguem o inimigo, no chão ou voando.', 'Use de longe, ou logo antes de um inimigo grande atacar.'],
   magic3: ['Aperte {K}: o tornado puxa e prende o inimigo por 3 segundos.', 'A fênix dá duas voltas, sobe e cai em cima dele. O fogo continua queimando.', 'Enquanto ele está preso, bata à vontade.'],
   ultimate: ['Aperte {K}: é o golpe mais forte do herói e gasta quase toda a mana.', 'Você não leva dano durante a cena.', 'Guarde para o chefe com pouca vida ou para quando estiver cercado.'],

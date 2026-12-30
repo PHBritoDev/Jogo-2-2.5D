@@ -42,7 +42,7 @@ test('Mod 450 · G16: a lâmina do Cerco tem desenho próprio e fecha em ponta',
   assert(bladeHalfWidth(1.2) > bladeHalfWidth(.92), 'alarga antes da ponta');
   const v = src('celestial-siege-vfx3d.js');
   assert(!v.includes('source.clone')); assert.match(v, /createCelestialBlade/);
-  assert.match(v, /\+\+hits===\(b\.n\|\|5\)\)sigil\.strike/);
+  assert.match(v, /type==='explode'\)sigil\.strike/);
 });
 
 test('Mod 450 · a fera do ZAR\'KHAEL sai de cena antes da conversa da queda', () => {

@@ -20,7 +20,6 @@ export function demoScript(item) {
   if (item.kind === 'skill' || item.kind === 'upgrade') {
     const skill = UPGRADE_BASE[item.id] || item.id, own = item.kind === 'upgrade' ? [item.id, skill] : [item.id];
     const steps = [{ t: .5, act: 'cast', arg: skill }];
-    if (skill === 'magic') for (let i = 0; i < 5; i++) steps.push({ t: 1.5 + i * .55, act: 'attack' }); // o Cerco dispara uma lâmina por GOLPE
     return { label: item.name, grant: { own, skill }, steps, dur: SKILL_DUR[skill] || 6.5 };
   }
   return null;

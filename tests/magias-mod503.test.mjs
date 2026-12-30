@@ -28,9 +28,10 @@ test('todo caminho tem ícone, texto curto e efeito próprio; nada repete', () =
   const ids = M.IDS.flatMap(id => M.MAGIAS[id].caminhos.map(c => c.id)); assert.equal(ids.length, 16); assert.equal(new Set(ids).size, 16);
   for (const id of M.IDS) { assert.equal(M.MAGIAS[id].caminhos.length, 2); assert.ok(M.FINAL[id]); for (const c of M.MAGIAS[id].caminhos) { assert.ok(temIcone(c.id), c.id); assert.ok(c.texto.length < 125, c.texto); assert.ok(M.EFEITO[c.id], c.id); } }
 });
-test('Cerco com sete espadas acerta sete vezes; na Guarda a espada quebra e não ataca mais', () => {
-  let n = 0; const s = new CelestialSiege({ hit: () => n++ }), a = { id: 1, alive: true, x: 0, y: 1, z: 5 }; s.start(a, 10, 7); for (let i = 0; i < 900 && s.active; i++) { s.fire(a); s.update(1 / 60, a); } assert.equal(n, 7);
-  n = 0; const g = new CelestialSiege({ hit: () => n++ }); g.start(a, 10); assert.ok(g.quebra()); assert.equal(g.remaining, 4); for (let i = 0; i < 900 && g.active; i++) { g.fire(a); g.update(1 / 60, a); } assert.equal(n, 4); assert.equal(g.quebra(), null);
+test('Cerco com sete espadas acerta sete vezes; a explosão é maior nas Sete Lâminas e dupla no nível IV', () => {
+  let n = 0; const s = new CelestialSiege({ hit: () => n++ }), a = { id: 1, alive: true, x: 0, y: 1, z: 5 }; s.start(a, 10, { n: 7 }); for (let i = 0; i < 300 && s.active; i++) s.update(1 / 60, a); assert.equal(n, 7);
+  const roda = ms => { const c = vivas(ms, []); c.V.evento('magic', 'explode', { p: { x: 1, z: 2 } }); for (let i = 0; i < 90; i++) c.V.tick(1 / 60); return c.L; };
+  assert.deepEqual(roda(M.leMaestria({ magias: {} })).map(x => x[3]), [M.EFEITO.cerco.raio]); assert.deepEqual(roda(M.leMaestria({ magias: { magic: 45 }, caminhos: { magic: 'laminas' } }, 30)).map(x => x[3]), [M.EFEITO.laminas.raio]); assert.equal(roda(M.leMaestria({ magias: { magic: 110 } }, 30)).length, 2);
 });
 test('Olho Largo alcança quem o olho comum não alcança', () => {
   const conta = op => { let n = 0; const s = new StormEye({ hit: () => n++, alvos: () => [{ id: 1, x: 0, y: 0, z: 5.6, radius: .3, alive: true, pesado: true }] }); s.start({ x: 0, y: 0, z: -8 }, { id: 9, alive: true, x: 0, y: 0, z: 0, radius: .5 }, 0, 1, op); for (let i = 0; i < 600 && s.active; i++) s.update(1 / 60, { id: 9, alive: true, x: 0, y: 0, z: 0, radius: .5 }); return n; };

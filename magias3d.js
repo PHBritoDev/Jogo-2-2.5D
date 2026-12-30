@@ -7,7 +7,7 @@
 import { MAGIAS, EFEITO as X, FINAL as F, temCaminho, temFinal, forcaDaMagia } from './maestria.js';
 
 export function criaMagiasVivas(ms, ctx) {
-  const fila = [], fogos = [], puxoes = []; let ponto = null, bateu = false, abatidos = new Set();
+  const fila = [], fogos = [], puxoes = []; let ponto = null, abatidos = new Set();
   const cam = (id, c) => temCaminho(ms, id, c), cor = id => MAGIAS[id].cor, depois = (t, f) => fila.push({ t, f });
   const area = (id, x, z, r, dano, serve) => ctx.com(id, () => ctx.area(x, z, r, dano * forcaDaMagia(ms, id), serve)), um = (id, alvo, dano) => ctx.com(id, () => ctx.um(alvo, dano * forcaDaMagia(ms, id)));
   const perto = (x, z, r) => ctx.alvos().filter(a => Math.hypot(a.x - x, a.z - z) - (a.radius || .5) <= r);
@@ -16,7 +16,7 @@ export function criaMagiasVivas(ms, ctx) {
   const atordoa = (x, z, r, dura, c) => { ctx.fx().onda(x, z, r, c, { alto: 2, dura: .7 }); for (const a of perto(x, z, r)) { ctx.atordoa(a.id, a.pesado ? .6 : dura); ctx.fx().clarao({ x: a.x, y: a.y + 1.2, z: a.z }, c, 2.4, .6); } };
 
   const FAZ = {
-    magic(t, b) { if (t === 'summon') { bateu = false; ponto = null; } if (t === 'impact') { bateu = true; ponto = { x: b.p.x, z: b.p.z }; } if (t === 'finish' && bateu && temFinal(ms, 'magic')) estoura('magic', ponto.x, ponto.z, F.magic.raio, F.magic.dano, 'juizo'); },
+    magic(t, b) { if (t !== 'explode') return; const { x, z } = b.p; /* Mod 511: a explosão é da magia; o nível IV repete maior */ estoura('magic', x, z, cam('magic', 'laminas') ? X.laminas.raio : X.cerco.raio, X.cerco.dano, 'juizo'); if (temFinal(ms, 'magic')) depois(.38, () => estoura('magic', x, z, F.magic.raio, F.magic.dano, 'juizo')); },
     magic2(t, b, s) {
       if (t === 'impact' && b.heavy && cam('magic2', 'ampla')) { ctx.fx().onda(b.p.x, b.p.z, X.ampla.raio, cor('magic2'), { alto: .9, dura: .5 }); area('magic2', b.p.x, b.p.z, X.ampla.raio, X.ampla.dano); }
       if (t === 'finish' && temFinal(ms, 'magic2')) { const { x, z } = s.center, y = ctx.chao(x, z); ctx.cometa({ x, y, z }, .55, cor('magic2')); depois(.55, () => estoura('magic2', x, z, F.magic2.raio, F.magic2.dano, 'usura')); }

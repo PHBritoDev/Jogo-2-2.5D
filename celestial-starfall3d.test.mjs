@@ -30,5 +30,5 @@ test('retired skills stay disabled even with old saves or debug unlocks',()=>{
  const unlocked=new Set(['magic','magic2','magic3','ultimate']);assert.equal(canCast('ultimate',{unlocked,mana:999}).ok,true);
  assert.deepEqual([...unlockedSkills({owned:unlocked,testAll:true})],['magic','magic2','magic3','ultimate']);
  for(const id of ['magic3_plus'])assert.equal(buyItem(SHOP_ITEMS.find(i=>i.id===id),{owned:new Set(),questStep:99,level:99,coins:999}).ok,false);
- assert.equal(SKILLS.magic.mana,18);assert.equal(SKILLS.magic.cooldown,1800);
+ assert.equal(SKILLS.magic.mana,24);assert.equal(SKILLS.magic.cooldown,8000);
 });

@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 510;
-export const BUILD = 'mod510-eldoria';
-export const DESCRIPTION = 'Mod 510: história nova no Ato VII. O Gaspar virou dragão e ataca Eldória: tire as famílias do fogo, segure a ferraria com quem você salvou, derrube ele com os guinchos e veja quem aparece no céu.';
+export const MOD = 511;
+export const BUILD = 'mod511-cerco';
+export const DESCRIPTION = 'Mod 511: a magia 1 sai com um toque só: as espadas descem, partem todas juntas e o lugar explode. A câmera não encosta mais na nuca do herói perto de barraca e casa.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

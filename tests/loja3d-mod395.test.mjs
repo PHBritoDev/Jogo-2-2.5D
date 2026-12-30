@@ -15,7 +15,7 @@ test('todo item da loja tem demonstração com o item real', () => {
     else assert.ok(s.steps.some(x => x.act === 'cast'), it.id);
   }
   assert.deepEqual(demoScript({ id: 'magic3_plus', kind: 'upgrade', name: 'x' }).grant.own.sort(), ['magic3', 'magic3_plus']);
-  assert.ok(demoScript({ id: 'magic', kind: 'skill', name: 'x' }).steps.filter(x => x.act === 'attack').length === 5, 'o Cerco dispara as 5 lâminas');
+  assert.ok(demoScript({ id: 'magic', kind: 'skill', name: 'x' }).steps.length === 1, 'o Cerco sai inteiro com um toque');
   assert.ok(demoScript({ id: 'coat', kind: 'coat', name: 'Casaco' }).steps.some(x => x.act === 'coat'));
 });
 test('linha do tempo dispara cada passo uma única vez', () => {

@@ -79,7 +79,7 @@ export const SHOP_SECTORS = [
 const FORJA_ONDE = ['libertar as crianças das gaiolas', 'entrar no vulcão de Cinzária (Ato II)', 'preparar a estalagem (Ato III)', 'entrar na Torre (Ato IV)', 'pegar as asas no Coliseu (Ato V)', 'entrar na casa da Ganância (Ato VI)', 'derrubar o Gaspar no prado (Ato VII)'];
 export const SHOP_ITEMS = [
   { id: 'magic', sector: 'escrituras', kind: 'skill', name: 'Cerco das Cinco Lâminas Celestiais', cost: 200, level: 2, step: 4,
-    desc: 'Cinco cópias da espada cercam o inimigo por até 12 s. Toque GOLPE para disparar uma por vez. 18 de mana.' },
+    desc: 'Um toque: cinco espadas descem em volta do inimigo, partem todas juntas e o lugar explode. 24 de mana; 8 s de recarga.' },
   { id: 'magic2', sector: 'escrituras', kind: 'skill', name: 'Chuva de Estrelas Celestiais', cost: 350, level: 3, step: 5,
     desc: 'Lance luz ao céu para abrir um círculo e chover 90 estrelas em ondas durante 10 s. 42 de mana; recarga de 10 s.' },
   { id: 'magic3', sector: 'escrituras', kind: 'skill', name: 'Tornado da Fênix Celestial', cost: 700, level: 4, step: 8,
