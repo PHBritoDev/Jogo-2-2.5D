@@ -805,3 +805,46 @@ body.nos-planetas #inv-panel{z-index:46}
 #actions #bispo .btn-icon{inset:9%;width:auto;height:auto;top:9%;left:9%;border-radius:50%;background:var(--foto) 50% 12%/150% no-repeat}
 #dom-escolha .dom-linha.dois{grid-template-columns:repeat(2,minmax(0,1fr));width:min(700px,100%);margin:0 auto}
 @media (max-width:700px){#dom-escolha .dom-linha.dois{grid-template-columns:1fr}}
+/* Mod 526 — abertura de ato (abertura-ato.js) */
+#ato-abertura{position:fixed;inset:0;z-index:62}#ato-abertura.hidden{display:none}#ato-abertura.aa{display:block;overflow:hidden;font-family:"Cinzel Menu",var(--hud-serif);user-select:none;-webkit-user-select:none;animation:aaEntra .5s ease-out}
+#ato-abertura.aa>.aa-cena{position:absolute;inset:0;overflow:hidden;background:radial-gradient(90% 120% at 74% 58%,color-mix(in srgb,var(--ato) 34%,#050306) 0,#0a0507 46%,#030203 78%)}
+.aa-num{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 min(92vh,62vw)/.8 "Cinzel Menu",var(--hud-serif);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--ato) 90%,transparent);opacity:.75;white-space:nowrap;animation:aaNum 6s ease-out both}
+.aa-arte{position:absolute;right:max(-2vw,-20px);bottom:-3vh;height:104vh;width:62vw;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 0 34px color-mix(in srgb,var(--ato) 60%,transparent));-webkit-mask:linear-gradient(105deg,#000 0 45%,transparent 55%) 100% 0/260% 100%;mask:linear-gradient(105deg,#000 0 45%,transparent 55%) 100% 0/260% 100%;animation:aaArte 1.3s .45s cubic-bezier(.3,.7,.2,1) both,aaPerto 6.4s ease-out both}
+.aa-sombra{position:absolute;inset:0;background:linear-gradient(90deg,#030203 12%,#030203d0 34%,transparent 66%),linear-gradient(0deg,#030203 0,transparent 26%,transparent 80%,#030203)}
+.aa-texto{position:absolute;left:clamp(26px,8vw,140px);top:50%;transform:translateY(-50%);width:min(52vw,720px);text-align:left}
+.aa-ato{margin:0;color:var(--luz);font:700 clamp(12px,2.3vh,20px)/1 "Cinzel Menu",var(--hud-serif);letter-spacing:.52em;animation:aaSobe .7s .85s both}
+.aa-nome{margin:.18em 0 .12em -.04em;font:700 clamp(34px,min(11vh,6.6vw),92px)/.98 "Cinzel Menu",var(--hud-serif);letter-spacing:-.01em;color:#fff8ea;text-shadow:0 2px 24px #000}
+.aa-nome span{display:inline-block;animation:aaPalavra .8s cubic-bezier(.2,.8,.2,1) both}
+.aa-fio{display:block;height:2px;width:min(38vw,420px);background:linear-gradient(90deg,var(--luz),var(--ato) 60%,transparent);transform-origin:left;animation:aaFio .9s 1.5s cubic-bezier(.2,.8,.2,1) both}
+.aa-linha{margin:.9em 0 0;color:#e9ddcb;font:italic 500 clamp(15px,3.4vh,29px)/1.4 "Palatino Linotype",Georgia,serif;animation:aaSobe .9s 2s both}
+.aa-trilha{display:flex;gap:clamp(10px,1.8vw,26px);margin:clamp(16px,4.4vh,44px) 0 0;padding:0;list-style:none;color:#fff3;font:700 clamp(11px,1.9vh,15px)/1 "Cinzel Menu",var(--hud-serif);animation:aaSobe .9s 2.4s both}
+.aa-trilha .feito{color:color-mix(in srgb,var(--luz) 62%,#0000);text-decoration:line-through;text-decoration-color:var(--ato)}
+.aa-trilha .agora{color:#fff;text-shadow:0 0 14px var(--ato),0 0 4px var(--luz)}
+.aa-po{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.aa-passa,.aa-lamina{position:absolute;left:-30%;width:160%;height:5px;top:50%;pointer-events:none;background:linear-gradient(90deg,transparent,var(--luz) 30%,#fff 50%,var(--luz) 70%,transparent);filter:drop-shadow(0 0 14px var(--ato)) drop-shadow(0 0 4px #fff);transform:rotate(-75deg)}
+.aa-passa{animation:aaPassa 1.35s .4s cubic-bezier(.3,.7,.2,1) both}
+.aa-lamina{transform:rotate(-14deg) scaleX(0);animation:aaLamina .75s cubic-bezier(.2,.9,.2,1) both}
+.aa-pronta *{animation:none!important}.aa-pronta .aa-arte{-webkit-mask:none;mask:none}
+#ato-abertura.aa-corta .aa-po{display:none}
+.aa-a{clip-path:polygon(0 0,100% 0,100% 27.8%,0 72.2%);animation:aaCima .55s .2s cubic-bezier(.6,0,.9,.4) both}
+.aa-b{clip-path:polygon(0 72.2%,100% 27.8%,100% 100%,0 100%);animation:aaBaixo .55s .2s cubic-bezier(.6,0,.9,.4) both}
+@keyframes aaEntra{from{opacity:0}}
+@keyframes aaNum{from{opacity:0;letter-spacing:.16em}30%{opacity:.75}}
+@keyframes aaArte{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes aaPerto{from{transform:scale(1.09) translateX(2%)}to{transform:none}}
+@keyframes aaPalavra{from{opacity:0;transform:translateX(-.35em) skewX(-14deg);filter:blur(8px)}}
+@keyframes aaFio{from{transform:scaleX(0)}}
+@keyframes aaSobe{from{opacity:0;transform:translateY(12px)}}
+@keyframes aaPassa{from{translate:-70vw 0;opacity:0}15%{opacity:1}80%{opacity:1}to{translate:70vw 0;opacity:0}}
+@keyframes aaLamina{0%{transform:rotate(-14deg) scaleX(0)}30%{transform:rotate(-14deg) scaleX(1);opacity:1}to{transform:rotate(-14deg) scaleX(1);opacity:0}}
+@keyframes aaCima{to{transform:translate(-9%,-108%)}}
+@keyframes aaBaixo{to{transform:translate(9%,108%)}}
+@media (orientation:portrait){.aa-arte{width:100vw;height:62vh;bottom:auto;top:0;right:0;object-position:center top}.aa-sombra{background:linear-gradient(0deg,#030203 34%,#030203c0 50%,transparent 74%)}.aa-texto{top:auto;bottom:9vh;transform:none;width:86vw}}
+@media (prefers-reduced-motion:reduce){#ato-abertura.aa *{animation-duration:.01s!important;animation-delay:0s!important}}
+/* passagem de tempo: sem caixa, só o texto no escuro */
+#act-card{background:radial-gradient(70% 60% at 50% 50%,#0a0708ee,#030203 90%)!important}
+#act-sheet{width:auto!important;padding:0 6vw!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+#act-sheet h2{margin:.35em 0 .3em!important;font:700 clamp(28px,8vh,64px)/1.05 "Cinzel Menu",var(--hud-serif)!important;letter-spacing:.06em;color:#fff6e4!important}
+#act-kicker{font:700 clamp(10px,2vh,15px)/1 "Cinzel Menu",var(--hud-serif)!important;letter-spacing:.46em!important}
+#act-bishop{font:italic 500 clamp(13px,2.6vh,21px)/1.4 "Palatino Linotype",Georgia,serif!important;color:#d9ccb8!important}
+#act-bishop::before{content:'';display:block;width:min(38vw,260px);height:1px;margin:0 auto 1em;background:linear-gradient(90deg,transparent,#e0b45c,transparent)}

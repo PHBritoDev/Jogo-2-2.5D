@@ -220,6 +220,6 @@ export function recusaScene() {
     say(S.mira, 'Todo mundo. O Vero está levando eles pela estrada.', { actor: 'mira' }),
     say(S.mira, 'Do outro lado começa o deserto. Ela correu para lá.', { actor: 'mira' }),
     H('Agora eu tenho como atravessar.'),
-    act('escuro5'), wait(1.2), act('ato-6'), wait(3.4), act('fecha-cartao')
+    act('escuro5'), wait(1.2), act('ato-6'), wait(5.4), act('fecha-cartao'), wait(.7)
   ];
 }

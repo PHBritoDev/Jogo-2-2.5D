@@ -388,10 +388,14 @@ export function faintScene() {
 export function massacreScene() {
   return [
     shot('massacre', 2.8, { cam: 'look', on: 'massacre', off: [7, 3, 6], at: [0, 1, 0] }, { with: [act('massacre-inicio')] }),
-    say(S.victim, 'Socorro! Não tem mais ouro na mina! A gente já entregou tudo!', { actor: 'victim' }),
-    say(S.teo, 'Eu entreguei o anjo pra vocês! Vocês prometeram me deixar em paz!', { actor: 'massacre' }),
+    shot('mineiros-de-joelhos', .7, { cam: 'look', on: 'victim', off: [1.1, 1.05, 3.6], at: [-.2, .85, 0] }),
+    say(S.victim, 'Socorro! Não tem mais ouro na mina! A gente já entregou tudo!', { actor: 'plano' }),
+    shot('teo-no-chao', .7, { cam: 'look', on: 'teo', off: [1.3, 1.15, 2.7], at: [0, .85, 0] }),
+    say(S.teo, 'Eu entreguei o anjo pra vocês! Vocês prometeram me deixar em paz!', { actor: 'plano' }),
+    shot('mineiro-implora', .6, { cam: 'look', on: 'victim', off: [-1.5, .95, 2.6], at: [0, .85, 0] }),
+    say(S.victim, 'Não! Por favor! Eu tenho dois filhos em casa!', { actor: 'plano' }),
     shot('correndo', 2.4, { cam: 'follow', on: 'hero', off: [0, 2.2, -4.5], at: [0, 1.2, 6] }, { with: [act('correr-ate-massacre')] }),
-    shot('ataque-aos-moradores', 3.2, { cam: 'look', on: 'massacre', off: [5, 2.4, 5], at: [0, .9, 0] }, { with: [act('massacre-fim')] }),
+    shot('ataque-aos-moradores', 5, { cam: 'look', on: 'massacre', off: [2.8, 1.2, 5.6], at: [0, 1.55, 0] }, { with: [act('massacre-fim')] }),
     say(S.demon, 'Você não serve mais.'),
     say(S.hero, 'Ei! É atrás de mim que vocês estão!')
   ];
@@ -400,11 +404,12 @@ export function massacreScene() {
 /** Téo confessa, entrega a chave e diz onde fica a entrada. */
 export function clueScene() {
   return [
-    say(S.teo, 'Você me salvou… depois do que eu fiz?', { actor: 'hero' }),
+    act('teo-levanta'),
+    say(S.teo, 'Você me salvou… depois do que eu fiz?', { actor: 'teo' }),
     say(S.hero, 'Você me entregou pra eles.'),
-    say(S.teo, 'Eu tive medo. Quem não ajuda o Bispo vira ouro.', { actor: 'hero' }),
+    say(S.teo, 'Eu tive medo. Quem não ajuda o Bispo vira ouro.', { actor: 'teo' }),
     say(S.hero, 'Então me ajuda agora. Onde fica a entrada?'),
-    say(S.teo, 'Na caverna da encosta. Toma a chave. Os prisioneiros ficam no buraco lá do fundo.', { actor: 'hero' }),
+    say(S.teo, 'Na caverna da encosta. Toma a chave. Os prisioneiros ficam no buraco lá do fundo.', { actor: 'teo' }),
     say(S.hero, 'Volta pra vila e avisa as famílias. Eu vou trazer todo mundo.')
   ];
 }
@@ -443,11 +448,12 @@ export function holeScene() {
     shot('na-jaula', 4, { cam: 'look', on: 'cell', off: [1.5, 1.7, 5.2], at: [0, 1, 0] }, { with: [act('acordar-na-jaula')] }),
     shot('nyra-na-cela', 1.2, { cam: 'look', on: 'nyra', off: [.7, 1.25, 3.3], at: [0, .85, 0] }),
     say(S.nyra, 'Ei! Sou eu, a Nyra! Eles pegaram você também?', { actor: 'plano' }),
-    say(S.hero, 'Eu deixei. Vim tirar vocês daqui. Tá todo mundo aí?'),
+    shot('heroi-na-cela', .5, { cam: 'look', on: 'cell', off: [-.9, 1.5, 3.7], at: [0, 1.1, 0] }),
+    say(S.hero, 'Eu deixei. Vim tirar vocês daqui. Tá todo mundo aí?', { actor: 'plano' }),
     shot('nyra-responde', .6, { cam: 'look', on: 'nyra', off: [-.8, 1.15, 2.8], at: [0, .85, 0] }),
     say(S.nyra, 'Tá! Ninguém se machucou.', { actor: 'plano' }),
     shot('anjo-chega', 2, { cam: 'two', a: 'hero', b: 'guide', side: -1, dist: 4.6 }, { with: [act('anjo-chega-jaula')] }),
-    say(S.guide, 'Falem baixo. Eu vou abrir.'),
+    say(S.guide, 'Falem baixo. Eu vou abrir.', { actor: 'plano' }),
     shot('anjo-vigia', 2.6, { cam: 'look', on: 'cell', off: [-2.2, 1.9, 6.4], at: [0, 1.3, 1.6] }, { with: [act('anjo-vigia')] }),
     wait(.5),
     shot('anjo-liberta', 2.6, { cam: 'two', a: 'hero', b: 'guide', side: -1, dist: 4.4 }, { with: [act('anjo-abre-jaula')] }),
@@ -457,7 +463,7 @@ export function holeScene() {
     say(S.guide, 'Eles nos viram! Eu seguro os demônios e tiro as crianças daqui.'),
     say(S.guide, 'O portal de VHAZRAEL fica no fundo da caverna. Vá e quebre o selo!'),
     say(S.hero, 'Cuida delas.', { auto: 2 }),
-    shot('barreira-do-anjo', 2.4, { cam: 'look', on: 'muro', off: [4.4, 2.5, 10.4], at: [0, 1.6, 2] }, { with: [act('anjo-luta')] })
+    shot('barreira-do-anjo', 3.6, { cam: 'look', on: 'muro', off: [4.2, 2.3, 9.6], at: [0, 1.5, 3] }, { with: [act('anjo-luta')] })
   ];
 }
 

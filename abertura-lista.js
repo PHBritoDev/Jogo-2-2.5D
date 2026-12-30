@@ -1,6 +1,7 @@
 /** Gerado por tools/carregamento/lista.mjs (Mod 494). Não edite à mão. */
 export const MARCA = '@BUILD@';
 export const MODULOS = [
+'abertura-ato.js?v=@BUILD@',
 'act1-flow.js',
 'act1-flow.js?v=@BUILD@',
 'act1-lookout3d.js?v=@BUILD@',
@@ -187,6 +188,7 @@ export const MODULOS = [
 'enemy1-squad-runtime3d.js?v=@BUILD@',
 'enemy1-squad3d.js',
 'enemy2-chaos-vfx3d.js',
+'enemy2-chaos-vfx3d.js?v=@BUILD@',
 'enemy2-squad3d.js',
 'enemy2-squad3d.js?v=@BUILD@',
 'enemy3-abyss-vfx3d.js',
@@ -248,6 +250,7 @@ export const MODULOS = [
 'guardador3d.js?v=@BUILD@',
 'hero-traversal3d.js?v=@BUILD@',
 'hill-oratory3d.js?v=@BUILD@',
+'horda-anjo3d.js?v=@BUILD@',
 'hud-ordem3d.js?v=@BUILD@',
 'imagens-leves3d.js',
 'imagens-leves3d.js?v=@BUILD@',

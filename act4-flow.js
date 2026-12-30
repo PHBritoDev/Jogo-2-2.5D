@@ -219,6 +219,6 @@ export function angelTruthScene() {
     say(S.rival, 'Ela tem uma arena ao sul, o Coliseu. É por lá que se chega nela. Não assina nada lá dentro.', { actor: 'rival' }),
     say(S.hero, 'Você vem?'),
     say(S.rival, 'Levo esse povo para casa e te alcanço. Agora eu vou aonde eu quiser.', { actor: 'rival' }),
-    act('escuro4'), wait(1.2), act('ato-5'), wait(3.4), act('fecha-cartao')
+    act('escuro4'), wait(1.2), act('ato-5'), wait(5.4), act('fecha-cartao'), wait(.7)
   ];
 }

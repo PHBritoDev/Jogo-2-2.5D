@@ -211,6 +211,6 @@ export function thawScene(luvas = false) {
     say(S.hero, 'Não. Falta um. Vamos para a torre.'),
     say(S.rival, 'Vai na frente. Eu levo o Leif para casa e te encontro na estrada.', { actor: 'rival' }),
     act('ato3-escuro'), wait(1.2),
-    act('ato-4'), wait(3), act('fecha-cartao')
+    act('ato-4'), wait(5.4), act('fecha-cartao'), wait(.7)
   ];
 }

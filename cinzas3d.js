@@ -17,6 +17,7 @@ export const ASH = Object.freeze({
   boss: { dur: 2.5, edge: [1, .55, .18], soot: [.06, .05, .05], glow: [1, .6, .2], parts: 40, crack: 1 },
   human: { dur: 2.3, edge: [.72, .7, .66], soot: [.5, .48, .45], glow: [.85, .82, .76], parts: 16, crack: 0 },
   hero: { dur: .7, edge: [1, .93, .66], soot: [.95, .9, .75], glow: [1, .95, .78], parts: 34, crack: 0, celestial: 1 },
+  praga: { dur: 1.9, edge: [1, .07, .05], soot: [.03, .015, .02], glow: [1, .14, .1], parts: 60, crack: 1 }, // Mod 526: morador desfeito por um demônio
   animal: { dur: 2, edge: [.6, .6, .58], soot: [.55, .55, .52], glow: [.7, .7, .68], parts: 0, crack: 0 }
 });
 /** Limiar puro (testável): um fragmento à altura relativa h (0 pé … 1 cabeça) e ruído n some quando p o alcança. */
