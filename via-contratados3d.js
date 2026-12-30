@@ -12,7 +12,7 @@
  *  - Ad digitum: o lutador vencido erguia o dedo para pedir a vida. Stans missus: os dois saíam de pé, sem vencedor
  *    (Marcial, Prisco e Vero: os dois ganharam a rudis). → a regra que o herói aprende e usa na última rodada.
  *  - Desenhos a carvão de crianças com lutas de gladiadores, achados em Pompeia em 2024, a um metro do chão.
- *    → o Muro das Crianças e a memória da Lira: "Eu não quero um herói. Quero meu irmão."
+ *    → o Muro das Crianças
  *  - Missilia: fichas jogadas à plateia, trocadas por pão. → os Dourados de Eldória pegando fichas na carroça.
  *  - Via Appia: os túmulos ficavam na estrada, fora da cidade. Epitáfio de Urbico (Milão): "lutou 13 vezes, viveu 22 anos;
  *    a mulher e as filhas puseram; quem vencer, que mate". → a Via dos Túmulos, com o túmulo vazio "PARA O PRÓXIMO".

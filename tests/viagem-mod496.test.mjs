@@ -37,3 +37,8 @@ test('ligado no jogo: conversa não abre caixa, e luta ou cena cala o herói', (
   assert.match(mundo, /!\[MASTER,ESCADA\.foot\]\.some/, 'a seta da estrada, que anda na frente do herói, não pode desligar o embalo');
   assert.match(mundo, /function prosaQuadro\(now\)\{\n const calado=!monta\.on\|\|[^\n]*cineActive[^\n]*montaLutaGrande\(\)/); assert.doesNotMatch(mundo.match(/function prosaQuadro[\s\S]*?\nfunction/)[0], /showDialogue/);
 });
+
+test('Mod 543: a história antiga da irmã não volta nas conversas da estrada nem na tela das galáxias', async () => {
+  const { GALAXIES } = await import('../galaxies3d.js'), texto = PROSAS.flatMap(p => p.falas).concat(GALAXIES.map(g => g.lore)).join('\n');
+  assert.doesNotMatch(texto, /sua irmã|minha irmã|Nós três|Oi, Lira|buscar mel|Cento e dezessete/);
+});

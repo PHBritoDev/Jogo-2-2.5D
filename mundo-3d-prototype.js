@@ -3663,7 +3663,7 @@ function mcTordilho(m,dt,P,ok){
 }
 function mcNeve(dt){const k=mc.nev,p=dayNightState.t,c=scene.fog.color,n=[.74-.5*p,.79-.51*p,.86-.5*p];mc.nevasca=mc.nevasca||criaNevasca(THREE,scene,terrainLowSpec);mc.forte=(mc.forte||.8)+((mc.m&&mc.m.L&&mc.m.L.apaga>0?1:.8)-(mc.forte||.8))*(1-Math.exp(-2*dt));mc.nevasca.quadro(dt,k*mc.forte,camera.position,.9,.45,mc.cor);scene.fog.near+=(2-scene.fog.near)*k;scene.fog.far+=(31-scene.fog.far)*k;mc.cor=mc.cor||new THREE.Color();mc.cor.setRGB(n[0],n[1],n[2],THREE.SRGBColorSpace);c.lerp(mc.cor,k);if(scene.background&&scene.background.isColor)scene.background.lerp(mc.cor,k);}
 
-/* IV · as páginas da Lira */
+/* IV · as páginas do escrivão */
 const PAGINAS_ESCRIVAO=['Quem achar, leia tudo.','Eu trabalhei na torre.','Lá dentro, o que ele fala vira lei.','Não assine nada.','Não minta para ele.','Olhe bem o chão.','A sombra do martelo avisa antes.','E cuide do meu cavalo.'];
 function mcPagina(){if(mc.pagina)return mc.pagina;const k=act4World&&act4World.kit&&act4World.kit.Pergaminho;if(!k)return null;const o=k.clone(true),b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),g=new THREE.Group();o.position.sub(c);g.add(o);g.scale.setScalar(.95/Math.max(s.x,s.y,s.z));return mc.pagina=g;}
 function mcPalominoAbre(m){

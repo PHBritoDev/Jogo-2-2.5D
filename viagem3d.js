@@ -45,12 +45,12 @@ export function indiceEm(s) {
 
 /** O herói falando com o cavalo, nos trechos onde não havia nada. `s` = metros da estrada. */
 export const PROSAS = fz([
-  { id: 'prosa-mira', s: 830, falas: ['Cento e dezessete anos. Ela falou isso como quem fala as horas.', 'Você também achou estranho, né?', 'Deixa. Quando ela quiser contar, ela conta.'] },
-  { id: 'prosa-flor', s: 1440, falas: ['A Lira ia querer levar uma flor dessas pra casa.', 'Ia chegar toda amassada no bolso, e ela ia dizer que tava bonita.', 'Na volta a gente para aqui. Nós três.'] },
+  { id: 'prosa-mira', s: 830, falas: ['Três invernos esperando o irmão acordar.', 'E ela me contou isso sem parar de andar.', 'A gente vai tirar o Leif de lá.'] },
+  { id: 'prosa-flor', s: 1440, falas: ['A Lira ia gostar dessas flores.', 'Ela me achou caído no mato e me deu comida sem nem saber meu nome.', 'Quando eu voltar pra Eldória, levo uma pra ela.'] },
   { id: 'prosa-agua', s: 2400, falas: ['Tá com sede? Aguenta mais um pouco.', 'No dojo deve ter água pra você. Chá eu acho que você não toma.'] },
-  { id: 'prosa-duelo', s: 4060, falas: ['Aquele ali se curvou antes de lutar.', 'Foi educado. E ia me matar do mesmo jeito.', 'Esfriou, né? Anda que esquenta.'] },
-  { id: 'prosa-silencio', s: 4830, falas: ['Escuta. Nem passarinho tem aqui.', 'A Mira cresceu nesse lugar. Saiu pra buscar mel e, quando voltou, tava tudo parado.'] },
-  { id: 'prosa-demora', s: 6960, falas: ['Se a Lira estiver lá em cima, eu falo o quê?', 'Oi, Lira. Desculpa a demora.', '…É. Acho que isso serve.'] }
+  { id: 'prosa-duelo', s: 4060, falas: ['Dois selos quebrados. Faltam dois.', 'E cada Bispo que cai deixa o próximo mais bravo.', 'Esfriou, né? Anda que esquenta.'] },
+  { id: 'prosa-silencio', s: 4830, falas: ['Escuta. Nem passarinho tem aqui.', 'Ele congelou uma cidade inteira só pra não morrer. Que medroso.'] },
+  { id: 'prosa-demora', s: 6960, falas: ['O castelo é logo ali em cima.', 'A Mira já deve estar esperando na escadaria.', 'Vamos. Ela esperou demais por esse dia.'] }
 ].map(p => fz({ ...p, falas: fz(p.falas), i: indiceEm(p.s) })));
 
 export const tempoDaFala = t => 1.7 + t.length * .05;
