@@ -14,6 +14,7 @@
  *     choque, sem dano contínuo. Depois tudo se desfaz (fade 0,45 s) e o cenário volta ao que era.
  */
 import { createPoderAbissal, COMETA } from './poder-abissal3d.js';
+import { projectileWallFraction } from './projectile-occlusion3d.js';
 export const ECLIPSE_SWORD_BUILD = '274-eclipse-sakuga-crimson';
 export const ECLIPSE = { charge: 3.2, windup: .42, releaseMax: 2.0, impact: 2.4, fade: .45, abortFade: .3, speed: 30, lead: .3, leadCap: 2.5, hitHalfW: 1.25, hitHalfH: 1.15, heroH: 1.8, dmg: 22, maxRange: 46, stages: [.6, 1.5, 2.5], swordScale: 1.05, grip: -.3, moonDist: 45, moonAng: .135 };
 
@@ -76,17 +77,24 @@ export function createEclipseSword(opts = {}) {
         }
         const s = st.slash;
         if (s) {
-          const px = s.x, py = s.y, pz = s.z, step = T.speed * dt; s.x += s.dx * step; s.y += s.dy * step; s.z += s.dz * step; s.travelled += step; s.path.push([s.x, s.y, s.z]); if (s.path.length > 24) s.path.shift();
-          // varredura contra o herói: retângulo do corte (largura ±hitHalfW, altura ±hitHalfH) do quadro anterior ao atual
+          const px = s.x, py = s.y, pz = s.z, step = T.speed * dt;
+          const nx = px + s.dx * step, ny = py + s.dy * step, nz = pz + s.dz * step;
+          // 30 m/s a 60 fps anda 0,5 m. O ponto final pula uma parede de 1 cm e o corte
+          // (que varre o herói) fere quem está atrás. A amostra de 8 mm para no último livre.
+          const wallFraction = projectileWallFraction(px, pz, nx, nz, blocked);
+          const move = wallFraction === null ? 1 : wallFraction;
+          s.x = px + (nx - px) * move; s.y = py + (ny - py) * move; s.z = pz + (nz - pz) * move;
+          s.travelled += step * move; s.path.push([s.x, s.y, s.z]); if (s.path.length > 24) s.path.shift();
           let hit = null;
           if (!hero.iframes && !st.hits) { const hx = s.dx, hz = s.dz, hl = Math.hypot(hx, hz) || 1, fx = hx / hl, fz = hz / hl, rx = fz, rz = -fx, seg = Math.hypot(s.x - px, s.z - pz);
             const along = (hero.x - px) * fx + (hero.z - pz) * fz, lat = (hero.x - px) * rx + (hero.z - pz) * rz, gy = Number.isFinite(hero.y) ? hero.y : ground(hero.x, hero.z);
-            if (along >= -.45 && along <= seg + .45 && Math.abs(lat) <= T.hitHalfW) { const u = seg > 1e-6 ? clamp01(along / seg) : 0, cy = py + (s.y - py) * u;
-              if (cy - T.hitHalfH <= gy + T.heroH && cy + T.hitHalfH >= gy) hit = { x: hero.x - fx * .45, y: Math.max(gy + .3, Math.min(gy + 1.4, cy)), z: hero.z - fz * .45 }; } } /* frente do corpo, no lado de onde o corte veio */
+            const reach = wallFraction === null ? seg + .45 : seg; // a folga do corpo não atravessa a parede
+            if (along >= -.45 && along <= reach && Math.abs(lat) <= T.hitHalfW) { const u = seg > 1e-6 ? clamp01(along / seg) : 0, cy = py + (s.y - py) * u;
+              if (cy - T.hitHalfH <= gy + T.heroH && cy + T.hitHalfH >= gy) hit = { x: hero.x - fx * .45, y: Math.max(gy + .3, Math.min(gy + 1.4, cy)), z: hero.z - fz * .45 }; } }
           const g = ground(s.x, s.z);
           if (hit) { st.hits = 1; st.slash = null; st.impact = { ...hit, kind: 'hero', t: 0 }; ev.push({ type: 'hit', dmg, ...hit }, { type: 'impact', kind: 'hero', ...hit }); }
+          else if (wallFraction !== null) { st.slash = null; st.impact = { x: s.x, y: Math.max(ground(s.x, s.z), s.y - 1), z: s.z, kind: 'wall', t: 0 }; ev.push({ type: 'impact', kind: 'wall', ...st.impact }); }
           else if (s.y <= g + .05) { const pg = ground(px, pz), k = clamp01((py - pg) / Math.max(1e-6, (py - pg) - (s.y - g))), ix = px + (s.x - px) * k, iz = pz + (s.z - pz) * k; st.slash = null; st.impact = { x: ix, y: ground(ix, iz), z: iz, kind: 'ground', t: 0 }; ev.push({ type: 'impact', kind: 'ground', x: ix, y: st.impact.y, z: iz }); }
-          else if (blocked(s.x, s.z)) { st.slash = null; st.impact = { x: px, y: Math.max(ground(px, pz), py - 1), z: pz, kind: 'wall', t: 0 }; ev.push({ type: 'impact', kind: 'wall', ...st.impact }); }
           else if (s.travelled > T.maxRange || st.pt >= T.releaseMax) { const ix = s.x, iz = s.z; st.slash = null; st.impact = { x: ix, y: ground(ix, iz), z: iz, kind: 'ground', t: 0 }; ev.push({ type: 'impact', kind: 'ground', x: ix, y: st.impact.y, z: iz, late: true }); }
           if (st.impact) { st.phase = 'impact'; st.pt = 0; }
         }
