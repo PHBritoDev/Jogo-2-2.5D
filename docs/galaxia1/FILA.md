@@ -114,7 +114,7 @@ necessário. O criador está dormindo: decidir sozinho, pesquisar antes, testar 
 - [~] **R5 · Trilha sonora** · G · médio
   - Mod 478: 8 faixas novas (menu, loja, luta 1 e 2, chefe pequeno, brasa, gelo, areia), 5.986 créditos do ElevenLabs. Medido: andamento pedido, −17 LUFS, nenhum estouro, laço em compassos inteiros sem degrau. Falta ouvir dentro do jogo e a opinião do criador.
   "melhore a trilha sonora do jogo inspirado em shadow fitgh2 , memory robot, etc pesquise bastante sobre trilha sonora tecnicas piscologicas quero q jogador sintasse se atraido pelo os sons do jogo nao pode ter nada enjoativo ou chato demais pode usa meu elevenlbs so nao gaste tokens atoas"
-- [ ] **R6 · N7, N8, H1, W1 e desempenho na web** · G · alto
+- [x] **R6 · N7, N8, H1, W1 e desempenho na web** (até o Mod 540) · G · alto
   "nao se esqueca de redenriza jogo sem destruir a qualidade ele vai rodar na web mas tem que ter qualidade aburdas para aparelhos mas potentes"
 - [~] **R7 · Save no Supabase e segurança (penúltimo)** · G · alto · Mod 474: contas, save conferido no servidor e ADM fechado; falta o criador ajustar o painel e testar com conta de verdade
 - [~] **R9 · Tela inicial 3D, entrada social, ID e troca de conta** · M · alto · Mod 475; falta o criador ligar Google, Facebook e Discord no painel e testar com conta de verdade
@@ -126,7 +126,7 @@ necessário. O criador está dormindo: decidir sozinho, pesquisar antes, testar 
   - O que saiu de cena há 90 s sai da placa quando passa do limite do aparelho; forçado em teste, reabriu igual.
   - Neste PC (16 GB) só uma cópia do jogo por vez em teste.
   "vai pro penultimo passo banco de dados recomendo usa supabase pra salva todo proguesso do jogador aonde ele estava quando deslogou etc e principalmente na area de segurança eu vou postar ese jogo na web entao pode ter muito trapaçeiros entao faça segurança extremamente pesada"
-- [ ] **R8 · Jogar tudo e julgar (último: Z1, Z2)** · G · médio
+- [x] **R8 · Jogar tudo e julgar (último: Z1, Z2)** (30/12/2026) · G · médio
   "quando termina tudo peço que jogue jogo e veja se esta divertido desbalanceado impossivel de zerar ou chato"
 
 ## ETAPA 1 · Auditoria e ferramentas (antes de tudo)
@@ -429,8 +429,8 @@ necessário. O criador está dormindo: decidir sozinho, pesquisar antes, testar 
   Em aparelho forte o modo automático não deveria cair para baixo; e o baixo não pode ficar serrilhado/granulado (resolução interna, sombras, antisserrilhado). Pronto: automático escolhe alto em máquina boa; baixo fica limpo; capturas antes/depois.
 
 ## ETAPA 9 · Testes completos e relatório
-- [ ] **Z1** · Suíte inteira, jornada completa sem ADM (tempo real), FPS no PC e no celular.
-- [ ] **Z2** · Relatório final de 13 pontos em `docs/galaxia1/RELATORIO-FINAL.md` e a opinião honesta: pronto para
+- [x] **Z1** (30/12/2026; celular só simulado) · Suíte inteira, jornada completa sem ADM (tempo real), FPS no PC e no celular.
+- [x] **Z2** (30/12/2026) · Relatório final de 13 pontos em `docs/galaxia1/RELATORIO-FINAL.md` e a opinião honesta: pronto para
   lançar ou não.
 
 ## Extras propostos pelo Claude (fora da lista, com motivo)
@@ -531,3 +531,4 @@ necessário. O criador está dormindo: decidir sozinho, pesquisar antes, testar 
 - 29/12/2026: Mod 500 — A3, Ato III, sem gastar créditos. História nova: ZAR'KHAEL é o carrasco que rouba anos de vida; noite na estalagem em quatro ondas com porta, fogo e tábuas (`cerco3.js`, `cerco3d.js`, `CercoKit.glb` feito no Blender), invasão pela gruta, salão do trono, cofre com comandos trocados e o degelo com a cidade inteira se levantando. Saíram o vigia do sol, a peste, a trompa, o espelho, a venda do casaco e o sino. **Antes de publicar:** aplicar no servidor a migração `20261229150000_tetos_das_etapas.sql` (limites de moeda e experiência novos; testada só num banco local). Fica para a rodada do Ato VI: tirar o sino que ainda aparece na memória da Ganância.
 - 30/12/2026: Mod 539 — A16, sem gastar créditos. A cena da primeira tela roda numa linha separada (`tela-inicial-fora.js`), os Bispos dela não andam mais no ar e a tela da Galáxia 1 tem arte própria (`portao-galaxia1.js`, `assets/ui/galaxia1/`). A barra de vida diz "e mais 2" em grupo misturado.
 - 30/12/2026: Mod 540 — W1, sem gastar créditos. O Lago das Pétalas mostra o leito na margem e fecha no meio; cascatas e riachos da Sakura deixaram de ser pintados; a encosta atrás do lago não fica mais preta. O rio da jornada foi conferido e continua de atravessar a pé.
+- 30/12/2026: Mod 541 e 542 — Z1 e Z2, sem gastar créditos. História jogada até "Galáxia 1 libertada" em três trechos (cerca de 1 h 40). VHAZRAEL menos pesado, fogo do Gaspar com o dano certo, Cinzária soterrada também ao abrir o save, rochas e crosta de lava refeitas, ruína nova na beira do lago e pedra da praça com textura. Relatório em [RELATORIO-FINAL.md](RELATORIO-FINAL.md).

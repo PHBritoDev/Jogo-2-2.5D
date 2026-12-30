@@ -35,7 +35,7 @@ export const MAP_POIS = [
   { id: 'gaiolas', name: 'Gaiolas da Floresta', x: 66, z: -70, kind: 'danger' }, // Mod 305: clareira na mata da serra
   { id: 'esgoto', name: 'Boca do Celeiro', x: 73, z: -170, kind: 'danger' },
   { id: 'lago', name: 'Lago Escuro', x: -27, z: -88, kind: 'water' },
-  { id: 'ruina', name: 'Ruína Esquecida', x: -18.5, z: -52, kind: 'secret', secret: true },
+  { id: 'ruina', name: 'Ruína Esquecida', x: -33, z: -75, kind: 'secret', secret: true },
   { id: 'portal', name: 'Portal de VHAZRAEL', x: 44, z: -119, kind: 'portal', revealRadius: 34 },
   { id: 'garganta', name: 'Garganta da Dívida', x: -72, z: -60, kind: 'danger' },
   // Mod 321 — a jornada substitui o antigo Distrito/Mina/Canal (ver POI_ALIASES)

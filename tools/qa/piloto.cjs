@@ -18,7 +18,7 @@ const NIVEL = [0, 0, 1, 1, 2, 3, 4, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10
   }
   await p.goto(base + '/mundo-3d-prototype.html?debug3d=1', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.SevenSinsDebug3D, null, { timeout: 120000 });
   const entra = async () => { for (let i = 0; i < 40; i++) { const ok = await p.evaluate(() => { const e = document.querySelector('.gx-enter'); if (e && !e.disabled) e.click(); return !document.querySelector('#galaxy-screen'); }); if (ok) break; await p.waitForTimeout(500); } }; await entra(); await p.waitForTimeout(3000);
-  if (de >= 0) await p.evaluate(([n, SUB]) => { const D = SevenSinsDebug3D, a = n < 9 ? ['act1', n] : n < 15 ? ['act2', n] : n < 21 ? ['act3', n] : n < 25 ? ['act4', n, SUB] : n < 27 ? ['act5', SUB] : n < 31 ? ['act6', n, SUB] : ['ato7', n, SUB]; D[a[0]](...a.slice(1)); }, [de, +arg('sub', 0)]);
+  if (de >= 0) await p.evaluate(([n, SUB]) => { const D = SevenSinsDebug3D, a = n < 9 ? ['act1', n] : n < 15 ? ['act2', n, SUB] : n < 21 ? ['act3', n] : n < 25 ? ['act4', n, SUB] : n < 27 ? ['act5', SUB] : n < 31 ? ['act6', n, SUB] : ['ato7', n, SUB]; D[a[0]](...a.slice(1)); }, [de, +arg('sub', 0)]);
   await p.waitForTimeout(2500); if (arg('em')) await p.evaluate(v => SevenSinsDebug3D.teleport(...v), arg('em').split(',').map(Number)); // --em x,z: começa noutro ponto
   await p.evaluate(v => { window.__aceita = v; }, process.argv.includes('--aceita'));
   await p.evaluate(v => { window.__assiste = v; }, process.argv.includes('--assiste')); // --assiste: vê as cenas inteiras, sem pular

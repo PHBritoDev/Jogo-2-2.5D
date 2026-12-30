@@ -7,6 +7,7 @@
  */
 import { CITY2, CITY_PROPS } from './jornada3d.js';
 import { BELA } from './comboio2.js';
+import { crostaTexturas, tocoDeParede } from './cinza-rochas3d.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fz = o => Object.freeze(o);
@@ -81,14 +82,12 @@ export function createBrasaProps(THREE, { heightAt, low = false } = {}) {
     g.name = 'quadro-de-ordens'; place(g, TORRE.board.x, TORRE.board.z, yawTo(TORRE.board, C), 0, city); solids.push({ x: TORRE.board.x, z: TORRE.board.z, r: .5, tag: 'city' }); }
   /* Cinzária engolida (depois do Ato II): crosta de cinza com rachaduras de lava esfriando, tocos de parede e chaminés
      saindo do chão, e só o alto da torre de fora. */
-  { const crackTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512); const r = rng(77);
-      for (let k = 0; k < 70; k++) { let x = r() * 512, y = r() * 512; g.strokeStyle = `rgba(255,${90 + r() * 80 | 0},20,${.5 + r() * .5})`; g.lineWidth = 1 + r() * 3; g.beginPath(); g.moveTo(x, y); for (let s = 0; s < 6; s++) { x += (r() - .5) * 60; y += (r() - .5) * 60; g.lineTo(x, y); } g.stroke(); }
-      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t; })();
+  { const [crostaCor, crostaFogo] = crostaTexturas(THREE, low ? 256 : 384); // Mod 542: placas de crosta; só parte das rachaduras segue quente
     /* Mod 427: CircleGeometry só tem centro e borda: o miolo virava um cone liso e o chão furava a crosta (o herói parecia afundar no magma). Anéis radiais seguem o relevo. */ const crustGeo = new THREE.RingGeometry(.05, CITY2.r + 4, low ? 32 : 64, low ? 16 : 32); crustGeo.rotateX(-Math.PI / 2);
     { const p = crustGeo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + C.x, z = p.getZ(i) + C.z, d = Math.hypot(x - C.x, z - C.z); p.setY(i, heightAt(x, z) + .14 + .5 * clamp(1 - d / (CITY2.r + 4), 0, 1) * .3); } crustGeo.computeVertexNormals(); }
-    const crust = new THREE.Mesh(crustGeo, new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: 1, emissive: 0xff5a10, emissiveMap: crackTex, emissiveIntensity: .9 })); crust.position.set(C.x, 0, C.z); crust.receiveShadow = true; crust.name = 'crosta-de-cinza'; buried.add(crust);
+    const crust = new THREE.Mesh(crustGeo, new THREE.MeshStandardMaterial({ map: crostaCor, bumpMap: crostaCor, bumpScale: 2.2, roughness: 1, emissive: 0xffffff, emissiveMap: crostaFogo, emissiveIntensity: 1.15 })); crust.position.set(C.x, 0, C.z); crust.receiveShadow = true; crust.name = 'crosta-de-cinza'; buried.add(crust);
     const stubs = []; const rr = rng(9); for (let i = 0; i < (low ? 18 : 30); i++) { const a = rr() * 6.28, d = 14 + rr() * (CITY2.r - 18), x = C.x + Math.cos(a) * d, z = C.z + Math.sin(a) * d; if (Math.abs(z - C.z) < 5 && Math.abs(x - C.x) > 8) continue; const h = .4 + rr() * 1.4, w = 1 + rr() * 2.4;
-      stubs.push({ g: new THREE.BoxGeometry(w, h, .4), m: M(x, heightAt(x, z) + h / 2, z, 0, a, (rr() - .5) * .2) }); solids.push({ x, z, r: w * .45, tag: 'buried' }); }
+      stubs.push({ g: tocoDeParede(THREE, w, h, i + 1), m: M(x, heightAt(x, z) + h / 2, z, 0, a, (rr() - .5) * .2) }); solids.push({ x, z, r: w * .45, tag: 'buried' }); }
     const sm = new THREE.Mesh(mergeGeos(THREE, stubs), soot); sm.castShadow = true; sm.name = 'tocos-de-parede'; buried.add(sm);
     const tw = CITY_PROPS.tower, tg = new THREE.Group(), th = 4.2; tg.add(new THREE.Mesh(new THREE.BoxGeometry(tw.w, th, tw.w), soot).translateY(th / 2));
     const arch = []; for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) arch.push({ g: new THREE.BoxGeometry(.5, 2.4, .5), m: M(x * (tw.w / 2 - .25), th + 1.2, z * (tw.w / 2 - .25)) }); arch.push({ g: new THREE.BoxGeometry(tw.w + .3, .4, tw.w + .3), m: M(0, th + 2.6, 0) });

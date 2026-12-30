@@ -48,8 +48,9 @@ export const PESO = Object.freeze([
   { ate: 30, ato: 'VI', tropa: 1.9, solo: 1.6, chefe: 1.6 },
   { ate: Infinity, ato: 'VII', tropa: 1.9, solo: 1.6, chefe: 1.6 }
 ].map(Object.freeze));
-/** Dano do ambiente (lava, queimadura contínua) e golpe roteirizado não mudam com o ato. */
-const FIXO = new Set(['lava', 'burn', 'dot', 'atomic']);
+/** Dano do ambiente (lava, queimadura contínua) e golpe roteirizado não mudam com o ato. `medido` (Mod 542) já vem como parte da vida:
+ *  com o peso do ato por cima, a faixa de fogo do Ato VII tirava 54% em vez de 12% e matava em dois toques. */
+const FIXO = new Set(['lava', 'burn', 'dot', 'atomic', 'medido']);
 /** Perfis de luta que não são bando: mini-chefes, rivais da arena, a sombra e o verme. */
 export const lutaSolo = perfil => isMiniProfile(perfil) || /^(evo|elite)\d$|^(sombra|verme)$/.test(String(perfil));
 export function pesoDoGolpe(step, chefe = false, solo = false) {

@@ -5,6 +5,7 @@ import {createVillagerBrain,createVillagerDriver,measureWalkSpeed,VILLAGER_PROFI
 import {mountBossBar} from './boss-bar3d.js';
 import { MINI, MINI_PROFILE_KIND,miniHp,isMiniProfile,MINI_NAMES} from './miniboss-info3d.js';
 import { ECONOMIA, converteEconomia, daEtapa, CENA, num, curto, DEGRAUS, degrausDaForja, forcaDaForja } from './moedas3d.js';import { ATOS as ATOS_LUZ, leEvolucao, colhe, ganha, despertarLiberado, desperta as despertaLuz, trocaDom, temDom, donsPorEscolher, proximoFragmento, donoNaLuta, escolheDono, forcaDosDons } from './evolucao.js';import { createEvolucaoVFX, createEvolucaoHud } from './evolucao3d.js';
+import { ruinaGeo } from './pedra-lavrada3d.js';
 import { vidaDoInimigo, golpeNoHeroi, lutaSolo, forcaDoAto } from './equilibrio3d.js';
 import { createMiniLook } from './miniboss-look3d.js';
 import {createSeatPose} from './seated-pose3d.js';
@@ -362,7 +363,7 @@ function hillHeightAt(x,z){
 /* MOD 186 — terreno contínuo: vale jogável cercado por contrafortes e serras reais.
    Uma única malha (grade fina no vale, células maiores até o horizonte) substitui o plano 280×280,
    a colina isolada e os cones instanciados. Altura, cor e limite físico vêm de world3d-terrain.js. */
-const VILLAGE_CENTER={x:-12.2,z:-44.5},VILLAGE_CLEAR_RADIUS=22,SECRET_RUIN_SPOT={x:-18.5,z:-52};
+const VILLAGE_CENTER={x:-12.2,z:-44.5},VILLAGE_CLEAR_RADIUS=22,SECRET_RUIN_SPOT={x:-33,z:-75}/* Mod 542: ficava no meio da vila, na frente de uma porta */;
 // Lago da mata: ponto de interesse visível da trilha, com margem rasa caminhável e fundo bloqueado.
 const FOREST_POND={x:-27,z:-88,r:11.5,depth:2.4,level:-.42,wobble:.6}; // MOD 291: margem orgânica (menos círculo)
 // Mod 292: a rua principal atravessa a ponte de entrada (rio ao sul da cidade) e segue reta pelo eixo da ponte.
@@ -1754,13 +1755,9 @@ questMarker.rotation.x=Math.PI/2;questMarker.position.set(guide.position.x,terra
 const clearingPatch=new THREE.Mesh(new THREE.CircleGeometry(5.4,24),new THREE.MeshStandardMaterial({color:0x786f55,roughness:1}));clearingPatch.rotation.x=-Math.PI/2;clearingPatch.position.set(CLEARING.x,.012,CLEARING.z);clearingPatch.receiveShadow=true;scene.add(clearingPatch);
 /* MOD 181 — ruína secreta acessível ao lado da trilha, recompensa visual de exploração. */
 const secretRuin=new THREE.Group();secretRuin.position.set(SECRET_RUIN_SPOT.x,groundHeightAt(SECRET_RUIN_SPOT.x,SECRET_RUIN_SPOT.z),SECRET_RUIN_SPOT.z);scene.add(secretRuin);
-const ruinStone=mat(0x6a7168);
-for(const [rx,rz,rw,rh,rd] of [[0,0,2.4,1.1,1.6],[1.8,.4,1.2,1.8,.9],[-1.6,-.3,1.4,.9,1.2],[.4,-1.3,1.8,.55,1.0]]){
- const block=new THREE.Mesh(new THREE.BoxGeometry(rw,rh,rd),ruinStone);block.position.set(rx,rh*.5,rz);block.rotation.y=(rx+rz)*.11;block.castShadow=false;block.receiveShadow=true;secretRuin.add(block);
- marketObstacles.push({x:secretRuin.position.x+rx,z:secretRuin.position.z+rz,shape:'box',halfX:rw*.55,halfZ:rd*.55,height:rh});
-}
-const ruinMarker=new THREE.Mesh(new THREE.TorusGeometry(.22,.03,6,16),new THREE.MeshBasicMaterial({color:0xc9a55a}));
-ruinMarker.rotation.x=Math.PI/2;ruinMarker.position.set(0,.05,1.8);secretRuin.add(ruinMarker);
+/* Mod 542: eram quatro caixas lisas no meio da vila; agora fiadas de pedra gasta com musgo (pedra-lavrada3d.js), nos mesmos lugares */
+const RUINA=[[0,0,2.4,1.1,1.6],[1.8,.4,1.2,1.8,.9],[-1.6,-.3,1.4,.9,1.2],[.4,-1.3,1.8,.55,1]];{const m=new THREE.Mesh(ruinaGeo(THREE,RUINA),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}));m.name='ruina-da-vila';m.castShadow=m.receiveShadow=true;secretRuin.add(m);}
+for(const [rx,rz,rw,rh,rd] of RUINA)marketObstacles.push({x:secretRuin.position.x+rx,z:secretRuin.position.z+rz,shape:'box',halfX:rw*.55,halfZ:rd*.55,height:rh});
 /* Mod 410 — rastros da Lira: cinco coisas dela no caminho da mata e da trilha do esgoto (lira-trail3d.js). */
 const liraTrail=buildLiraTrail(THREE,{scene,groundHeightAt:eldoriaGroundAt});let liraFound=loadLiraTrail(localStorage),liraSyncKey='';
 function checkLiraTrail(now){
@@ -3705,7 +3702,7 @@ function mcPreto(m,dt,P,ok){
  else if(L.fase==='corre'){a.empina=0;a.cabeca=0;a.vel=GUARDA.vel;a.yaw=L.yaw;const nx=a.x+s*GUARDA.vel*dt,nz=a.z+c*GUARDA.vel*dt;if(blockedAt(nx+s*1.6,nz+c*1.6))L.d=GUARDA.corre;else{a.x=nx;a.z=nz;}mc.brilhos?.solta({x:a.x-s,y:a.y,z:a.z-c},'preto');}
  else{a.vel*=Math.exp(-5*dt);a.cabeca=L.fase==='cansa'?-.7:.5;if(L.fase==='olha')a.olha(P.x,P.z,dt);}
  if(ev==='avisa')mcRelincha(a.x,a.z,.8);if(ev==='corre')worldAudio.whoosh();
- if(ev==='bateu'){damagePlayerFromEnemyAttack(Math.max(0,Math.min(playerHP-1,Math.round(playerMaxHP*GUARDA.dano))));cameraShake(.25);vibrate(60);worldAudio.hit();status.textContent='Ele acertou você. Saia da faixa para o lado quando ele raspar o chão.';}
+ if(ev==='bateu'){damagePlayerFromEnemyAttack(Math.max(0,Math.min(playerHP-1,Math.round(playerMaxHP*GUARDA.dano))),{kind:'medido'});cameraShake(.25);vibrate(60);worldAudio.hit();status.textContent='Ele acertou você. Saia da faixa para o lado quando ele raspar o chão.';}
  if(ev==='livrou')status.textContent=L.livres<GUARDA.vezes?'Desviou! Ele está cansando.':'Ele cansou.';if(ev==='manso')status.textContent='Ele parou. Chegue perto e tire a armadura.';
  return q;
 }
@@ -3761,7 +3758,7 @@ function atUsa(){
   if(L.giros>=7&&r.abriu>=0)status.textContent='A mais antiga é a que abre. Tente fechar a I, depois a III, e só então passar.';return true;}
  if(l==='EXAMINAR O PORTÃO'){status.textContent='Trancado. O ajudante do carrasco está com a chave: bengala, canhoto e bagagem.';worldAudio.cadeado(.6);return true;}
  if(l==='PROCURAR A CHAVE'){const i=atPerto(a,P),r=a.L.procura(i),s=a.lugar[i];if(!r)return true;faceTo(player,s);if(actions.interact)playOnce('interact',.15);
-  if(!r.certo){worldAudio.block?.();vibrate(25);damagePlayerFromEnemyAttack(Math.max(0,Math.min(playerHP-1,Math.round(playerMaxHP*.06))));evoFx().clarao(new THREE.Vector3(s.x,s.y+1.2,s.z),0x9fd8ff,2.4,.35);status.textContent=r.texto+' O gelo queima a sua mão.';return true;}
+  if(!r.certo){worldAudio.block?.();vibrate(25);damagePlayerFromEnemyAttack(Math.max(0,Math.min(playerHP-1,Math.round(playerMaxHP*.06))),{kind:'medido'});evoFx().clarao(new THREE.Vector3(s.x,s.y+1.2,s.z),0x9fd8ff,2.4,.35);status.textContent=r.texto+' O gelo queima a sua mão.';return true;}
   worldAudio.cadeado();const v=new THREE.Vector3(s.x,s.y+1.15,s.z);evoFx().clarao(v,0xffd890,4,.6);if(at.kit){a.chave=at.kit.Chave.clone(true);a.chave.scale.setScalar(1.7);a.chave.position.copy(v);a.chaveT=0;scene.add(a.chave);}
   mcFala([{who:'heroi',text:'Bengala na mão esquerda e bagagem nas costas. É ele.'},{who:'heroi',text:'Ele trancou a gruta e tentou fugir. O gelo não perdoou nem quem ajudava.'}],()=>{atPremia('chave',a.L);worldAudio.comporta();status.textContent='Você pegou a chave. O portão está aberto.';});return true;}
  return false;
@@ -8322,7 +8319,7 @@ function afterVhazraelStory(){
 /* MOD 205 — Marco 3: Ato II como no roteiro original (docs/roteiro/M3-ATO2.md). A cidade do vulcão ocupa o antigo
    distrito; o interior do vulcão é uma área abaixo do mundo (tema "volcano", layout em volcano3d.js).
    Usa o mesmo diretor de cenas, lutas em grupo e câmera do Ato I. */
-var inVolcano=false,volcanoArena=null,act2World=null,guidePinned=false,act2Abyss=questStep>=15;
+var inVolcano=false,volcanoArena=null,act2World=null,guidePinned=false,act2Abyss=questStep>=15;if(act2Abyss)journeyWorld.setCityGone(true);/* Mod 542: ao abrir um save depois da erupção as casas apareciam de pé em cima da crosta */
 RIG_DEFS.rival={file:'./Sandra-meshy.glb?v=mod426',height:.93,roles:{idle:'idle',walk:'walk',run:'run',attack:'attack',cast:'combo',spell:'cast',dash:'dodge',hit:'hit',death:'dead'},inPlace:['attack','cast','spell','dash','hit','death']}; // Mod 426: Sandra/Mira = modelo que o criador fez no Meshy (tools/glb/bake-sandra-meshy.mjs)
 Object.assign(SPEAKER_ACTOR,{[SPEAKERS2.victim]:'victim',[SPEAKERS2.rival]:'rival',[SPEAKERS2.demon]:'enemy',[SPEAKERS2.miniboss]:'enemy',[SPEAKERS2.boss]:'enemy',[SPEAKERS2.socorro]:'socorro',[SPEAKERS2.tito]:'tito',[SPEAKERS2.benta]:'benta',[SPEAKERS2.preso]:'hero'});
 Object.assign(STORY_EYE,{bandit:1.5,rival:1.5,sky:0,lab:1,door:2,gold:1,portal:3,city:2,socorro:1.5,tito:1.05,benta:1.45});
@@ -10379,7 +10376,7 @@ function act7Info(){const R=act7&&act7.res,o=act7&&act7.onda;return{salvas:R?R.s
 /** A câmera dos que chegam fica do lado da rua, olhando para a porta. */
 function act7Grua(L){const x=L.porta.dx,z=L.porta.dz;return{from:[x*6.4+z*1.8,1.9,z*6.4-x*1.8],to:[x*5.6-z*1.2,1.9,z*5.6+x*1.2],lookFrom:[z*1.2,1.2,-x*1.2],lookTo:[z*.4,1.2,-x*.4]};}
 function act7Aliados(L){const olha={x:L.porta.x+L.porta.dx*9,z:L.porta.z+L.porta.dz*9};for(const k in L.aliados)act7Poe(k,L.aliados[k],cineActive?player.position:olha);}
-function act7Queima(){const dano=Math.min(Math.max(0,playerHP-1),Math.round(playerMaxHP*RASANTE.dano));if(dano>0)damagePlayerFromEnemyAttack(dano,{from:new THREE.Vector3(storyAnchors.gaspar.x,player.position.y+1,storyAnchors.gaspar.z),kind:'dragao-faixa'});if(!userSettings.reduceShake)cameraShake(.3);vibrate(120);burstSparks(new THREE.Vector3(player.position.x,player.position.y+1,player.position.z),0xff8a2c);}
+function act7Queima(){const dano=Math.min(Math.max(0,playerHP-1),Math.round(playerMaxHP*RASANTE.dano));if(dano>0)damagePlayerFromEnemyAttack(dano,{from:new THREE.Vector3(storyAnchors.gaspar.x,player.position.y+1,storyAnchors.gaspar.z),kind:'medido'});if(!userSettings.reduceShake)cameraShake(.3);vibrate(120);burstSparks(new THREE.Vector3(player.position.x,player.position.y+1,player.position.z),0xff8a2c);}
 /** A família que segue o herói, a que entra na ferraria e a que correu de volta. */
 function act7Familias(R,dt){
  const W=act7,P=player.position,L=W.L;

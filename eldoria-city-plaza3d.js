@@ -4,6 +4,7 @@
  * adereços noutra; rua de pedra numa terceira; vidros dos lampiões numa quarta. Duas texturas de canvas
  * (512 e 256 px), geradas uma vez.
  */
+import { tintaDePedra } from './pedra-lavrada3d.js';
 import { PLAZA, ENTRY_STREET, TERRACE, plazaPoint, openingAt, insidePlaza, terraceParts, plazaProps, registerTerraceWalk, TERRACE_PARAPET } from './eldoria-city-plaza.js';
 
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -159,7 +160,7 @@ export function buildCityPlaza(THREE, { scene, ground, walk = null, obstacles = 
     else if (p.kind === 'lamp') obstacles.push({ x: p.x, z: p.z, shape: 'circle', radius: .16, height: 2.6, plaza: true });
   }
   const paveMesh = new THREE.Mesh(pave.geometry(THREE), new THREE.MeshStandardMaterial({ map: flag, vertexColors: true, roughness: .9, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); paveMesh.name = 'praca-lajes'; paveMesh.receiveShadow = true; group.add(paveMesh);
-  const stoneMesh = new THREE.Mesh(stone.geometry(THREE), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0 })); stoneMesh.name = 'praca-pedra-adro-aderecos'; stoneMesh.castShadow = !lowSpec; stoneMesh.receiveShadow = true; group.add(stoneMesh);
+  const stoneMesh = new THREE.Mesh(stone.geometry(THREE), tintaDePedra(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0 }))); stoneMesh.name = 'praca-pedra-adro-aderecos'; stoneMesh.castShadow = !lowSpec; stoneMesh.receiveShadow = true; group.add(stoneMesh);
   const gb = builder(false); for (const [x, y, z] of glass) gb.box(x, y, z, .1, .1, .1, 0, [1, 1, 1], 1, 1);
   const glassMat = new THREE.MeshStandardMaterial({ color: 0x2a2620, emissive: 0xffb45a, emissiveIntensity: 0, roughness: .4 });
   const glassMesh = new THREE.Mesh(gb.geometry(THREE), glassMat); glassMesh.name = 'praca-lampioes'; group.add(glassMesh);
