@@ -58,8 +58,6 @@ export function pesoDoGolpe(step, chefe = false, solo = false) {
   const p = PESO.find(q => s <= q.ate);
   return Math.round((chefe ? p.chefe : solo ? p.solo : p.tropa) * forcaDoAto(s).golpe * 100) / 100;
 }
-/** Mod 495: quando o herói cai, o Bispo recupera parte da vida (antes só o VHAZRAEL recuperava, e voltar era quase de graça). */
-export const RECUPERA = Object.freeze({ bishop1: .35, bishop2: .12, bishop3: .12, bishop4: .12 });
 /** Quem cai para o mesmo chefe recebe 10% menos dano por queda, até 30%. O jogo não avisa: só deixa de ser muro. */
 export const alivio = quedas => 1 - .1 * Math.min(3, Math.max(0, Math.floor(Number(quedas) || 0)));
 export function golpeNoHeroi(dano, { step = 0, chefe = false, solo = false, kind = '', noite = false, quedas = 0 } = {}) {

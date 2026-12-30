@@ -19,7 +19,7 @@ import { ROAD } from '../../prologue-road-flow.js';
 import { XP_REWARDS, KILL_REWARDS, killReward, levelFromXp, statsForLevel, SHOP_ITEMS, SWORDS, LEVELS } from '../../progression3d.js';
 import { leEvolucao } from '../../evolucao.js';
 import { CENA, DEGRAUS, COMUM, FORTE, num, forcaDaForja } from '../../moedas3d.js';
-import { forcaDoAto, vidaDoInimigo, pesoDoGolpe, PESO, alivio, lutaSolo, RECUPERA } from '../../equilibrio3d.js';
+import { forcaDoAto, vidaDoInimigo, pesoDoGolpe, PESO, alivio, lutaSolo } from '../../equilibrio3d.js';
 
 /** Dano por segundo medido no jogo com golpe contínuo, sem poderes, no nível 1 (Mod 467). */
 export const DPS_ESPADA = Object.freeze({ prota: 66, aurora: 81, vigilia: 84, quantum: 98, celeste: 126 });
@@ -93,7 +93,7 @@ export function documento() {
   o.push('', `No fim da história, sem nenhuma missão paralela: nível ${fim.nivel} de ${LEVELS.length}, ${fim.tem.size} de ${SHOP_ITEMS.length} itens da loja e ${fim.ouro} moedas na bolsa.`, '',
     '## O golpe do inimigo por ato', '', 'O herói vai de ' + statsForLevel(1).maxHP + ' a ' + statsForLevel(LEVELS.length, 7).maxHP + ' de vida. Sem peso, o fim do jogo seria a parte mais fácil.', '', '| Ato | Bando | Mini-chefe, rival e bicho grande | Chefe |', '|---|---|---|---|');
   for (const p of PESO) o.push(`| ${p.ato} | ×${String(p.tropa).replace('.', ',')} | ×${String(p.solo).replace('.', ',')} | ×${String(p.chefe).replace('.', ',')} |`);
-  o.push('', 'Quem cai para o mesmo chefe passa a receber menos dano dele: ' + [1, 2, 3].map(q => Math.round((1 - alivio(q)) * 100) + '%').join(', ') + ' na 1ª, 2ª e 3ª queda. Lava e queimadura não mudam. Em troca, o Bispo recupera parte da vida: ' + Math.round(RECUPERA.bishop1 * 100) + '% o VHAZRAEL, ' + Math.round(RECUPERA.bishop2 * 100) + '% os outros três.', '',
+  o.push('', 'Quem cai para o mesmo chefe passa a receber menos dano dele: ' + [1, 2, 3].map(q => Math.round((1 - alivio(q)) * 100) + '%').join(', ') + ' na 1ª, 2ª e 3ª queda. Lava e queimadura não mudam. Quem cai sai da dimensão, volta para a frente do portal e o Bispo recupera a vida toda (Mod 513). A Ganância segue a luta.', '',
     '## O herói', '', '| Nível | XP somado | Vida | Mana | Dano |', '|---|---|---|---|---|');
   LEVELS.forEach((x, i) => { const s = statsForLevel(i + 1); o.push(`| ${i + 1} | ${x} | ${s.maxHP} | ${s.maxMana} | +${Math.round(s.damageBonus * 100)}% |`); });
   o.push('', 'Cada Despertar multiplica a vida por 1,10 e o dano por 1,15, e sobe o limite de nível: 5, 9, 13, 17, 20, 23 e 25. A tabela acima é sem nenhum Despertar.');

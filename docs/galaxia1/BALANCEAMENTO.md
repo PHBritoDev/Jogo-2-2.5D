@@ -77,7 +77,7 @@ O herói vai de 500 a 3310 de vida. Sem peso, o fim do jogo seria a parte mais f
 | VI | ×1,9 | ×1,6 | ×1,6 |
 | VII | ×1,9 | ×1,6 | ×1,6 |
 
-Quem cai para o mesmo chefe passa a receber menos dano dele: 10%, 20%, 30% na 1ª, 2ª e 3ª queda. Lava e queimadura não mudam. Em troca, o Bispo recupera parte da vida: 35% o VHAZRAEL, 12% os outros três.
+Quem cai para o mesmo chefe passa a receber menos dano dele: 10%, 20%, 30% na 1ª, 2ª e 3ª queda. Lava e queimadura não mudam. Quem cai sai da dimensão, volta para a frente do portal e o Bispo recupera a vida toda (Mod 513). A Ganância segue a luta.
 
 ## O herói
 

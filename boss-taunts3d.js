@@ -4,6 +4,7 @@
  * O texto aparece como legenda discreta acima dos botões; nenhuma fala trava controle, câmera ou tempo.
  */
 export const VHAZRAEL_TAUNTS = Object.freeze({
+  volta: ['Voltou? Deus tem quantos de você?', 'Já te matei três vezes. Eu não canso.', 'Outra vez? Traz as asas da próxima.'],
   start: ['Eu te matei com um golpe. Quer ver de novo?', 'Sem asas você não é nada.'],
   dodge: ['Correr só adia.', 'Pode fugir. A porta está trancada.', 'Uma hora você cansa.'],
   heroHit: ['Você acertou. Não vai se repetir.', 'Isso foi sorte.', 'Vai pagar por esse.'],
@@ -17,6 +18,7 @@ export const VHAZRAEL_TAUNTS = Object.freeze({
 
 /** Mod 499: o comandante que perdeu uma guerra. Provoca e não aceita apanhar; nunca se arrepende. */
 export const VORGAZHEK_TAUNTS = Object.freeze({
+  volta: ['Voltou para morrer de novo? Gostei.', 'Perdeu duas batalhas. Eu perdi uma só.', 'Você de novo. A lava já te conhece.'],
   start: ['Ajoelha. Eu só peço uma vez.', 'O fogo está com fome. Serve você.'],
   dodge: ['Foge, covarde!', 'Correr não ganha guerra.', 'Para quieto!'],
   heroHit: ['Só isso?', 'Já apanhei de exército inteiro.', 'Você me arranhou. Parabéns.'],
@@ -29,6 +31,7 @@ export const VORGAZHEK_TAUNTS = Object.freeze({
 });
 /** Mod 500: o carrasco. Calmo, conta o que os outros ainda têm para viver; só perde a calma quando a morte chega nele. */
 export const ZARKHAEL_TAUNTS = Object.freeze({
+  volta: ['De volta. A guilhotina ainda está quente.', 'Pouca gente eu executo duas vezes.', 'Ainda sobrou ano em você? Me dá.'],
   start: ['Quantos anos você ainda tem? Vou descobrir.', 'Ajoelha. É mais rápido.'],
   dodge: ['Todo condenado corre.', 'Correr só cansa.', 'Eu tenho tempo. Tenho o de todo mundo.'],
   heroHit: ['Isso me custou um ano. Eu tenho milhares.', 'Essa mão… quem te deu isso?', 'Você acertou. E daí?'],
@@ -41,6 +44,7 @@ export const ZARKHAEL_TAUNTS = Object.freeze({
 });
 /** VÉRAXION, o juiz (Mod 507): fala dando ordem, como quem lê sentença; perde a calma quando a palavra dele não vale. */
 export const VERAXION_TAUNTS = Object.freeze({
+  volta: ['Réu que volta recebe pena dobrada.', 'Você já foi condenado. Veio recorrer?', 'O mesmo réu. A mesma sentença.'],
   start: ['Eu declaro aberta a sessão.', 'A sentença já está escrita.'],
   dodge: ['Eu mandei ficar parado!', 'Fugir também é crime.', 'Réu que corre é réu culpado.'],
   heroHit: ['Isso vai para o seu processo.', 'Bater no juiz dobra a pena.', 'Você me cortou? A mim?'],
@@ -87,14 +91,14 @@ export function createTauntLine(doc = globalThis.document) {
   let el = null, hideAt = 0;
   const ensure = () => {
     if (el || !doc) return el; el = doc.createElement('div'); el.id = 'boss-taunt-mod395'; el.setAttribute('aria-live', 'polite');
-    el.style.cssText = 'position:fixed;left:50%;bottom:22%;transform:translateX(-50%);max-width:min(78vw,560px);padding:6px 14px;' +
+    el.style.cssText = 'position:fixed;left:50%;bottom:28%;transform:translateX(-50%);max-width:min(78vw,560px);padding:6px 14px;' +
       'font:600 clamp(13px,2.1vw,17px)/1.35 Georgia,serif;color:#f6e6ff;text-align:center;letter-spacing:.01em;pointer-events:none;z-index:60;' +
       'background:linear-gradient(90deg,transparent,rgba(26,4,18,.72) 18%,rgba(26,4,18,.72) 82%,transparent);text-shadow:0 1px 2px #000,0 0 10px rgba(200,40,90,.55);' +
       'opacity:0;transition:opacity .18s ease';
     doc.body.appendChild(el); return el;
   };
   return {
-    show(name, text, sec = 2.4, alto = false) { const e = ensure(); if (!e) return; e.style.bottom = alto ? '37%' : '22%'; /* Mod 466: acima do botão de interagir */ e.innerHTML = '<b style="color:#ff6b8a;font-size:.82em;letter-spacing:.12em">' + name + '</b><br>' + text; e.style.opacity = '1'; hideAt = performance.now() + sec * 1000; },
+    show(name, text, sec = 2.4, alto = false) { const e = ensure(); if (!e) return; e.style.bottom = alto ? '37%' : '28%'; /* Mod 466: acima do botão de interagir */ e.innerHTML = '<b style="color:#ff6b8a;font-size:.82em;letter-spacing:.12em">' + name + '</b><br>' + text; e.style.opacity = '1'; hideAt = performance.now() + sec * 1000; },
     tick() { if (el && hideAt && performance.now() > hideAt) { el.style.opacity = '0'; hideAt = 0; } },
     hide() { if (el) el.style.opacity = '0'; hideAt = 0; }
   };
