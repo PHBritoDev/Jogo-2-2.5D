@@ -23,7 +23,7 @@ export const GANANCIA = Object.freeze({ glb: './assets/entrada/ganancia.glb', de
 /** O que a cena mostra para este save. */
 export function retrato(p = {}) {
   const etapa = Number(p.questStep) || 0, tem = new Set(p.owned || []);
-  return { espada: ESPADAS[p.equippedSword] ? p.equippedSword : 'prota', asas: tem.has('asas'), amanhece: etapa >= 30 };
+  return { espada: ESPADAS[p.equippedSword] ? p.equippedSword : 'prota', asas: tem.has('asas'), amanhece: etapa >= 35 };
 }
 const suave = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 const FUNDO_V = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';

@@ -26,7 +26,7 @@ export function quemAtende({ step = 0, sub = 0, nomeDito = false } = {}) {
   if (step < ETAPA.luto) return fz({ id: 'mira', nome: nomeDito || step >= 9 ? 'Mira' : 'Mulher de Vermelho', fase: step < 9 ? 'ato1' : step < 15 ? 'ato2' : 'ato3' });
   if (step < ETAPA.volta) return fz({ id: 'socorro', nome: 'Socorro', fase: step < 25 ? 'ato4' : 'ato5' });
   if (step === ETAPA.volta && sub < 1) return fz({ id: 'mira', nome: 'Mira', fase: 'ato6' });
-  return fz({ id: 'socorro', nome: 'Socorro', fase: step < 30 ? 'levada' : 'depois' });
+  return fz({ id: 'socorro', nome: 'Socorro', fase: step < 34 || step === 34 && sub < 1 ? 'levada' : 'depois' });
 }
 
 /** Primeira visita com alguém no balcão: explica a loja sem parar o jogo (nível, moedas e TESTAR). */

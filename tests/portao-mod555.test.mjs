@@ -20,5 +20,5 @@ test('Mod 555: as quatro trancas quebram em ordem, uma vez cada, antes de a port
 test('Mod 555: o portão fica no deserto, com o caminho livre, e a missão manda para ele', () => {
   const p = { x: DEEP_SITES.offer.x, z: DEEP_SITES.offer.z - PORTAO.recuo }; assert(inDeep(p.x, p.z)); assert(PORTAO.recuo > GUARDADOR.escala);
   for (const low of [false, true]) for (const s of devedoresSpots(DEEP_SITES, low)) if (s.z > p.z - 4 && s.z < DEEP_SITES.offer.z) assert(Math.abs(s.x - p.x) > 8, 'devedor na frente do portão');
-  assert.match(act6Presentation(28, 4).objective, /portão/); assert(main.includes("setTimeout(portaoCena,900)")); assert(!main.includes("'ENTRAR NO SALÃO'"));
+  assert.match(act6Presentation(34, 0).objective, /portão/); assert(main.includes("setTimeout(portaoCena,900)")); assert(!main.includes("'ENTRAR NO SALÃO'"));
 });

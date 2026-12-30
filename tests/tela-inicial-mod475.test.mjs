@@ -12,7 +12,7 @@ test('a cena muda com o progresso', () => {
   const f = cena.match(/export function retrato[\s\S]*?\n}/)[0].replace('export ', ''), retrato = new Function('ESPADAS', f + ';return retrato')({ prota: 1, aurora: 1, vigilia: 1, quantum: 1, celeste: 1 });
   assert.deepEqual(retrato(), { espada: 'prota', asas: false, amanhece: false });
   assert.deepEqual(retrato({ questStep: 22, bishopsDefeated: 3, owned: ['asas'], equippedSword: 'quantum' }), { espada: 'quantum', asas: true, amanhece: false });
-  assert.equal(retrato({ questStep: 31, bishopsDefeated: 4 }).amanhece, true); assert.equal(retrato({ bishopsDefeated: 99, equippedSword: '__proto__x' }).espada, 'prota');
+  assert.equal(retrato({ questStep: 35, bishopsDefeated: 4 }).amanhece, true); assert.equal(retrato({ bishopsDefeated: 99, equippedSword: '__proto__x' }).espada, 'prota');
 });
 test('só aparecem as entradas ligadas no servidor; sem rede sobra o e-mail', async () => {
   const c = b => criaConta({ url: 'u', chave: 'k', loja: loja(), busca: b }); assert.deepEqual((await c(async () => resp(200, { external: { google: true, facebook: false, discord: true, github: true } })).provedores()).map(p => p.id), ['google', 'discord']);

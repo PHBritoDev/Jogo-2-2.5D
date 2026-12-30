@@ -39,7 +39,7 @@
 - [ ] **E2 Forma final (foto dele):** melhorar a foto (menos energia, fundo limpo), virar 3D; os 4 fragmentos dos Bispos se juntam no herói pelo inventário; cena em que a capa rasga; aura fluida, sem fumaça e sem pontas; muita vida e dano.
 - [x] **E3 Quatro Bispos seguidos:** um vai direto para o outro; recupera só 25% da vida; morreu, volta ao primeiro; venceu os quatro, abre o portal da Ganância. (Mod 554; o portão em si é o E4.)
 - [x] **E4 Portão da Ganância:** cena inspirada em Shadow Fight, portão das sombras do Titã. (Mod 555)
-- [ ] **E5 Dragão depois da Ganância:** "era pra ser o dragão penúltimo, depois a Ganância e acabou". Ele deixou comigo.
+- [x] **E5 Dragão depois da Ganância:** "era pra ser o dragão penúltimo, depois a Ganância e acabou". Ele deixou comigo. (Mod 556: portão, dragão, Ganância, dia seguinte; jogado até o fim.)
 
 ## F · No fim
 - [ ] **F1** Olhar o jogo com os próprios olhos: o que falta, o que está ruim ou desbalanceado perto dos outros jogos; corrigir.

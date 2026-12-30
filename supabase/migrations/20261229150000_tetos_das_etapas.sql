@@ -48,14 +48,14 @@ insert into jogo.etapa (etapa, moedas, xp, segundos) values
   (25, 71941, 10286, 3),
   (26, 71941, 10346, 47),
   (27, 90476, 10546, 3),
-  (28, 106076, 12226, 16),
-  (29, 119076, 13366, 47),
-  (30, 119076, 13426, 39),
-  (31, 125076, 13486, 3),
-  (32, 125076, 13546, 3),
-  (33, 164076, 14821, 3),
-  (34, 164076, 14881, 22),
-  (35, 164076, 14941, 3)
+  (28, 116476, 12226, 16),
+  (29, 116476, 12286, 47),
+  (30, 116476, 12346, 3),
+  (31, 122476, 12406, 3),
+  (32, 122476, 12466, 3),
+  (33, 131576, 13741, 3),
+  (34, 164076, 14881, 30),
+  (35, 164076, 14941, 36)
 on conflict (etapa) do update set moedas = excluded.moedas, xp = excluded.xp, segundos = excluded.segundos;
 insert into jogo.conquista (id, premio, meta, contador) values
   ('primeiro-golpe', 60, 1, 'kills'),

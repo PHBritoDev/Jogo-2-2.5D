@@ -2216,7 +2216,7 @@ function updateQuestHud(){
  announceShopNews(); /* etapa nova também libera poder, não só o nível */
  {const el=document.getElementById('seal-count');if(el){const on=questStep>=1&&questStep<30&&!(nightFight&&nightFight.phase!=='done')&&!swordTraining;el.hidden=!on;if(on){const n=Math.max(0,Math.min(4,Number(bishopsDefeated)||0));if(el.dataset.n!==String(n)){el.dataset.n=String(n);el.innerHTML='<span>'+sealsLabel(n)+'</span>'+[0,1,2,3].map(i=>'<i'+(i<n?' class="on"':'')+'></i>').join('');el.setAttribute('aria-label',n+' de 4 selos da Ganância quebrados');}}}}
  if(nightFight&&nightFight.phase!=='done'){const N=nightObjective(nightFight.phase);document.getElementById('quest-title').textContent=N.title;document.getElementById('quest-objective').textContent=N.objective;return;}
- if(dimBattle&&dimBattle.key==='greed'&&!dimBattle.test&&questStep===ACT6N.greed){document.getElementById('quest-title').textContent='ATO VI · A GANÂNCIA';document.getElementById('quest-objective').textContent='Mate a Ganância e traga a Mira de volta';return;}
+ if(dimBattle&&dimBattle.key==='greed'&&!dimBattle.test&&questStep===ACT6N.greed){document.getElementById('quest-title').textContent='ATO VII · A GANÂNCIA';document.getElementById('quest-objective').textContent='Mate a Ganância e traga a Mira de volta';return;}
  if(swordTraining){document.getElementById('quest-title').textContent=quantumShowcaseRequested?'TREINO · PRESA DO DRAGÃO':'TREINO DE ESPADAS';document.getElementById('quest-objective').textContent=quantumShowcaseRequested?'Alvo de 10.000 HP, sem ataques. Quantum equipada. Use 1: Ruptura, 2: Portais, 3: Dragão; inventário para trocar.':'GOLPE encadeia os movimentos da espada. Combine corrida, DASH e PULO; golpeie na descida para mergulhar.';return;}refreshSkillUnlocks();if(typeof refreshSideQuests==='function'&&sideReady)refreshSideQuests();const view=(questStep===1&&act1Sub===0&&typeof roadStage==='number'&&roadStage<3?roadPresentation(roadStage,titheFight):null)||(questStep===ACT5N.step?act5Presentation(act1Sub):null)||(isAct6Step(questStep)?act6Presentation(questStep,act1Sub):null)||(isAct7Step(questStep)||questStep===ACT7N.done?act7Presentation(questStep,act1Sub,act7Info()):null)||finalePresentationFor(questStep)||(isAct3Step(questStep)?act3Presentation(questStep,act1Sub,SNOW_CITY.name):null)||(isAct4Step(questStep)?act4Presentation(questStep,act1Sub,!!act4World&&act4World.floorDone):null)||(questStep<=ACT2.done?null:latePresentation(questStep))||act2Presentation(questStep,act1Sub)||questPresentation(questStep,act1Sub);const title=document.getElementById('quest-title'),objective=document.getElementById('quest-objective'),hint=document.getElementById('hint'),hero=document.getElementById('hero-name');if(title)title.textContent=view.title;if(objective)objective.textContent=view.objective;if(hint)hint.textContent=view.title;{const tag=document.getElementById('hero-name-tag');if(tag)tag.textContent=playerName?playerName.toUpperCase():'';}if(hero)hero.textContent=playerName?playerName.toUpperCase():'SEM NOME';const nameLabel=document.querySelector('#player-name span');if(nameLabel)nameLabel.textContent=(playerName||'PROTAGONISTA').toUpperCase();}
 /* Mod 526: abertura de ato em tela cheia (abertura-ato.js); o #act-card ficou só para as passagens de tempo. */
 let aberturaAto=null;
@@ -5863,7 +5863,7 @@ if(menuGate){pendingAwakening=ADM_MODE?false:awakeningActive;/* MOD 402: no ADM 
 const LUGAR_STORE='seven-sins-3d-lugar-v1';
 var lugarSalvo=(()=>{try{if(/[?&](adm|teste|treino|jornadaInicio|dimTest|lab|vfx)/i.test(location.search))return null;const v=JSON.parse(localStorage.getItem(LUGAR_STORE)||'null');return v&&Number.isFinite(v.x)&&Number.isFinite(v.z)&&Number.isFinite(v.yaw)&&v.q<=questStep&&!(questStep>=ACT7N.volta&&questStep<ACT7N.done&&v.x>900)?v:lugarPadrao();}catch(_){return null;}})(),lugarAt=0;
 /** Saves de antes do Mod 451 não têm o lugar: o herói volta para o começo do trecho em que a missão está. */
-function lugarPadrao(){const q=questStep,s=saved3DProgress.act1Sub|0,p=q>=11&&q<=13?ROUTE.map(([x,z])=>({x,z})).pop():q===14?{x:-1190,z:-59.3}:q>=16&&q<=19?{x:SNOW_CITY.plaza.x,z:SNOW_CITY.plaza.z+4}:q===21?cartasPoint(s?560:4):q===22||q===23?{x:TOWER.door.x,z:TOWER.door.z+6}:q===25?viaPoint(s?VIA_TOTAL-60:6):q===27&&!s?RIO_WALK[0]:q>=27&&q<=29?{x:DESERT.offer.x-18,z:DESERT.offer.z+4}:null;return p?{q,x:p.x,z:p.z,yaw:0}:null;}
+function lugarPadrao(){const q=questStep,s=saved3DProgress.act1Sub|0,p=q>=11&&q<=13?ROUTE.map(([x,z])=>({x,z})).pop():q===14?{x:-1190,z:-59.3}:q>=16&&q<=19?{x:SNOW_CITY.plaza.x,z:SNOW_CITY.plaza.z+4}:q===21?cartasPoint(s?560:4):q===22||q===23?{x:TOWER.door.x,z:TOWER.door.z+6}:q===25?viaPoint(s?VIA_TOTAL-60:6):q===27&&!s?RIO_WALK[0]:q===34&&s<2?{x:PORTAO_POS.x,z:PORTAO_POS.z+17}:q>=27&&q<=28?{x:DESERT.offer.x-18,z:DESERT.offer.z+4}:null;return p?{q,x:p.x,z:p.z,yaw:0}:null;}
 function voltaAoLugar(){
  const v=lugarSalvo,P=player.position;if(!v||awakeningActive)return;lugarSalvo=null;if(voidMode||Math.hypot(v.x-P.x,v.z-P.z)<6)return;
  /* quem parou encostado numa porta ou parede nasce no chão livre mais perto */
@@ -6410,7 +6410,7 @@ function jumpAct6(step,sub=0){
   if(inSewer)leaveSewer();if(inVolcano)leaveVolcano();if(act3Void)leaveAct3Void({x:0,z:-60});if(inTower)leaveTower();act6Parada=-1;if(act6Sandra){disposeClone(act6Sandra);act6Sandra=null;}stopAllies6();act6Chaos=0;closeRematch();
   questStep=step;act1Sub=sub;act2Abyss=true;if(coins<40)coins=40;bishopsDefeated=Math.max(4,bishopsDefeated);save3DProgress();updateQuestHud();buildAct3World();buildAct4World();buildAct5World();buildAct6World();act6World.sandraArrived=false;act5World.fell=true;syncAct5World();setGameHour(11);
   const go=(x,z)=>player.position.set(x,terrainHeightAt(x,z),z);
-  if(step===27&&sub===0)go(COLOSSEUM.exit.x,COLOSSEUM.exit.z+3);else if(step===27&&sub===1)go(BEIRA6.x+4,BEIRA6.z-4);else if(step===27||step===28)go(DESERT.mystery.x-6,DESERT.mystery.z);else go(DESERT.offer.x,DESERT.offer.z-3);
+  if(step===27&&sub===0)go(COLOSSEUM.exit.x,COLOSSEUM.exit.z+3);else if(step===27&&sub===1)go(BEIRA6.x+4,BEIRA6.z-4);else if(step===27||step===28)go(DESERT.mystery.x-6,DESERT.mystery.z);else{go(PORTAO_POS.x,PORTAO_POS.z+17);faceTo(player,PORTAO_POS);cameraYaw=0;}
 }
 /** MOD 392: salta para uma etapa do Ato III (depuração e ADM "Início do Ato III"). */
 function jumpAct3(step,sub=0){
@@ -10349,7 +10349,9 @@ var revanche={visto:new Set(),caiu:new Set(),abrindo:false};
 const PORTAO_POS={x:DS.offer.x,z:DS.offer.z-PORTAO.recuo};
 function portaoMostra(){const W=act6World;if(!W)return null;if(!W.portao){const G=W.portao=criaPortaoGanancia(THREE,{low:terrainLowSpec||graphics3DIsLow()});G.grupo.position.set(PORTAO_POS.x,groundHeightAt(PORTAO_POS.x,PORTAO_POS.z)-.1,PORTAO_POS.z);scene.add(G.grupo);}
  if(!W.portaoSolido){W.portaoSolido=[];for(const l of [-1,1])for(const [x,r] of [[6.6,1.5],[8.6,1.4],[10.6,1.2],[12.6,1]]){const o={x:PORTAO_POS.x+l*x,z:PORTAO_POS.z,shape:'circle',radius:r,height:12};W.portaoSolido.push(o);marketObstacles.push(o);}}return W.portao;}
-function portaoCena(){act1Lock=true;revanche.abrindo=true;player.position.set(PORTAO_POS.x,groundHeightAt(PORTAO_POS.x,PORTAO_POS.z+17),PORTAO_POS.z+17);faceTo(player,PORTAO_POS);playStory('portao',portaoScene(),{focus:'hero',noFace:true,done:()=>{act1Lock=false;revanche.abrindo=false;portaoMostra()?.pronto();cameraYaw=0;syncAct6World();updateQuestHud();}});}
+function portaoCena(){act1Lock=true;revanche.abrindo=true;player.position.set(PORTAO_POS.x,groundHeightAt(PORTAO_POS.x,PORTAO_POS.z+17),PORTAO_POS.z+17);faceTo(player,PORTAO_POS);playStory('portao',portaoScene(),{focus:'hero',noFace:true,done:()=>{act1Lock=false;revanche.abrindo=false;portaoMostra()?.pronto();syncAct6World();startAct7();setCineFade(0,1.2,false);}});}
+/* Mod 556: a vila está salva; o anjo devolve o herói na frente do portão, para a última luta do jogo. */
+function voltaAoPortao(){horaPresa=null;setGameHour(17.4);if(!act6World)buildAct6World();player.position.set(PORTAO_POS.x,groundHeightAt(PORTAO_POS.x,PORTAO_POS.z+17),PORTAO_POS.z+17);moveVX=moveVZ=0;checkpointX=PORTAO_POS.x;checkpointZ=PORTAO_POS.z+17;faceTo(player,PORTAO_POS);cameraYaw=0;act1Advance(ACT6N.greed,0);syncAct6World();}
 function openRematch(){
  const p=document.getElementById('rematch-panel');if(!p)return;const done=Math.min(4,act1Sub),cards=document.getElementById('rematch-cards');cards.innerHTML='';
  REMATCH.forEach((r,i)=>{const c=document.createElement('div');c.className='rm-card'+(i<done?' done':i===done?' next':'');c.innerHTML='<img src="./'+DIMENSIONS[r.key].portrait+'" alt=""><span>'+r.name+'</span>'+(i<done?'<b class="rm-x">✕</b>':'');cards.appendChild(c);});
@@ -10358,7 +10360,7 @@ function openRematch(){
 function closeRematch(){const p=document.getElementById('rematch-panel');if(p)p.hidden=true;}
 function rematchGo(){
  closeRematch();const r=nextRematch(act1Sub);
- if(!r){act1Advance(ACT6N.rematch,4);status.textContent='Os quatro caíram. O portão da Ganância abriu, na frente da estátua.';return;}
+ if(!r){act1Advance(ACT6N.rematch,4);return;}
  let parte=1;if(act1Sub>0){try{parte=vidaGuardada(localStorage.getItem(CHAVE_REVANCHE));}catch(_){parte=REVANCHE.retoma;}}
  lutaDaRevanche(parte*playerMaxHP,false);
 }
@@ -10408,7 +10410,7 @@ function playEpilogue(){
 }
 function finishAct6(){
  guidePinned=false;guide.visible=false;if(act6Sandra){disposeClone(act6Sandra);act6Sandra=null;}act6World.angelsOn=false;syncAct6World();
- setCineFade(0,1.2,false);startAct7(false); /* Mod 423: o Aethraziel leva o herói pra casa — o Ato VII começa; a Galáxia 2 só abre no fim dele */
+ act7Heroi({x:-.9,z:-24.5},VILLAGE_CENTER);act1Advance(ACT7N.dia,2);setCineFade(0,1.2,false);status.textContent='No dia seguinte, a vila está de pé. A Lira está na porta da ferraria.'; /* Mod 556: a Ganância é a última luta; daqui só falta o dia seguinte */
 }
 /* ===================== Mod 423 — Ato VII · A Volta + GASPAR, O DRAGÃO (o dragão do criador) =====================
    Lógica pura em dragao-boss3d.js, rig em dragao-rig3d.js, efeitos em dragao-vfx3d.js e falas em act7-flow.js. Aqui só a
@@ -10570,7 +10572,7 @@ function act7TickCeu(dt,ataca,naFaixaPisou){
 function disposeAct7(){const W=act7;if(!W)return;act7Esconde(false);act7CeuFora();if(W.lira)scene.remove(W.lira.holder);if(W.copia)scene.remove(W.copia.holder);for(const k in W.gente)scene.remove(W.gente[k].holder);if(W.fogo)W.fogo.dispose();if(W.g3)W.g3.dispose();if(W.fenda)W.fenda.dispose();act7=null;}
 function act7Heroi(p,olha){player.position.set(p.x,terrainHeightAt(p.x,p.z),p.z);moveVX=moveVZ=0;checkpointX=p.x;checkpointZ=p.z;if(olha)faceTo(player,olha);cameraYaw=playerYaw+Math.PI;}
 function startAct7(){
- if(dragonActive())stopDragonFight();questStep=ACT7N.volta;act1Sub=0;save3DProgress();updateQuestHud();abreAto(7);
+ if(dragonActive())stopDragonFight();questStep=ACT7N.volta;act1Sub=0;save3DProgress();updateQuestHud();syncAct6World();abreAto(7);
  if(inSewer)leaveSewer();if(inVolcano)leaveVolcano();if(act3Void)leaveAct3Void({x:0,z:-60});if(inTower)leaveTower();
  const x=-.9,z=-24.5;act7Heroi({x,z},VILLAGE_CENTER);
  guide.visible=true;guidePinned=true;guide.position.set(x+1.8,terrainHeightAt(x+1.8,z+.8),z+.8);faceTo(guide,player.position);if(!ADM_MODE)gravaLugar();/* Mod 451: fechar o jogo agora devolvia o herói para o deserto */
@@ -10587,6 +10589,7 @@ function updateAct7(dt,now){
  if(questStep===ACT6N.done&&!act7Migrated&&player.userData.ready&&!cineActive&&!menuGate){act7Migrated=true;startAct7();} // saves que já fecharam o Ato VI ganham o Ato VII
  for(let i=act7Fx.length-1;i>=0;i--){const f=act7Fx[i];f.t+=dt;if(f.tick(f.t,dt)===false)act7Fx.splice(i,1);}
  if(!isAct7Step(questStep)){if(act7&&act7.fenda&&questStep>=ACT7N.done){act7.fenda.tick(dt,0);if(act7.fenda.u.k.value<.03){disposeAct7();}}else if(act7&&questStep<ACT7N.volta)disposeAct7();return;}
+ if(questStep===ACT7N.dia&&act1Sub<2){horaPresa=act1Sub?null:17.4;if(act7)disposeAct7();return;}/* a última luta é no deserto (Ato VI) */
  const W=ensureAct7World(),P=player.position,near=(p,r)=>Math.hypot(p.x-P.x,p.z-P.z)<r,mark=p=>{p=pelaPonte(p,P);questMarker.visible=!cineActive;questMarker.position.set(p.x,terrainHeightAt(p.x,p.z)+.06,p.z);};
  const q=questStep,s=act1Sub,L=W.L,parado=gamePaused||dialogueOpen,d=parado?0:dt;
  horaPresa=q===34?8.4:17.3;for(const k in W.gente){const c=W.gente[k];if(c.holder.visible&&c.mixer)c.mixer.update(d);const h=c.holder;storyAnchors[k]={x:h.position.x,z:h.position.z,yaw:h.rotation.y};}
@@ -10708,7 +10711,7 @@ function act7Interact(){
 }
 function act7DragonDown(){
  const D=dragonFight;if(!D)return;act1Lock=true;const s=D.F.s;if(act7&&act7.g3)act7.g3.solta();storyAnchors.gaspar={x:s.x,z:s.z,yaw:s.yaw};faceTo(player,{x:s.x,z:s.z});
- playStory('ato7-gaspar-cai',gasparFallScene(),{focus:'hero',done:()=>{act1Lock=false;stopDragonFight();if(act7){act7CeuFora();if(act7.g3){act7.g3.dispose();act7.g3=act7.g=null;}}const rw=act7Reward(false);coins+=rw.coins;gainXp(rw.xp);showRewardPop('+'+num(rw.coins)+' MOEDAS · +'+rw.xp+' XP');bestiaryKnown.add('gaspar');guide.visible=false;guidePinned=false;act7Heroi({x:-.9,z:-24.5},VILLAGE_CENTER);act1Advance(ACT7N.dia,0);setCineFade(0,1.2,false);status.textContent='No dia seguinte, a vila está de pé. A Lira está na porta da ferraria.';}});
+ playStory('ato7-gaspar-cai',gasparFallScene(),{focus:'hero',done:()=>{act1Lock=false;stopDragonFight();if(act7){act7CeuFora();if(act7.g3){act7.g3.dispose();act7.g3=act7.g=null;}}const rw=act7Reward(false);coins+=rw.coins;gainXp(rw.xp);showRewardPop('+'+num(rw.coins)+' MOEDAS · +'+rw.xp+' XP');bestiaryKnown.add('gaspar');guide.visible=false;guidePinned=false;voltaAoPortao();setCineFade(0,1.2,false);status.textContent='O portão da Ganância está aberto. Se prepare: é a última luta.';}});
 }
 /** Ações das cenas do Ato VII (passos "do"). */
 function storyDo7(id,args){
@@ -10762,7 +10765,7 @@ function miraNaParada(x,z){
 function act6EastLeg(){const C=COLOSSEUM;return [{x:C.center.x-8,z:C.center.z+3},{x:C.center.x+12,z:C.center.z+2},C.eastGate,act6EastExit()].map(p=>({x:p.x,z:p.z}));}
 /* ---------- Etapas do Ato VI ---------- */
 function updateAct6(dt,now){
- if(questStep>=ACT6N.desert&&questStep<=ACT6N.done&&!act6World)buildAct6World();
+ if(questStep>=ACT6N.desert&&questStep<=ACT6N.greed&&!act6World)buildAct6World();
  updateAct6World(dt,now);
  if(!isAct6Step(questStep))return;
  if(!rigLoads.rival)loadRig('rival').catch(()=>{});
@@ -10779,7 +10782,7 @@ function updateAct6(dt,now){
    mark(BEIRA6);if(near(BEIRA6,170))tr6Prepara();return;}
   mark(DS.mystery);return;
  }
- if(q===ACT6N.rematch){mark(s>=4?PORTAO_POS:DS.mystery);return;}
+ if(q===ACT6N.rematch){mark(s>=4?PORTAO_POS:DS.mystery);if(s>=4&&!revanche.abrindo&&!act1Busy()&&!dimBattle)portaoCena();return;}
  if(q===ACT6N.greed&&s===0&&!dimBattle)mark(PORTAO_POS);
  if(q===ACT6N.greed&&s===1&&!act1Busy()&&!dimBattle)playEpilogue();
 }
@@ -10788,7 +10791,7 @@ const deepTravel=false;
 let deepDesert=null,deepSeen=null,deepWeatherAt=0;
 function updateDeepDesert(dt,now,P){
  const near=!voidMode&&inDeep(P.x,P.z,450);
- if(!deepDesert){if(!near&&!(questStep>=26&&questStep<=29))return;deepDesert=createDeepDesert(THREE,{low:terrainLowSpec,skipHorizon:(x,z)=>{const r=rioQuery(x,z);return !!r&&r.d<r.hw+150;}});scene.add(deepDesert.root);{const w=deepDesert;new GLTFLoader().load('./DesertoKit.glb?v=mod537',q=>w.vesteKit(abreKit(THREE,q)),undefined,e=>console.warn('DesertoKit.glb não carregou.',e));}window.SevenSinsDeepDesert=deepDesert.stats();}
+ if(!deepDesert){if(!near&&!(questStep>=26&&questStep<=34))return;deepDesert=createDeepDesert(THREE,{low:terrainLowSpec,skipHorizon:(x,z)=>{const r=rioQuery(x,z);return !!r&&r.d<r.hw+150;}});scene.add(deepDesert.root);{const w=deepDesert;new GLTFLoader().load('./DesertoKit.glb?v=mod537',q=>w.vesteKit(abreKit(THREE,q)),undefined,e=>console.warn('DesertoKit.glb não carregou.',e));}window.SevenSinsDeepDesert=deepDesert.stats();}
  deepDesert.update(dt,now*.001,P,near);updateSandworm(dt,now,P);if(near&&!tr6On())updateSandPhysics(dt);if(!near||cineActive||tr6On())return;
  if(eldoriaWeather&&now>deepWeatherAt&&(typeof act6Chaos==='undefined'||act6Chaos<.5)&&inDeep(P.x,P.z)){deepWeatherAt=now+5000;eldoriaWeather.setState('limpo',600);} // chuva comum não cai no deserto (o caos do ritual continua)
  if(!deepSeen){deepSeen=new Set();try{for(const e of DEEP_EVENTS)if(localStorage.getItem('seven-sins-3d-deserto-'+e.id)==='1')deepSeen.add(e.id);}catch(_){}}
@@ -11032,7 +11035,7 @@ function wormLaunch(o){verticalVelocity=Math.max(verticalVelocity,o.up);grounded
 function act6Label(){
  if(cineActive||!isAct6Step(questStep)||voidMode)return '';const px=player.position.x,pz=player.position.z,d=(p,r)=>Math.hypot(p.x-px,p.z-pz)<=r,q=questStep,s=act1Sub;
  if(q===ACT6N.desert&&s===1&&!tr6On()&&!tr6Abrindo&&d(BEIRA6,9))return 'ABRIR AS ASAS';
- if((q===ACT6N.rematch&&s>=4||q===ACT6N.greed&&s===0)&&!revanche.abrindo&&d(PORTAO_POS,9))return 'ENTRAR NO PORTÃO';
+ if(q===ACT6N.greed&&s===0&&d(PORTAO_POS,9))return 'ENTRAR NO PORTÃO';
  if((q===ACT6N.desert&&s>=2||q===ACT6N.rematch&&s<4)&&d(DS.mystery,7))return 'ENTRAR PELA PORTA';
  return '';
 }
@@ -11059,6 +11062,7 @@ function storyDo6(id,args){
   case 'ganancia-some':{const c=W.greedClone;W.greedClone=null;if(c)act6Fx.push({t:0,tick(t){c.holder.scale.setScalar(Math.max(.01,1.4*(1-t)));if(t>1){disposeClone(c);return false;}}});storyFlash('#200000',500);return true;}
   case 'calma':act6Chaos=0;if(W)W.vortexOn=false;if(act6Sandra){disposeClone(act6Sandra);act6Sandra=null;}setGameHour(15);return true;
   case 'portao-chega':portaoMostra();act6Chaos=0;setGameHour(17.4);worldAudio.corrupt();cameraShake(.3);return true;
+  case 'portao-anjo':{guide.visible=true;guidePinned=true;const x=P.x+2.2,z=P.z+.6;guide.position.set(x,groundHeightAt(x,z),z);faceTo(guide,PORTAO_POS);worldAudio.celestial&&worldAudio.celestial();return true;}
   case 'portao-sobe':portaoMostra()?.sobe();worldAudio.abyss3&&worldAudio.abyss3('gravity',1);worldAudio.thunder&&worldAudio.thunder();vibrate(220);return true;
   case 'tranca':{const G=portaoMostra();if(G){G.s.sobe=1;G.quebra(args.i);}setTimeout(()=>{cameraShake(.5);vibrate(90);worldAudio.reveal();worldAudio.hit&&worldAudio.hit();},350);return true;}
   case 'portao-abre':{const G=portaoMostra();if(G){G.s.sobe=1;G.abre();}worldAudio.portalEnter();worldAudio.abyss3&&worldAudio.abyss3('gravity',1);vibrate(260);return true;}
@@ -11075,8 +11079,6 @@ function storyDo6(id,args){
   case 'bispos-voltam':{const B=DS.mystery,gy=terrainHeightAt(B.x,B.z),fx=[0xc8372d,0xe0761c,0x7d55e6,0x2f8fd6].map((cor,i)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.7,1.5,34,20,1,true),new THREE.MeshBasicMaterial({color:cor,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false})),s=glowSprite(cor,0,9);m.position.set(B.x+(i-1.5)*3.4,gy+15,B.z-1);s.position.set(m.position.x,gy+2,m.position.z);scene.add(m,s);return{m,s};});worldAudio.corrupt();cameraShake(.4);
    act6Fx.push({t:0,tick(t){fx.forEach((f,i)=>{const k=Math.max(0,Math.min(1,(t-i*.45)*2.4)),v=k*Math.max(0,1-Math.max(0,t-4.2)/1.4);f.m.material.opacity=v*(.5+.12*Math.sin(t*17+i*2));f.s.material.opacity=v*.8;f.m.scale.x=f.m.scale.z=1.6-.6*k;});if(t>5.7){for(const f of fx){scene.remove(f.m,f.s);f.m.geometry.dispose();f.m.material.dispose();f.s.material.dispose();}return false;}}});return true;}
   case 'areia-mexe':{const R=tr6&&tr6.rota;worldAudio.wormRumble?.(1);cameraShake(.12);if(R)act6Fx.push({t:0,tick(t){if(!tr6||t>3.4)return false;const s=26+t*22,u=9-t*7,p=R.em(s,u),y=terrainHeightAt(p.x,p.z);tr6.V.solta(p.x,y,p.z,t>2.6?22:7,t>2.6?16:7,8,1.9);}});return true;}
-  case 'ouro-oeste':{worldAudio.reveal();const N=terrainLowSpec?60:130,L=[];for(let i=0;i<N;i++){const s=glowSprite(0xffc648,.9,.16+Math.random()*.3);s.userData={x:P.x+4+Math.random()*26,z:P.z-7+Math.random()*13,v:7+Math.random()*7,f:Math.random()*6.28};scene.add(s);L.push(s);}
-   act6Fx.push({t:0,tick(t,dt){for(const s of L){const u=s.userData;u.x-=u.v*dt;const z=u.z+Math.sin(u.x*.28+u.f)*.7;s.position.set(u.x,terrainHeightAt(u.x,z)+.3+Math.sin(t*5+u.f)*.08,z);s.material.opacity=.9*Math.min(1,t*2)*Math.max(0,1-Math.max(0,t-7)/1.5);}if(t>8.5){for(const s of L){scene.remove(s);s.material.dispose();}return false;}}});return true;}
   case 'mira-vem':{const a=aoLadoDoHeroi(-2.2,.5),o=aoLadoDoHeroi(-9,-3);miraNoSalao(o.x,o.z,h=>{const c=act6Sandra;if(miraFio)miraFio.cortar=true;miraAct('run');h.rotation.y=Math.atan2(a.x-o.x,a.z-o.z);act6Fx.push({t:0,tick(t){if(act6Sandra!==c)return false;const k=Math.min(1,t/.95);h.position.x=o.x+(a.x-o.x)*k;h.position.z=o.z+(a.z-o.z)*k;if(k>=1){faceTo(h,P);miraAct('idle');return false;}}});});return true;}
   case 'mira-brilha':{const c=act6Sandra;if(!c)return true;const h=c.holder;h.visible=true;{const dx=h.position.x-P.x,dz=h.position.z-P.z,d=Math.hypot(dx,dz);if(d>2.6||d<1.5){const a=aoLadoDoHeroi(-1.6,1.4);h.position.set(a.x,voidSpec.y,a.z);}}faceTo(h,P);faceTo(player,h.position);miraAct('idle');if(miraFio)miraFio.cortar=true;
    c.luz=[];h.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)){/* o material já é só deste corpo (sandra-meshy3d.js copia por instância; copiar de novo quebra o balanço da capa) */if(o.material.emissive){o.material.emissive=new THREE.Color(0xffd98a);o.material.emissiveMap=null;o.material.emissiveIntensity=0;o.material.needsUpdate=true;}c.luz.push(o.material);}});
@@ -13098,6 +13100,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  resetAutoCameraDelay(){lastLookInputAt=performance.now();return true;},
  whyBlocked(x,z,yy){const y=Number.isFinite(yy)?yy:player.position.y,/* Mod 460: yy opcional = medir numa altura dada (o herói pode ter renascido num abrigo alto) */w=eldoriaWalk.blocked(x,z,y,groundHeightAt);const t=treeObstacles.find(o=>Math.hypot(x-o.x,z-o.z)<o.radius),mo=marketObstacles.find(o=>o.height>.68&&(o.shape==='box'?Math.abs(x-o.x)<o.halfX&&Math.abs(z-o.z)<o.halfZ:Math.hypot(x-o.x,z-o.z)<o.radius)),np=[...vendorRoots,...villagerWalkers.map(v=>v.holder)].find(o=>o.visible&&Math.hypot(x-o.position.x,z-o.position.z)<.8);return{blockedAt:blockedAt(x,z),player:playerBlockedAt(x,z),walk:w?(w.name||w.type):null,tree:t?[t.x,t.z,t.radius]:null,market:mo?[mo.x,mo.z,mo.radius||mo.halfX]:null,npc:np?[np.position.x,np.position.z]:null,water:terrain3D.waterDepth(x,z),edge:terrain3D.boundaryDistance(x,z)};},
  walkJump(){action('jump');return true;},
+ dragonFere(n){enemyHP-=n;return enemyHP;},alvoQA(){return{x:questMarker.position.x,z:questMarker.position.z};},
  portaoQA(){questStep=ACT6N.rematch;act1Sub=4;revanche.abrindo=true;act6World||buildAct6World();portaoCena();},portaoEstado(){return act6World&&act6World.portao?{...act6World.portao.s,label:act6Label()}:null;},
  openRematchQA(){act1Advance(ACT6N.rematch,0);openRematch();},rematchGoQA(){rematchGo();},vidaQA(k){if(k!==undefined){playerHP=Math.max(1,Math.round(playerMaxHP*k));updatePlayerHud();}return [playerHP,playerMaxHP];},
  /** Mod 553: onde está cada morador e a cabeça dele, para fotografar de perto. */

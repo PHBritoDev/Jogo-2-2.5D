@@ -25,6 +25,7 @@ test('Bispo tem vida muito grande, cresce a cada ato e fica bem acima do mini-ch
 test('nada curto demais nem comprido demais: tempo de cada luta dentro da faixa', () => {
   for (const l of linhas) {
     if (l.chefe) { if (l.nome.startsWith('Revanche')) assert.ok(l.segundos > 15 && l.segundos < 60, l.nome); else assert.ok(l.segundos > 80 && l.segundos < 200, l.nome + ' ' + l.segundos); }
+    else if (l.kind === 'dragao') assert.ok(l.segundos > 80 && l.segundos < 130, l.nome + ' ' + l.segundos); // Mod 556: o penúltimo chefe
     else assert.ok(l.segundos < 80, l.nome + ' ' + l.segundos);
   }
   // Mod 508: no Coliseu a luta inteira (todas as espécies somadas) passa de 6 s só de golpe; a armadilha soma o resto (medido jogando: 21 a 45 s)

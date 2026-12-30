@@ -72,7 +72,7 @@ export const DIMENSIONS = {
   },
   greed: {
     key: 'greed', order: 5, name: 'GANÂNCIA', title: 'O Pecado Capital', epithet: 'A Raiz de Todos os Males',
-    kicker: 'DIMENSÃO V · O SALÃO DELA', portrait: 'Ganancia-vs.webp', rig: 'greed1', profile: 'greed1', hp: 700,
+    kicker: 'DIMENSÃO V · O SALÃO DELA', portrait: 'Ganancia-vs.webp', rig: 'greed1', profile: 'greed1', hp: 1050,
     line: '“Não precisei mentir. Bastou que alguém desejasse um pouco mais.”',
     rage: '', center: { x: 0, z: 0 }, radius: 40, accent: '#ff4a3a', theme: 'root'
   }

@@ -202,19 +202,20 @@ Dados e cenas em `act6-flow.js`; a travessia em `travessia6.js` (regras) e `trav
 - **27.1 · A travessia (sem luta).** 1.869 m voando, cerca de 85 segundos. Uma regra só: a barra AREIA NAS ASAS. Ar quente limpa; Verme, pedra e redemoinho enchem. Cheia, ele cai e volta do último dos três trechos. Todo ataque avisa pelo menos 1 segundo antes. Sem erro paga metade a mais.
 - **27.2 · A porta quebrada.** O Verme erra o último salto e arrebenta a porta dela. A Ganância traz os quatro Bispos de volta e puxa a Mira pelo sangue ("No papel, não. No sangue, mando.").
 - **28 · Os quatro de volta.** Cada Bispo provoca do jeito dele, e nenhum se arrepende.
-- **29.0 · A Ganância, três formas.** Na última, o anjo volta ("Hoje eu luto do seu lado") e a Mira se solta. Ela conta que morre junto e escolhe lutar. Os três lutam com poder próprio: o anjo derruba luz e cura uma vez quando o herói está mal; a Mira usa meia-lua, cópia vermelha e selo. Aliado machuca, mas quem mata é o herói.
+- **A ordem do fim (Mod 556, pedido do criador):** o dragão é o penúltimo chefe e a Ganância é a última luta. O portão abre, a voz dela avisa que mandou o Gaspar para Eldória e a Mira manda o herói ir. Ele salva a vila (31 a 33) e o anjo o devolve ao portão.
+- **34.0 · A Ganância, três formas.** Na última, o anjo volta ("Hoje eu luto do seu lado") e a Mira se solta. Ela conta que morre junto e escolhe lutar. Os três lutam com poder próprio: o anjo derruba luz e cura uma vez quando o herói está mal; a Mira usa meia-lua, cópia vermelha e selo. Aliado machuca, mas quem mata é o herói.
 - **A queda.** "Eu te dou tudo! Escolhe!" · "Eu não quero nada seu." Memória da Ganância: ela nasceu do medo de faltar, na casa onde uma mãe escondeu um pão. O poder dela entra na marca: **1 de 7**. A Mira morre e pede que o herói conte ao Leif.
-- **29.1 · A volta.** O povo de ouro acorda e a água volta. O ouro que sobrou corre para oeste, para Eldória, porque alguém está juntando. O anjo abre o caminho: começa o Ato VII.
+- **34.1 · A volta.** O povo de ouro acorda e a água volta. O anjo abre o caminho para Eldória, onde o Leif espera a irmã.
 
 ### Ato VII · A volta (como foi construído, Mod 510)
-- **31.0 · Eldória em chamas.** O Gaspar juntou no corpo o ouro que sobrou da Ganância e virou dragão. Ele ataca a vila onde tudo começou.
+- **31.0 · Eldória em chamas.** A Ganância encheu o Gaspar de ouro até ele virar dragão e mandou atacar a vila onde tudo começou.
 - **31.1 · O resgate (parte sem luta).** Quatro famílias presas em quatro casas. O herói abre a porta e leva cada uma para a ferraria, que é de pedra. O dragão marca uma faixa no chão e cospe fogo nela: quem é pego perde a família, que corre de volta para casa. Sem se queimar: prêmio 50% maior.
-- **32.0 · Os que vieram.** Socorro (II), Zaira (VI), Vero (V) e Leif chegam para ajudar. O herói conta ao Leif que a Mira morreu, como prometeu. "É mentira. A Mira tinha medo de tudo. Ela só ia assim mesmo."
+- **32.0 · Os que vieram.** Socorro (II), Zaira (VI), Vero (V) e Leif chegam para ajudar. O Leif pergunta da irmã: a Ganância está com ela, e o herói promete buscar assim que a vila estiver segura.
 - **32.1 a 32.3 · A defesa.** Três ondas com todos os tipos de demônio contra a porta da ferraria. O fogo do dragão queima os demônios também: vale levar todos para a faixa. Se a porta cai, a onda recomeça.
 - **32.4 · O plano.** O Vero trouxe as correntes do Coliseu: três guinchos no prado.
 - **33 · Gaspar, o dragão.** Quando ele passa perto de um guincho aceso, a corrente puxa ele para o chão e o golpe vale mais. Ele cai rico, sozinho e sem se arrepender.
   Golpes dele (`dragao-boss3d.js`, modelo do criador): sopro que vira poça, queima e depois prende (o dash solta); rasante numa faixa marcada; vento da asa; cauda, mordida e garra no chão. Com 35% da vida ele abre o peito: quebrar o núcleo a tempo derruba, senão saem anéis pelo chão (pular escapa).
-- **34 · O dia seguinte.** Leif vai morar com a Lira. O céu se abre, e a **Inveja** copia a Lira na frente de todos: "Que vida boa você tem aqui. Eu quero uma igual." O herói já sabe para onde ir.
+- **34.2 · O dia seguinte (depois da Ganância).** O herói conta ao Leif que a Mira morreu, como prometeu. "É mentira. A Mira tinha medo de tudo. Ela só ia assim mesmo." Leif vai morar com a Lira. O céu se abre, e a **Inveja** copia a Lira na frente de todos: "Que vida boa você tem aqui. Eu quero uma igual." O herói já sabe para onde ir.
 
 ## 13. As memórias dos Bispos (Mod 465)
 

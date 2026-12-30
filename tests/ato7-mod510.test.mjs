@@ -13,7 +13,7 @@ const { ACT7N } = A, cenas = { ataqueScene: A.ataqueScene, reforcosScene: A.refo
 const falas = fn => fn().filter(s => s.type === 'say');
 
 test('etapas 31 a 34 com objetivo claro; a 35 encerra; recompensa só uma vez', () => {
-  for (let s = 31; s <= 34; s++) { assert.ok(A.isAct7Step(s)); for (const sub of [0, 1, 2, 3, 4]) { const p = A.act7Presentation(s, sub); assert.ok(p.title.startsWith('ATO VII') && p.objective.length > 6, s + '/' + sub); } }
+  for (let s = 31; s <= 34; s++) { assert.ok(A.isAct7Step(s)); for (const sub of s === 34 ? [2] : [0, 1, 2, 3, 4]) { const p = A.act7Presentation(s, sub); assert.ok(p.title.startsWith('ATO VII') && p.objective.length > 6, s + '/' + sub); } }
   assert.match(A.act7Presentation(31, 1, { salvas: 2 }).objective, /2 de 4/); assert.match(A.act7Presentation(31, 1, { leva: true }).objective, /ferraria/);
   assert.ok(!A.isAct7Step(30) && !A.isAct7Step(ACT7N.done)); assert.match(A.act7Presentation(35, 0).objective, /pedidos da vila/); assert.equal(A.act7Presentation(36, 0), null);
   assert.deepEqual(A.act7Reward(false), { coins: ACT7N.reward, xp: ACT7N.xp }); assert.deepEqual(A.act7Reward(true), { coins: 0, xp: 0 });
@@ -24,7 +24,7 @@ test('falas curtas, sem repetir, e o que o jogador precisa saber está dito', ()
   const t = Object.values(cenas).flatMap(falas).map(s => s.text); assert.equal(new Set(t).size, t.length);
   const de = fn => falas(fn).map(s => s.text).join(' ');
   assert.match(de(A.ataqueScene), /GASPAR/); assert.match(de(A.ataqueScene), /ferraria/); assert.match(de(A.ataqueScene), /Saia da faixa/);
-  const r = de(A.reforcosScene); assert.match(r, /a Mira morreu/); assert.match(r, /não teve medo/); for (const q of ['Vero', 'Zaira', 'Socorro', 'Leif']) assert.ok(falas(A.reforcosScene).some(s => s.who === q), q);
+  const r = de(A.diaScene); assert.match(r, /a Mira morreu/); assert.match(r, /não teve medo/); assert.doesNotMatch(de(A.reforcosScene), /morreu/); assert.match(de(A.gasparFallScene), /última luta/); for (const q of ['Vero', 'Zaira', 'Socorro', 'Leif']) assert.ok(falas(A.reforcosScene).some(s => s.who === q), q);
   assert.match(de(A.planoScene), /guincho/); assert.match(de(A.diaScene), /É a Inveja/);
   for (const id of C.RESGATE.casas) for (const k of ['saiu', 'salvou']) assert.equal(A.FAMILIAS7[id][k].length, 2);
 });
@@ -82,7 +82,7 @@ test('os guinchos: alcance, recarga e a corrente que derruba o dragão', () => {
 });
 
 test('integração: o Ato VI abre o VII, a galáxia só se liberta no fim, e o que era da história velha saiu', () => {
-  const f6 = src.slice(src.indexOf('function finishAct6('), src.indexOf('\n}', src.indexOf('function finishAct6('))); assert.ok(f6.includes('startAct7(') && !f6.includes('freeNextGalaxy'));
+  const f6 = src.slice(src.indexOf('function finishAct6('), src.indexOf('\n}', src.indexOf('function finishAct6('))); assert.ok(f6.includes('act1Advance(ACT7N.dia,2)') && !f6.includes('freeNextGalaxy')); assert.match(src, /syncAct6World\(\);startAct7\(\)/); assert.ok(src.slice(src.indexOf('function act7DragonDown(')).slice(0, 1400).includes('voltaAoPortao()')); // Mod 556
   const f7 = src.slice(src.indexOf('function finishAct7('), src.indexOf('\n}', src.indexOf('function finishAct7('))); assert.ok(f7.includes('freeNextGalaxy'));
   assert.ok(src.includes('updateAct7(dt,now)') && src.includes('updateDragonFight(dt,now)')); assert.match(src, /import \{ createDragonVFX as createGasparVFX \}/);
   for (const v of ['ACT7_TRAIL', 'act7Bia', 'NYRA7', 'O SELO ENGOLIDO', 'pao-metade']) assert.ok(!src.includes(v), v);

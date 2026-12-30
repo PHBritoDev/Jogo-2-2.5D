@@ -15,7 +15,7 @@ test('quem atende acompanha a história e ninguém fala antes da hora', () => {
   assert.equal(quem(5, 0, true).nome, 'Mira'); assert.equal(quem(12).nome, 'Mira');
   for (let s = 21; s < 27; s++) assert.equal(quem(s).id, 'socorro', 'luto e traição: passo ' + s);
   assert.equal(quem(27, 0).id, 'mira'); assert.equal(quem(27, 1).id, 'socorro', 'a Ganância já levou a Mira');
-  for (let s = 28; s < 40; s++) assert.equal(quem(s).id, 'socorro'); assert.equal(quem(30).fase, 'depois');
+  for (let s = 28; s < 40; s++) assert.equal(quem(s).id, 'socorro'); assert.equal(quem(33).fase, 'levada', 'Mod 556: a Mira só morre na última luta'); assert.equal(quem(34, 0).fase, 'levada'); assert.equal(quem(34, 2).fase, 'depois'); assert.equal(quem(35).fase, 'depois');
 });
 test('toda fase tem cumprimento e conversa, e toda arma e poder tem comentário das duas', () => {
   for (let s = 0; s < 36; s++) for (const sub of [0, 1]) { const q = quem(s, sub); assert.ok(L.CUMPRIMENTO[q.fase]?.length, q.fase); assert.ok(L.CONVERSA[q.fase]?.length, q.fase); }

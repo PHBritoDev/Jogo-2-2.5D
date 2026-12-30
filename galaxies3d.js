@@ -63,7 +63,7 @@ export function loadMenuArt(load = loadImage) {
 
 export function galaxyProgress(galaxyId, { questStep = 0, bishopsDefeated = 0 } = {}) {
   if (galaxyId !== 1) return 0;
-  if (questStep >= 30) return 1;
+  if (questStep >= 35) return 1;
   const actI = Math.min(1, Math.max(0, questStep) / 8);
   // O Ato I vale um quarto da galáxia (quatro Bispos + o Pecado no fim).
   return Math.min(1, actI * .22 + Math.max(0, bishopsDefeated - 1) * .2);

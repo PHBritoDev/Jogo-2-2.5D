@@ -61,9 +61,9 @@ export function lutas() {
   L.push(cobra(6, 'Cobradores da Água', 3, 27, { xp: XP_REWARDS.rescue }));
   const RV = { bishop1: 'vhazrael', bishop2: 'vorgazhek', bishop3: 'zarkhael', bishop4: 'veraxion' };
   for (const r of REMATCH) L.push(luta(6, 'Revanche · ' + r.name, RV[r.key], 1, r.hp, null, 28, { chefe: true, xp: XP_REWARDS.revanche, ouro: ACT6N.revanche }));
-  const g = vidaDoInimigo('greedA', GREED_FORMS[0].hp, 1, 29);
-  L.push({ ato: 6, nome: 'GANÂNCIA (três formas)', kind: 'greedA', n: 1, vida: g + Math.round(g * 1.15) + Math.round(Math.round(g * 1.15) * 1.25), perfil: null, step: 29, chefe: true, xp: ACT6N.xp, ouro: ACT6N.reward });
-  L.push({ ato: 7, nome: GASPAR.name, kind: 'dragao', n: 1, vida: Math.round(GASPAR.hp * 1.55 * forcaDoAto(33).vida), perfil: null, step: 33, xp: ACT7N.xp, ouro: ACT7N.reward });
+  const g = vidaDoInimigo('greedA', GREED_FORMS[0].hp, 1, 34);
+  const fim = ({ ato: 7, nome: 'GANÂNCIA (três formas)', kind: 'greedA', n: 1, vida: g + Math.round(g * 1.15) + Math.round(Math.round(g * 1.15) * 1.25), perfil: null, step: 34, chefe: true, xp: ACT6N.xp, ouro: ACT6N.reward });
+  L.push({ ato: 7, nome: GASPAR.name, kind: 'dragao', n: 1, vida: Math.round(GASPAR.hp * 1.55 * forcaDoAto(33).vida), perfil: null, step: 33, xp: ACT7N.xp, ouro: ACT7N.reward }); L.push(fim); // Mod 556: o dragão é o penúltimo
   return L;
 }
 

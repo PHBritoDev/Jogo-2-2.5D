@@ -1,9 +1,10 @@
 /**
  * Mod 510 — Ato VII · A Volta (docs/historia/BIBLIA.md §4). Dados e cenas puras (passos do diretor, cutscenes3d.js).
  *
- * O Gaspar, chefe dos bandidos do Ato I, juntou no corpo o ouro que sobrou da Ganância e virou dragão. Ele ataca Eldória.
+ * Mod 556 (pedido do criador): o dragão é o penúltimo e a Ganância é a última luta. Quando o portão dela abre, ela manda o
+ * Gaspar, chefe dos bandidos do Ato I, cheio de ouro e virado em dragão, atacar Eldória. O herói salva a vila e volta ao portão.
  * A defesa é feita com quem o herói salvou antes: Vero (Coliseu), Zaira (Kasria), Socorro (Cinzária) e Leif (Invernália).
- * O herói conta ao Leif que a Mira morreu, como ela pediu. No fim o céu abre e aparece a Inveja.
+ * O Leif pede a irmã de volta. Ela morre na luta final e o herói conta para ele no dia seguinte. No fim aparece a Inveja.
  *
  * Regras das três partes: cerco7.js. Desenho: cerco7-3d.js. Luta do dragão: dragao-boss3d.js.
  *
@@ -11,11 +12,11 @@
  *  31 o ataque: 0 a chegada · 1 o resgate das quatro casas (sem luta)
  *  32 a defesa: 0 quem veio ajudar · 1 a 3 as três ondas · 4 o plano dos guinchos
  *  33 o prado: 0 a luta com o Gaspar
- *  34 o dia seguinte: 0 falar com a Lira (a Inveja aparece)
+ *  34 a Ganância: 0 e 1 em act6-flow.js · 2 o dia seguinte: falar com a Lira (a Inveja aparece)
  *  35 Galáxia 1 libertada
  */
-export const ACT7N = { volta: 31, defesa: 32, prado: 33, dia: 34, done: 35, reward: 30000, xp: 900 };
-export const GASPAR = { name: 'GASPAR · O DRAGÃO', hp: 8200 };
+export const ACT7N = { volta: 31, defesa: 32, prado: 33, dia: 34, done: 35, reward: 7000, xp: 900 };
+export const GASPAR = { name: 'GASPAR · O DRAGÃO', hp: 7000 };
 export const SPEAKERS7 = { hero: 'heroi', guide: 'Aethraziel', lira: 'Lira', leif: 'Leif', vero: 'Vero', zaira: 'Zaira', socorro: 'Socorro', gaspar: 'Gaspar', inveja: 'Voz no céu' };
 
 export function isAct7Step(step) { return step >= ACT7N.volta && step <= ACT7N.dia; }
@@ -25,7 +26,7 @@ export function act7Presentation(step, sub = 0, info = {}) {
     : sub >= 4 ? { title: 'ATO VII · OS GUINCHOS', objective: 'Fale com o Vero na porta da ferraria' }
     : { title: 'ATO VII · A DEFESA', objective: `Proteja a ferraria (onda ${sub} de 3)${info.porta >= 0 ? ` · porta ${info.porta}%` : ''}. O fogo do Gaspar queima os demônios também` };
   if (step === 33) return { title: 'ATO VII · O PRADO', objective: 'Derrube o Gaspar com os guinchos e acabe com ele' };
-  if (step === 34) return { title: 'ATO VII · O DIA SEGUINTE', objective: 'Fale com a Lira na porta da ferraria' };
+  if (step === 34) return sub < 2 ? null : { title: 'ATO VII · O DIA SEGUINTE', objective: 'Fale com a Lira na porta da ferraria' };
   if (step === ACT7N.done) return { title: 'GALÁXIA 1 LIBERTADA', objective: 'Eldória está salva. Termine os pedidos da vila ou abra as Sete Galáxias no menu de pausa' };
   return null;
 }
@@ -50,8 +51,8 @@ export function ataqueScene() {
     H('Eldória está pegando fogo!'),
     act('gaspar-ruge'),
     shot('gaspar-no-ceu', 3.2, { cam: 'look', on: 'gaspar', off: [7, 2.2, 15], at: [0, 6, 0] }),
-    Gs('LEMBRA DE MIM, ANJO? É O GASPAR! O OURO DELA AGORA É TODO MEU!'),
-    A('O chefe dos bandidos. Ele juntou no corpo o ouro que sobrou da Ganância e virou isso.'),
+    Gs('LEMBRA DE MIM, ANJO? É O GASPAR! OLHA O QUE A GANÂNCIA ME DEU!'),
+    A('O chefe dos bandidos. Ela encheu ele de ouro até ele virar isso.'),
     act('lira-corre'), shot('lira-vem', 1.7, { cam: 'look', on: 'hero', off: [1.3, 1.9, -2.6], at: [-.5, 1, 4] }),
     shot('lira-chega', .5, { cam: 'two', a: 'hero', b: 'lira', side: 1, dist: 3.4 }),
     say(S.lira, 'Você voltou! Tem gente presa nas casas. O fogo fechou as portas!', { actor: 'plano' }),
@@ -70,30 +71,25 @@ export const FAMILIAS7 = Object.freeze({
   W2: { saiu: ['Pastor', 'As cabras já fugiram. Agora é a gente!'], salvou: ['Pastor', 'Cheguei. Conta aí se veio todo mundo.'] }
 });
 
-/** 32·0 — os que vieram. O Leif pergunta da irmã e o herói conta. */
+/** 32·0 — os que vieram. O Leif pergunta da irmã e o herói promete buscar. */
 export function reforcosScene() {
   return [
     L('São todos! Você tirou todo mundo!'),
     H('Por que ele parou de atacar?'),
-    A('Ele foi chamar os demônios que eram da Ganância. Vão vir a pé. E você não vai defender sozinho.'),
+    A('Ele foi buscar os demônios da Ganância. Vão vir a pé. E você não vai defender sozinho.'),
     act('chegam-aliados'), wait(1.4),
     shot('os-que-vieram', 4.2, { cam: 'crane', anchor: 'aliados', from: [2.6, 1.9, 7.4], to: [-1.6, 2, 6.6], lookFrom: [0, 1.2, 0], lookTo: [0, 1.25, 0] }),
     rosto('socorro'), plano(S.socorro, 'Você tirou o meu Tito do vulcão. Agora sou eu que tiro gente do fogo.'),
-    rosto('zaira'), plano(S.zaira, 'A água voltou em Kasria. O meu avô mandou eu vir pagar.'),
+    rosto('zaira'), plano(S.zaira, 'O fogo dá para ver lá de Kasria. O meu avô mandou eu vir ajudar.'),
     rosto('vero'), plano(S.vero, 'E eu trouxe as correntes do Coliseu. Agora elas vão servir para alguma coisa boa.'),
     rosto('leif'), plano(S.leif, 'Cadê a minha irmã? Ela falou que voltava para jantar.'),
-    rosto('hero'), plano(S.hero, 'Leif… a Mira morreu. Ela deu a vida para a gente vencer a Ganância.'),
-    rosto('leif'), plano(S.leif, 'Não. Ela prometeu.'),
-    rosto('hero'), plano(S.hero, 'Ela pediu para eu mesmo te contar. E para dizer que não teve medo.'),
-    rosto('leif'),
-    say(S.leif, 'É mentira. A Mira tinha medo de tudo. Ela só ia assim mesmo.', { actor: 'plano' }),
-    rosto('hero'), plano(S.hero, 'Ela falou que era mentira.'),
-    rosto('leif'), plano(S.leif, '…É a cara dela.'),
-    H('Fica com a Lira hoje. Depois a gente conversa, o tempo que você precisar.'),
+    rosto('hero'), plano(S.hero, 'A Ganância pegou ela, Leif. Eu parei na porta para vir salvar vocês.'),
+    rosto('leif'), plano(S.leif, 'Então a gente acaba logo com isso e você vai buscar ela.'),
+    rosto('hero'), plano(S.hero, 'É o que eu vou fazer. Fica com a Lira.'),
     Lf('Eu fico. Ninguém entra nessa porta.'),
     act('gaspar-ruge'),
     shot('gaspar-volta', 2.8, { cam: 'look', on: 'gaspar', off: [7, 2.2, 15], at: [0, 6, 0] }),
-    Gs('JÁ CHORARAM? OS DEMÔNIOS DELA AGORA TRABALHAM PARA MIM!'),
+    Gs('JÁ CHORARAM? ELA ME EMPRESTOU OS DEMÔNIOS DELA!'),
     rosto('vero'), plano(S.vero, 'Eles querem quem está lá dentro. A gente segura a porta e você corta o caminho.'),
     A('O fogo dele não escolhe quem queima. Leve os demônios para a faixa.')
   ];
@@ -136,19 +132,27 @@ export function gasparFallScene() {
     act('gaspar-some'), wait(2),
     H('O ouro está voltando para a terra.'),
     act('ato7-anjo-chega'),
-    A('Acabou. Não sobrou nada da Ganância neste mundo.'),
-    H('Vamos para casa.'),
+    A('A vila está salva. A Lira e o Leif estão bem.'),
+    H('Então falta uma. A Mira ainda está lá dentro.'),
+    A('O portão continua aberto. Eu te levo até ele. É a última luta.'),
     act('entrar-caminho'), wait(1.6)
   ];
 }
 
-/** 34·0 — o dia seguinte. O céu abre, a Inveja copia a Lira na frente de todo mundo e o herói sabe para onde ir. */
+/** 34·2 — o dia seguinte. O herói conta ao Leif. O céu abre, a Inveja copia a Lira na frente de todo mundo e o herói sabe para onde ir. */
 export function diaScene() {
   return [
     shot('vila-de-manha', 3, { cam: 'look', on: 'lira', off: [1.8, 1.9, 6.2], at: [-.3, 1.2, 0] }),
     L('Acordou! Todo mundo está consertando os telhados. O Téo até deu prego de graça.'),
-    Lf('Eu vou morar aqui por um tempo. A Lira falou que tem cama.'),
-    L('Tem. E ele come mais do que você.'),
+    rosto('leif'), plano(S.leif, 'Cadê a Mira? Eu guardei o prato dela.'),
+    rosto('hero'), plano(S.hero, 'Leif… a Mira morreu. Ela deu a vida para a gente vencer a Ganância.'),
+    rosto('leif'), plano(S.leif, 'Não. Ela prometeu.'),
+    rosto('hero'), plano(S.hero, 'Ela pediu para eu mesmo te contar. E para dizer que não teve medo.'),
+    rosto('leif'), plano(S.leif, 'É mentira. A Mira tinha medo de tudo. Ela só ia assim mesmo.'),
+    rosto('hero'), plano(S.hero, 'Ela falou que era mentira.'),
+    rosto('leif', 1), plano(S.leif, '…É a cara dela.'),
+    L('Fica aqui com a gente, Leif. O tempo que você quiser.'),
+    Lf('Eu fico. Não quero comer sozinho.'),
     H('Que bom. Aí ninguém fica sozinho quando eu for.'),
     L('Você já vai?'),
     act('ceu-abre'), wait(.8),

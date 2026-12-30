@@ -10,7 +10,7 @@ export const ATOS = Object.freeze({
   4: { num: 'IV', nome: 'A Torre do Juiz', linha: 'Ninguém nunca saiu inocente daquela torre.', arte: './Veraxion-vs.webp', cor: '#3f9fc8', luz: '#ffe3a0', po: 'cinza' },
   5: { num: 'V', nome: 'O Coliseu', linha: 'Ela vai me oferecer tudo o que eu perdi.', arte: './assets/ui/atos/heroi.webp', cor: '#c81e2c', luz: '#ffd9c0', po: 'brasa' },
   6: { num: 'VI', nome: 'A Ganância', linha: 'Os quatro selos caíram. Agora é ela.', arte: './Ganancia-vs.webp', cor: '#e0a52a', luz: '#fff0b8', po: 'ouro' },
-  7: { num: 'VII', nome: 'A Volta', linha: 'Eu matei a Ganância. E a minha casa está pegando fogo.', arte: './assets/ui/atos/gaspar.webp', cor: '#ff4a16', luz: '#ffc070', po: 'brasa' }
+  7: { num: 'VII', nome: 'A Volta', linha: 'A porta dela está aberta. E a minha casa está pegando fogo.', arte: './assets/ui/atos/gaspar.webp', cor: '#ff4a16', luz: '#ffc070', po: 'brasa' }
 });
 export const DURA = 5.4, CORTE = .75;
 const NUMS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];

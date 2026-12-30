@@ -19,5 +19,5 @@ test('progresso da Galáxia 1 cresce com o Ato I e não passa de 100%', () => {
 });
 
 test('Galáxia 1 completa ao fim do arco final', () => {
-  assert.equal(galaxyProgress(1, { questStep: 30, bishopsDefeated: 4 }), 1);
+  assert.equal(galaxyProgress(1, { questStep: 35, bishopsDefeated: 4 }), 1); assert.ok(galaxyProgress(1, { questStep: 34, bishopsDefeated: 4 }) < 1);
 });

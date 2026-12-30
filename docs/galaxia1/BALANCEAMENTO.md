@@ -53,10 +53,10 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 6 | **Revanche · VORGAZHEK** | 1 | 50845 | 48 · 5 · 9970 | Presa do Dragão (6) | 43 s | ×15,58 |
 | 6 | **Revanche · ZAR'KHAEL** | 1 | 56827 | 49 · 5 · 10520 | Presa do Dragão (6) | 46 s | ×15,58 |
 | 6 | **Revanche · VÉRAXION** | 1 | 63556 | 50 · 5 · 11100 | Presa do Dragão (6) | 49 s | ×15,58 |
-| 6 | **GANÂNCIA (três formas)** | 1 | 221786 | 51 · 6 · 12880 | Presa do Dragão (6) | 2,4 min | ×17,2 |
-| 7 | GASPAR · O DRAGÃO | 1 | 249243 | 54 · 7 · 16640 | Espada do Sol (6) | 74 s | ×36,88 |
+| 7 | GASPAR · O DRAGÃO | 1 | 212769 | 51 · 7 · 14170 | Espada do Sol (3) | 1,8 min | ×36,88 |
+| 7 | **GANÂNCIA (três formas)** | 1 | 446537 | 54 · 7 · 16640 | Espada do Sol (6) | 2,2 min | ×23,05 |
 
-No fim da história, sem nenhuma missão paralela: nível 57 de 60, 15 de 16 itens da loja e 30890 moedas na bolsa.
+No fim da história, sem nenhuma missão paralela: nível 57 de 60, 15 de 16 itens da loja e 30440 moedas na bolsa.
 
 ## O golpe do inimigo por ato
 

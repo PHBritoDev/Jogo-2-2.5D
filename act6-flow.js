@@ -10,9 +10,10 @@
  * Etapas (questStep) e sub-etapas (act1Sub):
  *  27 o deserto: 0 o rio seco até a beira do deserto · 1 a travessia voando · 2 a porta arrebentada
  *  28 os quatro Bispos em seguida (revanche6.js): 0 a 3 quantos caíram · 4 o portão abriu
- *  29 a Ganância: 0 a luta em três formas · 1 a volta (o Ato VII começa em seguida)
+ *  (o Ato VII vem aqui: o dragão ataca Eldória, etapas 31 a 33 em act7-flow.js)
+ *  34 a Ganância, a última luta (Mod 556): 0 o portão e as três formas · 1 a volta para Eldória · 2 o dia seguinte (act7-flow.js)
  */
-export const ACT6N = { desert: 27, rematch: 28, greed: 29, done: 30, reward: 10000, revanche: 3000, xp: 800 };
+export const ACT6N = { desert: 27, rematch: 28, greed: 34, done: 30, reward: 25000, revanche: 5000, xp: 800 };
 export const REMATCH = [
   { key: 'bishop1', name: 'VHAZRAEL', hp: 760 },
   { key: 'bishop2', name: 'VORGAZHEK', hp: 680 },
@@ -20,18 +21,18 @@ export const REMATCH = [
   { key: 'bishop4', name: 'VÉRAXION', hp: 850 }
 ];
 export const GREED_FORMS = [
-  { rig: 'greed1', profile: 'greed1', name: 'GANÂNCIA · PRIMEIRA FORMA', hp: 700 },
-  { rig: 'greed2', profile: 'greed2', name: 'GANÂNCIA · SEGUNDA FORMA', hp: 805 },
-  { rig: 'greed3', profile: 'greed3', name: 'GANÂNCIA · FORMA FINAL', hp: 875 }
+  { rig: 'greed1', profile: 'greed1', name: 'GANÂNCIA · PRIMEIRA FORMA', hp: 1050 },
+  { rig: 'greed2', profile: 'greed2', name: 'GANÂNCIA · SEGUNDA FORMA', hp: 1208 },
+  { rig: 'greed3', profile: 'greed3', name: 'GANÂNCIA · FORMA FINAL', hp: 1313 }
 ];
 export function act6Presentation(step, sub = 0) {
   if (step === 27) return [{ title: 'ATO VI · O RIO SECO', objective: 'A Ganância fugiu para o deserto. Siga o rio seco, a Mira está mais à frente' }, { title: 'ATO VI · A TRAVESSIA', objective: 'Voe até a estátua. Não deixe a areia encher as suas asas' },
     { title: 'ATO VI · A PORTA QUEBRADA', objective: 'A Ganância levou a Mira. Entre pela porta que o Verme quebrou' }][Math.max(0, Math.min(2, sub))];
-  if (step === 28) return { title: 'ATO VI · OS QUATRO DE VOLTA (' + Math.min(4, sub) + '/4)', objective: sub >= 4 ? 'O portão dela abriu. Se prepare e entre, na frente da estátua' : 'Vença os quatro Bispos em seguida. Se cair, recomeça do primeiro' };
-  if (step === 29) return sub >= 1 ? { title: 'ATO VI · 1 DE 7', objective: 'Eldória está em perigo. Volte com o Aethraziel' } : { title: 'ATO VI · A GANÂNCIA', objective: 'Mate a Ganância e traga a Mira de volta. Entre pelo portão, na frente da estátua' };
+  if (step === 28) return { title: 'ATO VI · OS QUATRO DE VOLTA (' + Math.min(4, sub) + '/4)', objective: sub >= 4 ? 'Veja o que está subindo da areia, na frente da estátua' : 'Vença os quatro Bispos em seguida. Se cair, recomeça do primeiro' };
+  if (step === 34 && sub < 2) return sub === 1 ? { title: 'ATO VII · 1 DE 7', objective: 'Volte para Eldória com o Aethraziel' } : { title: 'ATO VII · A GANÂNCIA', objective: 'É a última luta. Se prepare e entre pelo portão, na frente da estátua' };
   return null;
 }
-export function isAct6Step(step) { return step >= ACT6N.desert && step <= ACT6N.greed; }
+export function isAct6Step(step) { return step === ACT6N.desert || step === ACT6N.rematch || step === ACT6N.greed; }
 /** Próximo Bispo que voltou (ou null quando os quatro caíram). */
 export function nextRematch(defeated) { return defeated >= 0 && defeated < REMATCH.length ? REMATCH[defeated] : null; }
 export function greedReward(claimed) { return claimed ? { coins: 0, xp: 0 } : { coins: ACT6N.reward, xp: ACT6N.xp }; }
@@ -122,7 +123,19 @@ export function portaoScene() {
     tranca(0, 14.1, 4), tranca(1, 11.5, -4), tranca(2, 5.9, 4), tranca(3, 3.1, -4),
     shot('portao-abre', 5.6, { cam: 'crane', anchor: 'portao', from: [3, 2, 27], to: [0, 3, 21], lookFrom: [0, 9, 0], lookTo: [0, 8, 0] }, { with: [act('portao-abre')] }),
     say(S.greedSky, 'Pode entrar, anjo. Sair é que custa caro.', { actor: 'plano' }),
-    HP('A Mira está aí dentro. Eu saio com ela.')
+    HP('A Mira está aí dentro. Eu saio com ela.'),
+    say(S.greedSky, 'Então entre logo. Ou vá ver a sua casa: eu mandei o Gaspar para Eldória.', { actor: 'plano' }),
+    act('portao-anjo'),
+    shot('heroi-ouve', .8, { cam: 'look', on: 'hero', off: [1.1, 1.6, 2.7], at: [-.35, 1.45, 0] }),
+    HP('O chefe dos bandidos? O que ele pode fazer?'),
+    say(S.greedSky, 'Dei ouro para ele até não caber mais num homem. Agora ele tem asas.', { actor: 'plano' }),
+    shot('anjo-olha', .7, { cam: 'look', on: 'guide', off: [.9, 1.7, 2.5], at: [-.3, 1.55, 0] }),
+    say(S.guide, 'É verdade. Dá para ver o fogo daqui. A Lira está lá.', { actor: 'plano' }),
+    shot('mira-chama', .8, { cam: 'crane', anchor: 'portao', from: [1.6, 3, 21], to: [.8, 3.2, 19], lookFrom: [0, 7, 0], lookTo: [0, 7, 0] }),
+    say(S.rival, 'Vai, eu aguento! Salva a Lira e o povo da vila. Depois você volta!', { actor: 'plano' }),
+    shot('heroi-promete', .7, { cam: 'look', on: 'hero', off: [-.9, 1.6, 2.1], at: [.25, 1.5, 0] }),
+    HP('Eu volto, Mira.'),
+    act('escuro6'), wait(1.3)
   ];
 }
 /** Na frente do portão aberto: ele entra e o poço puxa. */
@@ -206,18 +219,15 @@ export function greedFallScene() {
     H('Eu vou contar tudo para ele, Mira. Do jeito certo.')
   ];
 }
-/** De volta ao deserto: o que mudou no mundo, para onde o ouro está indo e por que correr para Eldória. */
+/** De volta ao deserto: o que mudou no mundo, e quem ele precisa procurar. */
 export function epilogueScene() {
   return [
     H('Acabou. E a Mira não vai voltar.'),
     A('Ela salvou o mundo inteiro. Quem era estátua de ouro está virando gente de novo.'),
     act('agua-volta'), wait(1.6),
     H('E a água está voltando para o rio.'),
-    shot('ouro-oeste', 4.4, { cam: 'look', on: 'hero', off: [5.5, 2.4, 1.2], at: [-14, .4, 0] }, { with: [act('ouro-oeste')] }),
-    say(S.hero, 'O que é isso na areia? É o ouro dela?', { actor: 'plano' }),
-    say(S.guide, 'É o que sobrou. Está correndo para oeste. Alguém está juntando.', { actor: 'plano' }),
-    H('Oeste é Eldória. A Lira está lá.'),
-    A('Eu abro um caminho até a vila. É rápido.'),
+    H('O Leif está em Eldória, esperando ela para jantar.'),
+    A('Eu abro um caminho até a vila. Você não precisa ir andando.'),
     shot('portal-anjos', 5, { cam: 'crane', anchor: 'angels', from: [56, 7, 8], to: [48, 10, 7], lookFrom: [0, 12, 0], lookTo: [0, 16, 0] }, { with: [act('portal-anjos')] }),
     act('entrar-portal'), wait(3.2), act('escuro6'), wait(1.2)
   ];

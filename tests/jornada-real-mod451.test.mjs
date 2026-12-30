@@ -58,7 +58,8 @@ test('Mod 451: a conversa com a Ganância usa o lugar dela, não o do chefe ante
 test('Mod 451: fechar o jogo no Ato VII (ou depois de zerar) não volta para o começo dele', async () => {
   const { migrateProgress, LAST_STEP } = await import('../act1-flow.js'), { ACT7N } = await import('../act7-flow.js');
   assert.equal(LAST_STEP, ACT7N.done);
-  for (let s = 0; s <= ACT7N.done; s++) assert.equal(migrateProgress({ version: 6, act1Rev: 2, questStep: s, act1Sub: 1 }).questStep, s);
+  for (let s = 0; s <= ACT7N.done; s++) assert.equal(migrateProgress({ version: 6, act1Rev: 2, questStep: s, act1Sub: 1 }).questStep, s === 29 ? 30 : s); // Mod 556: quem estava na porta da Ganância vai primeiro para o dragão
+  assert.equal(migrateProgress({ version: 6, act1Rev: 2, questStep: 34, act1Sub: 0, finaleClaimed: true }).act1Sub, 2); assert.equal(migrateProgress({ version: 6, act1Rev: 2, questStep: 34, act1Sub: 0 }).act1Sub, 0);
   assert.equal(migrateProgress({ version: 6, act1Rev: 2, questStep: 99 }).questStep, ACT7N.done);
 });
 test('Mod 451: os Cobradores ficam mais fortes a cada ato', () => {

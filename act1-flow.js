@@ -194,7 +194,9 @@ export function migrateProgress(raw) {
   };
   const version = Number(raw.version);
   if (version >= ACT1.version) {
-    const step = clampInt(raw.questStep, 0, LAST_STEP, 0);
+    // Mod 556: o dragão vem antes da Ganância. Quem estava na porta dela (29) vai para Eldória; quem já tinha matado e estava no dia seguinte continua nele.
+    const lido = clampInt(raw.questStep, 0, LAST_STEP, 0), step = lido === 29 ? 30 : lido;
+    if (lido === 29) raw = { ...raw, act1Sub: 0 }; else if (step === 34 && raw.finaleClaimed && !(Number(raw.act1Sub) > 0)) raw = { ...raw, act1Sub: 2 };
     // Concluir o Ato I exige derrotar VHAZRAEL; saves antigos podem perder o contador.
     // Reconstituir apenas o mínimo canônico, sem apagar vitórias posteriores.
     const bishopsDefeated = Math.max(step >= 8 ? 1 : 0, clampInt(raw.bishopsDefeated, 0, 4, 0));
