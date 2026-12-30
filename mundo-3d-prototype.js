@@ -2555,6 +2555,15 @@ function whiteQuality(){
  return graphics3DMode==='low'?0:graphics3DMode==='medium'?1:2;
 }
 function loadUltimateWings(){if(!whiteVFX||whiteWingsLoading)return;whiteWingsLoading=true;new GLTFLoader().load('./AsasHeroi.glb?v=mod457',g=>whiteVFX?.setWings(g.scene),undefined,e=>{whiteWingsLoading=false;console.warn('Asas da Ultimate',e);});}
+function giroLivre(c,vx,vz,alcance){
+ let melhor=0,nota=-Infinity;if(voidMode)return 0;
+ for(const a of [0,.45,-.45,.9,-.9,1.4,-1.4,2,-2,2.7]){
+  const x=(vx*Math.cos(a)-vz*Math.sin(a))*alcance,z=(vx*Math.sin(a)+vz*Math.cos(a))*alcance;let livre=9;
+  for(const o of treeObstacles){const ox=o.x-c.x,oz=o.z-c.z,k=Math.max(.2,Math.min(1.12,(ox*x+oz*z)/(alcance*alcance)));livre=Math.min(livre,Math.hypot(ox-x*k,oz-z*k)-(o.radius||.5)*2);}
+  const n=livre-Math.abs(a)*.7;if(n>nota){nota=n;melhor=a;}
+ }
+ return melhor;
+}
 function tickWhiteHole(dt){if(!whiteLease.locked)return;try{whiteLease.run(()=>{
  if(whiteHole.time<11&&whiteHole.time+dt>11){const first=11-whiteHole.time;tickWhiteHole(first);dt-=first;if(!whiteLease.locked)return;}
  whiteHole.update(dt,phoenixTarget(),{valid:playerHP>0&&!cineActive&&!dialogueOpen&&whiteScene===siegeContext()});if(!whiteHole.active){finishWhiteHole();return;}
@@ -2565,7 +2574,7 @@ function tickWhiteHole(dt){if(!whiteLease.locked)return;try{whiteLease.run(()=>{
  const alt=whiteAltitude(o),height=alt*rise*(1-land);
  const yaw=Math.atan2(fx,fz),delta=Math.atan2(Math.sin(yaw-s.facing),Math.cos(yaw-s.facing));
  player.rotation.y=s.facing+delta*step(t,0,1.6)*(1-land);
- whiteHero.alt=alt;
+ whiteHero.alt=alt;whiteHero.porte=Number.isFinite(ceil)?.3:1;
  for(const [bone,quat] of s.bones)bone.quaternion.copy(quat);
  mixer?.update(dt);model.position.copy(s.modelPosition);model.position.y+=height-.18*coil+.10*Math.sin(Math.PI*land);
  model.position.x+=.32*Math.sin(rise*Math.PI)*(1-land);model.visible=s.modelVisible||land<.85;
@@ -2595,9 +2604,12 @@ function tickWhiteHole(dt){if(!whiteLease.locked)return;try{whiteLease.run(()=>{
  if(whiteHole.shot)whiteLook.lerp(whitePoint.set(whiteHole.shot.x,whiteHole.shot.y+.4,whiteHole.shot.z),flight);
  const blast=whiteHole.contact?step(t-whiteHole.contact.time,0,.55)*(1-land):0;
  whiteLook.y+=2.55*blast;
- const grow=step(t,2.8,5.2)*(1-flight);whiteLook.y+=3.7*grow; /* Mod 389: o enquadramento sobe para conter herói + asas + buraco negro acima dele */
- const range=(6.4-2.3*close+3*wide+9.5*grow+4*flight+13*blast)*(camera.aspect<1?1.35:1); /* Mod 389: câmera nunca colada (o braço estendido saía do quadro) */
- whiteDest.copy(whiteLook);whiteDest.x+=range*(-fz*.53+fx*.86);whiteDest.z+=range*(fx*.53+fz*.86);whiteDest.y+=.32+1.1*(1-close)+3.7*flight;
+ const grow=step(t,2.8,5.2)*(1-flight);const porte=whiteHero.porte*step(t,5,10)*(1-flight);whiteLook.y+=3.7*grow+5.2*porte; /* Mod 389: o enquadramento sobe para conter herói + asas + buraco negro acima dele */
+ const range=(6.4-2.3*close+3*wide+9.5*grow+17*porte+(4+7*whiteHero.porte)*flight+(13-7*whiteHero.porte)*blast)*(camera.aspect<1?1.35:1); /* Mod 389: câmera nunca colada (o braço estendido saía do quadro) */
+ /* Mod 512: no estouro a câmera gira para o lado sem árvore; a copa cobria a explosão */
+ if(whiteHole.contact&&whiteHero.giroDe!==whiteHole.contact){whiteHero.giroDe=whiteHole.contact;whiteHero.giro=giroLivre(whiteHole.contact,-fz*.53+fx*.86,fx*.53+fz*.86,(26.4)*(camera.aspect<1?1.35:1));}
+ const ga=whiteHole.contact?whiteHero.giro*blast:0,gc=Math.cos(ga),gs=Math.sin(ga),vx=-fz*.53+fx*.86,vz=fx*.53+fz*.86;
+ whiteDest.copy(whiteLook);whiteDest.x+=range*(vx*gc-vz*gs);whiteDest.z+=range*(vx*gs+vz*gc);whiteDest.y+=.32+1.1*(1-close)+3.7*flight+4.5*whiteHero.porte*blast;
  whiteDest.y=Math.min(whiteDest.y,ceil-.55);whiteDest.y=Math.max(groundHeightAt(whiteDest.x,whiteDest.z)+.6,whiteDest.y);
  // Sweep the cinematic sightline before placing the camera on the far side of scenery.
  const length=whiteLook.distanceTo(whiteDest),samples=Math.ceil(length/.42);
@@ -2607,7 +2619,10 @@ function tickWhiteHole(dt){if(!whiteLease.locked)return;try{whiteLease.run(()=>{
    whiteDest.lerpVectors(whiteLook,whiteDest,Math.max(.075,(i-1)/samples));break;
   }
  }
- whiteCam.copy(s.cam).lerp(whiteDest,step(t,0,1)).lerp(s.cam,land);camera.position.copy(whiteCam);
+ whiteCam.copy(s.cam).lerp(whiteDest,step(t,0,1)).lerp(s.cam,land);
+ /* Mod 512: ao sair das costas para a frente a câmera contorna o herói; antes passava por dentro dele */
+ if(t<3||land>0){const ax=whiteCam.x-whiteHero.pos.x,az=whiteCam.z-whiteHero.pos.z,d=Math.hypot(ax,az),falta=3.4-d;if(falta>0&&Math.abs(whiteCam.y-whiteHero.pos.y)<4){const lado=t<3?1:-1;whiteCam.x+=-fz*lado*falta;whiteCam.z+=fx*lado*falta;}}
+ camera.position.copy(whiteCam);
  /* Mod 457: tranco da explosão — forte no estouro, some em 1 s */
  if(whiteHole.contact&&!userSettings.reduceShake){const q=t-whiteHole.contact.time-WHITE_HOLE.compression;if(q>0&&q<1.1){const f=.42*(1-q/1.1)**2;whiteLook.x+=Math.sin(q*71)*f;whiteLook.y+=Math.sin(q*83+1)*f;whiteLook.z+=Math.cos(q*67)*f;}}
  camera.lookAt(whiteLook);camera.quaternion.slerp(s.q,1-step(t,0,.7)*(1-land));

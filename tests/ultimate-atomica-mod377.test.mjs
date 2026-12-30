@@ -23,7 +23,7 @@ test('Mod 457 — asas do herói: as da Ganância, com 16 ossos e sem lascas de 
 
 test('Mod 389 — Olho do Abismo: buraco negro acima do herói, olho elíptico, colapso e expansão; dano no raio real', () => {
   const v = rd('prota-blackhole-vfx3d.js'), m = rd('mundo-3d-prototype.js');
-  assert.match(v, /export const BLACKHOLE = Object\.freeze\(\{ above: 6\.2, collapse: WHITE_HOLE\.compression, boom: 15, damageRadius: WHITE_HOLE\.radius \}\)/, 'visual colossal separado do dano');
+  assert.match(v, /export const BLACKHOLE = Object\.freeze\(\{ above: 6\.2, collapse: WHITE_HOLE\.compression, boom: 26, damageRadius: WHITE_HOLE\.radius \}\)/, 'visual colossal separado do dano');
   assert.match(v, /C\.set\(hero\.pos\.x, hero\.pos\.y \+ BLACKHOLE\.above/, 'nasce acima do herói (não cobre a silhueta)');
   assert.match(v, /disk\.scale\.set\(1\.25, \.46, 1\)/, 'disco elíptico (olho)'); assert.match(v, /const core = add\(new T\.Mesh\(new T\.SphereGeometry/, 'núcleo com volume');
   assert.match(v, /const photon = add/); assert.match(v, /since < BLACKHOLE\.collapse/, 'colapso antes da expansão'); assert.match(v, /nova\.explode\(/, 'a explosão é a supernova em volume'); assert.doesNotMatch(v, /shellReach|pillar|shock2/, 'sem cúpula, coluna nem anéis');
