@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 524;
-export const BUILD = 'mod524-mira';
-export const DESCRIPTION = 'Mod 524: a Mira luta de verdade com duas espadas de sangue, três poderes e a Lua de Sangue; o Guardião chama demônios.';
+export const MOD = 525;
+export const BUILD = 'mod525-cortes';
+export const DESCRIPTION = 'Mod 525: cortes e garras em arco com ponta fina em todos os inimigos, raios sem listra, Demônio 1 sem garra postiça e Demônios 2 a 4 visíveis à sombra.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

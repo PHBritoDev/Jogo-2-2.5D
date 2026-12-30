@@ -54,7 +54,7 @@ const STYLES = {
 const byStyle = f => Object.fromEntries(Object.keys(STYLES).map(k => [k, f(STYLES[k])]));
 const NOISE = 'float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}';
 
-export function createSlashVFX(T, scene, { segments = 40, slashes = 6, waves = 8, sparks = 220, stars = 6 } = {}) {
+export function createSlashVFX(T, scene, { segments = 72, slashes = 6, waves = 8, sparks = 220, stars = 6 } = {}) {
   const root = new T.Group(); root.name = 'CortesCinematicos314'; scene.add(root);
   let time = 0, quality = 'high';
   // ---------------- crescente varrido (faixa com nascimento por amostra) ----------------
@@ -63,14 +63,19 @@ export function createSlashVFX(T, scene, { segments = 40, slashes = 6, waves = 8
     vertexShader: 'attribute float aBirth;uniform float uLength;varying vec2 vUv;varying float vBirth;varying float vNear;void main(){vUv=vec2(uv.x/max(uLength,.0001),uv.y);vBirth=aBirth;vec4 mv=modelViewMatrix*vec4(position,1.);vNear=smoothstep(.7,2.4,-mv.z);gl_Position=projectionMatrix*mv;}',
     fragmentShader: `precision highp float;varying vec2 vUv;varying float vBirth;varying float vNear;uniform float uTime,uLife,uRakes,uGain,uSeed,uHead;uniform vec3 uCore,uBody,uRim,uAccent;${NOISE}
       void main(){float age=(uTime-vBirth)/uLife;if(age>1.)discard;float u=vUv.x,v=vUv.y;
-        float lead=smoothstep(uHead-.35,uHead,u);float tail=smoothstep(0.,.22,u);
+        float lead=smoothstep(uHead-.35,uHead,u);
         float n=vn(vec2(u*14.+uSeed,v*3.-uTime*6.)),n2=vn(vec2(u*38.+uSeed*2.,v*9.+uTime*3.));
-        float edgeV=smoothstep(.2,.92,v)*(1.-smoothstep(.96,1.,v));float core=exp(-pow((v-.86)*7.,2.));
-        float rake=1.;if(uRakes>1.5){float r=fract(v*3.);rake=smoothstep(.0,.18,r)*(1.-smoothstep(.42,.62,r));core=exp(-pow((r-.3)*9.,2.));edgeV=rake;}
+        // Mod 525: lua crescente — larga no meio, some em ponta fina na cauda; a borda de fora é a que corta
+        float w=smoothstep(0.,.5,u)*(1.-.7*smoothstep(.88,1.,u));float q=1.-(1.-v)/max(w,.04);if(q<0.)discard;
+        float brasa=1.-smoothstep(.06,.62,age);float edgeV,core,halo;
+        if(uRakes>1.5){ // garras: cada risco nasce e morre em ponta, um atrás do outro
+          float k=floor(min(v*3.,2.99)),r=fract(v*3.)+(n-.5)*.1,uu=clamp((u-.07*(2.-k))/(1.-.07*(2.-k)),0.,1.);
+          float th=.4*smoothstep(0.,.55,uu)*(1.-.8*smoothstep(.86,1.,uu))*(k==1.?1.12:.85);if(th<.012)discard;
+          float d=abs(r-.5)/th;edgeV=1.-smoothstep(.45,1.,d);core=exp(-d*d*9.)*(.25+.75*brasa);halo=edgeV*.55;
+        }else{float qq=q+(n-.5)*.1;edgeV=smoothstep(.2,.92,qq)*(1.-smoothstep(.95,1.,v));core=exp(-pow((v-.88)*9./(.35+w),2.))*(.2+.8*brasa);halo=smoothstep(0.,.6,qq)*(1.-smoothstep(.9,1.,v));}
         float erode=smoothstep(age*1.05,age*1.05+.25,n*.75+n2*.25+(1.-v)*.15);
-        float halo=smoothstep(0.,.55,v)*(1.-smoothstep(.9,1.,v));
-        float a=(halo*.7+edgeV*1.1+core*2.6)*tail*(.6+.4*lead)*erode*(1.-smoothstep(.6,1.,age))*uGain;
-        vec3 c=mix(uRim,uBody,smoothstep(.2,.7,v));c=mix(c,uCore,clamp(core*(.7+.3*lead),0.,1.));c+=uAccent*step(.82,n2)*smoothstep(.45,.9,v)*.8;
+        float a=(halo*.7+edgeV*1.1+core*2.6)*(.6+.4*lead)*erode*(1.-smoothstep(.6,1.,age))*uGain;
+        vec3 c=mix(uRim,uBody,uRakes>1.5?smoothstep(.1,.8,edgeV):smoothstep(.15,.7,q));c=mix(c,uCore,clamp(core*(.7+.3*lead),0.,1.));c+=uAccent*step(.82,n2)*smoothstep(.45,.9,edgeV)*.8;
         a*=vNear;if(a<.012)discard;gl_FragColor=vec4(c*(1.2+core*.8),min(1.,a));}` });
   /* Sombra/fumaça sob o corte (mistura normal): dá contraste em cenário claro como nas referências — núcleo claro sobre
      uma esteira escura que se esgarça, em vez de só somar luz (que some sobre grama ensolarada). */
@@ -78,8 +83,8 @@ export function createSlashVFX(T, scene, { segments = 40, slashes = 6, waves = 8
     uniforms: { uTime: { value: 0 }, uLife: { value: st.life * 1.25 }, uDark: { value: new T.Color(st.dark || 0x05070d) }, uGain: { value: 1 }, uSeed: { value: 0 }, uRakes: { value: st.rakes }, uLength: { value: 1 } },
     vertexShader: 'attribute float aBirth;uniform float uLength;varying vec2 vUv;varying float vBirth;varying float vNear;void main(){vUv=vec2(uv.x/max(uLength,.0001),uv.y);vBirth=aBirth;vec4 mv=modelViewMatrix*vec4(position,1.);vNear=smoothstep(.7,2.4,-mv.z);gl_Position=projectionMatrix*mv;}',
     fragmentShader: `precision highp float;varying vec2 vUv;varying float vBirth;varying float vNear;uniform float uTime,uLife,uGain,uSeed,uRakes;uniform vec3 uDark;${NOISE}
-      void main(){float age=(uTime-vBirth)/uLife;if(age>1.)discard;float u=vUv.x,v=vUv.y;float n=vn(vec2(u*9.+uSeed,v*4.-uTime*3.));
-        float band=uRakes>1.5?smoothstep(.0,.3,fract(v*3.))*(1.-smoothstep(.5,.8,fract(v*3.))):smoothstep(.05,.45,v)*(1.-smoothstep(.7,.92,v));
+      void main(){float age=(uTime-vBirth)/uLife;if(age>1.)discard;float u=vUv.x,v=vUv.y;float n=vn(vec2(u*9.+uSeed,v*4.-uTime*3.));float w=smoothstep(0.,.5,u)*(1.-.7*smoothstep(.88,1.,u));if(uRakes<1.5){v=1.-(1.-v)/max(w,.04);if(v<0.)discard;}
+        float band=(uRakes>1.5?w:1.)*(uRakes>1.5?smoothstep(.0,.3,fract(v*3.))*(1.-smoothstep(.5,.8,fract(v*3.))):smoothstep(.05,.45,v)*(1.-smoothstep(.7,.92,v)));
         float a=band*smoothstep(0.,.25,u)*smoothstep(age,age+.35,n)*(1.-smoothstep(.4,1.,age))*.5*uGain;a*=vNear;if(a<.02)discard;gl_FragColor=vec4(uDark,a);}` });
   function makeSlash() {
     const N = segments, pos = new Float32Array(N * 2 * 3), uv = new Float32Array(N * 2 * 2), birth = new Float32Array(N * 2), idx = [];
@@ -142,12 +147,43 @@ export function createSlashVFX(T, scene, { segments = 40, slashes = 6, waves = 8
     _b.set(tip.x + _d.x * ext * st.width, tip.y + _d.y * ext * st.width, tip.z + _d.z * ext * st.width);
     if (s.lastP && s.lastP.distanceToSquared(_b) < .0009) return; // parado: não acumula amostras inúteis
     s.lastP = (s.lastP || new T.Vector3()).copy(_b);
+    curva(s, _a, _b);
+  }
+  /* Mod 525 — a arma anda em arco, mas chega em poucas amostras por golpe (ainda menos no celular) e o corte saía em
+     pedaços retos. Cada trecho vira um arco que sai na direção em que o anterior chegou; trecho reto não ganha ponto. */
+  const _T = new T.Vector3(), _E = new T.Vector3(), _C = new T.Vector3(), _P = new T.Vector3(), _Q = new T.Vector3(), PASSO = .14;
+  function arco(s, a0, b0, t0, a1, b1, t1, dir, fim) { // dir: direção na saída (muda para a da chegada)
+    _C.copy(b1).sub(b0); const L = _C.length(); if (L < 1e-5) return; _C.multiplyScalar(1 / L);
+    let c = dir.dot(_C); if (c < .35) { dir.addScaledVector(_C, .9 - c).normalize(); c = dir.dot(_C); } // volta seca: não faz laço
+    const ang = Math.acos(Math.min(1, Math.max(-1, c))) * 2, n = ang < PASSO ? 0 : Math.min(7, Math.floor(ang / PASSO)), M = L * (1 + ang * ang / 24);
+    _E.copy(_C).multiplyScalar(2 * c).sub(dir).normalize();
+    for (let i = 1; i <= n; i++) { const k = i / (n + 1), k2 = k * k, k3 = k2 * k;
+      _Q.copy(b0).multiplyScalar(2 * k3 - 3 * k2 + 1).addScaledVector(dir, (k3 - 2 * k2 + k) * M).addScaledVector(b1, 3 * k2 - 2 * k3).addScaledVector(_E, (k3 - k2) * M);
+      _P.copy(a0).lerp(a1, k); ponto(s, _P, _Q, t0 + (t1 - t0) * k); }
+    if (fim) ponto(s, a1, b1, t1); dir.copy(_E);
+  }
+  function curva(s, a, b) {
+    const c = s.c || (s.c = { n: 0, a: new T.Vector3(), b: new T.Vector3(), t: 0, dir: new T.Vector3(), a0: new T.Vector3(), b0: new T.Vector3(), t0: 0 });
+    if (s.n === 0) c.n = 0;
+    if (c.n === 0) ponto(s, a, b, time);
+    else if (c.n === 1) { ponto(s, a, b, time); c.dir.copy(b).sub(c.b).normalize(); c.a0.copy(c.a); c.b0.copy(c.b); c.t0 = c.t; }
+    else {
+      if (c.n === 2) { // com três amostras já se conhece a curva: o primeiro trecho é refeito
+        _T.copy(b).sub(c.b).normalize(); const vira = c.dir.dot(_T);
+        if (vira < .985 && vira > -.2) { const d = c.dir.clone(), meio = d.clone().add(_T).normalize(); d.multiplyScalar(2 * d.dot(meio)).sub(meio).normalize(); s.n = 1; arco(s, c.a0, c.b0, c.t0, c.a, c.b, c.t, d, true); c.dir.copy(d); }
+      }
+      arco(s, c.a, c.b, c.t, a, b, time, c.dir, true);
+    }
+    c.a.copy(a); c.b.copy(b); c.t = time; c.n++;
+    if (quality !== 'low' && Math.random() < .55 * s.m.material.uniforms.uGain.value) spark(b, { x: _d.x * 2 + (Math.random() - .5) * 3, y: _d.y * 2 + Math.random() * 1.5, z: _d.z * 2 + (Math.random() - .5) * 3 }, s.style, .22);
+  }
+  function ponto(s, _a, _b, quando) {
     const full = s.n === segments;
     if (full) { s.pos.copyWithin(0, 6); s.birth.copyWithin(0, 2); s.n--; }
     const i = s.n++, offset = i * 6, birthOffset = i * 2;
     s.pos[offset] = _a.x; s.pos[offset + 1] = _a.y; s.pos[offset + 2] = _a.z;
     s.pos[offset + 3] = _b.x; s.pos[offset + 4] = _b.y; s.pos[offset + 5] = _b.z;
-    s.birth[birthOffset] = s.birth[birthOffset + 1] = time; s.last = time;
+    s.birth[birthOffset] = s.birth[birthOffset + 1] = quando; s.last = time;
     s.g.setDrawRange(0, Math.max(0, (s.n - 1) * 6));
     const position = s.g.attributes.position, aBirth = s.g.attributes.aBirth;
     publishSlashRange(position, s.positionRange, full ? 0 : offset, full ? position.array.length : 6, full);
@@ -156,8 +192,6 @@ export function createSlashVFX(T, scene, { segments = 40, slashes = 6, waves = 8
     s.m.material.uniforms.uLength.value = uLength;
     s.sm.material.uniforms.uLength.value = uLength;
     s.m.material.uniforms.uHead.value = 1;
-    // faíscas soltas na borda de ataque (poucas por amostra, mais nos golpes grandes)
-    if (quality !== 'low' && Math.random() < .55 * gain) spark(_b, { x: _d.x * 2 + (Math.random() - .5) * 3, y: _d.y * 2 + Math.random() * 1.5, z: _d.z * 2 + (Math.random() - .5) * 3 }, s.style, .22);
   }
   function end(key) { byKey.delete(key); }
   // ---------------- onda destacada (volume de dano visível) ----------------

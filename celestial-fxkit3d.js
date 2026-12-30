@@ -207,9 +207,12 @@ const RIBBON_VERT = `attribute vec4 aColor; attribute vec2 aUv2; varying vec4 vC
 void main(){ vC=aColor; vUv=aUv2; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
 const RIBBON_FRAG = `varying vec4 vC; varying vec2 vUv; uniform float time; uniform float flow;
 float h(float p){return fract(sin(p*91.7)*47453.3);}
-void main(){ float e=1.-abs(vUv.y*2.-1.); float core=pow(e,7.); float body=pow(e,1.4);
- float n=.65+.35*sin(vUv.x*40.-time*flow+sin(vUv.x*9.+time*2.)*2.);
- float a=body*n*vC.a; if(a<.004) discard; vec3 c=mix(vC.rgb,vec3(1.,.97,.9),core*.85);
+float vr(float p){float i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}
+/* Mod 525: era uma senoide de 6 listras por pedaço, e o raio parecia corda listrada. Agora a energia corre em nós irregulares, com fio branco no meio. */
+void main(){ float ponta=smoothstep(0.,.12,vUv.x)*smoothstep(1.,.88,vUv.x); float q=vr(vUv.x*7.-time*flow*.35), q2=vr(vUv.x*17.+time*flow*.5+3.7);
+ float e=1.-min(1.,abs(vUv.y*2.-1.+(q-.5)*.45*ponta)); float core=pow(e,9.); float body=pow(e,2.2)*.75+pow(e,5.)*.5;
+ float n=.6+.4*q+.25*(q2-.5);
+ float a=min(1.,body*n)*vC.a; if(a<.004) discard; vec3 c=mix(vC.rgb,vec3(1.,.97,.9),core*.85);
  gl_FragColor=vec4(c*a,a); }`;
 
 /** Fitas viradas para a câmera (rastros, raios, filamentos). Cada ponto pode ter cor/alfa e largura próprios. */
