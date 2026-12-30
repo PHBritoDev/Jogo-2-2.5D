@@ -11,57 +11,56 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 
 | Ato | Luta | Quantos | Vida de cada | Herói (nível · Despertar · vida) | Espada | Tempo | Peso do golpe |
 |---|---|---|---|---|---|---|---|
-| 1 | Trilha | 1 | 180 | 1 · 0 · 500 | Espada do Chamado | 6 s | ×1 |
-| 1 | Trilha (dois) | 2 | 180 | 1 · 0 · 500 | Espada do Chamado | 12 s | ×1 |
-| 1 | Gaiolas | 2 | 198 | 2 · 0 · 550 | Espada do Chamado | 13 s | ×1 |
-| 1 | Celeiro | 5 | 174 | 2 · 0 · 550 | Espada do Chamado | 28 s | ×1 |
-| 1 | Cobradores do Dízimo | 5 | 131 | 3 · 0 · 600 | Dívida de Sangue | 17 s | ×1 |
-| 1 | A chacina | 3 | 190 | 4 · 0 · 650 | Dívida de Sangue | 14 s | ×1 |
+| 1 | Trilha | 1 | 240 | 1 · 0 · 500 | Espada do Chamado | 8 s | ×1,3 |
+| 1 | Trilha (dois) | 2 | 240 | 1 · 0 · 500 | Espada do Chamado | 16 s | ×1,3 |
+| 1 | Gaiolas | 2 | 264 | 2 · 0 · 550 | Espada do Chamado | 17 s | ×1,3 |
+| 1 | Celeiro | 5 | 232 | 2 · 0 · 550 | Espada do Chamado | 38 s | ×1,3 |
+| 1 | Cobradores do Dízimo | 5 | 210 | 3 · 0 · 600 | Dívida de Sangue | 27 s | ×1,3 |
+| 1 | A chacina | 3 | 220 | 4 · 0 · 650 | Dívida de Sangue | 16 s | ×1,3 |
 | 1 | Guardião do Portal | 1 | 900 | 5 · 1 · 770 | Dívida de Sangue | 18 s | ×1 |
 | 1 | **VHAZRAEL** | 1 | 4200 | 5 · 1 · 770 | Dívida de Sangue | 84 s | ×1,3 |
-| 2 | Família Arruda | 3 | 151 | 6 · 1 · 830 | Dívida de Sangue | 9 s | ×1,1 |
-| 2 | Portão do vulcão | 2 | 276 | 6 · 1 · 830 | Dívida de Sangue | 11 s | ×1,1 |
-| 2 | Laboratório | 3 | 235 | 6 · 1 · 830 | Dívida de Sangue | 14 s | ×1,1 |
-| 2 | Salão dos cinco | 5 | 235 | 7 · 1 · 880 | Dívida de Sangue | 22 s | ×1,1 |
+| 2 | Família Arruda | 3 | 241 | 6 · 1 · 830 | Dívida de Sangue | 14 s | ×1,6 |
+| 2 | Portão do vulcão | 2 | 319 | 6 · 1 · 830 | Dívida de Sangue | 12 s | ×1,6 |
+| 2 | Laboratório | 3 | 271 | 6 · 1 · 830 | Dívida de Sangue | 16 s | ×1,6 |
+| 2 | Salão dos cinco | 5 | 271 | 7 · 1 · 880 | Dívida de Sangue | 25 s | ×1,6 |
 | 2 | Guardião do Trono | 1 | 1711 | 7 · 1 · 880 | Dívida de Sangue | 32 s | ×1,1 |
 | 2 | **VORGAZHEK** | 1 | 5382 | 7 · 2 · 970 | Dívida de Sangue | 85 s | ×1,49 |
-| 3 | Cerejeiras derrubadas | 3 | 299 | 8 · 2 · 1030 | Dívida de Sangue | 14 s | ×2,18 |
-| 3 | O trenó | 3 | 299 | 8 · 2 · 1030 | Dívida de Sangue | 14 s | ×2,18 |
-| 3 | Estalagem, onda 1 | 1 | 299 | 9 · 2 · 1090 | Dívida de Sangue | 4 s | ×2,18 |
-| 3 | Estalagem, onda 1 | 2 | 209 | 9 · 2 · 1090 | Dívida de Sangue | 6 s | ×2,18 |
-| 3 | Estalagem, onda 2 | 2 | 299 | 9 · 2 · 1090 | Dívida de Sangue | 9 s | ×2,18 |
-| 3 | Estalagem, onda 2 | 2 | 269 | 10 · 2 · 1150 | Dívida de Sangue | 8 s | ×2,18 |
-| 3 | Estalagem, onda 3 | 2 | 299 | 10 · 2 · 1150 | Dívida de Sangue | 9 s | ×2,18 |
-| 3 | Estalagem, onda 3 | 1 | 269 | 10 · 2 · 1150 | Asa da Noite | 4 s | ×2,18 |
+| 3 | O trenó | 3 | 384 | 8 · 2 · 1030 | Dívida de Sangue | 18 s | ×2,18 |
+| 3 | Estalagem, onda 1 | 1 | 384 | 9 · 2 · 1090 | Asa da Noite | 5 s | ×2,18 |
+| 3 | Estalagem, onda 1 | 2 | 279 | 9 · 2 · 1090 | Asa da Noite | 8 s | ×2,18 |
+| 3 | Estalagem, onda 2 | 2 | 384 | 9 · 2 · 1090 | Asa da Noite | 11 s | ×2,18 |
+| 3 | Estalagem, onda 2 | 2 | 311 | 9 · 2 · 1090 | Asa da Noite | 9 s | ×2,18 |
+| 3 | Estalagem, onda 3 | 2 | 384 | 9 · 2 · 1090 | Asa da Noite | 11 s | ×2,18 |
+| 3 | Estalagem, onda 3 | 1 | 311 | 10 · 2 · 1150 | Asa da Noite | 4 s | ×2,18 |
 | 3 | Estalagem, onda 4 | 1 | 2154 | 10 · 2 · 1150 | Asa da Noite | 30 s | ×1,45 |
-| 3 | Estalagem, onda 4 | 1 | 299 | 11 · 2 · 1210 | Asa da Noite | 4 s | ×2,18 |
-| 3 | Estalagem, onda 4 | 1 | 209 | 11 · 2 · 1210 | Asa da Noite | 3 s | ×2,18 |
-| 3 | Guarda do trono | 3 | 299 | 11 · 2 · 1210 | Asa da Noite | 12 s | ×2,18 |
-| 3 | Cofre dos Anos | 3 | 299 | 11 · 2 · 1210 | Asa da Noite | 12 s | ×2,18 |
+| 3 | Estalagem, onda 4 | 1 | 384 | 10 · 2 · 1150 | Asa da Noite | 5 s | ×2,18 |
+| 3 | Estalagem, onda 4 | 1 | 279 | 10 · 2 · 1150 | Asa da Noite | 4 s | ×2,18 |
+| 3 | Guarda do trono | 3 | 384 | 10 · 2 · 1150 | Asa da Noite | 16 s | ×2,18 |
+| 3 | Cofre dos Anos | 3 | 384 | 11 · 2 · 1210 | Asa da Noite | 16 s | ×2,18 |
 | 3 | **ZAR'KHAEL** | 1 | 7603 | 11 · 3 · 1330 | Asa da Noite | 89 s | ×2,12 |
-| 4 | Posto da Muda | 3 | 273 | 12 · 3 · 1400 | Presa do Dragão | 8 s | ×2,66 |
-| 4 | 3º piso | 3 | 373 | 12 · 3 · 1400 | Presa do Dragão | 11 s | ×2,66 |
-| 4 | 7º piso | 2 | 415 | 12 · 3 · 1400 | Presa do Dragão | 8 s | ×2,66 |
-| 4 | Líder dos Guardiões | 1 | 3694 | 13 · 3 · 1460 | Presa do Dragão | 35 s | ×1,89 |
+| 4 | Posto da Muda | 3 | 437 | 12 · 3 · 1400 | Asa da Noite | 15 s | ×2,66 |
+| 4 | 3º piso | 3 | 480 | 12 · 3 · 1400 | Asa da Noite | 16 s | ×2,66 |
+| 4 | 7º piso | 2 | 534 | 12 · 3 · 1400 | Asa da Noite | 12 s | ×2,66 |
+| 4 | Líder dos Guardiões | 1 | 3694 | 12 · 3 · 1400 | Asa da Noite | 42 s | ×1,89 |
 | 4 | **VÉRAXION** | 1 | 10670 | 15 · 4 · 1760 | Presa do Dragão | 84 s | ×2,24 |
-| 5 | O desertor | 3 | 562 | 16 · 4 · 1830 | Presa do Dragão | 13 s | ×3,15 |
-| 5 | Coliseu 1 · AS JAULAS | 3 | 299 | 16 · 4 · 1830 | Presa do Dragão | 7 s | ×3,15 |
-| 5 | Coliseu 2 · O CHÃO DE FOGO | 3 | 386 | 17 · 4 · 1900 | Presa do Dragão | 8 s | ×3,15 |
-| 5 | Coliseu 3 · O FRIO | 3 | 428 | 17 · 4 · 1900 | Presa do Dragão | 9 s | ×3,15 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 299 | 18 · 4 · 1980 | Presa do Dragão | 2 s | ×3,15 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 386 | 18 · 4 · 1980 | Presa do Dragão | 3 s | ×3,15 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 428 | 18 · 4 · 1980 | Presa do Dragão | 3 s | ×3,15 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 452 | 18 · 4 · 1980 | Presa do Dragão | 3 s | ×3,15 |
+| 5 | O desertor | 3 | 900 | 16 · 4 · 1830 | Presa do Dragão | 21 s | ×3,15 |
+| 5 | Coliseu 1 · AS JAULAS | 3 | 399 | 16 · 4 · 1830 | Presa do Dragão | 9 s | ×3,15 |
+| 5 | Coliseu 2 · O CHÃO DE FOGO | 3 | 446 | 16 · 4 · 1830 | Presa do Dragão | 10 s | ×3,15 |
+| 5 | Coliseu 3 · O FRIO | 3 | 549 | 17 · 4 · 1900 | Presa do Dragão | 12 s | ×3,15 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 399 | 17 · 4 · 1900 | Presa do Dragão | 3 s | ×3,15 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 446 | 18 · 4 · 1980 | Presa do Dragão | 3 s | ×3,15 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 549 | 18 · 4 · 1980 | Presa do Dragão | 4 s | ×3,15 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 582 | 18 · 4 · 1980 | Presa do Dragão | 4 s | ×3,15 |
 | 5 | A sua sombra | 1 | 3960 | 18 · 4 · 1980 | Presa do Dragão | 28 s | ×2,49 |
-| 6 | Cobradores da Água | 3 | 938 | 19 · 5 · 2250 | Presa do Dragão | 16 s | ×3,86 |
+| 6 | Cobradores da Água | 3 | 1501 | 19 · 5 · 2250 | Presa do Dragão | 26 s | ×3,86 |
 | 6 | **Revanche · VHAZRAEL** | 1 | 2796 | 19 · 5 · 2250 | Presa do Dragão | 16 s | ×3,25 |
 | 6 | **Revanche · VORGAZHEK** | 1 | 3607 | 20 · 5 · 2340 | Presa do Dragão | 21 s | ×3,25 |
 | 6 | **Revanche · ZAR'KHAEL** | 1 | 4026 | 20 · 5 · 2340 | Presa do Dragão | 23 s | ×3,25 |
-| 6 | **Revanche · VÉRAXION** | 1 | 4530 | 21 · 5 · 2420 | Espada do Sol | 20 s | ×3,25 |
-| 6 | **GANÂNCIA (três formas)** | 1 | 22820 | 21 · 6 · 2660 | Espada do Sol | 86 s | ×3,25 |
+| 6 | **Revanche · VÉRAXION** | 1 | 4530 | 21 · 5 · 2420 | Presa do Dragão | 25 s | ×3,25 |
+| 6 | **GANÂNCIA (três formas)** | 1 | 22820 | 21 · 6 · 2660 | Presa do Dragão | 1,8 min | ×3,25 |
 | 7 | GASPAR · O DRAGÃO | 1 | 14560 | 22 · 7 · 3020 | Espada do Sol | 46 s | ×3,82 |
 
-No fim da história, sem nenhuma missão paralela: nível 24 de 25, 21 de 22 itens da loja e 10610 moedas na bolsa.
+No fim da história, sem nenhuma missão paralela: nível 24 de 25, 21 de 22 itens da loja e 9920 moedas na bolsa.
 
 ## O golpe do inimigo por ato
 
@@ -69,8 +68,8 @@ O herói vai de 500 a 3310 de vida. Sem peso, o fim do jogo seria a parte mais f
 
 | Ato | Bando | Mini-chefe, rival e bicho grande | Chefe |
 |---|---|---|---|
-| I | ×1 | ×1 | ×1,3 |
-| II | ×1 | ×1 | ×1,35 |
+| I | ×1,3 | ×1 | ×1,3 |
+| II | ×1,45 | ×1 | ×1,35 |
 | III | ×1,8 | ×1,2 | ×1,75 |
 | IV | ×1,9 | ×1,35 | ×1,6 |
 | V | ×1,9 | ×1,5 | ×1,6 |

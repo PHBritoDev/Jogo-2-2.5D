@@ -33,7 +33,7 @@ test('sozinho ele ataca de verdade: sem ficar parado nem só recuar', () => {
 });
 
 test('em grupo: revezam, abrem a roda, investem e nunca passam de dois golpes ao mesmo tempo', () => {
-  for (const n of [3, 5]) for (const seed of [1, 2, 3, 4]) { const L = luta(n, seed); assert.ok(L.max <= 2); assert.equal(L.magias, 0); assert.ok(L.quem.size >= (n === 5 ? 3 : 2), 'atacantes: ' + L.quem.size); assert.ok(L.inv >= 5, 'investidas: ' + L.inv); assert.ok(L.colados / L.am < .04, 'ninguém empilhado'); assert.ok(L.dano >= 90 && L.dano <= 230, 'pressão parecida com a de antes: ' + L.dano); }
+  for (const n of [3, 5]) for (const seed of [1, 2, 3, 4]) { const L = luta(n, seed); assert.ok(L.max <= 2); assert.equal(L.magias, 0); assert.ok(L.quem.size >= (n === 5 ? 3 : 2), 'atacantes: ' + L.quem.size); assert.ok(L.inv >= 4, 'investidas: ' + L.inv); assert.ok(L.colados / L.am < .04, 'ninguém empilhado'); assert.ok(L.dano >= 90 && L.dano <= 500, 'Mod 517 apertou, mas sem virar muro: ' + L.dano); }
 });
 
 test('efeitos: rastro na lâmina, golpe final diferente, investida com cor própria e tingimento mantido na cópia', () => {

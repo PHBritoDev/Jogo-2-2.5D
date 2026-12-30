@@ -1,4 +1,5 @@
 import { registerKind, E1 } from './enemy1-squad3d.js';
+import { startAerial, aerialReady } from './demon-aerial3d.js';
 /**
  * Cobradores do Bispo — a tropa humana das estradas (Mod 317), refeita na Mod 481.
  *
@@ -16,7 +17,11 @@ import { registerKind, E1 } from './enemy1-squad3d.js';
 const B = E1.common, H = (t, dmg, extra = {}) => ({ t, hand: 'R', dmg, arc: .3, ...extra });
 const M = (id, label, role, from, speed, dur, lunge, reach, hits, extra = {}) => Object.freeze({ id, label, role, from, speed, dur, lunge, reach, hits, ...extra });
 /* 'gancho' é a chave que a esquadra usa para o contra-golpe */
-export const GOLPES = Object.freeze({
+/** Mod 517: ritmo dos golpes. O criador achou os Cobradores lentos ("demora muito pra fazer um único ataque"). Acelera o clipe e o
+ *  instante do dano juntos, então a lâmina continua chegando com o dano. O primeiro corte de cada um nunca fica abaixo de .28 s. */
+const RITMO = Object.freeze({ bandit: 1.28, banditR: 1.12, banditP: 1.24 });
+const apressa = (kind, G) => Object.freeze(Object.fromEntries(Object.entries(G).map(([k, m]) => { const r = Math.min(RITMO[kind], k === 'gancho' ? m.hits[0].t / .28 : 9); return [k, Object.freeze({ ...m, speed: +(m.speed * r).toFixed(3), dur: +(m.dur / r).toFixed(3), hits: m.hits.map(h => ({ ...h, dmg: Math.round(h.dmg * 1.6), t: +(h.t / r).toFixed(3) })) })]; })));
+const CRUS = Object.freeze({
   bandit: Object.freeze({
     gancho: M('gancho', 'Corte Baixo', 'triplo', .20, 1.15, .80, 1.2, 2.4, [H(.50, 6)]),
     cruz: M('cruz', 'Corte Cruzado', 'triplo', 1.10, 1.2, .66, 1.1, 2.4, [H(.36, 5)]),
@@ -37,6 +42,25 @@ export const GOLPES = Object.freeze({
     esmaga: M('esmaga', 'Esmaga-Chão', 'triplo', 1.00, .8, 1.35, 1.6, 2.9, [H(.65, 16, { heavy: true, arc: .1 })], { finisher: true, chao: true })
   })
 });
+export const GOLPES = Object.freeze(Object.fromEntries(Object.entries(CRUS).map(([k, G]) => [k, apressa(k, G)])));
+/** Mod 517: combo aéreo de cada um, com recortes dos próprios golpes: sobe cortando, corta no ar e desce com o golpe final.
+ *  crouch = aviso no chão; recover = tempo parado depois do pouso, a hora de revidar. */
+const corte = (kind, k, id, label, i, extra = {}) => { const m = GOLPES[kind][k]; return { id, label, role: m.role, from: m.from, speed: m.speed, dur: m.dur, reach: m.reach + .15, hits: [{ ...m.hits[i], ...extra }] }; };
+export const AEREO = Object.freeze({
+  bandit: Object.freeze({ min: .4, max: 3.4, cd: 7, crouch: .2, v: 6.2, alto: .9, home: 6.5, recover: .55, chance: .4,
+    up: corte('bandit', 'gancho', 'aereoSobe', 'Corte Subindo', 0), air: corte('bandit', 'cruz', 'aereoCruz', 'Cruz no Ar', 0), dive: { ...corte('bandit', 'salto', 'aereoQueda', 'Queda do Cobrador', 0, { dmg: 17, heavy: true }), finisher: true } }),
+  banditR: Object.freeze({ min: .4, max: 4.2, cd: 6.5, crouch: .14, v: 7, alto: 1.1, home: 8.5, recover: .5, chance: .45,
+    up: corte('banditR', 'giro', 'aereoSobe', 'Giro Subindo', 0, { arc: -1 }), air: { ...corte('banditR', 'corta', 'aereoIda', 'Ida e Volta no Ar', 0), hits: GOLPES.banditR.corta.hits }, dive: { ...corte('banditR', 'salto', 'aereoBote', 'Bote do Alto', 0, { dmg: 15, heavy: true }), finisher: true } }),
+  banditP: Object.freeze({ min: 1, max: 3.6, cd: 9, crouch: .34, v: 5.6, alto: .7, home: 5, recover: .85, chance: .4,
+    up: corte('banditP', 'ergue', 'aereoErgue', 'Arranque', 0), air: corte('banditP', 'varre', 'aereoVarre', 'Varrida no Ar', 0), dive: { ...corte('banditP', 'esmaga', 'aereoEsmaga', 'Esmaga-Chão do Alto', 0, { dmg: 26, heavy: true }), finisher: true } })
+});
+/** Pula quando está livre, tem a vez e o jogador está na distância certa. Herói no ar chama o salto sempre. */
+function pula(sq, a, dt, t) {
+  if (!t || a.act || a.react || (a.puloT = (a.puloT ?? .6) - dt) > 0) return; a.puloT = .35;
+  const gap = Math.hypot(t.x - a.x, t.z - a.z) - t.radius - a.T.radius, alto = (t.y || 0) - a.y > .9;
+  if (!aerialReady(a, gap) || !sq.canAttack(a, 'melee', t.id) || !sq.los(a.x, a.z, t.x, t.z) || !(alto || sq.rand() < a.T.aerial.chance)) return;
+  startAerial(sq, a, t);
+}
 export const SEQUENCIAS = Object.freeze({
   bandit: Object.freeze({ pressao: ['gancho', 'cruz', 'baixa'], fecho: ['gancho', 'cruz', 'revira'], castigo: ['cruz', 'revira'], quebra: ['baixa', 'salto'], curta: ['gancho', 'baixa'] }),
   banditR: Object.freeze({ pressao: ['gancho', 'corta'], fecho: ['gancho', 'giro', 'salto'], castigo: ['corta', 'giro', 'corta'], quebra: ['giro', 'salto'], curta: ['corta'] }),
@@ -56,7 +80,7 @@ function lutador(kind, D) {
   return registerKind(kind, {
     ...B, radius: .4, height: 1.8, leash: 30, sight: 24, stamina: 90,
     counter: { ...B.counter, chance: 0 }, kit: [], leap: null, shield: null,
-    native: GOLPES[kind], combos: SEQUENCIAS[kind], seqCombo: true, chainGap: .04, riposte: 'gancho',
+    native: GOLPES[kind], aerial: AEREO[kind], brain: pula, combos: SEQUENCIAS[kind], seqCombo: true, chainGap: .04, riposte: 'gancho',
     pickCombo(sq, a, t) {
       const st = sq.study(t.id), d = Math.hypot(t.x - a.x, t.z - a.z), sai = d > .01 ? ((t.x - a.x) * (t.vx || 0) + (t.z - a.z) * (t.vz || 0)) / d : 0;
       const k = escolheSequencia(kind, { gap: d - t.radius - a.T.radius, recuperando: sq.time - st.lastAttack < .9 && !t.attacking, defendendo: !!t.blocking || st.rates.block > .35, fugindo: sai > 2, fraco: a.hp < a.maxHp * .4 }, a.ultimaSeq, () => sq.rand());
@@ -69,20 +93,20 @@ function lutador(kind, D) {
   });
 }
 export const BANDIT = lutador('bandit', {
-  hp: 70, poise: 14, flinch: 8, speed: { walk: 2.0, run: 3.9, strafe: 1.35, back: 1.8, turn: 7.5 },
-  melee: { max: 2.4, reach: 2.4, arc: .3, windup: .5, hits: [.5], dur: .8, dmg: 6, cd: 1.6, knock: .5 }, comboGap: 1.0,
+  hp: 70, poise: 14, flinch: 8, speed: { walk: 2.0, run: 4.6, strafe: 1.6, back: 1.8, turn: 7.5 },
+  melee: { max: 2.4, reach: 2.4, arc: .3, windup: GOLPES.bandit.gancho.hits[0].t, hits: [GOLPES.bandit.gancho.hits[0].t], dur: GOLPES.bandit.gancho.dur, dmg: 6, cd: 1.2, knock: .5 }, comboGap: .75,
   dash: { speed: 7.5, time: .3, cd: 3.4 }, block: { chance: .3, dur: .75, cd: 2.6, cost: 26, reduce: .65 }, dodge: { chance: .18, cd: 3.6 },
   dashTactics: Object.freeze({ pursue: { min: 2.8, max: 7.5, cd: 4.2, lead: .2, speed: 8.5, time: .34 }, flank: { cd: 5, angle: 1.0, speed: 8, time: .26 } })
 });
 export const BANDIT_R = lutador('banditR', {
-  hp: 60, poise: 9, flinch: 6, speed: { walk: 2.3, run: 4.7, strafe: 1.8, back: 2.2, turn: 9 },
-  melee: { max: 2.3, reach: 2.3, arc: .3, windup: .28, hits: [.28], dur: .7, dmg: 4, cd: 1.3, knock: .35 }, comboGap: .85,
+  hp: 60, poise: 9, flinch: 6, speed: { walk: 2.3, run: 5.6, strafe: 2.1, back: 2.2, turn: 9 },
+  melee: { max: 2.3, reach: 2.3, arc: .3, windup: .28, hits: [.28], dur: .7, dmg: 4, cd: 1, knock: .35 }, comboGap: .65,
   dash: { speed: 9.5, time: .28, cd: 2.4 }, block: { chance: .06, dur: .5, cd: 4, cost: 34, reduce: .5 }, dodge: { chance: .38, cd: 2.4 },
   dashTactics: Object.freeze({ pursue: { min: 2.4, max: 9, cd: 2.9, lead: .3, speed: 11.5, time: .3 }, flank: { cd: 3.4, angle: 1.15, speed: 10, time: .24, solto: true } })
 });
 export const BANDIT_P = lutador('banditP', {
-  hp: 98, poise: 38, flinch: 26, radius: .46, height: 2, speed: { walk: 1.6, run: 3.0, strafe: 1.0, back: 1.4, turn: 5.5 },
-  melee: { max: 2.8, reach: 2.8, arc: .2, windup: .67, hits: [.67], dur: 1, dmg: 11, cd: 2, knock: .9 }, comboGap: 1.4,
+  hp: 98, poise: 38, flinch: 26, radius: .46, height: 2, speed: { walk: 1.6, run: 3.7, strafe: 1.2, back: 1.4, turn: 5.5 },
+  melee: { max: 2.8, reach: 2.8, arc: .2, windup: GOLPES.banditP.gancho.hits[0].t, hits: [GOLPES.banditP.gancho.hits[0].t], dur: GOLPES.banditP.gancho.dur, dmg: 11, cd: 1.6, knock: .9 }, comboGap: 1.05,
   dash: { speed: 6.5, time: .34, cd: 5 }, block: { chance: .34, dur: .95, cd: 2.4, cost: 16, reduce: .75 }, dodge: { chance: 0, cd: 9 },
   dashTactics: Object.freeze({ pursue: { min: 3, max: 7, cd: 6, lead: .1, speed: 8, time: .4 }, flank: { cd: 99, angle: .8, speed: 6, time: .2 } })
 });

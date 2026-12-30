@@ -44,7 +44,7 @@ export function lutas() {
     cobra(2, 'Família Arruda', 3, 9, { xp: XP_REWARDS.rescue }), luta(2, 'Portão do vulcão', 'e2', 2, ACT2.enemy2Hp, 'demon2', 11), luta(2, 'Laboratório', 'e2', 3, ACT2.enemy2Hp, 'demon2', 12),
     luta(2, 'Salão dos cinco', 'e2', 5, ACT2.enemy2Hp, 'demon2', 12), luta(2, 'Guardião do Trono', 'e2boss', 1, ACT2.minibossHp, 'miniboss2', 12),
     luta(2, 'VORGAZHEK', 'vorgazhek', 1, ACT2.bossHp, null, 13, { chefe: true, xp: ACT2.xp, ouro: ACT2.reward }),
-    luta(3, 'Cerejeiras derrubadas', 'e3', 3, ACT3N.enemy3Hp, 'demon3', 15, { xp: XP_REWARDS.rescue, ouro: CENA[2] }), luta(3, 'O trenó', 'e3', 3, ACT3N.enemy3Hp, 'demon3', 15, { xp: XP_REWARDS.rescue * 2, ouro: CENA[2] }),
+    luta(3, 'O trenó', 'e3', 3, ACT3N.enemy3Hp, 'demon3', 15, { xp: XP_REWARDS.rescue * 3, ouro: CENA[2] * 2 }),
     ...ondasDoCerco(), luta(3, 'Guarda do trono', 'e3', ACT3N.hallFoes, ACT3N.enemy3Hp, 'demon3', 18), luta(3, 'Cofre dos Anos', 'e3', ACT3N.vaultFoes, ACT3N.enemy3Hp, 'demon3', 18, { xp: XP_REWARDS.ruin, ouro: 180 }),
     luta(3, "ZAR'KHAEL", 'zarkhael', 1, ACT3N.bossHp, null, 19, { chefe: true, xp: ACT3N.xp, ouro: ACT3N.reward }),
     luta(4, 'Posto da Muda', 'bandit', 3, ACT4N.banditHp, 'bandit4', 21)

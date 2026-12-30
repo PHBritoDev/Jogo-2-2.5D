@@ -8778,7 +8778,7 @@ function updateGelo(dt,now){
  // a emboscada da estrada
  if(q===ACT3N.road)for(const [key,spot,bark,intro] of [['treno',TRENO,trenoBarkLines,'Os demônios estão levando alguém no trenó.']]){
   if(st[key]===0&&!pack&&Math.hypot(P.x-spot.x,P.z-spot.z)<30&&!rigLoads.demonio3)loadRig('demonio3').catch(()=>{});
-  if(st[key]===0&&!pack&&!packFinishing&&rigs.demonio3&&Math.hypot(P.x-spot.x,P.z-spot.z)<22){st[key]=1;saveGeloState();lutaComFala(bark(),{rig:'demonio3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:spot.foes,intro,onDone:()=>{st[key]=2;saveGeloState();coins+=GELO_FIGHT_REWARD.coins*2;gainXp(XP_REWARDS.rescue*2);save3DProgress();updateQuestHud();showRewardPop('+'+num(GELO_FIGHT_REWARD.coins*2)+' MOEDAS');status.textContent='Solte o homem que está preso no trenó.';}});return;}
+  if(st[key]===0&&!pack&&!packFinishing&&rigs.demonio3&&Math.hypot(P.x-spot.x,P.z-spot.z)<22){st[key]=1;saveGeloState();lutaComFala(bark(),{rig:'demonio3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:spot.foes,intro,onDone:()=>{st[key]=2;saveGeloState();coins+=GELO_FIGHT_REWARD.coins*2;gainXp(XP_REWARDS.rescue*3);save3DProgress();updateQuestHud();showRewardPop('+'+num(GELO_FIGHT_REWARD.coins*2)+' MOEDAS');status.textContent='Solte o homem que está preso no trenó.';}});return;}
   if(st[key]===1&&!pack&&!packFinishing&&!squadOn&&!enemy.visible){st[key]=0;saveGeloState();}
   if(st[key]===1&&pack&&Math.hypot(P.x-spot.x,P.z-spot.z)>80){clearPack();enemy.visible=false;st[key]=0;saveGeloState();status.textContent='Os demônios ficaram para trás.';}
  }

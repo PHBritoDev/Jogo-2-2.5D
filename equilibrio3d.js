@@ -10,11 +10,11 @@ import { miniHp, isMini, isMiniProfile } from './miniboss-info3d.js';
 
 /** Vida em luta = vida da ficha do ato × mult; `grupo` baixa um pouco quando são três ou mais. */
 export const VIDA = Object.freeze({
-  common: { mult: 1.8, grupo: .88, ficha: 100 },
-  bandit: { mult: 1.25, grupo: 1, ficha: 70 },
-  e2: { mult: 1.6, grupo: .85, ficha: 150 },
-  e3: { mult: 1.48, grupo: .9, ficha: 170 },
-  e4: { mult: 1.4, grupo: .9, ficha: 190 },
+  common: { mult: 2.4, grupo: .88, ficha: 100 },
+  bandit: { mult: 2, grupo: 1, ficha: 70 },
+  e2: { mult: 1.85, grupo: .85, ficha: 150 },
+  e3: { mult: 1.9, grupo: .9, ficha: 170 },
+  e4: { mult: 1.8, grupo: .9, ficha: 190 },
   vhazrael: { mult: 2.5, grupo: 1, ficha: 1680 },
   vorgazhek: { mult: 3.6, grupo: 1, ficha: 1300 },
   zarkhael: { mult: 3.6, grupo: 1, ficha: 1600 },
@@ -40,8 +40,8 @@ export function vidaDoInimigo(kind, ficha, n = 1, step = 0) {
  *  Mod 495 (H1): na partida do zero ao fim o bando dos Atos III a V tirava só 1 a 8% da vida por luta; mini-chefes e Bispos estavam
  *  certos. Só a tropa subiu. O golpe dela é pequeno (8 a 10), então mesmo com peso maior dói menos que o do chefe. */
 export const PESO = Object.freeze([
-  { ate: 8, ato: 'I', tropa: 1, solo: 1, chefe: 1.3 },
-  { ate: 14, ato: 'II', tropa: 1, solo: 1, chefe: 1.35 },
+  { ate: 8, ato: 'I', tropa: 1.3, solo: 1, chefe: 1.3 },
+  { ate: 14, ato: 'II', tropa: 1.45, solo: 1, chefe: 1.35 },
   { ate: 20, ato: 'III', tropa: 1.8, solo: 1.2, chefe: 1.75 },
   { ate: 24, ato: 'IV', tropa: 1.9, solo: 1.35, chefe: 1.6 },
   { ate: 26, ato: 'V', tropa: 1.9, solo: 1.5, chefe: 1.6 },
