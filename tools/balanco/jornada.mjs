@@ -9,6 +9,7 @@ import { ACT3N } from '../../act3-flow.js';
 import { ONDAS } from '../../cerco3.js';
 import { ESPECIES } from '../../demonios-estrada.js';
 import { ACT4N, FLOORS } from '../../act4-flow.js';
+import { PREMIO } from '../../provas-torre.js';
 import { ROUNDS } from '../../act5-flow.js';
 import { ACT6N, REMATCH, GREED_FORMS } from '../../act6-flow.js';
 import { ACT7N, GASPAR } from '../../act7-flow.js';
@@ -47,8 +48,9 @@ export function lutas() {
     luta(3, "ZAR'KHAEL", 'zarkhael', 1, ACT3N.bossHp, null, 19, { chefe: true, xp: ACT3N.xp, ouro: ACT3N.reward }),
     luta(4, 'Posto da Muda', 'bandit', 3, ACT4N.banditHp, 'bandit4', 21)
   ];
-  FLOORS.forEach((f, i) => { if (!f || f.rest) return; if (f.foes) L.push(luta(4, i + 'º piso', 'e4', f.foes, ACT4N.enemy4Hp, 'demon4', 22));
-    if (f.miniboss) L.push(luta(4, 'Guardião do 6º Piso', 'e4boss', 1, ACT4N.minibossHp, 'miniboss4', 22)); if (f.leader) L.push(luta(4, 'Líder dos Guardiões', 'e4boss', 1, ACT4N.leaderHp, 'leader4', 22)); });
+  const premio = { xp: 0, ouro: 0 }; // as provas da torre (Mod 507) não são luta: o prêmio delas entra na linha do líder
+  FLOORS.forEach((f, i) => { if (!f || f.rest) return; if (f.prova) { premio.xp += PREMIO.xp; premio.ouro += CENA[3] * PREMIO.cenas; } if (f.foes) L.push(luta(4, i + 'º piso', 'e4', f.foes, ACT4N.enemy4Hp, 'demon4', 22));
+    if (f.leader) L.push(luta(4, 'Líder dos Guardiões', 'e4boss', 1, ACT4N.leaderHp, 'leader4', 22, premio)); });
   L.push(luta(4, 'VÉRAXION', 'veraxion', 1, ACT4N.bossHp, null, 23, { chefe: true, xp: ACT4N.xp, ouro: ACT4N.reward }), cobra(5, 'O desertor', 3, 25, { xp: XP_REWARDS.rescue }));
   for (const r of ROUNDS) { const f = r.foes[0]; L.push({ ato: 5, nome: f.name, kind: 'coliseu', n: 1, vida: f.hp === 'hero' ? 'a do herói' : f.rig === 'enemy1' ? vidaDoInimigo('common', f.hp, 1, 25) : Math.round(f.hp * forcaDoAto(25).vida), perfil: f.profile, step: 25 }); }
   L.push(cobra(6, 'Cobradores da Água', 3, 27, { xp: XP_REWARDS.rescue }));

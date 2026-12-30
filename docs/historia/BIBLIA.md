@@ -149,58 +149,35 @@ ele toca congela, e os anos que a pessoa ainda ia viver ficam com ele, guardados
 - **O degelo:** terceiro selo quebrado (**Selos 3/4**). A cidade inteira acorda e se levanta, a Elin volta para o pai e o Leif
   acorda. A Mira conta o trato a ele. Quem guarda todos os tratos é VÉRAXION, na torre ao sul: o próximo.
 
+**A chave da gruta (Mod 506).** De manhã o Bjørn conta que a gruta está trancada: o ajudante do carrasco fugiu com a chave e congelou na frente dela, junto com mais três. Usava bengala, era canhoto e levou bagagem. O herói acha o homem certo e abre o portão.
+
+### Ato IV · A Torre do Juiz (como foi construído, Mod 507)
+**Quem é VÉRAXION:** o juiz do sul. Escrevia as leis e vendia sentença. Mandou prender um inocente por dinheiro, o rapaz morreu na
+prisão, e ninguém mais acreditou nele. Pediu à Ganância que toda palavra dele valesse. O preço é guardar na torre o contrato de cada
+pessoa vendida. Dentro da torre, o que ele fala vira lei. Cai sem se arrepender: "Eu venderia todos outra vez."
+
+- **A estrada do tribunal:** quem ia pedir ajuda ao juiz não voltava. Bandidos no **Posto da Muda** levam gente para a torre em troca do
+  perdão da própria dívida (luta). Seis papéis perdidos pela estrada; o último tem um selo de asa: "…não conte a ele."
+- **Celeste** espera o marido, o **Joaquim**. Ele assinou pelo remédio do filho, o **Tomé**, e nunca voltou.
+- **O mirante:** a Mira conta quem é o juiz e o que ele pediu. Ela não pode entrar: quem tem contrato obedece a ele. Dá o Selo de Sangue
+  (+20% de dano) e vai abrir as celas do porão por fora.
+- **A torre, um piso por prova:** 1 **a balança** (três pesos que somam 16) · 2 **o chão que condena** (decorar as lajes que acendem) ·
+  3 **as leis do juiz** (lutar enquanto ele proíbe correr, pular, parar ou atacar; a lei pega os demônios também) · 4 **o depoimento**
+  (quatro perguntas; mentira queima; a última é "o seu anjo já contou tudo?" e a verdade é "eu não sei") · 5 **o arquivo** (o Joaquim,
+  escrivão, fala do papel com selo de asa e deixa o herói descansar) · 6 **o martelo** (fazer o golpe do juiz quebrar as quatro trancas) ·
+  7 **o Líder dos Guardiões** (luta).
+- **A ordem escondida:** caído, VÉRAXION entrega o papel. "Cada Pecado que ele matar fica preso dentro dele. No sétimo, ele morre com
+  todos." E no fim: "O guia sabe. O guia não deve contar." O lacre é uma asa, com uma pena do próprio herói.
+- **A torre cai:** quarto selo quebrado (**Selos 4/4**). Cento e doze pessoas saem do porão, o Joaquim corre para a Celeste, e a Mira acha
+  o próprio contrato e rasga. O poder fica com ela, mas ninguém mais manda nela.
+- **O anjo responde:** o Aethraziel sabia desde o começo e teve medo de o herói parar. Pede perdão; o herói diz "Hoje não." Ele vai até a
+  Ganância porque quer, e não porque mandaram.
+- **Pistas do segredo, na ordem:** a marca que dói mais (fim do Ato III), o papel queimado da estrada, a última pergunta do 4º piso, o
+  escrivão do 5º e a frase da porta: "Assinaram por você."
+
 ---
 
 # História antiga, ainda no jogo (sai na rodada de cada ato)
-
-**A chave da gruta (Mod 506).** De manhã o Bjørn conta que a gruta está trancada: o ajudante do carrasco fugiu com a chave e congelou na frente dela, junto com mais três. Usava bengala, era canhoto e levou bagagem. O herói acha o homem certo e abre o portão.
-
-## 6. Ato IV · A Carta (como foi construído, Mod 417)
-**Pesquisa usada (nada inventado no vazio):**
-- **Dead Letter Office** (correio dos EUA, desde 1825): as cartas sem destino eram abertas só para achar valores ou o
-  dono, e as que sobravam eram queimadas. As fotos da Guerra Civil que ninguém buscou viraram um memorial informal.
-  Daí a torre: VÉRAXION é o "carteiro-mor do sul" que, na peste, parou de entregar as cartas que traziam morte.
-- **Kaze no denwa** (o telefone do vento de Itaru Sasaki, em Ōtsuchi): um telefone desligado num jardim, com um caderno,
-  onde as pessoas falam com quem morreu. Daí a **Caixa do Vento** ("SEM ENDEREÇO · O VENTO ENTREGA") e o caderno dela.
-- **Correio colonial brasileiro:** o Correio-Mor, os condutores com malotes e os postos de muda onde se trocava o cavalo.
-  Daí o **Posto da Muda** (assaltado), o livro da muda, os marcos de pedra caiados ao longo da estrada e a légua nove.
-- **Desenho de mapa (regra do triângulo, CEDEC 2017):** de cada trecho se vê o próximo marco (o mirante mostra a torre;
-  a árvore mostra a caixa; a torre se vê de longe com a coluna de cartas e o vórtice).
-
-**A estrada (de Invernália até a torre):** Marco do Correio ("Daqui pra frente, nenhuma carta volta") → Garganta do
-Estafeta (ferraduras pregadas na rocha; "J. — volto antes da festa") → Posto da Muda (Salteadores de Malas abrem as
-malas atrás de dinheiro; luta; depois o Livro da Muda: "Mala 1.204 seguiu para a torre com o estafeta Joaquim") →
-Mirante (Mira; a torre aparece pela primeira vez) → Árvore das Cartas (o vento corre todo para a torre; o que escapa fica
-preso nos galhos) → Légua Nove (Celeste espera o noivo Joaquim há trinta anos; a carta dele está no Posto da Muda) →
-Caixa do Vento → memorial → praça da torre. Três abrigos novos: Posto da Muda, Légua Nove e Praça da Torre.
-
-**Seis cartas perdidas** pela estrada, cada uma com destinatário: Ana (o soldo escondido no pão), Joaquim → Celeste,
-a menina do vestido amarelo de Cinzária, Hilda de Invernália, "para o céu" (o cachorro Pipoca), e a da **Lira**, com lacre
-de ouro que não abre — só abre quando a torre cai.
-
-**Falas reescritas (todas):** Mira esconde uma carta e quer a do irmão; a torre "é de papel"; os demônios dos pisos eram
-gente que veio buscar uma carta; VÉRAXION conta a peste e o pacto ("Eu aceitei. Era só cuidado."), lê a ordem do céu para o
-anjo ("traga-o de volta" — "Ele não te salvou, menino. Ele te buscou.") e pede "deixa as cartas chegarem". A torre cai, o
-vento leva as cartas para casa e a carta da Lira abre: "Irmão. Disseram que você morreu. Eu não acreditei. Guardei a
-metade maior do pão. Lira." Mira confessa a traição (a carta do irmão: "Mira, não espera o degelo pra viver") e avisa do
-Coliseu: "Lá eles prometem devolver o que você perdeu. Não aceita."
-
-**Como ficou no Mod 448 (vale sobre o que está acima quando for diferente):**
-- **A pista da Lira.** O herói desce porque ela passou por ali: o livro da muda registra a menina, os salteadores a viram ir
-  para a torre, e ela ficou quatro dias sentada na cadeira do VÉRAXION, escrevendo. De lá foi levada para o deserto pela
-  **porta do leste**, dentro do Coliseu. O Aethraziel avisou na escada que ia pelo alto; por isso não aparece.
-- **Os demônios da torre são a fila do correio.** Cada andar tem uma pessoa: quem guarda o lugar, o **Joaquim** com a mala
-  1.204 (o noivo da Celeste), quem conta os dias, quem prefere não ler, o caseiro do Posto com a carta da fita azul (já não
-  lembra o próprio nome) e o Líder, que mandava todos "de volta para casa".
-- **VÉRAXION** era o carteiro-mor do sul. Mentiu uma vez por carinho, para a **dona Firmina** ("hoje não veio nada"), e ela
-  esperou dezenove anos no portão: "o senhor sabia, não sabia?". A carta do céu diz só "traga-o de volta", sem assinatura.
-- **O envelope (Mod 469).** Junto da carta do céu veio um envelope que o VÉRAXION guardou fechado e entrega antes de sumir. No
-  começo do Ato V o herói abre: uma pena de ponta queimada. São as asas que a Voz tirou dele. Quem mandou de volta não é dito,
-  e ele repara nisso. A partir daí ele voa.
-- **A carta da Lira:** "Eu vi uma coisa ruim naquela noite, mas não vou escrever, porque escrito vira verdade." · "guardei a
-  metade maior do pão. Já tá dura, mas é sua."
-- **A Mira** mandou um bilhete contando quem era o herói, em troca da carta do **Leif**. Nela, ele conta que ia embora com os
-  músicos e inventou que faltava mel para ela sair de casa: foi o mel que a tirou da escada.
 
 ## 7. Ato V · O Prêmio (como foi construído, Mod 418)
 **Pesquisa usada (nada inventado no vazio):**
@@ -376,7 +353,7 @@ No meio da última conversa, o herói anda dentro do dia em que o Bispo aceitou 
 | VHAZRAEL · A Grande Fome | Eldória, trezentos anos atrás | a mãe ferve casca de árvore; ele vende a casa e reparte o trigo; conta o que sobrou | ouro: a fila fica de pé, dourada |
 | VORGAZHEK · A Guerra Perdida | Cinzária, trinta anos atrás | o comandante na rua; a esposa, Isaura, pede a verdade; a oferta da Ganância no alto da torre | cinza: a cidade que sabia da fuga dele |
 | ZAR'KHAEL · O Carrasco (Mod 500) | Invernália, antes do gelo | a rua que tem medo dele; o condenado que só pegou um pão; o cemitério que ele encheu e a oferta da Ganância | gelo: a cidade de joelhos na escadaria |
-| VÉRAXION · Hoje Não Veio Nada | Estrada do sul, no ano da peste | dona Firmina no portão; a carta do coveiro lida na pedra; a primeira mentira | papel: as cartas guardadas |
+| VÉRAXION · A Lei de um Homem Só (Mod 507) | Estrada do sul, cem anos atrás | dona Firmina pede pelo filho inocente; a sentença vendida; ninguém mais obedece ao juiz e a Ganância oferece | papel: os contratos guardados |
 | GANÂNCIA · Tudo o Que Ela Guardou | O mundo da Ganância | o que os Bispos deram; os brinquedos das crianças de garantia; a casa do primeiro pão escondido | ao contrário: o ouro solta e a cor volta |
 
 Regra: a memória só entra depois de o Bispo ter lutado e falado. Ela explica, não perdoa. Quem pula a conversa pula a memória e a história segue igual.
@@ -385,8 +362,7 @@ Regra: a memória só entra depois de o Bispo ter lutado e falado. Ela explica, 
 
 - **Os presos da galeria (Ato II):** três pessoas acorrentadas no meio de cinco soldados. Cada corrente quebrada derruba o soldado mais perto. A luta só termina com todos soltos.
 - **Os acorrentados (Ato III):** na noite do ataque, três moradores ficam presos na praça: uma moça, o ferreiro (que fez a corrente) e uma menina. Quem é solto puxa a corrente e corre para a estalagem.
-- **A mala 1.204 (Ato IV, 2º piso):** o Joaquim não consegue mais ler os números. Quem acha a mala dele faz ele parar de lutar.
-- **As cartas fechadas (Ato IV, 4º piso):** "Aqui ninguém lê nada." O herói lê três em voz alta e os demônios param para escutar.
+- **A torre (Ato IV):** desde o Mod 507 cada piso tem a própria prova (`provas-torre.js`); ver o Ato IV acima.
 
 ## 15. O Relicário, a loja (Mod 470)
 **O lugar:** uma capela abandonada na mata, fora de Eldória. No varal ficam páginas arrancadas dos livros de dívida.

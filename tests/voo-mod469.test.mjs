@@ -58,8 +58,8 @@ test('três tintas de asa e nenhuma asa chapada em uso', () => {
   assert.match(mundo, /createAsasJuizo\(THREE,g,TINTAS\.anjo\)/); assert.match(mundo, /createAsasJuizo\(THREE,wingHolder,TINTAS\.alma\)/);
 });
 
-test('as asas voltam pelo correio: VÉRAXION entrega o envelope e a cena do Ato V o abre', () => {
-  assert.match(JSON.stringify(veraxionDefeatScene()), /envelope/);
+test('as asas voltam: a ordem que VÉRAXION guardava tem uma pena no lacre, e a cena do Ato V a solta', () => {
+  assert.match(JSON.stringify(veraxionDefeatScene()), /pena presa no lacre é sua/);
   const c = asasVoltamScene(), feitos = c.flatMap(s => (s.with || []).map(w => w.id));
   assert.deepEqual(feitos, ['envelope', 'pena-sai', 'asas-voltam']);
   for (const id of feitos) assert.ok(mundo.includes("case '" + id + "'"), id);

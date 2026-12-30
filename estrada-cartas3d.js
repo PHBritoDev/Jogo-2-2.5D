@@ -144,46 +144,50 @@ export const TOWER_SITE = TOWER;
 
 /** Eventos de descoberta (uma vez por aparelho). r = raio. */
 export const CARTAS_EVENTS = Object.freeze([
-  { id: 'marco', ...MARCO_CORREIO, r: 14, title: 'A ESTRADA DAS CARTAS', line: 'Um marco de pedra com uma corneta de correio entalhada. Embaixo, riscado à faca: "Daqui pra frente, nenhuma carta volta." Ao sul, depois da serra, uma torre escura gira o céu.' },
-  { id: 'garganta', ...GARGANTA, r: 12, title: 'GARGANTA DO ESTAFETA', line: 'Ferraduras pregadas na rocha, uma para cada estafeta que passou. Na mais nova alguém riscou: "J. — volto antes da festa." Faz trinta anos que ninguém prega outra.' },
-  { id: 'livro', x: POSTO.x, z: POSTO.z, r: 7, title: 'LIVRO DA MUDA', after: 'posto', line: 'Na página velha, borrada: "Mala 1.204 seguiu para a torre com o estafeta Joaquim." Na de agora, tinta fresca: "Uma menina de trança, com quatro Cobradores. Para a torre. Pediu papel e lápis."' },
-  { id: 'arvore', ...ARVORE, r: 16, title: 'A ÁRVORE DAS CARTAS', line: 'O vento da serra corre todo para a torre. O que escapa fica preso aqui: centenas de cartas nos galhos, molhadas, secas, molhadas de novo. Nenhuma foi aberta.' },
-  { id: 'caixa', ...CAIXA, r: 7, title: 'A CAIXA DO VENTO', line: 'Uma caixa de correio sem endereço. Na tábua: "Escreva para quem não pode mais responder. O vento entrega." Ao lado, um caderno com a capa inchada de chuva.' },
-  { id: 'torre', x: TOWER.view.x, z: TOWER.view.z, r: 26, title: 'A TORRE DE CARTAS', line: 'De perto, as pedras da torre são maços de envelopes, amarrados e empilhados. O vento traz mais a cada minuto. Nenhum sai.' }
+  { id: 'marco', ...MARCO_CORREIO, r: 14, title: 'A ESTRADA DO TRIBUNAL', line: 'Um marco de pedra com uma balança riscada. Embaixo: "Quem deve, segue. Quem quer ajuda, segue também." Ao sul, depois da serra, dá para ver a torre do juiz.' },
+  { id: 'garganta', ...GARGANTA, r: 12, title: 'GARGANTA DAS FERRADURAS', line: 'Ferraduras pregadas na rocha. Quem ia pedir ajuda ao juiz deixava uma aqui e pegava de volta quando descesse. A parede está cheia.' },
+  { id: 'livro', x: POSTO.x, z: POSTO.z, r: 7, title: 'LIVRO DO POSTO', after: 'posto', line: 'O livro de quem passou para a torre. São dezenas de páginas. Na coluna da volta não tem nenhum nome.' },
+  { id: 'arvore', ...ARVORE, r: 16, title: 'A ÁRVORE DOS AVISOS', line: 'Centenas de avisos presos nos galhos: "Procuro meu pai." "Procuro minha irmã." Todos foram vistos pela última vez a caminho da torre.' },
+  { id: 'caixa', ...CAIXA, r: 7, title: 'A CAIXA DOS PEDIDOS', line: 'Uma caixa cheia de pedidos para o juiz. Está transbordando. Ninguém abriu nenhum.' },
+  { id: 'torre', x: TOWER.view.x, z: TOWER.view.z, r: 26, title: 'A TORRE DO JUIZ', line: 'De perto dá para ver o que tem nas paredes da torre: contratos. São milhares, amarrados e empilhados. Cada um é uma pessoa.' }
 ]);
-/** Caderno da Caixa do Vento (falas curtas, como nos cadernos reais de Ōtsuchi) e a fala do herói. */
+/** Os pedidos que o juiz nunca abriu e a fala do herói. */
 export const CAIXA_NOTEBOOK = Object.freeze([
-  { who: 'Caderno', text: '"Pai, a roça deu este ano. Eu plantei do jeito que o senhor mandava e que eu falava que era errado."' },
-  { who: 'Caderno', text: '"Não sei se a torre pega estas também. Se pegar, devolve. Não é pra você."' },
-  { who: 'Caderno', text: '"Mãe, eu casei. Ele ronca igual ao vô. A senhora ia rir."' },
-  { who: 'heroi', text: 'Se eu fosse escrever, era pra Lira. Mas ela ainda pode me responder. Então não é aqui que eu escrevo.' }
+  { who: 'Caderno', text: '"Senhor juiz, meu marido assinou bêbado. Ele não sabia o que estava assinando."' },
+  { who: 'Caderno', text: '"Senhor juiz, eu já paguei. Paguei duas vezes. Por favor, olhe de novo."' },
+  { who: 'Caderno', text: '"Senhor juiz, meu filho tem seis anos. Seis. Ele não pode dever nada."' },
+  { who: 'heroi', text: 'Ninguém leu nenhum. Eu vou levar esses pedidos na mão.' }
 ]);
-/** As seis cartas da estrada (coletáveis; +80 moedas cada). `holder` = quem a entrega no jogo. */
+/** Os seis contratos perdidos da estrada (coletáveis; +80 moedas cada). `holder` = quem a entrega no jogo. */
 export const CARTAS_LETTERS = Object.freeze([
-  { id: 'ana', ...at(128, -9), env: 'Para Ana, na padaria de Eldória.', line: '"Ana, escondi o que sobrou do soldo dentro do pão, então morde devagar. E não conta pra tua mãe. — Rui."' },
-  { id: 'joaquim', x: POSTO.x, z: POSTO.z, inside: true, env: 'Lacrada. "Para Celeste, no marco da légua nove." A letra é apressada.', line: 'Alguém leu o endereço e não teve coragem de abrir. É para entregar, não para ler.' },
-  { id: 'menina', ...at(S_('arvore') + 6, 15), env: 'Para a menina do vestido amarelo que me deu água no poço de Cinzária.', line: '"Eu não sei o seu nome. Eu tava com febre e você me deu água na sua caneca. Eu fiquei bom. Queria que você soubesse."' },
-  { id: 'hilda', ...at(1062, -10), env: 'Para Hilda, Invernália, casa da porta verde.', line: 'O papel é muito velho. "Hilda, vou te pedir em casamento na festa do sol. Se eu perder a coragem na hora, já fica pedido aqui."' },
-  { id: 'pipoca', ...at(S_('caixa') + 24, 11), env: 'Para o céu.', line: 'Letra de criança: "Céu, devolve o Pipoca. Ele é preto com uma orelha branca. Ele tem medo de trovão e não sabe voltar sozinho."' },
-  { id: 'lira', ...at(1600, -8), env: 'O seu nome, na letra redonda da Lira.', line: 'O lacre é de ouro e não abre, nem com a faca, nem com a marca. Mas é a letra dela. Se ela escreveu, ela tá viva.' }
+  { id: 'ana', ...at(128, -9), env: 'Contrato. Ana, padeira.', line: '"Dou trinta anos de trabalho. Recebo farinha para um inverno." Ela assinou com um X. Não sabia ler.' },
+  { id: 'joaquim', x: POSTO.x, z: POSTO.z, inside: true, env: 'Contrato. Joaquim, escrivão. Casado com Celeste.', line: '"Recebo o remédio do meu filho Tomé. Dou o meu trabalho até o juiz mandar parar." É a cópia dele.' },
+  { id: 'menina', ...at(S_('arvore') + 6, 15), env: 'Contrato. Nina do Poço, nove anos.', line: '"Dou dez anos de serviço. Recebo água para a rua inteira." A letra é de criança.' },
+  { id: 'hilda', ...at(1062, -10), env: 'Contrato. Hilda, de Invernália.', line: '"Dou a minha casa. Recebo mais um mês com o meu marido doente." O mês passou. A casa ficou com o juiz.' },
+  { id: 'pipoca', ...at(S_('caixa') + 24, 11), env: 'Contrato. Tito, oito anos.', line: '"Dou tudo o que eu tenho. Recebo o Pipoca de volta." Do lado, ele desenhou um cachorro.' },
+  { id: 'lira', ...at(1600, -8), env: 'Um papel queimado, com um selo de asa.', line: 'Só dá para ler um pedaço: "…não conte a ele." Isso não é contrato. E esse selo não é do juiz.' }
 ]);
 export const CELESTE_LINES = Object.freeze({
   first: [
-    { who: 'Celeste', text: 'Ô moço, você vem lá de cima, da muda? Viu um estafeta de chapéu de couro? Joaquim, o nome dele.' },
-    { who: 'heroi', text: 'Não vi ninguém, dona. Faz tempo que ele passou?' },
-    { who: 'Celeste', text: 'Trinta anos. Não precisa fazer essa cara, eu sei. Eu venho na hora da mala, sento um pouco e volto. Já virou costume.' },
-    { who: 'Celeste', text: 'Ele levou uma mala pra torre e disse que me escrevia de lá. A gente tinha um menino de seis anos, o Tomé.' },
-    { who: 'Celeste', text: 'Eu não espero mais ele voltar. Só queria saber se ele escreveu. Se escreveu, ele não largou a gente. É isso que eu queria saber.' }
+    { who: 'Celeste', text: 'Moço, você vem do posto? Viu um homem de barba, com tinta nos dedos? É o Joaquim, meu marido.' },
+    { who: 'heroi', text: 'Não vi, dona. Faz tempo que ele passou?' },
+    { who: 'Celeste', text: 'Três anos. O nosso filho, o Tomé, ficou doente. O Joaquim foi pedir ajuda ao juiz da torre.' },
+    { who: 'Celeste', text: 'No outro dia o remédio apareceu na nossa porta. O Joaquim, não.' },
+    { who: 'Celeste', text: 'O povo fala que ele fugiu da gente. Eu só queria saber se é verdade.' }
   ],
-  remind: [{ who: 'Celeste', text: 'Se você passar no Posto da Muda, olha nas malas pra mim? Celeste, légua nove. A letra dele é corrida, parece que tá sempre atrasado.' }],
+  remind: [
+    { who: 'Celeste', text: 'Se você passar no Posto da Muda, olha os papéis para mim? Procura o nome Joaquim.' }
+  ],
   deliver: [
-    { who: 'heroi', text: 'Dona Celeste, isso tava no Posto da Muda. Tem o seu nome.' },
-    { who: 'Celeste', text: 'É a letra dele. Olha esse C, todo torto… Espera, deixa eu sentar. Ah. Eu já tô sentada.' },
-    { who: 'Celeste', text: '"Celeste, a torre é mais longe do que falaram. Volto antes da festa. Diz pro Tomé que o cavalinho tá pronto, escondi atrás do paiol."' },
-    { who: 'Celeste', text: 'Atrás do paiol. O Tomé tem trinta e seis anos, e até hoje acha que o pai foi embora porque quis.' },
-    { who: 'Celeste', text: 'Toma, era dele. Ele dizia que apito de estafeta abre qualquer porteira. Obrigada, moço. Eu já sei o que eu queria saber.' }
+    { who: 'heroi', text: 'Dona Celeste, eu achei isto no Posto da Muda. É um contrato do Joaquim.' },
+    { who: 'Celeste', text: '"Recebo o remédio do meu filho. Dou o meu trabalho até o juiz mandar parar."' },
+    { who: 'Celeste', text: 'Ele não fugiu. Ele está preso lá dentro há três anos, por causa do Tomé.' },
+    { who: 'heroi', text: 'Eu estou indo para a torre. Se ele estiver vivo, ele volta para casa.' },
+    { who: 'Celeste', text: 'Toma. É o que eu tinha guardado para pagar a dívida dele. Usa para tirar ele de lá.' }
   ],
-  done: [{ who: 'Celeste', text: 'Vou contar pro Tomé hoje, antes de escurecer. E vou olhar atrás daquele paiol.' }]
+  done: [
+    { who: 'Celeste', text: 'Eu vou esperar aqui mais um pouco. Hoje eu acho que ele vem.' }
+  ]
 });
 export const CELESTE_REWARD = Object.freeze({ coins: 700, xp: 80 });
 export const LETTER_COINS = 80;
@@ -195,13 +199,13 @@ export const CARTAS_SHELTERS = Object.freeze([
 ].map(({ yaw, ...w }) => Object.freeze(w)));
 /** Pontos do mapa. */
 export const CARTAS_POIS = Object.freeze([
-  { id: 'cartas-marco', name: 'Marco do Correio', ...at(150), kind: 'camp', revealRadius: 30 },
-  { id: 'cartas-garganta', name: 'Garganta do Estafeta', ...at(S_('garganta')), kind: 'danger', revealRadius: 26 },
+  { id: 'cartas-marco', name: 'Marco da Lei', ...at(150), kind: 'camp', revealRadius: 30 },
+  { id: 'cartas-garganta', name: 'Garganta das Ferraduras', ...at(S_('garganta')), kind: 'danger', revealRadius: 26 },
   { id: 'cartas-muda', name: 'Posto da Muda', ...at(S_('posto')), kind: 'village', revealRadius: 34 },
-  { id: 'cartas-mirante', name: 'Mirante do Correio', ...at(S_('mirante')), kind: 'clearing', revealRadius: 34 },
-  { id: 'cartas-arvore', name: 'Árvore das Cartas', ...at(S_('arvore')), kind: 'clearing', revealRadius: 28 },
+  { id: 'cartas-mirante', name: 'Mirante da Serra', ...at(S_('mirante')), kind: 'clearing', revealRadius: 34 },
+  { id: 'cartas-arvore', name: 'Árvore dos Avisos', ...at(S_('arvore')), kind: 'clearing', revealRadius: 28 },
   { id: 'cartas-espera', name: 'Marco da Espera', ...at(S_('espera')), kind: 'camp', revealRadius: 28 },
-  { id: 'cartas-caixa', name: 'Caixa do Vento', ...at(S_('caixa')), kind: 'clearing', revealRadius: 28 }
+  { id: 'cartas-caixa', name: 'Caixa dos Pedidos', ...at(S_('caixa')), kind: 'clearing', revealRadius: 28 }
 ].map(({ yaw, ...p }) => Object.freeze(p)));
 /** Checkpoints de queda/morte ao longo da estrada (comprimentos). */
 export const CARTAS_CHECKPOINTS = Object.freeze([150, S_('garganta') + 40, S_('posto') + 20, S_('mirante') - 10, S_('arvore') - 20, S_('espera') - 18, S_('caixa') - 20, S_('memorial') - 20, CARTAS_TOTAL - 4].map((s, i) => Object.freeze({ id: 'cartas-cp' + i, ...at(s) })));
@@ -213,13 +217,12 @@ function mergeGeos(THREE, parts) {
   const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return out;
 }
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-function textTexture(THREE, lines, { w = 512, h = 256, bg = '#6b5a45', fg = '#2a1e12', font = 'bold 44px serif', horn = false } = {}) {
+function textTexture(THREE, lines, { w = 512, h = 256, bg = '#6b5a45', fg = '#2a1e12', font = 'bold 44px serif' } = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
   g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.18)'; for (let i = 0; i < 60; i++) g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 40, 1);
   g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font;
-  const top = horn ? .62 : .5, step = h / (lines.length + 1);
-  if (horn) { g.strokeStyle = fg; g.lineWidth = 9; g.beginPath(); g.arc(w / 2, h * .24, 34, Math.PI * .15, Math.PI * 1.85); g.stroke(); g.beginPath(); g.moveTo(w / 2 + 30, h * .24 - 18); g.lineTo(w / 2 + 92, h * .24 - 34); g.lineTo(w / 2 + 92, h * .24 + 2); g.closePath(); g.fill(); }
-  lines.forEach((l, i) => g.fillText(l, w / 2, horn ? h * top + (i - (lines.length - 1) / 2) * 46 : step * (i + 1)));
+  const step = h / (lines.length + 1);
+  lines.forEach((l, i) => g.fillText(l, w / 2, step * (i + 1)));
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
 }
 
@@ -310,7 +313,7 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
   /* Marco do Correio (bifurcação): pilar de pedra com a corneta entalhada e uma tabuleta de madeira. */
   { const g = new THREE.Group(); const pil = new THREE.Mesh(new THREE.BoxGeometry(.7, 1.9, .5), stone); pil.position.y = .95; pil.castShadow = true; g.add(pil);
     const top = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .5, 10, 1, false, 0, Math.PI), stone); top.rotation.set(Math.PI / 2, 0, Math.PI / 2); top.position.y = 1.9; g.add(top);
-    const plate = sign(['CORREIO DO SUL', 'PARA A TORRE'], { bg: '#8a8590', fg: '#2c2830', font: 'bold 50px serif', horn: true }, .62, .62); plate.position.set(0, 1.25, .26); g.add(plate);
+    const plate = sign(['TRIBUNAL', 'PARA A TORRE'], { bg: '#8a8590', fg: '#2c2830', font: 'bold 50px serif' }, .62, .62); plate.position.set(0, 1.25, .26); g.add(plate);
     const post = new THREE.Mesh(new THREE.CylinderGeometry(.08, .1, 2.6, 6), darkWood); post.position.set(1.6, 1.3, 0); g.add(post);
     const board = sign(['TORRE ↓', 'ÚLTIMA MUDA'], { bg: '#7a5a3c', fg: '#22160c' }, 1.4, .6); board.position.set(1.6, 2.2, .1); board.rotation.z = -.08; g.add(board);
     const m = MARCO_CORREIO; place(g, m.x, m.z, m.yaw + Math.PI); solids.push({ x: m.x, z: m.z, r: .7 });
@@ -344,7 +347,7 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
     const fence = []; for (let i = 0; i < 9; i++) { const a = i / 8 * Math.PI, x = w / 2 + 4 + Math.cos(a) * 4.5, z = Math.sin(a) * 4.5 - 1; fence.push({ g: new THREE.CylinderGeometry(.08, .1, 1.3, 5), m: M(x, .65, z, 0, 0, (i % 3 === 1 ? .35 : 0)) }); if (i < 8 && i !== 3) fence.push({ g: new THREE.BoxGeometry(1.8, .1, .08), m: M(x + Math.cos(a + .35) * .8, 1, z + Math.sin(a + .35) * .8, 0, -(a + Math.PI / 2 + .18), 0) }); }
     fence.push({ g: new THREE.BoxGeometry(2.4, .1, .1), m: M(-w / 2 - 3.2, 1.05, 3.4, 0, 0, 0) }, { g: new THREE.CylinderGeometry(.07, .08, 1.1, 5), m: M(-w / 2 - 4.3, .55, 3.4) }, { g: new THREE.CylinderGeometry(.07, .08, 1.1, 5), m: M(-w / 2 - 2.1, .55, 3.4) });
     postoGroup.add(new THREE.Mesh(mergeGeos(THREE, fence), wood));
-    const plaque = sign(['POSTO DA MUDA', 'TROCA DE ANIMAIS · MALAS'], { bg: '#77583a', fg: '#1d1209', font: 'bold 40px serif' }, 1.9, .7); plaque.position.set(-w / 2 - .32, 2.35, 1.8); plaque.rotation.y = -Math.PI / 2; postoGroup.add(plaque);
+    const plaque = sign(['POSTO DA MUDA', 'CAVALOS · ÁGUA · CAMA'], { bg: '#77583a', fg: '#1d1209', font: 'bold 40px serif' }, 1.9, .7); plaque.position.set(-w / 2 - .32, 2.35, 1.8); plaque.rotation.y = -Math.PI / 2; postoGroup.add(plaque);
     place(postoGroup, P.x, P.z, P.yaw + Math.PI / 2, -.15);
     // sólidos das paredes (em mundo)
     const c = Math.cos(postoGroup.rotation.y), s = Math.sin(postoGroup.rotation.y), toW = (lx, lz) => ({ x: P.x + lx * c + lz * s, z: P.z - lx * s + lz * c });
@@ -372,7 +375,7 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
 
   /* Marco da Espera: pedra "LÉGUA 9" e o banco da Celeste. */
   { const E = ESPERA, st = new THREE.Group(); const stoneM = new THREE.Mesh(new THREE.BoxGeometry(.55, 1.3, .32), stone); stoneM.position.y = .65; stoneM.castShadow = true; st.add(stoneM);
-    const pl = sign(['LÉGUA', '9'], { bg: '#8a8590', fg: '#2c2830', font: 'bold 70px serif' }, .48, .62); pl.position.set(0, .82, .17); st.add(pl); place(st, E.stone.x, E.stone.z, E.stone.yaw - Math.PI / 2); solids.push({ x: E.stone.x, z: E.stone.z, r: .45 });
+    const pl = sign(['TORRE', '9 KM'], { bg: '#8a8590', fg: '#2c2830', font: 'bold 70px serif' }, .48, .62); pl.position.set(0, .82, .17); st.add(pl); place(st, E.stone.x, E.stone.z, E.stone.yaw - Math.PI / 2); solids.push({ x: E.stone.x, z: E.stone.z, r: .45 });
     const b = new THREE.Group(); b.add(new THREE.Mesh(mergeGeos(THREE, [{ g: new THREE.BoxGeometry(1.8, .1, .5), m: M(0, .46, 0) }, { g: new THREE.BoxGeometry(.12, .46, .42), m: M(-.75, .23, 0) }, { g: new THREE.BoxGeometry(.12, .46, .42), m: M(.75, .23, 0) }]), wood));
     place(b, E.bench.x, E.bench.z, E.bench.yaw - Math.PI / 2); solids.push({ x: E.bench.x, z: E.bench.z, r: .55 }); }
 
@@ -382,7 +385,7 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
     const box = new THREE.Mesh(new THREE.BoxGeometry(.62, .52, .46), new THREE.MeshStandardMaterial({ color: 0x7a2f2a, roughness: .7 })); box.position.y = 1.5; box.castShadow = true; g.add(box);
     const slot = new THREE.Mesh(new THREE.BoxGeometry(.36, .04, .02), iron); slot.position.set(0, 1.62, .24); g.add(slot);
     const nb = new THREE.Mesh(new THREE.BoxGeometry(.32, .05, .24), paper); nb.position.set(.9, 1.0, .2); nb.rotation.x = -.35; g.add(nb);
-    const plate = sign(['SEM ENDEREÇO', 'O VENTO ENTREGA'], { bg: '#6e573f', fg: '#1d1209', font: 'bold 46px serif' }, .9, .4); plate.position.set(0, 1.05, .14); g.add(plate);
+    const plate = sign(['PEDIDOS', 'AO JUIZ'], { bg: '#6e573f', fg: '#1d1209', font: 'bold 46px serif' }, .9, .4); plate.position.set(0, 1.05, .14); g.add(plate);
     place(g, K.x, K.z, K.yaw + Math.PI / 2); solids.push({ x: K.x, z: K.z, r: .5 }); }
 
   /* Pinheiros e rochas nas encostas (instâncias). */

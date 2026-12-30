@@ -13,7 +13,7 @@ export const MISSOES = fz([
   { id: 'baio', ato: 1, ganha: [1, 1], marca: '', nome: 'A menina ferida', bonus: 'Firme', efeito: 'O cavalo aguenta um golpe a mais antes de derrubar você.', como: 'Ato I: leve a Nyra até Eldória sem assustar o cavalo.' },
   { id: 'alazao', ato: 2, ganha: [9, 3], marca: 'cavalo-alazao', nome: 'O cavalo solto', bonus: 'Alforje', efeito: 'Inimigos vencidos rendem 5% mais moedas.', como: 'Ato II: acalme o cavalo que fugiu da segunda carroça.' },
   { id: 'tordilho', ato: 3, ganha: [15, 3], marca: 'cavalo-tordilho', nome: 'Pegadas na nevasca', bonus: 'Casco largo', efeito: 'Areia e água rasa atrasam o cavalo só pela metade.', como: 'Ato III: siga as pegadas no meio da nevasca.' },
-  { id: 'palomino', ato: 4, ganha: [21, 2], marca: 'cavalo-palomino', nome: 'As cartas da Lira', bonus: 'Fôlego', efeito: 'O galope fica 5% mais rápido.', como: 'Ato IV: pegue as páginas no galope antes que o vento leve.' },
+  { id: 'palomino', ato: 4, ganha: [21, 2], marca: 'cavalo-palomino', nome: 'As páginas do escrivão', bonus: 'Fôlego', efeito: 'O galope fica 5% mais rápido.', como: 'Ato IV: pegue as páginas no galope antes que o vento leve.' },
   { id: 'preto', ato: 5, ganha: [25, 1], marca: 'cavalo-preto', nome: 'O último guarda', bonus: 'Peso de guerra', efeito: 'A Investida causa 8% mais dano.', como: 'Ato V: acalme o cavalo de guerra que guarda o túmulo do dono.' }
 ].map(m => fz({ ...m, ganha: fz(m.ganha) })));
 export const missaoDo = id => MISSOES.find(m => m.id === id);

@@ -139,7 +139,7 @@ export const REACAO = fz({
 });
 
 /** Donos das páginas do varal: uma volta para casa a cada compra. Gente que já existe na história ou que ela pede para lembrar. */
-export const PAGINAS = fz(['o moleiro do Remanso', 'a filha do ferreiro', 'um pescador que devia o próprio barco', 'as três irmãs do vau', 'um homem que assinou bêbado', 'a parteira de Cinzária', 'o menino que apostou a voz', 'a viúva da figueira', 'um músico de Invernália', 'o mineiro que não sabia ler', 'uma noiva de trinta anos atrás', 'o carteiro da légua quatro', 'a dona da estalagem', 'um soldado e o cavalo dele', 'a avó de alguém']);
+export const PAGINAS = fz(['o moleiro do Remanso', 'a filha do ferreiro', 'um pescador que devia o próprio barco', 'as três irmãs do vau', 'um homem que assinou bêbado', 'a parteira de Cinzária', 'o menino que apostou a voz', 'a viúva da figueira', 'um músico de Invernália', 'o mineiro que não sabia ler', 'uma noiva de trinta anos atrás', 'o escrivão da torre', 'a dona da estalagem', 'um soldado e o cavalo dele', 'a avó de alguém']);
 export const pagina = n => PAGINAS[((Math.floor(n) || 0) % PAGINAS.length + PAGINAS.length) % PAGINAS.length];
 
 const vez = (lista, n) => lista[((n % lista.length) + lista.length) % lista.length];

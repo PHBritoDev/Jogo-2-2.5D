@@ -221,9 +221,9 @@ const CENAS = {
     solidos: [[-9.4, -.4, .95], [-13, 8, 1], [12.2, 6.6, 3.2], [12.6, -8.4, 3.2], [-12, -10, 1], [9, 11.6, .8]],
     caixas: [[7.3, 7.8, 8.7, 14], [7.3, 7.8, -14, 5.2], [7.3, 7.8, -5, 5.2]],
     gente: [
-      p('woman', 8, 7, -1.57, { clip: FALA, quando: 0, look: { variant: 'Mulher-Camponesa' } }), p('man', 5, 5.3, 1, { clip: OUVE, quando: 0, look: { variant: null, hair: 'short', hairColor: 'grisalho', beard: 'short', beardColor: 'grisalho' }, dono: true, casaco: 0x4c3d5e, gola: 0xb08a4c, mala: true }),
-      p('man', -9.1, -.2, 1.5, { role: 'sit', assento: .52, quando: 1, look: { variant: null, hair: 'short', hairColor: 'grisalho', beard: 'short', beardColor: 'grisalho', seat: true }, dono: true, casaco: 0x4c3d5e, gola: 0xb08a4c, mala: true, carta: true }),
-      p('woman', 8, -6.7, -1.57, { clip: CONTA, quando: 2, look: { variant: 'Mulher-Camponesa' }, fica: true }), p('man', 5.4, -8.7, .9, { clip: CONTA, quando: 2, look: { variant: null, hair: 'short', hairColor: 'grisalho', beard: 'short', beardColor: 'grisalho' }, dono: true, casaco: 0x4c3d5e, gola: 0xb08a4c, mala: true })
+      p('woman', 8, 7, -1.57, { clip: FALA, quando: 0, look: { variant: 'Mulher-Camponesa' } }), p('man', 5, 5.3, 1, { clip: OUVE, quando: 0, look: { variant: null, hair: 'short', hairColor: 'grisalho', beard: 'short', beardColor: 'grisalho' }, dono: true, casaco: 0x4c3d5e, gola: 0xb08a4c }),
+      p('man', -9.1, -.2, 1.5, { role: 'sit', assento: .52, quando: 1, look: { variant: null, hair: 'short', hairColor: 'grisalho', beard: 'short', beardColor: 'grisalho', seat: true }, dono: true, casaco: 0x4c3d5e, gola: 0xb08a4c, carta: true }),
+      p('woman', 8, -6.7, -1.57, { clip: CONTA, quando: 2, look: { variant: 'Mulher-Camponesa' }, fica: true }), p('man', 5.4, -8.7, .9, { clip: CONTA, quando: 2, look: { variant: null, hair: 'short', hairColor: 'grisalho', beard: 'short', beardColor: 'grisalho' }, dono: true, casaco: 0x4c3d5e, gola: 0xb08a4c })
     ],
     voz: { x: 2, y: 1.8, z: -9.2 },
     monta(m, r) {

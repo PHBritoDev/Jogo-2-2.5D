@@ -10,7 +10,7 @@
  *    nascente do Pactolo; o ouro passou para a areia do rio. Daí a Raiz: a nascente do Rio Vendido, guardada pela Ganância,
  *    e a água que volta a descer quando ela cai.
  *  - O pacto de cada Bispo (Atos I–IV): VHAZRAEL comprou as colheitas, VORGAZHEK não deixou a esposa morrer, ZAR'KHAEL
- *    congelou a noite mais feliz, VÉRAXION guardou as cartas ("Eu aceitei. Era só cuidado."). Os quatro encaixes da esfera
+ *    congelou a noite mais feliz, VÉRAXION não aceita que a palavra dele não vale. Os quatro encaixes da esfera
  *    são esses pactos. Na revanche eles não perdem o pacto: soltam.
  *
  * MOD 449 — falas naturais (N1) e a volta da Mira (decisão do criador, 17/12/2026). A Ganância recruta a Mira em vez de
@@ -134,10 +134,10 @@ const RM = {
       say(S.b3, 'Então eu faço outra noite. Faço quantas precisar.')],
     outro: [say(S.b3, 'Tá clareando… Eu tive cem anos de medo desta hora. E é só luz. É quentinho.'),
       say(S.b3, 'Deixa amanhecer. Leva o pacto, eu não quero mais. Só me deixa olhar mais um pouco.')] },
-  bishop4: { intro: [say(S.b4, 'Bom dia. Ela me devolveu a torre e eu recomecei a fila. As más notícias estão todas aqui, bem guardadas.'), say(S.hero, 'A carta da Lira chegou. Eu li.'),
-      say(S.b4, 'E doeu?'), say(S.hero, 'Doeu. E eu leria de novo.')],
-    outro: [say(S.b4, 'Então era só isso que a dona Firmina queria. Ler. Mesmo que doesse.'),
-      say(S.b4, 'Leve o meu pacto, menino. E cuidado: ela vai falar com você com carinho. Com todos nós foi assim.')] }
+  bishop4: { intro: [say(S.b4, 'Ela me devolveu a torre. A minha palavra vale outra vez. Ajoelhe.'), say(S.hero, 'Eu li o seu documento até o fim. E vim do mesmo jeito.'),
+      say(S.b4, 'Então você é mais burro do que eu pensei.')],
+    outro: [say(S.b4, 'De novo. A minha palavra não valeu nada… de novo.'),
+      say(S.b4, 'Leve o pacto. Ela vai te oferecer o que você mais quer. Eu aceitei, e aceitaria outra vez.')] }
 };
 export function rematchIntroScene(key) { return RM[key].intro.slice(); }
 export function rematchOutroScene(key) { return RM[key].outro.concat([act('fragmento-cai')]); }
@@ -227,7 +227,7 @@ export function epilogueScene() {
     G('A Raiz soltou tudo o que prendia. A água, o ouro, as pessoas.'),
     say(S.hero, 'E a Lira?'),
     G('Quem estava guardado voltou para o lugar de onde foi tirado. Ela está em Eldória. A outra menina foi com ela.'),
-    say(S.hero, 'Na torre tinha uma carta do céu pra você. "Traga-o de volta." Quem mandou?'),
+    say(S.hero, 'A ordem que o VÉRAXION guardava. Quem escreveu?'),
     G('Eu não posso responder.'),
     say(S.hero, 'Não pode ou não quer?'),
     G('Não posso. Ainda não. Eu sinto muito.'),

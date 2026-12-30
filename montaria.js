@@ -86,7 +86,7 @@ export const PELAGENS = Object.freeze([
   { id: 'baio', nome: 'Baio', cor: '#8a5a3a', texto: 'O cavalo do Bento, que levou a Nyra até Eldória. Pelo castanho, crina e patas pretas.' },
   { id: 'alazao', nome: 'Alazão', cor: '#b5622c', texto: 'Puxava uma carroça de presos. Pelo cor de cobre, crina clara e duas patas brancas.', pelo: '#6f4029', crina: '#8a6242', meias: [1, 1, 0, 0], faixa: 1 },
   { id: 'tordilho', nome: 'Tordilho', cor: '#a9adb8', texto: 'Esperou o dono na nevasca. Cinza-claro com manchas redondas e a crina escura.', pelo: '#a8a8ab', crina: '#4d4d54', rodado: 1 },
-  { id: 'palomino', nome: 'Palomino', cor: '#d9a64f', texto: 'O cavalo do correio que perdeu o dono. Pelo dourado e crina quase branca.', pelo: '#a07c50', crina: '#cfc4b0', faixa: 1, meias: [1, 0, 0, 0] },
+  { id: 'palomino', nome: 'Palomino', cor: '#d9a64f', texto: 'O cavalo do escrivão que fugiu da torre. Pelo dourado e crina quase branca.', pelo: '#a07c50', crina: '#cfc4b0', faixa: 1, meias: [1, 0, 0, 0] },
   { id: 'preto', nome: 'Preto', cor: '#4a4a5c', texto: 'Guardava o túmulo do dono. Preto por inteiro, com uma pata branca.', pelo: '#211f24', crina: '#121115', meias: [0, 0, 1, 0] },
 ]);
 /** Mod 505: cada cavalo vem de uma missão da história (missoes-cavalo.js). ganhos = ids que já são do jogador; sem a lista, todos. */

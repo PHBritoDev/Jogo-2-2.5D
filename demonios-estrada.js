@@ -40,18 +40,18 @@ const V = 'Demônio da Vela', F = 'Demônio da Foice', T = 'Demônio da Torre', 
 const l = (who, text) => fz({ who, text });
 /** etapa/sub: quando vale · onde: metros da estrada · foes: [espécie, metros à frente, lado] · pergunta: o que a formação testa. */
 const LUTAS = [
-  { id: 'cartas-insones', rota: 'cartas', etapa: 'road4', s: 515, foes: [['e3', 5, -3], ['e3', 7, 3]], moedas: 300,
-    pergunta: 'dois esgrimistas: separar um do outro',
-    falas: [l(F, "O ZAR'KHAEL morreu e Invernália acordou. Foi você."), l(H, 'Então larga a foice e vai embora.'), l(F, 'Sem chefe, é de mim que a Ganância cobra. Eu preciso levar alguém.')],
-    fim: 'Os dois ficaram quietos. Parece que dormiram.' },
-  { id: 'cartas-saco', rota: 'cartas', etapa: 'road4', s: 1070, foes: [['e3', 5, 0], ['e2', 9, 4], ['common', 9, -4]], moedas: 340,
+  { id: 'cartas-insones', rota: 'cartas', etapa: 'road4', s: 515, foes: [['e4', 5, 0], ['e2', 9, -4], ['common', 9, 4]], moedas: 300,
+    pergunta: 'um pesado na frente e dois rápidos atrás',
+    falas: [l(T, 'Ninguém passa sem contrato.'), l(H, 'Eu não vim assinar nada.'), l(T, 'Então vira comida.')],
+    fim: 'O caminho está livre. O mirante fica à frente.' },
+  { id: 'cartas-saco', rota: 'cartas', etapa: 'road4', s: 1070, foes: [['e4', 5, 0], ['e3', 8, 4], ['e2', 9, -5]], moedas: 340,
     pergunta: 'três papéis diferentes ao mesmo tempo',
-    falas: [l(S, 'Nenhuma carta sai dessa estrada. Se o povo lê, o povo volta pra casa.'), l(H, 'E isso é ruim?'), l(S, 'Pra quem vive da espera deles, é.')],
-    fim: 'As cartas continuam na estrada, para quem quiser ler.' },
+    falas: [l(T, 'O juiz avisou. Um réu vem subindo.'), l(F, 'É esse. Corta as pernas dele.')],
+    fim: 'Não tem mais ninguém na estrada. A torre está perto.' },
 
   { id: 'via-fila', rota: 'via', etapa: 'via5', s: 390, foes: [['e4', 5, 0], ['common', 10, -5], ['common', 10, 5]], moedas: 550,
     pergunta: 'cauda larga na frente e garras por trás',
-    falas: [l(T, 'A torre esvaziou e eu fiquei sem fila. Aí me falaram que aqui tem outra.'), l(S, 'É a da arena. Quem ganha sete lutas pede o que quiser.'), l(T, 'Então eu quero o lugar dele.')],
+    falas: [l(T, 'O juiz morreu. Eu estou sem dono.'), l(S, 'A arena paga bem por uma cabeça dessas.'), l(T, 'Então a cabeça é minha.')],
     fim: 'A Via está livre. O Coliseu fica à frente.' },
   { id: 'via-treino', rota: 'via', etapa: 'via5', s: 830, foes: [['e4', 5, -3], ['e3', 6, 3]], moedas: 600,
     pergunta: 'pesado e rápido juntos: usar um contra o tempo do outro',
@@ -64,7 +64,7 @@ const LUTAS = [
     fim: 'O leito seco segue até o deserto.' },
   { id: 'rio-sobraram', rota: 'rio', etapa: 'rio6', s: 395, foes: [['e3', 5, 0], ['e2', 8, -5], ['e4', 8, 5], ['common', 12, 0]], moedas: 1300,
     pergunta: 'os quatro juntos: tudo o que se aprendeu no caminho',
-    falas: [l(S, 'Ela mandou chamar todo mundo que sobrou.'), l(V, 'Eu perdi a vela.'), l(F, 'Eu perdi a noite.'), l(T, 'Eu perdi a mala.'), l(H, 'E o que ela prometeu dessa vez?'), l(S, 'Que devolve. É só a gente levar você.')],
+    falas: [l(S, 'Ela mandou chamar todo mundo que sobrou.'), l(V, 'Eu perdi a vela.'), l(F, 'Eu perdi a noite.'), l(T, 'Eu perdi o meu juiz.'), l(H, 'E o que ela prometeu dessa vez?'), l(S, 'Que devolve. É só a gente levar você.')],
     fim: 'Eram os últimos deste lado. O deserto começa logo ali.' }
 ];
 export const DEMONIOS_ESTRADA = fz(LUTAS.map(o => { const c = naEstrada(o.rota, o.s);

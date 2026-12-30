@@ -24,7 +24,7 @@ export const LEGACY_TOWER = {
 export const TOWER_HALL = {
   r: 13, spawn: { x: 0, z: 8, yaw: Math.PI }, center: { x: 0, z: -2 },
   foes: [{ x: -4, z: -4 }, { x: 4, z: -4 }, { x: -6, z: 0 }, { x: 6, z: 0 }],
-  boss: { x: 0, z: -6 }, bath: { x: -6, z: -5 }, bed: { x: 6, z: -5 }, restSpot: { x: 0, z: -1 }
+  boss: { x: 0, z: -6 }, bed: { x: 6, z: -5 }, restSpot: { x: 4.6, z: -3.6 }, escrivao: { x: -3.4, z: -6.2 }, mesa: { x: -4.4, z: -7.6 }
 };
 /** Chão do salão de um piso (o portal do centro não bloqueia). */
 export function towerWalkable(x, z) { return Math.hypot(x, z) < TOWER_HALL.r - .8; }

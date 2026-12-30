@@ -27,7 +27,7 @@ export const ATOS = Object.freeze([
     dons: [d('nevasca', 'Nevasca', 'A Esquiva Perfeita congela quem estiver perto por 2 segundos.'),
       d('couraca', 'Couraça de Gelo', 'A cada 20 segundos, um golpe inimigo perde 70% da força.'),
       d('estilhaco', 'Estilhaço', 'Depois de usar um poder, o seu próximo golpe de espada bate 80% mais forte.')] },
-  { ato: 4, nome: 'DESPERTAR DA SENTENÇA', cor: 0xb79bff, frag: [f('piso3', 'Fiscal do 3º Piso', 'na torre', 22, 3, 3), f('piso6', 'Guardião do 6º Piso', 'na torre', 22, 6, 1), f('lider', 'Líder dos Guardiões', 'no último piso da torre', 22, 7, 1)],
+  { ato: 4, nome: 'DESPERTAR DA SENTENÇA', cor: 0xb79bff, frag: [f('piso3', 'Fiscal do 3º Piso', 'na torre', 22, 3, 3), f('piso6', 'Martelo do Juiz', 'no 6º piso da torre', 22, 6), f('lider', 'Líder dos Guardiões', 'no último piso da torre', 22, 7, 1)],
     dons: [d('raio', 'Raio da Sentença', 'A cada 8 golpes certos, um raio cai no alvo.'),
       d('execucao', 'Execução', 'Inimigo com menos de 25% da vida recebe 50% mais dano.'),
       d('pressa', 'Pressa', 'Todos os seus poderes voltam 20% mais rápido.')] },

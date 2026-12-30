@@ -6,7 +6,7 @@ import { DEEP, DEEP_ARRIVAL, DEEP_PATH, DEEP_SITES, DEEP_EVENTS, inDeep, deepHei
 import { DESERT_GATE, DESERT_GATE_REGION, DESERT_PASS, inDesert } from '../desert3d.js';
 import { MARKET_STALLS, stallPlace } from '../coliseum-build3d.js';
 import { COLOSSEUM } from '../coliseum3d.js';
-import { MEMORIAL, FLOOR_ECHOES, towerProximity } from '../act4-approach3d.js';
+import { MEMORIAL, towerProximity } from '../act4-approach3d.js';
 import { TOWER } from '../tower3d.js';
 
 const world = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
@@ -34,9 +34,8 @@ test('feira do coliseu: barracas fora da estrada, sem sobrepor umas às outras n
   assert.match(world, /function talkToStall\(st\)[^\n]*openShop\(\)/);
 });
 
-test('Ato IV: memorial fora do topo da torre, um eco por piso, clima cresce perto da torre', () => {
+test('Ato IV: memorial fora do topo da torre, clima cresce perto da torre', () => {
   assert.ok(Math.hypot(MEMORIAL.x - TOWER.base.x, MEMORIAL.z - TOWER.base.z) > TOWER.radius + 10);
-  for (let n = 1; n <= 7; n++) assert.ok(FLOOR_ECHOES[n] && FLOOR_ECHOES[n].text.length > 30, `piso ${n}`);
   assert.equal(towerProximity(TOWER.base.x, TOWER.base.z), 1);
   assert.equal(towerProximity(TOWER.base.x + 400, TOWER.base.z), 0);
   assert.match(world, /regionTarget\.torre=typeof towerMood==='function'\?towerMood\(\):0/);

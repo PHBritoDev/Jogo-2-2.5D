@@ -19,7 +19,7 @@ test('os quatro demônios lutam na estrada, em três atos, sem repetir formaçã
   assert.ok(DEMONIOS_ESTRADA.some(e => e.foes.length === 4 && new Set(e.foes.map(x => x.kind)).size === 4), 'os quatro juntos');
 });
 test('cada demônio só aparece na estrada depois de apresentado na história', () => {
-  const primeiro = { common: 0, e2: 0, e3: 0, e4: 1 }, ordem = ['cartas', 'via', 'rio']; // o Ato III apresenta o Demônio 3; a torre (fim das cartas) apresenta o 4
+  const primeiro = { common: 0, e2: 0, e3: 0, e4: 0 }, ordem = ['cartas', 'via', 'rio']; // o Ato III apresenta o Demônio 3; desde o Mod 507 a estrada do tribunal já é vigiada pelos guardas da torre (Demônio 4)
   for (const e of DEMONIOS_ESTRADA) for (const f of e.foes) assert.ok(ordem.indexOf(e.rota) >= primeiro[f.kind], e.id + ' ' + f.kind);
 });
 test('falas curtas, com motivo, e final para cada luta', () => {

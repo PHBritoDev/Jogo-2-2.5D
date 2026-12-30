@@ -15,8 +15,6 @@ test('a mulher misteriosa atravessa o ato: presença na floresta, aliada no Guar
   assert.ok(!/Sandra/.test(scenes.map(t).join('')) && !/Sandra/.test(A.ACT1_ALLY.name + A.ACT1_ALLY.enter + A.ACT1_ALLY.leave), 'o nome só aparece no Ato VI');
   let dmg = 0; for (let h = 1; h <= Math.floor(60 / A.ACT1_ALLY.every); h++) dmg += A.act1AllyDamage(1000, h);
   assert.ok(dmg > 0 && dmg <= 300, `ajuda sem roubar a luta (${dmg}/1000)`);
-  const act4 = fs.readFileSync(new URL('../act4-flow.js', import.meta.url), 'utf8');
-  assert.match(act4, /saiu da escada/); // Mod 422: a Mira agora acompanha os Atos II e III; no IV o herói lembra da escada de Invernália
 });
 test('integração: aliada entra após a apresentação do Guardião e sai quando ele cai', () => {
   const w = fs.readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');

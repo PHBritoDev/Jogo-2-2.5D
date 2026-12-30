@@ -1,5 +1,5 @@
 /**
- * Mod 466 (N4) — os objetos das lutas com propósito: correntes dos moradores, malas do correio e cartas.
+ * Mod 466 (N4) — os objetos das lutas com propósito: correntes dos moradores e cristais dos anos.
  * Tudo procedural e sem luz nova (uma PointLight a mais recompila os materiais no meio da luta): o brilho é emissivo.
  * Uso: const v = createProposito3D(THREE, estado, { chao:(x,z)=>y }); cena.add(v.root); v.tick(dt, t); v.usa(i, r).
  */
@@ -13,7 +13,7 @@ export function createProposito3D(THREE, estado, { chao = () => 0, kit = null } 
   const anelG = G(new THREE.RingGeometry(.86, .93, 48)), anelG2 = G(new THREE.RingGeometry(1.0, 1.02, 48));
   const anel = (pai, cor) => { const m = guarda(new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })), g = new THREE.Group(); for (const a of [anelG, anelG2]) { const o = new THREE.Mesh(a, m); o.rotation.x = -Math.PI / 2; g.add(o); } g.position.y = .05; pai.add(g); return { g, m }; };
 
-  const FAZ = { corrente, mala, carta, ano };
+  const FAZ = { corrente, ano };
   estado.def.itens.forEach((it, i) => {
     const g = new THREE.Group(); g.position.set(it.x, chao(it.x, it.z), it.z); g.rotation.y = it.r || 0; root.add(g);
     itens.push({ g, k: 1, alvo: 1, usado: false, ...FAZ[estado.def.tipo](g, i, it) });
@@ -30,33 +30,6 @@ export function createProposito3D(THREE, estado, { chao = () => 0, kit = null } 
     for (let v = 0; v < 2; v++) for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; add(elos, elo, ferro, Math.sin(a) * .25 * l0, a0 * .98 + v * .12 + Math.sin(a * 2) * .02, Math.cos(a) * .2 * l0, k % 2 ? Math.PI / 2 : 0, a, 0); }
     return { elos, anel: anel(g, 0xffd27a) };
   }
-  /* ---- mala do correio: couro, cantoneiras, correias e o número na etiqueta ---- */
-  function mala(g, i) {
-    const couro = M([0x5a3420, 0x3d3a2c, 0x6a4426, 0x40281f][i % 4], .78), tira = M(0x2a1a12, .7), lat = M(0xa8823c, .4, .8);
-    const w = .92, h = .6, d = .34, c = new THREE.Group(); g.add(c);
-    add(c, G(new THREE.BoxGeometry(w, h, d)), couro, 0, h / 2 + .02); add(c, G(new THREE.BoxGeometry(w + .02, .02, d + .02)), tira, 0, h * .68);
-    for (const x of [-.28, .28]) { add(c, G(new THREE.BoxGeometry(.07, h + .03, d + .03)), tira, x, h / 2 + .02); add(c, G(new THREE.BoxGeometry(.09, .08, .03)), lat, x, h * .6, d / 2 + .02); }
-    for (const x of [-1, 1]) for (const y of [0, 1]) for (const z of [-1, 1]) add(c, G(new THREE.BoxGeometry(.1, .1, .1)), lat, x * (w / 2 - .04), y ? h - .02 : .06, z * (d / 2 - .04));
-    add(c, G(new THREE.TorusGeometry(.11, .022, 6, 12, Math.PI)), tira, 0, h + .02);
-    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const x = cv.getContext('2d');
-    x.fillStyle = '#e8dcc0'; x.fillRect(0, 0, 256, 128); x.strokeStyle = '#6a4a2a'; x.lineWidth = 6; x.strokeRect(8, 8, 240, 112); x.fillStyle = '#2c1a10'; x.font = '700 76px Georgia,serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(estado.def.numeros[i], 128, 70);
-    const tx = guarda(new THREE.CanvasTexture(cv)); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
-    const et = add(c, G(new THREE.PlaneGeometry(.42, .21)), guarda(new THREE.MeshStandardMaterial({ map: tx, roughness: .9, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .35 })), 0, .27, d / 2 + .022); et.castShadow = false;
-    // Mais três malas empilhadas atrás: a torre inteira é bagagem de quem não voltou.
-    for (let k = 0; k < 3; k++) add(g, G(new THREE.BoxGeometry(.8 - k * .12, .3, .5)), k % 2 ? couro : M(0x33302a, .85), (k - 1) * .12, .15 + k * .31, -.62, 0, (k - 1) * .22 + i, 0);
-    return { corpo: c, anel: anel(g, 0xb8c8ff) };
-  }
-  /* ---- carta na estante: papel com lacre, aberto quando é lido ---- */
-  function carta(g) {
-    const pau = M(0x3c2a20, .85), papel = guarda(new THREE.MeshStandardMaterial({ color: 0xf0e4c8, roughness: .95, side: THREE.DoubleSide, emissive: 0xf0d8a0, emissiveIntensity: .45 })), lacre = M(0x9a1420, .5);
-    add(g, G(new THREE.CylinderGeometry(.3, .38, .1, 8)), pau, 0, .05); add(g, G(new THREE.CylinderGeometry(.05, .08, 1, 8)), pau, 0, .55);
-    const mesa = new THREE.Group(); mesa.position.y = 1.1; mesa.rotation.x = .62; g.add(mesa); add(mesa, G(new THREE.BoxGeometry(.68, .05, .5)), pau); add(mesa, G(new THREE.BoxGeometry(.68, .06, .05)), pau, 0, .05, .25);
-    const folha = new THREE.Group(); folha.position.y = .05; mesa.add(folha); add(folha, G(new THREE.PlaneGeometry(.46, .32)), papel, 0, 0, 0, -Math.PI / 2);
-    const aba = new THREE.Group(); aba.position.set(0, .006, -.16); folha.add(aba); add(aba, G(new THREE.PlaneGeometry(.46, .19)), papel, 0, 0, .095, -Math.PI / 2);
-    const selo = add(folha, G(new THREE.CylinderGeometry(.045, .05, .02, 10)), lacre, 0, .02, .02);
-    return { folha, aba, selo, anel: anel(g, 0xffe2a0) };
-  }
-
   /* ---- cristal com os anos de alguém (CercoKit.glb): quebra em cacos que sobem ---- */
   function ano(g) {
     const base = kit && kit.AnoBase && kit.AnoBase.clone(), cristal = kit && kit.Ano ? kit.Ano.clone() : new THREE.Group();

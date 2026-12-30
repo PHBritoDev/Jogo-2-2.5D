@@ -2,9 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PROPOSITOS, criaProposito, embaralha, ALCANCE } from '../proposito-flow.js';
+import { PROPOSITOS, criaProposito } from '../proposito-flow.js';
 import { VOLCANO, volcanoWalkable } from '../volcano3d.js';
-import { TOWER_HALL, towerWalkable } from '../tower3d.js';
 import { TOWN_STORY } from '../invernalia-town3d.js';
 
 const vila = () => criaProposito('vila', { itens: TOWN_STORY.captives });
@@ -21,21 +20,13 @@ test('cada propósito conta o que falta, fala curto e termina uma vez só', () =
   }
 });
 
-test('a mala certa é só a 1.204, e a ordem muda', () => {
-  const p = criaProposito('torre2', { rand: () => 0 }), k = p.def.numeros.indexOf('1.204'), errada = (k + 1) % 4;
-  const r = p.usa(errada); assert.equal(r.certo, false); assert.equal(p.feitos, 0); assert.ok(!p.livre(errada));
-  assert.ok(p.usa(k).fim); assert.match(p.rotulo(k), /1\.204/);
-  assert.deepEqual(embaralha([1, 2, 3, 4], () => .5).slice().sort(), [1, 2, 3, 4]);
-});
-
 test('todo item fica em chão que se anda, longe de onde os demônios nascem', () => {
   for (const it of PROPOSITOS.galeria.itens) { assert.ok(volcanoWalkable(it.x, it.z), JSON.stringify(it)); assert.ok(VOLCANO.hallSpots.every(s => Math.hypot(s.x - it.x, s.z - it.z) > 1.2)); }
-  for (const k of ['torre2', 'torre4']) for (const it of PROPOSITOS[k].itens) { assert.ok(towerWalkable(it.x, it.z), k); assert.ok(Math.hypot(it.x - TOWER_HALL.center.x, it.z - TOWER_HALL.center.z) > 3 + ALCANCE, 'fora do portal de subir'); }
   assert.equal(TOWN_STORY.captives.length, 3);
 });
 
 test('o jogo abre cada propósito na luta certa e a praça espera por quem está preso', () => {
   const m = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
-  for (const t of ["abreProposito('galeria',volcanoLocal)", "abreProposito('vila',null,SC.captives)", "abreProposito('torre'+n,towerLocal)", "abreProposito('anos',", 'W.presos?terminaProposito(cercoVence)']) assert.ok(m.includes(t), t);
-  assert.ok(vila().def.exige && PROPOSITOS.galeria.exige && !PROPOSITOS.torre2.exige && !PROPOSITOS.torre4.exige);
+  for (const t of ["abreProposito('galeria',volcanoLocal)", "abreProposito('vila',null,SC.captives)", "abreProposito('anos',", 'W.presos?terminaProposito(cercoVence)']) assert.ok(m.includes(t), t);
+  assert.ok(vila().def.exige && PROPOSITOS.galeria.exige);
 });

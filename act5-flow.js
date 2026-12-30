@@ -83,8 +83,8 @@ export const ROUNDS = Object.freeze([...CONTRATADOS, SHADOW].map((c, i) => Objec
 export function roundForSub(sub) { const i = sub - ACT5N.firstRound; return i >= 0 && i < ROUNDS.length ? ROUNDS[i] : null; }
 export function subForRound(n) { return ACT5N.firstRound + n - 1; }
 export function act5Presentation(sub = 0) {
-  if (sub <= ACT5N.via) return { title: 'ATO V · A VIA DOS CONTRATADOS', objective: 'Levaram a Lira pela porta do leste do Coliseu. Siga a Via dos Contratados até lá' };
-  if (sub === ACT5N.feast) return { title: 'ATO V · A FESTA DA VÉSPERA', objective: 'Converse com quem vai lutar e procure o Editor: é ele quem cuida da porta do leste' };
+  if (sub <= ACT5N.via) return { title: 'ATO V · A VIA DOS CONTRATADOS', objective: 'A porta do leste do Coliseu leva até a Ganância. Siga a Via dos Contratados até lá' };
+  if (sub === ACT5N.feast) return { title: 'ATO V · A FESTA DA VÉSPERA', objective: 'Converse com quem vai lutar e procure o Editor: ele cuida da porta do leste, que leva até a Ganância' };
   if (sub === ACT5N.arena) return { title: 'ATO V · O PRÊMIO', objective: 'A porta do leste só abre depois de sete lutas. Entre na arena' };
   const r = roundForSub(sub);
   return r ? { title: 'ATO V · LUTA ' + r.n + ' DE ' + ROUNDS.length, objective: r.id === 'sombra' ? 'Vença a sua sombra' : 'Vença ' + CONTRATADOS[r.n - 1].name } : null;
@@ -112,24 +112,24 @@ const lines = (L, actor, name) => L.map(([who, text]) => say(who === 'heroi' ? S
 /** Fala de saída na praça da torre (o herói sozinho; a Mira já foi). */
 export function viaStartLines() {
   return [
-    { who: 'heroi', text: 'O VÉRAXION disse que alguém mandou o Aethraziel me buscar. E ele não aparece desde a escada. Deve saber que eu vou perguntar.' },
-    { who: 'heroi', text: 'Uma coisa de cada vez. A Lira passou pela porta do leste do Coliseu. Então é pra lá que eu vou.' }
+    { who: 'heroi', text: 'Os quatro selos caíram. Agora a Ganância pode morrer.' },
+    { who: 'heroi', text: 'A Mira falou do Coliseu, ao sul. A porta do leste de lá dá na casa da Ganância. É por ali que eu vou.' }
   ];
 }
 /**
- * Mod 469 — o envelope que o VÉRAXION guardou. O que tiraram do herói no céu volta pelo correio, sem remetente: é a primeira
- * pista de que quem mandou o Aethraziel e quem devolveu as asas podem não ser a mesma pessoa. A partir daqui ele voa.
+ * Mod 469 (texto do Mod 507) — a ordem que o VÉRAXION guardava tem uma pena do herói presa no lacre, guardada como prova.
+ * Com a pena na mão dele, as asas voltam. A partir daqui ele voa.
  */
 export function asasVoltamScene() {
   return [
     { type: 'shot', id: 'envelope', dur: 1.6, args: { cam: 'look', on: 'hero', off: [-.9, 1.5, 2], at: [0, 1.3, .1] }, with: [{ id: 'envelope' }] },
-    { type: 'say', who: 'heroi', text: '"Traga-o de volta." Só isso. Nem um nome embaixo.' },
+    { type: 'say', who: 'heroi', text: '"No sétimo, ele morre com todos." Eu já li isso dez vezes.' },
     { type: 'shot', id: 'pena', dur: 2.6, args: { cam: 'look', on: 'hero', off: [-.7, 1.35, 2.5], at: [0, 1.75, .2] }, with: [{ id: 'pena-sai' }] },
-    { type: 'say', who: 'heroi', text: 'Uma pena. Tá queimada na ponta.' },
+    { type: 'say', who: 'heroi', text: 'A pena do lacre. Está queimada na ponta.' },
     { type: 'shot', id: 'asas-voltam', dur: 4.4, args: { cam: 'orbit', on: 'hero', from: 2.5, to: 5.5, r: 4.8, h: 1.5 }, with: [{ id: 'asas-voltam' }] },
-    { type: 'say', who: 'heroi', text: 'São minhas. Eu lembro do peso delas.' },
-    { type: 'say', who: 'heroi', text: 'Alguém tirou isso de mim. E alguém pôs no correio pra eu ter de volta.' },
-    { type: 'say', who: 'heroi', text: 'Depois eu descubro quem. Agora eu chego na Lira mais rápido.' }
+    { type: 'say', who: 'heroi', text: 'É minha. Eu lembro do peso das minhas asas.' },
+    { type: 'say', who: 'heroi', text: 'Tiraram as minhas asas e guardaram uma pena como prova. Agora elas voltaram.' },
+    { type: 'say', who: 'heroi', text: 'Com elas eu chego no Coliseu mais rápido.' }
   ];
 }
 /** Memória da Lira no Muro das Crianças; no canto, um desenho novo que só ela faria. */

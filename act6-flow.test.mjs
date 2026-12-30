@@ -35,7 +35,7 @@ test('fragmentos: quatro na estátua, zero depois do caos, um por Bispo na revan
 test('Mod 420: falas do Ato VI pela BIBLIA (pacto, a Mira paga, a memória, o ouro na marca), sem o roteiro antigo', () => {
   const t = text();
   for (const re of [/O Guardador/, /quatro encaixes/, /Quatro pactos/, /Falta uma página/, /Fui eu/, /você não me segura/, /Eu sou ladra faz cem anos/,
-    /Caíram\. Não soltaram/, /Foi ela que abriu isso/, /ninguém passa fome/, /Eu deixo ela ir/, /Deixa amanhecer/, /ela vai falar com você com carinho/,
+    /Caíram\. Não soltaram/, /Foi ela que abriu isso/, /ninguém passa fome/, /Eu deixo ela ir/, /Deixa amanhecer/, /Ela vai te oferecer o que você mais quer/,
     /Cadê a Mira/, /Eu sou esse medo/, /Este fio me amarra nela/, /Já me guardaram cem anos/, /Vai, Mira\. Sem bilhete/, /Me deixa guardar a Lira/, /O golpe veio pelas costas/, /A Lira me viu morrer/, /Foi assim que todos eles começaram/,
     /Um de sete/, /voltou a descer/, /Ela está em Eldória/, /Foi o vento/])
     assert.match(t, re);

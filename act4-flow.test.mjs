@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as A from './act4-flow.js';
 import { TOWER, TOWER_HALL, towerWalkable, floorTint } from './tower3d.js';
 const { ACT4N, FLOORS, act4Presentation, floorFoes, nextFloor, scrollMultiplier, afterVeraxion } = A;
-const SCENES = ['banditScene4', 'rivalReturnScene', 'towerViewScene', 'restScene', 'leaderDefeatScene', 'veraxionIntroScene', 'veraxionDefeatScene', 'towerFallScene', 'rivalRevealScene'];
+const SCENES = ['banditScene4', 'rivalReturnScene', 'towerViewScene', 'restScene', 'leaderDefeatScene', 'veraxionIntroScene', 'veraxionDefeatScene', 'towerFallScene', 'angelTruthScene', 'archiveScene'];
 const all = () => SCENES.flatMap(n => A[n]()).concat([1, 2, 3, 4, 5, 6, 7].flatMap(n => A.floorIntroScene(n).concat(A.floorClearScene(n))));
 const text = () => all().filter(s => s.type === 'say').map(s => s.text).join(' \n ');
 
@@ -13,23 +13,21 @@ test('cada passo e piso do Ato IV tem objetivo', () => {
   assert.ok(A.isAct4Step(21) && A.isAct4Step(24) && !A.isAct4Step(20) && !A.isAct4Step(25));
 });
 
-test('os números do roteiro: 1, 2, 3 e 4 guardiões; descanso no 5º; mini-chefe no 6º; líder + 2 no 7º', () => {
-  assert.deepEqual([1, 2, 3, 4].map(n => floorFoes(n).length), [1, 2, 3, 4]);
-  assert.equal(floorFoes(5).length, 0); assert.ok(FLOORS[5].rest);
-  assert.deepEqual(floorFoes(6).map(f => f.kind), ['miniboss']);
+test('cada piso é uma prova: só o 3º e o 7º têm luta, o 5º é descanso', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map(n => floorFoes(n).length), [0, 0, 3, 0, 0, 0]); assert.ok(FLOORS[5].rest);
+  assert.deepEqual([1, 2, 3, 4, 6].map(n => FLOORS[n].prova), ['balanca', 'caminho', 'leis', 'depoimento', 'martelo']);
   assert.deepEqual(floorFoes(7).map(f => f.kind), ['enemy4', 'enemy4', 'leader']);
-  assert.equal(nextFloor(3), 4); assert.equal(nextFloor(7), 7);
-  assert.ok(TOWER_HALL.foes.length >= 4);
+  assert.equal(nextFloor(3), 4); assert.equal(nextFloor(7), 7); assert.ok(TOWER_HALL.foes.length >= 3);
+  for (const n of [1, 2, 3, 4, 5, 6]) assert.match(act4Presentation(ACT4N.tower, n, true).objective, new RegExp('portal.*' + (n + 1) + 'º piso'));
 });
 
 test('falas essenciais do roteiro estão presentes, sem nome fixo', () => {
   const t = text();
-  // Mod 448 — N1: o fio da história (Lira, a fila da torre, a dona Firmina, a ordem do céu, a traição) em fala de gente.
-  for (const re of [/menina de trança/, /larga a mala/, /Um bilhete/, /Aquela torre é de papel/, /É carta\. Maço em cima de maço/, /Guardião das Promessas/,
-    /raspei de um contrato da Ganância/, /traz pra mim/, /A fila é lá atrás/, /mala 1\.204/, /légua nove/, /Joaquim/, /Dez mil novecentos/, /fita azul/, /sino de Eldória/, /Faz dias que eu te espero/,
-    /Quem avisou ele/, /carteiro-mor do sul/, /na peste/, /dona Firmina/, /o senhor sabia, não sabia/, /porta do leste/, /traga-o de volta/, /Ele não te salvou, menino\. Ele te buscou/, /deixa as cartas chegarem/,
-    /guardei a metade maior do pão/, /Fui eu\. Eu mandei um bilhete/, /pote de mel/, /não fica me esperando/, /Não assina nada/])
+  // Mod 507: o juiz, a lei que vale, os contratos, a ordem escondida e o anjo que responde.
+  for (const re of [/O juiz perdoa a minha dívida/, /vendia sentença/, /o que ele fala vira lei/, /Aqui dentro a minha palavra é a lei/, /mentira queima/, /Joaquim, escrivão/, /selo de asa/, /Assinaram por você/,
+    /Cada Pecado que ele matar fica preso dentro dele\. No sétimo, ele morre com todos/, /O guia sabe\. O guia não deve contar/, /Desde o dia em que eu fui te buscar/, /Eu tive medo/, /Hoje não\. Sai da minha frente/, /porque eu quero, e não porque mandaram/, /Não assina nada/])
     assert.match(t, re);
+  for (const re of [/Lira/, /Firmina/, /mala 1\.204/, /carteiro/, /bilhete/]) assert.doesNotMatch(t, re, 'história antiga');
   assert.doesNotMatch(t, /Paulo/);
 });
 

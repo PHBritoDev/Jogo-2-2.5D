@@ -39,17 +39,17 @@ export const ZARKHAEL_TAUNTS = Object.freeze({
   fury: ['Para! Esses anos são meus!', 'Eu não vou para aquele cemitério!'],
   nearDeath: ['Não… eu ainda tenho tempo. Eu tenho tempo!', 'Espera. Me dá só mais um dia.']
 });
-/** VÉRAXION, o carteiro-mor (Mod 448, N3): educado como quem atende no balcão; perde a calma quando mexem nas cartas. */
+/** VÉRAXION, o juiz (Mod 507): fala dando ordem, como quem lê sentença; perde a calma quando a palavra dele não vale. */
 export const VERAXION_TAUNTS = Object.freeze({
-  start: ['Cuidado com as pilhas. Isso aí é a vida dos outros.', 'Eu não queria fazer isto, menino.'],
-  dodge: ['Você corre feito estafeta novo.', 'Todo mundo tem tanta pressa de sofrer.', 'Fugir da notícia não muda a notícia.'],
-  heroHit: ['Ai. Você está zangado com quem, menino?', 'Olhe o que você fez com o maço da letra F.', 'Sua irmã também não tinha paciência.'],
-  block: ['Balcão fechado. Volte amanhã.', 'Nada passa por aqui sem selo.', 'Destinatário ausente.'],
-  hurtHero: ['Viu? Saber das coisas dói assim, todo dia.', 'Sente um pouco. Eu busco água depois.'],
-  heroLow: ['Fique. Eu guardo você junto da carta dela.', 'Não precisa ler mais nada, menino. Descanse.'],
-  repeat: ['Esse golpe eu já li.', 'Você está se repetindo.'],
-  fury: ['Larga isso! Você não sabe o que está escrito aí!', 'Eu carreguei tudo sozinho! Para ninguém chorar!'],
-  nearDeath: ['Dona Firmina… hoje veio. Hoje veio carta.', 'A mala está tão pesada…']
+  start: ['Eu declaro aberta a sessão.', 'A sentença já está escrita.'],
+  dodge: ['Eu mandei ficar parado!', 'Fugir também é crime.', 'Réu que corre é réu culpado.'],
+  heroHit: ['Isso vai para o seu processo.', 'Bater no juiz dobra a pena.', 'Você me cortou? A mim?'],
+  block: ['Negado.', 'Recurso recusado.', 'Isso não vale aqui.'],
+  hurtHero: ['Culpado.', 'Eu falei que ia doer. Doeu.'],
+  heroLow: ['Ajoelhe. É uma ordem.', 'Assine, e eu paro agora.'],
+  repeat: ['Esse golpe eu já julguei.', 'De novo? Você não tem outra defesa?'],
+  fury: ['Eu sou a lei! Eu!', 'Ninguém sai daqui sem a minha palavra!'],
+  nearDeath: ['Pare. Eu mandei parar! Por que você não para?', 'A minha palavra… ainda vale…']
 });
 /** A Ganância (Mod 449, N3): fala com carinho, como quem cuida. O que assusta é que ela acredita no que diz. Forma 1 e formas 2–3. */
 export const GREED_TAUNTS = Object.freeze({

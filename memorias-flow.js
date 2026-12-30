@@ -44,18 +44,18 @@ export const MEMORIAS = Object.freeze({
     fim: [f(Z, 'Voltei para a escada. Eles ainda estavam de joelhos.')]
   },
   veraxion: {
-    titulo: 'HOJE NÃO VEIO NADA', lugar: 'ESTRADA DO SUL · O ANO DA PESTE', virada: 'papel',
+    titulo: 'A LEI DE UM HOMEM SÓ', lugar: 'ESTRADA DO SUL · CEM ANOS ATRÁS', virada: 'papel',
     momentos: [
-      { falas: [f('Dona Firmina', 'Bom dia! Chegou alguma coisa do meu menino?'), f(X, 'Todo dia, no mesmo portão, a mesma pergunta. Eu gostava de ver ela perguntar.')] },
-      { falas: [f(X, 'Naquele dia tinha carta. Mas a letra não era do filho. Era do coveiro.'), f(X, 'Eu li aqui mesmo, sentado na pedra. Depois dobrei de novo, bem dobradinho.')] },
-      { falas: [f('Dona Firmina', 'E então?'), f(X, 'Hoje não veio nada, dona Firmina.'), f('Dona Firmina', 'Então amanhã.'), f(G, 'Viu? Ela sorriu. Me dá as outras também. Eu guardo, e ninguém mais chora.')] }
+      { falas: [f('Dona Firmina', 'Meu filho não roubou nada, doutor. O senhor sabe.'), f(X, 'Eu sabia. Naquele dia ele estava consertando o meu telhado.')] },
+      { falas: [f(X, 'O dono da terra me pagou bem. Eu escrevi "culpado" aqui mesmo, sentado nesta pedra.'), f(X, 'O rapaz morreu na prisão. Eu comprei uma casa nova.')] },
+      { falas: [f('Dona Firmina', 'Juiz sem palavra não é nada. Ninguém mais acredita no senhor.'), f(X, 'E era verdade. Ninguém me obedecia mais. Isso doeu mais do que o rapaz.'), f(G, 'Eu faço a sua palavra valer. Toda ela. Você só guarda uns contratos para mim.')] }
     ],
-    fim: [f(X, 'Depois eu guardei a do vizinho. Depois a da rua. Depois todas, porque carta boa também dá saudade.')]
+    fim: [f(X, 'Naquela noite eu mandei ela calar a boca. Ela nunca mais falou. Nem a vila.')]
   },
   greedB: {
     titulo: 'TUDO O QUE ELA GUARDOU', lugar: 'O MUNDO DA GANÂNCIA', virada: 'solta',
     momentos: [
-      { falas: [f(G, 'Isto aqui é o meu mundo. O trigo, o sino, o sol, as cartas. Tudo o que me pediram pra guardar.'), f(G, 'Não perdi nada. Nem um grão.')] },
+      { falas: [f(G, 'Isto aqui é o meu mundo. O trigo, o sino, o sol, os contratos. Tudo o que me pediram pra guardar.'), f(G, 'Não perdi nada. Nem um grão.')] },
       { falas: [f(G, 'Estes brinquedos são das crianças que ficaram de garantia. Eu limpo todos os dias.'), f('heroi', 'Ninguém brinca com eles.'), f(G, 'Se brincar, quebra.')] },
       { falas: [f('Mãe', 'Este pão fica escondido. Amanhã pode não ter.'), f(G, 'Foi aqui que eu nasci. Ela estava com tanto medo que eu fiquei.'), f('Menino', 'Mãe? Você também tá com fome?'), f('Mãe', '…Tô. Vem cá. A gente parte no meio.'), f(G, 'Dessa parte eu tinha esquecido.')] }
     ],

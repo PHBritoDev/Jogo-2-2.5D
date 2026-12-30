@@ -40,14 +40,10 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 3 | Cofre dos Anos | 3 | 299 | 11 · 2 · 1210 | Asa da Noite | 12 s | ×2,18 |
 | 3 | **ZAR'KHAEL** | 1 | 7603 | 11 · 3 · 1330 | Asa da Noite | 89 s | ×2,12 |
 | 4 | Posto da Muda | 3 | 273 | 12 · 3 · 1400 | Presa do Dragão | 8 s | ×2,66 |
-| 4 | 1º piso | 1 | 415 | 12 · 3 · 1400 | Presa do Dragão | 4 s | ×2,66 |
-| 4 | 2º piso | 2 | 415 | 12 · 3 · 1400 | Presa do Dragão | 8 s | ×2,66 |
 | 4 | 3º piso | 3 | 373 | 12 · 3 · 1400 | Presa do Dragão | 11 s | ×2,66 |
-| 4 | 4º piso | 4 | 373 | 13 · 3 · 1460 | Presa do Dragão | 14 s | ×2,66 |
-| 4 | Guardião do 6º Piso | 1 | 3232 | 14 · 3 · 1530 | Presa do Dragão | 30 s | ×1,89 |
-| 4 | 7º piso | 2 | 415 | 14 · 3 · 1530 | Presa do Dragão | 8 s | ×2,66 |
-| 4 | Líder dos Guardiões | 1 | 3694 | 14 · 3 · 1530 | Presa do Dragão | 34 s | ×1,89 |
-| 4 | **VÉRAXION** | 1 | 10670 | 15 · 4 · 1760 | Presa do Dragão | 81 s | ×2,24 |
+| 4 | 7º piso | 2 | 415 | 12 · 3 · 1400 | Presa do Dragão | 8 s | ×2,66 |
+| 4 | Líder dos Guardiões | 1 | 3694 | 13 · 3 · 1460 | Presa do Dragão | 35 s | ×1,89 |
+| 4 | **VÉRAXION** | 1 | 10670 | 15 · 4 · 1760 | Presa do Dragão | 84 s | ×2,24 |
 | 5 | O desertor | 3 | 562 | 16 · 4 · 1830 | Presa do Dragão | 13 s | ×3,15 |
 | 5 | IVO · O DOURADO | 1 | 2381 | 16 · 4 · 1830 | Presa do Dragão | 18 s | ×2,49 |
 | 5 | MARTA DO VAU | 1 | 1436 | 17 · 4 · 1900 | Presa do Dragão | 10 s | ×2,49 |
@@ -59,12 +55,12 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 6 | Cobradores da Água | 3 | 938 | 20 · 5 · 2340 | Presa do Dragão | 16 s | ×3,86 |
 | 6 | **Revanche · VHAZRAEL** | 1 | 2796 | 20 · 5 · 2340 | Presa do Dragão | 16 s | ×3,25 |
 | 6 | **Revanche · VORGAZHEK** | 1 | 3607 | 20 · 5 · 2340 | Presa do Dragão | 21 s | ×3,25 |
-| 6 | **Revanche · ZAR'KHAEL** | 1 | 4026 | 21 · 5 · 2420 | Presa do Dragão | 22 s | ×3,25 |
-| 6 | **Revanche · VÉRAXION** | 1 | 4530 | 21 · 5 · 2420 | Presa do Dragão | 25 s | ×3,25 |
-| 6 | **GANÂNCIA (três formas)** | 1 | 22820 | 21 · 6 · 2660 | Presa do Dragão | 1,8 min | ×3,25 |
+| 6 | **Revanche · ZAR'KHAEL** | 1 | 4026 | 21 · 5 · 2420 | Presa do Dragão | 23 s | ×3,25 |
+| 6 | **Revanche · VÉRAXION** | 1 | 4530 | 21 · 5 · 2420 | Espada do Sol | 20 s | ×3,25 |
+| 6 | **GANÂNCIA (três formas)** | 1 | 22820 | 21 · 6 · 2660 | Espada do Sol | 86 s | ×3,25 |
 | 7 | GASPAR · O QUE FICOU | 1 | 14560 | 23 · 7 · 3120 | Espada do Sol | 45 s | ×3,82 |
 
-No fim da história, sem nenhuma missão paralela: nível 24 de 25, 21 de 22 itens da loja e 12570 moedas na bolsa.
+No fim da história, sem nenhuma missão paralela: nível 24 de 25, 21 de 22 itens da loja e 11610 moedas na bolsa.
 
 ## O golpe do inimigo por ato
 
