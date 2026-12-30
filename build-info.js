@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 505;
-export const BUILD = 'mod505-missoes-dos-cavalos';
-export const DESCRIPTION = 'Mod 505: cada cavalo novo vem de uma missão da história e dá um bônus que fica para sempre: levar a Nyra na garupa, acalmar o cavalo solto, seguir pegadas na nevasca, pegar as páginas da Lira no galope e cansar o cavalo de guerra.';
+export const MOD = 506;
+export const BUILD = 'mod506-atividades-sem-luta';
+export const DESCRIPTION = 'Mod 506: três partes da história sem luta: passar pelos vigias da caverna sem ser visto, fechar as comportas de lava do vulcão na ordem certa e descobrir quem está com a chave da gruta.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

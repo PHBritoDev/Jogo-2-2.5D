@@ -104,6 +104,8 @@ Os títulos dos Bispos são do criador e não mudam: VHAZRAEL, O Ceifador dos Co
 - **Fim:** primeiro selo quebrado (**Selos 1/4**). Quem era ouro volta: Bento na banca, Edrik em casa com a Nyra. Próximo: VORGAZHEK, em Cinzária.
 - **Na tela:** o contador de selos fica junto do objetivo durante a campanha.
 
+**Sem ser visto (Mod 506).** Depois da prisão, três vigias com lampião fazem ronda até o portal. O herói decide não lutar: se um gritar, a caverna inteira desce. Quem é visto volta ao último abrigo.
+
 ### Ato II · O Comboio (como foi construído, Mod 499)
 **Quem é VORGAZHEK:** o comandante do exército de Cinzária. Perdeu uma guerra, fugiu e não aceitou que rissem dele. Pediu à
 Ganância uma força que ninguém vencesse. O preço é gente: cada pessoa jogada no fogo do vulcão o deixa mais forte. A Ganância
@@ -121,6 +123,8 @@ paga os soldados com ouro, e quem pega o ouro vira demônio.
 - **A fuga:** segundo selo quebrado (**Selos 2/4**) e o vulcão explode. O herói corre da caverna até a estrada do leste com a nuvem
   de fogo atrás e pedras caindo. Quem é alcançado recomeça do último ponto. Cinzária fica enterrada; o povo todo se salva.
 - **Fim:** o Tito volta para a mãe. A Mira aponta o próximo: ZAR'KHAEL, em Invernália, onde está o irmão dela.
+
+**As comportas (Mod 506).** Dentro do vulcão, três quedas de lava cortam o caminho até os presos. Cada volante fecha a comporta do mesmo número, mas a pressão só deixa duas fechadas.
 
 ### Ato III · A Noite Longa (como foi construído, Mod 500)
 **Quem é ZAR'KHAEL:** o carrasco do rei de Invernália. Matou tanta gente que passou a ter medo de morrer. Pediu à Ganância para
@@ -148,6 +152,8 @@ ele toca congela, e os anos que a pessoa ainda ia viver ficam com ele, guardados
 ---
 
 # História antiga, ainda no jogo (sai na rodada de cada ato)
+
+**A chave da gruta (Mod 506).** De manhã o Bjørn conta que a gruta está trancada: o ajudante do carrasco fugiu com a chave e congelou na frente dela, junto com mais três. Usava bengala, era canhoto e levou bagagem. O herói acha o homem certo e abre o portão.
 
 ## 6. Ato IV · A Carta (como foi construído, Mod 417)
 **Pesquisa usada (nada inventado no vazio):**

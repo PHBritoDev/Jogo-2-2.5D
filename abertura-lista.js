@@ -33,6 +33,8 @@ export const MODULOS = [
 'ascension-layout.js?v=@BUILD@',
 'ascension-serra-cleft3d.js?v=@BUILD@',
 'assenta-pedra.js',
+'atividades.js?v=@BUILD@',
+'atividades3d.js?v=@BUILD@',
 'audio-banco3d.js',
 'audio3d.js?v=@BUILD@',
 'aurora-luz3d.js',

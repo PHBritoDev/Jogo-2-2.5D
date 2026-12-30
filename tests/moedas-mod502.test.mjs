@@ -1,7 +1,8 @@
 // Mod 502 (E3) — moedas que crescem por ato, conversão do que já estava salvo e tetos do servidor.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import * as M from '../moedas3d.js'; import { SHOP_ITEMS, ACHIEVEMENTS, BESTIARY, killReward, shopStatus } from '../progression3d.js'; import { simula } from '../tools/balanco/jornada.mjs';
-import { etapas } from '../tools/seguranca/tabelas.mjs'; import { moedas, MOEDAS } from '../tools/seguranca/monta-migracao.mjs'; import { SIDE_QUESTS, createSideState } from '../sidequests3d.js'; import { migrateProgress } from '../act1-flow.js';
+import { etapas } from '../tools/seguranca/tabelas.mjs'; import { moedas, MOEDAS } from '../tools/seguranca/monta-migracao.mjs'; import { ATIVIDADES, EXTRA } from '../atividades.js';
+import { SIDE_QUESTS, createSideState } from '../sidequests3d.js'; import { migrateProgress } from '../act1-flow.js';
 import { SAKURA_RELICS } from '../sakura-relics3d.js'; import { DEMONIOS_ESTRADA, ESPECIES } from '../demonios-estrada.js'; import { LETTER_COINS, CELESTE_REWARD, CARTAS_LETTERS } from '../estrada-cartas3d.js';
 const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8'), item = id => SHOP_ITEMS.find(i => i.id === id);
 
@@ -31,6 +32,7 @@ test('entrega da vila que ficou pendente com o prêmio antigo é paga pelo valor
 test('servidor: quem faz tudo que é opcional não passa do teto de nenhuma etapa', () => {
   assert.equal(readFileSync(MOEDAS, 'utf8').replace(/\r\n/g, '\n'), moedas());
   const O = Array(8).fill(0); O[1] += SIDE_QUESTS.reduce((n, q) => n + q.reward.coins, 0) + 60 + 100 + 30 + 50 + 130 + 80; O[3] += SAKURA_RELICS.reduce((n, r) => n + r.coins, 0); O[4] += LETTER_COINS * CARTAS_LETTERS.length + CELESTE_REWARD.coins + 200; O[5] += 350; O[6] += 600;
+  for (const a of Object.values(ATIVIDADES)) O[a.ato] += Math.round(M.CENA[a.ato - 1] * (1 + EXTRA)); // Mod 506
   for (const a of ACHIEVEMENTS) O[a.id === 'dunas' ? 6 : 1] += a.reward; for (const b of BESTIARY) O[Math.min(7, b.act + (b.id === 'ganancia'))] += b.discoveryReward;
   for (const e of DEMONIOS_ESTRADA) { const a = { road4: 4, via5: 5, rio6: 6 }[e.etapa] || M.atoDaEtapa(e.etapa), st = [1, 9, 15, 21, 25, 27, 31][a - 1]; O[a] += e.moedas + e.foes.reduce((n, f) => n + killReward(ESPECIES[f.kind].perfil, st).gold, 0); }
   let soma = 80, i = 0; const L = simula().linhas; for (const t of etapas()) { for (; i < L.length && L[i].step <= t.etapa; i++) soma += (L[i].perfil ? killReward(L[i].perfil, L[i].step).gold : 0) * L[i].n + (L[i].ouro || 0);

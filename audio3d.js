@@ -297,6 +297,10 @@ export function createWorldAudio() {
     pause(on) { pausedByGame=!!on; if (!ctx) return; if (pausedByGame || document.hidden) ctx.suspend(); else ctx.resume(); },
     portalEnter() { if (!ready) return; tone('sine', 220, 55, .2, 1.4); burst('bandpass', 300, .6, .18, 1.3, sfxBus, 3000); },
     shieldUp() { if (!ready) return; tone('sine', 660, 990, .05, .18); },
+    /** Mod 506: volante com corrente, comporta de ferro caindo e fechadura. */
+    corrente() { if (!ready) return; for (let i = 0; i < 6; i++) { burst('bandpass', 1500 + (i % 3) * 420, 5, .12, .06, sfxBus, 0, i * .085); tone('triangle', 520 - i * 22, 410 - i * 20, .05, .07, sfxBus, i * .085); } },
+    comporta() { if (!ready) return; burst('lowpass', 420, .9, .34, .5, sfxBus, 90); tone('sine', 92, 38, .3, .6); [212, 318, 531].forEach((f, i) => tone('triangle', f, f * .985, .07, .8 - i * .15, sfxBus, .03)); burst('highpass', 3200, .6, .06, 1.1, sfxBus, 900, .15); },
+    cadeado(k = 1) { if (!ready) return; burst('bandpass', 2600, 6, .16 * k, .05); burst('bandpass', 1700, 6, .2 * k, .07, sfxBus, 0, .13); tone('triangle', 640, 480, .08 * k, .12, sfxBus, .13); },
     block() { if (!ready) return; if (bank && bank.play('block', sfxBus)) return; tone('triangle', 320, 180, .2, .16); burst('bandpass', 2400, 2, .14, .1); },
     parry() { if (!ready) return; if (bank && bank.play('parry', sfxBus)) return; [1318, 1760, 2637].forEach((f, i) => tone('sine', f, f * 1.02, .11, .5, sfxBus, i * .03)); burst('highpass', 5000, .7, .12, .25); },
     lockOn() { if (!ready) return; if (bank && bank.play('lockOn', sfxBus, { gain: .35 })) return; tone('sine', 880, 1320, .06, .12); },

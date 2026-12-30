@@ -121,6 +121,8 @@ export function morningScene() {
     say(S.keeper, 'Amanheceu. Ninguém foi levado. É a primeira vez em três invernos.', { actor: 'keeper' }),
     say(S.hero, 'Todos eles saíram da gruta do morro. Aonde ela vai dar?'),
     say(S.keeper, 'Era a passagem do carrasco. Sobe por dentro do morro e sai no salão do castelo.', { actor: 'keeper' }),
+    say(S.keeper, 'Só que agora está trancada. O ajudante dele fugiu com a chave e congelou ali na frente.', { actor: 'keeper' }),
+    say(S.keeper, 'Tem quatro congelados lá. O ajudante usava bengala, era canhoto e levou bagagem.', { actor: 'keeper' }),
     shot('mira-chega', 2.2, { cam: 'two', a: 'hero', b: 'rival', side: -1, dist: 4 }, { with: [act('mira-vila')] }),
     say(S.rival, "Então é por lá. O ZAR'KHAEL perdeu metade dos demônios esta noite. É agora.", { actor: 'rival' }),
     say(S.rival, 'Eu faço barulho na porta da frente para a guarda olhar para mim. Você entra por trás.', { actor: 'rival' }),
