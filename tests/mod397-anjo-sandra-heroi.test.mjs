@@ -48,21 +48,12 @@ test('retargetWorldClips: cada clipe parte da mesma pose; absY mede o quadril co
   assert.match(read('protagonist-aerial3d.js'), /world-protagonist\.js\?v=mod397b/);
 });
 
-test('Sandra: três golpes próprios (Corte Carmesim, Ilusão Rubra, Selo Escarlate), corre com RunFast e esquiva', () => {
-  assert.match(world, /const SANDRA_MOVES=\[\{clip:'LungeKick'[^\]]*fx:'crescent'\},\{clip:'FlyingKick'[^\]]*fx:'illusion'\},\{clip:'SpellCast'[^\]]*fx:'seal'\}\]/);
-  assert.match(world, /if\(!play\('RunFast'\)\)play\('run'\)/);
-  assert.match(world, /play\('Dodge',true,\.55\)/);
-  assert.match(world, /import \{createSandraVFX\} from '\.\/sandra-ally-vfx3d\.js\?v=mod396'/);
-});
-
-test('Poderes da Sandra: vermelho com núcleo branco, aditivos, pool fixo, sem fumaça; a ilusão usa skinning', async () => {
-  const src = read('sandra-ally-vfx3d.js');
-  assert.doesNotMatch(src, /smoke|puff|cloudTex|fbm\(/i, 'nenhuma textura/ruído de fumaça');
-  assert.match(src, /AdditiveBlending/);
-  assert.match(src, /#include <skinning_vertex>/);
-  assert.match(src, /vec3\(1\., \.08, \.12\)/, 'carmim');
-  const m = await import('../sandra-ally-vfx3d.js');
-  assert.equal(m.SANDRA_VFX_BUILD, '396-sandra-poderes');
+test('Mira (Mod 524): duas espadas na mão, cabeça de luta própria e o mesmo corpo nos Atos I e VI', () => {
+  assert.match(world, /new GLTFLoader\(\)\.load\('\.\/EspadaSangue\.glb/);
+  assert.equal((world.match(/miraEntra\(c,/g) || []).length, 3, 'função e os dois lugares que a usam');
+  const src = read('mira-sangue3d.js');
+  assert.match(src, /#include <skinning_vertex>/, 'a cópia congela a pose');
+  assert.doesNotMatch(src, /PointLight|SpotLight/, 'sem luz nova por poder');
 });
 
 test('Ferramenta glb-merge-clips: junta clipes por nome de nó, sem Blender', () => {

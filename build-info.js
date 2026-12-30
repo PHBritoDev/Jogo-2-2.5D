@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 523;
-export const BUILD = 'mod523-parado';
-export const DESCRIPTION = 'Mod 523: VORGAZHEK, ZAR\'KHAEL e a Ganância ficam parados respirando; antes o começo de um golpe repetia sem parar.';
+export const MOD = 524;
+export const BUILD = 'mod524-mira';
+export const DESCRIPTION = 'Mod 524: a Mira luta de verdade com duas espadas de sangue, três poderes e a Lua de Sangue; o Guardião chama demônios.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

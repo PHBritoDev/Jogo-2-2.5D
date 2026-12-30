@@ -583,8 +583,5 @@ export function afterVhazraelVictory(progress) {
 
 /** Mira, a caçadora de demônios (modelo da Sandra), ajuda contra o Guardião e diz o nome ao sair (BIBLIA.md). */
 export const ACT1_ALLY = Object.freeze({
-  name: 'Mulher de Capa Vermelha', enter: 'Eu ataco pelas costas! Você segura ele aí na frente!', leave: 'Meu nome é Mira. Eu caço demônios. O Bispo é todo seu.',
-  reach: 2.4, every: 2.7, small: .009, big: .02
+  name: 'Mulher de Capa Vermelha', chama: 'Venham! Matem os dois!', enter: 'Os demônios são meus! Fica com o grandão!', cai: 'Me dá um segundo!', leave: 'Meu nome é Mira. Eu caço demônios. O Bispo é todo seu.'
 });
-/** Dano pequeno e previsível: no máximo ~1/4 da vida do Guardião numa luta de 60 s (o herói continua vencendo a luta). */
-export function act1AllyDamage(maxHp, hit) { return Math.max(1, Math.round(maxHp * (hit % 3 === 0 ? ACT1_ALLY.big : ACT1_ALLY.small))); }

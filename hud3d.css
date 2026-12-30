@@ -561,7 +561,7 @@ body.shop-3d #stick,body.shop-3d #actions,body.shop-3d #enemy-hud,body.shop-3d #
 #boss-racha,#boss-veio,#boss-skull,#boss-fury{display:none}
 /* Mod 518: moldura de metal com pontas, emblema próprio e, da metade para baixo, rachaduras com a luz do poder do chefe */
 #enemy-hud.boss{padding-left:0;width:clamp(230px,38vw,520px)!important}
-#enemy-hud.boss #enemy-name{padding-left:clamp(30px,6vh,46px);text-align:left;margin-bottom:4px;background:none!important;color:#fff3dc!important;-webkit-text-fill-color:#fff3dc;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 12px #000c!important;letter-spacing:.16em!important}
+#enemy-hud.boss #enemy-name{padding-left:clamp(40px,8.6vh,64px);text-align:left;margin-bottom:4px;background:none!important;color:#fff3dc!important;-webkit-text-fill-color:#fff3dc;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 12px #000c!important;letter-spacing:.16em!important}
 #enemy-hud.boss #enemy-hp-track{height:clamp(12px,2.4vh,17px)!important;margin-left:clamp(20px,4.4vh,34px);border:0!important;border-radius:0!important;overflow:visible;background:none!important;box-shadow:none!important;isolation:isolate}
 #enemy-hud.boss #enemy-hp-track::before{content:'';position:absolute;inset:-3px -9px -3px -6px;z-index:-2;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%);background:linear-gradient(180deg,#fff8 0,transparent 22%),linear-gradient(180deg,var(--b-metal),#2a1a10 88%)}
 #enemy-hud.boss #enemy-hp-track::after{content:'';position:absolute;inset:-1px -6px -1px -4px;z-index:-1;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%);background:linear-gradient(180deg,#050205,#1a0f14)}

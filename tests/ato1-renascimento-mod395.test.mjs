@@ -13,8 +13,7 @@ test('a mulher misteriosa atravessa o ato: presença na floresta, aliada no Guar
   assert.match(t('faintScene'), /capa vermelha/); assert.match(t('afterVhazraelScene'), /Mira/);
   assert.match(A.ACT1_ALLY.leave, /Meu nome é Mira\./, 'Mod 407: ela diz o nome ao sair (BIBLIA.md)');
   assert.ok(!/Sandra/.test(scenes.map(t).join('')) && !/Sandra/.test(A.ACT1_ALLY.name + A.ACT1_ALLY.enter + A.ACT1_ALLY.leave), 'o nome só aparece no Ato VI');
-  let dmg = 0; for (let h = 1; h <= Math.floor(60 / A.ACT1_ALLY.every); h++) dmg += A.act1AllyDamage(1000, h);
-  assert.ok(dmg > 0 && dmg <= 300, `ajuda sem roubar a luta (${dmg}/1000)`);
+  for (const k of ['chama', 'enter', 'cai']) assert.ok(A.ACT1_ALLY[k].length <= 48, k);
 });
 test('integração: aliada entra após a apresentação do Guardião e sai quando ele cai', () => {
   const w = fs.readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');

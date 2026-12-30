@@ -118,7 +118,9 @@ import {buildPrologueMeadow,boulderGeometry} from './eldoria-prologue-meadow.js'
 import {buildRiverMesh,buildLakeMesh,setWaterAurora} from './eldoria-water.js';
 import {createFogToneSync} from './fog-tone3d.js';
 import {createFuryAura} from './vhazrael-fury-aura3d.js';
-import {createSandraVFX} from './sandra-ally-vfx3d.js?v=mod396';
+import {criaMira,passoMira,fereMira,podeApanhar,danoDaMira,chamadoDoGuardiao,GOLPES as MIRA_GOLPES,SALTO as MIRA_SALTO,PODERES as MIRA_PODERES} from './mira-luta.js';
+import {createMiraSangue} from './mira-sangue3d.js';
+import {createChamado,enterrado,SOBE} from './chamado3d.js';
 import {BOSS_TALK,MIRA_BARKS,createTauntLine,createTauntDirector} from './boss-taunts3d.js'; /* Mod 395: névoa compensada pelo ACES (fim das faixas brancas/rosadas) */
 import {createRiverQuery,wrapTerrainForBanks,planRiverBanks,fordAlong,fordMask,FORD} from './eldoria-river-banks.js';
 import {buildRiverBanks,paintRiverBanks} from './eldoria-river-banks3d.js';
@@ -256,7 +258,7 @@ import { ZONES as ASC_ZONES, CAVE as ASC_CAVE, ASCENT as ASC_ASCENT, ASCENT_PORT
 import { buildSerraCleft } from './ascension-serra-cleft3d.js';
 import { buildCave } from './ascension-cave3d.js';
 import { buildAscent } from './ascension-ascent3d.js';
-import { ACT1, ACT1_ALLY, act1AllyDamage, SPEAKERS, sanitizePlayerName, migrateProgress, questPresentation, sealsLabel, afterEnemyDefeated, afterWardenDefeat, vhazraelHandoffPlan, afterVhazraelVictory, personalizeLine, villageArrivalScene, vendorRefusalScene, vendorScene, forestFirstScene, forestSecondScene, keyFoundScene, cageScene, faintScene, massacreScene, clueScene, feedingScene, holeScene, wardenIntroScene, wardenDefeatScene, vhazraelIntroScene, vhazraelDefeatScene, afterVhazraelScene } from './act1-flow.js';
+import { ACT1, ACT1_ALLY, SPEAKERS, sanitizePlayerName, migrateProgress, questPresentation, sealsLabel, afterEnemyDefeated, afterWardenDefeat, vhazraelHandoffPlan, afterVhazraelVictory, personalizeLine, villageArrivalScene, vendorRefusalScene, vendorScene, forestFirstScene, forestSecondScene, keyFoundScene, cageScene, faintScene, massacreScene, clueScene, feedingScene, holeScene, wardenIntroScene, wardenDefeatScene, vhazraelIntroScene, vhazraelDefeatScene, afterVhazraelScene } from './act1-flow.js';
 import { temSaida, saidaPerto, criaVigia } from './solta-preso.js'; // Mod 490
 import { miraComHeroi, criaQuadro } from './camera-heroi.js'; // Mod 491
 import { CELEIRO, celeiroEm, celeiroCheckpoint, celeiroBloqueia, passoAtePortal, lugaresDaHorda } from './celeiro-caverna.js';
@@ -2376,6 +2378,7 @@ let heroShadows=null,protaRoots={},protaClipSet=null;const protaVFX=createProtaV
    única (dash 0,50 s desde a ativação, 2 saltos), escudo hexagonal com resolução de dano única e cortes cinematográficos. */
 let combatClock=0;const heroMob=new Mobility2(),heroShield=new EnergyShield(SHIELD_SPECS.hero),slashVFX=createSlashVFX(THREE,scene),heroDashFx=createDashStreaks(THREE,scene)/* Mod 389: linha de luz do dash novo */,shieldVFX=createShieldVFX(THREE,scene,{ground:(x,z)=>terrainHeightAt(x,z)});if(new URLSearchParams(location.search).has('debug3d'))window.__combat315={slashVFX,shieldVFX,heroShield,heroMob};
 new GLTFLoader().load(heroURL,gltf=>{
+ if(newHero)heroMolde={scene:cloneSkinned(gltf.scene),animations:gltf.animations.filter(c=>/^(Weapon_Combo|Weapon_Combo_1|_360_Power_Spin_Jump)$/.test(c.name))};// Mod 524: a Mira usa estes golpes
   prepareWorldHero(gltf);
   model=gltf.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide;}}});
   fitModel(model);const playerBounds=measureModelBounds(model),playerSize=playerBounds.getSize(new THREE.Vector3());if(playerSize.y>.001)playerReferenceHeight=playerSize.y;
@@ -6915,6 +6918,7 @@ function updateKitHold(dt){
 function hideSquadProxy(){enemyModelRoot.visible=false;enemySprite.visible=false;enemyGroundShadow.visible=false;wardenRing.visible=false;}
 function writeSquadProxy(){
  const f=squadFocus;if(!f)return;hideSquadProxy();
+ if(pack&&pack.profile==='warden'&&encounterProfile!==(f.kind==='warden'?'warden':'captor')){encounterProfile=f.kind==='warden'?'warden':'captor';squadLabelN=-1;}// Mod 524: os chamados do Guardião têm a barra deles
  if(pack&&pack.mistura&&encounterProfile!==ESPECIES[f.kind].perfil){encounterProfile=ESPECIES[f.kind].perfil;squadLabelN=-1;} // Mod 482: em grupo misturado, a barra diz quem é o alvo
  enemy.position.set(f.x,f.y,f.z);enemy.rotation.set(0,f.yaw,0);enemy.scale.setScalar(1);enemyHP=f.hp;enemyMaxHP=f.maxHp;enemyAlive=true;enemy.visible=true;
  enemyKnockback=0;enemyAttackResolved=true;enemyAttackElapsed=enemyAttackDuration;enemyCastResolved=true;enemyDashRemaining=0;wardenFanPending=false;
@@ -6925,7 +6929,7 @@ function pickSquadFocus(force){
  const live=squadAlive();if(!live.length){squadFocus=null;return;}
  if(squadFocus&&!squadFocus.alive){squadFocus=null;squadManual=false;}
  if(squadManual&&squadFocus&&lockOnActive)return;
- const fx=Math.sin(playerYaw),fz=Math.cos(playerYaw),score=a=>{const dx=a.x-player.position.x,dz=a.z-player.position.z,d=Math.hypot(dx,dz)||1;return -d+(dx*fx+dz*fz)/d*2.4;};
+ const fx=Math.sin(playerYaw),fz=Math.cos(playerYaw),score=a=>{const dx=a.x-player.position.x,dz=a.z-player.position.z,d=Math.hypot(dx,dz)||1;return -d+(dx*fx+dz*fz)/d*2.4+(a.T.boss&&a1Ally?4:0);};/* Mod 524: com a Mira segurando os demônios, a mira do herói prefere o chefe */
  let best=null,bs=-Infinity;for(const a of live){const s=score(a);if(s>bs){bs=s;best=a;}}
  if(force||!squadFocus||bs>score(squadFocus)+.9)squadFocus=best;
 }
@@ -7008,7 +7012,7 @@ function squadDamageTarget(id,dmg,info){
   if(info.knock&&playerHP>0){const dx=player.position.x-info.x,dz=player.position.z-info.z,l=Math.hypot(dx,dz)||1;squadKnock={x:dx/l*info.knock*3,z:dz/l*info.knock*3,t:.25};}
   return wasDef?'blocked':'hit';
  }
- if(id==='porta')return cercoPortaApanha(info);
+ if(id==='porta')return cercoPortaApanha(info);if(id==='mira')return miraApanha(amount);
  const al=squadAllies.find(x=>x.id===id);if(al)return allyHurt(al,amount,info);
  return 'immune';
 }
@@ -7311,7 +7315,7 @@ function updateSquadCombat(dt,now){
   iframes:dashing||now<playerInvulnerableUntil,evading:dashing||!!(newHero&&prota302.clock<prota302.iframesUntil),yaw:playerYaw,dashing,blocking:defending||heroShield.active,attacking:now<attackCooldown-160||!!rites.active,casting:now<squadEdge.castUntil,ultimate:vzDuel||whiteHole.active,ccResist:0,air:Math.max(0,player.position.y-terrainHeightAt(player.position.x,player.position.z))}];
  // sucção leve dos furacões/fissura do Enemy2 (com teto: dá para sair andando ou com dash)
  if(playerHP>0&&!dashing){const pl=pullOn(s,targets[0]);if(pl.x||pl.z){const nx=player.position.x+pl.x*dt,nz=player.position.z+pl.z*dt;if(!playerBlockedAt(nx,player.position.z))player.position.x=nx;if(!playerBlockedAt(player.position.x,nz))player.position.z=nz;}}
- for(const al of squadAllies)targets.push(allyTarget(al));{const p=cercoAlvo();if(p)targets.push(p);}
+ for(const al of squadAllies)targets.push(allyTarget(al));{const m=miraAlvo();if(m)targets.push(m);}{const p=cercoAlvo();if(p)targets.push(p);}
  const foreign=[];for(const p of holyProjectiles){if(p.hit||p.life<=0||p.delay>0||p.orbit>0)continue;if(!p.sid)p.sid='h'+(++squadProjN);foreign.push({id:p.sid,team:'hero',x:p.group.position.x,y:p.group.position.y,z:p.group.position.z,dx:p.dirX,dz:p.dirZ,speed:p.speed,r:p.kind==='arc'?.8:.5,power:p.damage,kill(){p.life=0;p.hit=true;},weaken(n){p.damage=Math.max(1,Math.round(p.damage-n*.5));}});}
  const paused=dialogueOpen||cineActive||gamePaused||playerHP<=0||!!portalPull||!!(squadLab&&squadLab.behavior==='parado')||admFreezeNearby
  const enemyDt=admFreezeNearby?0:dt;
@@ -7718,7 +7722,7 @@ function updateAct1(dt,now){updateAct1Ally(dt);
   return;
  }
  if(questStep===5&&inSewer){
-  const w=celeiroEm(CELEIRO.warden);mark(w);if(!rigLoads.rival)loadRig('rival').catch(()=>{});
+  const w=celeiroEm(CELEIRO.warden);mark(w);if(!rigLoads.rival)loadRig('rival').catch(()=>{});else if(rigs.rival&&!miraKit)miraPrepara();
   if(!act1Busy()&&!ascBusy&&!pack&&!enemy.visible&&near(w,17)){act1Lock=true;
    const first=!wardenTaunted;startPack({rig:'enemy1',profile:'warden',hp:ACT1.wardenHp,spots:[w],hold:true,scale:1.35,intro:'O Guardião do Portal!',onDone:wardenDown});
    if(first)playStory('guardiao',wardenIntroScene(),{focus:'enemy',done:()=>{act1Lock=false;wardenTaunted=true;save3DProgress();packNext();setTimeout(startAct1Ally,4200);}});else{act1Lock=false;packNext();setTimeout(startAct1Ally,4200);}
@@ -8071,37 +8075,72 @@ function playHole(){
   guideFighting=!skipped;if(skipped){guide.visible=false;celeiroSolta();for(const c of hordeClones.splice(0))disposeClone(c);}coins+=ACT1.rescueReward;bumpStat('rescues');gainXp(XP_REWARDS.rescue);showRewardPop('+'+num(ACT1.rescueReward)+' MOEDAS · +'+XP_REWARDS.rescue+' XP');/* Mod 501: a recompensa pelo resgate das crianças nunca era paga */act1Advance(5,0);celeiroSync();status.textContent='Saia pela galeria e atravesse o portal no fundo da caverna. Aethraziel segura a horda e leva as crianças.';celeiroGuarda();
  }});
 }
-/* Mod 395 — Ato I: a Pessoa Misteriosa (Sandra, revelada no Ato VI) luta ao lado do herói contra o Guardião do Portal.
-   Golpes curtos com ilusão vermelha a cada ~3 s (dano pequeno: o herói continua sendo quem vence); some ao fim sem dizer o nome. */
-var a1Ally=null;
+/* Mod 524 — a Mira luta de verdade: a cabeça dela está em mira-luta.js, as espadas e os poderes de sangue em mira-sangue3d.js.
+   Aqui ficam só o corpo (clipes) e a ligação com o jogo. Vale para o Ato I (Guardião) e para a luta final. */
+var a1Ally=null,miraFx=null,miraKit=null,miraMolde=null,heroMolde=null,chamado=null;
+const chaoMira=(x,z)=>dimBattle&&dimBattle.key==='greed'?voidSpec.y:terrainHeightAt(x,z);
+const nomesHeroi=n=>({Spine1:'Chest',Spine2:'UpperChest'}[n]||n.replace(/ForeArm$/,'LowerArm').replace(/([tT])Arm$/,'$1UpperArm').replace(/UpLeg$/,'UpperLeg').replace(/([tT])Leg$/,'$1LowerLeg').replace('ToeBase','Toes'));
+function miraPrepara(){
+ if(!miraFx)miraFx=createMiraSangue(THREE,scene,{chao:chaoMira,cloneSkinned,slash:slashVFX,leve:()=>graphics3DIsLow()});
+ if(!miraMolde)miraMolde=new Promise(ok=>new GLTFLoader().load('./EspadaSangue.glb?v=mod524',g=>ok(g.scene),undefined,e=>{console.warn('EspadaSangue.glb',e);ok(null);}));
+ const src=rigSource('rival');if(miraKit||!src||!src.model)return;const K=miraKit={};
+ loadAnimKit().then(g=>{if(!g)return;try{Object.assign(K,retargetWorldClips(g,src.model,/^(SpellCast|Dodge|RunFast|HitReaction)$/,{hips:true,absY:true,srcName:MESHY_RIG_NAMES}));
+  /* os golpes de duas mãos vêm do herói, um por vez para não travar a tela */
+  if(heroMolde){const fila=['Weapon_Combo','Weapon_Combo_1','_360_Power_Spin_Jump'],vai=()=>{const n=fila.shift();if(!n)return;try{Object.assign(K,retargetWorldClips(heroMolde,src.model,new RegExp('^'+n+'$'),{hips:true,absY:true,srcName:nomesHeroi}));}catch(e){console.warn('[Mod 524] golpe da Mira',n,e);}setTimeout(vai,120);};setTimeout(vai,60);}
+ }catch(e){console.warn('[Mod 524] kit da Mira',e);}});}
+function miraEntra(c,op){miraPrepara();const h=c.holder,L={c,M:criaMira(h.position.x,h.position.z,op),anim:'',ac:null,arma:null,corte:0};c.role='';c.act=null;h.traverse(o=>{if(o.isSkinnedMesh&&o.material&&o.material.map&&o.material.emissive){o.material.emissive.setHex(0xffffff);o.material.emissiveMap=o.material.map;o.material.emissiveIntensity=.3;o.material.needsUpdate=true;}});/* rosto e capa legíveis no escuro */miraMolde.then(m=>{if(m&&c.holder.parent)L.arma=miraFx.arma(h.children[0].children[0],m);});return L;}
+function miraToca(L,k,{once=false,v=1,de=0,fade=.12}={}){const src=rigSource('rival'),clip=miraKit&&miraKit[k]||(src&&src.actions[k]&&src.actions[k].getClip());if(!clip)return false;if(L.anim===k&&!once)return true;const a=L.c.mixer.clipAction(clip);if(L.ac&&L.ac!==a)L.ac.fadeOut(fade);else if(!L.ac)L.c.mixer.stopAllAction();
+ a.reset();a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,once?1:Infinity);a.clampWhenFinished=once;a.setEffectiveTimeScale(v);a.setEffectiveWeight(1);a.time=de;a.fadeIn(L.ac?fade:0).play();L.anim=k;L.ac=a;return true;}
+/** Um quadro da Mira. `W` diz quem são os inimigos e como o dano entra. */
+function miraQuadro(L,W,dt){
+ const M=L.M,h=L.c.holder,corpo=h.children[0].children[0],de=new THREE.Vector3();
+ W.ev=(k,d)=>{
+  if(k==='golpe'){const G=MIRA_GOLPES[d.g];if(!miraToca(L,G.clip,{once:true,v:G.v,de:G.de||0,fade:.09}))miraToca(L,'attack',{once:true,v:1.25,de:.3});}
+  else if(k==='salto')miraToca(L,MIRA_SALTO.clip,{once:true,v:MIRA_SALTO.v,de:MIRA_SALTO.de,fade:.1})||miraToca(L,'attack',{once:true,v:1.3,de:.3});
+  else if(k==='dash'){miraFx.copia(corpo);if(!miraToca(L,'RunFast',{v:1.5,fade:.05}))miraToca(L,'run',{v:1.6,fade:.05});worldAudio.whoosh();}
+  else if(k==='esquiva'){miraFx.copia(corpo);if(!miraToca(L,'Dodge',{once:true,v:2.6,de:.1,fade:.05}))miraToca(L,'dodge',{once:true,v:2.6,fade:.05});worldAudio.whoosh();}
+  else if(MIRA_PODERES[k]){const P=MIRA_PODERES[k];miraToca(L,P.clip,{once:true,v:P.v,de:P.de||0,fade:.1});damageNumber(de.set(M.x,h.position.y+2.5,M.z),P.nome,'crit');if(k==='lua'){miraFx.lua(h);worldAudio.reveal&&worldAudio.reveal();}else worldAudio.magic('magic3');}
+  else if(k==='corte'){L.corte=.14;worldAudio.whoosh();}
+  else if(k==='pouso'){const y=chaoMira(M.x,M.z);miraFx.espirra({x:M.x,y:y+.2,z:M.z},{x:0,y:1,z:0},22,6,.07);miraFx.mancha(M.x,M.z,1.7,4);worldAudio.energyImpact&&worldAudio.energyImpact();if(!userSettings.reduceShake)cameraShake(.08);}
+  else if(k==='laminas-sai'){miraFx.laminas(M.x+Math.sin(M.yaw)*.8,h.position.y,M.z+Math.cos(M.yaw)*.8,M.yaw,MIRA_PODERES.laminas.vel,MIRA_PODERES.laminas.alcance);worldAudio.whoosh();}
+  else if(k==='espinhos-sai'){miraFx.espinhos(d.x,d.z,MIRA_PODERES.espinhos.raio);worldAudio.energyImpact&&worldAudio.energyImpact();if(!userSettings.reduceShake)cameraShake(.12);}
+  else if(k==='correntes-sai'){const ids=d.presos;miraFx.correntes(()=>L.arma?miraFx.pontas(L.arma):[h.position.clone().setY(h.position.y+1.2)],()=>ids.map(id=>{const f=W.foes.find(q=>q.id===id);return f?new THREE.Vector3(f.x,(f.y||0)+1.1,f.z):null;}),MIRA_PODERES.correntes.puxa);worldAudio.corrente&&worldAudio.corrente();}
+  else if(k==='correntes-fim')miraFx.soltaCorrentes();
+  else if(k==='lua-lamina'){miraFx.laminaDaLua(d.x,d.z);if(M.ato.n%4===1)worldAudio.hit();}
+  else if(k==='lua-fim'){miraFx.luaFim(M.x,M.z,MIRA_PODERES.lua.raio);worldAudio.novaBlast?worldAudio.novaBlast():worldAudio.energyImpact();if(!userSettings.reduceShake)cameraShake(.3);}
+  if(W.aviso)W.aviso(k,d);
+ };
+ if(!W.para)passoMira(M,W,Math.min(dt,.05));const a=M.ato;
+ h.position.set(M.x,chaoMira(M.x,M.z)+M.ar,M.z);let g=M.yaw-h.rotation.y;g=Math.atan2(Math.sin(g),Math.cos(g));h.rotation.y+=g*Math.min(1,dt*16);
+ if(a&&a.tipo==='lua'&&a.t>MIRA_PODERES.lua.desce-.12&&L.anim!=='attack')miraToca(L,'attack',{once:true,v:2.1,de:.45,fade:.08});
+ if(!a){if(M.fora>0&&!M.anda)miraToca(L,'hit',{once:L.anim!=='hit',v:.45})||miraToca(L,'idle');else if(M.anda){if(!miraToca(L,'RunFast',{v:1.05}))miraToca(L,'run');}else miraToca(L,'idle',{fade:.2});}
+ L.c.mixer.update(dt);if(L.arma){L.arma.quer=M.fora>0?0:1;L.corte-=dt;const G=a&&(a.tipo==='golpe'?MIRA_GOLPES[a.g]:a.tipo==='salto'?MIRA_SALTO:null);if(G){const tc=(G.de||0)+a.t*G.v,n=G.h.findIndex(q=>tc>q-.2&&tc<q+.14);if(n>=0){h.updateMatrixWorld(true);miraFx.rastro(L.arma,(L.serie=a.t<dt*1.5?(L.serie||0)+1:L.serie||0)+':'+n,a.tipo==='golpe'&&n===G.h.length-1);}}}
+}
+/** Quanto falta para o golpe de um demônio bater na Mira (0 = não está batendo nela). */
+function golpeVindo(a,id){const c=a.act;if(!c||c.type!=='melee'||c.tid!==id||!c.hits)return 0;const q=c.hits[c.done||0];return q===undefined?0:Math.max(0,q-c.t);}
+function miraAlvo(){const A=a1Ally;if(!A)return null;const M=A.M;return{id:'mira',team:'ally',x:M.x,y:A.c.holder.position.y,z:M.z,vx:M.vx,vz:M.vz,radius:.4,height:1.75,alive:!(M.fora>0),priority:.7,iframes:!podeApanhar(M),dashing:false,blocking:false,attacking:!!M.ato,casting:false,ccResist:.6};}
+function miraApanha(n){const A=a1Ally;if(!A)return 'immune';const q=fereMira(A.M,n);if(!q)return 'evaded';const p=A.c.holder.position;miraFx.espirra({x:p.x,y:p.y+1.2,z:p.z},{x:0,y:0,z:0},5,2.5,.04);damageNumber(new THREE.Vector3(p.x,p.y+2,p.z),'-'+n,'hurt');if(q==='caiu')vzTalk.line.show(ACT1_ALLY.name,ACT1_ALLY.cai,2.2);return 'hit';}
 function startAct1Ally(){if(wardenDefeated)return;/* Mod 446: Guardião derrubado antes de ela chegar */if(a1Ally||!rigs.rival)return;const p=player.position,c=makeFoeClone('rival',{x:p.x-2.6,z:p.z-1.8},{role:'idle'});if(!c)return;
- a1Ally={c,cd:2.4,hits:0,anim:'',busy:0,dodge:0};sandraClips();burstSparks(new THREE.Vector3(c.holder.position.x,c.holder.position.y+1,c.holder.position.z),0xff3a6a);vzTalk.line.show(ACT1_ALLY.name,ACT1_ALLY.enter,2.8);}
-function stopAct1Ally(talk){const A=a1Ally;if(!A)return;a1Ally=null;if(sandraVFX)sandraVFX.clear();if(talk)vzTalk.line.show(ACT1_ALLY.name,ACT1_ALLY.leave,3);const h=A.c.holder;burstSparks(new THREE.Vector3(h.position.x,h.position.y+1,h.position.z),0xff3a6a);disposeClone(A.c);}
-/* MOD 396 — Sandra com corpo e poderes próprios (kit Meshy transferido para o rig dela): corre com RunFast e alterna
-   três golpes com identidade — Corte Carmesim (LungeKick + meia-lua), Ilusão Rubra (FlyingKick deixando uma cópia
-   vermelha) e Selo Escarlate (SpellCast: selo sob o alvo e lança de luz). Depois de golpear perto do chefe, esquiva (Dodge).
-   O dano continua pequeno (ACT1_ALLY): quem vence a luta é o herói. Tudo com núcleo, sem fumaça (sandra-ally-vfx3d.js). */
-let sandraKit=null,sandraVFX=null;
-function sandraClips(){if(sandraKit)return sandraKit;const src=rigSource('rival');if(!src||!src.model)return null;sandraKit={};
- loadAnimKit().then(g=>{if(!g)return;try{Object.assign(sandraKit,retargetWorldClips(g,src.model,/^(LungeKick|BackflipSweep|FlyingKick|SpellCast|Dodge|RunFast|HitReaction)$/,{hips:true,absY:true,srcName:MESHY_RIG_NAMES}));window.SandraKit396=Object.keys(sandraKit);}catch(e){console.warn('[Mod 396] kit da Sandra',e);}});return sandraKit;}
-const SANDRA_MOVES=[{clip:'LungeKick',dur:1.05,hitAt:.55,fx:'crescent'},{clip:'FlyingKick',dur:1.15,hitAt:.6,fx:'illusion'},{clip:'SpellCast',dur:1.35,hitAt:0,fx:'seal'}];
-function updateAct1Ally(dt){if(sandraVFX)sandraVFX.update(dt);const A=a1Ally;if(!A)return;const s=A.c,h=s.holder,src=rigSource('rival'),kit=sandraClips()||{};s.mixer.update(dt);
- if(questStep!==5||!inSewer){stopAct1Ally(false);return;}if(cineActive)return;
- const alive=squadAlive(),t=alive.find(a=>a.T&&a.T.boss)||alive[0];if(!t)return;
- const dx=t.x-h.position.x,dz=t.z-h.position.z,d=Math.hypot(dx,dz)||1;
- const play=(k,once,dur)=>{const clip=kit[k]||(src&&src.actions[k]&&src.actions[k].getClip());if(A.anim===k&&!once||!clip)return false;A.anim=k;s.mixer.stopAllAction();const a=s.mixer.clipAction(clip);a.reset();if(once){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}if(dur)a.setEffectiveTimeScale(clip.duration/dur);a.play();return true;};
- if(A.dodge>0){A.dodge-=dt;const b=Math.min(dt*4.2,.2);h.position.x-=dx/d*b;h.position.z-=dz/d*b;h.position.y=terrainHeightAt(h.position.x,h.position.z);return;}
- if(A.busy>0){A.busy-=dt;return;}
- h.rotation.y=Math.atan2(dx,dz);
- if(d>ACT1_ALLY.reach){const sp=Math.min(d-ACT1_ALLY.reach+.2,dt*5.6);h.position.x+=dx/d*sp;h.position.z+=dz/d*sp;h.position.y=terrainHeightAt(h.position.x,h.position.z);if(!play('RunFast'))play('run');return;}
- A.cd-=dt;if(A.cd>0){if(A.anim!=='idle'&&(A.anim==='run'||A.anim==='RunFast'||A.cd<1.4))play('idle');return;}
- if(!sandraVFX)sandraVFX=createSandraVFX(THREE,scene,{cloneSkinned});
- A.hits++;A.cd=ACT1_ALLY.every+Math.random()*.9;const mv=SANDRA_MOVES[(A.hits-1)%3],big=A.hits%3===0,dmg=act1AllyDamage(t.maxHp,A.hits);
- if(!play(mv.clip,true,mv.dur))play('attack',true);A.busy=mv.dur;
- const strike=()=>{const sq=squadSq();if(!sq||!t.alive||!a1Ally)return;sq.damageActor(t.id,dmg,{x:h.position.x,z:h.position.z,kind:'melee',by:'ally'});const p=new THREE.Vector3(t.x,(t.y||0)+1.6,t.z);damageNumber(p,String(dmg),big?'crit':'');burstSparks(p,0xff4a7a);worldAudio.hit();};
- if(mv.fx==='seal'){sandraVFX.seal(t.x,terrainHeightAt(t.x,t.z),t.z,()=>{strike();cameraShake(.06);});}
- else setTimeout(()=>{if(!a1Ally)return;sandraVFX.crescent(h.position.x+dx/d*.9,h.position.y,h.position.z+dz/d*.9,h.rotation.y,mv.fx==='illusion'?1.25:1);if(mv.fx==='illusion')sandraVFX.afterimage(s.holder.children[0]?.children[0]||null);strike();},mv.dur*mv.hitAt*1000);
- if(d<1.9)setTimeout(()=>{if(a1Ally===A&&play('Dodge',true,.55))A.dodge=.5;},mv.dur*1000+40);
+ a1Ally=Object.assign(miraEntra(c,{semente:(performance.now()|0)+1}),{chamou:0,sobem:[],falou:0});miraFx.espirra({x:c.holder.position.x,y:c.holder.position.y+.8,z:c.holder.position.z},{x:0,y:1,z:0},34,5,.07);miraFx.mancha(c.holder.position.x,c.holder.position.z,1.3,4);}
+function stopAct1Ally(talk){const A=a1Ally;if(!A)return;a1Ally=null;if(chamado)chamado.clear();if(miraFx)miraFx.clear();if(talk)vzTalk.line.show(ACT1_ALLY.name,ACT1_ALLY.leave,3);const h=A.c.holder;if(miraFx)miraFx.espirra({x:h.position.x,y:h.position.y+1,z:h.position.z},{x:0,y:1,z:0},24,4,.06);disposeClone(A.c);}
+/** O Guardião chama os demônios: a fenda abre, eles sobem por ela e vão para cima da Mira. */
+function chamaDemonios(A,sq,chefe,n){
+ if(!chamado)chamado=createChamado(THREE,scene,{chao:chaoMira});A.chamou++;const lista=[];
+ for(let i=0,k=0;i<n&&k<40;k++){const g=k*2.4+A.chamou,r=4.5+(k%4)*1.1,x=A.M.x+Math.cos(g)*r,z=A.M.z+Math.sin(g)*r;if(squadBlocked(x,z)||Math.hypot(x-player.position.x,z-player.position.z)<2.5||Math.abs(terrainHeightAt(x,z)-terrainHeightAt(A.M.x,A.M.z))>1.2||lista.some(q=>Math.hypot(q.x-x,q.z-z)<2.2))continue;i++;lista.push({x,z,yaw:Math.atan2(A.M.x-x,A.M.z-z),kind:'common',hp:vidaDoInimigo('common',110,4,questStep)});}
+ const de=sq.actors.length;sq.spawn(lista);for(const a of sq.actors.slice(de)){a.alvo='mira';a.alert=SOBE+.2;A.sobem.push({id:a.id,t:0});chamado.abre(a.x,a.z);}
+ if(!chefe.act||!chefe.act.unstoppable)sq.begin(chefe,{type:'phase2',dur:1.15,anim:'cast',armor:true});worldAudio.corrupt();if(!userSettings.reduceShake)cameraShake(.14);
+ if(A.chamou===1){vzTalk.line.show('GUARDIÃO',ACT1_ALLY.chama,2.2);setTimeout(()=>{if(a1Ally===A)vzTalk.line.show(ACT1_ALLY.name,ACT1_ALLY.enter,3);},2400);}
+}
+function updateAct1Ally(dt){if(chamado)chamado.update(dt);if(miraFx)miraFx.update(dt,camera,a1Ally?a1Ally.arma:act6Mira?act6Mira.arma:null);const A=a1Ally;if(!A)return;
+ if(questStep!==5||!inSewer){stopAct1Ally(false);return;}const sq=squadSq(),chefe=sq&&sq.actors.find(a=>a.T.boss);if(cineActive||!sq||!squadOn||!chefe){A.c.mixer.update(dt);return;}
+ const dem=sq.alive.filter(a=>!a.T.boss);
+ if(!chefe.alive){for(const a of dem)sq.kill(a);}// sem o Guardião, os demônios que ele chamou caem junto
+ else{const n=chamadoDoGuardiao(A.chamou,chefe.hp/chefe.maxHp,dem.length);if(n)chamaDemonios(A,sq,chefe,n);}
+ for(let i=A.sobem.length-1;i>=0;i--){const s=A.sobem[i],b=squadRT.body(s.id);s.t+=dt;if(s.t>SOBE)A.sobem.splice(i,1);else if(b)b.holder.position.y-=enterrado(s.t);}
+ const foes=sq.alive.filter(a=>!A.sobem.some(s=>s.id===a.id)).map(a=>({id:a.id,a,boss:!!a.T.boss,x:a.x,y:a.y,z:a.z,raio:a.T.radius,hp:a.hp,max:a.maxHp,bate:golpeVindo(a,'mira'),alcance:2}));
+ miraQuadro(A,{foes,heroi:player.position,para:gamePaused||dialogueOpen,zonas:sq.dangerZones(),livre:(x,z)=>!squadBlocked(x,z),
+  golpe(f,parte,o={}){const n=danoDaMira(f,parte);if(!n||!f.a.alive)return 0;const d=sq.damageActor(f.id,n,{x:A.M.x,z:A.M.z,kind:o.de==='espada'?'melee':'spell',by:'mira',knock:o.empurra||0});f.hp=f.a.hp;const p=new THREE.Vector3(f.x,f.y+1.15,f.z);if(d>0){const dx=f.x-A.M.x,dz=f.z-A.M.z,l=Math.hypot(dx,dz)||1;squadRT.flash(f.id);miraFx.espirra(p,{x:dx/l,y:.3,z:dz/l},o.forte?14:7,o.forte?6:4,.05);damageNumber(p.setY(f.y+1.7),String(d),o.forte?'crit':'');worldAudio.hit();if(o.levanta&&!f.boss&&f.a.alive){f.a.airV=5.2;f.a.airY=Math.max(.01,f.a.airY||0);f.a.juggleUntil=sq.time+.7;}}return d;},
+  puxa(f,x,z,k){const a=f.a;if(!a.alive)return;const nx=a.x+(x-a.x)*k,nz=a.z+(z-a.z)*k;if(!squadBlocked(nx,nz)){a.x=f.x=nx;a.z=f.z=nz;}if(!a.act||a.act.type!=='stagger')sq.stagger(a,.5,true);}},dt);
 }
 function wardenDown(){
  stopAct1Ally();act1Lock=true;wardenDefeated=true;coins+=ACT1.wardenReward;save3DProgress();
@@ -9900,7 +9939,7 @@ function renderInventory(){
    Ganância em três formas. Mod 420: sentido e falas pela BIBLIA.md (act6-flow.js): os pactos dos Bispos na esfera, a Mira
    paga a página do herói, os Bispos soltam o pacto, a memória da noite da cobrança, o ouro na marca e o epílogo com o
    Aethraziel. Modelos do Blender: DesertoKit.glb (estátua, pacto, portais, deserto). */
-var act6World=null,act6Sandra=null,act6Parada=-1,act6Rota=null,act6Allies=[],act6Fx=[],act6Form=0,greedClaimed=!!saved3DProgress.finaleClaimed,act6Chaos=0;
+var act6World=null,act6Sandra=null,act6Parada=-1,act6Rota=null,act6Allies=[],act6Mira=null,act6Fx=[],act6Form=0,greedClaimed=!!saved3DProgress.finaleClaimed,act6Chaos=0;
 RIG_DEFS.sandra=RIG_DEFS.rival;
 Object.assign(SPEAKER_ACTOR,{[SPEAKERS6.greed]:'enemy',[SPEAKERS6.greedSky]:'sky',[SPEAKERS6.b1]:'enemy',[SPEAKERS6.b2]:'enemy',[SPEAKERS6.b3]:'enemy',[SPEAKERS6.b4]:'enemy'});
 Object.assign(STORY_EYE,{statue:20,angels:10});
@@ -9981,18 +10020,12 @@ function startAllies6(){
  act6Allies.push({cd:4,tick(dt){this.cd-=dt;if(this.cd>0||cineActive||playerHP<=0||playerHP>playerMaxHP*.4)return;this.cd=22;playerHP=Math.min(playerMaxHP,playerHP+Math.round(playerMaxHP*.22));updatePlayerHud();faceTo(guide,player.position);guideGesture&&guideGesture('Listen');worldAudio.celestial&&worldAudio.celestial();showCombatCallout('O ANJO TE CUROU');const P=player.position,b=new THREE.Mesh(new THREE.CylinderGeometry(1,1.25,9,24,1,true),new THREE.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));scene.add(b);
   act6Fx.push({t:0,tick(t){b.position.set(P.x,P.y+4.2,P.z);b.rotation.y=t*2;b.material.opacity=Math.max(0,.7-t*.6);if(t>1.2){scene.remove(b);b.geometry.dispose();b.material.dispose();return false;}}});}});
  /* Mod 509 (N8): a Mira luta com o poder de sangue: meia-lua, cópia vermelha e o selo que desce do alto. Ela sabe o que acontece se a Ganância cair, e não para. */
- if(act6Sandra)act6Allies.push({cd:1.2,ocupada:0,foge:0,n:0,fala:0,anim:'',tick(dt){const c=act6Sandra,p=e();if(sandraVFX)sandraVFX.update(dt);if(!p||!c||cineActive)return;const h=c.holder,dx=p.x-h.position.x,dz=p.z-h.position.z,d=Math.hypot(dx,dz)||1,kit=sandraClips()||{},src=rigSource('rival');h.position.y=voidSpec.y;
-  const toca=(k,once,dur)=>{const clip=kit[k]||(src&&src.actions[k]&&src.actions[k].getClip());if(!clip)return false;if(this.anim===k&&!once)return true;this.anim=k;c.role='';c.act=null;c.mixer.stopAllAction();const a=c.mixer.clipAction(clip);a.reset();if(once){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}if(dur)a.setEffectiveTimeScale(clip.duration/dur);a.play();return true;};
-  if(this.foge>0){this.foge-=dt;const b=Math.min(dt*6.5,.25);h.position.x-=dx/d*b;h.position.z-=dz/d*b;return;}
-  if(this.ocupada>0){this.ocupada-=dt;if(this.ocupada<=0&&d<3.4&&toca('Dodge',true,.55))this.foge=.5;return;}
-  h.rotation.y=Math.atan2(dx,dz);if(d>3.1){const sp=Math.min(d-3,dt*7.4);h.position.x+=dx/d*sp;h.position.z+=dz/d*sp;if(!toca('RunFast'))toca('run');return;}
-  this.cd-=dt;if(this.cd>0){toca('idle');return;}if(!sandraVFX)sandraVFX=createSandraVFX(THREE,scene,{cloneSkinned});
-  const mv=SANDRA_MOVES[this.n++%3],selo=mv.fx==='seal';this.cd=1.5+Math.random()*.8;if(!toca(mv.clip,true,mv.dur))toca('attack',true);this.ocupada=mv.dur;worldAudio.whoosh&&worldAudio.whoosh();
-  const acerta=()=>{if(!enemy.visible||!enemyAlive||!act6Sandra)return;const n=ferirAliado6(selo?.011:.0065,c.holder.position);if(!n)return;const q=enemy.position.clone();q.y+=1.6;damageNumber(q,String(n),selo?'crit':'');burstSparks(q,0xff3048);worldAudio.hit&&worldAudio.hit();};
-  if(selo)sandraVFX.seal(p.x,voidSpec.y,p.z,()=>{acerta();cameraShake(.06);});else setTimeout(()=>{if(act6Sandra!==c)return;sandraVFX.crescent(h.position.x+dx/d*.9,h.position.y,h.position.z+dz/d*.9,h.rotation.y,mv.fx==='illusion'?1.35:1.1);if(mv.fx==='illusion')sandraVFX.afterimage(c.holder.children[0]?.children[0]||null);acerta();},mv.dur*mv.hitAt*1000);
-  const f=enemyHP<enemyMaxHP*.3?2:enemyHP<enemyMaxHP*.65?1:0;if(f>=this.fala){this.fala=f+1;vzTalk.line.show('MIRA',MIRA_BARKS[f],3);}}});
+ if(act6Sandra){const c=act6Sandra,L=act6Mira=miraEntra(c,{semente:11});let fala=0;act6Allies.push({tick(dt){if(act6Sandra!==c)return;const p=e();if(!p||cineActive){c.mixer.update(dt);return;}const sq=squadOn?squadSq():null,b=squadFocus&&sq?squadFocus:null;
+  const foe={id:'g',boss:true,x:p.x,y:p.y,z:p.z,raio:b?b.T.radius:.8,hp:enemyHP,max:enemyMaxHP,bate:0,alcance:3};
+  miraQuadro(L,{foes:[foe],para:gamePaused||dialogueOpen,zonas:sq?sq.dangerZones():[],livre:(x,z)=>!blockedAt(x,z),puxa(){},golpe(f,parte,o={}){const n=ferirAliado6(parte*.016,c.holder.position);if(!n)return 0;const q=new THREE.Vector3(foe.x,foe.y+1.4,foe.z),dx=foe.x-L.M.x,dz=foe.z-L.M.z,l=Math.hypot(dx,dz)||1;miraFx.espirra(q,{x:dx/l,y:.3,z:dz/l},o.forte?12:6,5,.05);q.y+=.4;damageNumber(q,String(n),o.forte?'crit':'');worldAudio.hit&&worldAudio.hit();return n;}},dt);
+  const f=enemyHP<enemyMaxHP*.3?2:enemyHP<enemyMaxHP*.65?1:0;if(f>=fala){fala=f+1;vzTalk.line.show('MIRA',MIRA_BARKS[f],3);}}});}
 }
-function stopAllies6(){act6Allies.length=0;if(act6Sandra&&dimBattle)miraAct('idle');}
+function stopAllies6(){act6Allies.length=0;if(act6Mira){act6Mira=null;if(miraFx)miraFx.clear();}if(act6Sandra&&dimBattle)miraAct('idle');}
 /* ---------- A revanche: tela de seleção com X ---------- */
 function openRematch(){
  const p=document.getElementById('rematch-panel');if(!p)return;const done=Math.min(4,act1Sub),cards=document.getElementById('rematch-cards');cards.innerHTML='';
@@ -12801,7 +12834,8 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  },
  act4State(){/* Mod 417 QA: Mira, mirante e torre */const W=act4World,h=act4Rival&&act4Rival.holder;return W?{met:!!W.met,arrived:!!W.arrived,mira:h?[+h.position.x.toFixed(1),+h.position.z.toFixed(1)]:null,tower:!!W.tower,inTower}:null;},
  worm(mode='under',n=0){if(!sandworm)return 'carregando';sandworm.force(player.position,mode,n);return sandworm.state();},wormCalm(v){wormCalm=!!v;return wormCalm;},wormHit(n){enemyHP=Math.max(0,enemyHP-n);return enemyHP;},wormState(){return sandworm?{...sandworm.state(),target:enemy.visible?[+enemy.position.x.toFixed(1),+enemy.position.z.toFixed(1),+Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z).toFixed(1)]:null,hud:wormHud,bar:document.getElementById('enemy-hud')?.style.display,name:document.getElementById('enemy-name')?.textContent,coins,xp:playerXp,held:wormHeld,hy:+player.position.y.toFixed(1),push:[+wormPush.x.toFixed(2),+wormPush.z.toFixed(2)],hp:playerHP,vy:+verticalVelocity.toFixed(2),grounded}:null;},sandMul(x,z){return sandMul(x,z);},
- act1Ally(){const A=a1Ally;if(!A)return null;const p=A.c.holder.position;window.__a1AllyHolder=A.c.holder;return{x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),anim:A.anim,hits:A.hits,busy:+A.busy.toFixed(2),kit:Object.keys(sandraKit||{}),vfx:sandraVFX?sandraVFX.stats():null};},
+ miraFinal(n){if(!n){questStep=ACT6N.greed;act1Sub=0;startGreedBattle();return;}const a=aoLadoDoHeroi(2.4,1);act6Form=2;miraNoSalao(a.x,a.z,()=>{miraFioOff();startAllies6();window.__a1AllyHolder=act6Sandra.holder;});},miraFinalEstado(){const L=act6Mira;return L&&{ato:L.M.ato&&(L.M.ato.g||L.M.ato.tipo),x:+L.M.x.toFixed(1),z:+L.M.z.toFixed(1),energia:L.M.energia,anim:L.anim,chefe:[+enemy.position.x.toFixed(1),+enemy.position.z.toFixed(1)],hp:[enemyHP,enemyMaxHP],squad:squadOn};},miraFinalPede(k){if(act6Mira)act6Mira.M.pede=k;},
+ act1Ally(){const A=a1Ally;if(!A)return null;const M=A.M;window.__a1AllyHolder=A.c.holder;return{x:+M.x.toFixed(2),y:+A.c.holder.position.y.toFixed(2),z:+M.z.toFixed(2),anim:A.anim,ato:M.ato&&(M.ato.g||M.ato.tipo),t:M.ato&&+M.ato.t.toFixed(2),hp:M.hp,fora:+M.fora.toFixed(1),energia:M.energia,chamou:A.chamou,arma:A.arma?A.arma.lados.length:0,kit:Object.keys(miraKit||{}),vfx:miraFx&&miraFx.estado(),n:squadAlive().length};},miraIlha(n){if(!n){questStep=5;act1Sub=0;wardenTaunted=true;updateQuestHud();return enterSewer(CELEIRO.checkpoints.ilha);}const w=celeiroEm(CELEIRO.warden);player.position.set(w.x,terrainHeightAt(w.x,w.z+9),w.z+9);playerYaw=player.rotation.y=Math.PI;cameraYaw=0;},miraFaz(k){const M=a1Ally&&a1Ally.M;if(!M)return;M.pede=k;{M.energia=0;for(const q in M.cd)M.cd[q]=q===k?0:9;}},
  sandra5(){return act5Sandra?[act5Sandra.holder.position.x,act5Sandra.holder.position.z]:null;},
  act5(sub=0){
   jumpAct5(sub);
