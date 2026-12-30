@@ -24,6 +24,7 @@ export const MODULOS = [
 'arena5-3d.js?v=@BUILD@',
 'arena5.js',
 'arena5.js?v=@BUILD@',
+'arvores-via3d.js',
 'asas-juizo3d.js',
 'asas-juizo3d.js?v=@BUILD@',
 'ascension-ascent3d.js?v=@BUILD@',

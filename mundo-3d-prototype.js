@@ -230,7 +230,7 @@ import { criaDesabamento } from './desaba3d.js'; // Mod 508: a torre e o Coliseu
 import { RELICARIO, RELICARIO_TRILHA, quemAtende, chegada, conversa, temConversaNova, sobre, reage, novaMemoria, paginasNoVaral } from './loja-mira3d.js?v=mod470';
 import { BALCAO, criaEntrada } from './loja-cena3d.js?v=mod470';
 import { LEGACY_COLOSSEUM, LEGACY_COLOSSEUM_REGION, LEGACY_COLOSSEUM_PASS, COLOSSEUM, colosseumColliders, inArena } from './coliseum3d.js';
-import { buildColiseum, buildStall, MARKET_STALLS, stallPlace, pennantPoles } from './coliseum-build3d.js'; // MOD 394: coliseu novo e feira do portão
+import { buildColiseum, bandeiraDePoste, buildStall, MARKET_STALLS, stallPlace, pennantPoles } from './coliseum-build3d.js'; // MOD 394: coliseu novo e feira do portão
 import { ACT4N, FLOORS, SPEAKERS4, act4Presentation, isAct4Step, floorFoes, nextFloor, scrollMultiplier, afterVeraxion, banditScene4, rivalReturnScene, towerViewScene, floorIntroScene, floorClearScene, archiveScene, restScene, leaderDefeatScene, veraxionIntroScene, veraxionDefeatScene, towerFallScene, angelTruthScene } from './act4-flow.js';
 import { PROVAS, PESOS, CULPA, TANTOS, criaBalanca, criaCaminho, criaLeis, LEI, PERGUNTAS, BANCO, criaDepoimento, GOLPE, criaMartelo, semErro, PREMIO as PREMIO_PROVA, solidoDaProva, BALANCA, GRADE as GRADE_T, TRANCAS, LUGAR_PESO, centroDaLaje } from './provas-torre.js'; // Mod 507: as provas da torre do VÉRAXION
 import { criaEstantes, criaBalanca3D, criaCaminho3D, criaDecreto, criaBanco3D, criaMartelo3D } from './provas-torre3d.js';
@@ -9660,13 +9660,15 @@ function buildAct5World(){
 let coliseumMarket=null;
 function buildColiseumMarket(){
  if(coliseumMarket)return;coliseumMarket={stalls:[],vendors:[],poles:[]};
- for(const s of MARKET_STALLS){const p=stallPlace(s),g=buildStall(THREE,s),y=groundHeightAt(p.x,p.z);g.position.set(p.x,y-.05,p.z);g.rotation.y=p.yaw;scene.add(g);
+ new GLTFLoader().load('./FeiraKit.glb?v=mod533',q=>{const kit=abreKit(THREE,q);for(const st of coliseumMarket.stalls)st.g.add(buildStall(THREE,st.s,kit));},undefined,e=>console.warn('FeiraKit.glb não carregou.',e));
+ for(const s of MARKET_STALLS){const p=stallPlace(s),g=new THREE.Group(),y=groundHeightAt(p.x,p.z);g.position.set(p.x,y-.05,p.z);g.rotation.y=p.yaw;scene.add(g);
   marketObstacles.push({x:p.x,z:p.z,shape:'box',halfX:Math.abs(Math.cos(p.yaw))*p.halfW+Math.abs(Math.sin(p.yaw))*p.halfD,halfZ:Math.abs(Math.sin(p.yaw))*p.halfW+Math.abs(Math.cos(p.yaw))*p.halfD,height:3});
   const st={s,p,g,vendor:null};coliseumMarket.stalls.push(st);
   npcFactory.create({sex:s.sex,role:'idle',x:p.vx,z:p.vz,yaw:p.yaw}).then(v=>{st.vendor=v;scene.add(v.holder);coliseumMarket.vendors.push(v);}).catch(e=>console.warn('mercador',s.id,e));}
  const poleMat=new THREE.MeshStandardMaterial({color:0x5a3e2a,roughness:.9}),flagMats=[0x8a1f1a,0xc8a050,0x284a7a].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9,side:THREE.DoubleSide}));
- pennantPoles().forEach((q,i)=>{const y=groundHeightAt(q.x,q.z),pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,5.2,6),poleMat);pole.position.set(q.x,y+2.6,q.z);pole.castShadow=true;scene.add(pole);marketObstacles.push({x:q.x,z:q.z,shape:'circle',radius:.22,height:5});
-  const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.9,1,4),flagMats[i%3]);flag.position.set(q.x,y+4.2,q.z+.55);scene.add(flag);coliseumMarket.poles.push(pole,flag);});
+ const bandeira=bandeiraDePoste(THREE),vara=new THREE.CylinderGeometry(.028,.028,1.3,7).rotateX(Math.PI/2),ponta=new THREE.LatheGeometry([[0,-.1],[.09,-.08],[.06,-.02],[.1,.06],[.07,.14],[0,.3]].map(a=>new THREE.Vector2(...a)),10),pontaMat=new THREE.MeshStandardMaterial({color:0xc8a050,roughness:.35,metalness:.8});
+ pennantPoles().forEach((q,i)=>{const y=groundHeightAt(q.x,q.z),pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,5.2,6),poleMat);pole.position.set(q.x,y+2.6,q.z);{const v=new THREE.Mesh(vara,poleMat);v.position.set(q.x,y+5.08,q.z+.55);const o=new THREE.Mesh(ponta,pontaMat);o.position.set(q.x,y+5.28,q.z);scene.add(v,o);coliseumMarket.poles.push(v,o);}pole.castShadow=true;scene.add(pole);marketObstacles.push({x:q.x,z:q.z,shape:'circle',radius:.22,height:5});
+  const flag=new THREE.Mesh(bandeira,flagMats[i%3]);flag.rotation.y=Math.PI/2;flag.castShadow=true;flag.position.set(q.x,y+4,q.z+.62);scene.add(flag);coliseumMarket.poles.push(pole,flag);});
 }
 function nearMarketStall(){if(!coliseumMarket||voidMode)return null;const P=player.position;for(const st of coliseumMarket.stalls)if(Math.hypot(P.x-st.p.talkX,P.z-st.p.talkZ)<2.8)return st;return null;}
 function talkToStall(st){if(dialogueOpen||shopOpen)return;if(st.vendor)faceTo(st.vendor.holder,player.position);showDialogue([{who:st.s.vendor,text:st.s.line},{who:st.s.vendor,text:'Dê uma olhada — o que eu não tenho aqui, a mulher do Relicário manda trazer.'}],()=>openShop());}
@@ -10589,7 +10591,7 @@ function updateVia(dt,now,P){
  const q=voidMode?null:viaQuery(P.x,P.z),inRegion=!!q;
  if(!viaWorld){if(now<viaCheckAt)return;viaCheckAt=now+1000;
   if(!(questStep>=ACT4N.road||inRegion))return;
-  viaWorld=createViaWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,softDot,near:{x:P.x,z:P.z},skipTile:(x,z)=>{const c=cartasQuery(x,z);if(c&&c.W>0&&!viaOwnsCell(x,z))return true;return rioOwnsCell(x,z);}});
+  viaWorld=createViaWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,softDot,near:{x:P.x,z:P.z},skipTile:(x,z)=>{const c=cartasQuery(x,z);if(c&&c.W>0&&!viaOwnsCell(x,z))return true;return rioOwnsCell(x,z);}});{const w=viaWorld;new GLTFLoader().load('./ViaKit.glb?v=mod533',q=>w.vesteKit(abreKit(THREE,q)),undefined,e=>console.warn('ViaKit.glb não carregou.',e));}
   scene.add(viaWorld.root);const st=loadViaState();viaWorld.token.visible=!st.nico;}
  if(!viaWorld.built&&viaWorld.buildStep(inRegion?12:5)){viaWorld.built=true;abreArvores(viaWorld.root,/^via-(cypress|umbrella|olive)$/);cutOldTerrainForVia();window.SevenSinsVia=viaWorld.stats();}
  const vis=!voidMode;viaWorld.root.visible=vis;viaWorld.update(dt,now*.001,P,{night:viaNight()});
