@@ -758,3 +758,12 @@ body.nos-planetas #inv-panel{z-index:46}
 
 /* Mod 549: no duelo da Mestra só vale a espada */
 body.so-espada #actions :is(#magic,#magic2,#ultimate,#bispo,#sword-skill,#horse){opacity:.3!important;filter:grayscale(1)}
+/* Mod 552: a doma dos cavalos */
+#doma{position:fixed;left:50%;bottom:calc(22% + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;pointer-events:none;color:#f6e7bf;font:700 13px/1.25 var(--hud-font,inherit);text-shadow:0 1px 4px #000}#doma[hidden]{display:none}
+#doma .dm-lado{display:grid;justify-items:center;gap:2px;opacity:.28;color:#f6e7bf}#doma .dm-lado svg{width:46px;height:46px;filter:drop-shadow(0 0 6px #000a)}#doma .dm-d svg{transform:scaleX(-1)}#doma .dm-lado kbd:empty{display:none}#doma .dm-lado kbd{font:800 13px/1 var(--hud-font,inherit);padding:3px 8px;background:#efe2bf;color:#231a10;text-shadow:none}
+#doma .dm-lado.vem{opacity:.62}#doma .dm-lado.on{opacity:1;color:#ffcf5a}#doma .dm-meio{width:min(300px,46vw);text-align:center}#doma .dm-barra{position:relative;height:14px;margin:7px 0 6px;border:1px solid #fff0c899;background:linear-gradient(90deg,#c22a1c,#6b2a16cc 20%,#1b1710cc 38%,#1b1710cc 62%,#6b2a16cc 80%,#c22a1c)}
+#doma .dm-barra i{position:absolute;top:-5px;width:8px;height:22px;margin-left:-4px;background:#ffe9ad;box-shadow:0 0 8px #000}#doma.perigo .dm-barra i{background:#ff5a3c}#doma .dm-tempo{height:5px;background:#0009}#doma .dm-tempo u{display:block;height:100%;background:#ffcf5a;transform-origin:0 50%}
+body:has(#doma:not([hidden])) #status{opacity:0!important}
+body:has(#dialog-panel:not(.hidden)) #cine-title.baixo{opacity:0!important}
+body:has(#cine-title.baixo.show) #status{opacity:0!important}/* o nome do cavalo não cobre a conversa */
+body.luta-verme #objective-arrow{opacity:0!important}/* a bússola ficava por cima do nome do monstro */

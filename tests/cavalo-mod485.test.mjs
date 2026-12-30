@@ -46,7 +46,7 @@ test('conversa e cena tiram o herói do cavalo, e lutar desce já golpeando', ()
 });
 
 test('Mod 486: cinco pelagens; cada missão traz uma e a trancada não pode ser usada', () => {
-  assert.equal(PELAGENS.length, 5);
+  assert.equal(PELAGENS.length, 8);
   for (const p of PELAGENS) { assert.ok(existsSync(new URL('../assets/ui/cavalos/' + p.id + '.webp', import.meta.url)), p.id); assert.equal(pelagem(p.id, [p.id]).id, p.id); assert.equal(pelagem(p.id, []).id, 'baio'); }
   assert.equal(pelagem('qualquer coisa').id, 'baio');
   const c = cartas({ cavalos: PELAGENS.map((p, i) => ({ ...p, tem: i <= 1, usa: p.id === 'baio' })) }, 'cavalos');

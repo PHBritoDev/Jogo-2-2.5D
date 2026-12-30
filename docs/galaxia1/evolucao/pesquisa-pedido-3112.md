@@ -60,3 +60,9 @@
 - **Elden Ring, Cavalaria da Noite** (game8.co, gamerguides.com): o golpe varre baixo e pega cavaleiro e montaria; quem anda ao lado desvia pela velocidade. Aqui: braço no alto por 0,85 s, um de cada vez.
 - **Perseguição em mundo aberto** (xboxplay.games, gamedeveloper.com sobre o cavalo da Rockstar): inimigo que "rouba" velocidade estraga a cena; o jogador precisa saber se está sendo alcançado. Aqui a velocidade deles é fixa: 15,4 m/s, mais que o galope no mato (13,6) e menos que na estrada (16,2), e o painel mostra a distância.
 - **Medido no jogo**: sem desviar, o cavalo do herói cai em 23 s; abrindo para o lado no aviso, em 28 s ele perdeu só um terço. No Ato II cada demônio aguenta cinco golpes de espada.
+
+## Cavalos raros e a doma (C9)
+- **Red Dead Redemption 2** (primagames.com, gamespot.com, rdr2.org): quanto melhor a raça, mais difícil a doma; o cavalo joga o corpo para um lado e o cavaleiro puxa para o outro; quem cai recomeça; os raros vivem em um lugar só do mapa.
+- **Aqui**: Rubi (Vale do Entardecer, Ato II), Fantasma (Invernália, Ato III) e Meia-noite (deserto, Ato VI). Três partes: achar, perseguir até cansar (30 a 42 s sem se afastar) e domar (17 a 25 s). Nos dois últimos, demônios a cavalo entram no meio e é preciso vencê-los antes de encostar.
+- **Medido em simulação** (reação do jogador em segundos): 0,22 s vence 96%, 67% e 47%; 0,35 s vence 20%, 3% e quase nada. O cavalo solto da história: 100% e 90%.
+- **Visto no jogo**: corrida e doma dos três, queda e segunda tentativa (Rubi), caçada no meio (Fantasma e Meia-noite) e a missão do cavalo solto jogada pelo piloto até a carroça 3.

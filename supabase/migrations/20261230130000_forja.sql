@@ -69,5 +69,9 @@ begin
       'l', (select coalesce(jsonb_agg(jsonb_build_object('k', jogo.inteiro(q.v->'k', 0, 99999), 'a', jogo.inteiro(q.v->'a', 1, 7), 'e', jogo.inteiro(q.v->'e', 0, 1), 'p', jogo.inteiro(q.v->'p', 0, 9)) order by q.o), '[]'::jsonb)
         from jsonb_array_elements(case when jsonb_typeof(p->'encomendas'->'l') = 'array' then p->'encomendas'->'l' else '[]'::jsonb end) with ordinality q(v, o) where q.o <= 3 and jsonb_typeof(q.v) = 'object')));
   end if;
+  -- Mod 552: cavalos raros. Só id conhecido e da etapa em que ele aparece em diante.
+  if jsonb_typeof(p->'raros') = 'array' then
+    v_out := v_out || jsonb_build_object('raros', (select coalesce(jsonb_agg(r.id order by r.de), '[]'::jsonb) from (values ('rubi', 11), ('fantasma', 17), ('meianoite', 27)) r(id, de) where p->'raros' ? r.id and (v_out->>'questStep')::int >= r.de));
+  end if;
   return v_out;
 end $$;

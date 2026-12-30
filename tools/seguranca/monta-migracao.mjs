@@ -15,6 +15,7 @@ import { CONTADORES } from '../../conquistas.js';
 import { MATERIAIS, MAX_PILHA } from '../../materiais.js';
 import { ORDEM, MAX as MAX_FORJA } from '../../forja.js';
 import { MAX_K, VAGAS } from '../../encomendas.js';
+import { RAROS } from '../../cavalos-raros.js';
 const PASTA = '../../supabase/migrations/';
 export const DESTINO = new URL(PASTA + '20261225030000_contas_e_save.sql', import.meta.url);
 const ANTITRAPACA = new URL(PASTA + '20261225180000_antitrapaca.sql', import.meta.url);
@@ -115,6 +116,10 @@ export function forja() {
     v_out := v_out || jsonb_build_object('encomendas', jsonb_build_object('n', jogo.inteiro(p->'encomendas'->'n', 0, ${MAX_K}),
       'l', (select coalesce(jsonb_agg(jsonb_build_object('k', jogo.inteiro(q.v->'k', 0, ${MAX_K}), 'a', jogo.inteiro(q.v->'a', 1, 7), 'e', jogo.inteiro(q.v->'e', 0, 1), 'p', jogo.inteiro(q.v->'p', 0, 9)) order by q.o), '[]'::jsonb)
         from jsonb_array_elements(case when jsonb_typeof(p->'encomendas'->'l') = 'array' then p->'encomendas'->'l' else '[]'::jsonb end) with ordinality q(v, o) where q.o <= ${VAGAS} and jsonb_typeof(q.v) = 'object')));
+  end if;
+  -- Mod 552: cavalos raros. Só id conhecido e da etapa em que ele aparece em diante.
+  if jsonb_typeof(p->'raros') = 'array' then
+    v_out := v_out || jsonb_build_object('raros', (select coalesce(jsonb_agg(r.id order by r.de), '[]'::jsonb) from (values ${RAROS.map(r => `(${q(r.id)}, ${r.de})`).join(', ')}) r(id, de) where p->'raros' ? r.id and (v_out->>'questStep')::int >= r.de));
   end if;
 `;
   return '-- Mod 545 — peças, forja, fusão e treino do cavalo (gerado por tools/seguranca/monta-migracao.mjs). Aplicar junto com as cinco anteriores, antes de publicar.\n' + f.slice(0, i).replace("in ('aurora','vigilia','quantum','celeste')", `in (${ORDEM.filter(s => s !== 'prota').map(q).join(',')})`) + novo + ped + f.slice(i) + '\n';

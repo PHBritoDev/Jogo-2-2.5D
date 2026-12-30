@@ -28,7 +28,7 @@
 - [x] **C6 Inimigos pelo mapa, sem obrigação:** bandidos e demônios; pagam moeda e item da espada.
 - [x] **C7 Conquistas:** botão "coletar tudo".
 - [x] **C8 Cavalo:** nível dá vida e velocidade; inimigo acerta; se morre, volta em 1 minuto; demônios que perseguem rápido.
-- [ ] **C9 Missões de cavalo:** a do cavalo solto está fácil demais; cavalos raros em missões secundárias muito difíceis.
+- [x] **C9 Missões de cavalo:** a do cavalo solto está fácil demais; cavalos raros em missões secundárias muito difíceis.
 
 ## D · Aparência
 - [ ] **D1 Moradores:** mulheres com maquiagem e bonitas, homens bonitos, menos deformados, cabelo encaixado; referência de jogos e de gente de verdade.

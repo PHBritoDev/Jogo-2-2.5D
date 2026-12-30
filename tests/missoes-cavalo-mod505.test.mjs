@@ -5,14 +5,14 @@ import { PELAGENS } from '../montaria.js';
 const D = 1 / 60;
 
 test('cada cavalo tem a sua missão, no ato certo, e nenhum se ganha antes da hora', () => {
-  assert.deepEqual(MISSOES.map(m => m.id), PELAGENS.map(p => p.id)); assert.deepEqual(MISSOES.map(m => m.ato), [1, 2, 3, 4, 5]);
+  assert.deepEqual(MISSOES.map(m => m.id), PELAGENS.filter(p => !p.raro).map(p => p.id)); assert.deepEqual(MISSOES.map(m => m.ato), [1, 2, 3, 4, 5]);
   assert.deepEqual(cavalosGanhos(1, 0, []), []); assert.deepEqual(cavalosGanhos(1, 1, []), ['baio']); assert.equal(cavalosGanhos(35, 0, []).length, 5);
   assert.equal(ganhou('alazao', 9, 2, []), false); assert.equal(ganhou('alazao', 9, 2, ['cavalo-alazao']), true);
   assert.equal(ganhou('preto', 9, 0, ['cavalo-preto']), false, 'marca forjada em outra etapa não vale'); assert.equal(ganhou('unicornio', 35), false);
 });
 test('bônus existem, são pequenos e não passam de 20%', () => {
   const b = bonusDosCavalos(cavalosGanhos(35, 0, [])); for (const k of ['moedas', 'galope', 'investida']) assert.ok(b[k] > 1 && b[k] <= 1.1, k); assert.equal(b.vida, .2);
-  assert.deepEqual(bonusDosCavalos([]), { vida: 0, moedas: 1, terreno: 0, galope: 1, investida: 1 }); assert.equal(freioDoChao(.6, .5), .8); assert.equal(freioDoChao(.6, 0), .6);
+  assert.deepEqual(bonusDosCavalos([]), { vida: 0, moedas: 1, terreno: 0, galope: 1, investida: 1, espada: 1 }); assert.equal(freioDoChao(.6, .5), .8); assert.equal(freioDoChao(.6, 0), .6);
 });
 test('levar a Nyra: reta acalma, curva fechada no galope derruba, e parado o bandido alcança', () => {
   const L = criaCarga(); for (let i = 0; i < 600; i++) assert.equal(L.tick(D, { vel: 13, giro: .4 }), ''); assert.equal(L.calma, 1);

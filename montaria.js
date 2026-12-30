@@ -88,6 +88,9 @@ export const PELAGENS = Object.freeze([
   { id: 'tordilho', nome: 'Tordilho', cor: '#a9adb8', texto: 'Esperou o dono na nevasca. Cinza-claro com manchas redondas e a crina escura.', pelo: '#a8a8ab', crina: '#4d4d54', rodado: 1 },
   { id: 'palomino', nome: 'Palomino', cor: '#d9a64f', texto: 'O cavalo do escrivão que fugiu da torre. Pelo dourado e crina quase branca.', pelo: '#a07c50', crina: '#cfc4b0', faixa: 1, meias: [1, 0, 0, 0] },
   { id: 'preto', nome: 'Preto', cor: '#4a4a5c', texto: 'Guardava o túmulo do dono. Preto por inteiro, com uma pata branca.', pelo: '#211f24', crina: '#121115', meias: [0, 0, 1, 0] },
+  { id: 'rubi', raro: true, nome: 'Rubi', cor: '#c0202a', texto: 'Vivia solto perto do vulcão. Pelo vermelho-escuro e crina preta.', pelo: '#4c1216', crina: '#16090b' },
+  { id: 'fantasma', raro: true, nome: 'Fantasma', cor: '#dfe8f5', texto: 'Ninguém em Invernália acreditava que ele existia. Branco da crina aos cascos.', pelo: '#d4dbe6', crina: '#f1f5fb', meias: [1, 1, 1, 1] },
+  { id: 'meianoite', raro: true, nome: 'Meia-noite', cor: '#6a6cd8', texto: 'O mais rápido do deserto. Pelo azul de noite e crina clara.', pelo: '#0d1028', crina: '#4a50a0', faixa: 1 },
 ]);
 /** Mod 505: cada cavalo vem de uma missão da história (missoes-cavalo.js). ganhos = ids que já são do jogador; sem a lista, todos. */
 export function pelagem(id, ganhos = null) { const p = PELAGENS.find(x => x.id === id); return p && (!ganhos || ganhos.includes(id)) ? p : PELAGENS[0]; }

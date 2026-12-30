@@ -65,6 +65,7 @@ const NIVEL = [0, 0, 1, 1, 2, 3, 4, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10
         if (now - tAt > 330) { tAt = now; nAt++; if (perigo && nAt % 4 === 0 && P.lei !== 'correr') { vai(H[0] + (H[0] - alvo.x) + (alvo.z - H[2]), H[2] + (H[2] - alvo.z) - (alvo.x - H[0]), H, true); tecla('ShiftLeft'); } else if (d < 3.4) tecla('KeyX'); if (nAt % 9 === 0) tecla(['Digit1', 'Digit2', 'Digit3', 'Digit4', 'KeyR'][(nAt / 9 | 0) % 5]); }
         ref = null; return; }
       if (tLuta) { fala('fim da luta: ' + Math.round((now - tLuta) / 1000) + ' s, hp ' + M.hp); tLuta = 0; }
+      const RD = D.raroQA && D.raroQA().D; if (RD) { /* Mod 552: a doma */ if (!P.dm) { P.dm = 1; fala('doma'); } const v = RD.eq + RD.v * .3; D.setJoy(Math.abs(v) < .05 ? 0 : v > 0 ? -1 : 1, 0, false); ref = null; return; } P.dm = 0;
       if (M.cavalo && M.cavalo.id !== 'baio' && M.cavalo.alvo) { /* Mod 505: a missão de cada cavalo */ const c = M.cavalo, d = Math.hypot(c.alvo[0] - H[0], c.alvo[1] - H[2]), z = quer => { if (!!M.montado !== quer && now - (P.tz || 0) > 2500) { P.tz = now; tecla('KeyZ'); } }; if (P.tcv !== c.id) { P.tcv = c.id; fala('missão do cavalo: ' + c.id); } ref = null; desvio = 0;
         if (c.botao === 'ACALMAR') { D.setJoy(0, 0, false); if (c.respira > .8 && now - (P.te || 0) > 250) { P.te = now; tecla('KeyF'); } return; } if (c.botao && now - (P.te || 0) > 700) { P.te = now; tecla('KeyF'); }
         if (c.id === 'alazao') { z(false); if (c.fase === 'alerta' && d < 17) D.setJoy(0, 0, false); else vai(c.alvo[0], c.alvo[1], H, d > 18); return; }

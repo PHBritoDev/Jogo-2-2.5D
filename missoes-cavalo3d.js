@@ -38,7 +38,10 @@ export const EFEITOS = {
   alazao: { n: 4, abre: .15, alto: .08, vai: 4.2, sobe: 3.2, cai: 9, tam: .075, cor: [[1, .62, .2], [1, .88, .5]] },
   tordilho: { n: 3, abre: .6, alto: .35, vai: .8, sobe: .9, cai: 1.2, tam: .12, cor: [[.5, .8, 1], [.85, .95, 1]] },
   palomino: { n: 3, abre: .5, alto: 1.7, vai: .7, sobe: .6, cai: -.2, tam: .11, cor: [[1, .9, .62], [1, .76, .34]] },
-  preto: { n: 3, abre: .7, alto: .6, vai: .7, sobe: .8, cai: 0, tam: .85, escuro: true, cor: [[.03, .02, .06], [.07, .04, .12]] }
+  preto: { n: 3, abre: .7, alto: .6, vai: .7, sobe: .8, cai: 0, tam: .85, escuro: true, cor: [[.03, .02, .06], [.07, .04, .12]] },
+  rubi: { n: 4, abre: .3, alto: .5, vai: 2.2, sobe: 2.4, cai: 2, tam: .09, cor: [[1, .16, .06], [1, .5, .2]] },
+  fantasma: { n: 4, abre: .7, alto: 1.2, vai: .7, sobe: .7, cai: .5, tam: .1, cor: [[.8, .92, 1], [1, 1, 1]] },
+  meianoite: { n: 4, abre: .6, alto: 1.4, vai: .8, sobe: .5, cai: 0, tam: .1, cor: [[.45, .5, 1], [.85, .85, 1]] }
 };
 
 /** Pegadas de casco: ferradura desenhada no plano, meio enterrada. `some` 0..1 apaga na rajada. */

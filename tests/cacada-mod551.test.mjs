@@ -23,5 +23,5 @@ test('a caçada só começa em galope longo, a partir do Ato II, e descansa depo
   const g = C.criaGatilho(5); let n = 0; for (let t = 0; t < 4; t += dt) if (g.tick(dt, { pode: true, vel: 13.6 })) n++; assert.equal(n, 0); for (let t = 0; t < 14; t += dt) if (g.tick(dt, { pode: true, vel: 13.6 })) { n++; g.descansa(); } assert.equal(n, 1); for (let t = 0; t < 200; t += dt) if (g.tick(dt, { pode: true, vel: 13.6 })) n++; assert.equal(n, 1);
   const p = C.criaGatilho(0); for (let t = 0; t < 60; t += dt) assert.ok(!p.tick(dt, { pode: true, vel: 6 }));
   for (let a = 2; a <= 7; a++) { assert.ok(C.QUEM[a].every(k => ESPECIES[k])); assert.ok(C.VIDA[a] > (C.VIDA[a - 1] || 0)); } assert.deepEqual([...new Set(C.QUEM[2])], ['e2']); assert.equal(C.CACADA.de, 9);
-  assert.match(W, /updatePack\(dt\);tickCaca\(dt\);tickSelva\(dt\)/); assert.match(W, /selvaLivre\(\)\{return !caca\.C&&/); assert.match(W, /cacaVila\(P\)/);
+  assert.match(W, /updatePack\(dt\);tickCaca\(dt\);tickRaro\(dt\);tickSelva\(dt\)/); assert.match(W, /selvaLivre\(\)\{return !caca\.C&&/); assert.match(W, /cacaVila\(P\)/);
 });

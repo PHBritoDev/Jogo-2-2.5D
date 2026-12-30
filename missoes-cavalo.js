@@ -24,7 +24,7 @@ export function ganhou(id, passo, sub = 0, marcas = []) {
 }
 export const cavalosGanhos = (passo, sub, marcas) => MISSOES.filter(m => ganhou(m.id, passo, sub, marcas)).map(m => m.id);
 /** Bônus somados. Valem com qualquer cavalo; o efeito visual é só de quem está em uso. */
-export function bonusDosCavalos(ids) { const t = id => ids.includes(id); return { vida: t('baio') ? .2 : 0, moedas: t('alazao') ? 1.05 : 1, terreno: t('tordilho') ? .5 : 0, galope: t('palomino') ? 1.05 : 1, investida: t('preto') ? 1.08 : 1 }; }
+export function bonusDosCavalos(ids) { const t = id => ids.includes(id); return { vida: (t('baio') ? .2 : 0) + (t('meianoite') ? .35 : 0), moedas: t('alazao') ? 1.05 : 1, terreno: t('tordilho') ? .5 : 0, galope: (t('palomino') ? 1.05 : 1) * (t('fantasma') ? 1.08 : 1), investida: (t('preto') ? 1.08 : 1) * (t('rubi') ? 1.2 : 1), espada: t('rubi') ? 1.2 : 1 }; }
 /** Um freio do chão (0..1) com o Casco largo: perde só metade. */
 export const freioDoChao = (k, terreno) => 1 - (1 - k) * (1 - terreno);
 
@@ -45,7 +45,7 @@ export function criaCarga() {
 }
 
 /* ---------- II · o cavalo solto: devagar, pelo ombro, e parado quando ele levanta a cabeça ---------- */
-export const SOLTO = fz({ ve: 15, corre: 3.4, toque: 2.5, pasta: [2.6, 3.8], alerta: 1.7, avisa: .55, acalma: 3, pulso: 1.15 });
+export const SOLTO = fz({ ve: 15, corre: 3.4, toque: 2.5, pasta: [2.6, 3.8], alerta: 1.9, avisa: .42, acalma: 3, pulso: 1.15 });
 export function criaSolto(sorte = Math.random) {
   const L = { fase: 'pasta', t: 0, dura: 3, medo: 0, toques: 0, fugas: 0, pulso: 0, porque: '',
     /** e: { dist, vel do herói, atras: 0 (de lado ou de frente) a 1 (pelas costas) }. Devolve 'alerta', 'fugiu', 'perto' ou ''. */
@@ -66,6 +66,8 @@ export function criaSolto(sorte = Math.random) {
     /** De 0 a 1: a respiração dele. O toque vale na parte calma. */
     respira() { return .5 - .5 * Math.cos(L.pulso / SOLTO.pulso * Math.PI); },
     toca() { if (L.fase !== 'toque') return ''; const bom = L.respira() > .45; L.pulso = 0; if (bom) { L.toques++; if (L.toques >= SOLTO.acalma) { L.fase = 'manso'; return 'manso'; } return 'bom'; } L.medo = Math.min(.7, L.medo + .12); return 'cedo'; },
+    /** Mod 552: caiu na doma. Ele já conhece o herói: falta um toque só. */
+    caiu() { L.volta(); L.toques = SOLTO.acalma - 1; },
     volta() { L.fase = 'pasta'; L.t = 0; L.dura = 3; L.medo = 0; L.toques = 0; } };
   return L;
 }
