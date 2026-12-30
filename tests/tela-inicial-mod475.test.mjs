@@ -5,14 +5,14 @@ const loja = (o = {}) => { const m = new Map(Object.entries(o)); return { getIte
 const resp = (s, j) => ({ ok: s < 400, status: s, json: async () => j });
 
 test('a cena só usa modelos que já existem no jogo; em código, só o plano da pintura e as brasas', () => {
-  const glbs = [...cena.matchAll(/'\.\/([^']+\.(?:glb|webp))'/g)].map(m => m[1]); assert.ok(glbs.length >= 11); for (const g of glbs) assert.ok(fs.existsSync(new URL('../' + g, import.meta.url)), g);
+  const glbs = [...cena.matchAll(/'\.\/([^']+\.(?:glb|webp))'/g)].map(m => m[1]); assert.ok(glbs.length >= 8); for (const g of glbs) assert.ok(fs.existsSync(new URL('../' + g, import.meta.url)), g);
   assert.deepEqual([...new Set([...cena.matchAll(/THREE\.(\w*Geometry)\b/g)].map(m => m[1]))].sort(), ['BufferGeometry', 'PlaneGeometry']); assert.equal(cena.match(/PlaneGeometry/g).length, 1);
 });
 test('a cena muda com o progresso', () => {
   const f = cena.match(/export function retrato[\s\S]*?\n}/)[0].replace('export ', ''), retrato = new Function('ESPADAS', f + ';return retrato')({ prota: 1, aurora: 1, vigilia: 1, quantum: 1, celeste: 1 });
-  assert.deepEqual(retrato(), { vencidos: 0, conhecidos: 0, espada: 'prota', asas: false, amanhece: false });
-  assert.deepEqual(retrato({ questStep: 22, bishopsDefeated: 3, owned: ['asas'], equippedSword: 'quantum' }), { vencidos: 3, conhecidos: 3, espada: 'quantum', asas: true, amanhece: false });
-  assert.equal(retrato({ questStep: 31, bishopsDefeated: 4 }).amanhece, true); assert.equal(retrato({ bishopsDefeated: 99, equippedSword: '__proto__x' }).vencidos, 4);
+  assert.deepEqual(retrato(), { espada: 'prota', asas: false, amanhece: false });
+  assert.deepEqual(retrato({ questStep: 22, bishopsDefeated: 3, owned: ['asas'], equippedSword: 'quantum' }), { espada: 'quantum', asas: true, amanhece: false });
+  assert.equal(retrato({ questStep: 31, bishopsDefeated: 4 }).amanhece, true); assert.equal(retrato({ bishopsDefeated: 99, equippedSword: '__proto__x' }).espada, 'prota');
 });
 test('só aparecem as entradas ligadas no servidor; sem rede sobra o e-mail', async () => {
   const c = b => criaConta({ url: 'u', chave: 'k', loja: loja(), busca: b }); assert.deepEqual((await c(async () => resp(200, { external: { google: true, facebook: false, discord: true, github: true } })).provedores()).map(p => p.id), ['google', 'discord']);

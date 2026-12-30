@@ -1,31 +1,29 @@
 /**
- * Mod 475 — a cena da tela inicial: o herói na escadaria, a espada fincada ao lado e os quatro Bispos no céu à espera dele.
+ * Mod 475/544 — a cena da tela inicial: o herói de costas, espada na mão, e a Ganância no ar na frente dele, em guarda.
  * Tudo que tem volume vem de modelos que o jogo já tem (nada de malha feita em código); o fundo é a mesma pintura do menu das
  * galáxias, então passar daqui para lá parece andar para a frente, não trocar de tela.
  *
- * Muda com quem joga: Bispo vencido some do céu, a espada é a que está equipada, as asas aparecem depois de conquistadas e,
- * com a Ganância derrotada, o lado vermelho amanhece.
+ * Ninguém golpeia: os dois respiram e ela plana. A espada é a que está equipada, as asas do herói aparecem depois de
+ * conquistadas e, no fim da história, o lado vermelho amanhece.
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import './imagens-leves3d.js'; // Mod 477: imagens no tamanho do aparelho, sem cópia na memória
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { montaGuarda, asasDaGanancia } from './guarda-chefes3d.js';
+import { dressEyes } from './loading-kit3d.js';
+import { buildCosmicScythe, buildBloodScythe } from './greed-weapons3d.js';
 
 /** Mod 539: a cena também roda fora da página (tela-inicial-fora.js), onde não há `document` nem `Image`. */
 const FORA = typeof document === 'undefined';
 export const ESPADAS = Object.freeze({ prota: './EspadaProta.glb', aurora: './EspadaCaveira.glb', vigilia: './EspadaGotica.glb', quantum: './EspadaDragao.glb', celeste: './EspadaSol.glb' });
-/** Mod 539: os quatro ficam parados no ar, na pose em que o corpo está inteiro (`pose` = ponto do passo). Antes davam passos no vazio: a túnica do ZAR’KHAEL
- * rasgava até aparecer a perna e a asa do VÉRAXION dobrava por cima da cabeça. Quem mexe agora é o vento, na barra da roupa e na ponta das asas. */
-export const BISPOS = Object.freeze([
-  { nome: 'VHAZRAEL', glb: './assets/loading/bispo1-silhueta.glb', x: -7.9, y: 5.5, z: -31, h: 9.2, cor: '#a7a0c4', pose: 0 },
-  { nome: 'VORGAZHEK', glb: './assets/loading/bispo2-silhueta.glb', x: -3.6, y: 6.0, z: -39, h: 8.8, cor: '#cfa492', pose: .25 },
-  { nome: 'ZAR’KHAEL', glb: './assets/loading/bispo3-silhueta.glb', x: 3.6, y: 6.0, z: -39, h: 8.8, cor: '#a9bccb', pose: .25 },
-  { nome: 'VÉRAXION', glb: './assets/loading/bispo4-silhueta.glb', x: 7.9, y: 5.5, z: -31, h: 9.2, cor: '#cdb98f', pose: .5 }
-]);
+/** Onde a Ganância plana: acima da cabeça do herói e perto o bastante para se ver o rosto. Em pé, no celular, ela sobe junto com a câmera. */
+const ALTO_ESPADA = 1.26;
+export const GANANCIA = Object.freeze({ glb: './assets/entrada/ganancia.glb', deitado: [1.7, .82, -4.6], empe: [.1, 2.55, -5.2], h: 2.2 });
 /** O que a cena mostra para este save. */
 export function retrato(p = {}) {
-  const b = Math.max(0, Math.min(4, Number(p.bishopsDefeated) || 0)), etapa = Number(p.questStep) || 0, tem = new Set(p.owned || []);
-  return { vencidos: b, conhecidos: Math.min(4, b + ([7, 13, 19, 23][b] <= etapa ? 1 : 0)), espada: ESPADAS[p.equippedSword] ? p.equippedSword : 'prota', asas: tem.has('asas'), amanhece: etapa >= 30 };
+  const etapa = Number(p.questStep) || 0, tem = new Set(p.owned || []);
+  return { espada: ESPADAS[p.equippedSword] ? p.equippedSword : 'prota', asas: tem.has('asas'), amanhece: etapa >= 30 };
 }
 const suave = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 const FUNDO_V = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
@@ -47,15 +45,6 @@ c+=vec3(1.,.5,.16)*(vela(u,vec2(.065,.19),260.)+vela(u,vec2(.957,.115),300.))*.3
 c*=mix(.7,1.,smoothstep(.75,.2,length((u-.5)*vec2(.9,1.))));gl_FragColor=vec4(c*entra,1.);
 #include <colorspace_fragment>
 }`;
-const vulto = cor => { const m = new THREE.MeshStandardMaterial({ color: '#0b0910', roughness: .9, metalness: .1, side: THREE.DoubleSide, transparent: true }), u = { uCor: { value: new THREE.Color(cor) }, uBorda: { value: .6 }, uBase: { value: new THREE.Vector2(0, 1) }, uNevoa: { value: new THREE.Color('#3b3843') }, uT: { value: 0 }, uEixo: { value: 0 } };
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = 'varying vec3 vMundo;uniform float uT,uEixo;uniform vec2 uBase;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-    vMundo=(modelMatrix*vec4(transformed,1.)).xyz;float dx=vMundo.x-uEixo,barra=1.-smoothstep(uBase.x,uBase.y,vMundo.y),ponta=smoothstep(1.3,3.6,abs(dx));barra*=barra;
-    vMundo.x+=(sin(uT*1.1+vMundo.y*.9)+.5*sin(uT*2.3+vMundo.y*1.7+dx))*.2*barra;vMundo.z+=sin(uT*1.4+dx*1.3)*.3*barra;vMundo.y+=sin(uT*.8+uEixo)*.24*ponta;
-    mvPosition=viewMatrix*vec4(vMundo,1.);gl_Position=projectionMatrix*mvPosition;`);
-    s.fragmentShader = 'varying vec3 vMundo;uniform vec3 uCor,uNevoa;uniform float uBorda;uniform vec2 uBase;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `float bd=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),3.4),alt=smoothstep(uBase.x,uBase.y,vMundo.y);
-    outgoingLight=mix(uNevoa,vec3(dot(outgoingLight,vec3(.33)))*.5,.22+.42*alt)+uCor*bd*uBorda*(.1+.7*alt);diffuseColor.a*=smoothstep(0.,.55,alt);
-    #include <opaque_fragment>`); };
-  m.userData.u = u; return m; };
 function pontoDeLuz(dentro = 'rgba(255,255,255,1)', meio = 'rgba(255,255,255,.35)') { const c = FORA ? new OffscreenCanvas(64, 64) : document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, dentro); r.addColorStop(.35, meio); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
 
 export function criaCena({ tela, save = {}, leve = false, calmo = false, versao = '', base = '', medida = null, aoFalhar = () => {} } = {}) {
@@ -65,7 +54,7 @@ export function criaCena({ tela, save = {}, leve = false, calmo = false, versao 
   const uF = { mapa: { value: null }, olho: { value: new THREE.Vector2() }, lado: { value: 0 }, t: { value: 0 }, raio: { value: 0 }, alvorada: { value: R.amanhece ? 1 : 0 }, entra: { value: 0 } };
   const fundo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: FUNDO_V, fragmentShader: FUNDO_F, uniforms: uF, depthWrite: false, toneMapped: false })); fundo.position.set(0, 0, -60); fundo.renderOrder = -10; cam.add(fundo); cena.add(cam);
   cena.add(new THREE.HemisphereLight('#9fb0d8', '#241417', .9)); const anjo = new THREE.DirectionalLight('#dfe7ff', 2.9), ira = new THREE.DirectionalLight(R.amanhece ? '#ffd49a' : '#ff7a55', 1.7), frente = new THREE.DirectionalLight('#ffd9ae', .5); anjo.position.set(-6, 6, -5); ira.position.set(6, 4, -5); frente.position.set(1, 3, 6); cena.add(anjo, ira, frente);
-  const heroi = new THREE.Group(); cena.add(heroi); let mix = null, asas = null, costas = null, vivo = true, t = 0, ant = 0, raio = 0, proxRaio = 3.5, recuo = 0, alvoRecuo = 0, quadro = 0, pronto = false, entrada = 0; const olho = new THREE.Vector2(), mira = new THREE.Vector2(), bispos = []; let escondida = false;
+  const heroi = new THREE.Group(); cena.add(heroi); let mix = null, asas = null, costas = null, vivo = true, t = 0, ant = 0, raio = 0, brilho = 0, ganancia = null, proxRaio = 3.5, recuo = 0, alvoRecuo = 0, quadro = 0, pronto = false, entrada = 0; const olho = new THREE.Vector2(), mira = new THREE.Vector2(), guardas = []; let escondida = false;
   const sombra = new THREE.Sprite(new THREE.SpriteMaterial({ map: pontoDeLuz('rgba(0,0,0,.95)', 'rgba(0,0,0,.6)'), transparent: true, depthWrite: false, color: '#000' })); sombra.scale.set(2.1, .34, 1); sombra.position.set(.1, .02, 0); sombra.renderOrder = -1; cena.add(sombra);
   // brasas do lado vermelho e poeira de luz do lado do anjo
   const N = leve ? 70 : 150, P = new Float32Array(N * 3), C = new Float32Array(N * 3), S = Array.from({ length: N }, () => [Math.random(), Math.random(), Math.random(), .3 + Math.random()]), gp = new THREE.BufferGeometry(); gp.setAttribute('position', new THREE.BufferAttribute(P, 3)); gp.setAttribute('color', new THREE.BufferAttribute(C, 3));
@@ -77,42 +66,51 @@ export function criaCena({ tela, save = {}, leve = false, calmo = false, versao 
   const carrega = u => L.loadAsync(q(u)).then(g => { if (!vivo) throw Error('fechada'); return g; });
   async function poeHeroi() {
     const g = await carrega('./Prota_otimizado_2K.glb'), m = g.scene; m.traverse(o => { if (o.isMesh) o.frustumCulled = false; if (o.isBone && /^UpperChest$/.test(o.name)) costas = o; });
-    mix = new THREE.AnimationMixer(m); const c = g.animations.find(a => a.name === 'Combat_Stance'); if (c) { mix.clipAction(c).play(); mix.update(.3); } mede(m, 1.78); m.rotation.y = 0; const casca = new THREE.Group(); casca.add(m); casca.rotation.y = Math.PI + .32; heroi.add(casca); return casca;
+    const [e] = await Promise.all([poeEspada().catch(falta)]); mede(m, 1.78); const casca = new THREE.Group(); casca.add(m); casca.rotation.y = Math.PI; heroi.add(casca); mix = respira(corpo(g, m, 1.78), 'heroi', [e || null]); return casca;
   }
-  async function poeEspada() { const g = await carrega(ESPADAS[R.espada]), e = g.scene, c = new THREE.Group(); e.traverse(o => { if (o.isMesh) o.frustumCulled = false; }); e.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(e, true), z = b.getSize(new THREE.Vector3()); if (z.x > z.y && z.x > z.z) e.rotation.z = Math.PI / 2; else if (z.z > z.y) e.rotation.x = Math.PI / 2; mede(e, 1.42);
-    // fincada: a guarda (parte mais larga) fica em cima
-    const larg = [0, 0]; const v = new THREE.Vector3(); e.updateMatrixWorld(true); e.traverse(o => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 3) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); const k = v.y > .71 ? 1 : 0; larg[k] = Math.max(larg[k], Math.abs(v.x) + Math.abs(v.z)); } }); if (larg[0] > larg[1]) { const w = new THREE.Group(); w.add(e); w.rotation.z = Math.PI; w.position.y = 1.42; c.add(w); } else c.add(e);
-    const corte = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.05); e.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { m.clippingPlanes = [corte]; m.envMapIntensity = 1; } });
-    const pz = R.asas ? .55 : -.5, px = R.asas ? 1.12 : 1.02; c.position.set(px, -.2, pz); c.rotation.set(.04, .55, -.07); heroi.add(c); const s = sombra.clone(); s.scale.set(.5, .1, 1); s.position.set(px, .045, pz); cena.add(s); }
-  async function poeAsas() { if (!R.asas || !costas) return; const { createAsasJuizo, TINTAS } = await import('./asas-juizo3d.js'), g = await carrega('./AsasHeroi.glb'), grupo = new THREE.Group(); cena.add(grupo); asas = createAsasJuizo(THREE, grupo, TINTAS.voo); asas.poe(g.scene); grupo.position.set(-.02, 1.1, .04); grupo.rotation.y = Math.PI + .32; grupo.updateMatrixWorld(true); costas.attach(grupo); const e = costas.getWorldScale(new THREE.Vector3()); grupo.scale.setScalar(1.36 / e.x); grupo.visible = true; }
-  async function poeBispo(B, i) { const g = await carrega(B.glb), m = g.scene, mat = vulto(B.cor); m.traverse(o => { if (o.isMesh) { o.material = mat; o.frustumCulled = false; } }); const mx = new THREE.AnimationMixer(m), c = g.animations.find(a => a.name === 'Walking') || g.animations[0]; if (c) { mx.clipAction(c).play(); mx.update(c.duration * B.pose); }
-    mede(m, B.h); const casca = new THREE.Group(); casca.add(m); casca.position.set(B.x, B.y - B.h / 2, B.z); casca.rotation.y = Math.atan2(-B.x, 30) * .9; mat.userData.u.uBase.value.set(B.y - B.h * .52, B.y + B.h * .2); mat.opacity = 0; mat.userData.u.uEixo.value = B.x; cena.add(casca);
-    bispos.push({ i, B, casca, mat, brilho: 0, visto: 0, nasce: .5 + i * .35 }); }
+  async function poeEspada() { const g = await carrega(ESPADAS[R.espada]), e = g.scene, c = new THREE.Group(); e.traverse(o => { if (o.isMesh) o.frustumCulled = false; }); e.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(e, true), z = b.getSize(new THREE.Vector3()); if (z.x > z.y && z.x > z.z) e.rotation.z = Math.PI / 2; else if (z.z > z.y) e.rotation.x = Math.PI / 2; mede(e, ALTO_ESPADA);
+    // ponta para baixo e guarda (parte mais larga) para cima; o cabo é o meio do que sobra acima da guarda
+    const v = new THREE.Vector3(), faixa = new Float32Array(48); e.updateMatrixWorld(true); e.traverse(o => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); const k = Math.max(0, Math.min(47, Math.floor(v.y / ALTO_ESPADA * 48))); faixa[k] = Math.max(faixa[k], Math.hypot(v.x, v.z)); } });
+    let g0 = 0; faixa.forEach((x, k) => { if (x > faixa[g0]) g0 = k; }); const vira = g0 < 24, guarda = (vira ? 47 - g0 : g0) / 48 * ALTO_ESPADA, w = new THREE.Group(), punho = new THREE.Group(); w.add(e); if (vira) { w.rotation.z = Math.PI; w.position.y = ALTO_ESPADA; } const eixo = new THREE.Group(); eixo.add(w); eixo.position.y = -(guarda + (ALTO_ESPADA - guarda) * .46); punho.add(eixo); cena.add(punho); return punho; }
+  async function poeAsas() { if (!R.asas || !costas) return; const { createAsasJuizo, TINTAS } = await import('./asas-juizo3d.js'), g = await carrega('./AsasHeroi.glb'), grupo = new THREE.Group(); cena.add(grupo); asas = createAsasJuizo(THREE, grupo, TINTAS.voo); asas.poe(g.scene); grupo.position.set(heroi.position.x - .02, 1.1, .04); grupo.rotation.y = heroi.rotation.y + Math.PI; grupo.updateMatrixWorld(true); costas.attach(grupo); const e = costas.getWorldScale(new THREE.Vector3()); grupo.scale.setScalar(1.36 / e.x); grupo.visible = true; }
+  const corpo = (g, model, H) => { const bones = {}; model.traverse(o => { if (o.isBone && !bones[o.name]) bones[o.name] = o; if (o.isMesh) o.frustumCulled = false; }); return { model, bones, H, clips: Object.fromEntries(g.animations.map(c => [c.name, c])) }; };
+  /** Uma pose só, arma no punho e o peito respirando (guarda-chefes3d.js). */
+  function respira(a, quem, armas) { const g = montaGuarda(THREE, a, quem, armas), mx = new THREE.AnimationMixer(a.model); mx.clipAction(g.clipe).play(); mx.update(quem === 'heroi' ? 0 : 1.4); g.prende(); guardas.push(g); return mx; }
+  async function poeGanancia() {
+    const g = await carrega(GANANCIA.glb), m = g.scene, G = GANANCIA; m.traverse(o => { if (o.isMesh) for (const x of [].concat(o.material)) { x.envMapIntensity = 1; x.metalness = Math.min(x.metalness ?? 0, .55); } });
+    const casca = new THREE.Group(); mede(m, G.h); casca.add(m); casca.position.fromArray(G.deitado); cena.add(casca); const a = { ...corpo(g, m, G.h), def: { id: 'ganancia', file: 'ganancia2-silhueta.glb', x: 0 }, eyes: [] }, bate = asasDaGanancia(THREE, a.bones, m);
+    const foices = [buildCosmicScythe(THREE), buildBloodScythe(THREE)].map(w => { const r = new THREE.Group(), b = new THREE.Box3().setFromObject(w); if (w.userData.fx) w.userData.fx.visible = false; w.scale.setScalar(G.h / (b.max.y - b.min.y)); w.traverse(o => { o.frustumCulled = false; }); r.add(w); cena.add(r); return r; });
+    dressEyes(THREE, a, x => x, fundo.geometry); const mx = respira(a, 'ganancia2', foices), luz = new THREE.PointLight('#ff6a3c', 26, 9, 1.7), lua = new THREE.PointLight('#a9b6ff', 14, 9, 1.7), rosto = new THREE.PointLight('#ffe2c4', 15, 8, 1.6);
+    luz.position.set(1.9, 2.6, -1.4); lua.position.set(-2.1, 2.2, -1.2); rosto.position.set(.3, 1.7, 2.6); casca.add(luz, lua, rosto); ganancia = { casca, mx, bate, olhos: a.eyes, luz, visto: 0 };
+  }
   const mede2 = () => { const w = medida?.w || tela.clientWidth || innerWidth, h = medida?.h || tela.clientHeight || innerHeight; gl.setPixelRatio(Math.min(medida?.dpr || globalThis.devicePixelRatio || 1, leve ? 1.25 : 1.75)); gl.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 50 : 36; cam.updateProjectionMatrix(); const alt = 2 * 60 * Math.tan(cam.fov * Math.PI / 360), larg = alt * cam.aspect, ar = 1672 / 941, k = 1.09; if (larg / alt > ar) fundo.scale.set(larg * k, larg / ar * k, 1); else fundo.scale.set(alt * ar * k, alt * k, 1); };
   function desenha(agora) {
     if (!vivo) return; quadro = requestAnimationFrame(desenha); if (FORA ? escondida : document.hidden) { ant = agora; return; } const dt = Math.min(.05, (agora - ant) / 1000 || .016); ant = agora; t += dt; uF.t.value = calmo ? 0 : t; entrada = Math.min(1, entrada + dt / 1.6); uF.entra.value = suave(entrada);
     olho.lerp(mira, 1 - Math.exp(-dt * 3.2)); uF.olho.value.copy(olho); recuo += (alvoRecuo - recuo) * (1 - Math.exp(-dt * 2.6));
     const ret = cam.aspect < 1, resp = calmo ? 0 : Math.sin(t * .42) * .03; cam.position.set(olho.x * .34 + (ret ? 0 : recuo * .55), 1.46 + olho.y * .12 + resp, (ret ? 6.3 : 5.5) - recuo * 1.15); cam.lookAt((ret ? .1 : recuo * .95) + olho.x * .05, ret ? 2.95 : 1.72, -8); uF.lado.value = ret ? 0 : recuo * .8;
     if (!calmo) { proxRaio -= dt; if (proxRaio <= 0) { raio = .5 + Math.random() * .3; proxRaio = 7 + Math.random() * 9; } } raio *= Math.exp(-dt * 3.4); uF.raio.value = raio;
-    mix?.update(dt);
-    for (const b of bispos) { b.mat.userData.u.uT.value = calmo ? 0 : t; b.visto = Math.min(1, b.visto + dt / 1.8 * (t > b.nasce ? 1 : 0)); b.brilho *= Math.exp(-dt * 1.5); b.mat.opacity = b.visto * .96; b.mat.userData.u.uBorda.value = .34 + .1 * Math.sin(t * .8 + b.i * 1.7) + raio * 1.3 + b.brilho * 2.6; if (!calmo) b.casca.position.y = b.B.y - b.B.h / 2 + Math.sin(t * .5 + b.i * 1.9) * .09; }
+    heroi.position.x = ret ? 0 : -.42; heroi.rotation.y = ret ? .1 : -.3; sombra.position.x = heroi.position.x + .1;
+    const v = calmo ? 0 : dt; mix?.update(v); brilho *= Math.exp(-dt * 1.5);
+    if (ganancia) { const G = ganancia, p = ret ? GANANCIA.empe : GANANCIA.deitado, tt = calmo ? 0 : t; G.visto = Math.min(1, G.visto + dt / 1.4); const k = suave(G.visto); G.casca.position.set(p[0] - (ret ? 0 : recuo * .55) + Math.sin(tt * .37) * .07, p[1] - (ret ? recuo * .75 : 0) + Math.sin(tt * .9) * .09 + (1 - k) * .5, p[2] - (1 - k) * 2.4); G.casca.rotation.set(0, -p[0] * .2, Math.sin(tt * .37 + 1.2) * .018);
+      G.mx.update(v); G.bate(tt * 2.6, .26); G.luz.intensity = (26 + raio * 30 + brilho * 50) * k; for (const o of G.olhos) { o.material.uniforms.uT.value = t; o.material.uniforms.uPulse.value = brilho * 2; } }
+    cena.updateMatrixWorld(true); for (const g of guardas) g.prende();
     asas?.posa({ abre: .3, bate: calmo ? 0 : .05, t, dt, luz: .12, brilho: raio * .5 }); anda(calmo ? 0 : dt); gl.render(cena, cam);
   }
   const falta = e => { if (vivo) console.warn('[tela inicial] peça que faltou:', e && e.message); };
   const promessa = (async () => { const pintura = './assets/ui/menu/cinematic/environment.webp', tx = (FORA ? fetch(new URL(pintura, base)).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY', colorSpaceConversion: 'none' })).then(b => { const x = new THREE.Texture(b); x.flipY = false; x.needsUpdate = true; return x; }) : new THREE.TextureLoader().loadAsync(pintura)).then(x => { x.colorSpace = THREE.SRGBColorSpace; x.minFilter = THREE.LinearFilter; uF.mapa.value = x; });
     await Promise.all([tx, poeHeroi()]); if (!vivo) return false; mede2(); try { await gl.compileAsync?.(cena, cam); } catch (_) {} pronto = true; quadro = requestAnimationFrame(desenha);
-    poeEspada().catch(falta); poeAsas().catch(falta); for (let i = R.vencidos; i < 4; i++) await poeBispo(BISPOS[i], i).catch(falta); return true; })().catch(e => { if (vivo) aoFalhar(e); return false; });
+    poeAsas().catch(falta); await poeGanancia().catch(falta); return true; })().catch(e => { if (vivo) aoFalhar(e); return false; });
   addEventListener('resize', mede2); const raioDe = new THREE.Raycaster();
   return {
-    retrato: R, promessa, get pronto() { return pronto; }, get bispos() { return bispos.length; }, cena, cam, gl,
+    retrato: R, promessa, get pronto() { return pronto; }, get ganancia() { return !!ganancia; }, cena, cam, gl,
     olha(x, y) { mira.set(Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y))); },
     /** Só fora da página: a janela mudou de tamanho; a aba foi para o fundo. */
     tamanho(m) { medida = m; mede2(); }, esconde(s) { escondida = !!s; },
     /** 0 = plano aberto; 1 = perto do herói, que abre lugar para o painel. */
     aproxima(k) { alvoRecuo = k; },
-    /** Toque no céu: as brasas fogem do dedo e o Bispo tocado acende. Devolve o nome dele, ou '???' se ainda não foi encontrado. */
+    /** Toque no céu: as brasas fogem do dedo e os olhos da Ganância acendem se foi nela. Devolve o nome. */
     toca(x, y) { raioDe.setFromCamera(new THREE.Vector2(x, y), cam); const d = raioDe.ray.direction, o = raioDe.ray.origin, k = (-2 - o.z) / d.z; empurra.x = o.x + d.x * k; empurra.y = o.y + d.y * k; empurra.f = 1.1; if (!calmo) raio = Math.max(raio, .22);
-      let b = null, m = .16; for (const c of bispos) { const v = new THREE.Vector3(c.B.x, c.B.y, c.B.z).project(cam), e = Math.hypot((v.x - x) * cam.aspect, v.y - y); if (e < m * 1.6 && (!b || e < b.e)) b = { c, e }; } if (!b) return null; b.c.brilho = 1; return b.c.i < R.conhecidos ? b.c.B.nome : '???'; },
+      if (!ganancia) return null; const v = ganancia.casca.position.clone(); v.y += GANANCIA.h * .55; v.project(cam); if (Math.hypot((v.x - x) * cam.aspect, v.y - y) > .42) return null; brilho = 1; return 'GANÂNCIA'; },
     fecha() { vivo = false; cancelAnimationFrame(quadro); removeEventListener('resize', mede2); cena.traverse(o => { o.geometry?.dispose?.(); for (const m of [].concat(o.material || [])) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose?.(); } }); uF.mapa.value?.dispose(); gl.dispose(); gl.forceContextLoss(); }
   };
 }

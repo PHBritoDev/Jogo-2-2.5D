@@ -9,6 +9,8 @@
 > **Status:** `[ ]` a fazer · `[~]` em andamento · `[x]` feito (PR) · `[!]` bloqueado · `[?]` aguardando o criador.
 > **Tamanho:** P (horas) · M (1 dia) · G (vários dias). **Risco:** baixo / médio / alto.
 
+> **30/12/2026: a fila que vale agora é [PEDIDO-31-12.md](PEDIDO-31-12.md).**
+
 ## Regras deste ciclo (do próprio prompt)
 - Régua visual: Genshin Impact, Arknights: Endfield, Wuthering Waves, Star Rail, Shadow Fight 2/3, Elden Ring, Black Myth:
   Wukong. Narrativa e missões: The Witcher 3 e Cyberpunk 2077. Estudar a técnica e adaptar. Nunca copiar.
