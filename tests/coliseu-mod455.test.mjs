@@ -1,16 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildPlateia, buildBraseiros, criaAura, criaTransformacao, geoPessoa, pedraColiseu, TRANSFORMA } from '../coliseu-vida3d.js';
+import { buildPlateia, buildBraseiros, criaAura, criaTransformacao, genteDaPlateia, pedraColiseu, TRANSFORMA } from '../coliseu-vida3d.js';
 import { buildColiseum } from '../coliseum-build3d.js';
 
 const base = process.env.COMBAT_THREE_DIR, THREE = base ? await import(base + '/build/three.module.js') : null, pula = { skip: !THREE };
 const main = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
 
 test('Mod 455: a plateia é leve, cabe nos degraus e olha para a arena', pula, () => {
-  for (const t of [0, 1, 2]) { const g = geoPessoa(THREE, t); g.computeBoundingBox(); assert(g.attributes.position.count / 3 < 520, 'pessoa pesada'); assert(g.boundingBox.min.y >= -.001 && g.boundingBox.max.y < 1.85); }
-  const lugares = Array.from({ length: 400 }, (_, i) => ({ a: i / 400 * 6.283, r: 20 + i % 9, h: 4 })), M = buildPlateia(THREE, { centro: { x: 5, z: 7 }, y: 1, lugares, time: { value: 0 }, excite: { value: 0 } });
-  assert.equal(M.length, 12); assert.equal(M.reduce((s, m) => s + m.count, 0), 400);
+  // as mesmas marcas que o PlateiaGente.glb traz: uv.x = braço, uv.y = pele
+  const glb = readFileSync(new URL('../PlateiaGente.glb', import.meta.url)), J = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()); assert.equal(J.meshes.length, 6);
+  for (const m of J.meshes) { const p = m.primitives[0]; assert(J.accessors[p.indices].count / 3 <= 700, 'pessoa pesada'); assert('COLOR_0' in p.attributes && 'TEXCOORD_0' in p.attributes); const P = J.accessors[p.attributes.POSITION]; assert(P.min[1] >= -.01 && P.max[1] < 1.75); }
+  const cena = new THREE.Group(); for (let k = 0; k < 6; k++) cena.add(new THREE.Mesh(new THREE.BoxGeometry(.5, 1.7, .3))); const gente = genteDaPlateia(THREE, cena); assert.equal(gente.length, 6); assert(gente[0].attributes.aPeca && !gente[0].attributes.uv);
+  const lugares = Array.from({ length: 400 }, (_, i) => ({ a: i / 400 * 6.283, r: 20 + i % 9, h: 4 })), M = buildPlateia(THREE, { gente, centro: { x: 5, z: 7 }, y: 1, lugares, time: { value: 0 }, excite: { value: 0 } });
+  assert.equal(M.length, 24); assert.equal(M.reduce((s, m) => s + m.count, 0), 400);
   const m4 = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); for (const m of M) for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, m4); m4.decompose(p, q, s); const f = new THREE.Vector3(0, 0, 1).applyQuaternion(q); assert(f.x * -p.x + f.z * -p.z > 0, 'de costas para a arena'); }
 });
 

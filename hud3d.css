@@ -36,7 +36,7 @@
 #hud-wallet{position:absolute;left:calc(var(--P) + 4px);top:var(--hw-top);display:flex;align-items:center;gap:clamp(8px,2vh,14px);white-space:nowrap}
 #coin-pill{position:relative;display:flex;align-items:center;gap:6px;height:var(--hw-h);padding:0 14px 0 4px;background:linear-gradient(90deg,rgba(9,8,16,.82),rgba(9,8,16,.6) 60%,rgba(9,8,16,0));border-radius:999px 0 0 999px;font:800 clamp(11px,2.7vh,15px)/1 var(--hud-font);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 3px #000}
 #coin-pill::after{content:"";position:absolute;left:10px;right:0;bottom:0;height:1px;background:linear-gradient(90deg,#e2b653cc,#e2b65300)}
-#coin-pill .coin-ic{width:clamp(13px,3.4vh,18px);height:clamp(13px,3.4vh,18px);border-radius:50%;border:1.5px solid #7a5410;background:radial-gradient(circle at 35% 30%,#fffbe0,#f6c64a 55%,#b9801d);box-shadow:0 0 6px rgba(255,210,90,.55)}
+#coin-pill .coin-ic{width:clamp(13px,3.4vh,18px);height:clamp(13px,3.4vh,18px);background:url("./assets/ui/botoes/moeda.webp") center/contain no-repeat;box-shadow:0 0 6px rgba(255,210,90,.55)}
 #hero-name-tag{color:#f0dcaa;font:700 clamp(10px,2.3vh,13px)/1 var(--hud-serif);letter-spacing:.1em;text-shadow:0 1px 3px #000,0 0 6px #000a}
 #hero-name-tag:empty{display:none}
 
@@ -119,20 +119,14 @@
 @media (max-width:560px){#quest-box{width:min(70vw,310px)}:root{--hpw:clamp(130px,44vw,240px)}}
 @media (max-height:420px){:root{--P:clamp(44px,13vh,60px)}}
 #actions #attack{--c1:#a3283a;--c2:#3a0c16;--glow:rgba(255,80,70,.75)}
-#actions #attack .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bl' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.5' stop-color='%23b9c6dc'/%3E%3Cstop offset='1' stop-color='%236d7f9c'/%3E%3C/linearGradient%3E%3ClinearGradient id='gd' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe9a6'/%3E%3Cstop offset='.5' stop-color='%23e2ac45'/%3E%3Cstop offset='1' stop-color='%238a5a14'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(42 32 32)'%3E%3Cpolygon points='32,5 36.5,11 36.5,38 27.5,38 27.5,11' fill='url(%23bl)' stroke='%231b1020' stroke-width='1'/%3E%3Cline x1='32' y1='8' x2='32' y2='37' stroke='%23fff' stroke-opacity='.7' stroke-width='1.2'/%3E%3Crect x='20' y='38' width='24' height='4.5' rx='2.2' fill='url(%23gd)' stroke='%233a2208' stroke-width='1'/%3E%3Crect x='29.5' y='42.5' width='5' height='10' rx='1.5' fill='%235a2a1a' stroke='%23241008' stroke-width='1'/%3E%3Ccircle cx='32' cy='55' r='3.4' fill='url(%23gd)' stroke='%233a2208' stroke-width='1'/%3E%3C/g%3E%3Cg transform='rotate(-42 32 32)'%3E%3Cpolygon points='32,5 36.5,11 36.5,38 27.5,38 27.5,11' fill='url(%23bl)' stroke='%231b1020' stroke-width='1'/%3E%3Cline x1='32' y1='8' x2='32' y2='37' stroke='%23fff' stroke-opacity='.7' stroke-width='1.2'/%3E%3Crect x='20' y='38' width='24' height='4.5' rx='2.2' fill='url(%23gd)' stroke='%233a2208' stroke-width='1'/%3E%3Crect x='29.5' y='42.5' width='5' height='10' rx='1.5' fill='%235a2a1a' stroke='%23241008' stroke-width='1'/%3E%3Ccircle cx='32' cy='55' r='3.4' fill='url(%23gd)' stroke='%233a2208' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E")}
 #actions #defend{--c1:#2f68c4;--c2:#0e2352;--glow:rgba(90,170,255,.75)}
-#actions #defend .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='sh' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fd4ff'/%3E%3Cstop offset='.5' stop-color='%233d86e0'/%3E%3Cstop offset='1' stop-color='%23173f8c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 5 L53 13 V31 C53 44 44.5 54 32 60 C19.5 54 11 44 11 31 V13 Z' fill='url(%23sh)' stroke='%23e8f3ff' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M32 11 L47 17 V31 C47 41 41 48.5 32 53.5 Z' fill='%23ffffff' fill-opacity='.22'/%3E%3Cpath d='M32 14 V50 M16 27 H48' stroke='%23e8f3ff' stroke-opacity='.55' stroke-width='2.4' fill='none'/%3E%3Ccircle cx='32' cy='27' r='4.2' fill='%23fff' fill-opacity='.85'/%3E%3C/svg%3E")}
 #actions #jump{--c1:#b98a3a;--c2:#44290c;--glow:rgba(255,200,90,.75)}
-#actions #jump .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='ga' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3c2'/%3E%3Cstop offset='.5' stop-color='%23f0b94a'/%3E%3Cstop offset='1' stop-color='%23a8701c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='32,5 53,29 39,29 39,57 25,57 25,29 11,29' fill='url(%23ga)' stroke='%234a2f08' stroke-width='2' stroke-linejoin='round'/%3E%3Cpolygon points='32,11 45,26 36,26 36,52 32,52' fill='%23fff' fill-opacity='.28'/%3E%3C/svg%3E")}
 #actions #dash{--c1:#3f8a7a;--c2:#0f2f2a;--glow:rgba(110,240,210,.7)}
 #actions #run{--c1:#c4702a;--c2:#3a1a06;--glow:rgba(255,160,80,.75)}
 #actions #horse{--c1:#8a6136;--c2:#2b190a;--glow:rgba(255,205,130,.75)}
 #actions #horse[hidden]{display:none!important}
 #actions #horse.on{box-shadow:0 0 0 3px rgba(255,214,140,.9),0 0 18px rgba(255,190,100,.8)!important}
-#actions #horse .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M20 54h-8c-5-12-4-44 20-44s25 32 20 44h-8c3-13 3-33-12-33S17 41 20 54Z' fill='%23ffe3b0' stroke='%236d4315' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cg fill='%236d4315'%3E%3Ccircle cx='15' cy='38' r='2'/%3E%3Ccircle cx='18' cy='25' r='2'/%3E%3Ccircle cx='32' cy='15.500' r='2'/%3E%3Ccircle cx='46' cy='25' r='2'/%3E%3Ccircle cx='49' cy='38' r='2'/%3E%3C/g%3E%3C/svg%3E")}
 #actions #run.on{box-shadow:0 0 0 3px rgba(255,180,90,.9),0 0 18px rgba(255,150,60,.8)!important}
-#actions #run .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffd9a8' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='40' cy='12' r='5' fill='%23ffd9a8' stroke='none'/%3E%3Cpath d='M34 22 L26 36 L36 42 L32 56'/%3E%3Cpath d='M26 36 L16 44'/%3E%3Cpath d='M34 22 L46 30 L52 24'/%3E%3Cpath d='M30 26 L20 24'/%3E%3Cpath d='M6 30 H14 M4 38 H12 M8 46 H16' stroke-width='3' opacity='.7'/%3E%3C/g%3E%3C/svg%3E")!important}
-#actions #dash .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3c2'/%3E%3Cstop offset='.5' stop-color='%23f0b94a'/%3E%3Cstop offset='1' stop-color='%23a8701c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 14 L48 32 L30 50'/%3E%3Cpath d='M44 14 L60 32 L44 50' stroke-opacity='.65'/%3E%3C/g%3E%3Cg stroke='%23fff3c2' stroke-opacity='.75' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M4 24 H22'/%3E%3Cpath d='M8 32 H26'/%3E%3Cpath d='M4 40 H22'/%3E%3C/g%3E%3C/svg%3E")}
 #actions #magic{--c1:#6d44d2;--c2:#1e0f4a;--glow:rgba(170,130,255,.8)}
 #actions #magic .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='vg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e2ccff'/%3E%3Cstop offset='.5' stop-color='%239a62f0'/%3E%3Cstop offset='1' stop-color='%234b22a8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='32,4 38.5,25.5 60,32 38.5,38.5 32,60 25.5,38.5 4,32 25.5,25.5' fill='url(%23vg)' stroke='%23efe3ff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpolygon points='32,12 36,28 52,32 36,36 32,52 28,36 12,32 28,28' fill='%23fff' fill-opacity='.3'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23fff'/%3E%3Cpath d='M50 8 L52 13 L57 15 L52 17 L50 22 L48 17 L43 15 L48 13 Z' fill='%23e6d4ff'/%3E%3C/svg%3E")}
 #actions #magic2{--c1:#9a34c8;--c2:#2f0f54;--glow:rgba(230,120,255,.8)}
@@ -167,7 +161,7 @@
 .shop-kicker{font:800 8px/1 var(--hud-font);letter-spacing:.2em;color:#c9b07a}
 .shop-wallet{display:flex;align-items:center;gap:7px;margin-left:auto;padding:4px 12px;border:1.5px solid #c9a24d;border-radius:999px;background:#0a0810;color:#fff;font:800 13px/1 var(--hud-font)}
 .shop-wallet #shop-level{color:#ffe6a0;font-size:10px;letter-spacing:.08em;margin-right:4px}
-.shop-wallet .coin-ic{width:16px;height:16px;border-radius:50%;border:1.5px solid #7a5410;background:radial-gradient(circle at 35% 30%,#fffbe0,#f6c64a 55%,#b9801d)}
+.shop-wallet .coin-ic{width:16px;height:16px;background:url("./assets/ui/botoes/moeda.webp") center/contain no-repeat}
 #shop-close{width:36px;height:34px;padding:0;border-radius:9px;font-size:15px}
 #shop-tabs{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;border-bottom:1px solid #ffffff14}
 #shop-tabs button{flex:0 0 auto;width:auto;height:32px;padding:0 12px;border:1px solid #c9a24d77;border-radius:999px;background:#120e1c;color:#e8dcc0;font:800 10px/1 var(--hud-font);letter-spacing:.05em}
@@ -209,7 +203,7 @@
 .gx-head h1{margin:4px 0 4px;font:800 clamp(18px,5.6vh,38px)/1 var(--hud-serif);letter-spacing:.14em;background:linear-gradient(180deg,#fff6cf,#f3c25a 52%,#b57a22);-webkit-background-clip:text;background-clip:text;color:transparent}
 .gx-head p{margin:0;font:600 clamp(7px,1.7vh,11px)/1.3 var(--hud-font);letter-spacing:.16em;color:#cbbf9f;text-transform:uppercase}
 .gx-wallet{position:absolute;right:calc(14px + var(--safe-r,0px));top:calc(12px + var(--safe-t));display:flex;align-items:center;gap:8px;padding:5px 14px;border:1.5px solid #c9a24d88;border-radius:8px;background:#07050bdd;font:800 clamp(11px,2.6vh,15px)/1 var(--hud-font);color:#fff}
-.gx-coin{width:1.3em;height:1.3em;border-radius:50%;border:1.5px solid #7a5410;background:radial-gradient(circle at 35% 30%,#fffbe0,#f6c64a 55%,#b9801d)}
+.gx-coin{width:1.3em;height:1.3em;background:url("./assets/ui/botoes/moeda.webp") center/contain no-repeat}
 .gx-nav{position:absolute;left:0;top:calc(19vh + var(--safe-t));width:var(--nav-w);display:flex;flex-direction:column;border-right:1px solid #c9a24d33;background:#05030acc}
 .gx-nav button{display:flex;align-items:center;gap:8px;width:100%;height:auto;min-height:clamp(30px,8.5vh,56px);padding:4px 8px 4px 10px;border:0;border-bottom:1px solid #ffffff10;border-radius:0;background:transparent;color:#d8ccb0;font:700 clamp(8px,1.9vh,11px)/1.1 var(--hud-font);letter-spacing:.1em;text-align:left}
 .gx-nav button i{flex:0 0 auto;width:clamp(14px,3.4vh,22px);height:clamp(14px,3.4vh,22px);border-radius:50%;border:1.5px solid #c9a24d;background:radial-gradient(circle,#c9a24d 0 24%,transparent 26%)}
@@ -412,7 +406,6 @@ body.no-hints #top{display:none!important}
 @media(max-width:560px){#sword-training{top:auto;bottom:calc(var(--u)*5.4);flex-wrap:wrap;justify-content:center;width:max-content}#sword-training span{width:100%;text-align:center}}
 /* MOD 315 — ESCUDO hexagonal: botão próprio (toque e tecla G), recarga e integridade discretas */
 #actions #shield{--c1:#3a8fd0;--c2:#0c2446;--glow:rgba(140,220,255,.8)}
-#actions #shield .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23dff6ff' stroke-width='3.2' stroke-linejoin='round'%3E%3Cpath d='M32 5 55 18v28L32 59 9 46V18Z' fill='%2366c4ff33'/%3E%3Cpath d='M32 20 42 26v12L32 44 22 38V26Z' fill='%23bfeaff55'/%3E%3Cpath d='M32 5v15M55 18l-13 8M55 46l-13-8M32 59V44M9 46l13-8M9 18l13 8'/%3E%3C/g%3E%3C/svg%3E")}
 #actions #shield.on{box-shadow:0 0 0 calc(var(--u)*.05) rgba(160,230,255,calc(.35 + var(--hp,1)*.6)),0 0 18px rgba(110,200,255,.85)!important}
 #actions #shield.on .btn-icon{animation:hudUltGlow .6s ease-in-out infinite alternate}
 #actions #shield .skill-cost,#actions #dash .skill-cost{border-color:#bfe9ff}
@@ -848,3 +841,12 @@ body.nos-planetas #inv-panel{z-index:46}
 #act-kicker{font:700 clamp(10px,2vh,15px)/1 "Cinzel Menu",var(--hud-serif)!important;letter-spacing:.46em!important}
 #act-bishop{font:italic 500 clamp(13px,2.6vh,21px)/1.4 "Palatino Linotype",Georgia,serif!important;color:#d9ccb8!important}
 #act-bishop::before{content:'';display:block;width:min(38vw,260px);height:1px;margin:0 auto 1em;background:linear-gradient(90deg,transparent,#e0b45c,transparent)}
+/* Mod 531 — botões com foto do próprio herói (assets/ui/botoes), no mesmo encaixe da foto do Bispo. */
+#actions :is(#attack,#shield,#jump,#dash,#run,#horse,#sword-skill) .btn-icon{inset:9%!important;width:auto!important;height:auto!important;transform:none!important;border-radius:50%;background:var(--foto) center/cover no-repeat!important;filter:none}
+#actions #sword-skill .btn-icon svg{display:none}
+#actions #attack{--foto:url("./assets/ui/botoes/golpe.webp")}
+#actions #shield{--foto:url("./assets/ui/botoes/escudo.webp")}
+#actions #jump{--foto:url("./assets/ui/botoes/pulo.webp")}
+#actions #dash{--foto:url("./assets/ui/botoes/dash.webp")}
+#actions #run{--foto:url("./assets/ui/botoes/correr.webp")}
+#actions #horse{--foto:url("./assets/ui/botoes/cavalo.webp")}

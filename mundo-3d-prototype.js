@@ -146,7 +146,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { EXTRA_SKILLS, SLOT_IDS, normalizeLoadout, equipSlot, ownedSlotSkills, autoSlotFor, SKILLS, SKILL_ORDER, MANA, unlockedSkills, newlyUnlocked, canCast, regenMana, manaFromHit, cooldownFraction } from './skills3d.js';
 import { createWorldAudio, combatantKey } from './audio3d.js';
 import { showGalaxyScreen } from './galaxies3d.js';
-import { quemFala, moradorDaConversa, criaFotografo } from './retrato-fala.js';import { espelha, contadorDoPerfil, GRUPOS } from './conquistas.js';import { iconSvg } from './shop-icons3d.js';import { nivelDosPontos, leMaestria, gravaMaestria, MAGIAS, ROMANO, PODERES, EFEITO, GOLPE_DO_PODER, nivelDaMagia, forcaDaMagia, recargaDaMagia, progresso as progressoDaMagia, temCaminho, marca as marcaMagia, paga as pagaMaestria, compra as compraMaestria, escolheCaminho, escolhePoder, porEscolher as caminhosPorEscolher, poderesGanhos, tetoDosPontos } from './maestria.js';import { criaMagiasVivas } from './magias3d.js';import { criaPoderesDosBispos } from './poderes-bispos3d.js';import { createSupernova } from './supernova3d.js';import { desenhaInventario } from './inventario3d.js';import { vestePausa, vidaDoMenu, fotoDoPoder, COR_ITEM } from './menus-vivos3d.js';
+import { quemFala, moradorDaConversa, criaFotografo } from './retrato-fala.js';import { espelha, contadorDoPerfil, GRUPOS } from './conquistas.js';import { iconSvg } from './shop-icons3d.js';import { nivelDosPontos, leMaestria, gravaMaestria, MAGIAS, ROMANO, PODERES, EFEITO, GOLPE_DO_PODER, nivelDaMagia, forcaDaMagia, recargaDaMagia, progresso as progressoDaMagia, temCaminho, marca as marcaMagia, paga as pagaMaestria, compra as compraMaestria, escolheCaminho, escolhePoder, porEscolher as caminhosPorEscolher, poderesGanhos, tetoDosPontos } from './maestria.js';import { criaMagiasVivas } from './magias3d.js';import { criaPoderesDosBispos } from './poderes-bispos3d.js';import { createSupernova } from './supernova3d.js';import { desenhaInventario } from './inventario3d.js';import { vestePausa, vidaDoMenu, fotoDoPoder, COR_ITEM , fotoDaEspada } from './menus-vivos3d.js';
 import { DIMENSIONS, dimensionForProfile, arenaSpec, vsCard, arenaSpots } from './dimensions3d.js';
 import { buildDimensionArena, buildDimensionPortal } from './dimension-arenas3d.js';
 import { arenaWalk } from './arena-veil3d.js';
@@ -164,7 +164,7 @@ import { MAP_STORE_KEY, V4_MAP_BOUNDS, V5_MAP_BOUNDS, LEGACY_MAP_STORE_KEY, migr
 import { createMapaUI, regiaoDe } from './mapa-ui3d.js';
 import { createVida } from './vida-ambiente3d.js';
 import { portalVivo } from './dimensoes-interiores3d.js';
-import { buildPlateia, buildBraseiros, criaAura, criaTransformacao } from './coliseu-vida3d.js';
+import { buildPlateia, genteDaPlateia, buildBraseiros, criaAura, criaTransformacao } from './coliseu-vida3d.js';
 import { geometriaCapim, luzDosDoisLados } from './capim3d.js';
 import { ACT2, DISTRICT, DISTRICT_PASS, PASS_RADIUS, DISTRICT_SPOTS, migrateAct2Step, act2Presentation, act2Started, afterVorgazhek, bossPhase, vorgazhekRageLine, SPEAKERS2, cityArrivalScene, gateScene, labScene, keyScene, goldScene, hallScene, hallDefeatScene, throneScene, minibossDefeatScene, vorgazhekIntroScene, vorgazhekDefeatScene, eruptionScene, afterVorgazhekScene } from './act2-flow.js';
 import { createBrasaProps, BRASA_EVENTS, BRASA_READABLES, MIRANTE, MARCO, REFUGIO, SOCORRO, SOCORRO_ESPERA } from './brasa3d.js';
@@ -9364,10 +9364,10 @@ function buildAct4World(){
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(sp,3));W.dust=new THREE.Points(g,new THREE.PointsMaterial({map:softDot,color:0x8a8478,size:5,transparent:true,opacity:.55,depthWrite:false}));W.dust.frustumCulled=false;W.dust.visible=false;scene.add(W.dust);W.dustV=sv;W.dustT=0;
  return W;
 }
-function ruinaTorre(W){if(W.ruina)return;W.ruina=criaDesabamento(THREE,W.tower,{bloco:terrainLowSpec?4.2:3,chao:0,espalha:9,monte:1.2});scene.add(W.ruina.g);}
+function ruinaTorre(W){if(W.ruina)return;W.ruina=criaDesabamento(THREE,W.tower,{bloco:terrainLowSpec?4.2:3,chao:0,espalha:9,monte:1.2,morro:3.4});scene.add(W.ruina.g);}
 function syncAct4World(){
  const W=act4World;if(!W||!W.tower)return;const fallen=questStep>ACT4N.after||(questStep===ACT4N.after&&W.fell);
- W.tower.visible=true;if(fallen){if(!W.ruina&&!W.falling){ruinaTorre(W);W.ruina.cai(true);}}else if(W.ruina&&!W.falling){W.ruina.solta();W.ruina=null;}const i=marketObstacles.indexOf(W.towerBlock);if(fallen&&i>=0)marketObstacles.splice(i,1);else if(!fallen&&i<0)marketObstacles.push(W.towerBlock);
+ W.tower.visible=true;if(fallen){if(!W.ruina&&!W.falling){ruinaTorre(W);W.ruina.cai(true);}}else if(W.ruina&&!W.falling){W.ruina.solta();W.ruina=null;}const i=marketObstacles.indexOf(W.towerBlock);W.towerBlock.height=fallen?5:60;if(W.falling&&i>=0)marketObstacles.splice(i,1);else if(!W.falling&&i<0)marketObstacles.push(W.towerBlock);
 }
 function updateAct4World(dt){
  const W=act4World;if(!W)return;
@@ -9648,7 +9648,7 @@ function buildAct5World(){
   /* Mod 455: braseiros com labareda e a plateia dos que perderam, gente de ouro com movimento no próprio desenho */
   const br=buildBraseiros(THREE,fogos,W.time);br.position.set(C.center.x,y,C.center.z);scene.add(br);W.crowd.push(br);
   const lugares=[];for(let k=0;k<9;k++){const r0=18+k*15/9+.8,h=2.6+(k+1)*1.15,cnt=Math.floor(2*Math.PI*r0/(terrainLowSpec?1.5:1.02));for(let i=0;i<cnt;i++){const a=(i+(k%2)*.5+(Math.random()-.5)*.35)/cnt*Math.PI*2;if([0,Math.PI/2,Math.PI,Math.PI*1.5,Math.PI*2].some(g=>Math.abs(a-g)<.2+.5/r0)||Math.random()<.1)continue;lugares.push({a,r:r0+(Math.random()-.5)*.3,h});}}
-  {const m=C.miraSeat,am=(Math.atan2(m.z-C.center.z,m.x-C.center.x)+Math.PI*2)%(Math.PI*2);/* em volta da Ganância fica livre */for(const im of buildPlateia(THREE,{centro:C.center,y:y-.15,time:W.time,excite:W.excite,ouro:W.ouro,lugares:lugares.filter(l=>(Math.abs(l.a-am)>.07||Math.abs(l.r-26.3)>2.2)&&(Math.abs(l.a-TRONO5.a)>.1||Math.abs(l.r-TRONO5.r)>2.6))})){scene.add(im);W.crowd.push(im);}}
+  {const m=C.miraSeat,am=(Math.atan2(m.z-C.center.z,m.x-C.center.x)+Math.PI*2)%(Math.PI*2);/* em volta da Ganância fica livre */new GLTFLoader().load('./PlateiaGente.glb?v=mod531',q=>{for(const im of buildPlateia(THREE,{gente:genteDaPlateia(THREE,q.scene).slice(0,terrainLowSpec?4:6),centro:C.center,y:y-.15,time:W.time,excite:W.excite,ouro:W.ouro,lugares:lugares.filter(l=>(Math.abs(l.a-am)>.07||Math.abs(l.r-26.3)>2.2)&&(Math.abs(l.a-TRONO5.a)>.1||Math.abs(l.r-TRONO5.r)>2.6))})){im.visible=!(questStep>ACT5N.step||W.fell);scene.add(im);W.crowd.push(im);}},undefined,e=>console.warn('PlateiaGente.glb não carregou.',e));}
   syncAct5World();
  },undefined,e=>console.warn('Coliseu.glb não carregou.',e));
  // Poeira do desabamento.
@@ -12494,7 +12494,7 @@ function updateCombatHud(){
 const riteButton=document.getElementById('sword-skill');
 function updateRiteHud(){
  const def=SWORD_RITES[equippedSword];riteButton.hidden=!def;riteButton.classList.toggle('skill-locked',!def);if(!def)return;
- const cd=rites.cooldowns[equippedSword],label=riteButton.querySelector('.btn-label'),cost=riteButton.querySelector('.skill-cost');label.textContent=def.label;cost.textContent=cd>0?Math.ceil(cd)+'s':def.mana;riteButton.dataset.sword=equippedSword;riteButton.style.setProperty('--cd',String(cd/def.cooldown));riteButton.classList.toggle('skill-cooling',cd>0);riteButton.classList.toggle('skill-nomana',playerMana<def.mana);riteButton.setAttribute('aria-disabled',String(cd>0||rites.busy||playerMana<def.mana));riteButton.setAttribute('aria-label','Habilidade da espada: '+def.name+' — '+def.mana+' de mana — '+(cd>0?Math.ceil(cd)+' segundos':rites.busy?'em ação':playerMana<def.mana?'mana insuficiente':'pronta')+' (R)');riteButton.title=riteButton.getAttribute('aria-label');
+ const cd=rites.cooldowns[equippedSword],label=riteButton.querySelector('.btn-label'),cost=riteButton.querySelector('.skill-cost');label.textContent=def.label;cost.textContent=cd>0?Math.ceil(cd)+'s':def.mana;if(riteButton.dataset.sword!==equippedSword)riteButton.style.setProperty("--foto","url("+JSON.stringify(fotoDaEspada(equippedSword))+")");riteButton.dataset.sword=equippedSword;riteButton.style.setProperty('--cd',String(cd/def.cooldown));riteButton.classList.toggle('skill-cooling',cd>0);riteButton.classList.toggle('skill-nomana',playerMana<def.mana);riteButton.setAttribute('aria-disabled',String(cd>0||rites.busy||playerMana<def.mana));riteButton.setAttribute('aria-label','Habilidade da espada: '+def.name+' — '+def.mana+' de mana — '+(cd>0?Math.ceil(cd)+' segundos':rites.busy?'em ação':playerMana<def.mana?'mana insuficiente':'pronta')+' (R)');riteButton.title=riteButton.getAttribute('aria-label');
 }
 bindInstantTap(riteButton,()=>action('sword-skill'));
 async function startSwordTraining(boss=false){
