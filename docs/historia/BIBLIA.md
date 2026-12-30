@@ -194,73 +194,20 @@ pessoa vendida. Dentro da torre, o que ele fala vira lei. Cai sem se arrepender:
 
 ---
 
+### Ato VI · A Ganância (como foi construído, Mod 509)
+
+Dados e cenas em `act6-flow.js`; a travessia em `travessia6.js` (regras) e `travessia6-3d.js` (desenho).
+
+- **27.0 · O rio seco.** A Ganância comprou a água do vale, família por família. O Abel também vendeu; a neta dele, a **Zaira**, está presa com os ladrões de água no Cemitério dos Barcos (pedido opcional). Na árvore, a Mira conta que o poder dela vem de um pedaço da Ganância que está no sangue dela.
+- **Beira do deserto.** O Verme come tudo que pisa na areia. O herói é a isca: voa e puxa o Verme; a Mira dá a volta pela serra.
+- **27.1 · A travessia (sem luta).** 1.869 m voando, cerca de 85 segundos. Uma regra só: a barra AREIA NAS ASAS. Ar quente limpa; Verme, pedra e redemoinho enchem. Cheia, ele cai e volta do último dos três trechos. Todo ataque avisa pelo menos 1 segundo antes. Sem erro paga metade a mais.
+- **27.2 · A porta quebrada.** O Verme erra o último salto e arrebenta a porta dela. A Ganância traz os quatro Bispos de volta e puxa a Mira pelo sangue ("No papel, não. No sangue, mando.").
+- **28 · Os quatro de volta.** Cada Bispo provoca do jeito dele, e nenhum se arrepende.
+- **29.0 · A Ganância, três formas.** Na última, o anjo volta ("Hoje eu luto do seu lado") e a Mira se solta. Ela conta que morre junto e escolhe lutar. Os três lutam com poder próprio: o anjo derruba luz e cura uma vez quando o herói está mal; a Mira usa meia-lua, cópia vermelha e selo. Aliado machuca, mas quem mata é o herói.
+- **A queda.** "Eu te dou tudo! Escolhe!" · "Eu não quero nada seu." Memória da Ganância: ela nasceu do medo de faltar, na casa onde uma mãe escondeu um pão. O poder dela entra na marca: **1 de 7**. A Mira morre e pede que o herói conte ao Leif.
+- **29.1 · A volta.** O povo de ouro acorda e a água volta. O ouro que sobrou corre para oeste, para Eldória, porque alguém está juntando. O anjo abre o caminho: começa o Ato VII.
+
 # História antiga, ainda no jogo (sai na rodada de cada ato)
-
-## 8. Ato VI · A Raiz: a travessia (como foi construída, Mod 419)
-**A ideia:** o deserto do Ato VI é o fundo de um mar que secou. "O deserto é o que sobra quando tudo é guardado": o rio que
-enchia esse mar foi guardado, parte por parte, até não sobrar nada. A travessia desce o vale desse rio.
-
-**Pesquisa usada (nada inventado no vazio):**
-- **Mar de Aral:** os rios foram desviados para o algodão, o "ouro branco"; o fundo seco virou o **Aralkum**, o deserto
-  mais novo do mundo, e em **Moynaq** (porto com fábrica de conservas) os barcos ficaram encalhados na areia. Daí o
-  **Açude do Ceifador** (o rio desviado para o trigo dourado de VHAZRAEL; "pagamos com o mar") e o **Cemitério dos Barcos**.
-- **Foggaras do Touat e do Gourara** (UNESCO, salvaguarda urgente, 2018): a água sai de um túnel e é repartida na
-  **kasria**, um pente de pedra; o medidor (*kial el ma*) mede cada parte com o **louh**, placa de cobre com furos, e as
-  partes ficam no **zemmam**. As partes se compram e se vendem. Daí a **Kasria do Abel**.
-- **Árvore do Ténéré:** uma acácia sozinha; o poço cavado ao lado em 1939 achou água a ~35 m, onde já estavam as raízes.
-  Os caravaneiros nunca a cortaram. Daí a **Árvore Sozinha**, o poço de 35 m e o poste "QUEM PASSA NÃO CORTA".
-- **Gassi** (Grande Erg Oriental): corredor de chão duro entre serras de areia; o Gassi Touil segue o leito antigo do
-  Oued Igharghar. Daí a entrada: o rio morto continua, como gassi, pelo paredão de dunas.
-
-**O caminho (portão leste → chegada do deserto):** Grade do Leste ("SÓ SAI PELO LESTE QUEM GANHA", afunda quando o Coliseu
-cai) → Açude do Ceifador → Kasria do Abel → Árvore Sozinha (a Mira) → Cemitério dos Barcos (os Cobradores da Água; luta)
-→ Boca do Gassi → deserto profundo. Dois abrigos novos: Kasria e Barcos.
-
-**Abel** (o medidor) pede uma coisa pequena: que o herói leia no zemmam a parte da neta, **Zaira**. Estava vendida, por
-ele, no ano da seca: "Eu vendi pra guardar ouro pra ela. Ouro não seca, eu pensava." Ele dá o louh: "mede direito. E não
-vende." Na cisterna dos Cobradores, um jarro marcado "Zaira — 3 habbas": a água dela acabou ali.
-
-**A pergunta do ato na árvore** (sem dizer a pergunta): o herói lembra que os Bispos só queriam guardar alguém (o pão, os
-mortos, uma noite, as cartas). A Mira: "E você quer guardar a Lira." Depois: "A Ganância já sabe da página que eu tirei
-do livro. Tudo bem. Anda." É o caminho para o sacrifício dela.
-(Mod 449: nova redação. Ela pergunta "vai trancar em casa pra sempre?" e ele admite que já pensou em guardar a Lira.)
-
-## 9. Ato VI · A Raiz: as cenas do deserto (como foram construídas, Mod 420)
-**Pesquisa usada:**
-- **Midas** (Ovídio, *Metamorfoses* XI): pediu que tudo que tocasse virasse ouro, quase morreu de fome e só se livrou
-  lavando as mãos na nascente do Pactolo; o ouro passou para a areia do rio. Daí a **Raiz**: a nascente do Rio Vendido,
-  guardada pela Ganância embaixo do Guardador, e a água que volta a descer quando ela cai.
-- **Os pactos dos Bispos** (Atos I–IV): cada um aceitou o pacto por cuidado ("Eu aceitei. Era só cuidado."). Os quatro
-  encaixes da esfera do Guardador são esses pactos. Na revanche, cada Bispo não perde o pacto: **solta**.
-
-**O que acontece:**
-- **O Guardador** (a estátua encapuzada com a esfera): a Mira conta que toda coisa vendida tem página, e que as páginas
-  descem para a raiz, "onde o rio nascia". O herói põe os quatro pactos na esfera.
-- **A página que falta (a perda do ato):** a Ganância diz "Quatro pactos. Falta uma página." — a página do herói, que a
-  Mira tirou do livro no Coliseu. "Quem tirou, devolve. Ou paga no lugar." A Mira: "Sem página, ninguém te cobra.
-  Comigo é diferente. Eu sou ladra: eu sei pagar." e "Abre a raiz pra ele. Eu fico." A esfera leva a Mira.
-- **A boca da Raiz:** "Caíram. Não soltaram." Os quatro Bispos estão de pé de novo, cada um dentro do que não soltou:
-  VHAZRAEL com os celeiros cheios onde ninguém come; VORGAZHEK com a esposa acordada e de cinza; ZAR'KHAEL com a festa que
-  não amanhece; VÉRAXION com a torre onde nenhuma carta sai ("A da Lira chegou."). Cada um, ao cair, solta o pacto.
-- **A Ganância** (três formas): "Guardada. Como tudo." · "Eu era o cuidado. Vocês me pediram pra guardar. Eu só não
-  soltei." · "Me deixa guardar a Lira." (a pergunta do ato).
-- **A memória:** "Quer ver o que eu guardei de você?" A noite da cobrança volta: a Rua da Entrada, três Cobradores, o
-  golpe pelas costas. "Atrás de você." — **a Lira viu ele morrer.** O herói responde à pergunta do ato: "Foi assim que
-  vocês todos começaram." Só o Aethraziel chega para a última forma (a Mira ficou na esfera).
-- **O fim:** "Se eu soltar… o que fica?" — "O resto. O que vocês nunca deixaram andar." O ouro dela entra na mão do herói
-  (o primeiro pecado absorvido) e **A Voz** diz "Um de sete." O Aethraziel ouve e, no epílogo, mente: "Vento."
-- **O que fica (epílogo):** "Ela não volta." O rio volta a descer. A garantia da Lira caiu com o livro: ela voltou para
-  Eldória. O Aethraziel leva o herói "pra casa" (o Ato VII, *O Que Fica*, ainda não foi construído).
-
-**Mudança do Mod 449 (decisão do criador, 17/12/2026: a Ganância traz a Mira de volta e ela morre com a Ganância):**
-- **No deserto** a Mira faz o herói prometer: "Se um dia for eu que tiver que ir embora, você não me segura."
-- **Na estátua** ela se entrega de propósito: "O melhor jeito de entrar numa casa trancada é o dono te levar pra dentro."
-- **No salão** ela serve a Ganância, presa por um **fio de ouro** no pulso, e é mandada para baixo, onde estão as meninas.
-- **Na última forma** ela volta com as páginas da **Lira** e da **Bia** rasgadas, conta que o fio amarra a vida dela à da
-  Ganância e cobra a promessa. Luta junto com o herói e o Aethraziel.
-- **Na queda** o fio some e ela vira luz: "Não dói. É quente." Pede que a carta do Leif seja solta no vento.
-- **No epílogo** o herói solta a carta. "Mira, sem bilhete" responde ao "Vem. Mas sem bilhete." do Coliseu.
-- As linhas citadas acima, do Mod 420, valem pelo sentido; a redação atual está em `act6-flow.js`.
 
 ## 12. Ato VII · O Que Fica (como foi construído, Mod 423)
 **Mudança pedida pelo criador (11/12/2026):** a Bíblia previa o Ato VII sem chefe. O criador fez um dragão no Tripo e pediu

@@ -35,7 +35,7 @@ export const ATOS = Object.freeze([
     dons: [d('queda', 'Queda do Anjo', 'O golpe de descida abre uma onda de choque em volta.'),
       d('ceu', 'Dono do Céu', 'No ar, você bate 40% mais forte.'),
       d('folego', 'Novo Fôlego', 'A Esquiva Perfeita cura 8% da sua vida, uma vez a cada 6 segundos.')] },
-  { ato: 6, nome: 'DESPERTAR DO OURO', cor: 0xffc23a, frag: [f('rev1', 'VHAZRAEL', 'na boca da Raiz', 28, 0), f('rev2', 'VORGAZHEK', 'na boca da Raiz', 28, 1), f('rev4', 'VÉRAXION', 'na boca da Raiz', 28, 3)],
+  { ato: 6, nome: 'DESPERTAR DO OURO', cor: 0xffc23a, frag: [f('rev1', 'VHAZRAEL', 'na casa da Ganância', 28, 0), f('rev2', 'VORGAZHEK', 'na casa da Ganância', 28, 1), f('rev4', 'VÉRAXION', 'na casa da Ganância', 28, 3)],
     dons: [d('critico', 'Olho Certeiro', 'Um em cada quatro golpes de espada sai com 80% mais força.'),
       d('segunda', 'Segunda Chance', 'Uma vez por luta, o golpe que ia te matar deixa você com 30% da vida.'),
       d('partilha', 'Partilha', 'Cada poder que você usa cura 5% da sua vida.')] },

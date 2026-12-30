@@ -86,3 +86,6 @@ body.hud-teclado #talk-button{bottom:calc(var(--u)*1.24 + 122px + var(--safe-b))
 
 /* Cartão da loja: menor no celular deitado, para não tampar o caminho. */
 @media (max-height:480px) and (orientation:landscape){#unlock-card{top:62px!important;width:min(320px,44vw)!important;padding:7px 10px!important;gap:9px}#unlock-card .uc-art,#unlock-card .uc-art svg{width:48px;height:48px}#unlock-card .uc-b button{height:34px!important}}
+
+/* Mod 509 — na travessia do deserto só dá para desviar: some tudo que não serve ali. */
+body.travessia :is(#shop-arrow,#bispo,#ultimate,#shield,#magic,#magic2,#magic3,#attack,#run,#horse,#sword-skill){display:none!important}

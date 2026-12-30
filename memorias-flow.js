@@ -53,13 +53,13 @@ export const MEMORIAS = Object.freeze({
     fim: [f(X, 'Naquela noite eu mandei ela calar a boca. Ela nunca mais falou. Nem a vila.')]
   },
   greedB: {
-    titulo: 'TUDO O QUE ELA GUARDOU', lugar: 'O MUNDO DA GANÂNCIA', virada: 'solta',
+    titulo: 'O PRIMEIRO PÃO', lugar: 'O MUNDO DA GANÂNCIA', virada: 'solta',
     momentos: [
-      { falas: [f(G, 'Isto aqui é o meu mundo. O trigo, o sino, o sol, os contratos. Tudo o que me pediram pra guardar.'), f(G, 'Não perdi nada. Nem um grão.')] },
-      { falas: [f(G, 'Estes brinquedos são das crianças que ficaram de garantia. Eu limpo todos os dias.'), f('heroi', 'Ninguém brinca com eles.'), f(G, 'Se brincar, quebra.')] },
-      { falas: [f('Mãe', 'Este pão fica escondido. Amanhã pode não ter.'), f(G, 'Foi aqui que eu nasci. Ela estava com tanto medo que eu fiquei.'), f('Menino', 'Mãe? Você também tá com fome?'), f('Mãe', '…Tô. Vem cá. A gente parte no meio.'), f(G, 'Dessa parte eu tinha esquecido.')] }
+      { falas: [f(G, 'Este é o meu mundo. Tudo o que eu comprei está aqui.'), f(G, 'Eu nunca usei nada. Eu só gosto de ter.')] },
+      { falas: [f(G, 'Estes brinquedos eram das crianças que viraram ouro.'), f('heroi', 'Ninguém brinca com eles.'), f(G, 'Claro que não. São meus.')] },
+      { falas: [f('Mãe', 'Vou esconder este pão. Amanhã pode faltar.'), f(G, 'Foi nesta casa que eu nasci. Do medo de faltar.'), f('Menino', 'Mãe, você também está com fome?'), f('Mãe', 'Estou. Vem cá. A gente divide.'), f(G, 'Dividir. Que desperdício.')] }
     ],
-    fim: [f(G, 'Ela tirou o pão do pano. Ela… repartiu.')]
+    fim: [f(G, 'Eu saí dali e fui para a casa do vizinho. Lá ninguém dividia.')]
   }
 });
 

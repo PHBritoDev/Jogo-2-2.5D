@@ -53,26 +53,26 @@ export const VERAXION_TAUNTS = Object.freeze({
 });
 /** A Ganância (Mod 449, N3): fala com carinho, como quem cuida. O que assusta é que ela acredita no que diz. Forma 1 e formas 2–3. */
 export const GREED_TAUNTS = Object.freeze({
-  start: ['Vem cá. Eu guardo você também.', 'Ninguém passa frio aqui dentro.'],
-  dodge: ['Fica. Todo mundo acaba ficando.', 'Correr pra onde? Lá fora falta tudo.', 'Você vai se cansar, e eu não.'],
-  heroHit: ['Isso era meu!', 'Cada gota sua eu também guardo.', 'Você quebra as coisas. Eu conserto.'],
-  block: ['O que é meu ninguém tira.', 'Não. Isso fica comigo.', 'Solta essa espada, rapaz.'],
-  hurtHero: ['Viu como lá fora machuca?', 'Eu não queria. Você me obriga.'],
-  heroLow: ['Descansa. Eu cuido da Lira por você.', 'Me dá a mão. Acaba agora.'],
-  repeat: ['De novo? Eu já guardei esse golpe.', 'Você também não sabe largar as coisas.'],
-  fury: ['Ninguém vai levar nada daqui!', 'São minhas! As duas são minhas!'],
-  nearDeath: ['Não leva. Por favor. Não leva.', 'Se vocês forem embora eu fico sem nada.']
+  start: ['Quanto você acha que vale? Eu já fiz a conta.', 'Tudo aqui dentro é meu. Você também.'],
+  dodge: ['Corre, corre. A sala é minha.', 'Ficar fugindo também custa.', 'Você cansa. Eu não.'],
+  heroHit: ['Isso era meu!', 'Você vai pagar por esse golpe.', 'Quem te ensinou a mexer no que é dos outros?'],
+  block: ['O que é meu ninguém tira.', 'Bate mais forte. Assim não vale nada.', 'Não. Isso fica comigo.'],
+  hurtHero: ['Primeira parcela.', 'Dói? Tem mais.'],
+  heroLow: ['Desiste. Eu deixo a menina viver mais um pouco.', 'Já está acabando. O que sobrar de você eu guardo.'],
+  repeat: ['De novo o mesmo golpe?', 'Esse eu já conheço. Traz outro.'],
+  fury: ['Ninguém leva nada daqui!', 'Chega! Você já me custou demais!'],
+  nearDeath: ['Não! Eu ainda não terminei de juntar!', 'Espera. Vamos conversar. Eu pago!']
 });
 export const GREED2_TAUNTS = Object.freeze({
-  start: ['Eu tenho mais braços agora. Cabe todo mundo.', 'Você me fez levantar. Que pena.'],
+  start: ['Olha quanta coisa eu tenho para gastar em você.', 'Agora eu pego com mais mãos.'],
   dodge: GREED_TAUNTS.dodge, heroHit: GREED_TAUNTS.heroHit, block: GREED_TAUNTS.block, hurtHero: GREED_TAUNTS.hurtHero,
-  heroLow: ['Ela já te viu morrer uma vez. Quer mostrar de novo?', 'Me dá a mão. Acaba agora.'],
+  heroLow: ['Quando você cair, eu pego o mundo de volta.', 'Já está acabando. O que sobrar de você eu guardo.'],
   repeat: GREED_TAUNTS.repeat,
-  fury: ['Eu dei casa pra todo mundo! E vocês querem ir embora!', 'Se eu não seguro, some tudo!'],
-  nearDeath: ['Não deixa eu ficar sem ninguém…', 'Tá escorregando. Tá tudo escorregando da minha mão.']
+  fury: ['Este mundo inteiro é meu! Eu paguei por ele!', 'Devolve! Devolve tudo!'],
+  nearDeath: ['Se eu cair, ela cai junto! Você ouviu?', 'Não pode acabar. Eu ainda quero mais!']
 });
-/** Mod 449: o que a Mira diz lutando na última forma (começo, meio e fim da vida da Ganância). */
-export const MIRA_BARKS = Object.freeze(['Eu abro, você bate!', 'Não fica olhando pra mim. Olha pra ela!', 'Tá quase. Não para por minha causa!']);
+/** Mod 509: o que a Mira diz lutando na última forma (começo, meio e fim da vida da Ganância). */
+export const MIRA_BARKS = Object.freeze(['Eu abro, você bate!', 'Não olha para mim. Olha para ela!', 'Está quase! Não para por minha causa!']);
 /** Nome e falas de cada chefe que conversa durante a luta. */
 export const BOSS_TALK = Object.freeze({
   vhazrael: Object.freeze({ name: 'VHAZRAEL', lines: VHAZRAEL_TAUNTS }),

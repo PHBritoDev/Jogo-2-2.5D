@@ -76,7 +76,7 @@ export const SHOP_SECTORS = [
   { id: 'fragmentos', name: 'Câmara dos Fragmentos', blurb: 'Selada até a Galáxia 4.', lockedUntilGalaxy: 4 }
 ];
 
-const FORJA_ONDE = ['libertar as crianças das gaiolas', 'entrar no vulcão de Cinzária (Ato II)', 'preparar a estalagem (Ato III)', 'entrar na Torre (Ato IV)', 'pegar as asas no Coliseu (Ato V)', 'chegar à boca da Raiz (Ato VI)', 'voltar ao prado (Ato VII)'];
+const FORJA_ONDE = ['libertar as crianças das gaiolas', 'entrar no vulcão de Cinzária (Ato II)', 'preparar a estalagem (Ato III)', 'entrar na Torre (Ato IV)', 'pegar as asas no Coliseu (Ato V)', 'entrar na casa da Ganância (Ato VI)', 'voltar ao prado (Ato VII)'];
 export const SHOP_ITEMS = [
   { id: 'magic', sector: 'escrituras', kind: 'skill', name: 'Cerco das Cinco Lâminas Celestiais', cost: 200, level: 2, step: 4,
     desc: 'Cinco cópias da espada cercam o inimigo por até 12 s. Toque GOLPE para disparar uma por vez. 18 de mana.' },

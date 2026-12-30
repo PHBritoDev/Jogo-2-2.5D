@@ -7,7 +7,7 @@ import * as R from '../rio-vendido3d.js';
 import { BOSS_TALK, MIRA_BARKS } from '../boss-taunts3d.js';
 
 const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
-const CENAS6 = ['desertArrivalScene', 'statueScene', 'closedPortalScene', 'mysteryPortalScene', 'returnStatueScene', 'greedIntroScene', 'greedPhase2Scene', 'greedPhase3Scene', 'greedFallScene', 'epilogueScene'];
+const CENAS6 = ['desertArrivalScene', 'statueScene', 'mysteryPortalScene', 'returnStatueScene', 'greedIntroScene', 'greedPhase2Scene', 'greedPhase3Scene', 'greedFallScene', 'epilogueScene'];
 const CENAS7 = ['homecomingScene', 'reunionScene', 'gasparScene', 'gasparFallScene', 'halfScene'];
 const REV = A6.REMATCH.map(r => r.key);
 const falas = L => L.filter(s => s.text);
@@ -30,8 +30,7 @@ test('Mod 449 (N3): a Ganância fala na luta nas duas formas, sem repetir, e a M
 test('Mod 449: a Mira volta, presa pelo fio, e vai embora quando a Ganância cai (decisão do criador)', () => {
   const ids = n => A6[n]().flatMap(s => [s.id, ...(s.with || []).map(w => w.id)]);
   assert.ok(ids('greedIntroScene').includes('mira-presa')); assert.ok(ids('greedPhase3Scene').includes('mira-vem'));
-  assert.ok(ids('greedFallScene').includes('mira-luz')); assert.ok(ids('epilogueScene').includes('carta-ao-vento'));
-  assert.ok(falas(A6.desertArrivalScene()).some(s => /você não me segura/.test(s.text)), 'a promessa vem antes');
+  assert.ok(ids('greedFallScene').includes('mira-luz'));
 });
 
 test('Mod 449: a promessa ao Caetano é cumprida: a Bia está em Eldória e o herói conta a verdade', () => {
@@ -47,8 +46,7 @@ test('Mod 449: a última fala dos quatro Bispos na revanche toca, e o corpo da G
 });
 
 test('Mod 449: quem fala sem corpo no lugar usa a tomada anterior; a câmera não vai atrás de um inimigo em outro canto do mapa', () => {
-  for (const s of falas([...A6.statueScene(), ...A6.closedPortalScene()])) if (/Ganância/.test(s.who)) assert.equal(s.actor, 'plano', s.text);
-  const queda = falas(A6.greedFallScene()).find(s => s.who === 'A Voz'); assert.equal(queda.actor, 'plano');
+  for (const s of falas(A6.statueScene())) if (/Ganância/.test(s.who)) assert.equal(s.actor, 'plano', s.text);
 });
 
 test('Mod 449: a cena do Gaspar espera o modelo dele chegar', () => { assert.match(src, /gasparFalhou/); });

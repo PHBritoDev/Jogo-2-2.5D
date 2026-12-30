@@ -11,7 +11,7 @@ test('Mod 450 · D7: ninguém guia o herói correndo; quem ia na frente já est�
   for (const gone of ['stepGuideRun', 'stepRivalRun', 'stepSandra6', 'guideRun', 'rivalRun', 'act6SandraRun']) assert(!game.includes(gone), gone + ' saiu');
   assert(game.includes('grutaGuia('), 'Mod 500: a trilha da gruta é marcada no chão, sem ninguém para seguir');
   assert.match(game, /act4World\.arrived=true;\}\);status\.textContent='A Mira está na beirada do mirante\.'/);
-  assert.match(game, /function act6Paradas\(\)\{[^}]*ARVORE\.mira[^\n]*DS\.sandraStop/);
+  assert.match(game, /function act6Paradas\(\)\{[^}]*ARVORE\.mira[^\n]*BEIRA6/);
   for (const f of ['mundo-3d-prototype.js', 'act3-flow.js', 'act4-flow.js', 'act6-flow.js']) assert(!/Siga (o Anjo|a Mira)/.test(src(f)), f);
 });
 

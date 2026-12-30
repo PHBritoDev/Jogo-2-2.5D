@@ -43,10 +43,10 @@ test('cada lugar fica no chão andável e não é genérico (pesquisa no cabeça
   assert.ok(R.RIO_READABLES.length >= 5);
   const src = read('rio-vendido3d.js');
   for (const re of [/Aral/, /Moynaq/, /Aralkum/, /foggara/i, /kasria/i, /louh/i, /zemmam/i, /kial el ma/i, /Ténéré/, /35 m/, /gassi/i, /Igharghar/]) assert.match(src, re);
-  // Abel quer uma coisa pequena e concreta, e a resposta é a Ganância (guardar ouro em vez de água)
+  // Abel quer uma coisa pequena e concreta, e a resposta é a Ganância (ela comprou a água, e ouro não mata a sede)
   assert.match(R.ABEL_LINES.ask.map(l => l.text).join(' '), /Zaira/);
-  assert.match(R.ABEL_LINES.tell.map(l => l.text).join(' '), /guardar ouro/);
-  assert.match(R.miraTreeLines().map(l => l.text).join(' '), /guardar a Lira/);
+  assert.match(R.ABEL_LINES.ask.map(l => l.text).join(' '), /Ouro não mata a sede/);
+  assert.match(R.miraTreeLines().map(l => l.text).join(' '), /um pedaço dela no meu sangue/);
 });
 
 test('mapa e abrigos: lugares do rio e um abrigo no chão do vale', () => {

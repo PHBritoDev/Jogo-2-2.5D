@@ -1,29 +1,16 @@
 /**
- * MOD 209 — Marco 7: as etapas do Ato VI (dados e transições puras; as cenas são passos do diretor, cutscenes3d.js).
- * MOD 420 — falas e sentido reescritos pela BIBLIA.md (Ato VI · A Raiz). Do roteiro antigo ficam só a mecânica (estátua,
- * revanche, três formas) e os nomes dos Bispos. A "Pessoa Misteriosa", a "Sandra", a Inveja roubando a alma e o portal dos
- * anjos para o próximo mundo saíram: a Mira se sacrifica para abrir a Raiz, o herói lembra como morreu (e que a Lira viu) e
- * o ouro da Ganância entra na marca dele, o primeiro pecado absorvido.
+ * Mod 509 — Ato VI · O DESERTO: A GANÂNCIA (BIBLIA.md v3). Dados e cenas puras; o diretor (cutscenes3d.js) toca as cenas.
  *
- * Pesquisa usada:
- *  - Midas (Ovídio, Metamorfoses XI): o rei pede que tudo vire ouro, quase morre de fome e só se livra lavando as mãos na
- *    nascente do Pactolo; o ouro passou para a areia do rio. Daí a Raiz: a nascente do Rio Vendido, guardada pela Ganância,
- *    e a água que volta a descer quando ela cai.
- *  - O pacto de cada Bispo (Atos I–IV): VHAZRAEL comprou as colheitas, VORGAZHEK não deixou a esposa morrer, ZAR'KHAEL
- *    congelou a noite mais feliz, VÉRAXION não aceita que a palavra dele não vale. Os quatro encaixes da esfera
- *    são esses pactos. Na revanche eles não perdem o pacto: soltam.
+ * Sem selos e de volta com as asas, o herói vai atrás da Ganância. A casa dela fica embaixo da estátua, no meio do deserto,
+ * e quem pisa na areia é comido pelo Verme. Ele atravessa voando com o Verme atrás (travessia6.js) e faz o bicho arrebentar a
+ * porta. Ela traz os quatro Bispos de volta e puxa a Mira pelo sangue: o poder da Mira é um pedaço dela. Depois vem a luta em
+ * três formas; na última o anjo e a Mira lutam junto. A Ganância morre, entra na marca (1 de 7) e a Mira morre com ela
+ * (decisão do criador, 17/12/2026).
  *
- * MOD 449 — falas naturais (N1) e a volta da Mira (decisão do criador, 17/12/2026). A Ganância recruta a Mira em vez de
- * matá-la: ela aceita porque é o jeito de uma ladra entrar na casa trancada, acha a Lira e a Bia lá embaixo e rasga as duas
- * páginas. O fio de ouro a amarra na Ganância: se uma cai, a outra vai junto. O herói prometeu não segurar ninguém.
- * Pesquisa: apego a objetos por medo de perder (Frost e outros, 1995, sobre acumuladores: a posse acalma o medo da perda) —
- * daí a Ganância não ser maldade, e sim medo de ficar sem.
- *
- * Etapas (questStep) e sub-etapas (salvas em act1Sub):
- *  27 o deserto: 0 a travessia com a Mira · 1 o Guardador (os pactos) · 2 a página que falta · 3 a boca que a Mira abriu
- *  28 os que não soltaram: sub = quantos Bispos já soltaram o pacto (0 a 4), na dimensão de cada um
- *  29 a Raiz: 0 a esfera de novo e as três formas da Ganância · 1 o que fica (Aethraziel)
- *  30 Galáxia 1 libertada (o planeta da Inveja é desbloqueado)
+ * Etapas (questStep) e sub-etapas (act1Sub):
+ *  27 o deserto: 0 o rio seco até a beira do deserto · 1 a travessia voando · 2 a porta arrebentada
+ *  28 os quatro Bispos: 0 a 3 quantos caíram de novo · 4 o salão abriu
+ *  29 a Ganância: 0 a luta em três formas · 1 a volta (o Ato VII começa em seguida)
  */
 export const ACT6N = { desert: 27, rematch: 28, greed: 29, done: 30, reward: 10000, revanche: 3000, xp: 800 };
 export const REMATCH = [
@@ -38,203 +25,184 @@ export const GREED_FORMS = [
   { rig: 'greed3', profile: 'greed3', name: 'GANÂNCIA · FORMA FINAL', hp: 875 }
 ];
 export function act6Presentation(step, sub = 0) {
-  if (step === 27) return [{ title: 'ATO VI · A RAIZ', objective: 'Levaram a Lira para o deserto. Desça o rio seco e encontre a Mira no caminho' }, { title: 'ATO VI · O GUARDADOR', objective: 'A Lira está embaixo da estátua. Coloque os quatro pactos na esfera' },
-    { title: 'ATO VI · A PÁGINA QUE FALTA', objective: 'A Ganância levou a Mira. Volte à estátua' }, { title: 'ATO VI · A BOCA DA RAIZ', objective: 'Entre pela passagem que a Mira deixou aberta' }][Math.max(0, Math.min(3, sub))];
-  if (step === 28) return { title: 'ATO VI · OS QUE NÃO SOLTARAM (' + Math.min(4, sub) + '/4)', objective: sub >= 4 ? 'Volte à estátua com os quatro pactos' : 'Faça os quatro Bispos soltarem o que guardam' };
-  if (step === 29) return sub >= 1 ? { title: 'ATO VI · O QUE FICA', objective: 'Siga o Aethraziel até em casa' } : { title: 'ATO VI · A GANÂNCIA', objective: 'Coloque os pactos na esfera e busque a Lira e a Mira' };
+  if (step === 27) return [{ title: 'ATO VI · O RIO SECO', objective: 'A Ganância fugiu para o deserto. Siga o rio seco, a Mira está mais à frente' }, { title: 'ATO VI · A TRAVESSIA', objective: 'Voe até a estátua. Não deixe a areia encher as suas asas' },
+    { title: 'ATO VI · A PORTA QUEBRADA', objective: 'A Ganância levou a Mira. Entre pela porta que o Verme quebrou' }][Math.max(0, Math.min(2, sub))];
+  if (step === 28) return { title: 'ATO VI · OS QUATRO DE VOLTA (' + Math.min(4, sub) + '/4)', objective: sub >= 4 ? 'O salão dela abriu. Vá até a esfera, na frente da estátua' : 'Vença os quatro Bispos de novo para chegar na Ganância' };
+  if (step === 29) return sub >= 1 ? { title: 'ATO VI · 1 DE 7', objective: 'Eldória está em perigo. Volte com o Aethraziel' } : { title: 'ATO VI · A GANÂNCIA', objective: 'Mate a Ganância e traga a Mira de volta. A entrada é a esfera, na frente da estátua' };
   return null;
 }
 export function isAct6Step(step) { return step >= ACT6N.desert && step <= ACT6N.greed; }
-/** Próximo Bispo da revanche (ou null quando os quatro caíram). */
+/** Próximo Bispo que voltou (ou null quando os quatro caíram). */
 export function nextRematch(defeated) { return defeated >= 0 && defeated < REMATCH.length ? REMATCH[defeated] : null; }
 export function greedReward(claimed) { return claimed ? { coins: 0, xp: 0 } : { coins: ACT6N.reward, xp: ACT6N.xp }; }
 
-export const SPEAKERS6 = { hero: 'heroi', guide: 'Aethraziel', rival: 'Mira', voice: 'A Voz', greed: 'Ganância', greedSky: 'Ganância (voz)',
+export const SPEAKERS6 = { hero: 'heroi', guide: 'Aethraziel', rival: 'Mira', greed: 'Ganância', greedSky: 'Ganância (voz)',
   b1: 'VHAZRAEL', b2: 'VORGAZHEK', b3: "ZAR'KHAEL", b4: 'VÉRAXION' };
 const S = SPEAKERS6;
 const say = (who, text, extra) => Object.assign({ type: 'say', who, text }, extra || {});
 const shot = (id, dur, args, extra) => Object.assign({ type: 'shot', id, dur, args: args || {} }, extra || {});
 const act = (id, args) => ({ type: 'do', id, args: args || {} });
 const wait = dur => ({ type: 'wait', dur });
-
-/* ---------- Falas (Mod 449 sobre a base do Mod 420, BIBLIA.md · Ato VI · A Raiz) ---------- */
 const M = (text, extra) => say(S.rival, text, Object.assign({ actor: 'rival' }, extra || {}));
-const G = text => say(S.guide, text, { actor: 'guide' });
+const A = text => say(S.guide, text, { actor: 'guide' });
+const H = text => say(S.hero, text), HP = text => say(S.hero, text, { actor: 'plano' }), GP = text => say(S.greed, text, { actor: 'plano' });
+
+/* ---------- O caminho ---------- */
+/** Na beira do deserto: por que voar, quem é a isca e o que faz cair. No fim ele abre as asas e a travessia começa. */
 export function desertArrivalScene() {
   return [
-    shot('deserto', 6, { cam: 'crane', anchor: 'statue', from: [-26, 5, -18], to: [-14, 13, -26], lookFrom: [0, 14, 0], lookTo: [0, 22, 0] }, { with: [act('titulo', { kicker: 'GALÁXIA 1 · ATO VI', title: 'A Raiz' }), act('som-descoberta')] }),
-    M('Chegamos. O povo daqui chama ele de O Guardador. Ninguém sabe quem fez. Já tava aí quando o rio ainda tinha água.'),
-    M('Todo papel assinado neste mundo desce pra baixo dele. O celeiro, a torre, o Coliseu. No fim, ficava tudo aqui.'),
-    say(S.hero, 'E a Lira?'),
-    M('Lá embaixo também. Quem é garantia fica guardado junto com o papel. Viva, inteira, e guardada. Ela acha que isso é cuidar.'),
-    say(S.hero, 'Aquela esfera na mão dele tem quatro encaixes.'),
-    M('Um pra cada Bispo. Quando eles caíram, o pacto de cada um ficou com você. Encaixa os quatro e a porta abre.'),
-    say(S.hero, 'E a minha página? Ela vai dar falta.'),
-    M('Tá comigo, costurada na capa. Deixa que disso eu cuido.'),
-    M('Só me promete uma coisa. Se um dia for eu que tiver que ir embora, você não me segura.'),
-    say(S.hero, 'Que conversa é essa, Mira?'),
-    M('Promete.'),
-    say(S.hero, 'Tá bom. Eu prometo.')
+    shot('deserto', 4.6, { cam: 'look', on: 'hero', off: [-4.2, 2.6, -7.5], at: [0, 2.4, 14] }, { with: [act('titulo', { kicker: 'GALÁXIA 1 · ATO VI', title: 'A Ganância' }), act('som-descoberta')] }),
+    M('A casa dela fica do outro lado, embaixo da estátua.'),
+    shot('areia-mexe', 2.6, { cam: 'look', on: 'hero', off: [-2.4, 2.2, -4.6], at: [0, 1.2, 16] }, { with: [act('areia-mexe')] }),
+    say(S.rival, 'Viu a areia mexer? É o Verme. Ele come tudo que pisa ali.', { actor: 'plano' }),
+    H('A pé não dá.'),
+    M('Não. Foi por isso que você foi buscar as asas.'),
+    M('Você voa e ele vai atrás de você. Eu dou a volta pela serra enquanto isso.'),
+    H('Então eu sou a isca.'),
+    M('É a melhor que eu tenho. E olha: se a asa encher de areia, você cai.'),
+    M('Passa por dentro das colunas de ar quente. Elas limpam tudo.'),
+    H('Te vejo do outro lado.')
   ];
 }
-/** Os pactos voltam ao dono, a Ganância cobra a página que falta e a Mira vai no lugar do herói (a perda do ato). */
+/** O Verme arrebenta a porta. A Ganância aparece, traz os quatro de volta e puxa a Mira pelo sangue. */
 export function statueScene() {
   return [
-    shot('fragmentos', 3.2, { cam: 'crane', anchor: 'statue', from: [-10, 6, -30], to: [-6, 12, -27], lookFrom: [0, 12, -4], lookTo: [0, 17, -7] }, { with: [act('fragmentos')] }),
-    act('portal-toma-tela'), wait(2.5), act('caos'), wait(1.2),
-    shot('caos', 4.5, { cam: 'crane', anchor: 'statue', from: [-26, 8, -48], to: [-20, 18, -40], lookFrom: [0, 16, 0], lookTo: [0, 10, -8] }, { with: [act('caos-forte')] }),
-    shot('ganancia-surge', 2.8, { cam: 'look', on: 'greed', off: [5, 4, 13], at: [0, 3.4, 0] }, { with: [act('ganancia-aparece')] }),
-    say(S.greed, 'Quatro pactos. Obrigada por trazer, eu tava com saudade deles. Mas o meu livro tá com um buraco. Falta uma página.', { actor: 'plano' }),
-    say(S.greed, 'Alguém arrancou o nome de um morto. Eu não brigo por isso. Quem tirou devolve, ou fica no lugar.', { actor: 'plano' }),
-    M('Fui eu.'),
-    say(S.hero, 'Mira, não. Devolve isso pra ela.'),
-    M('Se eu devolver, você é dela. Aí quem é que vai buscar a menina?'),
-    M('Escuta. Eu sou ladra faz cem anos. O melhor jeito de entrar numa casa trancada é o dono te levar pra dentro.'),
-    say(S.hero, 'E pra sair? Você sabe sair?'),
-    M('Essa parte eu ainda não sei. Você me prometeu uma coisa, lembra?'),
-    shot('ganancia-aceita', 1.2, { cam: 'look', on: 'greed', off: [-2.6, 2.6, 7], at: [0, 2.2, 0] }),
-    say(S.greed, 'Aceito. Faz tempo que eu procuro alguém com as mãos boas assim. Vem. Comigo você não vai ficar sozinha nunca mais.', { actor: 'plano' }),
-    shot('puxar', 2.2, { cam: 'crane', anchor: 'statue', from: [-26, 9, -46], to: [-21, 10, -42], lookFrom: [0, 5, -14], lookTo: [0, 6, -11] }, { with: [act('puxar-misteriosa')] }),
-    act('ganancia-some'), wait(1.2), act('calma')
+    shot('verme-bate', 4.6, { cam: 'crane', anchor: 'boca', from: [-52, 9, -44], to: [-44, 12, -38], lookFrom: [-6, 16, -4], lookTo: [0, 7, 0] }, { with: [act('verme-porta')] }),
+    H('Ele bateu com tudo. E abriu a porta dela para mim.'),
+    act('mira-chega6'), wait(1.6),
+    M('Eu ouvi o estrondo lá da serra. Você está inteiro?'),
+    H('Estou. Tem areia até na minha orelha.'),
+    act('portal-toma-tela'), wait(2.5), act('caos'), wait(.6),
+    shot('ganancia-surge', 2.8, { cam: 'look', on: 'greed', off: [2.4, 1.7, 6.8], at: [0, 1.9, 0] }, { with: [act('ganancia-aparece')] }),
+    GP('Primeiro as asas. Agora a minha porta. Você só me dá prejuízo.'),
+    HP('Os seus Bispos morreram. Acabou quem lutava por você.'),
+    GP('Eu nunca jogo fora o que comprei. Nem depois de morto.'),
+    shot('quatro-voltam', 3.6, { cam: 'crane', anchor: 'boca', from: [-9, 4, -31], to: [-6, 7, -27], lookFrom: [0, 7, 0], lookTo: [0, 11, 0] }, { with: [act('bispos-voltam')] }),
+    HP('Os quatro. Eu estou sentindo os quatro lá dentro.'),
+    shot('ganancia-cobra', 1.2, { cam: 'look', on: 'greed', off: [-2.6, 2.6, 7], at: [0, 2.2, 0] }),
+    GP('E você, menina? Esse poder de sangue é um pedaço meu. Eu quero de volta.'),
+    M('O contrato rasgou. Você não manda mais em mim.'),
+    GP('No papel, não. No sangue, mando.'),
+    shot('puxar', 2.2, { cam: 'look', on: 'rival', off: [-3.5, 1.9, -6], at: [0, 1.2, 0] }, { with: [act('puxar-misteriosa')] }),
+    HP('Mira!'),
+    GP('Passe pelos quatro, se conseguir. Eu espero no meu salão.'),
+    act('ganancia-some'), wait(1), act('calma'),
+    H('Os quatro primeiro. Depois, ela.')
   ];
 }
-/** A voz sai da estátua: a câmera olha para ela, com o herói pequeno lá embaixo. */
-const vozDaEstatua = id => shot(id, 1.2, { cam: 'crane', anchor: 'statue', from: [-15, 3.4, -46], to: [-13, 4, -44], lookFrom: [0, 13, 0], lookTo: [0, 15, 0] });
-export function closedPortalScene() {
-  return [
-    act('aviso-fragmentos'), wait(2.8),
-    say(S.hero, 'Mira? …Mira!'),
-    vozDaEstatua('voz-da-estatua'),
-    say(S.greedSky, 'Ela pagou a entrada dela. A sua, não. Vai pra casa, rapaz. Elas tão bem comigo.', { actor: 'plano' }),
-    say(S.hero, 'Abre essa porta! Eu já venci os seus quatro Bispos!'),
-    vozDaEstatua('voz-da-estatua-2'),
-    say(S.greedSky, 'Caíram. Não soltaram. É diferente. Cada um deles ainda tá lá dentro, abraçado no que guardou.', { actor: 'plano' }),
-    say(S.greedSky, 'Se você conseguir fazer eles soltarem, aí a gente conversa. Ninguém nunca conseguiu.', { actor: 'plano' }),
-    act('encontre-portal')
-  ];
-}
+/** Na porta arrebentada. */
 export function mysteryPortalScene() {
   return [
-    say(S.hero, 'Um fiapo vermelho, preso na pedra. É da capa dela. E um risco de faca, apontando pra dentro.'),
-    say(S.hero, 'Foi ela que abriu isso. Foi levada e ainda deixou a porta encostada pra mim.'),
-    say(S.hero, 'Tá bom, Mira. Eu tô indo.')
+    H('Quatro salas, uma para cada Bispo. A Mira está depois da última.'),
+    H('Eu já matei os quatro uma vez. Mato de novo.')
   ];
 }
-/* Na revanche, cada Bispo está de pé de novo dentro do que ele não soltou. Ele não perde o pacto: ele solta. */
+/* Os quatro lembram que morreram. Cada um volta do mesmo jeito que era: provoca e não se arrepende. */
 const RM = {
-  bishop1: { intro: [say(S.b1, 'Olha que beleza. Os celeiros cheios outra vez, até o teto. Aqui dentro ninguém passa fome.'), say(S.hero, 'Aqui dentro não tem ninguém, VHAZRAEL. Pra quem é esse trigo todo?'),
-    say(S.b1, 'Pra quando precisar.'), say(S.hero, 'E quando é que precisa?'), say(S.b1, 'Nunca é agora. Nunca. Sai do meu celeiro!')],
-    outro: [say(S.b1, 'Na grande fome eu era menino. Escondi um pão debaixo da cama. A minha mãe morreu no quarto do lado, e o pão estragou.'),
-      say(S.hero, 'Você nunca contou isso pra ninguém.'), say(S.b1, 'Trezentos anos guardando trigo pra não ter que contar. Leva o pacto. Abre os celeiros. Dessa vez de verdade.')] },
-  bishop2: { intro: [say(S.b2, 'Fala baixo. A Isaura voltou, olha. Tá sentada ali na janela. Dessa vez ninguém leva ela de mim.'), say(S.hero, 'Ela não se mexe, VORGAZHEK. Chega perto e olha.'),
-      say(S.b2, 'Eu sei o que eu tô vendo! Você não chega perto da janela!')],
-    outro: [say(S.b2, 'Ela me pediu pra ir embora três vezes. Três. Eu respondi que ela tava cansada, que de manhã melhorava.'),
-      say(S.hero, 'Você ficou com medo.'), say(S.b2, 'Fiquei. Leva o pacto. Eu deixo ela ir. …Vai, meu bem. Pode ir. Eu apago a luz.')] },
-  bishop3: { intro: [say(S.b3, 'Você chegou bem na hora. A festa vai começar de novo, e desta vez ninguém precisa ir embora.'), say(S.hero, 'Eles já foram, ZAR\'KHAEL. Eu vi o sol bater na cara deles.'),
-      say(S.b3, 'Então eu faço outra noite. Faço quantas precisar.')],
-    outro: [say(S.b3, 'Tá clareando… Eu tive cem anos de medo desta hora. E é só luz. É quentinho.'),
-      say(S.b3, 'Deixa amanhecer. Leva o pacto, eu não quero mais. Só me deixa olhar mais um pouco.')] },
-  bishop4: { intro: [say(S.b4, 'Ela me devolveu a torre. A minha palavra vale outra vez. Ajoelhe.'), say(S.hero, 'Eu li o seu documento até o fim. E vim do mesmo jeito.'),
-      say(S.b4, 'Então você é mais burro do que eu pensei.')],
-    outro: [say(S.b4, 'De novo. A minha palavra não valeu nada… de novo.'),
-      say(S.b4, 'Leve o pacto. Ela vai te oferecer o que você mais quer. Eu aceitei, e aceitaria outra vez.')] }
+  bishop1: { intro: [say(S.b1, 'Voltou de novo para morrer?'), H('Da última vez quem morreu foi você.'), say(S.b1, 'Ela me devolveu cada moeda. Desta vez eu não perco nada.')],
+    outro: [say(S.b1, 'O meu ouro… Está virando areia na minha mão!'), H('Nunca foi seu.')] },
+  bishop2: { intro: [say(S.b2, 'Queimei Cinzária inteira para ganhar de você. Não bastou. Agora basta.'), H('Você já perdeu duas guerras. Quer perder a terceira?'), say(S.b2, 'Cala a boca e luta!')],
+    outro: [say(S.b2, 'De novo, não! Eu não perco! Eu não…'), H('Perde, sim.')] },
+  bishop3: { intro: [say(S.b3, 'Eu morri. É escuro lá, e não tem fim. Eu não volto para aquilo.'), H('Quantas pessoas você mandou para lá?'), say(S.b3, 'Todas que eu pude. Você é a próxima.')],
+    outro: [say(S.b3, 'Espera! Me dá um ano! Me dá só um dia!'), H('Eles também pediram.')] },
+  bishop4: { intro: [say(S.b4, 'Sentença nova. Culpado. A pena é ficar aqui embaixo para sempre.'), H('A sua palavra não vale mais nada, juiz.'), say(S.b4, 'Aqui na casa dela, vale.')],
+    outro: [say(S.b4, 'Pode ir. Mate ela. Aí ela vai morar em você, como está escrito.'), H('Eu li. E vim do mesmo jeito.')] }
 };
 export function rematchIntroScene(key) { return RM[key].intro.slice(); }
 export function rematchOutroScene(key) { return RM[key].outro.concat([act('fragmento-cai')]); }
+/** Os quatro caíram: a esfera na mão da estátua abre e engole o herói para o salão dela. */
 export function returnStatueScene() {
-  return [shot('fragmentos', 3.0, { cam: 'crane', anchor: 'statue', from: [-10, 6, -30], to: [-6, 12, -27], lookFrom: [0, 12, -4], lookTo: [0, 17, -7] }, { with: [act('fragmentos')] }), act('portal-toma-tela'), wait(2.5), act('caos'), wait(1.9), act('puxar-heroi'), wait(1.8)];
+  return [
+    shot('esfera-acende', 3, { cam: 'crane', anchor: 'statue', from: [-10, 6, -30], to: [-6, 12, -27], lookFrom: [0, 12, -4], lookTo: [0, 17, -7] }),
+    HP('Foi por essa esfera que ela puxou a Mira. Agora é a minha vez.'),
+    act('portal-toma-tela'), wait(2.5), act('caos'), wait(1.9), act('puxar-heroi'), wait(1.8)
+  ];
 }
-/** A Ganância recrutou a Mira: ela está de pé, inteira, amarrada por um fio de ouro. */
+
+/* ---------- A Ganância ---------- */
 export function greedIntroScene() {
   return [
-    say(S.hero, 'Cadê a Lira? Cadê a Mira?'),
-    say(S.greed, 'Comeram bem, dormiram bem. Por que todo mundo chega aqui gritando?'),
+    H('Cadê a Mira?'),
+    say(S.greed, 'Aqui do meu lado. Eu cuido do que é meu.'),
     shot('mira-presa', 3, { cam: 'look', on: 'rival', off: [.9, 1.6, 2.8], at: [0, 1.1, 0] }, { with: [act('mira-presa')] }),
-    say(S.greed, 'A Mira trabalha pra mim agora. Não envelhece, não adoece, não fica sozinha. Eu cuido muito bem de quem é meu.'),
-    M('Não faz essa cara. Eu assinei. Era isso ou a tua página.'),
-    say(S.hero, 'O que é esse fio no seu braço?'),
-    M('Depois eu explico. Agora olha pra ela, não pra mim.'),
-    say(S.greed, 'Mira, desce e fica com as meninas. Isto aqui vai ficar feio.'),
-    M('Sim, senhora. …Já era lá mesmo que eu queria ir.'),
-    act('mira-vai-as-meninas'),
-    say(S.greed, 'Eu não quero brigar com você, rapaz. Mas o que entra aqui não sai. Eu não sei fazer diferente.')
+    M('Não olha para mim! Olha para ela!'),
+    say(S.greed, 'Está vendo este fio? É o sangue dela. Está ligado em mim.'),
+    say(S.greed, 'Agora pense, anjo. Se você me matar, o que acontece com ela?'),
+    M('Ela está te enrolando! Luta!'),
+    H('Solta ela.'),
+    say(S.greed, 'Eu nunca soltei nada na minha vida.'),
+    act('mira-levada'),
+    say(S.greed, 'Pronto. Agora somos só nós dois.')
   ];
 }
 export function greedPhase2Scene() {
   return [
     act('transformar', { rig: 'greed2' }), wait(1.6),
-    say(S.greed, 'Sabe quando eu nasci? Quando a primeira pessoa escondeu um pão com medo do dia seguinte. Eu sou esse medo. Só isso.'),
-    say(S.hero, 'Por causa desse medo tem gente que virou ouro num celeiro.'),
-    say(S.greed, 'Virou, e nunca mais passou fome. Me deixa guardar a Lira. Nunca mais ninguém arrasta ela pela rua. Não é isso que você quer?')
+    say(S.greed, 'Fazia tempo que ninguém tirava nada de mim.'),
+    say(S.greed, 'Eu dei a cada um o que ele pediu. Eles assinaram porque quiseram.'),
+    H('Você esperou eles ficarem sem saída. Aí você apareceu.'),
+    say(S.greed, 'Claro. Quem tem saída não vende barato.')
   ];
 }
-/** A memória do ato: a Ganância mostra a noite da cobrança. Depois chegam o anjo e a Mira, que conta o preço do fio. */
+/** A última forma: o anjo volta, a Mira se solta e conta a verdade sobre o fio. Os três lutam juntos. */
 export function greedPhase3Scene() {
   return [
     act('transformar', { rig: 'greed3' }), wait(1.8),
-    say(S.greed, 'Deixa eu te mostrar uma coisa que eu guardei de você.'),
-    act('memoria'), wait(1.4),
-    say(S.hero, 'É a rua da minha casa. É aquela noite. O golpe veio pelas costas.'),
-    say(S.hero, 'E ela gritou "atrás de você". Ela tava olhando. A Lira me viu morrer.'),
-    say(S.greed, 'Viu. E você quer devolver a menina pra um mundo que faz isso? Me dá a mão. Comigo ninguém mais morre na frente de ninguém.'),
-    say(S.hero, 'Foi assim que todos eles começaram. Com medo de perder alguém.'),
-    say(S.hero, 'Eu também tenho medo. Todo dia. Mas eu quero a minha irmã solta.'),
+    say(S.greed, 'Chega. Agora eu vou gastar tudo o que juntei. Tudo em você.'),
+    say(S.greed, 'Sozinho ninguém passa daqui.'),
     act('aliados-chegam'), wait(1.4),
-    G('Ele não está sozinho.'),
-    say(S.hero, 'Você tem muita coisa pra me explicar.'),
-    G('Eu sei. Depois.'),
+    A('Ele não está sozinho.'),
+    H('Achei que você só me ensinava o caminho.'),
+    A('Eu escondi a verdade de você. Hoje eu luto do seu lado.'),
     act('mira-vem'), wait(1),
-    M('Nem só com você ele veio, anjo. Eu achei as meninas lá embaixo, no escuro. A Lira e a Bia. Rasguei as duas páginas.'),
-    say(S.greed, 'O que foi que você fez?'),
-    M('O meu serviço. Eu avisei que era ladra.'),
-    M('Agora escuta, que é rápido. Este fio me amarra nela. Quando ela cair, eu vou junto.'),
-    say(S.hero, 'Então a gente acha outro jeito.'),
-    M('Não tem. E você prometeu. Já me guardaram cem anos numa escada. Não me guarda você também.'),
-    say(S.hero, '…Tá. Eu prometi.')
+    M('Cabe mais um? Eu cortei o meu braço. Sangue escorre, e o fio escorregou.'),
+    say(S.greed, 'Conte para ele, menina! Se eu morrer, você morre junto!'),
+    H('Mira. É verdade?'),
+    M('É. O poder é um pedaço dela. Quando ela for embora, ele vai, e eu vou com ele.'),
+    H('Então eu não vou matar ela. A gente acha outro jeito.'),
+    M('Eu procurei outro jeito por três invernos. Não tem.'),
+    M('O meu irmão está vivo e em casa. Eu já ganhei a minha guerra. Me ajuda a ganhar a deles.'),
+    H('…Está bem. Juntos.')
   ];
 }
 export function greedFallScene() {
   return [
     act('tudo-branco'), wait(1.6), act('ganancia-caida'), wait(.8),
-    say(S.greed, 'Se eu soltar… o que é que fica?'),
+    say(S.greed, 'Espera! Eu te dou tudo! Ouro, anos de vida, este mundo inteiro! Escolhe!'),
     act('memoria'),
-    say(S.hero, 'O resto. A água descendo, o pão na mesa, as pessoas indo e voltando. Você nunca viu, porque nunca deixou nada andar.'),
-    say(S.greed, 'Deve ser bonito.'),
+    H('Eu não quero nada seu.'),
+    say(S.greed, 'Mentira… Todo mundo quer alguma coisa…'),
     act('absorver'), wait(2.4),
-    say(S.hero, 'A minha mão… O ouro dela entrou na minha mão.'),
-    say(S.voice, 'Um de sete.', { actor: 'plano' }),
-    act('anjo-ouve'), wait(1.2),
+    H('A marca está queimando. Ela entrou. Eu estou sentindo ela aqui dentro.'),
+    act('anjo-ouve'), wait(.6),
+    A('Um de sete. Ela não sai mais daí.'),
     act('mira-brilha'),
-    M('Ei. Deu certo. Olha, o fio sumiu.'),
-    say(S.hero, 'Mira, a sua mão tá ficando clara.'),
-    M('Eu sei. Não dói. É quente, engraçado. Fazia cem anos que eu tava com frio.'),
-    say(S.hero, 'Aethraziel, faz alguma coisa!'),
-    G('Não há nada que eu possa fazer. Perdoe-me.'),
-    M('Deixa ele. …A Lira me contou que erra a conta do sino de propósito, sabia? Só pra você corrigir. Não para de corrigir.'),
-    M('A carta do Leif ficou no bolso da capa. Solta ela no vento pra mim.'),
-    M('E não fica me esperando, tá? Vai fazer as tuas coisas.'),
+    M('Ei. A gente conseguiu.'),
+    H('Mira, a sua mão está sumindo.'),
+    M('Eu sei. Não dói. É só quente.'),
+    H('Aethraziel, faz alguma coisa!'),
+    A('Eu não posso. Era o poder que segurava ela viva.'),
+    M('Escuta, que é rápido. Eu prometi para o Leif que voltava para jantar.'),
+    M('Conta você para ele. Não deixa ele saber por outra pessoa.'),
+    H('Eu conto.'),
+    M('Fala que eu não tive medo. É mentira, mas fala.'),
+    M('E você, não para. Faltam seis.'),
     act('mira-luz'), wait(3),
-    say(S.hero, 'Vai, Mira. Sem bilhete.')
+    H('Eu vou contar tudo para ele, Mira. Do jeito certo.')
   ];
 }
+/** De volta ao deserto: o que mudou no mundo, para onde o ouro está indo e por que correr para Eldória. */
 export function epilogueScene() {
   return [
-    say(S.hero, 'A carta do Leif. Foi a única coisa que ficou dela.'),
-    shot('carta-voa', 4.4, { cam: 'look', on: 'hero', off: [1.3, 1.7, -2.3], at: [-.1, 2, 4] }, { with: [act('carta-ao-vento')] }),
-    say(S.hero, 'Pronto. Tá solta.'),
+    H('Acabou. E a Mira não vai voltar.'),
+    A('Ela salvou o mundo inteiro. Quem era estátua de ouro está virando gente de novo.'),
     act('agua-volta'), wait(1.6),
-    say(S.hero, 'Tá ouvindo? É água. O rio voltou a descer.'),
-    G('A Raiz soltou tudo o que prendia. A água, o ouro, as pessoas.'),
-    say(S.hero, 'E a Lira?'),
-    G('Quem estava guardado voltou para o lugar de onde foi tirado. Ela está em Eldória. A outra menina foi com ela.'),
-    say(S.hero, 'A ordem que o VÉRAXION guardava. Quem escreveu?'),
-    G('Eu não posso responder.'),
-    say(S.hero, 'Não pode ou não quer?'),
-    G('Não posso. Ainda não. Eu sinto muito.'),
-    say(S.hero, 'E agora há pouco, quando ela caiu? Teve uma voz. Eu ouvi, e você também.'),
-    G('Foi o vento.'),
-    say(S.hero, 'Você mente mal, sabia?'),
-    G('Venha. Eu levo você para casa.'),
+    H('E a água está voltando para o rio.'),
+    shot('ouro-oeste', 4.4, { cam: 'look', on: 'hero', off: [5.5, 2.4, 1.2], at: [-14, .4, 0] }, { with: [act('ouro-oeste')] }),
+    say(S.hero, 'O que é isso na areia? É o ouro dela?', { actor: 'plano' }),
+    say(S.guide, 'É o que sobrou. Está correndo para oeste. Alguém está juntando.', { actor: 'plano' }),
+    H('Oeste é Eldória. A Lira está lá.'),
+    A('Eu abro um caminho até a vila. É rápido.'),
     shot('portal-anjos', 5, { cam: 'crane', anchor: 'angels', from: [56, 7, 8], to: [48, 10, 7], lookFrom: [0, 12, 0], lookTo: [0, 16, 0] }, { with: [act('portal-anjos')] }),
     act('entrar-portal'), wait(3.2), act('escuro6'), wait(1.2)
   ];

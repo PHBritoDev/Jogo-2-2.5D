@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as A from './act6-flow.js';
-import { DESERT, DESERT_REGION, inDesert, fragmentsHeld } from './desert3d.js';
+import { DESERT, DESERT_REGION, inDesert } from './desert3d.js';
 const { ACT6N, REMATCH, GREED_FORMS, act6Presentation, isAct6Step, nextRematch, greedReward } = A;
-const all = () => ['desertArrivalScene', 'statueScene', 'closedPortalScene', 'mysteryPortalScene', 'returnStatueScene', 'greedIntroScene', 'greedPhase2Scene', 'greedPhase3Scene', 'greedFallScene', 'epilogueScene']
+const all = () => ['desertArrivalScene', 'statueScene', 'mysteryPortalScene', 'returnStatueScene', 'greedIntroScene', 'greedPhase2Scene', 'greedPhase3Scene', 'greedFallScene', 'epilogueScene']
   .flatMap(n => A[n]()).concat(REMATCH.flatMap(r => A.rematchIntroScene(r.key).concat(A.rematchOutroScene(r.key))));
 const text = () => all().filter(s => s.type === 'say').map(s => s.text).join(' \n ');
 
@@ -23,40 +23,32 @@ test('etapas 27–30, revanche na ordem dos Bispos e três formas da Ganância',
   assert.deepEqual(greedReward(true), { coins: 0, xp: 0 });
 });
 
-test('fragmentos: quatro na estátua, zero depois do caos, um por Bispo na revanche', () => {
-  assert.equal(fragmentsHeld(26, 0), 4);
-  assert.equal(fragmentsHeld(27, 1), 4); assert.equal(fragmentsHeld(27, 2), 0);
-  for (let s = 0; s <= 4; s++) assert.equal(fragmentsHeld(28, s), s);
-  assert.equal(fragmentsHeld(29, 0), 4); assert.equal(fragmentsHeld(30, 0), 0);
+test('os lugares do ato ficam dentro do deserto', () => {
   for (const k of ['statue', 'offer', 'mystery', 'angels']) assert.ok(inDesert(DESERT[k].x, DESERT[k].z), k);
   assert.ok(!inDesert(DESERT_REGION.cx + DESERT_REGION.hx + 1, DESERT_REGION.cz));
 });
 
-test('Mod 420: falas do Ato VI pela BIBLIA (pacto, a Mira paga, a memória, o ouro na marca), sem o roteiro antigo', () => {
-  const t = text();
-  for (const re of [/O Guardador/, /quatro encaixes/, /Quatro pactos/, /Falta uma página/, /Fui eu/, /você não me segura/, /Eu sou ladra faz cem anos/,
-    /Caíram\. Não soltaram/, /Foi ela que abriu isso/, /ninguém passa fome/, /Eu deixo ela ir/, /Deixa amanhecer/, /Ela vai te oferecer o que você mais quer/,
-    /Cadê a Mira/, /Eu sou esse medo/, /Este fio me amarra nela/, /Já me guardaram cem anos/, /Vai, Mira\. Sem bilhete/, /Me deixa guardar a Lira/, /O golpe veio pelas costas/, /A Lira me viu morrer/, /Foi assim que todos eles começaram/,
-    /Um de sete/, /voltou a descer/, /Ela está em Eldória/, /Foi o vento/])
-    assert.match(t, re);
-  for (const re of [/Sandra/, /Pessoa Misteriosa/, /Inveja/, /fragmento espacial/i, /anjos de baixo escalão/, /humanos imundos/, /Paulo/]) assert.doesNotMatch(t, re);
-  const who = new Set(all().filter(s => s.type === 'say').map(s => s.who));
-  assert.ok(who.has('Mira') && who.has('Aethraziel') && who.has('A Voz') && !who.has('Anjo-Guia'));
-  // Mod 449 (decisão do criador): a Mira volta recrutada, luta na última forma e se vai quando a Ganância cai; no epílogo ela não aparece
-  assert.ok(A.greedIntroScene().some(s => s.who === 'Mira') && A.greedPhase3Scene().some(s => s.who === 'Mira') && A.greedFallScene().some(s => s.who === 'Mira'));
+test('Mod 509: a história nova do Ato VI diz o que aconteceu, o que fazer e por quê, sem o roteiro antigo', () => {
+  const t = text(), chega = A.desertArrivalScene().map(s => s.text || '').join(' '), porta = A.statueScene().map(s => s.text || '').join(' ');
+  // antes de voar: por que a pé não dá, quem é a isca, o que derruba e o que limpa
+  for (const re of [/embaixo da estátua/, /Ele come tudo que pisa ali/, /buscar as asas/, /eu sou a isca/, /encher de areia, você cai/, /ar quente/]) assert.match(chega, re);
+  // a Ganância traz os quatro de volta e leva a Mira pelo sangue
+  for (const re of [/abriu a porta dela/, /Os seus Bispos morreram/, /Os quatro\. Eu estou sentindo/, /pedaço meu/, /O contrato rasgou/, /Passe pelos quatro/]) assert.match(porta, re);
+  for (const re of [/Um de sete/, /você morre junto/, /prometi para o Leif/, /Oeste é Eldória/, /água está voltando/]) assert.match(t, re);
+  for (const re of [/Guardador/, /pacto/i, /página/i, /guard(ei|aram) cem anos/, /ladra/, /Sandra/, /Inveja/, /fragmento/i, /Bia\b/, /garantia/, /Paulo/]) assert.doesNotMatch(t, re);
+  for (const s of all()) if (s.text) assert.ok(s.text.length <= 124, s.text.length + ': ' + s.text);
+  // os Bispos provocam e nenhum se arrepende
+  for (const r of REMATCH) assert.doesNotMatch(A.rematchIntroScene(r.key).concat(A.rematchOutroScene(r.key)).map(s => s.text || '').join(' '), /perd[ãa]o|desculp|obrigad/i);
   assert.ok(!A.epilogueScene().some(s => s.who === 'Mira'));
-  const cai = A.greedFallScene().map(s => s.id || s.text);
-  assert.ok(cai.indexOf('absorver') < cai.indexOf('mira-brilha') && cai.indexOf('mira-brilha') < cai.indexOf('mira-luz'));
-  // a memória do ato vem antes do anjo chegar; o ouro entra na marca antes de "Um de sete"
-  const p3 = A.greedPhase3Scene().map(s => s.id || s.text), fall = A.greedFallScene().map(s => s.id || s.text);
-  assert.ok(p3.indexOf('memoria') < p3.indexOf('aliados-chegam'));
-  assert.ok(fall.indexOf('absorver') >= 0 && fall.indexOf('absorver') < fall.indexOf('Um de sete.'));
+  const p3 = A.greedPhase3Scene().map(s => s.id || s.text), fall = A.greedFallScene().map(s => s.id || s.text), i = (L, x) => { const k = L.indexOf(x); assert.ok(k >= 0, x); return k; };
+  assert.ok(i(p3, 'aliados-chegam') < i(p3, 'mira-vem'));
+  assert.ok(i(fall, 'memoria') < i(fall, 'absorver') && i(fall, 'absorver') < i(fall, 'mira-brilha') && i(fall, 'mira-brilha') < i(fall, 'mira-luz'));
 });
 
 test('cada cena só usa passos conhecidos do diretor', () => {
   for (const s of all()) assert.ok(['say', 'shot', 'do', 'ask', 'wait'].includes(s.type), JSON.stringify(s));
   const ids = all().filter(s => s.type === 'do').map(s => s.id).concat(all().flatMap(s => (s.with || []).map(w => w.id)));
-  for (const id of ['fragmentos', 'caos', 'puxar-misteriosa', 'puxar-heroi', 'transformar', 'aliados-chegam', 'memoria', 'absorver', 'anjo-ouve', 'agua-volta', 'portal-anjos', 'entrar-portal', 'mira-presa', 'mira-vai-as-meninas', 'mira-vem', 'mira-brilha', 'mira-luz', 'carta-ao-vento'])
+  for (const id of ['areia-mexe', 'verme-porta', 'mira-chega6', 'bispos-voltam', 'caos', 'puxar-misteriosa', 'puxar-heroi', 'transformar', 'aliados-chegam', 'memoria', 'absorver', 'anjo-ouve', 'agua-volta', 'portal-anjos', 'entrar-portal', 'mira-presa', 'mira-levada', 'mira-vem', 'mira-brilha', 'mira-luz', 'ouro-oeste'])
     assert.ok(ids.includes(id), id);
   for (const id of ['roubar-alma', 'sandra-revela', 'inveja-surge', 'ultimate-sandra']) assert.ok(!ids.includes(id), id);
   const world = readFileSync(new URL('./mundo-3d-prototype.js', import.meta.url), 'utf8');

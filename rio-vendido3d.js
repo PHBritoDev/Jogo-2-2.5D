@@ -142,31 +142,31 @@ export const GASSI_MOUTH = Object.freeze({ ...at(RIO_TOTAL - 22, 14) });
 
 /** Descobertas no caminho (uma vez por aparelho). */
 export const RIO_EVENTS = Object.freeze([
-  { id: 'porta', ...at(10), r: 16, title: 'O RIO VENDIDO', line: 'Atrás do Coliseu, o vale desce para o leste. O rio secou: sobrou o chão, rachado como pão velho. O caminho para o deserto é por dentro dele.' },
-  { id: 'acude', ...ACUDE, r: 20, title: 'O AÇUDE DO CEIFADOR', line: 'Um muro de pedra fecha o rio. A comporta está trancada, e o canal sobe para o norte, para os campos de VHAZRAEL. Ele regou o trigo dele, e este vale ficou sem água.' },
-  { id: 'kasria', ...at(S_('kasria'), 6), r: 26, title: 'A KASRIA', line: 'Aqui a água saía da encosta e era dividida num pente de pedra, um dente para cada família. Está tudo seco. Um velho continua sentado ao lado, com uma placa de cobre no colo.' },
-  { id: 'arvore', ...ARVORE, r: 20, title: 'A ÁRVORE SOZINHA', line: 'Uma acácia viva no meio do leito seco. Alguém cavou um poço ao lado, e a corda tem trinta e cinco metros. As raízes já estavam lá embaixo.' },
-  { id: 'barcos', ...BARCOS.center, r: 36, title: 'O CEMITÉRIO DOS BARCOS', line: 'Aqui era a margem do mar. A água foi embora e os barcos ficaram onde estavam, todos virados para o leste.' },
-  { id: 'gassi', ...GASSI_MOUTH, r: 24, title: 'O GASSI', line: 'O rio morto entra entre duas serras de areia. O chão é duro e dá para andar. Os caravaneiros chamam isso de gassi: é o único caminho firme no meio das dunas.' }
+  { id: 'porta', ...at(10), r: 16, title: 'O RIO SECO', line: 'A Ganância comprou a água deste vale inteiro. Siga o leito vazio: ele acaba no deserto.' },
+  { id: 'acude', ...ACUDE, r: 20, title: 'O AÇUDE', line: 'Este muro prendia o rio. VHAZRAEL levava a água para os campos dele.' },
+  { id: 'kasria', ...at(S_('kasria'), 6), r: 26, title: 'A FONTE DO ABEL', line: 'Daqui saía a água das casas do vale. Tem um velho sentado ao lado da fonte seca.' },
+  { id: 'arvore', ...ARVORE, r: 20, title: 'A ÁRVORE SOZINHA', line: 'A única sombra do caminho. A Mira parou aqui para te esperar.' },
+  { id: 'barcos', ...BARCOS.center, r: 36, title: 'O CEMITÉRIO DOS BARCOS', line: 'A água foi embora e os barcos ficaram. Tem gente armada morando neles.' },
+  { id: 'gassi', ...GASSI_MOUTH, r: 24, title: 'A PASSAGEM DO DESERTO', line: 'Chão duro entre duas serras de areia. Do outro lado é o território do Verme.' }
 ].map(o => Object.freeze(o)));
 /** Textos curtos para ler de perto (botão LER). */
 export const RIO_READABLES = Object.freeze([
-  { id: 'placa-acude', ...ACUDE.plaque, r: 4.2, who: 'Placa do açude', text: '"Por ordem do Bispo VHAZRAEL, o Ceifador: toda água deste vale corre para os campos dele. Quem abrir a comporta paga com a colheita." Riscado à faca, embaixo: "pagamos com o mar".' },
-  { id: 'zemmam', ...KASRIA.zemmam, r: 4.4, who: 'Tábua da água', text: 'O nome de cada família e quanta água era dela. Ao lado de todos, a mesma palavra, com a mesma letra: "vendida". Na última linha: "Zaira, neta de Abel. Vendida por Abel, no ano da seca."' },
-  { id: 'poste-arvore', ...ARVORE.post, r: 4, who: 'Poste dos caravaneiros', text: 'Marcas de muitas caravanas, umas por cima das outras. A mais funda, repetida em várias mãos: "QUEM PASSA NÃO CORTA."' },
-  { id: 'marcas-pier', ...BARCOS.marks, r: 4.2, who: 'Postes do píer', text: 'Riscos de faca, de um poste a outro: "Ano 1 — a água batia aqui." "Ano 4 — no terceiro poste." "Ano 7 — no último." "Ano 9 — cavamos atrás dela." "Ano 12 — não se vê mais."' },
-  { id: 'barco-volta', ...BARCOS.hulls[0], r: 5, who: 'Nome no casco', text: '"VOLTA LOGO". Embaixo, menor, pintado por cima da ferrugem: "voltou não".' }
+  { id: 'placa-acude', ...ACUDE.plaque, r: 4.2, who: 'Placa do açude', text: '"Água do Bispo VHAZRAEL. Quem abrir a comporta perde a mão." Embaixo, riscado à faca: "ele já morreu, abre logo".' },
+  { id: 'zemmam', ...KASRIA.zemmam, r: 4.4, who: 'Tábua da água', text: 'O nome de cada família do vale. Do lado de todos está escrito "vendida". O último nome é o do Abel.' },
+  { id: 'poste-arvore', ...ARVORE.post, r: 4, who: 'Poste dos viajantes', text: 'Muitos recados, um por cima do outro. O mais novo: "Não vá pela areia. O Verme pegou os três que foram na frente."' },
+  { id: 'marcas-pier', ...BARCOS.marks, r: 4.2, who: 'Postes do píer', text: 'Alguém marcou a altura da água, ano por ano. A última marca está quase no chão.' },
+  { id: 'barco-volta', ...BARCOS.hulls[0], r: 5, who: 'Nome no casco', text: 'O barco se chama "VOLTO LOGO". A rede de pesca ainda está dentro.' }
 ].map(({ yaw, s, rot, name, ...o }) => Object.freeze(o)));
 /** Abrigos (viagem rápida) e pontos do mapa. */
 export const RIO_SHELTERS = Object.freeze([
-  { id: 'abrigo-rio-kasria', name: 'Abrigo da Kasria', ...at(S_('kasria') - 26, -14) }
+  { id: 'abrigo-rio-kasria', name: 'Abrigo da Fonte', ...at(S_('kasria') - 26, -14) }
 ].map(({ yaw, s, ...w }) => Object.freeze(w)));
 export const RIO_POIS = Object.freeze([
-  { id: 'rio-acude', name: 'Açude do Ceifador', ...ACUDE, kind: 'danger', revealRadius: 28 },
-  { id: 'rio-kasria', name: 'Kasria do Abel', ...KASRIA, kind: 'village', revealRadius: 30 },
+  { id: 'rio-acude', name: 'Açude do Vale', ...ACUDE, kind: 'danger', revealRadius: 28 },
+  { id: 'rio-kasria', name: 'Fonte do Abel', ...KASRIA, kind: 'village', revealRadius: 30 },
   { id: 'rio-arvore', name: 'Árvore Sozinha', ...ARVORE, kind: 'secret', revealRadius: 26 },
   { id: 'rio-barcos', name: 'Cemitério dos Barcos', ...BARCOS.center, kind: 'camp', revealRadius: 40 },
-  { id: 'rio-gassi', name: 'Boca do Gassi', ...GASSI_MOUTH, kind: 'clearing', revealRadius: 30 }
+  { id: 'rio-gassi', name: 'Passagem do Deserto', ...GASSI_MOUTH, kind: 'clearing', revealRadius: 30 }
 ].map(({ yaw, s, plaque, canal, mouth, abel, zemmam, well, post, mira, ...p }) => Object.freeze(p)));
 export const RIO_CHECKPOINTS = Object.freeze([40, 170, 300, 420, 500, 600].map((s, i) => Object.freeze({ id: 'rio-cp' + i, ...at(s) })));
 /** Ponto da rota uns metros adiante de quem está em (x, z): a bússola faz as curvas do caminho em vez de apontar através do morro. Mod 450.
@@ -200,39 +200,51 @@ export function pontoDaMira(rota, x, z, adiante, lado = 0) {
   return { x: g.x - dz / L * lado, z: g.z + dx / L * lado, falta: g.falta };
 }
 
-/* ===================== FALAS (Mod 449) ===================== */
-/** Abel, o medidor da kasria. who: 'heroi' vira o nome do jogador. */
+/* ===================== FALAS (Mod 509) ===================== */
+/** Abel, o velho da fonte seca. who: 'heroi' vira o nome do jogador. */
 export const ABEL_LINES = Object.freeze({
   ask: [
-    { who: 'Abel', text: 'Opa. Gente a pé, vindo do Coliseu? Fazia tempo. Senta, que pelo menos sombra ainda tem.' },
-    { who: 'Abel', text: 'Eu era o medidor daqui. Quarenta anos com esta placa na mão. Cada furinho é a água de uma família, e eu nunca errei uma conta.' },
-    { who: 'heroi', text: 'E pra onde foi a água?' },
-    { who: 'Abel', text: 'Venderam. Uma família de cada vez. Tá tudo marcado na tábua, do outro lado do pente, mas o sol comeu os meus olhos e eu não enxergo mais.' },
-    { who: 'Abel', text: 'Lê pra mim a parte da Zaira? É a minha neta. Eu só queria ouvir que ainda tá no nome dela.' },
-    { who: 'heroi', text: 'Eu leio. Já volto.' }
+    { who: 'Abel', text: 'Você veio do Coliseu? Então a Ganância não te pegou. Que bom.' },
+    { who: 'heroi', text: 'O que aconteceu com a água daqui?' },
+    { who: 'Abel', text: 'Ela comprou. Pagou em ouro, uma família de cada vez. Eu também vendi. Ouro não mata a sede de ninguém.' },
+    { who: 'Abel', text: 'A minha neta, a Zaira, foi buscar água com os homens dos barcos. Faz dois dias e ela não voltou.' },
+    { who: 'heroi', text: 'Eu vou passar por lá. Eu procuro por ela.' }
   ],
-  remind: [{ who: 'Abel', text: 'A tábua fica do outro lado do pente de pedra. A Zaira é a última linha. Ela sempre chegava por último em tudo.' }],
+  remind: [{ who: 'Abel', text: 'Os homens dos barcos ficam no fim do rio seco, antes do deserto. A Zaira tem o cabelo preto, bem comprido.' }],
   tell: [
-    { who: 'heroi', text: 'Seu Abel… Tá escrito "vendida". No ano da seca. E quem vendeu foi o senhor.' },
-    { who: 'Abel', text: 'Eu sei. Eu sei, filho. Todo mês eu peço pra alguém ler, vai que um dia tá escrito outra coisa.' },
-    { who: 'Abel', text: 'Eu vendi pra guardar ouro pra ela. Pensei: água seca, ouro não seca. Parecia tão certo.' },
-    { who: 'Abel', text: 'Aí ela teve sede. Eu botei o ouro na mão dela, e ela ficou me olhando. No outro dia foi embora procurar água.' },
-    { who: 'heroi', text: 'O senhor quis fazer o certo.' },
-    { who: 'Abel', text: 'Quis. Olha em volta e vê no que deu. Leva a minha placa. Se um dia essa água voltar, mede direito pra todo mundo. E não vende.' }
+    { who: 'Abel', text: 'A Zaira voltou! Ela contou o que você fez pelos dois.' },
+    { who: 'heroi', text: 'Quando a Ganância cair, a água volta.' },
+    { who: 'Abel', text: 'Então eu vou limpar a fonte hoje mesmo. Toma, isto é o ouro que ela me pagou. Para mim não serve.' }
   ],
-  after: [{ who: 'Abel', text: 'Se você cruzar com a Zaira por aí, fala que o avô dela parou de medir ouro. Ela vai entender.' }]
+  after: [{ who: 'Abel', text: 'A fonte já está limpa. Só falta a água.' }]
 });
 export const ABEL_REWARD = Object.freeze({ coins: 600, xp: 60 });
-/** A Mira na árvore sozinha: o que é cuidar e o que é guardar. */
+/** A neta do Abel, presa no barco dos ladrões de água. */
+export const ZAIRA_LINES = Object.freeze({
+  solta: [
+    { who: 'Zaira', text: 'Obrigada! Eles vendem um gole de água por um anel de ouro. Quem não tem ouro fica trabalhando para eles.' },
+    { who: 'heroi', text: 'Você é a Zaira? O Abel está te esperando na fonte.' },
+    { who: 'Zaira', text: 'O meu avô mandou você? Eu vou levar estes jarros para ele agora mesmo.' },
+    { who: 'Zaira', text: 'Se você vai para o deserto, não encosta o pé na areia. O Verme sente cada passo.' }
+  ],
+  soltaSemAbel: [
+    { who: 'Zaira', text: 'Obrigada! Eles vendem um gole de água por um anel de ouro. Quem não tem ouro fica trabalhando para eles.' },
+    { who: 'heroi', text: 'Tem alguém te esperando?' },
+    { who: 'Zaira', text: 'O meu avô, o Abel, lá na fonte. Eu vou levar estes jarros para ele agora mesmo.' },
+    { who: 'Zaira', text: 'Se você vai para o deserto, não encosta o pé na areia. O Verme sente cada passo.' }
+  ]
+});
+/** A Mira na última sombra: onde fica a casa da Ganância e de onde vem o poder dela. */
 export function miraTreeLines() {
   return [
-    { who: 'Mira', text: 'Para um pouquinho. Olha essa árvore. Não tem outra num dia inteiro de caminhada, e ninguém nunca cortou ela. Nem no frio.' },
-    { who: 'heroi', text: 'Como é que ela vive aqui?' },
-    { who: 'Mira', text: 'A raiz desceu trinta e cinco metros atrás da água. Sozinha. Se alguém tivesse feito um muro em volta pra proteger, ela tinha morrido.' },
-    { who: 'heroi', text: 'Eu fico pensando nos Bispos. Um queria que ninguém passasse fome. O outro não queria perder a mulher. Não eram monstros no começo.' },
-    { who: 'Mira', text: 'Não. Começa sempre com alguém que você ama. …E você? Quando achar a menina, vai fazer o quê? Trancar em casa pra sempre?' },
-    { who: 'heroi', text: 'Eu pensei nisso, sim. Pensei em guardar a Lira num lugar onde ninguém encontrasse.' },
-    { who: 'Mira', text: 'Pelo menos você fala. Eu fiquei cem anos do lado do Leif achando que aquilo era amor. Era medo. Vamos, que ainda tem chão.' }
+    { who: 'Mira', text: 'Descansa um pouco. Esta é a última sombra até a casa dela.' },
+    { who: 'heroi', text: 'Você sabe onde é?' },
+    { who: 'Mira', text: 'No meio do deserto tem uma estátua enorme. Ela mora embaixo. Eu estive lá uma vez, no dia do trato.' },
+    { who: 'Mira', text: 'Eu pedi para salvar o Leif. Ela pôs um pedaço dela no meu sangue. O meu poder vem daí.' },
+    { who: 'heroi', text: 'Mas o contrato já rasgou.' },
+    { who: 'Mira', text: 'O contrato, sim. O sangue continua aqui dentro.' },
+    { who: 'heroi', text: 'E o Leif?' },
+    { who: 'Mira', text: 'Em casa, reclamando da minha comida. Eu prometi que volto para o jantar. Então vamos.' }
   ];
 }
 /** A mesma conversa como cena: primeiro a árvore, depois os dois. */
@@ -240,15 +252,15 @@ export function miraTreeScene() {
   const L = miraTreeLines().map(l => ({ type: 'say', ...l }));
   return [{ type: 'shot', id: 'arvore-sozinha', dur: 3, args: { cam: 'look', on: 'arvore', off: [11, 2.6, 11], at: [0, 4, 0] } }, { ...L[0], actor: 'plano' }, ...L.slice(1)];
 }
-/** Os Cobradores da Água, na boca do gassi: quem entra no deserto paga a água que vai beber. */
+/** Os ladrões de água, na saída para o deserto. */
 export function aguaBarkLines() {
   return [
-    { who: 'Cobrador da Água', text: 'Alto lá. Pra entrar no deserto paga a água antes. Um gole, um anel de ouro.' },
-    { who: 'Mira', text: 'Engraçado. Esses jarros têm a marca da kasria do velho Abel. Vocês tão vendendo a água que era dele.' },
-    { who: 'Cobrador da Água', text: 'Era. Ele vendeu. Agora é nossa, e vocês dois também vão ficar com sede.' }
+    { who: 'Ladrão de água', text: 'Parado. Quem passa por aqui paga. Um gole, um anel de ouro.' },
+    { who: 'Mira', text: 'Essa água é do povo do vale. Vocês pegaram o que sobrou.' },
+    { who: 'Ladrão de água', text: 'Pegamos. E agora vamos pegar o ouro de vocês dois.' }
   ];
 }
-export function aguaAfterLine() { return 'Na cisterna dos Cobradores, cada jarro tem o nome de uma família. No menor deles está escrito "Zaira". Ainda tem um dedo de água.'; }
+export function aguaAfterLine() { return 'Tem uma moça presa no barco. Fale com ela.'; }
 
 /* ===================== MALHAS ===================== */
 function mergeGeos(THREE, parts) {

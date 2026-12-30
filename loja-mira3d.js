@@ -7,7 +7,7 @@
  * Quem atende acompanha a história (docs/historia/BIBLIA.md):
  *  - antes da gaiola (etapas 0 a 3) ninguém conhece a mulher de vermelho: o balcão está vazio, com um bilhete;
  *  - do fim da gaiola até a morte do Leif, a MIRA. Ela só diz o nome depois de lutar contra o Guardião, como no Ato I;
- *  - no luto (Atos IV e V) a SOCORRO, a carpideira de Cinzária. A cidade dela acabou, e a Mira deu a chave e um teto;
+ *  - nos Atos IV e V a Mira está na estrada com o herói: quem atende é a SOCORRO, a carpideira de Cinzária, que ganhou a chave e um teto;
  *  - na partida para o deserto a Mira está de volta. Depois que a Ganância a leva, a Socorro fica, para sempre.
  *
  * O que se lembra das boas lojas de jogo (Mercador de Resident Evil 4, Duque de Village, os irmãos de God of War): a pessoa
@@ -43,10 +43,10 @@ export const CUMPRIMENTO = fz({
   ato2: fz(['Cheiro de cinza. Você foi pro oeste mesmo.', 'Cinzária fica embaixo do vulcão. Se o chão tremer, corre. Não olha para trás.', 'Você anda dormindo? Não parece.', 'Chegou página nova hoje. Aquela ali, a do canto. O dono faz doce de leite.']),
   ato3: fz(['Você tem neve no ombro. Eu conheço essa neve.', 'Na escadaria do castelo, cuidado por onde anda. Aquela gente congelada está viva.', 'Se for defender porta, compra antes. Depois não dá tempo.', 'Fala rápido que eu tô de saída. Tenho que ver uma pessoa.']),
   ato4: fz(['Ô meu filho, senta. Você tá com cara de quem subiu escada.', 'A Mira não veio. Deixou o dinheiro do pão embaixo da porta, então viva ela tá.', 'Hoje eu limpei todas as espadas. Falei com cada uma. Não custa.']),
-  ato5: fz(['Ela veio de noite, viu? Ficou parada aí na cortina. Não quis entrar.', 'Dizem que no Coliseu devolvem o que a gente perdeu. Se devolvessem minha mãe, eu ia ter que enterrar ela de novo. Eu não quero não.', 'Come alguma coisa antes de comprar arma. Arma não some.']),
-  ato6: fz(['Sem bilhete dessa vez. Eu mesma vim abrir a porta.', 'A Socorro arrumou tudo por cor. Eu não acho mais nada.', 'O deserto é longe. Leva o que você precisar, e não faz essa cara de despedida.']),
-  levada: fz(['Você veio sozinho. Então é verdade.', 'Eu deixei o lugar dela arrumado. Vai buscar, vai.', 'Eu não canto pra quem tá viva. Então não me pede pra cantar ainda.']),
-  depois: fz(['A luz ali é dela. Eu acendo de manhã e ela aguenta o dia inteiro.', 'Vem um povo aqui só pra ver a página deles em branco. Aí choram, comem um biscoito e vão embora. É bom de ver.', 'Entra. Hoje não tem pressa nenhuma.', 'A Lira veio aqui com a Bia. Perguntaram qual era o banquinho da Mira. Eu deixei sentar.'])
+  ato5: fz(['O Coliseu fica no fim da estrada. O povo de lá anda com colar de ouro no pescoço, e não é enfeite.', 'A Mira passou cedo e levou dois pães. Falou que um era seu. Ela já comeu os dois.', 'Come alguma coisa antes de comprar arma. Arma não some.']),
+  ato6: fz(['Hoje sou eu no balcão. A Socorro está fazendo sopa para o Leif.', 'A Socorro arrumou tudo por cor. Eu não acho mais nada.', 'O deserto é longe. Leva o que você precisar, e não faz essa cara de despedida.']),
+  levada: fz(['Você veio sozinho. Então é verdade, a Ganância levou ela.', 'Eu deixei o lugar dela arrumado. Vai buscar, vai.', 'O Leif pergunta dela toda hora. Eu falo que você está cuidando disso.']),
+  depois: fz(['Entra, meu filho. Eu fiz café para três. Ainda não me acostumei.', 'O povo de ouro acordou. Vem gente aqui só para perguntar que dia é hoje.', 'O Leif sentou no banquinho dela ontem e ficou a tarde toda. Eu deixei.'])
 });
 
 /** CONVERSAR: um assunto por visita, na ordem; depois do último, volta ao cumprimento. */
@@ -73,23 +73,23 @@ export const CONVERSA = fz({
     fz(['Essa Mira esconde alguma coisa de você. Eu não sei o que é. Mas quem deve olha pro chão, e ela tava olhando.'])
   ]),
   ato5: fz([
-    fz(['Eu soube do bilhete. Ela me contou da cortina mesmo, sem entrar.', 'Não vou pedir pra você perdoar. Só não joga fora a capa dela, que ficou no gancho.']),
-    fz(['Já cantei pra gente boa que fez coisa ruim. A música é a mesma. Eu perguntei pra minha avó por quê, e ela falou: "porque o buraco é o mesmo".']),
-    fz(['Se te oferecerem alguma coisa pra assinar, você fala que não sabe escrever. Meu pai escapou de duas guerras assim.'])
+    fz(['O Leif está lá em casa. Come por quatro, dorme de dia e pergunta da irmã de noite.']),
+    fz(['Eu vi a Mira segurando o braço, como se doesse. Perguntei, e ela mudou de assunto.', 'Presta atenção nela, meu filho. Ela não vai pedir ajuda.']),
+    fz(['Se te oferecerem alguma coisa para assinar, você fala que não sabe escrever. O meu pai escapou de duas guerras assim.'])
   ]),
   ato6: fz([
-    fz(['O mel. Abre pra mim? Minha mão tá tremendo, que ridículo.', 'Ainda tá bom. Cem anos e tá bom. …Toma, prova. Era pra festa.']),
-    fz(['Se eu demorar, a Socorro sabe onde fica tudo. Eu escrevi os preços. Escrevi até como ela gosta do café.']),
-    fz(['Depois a gente precisa conversar uma coisa séria. Lá fora, não aqui. Aqui tem eco.'])
+    fz(['Abre este pote de mel para mim? A minha mão está tremendo, que ridículo.', 'Obrigada. Este mel é do Leif. Eu guardei três invernos para dar no dia em que ele acordasse.']),
+    fz(['Se eu demorar, a Socorro sabe onde fica tudo. Eu escrevi os preços. Escrevi até como o Leif gosta do pão.']),
+    fz(['Quando eu assinei com a Ganância, ela pôs um pedaço dela no meu sangue. É daí que vem o meu poder.', 'Eu não sei o que acontece comigo quando ela morrer. Mas ela vai morrer do mesmo jeito.'])
   ]),
   levada: fz([
     fz(['O café dela esfriou. Eu deixei a xícara. Bobagem minha.', 'Traz essa menina de volta, ou traz notícia. As duas eu aguento.'])
   ]),
   depois: fz([
-    fz(['Eu cantei pra ela a noite inteira. No fim eu esqueci a letra, de novo, e inventei. Ela ia gostar mais da inventada.']),
-    fz(['Quando aquele livro se fechou, as páginas ficaram em branco, todas de uma vez. Parecia roupa lavada.', 'Eu deixei no varal. Bonito, né?']),
-    fz(['O pote de mel tá pela metade. Eu não deixo acabar. Tem uma família de Invernália que me manda.']),
-    fz(['As crianças perguntam se a mulher de vermelho era fada. Eu falo que era ladra. Elas gostam mais.'])
+    fz(['Eu cantei para ela a noite inteira. No fim eu esqueci a letra e inventei. Ela ia rir de mim.']),
+    fz(['Quando a Ganância morreu, as páginas do varal ficaram em branco, todas de uma vez.', 'Quer dizer que aquela gente está livre. Eu deixei no varal. A Mira ia querer ver.']),
+    fz(['O pote de mel está pela metade. O Leif come uma colher por dia. Fala que é para durar.']),
+    fz(['As crianças perguntam se a mulher de vermelho era fada. Eu falo que era caçadora de demônio. Elas gostam mais.'])
   ])
 });
 
