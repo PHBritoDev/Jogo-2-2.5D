@@ -4,6 +4,7 @@
  * A nuvem do vulcão e as pedras em brasa são efeitos (sprites e partículas), sem luz nova na cena.
  * Regras e lugares: comboio2.js.
  */
+import { ROLO_F } from './erupcao3d.js';
 import { criaCavalo } from './cavalo3d.js';
 
 const COMP = 4.4, PISO = 1.19; // comprimento da carroça e altura do assoalho, em metros
@@ -71,17 +72,28 @@ export function criaNuvem(T, { leve = false } = {}) {
 }
 
 /** Pedras em brasa que caem na frente do herói: aviso no chão, rastro e estouro. */
-export function criaPedras(T, { max = 12 } = {}) {
-  const raiz = new T.Group(); raiz.name = 'pedras-em-brasa'; const macio = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.4, 'rgba(255,255,255,.5)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
-  const luz = (cor, e) => { const s = new T.Sprite(new T.SpriteMaterial({ map: macio, color: cor, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, fog: false })); s.scale.setScalar(e); return s; };
-  const anelG = new T.RingGeometry(.9, 1, 40).rotateX(-Math.PI / 2), miolG = new T.CircleGeometry(1, 40).rotateX(-Math.PI / 2);
-  const P = Array.from({ length: max }, () => { const g = new T.Group(), mk = (geo, o) => { const m = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0xff5a1a, transparent: true, opacity: o, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); m.position.y = .12; m.renderOrder = 4; g.add(m); return m; }; const anel = mk(anelG, .9), miolo = mk(miolG, .25), bola = luz(0xffb060, 3.4), cauda = [0, 1, 2, 3].map(i => { const s = luz(0xff5a18, 2.8 - i * .5); g.add(s); return s; }), brilho = luz(0xff7a28, 1); g.add(bola, brilho); g.visible = false; raiz.add(g); return { g, anel, miolo, bola, cauda, brilho, t: -1 }; });
-  return { raiz, cai(x, y, z, raio, aviso) { const p = P.find(o => o.t < 0); if (!p) return false; Object.assign(p, { t: 0, aviso, raio, bateu: false }); p.g.position.set(x, y, z); p.g.visible = true; return true; },
+export function criaPedras(T, { max = 12, altura = null, leve = false } = {}) {
+  const raiz = new T.Group(); raiz.name = 'pedras-em-brasa'; const Q = leve ? 12 : 20, TOTAL = max * Q, pos = new Float32Array(TOTAL * 4), est = new Float32Array(TOTAL * 4);
+  const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const aP = new T.InstancedBufferAttribute(pos, 4), aQ = new T.InstancedBufferAttribute(est, 4); aP.usage = aQ.usage = T.DynamicDrawUsage; g.setAttribute('aP', aP); g.setAttribute('aQ', aQ); g.instanceCount = TOTAL;
+  const u = { uT: { value: 0 }, uRaio: { value: 0 }, uRy: { value: 0 } };
+  const rolos = new T.Mesh(g, new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, fog: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, fragmentShader: ROLO_F, vertexShader: `attribute vec4 aP,aQ;uniform float uT;varying vec2 vU;varying vec4 vK;varying vec2 vR;varying float vL;void main(){vU=position.xy*2.;vK=vec4(aQ.x,aQ.y,aQ.z,.35);vL=0.;vR=vec2(aQ.z*61.,uT*.6);float a=aQ.w+uT*(aQ.z-.5);mat2 R=mat2(cos(a),-sin(a),sin(a),cos(a));vR+=R*vec2(.3);vec4 m=modelViewMatrix*vec4(aP.xyz,1.);m.xy+=position.xy*aP.w;gl_Position=projectionMatrix*m;}` })); rolos.frustumCulled = false; rolos.renderOrder = 5; raiz.add(rolos);
+  // Rocha lascada com brasa nas fendas; depois da batida fica no chão esfriando.
+  const rg = new T.IcosahedronGeometry(1, 2), rp = rg.attributes.position, cor = []; for (let i = 0; i < rp.count; i++) { const x = rp.getX(i), y = rp.getY(i), z = rp.getZ(i), n = Math.sin(x * 3.1 + 1) * Math.cos(y * 2.7) + Math.sin(z * 4.3 + x * 2), q = .8 + n * .13 + (Math.round(Math.sin(x * 9 + y * 7 + z * 8) * 2) / 2) * .07; rp.setXYZ(i, x * q * 1.15, y * q * .85, z * q); const b = n < -.35 ? 1 : .06; cor.push(b, b * .32, b * .06); } rg.setAttribute('color', new T.Float32BufferAttribute(cor, 3)); rg.computeVertexNormals();
+  const anelG = new T.RingGeometry(.88, 1, 48).rotateX(-Math.PI / 2), miolG = new T.CircleGeometry(1, 40).rotateX(-Math.PI / 2), cima = new T.Vector3(0, 1, 0), nor = new T.Vector3();
+  const fendas = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vColor.rgb;'); }; // só as fendas brilham
+  const P = Array.from({ length: max }, (_, i) => { const piso = new T.Group(), mk = (geo, o) => { const m = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0xff5a1a, transparent: true, opacity: o, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.position.y = .16; m.renderOrder = 4; piso.add(m); return m; }; const anel = mk(anelG, .9), miolo = mk(miolG, .25), rocha = new T.Mesh(rg, new T.MeshStandardMaterial({ color: 0x3a2c28, roughness: .95, vertexColors: true, flatShading: true, emissive: 0xffa060, emissiveIntensity: 1 })); rocha.material.onBeforeCompile = fendas; piso.visible = rocha.visible = false; raiz.add(piso, rocha); return { i, piso, anel, miolo, rocha, x: 0, y: 0, z: 0, t: -1 }; });
+  const apaga = p => { p.t = -1; p.piso.visible = p.rocha.visible = false; for (let j = 0; j < Q; j++) est[(p.i * Q + j) * 4 + 1] = 0; };
+  return { raiz, cai(x, y, z, raio, aviso) { const p = P.find(o => o.t < 0); if (!p) return false; Object.assign(p, { t: 0, aviso, raio, bateu: false, x, y, z }); p.piso.position.set(x, y, z);
+      if (altura) { nor.set(altura(x - 1.5, z) - altura(x + 1.5, z), 3, altura(x, z - 1.5) - altura(x, z + 1.5)).normalize(); p.piso.quaternion.setFromUnitVectors(cima, nor); } p.piso.visible = p.rocha.visible = true; return true; },
     /** devolve as que acabaram de bater */
-    quadro(dt) { const out = []; for (const p of P) { if (p.t < 0) continue; p.t += dt; const k = Math.min(1, p.t / p.aviso), r = p.raio;
-      p.anel.scale.setScalar(r); p.miolo.scale.setScalar(r * k); const q = (p.t - p.aviso) / .7, vivo = q < 0; p.bola.visible = vivo; const alt = 34 * (1 - k * k); p.bola.position.set((1 - k) * -9, alt + .6, (1 - k) * 4);
-      p.cauda.forEach((s, i) => { s.visible = vivo; const u = Math.max(0, k - (i + 1) * .035); s.position.set((1 - u) * -9, 34 * (1 - u * u) + .6, (1 - u) * 4); s.material.opacity = .8 - i * .17; });
-      p.brilho.visible = !vivo; if (!vivo) { if (!p.bateu) { p.bateu = true; out.push({ x: p.g.position.x, y: p.g.position.y, z: p.g.position.z, raio: r }); } p.brilho.scale.setScalar(r * (2 + q * 3)); p.brilho.position.y = .8; p.brilho.material.opacity = Math.max(0, 1 - q); }
-      p.anel.material.opacity = vivo ? .55 + .4 * Math.sin(p.t * 16) : Math.max(0, .8 - q); p.miolo.material.opacity = vivo ? .16 + .3 * k : Math.max(0, .5 - q * .6); if (q > 1) { p.t = -1; p.g.visible = false; } } return out; },
-    limpa() { for (const p of P) { p.t = -1; p.g.visible = false; } } };
+    quadro(dt) { u.uT.value += dt; const out = []; for (const p of P) { if (p.t < 0) continue; p.t += dt; const k = Math.min(1, p.t / p.aviso), r = p.raio, s = p.t - p.aviso, vivo = s < 0, lugar = v => [p.x - (1 - v) * 13, p.y + 40 * (1 - v * v) + .5, p.z + (1 - v) * 6];
+      p.anel.scale.setScalar(r); p.miolo.scale.setScalar(r * k); p.anel.material.opacity = vivo ? .5 + .4 * Math.sin(p.t * 16) : Math.max(0, .8 - s * 3); p.miolo.material.opacity = vivo ? .14 + .3 * k : Math.max(0, .75 - s * .55);
+      const [x, y, z] = lugar(k); p.rocha.position.set(x, y - (vivo ? 0 : .35 + Math.max(0, s - 1.6) * 1.4), z); if (vivo) p.rocha.rotation.set(p.t * 5, p.t * 3.4, 0); p.rocha.scale.setScalar(r * .26); p.rocha.material.emissiveIntensity = vivo ? 1.5 : Math.max(.05, 1.2 - s * .6);
+      if (!vivo && !p.bateu) { p.bateu = true; out.push({ x: p.x, y: p.y, z: p.z, raio: r }); }
+      for (let j = 0; j < Q; j++) { const o = (p.i * Q + j) * 4, sem = (j * .618 + p.i * .37) % 1, a = j * 2.4; let c, e, q, al;
+        if (vivo) { const f = j / Q, v = k - f * .3; c = lugar(Math.max(0, v)); c[1] += f * 1.2; e = r * (1.05 - f * .5) * (.85 + sem * .3); q = 1.15 * (1 - f) ** 1.3; al = v > 0 ? (1 - f) * .95 : 0; }
+        else { const m = 1 - Math.exp(-s * 5), alto = j % 3 === 0; c = [p.x + Math.cos(a) * m * r * (alto ? .25 : .85), p.y + .3 + m * r * (alto ? .8 + sem * .7 : .2 + sem * .3) + s * .9, p.z + Math.sin(a) * m * r * (alto ? .25 : .85)]; e = r * (.5 + m * .62) * (.8 + sem * .45); q = Math.exp(-s * 3.6) * 1.35; al = Math.max(0, Math.min(1, (1.15 - s) * 1.25)); }
+        pos[o] = c[0]; pos[o + 1] = c[1]; pos[o + 2] = c[2]; pos[o + 3] = e; est[o] = q; est[o + 1] = al; est[o + 2] = sem; est[o + 3] = a; }
+      if (s > 2.4) apaga(p); } aP.needsUpdate = aQ.needsUpdate = true; return out; },
+    limpa() { for (const p of P) apaga(p); aQ.needsUpdate = true; } };
 }

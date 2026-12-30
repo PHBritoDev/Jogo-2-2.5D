@@ -19,7 +19,7 @@ else if(tipo<2.5){ /* estouro no chão */ float P=aC.w,d=t-aA.y;float i=mod(d,P)
 else { /* incêndio */ float i=fract(t*.42+aA.y);c=aC.xyz+vec3(cos(aA.z)*1.6*s+i*i*3.,i*(9.+6.*s),sin(aA.z)*1.6*s);e=(4.2+i*7.);q=exp(-i*3.4)*1.1;o=uAbre*smoothstep(0.,.08,i)*(1.-i);gl=.4;}
 vU=position.xy*2.;vK=vec4(q,o,s,gl);vL=c.y;vR=vec2(aA.y*37.+s*11.,uT*.35);float g=aA.z*3.+t*(s-.5)*.5;mat2 R=mat2(cos(g),-sin(g),sin(g),cos(g));
 vec4 m=modelViewMatrix*vec4(c,1.);m.xy+=position.xy*e*step(.001,o);gl_Position=projectionMatrix*m;}`;
-const ROLO_F = `uniform float uRaio,uRy;varying vec2 vU;varying vec4 vK;varying vec2 vR;varying float vL;${RUIDO}
+export const ROLO_F = `uniform float uRaio,uRy;varying vec2 vU;varying vec4 vK;varying vec2 vR;varying float vL;${RUIDO}
 void main(){float r=length(vU);if(r>1.||vK.y<.01)discard;float w=fb(vU*1.9+vR),w2=fb(vU*4.6+vR.yx*1.7+3.);
 float corpo=1.-r+(w-.5)*.95+(w2-.5)*.3;float a=smoothstep(.12,.42,corpo)*vK.y;if(a<.01)discard;
 vec3 nn=normalize(vec3(vU+vec2(w-.5,w2-.5)*1.5,sqrt(max(0.,1.-r*r))+.25));

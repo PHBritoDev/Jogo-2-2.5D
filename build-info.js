@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 520;
-export const BUILD = 'mod520-erupcao';
-export const DESCRIPTION = 'Mod 520: a erupção do vulcão refeita, com coluna de fogo, onda de choque, rios de lava e bombas que estouram em Cinzária.';
+export const MOD = 521;
+export const BUILD = 'mod521-pedras';
+export const DESCRIPTION = 'Mod 521: na fuga de Cinzária, as pedras do vulcão são rochas de verdade, com rastro de fogo e explosão.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);
