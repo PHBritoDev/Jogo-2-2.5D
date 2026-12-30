@@ -210,7 +210,9 @@ export function vorgazhekDefeatScene() {
 /** O selo quebra e o vulcão explode: a fuga começa aqui. */
 export function eruptionScene() {
   return [
-    shot('vulcao', 3.4, { cam: 'crane', anchor: 'city', from: [66, 12, 40], to: [50, 18, 30], lookFrom: [-230, 170, 0], lookTo: [-256, 236, 0] }, { with: [act('vulcao-acorda'), act('anjo-aparece')] }),
+    shot('vulcao', 2.4, { cam: 'crane', anchor: 'city', from: [66, 12, 40], to: [62, 13, 38], lookFrom: [-230, 150, 0], lookTo: [-240, 170, 0] }, { with: [act('vulcao-acorda'), act('anjo-aparece')] }),
+    shot('vulcao-explode', 4.4, { cam: 'crane', anchor: 'city', from: [62, 13, 38], to: [84, 20, 48], lookFrom: [-240, 170, 0], lookTo: [-250, 215, 0] }, { with: [act('vulcao-explode')] }),
+    shot('cidade-bate', 3.4, { cam: 'crane', anchor: 'city', from: [46, 22, 34], to: [38, 17, 27], lookFrom: [-20, 14, 0], lookTo: [-16, 8, 0] }, { with: [act('bombas-cidade')] }),
     say(S.guide, 'O selo quebrou, mas o vulcão vai engolir tudo!'),
     say(S.hero, 'E o povo?'),
     say(S.guide, 'A Mira tirou todos pela estrada do leste. Só falta você.'),

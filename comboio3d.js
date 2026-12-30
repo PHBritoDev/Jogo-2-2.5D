@@ -71,13 +71,6 @@ export function criaNuvem(T, { leve = false } = {}) {
 }
 
 /** Pedras em brasa que caem na frente do herói: aviso no chão, rastro e estouro. */
-/** A coluna da erupção: sobe da cratera e abre em cima, com brasa na base e raios de lava nos primeiros segundos. */
-export function criaColuna(T, { leve = false } = {}) {
-  const raiz = new T.Group(); raiz.name = 'coluna-do-vulcao'; const tex = rolo(T), R = [], N = leve ? 26 : 46; let idade = 0;
-  for (let i = 0; i < N; i++) { const fogo = i % 3 === 0, m = new T.SpriteMaterial({ map: tex, color: fogo ? 0xff6a1c : [0x5a4840, 0x6e5a50, 0x463833][i % 3], transparent: true, opacity: 0, depthWrite: false, fog: false, ...(fogo ? { blending: T.AdditiveBlending, toneMapped: false } : {}) }), s = new T.Sprite(m); s.userData = { f: i / N, a: i * 2.4, fogo }; s.renderOrder = fogo ? 2 : 1; raiz.add(s); R.push(s); }
-  return { raiz, quadro(dt) { idade += dt; const topo = Math.min(1, .25 + idade / 5);
-    for (const s of R) { const u = s.userData, k = (u.f + idade * .07) % 1, alto = (u.fogo ? 95 : 200) * topo * k, abre = u.fogo ? 14 + k * 10 : 14 + Math.pow(k, 2.2) * 95; s.position.set(Math.cos(u.a) * abre * .6 + k * k * 26, alto, Math.sin(u.a) * abre * .6); s.scale.setScalar(u.fogo ? 46 + k * 26 : 44 + k * 74); s.material.rotation = u.a + idade * .1; s.material.opacity = (u.fogo ? .85 : .95) * Math.min(1, k * 7) * Math.min(1, (1 - k) * 4); } } };
-}
 export function criaPedras(T, { max = 12 } = {}) {
   const raiz = new T.Group(); raiz.name = 'pedras-em-brasa'; const macio = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.4, 'rgba(255,255,255,.5)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
   const luz = (cor, e) => { const s = new T.Sprite(new T.SpriteMaterial({ map: macio, color: cor, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, fog: false })); s.scale.setScalar(e); return s; };

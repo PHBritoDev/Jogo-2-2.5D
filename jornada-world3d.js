@@ -563,7 +563,7 @@ float chan(vec2 q,float a0,float w){float r=length(q),a=atan(q.y,q.x);float ac=a
   return {
     root, volcano, city, craterTop, deckY, treePlan, rockColliders,
     /** px,pz: herói; camera; night 0..1; fog: cor da névoa do mundo; hidden: área interna (dimensão/vulcão). */
-    update(dt, { px, pz, camera, night = 0, fog = null, hidden = false, eruption = 0 }) {
+    update(dt, { px, pz, camera, night = 0, fog = null, hidden = false, eruption = 0, explodindo = false }) {
       t += dt; windU.value = t; lavaT.value = t; lavaSys.update(t, night); if (camera) horizonCam.value.copy(camera.position); fallT.value = t; for (const m of fogLayers) m.material.uniforms.uT.value = t;
       root.visible = !hidden; const near2 = px < -40 && px > JOURNEY_BOUNDS.x0 - 600; active = near2;
       if (hidden) return;
@@ -574,7 +574,7 @@ float chan(vec2 q,float a0,float w){float r=length(q),a=atan(q.y,q.x);float ac=a
       if (scene.fog) coneFog.value.set(scene.fog.near, scene.fog.far);
       if (fog) { for (const m of fogLayers) m.material.uniforms.uC.value.copy(fog).lerp(C.setRGB(.86, .9, .96), .18 * (1 - night)).multiplyScalar(m.userData.shade * (1 - night * .35)); hazeU.value.copy(fog); }
       glowU.value = .55 + .45 * night + eruption * 2; liftU.value = journeyGrassLift(night); // o sol (normais de face) faz o dourado; o lift só evita lâmina preta na sombra e de noite
-      { const lit = .35 + .65 * night; for (const s of smoke) { s.userData.t = (s.userData.t + dt * .011) % 1; const k = s.userData.t, o = s.userData.o, rise = k ** .75; // sobe rápido, abre e deriva com o vento no alto
+      { const lit = .35 + .65 * night; for (const s of smoke) { s.visible = !explodindo; s.userData.t = (s.userData.t + dt * .011) % 1; const k = s.userData.t, o = s.userData.o, rise = k ** .75; // sobe rápido, abre e deriva com o vento no alto
           s.position.set(CF.x + Math.sin(k * 5 + o * 9) * (6 + 30 * k) + k * k * 160, craterTop.y + 4 + rise * 260, CF.z + Math.cos(k * 4 + o * 7) * (5 + 22 * k) + k * k * 40);
           s.scale.setScalar(34 + 260 * k ** .8); s.material.opacity = (.62 - .25 * k) * Math.min(1, k * 7) * (1 - smooth(.75, 1, k)); s.material.rotation += dt * (.02 + o * .03);
           s.material.color.setRGB(.36 + (1 - k) * .5 * lit * (1 - smooth(0, .35, k)) * 1.4, .32 + (1 - k) * .18 * lit * (1 - smooth(0, .35, k)), .3).multiplyScalar(.75 + .25 * (1 - night)); } }

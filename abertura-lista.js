@@ -195,6 +195,7 @@ export const MODULOS = [
 'enemy4-squad3d.js',
 'enemy4-vfx3d.js',
 'equilibrio3d.js?v=@BUILD@',
+'erupcao3d.js?v=@BUILD@',
 'espada-circulo3d.js?v=@BUILD@',
 'espadas-vfx3d.js?v=@BUILD@',
 'espadas3d.js',

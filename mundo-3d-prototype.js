@@ -162,7 +162,8 @@ import { geometriaCapim, luzDosDoisLados } from './capim3d.js';
 import { ACT2, DISTRICT, DISTRICT_PASS, PASS_RADIUS, DISTRICT_SPOTS, migrateAct2Step, act2Presentation, act2Started, afterVorgazhek, bossPhase, vorgazhekRageLine, SPEAKERS2, cityArrivalScene, gateScene, labScene, keyScene, goldScene, hallScene, hallDefeatScene, throneScene, minibossDefeatScene, vorgazhekIntroScene, vorgazhekDefeatScene, eruptionScene, afterVorgazhekScene } from './act2-flow.js';
 import { createBrasaProps, BRASA_EVENTS, BRASA_READABLES, MIRANTE, MARCO, REFUGIO, SOCORRO, SOCORRO_ESPERA } from './brasa3d.js';
 import { ESTRADA, VIAGEM, BELA, CARROCAS, etapaNaEstrada, criaCarroca, FUGA, FUGA_CIDADE, criaFuga, FALA_BELA, BELA_ESPERA, BELA_PAI, BELA_AVO, LIVRES, FALA_MIRA } from './comboio2.js'; // Mod 499: Ato II · O Comboio
-import { carregaCarrocas, criaNuvem, criaPedras,criaColuna} from './comboio3d.js';
+import { carregaCarrocas, criaNuvem, criaPedras} from './comboio3d.js';
+import { criaErupcao } from './erupcao3d.js';
 import { caveFloor, caveWall, supported, inBasin, nearestRest, VOLCANO, volcanoWalkable, volcanoCheckpoint } from './volcano3d.js';
 import { nodes as caveNodes } from './volcano-cave-layout.js'; // Mod 451: a bússola segue a passarela
 import { ACT6N, REMATCH, GREED_FORMS, SPEAKERS6, act6Presentation, isAct6Step, nextRematch, greedReward, desertArrivalScene, statueScene, mysteryPortalScene, rematchIntroScene, rematchOutroScene, returnStatueScene, greedIntroScene, greedPhase2Scene, greedPhase3Scene, greedFallScene, epilogueScene } from './act6-flow.js';
@@ -6184,7 +6185,7 @@ function updateJourney(dt,now){
     jornada do oeste, a ~1 km, saíam do frustum só pela névoa e ainda custavam ~250 chamadas). A torre de longe é impostor. */
  if(!voidMode&&wantFar>760){const cq=cartasQuery(P.x,P.z),vq=viaQuery(P.x,P.z);if(cq&&cq.W>.5||vq&&vq.W>.5||rioQuery(P.x,P.z)?.W>.5)wantFar=760;}
  if(camera.far!==wantFar){camera.far=wantFar;camera.updateProjectionMatrix();}
- journeyWorld.update(dt,{px:P.x,pz:P.z,camera,night:dayNightState.t,fog:scene.fog.color,hidden:voidMode||((P.z < -775 || P.x > 318)&&travelWeight>.25),eruption:typeof eruption==='number'?eruption:0});
+ journeyWorld.update(dt,{px:P.x,pz:P.z,camera,night:dayNightState.t,fog:scene.fog.color,hidden:voidMode||((P.z < -775 || P.x > 318)&&travelWeight>.25),eruption:typeof eruption==='number'?eruption:0,explodindo:!!fuga});
  updateCityFolk(dt);
  if(!sakuraWorld&&travelWeight>.002)sakuraWorld=createSakuraWorld(THREE,scene,{ground:groundHeightAt,low:terrainLowSpec,exclude:(x,z)=>{const q=cartasQuery(x,z);return !!q&&q.d<q.hw+9;},cut:(x,z)=>cartasCobre(x,z,8)});
  if(sakuraWorld)sakuraWorld.update(dt,now,P,camera,scene.fog,dayNightState.t,voidMode);
@@ -8226,7 +8227,7 @@ function buildAct2World(){
  // Fumaça subindo da cratera (uma chamada de desenho).
  const N=90,sp=new Float32Array(N*3),sv=[];for(let i=0;i<N;i++){sp[i*3]=(Math.random()-.5)*8;sp[i*3+1]=50+Math.random()*60;sp[i*3+2]=(Math.random()-.5)*8;sv.push(2+Math.random()*3);}
  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
- const smoke=new THREE.Points(sg,new THREE.PointsMaterial({map:softDot,color:0x5a524c,size:16,transparent:true,opacity:.5,depthWrite:false}));smoke.frustumCulled=false;g.add(smoke);W.smoke={geo:sg,v:sv};
+ const smoke=new THREE.Points(sg,new THREE.PointsMaterial({map:softDot,color:0x5a524c,size:16,transparent:true,opacity:.5,depthWrite:false}));smoke.frustumCulled=false;g.add(smoke);W.smoke={pts:smoke,geo:sg,v:sv};
  // Lava da erupção e bolas de fogo (só na visão de VORGAZHEK).
  const LN=160,lp=new Float32Array(LN*3),lv=[];for(let i=0;i<LN;i++){lv.push({vx:(Math.random()-.5)*46,vy:22+Math.random()*44,vz:(Math.random()-.5)*46,t:Math.random()*3});}
  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));
@@ -8286,8 +8287,8 @@ function updateAct2World(dt,now){
  {const a=W.smoke.geo.attributes.position;for(let i=0;i<W.smoke.v.length;i++){let y=a.array[i*3+1]+W.smoke.v[i]*dt;if(y>120)y=50;a.array[i*3+1]=y;a.array[i*3]+=dt*1.2;if(a.array[i*3]>30)a.array[i*3]=-4;}a.needsUpdate=true;}
  const nearCity=Math.hypot(player.position.x-CITY.x,player.position.z-CITY.z)<90&&!voidMode;W.ash.pts.visible=(nearCity||eruption>0)&&questStep>=ACT2.travel&&!act2Abyss;
  if(W.ash.pts.visible){const a=W.ash.geo.attributes.position;for(let i=0;i<a.count;i++){let y=a.array[i*3+1]-dt*(1.2+(i%5)*.2);if(y<0)y=24;a.array[i*3+1]=y;a.array[i*3]+=Math.sin(t+i)*dt*.3;}a.needsUpdate=true;}
- W.lava.pts.visible=eruption>0;
- if(eruption>0){const a=W.lava.geo.attributes.position;for(let i=0;i<W.lava.v.length;i++){const v=W.lava.v[i];v.t+=dt;if(v.t>3.2)v.t=0;a.array[i*3]=v.vx*v.t;a.array[i*3+1]=50+v.vy*v.t-9.8*v.t*v.t;a.array[i*3+2]=v.vz*v.t;}a.needsUpdate=true;
+ W.lava.pts.visible=eruption>0&&!fuga;W.smoke.pts.visible=!fuga;
+ if(eruption>0&&!fuga){const a=W.lava.geo.attributes.position;for(let i=0;i<W.lava.v.length;i++){const v=W.lava.v[i];v.t+=dt;if(v.t>3.2)v.t=0;a.array[i*3]=v.vx*v.t;a.array[i*3+1]=50+v.vy*v.t-9.8*v.t*v.t;a.array[i*3+2]=v.vz*v.t;}a.needsUpdate=true;
   for(const f of W.fireballs){f.t+=dt;if(f.t>2.6||!f.s.visible){f.t=0;f.from.set(W.volcano.position.x,W.volcano.position.y+51,W.volcano.position.z);f.to.set(CITY.x+(Math.random()-.5)*60,groundHeightAt(CITY.x,CITY.z),CITY.z+(Math.random()-.5)*50);f.s.visible=true;}const k=f.t/2.6;f.s.position.lerpVectors(f.from,f.to,k);f.s.position.y+=Math.sin(k*Math.PI)*30;}
  }else for(const f of W.fireballs)f.s.visible=false;
  for(const f of W.fires)if(f.visible)f.material.opacity=.65+Math.sin(t*9+f.position.x)*.2;
@@ -8541,8 +8542,8 @@ var fuga=null;
 function fugaPoe(p){if(monta.on||monta.estado)montaSome();player.position.set(p.x,groundHeightAt(p.x,p.z),p.z);playerYaw=p.yaw;player.rotation.y=playerYaw;cameraYaw=playerYaw+Math.PI;verticalVelocity=0;grounded=true;moveVX=moveVZ=0;dashRemaining=0;checkpointX=p.x;checkpointZ=p.z;for(let i=0;i<10;i++)updatePlayerCamera(1);}
 function comecaFuga(){
  act1Lock=true;setCineFade(1,.45,false);if(!rigLoads.rival)loadRig('rival').catch(()=>{});
- setTimeout(()=>{fuga={L:criaFuga(act1Sub),nuvem:criaNuvem(THREE,{leve:terrainLowSpec}),pedras:criaPedras(THREE),coluna:criaColuna(THREE,{leve:terrainLowSpec})};{const v=journeyWorld.craterTop;fuga.coluna.raiz.position.set(v.x,v.y-14,v.z);}scene.add(fuga.nuvem.raiz,fuga.pedras.raiz,fuga.coluna.raiz);fugaPoe(fuga.L.inicio());setGameHour(16.6);eruption=1;syncAct2World();storyAnchors.city={x:CITY.x,z:CITY.z,yaw:0};playerHP=playerMaxHP;updatePlayerHud();
-  const vai=()=>{act1Lock=false;fuga.mostra=false;guide.visible=false;fugaPoe(fuga.L.inicio());worldAudio.thunder&&worldAudio.thunder();cameraShake(.3);status.textContent='Corra para o leste! Não deixe a nuvem alcançar você!';};
+ setTimeout(()=>{fuga={L:criaFuga(act1Sub),nuvem:criaNuvem(THREE,{leve:terrainLowSpec}),pedras:criaPedras(THREE),coluna:criaErupcao(THREE,{centro:journeyWorld.craterTop,altura:groundHeightAt,cidade:CITY,fogos:act2World?act2World.fires.filter((f,i)=>i%3===0).map(f=>[f.position.x,f.position.z]):[],leve:terrainLowSpec,quieta:act1Sub===0})};scene.add(fuga.nuvem.raiz,fuga.pedras.raiz,fuga.coluna.raiz);fugaPoe(fuga.L.inicio());setGameHour(16.6);eruption=1;syncAct2World();storyAnchors.city={x:CITY.x,z:CITY.z,yaw:0};playerHP=playerMaxHP;updatePlayerHud();
+  const vai=()=>{act1Lock=false;fuga.mostra=false;if(!fuga.coluna.explodiu)fuga.coluna.explode();guide.visible=false;fugaPoe(fuga.L.inicio());worldAudio.thunder&&worldAudio.thunder();cameraShake(.3);status.textContent='Corra para o leste! Não deixe a nuvem alcançar você!';};
   setCineFade(0,.8,false);if(act1Sub===0)playStory('erupcao',eruptionScene(),{focus:'guide',done:vai});else vai();},520);
 }
 function soltaFuga(){if(!fuga)return;for(const o of [fuga.nuvem.raiz,fuga.pedras.raiz,fuga.coluna.raiz,fuga.parede&&fuga.parede.g].filter(Boolean)){scene.remove(o);o.traverse(q=>{q.material&&q.material.dispose&&q.material.dispose();});}fuga=null;}
@@ -8579,7 +8580,9 @@ function storyDo2(id,args){
   case 'presos-saem':{const some=()=>{clearVolcanoVictims();const r=volcanoArena&&volcanoArena.refs;if(r&&r.bodies)r.bodies.visible=false;};if(cineSkipping){some();return true;}setCineFade(1,.5,false);setTimeout(()=>{some();setCineFade(0,.7,false);},750);return true;}
   case 'tito-sai':{const some=()=>{if(volcanoTito&&volcanoTito.holder)volcanoTito.holder.visible=false;};if(cineSkipping){some();return true;}setCineFade(1,.4,false);setTimeout(()=>{some();setCineFade(0,.6,false);},620);return true;}
   case 'bispo-cinza':if(dimBattle)dimBattle.solta=true;worldAudio.dissolve();return true;
-  case 'vulcao-acorda':{if(!act2World)buildAct2World();eruption=1;for(const f of act2World.fires)f.visible=!act2Abyss;worldAudio.thunder&&worldAudio.thunder();cameraShake(.5);vibrate(160);return true;}
+  case 'vulcao-acorda':{if(!act2World)buildAct2World();eruption=1;worldAudio.thunder&&worldAudio.thunder();cameraShake(.16);vibrate(90);return true;}
+  case 'vulcao-explode':{if(fuga)fuga.coluna.explode();for(const f of act2World.fires)f.visible=!act2Abyss;worldAudio.thunder&&worldAudio.thunder();worldAudio.hit&&worldAudio.hit();if(!userSettings.reduceShake)cameraShake(.6);vibrate([220,60,160]);storyFlash('#ffb060',260);return true;}
+  case 'bombas-cidade':if(!userSettings.reduceShake)cameraShake(.3);worldAudio.thunder&&worldAudio.thunder();vibrate(120);return true;
   case 'nuvem-desce':if(fuga){fuga.mostra=true;fuga.mostraEm=performance.now();player.rotation.y=playerYaw=fuga.L.inicio().yaw;worldAudio.thunder&&worldAudio.thunder();cameraShake(.25);}return true;
   case 'vulcao-dorme':eruption=0;return true;
   case 'mira-chega':{const s=Math.sin(playerYaw),c=Math.cos(playerYaw),x=P.x+s*3.4-c*1.2,z=P.z+c*3.4+s*1.2;brasaMiraClear();if(rigs.rival){brasaMira=makeFoeClone('rival',{x,z},{role:'idle'});if(brasaMira){faceTo(brasaMira.holder,P);}}storyAnchors.rival={x,z,yaw:Math.atan2(P.x-x,P.z-z)};worldAudio.whoosh();return true;}
