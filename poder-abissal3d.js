@@ -136,7 +136,7 @@ function pedras(T, pai, { max = 26, brasa = 0x5a0c12 } = {}) {
 }
 
 /** Véu de anoitecer: escurece o cenário atrás dos efeitos (mais no céu do que no chão), para a luz aparecer mesmo de dia. */
-function criaVeu(T, pai) {
+export function criaVeu(T, pai) {
   const g = new T.PlaneGeometry(2, 2), u = { uK: { value: 0 }, uA: { value: new T.Color(.05, .006, .035) }, uB: { value: new T.Color(.09, .015, .05) } }, m = new T.ShaderMaterial({ uniforms: u, vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform float uK;uniform vec3 uA,uB;varying vec2 vU;void main(){float y=smoothstep(.3,.62,vU.y);gl_FragColor=vec4(mix(uB,uA,y),uK*mix(.6,.9,y));}', transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false });
   const mesh = new T.Mesh(g, m); mesh.name = 'VeuDeAnoitecer'; mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 2; pai.add(mesh);
   return { poe(k) { u.uK.value = k; mesh.visible = k > .004; }, clear() { mesh.visible = false; }, dispose() { pai.remove(mesh); g.dispose(); m.dispose(); } };

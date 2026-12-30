@@ -51,8 +51,8 @@ export const BOMBARD = { min: 3, max: 26, cast: .9, release: .45, cd: 18, anim: 
    reentrada→plano aberto→câmera devolvida) e então a QUEDA jogável (fall) com tudo liberado menos a ultimate do herói.
    Dano SÓ por contato: corpo do meteoro (esfera meteorR, teste contínuo do segmento percorrido contra a cápsula) e a
    explosão (domo que cresce de 0 a blastR em blastGrow s; altura blastH), no máximo 1 acerto de cada por alvo. */
-export const ORBITAL = { min: 0, max: 60, cast: 18, release: .05, cd: 999, anim: 'idle', channel: true, awaken: 3.2, orbit: 6.4, entry: 2.6, fall: 4.2, impact: 1.6, after: 2.4,
-  meteorR: 6.5, approach: 300, sink: .35, meteorDmg: 150, blastR: 19, blastH: 7.6, /* Mod 429: alcance maior (pedido do criador; antes 15 × 6) */ blastGrow: .95, blastDmg: 120, needSkills: 3, lowHp: .35 };
+export const ORBITAL = { min: 0, max: 60, cast: 11.7, release: .05, cd: 999, anim: 'idle', channel: true, awaken: 1.7, orbit: 2.7, entry: 1.5, fall: 4.2, impact: 1.6, after: 2.4,
+  meteorR: 6.5, approach: 300, sink: .35, meteorDmg: 150, blastR: 19, blastH: 7.6, /* Mod 429: alcance maior (pedido do criador; antes 15 × 6) */ blastGrow: .95, blastDmg: 120, needSkills: 3, lowHp: .45 }; /* Mod 514: a ultimate voltou; as tomadas sem controle caíram de 12,2 s para 5,9 s */
 
 /* Mod 320 — vida e fases. Baseline REAL da luta jogável = DIMENSIONS.bishop1.hp 260 × squadHp 2,5 = 650 (o 900 daqui
    nunca valia na dimensão). 4× → 2600 em jogo (DIMENSIONS 1040 × 2,5) e aqui. Fases pela vida: 0 ensino (>70 %), 1 técnica (70–40 %), 2 ritmo (40–15 %),
@@ -124,7 +124,7 @@ const VHAZ = {
   counter: { ...E1.common.counter, chance: 0, cd: 99 },
   stepJudgment: judgment, leap: VZ_LEAP, shield: SHIELD_SPECS.vhazrael, shieldAI: { react: .22, chanceVsCast: .5, chanceVsMelee: .26, minGap: 1.1, maxGap: 10, gap: 2.4 },
   decide: [.16, .26], gap: .42, spellGap: VZ_MIX.minSpellGap, maxBig: 1, interrupt: !VHAZRAEL_SWORD_ONLY_TEST, feint: VHAZRAEL_SWORD_ONLY_TEST ? null : 'throne',
-  kit: VHAZRAEL_SWORD_ONLY_TEST ? [] : ['throne', 'thorns', 'bombard'] /* Mod 395: sem a Extinção Orbital (12 s sem controle) */, throne: THRONE, thorns: THORNS, bombard: BOMBARD, orbital: ORBITAL,
+  kit: VHAZRAEL_SWORD_ONLY_TEST ? [] : ['throne', 'thorns', 'bombard', 'orbital'] /* Mod 514: a Extinção Orbital voltou, uma vez por luta, abaixo de metade da vida */, throne: THRONE, thorns: THORNS, bombard: BOMBARD, orbital: ORBITAL,
   brain: withDirector(withAerial(vhazraelBrain)), // Mod 389: investida aérea com penas · Mod 424: diretor de batalha
   pickMove: vhazraelPickMove, holdDeath: (sq, a) => orbitalHoldsDeath(sq, a)
 };

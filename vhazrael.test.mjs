@@ -16,7 +16,7 @@ const cast = (sq, a, t, id) => { a.act = null; a.cds[id] = 0; sq.startCast(a, t,
 const until = (sq, log, type, cap = 14) => { for (let i = 0; i < cap * 60 && !log.some(e => e.type === type); i++) sq.update(1 / 60); };
 
 test('VHAZRAEL é a espécie mais capaz: decide mais rápido, mais defesa/esquiva e kit próprio (Mod 395: sem a ultimate de 18 s)', () => {
-  const v = VZ.boss; assert.deepEqual(v.kit, ['throne', 'thorns', 'bombard']); assert.ok(!KINDS.crawler && !KINDS.colossus && !v.terror && !v.brood, 'Terror e Ninhada removidos de verdade');
+  const v = VZ.boss; assert.deepEqual(v.kit, ['throne', 'thorns', 'bombard', 'orbital']); assert.ok(!KINDS.crawler && !KINDS.colossus && !v.terror && !v.brood, 'Terror e Ninhada removidos de verdade');
   for (const k of ['common', 'warden', 'e2', 'e2boss', 'e3', 'e3boss', 'e4', 'e4boss']) { const o = KINDS[k]; assert.ok(v.decide[1] < o.decide[1], k + ' decide'); assert.ok(v.dodge.chance >= o.dodge.chance && v.block.chance >= (o.block?.chance || 0) - .05, k); }
   assert.equal(typeof v.brain, 'function');
 });
@@ -245,7 +245,7 @@ test('Mod 320 (era 247b): golpes do VHAZRAEL são os clipes nativos do VHAZRAEL.
 test('Mod 320 (era 253) — Extinção Orbital: 3 tomadas longas travadas, queda jogável, luz devolvida, PULAR não pula a lógica', async () => {
   const { ORBITAL, ORBITAL_PHASES } = await import('./vhazrael3d.js');
   assert.deepEqual(ORBITAL_PHASES, ['awaken', 'orbit', 'entry', 'fall', 'impact', 'after']);
-  assert.ok(ORBITAL.awaken >= 2 && ORBITAL.awaken <= 4, 'tomada A 2–4 s'); assert.ok(ORBITAL.orbit >= 5 && ORBITAL.orbit <= 8, 'tomada B 5–8 s contínua');
+  assert.ok(ORBITAL.awaken + ORBITAL.orbit + ORBITAL.entry <= 6, 'Mod 514: menos de 6 s sem controle');
   assert.ok(ORBITAL.fall >= 3, 'queda jogável com tempo para reagir'); assert.ok(Math.abs(ORBITAL.cast - (ORBITAL.awaken + ORBITAL.orbit + ORBITAL.entry + ORBITAL.fall + ORBITAL.impact)) < .01);
   const { sq, log } = world(); const h = hero({ x: 20 }); sq.setTargets([h]); const a = boss(sq); a.alert = 1e9; a.decideT = 1e9; a.used = new Set(['throne', 'thorns', 'bombard']); cast(sq, a, h, 'orbital');
   const dims = {}; run(sq, 21, 1 / 60, () => { const s = orbitalSpell(sq); if (s) dims[s.phase] = Math.max(dims[s.phase] || 0, s.dim || 0); });
