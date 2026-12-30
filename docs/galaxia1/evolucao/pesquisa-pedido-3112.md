@@ -37,3 +37,13 @@
 - Lição: a fita que segue a arma recebe poucas amostras por golpe e sai com cara de pano. O que lê como corte de jogo de ação é um arco pronto no plano do golpe, com fio branco fino, corpo na cor da arma e pontas afiadas.
 - De quina o arco vira um risco: o plano deita até mostrar a face para a câmera.
 - O dano acompanha o desenho: herói +1,9 m além da ponta, demônios 30% a mais, Bispos +1,1 m.
+
+## Duelo da Mestra (E1)
+- **Sekiro**: o golpe avisa antes (brilho na lâmina) e a resposta certa abre a guarda. Aqui o choque de lâminas e o contra-ataque da esquiva perfeita valem contra ela.
+- **Ghost of Tsushima**: calma antes do duelo, vida dividida em fases e golpes que matam rápido dos dois lados.
+- **Medido por robô** (herói como ele chega no Ato III: nível 18, 2 Despertares, 1500 de vida): quem esquiva 90% dos golpes vence em 67 s com um quinto da vida; quem esquiva 60% perde em 37 s com ela na metade. Só tem uma chance, por isso precisa ser justo.
+
+## Combos no ar (B6)
+- **Devil May Cry 5** (gamewith.net, samurai-gamers.com, svg.com): o "enemy step" usa o inimigo de degrau e devolve os golpes do ar; esperar no meio do combo muda o golpe seguinte (o Roulette Spin do Nero sobe os dois). Aqui: pisão e roda.
+- **Giro até o inimigo**: sem fonte escrita boa; a broca foi ajustada olhando quadro a quadro no jogo. Três voltas em 0,7 s, corpo deitado, sai por cima para o combo continuar.
+- **Sem botão novo**: distância, pausa e pulo escolhem o golpe. No celular não cabe outro botão.

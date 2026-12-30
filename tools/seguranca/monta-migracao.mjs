@@ -109,6 +109,6 @@ export function forja() {
           and exists (select 1 from (values ${ids}) d(id, ordem) where d.ordem > e.ordem and v_out->'owned' ? d.id))));
   end if;
 `;
-  return '-- Mod 545 — peças, forja, fusão e treino do cavalo (gerado por tools/seguranca/monta-migracao.mjs). Aplicar junto com as cinco anteriores, antes de publicar.\n' + f.slice(0, i) + novo + f.slice(i) + '\n';
+  return '-- Mod 545 — peças, forja, fusão e treino do cavalo (gerado por tools/seguranca/monta-migracao.mjs). Aplicar junto com as cinco anteriores, antes de publicar.\n' + f.slice(0, i).replace("in ('aurora','vigilia','quantum','celeste')", `in (${ORDEM.filter(s => s !== 'prota').map(q).join(',')})`) + novo + f.slice(i) + '\n';
 }
 if (process.argv[1] && /monta-migracao\.mjs$/.test(process.argv[1])) { fs.writeFileSync(TETOS, tetos()); fs.writeFileSync(EVOLUCAO, evolucao()); fs.writeFileSync(MOEDAS, moedas()); fs.writeFileSync(MAGIAS, magias()); fs.writeFileSync(CONQUISTAS, conquistas()); fs.writeFileSync(FORJA, forja()); console.log('ok'); }

@@ -12,7 +12,9 @@ export const SWORD_RITES=Object.freeze({
  quantum:{name:'Dragões Gêmeos',label:'DRAGÕES',mana:36,cooldown:16,duration:2.10,clip:'Esp467_quantum_rito_0',range:11,vira:1.11,tempo:[[0,0],[.5,.40],[.64,.66],[.95,1.10],[2.1,1.62]],corta:[[.46,.68]],
   beats:[{t:.62,k:.5,r:2.4,at:'alvo'},{t:.95,k:.3,r:3,at:'alvo'},{t:1.13,k:.3,r:3,at:'alvo'},{t:1.31,k:.3,r:3,at:'alvo'},{t:1.49,k:.3,r:3,at:'alvo'},{t:1.80,k:1.6,r:6.5,at:'alvo'}]},
  celeste:{name:'Coroa do Meio-Dia',label:'MEIO-DIA',mana:42,cooldown:18,duration:1.95,clip:'Esp467_celeste_rito_0',vira:1.3,tempo:[[0,0],[.42,.40],[1.08,.52],[1.26,.84],[1.95,.95]],corta:[[.12,.40],[1.08,1.30]],
-  beats:[{t:.42,k:.3,r:2.6,at:'hero'},{t:.76,k:.3,r:3.6,at:'hero'},{t:1.22,k:1.9,r:8.5,at:'hero'},{t:1.46,k:.4,r:8.5,at:'hero'},{t:1.70,k:.4,r:8.5,at:'hero'}]}
+  beats:[{t:.42,k:.3,r:2.6,at:'hero'},{t:.76,k:.3,r:3.6,at:'hero'},{t:1.22,k:1.9,r:8.5,at:'hero'},{t:1.46,k:.4,r:8.5,at:'hero'},{t:1.70,k:.4,r:8.5,at:'hero'}]},
+ sakura:{name:'Mil Pétalas',label:'PÉTALAS',mana:38,cooldown:17,duration:2.15,clip:'Esp467_sakura_rito_0',range:11,tempo:[[0,0],[.42,.36],[.62,.62],[1.32,1.12],[1.58,2.05],[1.74,2.38],[2.15,2.70]],corta:[[.40,1.20],[1.56,1.84]],
+  beats:[{t:.50,k:.34,r:3,at:'alvo'},{t:.70,k:.34,r:3,at:'alvo'},{t:.90,k:.34,r:3,at:'alvo'},{t:1.10,k:.34,r:3,at:'alvo'},{t:1.30,k:.34,r:3,at:'alvo'},{t:1.72,k:1.75,r:7,at:'alvo'}]}
 });
 export const SWORD_COMBO=Object.freeze([
  {clip:'Rite_Crescent',duration:.72,open:.235,close:.41,buffer:.28,multiplier:1},

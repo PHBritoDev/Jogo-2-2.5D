@@ -16,7 +16,7 @@ import { buildCosmicScythe, buildBloodScythe } from './greed-weapons3d.js';
 
 /** Mod 539: a cena também roda fora da página (tela-inicial-fora.js), onde não há `document` nem `Image`. */
 const FORA = typeof document === 'undefined';
-export const ESPADAS = Object.freeze({ prota: './EspadaProta.glb', aurora: './EspadaCaveira.glb', vigilia: './EspadaGotica.glb', quantum: './EspadaDragao.glb', celeste: './EspadaSol.glb' });
+export const ESPADAS = Object.freeze({ prota: './EspadaProta.glb', aurora: './EspadaCaveira.glb', vigilia: './EspadaGotica.glb', quantum: './EspadaDragao.glb', sakura: './EspadaSakura.glb', celeste: './EspadaSol.glb' });
 /** Onde a Ganância plana: acima da cabeça do herói e perto o bastante para se ver o rosto. Em pé, no celular, ela sobe junto com a câmera. */
 const ALTO_ESPADA = 1.26;
 export const GANANCIA = Object.freeze({ glb: './assets/entrada/ganancia.glb', deitado: [1.7, .82, -4.6], empe: [.1, 2.55, -5.2], h: 2.2 });

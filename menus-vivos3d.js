@@ -7,11 +7,11 @@ export const FOTO_PODER = Object.freeze({
   magic: 'cerco', magic_plus: 'cerco-2', magic2: 'chuva-estrelas', magic2_plus: 'chuva-estrelas-2', magic3: 'fenix-2', magic3_plus: 'fenix', ultimate: 'buraco-branco',
   skill_x_rupture: 'ruptura', skill_twin_portals: 'portais', skill_judgment_dragon: 'dragao', skill_storm_eye: 'tempestade'
 });
-const FOTO_ESPADA = { prota: 'poderes/espada-chamado', aurora: 'espadas/caveira', vigilia: 'espadas/asa', quantum: 'espadas/dragao', celeste: 'espadas/sol' };
+const FOTO_ESPADA = { prota: 'poderes/espada-chamado', aurora: 'espadas/caveira', vigilia: 'espadas/asa', quantum: 'espadas/dragao', sakura: 'espadas/florada', celeste: 'espadas/sol' };
 export const fotoDoPoder = id => FOTO_PODER[id] ? './assets/ui/poderes/' + FOTO_PODER[id] + '.webp' : '';
 export const fotoDaEspada = id => './assets/ui/' + (FOTO_ESPADA[id] || FOTO_ESPADA.prota) + '.webp';
 /** Cor de destaque de cada carta: segue a cor do próprio efeito. */
-export const COR_ITEM = Object.freeze({ prota: '#e0a93a', aurora: '#e2563a', vigilia: '#d43a68', quantum: '#c23a4c', celeste: '#f0b52e', magic: '#e0a93a', magic_plus: '#d9723a', magic2: '#4a78ff', magic2_plus: '#7a5cff', magic3: '#ff7a2e', magic3_plus: '#ff5a2a', ultimate: '#9a5cff', skill_x_rupture: '#ff3a62', skill_twin_portals: '#b04cff', skill_judgment_dragon: '#ff8a2e', skill_storm_eye: '#3fb0e0' });
+export const COR_ITEM = Object.freeze({ prota: '#e0a93a', aurora: '#e2563a', vigilia: '#d43a68', quantum: '#c23a4c', sakura: '#ff7fb0', celeste: '#f0b52e', magic: '#e0a93a', magic_plus: '#d9723a', magic2: '#4a78ff', magic2_plus: '#7a5cff', magic3: '#ff7a2e', magic3_plus: '#ff5a2a', ultimate: '#9a5cff', skill_x_rupture: '#ff3a62', skill_twin_portals: '#b04cff', skill_judgment_dragon: '#ff8a2e', skill_storm_eye: '#3fb0e0' });
 
 /** O que flutua em cada tela: sobe, cai ou atravessa. */
 export const CLIMA = Object.freeze({

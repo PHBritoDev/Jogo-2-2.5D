@@ -24,7 +24,7 @@ import * as FORJA from '../../forja.js';
 import { forcaDoAto, vidaDoInimigo, pesoDoGolpe, PESO, alivio, lutaSolo } from '../../equilibrio3d.js';
 
 /** Dano por segundo medido no jogo com golpe contínuo, sem poderes, no nível 1 (Mod 467). */
-export const DPS_ESPADA = Object.freeze({ prota: 66, aurora: 81, vigilia: 84, quantum: 98, celeste: 126 });
+export const DPS_ESPADA = Object.freeze({ prota: 66, aurora: 81, vigilia: 84, quantum: 98, sakura: 104, celeste: 126 });
 /** Parte do tempo em que quem joga está de fato batendo: o resto é desviar, correr e esperar a brecha. */
 export const TEMPO_BATENDO = .45;
 const COBRADOR = { 2: 1.5, 3: 2.8, 5: 3.4, 6: 4.6 }; // COBRADOR_VIDA em mundo-3d-prototype.js (o teste confere)

@@ -19,7 +19,7 @@ const M = (id, label, role, from, speed, dur, lunge, reach, hits, extra = {}) =>
 /* 'gancho' é a chave que a esquadra usa para o contra-golpe */
 /** Mod 517: ritmo dos golpes. O criador achou os Cobradores lentos ("demora muito pra fazer um único ataque"). Acelera o clipe e o
  *  instante do dano juntos, então a lâmina continua chegando com o dano. O primeiro corte de cada um nunca fica abaixo de .28 s. */
-const RITMO = Object.freeze({ bandit: 1.28, banditR: 1.12, banditP: 1.24 });
+const RITMO = Object.freeze({ bandit: 1.28, banditR: 1.12, banditP: 1.24, mestra: 1.22 });
 const apressa = (kind, G) => Object.freeze(Object.fromEntries(Object.entries(G).map(([k, m]) => { const r = Math.min(RITMO[kind], k === 'gancho' ? m.hits[0].t / .28 : 9); return [k, Object.freeze({ ...m, speed: +(m.speed * r).toFixed(3), dur: +(m.dur / r).toFixed(3), hits: m.hits.map(h => ({ ...h, dmg: Math.round(h.dmg * 1.6), t: +(h.t / r).toFixed(3) })) })]; })));
 const CRUS = Object.freeze({
   bandit: Object.freeze({
@@ -40,6 +40,16 @@ const CRUS = Object.freeze({
     varre: M('varre', 'Varrida', 'combo2', .75, .95, 1.1, 1.2, 2.9, [H(.77, 11, { arc: .1 })]),
     ergue: M('ergue', 'Arrasto', 'combo', 1.55, .95, 1.05, 1.3, 2.8, [H(.58, 12)]),
     esmaga: M('esmaga', 'Esmaga-Chão', 'triplo', 1.00, .8, 1.35, 1.6, 2.9, [H(.65, 16, { heavy: true, arc: .1 })], { finisher: true, chao: true })
+  }),
+  /* Mod 549 (E1): a Mestra Chiyo. Os mesmos clipes de espada, com cortes de nodachi: alcance maior e o Saque, que atravessa a sala. */
+  mestra: Object.freeze({
+    gancho: M('gancho', 'Dois Ventos', 'combo1', .12, 1.12, .84, 1.5, 3.0, [H(.33, 13), H(.60, 13)]),
+    cruz: M('cruz', 'Chuva Cruzada', 'triplo', 1.10, 1.25, .64, 1.3, 3.0, [H(.35, 15)]),
+    baixa: M('baixa', 'Corte do Orvalho', 'triplo', 1.80, 1.25, .69, 1.3, 3.0, [H(.35, 15)]),
+    giro: M('giro', 'Roda de Pétalas', 'combo1', 1.15, 1.3, .69, 1.3, 3.1, [H(.36, 15, { arc: -.4 })]),
+    saque: M('saque', 'Saque da Florada', 'combo2', .75, .82, 1.25, 5.2, 3.3, [H(.89, 28, { heavy: true, arc: .1 })], { finisher: true }),
+    revira: M('revira', 'Inverno Curto', 'combo2', 1.50, 1.05, 1.05, 1.8, 3.2, [H(.50, 25, { heavy: true })], { finisher: true }),
+    salto: M('salto', 'Galho que Cai', 'combo1', 1.90, 1.15, 1.15, 3.2, 3.2, [H(.48, 27, { heavy: true })], { finisher: true })
   })
 });
 export const GOLPES = Object.freeze(Object.fromEntries(Object.entries(CRUS).map(([k, G]) => [k, apressa(k, G)])));
@@ -52,7 +62,9 @@ export const AEREO = Object.freeze({
   banditR: Object.freeze({ min: .4, max: 4.2, cd: 6.5, crouch: .14, v: 7, alto: 1.1, home: 8.5, recover: .5, chance: .45,
     up: corte('banditR', 'giro', 'aereoSobe', 'Giro Subindo', 0, { arc: -1 }), air: { ...corte('banditR', 'corta', 'aereoIda', 'Ida e Volta no Ar', 0), hits: GOLPES.banditR.corta.hits }, dive: { ...corte('banditR', 'salto', 'aereoBote', 'Bote do Alto', 0, { dmg: 15, heavy: true }), finisher: true } }),
   banditP: Object.freeze({ min: 1, max: 3.6, cd: 9, crouch: .34, v: 5.6, alto: .7, home: 5, recover: .85, chance: .4,
-    up: corte('banditP', 'ergue', 'aereoErgue', 'Arranque', 0), air: corte('banditP', 'varre', 'aereoVarre', 'Varrida no Ar', 0), dive: { ...corte('banditP', 'esmaga', 'aereoEsmaga', 'Esmaga-Chão do Alto', 0, { dmg: 26, heavy: true }), finisher: true } })
+    up: corte('banditP', 'ergue', 'aereoErgue', 'Arranque', 0), air: corte('banditP', 'varre', 'aereoVarre', 'Varrida no Ar', 0), dive: { ...corte('banditP', 'esmaga', 'aereoEsmaga', 'Esmaga-Chão do Alto', 0, { dmg: 26, heavy: true }), finisher: true } }),
+  mestra: Object.freeze({ min: .4, max: 4.6, cd: 7.5, crouch: .22, v: 6.6, alto: .7, home: 9, recover: .75, chance: .3,
+    up: corte('mestra', 'giro', 'aereoSobe', 'Vento que Sobe', 0, { arc: -1 }), air: corte('mestra', 'cruz', 'aereoCruz', 'Chuva no Ar', 0), dive: { ...corte('mestra', 'salto', 'aereoGalho', 'Galho que Cai do Alto', 0, { dmg: 40, heavy: true }), finisher: true } })
 });
 /** Pula quando está livre, tem a vez e o jogador está na distância certa. Herói no ar chama o salto sempre. */
 function pula(sq, a, dt, t) {
@@ -64,7 +76,8 @@ function pula(sq, a, dt, t) {
 export const SEQUENCIAS = Object.freeze({
   bandit: Object.freeze({ pressao: ['gancho', 'cruz', 'baixa'], fecho: ['gancho', 'cruz', 'revira'], castigo: ['cruz', 'revira'], quebra: ['baixa', 'salto'], curta: ['gancho', 'baixa'] }),
   banditR: Object.freeze({ pressao: ['gancho', 'corta'], fecho: ['gancho', 'giro', 'salto'], castigo: ['corta', 'giro', 'corta'], quebra: ['giro', 'salto'], curta: ['corta'] }),
-  banditP: Object.freeze({ pressao: ['gancho', 'varre'], fecho: ['gancho', 'esmaga'], castigo: ['ergue', 'esmaga'], quebra: ['esmaga'], curta: ['varre'] })
+  banditP: Object.freeze({ pressao: ['gancho', 'varre'], fecho: ['gancho', 'esmaga'], castigo: ['ergue', 'esmaga'], quebra: ['esmaga'], curta: ['varre'] }),
+  mestra: Object.freeze({ pressao: ['gancho', 'cruz', 'giro'], fecho: ['gancho', 'baixa', 'cruz', 'revira'], castigo: ['cruz', 'giro', 'salto'], quebra: ['baixa', 'giro', 'saque'], curta: ['saque'] })
 });
 /** Escolhe a sequência pela situação e não repete a última. c = { gap, recuperando, defendendo, fugindo, fraco } */
 export function escolheSequencia(kind, c, ultima = null, rand = Math.random) {
@@ -103,6 +116,14 @@ export const BANDIT_R = lutador('banditR', {
   melee: { max: 2.3, reach: 2.3, arc: .3, windup: .28, hits: [.28], dur: .7, dmg: 4, cd: 1, knock: .35 }, comboGap: .65,
   dash: { speed: 9.5, time: .28, cd: 2.4 }, block: { chance: .06, dur: .5, cd: 4, cost: 34, reduce: .5 }, dodge: { chance: .38, cd: 2.4 },
   dashTactics: Object.freeze({ pursue: { min: 2.4, max: 9, cd: 2.9, lead: .3, speed: 11.5, time: .3 }, flank: { cd: 3.4, angle: 1.15, speed: 10, time: .24, solto: true } })
+});
+/** Chefe de verdade, só na lâmina: apara e devolve, esquiva para o lado, fecha a distância num passo e, na metade da vida, não para mais. */
+export const MESTRA = lutador('mestra', {
+  boss: true, phase2: .5, furyCd: .55, rende: true, staggerArmor: 2.2, hp: 1150, poise: 95, flinch: 99, stamina: 150, radius: .4, height: 1.7, leash: 40, sight: 40,
+  speed: { walk: 2.3, run: 5.8, strafe: 2.2, back: 2.2, turn: 10 },
+  melee: { max: 3.0, reach: 3.0, arc: .25, windup: GOLPES.mestra.gancho.hits[0].t, hits: [GOLPES.mestra.gancho.hits[0].t], dur: GOLPES.mestra.gancho.dur, dmg: 9, cd: .95, knock: .6 }, comboGap: .5, chainGap: .03, gap: .35, decide: [.12, .22],
+  dash: { speed: 12, time: .26, cd: 1.7 }, block: { chance: .5, dur: .7, cd: 1.7, cost: 13, reduce: .82 }, dodge: { chance: .42, cd: 1.7 },
+  dashTactics: Object.freeze({ pursue: { min: 2.6, max: 14, cd: 1.9, lead: .3, speed: 14.5, time: .3 }, flank: { cd: 2.6, angle: 1.2, speed: 12, time: .24, solto: true } })
 });
 export const BANDIT_P = lutador('banditP', {
   hp: 98, poise: 38, flinch: 26, radius: .46, height: 2, speed: { walk: 1.6, run: 3.7, strafe: 1.2, back: 1.4, turn: 5.5 },

@@ -10,13 +10,13 @@
  */
 const fz = Object.freeze;
 /** Da mais antiga para a mais nova. Só dá para fundir uma mais antiga na que está na mão. */
-export const ORDEM = fz(['prota', 'aurora', 'vigilia', 'quantum', 'celeste']);
+export const ORDEM = fz(['prota', 'aurora', 'vigilia', 'quantum', 'sakura', 'celeste']);
 export const MAX = 10, POR_NIVEL = .06, POR_FUSAO = .08, UNICA = 1.2;
 /** O que cada nível pede: peça da qualidade do momento e um pouco de moeda. */
 const g = (moedas, pecas) => fz({ moedas, pecas: fz(pecas) });
 export const CUSTO_ESPADA = fz([null, g(60, { garra1: 3 }), g(130, { garra1: 6 }), g(260, { garra1: 10, cristal1: 2 }), g(600, { garra2: 5 }), g(950, { garra2: 8 }), g(1500, { garra2: 12, cristal2: 2 }), g(2300, { garra2: 16, cristal2: 4 }), g(4500, { garra3: 8 }), g(7500, { garra3: 13, cristal3: 2 }), g(12000, { garra3: 20, cristal3: 4 })]);
 export const CUSTO_CAVALO = fz([null, g(40, { couro1: 2 }), g(90, { couro1: 4 }), g(180, { couro1: 7 }), g(400, { couro2: 3 }), g(700, { couro2: 6 }), g(1100, { couro2: 9 }), g(1700, { couro2: 12 }), g(3200, { couro3: 6 }), g(5200, { couro3: 10 }), g(8500, { couro3: 15 })]);
-export const CUSTO_FUSAO = fz({ prota: 200, aurora: 700, vigilia: 2800, quantum: 6000 });
+export const CUSTO_FUSAO = fz({ prota: 200, aurora: 700, vigilia: 2800, quantum: 6000, sakura: 6000 });
 /** Pontos que um cristal dá ao poder escolhido (maestria.js). */
 export const PONTOS_CRISTAL = fz({ cristal1: 2, cristal2: 8, cristal3: 25 });
 
@@ -30,7 +30,8 @@ export function leForja(raw, { tem = new Set(), espada = 'prota' } = {}) {
   return { nivel, fundidas, cavalo: inteiro(r?.cavalo) };
 }
 export const nivelDa = (f, id) => f.nivel[id] || 0;
-export const unica = f => f.fundidas.length === ORDEM.length - 1;
+/** A Florada é prêmio que se pode perder para sempre: ela entra na fusão, mas a espada única não depende dela. */
+export const unica = f => ORDEM.slice(0, -1).every(id => id === 'sakura' || f.fundidas.includes(id));
 export const usavel = (f, id) => !f.fundidas.includes(id);
 /** Quanto a espada na mão bate a mais: níveis dela, espadas fundidas nela e a soma final. */
 export const forca = (f, id) => (1 + nivelDa(f, id) * POR_NIVEL) * (1 + f.fundidas.length * POR_FUSAO) * (unica(f) && id === 'celeste' ? UNICA : 1);

@@ -21,7 +21,7 @@ begin
     'bestiary', jogo.lista(p->'bestiary', 64), 'bestiaryRewarded', jogo.lista(p->'bestiaryRewarded', 64),
     'achievementsClaimed', jogo.lista(p->'achievementsClaimed', 64), 'sideRewardClaims', jogo.lista(p->'sideRewardClaims', 32));
   v_out := v_out || jsonb_build_object(
-    'sword', case when p->>'sword' in ('aurora','vigilia','quantum','celeste') and v_out->'owned' ? (p->>'sword') then p->>'sword' else 'prota' end,
+    'sword', case when p->>'sword' in ('aurora','vigilia','quantum','sakura','celeste') and v_out->'owned' ? (p->>'sword') then p->>'sword' else 'prota' end,
     'lateBossClaimed', jsonb_build_object('zarkhael', coalesce(p->'lateBossClaimed'->'zarkhael' = 'true'::jsonb, false), 'veraxion', coalesce(p->'lateBossClaimed'->'veraxion' = 'true'::jsonb, false)));
   if jsonb_typeof(p->'loadout') = 'array' and pg_column_size(p->'loadout') < 400 then
     v_out := v_out || jsonb_build_object('loadout', (select coalesce(jsonb_agg(case when jsonb_typeof(e) = 'string' and e #>> '{}' ~ '^[a-z0-9_]{1,32}$' then e else 'null'::jsonb end), '[]'::jsonb) from (select e from jsonb_array_elements(p->'loadout') e limit 4) q));
@@ -60,9 +60,9 @@ begin
       'materiais', (select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) from (select id, jogo.inteiro(p->'materiais'->id, 0, 999) n from unnest(array['garra1','garra2','garra3','couro1','couro2','couro3','cristal1','cristal2','cristal3']) id) z where n > 0),
       'azar', jsonb_build_object('garra', jogo.inteiro(p->'azar'->'garra', 0, 9), 'couro', jogo.inteiro(p->'azar'->'couro', 0, 9), 'cristal', jogo.inteiro(p->'azar'->'cristal', 0, 9)),
       'forja', jsonb_build_object('cavalo', jogo.inteiro(p->'forja'->'cavalo', 0, 10),
-        'nivel', (select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) from (select e.id, jogo.inteiro(p->'forja'->'nivel'->e.id, 0, 10) n from (values ('prota', 0), ('aurora', 1), ('vigilia', 2), ('quantum', 3), ('celeste', 4)) e(id, ordem) where (e.id = 'prota' or v_out->'owned' ? e.id)) z where n > 0),
-        'fundidas', (select coalesce(jsonb_agg(e.id order by e.ordem), '[]'::jsonb) from (values ('prota', 0), ('aurora', 1), ('vigilia', 2), ('quantum', 3), ('celeste', 4)) e(id, ordem) where jsonb_typeof(p->'forja'->'fundidas') = 'array' and p->'forja'->'fundidas' ? e.id and (e.id = 'prota' or v_out->'owned' ? e.id)
-          and exists (select 1 from (values ('prota', 0), ('aurora', 1), ('vigilia', 2), ('quantum', 3), ('celeste', 4)) d(id, ordem) where d.ordem > e.ordem and v_out->'owned' ? d.id))));
+        'nivel', (select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) from (select e.id, jogo.inteiro(p->'forja'->'nivel'->e.id, 0, 10) n from (values ('prota', 0), ('aurora', 1), ('vigilia', 2), ('quantum', 3), ('sakura', 4), ('celeste', 5)) e(id, ordem) where (e.id = 'prota' or v_out->'owned' ? e.id)) z where n > 0),
+        'fundidas', (select coalesce(jsonb_agg(e.id order by e.ordem), '[]'::jsonb) from (values ('prota', 0), ('aurora', 1), ('vigilia', 2), ('quantum', 3), ('sakura', 4), ('celeste', 5)) e(id, ordem) where jsonb_typeof(p->'forja'->'fundidas') = 'array' and p->'forja'->'fundidas' ? e.id and (e.id = 'prota' or v_out->'owned' ? e.id)
+          and exists (select 1 from (values ('prota', 0), ('aurora', 1), ('vigilia', 2), ('quantum', 3), ('sakura', 4), ('celeste', 5)) d(id, ordem) where d.ordem > e.ordem and v_out->'owned' ? d.id))));
   end if;
   return v_out;
 end $$;

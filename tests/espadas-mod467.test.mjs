@@ -19,7 +19,7 @@ function rig({ sword, fps = 60, z = 2.4, others = [] } = {}) {
 
 test('cada espada tem modelo próprio publicado e leve', () => {
   const arquivos = ESPADAS_NOVAS.map(s => ESPADAS[s].arquivo);
-  assert.equal(new Set(arquivos).size, 4);
+  assert.equal(new Set(arquivos).size, 5);
   for (const a of arquivos) { const n = fs.statSync(raiz(a.replace(/^\.\//, ''))).size; assert.ok(n > 50e3 && n < 3e6, a + ' ' + n); }
 });
 
@@ -72,7 +72,7 @@ for (const fps of [30, 60, 120]) test(`ritos por batidas: todas acertam uma vez 
 });
 
 test('ritos: nome, clipe e tempo próprios; o tempo do clipe nunca volta', () => {
-  const l = ESPADAS_NOVAS.map(s => SWORD_RITES[s]); assert.equal(new Set(l.map(d => d.label)).size, 4); assert.equal(new Set(l.map(d => d.clip)).size, 4);
+  const l = ESPADAS_NOVAS.map(s => SWORD_RITES[s]); assert.equal(new Set(l.map(d => d.label)).size, 5); assert.equal(new Set(l.map(d => d.clip)).size, 5);
   for (const s of Object.keys(RITO_CLIPES)) { const d = SWORD_RITES[s]; let a = -1; for (let t = 0; t <= d.duration; t += 1 / 60) { const v = tempoDoRito(d, t); assert.ok(v >= a - 1e-9 && Number.isFinite(v), s + ' ' + t); a = v; } }
 });
 
@@ -82,7 +82,7 @@ test('loja: nome, ícone do modelo real e explicação de cada uma; ids antigos 
     const item = SHOP_ITEMS.find(i => i.id === s); assert.equal(item.name, SWORDS[s].name); assert.ok(HOWTO[s].length >= 3);
     const img = /href="\.\/([^"]+)"/.exec(iconSvg('sword_' + s))[1]; assert.ok(fs.existsSync(raiz(img)), img);
   }
-  assert.deepEqual([...ESPADAS_NOVAS], ['aurora', 'vigilia', 'quantum', 'celeste']);
+  assert.deepEqual([...ESPADAS_NOVAS], ['aurora', 'vigilia', 'quantum', 'celeste', 'sakura']);
 });
 
 test('mundo: modelo carregado sob demanda, efeitos próprios e nada da versão antiga', () => {

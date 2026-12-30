@@ -110,6 +110,7 @@ export const SOBRE = fz({
   aurora: fz(['Era de um bandido. A caveira é ele, dizem. Bate devagar e deixa fogo no chão.', 'Essa pesa. Eu levo com as duas mãos e paro no meio do caminho.']),
   vigilia: fz(['Rápida. Gruda no inimigo e não para. É a minha preferida, não conta pras outras.', 'A Mira falava que essa era a preferida dela. Trata bem.']),
   quantum: fz(['O corte fica aberto e machuca de novo. Quem forjou tinha muita raiva e muito tempo.', 'Tem uns dragões aí dentro. De noite eles roncam.']),
+  sakura: fz(['A Mestra Chiyo te deu essa? Ela nunca deixou nem eu segurar.', 'Eu varro a loja e aparece pétala. Toda vez. É culpa dela.']),
   celeste: fz(['Era o prêmio do Coliseu. Caiu tudo em volta e ela ficou em pé. Eu só busquei.', 'Quente, né? Pão em cima dela assa. Eu não devia ter testado.']),
   coat: fz(['Combina com você. Mentira, mas compra vida.', 'Leva, que dá mais saúde.'])
 });

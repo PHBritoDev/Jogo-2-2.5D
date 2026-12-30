@@ -56,7 +56,7 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 6 | **GANÂNCIA (três formas)** | 1 | 221786 | 51 · 6 · 12880 | Presa do Dragão (6) | 2,4 min | ×17,2 |
 | 7 | GASPAR · O DRAGÃO | 1 | 249243 | 54 · 7 · 16640 | Espada do Sol (6) | 74 s | ×36,88 |
 
-No fim da história, sem nenhuma missão paralela: nível 57 de 60, 15 de 15 itens da loja e 30890 moedas na bolsa.
+No fim da história, sem nenhuma missão paralela: nível 57 de 60, 15 de 16 itens da loja e 30890 moedas na bolsa.
 
 ## O golpe do inimigo por ato
 
@@ -149,6 +149,7 @@ Cada Despertar multiplica a vida por 1,10 e o dano por 1,15, e sobe o limite de 
 | Dívida de Sangue | 900 | 10 | 30 | 81 |
 | Asa da Noite | 2600 | 16 | 36 | 84 |
 | Presa do Dragão | 6000 | 24 | 40 | 98 |
+| Florada | 0 | 1 | 42 | 104 |
 | Espada do Sol | 14000 | 30 | 48 | 126 |
 | Cerco das Cinco Lâminas Celestiais | 200 | 3 | — | — |
 | Chuva de Estrelas Celestiais | 350 | 6 | — | — |

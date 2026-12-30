@@ -6,7 +6,7 @@
  * um pouco. Regra pura: quem anda, pula e fica invulnerável é o motor do bando (enemy1-squad3d.js).
  */
 export const LEITURA = Object.freeze({
-  chance: Object.freeze({ common: .3, e2: .38, e3: .44, e4: .48, bandit: .3, banditR: .34, banditP: .26 }), chefe: .4, aprende: .08, teto: .68,
+  chance: Object.freeze({ common: .3, e2: .38, e3: .44, e4: .48, bandit: .3, banditR: .34, banditP: .26, mestra: .4 }), chefe: .4, aprende: .08, teto: .68,
   espera: [4.5, 7], antes: .13, erro: .16, pulo: .4, impulso: 6.4, dash: 12, tempo: .34, menor: .08
 });
 /** Cada poder que dá para ler: r = raio do estouro, em = segundos até bater. b e sys vêm do próprio poder. */

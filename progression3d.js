@@ -113,6 +113,9 @@ export const SHOP_ITEMS = [
   // cidade e da estalagem). O ouro e o nível sozinhos nunca liberam a compra.
   { id: 'quantum', sector: 'arsenal', kind: 'sword', name: 'Presa do Dragão', cost: 6000, level: 24, step: 21, stepText: 'chegar à Torre (Ato IV)',
     desc: 'Lâmina curva com escamas de dragão. O corte fica aberto e fere o alvo outra vez, logo depois. +60% de dano. Rito Dragões Gêmeos: dois dragões de aço sobem em volta do inimigo.' },
+  // Mod 549 — prêmio do duelo com a Mestra Chiyo (duelo-mestra.js): não se compra; só aparece na lista de quem ganhou.
+  { id: 'sakura', sector: 'arsenal', kind: 'sword', name: 'Florada', cost: 0, level: 1, step: 15, premio: 'Só com a Mestra Chiyo, no dojo.',
+    desc: 'Forjada pela Mestra Chiyo. Longa e veloz: as pétalas que ela solta cortam de novo. +68% de dano. Rito Mil Pétalas: cinco lâminas caem em volta do alvo e se abrem em flor.' },
   // MOD 208 — a relíquia do torneio do coliseu (Ato V): aparece na loja depois das cinco lutas.
   { id: 'celeste', sector: 'arsenal', kind: 'sword', name: 'Espada do Sol', cost: 14000, level: 30, step: 27, stepText: 'vencer as cinco lutas do Coliseu (Ato V)', unlock: 'celeste',
     desc: 'Veio da arena do Coliseu. É a mais forte: +92% de dano e o maior alcance, com golpes que pedem calma. Rito Coroa do Meio-Dia: o sol desce em cima do alvo.' },
@@ -123,6 +126,7 @@ export const SWORDS = {
   aurora: { id: 'aurora', name: 'Dívida de Sangue', damage: 30, reach: 2.25, trail: 0xff6a2a },
   vigilia: { id: 'vigilia', name: 'Asa da Noite', damage: 36, reach: 2.4, trail: 0xff3048 },
   quantum: { id: 'quantum', name: 'Presa do Dragão', damage: 40, reach: 2.5, trail: 0xffffff },
+  sakura: { id: 'sakura', name: 'Florada', damage: 42, reach: 2.6, trail: 0xff8ab8 },
   celeste: { id: 'celeste', name: 'Espada do Sol', damage: 48, reach: 2.6, trail: 0xffd25a }
 };
 
@@ -130,6 +134,7 @@ export const SWORDS = {
 export function shopStatus(item, { questStep = 0, level = 1, coins = 0, owned = new Set() } = {}) {
   if (item.disabled) return { state: 'locked', reason: 'Em desenvolvimento.' };
   if (owned.has(item.id)) return { state: 'owned', reason: 'Já é seu.' };
+  if (item.premio) return { state: 'locked', reason: item.premio };
   // Comparações com NaN são falsas; saves corrompidos não podem pular requisitos.
   const stepValue = Number(questStep);
   const levelValue = Number(level);

@@ -54,6 +54,6 @@ test('Mod 412: o portão de início abre a luta da noite no mundo carregado', ()
   assert.match(src, /clock\.getDelta\(\);startNightFight\(\);\};/);
   assert.match(src, /flow\.enter\(begin,heaven,\{needWorld:true\}\)/);
   assert.match(src, /startHeavenCine\(\{fought:true\}\)/);
-  assert.match(src, /playerHP=Math\.max\(nightFight&&nightFight\.phase!=='done'\?NIGHT_FIGHT\.minHp:0,playerHP-scaled\)/);
+  assert.match(src, /playerHP=Math\.max\(nightFight&&nightFight\.phase!=='done'\?NIGHT_FIGHT\.minHp:duelo\.on\?1:0,playerHP-scaled\)/);
   assert.match(src, /bandit1:'BANDIDO DO GASPAR'/);
 });

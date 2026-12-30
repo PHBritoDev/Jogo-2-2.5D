@@ -15,7 +15,7 @@ function luta(n, seed, s = 25) {
 }
 
 test('três Cobradores com corpo, espada, golpes e sequências diferentes; os arquivos existem', () => {
-  assert.deepEqual(Object.keys(COBRADORES), TIPOS); assert.equal(new Set(TIPOS.map(t => COBRADORES[t].espada)).size, 3, 'uma espada para cada'); assert.ok(TIPOS.every(ehCobrador)); assert.ok(!ehCobrador('e2'));
+  assert.deepEqual(Object.keys(COBRADORES), [...TIPOS, 'mestra'], 'Mod 549: a Mestra do dojo usa o mesmo corpo de luta'); assert.equal(new Set(TIPOS.map(t => COBRADORES[t].espada)).size, 3, 'uma espada para cada'); assert.ok(TIPOS.every(ehCobrador)); assert.ok(!ehCobrador('e2'));
   for (const t of TIPOS) { const C = COBRADORES[t]; for (const f of [C.corpo, C.clipes, C.espada]) assert.ok(existe(f), f);
     for (const [nome, lista] of Object.entries(SEQUENCIAS[t])) for (const g of lista) assert.ok(GOLPES[t][g], t + '.' + nome + ' usa golpe inexistente ' + g);
     for (const g of Object.values(GOLPES[t])) for (const h of g.hits) assert.ok(h.t > .2 && h.t < g.dur, 'todo corte dá aviso e cai dentro do golpe');

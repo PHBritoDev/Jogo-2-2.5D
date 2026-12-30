@@ -12,9 +12,13 @@ import { hipStart, recenterClip } from './vhazrael-rig3d.js';
 export const COBRADORES = Object.freeze({
   bandit: { nome: 'Bandido', parado: 'Alert', corpo: './Npc-lod2.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod527', espada: './EspadaGotica.glb', cabo: .28, lamina: [.80, 1.97], tam: .56, cor: [2.5, 1.35, 1.2], aco: [1.5, 1.35, 1.35], brilho: 1.1, altura: 1, largura: 1, vida: 1, rastro: 'cobrador' },
   banditR: { nome: 'Cortador', corpo: './Npc-lod2.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod527', espada: './EspadaDragao.glb', cabo: .29, lamina: [.92, 1.97], tam: .52, cor: [1.7, 2.35, 2.9], cinza: .85, aco: [1.4, 1.7, 2.1], brilho: 1.2, altura: .96, largura: .9, vida: .85, rastro: 'cobradorR' },
-  banditP: { nome: 'Bandido-Chefe', parado: 'parado', corpo: './Npc-lod2.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod527', espada: './EspadaCaveira.glb', cabo: .35, lamina: [.72, 1.97], tam: .74, cor: [.85, .72, .62], cinza: .75, aco: [1.3, 1.15, 1.15], brilho: 1.2, altura: 1.16, largura: 1.24, vida: 1.4, rastro: 'cobradorP' }
+  banditP: { nome: 'Bandido-Chefe', parado: 'parado', corpo: './Npc-lod2.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod527', espada: './EspadaCaveira.glb', cabo: .35, lamina: [.72, 1.97], tam: .74, cor: [.85, .72, .62], cinza: .75, aco: [1.3, 1.15, 1.15], brilho: 1.2, altura: 1.16, largura: 1.24, vida: 1.4, rastro: 'cobradorP' },
+  /* Mod 549: a Mestra Chiyo (duelo do dojo). O corpo é o dela mesma, sem tinta; `sob` = só carrega quando o duelo começa. */
+  mestra: { nome: 'Mestra Chiyo', sob: true, corpo: './Npc-Mulher-Idosa.glb?v=mod202', clipes: './CobradorClipes.glb?v=mod527', espada: './EspadaSakura.glb', cabo: .27, lamina: [.62, 1.98], tam: .82, aco: [1, 1, 1], brilho: 1.5, altura: .98, largura: 1, vida: 1, rastro: 'mestra' }
 });
 export const ehCobrador = k => !!COBRADORES[k];
+/** Os que andam pela estrada e carregam juntos. */
+export const BANDO = Object.freeze(Object.keys(COBRADORES).filter(k => !COBRADORES[k].sob));
 /** Quem vem em cada grupo: nunca dois iguais lado a lado, e o Cobrador-Mor só a partir de três. */
 export function escalaCobradores(n) { const o = ['bandit', 'banditR', 'banditP', 'bandit', 'banditR']; return Array.from({ length: n }, (_, i) => o[i % o.length]); }
 
@@ -47,7 +51,7 @@ const pega = (L, url) => { if (!guardado.has(url)) { const p = new Promise((ok, 
 export async function montaCobrador({ T, loader, clone, conserta, measure, altura }, tipo) {
   const V = COBRADORES[tipo], [c, k, e] = await Promise.all([pega(loader, V.corpo), pega(loader, V.clipes), pega(loader, V.espada)]);
   const model = clone(c.scene); model.name = 'Cobrador-' + tipo; const feitos = new Map();
-  model.traverse(o => { if (!o.isMesh) return; const f = m => { if (!feitos.has(m)) feitos.set(m, tinge(T, m, V)); return feitos.get(m); }; o.material = Array.isArray(o.material) ? o.material.map(f) : f(o.material); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; });
+  model.traverse(o => { if (!o.isMesh) return; const f = m => { if (!feitos.has(m)) feitos.set(m, V.cor ? tinge(T, m, V) : m.clone()); return feitos.get(m); }; o.material = Array.isArray(o.material) ? o.material.map(f) : f(o.material); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; });
   const nomes = new Set(); model.traverse(o => nomes.add(o.name));
   let clipes = k.animations.map(a => { const n = a.clone(); n.tracks = n.tracks.filter(t => nomes.has(t.name.replace(/\.[^.]+$/, ''))); return n; }); if (conserta) clipes = conserta(clipes, model);
   const por = n => clipes.find(x => x.name === n) || c.animations.find(x => x.name === n), ref = hipStart(por('guarda')), actions = {}, box = measure(model), h = box.max.y - box.min.y, s = altura / Math.max(.01, h) * V.altura;

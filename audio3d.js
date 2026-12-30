@@ -211,11 +211,12 @@ export function createWorldAudio() {
     if (!bank.play(ev, sfxBus, { gain: (COMBAT_GAIN[kind] || .85) * gain, when, pan, ...(rate ? { rate } : {}) })) return false; cueAt.set(ev, now); return true;
   }
   /* Mod 467: o mesmo corte com o tom e a assinatura de cada espada da loja (fogo, bater de asas, corte que volta, metal claro). */
-  const TOM_ESPADA = { aurora: .82, vigilia: 1.2, quantum: 1.05, celeste: .93 };
+  const TOM_ESPADA = { aurora: .82, vigilia: 1.2, quantum: 1.05, sakura: 1.12, celeste: .93 };
   const VOZ_ESPADA = {
     aurora: (n, f) => burst('lowpass', f ? 520 : 760, .6, f ? .2 : .11, f ? .5 : .3, sfxBus, 180),
     vigilia: () => { for (let i = 0; i < 3; i++) burst('bandpass', 1500 - i * 260, 1.6, .045, .05, sfxBus, 700, i * .045); },
     quantum: (n, f) => burst('bandpass', 3400, 3, f ? .09 : .055, .16, sfxBus, 900, .2),
+    sakura: (n, f) => { const b = [880, 988, 1175, 1319, 1568][Math.abs(n) % 5]; tone('sine', b, b * .998, f ? .05 : .024, f ? 1 : .5); burst('highpass', 5200, .7, f ? .05 : .028, f ? .5 : .28, sfxBus, 2600, .06); },
     celeste: (n, f) => { const b = [659, 784, 988][Math.abs(n) % 3]; tone('sine', b, b, f ? .07 : .035, f ? 1.1 : .55); tone('sine', b * 2.76, b * 2.74, .014, .35); },
   };
   return {

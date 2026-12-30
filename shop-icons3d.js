@@ -20,6 +20,7 @@ const ART = {
   // Presa do Dragão: foto do próprio modelo 3D do jogo.
   sword_quantum(id) { return foto(id, 'dragao'); },
   // Espada do Sol: foto do próprio modelo 3D do jogo.
+  sword_sakura(id) { return foto(id, 'florada'); },
   sword_celeste(id) { return foto(id, 'sol'); },
   // MOD 233 — Ruptura em X: duas lâminas carmesim cruzadas com núcleo branco-quente e filamentos pretos.
   lock(id) {

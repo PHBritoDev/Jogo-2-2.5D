@@ -4,6 +4,7 @@ export const WEAPON_STYLES=Object.freeze({
  aurora:{label:'Dívida de Sangue',chain:['reverse','spin','diagonal','rise','finish'],tempo:.95,spread:1.14,guard:[-.40,1.38,.18],lean:.10},
  vigilia:{label:'Asa da Noite',chain:['thrust','low','reverse','thrust','rise'],tempo:.88,spread:.72,guard:[-.23,1.18,.52],lean:.02},
  quantum:{label:'Presa do Dragão',chain:['orbit','reverse','spin','thrust','orbit'],tempo:.93,spread:1.06,guard:[-.36,1.05,.26],lean:.12},
+ sakura:{label:'Florada',chain:['reverse','diagonal','rise','spin','finish'],tempo:.92,spread:1.12,guard:[-.34,1.30,.30],lean:.08},
  celeste:{label:'Espada do Sol',chain:['overhead','diagonal','reverse','rise','finish'],tempo:1.18,spread:1.2,guard:[-.19,1.40,.36],lean:.14}
 });
 // Hand paths are measured in metres in a 1.8 m author's space, +Z forward. No root teleport or scale keys.

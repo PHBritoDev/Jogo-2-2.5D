@@ -856,3 +856,5 @@ body.nos-planetas #inv-panel{z-index:46}
 #cavalo-vida::before{content:"";position:absolute;left:-26px;top:-8px;width:22px;height:22px;border-radius:50%;background:url(./assets/ui/botoes/cavalo.webp) center/cover;box-shadow:0 0 0 1px #e8c98a}
 #horse[data-volta]{filter:grayscale(1) brightness(.62)}#horse[data-volta]::after{content:attr(data-volta);position:absolute;inset:0;display:grid;place-items:center;font:800 17px var(--hud-font,system-ui);color:#fff;text-shadow:0 1px 4px #000;z-index:3}
 .shop-card.peca h3 em{font-style:normal;color:#b4501a}.shop-card.peca .ach-foto img{object-fit:contain}.shop-tabs .tab-ic img,#shop-tabs .tab-ic img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+/* Mod 549: no duelo da Mestra só vale a espada */
+body.so-espada #actions :is(#magic,#magic2,#ultimate,#bispo,#sword-skill,#horse){opacity:.3!important;filter:grayscale(1)}

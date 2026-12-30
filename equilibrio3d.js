@@ -12,6 +12,7 @@ import { miniHp, isMini, isMiniProfile } from './miniboss-info3d.js';
 export const VIDA = Object.freeze({
   common: { mult: 2.4, grupo: .88, ficha: 100 },
   bandit: { mult: 2, grupo: 1, ficha: 70 },
+  mestra: { mult: 1.7, grupo: 1, ficha: 2900 },
   e2: { mult: 1.85, grupo: .85, ficha: 150 },
   e3: { mult: 1.9, grupo: .9, ficha: 170 },
   e4: { mult: 1.8, grupo: .9, ficha: 190 },
@@ -54,7 +55,7 @@ export const PESO = Object.freeze([
  *  com o peso do ato por cima, a faixa de fogo do Ato VII tirava 54% em vez de 12% e matava em dois toques. */
 const FIXO = new Set(['lava', 'burn', 'dot', 'atomic', 'medido']);
 /** Perfis de luta que não são bando: mini-chefes, rivais da arena, a sombra e o verme. */
-export const lutaSolo = perfil => isMiniProfile(perfil) || /^(evo|elite)\d$|^(sombra|verme)$/.test(String(perfil));
+export const lutaSolo = perfil => isMiniProfile(perfil) || /^(evo|elite)\d$|^(sombra|verme|mestra)$/.test(String(perfil));
 export function pesoDoGolpe(step, chefe = false, solo = false) {
   const s = Number(step);
   if (!Number.isFinite(s)) return 1;

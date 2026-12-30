@@ -55,7 +55,7 @@ test('combate aéreo: toda espada faz 3 cortes no ar e só então a descida; pou
   const w = fs.readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
   assert.ok(!/verticalVelocity<-\.6\?'plunge'/.test(w), 'atacar depois do ápice não mergulha mais direto');
   assert.match(w, /const mode=!grounded\?\(prota302\.airAttacks>=3\?'plunge':'air'\)/);
-  assert.match(w, /airMode:\(\)=>prota302\.airAttacks>=3\?'plunge':'air'/);
+  assert.match(w, /airMode:\(\)=>golpesNativos\(equippedSword\)\?modoNoAr\(protaPick\(\)\.target,true\):prota302\.airAttacks>=3\?'plunge':'air'/);
   assert.match(w, /if\(!e\.def\?\.drive&&e\.mode==='air'\)prota302\.airAttacks\+\+;/);
   assert.match(w, /worldAudio\.land\(\);prota302\.airAttacks=0;/);
 });

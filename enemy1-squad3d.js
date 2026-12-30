@@ -84,7 +84,7 @@ export const KINDS = { common: DEMON1, warden: WARDEN };
 export const SKILLS = {};
 /** Mod 389: quem usa o DASH NOVO (arranque explosivo + linha de luz). Os Demônios ficam com o antigo. */
 /** Mod 481: inclinação do corpo e risco de luz também na investida dos Cobradores (a curva de velocidade é a mesma). */
-export const NEW_DASH = Object.freeze({ bandit: 1, banditR: 1, banditP: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 });
+export const NEW_DASH = Object.freeze({ bandit: 1, banditR: 1, banditP: 1, mestra: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 });
 export function registerKind(name, T) { KINDS[name] = T; return T; }
 export function registerSkill(id, def) { SKILLS[id] = def; return def; }
 
@@ -570,6 +570,7 @@ export class Enemy1Squad {
       if (a.stamina <= 0) { a.stamina = 0; this.stagger(a, .9, true); this.event('guardBreak', { actor: a }); } else { if (a.T.riposte && a.act && a.act.type === 'block' && !a.act.parried) { a.act.parried = true; a.act.dur = Math.min(a.act.dur, a.act.t + .2); } this.event('blocked', { actor: a, dmg }); } // Mod 444: aparou → contra-golpe
     }
     a.hp = Math.max(0, a.hp - dmg); if (opts.by) a.hitBy = opts.by;
+    if (a.hp === 0 && a.T.rende) { a.hp = 1; if (!a.rendeu) { a.rendeu = true; a.act = null; this.paused = true; this.event('rendeu', { actor: a }); } return dmg; } // Mod 549: duelo não mata, a Mestra se rende
     const unstoppable = !!(a.act && a.act.unstoppable);
     if (opts.knock && !a.T.boss && !unstoppable) { a.kx -= ox / ol * opts.knock * 4; a.kz -= oz / ol * opts.knock * 4; }
     // Mod 320: vida zerada com a ULTIMATE do próprio chefe em curso → morte pendente (barra em 0, sem recompensa, sem novos ataques)

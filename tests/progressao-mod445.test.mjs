@@ -52,7 +52,7 @@ test('N5: todo perfil de inimigo da jornada paga o que vale; mini-chefe paga mai
   for (const [mini, common] of [['warden', 'captor'], ['miniboss2', 'demon2'], ['miniboss3', 'demon3'], ['miniboss4', 'demon4'], ['leader4', 'demon4']]) assert.ok(killReward(mini).xp >= killReward(common).xp * 2, mini);
   assert.equal(killReward('demon3').beast, 'zealot'); assert.equal(killReward('demon4').beast, 'hollow'); assert.equal(killReward('bandit1').beast, null);
   const beasts = new Set([...BESTIARY.map(b => b.id), 'sentry']); for (const r of Object.values(KILL_REWARDS)) assert.ok(r.beast === null || beasts.has(r.beast));
-  for (const p of new Set([...src.matchAll(/startPack\(\{rig:'[^']+',profile:'([^']+)'/g)].map(m => m[1]))) assert.ok(Object.hasOwn(KILL_REWARDS, p), p + ' sem recompensa própria');
+  for (const p of new Set([...src.matchAll(/startPack\(\{rig:'[^']+',profile:'([^']+)'/g)].map(m => m[1]))) if (p !== 'mestra') /* Mod 549: ela não morre; quem vence recebe DUELO.xp e a espada */ assert.ok(Object.hasOwn(KILL_REWARDS, p), p + ' sem recompensa própria');
 });
 test('N5: a mana máxima cresce com o nível e é usada no jogo', () => {
   assert.ok(statsForLevel(12).maxMana > statsForLevel(1).maxMana);

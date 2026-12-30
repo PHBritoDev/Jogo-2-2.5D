@@ -295,7 +295,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     act.reset(); act.enabled = true; act.setEffectiveWeight(1); act.setEffectiveTimeScale(ts); act.setLoop(once ? T.LoopOnce : T.LoopRepeat, once ? 1 : Infinity); act.clampWhenFinished = !!once;
     if (ts < 0) act.time = act.getClip().duration; else if (from > 0) act.time = Math.min(from, act.getClip().duration - .01); act.fadeIn(fade).play(); b.cur = act; // Mod 315: trecho do clipe (golpes de garra recortados)
   }
-  const AIR_STYLE = { e2: 'demonio2G', e3: 'demonio3F', e4: 'demonio4F', bandit: 'cobradorF', banditR: 'cobradorRF', banditP: 'cobradorPF' }; // Mod 444: combo aéreo e apara na cor de cada demônio
+  const AIR_STYLE = { e2: 'demonio2G', e3: 'demonio3F', e4: 'demonio4F', bandit: 'cobradorF', banditR: 'cobradorRF', banditP: 'cobradorPF', mestra: 'mestraF' }; // Mod 444: combo aéreo e apara na cor de cada demônio
   const POSE = { claws: 'slam', spiral: 'cast', judgment: 'channel', vortex: 'channel', trinity: 'slam', collapse: 'slam' };
   function onEvent(type, d) {
     if (type.startsWith('gk')) gkRT.event(type, d, bodies); // 21/11: Ganância — sóis, abismo, fases, armas

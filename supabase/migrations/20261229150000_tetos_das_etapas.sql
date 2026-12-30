@@ -15,6 +15,7 @@ insert into jogo.item (id, custo, nivel, etapa, requer) values
   ('aurora', 900, 10, 8, null),
   ('vigilia', 2600, 16, 16, null),
   ('quantum', 6000, 24, 21, null),
+  ('sakura', 0, 1, 15, null),
   ('celeste', 14000, 30, 27, null),
   ('asas', 0, 1, 25, null)
 on conflict (id) do update set custo = excluded.custo, nivel = excluded.nivel, etapa = excluded.etapa, requer = excluded.requer;

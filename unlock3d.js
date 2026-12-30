@@ -25,7 +25,7 @@ export function levelGains(before, after, despertar = 0, antes = despertar) {
 }
 /** Próximo poder/espada pela frente: dá ao jogador um motivo para subir de nível. */
 export function nextGoal({ questStep = 0, level = 1, owned = new Set() } = {}) {
-  return SHOP_ITEMS.filter(i => !i.disabled && !owned.has(i.id) && i.level > level && i.step <= questStep + 4 && (!i.requires || owned.has(i.requires))).sort((a, b) => a.level - b.level || a.cost - b.cost)[0] || null;
+  return SHOP_ITEMS.filter(i => !i.disabled && !i.premio && !owned.has(i.id) && i.level > level && i.step <= questStep + 4 && (!i.requires || owned.has(i.requires))).sort((a, b) => a.level - b.level || a.cost - b.cost)[0] || null;
 }
 /** Contador da setinha: liberados que o jogador ainda não viu na loja, ou que já consegue pagar. */
 export function shopBadge(ctx, visited = new Set()) {
@@ -49,6 +49,7 @@ export const HOWTO = Object.freeze({
   aurora: ['Equipe na loja ou no inventário (I).', 'Os golpes são lentos e pegam vários inimigos de uma vez. Comece um pouco antes de chegar perto.', 'O botão do rito solta quatro cortes de fogo que atravessam a luta.'],
   vigilia: ['Equipe na loja ou no inventário (I).', 'Alguns golpes acertam duas ou três vezes. Fique colado no inimigo e não pare de bater.', 'O botão do rito corta em volta de você: use quando estiver cercado.'],
   quantum: ['Equipe na loja ou no inventário (I).', 'Cada corte fere de novo um instante depois. Dá para bater e já sair de perto.', 'O botão do rito chama dois dragões em volta do alvo.'],
+  sakura: ['Equipe na loja ou no inventário (I).', 'Emende os cinco golpes: no último, as pétalas ficam no ar e cortam de novo.', 'O botão do rito derruba cinco lâminas em volta do alvo. Depois elas se abrem.'],
   celeste: ['Equipe na loja ou no inventário (I).', 'É a mais forte e a que alcança mais longe. Espere a hora certa: errar custa tempo.', 'O botão do rito faz o sol cair no alvo e em quem estiver perto dele.']
 });
 /** Linhas prontas para o cartão da loja. slotKey = tecla do espaço (null quando ainda não está equipado). */

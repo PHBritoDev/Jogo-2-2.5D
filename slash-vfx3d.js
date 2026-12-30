@@ -22,6 +22,7 @@ const STYLES = {
   aurora: { core: 0xfff6dc, body: 0xff6a1a, rim: 0x9a1400, accent: 0xffc04a, dark: 0x140300, rakes: 1, width: 1.25, ext: 1.7, inner: .06, life: .36, sparks: 0xffb050, spark2: 0xff4a10, star: 0xffffff },
   vigilia: { core: 0xffd8dc, body: 0xc0102c, rim: 0x1c0008, accent: 0xff5a6a, dark: 0x050002, rakes: 3, width: 1.25, ext: 1.8, inner: .06, life: .36, sparks: 0xff4a5a, spark2: 0x3a0008, star: 0xffffff },
   quantum: { core: 0xffffff, body: 0xe6ecf8, rim: 0xd0142c, accent: 0xffffff, dark: 0x0a0204, rakes: 1, width: 1.3, ext: 1.8, inner: .06, life: .36, sparks: 0xffffff, spark2: 0xff3048, star: 0xffffff },
+  sakura: { core: 0xffffff, body: 0xff6ea6, rim: 0xb01458, accent: 0xffd0e2, dark: 0x16020a, rakes: 1, width: 1.3, ext: 1.85, inner: .06, life: .4, sparks: 0xffc2da, spark2: 0xff5c98, star: 0xffffff },
   celeste: { core: 0xffffff, body: 0xffb21e, rim: 0xb84a00, accent: 0xfff0a0, dark: 0x140800, rakes: 1, width: 1.35, ext: 1.9, inner: .06, life: .4, sparks: 0xffe08a, spark2: 0xff9a20, star: 0xffffff },
   dash: { core: 0xffe8ec, body: 0xff1b3d, rim: 0x6a0016, accent: 0xffffff, dark: 0x1a0008, blend: 'normal', rakes: 1, width: 1, ext: .25, inner: 0, life: .42, sparks: 0xff4d6a, spark2: 0xffffff, star: 0xffe0e6 },
   // Mod 320: VHAZRAEL — crescente grossa de núcleo branco-amarelo, corpo carmesim e borda violeta escura (referência: rastros largos dos vídeos do criador, identidade própria)
@@ -55,6 +56,8 @@ const STYLES = {
   cobradorRF: { core: 0xffffff, body: 0x9ad0ff, rim: 0x1b3d70, accent: 0xffffff, dark: 0x04090f, blend: 'normal', rakes: 1, width: .8, ext: .8, inner: .06, life: .3, sparks: 0xd8eeff, spark2: 0x2a5490, star: 0xffffff },
   cobradorP: { core: 0xffe9c8, body: 0xe0561a, rim: 0x2a0a02, accent: 0xffb050, dark: 0x0c0301, blend: 'normal', rakes: 1, width: 1.1, ext: .6, inner: .1, life: .34, sparks: 0xffa040, spark2: 0x5a1a04, star: 0xffe2b0 },
   cobradorPF: { core: 0xffffff, body: 0xff7a1e, rim: 0x4a1202, accent: 0xffd890, dark: 0x140501, blend: 'normal', rakes: 1, width: 1.45, ext: .9, inner: .1, life: .44, sparks: 0xffc060, spark2: 0x8a2a06, star: 0xfff2d0 },
+  mestra: { core: 0xffffff, body: 0xff8cc6, rim: 0x7a1848, accent: 0xffe0f0, dark: 0x1a040e, blend: 'normal', rakes: 1, width: 1.1, ext: .8, inner: .06, life: .34, sparks: 0xffb8dc, spark2: 0x8a2456, star: 0xfff0f8 },
+  mestraF: { core: 0xffffff, body: 0xff5cae, rim: 0x8a1450, accent: 0xffd0e8, dark: 0x22040f, blend: 'normal', rakes: 1, width: 1.5, ext: 1.1, inner: .06, life: .44, sparks: 0xffa0d2, spark2: 0xa02a66, star: 0xffffff },
   demon: { core: 0xf3d9ff, body: 0x8b2cff, rim: 0x4a0f8f, accent: 0x1a0626, dark: 0x07010d, blend: 'add', rakes: 3, width: .55, ext: .9, inner: .1, life: .22, sparks: 0xc57cff, spark2: 0x2b0a40, star: 0xe7c2ff },
 };
 const byStyle = f => Object.fromEntries(Object.keys(STYLES).map(k => [k, f(STYLES[k])]));
