@@ -6,7 +6,7 @@
 export const PORTAL2 = Object.freeze({ cy: 10.2, boca: 6.35, fora: 10.4 });
 const TAU = Math.PI * 2;
 const sorte = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
-const RUIDO = `float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
+export const RUIDO = `float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fb(vec2 p){return n(p)*.5+n(p*2.03+7.)*.27+n(p*4.1+3.)*.15+n(p*8.3+11.)*.08;}`;
 const VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
@@ -51,7 +51,7 @@ gl_FragColor=vec4(c*falha*uK,1.);
 }`;
 
 /** Chapa de metal gasta: base com manchas, frisos, parafusos, arranhões e bordas raspadas. */
-function chapa(THREE) {
+export function chapa(THREE) {
   const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d'), k = sorte(77);
   c.fillStyle = '#6d7080'; c.fillRect(0, 0, S, S);
   for (let i = 0; i < 260; i++) { const x = k() * S, y = k() * S, r = 10 + k() * 60, g = c.createRadialGradient(x, y, 0, x, y, r), m = k() < .55 ? '20,20,30' : '150,145,150'; g.addColorStop(0, `rgba(${m},${.05 + k() * .16})`); g.addColorStop(1, `rgba(${m},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
@@ -61,7 +61,7 @@ function chapa(THREE) {
 }
 
 /** Junta peças num só desenho, com um tom por peça e a chapa projetada pela face. */
-function junta(THREE, pecas) {
+export function junta(THREE, pecas) {
   const P = [], N = [], U = [], C = [];
   for (const [g0, tom] of pecas) {
     const g = g0.index ? g0.toNonIndexed() : g0; g.computeVertexNormals(); const p = g.attributes.position.array, m = g.attributes.normal.array;
@@ -73,13 +73,13 @@ function junta(THREE, pecas) {
 }
 
 /** Arco de placa: do raio r0 ao r1, do ângulo a0 ao a1, com quina chanfrada. */
-function arco(THREE, r0, r1, a0, a1, fundo, z, bis = .09) {
+export function arco(THREE, r0, r1, a0, a1, fundo, z, bis = .09) {
   const s = new THREE.Shape(), q = Math.max(2, Math.ceil((a1 - a0) / .07));
   for (let i = 0; i <= q; i++) { const a = a0 + (a1 - a0) * i / q; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r1, Math.sin(a) * r1); }
   for (let i = q; i >= 0; i--) { const a = a0 + (a1 - a0) * i / q; s.lineTo(Math.cos(a) * r0, Math.sin(a) * r0); }
   s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: fundo, bevelEnabled: true, bevelThickness: bis, bevelSize: bis, bevelSegments: 1, steps: 1 }); g.translate(0, 0, z - fundo / 2); return g;
 }
-const caixa = (THREE, w, h, d, x, y, z, rz = 0) => { const s = new THREE.Shape(), a = w / 2, b = h / 2, c = Math.min(a, b) * .28; s.moveTo(-a + c, -b); s.lineTo(a - c, -b); s.lineTo(a, -b + c); s.lineTo(a, b - c); s.lineTo(a - c, b); s.lineTo(-a + c, b); s.lineTo(-a, b - c); s.lineTo(-a, -b + c); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 1, steps: 1 }); g.translate(0, 0, -d / 2); g.rotateZ(rz); g.translate(x, y, z); return g; };
+export const caixa = (THREE, w, h, d, x, y, z, rz = 0) => { const s = new THREE.Shape(), a = w / 2, b = h / 2, c = Math.min(a, b) * .28; s.moveTo(-a + c, -b); s.lineTo(a - c, -b); s.lineTo(a, -b + c); s.lineTo(a, b - c); s.lineTo(a - c, b); s.lineTo(-a + c, b); s.lineTo(-a, b - c); s.lineTo(-a, -b + c); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 1, steps: 1 }); g.translate(0, 0, -d / 2); g.rotateZ(rz); g.translate(x, y, z); return g; };
 
 export function criaPortalBispo2(THREE) {
   const g = new THREE.Group(), anel = new THREE.Group(), k = sorte(31), { cy, boca, fora } = PORTAL2; g.name = 'portal-bispo2-mod519'; anel.position.y = cy; g.add(anel);

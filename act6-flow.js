@@ -9,7 +9,7 @@
  *
  * Etapas (questStep) e sub-etapas (act1Sub):
  *  27 o deserto: 0 o rio seco até a beira do deserto · 1 a travessia voando · 2 a porta arrebentada
- *  28 os quatro Bispos em seguida (revanche6.js): 0 a 3 quantos caíram · 4 o salão abriu
+ *  28 os quatro Bispos em seguida (revanche6.js): 0 a 3 quantos caíram · 4 o portão abriu
  *  29 a Ganância: 0 a luta em três formas · 1 a volta (o Ato VII começa em seguida)
  */
 export const ACT6N = { desert: 27, rematch: 28, greed: 29, done: 30, reward: 10000, revanche: 3000, xp: 800 };
@@ -27,8 +27,8 @@ export const GREED_FORMS = [
 export function act6Presentation(step, sub = 0) {
   if (step === 27) return [{ title: 'ATO VI · O RIO SECO', objective: 'A Ganância fugiu para o deserto. Siga o rio seco, a Mira está mais à frente' }, { title: 'ATO VI · A TRAVESSIA', objective: 'Voe até a estátua. Não deixe a areia encher as suas asas' },
     { title: 'ATO VI · A PORTA QUEBRADA', objective: 'A Ganância levou a Mira. Entre pela porta que o Verme quebrou' }][Math.max(0, Math.min(2, sub))];
-  if (step === 28) return { title: 'ATO VI · OS QUATRO DE VOLTA (' + Math.min(4, sub) + '/4)', objective: sub >= 4 ? 'O salão dela abriu. Vá até a esfera, na frente da estátua' : 'Vença os quatro Bispos em seguida. Se cair, recomeça do primeiro' };
-  if (step === 29) return sub >= 1 ? { title: 'ATO VI · 1 DE 7', objective: 'Eldória está em perigo. Volte com o Aethraziel' } : { title: 'ATO VI · A GANÂNCIA', objective: 'Mate a Ganância e traga a Mira de volta. A entrada é a esfera, na frente da estátua' };
+  if (step === 28) return { title: 'ATO VI · OS QUATRO DE VOLTA (' + Math.min(4, sub) + '/4)', objective: sub >= 4 ? 'O portão dela abriu. Se prepare e entre, na frente da estátua' : 'Vença os quatro Bispos em seguida. Se cair, recomeça do primeiro' };
+  if (step === 29) return sub >= 1 ? { title: 'ATO VI · 1 DE 7', objective: 'Eldória está em perigo. Volte com o Aethraziel' } : { title: 'ATO VI · A GANÂNCIA', objective: 'Mate a Ganância e traga a Mira de volta. Entre pelo portão, na frente da estátua' };
   return null;
 }
 export function isAct6Step(step) { return step >= ACT6N.desert && step <= ACT6N.greed; }
@@ -110,12 +110,27 @@ const RM = {
 };
 export function rematchIntroScene(key) { return RM[key].intro.slice(); }
 export function rematchOutroScene(key) { return RM[key].outro.concat([act('fragmento-cai')]); }
-/** Os quatro caíram: a esfera na mão da estátua abre e engole o herói para o salão dela. */
+/** Mod 555: os quatro caíram. O portão dela sobe da areia, as quatro trancas estouram e as folhas abrem (portao-ganancia3d.js). */
+export function portaoScene() {
+  const tranca = (i, y, x) => shot('tranca-' + (i + 1), i === 3 ? 1.7 : 1.35, { cam: 'crane', anchor: 'portao', from: [x, y - 1.5, 13.5], to: [x * .8, y - 1, 12.4], lookFrom: [0, y, 2.5], lookTo: [0, y - .3, 2.5] }, { with: [act('tranca', { i })] });
+  return [
+    act('portao-chega'), wait(.5),
+    shot('portao-sobe', 5.4, { cam: 'crane', anchor: 'portao', from: [7, 1.8, 27], to: [4, 2.4, 25], lookFrom: [0, 2, 0], lookTo: [0, 10.5, 0] }, { with: [act('portao-sobe')] }),
+    HP('Isso estava debaixo da areia o tempo todo.'),
+    shot('portao-inteiro', .8, { cam: 'crane', anchor: 'portao', from: [0, 2.2, 27], to: [0, 2.2, 26.6], lookFrom: [0, 10, 0], lookTo: [0, 10, 0] }),
+    say(S.greedSky, 'Cada Bispo era uma tranca da minha porta. Você quebrou as quatro.', { actor: 'plano' }),
+    tranca(0, 14.1, 4), tranca(1, 11.5, -4), tranca(2, 5.9, 4), tranca(3, 3.1, -4),
+    shot('portao-abre', 5.6, { cam: 'crane', anchor: 'portao', from: [3, 2, 27], to: [0, 3, 21], lookFrom: [0, 9, 0], lookTo: [0, 8, 0] }, { with: [act('portao-abre')] }),
+    say(S.greedSky, 'Pode entrar, anjo. Sair é que custa caro.', { actor: 'plano' }),
+    HP('A Mira está aí dentro. Eu saio com ela.')
+  ];
+}
+/** Na frente do portão aberto: ele entra e o poço puxa. */
 export function returnStatueScene() {
   return [
-    shot('esfera-acende', 3, { cam: 'crane', anchor: 'statue', from: [-10, 6, -30], to: [-6, 12, -27], lookFrom: [0, 12, -4], lookTo: [0, 17, -7] }),
-    HP('Foi por essa esfera que ela puxou a Mira. Agora é a minha vez.'),
-    act('portal-toma-tela'), wait(2.5), act('caos'), wait(1.9), act('puxar-heroi'), wait(1.8)
+    shot('na-soleira', 1.4, { cam: 'crane', anchor: 'portao', from: [2.2, 2.4, 17], to: [1.4, 2.6, 15.5], lookFrom: [0, 5, 0], lookTo: [0, 5.6, 0] }),
+    HP('Aguenta mais um pouco, Mira. Cheguei.'),
+    act('puxar-heroi'), wait(1.8)
   ];
 }
 

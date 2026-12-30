@@ -79,3 +79,9 @@
 - **Boss rush** (bugnet.io, tropedia.fandom.com, gamedeveloper.com): a cura entre um chefe e outro é o que decide se a sequência é justa; curar demais tira o peso, curar nada cansa. Um projeto do itch.io testou 30% e achou pouco. O criador pediu 25% e recomeço do primeiro.
 - **Aqui**: a luta seguinte abre sozinha, a conversa não se repete para quem recomeça, o prêmio sai inteiro no fim (não dá para repetir o primeiro Bispo por moeda) e fechar o jogo no meio não cura.
 - **Visto no jogo**: 30% de vida virou 25% a mais na luta seguinte, a morte no terceiro voltou ao primeiro.
+
+## Portão da Ganância (E4)
+- **Shadow Fight 2** (en.wikipedia.org, shadowfight.fandom.com): os Portões das Sombras prendem demônios e cada demônio tem um selo; o portão leva ao mundo do Titã. A aparência não é descrita por escrito, então o desenho aqui é próprio.
+- **Portais** (80.lv, polycount, tympanus.net, godotshaders.com): espiral em coordenada polar com raio em logaritmo, camadas em velocidades diferentes e deslocadas pela direção da câmera para dar fundo.
+- **Aqui**: porta dupla de 24 m sobe da areia, uma tranca com a cor de cada Bispo, as quatro quebram em ordem e as folhas abrem; o poço puxa a areia. A fila de devedores abriu para o caminho ficar livre.
+- **Visto no jogo**: cena inteira, aviso ENTRAR NO PORTÃO e a luta da Ganância começando.

@@ -246,3 +246,4 @@ Regra: a memória só entra depois de o Bispo ter lutado e falado. Ela explica, 
 - **Atos IV e V:** a **Socorro**, a carpideira de Cinzária. Perdeu a cidade no Ato II e a Mira deu a chave para ela.
 - **Ato VI, até a Ganância levar a Mira:** a Mira, "sem bilhete dessa vez". Depois, a Socorro para sempre. Com a
   Ganância vencida, as páginas do varal ficam em branco e a capa da Mira fica no gancho.
+- **28 · Os quatro e o portão (Mods 554 e 555).** Os quatro Bispos voltam em seguida, com 25% de vida entre um e outro; quem cai recomeça do primeiro. Cada Bispo era uma tranca: quando o quarto cai, o portão dela sobe da areia na frente da estátua, as trancas quebram e ele abre. É por ele que o herói entra atrás da Mira.

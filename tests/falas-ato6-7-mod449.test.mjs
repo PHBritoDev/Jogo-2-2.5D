@@ -7,7 +7,7 @@ import * as R from '../rio-vendido3d.js';
 import { BOSS_TALK, MIRA_BARKS } from '../boss-taunts3d.js';
 
 const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
-const CENAS6 = ['desertArrivalScene', 'statueScene', 'mysteryPortalScene', 'returnStatueScene', 'greedIntroScene', 'greedPhase2Scene', 'greedPhase3Scene', 'greedFallScene', 'epilogueScene'];
+const CENAS6 = ['desertArrivalScene', 'statueScene', 'mysteryPortalScene', 'portaoScene', 'returnStatueScene', 'greedIntroScene', 'greedPhase2Scene', 'greedPhase3Scene', 'greedFallScene', 'epilogueScene'];
 const CENAS7 = ['ataqueScene', 'reforcosScene', 'planoScene', 'gasparScene', 'gasparFallScene', 'diaScene'];
 const REV = A6.REMATCH.map(r => r.key);
 const falas = L => L.filter(s => s.text);

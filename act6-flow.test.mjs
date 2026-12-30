@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import * as A from './act6-flow.js';
 import { DESERT, DESERT_REGION, inDesert } from './desert3d.js';
 const { ACT6N, REMATCH, GREED_FORMS, act6Presentation, isAct6Step, nextRematch, greedReward } = A;
-const all = () => ['desertArrivalScene', 'statueScene', 'mysteryPortalScene', 'returnStatueScene', 'greedIntroScene', 'greedPhase2Scene', 'greedPhase3Scene', 'greedFallScene', 'epilogueScene']
+const all = () => ['desertArrivalScene', 'statueScene', 'mysteryPortalScene', 'portaoScene', 'returnStatueScene', 'greedIntroScene', 'greedPhase2Scene', 'greedPhase3Scene', 'greedFallScene', 'epilogueScene']
   .flatMap(n => A[n]()).concat(REMATCH.flatMap(r => A.rematchIntroScene(r.key).concat(A.rematchOutroScene(r.key))));
 const text = () => all().filter(s => s.type === 'say').map(s => s.text).join(' \n ');
 
