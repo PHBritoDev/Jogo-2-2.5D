@@ -147,3 +147,15 @@ body:has(#pause-panel:not([hidden])) #pause-button{visibility:hidden}
 .inv-cristais{display:flex;gap:8px;margin-top:8px}.inv-cristais button{position:static;display:grid;justify-items:center;flex:1;max-width:92px;width:auto;height:auto;margin:0;padding:4px 4px 6px;border:0;border-radius:4px 14px;background:#3a1c4a;color:#ffe08a}.inv-cristais img{width:46px;height:46px;object-fit:contain}.inv-cristais b{font-size:13px}.inv-cristais span{font-size:11px;color:#f3e4ff}.inv-cristais button:disabled{opacity:.5}
 .inv-carta.sombra .inv-foto img:is([src*="/cavalos/"],[src*="/dons/"]){filter:grayscale(1) brightness(.5) contrast(.9);opacity:.8}
 .inv-forja .inv-acao{margin-top:10px}
+/* Mod 557: os quatro fragmentos dos Bispos. Cada pedaço é um quarto da pedra, com o corte torto de quem quebrou. */
+.inv-forma{--g:5%;position:relative;align-self:center;justify-self:center;width:min(100%,58vh);aspect-ratio:1;filter:drop-shadow(0 8px 14px #2a0a1880)}
+.inv-pedaco{position:absolute;inset:0;transition:transform .8s cubic-bezier(.6,-.3,.3,1),filter .6s}.inv-pedaco img{position:absolute;width:52%;height:52%;object-fit:cover;object-position:50% 6%;background:radial-gradient(circle at 50% 40%,var(--c),color-mix(in srgb,var(--c) 35%,#160818) 78%)}
+.inv-pedaco::after{content:'';position:absolute;inset:0;background:linear-gradient(150deg,#ffffff59,transparent 38%,color-mix(in srgb,var(--c) 45%,transparent) 88%);mix-blend-mode:screen}
+.inv-pedaco.p0{clip-path:polygon(50% 1%,54% 22%,47% 35%,50% 50%,31% 47%,18% 52%,4% 45%,14% 17%);transform:translate(-5%,-5%) rotate(-3deg)}.inv-pedaco.p0 img{left:0;top:0}
+.inv-pedaco.p1{clip-path:polygon(50% 1%,84% 14%,97% 44%,80% 48%,66% 53%,50% 50%,47% 35%,54% 22%);transform:translate(5%,-5%) rotate(3deg)}.inv-pedaco.p1 img{right:0;top:0}
+.inv-pedaco.p2{clip-path:polygon(4% 45%,18% 52%,31% 47%,50% 50%,53% 66%,46% 80%,50% 99%,17% 84%);transform:translate(-5%,5%) rotate(3deg)}.inv-pedaco.p2 img{left:2%;top:46%;height:54%}
+.inv-pedaco.p3{clip-path:polygon(97% 44%,85% 83%,50% 99%,46% 80%,53% 66%,50% 50%,66% 53%,80% 48%);transform:translate(5%,5%) rotate(-3deg)}.inv-pedaco.p3 img{right:2%;top:44%;height:55%}
+.inv-pedaco.falta img{filter:brightness(0) opacity(.5)}.inv-pedaco.falta::after{opacity:.25}
+.inv-forma.junta .inv-pedaco,.inv-forma.pronta .inv-pedaco{transform:none}.inv-forma.junta{animation:formaLuz 1.25s forwards}.inv-forma.pronta{filter:drop-shadow(0 0 16px #ff5a3c)}
+@keyframes formaLuz{0%,55%{filter:drop-shadow(0 8px 14px #2a0a1880)}68%{filter:brightness(1.5) drop-shadow(0 0 18px #ff6a48)}100%{filter:brightness(4) drop-shadow(0 0 46px #ff3a24)}}
+@media (orientation:portrait){.inv-forma{width:min(72%,30vh)}#inv-abas button{font-size:12px}}

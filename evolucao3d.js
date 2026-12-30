@@ -117,6 +117,21 @@ void main(){vec2 p=vUv;float x=(p.x-.5)*2.;x+=(fb(vec2(p.x*3.,p.y*2.5-uT*1.8))-.
         const q = t - 3.3; aura.group.scale.setScalar(1 + .35 * Math.exp(-q * 1.5)); aura.forca(Math.max(0, q < .3 ? 1 : 1 - (q - .3) / 6)); if (q > 6.4) { some(aura.group); some(joia); for (const f of G) some(f.fi.m); return false; }
       } });
     },
+    /** Mod 557: os quatro fragmentos dos Bispos giram em volta do herói e entram nele, um por um. entrou(i) em cada encaixe. */
+    quatro(cores, alvo, entrou) {
+      pede(); const ENTRA = [3.5, 4.3, 5.1, 5.9], G = cores.map((cor, i) => ({ cor, i, g: null, fi: fita(cor, .08), p: new THREE.Vector3(), de: null, foi: false }));
+      return poe({ t: 0, fim: false, tick(t, dt) {
+        const H = alvo(); let resta = 0;
+        for (const f of G) {
+          if (f.foi) continue; resta++; if (!f.g && lascas) { f.g = lasca(f.i % 3 + 1, f.cor); f.g.userData.brilho.scale.multiplyScalar(.75); scene.add(f.g); }
+          const nasce = suave(Math.min(1, t / 1.1)), a = f.i * Math.PI / 2 + t * (.9 + t * .16), r = 1.75 - .35 * suave(Math.min(1, t / 3.4)); f.p.set(H.x + Math.sin(a) * r, H.y - .9 + nasce * (.95 + .22 * Math.sin(t * 1.8 + f.i * 1.6)), H.z + Math.cos(a) * r);
+          const k = (t - ENTRA[f.i]) / .34; if (k > 0) { if (!f.de) f.de = f.p.clone(); f.p.lerpVectors(f.de, H, Math.min(1, k * k)); }
+          f.fi.passo(f.p, dt); if (f.g) { f.g.position.copy(f.p); f.g.scale.setScalar(.36 * nasce * (1 - .5 * prende(k, 0, 1))); if (f.g.userData.peca) f.g.userData.peca.rotation.set(.25, t * (1.4 + 9 * prende(k, 0, 1)), .15); }
+          if (k >= 1 || this.fim) { f.foi = true; if (f.g) some(f.g); some(f.fi.m); if (!this.fim) { clarao(H.clone(), f.cor, 3.6, .5); entrou && entrou(f.i); } }
+        }
+        return resta ? undefined : false;
+      } });
+    },
     tick(dt) { for (let i = vivos.length - 1; i >= 0; i--) { const f = vivos[i]; f.t += dt; if (f.tick(f.t, dt) === false) vivos.splice(i, 1); } },
     get quantos() { return vivos.length; },
     get voando() { return vivos.some(f => f.voa); }

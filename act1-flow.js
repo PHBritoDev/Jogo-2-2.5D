@@ -87,7 +87,7 @@ const SKILL_IDS = ['magic', 'magic2', 'magic3', 'ultimate'];
 // Mod 445: Quantum, as três Palavras novas e a Espada do Círculo ficavam de fora e a compra sumia ao recarregar
 const ITEM_IDS = SKILL_IDS.concat(['aurora', 'vigilia', 'quantum', 'sakura', 'celeste', 'magic_plus', 'magic2_plus', 'magic3_plus', 'skill_x_rupture', 'skill_twin_portals', 'skill_judgment_dragon', 'skill_storm_eye', 'asas', 'forja1', 'forja2', 'forja3', 'forja4', 'forja5', 'forja6', 'forja7']); // Mod 474: sem 'asas' e 'worms' aqui, as asas e as vitórias nas dunas sumiam ao recarregar
 import { CONTADORES } from './conquistas.js';
-import { leEvolucao, pisoDeXp } from './evolucao.js';
+import { leEvolucao, pisoDeXp, leFormaFinal } from './evolucao.js';
 import { leMateriais } from './materiais.js';
 import { leForja } from './forja.js';
 import { leEncomendas } from './encomendas.js';
@@ -114,7 +114,7 @@ export function progressionFields(raw, questStep) {
   const list = v => (Array.isArray(v) ? [...new Set(v.filter(x => typeof x === 'string'))].slice(0, 64) : []);
   return {
     xp: Math.max(antigo ? pisoDeXp(questStep) : 0, clampInt(r.xp, 0, Number.MAX_SAFE_INTEGER, 0)),
-    ...evolucao,
+    ...evolucao, formaFinal: leFormaFinal(r.formaFinal, questStep, clampInt(r.act1Sub, 0, 9, 0)), // Mod 557
     ...gravaMaestria(leMaestria(r, questStep, owned, clampInt(r.bishopsDefeated, 0, 4, 0))), // Mod 503 (E4): pontos e caminhos das magias, poder do Bispo
     // Mod 545: peças, níveis das espadas, fusões e treino do cavalo. Os degraus da Forja antiga viram nível e saem da lista de compras.
     materiais: leMateriais(r.materiais), encomendas: leEncomendas(r.encomendas), raros: leRaros(r.raros), azar, forja: leForja(r.forja, { tem: new Set(owned), espada: r.sword }),

@@ -85,3 +85,10 @@
 - **Portais** (80.lv, polycount, tympanus.net, godotshaders.com): espiral em coordenada polar com raio em logaritmo, camadas em velocidades diferentes e deslocadas pela direção da câmera para dar fundo.
 - **Aqui**: porta dupla de 24 m sobe da areia, uma tranca com a cor de cada Bispo, as quatro quebram em ordem e as folhas abrem; o poço puxa a areia. A fila de devedores abriu para o caminho ficar livre.
 - **Visto no jogo**: cena inteira, aviso ENTRAR NO PORTÃO e a luta da Ganância começando.
+
+## Forma final (E2)
+- **Pano que rasga** (gamedevserj.github.io, mirzabeig.substack.com, gamedeveloper.com sobre dissolve): ruído com limite corta o tecido e um segundo limite, um pouco antes, acende a borda. Aqui o ruído é esticado de cima para baixo, para o corte seguir o pano e virar tira, e 30 tiras saem voando e queimam.
+- **Rachaduras**: o encontro de duas células (Voronoi) dá galho de rachadura; ruído comum dá mancha. O desenho usa a pose de repouso do modelo, então não escorrega quando ele se mexe.
+- **Aura** (superhivemarket Aura FX, fórum da Unreal, 80.lv): fita larga e cheia parece banana. Fios finos dentro de uma fita quase transparente parecem energia correndo. Na frente do corpo a fita quase some, para não tapar o herói.
+- A busca sobre cenas de transformação trouxe pouco; a ordem da cena (giram, entram um por um, rasga de costas, olhos de perto, abre) foi acertada olhando as fotos.
+- **Visto no jogo**: inventário, cena inteira de noite e a luta com a Ganância já na forma nova. Ela ganhou 43% de vida para acompanhar.

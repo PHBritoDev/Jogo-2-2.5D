@@ -39,7 +39,7 @@ export const ATOS = Object.freeze([
     dons: [d('critico', 'Olho Certeiro', 'Um em cada quatro golpes de espada sai com 80% mais força.'),
       d('segunda', 'Segunda Chance', 'Uma vez por luta, o golpe que ia te matar deixa você com 30% da vida.'),
       d('partilha', 'Partilha', 'Cada poder que você usa cura 5% da sua vida.')] },
-  { ato: 7, nome: 'FORMA FINAL', cor: 0xffffff, frag: [f('volta1', 'Ouro da vila', 'em Eldória', 31, 0), f('volta2', 'Ouro da casa', 'na sua casa, com a Lira', 31, 1), f('volta3', 'Ouro da estrada', 'no Marco do Dízimo', 32, 0)],
+  { ato: 7, nome: 'DESPERTAR DO CORAÇÃO', cor: 0xffffff, frag: [f('volta1', 'Ouro da vila', 'em Eldória', 31, 0), f('volta2', 'Ouro da casa', 'na sua casa, com a Lira', 31, 1), f('volta3', 'Ouro da entrada', 'na entrada de Eldória', 32, 0)],
     dons: [d('aurora', 'Aurora', 'O terceiro golpe seguido explode em luz e acerta tudo em volta do alvo.'),
       d('eterno', 'Luz Eterna', 'A sua mana volta sozinha, três vezes mais rápido.'),
       d('inteiro', 'Inteiro', 'Com a vida acima de 80%, você bate 30% mais forte.')] }
@@ -106,3 +106,13 @@ export function forcaDosDons(ev, ctx = {}) {
 /** XP mínimo de quem está nesta etapa: quem jogou antes do Mod 501 não fica atrás do que a história de hoje paga. */
 const PISO = [[8, 700], [15, 1560], [20, 3380], [21, 3380], [25, 4850], [27, 6500], [30, 8600], [35, 9500]];
 export function pisoDeXp(etapa) { let x = 0; for (const [e, v] of PISO) if (etapa >= e) x = v; return x; }
+
+/* ---------- Mod 557 (E2): a forma final. Os quatro fragmentos dos Bispos se juntam no inventário, na frente do portão da Ganância. ---------- */
+export const FORMA_FINAL = Object.freeze({ etapa: 34, vida: 1.6, dano: 1.5 });
+/** Quantos fragmentos dos Bispos ele já tem: um por Bispo vencido de novo (etapa 28). */
+export const fragmentosDosBispos = (etapa, sub = 0) => etapa > 28 ? 4 : etapa === 28 ? Math.max(0, Math.min(4, Number(sub) || 0)) : 0;
+/** Pode juntar: tem os quatro e está na etapa da última luta, antes de entrar. */
+export const podeFormaFinal = (tem, etapa, sub = 0) => !tem && Number(etapa) === FORMA_FINAL.etapa && (Number(sub) || 0) === 0;
+/** Do save: quem já passou da última luta tem a forma; antes dela, ninguém tem. */
+export const leFormaFinal = (v, etapa, sub = 0) => etapa > FORMA_FINAL.etapa || etapa === FORMA_FINAL.etapa && ((Number(sub) || 0) > 0 || v === true);
+export const comFormaFinal = s => ({ ...s, maxHP: Math.round(s.maxHP * FORMA_FINAL.vida / 10) * 10, damageBonus: Math.round(((1 + s.damageBonus) * FORMA_FINAL.dano - 1) * 1e4) / 1e4 });

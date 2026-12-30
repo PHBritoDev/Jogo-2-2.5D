@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import { sql } from './tabelas.mjs';
 import { LEVELS } from '../../progression3d.js';
-import { ATOS } from '../../evolucao.js';
+import { ATOS, FORMA_FINAL } from '../../evolucao.js';
 import { TROCA, ECONOMIA } from '../../moedas3d.js';
 import { IDS, MAGIAS as TABELA_MAGIAS, PODERES, NIVEIS, TETO_DOS_PONTOS } from '../../maestria.js';
 import { EXTRA_RE } from '../../conta-nuvem.js';
@@ -120,6 +120,10 @@ export function forja() {
   -- Mod 552: cavalos raros. Só id conhecido e da etapa em que ele aparece em diante.
   if jsonb_typeof(p->'raros') = 'array' then
     v_out := v_out || jsonb_build_object('raros', (select coalesce(jsonb_agg(r.id order by r.de), '[]'::jsonb) from (values ${RAROS.map(r => `(${q(r.id)}, ${r.de})`).join(', ')}) r(id, de) where p->'raros' ? r.id and (v_out->>'questStep')::int >= r.de));
+  end if;
+  -- Mod 557: forma final. Só na etapa da última luta em diante.
+  if p ? 'formaFinal' then
+    v_out := v_out || jsonb_build_object('formaFinal', (v_out->>'questStep')::int > ${FORMA_FINAL.etapa} or ((v_out->>'questStep')::int = ${FORMA_FINAL.etapa} and p->'formaFinal' = 'true'::jsonb));
   end if;
 `;
   return '-- Mod 545 — peças, forja, fusão e treino do cavalo (gerado por tools/seguranca/monta-migracao.mjs). Aplicar junto com as cinco anteriores, antes de publicar.\n' + f.slice(0, i).replace("in ('aurora','vigilia','quantum','celeste')", `in (${ORDEM.filter(s => s !== 'prota').map(q).join(',')})`) + novo + ped + f.slice(i) + '\n';

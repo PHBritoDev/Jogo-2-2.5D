@@ -73,5 +73,9 @@ begin
   if jsonb_typeof(p->'raros') = 'array' then
     v_out := v_out || jsonb_build_object('raros', (select coalesce(jsonb_agg(r.id order by r.de), '[]'::jsonb) from (values ('rubi', 11), ('fantasma', 17), ('meianoite', 27)) r(id, de) where p->'raros' ? r.id and (v_out->>'questStep')::int >= r.de));
   end if;
+  -- Mod 557: forma final. Só na etapa da última luta em diante.
+  if p ? 'formaFinal' then
+    v_out := v_out || jsonb_build_object('formaFinal', (v_out->>'questStep')::int > 34 or ((v_out->>'questStep')::int = 34 and p->'formaFinal' = 'true'::jsonb));
+  end if;
   return v_out;
 end $$;

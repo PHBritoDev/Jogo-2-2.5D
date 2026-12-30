@@ -61,6 +61,16 @@ function cristaisDaMagia(c, d, faz) {
   const g = el('div', 'inv-cristais'); for (const x of d.cristais) { const b = el('button'); b.type = 'button'; b.disabled = !c.evolui.podeCristal; b.title = x.nome; const im = el('img'); im.src = x.img; im.alt = x.nome; b.append(im, el('b', '', '×' + num(x.n)), el('span', '', '+' + x.pontos + ' pontos')); b.addEventListener('click', () => { st.sel = c.id; faz.usaCristal(c.id, x.id); }); g.append(b); }
   w.append(g); if (!c.evolui.podeCristal) w.append(el('p', '', 'Este poder já chegou ao limite desta parte da história.')); return w;
 }
+/** Mod 557: os quatro pedaços, um de cada Bispo. Juntos, fecham uma pedra só. */
+function formaFinal(corpo, d, faz) {
+  const F = d.forma, mesa = el('div', 'inv-forma' + (F.pronta ? ' pronta' : '')), ficha = el('article', 'inv-ficha'); ficha.style.setProperty('--c', '#b3261e'); corpo.append(mesa, ficha);
+  F.pedacos.forEach((p, i) => { const s = el('div', 'inv-pedaco p' + i + (p.tem ? '' : ' falta')), im = el('img'); s.style.setProperty('--c', p.cor); im.src = p.img; im.alt = p.tem ? 'Fragmento de ' + p.nome : 'Falta o fragmento de ' + p.nome; s.append(im); mesa.append(s); });
+  ficha.append(el('h3', '', F.pronta ? 'Forma final' : 'Fragmentos dos Bispos · ' + F.pedacos.filter(p => p.tem).length + ' de 4')); const w = el('div', 'inv-dentro'), dl = el('dl', 'inv-dados'); ficha.append(w); w.append(el('p', 'inv-texto', F.texto));
+  for (const [k, v] of F.dados) { const q = el('div'); q.append(el('dt', '', k), el('dd', '', v)); dl.append(q); } w.append(dl); if (F.pronta) return;
+  const b = el('button', 'inv-acao', 'JUNTAR OS QUATRO'); b.type = 'button'; b.disabled = !F.pode; b.addEventListener('click', () => { if (mesa.classList.contains('junta')) return; b.disabled = true; mesa.classList.add('junta'); setTimeout(faz.forma, 1250); }); w.append(b); if (F.nota) w.append(el('p', 'inv-texto', F.nota));
+}
+/** Abre o inventário direto em uma aba. */
+export function abaDoInventario(id) { st.aba = id; st.sel = ''; }
 const st = { aba: 'espadas', sel: '', funde: '' }; let vida = null;
 export function desenhaInventario(painel, d, faz) {
   const q = s => painel.querySelector(s), heroi = q('#inv-heroi'), abas = q('#inv-abas'), corpo = q('#inv-body'); if (!heroi || !abas || !corpo) return;
@@ -69,7 +79,9 @@ export function desenhaInventario(painel, d, faz) {
   heroi.textContent = ''; if (d.retrato) { const im = el('img', 'inv-retrato'); im.src = d.retrato; im.alt = ''; heroi.append(im); }
   const pl = el('div', 'inv-placa'), nv = el('span', 'inv-nivel', 'Nível ' + d.nivel), barra = el('i', 'inv-xp'); barra.style.setProperty('--k', d.xp); pl.append(el('strong', '', d.nome), nv, barra);
   const nums = el('dl', 'inv-nums'); for (const [k, v] of [['Vida', num(d.vida)], ['Mana', num(d.mana)], ['Dano', num(uso.dano)], ['Moedas', num(d.moedas)]]) { const b = el('div'); b.append(el('dt', '', k), el('dd', '', v)); nums.append(b); } pl.append(nums); heroi.append(pl);
-  abas.textContent = ''; for (const [id, nome] of ABAS) { const b = el('button', id === st.aba ? 'on' : '', nome); b.type = 'button'; b.setAttribute('aria-pressed', String(id === st.aba)); b.addEventListener('click', () => { st.aba = id; st.sel = ''; desenhaInventario(painel, d, faz); corpo.scrollTop = 0; }); abas.append(b); }
+  abas.textContent = ''; if (st.aba === 'forma' && !d.forma) st.aba = 'espadas';
+  for (const [id, nome] of d.forma ? [...ABAS, ['forma', 'Forma final']] : ABAS) { const b = el('button', id === st.aba ? 'on' : '', nome); b.type = 'button'; b.setAttribute('aria-pressed', String(id === st.aba)); b.addEventListener('click', () => { st.aba = id; st.sel = ''; desenhaInventario(painel, d, faz); corpo.scrollTop = 0; }); abas.append(b); }
+  if (st.aba === 'forma') { corpo.textContent = ''; formaFinal(corpo, d, faz); return; }
   const L = cartas(d, st.aba), atual = L.find(c => c.id === st.sel) || L.find(c => c.on) || L[0]; corpo.textContent = '';
   const grade = el('div', 'inv-grade'), ficha = el('article', 'inv-ficha'); corpo.append(grade, ficha);
   if (!atual) { ficha.append(el('p', 'inv-texto', st.aba === 'poderes' ? 'Você ainda não tem nenhum poder. A Mira vende na loja.' : st.aba === 'cavalos' ? 'Você ainda não tem cavalo. O Bento tem um em Eldória.' : 'Nada aqui por enquanto.')); return; }

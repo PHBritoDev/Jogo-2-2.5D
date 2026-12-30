@@ -21,15 +21,15 @@ export const REMATCH = [
   { key: 'bishop4', name: 'VÉRAXION', hp: 850 }
 ];
 export const GREED_FORMS = [
-  { rig: 'greed1', profile: 'greed1', name: 'GANÂNCIA · PRIMEIRA FORMA', hp: 1050 },
-  { rig: 'greed2', profile: 'greed2', name: 'GANÂNCIA · SEGUNDA FORMA', hp: 1208 },
-  { rig: 'greed3', profile: 'greed3', name: 'GANÂNCIA · FORMA FINAL', hp: 1313 }
+  { rig: 'greed1', profile: 'greed1', name: 'GANÂNCIA · PRIMEIRA FORMA', hp: 1500 },
+  { rig: 'greed2', profile: 'greed2', name: 'GANÂNCIA · SEGUNDA FORMA', hp: 1720 },
+  { rig: 'greed3', profile: 'greed3', name: 'GANÂNCIA · FORMA FINAL', hp: 1880 }
 ];
 export function act6Presentation(step, sub = 0) {
   if (step === 27) return [{ title: 'ATO VI · O RIO SECO', objective: 'A Ganância fugiu para o deserto. Siga o rio seco, a Mira está mais à frente' }, { title: 'ATO VI · A TRAVESSIA', objective: 'Voe até a estátua. Não deixe a areia encher as suas asas' },
     { title: 'ATO VI · A PORTA QUEBRADA', objective: 'A Ganância levou a Mira. Entre pela porta que o Verme quebrou' }][Math.max(0, Math.min(2, sub))];
   if (step === 28) return { title: 'ATO VI · OS QUATRO DE VOLTA (' + Math.min(4, sub) + '/4)', objective: sub >= 4 ? 'Veja o que está subindo da areia, na frente da estátua' : 'Vença os quatro Bispos em seguida. Se cair, recomeça do primeiro' };
-  if (step === 34 && sub < 2) return sub === 1 ? { title: 'ATO VII · 1 DE 7', objective: 'Volte para Eldória com o Aethraziel' } : { title: 'ATO VII · A GANÂNCIA', objective: 'É a última luta. Se prepare e entre pelo portão, na frente da estátua' };
+  if (step === 34 && sub < 2) return sub === 1 ? { title: 'ATO VII · 1 DE 7', objective: 'Volte para Eldória com o Aethraziel' } : { title: 'ATO VII · A GANÂNCIA', objective: 'É a última luta. Entre pelo portão, na frente da estátua' };
   return null;
 }
 export function isAct6Step(step) { return step === ACT6N.desert || step === ACT6N.rematch || step === ACT6N.greed; }
@@ -144,6 +144,19 @@ export function returnStatueScene() {
     shot('na-soleira', 1.4, { cam: 'crane', anchor: 'portao', from: [2.2, 2.4, 17], to: [1.4, 2.6, 15.5], lookFrom: [0, 5, 0], lookTo: [0, 5.6, 0] }),
     HP('Aguenta mais um pouco, Mira. Cheguei.'),
     act('puxar-heroi'), wait(1.8)
+  ];
+}
+
+/** Mod 557: os quatro fragmentos entram no herói, a capa rasga e a forma final acende (forma-final3d.js). */
+export function formaScene() {
+  return [
+    act('forma-fragmentos'),
+    shot('forma-gira', 3.2, { cam: 'orbit', on: 'hero', from: .75, to: -.25, r: 5.4, h: 1.5, y: 1.05 }),
+    shot('forma-entra', 3.5, { cam: 'orbit', on: 'hero', from: .5, to: .1, r: 3.1, h: 1.25, y: 1.1 }),
+    shot('forma-rasga', 3.2, { cam: 'orbit', on: 'hero', from: 2.5, to: 3.5, r: 4.8, h: .9, y: 1 }, { with: [act('forma-rasga')] }),
+    shot('forma-olhos', 1.5, { cam: 'look', on: 'hero', off: [.2, 1.42, 1.05], at: [0, 1.52, 0] }, { with: [act('forma-olhos')] }),
+    shot('forma-abre', 2.6, { cam: 'orbit', on: 'hero', from: -.5, to: .15, r: 5.8, h: .8, y: 1.25 }, { with: [act('forma-abre')] }),
+    HP('Agora sim. Aguenta aí, Mira.')
   ];
 }
 
