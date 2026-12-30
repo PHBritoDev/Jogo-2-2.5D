@@ -7723,7 +7723,7 @@ function act1Busy(){return cineActive||dialogueOpen||namePromptOpen||act1Lock||p
 function updateAct1(dt,now){updateAct1Ally(dt);
  updatePack(dt);updateFlies(now);updateRoad(dt);
  if(questStep<1||questStep>8)return;
- if(questStep>=3&&questStep<=4&&!rigLoads.demonio2)loadRig('demonio2').catch(()=>{});
+ if(questStep>=3&&questStep<=4)loadEnemyModel();
  const px=player.position.x,pz=player.position.z,near=(p,r)=>Math.hypot(p.x-px,p.z-pz)<r,mark=p=>{p=pelaPonte(p,player.position);questMarker.position.set(p.x,terrainHeightAt(p.x,p.z)+.06,p.z);};/* Mod 489: no Ato I a seta também leva à ponte, não ao meio do rio */
  if(!cineActive)guide.visible=questStep===0||questStep>=8||guideFighting;
  roadCompanion(dt);
@@ -8106,7 +8106,7 @@ function playFaint(){
 }
 function playMassacre(){
  playStory('massacre',massacreScene(),{focus:'enemy',face:'massacre',done:()=>{
-  act1Lock=false;if(!pack)startPack({rig:'demonio2',profile:'demon2',hp:ACT1.enemy2Hp,spots:massacreSpots(),onDone:massacreCleared});else{pack.onDone=massacreCleared;packNext();}
+  act1Lock=false;if(!pack)startPack({rig:'enemy1',profile:'captor',hp:ACT1.massacreHp,spots:massacreSpots(),onDone:massacreCleared});else{pack.onDone=massacreCleared;packNext();}
  }});
 }
 function massacreSpots(){const m=MASSACRE_SPOT;return[{x:m.x+2.6,z:m.z-1.2},{x:m.x-2.4,z:m.z-1.8},{x:m.x+.2,z:m.z-3.6}];}
@@ -8116,7 +8116,7 @@ function tiraTeo(){teoSerie++;if(teoTrilha){scene.remove(teoTrilha.holder);const
 function teoNaTrilha(x,z,yaw,joelhos){tiraTeo();const s=teoSerie;storyAnchors.teo={x,z,yaw,y:terrainHeightAt(x,z)};npcFactory.create({sex:'man',role:'idle',look:{hair:'short',hairColor:'castanho',beard:'short'},x,z,yaw}).then(n=>{if(s!==teoSerie)return;teoTrilha=n;scene.add(n.holder);if(joelhos){if(n.mixer)n.mixer.stopAllAction();n.holder.position.y+=.1-kneelPose(THREE,n.holder,'abertas');}else if(n.mixer)villageNpcMixers.push(n.mixer);}).catch(e=>console.warn('Téo',e));}
 function teoFoge(){const n=teoTrilha;if(!n)return;const A=n.animations||[],a=A.find(c=>/run|correr/i.test(c.name))||A.find(c=>/walk|andar/i.test(c.name));if(a&&n.mixer){n.mixer.stopAllAction();n.mixer.clipAction(a).play();}n.vel=a&&/run|correr/i.test(a.name)?4.4:1.8;n.foge=0;}
 function tickTeo(dt){const n=teoTrilha;if(!n||n.foge===undefined)return;const h=n.holder,vx=VILLAGE_CENTER.x-h.position.x,vz=VILLAGE_CENTER.z-h.position.z,l=Math.hypot(vx,vz)||1;h.rotation.y=Math.atan2(vx,vz);h.position.x+=vx/l*n.vel*dt;h.position.z+=vz/l*n.vel*dt;h.position.y=groundHeightAt(h.position.x,h.position.z);if((n.foge+=dt)>9||Math.hypot(h.position.x-player.position.x,h.position.z-player.position.z)>34)tiraTeo();}
-function massacreCleared(){act1Advance(4,1);playStory('pista',clueScene(),{focus:'hero',done:()=>{teoFoge();status.textContent='A chave de Téo abre a caverna da encosta.';}});}
+function massacreCleared(){gainXp(XP_REWARDS.rescue);act1Advance(4,1);playStory('pista',clueScene(),{focus:'hero',done:()=>{teoFoge();status.textContent='A chave de Téo abre a caverna da encosta.';}});}
 /** Mod 446 — o Edrik de ouro no celeiro: sentado no chão, contando o trigo. É o mesmo homem do Marco, com o mesmo lenço. */
 let barnEdrik=null;
 function tickBarnEdrik(dt){
@@ -8266,14 +8266,14 @@ function storyDo(id,args){
     act1Props.victims.push(npc.holder);
    })).catch(e=>console.warn('Vitimas Meshy indisponiveis',e));
    storyAnchors.victim={x:m.x,z:m.z,yaw:0};teoNaTrilha(m.x-3.5,m.z+1.7,.55,true);
-   startPack({rig:'demonio2',profile:'demon2',hp:ACT1.enemy2Hp,spots:massacreSpots(),hold:true});
+   startPack({rig:'enemy1',profile:'captor',hp:ACT1.massacreHp,spots:massacreSpots(),hold:true});
    if(pack)for(const c of pack.clones)if(c)c.lookAt={x:m.x,z:m.z};
    break;}
   case 'teo-levanta':{const m=MASSACRE_SPOT,dx=m.x-P.x,dz=m.z-P.z,d=Math.hypot(dx,dz)||1,k=d>1?1:-1;const x=P.x+dx/d*2*k,z=P.z+dz/d*2*k;teoNaTrilha(x,z,Math.atan2(P.x-x,P.z-z),false);faceTo(player,{x,z});playerYaw=player.rotation.y;break;}
   case 'correr-ate-massacre':{const m=MASSACRE_SPOT,dx=m.x-P.x,dz=m.z-P.z,d=Math.hypot(dx,dz)||1,to={x:m.x-dx/d*5.5,z:m.z-dz/d*5.5};storyMove={t:0,dur:2.2,from:{x:P.x,z:P.z},to};if(actions.walk){play('walk',.2);actions.walk.setEffectiveTimeScale(1.4);}storyMove.done=()=>{if(actions.walk)actions.walk.setEffectiveTimeScale(1);if(actions.idle)play('idle',.3);};break;}
   case 'massacre-fim':{
    /* Mod 526: os demônios abrem o chão, erguem os mineiros e eles viram cinza (horda-anjo3d.js). */
-   if(pack)pack.clones.forEach((c,i)=>{if(c)setTimeout(()=>golpeDoClone(c,'demonio2'),i*170);});
+   if(pack)pack.clones.forEach((c,i)=>{if(c)setTimeout(()=>golpeDoClone(c,'enemy1'),i*170);});
    const victims=act1Props?act1Props.victims:[],chaos=createChaosVFX(THREE,scene,{ground:groundHeightAt}),M=criaMassacre(victims,{chaos,chao:groundHeightAt,camera:()=>camera,desfaz:(v,fim)=>{if(!ashFx.start(v,'praga',{onDone:fim}))fim();},
     som:f=>{if(f==='fissure'){worldAudio.corrupt();cameraShake(.05);}else if(f==='erupt'){worldAudio.novaBlast();cameraShake(.16);}else if(f==='wave')worldAudio.land();}});
    let antes=0,acabou=false;storyFx.push({t:0,tick(t){const d=Math.max(0,Math.min(.05,t-antes));antes=t;if(M.tick(t,d,graphics3DIsLow()?0:1))return true;fim();return false;},finish(){fim();}});const fim=()=>{if(acabou)return;acabou=true;for(const v of victims)ashFx.cancel(v);M.fim();if(pack)for(const c of pack.clones)if(c)c.lookAt=null;};
@@ -8618,7 +8618,7 @@ function tickComboio(dt,P){
   for(const n of c.gente){if(!n||!n.vai)continue;n.mixer&&n.mixer.update(dt);n.s-=dt*4.2;const e=ESTRADA.em(n.s),h=n.holder,l=n.lado,x=e.x+Math.cos(e.yaw)*l,z=e.z-Math.sin(e.yaw)*l,k=Math.min(1,dt*2.4);h.rotation.y=Math.atan2(x-h.position.x,z-h.position.z);h.position.x+=(x-h.position.x)*k;h.position.z+=(z-h.position.z)*k;h.position.y=groundHeightAt(h.position.x,h.position.z);if(n.s0-n.s>70)h.visible=false;}
   if(questStep!==ACT2.travel||Math.hypot(c.p.x-P.x,c.p.z-P.z)>150){largaComboio(c);comboiosIdos.splice(i,1);}}
  if(questStep!==ACT2.travel||act1Sub<VIAGEM.c1||act1Sub>VIAGEM.c3){soltaComboio();if(questStep!==ACT2.travel||act1Sub>VIAGEM.c3)return;}
- if(!carrocasPediu){carrocasPediu=true;loadEnemyModel();if(!rigLoads.demonio2)loadRig('demonio2').catch(()=>{});carregaCarrocas(THREE,new GLTFLoader(),cloneSkinned,{sombra:!terrainLowSpec}).then(f=>{carrocasFab=f;},e=>{console.warn('Carroças',e);setTimeout(()=>{carrocasPediu=false;},4000);});}
+ if(!carrocasPediu){carrocasPediu=true;if(!rigLoads.demonio2)loadRig('demonio2').catch(()=>{});carregaCarrocas(THREE,new GLTFLoader(),cloneSkinned,{sombra:!terrainLowSpec}).then(f=>{carrocasFab=f;},e=>{console.warn('Carroças',e);setTimeout(()=>{carrocasPediu=false;},4000);});}
  barricadaTick(dt,ESTRADA.s(P.x,P.z).s);if(act1Sub<VIAGEM.c1||!carrocasFab)return;const sH=ESTRADA.s(P.x,P.z).s;if(barricadaFecha()||soltoPendente())return;
  if(comboio&&comboio.n!==act1Sub)soltaComboio();
  if(!comboio){const d=CARROCAS[act1Sub-1];if(sH<d.sai-85||act1Busy()||act1Sub===VIAGEM.c3&&!loadBrasaState().mira||d.foes.some(([k])=>!rigSource(ESPECIES[k].rig)))return;criaComboio(sH);status.textContent=monta.on?'A carroça está logo à frente. Galope!':'Chame o cavalo e vá atrás da carroça!';}
@@ -9073,7 +9073,7 @@ function updateAct3(dt,now){updateCaveWalk(dt);
  if(!cineActive&&questStep>=ACT3N.road&&!guidePinned)guide.visible=false;
  if(questStep<ACT3N.road||questStep>ACT3N.boss){if(cerco3)cerco3.mostra(false);if(cercoHud)cercoHud.mostra(null,false);return;}
  if(questStep===ACT3N.boss&&!rigLoads.bishop3)loadRig('bishop3').catch(()=>{});
- if(questStep>=ACT3N.city&&questStep<=ACT3N.cave){if(!rigLoads.demonio3)loadRig('demonio3').catch(()=>{});if(questStep===ACT3N.city||questStep===ACT3N.trap){if(!rigLoads.demonio2)loadRig('demonio2').catch(()=>{});loadEnemyModel();}}
+ if(questStep>=ACT3N.city&&questStep<=ACT3N.cave){if(!rigLoads.demonio3)loadRig('demonio3').catch(()=>{});}
  const px=player.position.x,pz=player.position.z,near=(p,r)=>Math.hypot(p.x-px,p.z-pz)<r,mark=p=>{questMarker.visible=true;questMarker.position.set(p.x,groundHeightAt(p.x,p.z)+.06,p.z);};
  storyAnchors.snowcity={x:SC.plaza.x,z:SC.plaza.z,yaw:0};if(act3World.caveY!==undefined)storyAnchors.cave={x:SC.cave.x,z:SC.cave.z,y:act3World.caveY,yaw:act3World.caveYaw};
  if(act3Void==='estalagem'){const a=dimArenas.estalagem;if(a)furnishInn(a);/* o kit pode chegar depois de entrar */if(!cineActive&&act3Npcs.keeperHall)npcFala(act3Npcs.keeperHall,false);const dr=a&&a.refs&&a.refs.roomDoor;if(dr){const dp=act3Local('estalagem',INN.roomDoor),open=Math.hypot(px-dp.x,pz-dp.z)<2.6?1:0;dr.rotation.y+=(open*1.75-dr.rotation.y)*Math.min(1,dt*5);if(open&&!dr.userData.creak){dr.userData.creak=true;worldAudio.whoosh();}if(!open)dr.userData.creak=false;}}

@@ -39,7 +39,7 @@ export function lutas() {
   const L = [
     luta(1, 'Trilha', 'common', 1, 100, 'captor', 1), luta(1, 'Trilha (dois)', 'common', 2, 100, 'captor', 1), luta(1, 'Gaiolas', 'common', 2, 110, 'captor', 2),
     luta(1, 'Celeiro', 'common', 5, 110, 'captor', 3, { xp: XP_REWARDS.rescue, ouro: ACT1.rescueReward }), cobra(1, 'Cobradores do Dízimo', 5, 4),
-    luta(1, 'A chacina', 'e2', 3, ACT1.enemy2Hp, 'demon2', 5), luta(1, 'Guardião do Portal', 'warden', 1, ACT1.wardenHp, 'warden', 6, { ouro: ACT1.wardenReward }),
+    luta(1, 'A chacina', 'common', 3, ACT1.massacreHp, 'captor', 5, { xp: XP_REWARDS.rescue }), luta(1, 'Guardião do Portal', 'warden', 1, ACT1.wardenHp, 'warden', 6, { ouro: ACT1.wardenReward }),
     luta(1, 'VHAZRAEL', 'vhazrael', 1, DIMENSIONS.bishop1.hp, null, 7, { chefe: true, xp: XP_REWARDS.vhazrael, ouro: ACT1.vhazraelReward }),
     cobra(2, 'Família Arruda', 3, 9, { xp: XP_REWARDS.rescue }), luta(2, 'Portão do vulcão', 'e2', 2, ACT2.enemy2Hp, 'demon2', 11), luta(2, 'Laboratório', 'e2', 3, ACT2.enemy2Hp, 'demon2', 12),
     luta(2, 'Salão dos cinco', 'e2', 5, ACT2.enemy2Hp, 'demon2', 12), luta(2, 'Guardião do Trono', 'e2boss', 1, ACT2.minibossHp, 'miniboss2', 12),

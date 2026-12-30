@@ -29,9 +29,9 @@ export const VIAGEM = Object.freeze({ bela: 0, c1: 1, c2: 2, c3: 3, cidade: 4 })
 export const BELA = Object.freeze({ x: -236, z: -44 });
 /** sai/para = metros da estrada. foes: [espécie, lado, frente] em volta da carroça; o primeiro vai nas rédeas. guarda: pular nela para parar, depois lutar. solta: ninguém nas rédeas, ficar ao lado. */
 export const CARROCAS = Object.freeze([
-  { n: 1, tipo: 'guarda', sai: 205, para: 415, vel: 8.4, cavalos: 1, foes: [['common', 0, 1.3], ['common', -2.7, -1.6], ['e2', 2.8, -.6]], gente: [{ id: 'dario', sex: 'man', look: { hair: 'short', hairColor: 'castanho', beard: 'full' } }, { id: 'moca1', sex: 'woman', look: { hair: 'long', hairColor: 'ruivo' } }] },
+  { n: 1, tipo: 'guarda', sai: 205, para: 415, vel: 8.4, cavalos: 1, foes: [['e2', 0, 1.3], ['e2', -2.7, -1.6], ['e2', 2.8, -.6]], gente: [{ id: 'dario', sex: 'man', look: { hair: 'short', hairColor: 'castanho', beard: 'full' } }, { id: 'moca1', sex: 'woman', look: { hair: 'long', hairColor: 'ruivo' } }] },
   { n: 2, tipo: 'solta', sai: 480, para: 672, vel: 10.2, cavalos: 2, foes: [], gente: [{ id: 'quiteria', sex: 'woman', age: 'elder', look: { hair: 'long', hairColor: 'grisalho' } }, { id: 'moco2', sex: 'man', look: { hair: 'short', hairColor: 'preto' } }] },
-  { n: 3, tipo: 'guarda', sai: 945, para: 1150, vel: 9, cavalos: 2, foes: [['common', 0, 1.3], ['e2', -2.9, -.8], ['e2', 2.9, -2.2]], gente: [{ id: 'benta', sex: 'woman', age: 'elder', look: { hair: 'long', hairColor: 'branco' } }, { id: 'moco3', sex: 'boy', look: {} }] }
+  { n: 3, tipo: 'guarda', sai: 945, para: 1150, vel: 9, cavalos: 2, foes: [['e2', 0, 1.3], ['e2', -2.9, -.8], ['e2', 2.9, -2.2]], gente: [{ id: 'benta', sex: 'woman', age: 'elder', look: { hair: 'long', hairColor: 'branco' } }, { id: 'moco3', sex: 'boy', look: {} }] }
 ].map(c => Object.freeze(c)));
 export const PERTO = 7.5, SEGURA = 2.6; // metros para alcançar; segundos ao lado da carroça solta
 

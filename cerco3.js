@@ -17,13 +17,13 @@ export const CERCO = Object.freeze({
 
 /** Cada onda: quem vem, de onde (u leste, v ao longo da rua; coordenadas da vila), a hora no céu e o que ela pergunta. */
 export const ONDAS = Object.freeze([
-  { hora: 21, nome: 'OS PRIMEIROS', pergunta: 'Aprender: eles vão na porta', foes: [['e3', 27, -10], ['common', 23, -11.5], ['common', 23, -8.6]], porta: 1,
+  { hora: 21, nome: 'OS PRIMEIROS', pergunta: 'Aprender: eles vão na porta', foes: [['e3', 27, -10], ['e3', 23, -11.5], ['e3', 23, -8.6]], porta: 1,
     aviso: 'Eles vêm da gruta. Não deixe chegarem na porta!' },
-  { hora: 23.4, nome: 'PELOS DOIS LADOS', pergunta: 'Escolher um lado', foes: [['e3', -1, -31], ['e2', 1.5, -33], ['e3', 1, 31], ['e2', -1.5, 33]], porta: 1,
+  { hora: 23.4, nome: 'PELOS DOIS LADOS', pergunta: 'Escolher um lado', foes: [['e3', -1, -31], ['e3', 1.5, -33], ['e3', 1, 31], ['e3', -1.5, 33]], porta: 1,
     aviso: 'Vêm dos dois lados da rua! Use o fogo para segurar um deles.' },
-  { hora: 2, nome: 'OS ACORRENTADOS', pergunta: 'Salvar gente ou guardar a porta', foes: [['e3', -20, 2], ['e2', -20, -3], ['e3', -18, 5]], porta: 1, presos: true,
+  { hora: 2, nome: 'OS ACORRENTADOS', pergunta: 'Salvar gente ou guardar a porta', foes: [['e3', -20, 2], ['e3', -20, -3], ['e3', -18, 5]], porta: 1, presos: true,
     aviso: 'Eles pegaram três moradores! Solte todo mundo antes de amanhecer.' },
-  { hora: 4.6, nome: 'O CAPATAZ', pergunta: 'Um forte na frente, dois na porta', foes: [['e3boss', 0, -29], ['e3', -4, -31], ['common', 4, -31]], porta: 2,
+  { hora: 4.6, nome: 'O CAPATAZ', pergunta: 'Um forte na frente, dois na porta', foes: [['e3boss', 0, -29], ['e3', -4, -31], ['e3', 4, -31]], porta: 2,
     aviso: 'O Capataz do Gelo veio derrubar a porta ele mesmo.' }
 ].map(Object.freeze));
 

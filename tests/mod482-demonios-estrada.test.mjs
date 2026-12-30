@@ -12,7 +12,7 @@ const jogo = fs.readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url
 
 test('os quatro demônios lutam na estrada, em três atos, sem repetir formação', () => {
   const vezes = {}; for (const e of DEMONIOS_ESTRADA) for (const k of new Set(e.foes.map(f => f.kind))) vezes[k] = (vezes[k] || 0) + 1;
-  for (const k of Object.keys(ESPECIES).filter(k => !ESPECIES[k].chefe)) assert.ok(vezes[k] >= 3, k + ' em ' + vezes[k] + ' lutas');
+  for (const k of Object.keys(ESPECIES).filter(k => !ESPECIES[k].chefe)) assert.ok(vezes[k] >= 2, k + ' em ' + vezes[k] + ' lutas');
   assert.equal(new Set(DEMONIOS_ESTRADA.map(e => e.rota)).size, 3, 'o Ato III tem as próprias lutas (gelo3d.js e cerco3.js)');
   const f = DEMONIOS_ESTRADA.map(e => e.foes.map(x => x.kind).sort().join('+')); assert.equal(new Set(f).size, f.length, f.join(' '));
   assert.equal(new Set(DEMONIOS_ESTRADA.map(e => e.id)).size, DEMONIOS_ESTRADA.length);

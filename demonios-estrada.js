@@ -9,6 +9,8 @@
  * cada formação faz uma pergunta ao jogador (Game Developer, "Trinity, part 5: setups"); acampamentos e elites soltos no
  * mapa (Genshin Impact). Daí a regra: nenhuma formação se repete e cada uma pede uma resposta diferente.
  *
+ * Mod 534 (ordem do criador em 29/12): "cada ato tem seu próprio demônio"; do Ato V em diante, todos juntos.
+ *
  * Papel de cada um:  common (Demônio 1) salta e lança garras de longe · e2 (Demônio 2) controla a área com furacões ·
  *                    e3 (Demônio 3) esgrima colada, espadas do abismo · e4 (Demônio 4) pesado, cauda e bote.
  */
@@ -40,13 +42,13 @@ const V = 'Demônio da Vela', F = 'Demônio da Foice', T = 'Demônio da Torre', 
 const l = (who, text) => fz({ who, text });
 /** etapa/sub: quando vale · onde: metros da estrada · foes: [espécie, metros à frente, lado] · pergunta: o que a formação testa. */
 const LUTAS = [
-  { id: 'cartas-insones', rota: 'cartas', etapa: 'road4', s: 515, foes: [['e4', 5, 0], ['e2', 9, -4], ['common', 9, 4]], moedas: 300,
-    pergunta: 'um pesado na frente e dois rápidos atrás',
+  { id: 'cartas-insones', rota: 'cartas', etapa: 'road4', s: 515, foes: [['e4', 5, -2.5], ['e4', 9, 3]], moedas: 300,
+    pergunta: 'dois pesados em tempos diferentes',
     falas: [l(T, 'Ninguém passa sem contrato.'), l(H, 'Eu não vim assinar nada.'), l(T, 'Então vira comida.')],
     fim: 'O caminho está livre. O mirante fica à frente.' },
-  { id: 'cartas-saco', rota: 'cartas', etapa: 'road4', s: 1070, foes: [['e4', 5, 0], ['e3', 8, 4], ['e2', 9, -5]], moedas: 340,
-    pergunta: 'três papéis diferentes ao mesmo tempo',
-    falas: [l(T, 'O juiz avisou. Um réu vem subindo.'), l(F, 'É esse. Corta as pernas dele.')],
+  { id: 'cartas-saco', rota: 'cartas', etapa: 'road4', s: 1070, foes: [['e4', 5, 0], ['e4', 9, 5], ['e4', 9, -5]], moedas: 340,
+    pergunta: 'um na frente e dois fechando os lados',
+    falas: [l(T, 'O juiz avisou. Um réu vem subindo.'), l(H, 'Então avisa que eu cheguei.')],
     fim: 'Não tem mais ninguém na estrada. A torre está perto.' },
 
   { id: 'via-fila', rota: 'via', etapa: 'via5', s: 390, foes: [['e4', 5, 0], ['common', 10, -5], ['common', 10, 5]], moedas: 550,

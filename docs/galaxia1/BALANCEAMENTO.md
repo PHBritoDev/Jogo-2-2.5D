@@ -16,7 +16,7 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 1 | Gaiolas | 2 | 264 | 2 · 0 · 550 | Espada do Chamado | 17 s | ×1,3 |
 | 1 | Celeiro | 5 | 232 | 2 · 0 · 550 | Espada do Chamado | 38 s | ×1,3 |
 | 1 | Cobradores do Dízimo | 5 | 210 | 3 · 0 · 600 | Dívida de Sangue | 27 s | ×1,3 |
-| 1 | A chacina | 3 | 220 | 4 · 0 · 650 | Dívida de Sangue | 16 s | ×1,3 |
+| 1 | A chacina | 3 | 296 | 4 · 0 · 650 | Dívida de Sangue | 21 s | ×1,3 |
 | 1 | Guardião do Portal | 1 | 900 | 5 · 1 · 770 | Dívida de Sangue | 18 s | ×1 |
 | 1 | **VHAZRAEL** | 1 | 4200 | 5 · 1 · 770 | Dívida de Sangue | 84 s | ×1,3 |
 | 2 | Família Arruda | 3 | 241 | 6 · 1 · 830 | Dívida de Sangue | 14 s | ×1,6 |
@@ -24,30 +24,26 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 2 | Laboratório | 3 | 271 | 6 · 1 · 830 | Dívida de Sangue | 16 s | ×1,6 |
 | 2 | Salão dos cinco | 5 | 271 | 7 · 1 · 880 | Dívida de Sangue | 25 s | ×1,6 |
 | 2 | Guardião do Trono | 1 | 1711 | 7 · 1 · 880 | Dívida de Sangue | 32 s | ×1,1 |
-| 2 | **VORGAZHEK** | 1 | 5382 | 7 · 2 · 970 | Dívida de Sangue | 85 s | ×1,49 |
+| 2 | **VORGAZHEK** | 1 | 5382 | 7 · 2 · 970 | Dívida de Sangue | 87 s | ×1,49 |
 | 3 | O trenó | 3 | 384 | 8 · 2 · 1030 | Dívida de Sangue | 18 s | ×2,18 |
-| 3 | Estalagem, onda 1 | 1 | 384 | 9 · 2 · 1090 | Asa da Noite | 5 s | ×2,18 |
-| 3 | Estalagem, onda 1 | 2 | 279 | 9 · 2 · 1090 | Asa da Noite | 8 s | ×2,18 |
-| 3 | Estalagem, onda 2 | 2 | 384 | 9 · 2 · 1090 | Asa da Noite | 11 s | ×2,18 |
-| 3 | Estalagem, onda 2 | 2 | 311 | 9 · 2 · 1090 | Asa da Noite | 9 s | ×2,18 |
-| 3 | Estalagem, onda 3 | 2 | 384 | 9 · 2 · 1090 | Asa da Noite | 11 s | ×2,18 |
-| 3 | Estalagem, onda 3 | 1 | 311 | 10 · 2 · 1150 | Asa da Noite | 4 s | ×2,18 |
-| 3 | Estalagem, onda 4 | 1 | 2154 | 10 · 2 · 1150 | Asa da Noite | 30 s | ×1,45 |
-| 3 | Estalagem, onda 4 | 1 | 384 | 10 · 2 · 1150 | Asa da Noite | 5 s | ×2,18 |
-| 3 | Estalagem, onda 4 | 1 | 279 | 10 · 2 · 1150 | Asa da Noite | 4 s | ×2,18 |
-| 3 | Guarda do trono | 3 | 384 | 10 · 2 · 1150 | Asa da Noite | 16 s | ×2,18 |
+| 3 | Estalagem, onda 1 | 3 | 384 | 9 · 2 · 1090 | Dívida de Sangue | 18 s | ×2,18 |
+| 3 | Estalagem, onda 2 | 4 | 384 | 9 · 2 · 1090 | Dívida de Sangue | 23 s | ×2,18 |
+| 3 | Estalagem, onda 3 | 3 | 384 | 10 · 2 · 1150 | Asa da Noite | 16 s | ×2,18 |
+| 3 | Estalagem, onda 4 | 1 | 2154 | 10 · 2 · 1150 | Asa da Noite | 31 s | ×1,45 |
+| 3 | Estalagem, onda 4 | 2 | 384 | 10 · 2 · 1150 | Asa da Noite | 11 s | ×2,18 |
+| 3 | Guarda do trono | 3 | 384 | 11 · 2 · 1210 | Asa da Noite | 16 s | ×2,18 |
 | 3 | Cofre dos Anos | 3 | 384 | 11 · 2 · 1210 | Asa da Noite | 16 s | ×2,18 |
 | 3 | **ZAR'KHAEL** | 1 | 7603 | 11 · 3 · 1330 | Asa da Noite | 89 s | ×2,12 |
 | 4 | Posto da Muda | 3 | 437 | 12 · 3 · 1400 | Asa da Noite | 15 s | ×2,66 |
 | 4 | 3º piso | 3 | 480 | 12 · 3 · 1400 | Asa da Noite | 16 s | ×2,66 |
 | 4 | 7º piso | 2 | 534 | 12 · 3 · 1400 | Asa da Noite | 12 s | ×2,66 |
-| 4 | Líder dos Guardiões | 1 | 3694 | 12 · 3 · 1400 | Asa da Noite | 42 s | ×1,89 |
+| 4 | Líder dos Guardiões | 1 | 3694 | 13 · 3 · 1460 | Asa da Noite | 41 s | ×1,89 |
 | 4 | **VÉRAXION** | 1 | 10670 | 15 · 4 · 1760 | Presa do Dragão | 84 s | ×2,24 |
 | 5 | O desertor | 3 | 900 | 16 · 4 · 1830 | Presa do Dragão | 21 s | ×3,15 |
 | 5 | Coliseu 1 · AS JAULAS | 3 | 399 | 16 · 4 · 1830 | Presa do Dragão | 9 s | ×3,15 |
-| 5 | Coliseu 2 · O CHÃO DE FOGO | 3 | 446 | 16 · 4 · 1830 | Presa do Dragão | 10 s | ×3,15 |
+| 5 | Coliseu 2 · O CHÃO DE FOGO | 3 | 446 | 17 · 4 · 1900 | Presa do Dragão | 10 s | ×3,15 |
 | 5 | Coliseu 3 · O FRIO | 3 | 549 | 17 · 4 · 1900 | Presa do Dragão | 12 s | ×3,15 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 399 | 17 · 4 · 1900 | Presa do Dragão | 3 s | ×3,15 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 399 | 18 · 4 · 1980 | Presa do Dragão | 3 s | ×3,15 |
 | 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 446 | 18 · 4 · 1980 | Presa do Dragão | 3 s | ×3,15 |
 | 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 549 | 18 · 4 · 1980 | Presa do Dragão | 4 s | ×3,15 |
 | 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 582 | 18 · 4 · 1980 | Presa do Dragão | 4 s | ×3,15 |
@@ -56,11 +52,11 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 6 | **Revanche · VHAZRAEL** | 1 | 2796 | 19 · 5 · 2250 | Presa do Dragão | 16 s | ×3,25 |
 | 6 | **Revanche · VORGAZHEK** | 1 | 3607 | 20 · 5 · 2340 | Presa do Dragão | 21 s | ×3,25 |
 | 6 | **Revanche · ZAR'KHAEL** | 1 | 4026 | 20 · 5 · 2340 | Presa do Dragão | 23 s | ×3,25 |
-| 6 | **Revanche · VÉRAXION** | 1 | 4530 | 21 · 5 · 2420 | Presa do Dragão | 25 s | ×3,25 |
-| 6 | **GANÂNCIA (três formas)** | 1 | 22820 | 21 · 6 · 2660 | Presa do Dragão | 1,8 min | ×3,25 |
+| 6 | **Revanche · VÉRAXION** | 1 | 4530 | 21 · 5 · 2420 | Espada do Sol | 20 s | ×3,25 |
+| 6 | **GANÂNCIA (três formas)** | 1 | 22820 | 21 · 6 · 2660 | Espada do Sol | 86 s | ×3,25 |
 | 7 | GASPAR · O DRAGÃO | 1 | 14560 | 22 · 7 · 3020 | Espada do Sol | 46 s | ×3,82 |
 
-No fim da história, sem nenhuma missão paralela: nível 24 de 25, 21 de 22 itens da loja e 9920 moedas na bolsa.
+No fim da história, sem nenhuma missão paralela: nível 24 de 25, 21 de 22 itens da loja e 10100 moedas na bolsa.
 
 ## O golpe do inimigo por ato
 

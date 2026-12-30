@@ -14,7 +14,7 @@ test('níveis sobem com XP e param no máximo', () => {
 });
 
 test('o Ato I rende XP suficiente para as Palavras antes de VHAZRAEL', () => {
-  const beforeVhazrael = XP_REWARDS.captor * 10 + XP_REWARDS.demon2 * 3 + XP_REWARDS.warden; // Mod 204: 3+2+5 Seguidores, 3 Demônios e o Guardião
+  const beforeVhazrael = XP_REWARDS.captor * 13 + XP_REWARDS.rescue + XP_REWARDS.warden; // Mod 204: 3+2+5 Seguidores, 3 Demônios e o Guardião
   assert.ok(levelFromXp(beforeVhazrael) >= item('magic2').level, 'Skill 2 precisa ser alcançável antes do Bispo');
 });
 

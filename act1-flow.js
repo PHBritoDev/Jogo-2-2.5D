@@ -27,7 +27,7 @@ export const ACT1 = {
   pathEnemies: 12,
   mountainSentries: 2,
   sentryHp: 100,
-  enemy2Hp: 140,
+  massacreHp: 140,
   wardenHp: 300,
   vhazraelReward: 400
 };
