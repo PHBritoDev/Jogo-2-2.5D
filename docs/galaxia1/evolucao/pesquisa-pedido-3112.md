@@ -66,3 +66,11 @@
 - **Aqui**: Rubi (Vale do Entardecer, Ato II), Fantasma (Invernália, Ato III) e Meia-noite (deserto, Ato VI). Três partes: achar, perseguir até cansar (30 a 42 s sem se afastar) e domar (17 a 25 s). Nos dois últimos, demônios a cavalo entram no meio e é preciso vencê-los antes de encostar.
 - **Medido em simulação** (reação do jogador em segundos): 0,22 s vence 96%, 67% e 47%; 0,35 s vence 20%, 3% e quase nada. O cavalo solto da história: 100% e 90%.
 - **Visto no jogo**: corrida e doma dos três, queda e segunda tentativa (Rubi), caçada no meio (Fantasma e Meia-noite) e a missão do cavalo solto jogada pelo piloto até a carroça 3.
+
+## Moradores: rosto, cabelo e postura (D1)
+- **Maquiagem em camadas** (dev.epicgames.com MetaHuman, create.roblox.com, manual.reallusion.com, tips.clip-studio.com): olho, bochecha e boca separados por cima da pele. Aqui cada mulher tem delineado, sombra, blush e batom próprios.
+- **Cabelo** (80.lv, yelzkizi.org): base fechada no couro, raiz colada no crânio, mechas sobrepostas como telha, fios soltos por último. Aqui cada corte nasce no crânio medido de cada corpo e segue cabeça, pescoço e peito. Barba e careca feitas do mesmo jeito.
+- **Rosto limpo** (sydianandrewchen.github.io, 80.lv sobre Genshin): normais do rosto suavizadas. O rosto tinha uns 80 pixels da folha; agora tem área própria de 512 por 640.
+- **Postura** (o criador viu: corcundas, ombro estranho, cinzentos): os clipes vinham de um corpo com outro repouso. A pose média de cada clipe volta para o corpo ereto, o ombro desce 9 graus, o braço pende; o movimento em volta da média continua. Medido em teste e visto de lado.
+- **Cinza**: a sombra das barracas apagava a pele. Pele mais quente na pintura e uma luz própria fraca no corpo.
+- **Visto no jogo**: vila de Eldória e cidade do gelo. A carroça do Teren não aparece mais na história desde o Mod 398.

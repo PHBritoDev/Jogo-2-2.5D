@@ -11,7 +11,7 @@ test('Mod 532: toda peça e todo corte pedidos existem no arquivo, e a pessoa ve
   const R = glb('RoupaHomem.glb'), M = glb('SapatoMenino.glb'), C = glb('Cabelos.glb');
   // o corpo coberto (cerca de 7 mil triângulos) sai do desenho: a pessoa inteira fica abaixo de 14,5 mil
   for (const [n, k] of Object.entries(CONJUNTOS)) { const J = n === 'menino' ? M : R; let t = 0; for (const p of [...k.pecas, ...(k.chapeu ? [k.chapeu] : [])]) t += tris(J, p); assert.ok(t < 10300, n + ' ' + t); }
-  for (const L of Object.values(CORTES)) for (const c of L) assert.ok(tris(C, c) <= 7001, c);
+  for (const [k, L] of Object.entries(CORTES)) for (const c of L) assert.ok(tris(C, `${{ idosa: 'woman', idoso: 'man' }[k] || k}-${c}`) <= 7001, c);
   for (const v of Object.keys(ELDORIA_NPC_VARIANTS)) assert.ok(ELDORIA_HAIR_COLORS[COR_DO_ROSTO[v]], v);
 });
 test('Mod 532: ninguém vizinho sai igual e quem senta usa barra curta', () => {

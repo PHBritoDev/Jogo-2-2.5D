@@ -1,5 +1,7 @@
 /** Eldória — NPCs Meshy recentes, sem Npc.glb, NpcEspecial ou personagens procedurais. */
 import {vesteHomem,armarioDe,conjuntoDe,corteDe,COR_DO_ROSTO,CONJUNTOS} from './roupa-aldeao3d.js';
+import {vesteCabelo} from './cabelo-aldeao3d.js';
+import {endireita} from './postura-aldeao3d.js';
 export const ELDORIA_NPC_MODELS=Object.freeze({
  man:'NPC_Masculino_Animado_Otimizado_1K.glb',
  woman:'MulherNpc-otimizado.glb',
@@ -13,8 +15,8 @@ export const ELDORIA_NPC_MODELS=Object.freeze({
  *  próprios (tools/npc/montar-npcs.mjs). Os pacotes NpcClipes-* trazem os clipes da biblioteca do Meshy redirecionados para cada
  *  base (parado, conversar, escutar, olhar em volta, colher, pegar do chão, concordar, sentar, cochilar, acenar). */
 export const ELDORIA_NPC_VARIANTS=Object.freeze({
- 'Homem-Ferreiro':{sex:'man',file:'Npc-Homem-Ferreiro.glb'},'Homem-Lavrador':{sex:'man',file:'Npc-Homem-Lavrador.glb'},
- 'Homem-Mercador':{sex:'man',file:'Npc-Homem-Mercador.glb'},'Homem-Idoso':{sex:'man',age:'elder',file:'Npc-Homem-Idoso.glb',beard:'full',beardColor:'branco'},
+ 'Homem-Ferreiro':{sex:'man',file:'Npc-Homem-Ferreiro.glb',barba:true},'Homem-Lavrador':{sex:'man',file:'Npc-Homem-Lavrador.glb',barba:true},
+ 'Homem-Mercador':{sex:'man',file:'Npc-Homem-Mercador.glb',barba:true},'Homem-Idoso':{sex:'man',age:'elder',file:'Npc-Homem-Idoso.glb',barba:true},
  'Mulher-Padeira':{sex:'woman',file:'Npc-Mulher-Padeira.glb'},'Mulher-Pescadora':{sex:'woman',file:'Npc-Mulher-Pescadora.glb'},
  'Mulher-Camponesa':{sex:'woman',file:'Npc-Mulher-Camponesa.glb'},'Mulher-Idosa':{sex:'woman',age:'elder',file:'Npc-Mulher-Idosa.glb'},
  'Menino-Aprendiz':{sex:'boy',file:'Npc-Menino-Aprendiz.glb'},'Menina-Florzinha':{sex:'girl',file:'Npc-Menina-Florzinha.glb'}
@@ -122,120 +124,10 @@ export function meshyHeadFrame(THREE,model,headPts){
  let chinV=1e9;for(let i=0;i<n;i++)if(W[i]>wMax*.35&&Math.abs(U[i])<.03)chinV=Math.min(chinV,V[i]);
  return {c,f,r,U,V,W,n,ru,rv:(y1-y0)/2,rw,crownV:y1-c.y,noseV,chinV:chinV<1e8?chinV:-(y1-y0)/2,wMax,head,front};
 }
-/** Encaixes de cabelo PRÉ-CALCULADOS (fitMeshyHair completo, medido no próprio GLB; chave = tipo de corpo; todo corte divide o mesmo topo).
- *  A busca completa custa 1,5–5 s de CPU por combinação (≈6 mil passos) e travava o celular ao chegar à vila; em jogo
- *  só se lê esta tabela. Combinação nova cai na busca grossa (≈100× mais barata) e avisa no console para medir aqui. */
-export const ELDORIA_HAIR_FITS=Object.freeze({
- man:{S:.2558,dy:.05,dw:-.03,tilt:0,hcx:0,hcz:0,hy1:.8276},
- woman:{S:.324,dy:.02,dw:-.018,tilt:0,hcx:.0053,hcz:.001,hy1:.9438},
- boy:{S:.2508,dy:.05,dw:-.03,tilt:0,hcx:0,hcz:0,hy1:.8276},
- girl:{S:.302,dy:.018,dw:-.018,tilt:0,hcx:.0053,hcz:.001,hy1:.9438}
-});
-/** Busca o encaixe do cabelo no crânio: escala, altura e recuo que cobrem o couro cabeludo sem entrar na cabeça nem
- *  cobrir os olhos. hair: pontos locais (x,y,z) do GLB de cabelo; devolve {S,dy,dw,score,coverage,penetration}. */
-export function fitMeshyHair(F,hair,{female=false,coarse=false}={}){
- if(coarse&&hair.length>2400){const k=Math.ceil(hair.length/3/800),h=[];for(let i=0;i<hair.length/3;i+=k)h.push(hair[i*3],hair[i*3+1],hair[i*3+2]);hair=h;} // ≤800 pontos
- const hn=hair.length/3;let hx0=1e9,hx1=-1e9,hy1=-1e9,hz0=1e9,hz1=-1e9,hy0=1e9;
- for(let i=0;i<hn;i++){const x=hair[i*3],y=hair[i*3+1],z=hair[i*3+2];hx0=Math.min(hx0,x);hx1=Math.max(hx1,x);hy0=Math.min(hy0,y);hy1=Math.max(hy1,y);hz0=Math.min(hz0,z);hz1=Math.max(hz1,z);}
- const hcx=(hx0+hx1)/2,hcz=(hz0+hz1)/2,capY=hy1-(hy1-hy0)*.3;let cw=0;for(let i=0;i<hn;i++)if(hair[i*3+1]>capY)cw=Math.max(cw,Math.abs(hair[i*3]-hcx));cw=Math.max(cw*2,1e-4);
- // couro cabeludo: metade de cima da cabeça, fora do rosto
- const scalp=[];for(let i=0;i<F.n;i++){const front=F.W[i]>F.rw*.45;if(F.V[i]>-.005&&!(front&&F.V[i]<F.crownV-.045))scalp.push(i);}
- const eyeV=F.noseV+.032,base=F.ru*2*1.12/cw,cell=.02;let best=null;
- const ex=F.ru*.93,ey=F.rv*.93,ez=F.rw*.9,cy=0;
- const sStep=coarse?3:1,yStep=coarse?2:1,wStep=coarse?2:1;
- for(const tilt of (female||coarse?[0]:[0,-.1,-.2,-.3]))for(let si=0;si<13;si+=sStep){const S=base*(.64+si*.06),ct=Math.cos(tilt),st=Math.sin(tilt);
-  // inclinação para trás (franja sobe, nuca desce), em torno do topo do cabelo
-  const P=new Float32Array(hn*3);for(let i=0;i<hn;i++){const y=(hair[i*3+1]-hy1)*S,z=(hair[i*3+2]-hcz)*S;P[i*3]=(hair[i*3]-hcx)*S;P[i*3+1]=y*ct+z*st;P[i*3+2]=-y*st+z*ct;}
-  for(let dyi=0;dyi<=16;dyi+=yStep){const dy=-.11+dyi*.01;
-   for(let dwi=0;dwi<=(female?7:6);dwi+=wStep){const dw=(female?-.045:-.03)+dwi*.01,vt=F.crownV+dy;
-    const grid=new Map();let pen=0,eye=0;
-    for(let i=0;i<hn;i++){const u=P[i*3],v=vt+P[i*3+1],w=P[i*3+2]+dw;
-     if((u/ex)**2+((v-cy)/ey)**2+(w/ez)**2<1)pen++;
-     if(w>F.rw*.5&&Math.abs(u)<.06&&v>eyeV-.022&&v<eyeV+.03)eye++;
-     const k=Math.floor(u/cell)+','+Math.floor(v/cell)+','+Math.floor(w/cell);let a=grid.get(k);if(!a){a=[];grid.set(k,a);}a.push(u,v,w);}
-    let cov=0;for(const j of scalp){const u=F.U[j],v=F.V[j],w=F.W[j],gu=Math.floor(u/cell),gv=Math.floor(v/cell),gw=Math.floor(w/cell);let hit=false;
-     for(let a=-1;a<=1&&!hit;a++)for(let b=-1;b<=1&&!hit;b++)for(let c2=-1;c2<=1&&!hit;c2++){const L=grid.get((gu+a)+','+(gv+b)+','+(gw+c2));if(!L)continue;for(let q=0;q<L.length;q+=3){const d=(L[q]-u)**2+(L[q+1]-v)**2+(L[q+2]-w)**2;if(d<.022*.022){hit=true;break;}}}
-     if(hit)cov+=(Math.abs(u)>F.ru*.6?2:1);}
-    let wsum=0;for(const j of scalp)wsum+=Math.abs(F.U[j])>F.ru*.6?2:1;const coverage=cov/Math.max(1,wsum),penetration=pen/hn,score=coverage-3*penetration-(female?8:14)*eye/hn-(female?0:.6*Math.abs(dw)+.35*Math.max(0,S/base-1.25));
-    if(!best||score>best.score)best={S,dy,dw,tilt,score,coverage,penetration,eye:eye/hn,hcx,hcz,hy1};}}}
- return best;
-}
-/** Cabelo com cor própria: material clonado por NPC, mapa de gradiente sobre a luminância da textura (mantém fios). */
-export function tintMeshyHair(THREE,root,color){
- const pal=ELDORIA_HAIR_COLORS[color];if(!pal)return;
- root.traverse(o=>{if(!o.isMesh)return;const m=o.material.clone();m.roughness=.82;m.metalness=0;m.roughnessMap=m.metalnessMap=null;const dark=new THREE.Color(pal[0]),light=new THREE.Color(pal[1]);
-  m.onBeforeCompile=sh=>{sh.uniforms.uHairDark={value:dark};sh.uniforms.uHairLight={value:light};
-   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uHairDark;uniform vec3 uHairLight;')
-    .replace('#include <map_fragment>','#include <map_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.299,.587,.114));diffuseColor.rgb=mix(uHairDark,uHairLight,smoothstep(.0,.1,l));}');};
-  m.customProgramCacheKey=()=>'cabelo-gradiente';o.material=m;});
-}
 const smoothstep=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
-/** Casca presa ao esqueleto: os triângulos da PRÓPRIA malha numa região do rosto/crânio, deslocados pela normal.
- *  Encaixa na anatomia real e acompanha cabeça, olhar e respiração (mesmos ossos e pesos); não flutua.
- *  maskFn(u,v,w) → 0..1 em coordenadas da cabeça (lateral, vertical, frontal), com bordas suaves. */
-function makeMeshyShell(THREE,model,F,maskFn,{thick,color,alpha=1,name,depthWrite=true}){
- let body=null;model.traverse(o=>{if(!body&&o.isSkinnedMesh)body=o;});if(!body||!F)return null;
- const geo=body.geometry,P=geo.attributes.position,N=geo.attributes.normal,SI=geo.attributes.skinIndex,SW=geo.attributes.skinWeight,idx=geo.index;
- if(!N||!idx)return null;
- const ids=new Set();body.skeleton.bones.forEach((b,i)=>{if(HEAD_BONE.test(b.name))ids.add(i);});
- const v=new THREE.Vector3(),mask=new Float32Array(P.count);let i0=-1,i1=-1,best=-1;
- for(let i=0;i<P.count;i++){const hw=(ids.has(SI.getX(i))?SW.getX(i):0)+(ids.has(SI.getY(i))?SW.getY(i):0)+(ids.has(SI.getZ(i))?SW.getZ(i):0)+(ids.has(SI.getW(i))?SW.getW(i):0);
-  if(hw<.35)continue;v.fromBufferAttribute(P,i);body.applyBoneTransform(i,v);v.applyMatrix4(body.matrixWorld);
-  const dx=v.x-F.c.x,dy=v.y-F.c.y,dz=v.z-F.c.z;mask[i]=maskFn(dx*F.r.x+dz*F.r.z,dy,dx*F.f.x+dz*F.f.z);
-  if(mask[i]>0){if(i0<0)i0=i;else{const d=Math.abs(dy)+Math.abs(dx);if(d>best){best=d;i1=i;}}}}
- if(i0<0||i1<0)return null;
- // escala espaço de ligação → mundo (a armadura Meshy é escalada): razão entre dois vértices da região
- const a=new THREE.Vector3().fromBufferAttribute(P,i0),b=new THREE.Vector3().fromBufferAttribute(P,i1),bind=a.distanceTo(b);
- body.applyBoneTransform(i0,a);body.applyBoneTransform(i1,b);a.applyMatrix4(body.matrixWorld);b.applyMatrix4(body.matrixWorld);
- const tb=thick/Math.max(1e-6,a.distanceTo(b)/Math.max(1e-6,bind));
- const remap=new Int32Array(P.count).fill(-1),pos=[],nor=[],si=[],sw=[],col=[],out=[],cd=new THREE.Color(color[0]),cl=new THREE.Color(color[1]);
- const add=i=>{if(remap[i]>=0)return remap[i];remap[i]=pos.length/3;const m=mask[i],t=tb*m;
-  pos.push(P.getX(i)+N.getX(i)*t,P.getY(i)+N.getY(i)*t,P.getZ(i)+N.getZ(i)*t);nor.push(N.getX(i),N.getY(i),N.getZ(i));
-  si.push(SI.getX(i),SI.getY(i),SI.getZ(i),SI.getW(i));sw.push(SW.getX(i),SW.getY(i),SW.getZ(i),SW.getW(i));
-  const j=((Math.sin(i*12.9898)*43758.5453)%1+1)%1,c=cd.clone().lerp(cl,.12+.22*j);col.push(c.r,c.g,c.b,smoothstep(0,.55,m)*alpha);return remap[i];};
- // triângulos com QUALQUER vértice na região: a borda vira degradê (alfa e espessura 0 fora), sem serrilhado de triângulos
- for(let t=0;t<idx.count;t+=3){const x=idx.getX(t),y=idx.getX(t+1),z=idx.getX(t+2);if(mask[x]<=0&&mask[y]<=0&&mask[z]<=0)continue;out.push(add(x),add(y),add(z));}
- if(out.length<30)return null;
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
- g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));g.setAttribute('color',new THREE.Float32BufferAttribute(col,4));g.setIndex(out);
- const mat=new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,roughness:.95,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,depthWrite});
- // fios: ruído fino alongado na vertical (coordenadas de ligação), quebra a cor e desfia a borda — sem textura extra
- const fs=.004/Math.max(1e-6,tb/Math.max(1e-6,thick));
- mat.onBeforeCompile=sh=>{sh.uniforms.uFio={value:1/Math.max(1e-6,fs)};
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vFio;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFio=position;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFio;uniform float uFio;float fioH(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}')
-   .replace('#include <color_fragment>','#include <color_fragment>\n{vec3 q=vFio*uFio;float n=fioH(floor(vec2(q.x*2.3+q.z*1.7,q.y*.35)));diffuseColor.rgb*=.72+.5*n;diffuseColor.a*=mix(.55+.45*n,1.,smoothstep(.35,.9,diffuseColor.a));}');};
- mat.customProgramCacheKey=()=>'casca-fios';
- const shell=new THREE.SkinnedMesh(g,mat);shell.name=name;shell.bind(body.skeleton,body.bindMatrix);shell.frustumCulled=false;shell.castShadow=false;shell.renderOrder=1;
- body.parent.add(shell);shell.position.copy(body.position);shell.quaternion.copy(body.quaternion);shell.scale.copy(body.scale);
- return shell;
-}
-/** Barba (só a região do queixo, mandíbula e bigode; a boca fica livre).
- *  style: 'stubble' (sombra de barba) | 'short' | 'full' (desce sob o queixo). */
-export function makeMeshyBeard(THREE,model,F,style,color){
- if(!F)return null;const mouthV=F.noseV-.45*(F.noseV-F.chinV),pal=ELDORIA_HAIR_COLORS[color]||ELDORIA_HAIR_COLORS.castanho;
- const mask=(u,v,w)=>{const au=Math.abs(u),top=F.noseV-.013+.03*Math.min(1,Math.max(0,(au-.03)/.05));
-  let m=smoothstep(top+.006,top-.006,v)*smoothstep(-.045,-.01,w)*smoothstep(F.chinV-.045,F.chinV-.02,v);
-  if(style!=='full')m*=smoothstep(F.chinV-.03,F.chinV-.012,v);
-  if(au<.027&&Math.abs(v-mouthV)<.0075)m=0;return m;};
- return makeMeshyShell(THREE,model,F,mask,{thick:{stubble:.0016,short:.0045,full:.009}[style]||.004,color:pal,alpha:style==='stubble'?.6:1,name:'BarbaMeshy-'+style,depthWrite:style!=='stubble'});
-}
-/** Base de cabelo no couro cabeludo (sob o GLB de cabelo, ou sozinha como cabelo raspado/careca grisalho):
- *  fecha as falhas entre mechas que deixavam a pele clara aparecer. style: 'base' | 'buzz' | 'balding'. */
-export function makeMeshyScalp(THREE,model,F,style,color){
- if(!F)return null;const pal=ELDORIA_HAIR_COLORS[color]||ELDORIA_HAIR_COLORS.castanho,eyeV=F.noseV+.032;
- const mask=(u,v,w)=>{const fw=w/F.rw;
-  // linha do cabelo: alta na testa, desce até a orelha nas laterais e até a nuca atrás
-  const line=fw>.25?eyeV+.066+.01*fw:fw>-.2?eyeV+.02-.03*(.25-fw):F.noseV-.03;
-  let m=smoothstep(line-.002,line+.014,v);
-  if(Math.abs(u)>F.ru*.82&&fw>-.1&&v<eyeV+.03)m=0; // orelhas livres
-  if(style==='balding')m*=Math.max(smoothstep(F.crownV-.035,F.crownV-.065,v),smoothstep(-.05,-.25,fw)); // topo calvo, coroa de cabelo nas laterais e atrás
-  return Math.min(1,m);};
- return makeMeshyShell(THREE,model,F,mask,{thick:style==='base'?.0025:.002,color:pal,alpha:style==='buzz'?.85:style==='balding'?.7:1,name:'CouroCabeludoMeshy-'+style});
-}
 /** Compartilha downloads entre instâncias. Nenhuma malha substituta por código se o GLB falhar. */
 export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeightAt}){
- const loader=new GLTFLoader(),cache=new Map(),fitCache=new Map(),rotation={};
+ const loader=new GLTFLoader(),cache=new Map(),rotation={};
  const load=file=>{
   if(!cache.has(file))cache.set(file,new Promise((resolve,reject)=>loader.load('./'+file,resolve,undefined,reject)));
   return cache.get(file);
@@ -249,7 +141,7 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
  const sementeDe=(look,pos)=>{if(look.variant===undefined&&!look.hair)return pos;const s=[look.variant,look.hair,look.hairColor,look.beard,look.outfit].join();let h=7;for(let i=0;i<s.length;i++)h=Math.imul(h,31)+s.charCodeAt(i)|0;return Math.abs(h);};
  async function create({sex,age='adult',role='idle',x,z,yaw=0,hair=true,hairToHead=true,look={}}){
   const semente=sementeDe(look,Math.abs(Math.round(x*7.3+z*3.1))),variant=pickNpcVariant(rotation,sex,age,look),V=variant?ELDORIA_NPC_VARIANTS[variant]:null;
-  if(V){if(V.age&&age==='adult')age=V.age;look={hairColor:COR_DO_ROSTO[variant],...look};if(V.age==='elder'&&sex==='man'&&semente%2)hair=false;if(V.beard&&look.beard===undefined)look={...look,beard:V.beard,beardColor:V.beardColor};}
+  if(V){if(V.age&&age==='adult')age=V.age;look={hairColor:COR_DO_ROSTO[variant],...look};if(V.age==='elder'&&sex==='man'&&semente%2)hair=false;}
   const file=V?V.file:ELDORIA_NPC_MODELS[sex];if(!file)throw Error('NPC Meshy desconhecido: '+sex);
   const [gltf,roupas,pack]=await Promise.all([load(file),sex==='man'||sex==='boy'?load(sex==='boy'?ELDORIA_NPC_MODELS.boyShoes:ELDORIA_NPC_MODELS.clothes).catch(e=>{console.warn('Roupa não carregou',e);return null;}):null,ELDORIA_NPC_CLIP_PACKS[sex]?load(ELDORIA_NPC_CLIP_PACKS[sex]).catch(()=>null):null]);
   const src=cloneSkinned(gltf.scene),box=measureMeshyNpcBounds(THREE,src);
@@ -270,6 +162,7 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
    body.position.y+=groundHeightAt(x,z)-lying.min.y+.035;
   }
   const seed=Math.abs(Math.round(x*7.3+z*3.1)),allClips=(gltf.animations||[]).concat(pack?pack.animations.filter(c=>!(gltf.animations||[]).some(n=>n.name===c.name)):[]);
+  {let c=null;src.traverse(o=>{if(!c&&o.isSkinnedMesh)c=o;});for(const a of allClips)endireita(THREE,a,c);} // costas retas, ombro baixo, braço solto
   const roleName=npcRoleClipName(role,sex,age,seed,{seat:!!look.seat}),roleClip=roleName&&allClips.find(c=>c.name===roleName);
   if(role==='sit'&&!roleClip){
    body.rotation.x=-.14;
@@ -277,7 +170,7 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
    const sitting=measureMeshyNpcBounds(THREE,holder);
    body.position.y+=groundHeightAt(x,z)-sitting.min.y+.025;
   }
-  src.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;}});
+  src.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;const m=o.material;if(m?.map&&m.emissive&&!m.emissiveMap){m.emissiveMap=m.map;m.emissive.setRGB(.2,.165,.14);m.needsUpdate=true;}}}); // luz quente própria: na sombra da barraca a pele não fica cinza
   if(roupas){ // Mod 532: roupa de pano por cima; o corpo coberto sai do desenho
    const conj=sex==='boy'?'menino':look.conjunto||conjuntoDe(variant,age==='elder',semente,role),chapeu=!!CONJUNTOS[conj].chapeu&&(look.chapeu??semente%5<2)&&role!=='down'&&role!=='sit';if(chapeu)hair=false;
    src.updateMatrixWorld(true);let corpo=null;src.traverse(o=>{if(!corpo&&o.isSkinnedMesh)corpo=o;});if(corpo)vesteHomem(THREE,corpo,armarioDe(roupas),{conjunto:conj,paleta:look.outfit??semente,chapeu});
@@ -298,50 +191,13 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
     action.paused=true;
    }
   }
-  // Mod 318 — cabelo encaixado no CRÂNIO real (vértices presos ao osso Head na pose atual), por busca de escala,
-  // altura e recuo que cobrem o couro cabeludo sem entrar na cabeça nem cobrir os olhos; depois preso ao osso Head
-  // (attach preserva o encaixe medido), então acompanha olhar, caminhada e todos os clipes. Antes: topo da caixa do
-  // corpo − 15 cm e preso ao corpo → cabelo longo "em pé" acima da cabeça e cabelo parado quando a cabeça girava.
   const female=sex==='woman'||sex==='girl',style=look.hair||(female?'long':'short');
-  let headFrame=null;
-  /* Mod 380 — o encaixe (cabelo, couro cabeludo e barba) é medido com a cabeça EM PÉ: na pose do clipe (sentado, de
-     cabeça baixa) o crânio fica inclinado e o cabelo era posto "acima" no eixo do mundo, solto da cabeça. Mede na pose de
-     ligação do esqueleto e com o corpo sem inclinação, prende ao osso Head (attach preserva) e só então volta à pose. */
-  /* a pose do clipe é guardada osso a osso e devolvida direto (o mixer só reaplica valores que MUDARAM e não veria o reset) */
-  const bodyRot=body.rotation.clone(),saved=[];
-  const neutral=()=>{src.traverse(o=>{if(o.isBone)saved.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]);});body.rotation.set(0,0,0);src.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.pose();});holder.updateMatrixWorld(true);};
-  const restorePose=()=>{body.rotation.copy(bodyRot);for(const [b,p,q,sc] of saved){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(sc);}holder.updateMatrixWorld(true);};
-  if(hair)neutral();
-  if(hair&&(style==='short'||style==='long')){
-   const hairFile=ELDORIA_NPC_MODELS.hair,corte=look.corte||corteDe(sex,age,semente);
-   try{
-    holder.updateMatrixWorld(true);
-    headFrame=meshyHeadFrame(THREE,src,meshyHeadVertices(THREE,src));
-    const hairGltf=await load(hairFile),hairScene=new THREE.Group();hairScene.add(hairGltf.scene.getObjectByName(corte).clone(true));
-    const key=sex;let fit=fitCache.get(key)||ELDORIA_HAIR_FITS[key]||null;
-    if(!fit){const pts=[],v=new THREE.Vector3();hairScene.updateMatrixWorld(true);
-     hairScene.traverse(o=>{if(!o.isMesh)return;const P=o.geometry.attributes.position,st=Math.max(1,Math.floor(P.count/2500));for(let i=0;i<P.count;i+=st){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);pts.push(v.x,v.y,v.z);}});
-     console.warn('Encaixe de cabelo sem tabela (busca grossa em tempo de jogo):',key);
-     fit=headFrame?fitMeshyHair(headFrame,pts,{female:style==='long',coarse:true}):null;fitCache.set(key,fit);}
-    if(fit&&headFrame){
-     const accessory=new THREE.Group();accessory.name='CabeloMeshy';accessory.userData.fit=fit;
-     hairScene.position.set(-fit.hcx,-fit.hy1,-fit.hcz);accessory.add(hairScene);
-     tintMeshyHair(THREE,hairScene,look.hairColor||'castanho');
-     const F=headFrame,pos=F.c.clone().addScaledVector(F.f,fit.dw);pos.y+=F.crownV+fit.dy;
-     accessory.position.copy(pos);accessory.rotation.set(fit.tilt||0,Math.atan2(F.f.x,F.f.z),0,'YXZ');accessory.scale.setScalar(fit.S);accessory.updateMatrixWorld(true);
-     if(F.head)F.head.attach(accessory);else holder.attach(accessory);
-    }
-   }catch(e){console.warn('Cabelo não foi aplicado:',hairFile,e);}
-  }
-  // base de cabelo no couro cabeludo: sob o cabelo curto (fecha as falhas entre mechas) e nos estilos raspado/calvo
-  if(!V&&hair&&(style==='short'||style==='buzz'||style==='balding')){
-   try{holder.updateMatrixWorld(true);headFrame=headFrame||meshyHeadFrame(THREE,src,meshyHeadVertices(THREE,src));makeMeshyScalp(THREE,src,headFrame,style==='short'?'base':style,look.hairColor||'preto');}catch(e){console.warn('Couro cabeludo não aplicado',e);}
-  }
-  // barba por casca da própria malha do rosto (só homens adultos/idosos)
-  if(look.beard&&look.beard!=='none'&&sex==='man'){
-   try{holder.updateMatrixWorld(true);const F=headFrame||meshyHeadFrame(THREE,src,meshyHeadVertices(THREE,src));makeMeshyBeard(THREE,src,F,look.beard,look.beardColor||look.hairColor||'castanho');}catch(e){console.warn('Barba não aplicada',e);}
-  }
-  if(hair)restorePose();
+  // Mod 553: corte e barba já vêm modelados na cabeça deste corpo e seguem os ossos dele (cabelo-aldeao3d.js)
+  const barba=sex==='man'&&{short:'BarbaCurta',full:'BarbaCheia'}[look.beard],pelos=[];
+  if(hair)pelos.push([style==='balding'&&sex==='man'?'Calvo':style==='buzz'?'Curto':look.corte||corteDe(sex,age,semente),look.hairColor]);if(barba&&!V?.barba)pelos.push([barba,look.beardColor||look.hairColor]);
+  if(pelos.length)try{const cena=(await load(ELDORIA_NPC_MODELS.hair)).scene;let corpo=null;src.traverse(o=>{if(!corpo&&o.isSkinnedMesh)corpo=o;});
+   for(const [corte,cor] of pelos)if(!vesteCabelo(THREE,corpo,cena,{sexo:sex,corte,cores:ELDORIA_HAIR_COLORS[cor]||ELDORIA_HAIR_COLORS.castanho}))console.warn('Corte de cabelo sem modelo:',sex,corte);
+  }catch(e){console.warn('Cabelo não foi aplicado:',e);}
   // O corpo já foi normalizado antes do cabelo. Nunca redimensionar o CORPO
   // para compensar a altura de um acessório: foi a causa da regressão anterior.
   holder.updateMatrixWorld(true);

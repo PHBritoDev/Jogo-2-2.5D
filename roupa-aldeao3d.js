@@ -2,7 +2,7 @@
  * Mod 532 — a gente da vila vestida e penteada. Antes os homens usavam a roupa pintada no corpo (malha justa, descalços) e quase todo mundo era careca.
  * RoupaHomem.glb: peças costuradas sobre o corpo e soltas em simulação de pano no Blender (túnica, robe, calça, bota, colete, avental, cinto, chapéus),
  * com os pesos do mesmo esqueleto. Aqui as peças da pessoa viram UMA malha, na cor dela, e o corpo que ficou por baixo sai do desenho.
- * Cabelos.glb: oito cortes feitos a partir dos dois cabelos do jogo, no mesmo encaixe.
+ * Cabelos.glb: os cortes, modelados sobre o crânio de cada corpo (cabelo-aldeao3d.js).
  */
 const fz = Object.freeze;
 /** Cada conjunto: peças e até onde vai a manga (1 = cotovelo, 2 = punho). */
@@ -86,7 +86,7 @@ export function vesteHomem(THREE, corpo, armario, { conjunto = 'simples', paleta
 export const armarioDe = gltf => { const M = new Map(); gltf.scene.traverse(o => { if (o.isSkinnedMesh) M.set(o.name, o); }); return M; };
 
 /** Penteados: que corte cada pessoa usa e de que cor. Vizinhos seguidos nunca saem iguais. */
-export const CORTES = fz({ woman: fz(['Rabo', 'Chanel', 'Coque', 'Ombro', 'Longo', 'Trancas']), girl: fz(['Trancas', 'Chanel', 'Rabo', 'Ombro']), man: fz(['Curto', 'Topete']), boy: fz(['Curto', 'Topete']), idosa: fz(['Coque', 'Chanel', 'Rabo']) });
+export const CORTES = fz({ woman: fz(['Rabo', 'Chanel', 'Coque', 'Ombro', 'Longo', 'Trancas']), girl: fz(['Trancas', 'Chanel', 'Rabo', 'Ombro']), man: fz(['Curto', 'Topete', 'Risca']), boy: fz(['Risca', 'Curto', 'Topete']), idosa: fz(['Coque', 'Chanel', 'Rabo']), idoso: fz(['Risca', 'Topete']) });
 /** A cor segue a sobrancelha e a barba já pintadas no rosto de cada um. */
 export const COR_DO_ROSTO = fz({ 'Homem-Ferreiro': 'preto', 'Homem-Lavrador': 'ruivo', 'Homem-Mercador': 'preto', 'Homem-Idoso': 'branco', 'Mulher-Padeira': 'preto', 'Mulher-Pescadora': 'ruivo', 'Mulher-Camponesa': 'castanho', 'Mulher-Idosa': 'grisalho', 'Menino-Aprendiz': 'preto', 'Menina-Florzinha': 'castanhoClaro' });
-export function corteDe(sexo, idade, semente) { const L = CORTES[sexo === 'woman' && idade === 'elder' ? 'idosa' : sexo] || CORTES.man; return L[Math.abs(semente | 0) % L.length]; }
+export function corteDe(sexo, idade, semente) { const L = CORTES[idade === 'elder' ? (sexo === 'woman' ? 'idosa' : 'idoso') : sexo] || CORTES.man; return L[Math.abs(semente | 0) % L.length]; }

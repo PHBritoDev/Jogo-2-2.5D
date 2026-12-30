@@ -1,6 +1,7 @@
 // Mod 440 — monta os NPCs variados e os pacotes de clipes a partir de work/npc (malhas repintadas no Meshy + clipes da biblioteca).
 // Saída na raiz do jogo: Npc-<Base>-<Papel>.glb (malha repintada + esqueleto/pesos/clipes da base) e NpcClipes-<Base>.glb (só os
 // ossos e os clipes da biblioteca redirecionados para aquela base). Uso: NODE_PATH=<ferramentas>/node_modules node tools/npc/montar-npcs.mjs
+// Depois deste, rode rosto.mjs --grava (rosto em alta e pintado) e cabelos.mjs (cortes sobre o crânio).
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';

@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 552;
-export const BUILD = 'mod552-raros';
-export const DESCRIPTION = 'Mod 552: três cavalos raros em missões secundárias muito difíceis, com corrida e doma, e a doma também no cavalo solto da história.';
+export const MOD = 553;
+export const BUILD = 'mod553-rostos';
+export const DESCRIPTION = 'Mod 553: moradores de rosto novo em alta, maquiagem nas mulheres, cabelo e barba modelados na cabeça, costas retas e pele com cor.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

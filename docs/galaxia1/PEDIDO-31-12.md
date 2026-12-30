@@ -31,7 +31,7 @@
 - [x] **C9 Missões de cavalo:** a do cavalo solto está fácil demais; cavalos raros em missões secundárias muito difíceis.
 
 ## D · Aparência
-- [ ] **D1 Moradores:** mulheres com maquiagem e bonitas, homens bonitos, menos deformados, cabelo encaixado; referência de jogos e de gente de verdade.
+- [x] **D1 Moradores:** mulheres com maquiagem e bonitas, homens bonitos, menos deformados, cabelo encaixado; referência de jogos e de gente de verdade.
 - [x] **D2 Loja inteira:** "não pedi pra mudar só os ícones, pra mudar tudo". O cenário em volta da Mira e a loja normal, que está pequena.
 
 ## E · Momentos grandes
