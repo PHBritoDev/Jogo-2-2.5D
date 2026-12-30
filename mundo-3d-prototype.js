@@ -178,6 +178,7 @@ import { criaErupcao } from './erupcao3d.js';
 import { paradoVivo } from './parado-vivo.js';
 import { caveFloor, caveWall, supported, inBasin, nearestRest, VOLCANO, volcanoWalkable, volcanoCheckpoint } from './volcano3d.js';
 import { nodes as caveNodes } from './volcano-cave-layout.js'; // Mod 451: a bússola segue a passarela
+import { REVANCHE, CHAVE as CHAVE_REVANCHE, vidaAoSeguir, vidaGuardada, aoVencer, aoCair } from './revanche6.js';
 import { ACT6N, REMATCH, GREED_FORMS, SPEAKERS6, act6Presentation, isAct6Step, nextRematch, greedReward, desertArrivalScene, statueScene, mysteryPortalScene, rematchIntroScene, rematchOutroScene, returnStatueScene, greedIntroScene, greedPhase2Scene, greedPhase3Scene, greedFallScene, epilogueScene } from './act6-flow.js';
 import { TRAV, TRECHOS, criaRota, criaTravessia, premioDaTravessia, pilotoDaTravessia, EVENTOS as TRAV_EVENTOS } from './travessia6.js'; // Mod 509: a travessia do deserto voando, com o Verme atrás
 import { criaTravessia3D, criaSaltoFinal } from './travessia6-3d.js';
@@ -4642,7 +4643,7 @@ function enterDimensionArena(key){
 function warmTextures(root){const seen=new Set();root.traverse(o=>{const ms=o.material?[].concat(o.material):[];for(const m of ms)for(const k of ['map','emissiveMap','normalMap','roughnessMap']){const t=m&&m[k];if(t&&!seen.has(t)){seen.add(t);try{renderer.initTexture(t);}catch(e){}}}});}
 function startDimensionBattle(key,opts){
  if(dimBattle||vsOpen)return;const d=DIMENSIONS[key];
- dimBattle={key,profile:d.profile,hp:opts.hp||d.hp,returnTo:opts.returnTo,onVictory:opts.onVictory,onAbort:opts.onAbort,active:false,test:!!opts.test,quedas:opts.test?0:quedasDoBispo[key]||0};
+ dimBattle={key,profile:d.profile,hp:opts.hp||d.hp,returnTo:opts.returnTo,onVictory:opts.onVictory,onAbort:opts.onAbort,active:false,test:!!opts.test,segue:!!opts.segue,quedas:opts.test?0:quedasDoBispo[key]||0};
  handoffSent=true;setDefending(false);showPortalVeil(true);worldAudio.portalEnter();
  status.textContent='O portal puxa você para a dimensão de '+d.name+'…';
  setTimeout(()=>openVsCard(key),700);
@@ -4667,6 +4668,7 @@ function openVsCard(key,onGo){
   loadRig(DIMENSIONS[key].rig).then(()=>{
    try{const a=getDimArena(key);a.group.visible=true;renderer.compile(scene,camera);a.group.visible=false;warmTextures(a.group);const rg=rigs[DIMENSIONS[key].rig];if(rg)warmTextures(rg.model);}catch(e){console.warn('Pré-compilação da dimensão falhou.',e);}
    go.disabled=false;go.textContent='ENTRAR NA LUTA';
+   if(dimBattle&&dimBattle.segue){const b=dimBattle;setTimeout(()=>{if(dimBattle===b&&vsOpen&&!b.active&&!panel.hidden)beginDimensionFight();},1300);} // Mod 554: na sequência dos quatro a luta abre sozinha
   },()=>{vsFailed=true;go.disabled=false;go.textContent='TENTAR DE NOVO';});
  },160);
 }
@@ -4694,7 +4696,7 @@ function beginDimensionFight(){
  checkpointX=sp.player.x;checkpointZ=sp.player.z;
  const hud=document.getElementById('enemy-hud');if(hud){hud.style.display='';hud.classList.add('boss');}
  b.active=true;syncEnemyLabel();showCombatCallout(d.name);cameraShake(.15);
- const volta=b.quedas>0;/* Mod 513: na volta não repete a conversa; ele só provoca */
+ const volta=b.quedas>0||questStep===ACT6N.rematch&&revanche.visto.has(b.key);/* Mod 513: na volta não repete a conversa; ele só provoca */
  if(b.key==='bishop1'&&!b.test&&!volta)setTimeout(vhazraelIntro,600); // teste: sem cenas de história
  if(b.key==='bishop2')loadEclipseSwordModel();
  if(b.key==='bishop2'&&questStep===ACT2.boss&&!volta)setTimeout(()=>{if(dimBattle&&dimBattle.key==='bishop2')playStory('vorgazhek',vorgazhekIntroScene(),{focus:'enemy',face:'enemy'});},600);
@@ -4766,7 +4768,7 @@ function saiDaMemoria(){
  },470);
 }
 /** Mod 449: na revanche a última fala do Bispo não tocava desde que os quatro passaram a lutar na esquadra (a luta acabava sem ele soltar o pacto). */
-function revancheCai(kind){const b=dimBattle,r=nextRematch(act1Sub);if(b.test||questStep!==ACT6N.rematch||b.outro||!r||r.key!==b.key)return false;quedaDoBispo(kind,'revanche-cai',rematchOutroScene(r.key));return true;}
+function revancheCai(kind){const b=dimBattle,r=nextRematch(act1Sub);if(b.test||questStep!==ACT6N.rematch||b.outro||!r||r.key!==b.key||revanche.caiu.has(r.key))return false;revanche.caiu.add(r.key);quedaDoBispo(kind,'revanche-cai',rematchOutroScene(r.key));return true;}
 function vorgazhekSquadDone(){const b=dimBattle;if(!b||b.key!=='bishop2')return;if(revancheCai('vorgazhek'))return;
  /* Mod 447: a cena da queda de VORGAZHEK */
  if(!b.test&&questStep===ACT2.boss&&!b.outro){quedaDoBispo('vorgazhek','vorgazhek-cai',vorgazhekDefeatScene());return;}dimensionVictory();}
@@ -4848,7 +4850,7 @@ function leaveDimension(rt,flash,then){
  },flash?900:600);
 }
 function dimensionVictory(){
- const b=dimBattle;if(!b)return;b.active=false;delete quedasDoBispo[b.key];if(b.outro&&!squadOn&&squadRT){squadStopAt=0;squadRT.stop();}if(!b.test)registerEnemyDefeat(b.profile);resetEnemyAfterDimension();showCombatCallout(b.test?'VITÓRIA — TESTE (nada foi salvo)':'DIMENSÃO LIBERTA');
+ const b=dimBattle;if(!b)return;b.active=false;b.vida=playerHP;if(!(questStep===ACT6N.rematch&&!b.test))delete quedasDoBispo[b.key];if(b.outro&&!squadOn&&squadRT){squadStopAt=0;squadRT.stop();}if(!b.test)registerEnemyDefeat(b.profile);resetEnemyAfterDimension();showCombatCallout(b.test?'VITÓRIA — TESTE (nada foi salvo)':'DIMENSÃO LIBERTA');
  leaveDimension(b.returnTo,true,()=>{dimBattle=null;handoffSent=false;portalPull=null;worldAudio.pause(false);if(b.onVictory)b.onVictory();});
 }
 function abortDimensionBattle(){
@@ -10339,20 +10341,32 @@ function startAllies6(){
 }
 function stopAllies6(){act6Allies.length=0;if(act6Mira){act6Mira=null;if(miraFx)miraFx.clear();}if(act6Sandra&&dimBattle)miraAct('idle');}
 /* ---------- A revanche: tela de seleção com X ---------- */
+/* Mod 554: um Bispo atrás do outro; regras em revanche6.js. `visto` e `caiu`: a conversa não se repete para quem recomeça. */
+var revanche={visto:new Set(),caiu:new Set()};
 function openRematch(){
  const p=document.getElementById('rematch-panel');if(!p)return;const done=Math.min(4,act1Sub),cards=document.getElementById('rematch-cards');cards.innerHTML='';
  REMATCH.forEach((r,i)=>{const c=document.createElement('div');c.className='rm-card'+(i<done?' done':i===done?' next':'');c.innerHTML='<img src="./'+DIMENSIONS[r.key].portrait+'" alt=""><span>'+r.name+'</span>'+(i<done?'<b class="rm-x">✕</b>':'');cards.appendChild(c);});
- document.getElementById('rematch-go').textContent=done>=4?'CONTINUAR':'LUTAR · '+REMATCH[done].name;p.hidden=false;
+ document.getElementById('rematch-go').textContent=done>=4?'CONTINUAR':done?'CONTINUAR · '+REMATCH[done].name:'COMEÇAR';p.hidden=false;
 }
 function closeRematch(){const p=document.getElementById('rematch-panel');if(p)p.hidden=true;}
 function rematchGo(){
  closeRematch();const r=nextRematch(act1Sub);
  if(!r){act1Advance(ACT6N.rematch,4);status.textContent='Os quatro caíram. O salão da Ganância abriu, na frente da estátua.';return;}
-
- delete storyAnchors.enemy;delete storyAnchors.sky;
- startDimensionBattle(r.key,{hp:r.hp,returnTo:{x:DS.mystery.x-8,z:DS.mystery.z},onVictory:()=>{coins+=ACT6N.revanche;gainXp(XP_REWARDS.revanche);showRewardPop('+'+num(ACT6N.revanche)+' MOEDAS · +'+XP_REWARDS.revanche+' XP');act1Advance(ACT6N.rematch,act1Sub+1);setTimeout(openRematch,700);},onAbort:()=>{status.textContent='Não foi desta vez. Entre de novo pela porta quebrada quando quiser.';}});
+ let parte=1;if(act1Sub>0){try{parte=vidaGuardada(localStorage.getItem(CHAVE_REVANCHE));}catch(_){parte=REVANCHE.retoma;}}
+ lutaDaRevanche(parte*playerMaxHP,false);
 }
-function rematchIntro(){const r=nextRematch(act1Sub);if(!dimBattle||questStep!==ACT6N.rematch||!r||dimBattle.key!==r.key)return;{/* Mod 449: a conversa era a 14 m, longe demais para ver quem fala. O lugar do chefe vem da esquadra: o inimigo antigo pode ainda estar no mundo lá fora */const c=squadSq()?.actors.find(a=>a.alive)||pack&&pack.spots&&pack.spots[0];if(c&&Math.hypot(c.x-player.position.x,c.z-player.position.z)<40)heroiPerto(c,6.5);}playStory('revanche',rematchIntroScene(r.key),{focus:'enemy',face:'enemy'});}
+function lutaDaRevanche(vida,segue){
+ const i=act1Sub,r=nextRematch(i);if(!r)return;delete storyAnchors.enemy;delete storyAnchors.sky;playerHP=Math.max(1,Math.min(playerMaxHP,Math.round(vida)));updatePlayerHud();
+ const ultimo=i>=REVANCHE.total-1;let b=null;
+ startDimensionBattle(r.key,{hp:r.hp,segue,returnTo:ultimo?{x:DS.offer.x-9,z:DS.offer.z-3}:{x:DS.mystery.x-8,z:DS.mystery.z},onVictory:()=>{
+  const v=aoVencer(i),hp=vidaAoSeguir(b?b.vida:1,playerMaxHP);act1Advance(ACT6N.rematch,v.sub);
+  if(v.segue){try{localStorage.setItem(CHAVE_REVANCHE,String(hp/playerMaxHP));}catch(_){}lutaDaRevanche(hp,true);showCombatCallout('+25% DE VIDA');return;}
+  try{localStorage.removeItem(CHAVE_REVANCHE);}catch(_){}for(const q of REMATCH)delete quedasDoBispo[q.key];
+  const ouro=ACT6N.revanche*REVANCHE.total,xp=XP_REWARDS.revanche*REVANCHE.total;coins+=ouro;gainXp(xp);showRewardPop('+'+num(ouro)+' MOEDAS · +'+xp+' XP');status.textContent='Os quatro caíram. O salão da Ganância abriu, na frente da estátua.';save3DProgress();updateQuestHud();
+ },onAbort:()=>{act1Advance(ACT6N.rematch,aoCair(act1Sub));try{localStorage.removeItem(CHAVE_REVANCHE);}catch(_){}status.textContent='Você caiu e os quatro voltaram. Entre pela porta quebrada para recomeçar.';}});
+ b=dimBattle;
+}
+function rematchIntro(){const r=nextRematch(act1Sub);if(!dimBattle||questStep!==ACT6N.rematch||!r||dimBattle.key!==r.key)return;revanche.visto.add(r.key);{/* Mod 449: a conversa era a 14 m, longe demais para ver quem fala. O lugar do chefe vem da esquadra: o inimigo antigo pode ainda estar no mundo lá fora */const c=squadSq()?.actors.find(a=>a.alive)||pack&&pack.spots&&pack.spots[0];if(c&&Math.hypot(c.x-player.position.x,c.z-player.position.z)<40)heroiPerto(c,6.5);}playStory('revanche',rematchIntroScene(r.key),{focus:'enemy',face:'enemy'});}
 /* ---------- A Ganância: três formas no mesmo combate ---------- */
 function startGreedBattle(){
 
@@ -11037,7 +11051,7 @@ function storyDo6(id,args){
   case 'ganancia-aparece':{const g=storyAnchors.greed;loadRig('greed1').then(()=>{const c=makeFoeClone('greed1',{x:g.x,z:g.z},{role:'idle',scale:1.4});if(c){faceTo(c.holder,P);W.greedClone=c;act6Fx.push({t:0,tick(){c.mixer.update(.016);if(!W.greedClone)return false;}});}},()=>{});storyFlash('#400000',700);worldAudio.corrupt();return true;}
   case 'ganancia-some':{const c=W.greedClone;W.greedClone=null;if(c)act6Fx.push({t:0,tick(t){c.holder.scale.setScalar(Math.max(.01,1.4*(1-t)));if(t>1){disposeClone(c);return false;}}});storyFlash('#200000',500);return true;}
   case 'calma':act6Chaos=0;if(W)W.vortexOn=false;if(act6Sandra){disposeClone(act6Sandra);act6Sandra=null;}setGameHour(15);return true;
-  case 'fragmento-cai':{const e=enemy.position,s=glowSprite(0xc070ff,.95,2.6);s.position.set(e.x,e.y+1.5,e.z);scene.add(s);act6Fx.push({t:0,tick(t){s.position.lerp(P.clone().setY(P.y+1.2),.06);s.material.opacity=Math.max(0,.95-t*.5);if(t>1.8){scene.remove(s);return false;}}});showRewardPop('BISPO VENCIDO DE NOVO · '+Math.min(4,act1Sub+1)+'/4');worldAudio.reveal();return true;}
+  case 'fragmento-cai':{const e=enemy.position,s=glowSprite(0xc070ff,.95,2.6);s.position.set(e.x,e.y+1.5,e.z);scene.add(s);act6Fx.push({t:0,tick(t){s.position.lerp(P.clone().setY(P.y+1.2),.06);s.material.opacity=Math.max(0,.95-t*.5);if(t>1.8){scene.remove(s);return false;}}});showRewardPop('BISPO VENCIDO · '+Math.min(4,act1Sub+1)+'/4');worldAudio.reveal();return true;}
   case 'transformar':{storyFlash('#500000',900);cameraShake(.6);vibrate(140);worldAudio.corrupt();revealGreedForm(act6Form);return true;}
   case 'aliados-chegam':{storyFlash('white',800);worldAudio.celestial&&worldAudio.celestial();guide.visible=true;guidePinned=true;const a=aoLadoDoHeroi(2.3,.3);guide.position.set(a.x,voidSpec.y,a.z);faceTo(guide,enemy.position);return true;}
   /* Mod 449 — a Mira e a Ganância */
@@ -13073,6 +13087,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  resetAutoCameraDelay(){lastLookInputAt=performance.now();return true;},
  whyBlocked(x,z,yy){const y=Number.isFinite(yy)?yy:player.position.y,/* Mod 460: yy opcional = medir numa altura dada (o herói pode ter renascido num abrigo alto) */w=eldoriaWalk.blocked(x,z,y,groundHeightAt);const t=treeObstacles.find(o=>Math.hypot(x-o.x,z-o.z)<o.radius),mo=marketObstacles.find(o=>o.height>.68&&(o.shape==='box'?Math.abs(x-o.x)<o.halfX&&Math.abs(z-o.z)<o.halfZ:Math.hypot(x-o.x,z-o.z)<o.radius)),np=[...vendorRoots,...villagerWalkers.map(v=>v.holder)].find(o=>o.visible&&Math.hypot(x-o.position.x,z-o.position.z)<.8);return{blockedAt:blockedAt(x,z),player:playerBlockedAt(x,z),walk:w?(w.name||w.type):null,tree:t?[t.x,t.z,t.radius]:null,market:mo?[mo.x,mo.z,mo.radius||mo.halfX]:null,npc:np?[np.position.x,np.position.z]:null,water:terrain3D.waterDepth(x,z),edge:terrain3D.boundaryDistance(x,z)};},
  walkJump(){action('jump');return true;},
+ openRematchQA(){act1Advance(ACT6N.rematch,0);openRematch();},rematchGoQA(){rematchGo();},vidaQA(k){if(k!==undefined){playerHP=Math.max(1,Math.round(playerMaxHP*k));updatePlayerHud();}return [playerHP,playerMaxHP];},
  /** Mod 553: onde está cada morador e a cabeça dele, para fotografar de perto. */
  moradoresQA(){const L=[],v=new THREE.Vector3();scene.traverse(o=>{if(!/^(NPC-Meshy|Lira-|Teren)/.test(o.name)||!o.visible)return;let h=null,f=null;o.traverse(b=>{if(b.isBone&&/^head$/i.test(b.name))h=h||b;if(b.isBone&&/^headfront$/i.test(b.name))f=f||b;});if(!h||!f)return;const p=h.getWorldPosition(v).toArray(),d=f.getWorldPosition(new THREE.Vector3()),w=Math.atan2(d.x-p[0],d.z-p[2]);o.getWorldPosition(v);L.push({n:o.name,x:v.x,y:v.y,z:v.z,yaw:w,h:[p[0],p[1]+.08,p[2],w]});});const P=player.position;return L.sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z));},
  freeCam(a){window.__freeCam=a||null;return !!a;},placeAt(x,y,z,yaw=0){player.position.set(x,y,z);playerYaw=yaw;player.rotation.y=yaw;cameraYaw=yaw+Math.PI;grounded=true;verticalVelocity=0;moveVX=moveVZ=0;return this.walkState();},

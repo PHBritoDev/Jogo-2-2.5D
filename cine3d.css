@@ -78,11 +78,12 @@ body.cinematic #hint,body.cinematic #objective-arrow,body.cinematic #enemy-hud,b
 /* MOD 208 — inventário (espadas, roupa, encantamentos e poderes; equipar melhor). */
 
 /* MOD 209 — revanche dos quatro Bispos (tela de seleção com X). */
-#rematch-panel{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;padding:12px;background:radial-gradient(circle at 50% 40%,#2a0612e6,#05020af5)}
+#rematch-panel{position:fixed;inset:0;z-index:48;display:flex;align-items:center;justify-content:center;padding:12px;background:radial-gradient(circle at 50% 40%,#2a0612e6,#05020af5)}
 #rematch-panel[hidden]{display:none}
 #rematch-sheet{width:min(820px,100%);text-align:center;color:#f2e8d0}
 .rm-kicker{margin:0 0 4px;font:700 11px system-ui,sans-serif;letter-spacing:.32em;color:#ff6a6a}
 #rematch-sheet h2{margin:0 0 14px;font:600 clamp(18px,4vw,28px) Georgia,serif;letter-spacing:.12em;color:#ffe2a0}
+.rm-regra{margin:-4px 0 14px;font:500 clamp(12px,2.4vw,15px)/1.5 system-ui,sans-serif;color:#d8ccb4}.rm-regra b{color:#ff9a7a}
 #rematch-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,2vw,16px)}
 .rm-card{position:relative;border:2px solid #d9bd7955;border-radius:10px;overflow:hidden;background:#0008;aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:flex-end}
 .rm-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.9)}

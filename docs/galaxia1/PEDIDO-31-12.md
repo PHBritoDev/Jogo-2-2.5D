@@ -37,7 +37,7 @@
 ## E · Momentos grandes
 - [x] **E1 Duelo da Mestra (dojo):** ela recebe uma espada grande de sakura com brilho; só esgrima, poderes bloqueados; chefe de verdade, com muita vida, dano, defesa e dash. Vence: ganha a espada. Perde: não ganha nunca mais.
 - [ ] **E2 Forma final (foto dele):** melhorar a foto (menos energia, fundo limpo), virar 3D; os 4 fragmentos dos Bispos se juntam no herói pelo inventário; cena em que a capa rasga; aura fluida, sem fumaça e sem pontas; muita vida e dano.
-- [ ] **E3 Quatro Bispos seguidos:** um vai direto para o outro; recupera só 25% da vida; morreu, volta ao primeiro; venceu os quatro, abre o portal da Ganância.
+- [x] **E3 Quatro Bispos seguidos:** um vai direto para o outro; recupera só 25% da vida; morreu, volta ao primeiro; venceu os quatro, abre o portal da Ganância. (Mod 554; o portão em si é o E4.)
 - [ ] **E4 Portão da Ganância:** cena inspirada em Shadow Fight, portão das sombras do Titã.
 - [ ] **E5 Dragão depois da Ganância:** "era pra ser o dragão penúltimo, depois a Ganância e acabou". Ele deixou comigo.
 

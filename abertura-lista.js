@@ -377,6 +377,7 @@ export const MODULOS = [
 'reliquary-arena3d.js?v=mod395',
 'repertorio-espadas3d.js?v=@BUILD@',
 'retrato-fala.js?v=@BUILD@',
+'revanche6.js?v=@BUILD@',
 'rio-vendido3d.js',
 'rio-vendido3d.js?v=@BUILD@',
 'ritos-espadas3d.js?v=@BUILD@',

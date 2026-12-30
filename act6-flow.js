@@ -9,7 +9,7 @@
  *
  * Etapas (questStep) e sub-etapas (act1Sub):
  *  27 o deserto: 0 o rio seco até a beira do deserto · 1 a travessia voando · 2 a porta arrebentada
- *  28 os quatro Bispos: 0 a 3 quantos caíram de novo · 4 o salão abriu
+ *  28 os quatro Bispos em seguida (revanche6.js): 0 a 3 quantos caíram · 4 o salão abriu
  *  29 a Ganância: 0 a luta em três formas · 1 a volta (o Ato VII começa em seguida)
  */
 export const ACT6N = { desert: 27, rematch: 28, greed: 29, done: 30, reward: 10000, revanche: 3000, xp: 800 };
@@ -27,7 +27,7 @@ export const GREED_FORMS = [
 export function act6Presentation(step, sub = 0) {
   if (step === 27) return [{ title: 'ATO VI · O RIO SECO', objective: 'A Ganância fugiu para o deserto. Siga o rio seco, a Mira está mais à frente' }, { title: 'ATO VI · A TRAVESSIA', objective: 'Voe até a estátua. Não deixe a areia encher as suas asas' },
     { title: 'ATO VI · A PORTA QUEBRADA', objective: 'A Ganância levou a Mira. Entre pela porta que o Verme quebrou' }][Math.max(0, Math.min(2, sub))];
-  if (step === 28) return { title: 'ATO VI · OS QUATRO DE VOLTA (' + Math.min(4, sub) + '/4)', objective: sub >= 4 ? 'O salão dela abriu. Vá até a esfera, na frente da estátua' : 'Vença os quatro Bispos de novo para chegar na Ganância' };
+  if (step === 28) return { title: 'ATO VI · OS QUATRO DE VOLTA (' + Math.min(4, sub) + '/4)', objective: sub >= 4 ? 'O salão dela abriu. Vá até a esfera, na frente da estátua' : 'Vença os quatro Bispos em seguida. Se cair, recomeça do primeiro' };
   if (step === 29) return sub >= 1 ? { title: 'ATO VI · 1 DE 7', objective: 'Eldória está em perigo. Volte com o Aethraziel' } : { title: 'ATO VI · A GANÂNCIA', objective: 'Mate a Ganância e traga a Mira de volta. A entrada é a esfera, na frente da estátua' };
   return null;
 }
@@ -93,8 +93,8 @@ export function statueScene() {
 /** Na porta arrebentada. */
 export function mysteryPortalScene() {
   return [
-    H('Quatro salas, uma para cada Bispo. A Mira está depois da última.'),
-    H('Eu já matei os quatro uma vez. Mato de novo.')
+    H('Quatro salas, uma dentro da outra. Não dá para sair no meio.'),
+    H('A Mira está depois da última. Então é um atrás do outro.')
   ];
 }
 /* Os quatro lembram que morreram. Cada um volta do mesmo jeito que era: provoca e não se arrepende. */

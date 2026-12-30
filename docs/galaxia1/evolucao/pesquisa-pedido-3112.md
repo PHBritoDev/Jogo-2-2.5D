@@ -74,3 +74,8 @@
 - **Postura** (o criador viu: corcundas, ombro estranho, cinzentos): os clipes vinham de um corpo com outro repouso. A pose média de cada clipe volta para o corpo ereto, o ombro desce 9 graus, o braço pende; o movimento em volta da média continua. Medido em teste e visto de lado.
 - **Cinza**: a sombra das barracas apagava a pele. Pele mais quente na pintura e uma luz própria fraca no corpo.
 - **Visto no jogo**: vila de Eldória e cidade do gelo. A carroça do Teren não aparece mais na história desde o Mod 398.
+
+## Os quatro Bispos em seguida (E3)
+- **Boss rush** (bugnet.io, tropedia.fandom.com, gamedeveloper.com): a cura entre um chefe e outro é o que decide se a sequência é justa; curar demais tira o peso, curar nada cansa. Um projeto do itch.io testou 30% e achou pouco. O criador pediu 25% e recomeço do primeiro.
+- **Aqui**: a luta seguinte abre sozinha, a conversa não se repete para quem recomeça, o prêmio sai inteiro no fim (não dá para repetir o primeiro Bispo por moeda) e fechar o jogo no meio não cura.
+- **Visto no jogo**: 30% de vida virou 25% a mais na luta seguinte, a morte no terceiro voltou ao primeiro.
