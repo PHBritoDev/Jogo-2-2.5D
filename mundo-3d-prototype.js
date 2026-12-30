@@ -247,6 +247,7 @@ import { cortaNaMemoria } from './memorias-flow.js';
 import { criaProposito, PROPOSITOS, ATORDOA } from './proposito-flow.js';
 import { createProposito3D } from './proposito3d.js';
 import { createTowerCyclone } from './ciclone3d.js'; // Mod 468 (E5)
+import { montaPortao } from './portao-galaxia1.js';
 import { MEMORIAL, towerProximity, createMemorial } from './act4-approach3d.js';
 import { ACT3N, SPEAKERS3, act3Presentation, isAct3Step, afterZarkhael, stairsScene, snowArrivalScene, innScene, nightStartScene, morningScene, hallScene as salaoScene, hallClearedScene, vaultScene, vaultDoneScene, zarkhaelIntroScene, zarkhaelDefeatScene, thawScene } from './act3-flow.js';
 import { createGeloProps, GELO_EVENTS, GELO_READABLES, MIRA3, OLEOS, TRENO, FUGITIVOS, ESCADA, AJOELHADOS, LEIF, ARNE, ELIN, PORTA_GELO, SUNNIVA, stairY, stairWalkY, kneelPose, MIRA3_LINES, trenoBarkLines, HALDOR_LINES, GELO_FIGHT_REWARD, mestraLines, ESKIL_LINES, SUNNIVA_LINES, LUVAS_LINE, LUVAS_REWARD } from './gelo3d.js';
@@ -2055,7 +2056,7 @@ function tickEvolucao(dt,now){
  if(evoVfx)evoVfx.tick(dt);if(relicDemo||questStep<1)return;
  const emLuta=squadOn||enemy.visible&&enemyAlive&&combatStepNow();don.paz=emLuta?0:don.paz+dt;if(don.paz>3||playerHP<=0){don.segunda=playerHP<=0?false:don.paz>3?false:don.segunda;}
  if(donoVivo&&don.paz>2){donoVivo=null;evoVfx?.solta();}
- if(donoVivo&&donoVivo.a&&squadFocus!==donoVivo.foco){donoVivo.foco=squadFocus;syncEnemyLabel();const v=squadAlive().length,el=document.getElementById('enemy-name');if(el&&v>1&&squadFocus!==donoVivo.a)el.textContent+=' ×'+v;}
+ if(donoVivo&&donoVivo.a&&squadFocus!==donoVivo.foco){donoVivo.foco=squadFocus;syncEnemyLabel();const v=squadAlive().length,el=document.getElementById('enemy-name');if(el&&v>1&&squadFocus!==donoVivo.a)el.textContent+=quantosNaBarra();}
  if(don.fogo.length&&(don.fogoT-=dt)<=0){don.fogoT=.45;don.fogo=don.fogo.filter(f=>f.ate>now);const L=don.fogo;if(L.length&&emLuta){const m=Math.round(9*(1+heroStats().damageBonus)),pisa=(x,z)=>L.some(f=>Math.hypot(f.x-x,f.z-z)<1.35);if(squadOn){const sq=squadSq();if(sq)for(const a of [...squadAlive()])if(pisa(a.x,a.z)){const d=sq.damageActor(a,m,{x:a.x,z:a.z,kind:'area',by:'hero',knock:0});if(a===squadFocus){enemyHP=a.hp;squadProxy.hp=a.hp;}squadHitFx(a,d);}}else if(pisa(enemy.position.x,enemy.position.z))hurtEnemy(m,false,true);}}
  const naProva=!!pv.a&&!pv.a.fim&&(pv.a.id==='balanca'||pv.a.id==='martelo');/* Mod 507: no celular as fichas da prova precisam do espaço */const ponto=questStep+':'+act1Sub+':'+evolucao.fragmentos.length+':'+!!donoVivo+':'+naProva;
  if(ponto!==evoPonto&&!cineActive){evoPonto=ponto;const novos=colhe(evolucao,questStep,act1Sub);if(novos.length){novos.forEach((x,i)=>setTimeout(()=>fragmentoVolta(x),i*900));save3DProgress();}
@@ -2262,6 +2263,8 @@ var wormHud=false,wormSpot=null,wormFall=null;/* Mod 464: luta com o Monstro de 
 function combatStepNow(){return debugCombat||dragonActive()||(wormHud&&encounterProfile==='verme')||(dimBattle&&dimBattle.active)||(typeof pack!=="undefined"&&!!pack&&pack.active)||questStep===2||questStep===3||questStep===4||questStep===5||questStep===13||(lateSystemsReady&&(lateEngaged()||coliseum.active))||(finaleReady&&finaleCombatActive());}
 function enemyHpPercent(){return Math.max(0,Math.min(100,enemyHP/Math.max(1,enemyMaxHP)*100));}
 function nextDashCooldown(){if(encounterProfile==='warden')return 2.15;if(encounterProfile==='sentry'&&mountainIndex>0)return 1.65;return 2.7;}
+/** Mod 539: "×3" só quando os três são iguais; em grupo misturado dizia "SOLDADO DO VULCÃO ×3" com um soldado só. */
+function quantosNaBarra(){const v=squadAlive();return v.every(a=>a.kind===v[0].kind)?' ×'+v.length:' E MAIS '+(v.length-1);}
 function syncEnemyLabel(){const el=document.getElementById('enemy-name');if(!el)return;if(donoVivo&&(donoVivo.a?squadFocus===donoVivo.a:enemyAlive)){el.textContent=donoVivo.x.dono;return;}if(encounterProfile==='dragao'){el.textContent=GASPAR.name;return;}if(encounterProfile==='verme'){el.textContent=wormLabel();return;}if(pack&&pack.mistura){const e=Object.values(ESPECIES).find(x=>x.perfil===encounterProfile);if(e){el.textContent=e.nome;return;}}const dimInfo=dimensionForProfile(encounterProfile);el.textContent=dimBattle&&dimBattle.active&&dimInfo?dimInfo.name+' · '+(dimInfo.order<5?dimInfo.order+'º BISPO':'PECADO'):(finaleReady&&finaleNameFor(encounterProfile))?finaleNameFor(encounterProfile):encounterProfile==='vorgazhek'?'VORGAZHEK · SEGUNDO BISPO':encounterProfile==='arena'?'ARENA DO VALE':(lateSystemsReady&&lateDef()&&lateDef().profile===encounterProfile)?lateDef().name:isMiniProfile(encounterProfile)?MINI_NAMES[encounterProfile]:(encounterProfile==='demon2'||encounterProfile==='demon3')?'DEMÔNIO DA GANÂNCIA':ROUND_NAMES[encounterProfile]?ROUND_NAMES[encounterProfile]:encounterProfile==='angel'?'ANJO-GUIA':encounterProfile==='demon4'?'GUARDIÃO DA TORRE':encounterProfile==='bandit4'?'BANDIDO':encounterProfile==='rival'?'DESCONHECIDO':encounterProfile==='sentry'?'SENTINELA DA SUBIDA':(questStep<=8&&(encounterProfile==='captor'||encounterProfile==='bandit1'))?(encounterProfile==='bandit1'?'BANDIDO DO GASPAR':'DEMÔNIO'):'SEGUIDOR DA GANÂNCIA';if(wardenRing)wardenRing.visible=encounterProfile==='warden'&&enemy.visible;}
 /** Mod 487: quem cai volta para onde estava quando a luta começou, a uns passos do inimigo. A conta antiga vinha da vila do Ato I e prendia o z em 12: nos Atos IV a VI o herói renascia a quase 1 km, fora do mapa. */
 function voltaDaLuta(spot){const P=player.position;let dx=P.x-spot.x,dz=P.z-spot.z;const l=Math.hypot(dx,dz);if(l>45||!grounded||voo.on)return{x:spot.x,z:spot.z+7.5};if(l<6&&l>.2){const x=spot.x+dx/l*6.5,z=spot.z+dz/l*6.5;if(!playerBlockedAt(x,z)&&!(voidMode&&voidSpec.hazard?.(x-voidSpec.x,z-voidSpec.z)))return{x,z};}return{x:P.x,z:P.z};}
@@ -5781,12 +5784,13 @@ function nightFightCleanup(){const N=nightFight;if(!N)return;N.phase='done';clea
    Os modelos do céu carregam e os shaders compilam enquanto o portão está na tela. */
 function openStartGate(){
  const gate=cineEl('start-gate'),go=cineEl('start-gate-go');if(!gate||!go){pendingAwakening=true;openGalaxyScreen();return;}
- menuGate=true;gate.hidden=false;go.disabled=true;go.textContent='CARREGANDO…';
+ menuGate=true;gate.hidden=false;go.disabled=true;go.textContent='Carregando…';const portao=montaPortao(gate);
  const flow=window.__sinsFlow,staged=!!(flow&&flow.active&&flow.step==='planets');
- let ready=false;const enable=()=>{if(ready)return;ready=true;go.disabled=false;go.textContent='TOQUE PARA COMEÇAR';};
+ let ready=false;const enable=()=>{if(ready)return;ready=true;go.disabled=false;go.textContent='Toque para começar';};
  const heaven=prepareHeaven().then(enable,err=>{console.error(err);enable();});if(staged)enable(); // MOD 375: a abertura segura a entrada até o céu e o mundo ficarem prontos
- const begin=()=>{gate.hidden=true;worldAudio.unlock();menuGate=false;clock.getDelta();startNightFight();};
- bindInstantTap(go,()=>{if(!ready||gate.hidden)return;worldAudio.unlock();/* MOD 377: o gesto destrava o áudio já */if(flow&&flow.enter&&flow.step==='planets')flow.enter(begin,heaven,{needWorld:true});/* Mod 412: a luta da noite acontece no mundo *//* MOD 377: o portão segue direto para o céu (Deus); a abertura vem DEPOIS do diálogo */else begin();});
+ const begin=()=>{gate.hidden=true;portao.desmonta();worldAudio.unlock();menuGate=false;clock.getDelta();startNightFight();};
+ let foi=false;const vai=()=>{if(!ready||gate.hidden||foi)return;foi=true;worldAudio.unlock();portao.entra(()=>{/* MOD 377: o gesto destrava o áudio já */if(flow&&flow.enter&&flow.step==='planets')flow.enter(begin,heaven,{needWorld:true});/* Mod 412: a luta da noite acontece no mundo *//* MOD 377: o portão segue direto para o céu (Deus); a abertura vem DEPOIS do diálogo */else begin();});};
+ bindInstantTap(go,vai);gate.addEventListener('click',vai);/* Mod 539: a tela inteira começa, não só o botão */
 }
 if(menuGate){pendingAwakening=ADM_MODE?false:awakeningActive;/* MOD 402: no ADM nada de despertar/cinemática */awakeningActive=false;const skip=document.getElementById('skip-awakening');if(skip)skip.classList.add('hidden');const toPlanets=()=>{if(window.__sinsFlow&&window.__sinsFlow.planets)window.__sinsFlow.planets();};
  /* MOD 376: a etapa 'planets' só começa com a tela ORIGINAL realmente pronta (arte de 17/11 decodificada). Até lá o boot
@@ -7371,7 +7375,7 @@ function updateSquadCombat(dt,now){
  updateAllies(dt);
  // 5) foco e procurador
  pickSquadFocus(false);
- const nAlive=squadAlive().length;if(nAlive){writeSquadProxy();if(nAlive!==squadLabelN){squadLabelN=nAlive;syncEnemyLabel();const el=document.getElementById('enemy-name');if(el&&nAlive>1)el.textContent+=' ×'+nAlive;}}
+ const nAlive=squadAlive().length;if(nAlive){writeSquadProxy();if(nAlive!==squadLabelN){squadLabelN=nAlive;syncEnemyLabel();const el=document.getElementById('enemy-name');if(el&&nAlive>1)el.textContent+=quantosNaBarra();}}
  else if(!squadEndAt&&!admFreezeNearby){squadEndAt=now+1300;enemyAlive=false;enemy.visible=false;document.getElementById('enemy-hud').style.display='none';squadSwallowUntil=now+2600;}
  if(!admFreezeNearby&&squadEndAt&&now>=squadEndAt)finishSquad();
 }

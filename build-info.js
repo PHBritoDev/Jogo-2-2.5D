@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 538;
-export const BUILD = 'mod538-torre-do-tribunal';
-export const DESCRIPTION = 'Mod 538: torre do Tribunal nova, com contratos pendurados e balança de ouro, e memorial da estrada modelado.';
+export const MOD = 539;
+export const BUILD = 'mod539-entrada';
+export const DESCRIPTION = 'Mod 539: primeira tela sem congelar, Bispos sem deformar e tela da Galáxia 1 com arte própria.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);
