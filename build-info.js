@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 511;
-export const BUILD = 'mod511-cerco';
-export const DESCRIPTION = 'Mod 511: a magia 1 sai com um toque só: as espadas descem, partem todas juntas e o lugar explode. A câmera não encosta mais na nuca do herói perto de barraca e casa.';
+export const MOD = 512;
+export const BUILD = 'mod512-juizo';
+export const DESCRIPTION = 'Mod 512: Juízo com mais que o dobro do tamanho, câmera que contorna o herói na magia, e a estrada do Ato III sem a conversa e a luta que sobravam.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);
