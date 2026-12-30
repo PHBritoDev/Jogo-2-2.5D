@@ -27,7 +27,7 @@
 - [x] **C5 Moedas:** plantas e itens raros para catar e vender; pedidos da loja que se pode aceitar ou recusar; missões extras.
 - [x] **C6 Inimigos pelo mapa, sem obrigação:** bandidos e demônios; pagam moeda e item da espada.
 - [x] **C7 Conquistas:** botão "coletar tudo".
-- [ ] **C8 Cavalo:** nível dá vida e velocidade; inimigo acerta; se morre, volta em 1 minuto; demônios que perseguem rápido.
+- [x] **C8 Cavalo:** nível dá vida e velocidade; inimigo acerta; se morre, volta em 1 minuto; demônios que perseguem rápido.
 - [ ] **C9 Missões de cavalo:** a do cavalo solto está fácil demais; cavalos raros em missões secundárias muito difíceis.
 
 ## D · Aparência

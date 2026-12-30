@@ -17,7 +17,7 @@ const MUSCULO = `uniform float uForca; uniform vec3 uMin,uMax;
 float cvMusculo(vec3 p){ vec3 h=(p-uMin)/(uMax-uMin); float u=1.-h.z,y=h.y;
  float peito=exp(-pow((u-.31)/.13,2.))*exp(-pow((y-.56)/.15,2.)), pesc=exp(-pow((u-.22)/.1,2.))*exp(-pow((y-.76)/.12,2.))*.8, garupa=exp(-pow((u-.77)/.12,2.))*exp(-pow((y-.62)/.16,2.)), coxa=smoothstep(.2,.36,y)*(1.-smoothstep(.46,.58,y))*.55, corpo=smoothstep(.42,.5,y)*(1.-smoothstep(.72,.8,y))*smoothstep(.2,.3,u)*(1.-smoothstep(.86,.92,u))*.35;
  return uForca*.026*(uMax.z-uMin.z)*clamp(peito+pesc+garupa+max(coxa,corpo),0.,1.15); }\n`;
-const CORES_FOGO = { fogo: [[.75, .06, .01], [1, .32, .03], [1, .82, .38]], raio: [[.16, .1, .85], [.3, .5, 1], [.86, .96, 1]], ouro: [[.95, .38, .03], [1, .68, .16], [1, .97, .82]] };
+const CORES_FOGO = { fogo: [[.75, .06, .01], [1, .32, .03], [1, .82, .38]], raio: [[.16, .1, .85], [.3, .5, 1], [.86, .96, 1]], ouro: [[.95, .38, .03], [1, .68, .16], [1, .97, .82]], sangue: [[.3, 0, 0], [.86, .02, .015], [1, .3, .09]] };
 
 /** Troca a cor sem trocar a textura: o pelo é a parte quente da imagem, crina e patas são a parte cinza. Marcas brancas pela posição no corpo de pé. */
 function pintavel(T, m, u) {
@@ -151,7 +151,7 @@ export function criaCavalo(T, gltf, clona, { sombra = true, aoPisar = null } = {
   }
   function poeAsas(obj) { asas.corpo = createAsasJuizo(T, asas.grupo, TINTAS.voo); asas.corpo.poe(obj); asas.grupo.position.set(0, 1.62, .22); asas.grupo.scale.setScalar(3.5); }
   /** Passa para a etapa n; de uma vez só ou crescendo aos olhos do jogador. */
-  function evolui(n, ja = false) { ev.n = n; const a = ev.alvo = etapaN(n), c = CORES_FOGO[a.cor || 'fogo']; [tinta.uF1, tinta.uF2, tinta.uF3].forEach((q, i) => q.value.fromArray(c[i])); for (const k in pecas) for (const o of pecas[k]) o.visible = a.pecas.includes(k); if (ja) { Object.assign(ev, { forca: a.forca, brasa: a.brasa, veia: a.veia, esc: a.altura / ALTURA }); } else ev.pico = 1; }
+  function evolui(n, ja = false) { ev.n = n; const a = ev.alvo = etapaN(n), c = CORES_FOGO[ev.cor || a.cor || 'fogo']; [tinta.uF1, tinta.uF2, tinta.uF3].forEach((q, i) => q.value.fromArray(c[i])); for (const k in pecas) for (const o of pecas[k]) o.visible = a.pecas.includes(k); if (ja) { Object.assign(ev, { forca: a.forca, brasa: a.brasa, veia: a.veia, esc: a.altura / ALTURA }); } else ev.pico = 1; }
   function veste(e) {
     const dt = e.dt, a = ev.alvo, k = 1 - Math.exp(-2.4 * dt), corre = Math.min(1, est.vel / 9); tinta.uTempo.value += dt; ev.pico = Math.max(0, ev.pico - dt * .42);
     for (const [p, v] of [['forca', a.forca], ['brasa', a.brasa], ['veia', a.veia], ['esc', a.altura / ALTURA]]) ev[p] += (v - ev[p]) * k; const fg = a.fogo * (a.fogo < 1 ? .35 + .65 * corre : .82 + .18 * corre) * (e.fogo ?? 1); ev.fogo += (fg - ev.fogo) * (1 - Math.exp(-4 * dt));

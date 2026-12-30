@@ -55,3 +55,8 @@
 - **Encomendas**: três por vez, sempre possíveis no ato em que aparecem, pagam 1,75 vez o valor de venda. Recusar troca a proposta na hora.
 - **Plantas**: nove, cada região com as suas, no mesmo lugar sempre; voltam dez minutos depois. Colhe quem passa perto a pé.
 - **Medido no jogo**: aceitar, entregar, recusar, vender, coletar tudo e comprar, no monitor e no celular em pé, com as moedas batendo em cada passo.
+
+## Demônios a cavalo (C8)
+- **Elden Ring, Cavalaria da Noite** (game8.co, gamerguides.com): o golpe varre baixo e pega cavaleiro e montaria; quem anda ao lado desvia pela velocidade. Aqui: braço no alto por 0,85 s, um de cada vez.
+- **Perseguição em mundo aberto** (xboxplay.games, gamedeveloper.com sobre o cavalo da Rockstar): inimigo que "rouba" velocidade estraga a cena; o jogador precisa saber se está sendo alcançado. Aqui a velocidade deles é fixa: 15,4 m/s, mais que o galope no mato (13,6) e menos que na estrada (16,2), e o painel mostra a distância.
+- **Medido no jogo**: sem desviar, o cavalo do herói cai em 23 s; abrindo para o lado no aviso, em 28 s ele perdeu só um terço. No Ato II cada demônio aguenta cinco golpes de espada.
