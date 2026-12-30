@@ -154,17 +154,7 @@ export function buyItem(item, ctx) {
   return { ok: true, coins: ctx.coins - item.cost };
 }
 
-export const ACHIEVEMENTS = [
-  { id: 'primeiro-golpe', name: 'Primeira Luz', desc: 'Derrote o primeiro captor.', reward: 60, goal: 1, stat: 'kills' },
-  { id: 'libertador', name: 'Libertador', desc: 'Liberte as crianças das gaiolas.', reward: 100, goal: 1, stat: 'rescues' },
-  { id: 'defesa-perfeita', name: 'Escudo da Fé', desc: 'Faça uma Defesa Perfeita.', reward: 80, goal: 1, stat: 'perfectBlocks' },
-  { id: 'intocavel', name: 'Intocável', desc: 'Vença um combate sem ser atingido.', reward: 120, goal: 1, stat: 'flawless' },
-  { id: 'explorador', name: 'Explorador', desc: 'Descubra 5 locais da floresta.', reward: 100, goal: 5, stat: 'places' },
-  { id: 'ruina', name: 'O Que Foi Esquecido', desc: 'Encontre a ruína escondida.', reward: 60, goal: 1, stat: 'ruins' },
-  { id: 'cacador', name: 'Mão Firme', desc: 'Derrote 6 servos da Ganância.', reward: 150, goal: 6, stat: 'kills' },
-  { id: 'purificacao', name: 'Primeiro Selo', desc: 'Vença VHAZRAEL, o Primeiro Bispo.', reward: 250, goal: 1, stat: 'bishops' },
-  { id: 'dunas', name: 'Senhor das Dunas', desc: 'Vença três lutas contra os Monstros de Areia.', reward: 6000, goal: 3, stat: 'worms' }
-];
+export { ACHIEVEMENTS } from './conquistas.js'; // Mod 530
 
 export function achievementState(a, stats = {}, claimed = new Set()) {
   const raw = Number(stats[a.stat]);
@@ -175,25 +165,27 @@ export function achievementState(a, stats = {}, claimed = new Set()) {
 
 /** Catálogo por ato. Silhueta até a primeira vitória; descoberta rende um bônus único. */
 export const BESTIARY = [
-  { id: 'captor', act: 1, name: 'Seguidor da Ganância', cls: 'Servo', img: 'Enemy1-ui.webp', discoveryReward: 30,
-    lore: 'Já foi uma pessoa. Fez um trato com a Ganância e virou isto. Ataca com garras e recua quando está ferido.' },
-  { id: 'demon2', act: 1, name: 'Demônio da Ganância', cls: 'Servo', img: 'Demonio2-ui.webp', discoveryReward: 40,
-    lore: 'Anda em bando pelas trilhas e leva gente para o Bispo. Ataca em grupo.' },
-  { id: 'warden', act: 1, name: 'Guardião do Portal', cls: 'Mini-chefe', img: 'Enemy1-ui.webp', discoveryReward: 60,
+  { id: 'captor', act: 1, name: 'Seguidor da Ganância', cls: 'Demônio', img: 'assets/ui/inimigos/captor.webp', discoveryReward: 30,
+    lore: 'Já foi uma pessoa. Fez um trato com a Ganância e virou isto. Bate com as foices das costas e recua quando está ferido. Vá para cima quando ele recuar.' },
+  { id: 'cobrador', act: 1, name: 'Cobrador do Gaspar', cls: 'Bandido', img: 'assets/ui/inimigos/cobrador.webp', discoveryReward: 30,
+    lore: 'Gente comum que cobra dívida com espada na mão. Um corta rápido, outro emenda três golpes, e o chefe esmaga o chão. Ataque depois do golpe pesado.' },
+  { id: 'warden', act: 1, name: 'Guardião do Portal', cls: 'Mini-chefe', img: 'assets/ui/inimigos/warden.webp', discoveryReward: 60,
     lore: 'Guarda a entrada de VHAZRAEL, no alto da escadaria da caverna. É lento e forte, com golpes largos.' },
-  { id: 'vhazrael', act: 1, name: 'VHAZRAEL', cls: 'Primeiro Bispo · O Ceifador dos Condenados', img: 'Vhazrael-vs.webp', discoveryReward: 100,
+  { id: 'vhazrael', act: 1, name: 'VHAZRAEL', cls: 'Primeiro Bispo · O Ceifador dos Condenados', img: 'assets/ui/inimigos/vhazrael.webp', discoveryReward: 100,
     lore: 'O Ceifador dos Condenados. Era o homem mais rico de Eldória. Na grande fome, deixou a vila morrer com o celeiro cheio. Trocou todo mundo para nunca mais perder nada.' },
-  { id: 'vorgazhek', act: 2, name: 'VORGAZHEK', cls: 'Segundo Bispo', img: 'Vorgazhek-vs.webp', discoveryReward: 250,
+  { id: 'demon2', act: 2, name: 'Soldado do Vulcão', cls: 'Demônio', img: 'assets/ui/inimigos/demon2.webp', discoveryReward: 40,
+    lore: 'Leva gente para o fogo do VORGAZHEK. As lâminas giram em volta dele: espere o giro acabar para bater.' },
+  { id: 'vorgazhek', act: 2, name: 'VORGAZHEK', cls: 'Segundo Bispo', img: 'assets/ui/inimigos/vorgazhek.webp', discoveryReward: 250,
     lore: 'O Arauto das Almas Endividadas. Comandava o exército de Cinzária. Perdeu uma guerra, fugiu e pediu à Ganância uma força que ninguém vencesse. Cada pessoa jogada no fogo o deixa mais forte.' },
-  { id: 'zealot', act: 3, name: 'Zelote do Altar', cls: 'Servo', img: 'Demonio3-ui.webp', discoveryReward: 120,
-    lore: 'Soldado do ZAR\'KHAEL. Desce do castelo de noite para levar quem sobrou na vila.' },
-  { id: 'zarkhael', act: 3, name: "ZAR'KHAEL", cls: 'Terceiro Bispo', img: 'Zarkhael-vs.webp', discoveryReward: 350,
+  { id: 'zealot', act: 3, name: 'Demônio da Foice', cls: 'Demônio', img: 'assets/ui/inimigos/zealot.webp', discoveryReward: 120,
+    lore: 'Soldado do ZAR\'KHAEL. Desce do castelo de noite para levar quem sobrou na vila. Emenda três golpes seguidos: use o DASH no segundo.' },
+  { id: 'zarkhael', act: 3, name: "ZAR'KHAEL", cls: 'Terceiro Bispo', img: 'assets/ui/inimigos/zarkhael.webp', discoveryReward: 350,
     lore: 'O carrasco do rei de Invernália. Com medo de morrer, pediu à Ganância para viver para sempre. Quem ele toca congela, e os anos da pessoa ficam com ele.' },
-  { id: 'hollow', act: 4, name: 'Servo sem Eco', cls: 'Servo', img: 'Enemy4-ui.webp', discoveryReward: 180,
-    lore: 'Assinou um contrato para guardar a torre do juiz. Já não lembra o próprio nome.' },
-  { id: 'veraxion', act: 4, name: 'VÉRAXION', cls: 'Quarto Bispo', img: 'Veraxion-vs.webp', discoveryReward: 500,
+  { id: 'hollow', act: 4, name: 'Demônio da Torre', cls: 'Demônio', img: 'assets/ui/inimigos/hollow.webp', discoveryReward: 180,
+    lore: 'Assinou um contrato para guardar a torre do juiz. Já não lembra o próprio nome. Tem duas bocas e uma cauda que varre o chão: pule quando ela girar.' },
+  { id: 'veraxion', act: 4, name: 'VÉRAXION', cls: 'Quarto Bispo', img: 'assets/ui/inimigos/veraxion.webp', discoveryReward: 500,
     lore: 'O juiz que vendia sentença. Pediu à Ganância que toda palavra dele valesse, e na torre dele tudo o que ele fala vira lei.' },
-  { id: 'ganancia', act: 5, name: 'GANÂNCIA', cls: 'Pecado Capital', img: 'Ganancia-vs.webp', discoveryReward: 4000,
+  { id: 'ganancia', act: 5, name: 'GANÂNCIA', cls: 'Pecado Capital', img: 'assets/ui/inimigos/ganancia.webp', discoveryReward: 4000,
     lore: 'Não precisava mentir. Bastava que alguém desejasse um pouco mais. Luta em três formas.' },
   { id: 'verme', act: 6, name: 'Monstro de Areia', cls: 'Fera do deserto', img: 'MonstroDeAreia-ui.webp', discoveryReward: 1500,
     lore: 'Vive debaixo das dunas e caça pelo barulho dos passos. Quando erra o bote, fica preso na areia.' }

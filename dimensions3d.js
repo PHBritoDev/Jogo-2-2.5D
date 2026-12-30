@@ -37,37 +37,37 @@ export const DIMENSIONS = {
   },
   reliquia: { // Mod 395: a loja em 3D — Relicário das Lâminas Caídas (provador TESTAR)
     key: 'reliquia', order: 0, name: 'RELICÁRIO', title: 'Loja', epithet: 'Das Lâminas Caídas',
-    kicker: 'LOJA', portrait: 'AnjoGuia-ui.webp', rig: null, profile: null, hp: 0,
+    kicker: 'LOJA', portrait: 'assets/ui/rostos/anjo-cartao.webp', rig: null, profile: null, hp: 0,
     line: '', rage: '', center: { x: 2000, z: 0 }, radius: 22, accent: '#ffc463', theme: 'reliquary'
   },
   ceu: {
     key: 'ceu', order: 0, name: 'REINO CELESTIAL', title: 'Prólogo', epithet: 'Diante do Trono',
-    kicker: 'PRÓLOGO', portrait: 'AnjoGuia-ui.webp', rig: null, profile: null, hp: 0,
+    kicker: 'PRÓLOGO', portrait: 'assets/ui/rostos/anjo-cartao.webp', rig: null, profile: null, hp: 0,
     line: '', rage: '', center: { x: -400, z: 0 }, radius: 80, accent: '#f3c25a', theme: 'heaven'
   },
   vulcao: {
     key: 'vulcao', order: 0, name: 'VULCÃO', title: 'Ato II', epithet: 'O vulcão falso',
-    kicker: 'ATO II', portrait: 'AnjoGuia-ui.webp', rig: null, profile: null, hp: 0,
+    kicker: 'ATO II', portrait: 'assets/ui/rostos/anjo-cartao.webp', rig: null, profile: null, hp: 0,
     line: '', rage: '', center: { x: -1200, z: 0 }, radius: 140, accent: '#ff7a30', theme: 'volcano'
   },
   estalagem: {
     key: 'estalagem', order: 0, name: 'ESTALAGEM', title: 'Ato III', epithet: 'A hospedagem de graça',
-    kicker: 'ATO III', portrait: 'AnjoGuia-ui.webp', rig: null, profile: null, hp: 0,
+    kicker: 'ATO III', portrait: 'assets/ui/rostos/anjo-cartao.webp', rig: null, profile: null, hp: 0,
     line: '', rage: '', center: { x: -1600, z: 0 }, radius: 80, accent: '#ffb060', theme: 'inn'
   },
   gelo: {
     key: 'gelo', order: 0, name: 'CAVERNA DE GELO', title: 'Ato III', epithet: 'O esconderijo do Terceiro Bispo',
-    kicker: 'ATO III', portrait: 'AnjoGuia-ui.webp', rig: null, profile: null, hp: 0,
+    kicker: 'ATO III', portrait: 'assets/ui/rostos/anjo-cartao.webp', rig: null, profile: null, hp: 0,
     line: '', rage: '', center: { x: -2000, z: 0 }, radius: 120, accent: '#9ed0ff', theme: 'icecave'
   },
   distorcida: {
     key: 'distorcida', order: 0, name: 'DIMENSÃO DISTORCIDA', title: 'Ato III', epithet: 'Tudo ao contrário',
-    kicker: 'ATO III', portrait: 'AnjoGuia-ui.webp', rig: null, profile: null, hp: 0,
+    kicker: 'ATO III', portrait: 'assets/ui/rostos/anjo-cartao.webp', rig: null, profile: null, hp: 0,
     line: '', rage: '', center: { x: -2400, z: 0 }, radius: 90, accent: '#8ad0ff', theme: 'distorted'
   },
   torre: {
     key: 'torre', order: 0, name: 'TORRE DE VÉRAXION', title: 'Ato IV', epithet: 'Sete pisos',
-    kicker: 'ATO IV', portrait: 'AnjoGuia-ui.webp', rig: null, profile: null, hp: 0,
+    kicker: 'ATO IV', portrait: 'assets/ui/rostos/anjo-cartao.webp', rig: null, profile: null, hp: 0,
     line: '', rage: '', center: { x: -2800, z: 0 }, radius: 60, accent: '#dfe6ff', theme: 'tower'
   },
   greed: {

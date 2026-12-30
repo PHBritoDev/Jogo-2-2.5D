@@ -146,7 +146,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { EXTRA_SKILLS, SLOT_IDS, normalizeLoadout, equipSlot, ownedSlotSkills, autoSlotFor, SKILLS, SKILL_ORDER, MANA, unlockedSkills, newlyUnlocked, canCast, regenMana, manaFromHit, cooldownFraction } from './skills3d.js';
 import { createWorldAudio, combatantKey } from './audio3d.js';
 import { showGalaxyScreen } from './galaxies3d.js';
-import { iconSvg } from './shop-icons3d.js';import { leMaestria, gravaMaestria, MAGIAS, ROMANO, PODERES, EFEITO, GOLPE_DO_PODER, nivelDaMagia, forcaDaMagia, recargaDaMagia, progresso as progressoDaMagia, temCaminho, marca as marcaMagia, paga as pagaMaestria, compra as compraMaestria, escolheCaminho, escolhePoder, porEscolher as caminhosPorEscolher, poderesGanhos, tetoDosPontos } from './maestria.js';import { criaMagiasVivas } from './magias3d.js';import { criaPoderesDosBispos } from './poderes-bispos3d.js';import { createSupernova } from './supernova3d.js';import { desenhaInventario } from './inventario3d.js';import { vestePausa, vidaDoMenu, fotoDoPoder, COR_ITEM } from './menus-vivos3d.js';
+import { quemFala, moradorDaConversa, criaFotografo } from './retrato-fala.js';import { espelha, contadorDoPerfil, GRUPOS } from './conquistas.js';import { iconSvg } from './shop-icons3d.js';import { nivelDosPontos, leMaestria, gravaMaestria, MAGIAS, ROMANO, PODERES, EFEITO, GOLPE_DO_PODER, nivelDaMagia, forcaDaMagia, recargaDaMagia, progresso as progressoDaMagia, temCaminho, marca as marcaMagia, paga as pagaMaestria, compra as compraMaestria, escolheCaminho, escolhePoder, porEscolher as caminhosPorEscolher, poderesGanhos, tetoDosPontos } from './maestria.js';import { criaMagiasVivas } from './magias3d.js';import { criaPoderesDosBispos } from './poderes-bispos3d.js';import { createSupernova } from './supernova3d.js';import { desenhaInventario } from './inventario3d.js';import { vestePausa, vidaDoMenu, fotoDoPoder, COR_ITEM } from './menus-vivos3d.js';
 import { DIMENSIONS, dimensionForProfile, arenaSpec, vsCard, arenaSpots } from './dimensions3d.js';
 import { buildDimensionArena, buildDimensionPortal } from './dimension-arenas3d.js';
 import { arenaWalk } from './arena-veil3d.js';
@@ -1909,14 +1909,17 @@ function gainXp(amount,why){
  updateLevelHud();
 }
 function bumpStat(key,n=1){progressStats[key]=(progressStats[key]||0)+n;announceAchievements();}
+/* Mod 530: nível, atos, espadas, poderes e Forja viram contador do save; o servidor confere a conquista por ele. */
+function espelhaConquistas(){if(relicDemo||swordTraining||testAllSkills)return false;return espelha(progressStats,{etapa:questStep,bispos:bishopsDefeated,nivel:playerLevel(),despertar:evolucao.despertar,tem:ownedItems,magias:maestria.pontos,nivelDaMagia:nivelDosPontos,itens:SHOP_ITEMS,degraus:degrausDaForja(ownedItems)});}
+if(!swordTraining&&!testAllSkills){const s=saved3DProgress;espelha(progressStats,{etapa:s.questStep,bispos:s.bishopsDefeated||0,nivel:playerLevel(),despertar:evolucao.despertar,tem:ownedItems,magias:s.magias||{},nivelDaMagia:nivelDosPontos,itens:SHOP_ITEMS,degraus:degrausDaForja(ownedItems)});}
 let achievementsAnnounced=new Set(ACHIEVEMENTS.filter(a=>achievementState(a,progressStats,achievementsClaimed).done).map(a=>a.id));
-function announceAchievements(){for(const a of ACHIEVEMENTS){const st=achievementState(a,progressStats,achievementsClaimed);if(st.done&&!achievementsAnnounced.has(a.id)){achievementsAnnounced.add(a.id);act1Toast('CONQUISTA · '+a.name.toUpperCase()+' (resgate na loja)');}}}
+function announceAchievements(){espelhaConquistas();for(const a of ACHIEVEMENTS){const st=achievementState(a,progressStats,achievementsClaimed);if(st.done&&!achievementsAnnounced.has(a.id)){achievementsAnnounced.add(a.id);act1Toast('CONQUISTA · '+a.name.toUpperCase()+' (resgate na loja)');}}}
 function registerEnemyDefeat(profile,ator=null){
  pagaMagia(ator,profile);
  if(temDom(evolucao,'sede'))donCura(.06);if(temDom(evolucao,'fonte')){playerMana=Math.min(manaMax(),playerMana+15);for(const k in holyCooldowns)holyCooldowns[k]-=2000;}
  if(BOSS_PROFILES.includes(profile)){bumpStat('kills');return;}
  const paga=killReward(profile,questStep),{beast,xp}=paga,gold=Math.round(paga.gold*cavBonus().moedas);/* Mod 505: Alforje do Alazão */
- if(gold)coins+=gold;if(beast)bestiaryKnown.add(beast);bumpStat('kills');if(!fightHitTaken)bumpStat('flawless');fightHitTaken=false;
+ if(gold)coins+=gold;if(beast)bestiaryKnown.add(beast);{const q=contadorDoPerfil(profile);if(q)progressStats[q]=(progressStats[q]||0)+1;if(q==='cobradores')bestiaryKnown.add('cobrador');}bumpStat('kills');if(!fightHitTaken)bumpStat('flawless');fightHitTaken=false;
  gainXp(xp);showRewardPop((gold?'+'+num(gold)+' MOEDAS · ':'')+'+'+xp+' XP');
 }
 /* ---------- Mod 503 (E4): magias que evoluem e o poder de cada Bispo (regras em maestria.js, efeitos em magias3d.js e poderes-bispos3d.js) ---------- */
@@ -2210,7 +2213,7 @@ function renderDialoguePage(){
  panel.dataset.speaker=page.who||'';who.textContent=page.who||'';textEl.textContent=page.text||'';
  document.getElementById('dialog-page').textContent=String(dialogueIndex+1).padStart(2,'0')+' / '+String(dialoguePages.length).padStart(2,'0');
  monogram.textContent=(page.who||'✦').trim().charAt(0).toUpperCase()||'✦';
- const src=/anjo-guia|aethraziel|vaelthar/i.test(page.who||'')?'AnjoGuia-ui.webp':(page.portrait||'');
+ const quem=quemFala(page.who,playerName),src=page.portrait||(quem.tipo==='heroi'?(document.getElementById('hero-portrait-img')||{}).src||'':quem.tipo==='vivo'?(fotoDaFala&&fotoDaFala.nome===String(page.who).trim()?fotoDaFala.src:''):quem.src||'');
  if(src){portrait.src=src;portrait.classList.remove('hidden');monogram.classList.add('hidden');}
  else{portrait.removeAttribute('src');portrait.classList.add('hidden');monogram.classList.remove('hidden');}
  panel.classList.remove('dialog-beat');void panel.offsetWidth;panel.classList.add('dialog-beat');
@@ -2232,9 +2235,16 @@ function talkFacePartner(maxD=3.6){
  const driven=(villageDrivers||[]).some(d=>d.c.holder===best)||(cityFolk||[]).some(f=>f.c.holder===best);if(!driven&&!(cityPorter&&cityPorter.c.holder===best))faceTo(best,P);
  return best;
 }
+/* Mod 530: a foto de quem fala. O morador é fotografado uma vez, no lugar dele, antes da primeira página. */
+let fotoDaFala=null,fotografo=null;
+function rostoPerto(alvo){if(alvo&&Math.hypot(alvo.x-player.position.x,alvo.z-player.position.z)>7)alvo=null;let best=null,bd=alvo?2.4:4.2;const c=alvo||player.position,v=new THREE.Vector3(),fora=[player,cavalo&&cavalo.raiz,enemyModelRoot,guide].filter(Boolean);
+ scene.traverse(o=>{if(!o.isBone||!/head$/i.test(o.name))return;let p=o;while(p){if(!p.visible||fora.includes(p))return;p=p.parent;}
+  o.getWorldPosition(v);const d=Math.hypot(v.x-c.x,v.z-c.z);if(d<bd&&Math.abs(v.y-player.position.y-1.4)<2){let m=o;while(m.parent&&m.parent.isBone)m=m.parent;bd=d;best=m.parent||m;}});return best;}
+function fotografaFala(pages,alvo){fotoDaFala=null;const nome=moradorDaConversa(pages,playerName);if(!nome)return;try{const p=rostoPerto(alvo)||rostoPerto(null);if(!p)return;fotografo=fotografo||criaFotografo(THREE,renderer,scene);const src=fotografo.clica(p,[player]);if(src)fotoDaFala={nome,src};}catch(e){console.warn('Foto da fala:',e);}}
+let parceiro=null;
 function showDialogue(pages,onFinish){vooPousaJa();
- if(!cineActive&&!storyScene)try{const alvo=performance.now()-talkLook.at<80?{x:talkLook.x,z:talkLook.z}:null,quem=talkFacePartner();storyTalkCam(quem?quem.position:alvo);if(alvo)faceTo(player,alvo);}catch(e){console.warn('talkFacePartner',e);}
- dialoguePages=pages;dialogueIndex=0;dialogueFinish=onFinish||null;dialogueOpen=true;
+ if(!cineActive&&!storyScene)try{const alvo=performance.now()-talkLook.at<80?{x:talkLook.x,z:talkLook.z}:null,quem=talkFacePartner();if(quem)parceiro=quem.position;storyTalkCam(quem?quem.position:alvo);if(alvo)faceTo(player,alvo);}catch(e){console.warn('talkFacePartner',e);}
+ fotografaFala(pages,performance.now()-talkLook.at<120?{x:talkLook.x,z:talkLook.z}:parceiro);parceiro=null;dialoguePages=pages;dialogueIndex=0;dialogueFinish=onFinish||null;dialogueOpen=true;
  moveVX=moveVZ=0;dashRemaining=0;actionUntil=0;endJoy();if(actions.idle)play('idle',.1);
  document.getElementById('dialog-panel').classList.remove('hidden');renderDialoguePage();
 }
@@ -3354,7 +3364,10 @@ function montaSome(){desmonta(true);monta.estado='';cavalo?.aparece(0);}
 /** Botões em cima do cavalo: golpe, magia e escudo descem e já lutam; esquiva vira galope; pulo é do cavalo. */
 function montaAcao(kind){if(kind==='dash'){if(!sprintToggle)toggleSprint();return true;}if(kind==='jump'){if(grounded){grounded=false;verticalVelocity=CAVALO.pulo;prota302.airborneT=0;worldAudio.jump?.();}else cavBate();return true;}/* Mod 497 (pedido do criador): montado, o golpe é ignorado e o escudo funciona sem descer; magia e técnica ainda descem para lutar *//* Mod 504: do Ato II em diante o golpe montado é do cavalo */if(kind==='attack'){cavGolpe();return true;}if(kind==='shield')return false;desmonta();monta.t=.5;monta.c.vel=6;/* sai logo da frente da luta */return false;}
 /** Rumo e velocidade do herói montado; o cavalo sente o que vem à frente e desvia sozinho de árvore, pedra e barraca. */
-function montaAnda(dt,wx,wz){const P=player.position,c=monta.c,q=Math.hypot(wx,wz);if(cav.inv||cav.pis||cav.voa){cavAnda(dt,wx,wz);return;}let x=wx,z=wz,B5=cavBonus(),lento=maisRapido(cavEtapa())*act3SpeedMul()*foeSlowMul()*freioDoChao(wadeMul(),B5.terreno)*freioDoChao(sandMul(wx,wz),B5.terreno)*(isSprinting()?B5.galope:1),noRumo=false;
+/* Mod 530: distância a cavalo, em km inteiros no save; salto grande é teleporte e não conta. */
+const andouCavalo={x:NaN,z:NaN,m:0};
+function contaCavalo(P){const a=andouCavalo,d=Math.hypot(P.x-a.x,P.z-a.z);a.x=P.x;a.z=P.z;if(d<4)a.m+=d;if(a.m>=1000){a.m-=1000;bumpStat('kmCavalo');}}
+function montaAnda(dt,wx,wz){contaCavalo(player.position);const P=player.position,c=monta.c,q=Math.hypot(wx,wz);if(cav.inv||cav.pis||cav.voa){cavAnda(dt,wx,wz);return;}let x=wx,z=wz,B5=cavBonus(),lento=maisRapido(cavEtapa())*act3SpeedMul()*foeSlowMul()*freioDoChao(wadeMul(),B5.terreno)*freioDoChao(sandMul(wx,wz),B5.terreno)*(isSprinting()?B5.galope:1),noRumo=false;
  /* Mod 496: na estrada do Ato III o cavalo acompanha a curva e embala; ao chegar no dojo ou na escada quem manda é só o jogador (a seta da estrada anda junto e não conta como chegada) */
  if(q>.05&&grounded&&questStep===ACT3N.road&&!voidMode&&![MASTER,ESCADA.foot].some(d=>Math.hypot(d.x-P.x,d.z-P.z)<RUMO.perto)){const quer=Math.atan2(wx,wz),aq=sampleRoad(P.x,P.z),f=rumoDaEstrada(P,quer,aq,c.vel,userSettings.autoCamera&&performance.now()-lastLookInputAt>1200&&Math.abs(Math.atan2(Math.sin(quer-cameraYaw-Math.PI),Math.cos(quer-cameraYaw-Math.PI)))<.3);if(f!==null){wx=x=Math.sin(f)*q;wz=z=Math.cos(f)*q;noRumo=true;}}
  monta.estrada=noRumo&&isSprinting()?Math.min(1,monta.estrada+dt/RUMO.embala):Math.max(0,monta.estrada-dt*.8);
@@ -3717,7 +3730,7 @@ function atQual(){
  return '';
 }
 function atPremia(id,L){
- const bom=perfeito(id,L),b=daEtapa(CENA,questStep),n=b+(bom?Math.round(b*EXTRA):0);atGuarda(id);coins+=n;gainXp(XP_REWARDS.rescue);save3DProgress();updateQuestHud();worldAudio.reveal();vibrate(35);
+ const bom=perfeito(id,L),b=daEtapa(CENA,questStep),n=b+(bom?Math.round(b*EXTRA):0);atGuarda(id);coins+=n;gainXp(XP_REWARDS.rescue);if(bom)bumpStat('semErro');save3DProgress();updateQuestHud();worldAudio.reveal();vibrate(35);
  act1Toast(bom?ATIVIDADES[id].perfeito:ATIVIDADES[id].nome.toUpperCase()+' · FEITO');showRewardPop('+'+num(n)+' MOEDAS');
 }
 function atVolta(a,fn,txt){if(a.volta)return;a.volta=true;act1Lock=true;moveVX=moveVZ=0;setCineFade(1,.25,false);setTimeout(()=>{act1Lock=false;a.volta=false;if(at.a===a)fn();setCineFade(0,.45,false);status.textContent=txt;},420);}
@@ -5207,6 +5220,7 @@ const SHOP_NAV={escrituras:['Habilidades','cat_escrituras'],arsenal:['Equipament
 document.getElementById('relic-skip')?.addEventListener('click',()=>{if(relicDemo)relicDemoEnd();});
 function relicTestButton(item){const b=document.createElement('button');b.type='button';b.className='relic-test';b.textContent='▶ TESTAR';b.title='Ver o herói usando de verdade, sem comprar';bindInstantTap(b,()=>relicTest(item));return b;}
 function shopArt(name,locked){return '<div class="shop-art'+(locked?' is-locked':'')+'">'+iconSvg(name,{size:96})+(locked?'<span class="shop-lock">'+iconSvg('lock',{size:34}).replace('class="art-svg"','class="art-svg lock"')+'</span>':'')+'</div>';}
+const ROMANO_ATO=['','I','II','III','IV','V','VI','VII'];
 function renderShop(){
  const tabs=document.getElementById('shop-tabs'),body=document.getElementById('shop-body'),gold=document.getElementById('shop-coins'),lvl=document.getElementById('shop-level');if(!tabs||!body)return;
  if(gold)gold.textContent=num(coins);if(lvl)lvl.textContent='NÍVEL '+playerLevel();
@@ -5236,14 +5250,20 @@ function renderShop(){
    focaCarta(item,()=>addCard(SHOP_ART[item.id]||'magic',SHOP_TAGS[item.id]||'ITEM',item.name,item.desc+'</p><p class="shop-how"><b>COMO USAR</b>'+howTo(item.id,howSlot(item.id)).join(' '),st.state==='owned'?'ADQUIRIDO':num(item.cost)+' ◉','Nv. '+item.level,st.state,st.state==='owned'?'':st.reason,acts));if(fresh.has(item.id)){shopSeen.add(item.id);body.lastElementChild?.classList.add('is-new');}
   }
  }else if(sec.id==='conquistas'){
-  for(const a of ACHIEVEMENTS){const st=achievementState(a,progressStats,achievementsClaimed),card=document.createElement('div');card.className='shop-card ach'+(st.claimed?' state-owned':st.done?' state-buyable':' state-progress');
-   card.innerHTML=shopArt('arte_conquista',!st.done&&!st.claimed)+'<div class="shop-info"><h3>'+a.name+'</h3><span class="shop-tag">✦ CONQUISTA</span><p class="shop-desc">'+a.desc+'</p><div class="ach-bar"><i style="width:'+Math.round(st.value/a.goal*100)+'%"></i></div><div class="shop-foot"><span class="shop-lv">'+st.value+' / '+a.goal+'</span><span class="shop-price">+'+num(a.reward)+' ◉</span></div><div class="shop-actions"></div></div>';
+  /* Mod 530: por grupo; o que dá para resgatar vem primeiro, depois o que está mais perto de sair */
+  espelhaConquistas();const todas=ACHIEVEMENTS.map(a=>({a,st:achievementState(a,progressStats,achievementsClaimed)})),feitas=todas.filter(q=>q.st.done).length,prontas=todas.filter(q=>q.st.done&&!q.st.claimed);
+  body.insertAdjacentHTML('beforeend','<div class="ach-topo"><b>'+feitas+' de '+todas.length+'</b><div class="ach-bar"><i style="width:'+Math.round(feitas/todas.length*100)+'%"></i></div></div>');
+  if(prontas.length>1){const b=document.createElement('button');b.type='button';b.className='buy';b.textContent='PEGAR TUDO · '+num(prontas.reduce((n,q)=>n+q.a.reward,0))+' ◉';bindInstantTap(b,()=>{for(const q of prontas){achievementsClaimed.add(q.a.id);coins+=q.a.reward;}worldAudio.reveal();save3DProgress();updateQuestHud();renderShop();});body.lastElementChild.appendChild(b);}
+  const peso=q=>q.st.claimed?3:q.st.done?0:2-q.st.value/q.a.goal;
+  for(const [grupo,titulo]of GRUPOS){const doGrupo=todas.filter(q=>q.a.grupo===grupo).sort((x,y)=>peso(x)-peso(y));body.insertAdjacentHTML('beforeend','<h4 class="ach-grupo">'+titulo+'<span>'+doGrupo.filter(q=>q.st.done).length+' / '+doGrupo.length+'</span></h4>');
+  for(const {a,st}of doGrupo){const card=document.createElement('div');card.className='shop-card ach'+(st.claimed?' state-owned':st.done?' state-buyable':' state-progress');
+   card.innerHTML='<div class="ach-foto'+(st.done?' feita':'')+'"><img src="./'+a.img+'" alt="" loading="lazy"></div>'+'<div class="shop-info"><h3>'+a.name+'</h3><span class="shop-tag">'+(st.claimed?'✓ FEITA':'ATO '+ROMANO_ATO[a.ato])+'</span><p class="shop-desc">'+a.desc+'</p><div class="ach-bar"><i style="width:'+Math.round(st.value/a.goal*100)+'%"></i></div><div class="shop-foot"><span class="shop-lv">'+st.value+' / '+a.goal+'</span><span class="shop-price">+'+num(a.reward)+' ◉</span></div><div class="shop-actions"></div></div>';
    if(st.done&&!st.claimed){const b=document.createElement('button');b.type='button';b.className='buy';b.textContent='RESGATAR';bindInstantTap(b,()=>{achievementsClaimed.add(a.id);coins+=a.reward;worldAudio.reveal();save3DProgress();updateQuestHud();renderShop();});card.querySelector('.shop-actions').appendChild(b);}
-   body.appendChild(card);}
+   body.appendChild(card);}}
  }else if(sec.id==='arquivo'){
   const grid=document.createElement('div');grid.className='bestiary';
   for(const e of BESTIARY){const v=bestiaryEntry(e,bestiaryKnown),card=document.createElement('div');card.className='beast'+(v.known?' known':'');
-   card.innerHTML='<div class="beast-img" style="background-image:url(./'+(v.known?e.img:'assets/ui/artes/desconhecido.webp')+')"></div><strong>'+v.name+'</strong><span>'+v.cls+'</span><p>'+v.lore+'</p>';
+   card.innerHTML='<div class="beast-img" style="background-image:url(./'+(v.known?e.img:'assets/ui/artes/desconhecido.webp')+')"></div><strong>'+v.name+'</strong><span>'+(v.known?v.cls:'Ato '+ROMANO_ATO[v.act])+'</span><p>'+v.lore+'</p>';
    if(v.known&&!bestiaryRewarded.has(e.id)){const b=document.createElement('button');b.type='button';b.className='buy';b.textContent='REGISTRAR +'+num(e.discoveryReward)+' ◉';bindInstantTap(b,()=>{bestiaryRewarded.add(e.id);coins+=e.discoveryReward;save3DProgress();updateQuestHud();renderShop();});card.appendChild(b);}
    grid.appendChild(card);}
   body.appendChild(grid);
@@ -9408,7 +9428,7 @@ function startFloor(n){
 }
 function floorCleared(n){
  const W=act4World,x=enemy.position.x,z=enemy.position.z,a=pv.a;
- if(a){a.fim=true;if(a.id==='leis')a.L.lei=a.L.vem=null;const bom=semErro(a.id,a.L),b=daEtapa(CENA,questStep)*PREMIO_PROVA.cenas,q=b+(bom?Math.round(b*EXTRA):0);coins+=q;gainXp(PREMIO_PROVA.xp);save3DProgress();updateQuestHud();worldAudio.reveal();vibrate(35);act1Toast(bom?PROVAS[a.id].perfeito:PROVAS[a.id].nome.toUpperCase()+' · FEITO');showRewardPop('+'+num(q)+' MOEDAS');}
+ if(a){a.fim=true;if(a.id==='leis')a.L.lei=a.L.vem=null;const bom=semErro(a.id,a.L),b=daEtapa(CENA,questStep)*PREMIO_PROVA.cenas,q=b+(bom?Math.round(b*EXTRA):0);coins+=q;gainXp(PREMIO_PROVA.xp);if(bom)bumpStat('semErro');save3DProgress();updateQuestHud();worldAudio.reveal();vibrate(35);act1Toast(bom?PROVAS[a.id].perfeito:PROVAS[a.id].nome.toUpperCase()+' · FEITO');showRewardPop('+'+num(q)+' MOEDAS');}
  if(n===7){const c=makeFoeClone('enemy4',{x,z},{role:'idle',scale:2});if(c){heroiPerto({x,z},5.5);faceTo(c.holder,player.position);c.holder.position.y=voidSpec.y;c.holder.scale.y*=.85;act4Clones.push(c);W.dying=c;storyAnchors.enemy={x,z,y:voidSpec.y,yaw:Math.atan2(player.position.x-x,player.position.z-z)};}}
  act1Lock=true;
  if(n===7){storyAnchors.portal={...towerLocal(TOWER_HALL.center),y:voidSpec.y+1,yaw:0};playStory('lider-cai',leaderDefeatScene(),{focus:'enemy',done:()=>{act1Lock=false;act1Advance(ACT4N.boss,0);status.textContent='Entre no portal.';}});return;}
@@ -9742,7 +9762,7 @@ function updateRegra5(dt){
 }
 /** Os demônios caíram. Nas jaulas ainda é preciso soltar todo mundo. */
 function lutaVencida5(n){const a=r5.a;if(!a){roundDone(n);return;}a.luta=true;a.n=n;if(a.id==='jaulas'&&!a.L.fim){status.textContent='Os demônios caíram. Falta quebrar cadeado.';return;}terminaRegra5(n);}
-function terminaRegra5(n=r5.a.n){const a=r5.a;if(a.fim)return;a.fim=true;if(squadSq())squadSq().imune=null;const R=ROUNDS[n-1],bom=semErro5(a.id,a.L),b=daEtapa(CENA,questStep)*PREMIO5.cenas,q=b+(bom?Math.round(b*EXTRA):0);coins+=q;gainXp(PREMIO5.xp);save3DProgress();updateQuestHud();act1Toast(bom?REGRAS5[a.id].perfeito:R.nome+' · VENCIDA');showRewardPop('+'+num(q)+' MOEDAS');roundDone(n);}
+function terminaRegra5(n=r5.a.n){const a=r5.a;if(a.fim)return;a.fim=true;if(squadSq())squadSq().imune=null;const R=ROUNDS[n-1],bom=semErro5(a.id,a.L),b=daEtapa(CENA,questStep)*PREMIO5.cenas,q=b+(bom?Math.round(b*EXTRA):0);coins+=q;gainXp(PREMIO5.xp);if(bom)bumpStat('semErro');save3DProgress();updateQuestHud();act1Toast(bom?REGRAS5[a.id].perfeito:R.nome+' · VENCIDA');showRewardPop('+'+num(q)+' MOEDAS');roundDone(n);}
 function regra5QA(){const a=r5.a;if(!a)return null;const w=p=>{const q=arenaMundo(p[0]??p.x,p[1]??p.z);return[q.x,q.z];},L=a.L;return{id:a.id,on:a.on,fim:a.fim,erros:semErro5(a.id,L)?0:1,jaulas:a.id==='jaulas'?L.js.filter(j=>!j.solta).map(w):null,frio:a.id==='frio'?{k:L.frio,acesos:L.fogos.filter(f=>f.t>0).map(w),apagados:L.fogos.filter(f=>f.t<=0).map(w)}:null,fogo:a.id==='fogo'?{fase:L.fase,quente:L.acesas}:null,marcado:a.id==='escudo'?L.marcado:null,ecos:a.id==='eco'?L.ecos.length:0};}
 function startRound(n){
  const R=ROUNDS[n-1],C=COLOSSEUM,W=act5World;if(!R||!W.pecas&&!W.semPecas)return;act5Round={n};clearAuras();fechaRegra5();act1Lock=true;
@@ -10314,7 +10334,7 @@ function updateAct7(dt,now){
   act7Familias(R,d);if(parado||cineActive||act1Lock)return;
   const e=R.tick(dt,P);if(e){const f=FAMILIAS7[e.casa.id][e.type];vzTalk.line.show(f[0].toUpperCase(),f[1],3.4,true);worldAudio.reveal&&worldAudio.reveal();
    if(e.type==='salvou'){showRewardPop(R.salvas+' DE 4 FAMÍLIAS SALVAS');vibrate(60);status.textContent=R.pronto?'Todo mundo está na ferraria.':'Volte para buscar a próxima família.';}else status.textContent='Leve eles para a ferraria. Se o chão acender, saia da faixa.';updateQuestHud();}
-  if(R.pronto&&!W.resPago){W.resPago=true;act1Lock=true;const pr=premioResgate(R.tropecos);coins+=pr.moedas;gainXp(XP_REWARDS.rescue);setTimeout(()=>{act1Lock=false;showRewardPop('+'+num(pr.moedas)+' MOEDAS'+(pr.perfeito?' · SEM SE QUEIMAR +50%':''));act1Advance(ACT7N.defesa,0);},1500);}
+  if(R.pronto&&!W.resPago){W.resPago=true;act1Lock=true;const pr=premioResgate(R.tropecos);if(pr.perfeito)bumpStat('semErro');coins+=pr.moedas;gainXp(XP_REWARDS.rescue);setTimeout(()=>{act1Lock=false;showRewardPop('+'+num(pr.moedas)+' MOEDAS'+(pr.perfeito?' · SEM SE QUEIMAR +50%':''));act1Advance(ACT7N.defesa,0);},1500);}
   mark(R.alvo(P));return;}
  if(q===32){
   if(!parado)act7Familias(null,d);checkpointX=L.heroi.x;checkpointZ=L.heroi.z;for(const k in L.aliados)act7Pessoa(k);
@@ -10863,7 +10883,7 @@ function tr6Camera(dt){
 function tr6Hud(){const S=tr6.T.S,f=Math.max(0,Math.ceil((tr6.rota.total-S.s)/50)*50);return{tipo:'barra',rotulo:'AREIA NAS ASAS',k:Math.min(1,S.areia),perigo:S.areia>.7,conta:'FALTAM '+num(f)+' m'};}
 function tr6Limpa(){document.body.classList.remove('travessia');if(tr6)tr6.V.fim();tr6=null;at.hud?.mostra(null);}
 function tr6Fim(perfeito){
- const pr=premioDaTravessia(perfeito);tr6Limpa();voo.on=false;vooVis?.fecha(player.position);coins+=pr.moedas;gainXp(pr.xp);showRewardPop('+'+num(pr.moedas)+' MOEDAS · +'+pr.xp+' XP'+(perfeito?' · SEM ERRO':''));tr6Chega(true);
+ const pr=premioDaTravessia(perfeito);if(perfeito)bumpStat('semErro');tr6Limpa();voo.on=false;vooVis?.fecha(player.position);coins+=pr.moedas;gainXp(pr.xp);showRewardPop('+'+num(pr.moedas)+' MOEDAS · +'+pr.xp+' XP'+(perfeito?' · SEM ERRO':''));tr6Chega(true);
 }
 /** Do outro lado: o Verme erra o último bote e arrebenta a porta dela. */
 function tr6Chega(){

@@ -153,3 +153,11 @@ body.shop-3d #shop-sheet{background:linear-gradient(170deg,#a3203a,#701a52 60%,#
 .inv-trilha li.foi{background:#c65a1c;color:#fff}.inv-trilha li.agora{background:linear-gradient(100deg,#e2761e,#ffc04a);color:#3a1503}
 .inv-trilha dl{margin:0}.inv-trilha dl div{padding:6px 0;border-top:1px solid #e3d2ae}.inv-trilha dt{font-size:13px;font-weight:800;color:#a3430f}.inv-trilha dd{margin:1px 0 0;font-size:13px;line-height:1.4}
 .inv-prox{margin:9px 0 0;padding:8px 10px;font-size:13px;line-height:1.4;background:#f1dfb8;border-radius:3px 10px}
+
+/* Mod 530 — conquistas com foto e grupo; arquivo com a foto grande */
+.ach-topo{grid-column:1/-1;display:flex;align-items:center;gap:12px;color:#ffe9b8;font:800 14px/1 var(--hud-font)}.ach-topo .ach-bar{flex:1;height:9px;margin:0;border:0;background:#2a0c22}
+.ach-topo{flex-wrap:wrap}.ach-topo .ach-bar{min-width:90px}.ach-topo button{flex:none;width:auto;height:auto;white-space:nowrap;border:0;border-radius:3px 12px;padding:9px 14px;background:linear-gradient(180deg,#ffd873,#f0a024);color:#48230a;font:800 12px/1 var(--hud-font);box-shadow:0 3px 0 #a9611a}
+.ach-grupo{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 0;padding-bottom:4px;border-bottom:2px solid #ffcf6b55;color:#ffd98a;font:700 17px/1.1 var(--mv-serif)}.ach-grupo span{font:700 12px/1 var(--hud-font);color:#e9c7a0}
+.ach-foto{flex:0 0 78px;width:78px;height:92px;align-self:center;border-radius:3px 14px;overflow:hidden;background:#2a1430;box-shadow:0 0 0 2px #c9a878}.ach-foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 22%;filter:grayscale(.85) brightness(.62)}
+.ach-foto.feita{box-shadow:0 0 0 3px #f6bb46,0 0 14px #ffb64666}.ach-foto.feita img{filter:none}
+#shop-body .beast-img{height:auto;aspect-ratio:3/4;background-position:center}

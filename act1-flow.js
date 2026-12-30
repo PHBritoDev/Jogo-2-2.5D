@@ -82,10 +82,11 @@ function baseProgress() {
   };
 }
 
-const STAT_KEYS = ['kills', 'rescues', 'perfectBlocks', 'flawless', 'places', 'ruins', 'bishops', 'worms'];
+const STAT_KEYS = CONTADORES; // Mod 530: os contadores das conquistas moram em conquistas.js
 const SKILL_IDS = ['magic', 'magic2', 'magic3', 'ultimate'];
 // Mod 445: Quantum, as três Palavras novas e a Espada do Círculo ficavam de fora e a compra sumia ao recarregar
 const ITEM_IDS = SKILL_IDS.concat(['aurora', 'vigilia', 'quantum', 'celeste', 'magic_plus', 'magic2_plus', 'magic3_plus', 'skill_x_rupture', 'skill_twin_portals', 'skill_judgment_dragon', 'skill_storm_eye', 'asas', ...DEGRAUS.map(f => f.id)]); // Mod 474: sem 'asas' e 'worms' aqui, as asas e as vitórias nas dunas sumiam ao recarregar
+import { CONTADORES } from './conquistas.js';
 import { leEvolucao, pisoDeXp } from './evolucao.js';
 import { DEGRAUS } from './moedas3d.js';
 import { leMaestria, gravaMaestria } from './maestria.js';
@@ -148,7 +149,7 @@ export function progressionFields(raw, questStep) {
  * bestiário foi renomeado, então a chave desconhecida e o id fora do catálogo são do Bispo 1. Nenhum progresso se perde.
  */
 const REWARD_KEYS = new Set(['portalRewardClaimed', 'vhazraelRewardClaimed', 'vorgazhekRewardClaimed']);
-export const BESTIARY_IDS = new Set(['captor', 'demon2', 'warden', 'vhazrael', 'vorgazhek', 'zealot', 'zarkhael', 'hollow', 'veraxion', 'ganancia', 'sentry', 'verme']);
+export const BESTIARY_IDS = new Set(['captor', 'demon2', 'warden', 'vhazrael', 'vorgazhek', 'zealot', 'zarkhael', 'hollow', 'veraxion', 'ganancia', 'sentry', 'verme', 'cobrador']);
 export function migrateBishopOneName(raw) {
   if (!raw || typeof raw !== 'object') return raw;
   const out = { ...raw };

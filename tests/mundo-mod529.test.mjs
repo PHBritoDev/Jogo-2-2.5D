@@ -26,3 +26,8 @@ test('Mod 529: fogo no corpo, cavalo que contorna a lanterna e capim fora do par
   assert.ok(mundo.includes('for(const d of [.4,.85,CAVALO.focinho,ve])'));
   assert.ok(fs.readFileSync(new URL('../jornada-world3d.js', import.meta.url), 'utf8').includes('if (ing > .5'));
 });
+test('Mod 530: divisa entre grama e pedra não vira linha clara na serra', () => {
+  const s = fs.readFileSync(new URL('../montanha-viva3d.js', import.meta.url), 'utf8');
+  assert.ok(s.includes('mix(dFdx(mvAlt), dFdx(mvAltPedra), mvK)'), 'mistura a inclinação, não a altura');
+  assert.equal((s.match(/n0 \* \.21/g) || []).length, 2); assert.equal((s.match(/\(n0 \+ 1\.\) \* \.21/g) || []).length, 2);
+});

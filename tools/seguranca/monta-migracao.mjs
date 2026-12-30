@@ -11,6 +11,7 @@ import { ATOS } from '../../evolucao.js';
 import { TROCA, ECONOMIA } from '../../moedas3d.js';
 import { IDS, MAGIAS as TABELA_MAGIAS, PODERES, NIVEIS, TETO_DOS_PONTOS } from '../../maestria.js';
 import { EXTRA_RE } from '../../conta-nuvem.js';
+import { CONTADORES } from '../../conquistas.js';
 const PASTA = '../../supabase/migrations/';
 export const DESTINO = new URL(PASTA + '20261225030000_contas_e_save.sql', import.meta.url);
 const ANTITRAPACA = new URL(PASTA + '20261225180000_antitrapaca.sql', import.meta.url);
@@ -82,4 +83,12 @@ export function magias() {
   const i = base.lastIndexOf('  return v_out;\n'); if (i < 0 || !base.includes(' v_c bigint;')) throw new Error('jogo.limpa mudou de forma');
   return '-- Mod 503 — magias que evoluem e poder do Bispo no save (gerado por tools/seguranca/monta-migracao.mjs). Aplicar junto com as três anteriores, antes de publicar.\n' + (base.slice(0, i) + novo + base.slice(i)).replace(' v_c bigint;', ' v_c bigint; v_t int; v_m jsonb;') + '\n';
 }
-if (process.argv[1] && /monta-migracao\.mjs$/.test(process.argv[1])) { fs.writeFileSync(TETOS, tetos()); fs.writeFileSync(EVOLUCAO, evolucao()); fs.writeFileSync(MOEDAS, moedas()); fs.writeFileSync(MAGIAS, magias()); console.log('ok'); }
+export const CONQUISTAS = new URL(PASTA + '20261230120000_conquistas.sql', import.meta.url);
+/** Mod 530: os contadores novos das conquistas. Sem eles no save, o servidor chamaria de falsa a conquista de quem jogou certo. */
+export function conquistas() {
+  const m = magias(), a = m.indexOf('create or replace function jogo.limpa('), f = m.slice(a, m.indexOf('\nend $$;', a) + 8), velho = /foreach k in array array\[[^\]]+\] loop/;
+  if (!velho.test(f)) throw new Error('jogo.limpa mudou de forma');
+  return '-- Mod 530 — contadores das conquistas novas (gerado por tools/seguranca/monta-migracao.mjs). Aplicar junto com as quatro anteriores, antes de publicar.\n' +
+    f.replace(velho, () => "foreach k in array array['" + CONTADORES.join("','") + "'] loop") + '\n';
+}
+if (process.argv[1] && /monta-migracao\.mjs$/.test(process.argv[1])) { fs.writeFileSync(TETOS, tetos()); fs.writeFileSync(EVOLUCAO, evolucao()); fs.writeFileSync(MOEDAS, moedas()); fs.writeFileSync(MAGIAS, magias()); fs.writeFileSync(CONQUISTAS, conquistas()); console.log('ok'); }

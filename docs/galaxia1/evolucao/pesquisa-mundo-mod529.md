@@ -21,3 +21,6 @@
 - Bússola: aparece em cima, no meio, com a distância.
 - Presos das carroças: com textura.
 - Efeito parado no ar: 10 lutas com os quatro demônios e 4 emendadas numa cena; não consegui repetir. Se voltar, o gancho `efeitos()` diz o que sobrou.
+
+## Corrigido depois (Mod 530)
+- A linha clara pontilhada na serra de Eldória continuou no Mod 529: o primeiro ajuste estava no lugar errado e saiu. Ela era a divisa entre grama e pedra, onde o relevo da pedra entrava de uma vez. Agora mistura-se a inclinação das duas. Achada desligando uma peça por vez.
