@@ -84,7 +84,7 @@ export const KINDS = { common: DEMON1, warden: WARDEN };
 export const SKILLS = {};
 /** Mod 389: quem usa o DASH NOVO (arranque explosivo + linha de luz). Os Demônios ficam com o antigo. */
 /** Mod 481: inclinação do corpo e risco de luz também na investida dos Cobradores (a curva de velocidade é a mesma). */
-export const NEW_DASH = Object.freeze({ bandit: 1, banditR: 1, banditP: 1, mestra: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 });
+export const NEW_DASH = Object.freeze({ bandit: 1, banditR: 1, banditP: 1, mestra: 1, campeao: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 });
 export function registerKind(name, T) { KINDS[name] = T; return T; }
 export function registerSkill(id, def) { SKILLS[id] = def; return def; }
 

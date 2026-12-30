@@ -746,7 +746,7 @@ test('falha ao salvar a entrega da vila restaura ready sem pagar', () => {
       }
     },
     refreshSideQuests() {},
-    questForGiver,
+    questForGiver, questStep: 0, falaDoPedido: (q, qual) => q[qual],
     showDialogue(_lines, onComplete) { calls.dialogue = onComplete; },
     turnInSide,
     mapState: { waystones: eldoriaWaystones(3) },

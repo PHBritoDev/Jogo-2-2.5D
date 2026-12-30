@@ -72,7 +72,7 @@ test('Gate 6 — cinco bandidos simultâneos, só espada, no máximo 2 golpes pe
   assert.ok(maxMelee <= 2, 'no máximo dois golpes perigosos simultâneos: ' + maxMelee);
   assert.ok(actors.size >= 3, 'vários bandidos atacam (revezando), não um duelo por vez: ' + actors.size);
   assert.equal(sq.spells.length, 0, 'nenhuma magia');
-  assert.match(world, /function banditSquadPack\(rig,profile\)\{return !SQUAD_LEGACY&&\(rig==='bandit'&&\/\^bandit\[14\]\$\/\.test\(profile\)\|\|rig==='mestra'\);\}/);
+  assert.match(world, /function banditSquadPack\(rig,profile\)\{return !SQUAD_LEGACY&&\(rig==='bandit'&&\/\^bandit\[14\]\$\/\.test\(profile\)\|\|rig==='mestra'\|\|rig==='campeao'\);\}/);
   assert.equal(PROTA_JUMP.impulse, 7.2); assert.match(world, /jumpImpulse=7\.2;/);
 });
 

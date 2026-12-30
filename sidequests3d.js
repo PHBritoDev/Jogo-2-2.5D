@@ -119,6 +119,34 @@ SIDE_QUESTS.push(
   }
 );
 
+/** Mod 558: quem pega o pedido depois que as crianças voltaram (6) ou que VHAZRAEL caiu (8) ouve a fala daquele momento. */
+const PEDIDO_DEPOIS = Object.freeze({
+  ervas: { de: 6,
+    offer: [{ who: 'Mara · Ervas', text: 'Você vai pra mata? Preciso de quatro flores de vigília. Elas brilham no meio das árvores.' }, { who: 'Mara · Ervas', text: 'Eu plantei uma pra cada criança que os demônios levaram. Agora elas voltaram!' }, { who: 'Mara · Ervas', text: 'Quero dar cada flor na mão da criança certa. Traz pra mim, por favor?' }],
+    turnIn: [{ who: 'Mara · Ervas', text: 'São elas. Cada laço tem um nome.' }, { who: 'Mara · Ervas', text: 'Vou chamar as crianças agora mesmo.' }, { who: 'Mara · Ervas', text: 'Toma, é seu. Obrigada por trazer elas de volta.' }] },
+  pingente: { de: 6,
+    offer: [{ who: 'Maren · Frutas', text: 'O meu neto voltou pra casa! Mas o pingente da mãe dele caiu perto do lago escuro.' }, { who: 'Maren · Frutas', text: 'É a única coisa que sobrou dela. Ele não dorme sem o pingente.' }, { who: 'Maren · Frutas', text: 'Se você passar por lá, procura pra mim?' }],
+    turnIn: [{ who: 'Maren · Frutas', text: 'É esse mesmo! Tem até o nome dele gravado atrás.' }, { who: 'Maren · Frutas', text: 'Hoje ele dorme. Muito obrigada. Leva isto, você mereceu.' }] },
+  abrigos: { de: 8,
+    offer: [{ who: 'Nara · Artesanato', text: 'Meu avô deixou três pedras de abrigo na mata. Quem toca nelas acha o caminho de volta.' }, { who: 'Nara · Artesanato', text: 'Duas famílias fugiram do Bispo e ainda não voltaram. São sete pessoas.' }, { who: 'Nara · Artesanato', text: 'Se as três pedras acenderem, elas acham o caminho de casa. Você testa pra mim?' }],
+    turnIn: [{ who: 'Nara · Artesanato', text: 'As três acenderam? Então eles conseguem voltar!' }, { who: 'Nara · Artesanato', text: 'Já pus sete pratos na mesa.' }, { who: 'Nara · Artesanato', text: 'Leva isto. Você trouxe sete pessoas pra casa.' }] },
+  agua: { de: 8,
+    offer: [{ who: 'Moradora com balde', text: 'Me ajuda? O ouro do Bispo saiu da mão do meu filho, mas deixou uma ferida.' }, { who: 'Moradora com balde', text: 'Dizem que a água pura do Remanso, dentro da mata, fecha qualquer corte.' }, { who: 'Moradora com balde', text: 'Eu não posso deixar ele sozinho. Enche o balde pra mim?' }],
+    turnIn: [{ who: 'Moradora com balde', text: 'Tá gelada! Vou lavar a mão dele agora mesmo.' }, { who: 'Moradora com balde', text: 'Já parou de doer! Obrigada!' }] },
+  graos: { de: 8,
+    offer: [{ who: 'Carregador', text: 'O trigo do Edrik ficou na Reserva Oeste. É a comida dele e da Nyra pro inverno.' }, { who: 'Carregador', text: 'Um saco rasgou e o trigo caiu pela Trilha das Samambaias.' }, { who: 'Carregador', text: 'Eu tô com a praça inteira pra carregar. Você junta pra eles?' }],
+    turnIn: [{ who: 'Carregador', text: 'Tá tudo aqui! Vou levar pra casa do Edrik agora mesmo.' }, { who: 'Carregador', text: 'Comida não vai faltar pra eles. Valeu mesmo.' }] },
+  nomes: { de: 8,
+    offer: [{ who: 'Morador da praça', text: 'Quando alguém virava ouro, a gente escrevia o nome escondido, numa laje do Círculo de Pedras.' }, { who: 'Morador da praça', text: 'Agora todo mundo voltou. Eu fui lá apagar os nomes e não tive coragem.' }, { who: 'Morador da praça', text: 'Escreve o seu do lado do nome do Edrik? É pra ninguém esquecer quem ajudou.' }],
+    turnIn: [{ who: 'Morador da praça', text: 'Obrigado. Agora aquela laje conta uma história boa.' }, { who: 'Morador da praça', text: 'Vou levar a minha neta lá pra ver.' }],
+    linha: 'Escreva o seu nome na laje do Círculo de Pedras' },
+  santo: { de: 8,
+    offer: [{ who: 'Mineiro da trilha', text: 'O Bispo caiu, mas ainda tem bandido solto. Fala baixo comigo.' }, { who: 'Mineiro da trilha', text: 'Eu escondi o ouro da mina dentro do santo oco do oratório, no morro do leste.' }, { who: 'Mineiro da trilha', text: 'Os bandidos tão procurando lá agora. Esse ouro é a comida da minha família. Pega o santo antes deles?' }],
+    turnIn: [{ who: 'Mineiro da trilha', text: 'Ainda tá pesado! O ouro tá todo aí dentro.' }, { who: 'Mineiro da trilha', text: 'Isso vai virar comida pra minha filha. Obrigado.' }] }
+});
+export function falaDoPedido(q, qual, passo) { const D = PEDIDO_DEPOIS[q.id]; return D && passo >= D.de ? D[qual] : q[qual]; }
+export function linhaDoPedido(q, passo) { const D = PEDIDO_DEPOIS[q.id]; return D?.linha && passo >= D.de ? D.linha : q.progressLine; }
+
 export const SIDE_QUEST_WAYSTONES = Object.freeze([
   'abrigo-vila',
   'abrigo-mata',

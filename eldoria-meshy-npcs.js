@@ -139,6 +139,26 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
  };
  /** Quem tem nome (o chamador pediu um visual) é sempre igual em qualquer lugar; quem é só morador varia com o ponto. */
  const sementeDe=(look,pos)=>{if(look.variant===undefined&&!look.hair)return pos;const s=[look.variant,look.hair,look.hairColor,look.beard,look.outfit].join();let h=7;for(let i=0;i<s.length;i++)h=Math.imul(h,31)+s.charCodeAt(i)|0;return Math.abs(h);};
+ const corpoDe=src=>{let c=null;src.traverse(o=>{if(!c&&o.isSkinnedMesh)c=o;});return c;};
+ /** Mod 532: roupa de pano por cima; o corpo coberto sai do desenho. Devolve true quando a pessoa está de chapéu (sem cabelo por baixo). */
+ function poeRoupa(src,roupas,{sex,age,variant,look,semente,role='idle'}){
+  const conj=sex==='boy'?'menino':look.conjunto||conjuntoDe(variant,age==='elder',semente,role),chapeu=!!CONJUNTOS[conj].chapeu&&(look.chapeu??semente%5<2)&&role!=='down'&&role!=='sit';
+  src.updateMatrixWorld(true);const corpo=corpoDe(src);if(corpo)vesteHomem(THREE,corpo,armarioDe(roupas),{conjunto:conj,paleta:look.outfit??semente,chapeu});return chapeu;
+ }
+ /** Mod 553: corte e barba já vêm modelados na cabeça deste corpo e seguem os ossos dele (cabelo-aldeao3d.js). */
+ async function poeCabelo(src,{sex,age,V,look,seed,hair=true}){
+  const style=look.hair||(sex==='woman'||sex==='girl'?'long':'short'),barba=sex==='man'&&{short:'BarbaCurta',full:'BarbaCheia'}[look.beard],pelos=[];
+  if(hair)pelos.push([style==='balding'&&sex==='man'?'Calvo':style==='buzz'?'Curto':look.corte||corteDe(sex,age,seed),look.hairColor]);if(barba&&!V?.barba)pelos.push([barba,look.beardColor||look.hairColor]);
+  if(pelos.length)try{const cena=(await load(ELDORIA_NPC_MODELS.hair)).scene,corpo=corpoDe(src);
+   for(const [corte,cor] of pelos)if(!vesteCabelo(THREE,corpo,cena,{sexo:sex,corte,cores:ELDORIA_HAIR_COLORS[cor]||ELDORIA_HAIR_COLORS.castanho}))console.warn('Corte de cabelo sem modelo:',sex,corte);
+  }catch(e){console.warn('Cabelo não foi aplicado:',e);}
+ }
+ /** Mod 558: veste e penteia um corpo já clonado fora daqui (a Mestra e o campeão lutam com o corpo de um morador). */
+ async function veste(src,{sex,age='adult',look={},x=0,z=0}){
+  const V=ELDORIA_NPC_VARIANTS[look.variant]||null,seed=Math.abs(Math.round(x*7.3+z*3.1)),semente=sementeDe(look,seed);if(V?.age)age=V.age;look={hairColor:COR_DO_ROSTO[look.variant],...look};
+  const roupas=sex==='man'?await load(ELDORIA_NPC_MODELS.clothes).catch(()=>null):null,chapeu=roupas&&poeRoupa(src,roupas,{sex,age,variant:look.variant,look,semente});
+  await poeCabelo(src,{sex,age,V,look,seed,hair:!chapeu});
+ }
  async function create({sex,age='adult',role='idle',x,z,yaw=0,hair=true,hairToHead=true,look={}}){
   const semente=sementeDe(look,Math.abs(Math.round(x*7.3+z*3.1))),variant=pickNpcVariant(rotation,sex,age,look),V=variant?ELDORIA_NPC_VARIANTS[variant]:null;
   if(V){if(V.age&&age==='adult')age=V.age;look={hairColor:COR_DO_ROSTO[variant],...look};if(V.age==='elder'&&sex==='man'&&semente%2)hair=false;}
@@ -171,10 +191,7 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
    body.position.y+=groundHeightAt(x,z)-sitting.min.y+.025;
   }
   src.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;const m=o.material;if(m?.map&&m.emissive&&!m.emissiveMap){m.emissiveMap=m.map;m.emissive.setRGB(.2,.165,.14);m.needsUpdate=true;}}}); // luz quente própria: na sombra da barraca a pele não fica cinza
-  if(roupas){ // Mod 532: roupa de pano por cima; o corpo coberto sai do desenho
-   const conj=sex==='boy'?'menino':look.conjunto||conjuntoDe(variant,age==='elder',semente,role),chapeu=!!CONJUNTOS[conj].chapeu&&(look.chapeu??semente%5<2)&&role!=='down'&&role!=='sit';if(chapeu)hair=false;
-   src.updateMatrixWorld(true);let corpo=null;src.traverse(o=>{if(!corpo&&o.isSkinnedMesh)corpo=o;});if(corpo)vesteHomem(THREE,corpo,armarioDe(roupas),{conjunto:conj,paleta:look.outfit??semente,chapeu});
-  }
+  if(roupas&&poeRoupa(src,roupas,{sex,age,variant,look,semente,role}))hair=false;
   const nativeClips=allClips;
   // Em alguns GLBs só há Walking/Running: evitar a pose rígida em T.
   const clip=roleClip||clipFor(nativeClips,role)||nativeClips.find(c=>/walking/i.test(c.name))||null;
@@ -191,13 +208,8 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
     action.paused=true;
    }
   }
-  const female=sex==='woman'||sex==='girl',style=look.hair||(female?'long':'short');
-  // Mod 553: corte e barba já vêm modelados na cabeça deste corpo e seguem os ossos dele (cabelo-aldeao3d.js)
-  const barba=sex==='man'&&{short:'BarbaCurta',full:'BarbaCheia'}[look.beard],pelos=[];
-  if(hair)pelos.push([style==='balding'&&sex==='man'?'Calvo':style==='buzz'?'Curto':look.corte||corteDe(sex,age,semente),look.hairColor]);if(barba&&!V?.barba)pelos.push([barba,look.beardColor||look.hairColor]);
-  if(pelos.length)try{const cena=(await load(ELDORIA_NPC_MODELS.hair)).scene;let corpo=null;src.traverse(o=>{if(!corpo&&o.isSkinnedMesh)corpo=o;});
-   for(const [corte,cor] of pelos)if(!vesteCabelo(THREE,corpo,cena,{sexo:sex,corte,cores:ELDORIA_HAIR_COLORS[cor]||ELDORIA_HAIR_COLORS.castanho}))console.warn('Corte de cabelo sem modelo:',sex,corte);
-  }catch(e){console.warn('Cabelo não foi aplicado:',e);}
+  const style=look.hair||(sex==='woman'||sex==='girl'?'long':'short');
+  await poeCabelo(src,{sex,age,V,look,seed,hair});
   // O corpo já foi normalizado antes do cabelo. Nunca redimensionar o CORPO
   // para compensar a altura de um acessório: foi a causa da regressão anterior.
   holder.updateMatrixWorld(true);
@@ -215,5 +227,5 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
   finalBox=measureMeshyNpcBounds(THREE,holder);
   return {holder,mixer,action,role,file,animations:nativeClips,model:src,actualHeight:finalBox.getSize(new THREE.Vector3()).y,hair:hair&&(style==='short'||style==='long')?ELDORIA_NPC_MODELS.hair:null,look,variant,idleName:NPC_IDLE_CLIPS[sex]?NPC_IDLE_CLIPS[sex][seed%NPC_IDLE_CLIPS[sex].length]:null,clips:nativeClips.map(c=>c.name)};
  }
- return {create};
+ return {create,veste};
 }

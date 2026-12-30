@@ -27,7 +27,7 @@ export const KILL_REWARDS = Object.freeze({
   // Mod 472 (N7): as lutas do Coliseu pagam bolsa; sem ela a Espada do Sol era prêmio que ninguém tinha como comprar
   evo1: { beast: null, xp: 150, gold: 1300 }, evo2: { beast: null, xp: 150, gold: 1300 }, evo3: { beast: null, xp: 150, gold: 1300 },
   elite1: { beast: null, xp: 220, gold: 1900 }, elite2: { beast: null, xp: 220, gold: 1900 }, elite4: { beast: null, xp: 220, gold: 1900 },
-  sombra: { beast: null, xp: 500, gold: 4200 },
+  campeao: { beast: null, xp: 500, gold: 4200 },
   zealot: { beast: 'zealot', xp: XP_REWARDS.zealot, gold: FORTE }, hollow: { beast: 'hollow', xp: XP_REWARDS.hollow, gold: FORTE }
 });
 /** Mod 502: comum e forte pagam pelo ato da etapa; mini-chefe e lutador do Coliseu têm preço próprio. */

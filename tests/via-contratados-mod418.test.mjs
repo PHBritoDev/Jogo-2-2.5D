@@ -53,7 +53,7 @@ test('mapa e abrigos: o Coliseu novo, os lugares da via e o abrigo da cidade', (
 test('o jogo usa a via, o Coliseu novo e a escolha do prêmio', () => {
   const src = read('mundo-3d-prototype.js');
   for (const re of [/createViaWorld\(THREE/, /function updateVia\(/, /function act5Label\(/, /act5Interact\(\)\)return;/, /act5Label\(\)\|\|act6Label\(\)/,
-    /if\(id==='premio'\)/, /choiceMode==='premio'/, /function buildShadowRig\(/, /function prizeLoop\(/, /function act6EastLeg\(/, /case 'mira-desce'/, /case 'ganancia-mesa'/, /case 'ouro-solta'/])
+    /if\(id==='premio'\)/, /choiceMode==='premio'/, /function soltaCampeao\(/, /function prizeLoop\(/, /function act6EastLeg\(/, /case 'mira-desce'/, /case 'ganancia-mesa'/, /case 'ouro-solta'/])
     assert.match(src, re);
   assert.doesNotMatch(src, /journeyScene|arrivalScene|finalScene|ACT5N\.journey|ACT5N\.arrival/);
   const c = colosseumColliders(), hit = p => c.some(o => Math.hypot(o.x - p.x, o.z - p.z) < o.r);

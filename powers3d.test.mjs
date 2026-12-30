@@ -30,7 +30,7 @@ test('nível ajusta dano e recarga; comuns são mais fracos que chefes', () => {
   assert.equal(tierOf('vhazrael'), 'boss'); assert.equal(tierOf('miniboss3'), 'elite'); assert.equal(tierOf('captor'), 'common'); assert.equal(tierOf('rival'), null);
   const c = powerStats('captor', KITS.seguidor.skills[0]), e = powerStats('elite1', KITS.seguidor.skills[0]);
   assert.ok(c.dmg < e.dmg && c.cd > e.cd);
-  assert.equal(Object.keys(FAMILY).length, 30);
+  assert.equal(Object.keys(FAMILY).length, 29); assert.ok(!FAMILY.sombra, 'Mod 558: nenhum inimigo com o corpo do herói');
 });
 
 test('escolha do poder: espada de perto, habilidades à distância, em rodízio', () => {

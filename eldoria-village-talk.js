@@ -15,8 +15,11 @@
 export const TALK_STORE = 'seven-sins-3d-village-talk';
 
 export function talkPhase(questStep = 0) {
-  return questStep <= 1 ? 'chegada' : questStep <= 5 ? 'floresta' : questStep <= 7 ? 'portal' : 'depois';
+  return questStep <= 1 ? 'chegada' : questStep <= 5 ? 'floresta' : questStep <= 7 ? 'portal' : questStep < 15 ? 'depois' : questStep < 35 ? 'longe' : 'fim';
 }
+/** Mod 558: 'longe' (do terceiro Bispo em diante) e 'fim' (o dragão e a Ganância caíram) usam a fala de 'depois' quando não têm uma própria. */
+const daFase = (o, f) => o[f] || (f === 'fim' ? o.longe : null) || (f === 'longe' || f === 'fim' ? o.depois : null);
+const caiu = f => f === 'depois' || f === 'longe' || f === 'fim';
 const isNight = h => h >= 19 || h < 5.5;
 const pick = (arr, n) => arr[((n % arr.length) + arr.length) % arr.length];
 
@@ -29,6 +32,8 @@ export const VILLAGE_TALK = Object.freeze({
       again: ['Oi! Achou o Bispo?', 'Toma cuidado, tá? Eu já te vi morrer uma vez.'],
       night: ['Não consigo dormir. Fico olhando pro céu, esperando ele descer de novo.'],
       depois: ['Você conseguiu! O ouro caiu de todo mundo!'],
+      longe: ['Oi! Hoje fui eu que fiz o pão. Ficou meio duro.'],
+      fim: ['Só falta um telhado. Quer ajudar?', 'O Leif tá dormindo aqui com a gente. Ele ronca.'],
     },
     topics: [
       { id: 'vivo', label: 'Como você escapou?', gesture: 'none', say: {
@@ -40,7 +45,9 @@ export const VILLAGE_TALK = Object.freeze({
         chegada: ['Fala com o Téo, na banca do lado. Ele conhece os bandidos. Se alguém sabe do Bispo, é ele.'],
         floresta: ['A gaiola fica na mata, depois da ponte. A mina fica mais longe, subindo a trilha.'],
         portal: ['A Nyra disse que tem um portal no fundo da caverna. É lá que ele fica.'],
-        depois: ['O anjo falou que o próximo Bispo tá em Cinzária. É pela garganta, a oeste.'] } },
+        depois: ['O anjo falou que o próximo Bispo tá em Cinzária. É pela garganta, a oeste.'],
+        longe: ['O anjo sabe o caminho. Vai com ele, e volta inteiro.'],
+        fim: ['Descansa um pouco. A Inveja vai ter que esperar.'] } },
     ],
   },
   bento: {
@@ -50,6 +57,8 @@ export const VILLAGE_TALK = Object.freeze({
       again: ['Come alguma coisa antes de ir. Por conta da casa.', 'Que bom que você passou aqui.'],
       night: ['Já apaguei o forno. De noite, luz acesa chama demônio.'],
       depois: ['Eu lembro de tudo ficar escuro e frio. Depois acordei aqui, com a Lira me abraçando. Obrigado.'],
+      longe: ['Entra, acabou de sair pão do forno.'],
+      fim: ['O forno aguentou o fogo do dragão. É um bom forno.'],
     },
     topics: [
       { id: 'lira', label: 'Você cuida da Lira?', gesture: 'none', say: {
@@ -73,6 +82,8 @@ export const VILLAGE_TALK = Object.freeze({
       suspicious: ['Você pergunta demais. Quem pergunta demais vira ouro.'],
       night: ['Tá fechado. De noite eu não abro pra ninguém.'],
       depois: ['Você salvou a vila, e eu quase estraguei tudo. Desculpa.'],
+      longe: ['Agora eu vendo de tudo, menos coisa roubada.'],
+      fim: ['Dei prego de graça pra vila inteira. Não espalha.'],
     },
     topics: [
       { id: 'mercadoria', label: 'De onde vêm essas coisas?', gesture: 'inspect', say: {
@@ -84,12 +95,14 @@ export const VILLAGE_TALK = Object.freeze({
         chegada: [['O chefe dos bandidos. Ele pega gente e entrega pro Bispo.', '>Eu já conheci. Ele fugiu.', 'Ele sempre foge. E sempre volta.']],
         floresta: ['Ninguém viu o Gaspar desde aquela noite. Deve ter ido embora.'],
         portal: ['Dizem que o Gaspar fugiu pro oeste, com o ouro que conseguiu carregar.'],
-        depois: ['Se encontrar o Gaspar por aí, não confia nele.'] } },
+        depois: ['Se encontrar o Gaspar por aí, não confia nele.'],
+        fim: ['O dragão era ele. Ouro demais acaba com qualquer um.'] } },
       { id: 'demonios', label: 'O que são esses demônios?', gesture: 'alert', suspicion: 1, say: {
         chegada: [['Gente que fez trato com a Ganância. Ela dá o que a pessoa quer e tira o resto.', '>Tira o quê?', 'Tudo. O nome, a memória, a família. No fim só sobra o bicho.']],
         floresta: ['Eu conheci um deles. Era meu vizinho. Ele não me reconheceu mais.'],
         portal: ['Hoje de manhã não passou nenhum. Eles estão com medo de você.'],
-        depois: ['Sumiram todos. Dormi a noite inteira pela primeira vez em anos.'] } },
+        depois: ['Sumiram todos. Dormi a noite inteira pela primeira vez em anos.'],
+        fim: ['Depois que o dragão caiu, não apareceu mais nenhum.'] } },
     ],
   },
   lia: {
@@ -110,7 +123,8 @@ export const VILLAGE_TALK = Object.freeze({
         chegada: ['De dia dá pra andar. De noite os demônios montam uma gaiola na clareira, depois da ponte.'],
         floresta: ['Então você vai mesmo. Leva alguma coisa pra beber. E volta inteiro.'],
         portal: ['A caverna da encosta vai dar na casa do Bispo. Foi o que as crianças contaram.'],
-        depois: ['Semana que vem eu vou catar amora lá. Sem medo.'] } },
+        depois: ['Semana que vem eu vou catar amora lá. Sem medo.'],
+        longe: ['Fui catar amora lá ontem. Voltei com o balde cheio.'] } },
     ],
   },
   morador: {
@@ -120,6 +134,8 @@ export const VILLAGE_TALK = Object.freeze({
       again: ['Você ainda tá aqui? Tem coragem.'],
       night: ['Vai pra dentro! De noite eles pegam quem tá na rua.'],
       depois: ['Você matou o Bispo! Minha neta já tá brincando de ser você.'],
+      longe: ['A praça tá cheia de novo. Bom te ver por aqui.'],
+      fim: ['Você derrubou um dragão! Minha neta não fala de outra coisa.'],
     },
     topics: [
       { id: 'praca', label: 'O que aconteceu aqui?', gesture: 'none', say: {
@@ -146,6 +162,7 @@ export const VILLAGE_TALK = Object.freeze({
       again: ['Outra volta, outro balde vazio.'],
       night: ['Shh. Vou só até a fonte e já volto. Não conta pra ninguém.'],
       depois: ['Ouvi dizer que a fonte voltou! Vou lá ver.'],
+      longe: ['Balde cheio na primeira volta. Eu nem acredito.'],
     },
     topics: [
       { id: 'ajuda', label: 'Precisa de ajuda?', gesture: 'none', say: {
@@ -201,14 +218,14 @@ export function openConversation(id, ctx = {}, mem = { v: 1, npc: {} }) {
   const m = npcMem(mem, id), phase = talkPhase(ctx.questStep), night = isNight(ctx.hour ?? 12);
   let line;
   if (id === 'teo' && m.suspicion >= 3 && phase === 'chegada') line = pick(T.open.suspicious, m.n);
-  else if (night && T.open.night) line = pick(T.open.night, m.n);
-  else if (id === 'lira' && m.n === 0 && phase !== 'depois') line = pick(T.open.first, 0); // ela viu o herói morrer: a primeira conversa é sempre esta
-  else if (phase === 'depois' && T.open.depois) line = pick(T.open.depois, m.n);
+  else if (night && T.open.night && !caiu(phase)) line = pick(T.open.night, m.n);
+  else if (id === 'lira' && m.n === 0 && !caiu(phase)) line = pick(T.open.first, 0); // ela viu o herói morrer: a primeira conversa é sempre esta
+  else if (caiu(phase) && T.open.depois) line = pick(daFase(T.open, phase), m.n);
   else if (m.n === 0 && phase === 'chegada') line = pick(T.open.first, 0);
   else if (m.n === 0) line = pick(T.open.again, 0); // o herói já passou pela vila nesta fase: não se apresenta de novo
   else line = pick(T.open.again, m.n);
   // reconhece que o herói voltou de uma etapa da missão (memória de fase)
-  const back = m.n > 0 && m.lastPhase && m.lastPhase !== phase && phase !== 'chegada' ? [{ who: T.name, text: phase === 'depois' ? 'Você conseguiu mesmo!' : phase === 'portal' ? 'Você voltou! As crianças contaram que você salvou todo mundo.' : 'Ouvi barulho de luta na mata. Era você?' }] : [];
+  const back = m.n > 0 && m.lastPhase && m.lastPhase !== phase && phase !== 'chegada' ? [{ who: T.name, text: phase === 'fim' ? 'Você derrubou o dragão!' : phase === 'longe' ? 'Você voltou! Conta, como foi lá fora?' : phase === 'depois' ? 'Você conseguiu mesmo!' : phase === 'portal' ? 'Você voltou! As crianças contaram que você salvou todo mundo.' : 'Ouvi barulho de luta na mata. Era você?' }] : [];
   m.n++; m.lastPhase = phase;
   return { who: T.name, gesture: m.n === 1 ? 'wave' : T.gesture, opening: [...back, { who: T.name, text: line }], options: listOptions(id, ctx, mem) };
 }
@@ -226,7 +243,7 @@ export function answerTopic(id, topicId, ctx = {}, mem = { v: 1, npc: {} }) {
   const m = npcMem(mem, id), k = m.topics[topicId] || 0; m.topics[topicId] = k + 1;
   if (t.suspicion) m.suspicion += t.suspicion;
   const phase = talkPhase(ctx.questStep);
-  const text = t.hint ? ctx.hint : pick(t.say[phase] || t.say.chegada, k);
+  const text = t.hint ? ctx.hint : pick(daFase(t.say, phase) || t.say.chegada, k);
   const pages = (Array.isArray(text) ? text : [text]).map(l => l.startsWith('>') ? { who: ctx.heroName || 'Você', text: l.slice(1).trim() } : { who: T.name, text: l });
   if (id === 'teo' && m.suspicion === 3 && phase === 'chegada') pages.push({ who: T.name, text: 'Se quer saber do Bispo, traz o dinheiro e a gente conversa direito.' });
   return { pages, gesture: t.gesture || 'none', done: false };

@@ -4,9 +4,9 @@
 > resumo no meio; nada genérico, nada com cara de IA; consertar por conta própria o que parecer ruim. As frases entre aspas são dele.
 
 ## A · O que incomoda na hora
-- [ ] **A1 Respiração do herói:** "parece que eu tô bêbado… com sono… todo olhando pra lá, pra cá".
-- [ ] **A2 Contradições e falas antigas:** "aqui não tem nem pássaro. Logo em seguida começa a sair um monte de pássaro". Reler todas as falas dos sete atos.
-- [ ] **A3 Inimigo com o mesmo modelo do herói:** nunca mais.
+- [x] **A1 Respiração do herói:** "parece que eu tô bêbado… com sono… todo olhando pra lá, pra cá".
+- [x] **A2 Contradições e falas antigas:** "aqui não tem nem pássaro. Logo em seguida começa a sair um monte de pássaro". Reler todas as falas dos sete atos.
+- [x] **A3 Inimigo com o mesmo modelo do herói:** nunca mais.
 - [x] **A4 Botões:** no máximo 2 poderes + 1 skill equipados; Dash e Jump embaixo; tudo organizado.
 - [x] **A5 Bússola** que guia o jogador, no lugar da seta ("está horrível pra seguir").
 - [x] **A6 Ícones em pintura** (Leonardo; acabou o crédito, ChatGPT dele no Chrome): inventário, espada, dash, ataque, poderes, tudo. Proibido foto de modelo 3D ou desenho por código. Botão redondo como está.

@@ -25,9 +25,10 @@ export const FLOWER_NOTES = Object.freeze([
   'Nyra. Essa é nova. Acabaram de amarrar.'
 ]);
 /** Fala do herói ao pegar cada item (o nome aparece na pedra do Círculo). */
-export function requestPickupLine(item, heroName, progress = 0) {
+export function requestPickupLine(item, heroName, progress = 0, passo = 0) {
   if (item === 'flor') return FLOWER_NOTES[progress - 1] || null;
   if (item === 'agua') return 'Água limpa, sem nenhum brilho de ouro. É esta.';
+  if (item === 'nome' && passo >= 8) return 'Pronto. O meu nome fica do lado do nome do Edrik.';
   if (item === 'nome') return 'Pronto: EDRIK. Eu volto pra apagar esse nome.';
   return null;
 }

@@ -16,13 +16,13 @@ export const ROUNDS = Object.freeze([
   { n: 2, id: 'fogo', nome: 'O CHÃO DE FOGO', especies: ['e2', 'e2', 'e2'], xp: 160 },
   { n: 3, id: 'frio', nome: 'O FRIO', especies: ['e3', 'e3', 'e3'], xp: 160 },
   { n: 4, id: 'escudo', nome: 'O ESCUDO DE OURO', especies: ['common', 'e2', 'e3', 'e4'], xp: 160 },
-  { n: 5, id: 'eco', nome: 'A SUA SOMBRA', sombra: true, aura: 0xffd36a, xp: 0 }
+  { n: 5, id: 'eco', nome: 'O CAMPEÃO DE OURO', campeao: true, aura: 0xffd36a, xp: 0 }
 ].map(r => Object.freeze(r)));
 export function roundForSub(sub) { const i = sub - ACT5N.firstRound; return i >= 0 && i < ROUNDS.length ? ROUNDS[i] : null; }
 export function subForRound(n) { return ACT5N.firstRound + n - 1; }
 /** Save de antes do Mod 508 (eram sete lutas): quem estava depois da quinta fica na quinta. */
 export const limitaSub5 = sub => Math.max(0, Math.min(subForRound(ROUNDS.length), sub | 0));
-const FAZ = { jaulas: 'Quebre os três cadeados antes que as jaulas desçam', fogo: 'Vença os demônios e saia da tampa que brilhar', frio: 'Vença os demônios sem se afastar dos braseiros', escudo: 'Ataque só o demônio marcado de vermelho', eco: 'Vença a sua sombra. Ela devolve cada poder seu' };
+const FAZ = { jaulas: 'Quebre os três cadeados antes que as jaulas desçam', fogo: 'Vença os demônios e saia da tampa que brilhar', frio: 'Vença os demônios sem se afastar dos braseiros', escudo: 'Ataque só o demônio marcado de vermelho', eco: 'Vença o campeão. Cada poder que você usar volta em você' };
 export function act5Presentation(sub = 0) {
   if (sub <= ACT5N.via) return { title: 'ATO V · A ESTRADA DO COLISEU', objective: 'As suas asas estão no Coliseu. Sem elas não dá para atravessar o deserto da Ganância. Siga a estrada' };
   if (sub === ACT5N.feast) return { title: 'ATO V · O JANTAR', objective: 'A Ganância está na ponta da mesa. Vá até ela' };
@@ -31,7 +31,7 @@ export function act5Presentation(sub = 0) {
   return r ? { title: 'ATO V · LUTA ' + r.n + ' DE ' + ROUNDS.length, objective: FAZ[r.id] } : null;
 }
 
-export const SPEAKERS5 = { hero: 'heroi', mira: 'Mira', greed: 'Ganância', vero: 'Vero', fausto: 'Fausto', nico: 'Nico', mae: 'Mãe do Nico', preso: 'Preso da jaula', davi: 'Davi', sombra: 'A sua sombra' };
+export const SPEAKERS5 = { hero: 'heroi', mira: 'Mira', greed: 'Ganância', vero: 'Vero', fausto: 'Fausto', nico: 'Nico', mae: 'Mãe do Nico', preso: 'Preso da jaula', davi: 'Amaro', campeao: 'Campeão de ouro' };
 const S = SPEAKERS5;
 const say = (who, text, extra) => Object.assign({ type: 'say', who, text }, extra || {});
 const shot = (id, dur, args, extra) => Object.assign({ type: 'shot', id, dur, args: args || {} }, extra || {});
@@ -85,10 +85,10 @@ export function muroLines() {
 /** O menino da carroça das fichas (Nico) e a mãe. */
 export const NICO_LINES = Object.freeze({
   ask: [{ who: S.nico, text: 'Moço, a minha ficha caiu ali na estrada! Pega pra mim? Se eu sair da fila, perco a vez.' }],
-  thanks: [{ who: S.nico, text: 'Valeu! Cada ficha vale um pão. Dão uma para quem assiste a uma luta inteira.' }, { who: S.mae, text: 'O meu marido, o Davi, ganhou as cinco lutas. Era para ele ter voltado para casa.' },
+  thanks: [{ who: S.nico, text: 'Valeu! Cada ficha vale um pão. Dão uma para quem assiste a uma luta inteira.' }, { who: S.mae, text: 'O meu marido, o Amaro, ganhou as cinco lutas. Era para ele ter voltado para casa.' },
     { who: S.nico, text: 'Ele não voltou. Se você entrar lá, procura o meu pai? A barba dele é enorme.' }],
   volta: [{ who: S.nico, text: 'Moço! Meu pai voltou! A barba ficou meio dourada, mas é ele!' }],
-  done: [{ who: S.nico, text: 'O nome do meu pai é Davi, e a barba é enorme. Não esquece.' }]
+  done: [{ who: S.nico, text: 'O nome do meu pai é Amaro, e a barba é enorme. Não esquece.' }]
 });
 /** O homem que fugiu da arena (luta na estrada) e o que ele conta depois. */
 export function desertorBarkLines() { return [{ who: S.fausto, text: 'Me solta! Eu desisti! Não quero mais prêmio nenhum!' }, { who: 'Cobrador', text: 'Ela já pagou por você. Você volta para a arena.' }]; }
@@ -97,7 +97,7 @@ export function desertorLines() {
     { who: S.fausto, text: 'Obrigado. Eu fugi depois da segunda luta.' },
     { who: S.hero, text: 'Como é lá dentro?' },
     { who: S.fausto, text: 'Cada luta tem uma armadilha: jaula, fogo no chão, frio. Olha a arena antes de olhar o inimigo.' },
-    { who: S.fausto, text: 'Na última, ela põe você para lutar contra você mesmo.' },
+    { who: S.fausto, text: 'Na última vem o campeão dela, um homem todo de ouro. Eu fugi antes de chegar nele.' },
     { who: S.hero, text: 'Tem gente presa lá?' },
     { who: S.fausto, text: 'Muita, embaixo da arena. Eu ouvia eles batendo no chão. Eu não tive coragem de descer.' }
   ];
@@ -154,9 +154,10 @@ const ENTRA = {
   fogo: () => [G('O chão desta luta queima. Ele brilha antes, para não dizerem que eu trapaceio.'), H('Se queima o meu pé, queima o deles também.')],
   frio: () => [G('Você está suando. Eu abaixo a temperatura.'), H('Três braseiros. Se um apagar, eu acendo de novo com a espada.')],
   escudo: () => [G('Um demônio de cada Bispo que você matou. E um escudo de ouro para eles dividirem.'), H('O escudo cobre três. Sempre sobra um.')],
-  eco: () => [G('A última luta é contra quem mais quer o prêmio. Olhe para o chão.'), act('sombra-sobe'), wait(1.6),
-    say(S.sombra, 'Eu sou você, cansado. Aceita a oferta e a gente para de lutar.', { actor: 'enemy' }), H('Sai da frente.'),
-    say(S.sombra, 'Todo poder que você usar, eu uso também. Um instante depois, no mesmo lugar.', { actor: 'enemy' })]
+  eco: () => [G('A última luta é contra o meu campeão. Ele ganhou as cinco e aceitou o prêmio.'), shot('campeao-entra', 2.6, { cam: 'orbit', on: 'enemy', from: .5, to: -.35, r: 4.3, h: 1.25, y: .95 }, { with: [act('campeao-entra')] }),
+    say(S.campeao, 'Eu não canso e não sinto dor. Aceita o prêmio e fica aqui comigo.', { actor: 'enemy' }), H('Essa barba… Amaro? O Nico está te esperando lá fora!'),
+    say(S.campeao, 'Eu não conheço esse nome.', { actor: 'enemy' }),
+    G('E tem mais uma regra. Todo poder que você usar volta em você, no mesmo lugar.')]
 };
 const SAI = {
   jaulas: () => [say(S.preso, 'Obrigado, moço! Tem mais gente lá embaixo!', { actor: 'plano' }), G('Você se cansou por três desconhecidos. Eu não faria isso.'), H('Eu sei que não.')],
@@ -168,13 +169,13 @@ export function roundIntroScene(n) { const r = ROUNDS[n - 1]; return r ? [shot('
 export function roundOutroScene(n) { const r = ROUNDS[n - 1]; return r && SAI[r.id] ? SAI[r.id]() : []; }
 
 /* ---------- A oferta e as asas ---------- */
-/** A sombra cai: as asas descem presas nas correntes e ela pergunta de novo (cartão RECUSAR / ACEITAR). */
+/** O campeão cai: as asas descem presas nas correntes e ela pergunta de novo (cartão RECUSAR / ACEITAR). */
 export function prizeScene() {
   return [
     shot('asas-descem', 3.4, { cam: 'look', on: 'asas', off: [-6.5, .4, 3.4], at: [0, 1.6, 0] }, { with: [act('asas-descem')] }),
     G('Cinco lutas. São as suas asas, pode olhar de perto. Eu não menti.'),
     G('Fique com elas e com a sua vida. É só ir embora.'),
-    say(S.sombra, 'Aceita. A gente não aguenta mais seis Pecados.', { actor: 'enemy' }),
+    say(S.campeao, 'Aceita. Eu aceitei, e nunca mais senti medo.', { actor: 'enemy' }),
     say(S.vero, 'Olha o que falta, rapaz! Olha o que ela não falou!', { actor: 'vero' }),
     ask('premio')
   ];
@@ -184,7 +185,7 @@ export function takePrizeScene() {
   return [
     act('premio-ouro'), wait(1.6),
     H('A minha mão está virando ouro!'),
-    say(S.sombra, 'Fica parado. Já vai passar.', { actor: 'enemy' }),
+    say(S.campeao, 'Fica parado. Já vai passar.', { actor: 'enemy' }),
     H('Ela não devolve as asas. Ela guarda as asas e guarda quem veio buscar.'),
     act('premio-volta'), wait(1)
   ];
@@ -202,7 +203,7 @@ export function recusaScene() {
     say(S.vero, 'A arquibancada! Eles estão se mexendo!', { actor: 'vero' }),
     act('davi'), wait(.4),
     say(S.davi, 'Onde eu estou? Cadê o meu filho?', { actor: 'davi' }),
-    H('Davi? O Nico está na carroça do pão. Ele contou da sua barba.'),
+    H('O Nico está na carroça do pão, Amaro. Ele nunca parou de te procurar.'),
     act('mira-desce'), wait(1),
     say(S.mira, 'Trinta e dois presos, todos na rua. Eu tinha contado errado.', { actor: 'mira' }),
     act('tremor'),

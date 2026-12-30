@@ -56,6 +56,8 @@ const STYLES = {
   cobradorRF: { core: 0xffffff, body: 0x9ad0ff, rim: 0x1b3d70, accent: 0xffffff, dark: 0x04090f, blend: 'normal', rakes: 1, width: .8, ext: .8, inner: .06, life: .3, sparks: 0xd8eeff, spark2: 0x2a5490, star: 0xffffff },
   cobradorP: { core: 0xffe9c8, body: 0xe0561a, rim: 0x2a0a02, accent: 0xffb050, dark: 0x0c0301, blend: 'normal', rakes: 1, width: 1.1, ext: .6, inner: .1, life: .34, sparks: 0xffa040, spark2: 0x5a1a04, star: 0xffe2b0 },
   cobradorPF: { core: 0xffffff, body: 0xff7a1e, rim: 0x4a1202, accent: 0xffd890, dark: 0x140501, blend: 'normal', rakes: 1, width: 1.45, ext: .9, inner: .1, life: .44, sparks: 0xffc060, spark2: 0x8a2a06, star: 0xfff2d0 },
+  campeao: { core: 0xfffdf0, body: 0xffb52e, rim: 0x6a3204, accent: 0xffe9a8, dark: 0x1c0d02, blend: 'normal', rakes: 1, width: 1.3, ext: .9, inner: .08, life: .34, sparks: 0xffd46a, spark2: 0x7a4408, star: 0xfff4cc },
+  campeaoF: { core: 0xffffff, body: 0xff9a14, rim: 0x7a3000, accent: 0xfff0b8, dark: 0x201002, blend: 'normal', rakes: 1, width: 1.75, ext: 1.2, inner: .08, life: .46, sparks: 0xffc040, spark2: 0x9a4a06, star: 0xffffff },
   mestra: { core: 0xffffff, body: 0xff8cc6, rim: 0x7a1848, accent: 0xffe0f0, dark: 0x1a040e, blend: 'normal', rakes: 1, width: 1.1, ext: .8, inner: .06, life: .34, sparks: 0xffb8dc, spark2: 0x8a2456, star: 0xfff0f8 },
   mestraF: { core: 0xffffff, body: 0xff5cae, rim: 0x8a1450, accent: 0xffd0e8, dark: 0x22040f, blend: 'normal', rakes: 1, width: 1.5, ext: 1.1, inner: .06, life: .44, sparks: 0xffa0d2, spark2: 0xa02a66, star: 0xffffff },
   demon: { core: 0xf3d9ff, body: 0x8b2cff, rim: 0x4a0f8f, accent: 0x1a0626, dark: 0x07010d, blend: 'add', rakes: 3, width: .55, ext: .9, inner: .1, life: .22, sparks: 0xc57cff, spark2: 0x2b0a40, star: 0xe7c2ff },

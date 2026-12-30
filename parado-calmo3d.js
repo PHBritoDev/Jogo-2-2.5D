@@ -42,3 +42,20 @@ export function respiraDe(T, raiz, clipe, { pose = 0, nome = clipe.name, forca =
   a.stop(); mix.uncacheRoot(raiz); for (const [o, p, q, s] of guarda) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); } raiz.updateMatrixWorld(true);
   const c = new T.AnimationClip(nome, RESPIRA.dura, trilhas); c.userData = { respira: true }; return c;
 }
+
+/**
+ * Mod 558 — a guarda do herói. O clipe de combate deixava o rosto 32° para o lado e o corpo balançando 10 cm sem parar.
+ * Sobra um terço do balanço e o pescoço devolve o olhar para a frente, onde está o inimigo.
+ */
+export function guardaFirme(T, raiz, clipe, { sobra = .34, lado = 26, cima = -14 } = {}) {
+  const c = acalmaParado(T, clipe, sobra), ossos = {}; raiz.traverse(o => { if (o.isBone && !ossos[o.name]) ossos[o.name] = o; });
+  const guarda = Object.values(ossos).map(o => [o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]), mix = new T.AnimationMixer(raiz), a = mix.clipAction(c); a.play(); mix.setTime(0); raiz.updateMatrixWorld(true);
+  const base = raiz.getWorldQuaternion(new T.Quaternion()), qp = new T.Quaternion(), eixo = new T.Vector3(), g = new T.Quaternion(), h = new T.Quaternion(), q = new T.Quaternion(), rad = Math.PI / 180;
+  for (const [nome, parte] of [['Neck', .45], ['Head', .55]]) {
+    const o = ossos[nome], t = c.tracks.find(x => x.name === nome + '.quaternion'); if (!o || !t) continue; o.parent.getWorldQuaternion(qp).invert();
+    g.setFromAxisAngle(eixo.set(0, 1, 0).applyQuaternion(base).applyQuaternion(qp).normalize(), lado * parte * rad); h.setFromAxisAngle(eixo.set(1, 0, 0).applyQuaternion(base).applyQuaternion(qp).normalize(), cima * parte * rad); g.multiply(h);
+    for (let i = 0; i < t.values.length; i += 4) q.fromArray(t.values, i).premultiply(g).toArray(t.values, i);
+  }
+  a.stop(); mix.uncacheRoot(raiz); for (const [o, p, r, s] of guarda) { o.position.copy(p); o.quaternion.copy(r); o.scale.copy(s); } raiz.updateMatrixWorld(true);
+  c.userData = { ...(clipe.userData || {}), guarda: true }; return c;
+}

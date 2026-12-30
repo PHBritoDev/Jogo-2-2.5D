@@ -63,7 +63,7 @@ export const CONVERSA = fz({
     fz(['Tem uma mulher lá, a Socorro. Mora com o filho, o Tito. Se eles precisarem de ajuda, ajuda.'])
   ]),
   ato3: fz([
-    fz(['O Leif é mais novo que eu. Teimoso. No dia do gelo ele foi buscar gente na escadaria.', 'Eu mandei ele ir. Eu penso nisso todo dia.']),
+    fz(['O Leif é mais novo que eu. Teimoso. No dia do gelo ele me empurrou para fora da fila.', 'Ele ficou no meu lugar. Eu penso nisso todo dia.']),
     fz(['O ZAR\'KHAEL era carrasco. Quem ele toca congela, e os anos da pessoa ficam com ele.', 'Tira os anos dele e ele volta a ser só um homem com medo.']),
     fz(['Se o Leif acordar antes de eu chegar, fala que eu estou indo. Só isso.'])
   ]),

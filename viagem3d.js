@@ -49,7 +49,7 @@ export const PROSAS = fz([
   { id: 'prosa-flor', s: 1440, falas: ['A Lira ia gostar dessas flores.', 'Ela me achou caído no mato e me deu comida sem nem saber meu nome.', 'Quando eu voltar pra Eldória, levo uma pra ela.'] },
   { id: 'prosa-agua', s: 2400, falas: ['Tá com sede? Aguenta mais um pouco.', 'No dojo deve ter água pra você. Chá eu acho que você não toma.'] },
   { id: 'prosa-duelo', s: 4060, falas: ['Dois selos quebrados. Faltam dois.', 'E cada Bispo que cai deixa o próximo mais bravo.', 'Esfriou, né? Anda que esquenta.'] },
-  { id: 'prosa-silencio', s: 4830, falas: ['Escuta. Nem passarinho tem aqui.', 'Ele congelou uma cidade inteira só pra não morrer. Que medroso.'] },
+  { id: 'prosa-silencio', s: 4830, falas: ['Que frio. Eu não sinto mais a ponta dos dedos.', 'Ele congelou uma cidade inteira só pra não morrer. Que medroso.'] },
   { id: 'prosa-demora', s: 6960, falas: ['O castelo é logo ali em cima.', 'A Mira já deve estar esperando na escadaria.', 'Vamos. Ela esperou demais por esse dia.'] }
 ].map(p => fz({ ...p, falas: fz(p.falas), i: indiceEm(p.s) })));
 

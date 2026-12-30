@@ -9,10 +9,10 @@ const CENAS = ['viaStartScene', 'chamadoScene', 'asasVoltamScene', 'muroLines', 
 const all = () => CENAS.flatMap(n => A[n]()).concat(ROUNDS.flatMap(r => A.roundIntroScene(r.n).concat(A.roundOutroScene(r.n))), Object.values(A.NICO_LINES).flat());
 const falas = () => all().filter(s => s.text), text = () => falas().map(s => s.text).join(' \n ');
 
-test('Mod 508: cinco lutas, cada uma com a sua armadilha, e a sombra do herói na última', () => {
+test('Mod 508: cinco lutas, cada uma com a sua armadilha, e o campeão de ouro na última', () => {
   assert.deepEqual(ROUNDS.map(r => r.id), ['jaulas', 'fogo', 'frio', 'escudo', 'eco']);
   assert.deepEqual([...new Set(ROUNDS.flatMap(r => r.especies || []))].sort(), ['common', 'e2', 'e3', 'e4'], 'BIBLIA: os quatro tipos de demônio');
-  assert.ok(ROUNDS[4].sombra);
+  assert.ok(ROUNDS[4].campeao);
   for (const r of ROUNDS) { assert.equal(roundForSub(subForRound(r.n)).n, r.n); assert.match(act5Presentation(subForRound(r.n)).title, new RegExp('LUTA ' + r.n + ' DE 5')); }
   for (const sub of [ACT5N.via, ACT5N.feast, ACT5N.arena]) assert.ok(act5Presentation(sub).objective);
   assert.equal(A.limitaSub5(9), subForRound(5), 'save de quando eram sete lutas'); assert.equal(A.limitaSub5(4), 4);

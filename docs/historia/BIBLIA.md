@@ -82,7 +82,7 @@ Os títulos dos Bispos são do criador e não mudam: VHAZRAEL, O Ceifador dos Co
 
 **IV · A torre: o quarto selo.** Cada andar é uma prova diferente, não só mais uma luta. *Chefe:* VÉRAXION. Antes de cair, ele mostra a ordem que o anjo escondeu: **cada Pecado que você matar fica preso dentro de você**. No sétimo, você morre com eles. O anjo sabia.
 
-**V · O Coliseu.** Sem selos, a Ganância te chama e faz a oferta: suas asas e sua vida de volta, se você parar. *Missão:* sobreviver à arena contra os quatro tipos de demônio e contra a sua própria sombra. Você recusa e toma as asas à força.
+**V · O Coliseu.** Sem selos, a Ganância te chama e faz a oferta: suas asas e sua vida de volta, se você parar. *Missão:* sobreviver à arena contra os quatro tipos de demônio e contra o campeão de ouro dela, o Amaro, que aceitou o prêmio. Você recusa e toma as asas à força.
 
 **VI · O deserto: a Ganância.** *Missão:* atravessar o deserto voando, com o Verme da Areia atrás. Ela traz os quatro Bispos de volta. Depois vem a luta em três formas. Ela morre e o poder dela entra em você: **1 de 7**.
 
@@ -178,17 +178,17 @@ pessoa vendida. Dentro da torre, o que ele fala vira lei. Cai sem se arrepender:
 **O que está em jogo:** as asas do herói. Sem elas ninguém atravessa o deserto da Ganância, e é ela que está com elas.
 
 - **A estrada:** a pena do lacre puxa para o sul. O **muro das crianças** mostra um pai que venceu e virou ouro. O **Nico** vende fichas
-  por pão e procura o pai, o **Davi**, "de barba enorme". O **Fausto** fugiu da arena e conta que cada luta tem uma armadilha (luta para
+  por pão e procura o pai, o **Amaro**, "de barba enorme". O **Fausto** fugiu da arena e conta que cada luta tem uma armadilha (luta para
   salvá-lo). O **Vero** ganhou as cinco lutas há dez anos e disse não: "Ela mostra o que você ganha e esconde o que você perde."
 - **O jantar:** a Ganância chama o herói falando pela boca de um homem de ouro. Na mesa, diz a verdade: quem a mata a carrega por dentro,
   e com sete Pecados ele morre. Oferece as asas e a vida de volta se ele parar. Ele diz não. O corpo na mesa era só uma estátua.
 - **As cinco lutas** (`arena5.js`): 1 **as jaulas** (três presos descem para o poço enquanto se luta; três golpes quebram o cadeado) ·
   2 **o chão de fogo** (a tampa brilha antes; o fogo pega os demônios também) · 3 **o frio** (ficar perto do braseiro; um golpe acende de
-  novo) · 4 **o escudo de ouro** (um demônio de cada Bispo; só o marcado de vermelho sangra) · 5 **a sua sombra** (devolve cada poder no
-  lugar onde você estava). Quem não erra a regra ganha metade a mais.
+  novo) · 4 **o escudo de ouro** (um demônio de cada Bispo; só o marcado de vermelho sangra) · 5 **o campeão de ouro** (é o Amaro; cada poder volta
+  no lugar onde você estava). Quem não erra a regra ganha metade a mais.
 - **A segunda oferta:** as asas descem presas em correntes. ACEITAR faz a mão virar ouro, ele larga a tempo e a pergunta volta. RECUSAR:
   "Falta você dizer quantas pessoas ficam aqui quando eu for embora." Ele arranca as asas das correntes.
-- **O fim:** sem o ouro dela a arquibancada acorda, o Davi volta para o Nico, a Mira tira trinta e dois presos por baixo e o Coliseu
+- **O fim:** sem o ouro dela a arquibancada acorda, o Amaro volta para o Nico, a Mira tira trinta e dois presos por baixo e o Coliseu
   desaba em blocos. A ruína fica no mapa. **O voo volta aqui e fica para sempre.**
 
 ---

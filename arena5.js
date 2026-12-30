@@ -7,7 +7,7 @@
  *  2 FOGO    as tampas do chão avisam e soltam fogo; o fogo pega os demônios também (o vulcão de Cinzária).
  *  3 FRIO    ficar perto de um braseiro aceso; um golpe acende de novo (a noite de Invernália).
  *  4 ESCUDO  um demônio de cada Bispo; o escudo dela protege três e um sangra de cada vez.
- *  5 ECO     a sombra do herói: todo poder usado volta no lugar em que ele estava.
+ *  5 ECO     o campeão de ouro (Amaro, que aceitou o prêmio): todo poder usado volta no lugar em que ele estava.
  * Coordenadas da arena: centro na origem, raio 16, o herói entra em (-10, 0). Pesquisa: docs/galaxia1/evolucao/pesquisa-ato5.md.
  */
 const fz = Object.freeze, dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
@@ -16,7 +16,7 @@ export const REGRAS = fz({
   fogo: fz({ nome: 'O chão de fogo', objetivo: 'Vença os demônios. A tampa brilha antes de soltar o fogo', dica: 'Saia da tampa que brilhar. O fogo pega os demônios também.', perfeito: 'O FOGO NÃO TE PEGOU' }),
   frio: fz({ nome: 'O frio', objetivo: 'Vença os demônios sem congelar. Bata no braseiro apagado para acender', dica: 'Fique perto do fogo. Bata no braseiro apagado para acender.', perfeito: 'O FRIO NÃO TE PEGOU' }),
   escudo: fz({ nome: 'O escudo de ouro', objetivo: 'Ataque o demônio marcado de vermelho. O escudo de ouro protege os outros', dica: 'Só o marcado de vermelho sangra. O escudo troca de dono.', perfeito: 'NENHUM TEMPO PERDIDO' }),
-  eco: fz({ nome: 'A sua sombra', objetivo: 'Vença a sua sombra. Todo poder que você usar volta em você', dica: 'Usou um poder? Saia do lugar. Ela devolve.', perfeito: 'ELA NÃO TE ACERTOU COM O SEU PODER' })
+  eco: fz({ nome: 'O campeão de ouro', objetivo: 'Vença o campeão. Todo poder que você usar volta em você', dica: 'Usou um poder? Saia do lugar. Ele volta em você.', perfeito: 'NENHUM PODER VOLTOU EM VOCÊ' })
 });
 
 /* ---------- 1 · as jaulas ---------- */
@@ -81,8 +81,7 @@ export function criaEscudo() {
 }
 
 /* ---------- 5 · o eco ---------- */
-/** vida: a sombra aguenta três vezes a vida do herói; com uma só, a última luta acabava em 12 s. */
-export const ECO = fz({ vida: 3, espera: 1.25, raio: 2.6, dano: .08 });
+export const ECO = fz({ espera: 1.25, raio: 2.6, dano: .08 });
 export function criaEco() {
   const L = { ecos: [], pegou: 0, devolvidos: 0, lanca(x, z) { L.ecos.push({ x, z, t: ECO.espera }); },
     tick(dt, x, z) { const r = []; for (let i = L.ecos.length - 1; i >= 0; i--) { const e = L.ecos[i]; e.t -= dt; if (e.t <= 0) { L.ecos.splice(i, 1); L.devolvidos++; const pegou = dist(x, z, e.x, e.z) < ECO.raio; if (pegou) L.pegou++; r.push({ x: e.x, z: e.z, pegou }); } } return r; } };

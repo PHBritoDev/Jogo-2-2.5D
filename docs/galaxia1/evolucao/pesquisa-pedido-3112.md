@@ -92,3 +92,12 @@
 - **Aura** (superhivemarket Aura FX, fórum da Unreal, 80.lv): fita larga e cheia parece banana. Fios finos dentro de uma fita quase transparente parecem energia correndo. Na frente do corpo a fita quase some, para não tapar o herói.
 - A busca sobre cenas de transformação trouxe pouco; a ordem da cena (giram, entram um por um, rasga de costas, olhos de perto, abre) foi acertada olhando as fotos.
 - **Visto no jogo**: inventário, cena inteira de noite e a luta com a Ganância já na forma nova. Ela ganhou 43% de vida para acompanhar.
+
+## Campeão de ouro no lugar da sombra do herói (A3)
+- **Campeão Gundyr, Dark Souls 3** (darksouls3.wiki.fextralife.com, videogamer.com, gamedesignskills.com): o mesmo lutador volta mais rápido e insistente, com fase nova perto da metade da vida e arma de alcance longo. Golpe novo pesa mais do que vida a mais.
+- **Aqui**: a última luta do Coliseu é contra o Amaro, pai do Nico, coberto de ouro: corpo de morador vestido, espada própria, golpes próprios e segunda fase aos 50%. Quando o ouro cai, é ele que acorda no mesmo lugar.
+- **Visto no jogo**: entrada, luta, prêmio, recusa e queda. Corrigido olhando: ele aparecia sem roupa, tinha o mesmo nome do herói de teste e a câmera das asas atravessava o corpo dele.
+
+## Herói parado e falas (A1 e A2)
+- Parado calmo só respira; na guarda a cabeça anda no máximo 2,1 cm e o olhar fica no lugar.
+- Lidas as falas dos sete atos. Os moradores e os pedidos da vila agora mudam conforme o ponto da história, e nenhuma fala cita coisa que a tela desmente.

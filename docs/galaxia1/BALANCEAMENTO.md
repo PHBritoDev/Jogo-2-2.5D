@@ -47,7 +47,7 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 4270 | 43 · 4 · 6940 | Presa do Dragão (3) | 6 s | ×20,2 |
 | 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 5262 | 43 · 4 · 6940 | Presa do Dragão (4) | 7 s | ×20,2 |
 | 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 5572 | 44 · 4 · 7320 | Presa do Dragão (4) | 8 s | ×20,2 |
-| 5 | A sua sombra | 1 | 21960 | 44 · 4 · 7320 | Presa do Dragão (4) | 30 s | ×15,15 |
+| 5 | Campeão de ouro | 1 | 52242 | 44 · 4 · 7320 | Presa do Dragão (4) | 71 s | ×15,15 |
 | 6 | Cobradores da Água | 3 | 16607 | 46 · 5 · 8960 | Presa do Dragão (4) | 54 s | ×29,09 |
 | 6 | **Revanche · VHAZRAEL** | 1 | 39463 | 47 · 5 · 9450 | Presa do Dragão (5) | 39 s | ×15,58 |
 | 6 | **Revanche · VORGAZHEK** | 1 | 50845 | 48 · 5 · 9970 | Presa do Dragão (6) | 43 s | ×15,58 |
@@ -185,7 +185,7 @@ Cada Despertar multiplica a vida por 1,10 e o dano por 1,15, e sobe o limite de 
 | elite1 | 220 | 1.900 |
 | elite2 | 220 | 1.900 |
 | elite4 | 220 | 1.900 |
-| sombra | 500 | 4.200 |
+| campeao | 500 | 4.200 |
 | zealot | 45 | 70 · 130 · 230 · 380 · 500 · 800 · 1.250 |
 | hollow | 55 | 70 · 130 · 230 · 380 · 500 · 800 · 1.250 |
 

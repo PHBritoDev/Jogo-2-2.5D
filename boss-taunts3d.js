@@ -4,7 +4,7 @@
  * O texto aparece como legenda discreta acima dos botões; nenhuma fala trava controle, câmera ou tempo.
  */
 export const VHAZRAEL_TAUNTS = Object.freeze({
-  volta: ['Voltou? Deus tem quantos de você?', 'Já te matei três vezes. Eu não canso.', 'Outra vez? Traz as asas da próxima.'],
+  volta: ['Voltou? Deus tem quantos de você?', 'Já te matei antes. Eu não canso.', 'Outra vez? Traz as asas da próxima.'],
   start: ['Eu te matei com um golpe. Quer ver de novo?', 'Sem asas você não é nada.'],
   dodge: ['Correr só adia.', 'Pode fugir. A porta está trancada.', 'Uma hora você cansa.'],
   heroHit: ['Você acertou. Não vai se repetir.', 'Isso foi sorte.', 'Vai pagar por esse.'],
@@ -77,6 +77,11 @@ export const GREED2_TAUNTS = Object.freeze({
 });
 /** Mod 509: o que a Mira diz lutando na última forma (começo, meio e fim da vida da Ganância). */
 export const MIRA_BARKS = Object.freeze(['Eu abro, você bate!', 'Não olha para mim. Olha para ela!', 'Está quase! Não para por minha causa!']);
+/** Mod 558: depois do Coliseu o herói tem as asas de volta; a provocação sobre a falta delas sai. */
+export function falasDaHora(lines, temAsas) {
+  if (!temAsas) return lines;
+  return Object.fromEntries(Object.entries(lines).map(([k, L]) => { const s = L.filter(t => !/\basas\b/i.test(t)); return [k, s.length ? s : L]; }));
+}
 /** Nome e falas de cada chefe que conversa durante a luta. */
 export const BOSS_TALK = Object.freeze({
   vhazrael: Object.freeze({ name: 'VHAZRAEL', lines: VHAZRAEL_TAUNTS }),
