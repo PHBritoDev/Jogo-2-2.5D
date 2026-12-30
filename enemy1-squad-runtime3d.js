@@ -1,4 +1,5 @@
 import {makeJudgmentSeal} from './vhazrael-judgment-vfx3d.js';
+import { fechaPunhos, centroDoCabo } from './punho3d.js'; // Mod 528: os dedos fecham no cabo
 import {bakeCombatClips} from './combat-rig3d.js';
 import {BOSS_MOVES,bossPose,bossTraceContact,traceWindows} from './boss-choreography3d.js';
 import { Enemy1Squad } from './enemy1-squad3d.js';
@@ -83,7 +84,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
   const miniLook = createMiniLook(T);
   function makeBody(a) {
     const src = ctx.source(a.kind); if (!src || !src.model) return null;
-    const m = measureSource(src), model = ctx.clone(src.model); model.visible = true; model.position.set(0, 0, 0); model.rotation.set(0, 0, 0);
+    fechaPunhos(T, src.model, a.kind, a.kind === 'veraxion' ? ['Right', 'Left'] : ['Right']); const m = measureSource(src), model = ctx.clone(src.model); model.visible = true; model.position.set(0, 0, 0); model.rotation.set(0, 0, 0);
     const k = heightFor(a.kind) / m.h; model.scale.copy(src.model.scale).multiplyScalar(k); model.position.y = -m.minY * k;
     const mats = [];
     model.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
@@ -100,7 +101,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     const scales = []; model.traverse(o => scales.push([o, o.scale.clone()]));
     const mixer = new T.AnimationMixer(model), acts = {};
     for (const [role, act] of Object.entries(src.actions || {})) { const clip = act && act.getClip && act.getClip(); if (clip) acts[role] = mixer.clipAction(clip); }
-    const b = { timeScales: src.timeScales || null, hasDeath: !!src.nativeDeath, /* só rigs que pedem (Demonio1); Enemy2 etc. mantêm a queda procedural */ height:heightFor(a.kind), holder, model, mixer, acts, mats, scales, cur: null, rev: -1, flash: 0, dead: 0, hand: null, lhand: null, head: null, weapon: null, fall: 0, k };
+    const b = { timeScales: src.timeScales || null, hasDeath: !!src.nativeDeath, /* só rigs que pedem (Demonio1); Enemy2 etc. mantêm a queda procedural */ height:heightFor(a.kind), holder, model, mixer, acts, mats, scales, cur: null, rev: -1, flash: 0, dead: 0, hand: null, lhand: null, head: null, weapon: null, fall: 0, k, cabo: centroDoCabo(T, a.kind) };
     model.traverse(o => { if (!b.hand && /^(mixamorig)?RightHand$/i.test(o.name)) b.hand = o; if (!b.lhand && /^(mixamorig)?LeftHand$/i.test(o.name)) b.lhand = o; if (!b.head && /^(mixamorig)?Head$/i.test(o.name)) b.head = o; });
     if (COBRADORES[a.kind]) { b.fio = { base: model.getObjectByName('fio-base'), ponta: model.getObjectByName('fio-ponta'), rastro: COBRADORES[a.kind].rastro }; const v = 1 + ((parseInt(String(a.id).slice(1), 10) * 37) % 7 - 3) * .012; holder.scale.set(COBRADORES[a.kind].largura * v, v, COBRADORES[a.kind].largura * v); }
     if(a.kind==='common')attachDemonClaws(b);

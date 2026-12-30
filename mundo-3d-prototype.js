@@ -98,6 +98,7 @@ import { MASSACRE_SPOT, SEWER_DOOR, SEWER_TRAIL, JOURNEY_ENEMIES, CAGE_CLEARING,
 import {mountEldoriaLiveVillage} from './eldoria-live-village3d.js';
 import {VZ_FILE,VZ_ROLES,VZ_IN_PLACE,VZ_TIME,VZ_MOVES,hipStart,recenterClip,calibrateGrip} from './vhazrael-rig3d.js';
 import { attachKatana } from './enemy3-runtime3d.js'; // Mod 498: a lâmina do Bispo na cena em que ele mata o herói
+import { fechaPunhos, centroDoCabo } from './punho3d.js'; // Mod 528: mão fechada no cabo
 import {loadTorchSource,placeTorches} from './eldoria-torches3d.js';
 import {ELDORIA_PLOTS,ELDORIA_MARKET,ELDORIA_DRY_FOUNTAIN} from './eldoria-live-village3d.js';
 import {createVillageSolidQuery} from './eldoria-village-solids.js';
@@ -5707,18 +5708,18 @@ function updateNightFight(dt){
 }
 /** VHAZRAEL de corpo inteiro na cena da noite, com a Lâmina do Trono presa à mão (mesma empunhadura da luta). */
 function makeNightBishop(){
- const src=rigSource('bishop1');if(!src)return null;const P=player.position,g=NIGHT_FIGHT.bishopGap,x=P.x+Math.sin(playerYaw)*g,z=P.z+Math.cos(playerYaw)*g,c=makeFoeClone('bishop1',{x,z},{});if(!c)return null;
+ const src=rigSource('bishop1');if(!src)return null;fechaPunhos(THREE,src.model,'vhazrael');const P=player.position,g=NIGHT_FIGHT.bishopGap,x=P.x+Math.sin(playerYaw)*g,z=P.z+Math.cos(playerYaw)*g,c=makeFoeClone('bishop1',{x,z},{});if(!c)return null;
  c.holder.name='vhazrael-da-noite';c.holder.rotation.y=playerYaw+Math.PI;c.chao=groundHeightAt(x,z);c.acts={};for(const k of ['idle','jump','vz_fall','look']){const a=src.actions[k];if(a)c.acts[k]=c.mixer.clipAction(a.getClip());}
  c.mixer.stopAllAction();c.toca=(k,uma)=>{const a=c.acts[k];if(!a)return;for(const o of Object.values(c.acts))if(o!==a)o.fadeOut(.14);a.reset();a.setEffectiveWeight(1);if(uma){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;}a.fadeIn(.1).play();};
  c.holder.traverse(o=>{if(!c.hand&&o.isBone&&/^(mixamorig)?RightHand$/i.test(o.name))c.hand=o;if(o.isMesh)o.castShadow=!terrainLowSpec;});
- const b={hand:c.hand,holder:c.holder};try{attachKatana(THREE,scene,b,'vhazrael');b.grip=calibrateGrip(THREE,src.model,cloneSkinned,src.actions.idle&&src.actions.idle.getClip());c.arma=b;}catch(e){console.warn('Lâmina do Bispo na cena da noite',e);}
+ const b={hand:c.hand,holder:c.holder,cabo:centroDoCabo(THREE,'vhazrael')};try{attachKatana(THREE,scene,b,'vhazrael');b.grip=calibrateGrip(THREE,src.model,cloneSkinned,src.actions.idle&&src.actions.idle.getClip());c.arma=b;}catch(e){console.warn('Lâmina do Bispo na cena da noite',e);}
  return c;
 }
 function tickNightBishop(c,dt){
  c.mixer.update(dt);const h=c.holder,L=nightFight&&nightFight.luz;h.updateMatrixWorld(true);
  if(L){if(L.parent!==scene){scene.add(L);L.color.setHex(0xff8a48);L.distance=11;L.name='luz-do-bispo';}const y=h.rotation.y;L.position.set(h.position.x+Math.sin(y)*1.6+Math.cos(y)*1.1,h.position.y+2.3,h.position.z+Math.cos(y)*1.6-Math.sin(y)*1.1);L.intensity=15+Math.sin(performance.now()*.011)*1.6;}
  storyAnchors.enemy={x:h.position.x,z:h.position.z,y:h.position.y,yaw:h.rotation.y};
- const b=c.arma;if(b&&b.weaponRoot&&c.hand){c.hand.getWorldPosition(b.weaponRoot.position);c.hand.getWorldQuaternion(b.weaponRoot.quaternion);b.weaponRoot.quaternion.multiply(b.grip);b.weaponRoot.visible=h.visible;try{b.weapon.userData.updateFx&&b.weapon.userData.updateFx(performance.now()*.001,0,terrainLowSpec,h.visible);}catch(_){}}
+ const b=c.arma;if(b&&b.weaponRoot&&c.hand){c.hand.updateWorldMatrix(true,false);b.weaponRoot.position.copy(b.cabo).applyMatrix4(c.hand.matrixWorld);c.hand.getWorldQuaternion(b.weaponRoot.quaternion);b.weaponRoot.quaternion.multiply(b.grip);b.weaponRoot.visible=h.visible;try{b.weapon.userData.updateFx&&b.weapon.userData.updateFx(performance.now()*.001,0,terrainLowSpec,h.visible);}catch(_){}}
 }
 function dropNightBishop(c){if(!c)return;disposeClone(c);const b=c.arma;if(b){if(b.weaponRoot)scene.remove(b.weaponRoot);const fx=b.weapon&&b.weapon.userData.fx;if(fx)scene.remove(fx);}delete storyAnchors.enemy;}
 /** Os bandidos caíram (ou o tempo acabou): VHAZRAEL desce do céu na frente do herói e o mata com um golpe. */

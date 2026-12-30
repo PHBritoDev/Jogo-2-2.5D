@@ -10,14 +10,14 @@ export const DIMENSIONS = {
   bishop1: {
     key: 'bishop1', order: 1, name: 'VHAZRAEL', title: 'O Primeiro Bispo', epithet: 'O Ceifador dos Condenados',
     kicker: 'DIMENSÃO I · A CÂMARA DOS CONDENADOS', portrait: 'Vhazrael-vs.webp', rig: 'bishop1', profile: 'vhazrael', hp: 1680, // Mod 320: 4× (em jogo × squadHp 2,5: 650 → 2600)
-    line: '“Na grande fome eu dei pão a todos. Desde então, todos me devem.”',
+    line: '“Na grande fome, só o meu celeiro estava cheio. Eu não abri a porta.”',
     rage: 'Ninguém mais passa fome. E ninguém mais come.',
     center: { x: 400, z: 0 }, radius: 52, accent: '#e9be6f', theme: 'goldenMeadow' /* Mod 395: arena maior (30 → 52 m) para esquiva, saltos e perseguição */
   },
   bishop2: {
     key: 'bishop2', order: 2, name: 'VORGAZHEK', title: 'O Segundo Bispo', epithet: 'O Arauto das Almas Endividadas',
     kicker: 'DIMENSÃO II · O OLHO QUE COBRA', portrait: 'Vorgazhek-vs.webp', rig: 'bishop2n', profile: 'vorgazhek', hp: 1300,
-    line: '“Eu sei o nome de todo mundo que já devia ter ido. O seu tá na lista.”',
+    line: '“Eu perdi uma guerra e fugi. Aqui eu não perco mais ninguém. Nem você.”',
     rage: 'Ninguém vai embora daqui. Ninguém!',
     center: { x: 800, z: 0 }, radius: 85, accent: '#e0303c', theme: 'eyes'
   },

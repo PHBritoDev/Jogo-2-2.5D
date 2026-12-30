@@ -177,7 +177,7 @@ export function zarkhaelDefeatScene() {
   return [
     say(S.boss, 'Está frio… Por que está frio? Eu não sinto frio há três invernos!'),
     act('memoria'),
-    say(S.boss, 'Eu ajoelharia todos de novo. Cada um deles. Só para ter mais um dia.'),
+    say(S.boss, 'Eu faria todos ajoelharem de novo. Um por um. Só para ter mais um dia.'),
     say(S.hero, 'Acabaram os dias. O terceiro selo também.'),
     say(S.boss, 'Não! Não me deixa ir para lá! Eu mandei gente demais para aquele lugar!'),
     act('dimensao-desaba'), wait(1.6)
