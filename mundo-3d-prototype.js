@@ -6508,7 +6508,11 @@ function playStory(id,steps,opts){
  if(opts.skippable===false)cineEl('cine-skip').hidden=true;
  cineDirector.play(id,steps,null,{skippable:opts.skippable!==false});
 }
-function endStory(skipped){
+/** Mod 522: a luz da dimensão vira luz de rosto enquanto o Bispo e o herói conversam; no fim volta ao lugar. */
+let conversaLuz=null,conversaPasso=null,conversaEm=0;
+function luzDaConversa(x,y,z,bispo){if(!conversaLuz)conversaLuz={i:dimLight.intensity,c:dimLight.color.getHex(),d:dimLight.distance,p:dimLight.position.clone()};dimLight.position.set(x,y,z);dimLight.color.setHex(bispo?0xffb48c:0xdfe8ff);dimLight.intensity=bispo?34:11;dimLight.distance=26;}
+function luzDaConversaSai(){if(!conversaLuz)return;dimLight.intensity=conversaLuz.i;dimLight.color.setHex(conversaLuz.c);dimLight.distance=conversaLuz.d;dimLight.position.copy(conversaLuz.p);conversaLuz=null;}
+function endStory(skipped){luzDaConversaSai();
  const s=storyScene;storyScene=null;storyMove=null;
  for(const fx of storyFx.splice(0))if(fx.finish)fx.finish();
  cineEnd();if(s&&s.done)s.done(skipped);
@@ -6582,6 +6586,8 @@ function updateStoryCine(dt,now){
   dx/=d;dz/=d;const rx=dz,rz=-dx,foe=L==='enemy',back=Math.min(2.2,1.2+d*.18)+(foe?1.3:0),off=foe?1.9:.75;/* Mod 446: chefe é largo; com a folga de gente o corpo dele tapava a tela */
   /* Mod 447: Bispo caído no chão — plano baixo, de lado, com o corpo e o herói no quadro */
   if(dimBattle&&dimBattle.outro&&(S==='enemy'||L==='enemy')){const lado=storyScene&&storyScene.side||1,heroi=S==='hero',mx=(sp.x+lp.x)/2,mz=(sp.z+lp.z)/2,y=Math.min(sp.y,lp.y),dist=Math.max(3.6,d*1.15),sg=heroi?-1:1;storyCam(mx+rx*sg*lado*dist,y+(heroi?1.35:1.7),mz+rz*sg*lado*dist,mx+dx*(heroi?.5:.2),y+(heroi?1:.55),mz+dz*(heroi?.5:.2),3,dt);return;}
+  /* Mod 522: conversa com o Bispo antes da luta. Ele fica a 12 m: a câmera corta para perto de quem fala, de baixo para cima no Bispo */
+  if(dimBattle&&d>6&&(S==='enemy'||L==='enemy')){const bispo=S==='enemy',par=(st.text||'').length%2?1:-1,far=(bispo?par>0?5.4:4.1:3.1)-.5*Math.min(1,(performance.now()-conversaEm)/6000),l=(bispo?1.5:-.9)*par,cx=sp.x-dx*far+rx*l,cz=sp.z-dz*far+rz*l,y=sp.y+(STORY_EYE[S]||1.4);const trigo=dimBattle.key==='bishop1';if(!trigo)luzDaConversa(cx+rx*l*1.4,y+1.7,cz+rz*l*1.4,bispo);storyCam(cx,y+(trigo?bispo?1.5:.9:bispo?-.75:-.1),cz,sp.x,y+(trigo?bispo?-.1:-.15:bispo?.2:-.05),sp.z,conversaPasso===st?3:0,dt);if(conversaPasso!==st)conversaEm=performance.now();conversaPasso=st;/* fala nova é corte */return;}
   // O Anjo é alto e tem asas: com ele na cena, plano lateral dos dois (sem câmera atrás das asas).
   if(L==='guide'||S==='guide'||(storyScene&&storyScene.two)){const mx=(sp.x+lp.x)/2,mz=(sp.z+lp.z)/2,my=(sp.y+lp.y)/2,dist=Math.max(3.4,d*1.25),lado=(S==='hero'?-1:1)*(storyScene&&storyScene.side||1),side=twoShotSide(mx,mz,rx,rz,dist,lado);/* Mod 447: a câmera fica sempre do mesmo lado dos dois; antes trocava de lado a cada fala */storyCam(mx+rx*side*dist+dx*.6,my+1.75,mz+rz*side*dist+dz*.6,mx+dx*.5,my+1.35,mz+dz*.5,3,dt);return;}
   storyCam(lp.x-dx*back+rx*off,lp.y+(STORY_EYE[L]||1.5)+.25,lp.z-dz*back+rz*off,sp.x,sp.y+(STORY_EYE[S]||1.4)-.05,sp.z,3,dt);return;
