@@ -56,6 +56,7 @@ export const MODULOS = [
 'boss-taunts3d.js?v=@BUILD@',
 'brasa3d.js?v=@BUILD@',
 'build-info.js?v=@BUILD@',
+'bussola3d.js?v=@BUILD@',
 'camera-heroi.js?v=@BUILD@',
 'camera-water-clearance3d.js?v=@BUILD@',
 'capim3d.js',

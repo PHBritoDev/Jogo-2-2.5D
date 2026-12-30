@@ -27,9 +27,9 @@ test('clique esquerdo ataca uma vez no jogo, sem propagação ou clique involunt
  assert.match(game,/e\.code==='KeyX'\)\{action\('attack'\)/);
  assert.match(game,/e\.code==='Space'\)\{e\.preventDefault\(\);action\('jump'\)/);
  assert.match(game,/e\.code==='ShiftLeft'\|\|e\.code==='ShiftRight'/);
- // MOD 427: Q = dash (pedido do criador), ultimate no 4 e no V; Tab troca alvo, E/F interagem
+ // MOD 427: Q = dash (pedido do criador), habilidade no 3 (Mod 546; R, B, V e 4 também); Tab troca alvo, E/F interagem
  assert.match(game,/if\(e\.code==='KeyQ'\)\{action\('dash'\)/);
- assert.match(game,/if\(e\.code==='KeyV'\)\{action\('ultimate'\)/);
+ assert.match(game,/'KeyV','Digit3'[^{]*\{usaHabilidade\(\)/);
  assert.match(game,/if\(e\.code==='Tab'&&!e\.repeat\)/);
  assert.match(game,/if\(e\.code==='KeyE'\|\|e\.code==='KeyF'\|\|e\.key==='Enter'\)tryInteract\(\)/);
 });

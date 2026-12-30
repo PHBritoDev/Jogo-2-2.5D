@@ -7,9 +7,9 @@
 - [ ] **A1 Respiração do herói:** "parece que eu tô bêbado… com sono… todo olhando pra lá, pra cá".
 - [ ] **A2 Contradições e falas antigas:** "aqui não tem nem pássaro. Logo em seguida começa a sair um monte de pássaro". Reler todas as falas dos sete atos.
 - [ ] **A3 Inimigo com o mesmo modelo do herói:** nunca mais.
-- [ ] **A4 Botões:** no máximo 2 poderes + 1 skill equipados; Dash e Jump embaixo; tudo organizado.
-- [ ] **A5 Bússola** que guia o jogador, no lugar da seta ("está horrível pra seguir").
-- [ ] **A6 Ícones em pintura** (Leonardo; acabou o crédito, ChatGPT dele no Chrome): inventário, espada, dash, ataque, poderes, tudo. Proibido foto de modelo 3D ou desenho por código. Botão redondo como está.
+- [x] **A4 Botões:** no máximo 2 poderes + 1 skill equipados; Dash e Jump embaixo; tudo organizado.
+- [x] **A5 Bússola** que guia o jogador, no lugar da seta ("está horrível pra seguir").
+- [x] **A6 Ícones em pintura** (Leonardo; acabou o crédito, ChatGPT dele no Chrome): inventário, espada, dash, ataque, poderes, tudo. Proibido foto de modelo 3D ou desenho por código. Botão redondo como está.
 
 ## B · Combate e equilíbrio
 - [ ] **B1 Dificuldade:** "4 inimigos e eu mato todo mundo com um único hit… com os 3 poderes". Mais vida, mais dano; luta épica, em que se morre várias vezes, mas possível. Medir.

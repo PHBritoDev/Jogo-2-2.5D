@@ -123,52 +123,11 @@ void main(){vec2 p=vUv;float x=(p.x-.5)*2.;x+=(fb(vec2(p.x*3.,p.y*2.5-uT*1.8))-.
   };
 }
 
-/* ------------------------------------------------------------------ ícones dos dons (desenho próprio, uma cor por ato) */
-const I = {
-  onda: '<path d="M14 66C22 34 50 18 84 22 62 28 48 42 44 62 40 74 26 76 14 66Z"/><path d="M50 78C54 56 66 42 88 38 76 48 70 60 70 74 66 84 56 86 50 78Z" opacity=".6"/>',
-  sede: '<path d="M48 84C22 66 12 50 16 36 20 22 38 20 48 36 58 20 76 22 80 36 84 50 74 66 48 84Z"/><path d="M52 28 40 50H52L44 72 64 44H52L60 28Z" fill="#fff"/>',
-  fonte: '<path d="M48 10C62 32 74 44 74 60A26 26 0 0 1 22 60C22 44 34 32 48 10Z"/><path d="M34 58C34 70 42 76 50 76" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
-  rastro: '<path d="M10 74C28 74 26 58 36 48 34 60 44 62 46 52 50 38 60 34 60 16 76 30 88 46 80 64 74 80 52 84 10 82Z"/><path d="M52 74C50 64 62 60 62 48 72 58 70 74 60 76Z" fill="#fff" opacity=".85"/>',
-  revide: '<path d="M48 12 78 24V48C78 66 64 78 48 86 32 78 18 66 18 48V24Z"/><path d="M48 28 53 43 68 40 58 51 66 64 51 59 46 73 42 58 27 60 38 49 30 36 44 42Z" fill="#fff"/>',
-  furia: '<path d="M48 86C24 84 18 66 26 50 28 58 34 58 34 50 34 34 48 30 46 10 64 20 62 36 60 42 66 42 68 36 66 30 80 44 82 58 76 70 70 82 60 86 48 86Z"/><path d="M34 58 46 64M62 58 50 64" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
-  nevasca: '<g stroke-width="6" stroke-linecap="round" fill="none" class="tr"><path d="M48 10V86M15 29 81 67M81 29 15 67"/><path d="M38 18 48 28 58 18M38 78 48 68 58 78M18 42 31 38 28 25M78 54 65 58 68 71M78 42 65 38 68 25M18 54 31 58 28 71" stroke-width="4.5"/></g>',
-  couraca: '<path d="M48 10 80 22 76 56C72 72 60 80 48 88 36 80 24 72 20 56L16 22Z"/><path d="M48 10V88M16 22 48 40 80 22M20 56 48 40 76 56" stroke="#fff" stroke-width="3" fill="none" opacity=".85"/>',
-  estilhaco: '<path d="M52 6 66 40 52 60 38 40Z"/><path d="M22 32 34 52 24 64 12 50ZM80 40 88 58 74 68 68 54ZM42 66 56 68 50 90 38 80Z" opacity=".7"/>',
-  raio: '<path d="M56 6 22 52H44L36 90 76 38H52Z"/>',
-  execucao: '<path d="M44 8H52L56 56H40Z"/><path d="M26 56H70V64H26ZM44 64H52V80H44Z"/><path d="M12 88H84" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
-  pressa: '<circle cx="50" cy="52" r="30" fill="none" stroke-width="7" class="tr"/><path d="M50 32V52L64 62" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M4 40H20M2 54H16M8 68H20" stroke-width="5" stroke-linecap="round" class="tr"/>',
-  queda: '<path d="M42 6H54L58 48H70L48 76 26 48H38Z"/><path d="M12 74C22 88 74 88 84 74" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
-  ceu: '<path d="M46 70C22 70 10 48 8 22 24 40 38 40 46 52ZM50 70C74 70 86 48 88 22 72 40 58 40 50 52Z"/><path d="M48 10 56 26 48 42 40 26Z" fill="#fff"/>',
-  folego: '<path d="M10 40H56C70 40 70 20 56 20 48 20 46 28 50 32M10 54H72C90 54 88 80 70 78 62 77 62 68 68 66M10 68H42C54 68 54 86 42 84" fill="none" stroke-width="7" stroke-linecap="round" class="tr"/>',
-  critico: '<path d="M6 48C22 22 74 22 90 48 74 74 22 74 6 48Z"/><circle cx="48" cy="48" r="13" fill="#fff"/><path d="M48 14V30M48 66V82" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
-  segunda: '<path d="M48 84C22 66 12 50 16 36 20 22 38 20 48 36 58 20 76 22 80 36 84 50 74 66 48 84Z" opacity=".5"/><path d="M48 40V70M33 55H63" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M48 4 53 14 48 24 43 14Z"/>',
-  partilha: '<circle cx="32" cy="36" r="20"/><circle cx="64" cy="60" r="20" opacity=".65"/><path d="M32 26V46M22 36H42M64 50V70M54 60H74" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
-  aurora: '<path d="M48 4 56 36 88 48 56 58 48 92 40 58 8 48 40 36Z"/><path d="M22 20 34 34M74 20 62 34M22 76 34 62M74 76 62 62" stroke-width="5" stroke-linecap="round" class="tr"/>',
-  eterno: '<path d="M26 32C6 32 6 64 26 64 44 64 52 32 70 32 90 32 90 64 70 64 52 64 44 32 26 32Z" fill="none" stroke-width="9" class="tr"/>',
-  inteiro: '<path d="M48 4 76 38 48 92 20 38Z"/><path d="M20 38H76M48 4 38 38 48 92 58 38Z" fill="none" stroke="#fff" stroke-width="3"/>',
-  /* Mod 503: caminhos das magias */
-  laminas: '<path d="M48 6 54 20V66H42V20Z"/><path d="M30 14 35 26V66H26V24ZM66 14 70 24V66H61V26Z" opacity=".8"/><path d="M14 26 18 36V66H11V34ZM82 26 85 34V66H78V36Z" opacity=".55"/><path d="M8 72H88M48 72V90" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
-  guarda: '<path d="M48 8 80 20V46C80 66 64 80 48 88 32 80 16 66 16 46V20Z" opacity=".55"/><path d="M48 18 54 30V60H42V30Z" fill="#fff"/><path d="M34 62H62M48 62V76" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
-  concentrada: '<path d="M14 6 44 46M82 6 52 46M48 2V40" stroke-width="6" stroke-linecap="round" class="tr"/><path d="M48 40 55 58 74 60 59 72 64 90 48 80 32 90 37 72 22 60 41 58Z"/>',
-  ampla: '<path d="M20 12 24 23 35 24 26 32 29 43 20 37 11 43 14 32 5 24 16 23ZM76 12 80 23 91 24 82 32 85 43 76 37 67 43 70 32 61 24 72 23ZM48 30 52 41 63 42 54 50 57 61 48 55 39 61 42 50 33 42 44 41Z"/><ellipse cx="48" cy="76" rx="42" ry="13" fill="none" stroke="#fff" stroke-width="5"/>',
-  ninho: '<path d="M12 18C30 10 66 10 84 18 66 26 30 26 12 18ZM22 36C36 30 60 30 74 36 60 43 36 43 22 36ZM30 54C40 49 56 49 66 54 56 60 40 60 30 54ZM38 71C44 68 52 68 58 71 52 88 44 88 38 71Z"/><circle cx="48" cy="45" r="7" fill="#fff"/>',
-  brasa: '<path d="M48 8C52 28 72 36 72 58 72 72 62 80 48 80 34 80 24 72 24 58 24 46 32 42 36 30 42 34 44 40 44 46 50 36 48 22 48 8Z"/><path d="M48 50C56 58 58 74 48 76 38 74 40 60 48 50Z" fill="#fff"/><path d="M8 88H88" stroke-width="6" stroke-linecap="round" class="tr"/>',
-  perfura: '<path d="M6 48H70" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M66 30 92 48 66 66Z"/><path d="M22 20 44 48 22 76M40 20 62 48 40 76" fill="none" stroke-width="7" class="tr" stroke-linecap="round"/>',
-  volta: '<path d="M22 34C36 12 76 16 80 46 84 74 50 90 28 74" fill="none" stroke-width="9" class="tr" stroke-linecap="round"/><path d="M34 14 14 40 44 44Z"/><path d="M40 40 62 62M62 40 40 62" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
-  larga: '<circle cx="48" cy="48" r="40" fill="none" stroke-width="5" class="tr"/><circle cx="48" cy="48" r="26" opacity=".5"/><path d="M48 26 53 41 69 38 58 50 66 64 51 59 46 74 42 59 27 62 36 49 27 36 43 41Z" fill="#fff"/>',
-  prisao: '<ellipse cx="48" cy="18" rx="32" ry="10"/><ellipse cx="48" cy="80" rx="32" ry="10"/><path d="M18 20V78M34 26V86M62 26V86M78 20V78" stroke-width="6" class="tr"/><circle cx="48" cy="50" r="9" fill="#fff"/>',
-  rugido: '<path d="M10 30 40 18 52 34 40 44 50 52 38 66 10 62 24 46Z"/><circle cx="32" cy="32" r="4" fill="#fff"/><path d="M58 30C66 40 66 54 58 64M70 20C84 36 84 58 70 74" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
-  fornalha: '<path d="M14 88V46C14 24 82 24 82 46V88Z" opacity=".55"/><path d="M48 34C52 48 66 54 66 70 66 82 58 88 48 88 38 88 30 82 30 70 30 60 40 54 48 34Z"/><path d="M48 62C54 68 56 82 48 84 40 82 42 70 48 62Z" fill="#fff"/>',
-  largo: '<path d="M48 48C48 40 60 40 60 50 60 64 36 64 36 46 36 26 74 26 74 50 74 80 20 80 20 44 20 8 90 6 90 50" fill="none" stroke-width="7" class="tr" stroke-linecap="round"/><circle cx="48" cy="49" r="5" fill="#fff"/>',
-  raios: '<path d="M24 8 10 42H20L14 66 36 34H24L32 8ZM52 20 36 58H48L42 88 68 48H54L64 20ZM80 8 68 40H78L72 64 92 32H82L90 8Z"/>',
-  sentenca: '<path d="M48 4 56 18V60H40V18Z"/><path d="M26 60H70V68H26ZM43 68H53V90H43Z"/><path d="M12 24 26 34M84 24 70 34M8 48H24M88 48H72" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
-  clemencia: '<path d="M48 78C26 62 18 50 20 38 24 26 40 24 48 38 56 24 72 26 76 38 78 50 70 62 48 78Z"/><path d="M48 40V62M37 51H59" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M10 84C30 92 66 92 86 84" fill="none" stroke-width="6" class="tr" stroke-linecap="round"/>'
-};
+/* ------------------------------------------------------------------ ícones dos dons */
 const hex = c => '#' + (c >>> 0).toString(16).padStart(6, '0');
-/** Ícone do dom em SVG. */
-export function iconeDoDom(id, cor) { const c = typeof cor === 'number' ? hex(cor) : cor; return '<svg viewBox="0 0 96 96" aria-hidden="true" class="dom-ico" style="--d:' + c + '">' + (I[id] || '') + '</svg>'; }
-export const imagemDoDom = (id, cor, fundo = true) => { const c = typeof cor === 'number' ? hex(cor) : cor; return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -18 140 132"><defs><radialGradient id="g" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="' + c + '" stop-opacity=".55"/><stop offset="1" stop-color="#140c22"/></radialGradient></defs>' + (fundo ? '<rect x="-22" y="-18" width="140" height="132" fill="#140c22"/><rect x="-22" y="-18" width="140" height="132" fill="url(#g)"/>' : '') + '<g fill="' + c + '">' + (I[id] || '').replace(/class="tr"/g, 'stroke="' + c + '"') + '</g></svg>'); };
-export const temIcone = id => !!I[id];
+/** Mod 546 (A6): cada dom e cada caminho de magia tem a sua pintura em assets/ui/dons. */
+export const imagemDoDom = id => './assets/ui/dons/' + id + '.webp';
+export const iconeDoDom = (id, cor) => '<img class="dom-ico" alt="" src="' + imagemDoDom(id) + '" style="--d:' + (typeof cor === 'number' ? hex(cor) : cor) + '">';
 
 /* ------------------------------------------------------------------ tela */
 export function createEvolucaoHud(doc = document) {

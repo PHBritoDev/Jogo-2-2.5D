@@ -1,6 +1,6 @@
 // Mod 501 (E2) — fragmentos da luz, Despertar, dons, níveis com limite e a força fixa de cada ato.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import * as E from '../evolucao.js'; import { temIcone } from '../evolucao3d.js'; import { cartas } from '../inventario3d.js';
+import * as E from '../evolucao.js'; import { existsSync } from 'node:fs'; const temIcone = id => existsSync(new URL('../assets/ui/dons/' + id + '.webp', import.meta.url)); import { cartas } from '../inventario3d.js';
 import { LEVELS, levelFromXp, levelProgress, statsForLevel } from '../progression3d.js'; import { FORCA_VIDA, FORCA_GOLPE, forcaDoAto, vidaDoInimigo, pesoDoGolpe } from '../equilibrio3d.js';
 import { migrateProgress } from '../act1-flow.js'; import { levelGains } from '../unlock3d.js'; import { EXTRA_RE } from '../conta-nuvem.js'; import { ONDAS } from '../cerco3.js'; import { CARROCAS } from '../comboio2.js'; import { FLOORS } from '../act4-flow.js'; import { ROUNDS } from '../act5-flow.js';
 const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8'), novo = () => E.leEvolucao({ despertar: 0 }, 0, 0);

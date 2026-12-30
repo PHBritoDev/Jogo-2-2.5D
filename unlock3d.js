@@ -54,7 +54,7 @@ export const HOWTO = Object.freeze({
 /** Linhas prontas para o cartão da loja. slotKey = tecla do espaço (null quando ainda não está equipado). */
 export function howTo(id, slotKey = null) {
   const L = HOWTO[id]; if (!L) return [];
-  return L.map(s => s.replace('Aperte {K}', slotKey ? 'Aperte ' + slotKey : 'Depois da compra, use a tecla 1, 2 ou 3, conforme o botão em que ela ficar').replace('na tecla {K}', slotKey ? 'na tecla ' + slotKey : 'na mesma tecla'));
+  return L.map(s => s.replace('Aperte {K}', slotKey ? 'Aperte ' + slotKey : 'Equipe no inventário (I) e use pelo botão em que ficar').replace('na tecla {K}', slotKey ? 'na tecla ' + slotKey : 'na mesma tecla'));
 }
 
 /* ------------------------------------------------------------------ DOM */

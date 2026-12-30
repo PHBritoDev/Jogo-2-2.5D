@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import * as M from '../maestria.js'; import { criaMagiasVivas } from '../magias3d.js'; import { ondaDeEspinhos, ESPINHO } from '../poderes-bispos3d.js';
-import { CelestialSiege } from '../celestial-siege3d.js'; import { StormEye } from '../skill-storm-eye3d.js'; import { temIcone } from '../evolucao3d.js'; import { progressionFields } from '../act1-flow.js';
+import { CelestialSiege } from '../celestial-siege3d.js'; import { StormEye } from '../skill-storm-eye3d.js'; import { existsSync } from 'node:fs'; const temIcone = id => existsSync(new URL('../assets/ui/dons/' + id + '.webp', import.meta.url)); import { progressionFields } from '../act1-flow.js';
 import { magias, MAGIAS as SQL } from '../tools/seguranca/monta-migracao.mjs';
 const le = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n'), mundo = le('mundo-3d-prototype.js');
 
@@ -51,6 +51,6 @@ test('espinhos do Bispo nascem embaixo do alvo e em roda, sem entrar na parede',
   const L = ondaDeEspinhos({ x: 3, z: 4 }, 0, { sorte: () => .5 }); assert.deepEqual([L[0].x, L[0].z], [3, 4]); for (const p of L.slice(1)) assert.ok(Math.hypot(p.x - 3, p.z - 4) <= ESPINHO.raio); assert.equal(ondaDeEspinhos({ x: 0, z: 0 }, 1, { bloqueado: () => true }).length, 1);
 });
 test('ligado no jogo: save, botão, som da conjuração e migração iguais ao que o jogo usa', () => {
-  assert.match(mundo, /\.\.\.gravaMaestria\(maestria\)/); assert.match(mundo, /e\.code==='KeyB'\)\{action\('bispo'\)/); assert.match(le('mundo-3d-prototype.html'), /id="bispo"/);
+  assert.match(mundo, /\.\.\.gravaMaestria\(maestria\)/); assert.match(mundo, /'KeyB'[^{]*\{usaHabilidade\(\)/); assert.match(le('mundo-3d-prototype.html'), /id="bispo"/);
   assert.match(mundo, /\n worldAudio\.magic\(kind\);/); assert.equal(fs.readFileSync(SQL, 'utf8').replace(/\r\n/g, '\n'), magias());
 });
