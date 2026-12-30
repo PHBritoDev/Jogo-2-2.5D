@@ -159,7 +159,7 @@ void main(){ vec2 p=vec2(vU.x*aspect,vU.y); vec2 F=vec2(0.,-.5); vec2 q=p-F; flo
  // espaço negativo: dois rasgos inclinados e a fenda curva (sorriso) — revelados pela energia
  float eyeRev=smoothstep(.32,.72,k), grinRev=smoothstep(.48,.95,k);
  float dE=min(slash(wp,vec2(-.13,.3),vec2(-.66,.86),.07,eyeRev),slash(wp,vec2(.13,.3),vec2(.66,.86),.07,eyeRev));
- float gx=wp.x/.98, gyc=.02-.34*(1.-gx*gx), gt=.13*pow(max(0.,1.-gx*gx),.75), dG=(abs(gx)>grinRev)?1.:abs(wp.y-gyc)-gt*(.6+.4*grinRev);
+ float gx=wp.x/.98, gR=max(grinRev,.001), cx=clamp(gx,-gR,gR), gyc=.02-.34*(1.-cx*cx), gt=.13*pow(max(0.,1.-cx*cx/(gR*gR)),.75), dG=grinRev<.01?1.:length(vec2((gx-cx)*.98,wp.y-gyc))-gt*(.6+.4*grinRev); /* Mod 518: o sorriso abre afinando nas pontas; antes o corte reto virava um bloco branco */
  dG+=(n2(vec2(wp.x*22.,time*2.))-.5)*.02*grinRev; dE+=(n2(vec2(wp.y*30.,time*2.5))-.5)*.012;
  float dW=min(dE,dG); float white=(1.-smoothstep(0.,.012,dW))*step(layer,.5), halo=exp(-max(dW,0.)*14.)*step(layer,.5)*max(eyeRev,grinRev);
  col=mix(col,vec3(1.,.66,.62),halo*.75); col=mix(col,vec3(1.,.95,.94),white);

@@ -1388,7 +1388,7 @@ function normalizeEnemy1Model(model){
 }
 // MOD 264: gerador de projéteis/cortes genéricos legados EXCLUÍDO do jogo. Poderes autorais usam módulos próprios.
 /* Mod 442 (C9): barra de chefe com emblema, rastro de dano e fúria da metade para baixo (boss-bar3d.js). */
-const bossBar=mountBossBar(()=>{const hud=document.getElementById('enemy-hud');return{visible:!!hud&&hud.style.display!=='none',boss:!!hud&&hud.classList.contains('boss'),pct:enemyHpPercent()};});
+const bossBar=mountBossBar(()=>{const hud=document.getElementById('enemy-hud');return{visible:!!hud&&hud.style.display!=='none',boss:!!hud&&hud.classList.contains('boss'),nome:document.getElementById('enemy-name')?.textContent||'',pct:enemyHpPercent()};});
 let miniHud=false,wormViewW=0,wormHeldW=0;
 function updateEnemyHud(){
  const p=enemy.position.clone().add(new THREE.Vector3(0,2.2,0)).project(camera);

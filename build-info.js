@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 517;
-export const BUILD = 'mod517-cobradores';
-export const DESCRIPTION = 'Mod 517: cobradores mais rápidos, com combo aéreo e corrida, bandos com mais vida e golpe mais pesado nos Atos I e II.';
+export const MOD = 518;
+export const BUILD = 'mod518-barra';
+export const DESCRIPTION = 'Mod 518: barra de vida dos chefes com emblema e cor de cada um; na metade da vida ela racha e a luz do poder vaza.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);
