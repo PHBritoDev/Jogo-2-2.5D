@@ -59,7 +59,7 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 6 | **Revanche · ZAR'KHAEL** | 1 | 4026 | 20 · 5 · 2340 | Presa do Dragão | 23 s | ×3,25 |
 | 6 | **Revanche · VÉRAXION** | 1 | 4530 | 21 · 5 · 2420 | Espada do Sol | 20 s | ×3,25 |
 | 6 | **GANÂNCIA (três formas)** | 1 | 22820 | 21 · 6 · 2660 | Espada do Sol | 86 s | ×3,25 |
-| 7 | GASPAR · O QUE FICOU | 1 | 14560 | 22 · 7 · 3020 | Espada do Sol | 46 s | ×3,82 |
+| 7 | GASPAR · O DRAGÃO | 1 | 14560 | 22 · 7 · 3020 | Espada do Sol | 46 s | ×3,82 |
 
 No fim da história, sem nenhuma missão paralela: nível 24 de 25, 21 de 22 itens da loja e 10610 moedas na bolsa.
 

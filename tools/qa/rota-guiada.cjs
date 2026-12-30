@@ -25,7 +25,6 @@ const base = String(arg('base', 'http://localhost:4175')).replace(/\/$/, ''), on
       if (id === 'ato4') R.cartas = (await M('estrada-cartas3d.js')).CARTAS_ROUTE;
       if (id === 'ato5') R.via = (await M('via-contratados3d.js')).VIA_ROUTE;
       if (id === 'ato6') { R.rio = (await M('rio-vendido3d.js')).RIO_WALK; R.deserto = (await M('desert-deep3d.js')).DEEP_PATH; }
-      if (id === 'ato7') R.fim = (await M('act7-flow.js')).ACT7_TRAIL;
       const out = [];
       for (const [nome, raw] of Object.entries(R)) { if (!raw) { out.push([nome, 'sem rota']); continue; } const rota = raw.map(P); let L = 0; for (let i = 1; i < rota.length; i++) L += Math.hypot(rota[i].x - rota[i - 1].x, rota[i].z - rota[i - 1].z);
         for (let d = 0; d < L; d += 120) { const g = guiaNaRota(rota, rota[0].x, rota[0].z, d); D.placeAt(g.x, D.qaFloor(g.x, g.z), g.z, 0); await new Promise(r => setTimeout(r, 500)); } // cidade e cenário só são montados com o herói por perto

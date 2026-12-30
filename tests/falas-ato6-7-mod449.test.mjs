@@ -8,7 +8,7 @@ import { BOSS_TALK, MIRA_BARKS } from '../boss-taunts3d.js';
 
 const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
 const CENAS6 = ['desertArrivalScene', 'statueScene', 'mysteryPortalScene', 'returnStatueScene', 'greedIntroScene', 'greedPhase2Scene', 'greedPhase3Scene', 'greedFallScene', 'epilogueScene'];
-const CENAS7 = ['homecomingScene', 'reunionScene', 'gasparScene', 'gasparFallScene', 'halfScene'];
+const CENAS7 = ['ataqueScene', 'reforcosScene', 'planoScene', 'gasparScene', 'gasparFallScene', 'diaScene'];
 const REV = A6.REMATCH.map(r => r.key);
 const falas = L => L.filter(s => s.text);
 
@@ -16,7 +16,7 @@ test('Mod 449 (N1): as falas dos Atos VI e VII cabem na legenda', () => {
   const todas = falas([...CENAS6.flatMap(n => A6[n]()), ...REV.flatMap(k => [...A6.rematchIntroScene(k), ...A6.rematchOutroScene(k)]), ...CENAS7.flatMap(n => A7[n]())]);
   assert.ok(todas.length > 120, String(todas.length));
   for (const s of todas) assert.ok(s.text.length <= 170, s.text.length + ': ' + s.text);
-  for (const s of falas([...Object.values(R.ABEL_LINES).flat(), ...R.miraTreeLines(), ...R.aguaBarkLines(), ...A7.NYRA7])) assert.ok(s.text.length <= 200, s.text);
+  for (const s of falas([...Object.values(R.ABEL_LINES).flat(), ...R.miraTreeLines(), ...R.aguaBarkLines()])) assert.ok(s.text.length <= 200, s.text);
 });
 
 test('Mod 449 (N3): a Ganância fala na luta nas duas formas, sem repetir, e a Mira também', () => {
@@ -33,11 +33,6 @@ test('Mod 449: a Mira volta, presa pelo fio, e vai embora quando a Ganância cai
   assert.ok(ids('greedFallScene').includes('mira-luz'));
 });
 
-test('Mod 449: a promessa ao Caetano é cumprida: a Bia está em Eldória e o herói conta a verdade', () => {
-  const t = falas(A7.halfScene()).map(s => s.text).join(' ');
-  assert.match(t, /Caetano/); assert.match(t, /porta fica aberta/); assert.match(t, /Ele morreu, Bia/);
-});
-
 test('Mod 449: a última fala dos quatro Bispos na revanche toca, e o corpo da Ganância fica no chão enquanto ela fala', () => {
   for (const k of ['vhazrael', 'vorgazhek', 'zarkhael', 'veraxion']) assert.match(src, new RegExp("revancheCai\\('" + k + "'\\)"));
   assert.match(src, /quedaDoBispo\('greedB','ganancia-cai'/);
@@ -49,4 +44,4 @@ test('Mod 449: quem fala sem corpo no lugar usa a tomada anterior; a câmera nã
   for (const s of falas(A6.statueScene())) if (/Ganância/.test(s.who)) assert.equal(s.actor, 'plano', s.text);
 });
 
-test('Mod 449: a cena do Gaspar espera o modelo dele chegar', () => { assert.match(src, /gasparFalhou/); });
+test('Mod 449: a cena do Gaspar espera o modelo dele chegar', () => { assert.match(src, /if\(dragonTries===0&&W\.ceu\)\{act1Lock=true;W\.starting=true/); });

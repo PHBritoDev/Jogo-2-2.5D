@@ -29,6 +29,10 @@ body.cinematic #atividade-hud,body.na-memoria #atividade-hud,body.shop-3d #ativi
 #level-up{top:34%!important}
 #enemy-hud:not(.boss) #enemy-name{position:relative;left:50%;width:max-content;transform:translateX(-50%);white-space:nowrap}
 
+/* Barra do chefe no PC: em cima, no meio. Embaixo, os oito poderes cobriam o nome e o fim da barra. */
+body.hud-teclado #enemy-hud.boss{top:calc(24px + var(--safe-t))!important;bottom:auto!important;width:clamp(240px,34vw,460px)!important}
+#enemy-hud.boss #enemy-name{background:none!important;-webkit-text-fill-color:#ffe3a0;color:#ffe3a0!important;text-shadow:0 1px 2px #000,0 0 6px #000c}
+
 /* ---------- Golpes no celular: três arcos ---------- */
 #actions{width:calc(var(--u)*5)!important;height:calc(var(--u)*4.4)!important}
 #actions button .btn-label{display:none}#actions #attack.celestial-siege .btn-label{display:block}

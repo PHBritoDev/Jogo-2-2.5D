@@ -14,7 +14,7 @@ export const ATOS = Object.freeze([
   ['IV', 'A torre', 20, 25, 'As cartas que ninguém entregou levam até a torre do último Bispo.'],
   ['V', 'O Coliseu', 25, 27, 'A Ganância pendurou as suas asas em cima da arena. São cinco lutas até elas.'],
   ['VI', 'A Ganância', 27, 30, 'A Ganância fugiu para a casa dela, no meio do deserto. Atravesse voando, vença os quatro Bispos de novo e acabe com ela.'],
-  ['VII', 'O que fica', 30, 35, 'O caminho de volta para casa.']
+  ['VII', 'A volta', 30, 35, 'O Gaspar virou dragão e ataca Eldória.']
 ].map(([n, nome, de, ate, resumo]) => Object.freeze({ n, nome, de, ate, resumo })));
 
 const QUEM = q => String(q.offer?.[0]?.who || '').split(' · ')[0];

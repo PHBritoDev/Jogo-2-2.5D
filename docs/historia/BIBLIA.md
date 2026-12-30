@@ -2,9 +2,8 @@
 
 > Base de todas as sessões. Antes de construir qualquer ato, leia as seções 1 a 5 inteiras.
 > O criador aprovou esta história com um aviso: **"só cuidado pra não deixar nada confuso"**.
-> A história antiga (salvar a irmã, dívida do pão, sino, badalo) **saiu**. O jogo muda um ato por rodada: o **Ato I já é a
-> história nova** (Mod 498). As seções 6 em diante contam como os Atos II a VII estão hoje, ainda na história antiga; cada
-> uma é trocada na rodada do seu ato e **não vale como referência de história**.
+> A história antiga (salvar a irmã, dívida do pão, sino, badalo) **saiu**. Os sete atos já
+> estão na história nova (Mods 498 a 510).
 
 ## 1. A história em cinco frases
 1. Deus prendeu os sete Pecados Capitais. Um dia eles fugiram, e cada um tomou um mundo.
@@ -207,60 +206,15 @@ Dados e cenas em `act6-flow.js`; a travessia em `travessia6.js` (regras) e `trav
 - **A queda.** "Eu te dou tudo! Escolhe!" · "Eu não quero nada seu." Memória da Ganância: ela nasceu do medo de faltar, na casa onde uma mãe escondeu um pão. O poder dela entra na marca: **1 de 7**. A Mira morre e pede que o herói conte ao Leif.
 - **29.1 · A volta.** O povo de ouro acorda e a água volta. O ouro que sobrou corre para oeste, para Eldória, porque alguém está juntando. O anjo abre o caminho: começa o Ato VII.
 
-# História antiga, ainda no jogo (sai na rodada de cada ato)
-
-## 12. Ato VII · O Que Fica (como foi construído, Mod 423)
-**Mudança pedida pelo criador (11/12/2026):** a Bíblia previa o Ato VII sem chefe. O criador fez um dragão no Tripo e pediu
-para lutar contra ele "em algum Ato", com voo e poderes próprios. O Ato VII ganhou o chefe **GASPAR, O QUE FICOU**. A
-pergunta ("O que sobrou de mim?"), a perda (a Lira tem medo da marca) e a memória (o reencontro) continuam as mesmas.
-
-**Quem é o dragão:** Gaspar, o **Cobrador do Dízimo**, o chefe que leu a dívida no Marco, arrastou a Lira na noite da
-cobrança e deu no herói o golpe pelas costas. Quando o VHAZRAEL caiu, ele ficou com o **selo do Bispo** (o carimbo que
-dourava quem comia sem pagar). Quando a Ganância caiu, o ouro saiu dos Dourados e ficou sem dono, e todo ouro que o selo
-marcou desceu a estrada até quem segura o selo. Ele engole o selo no prado onde o herói acordou e vira o que guarda o tesouro.
-
-**Pesquisa usada:**
-- **Fáfnir** (Saga dos Volsungos; "Fáfnismál"): o homem que matou pelo ouro, foi para o ermo e virou dragão deitado no
-  tesouro, envenenando a charneca. Daí o homem que vira dragão pelo que guardou e o sopro que estraga o chão (aqui, ouro
-  derretido que endurece e prende).
-- **Smaug** e o dragão de **Beowulf**: o dragão conhece cada peça do tesouro e acorda quando falta uma taça. Daí o
-  **núcleo**: na última fase ele chama de volta todas as poças da arena; quanto mais ouro bebe, mais anéis derrama.
-- **Dízimo** (a décima parte da colheita; no Brasil colonial, arrematado por contratadores que cobravam com violência):
-  o Cobrador com o livro e o "tudo anotado".
-- **O pão partido** (Ato I): a Lira dava a metade maior ao irmão. O ato termina nela.
-
-**O caminho (questStep 31–34):**
-1. **A volta (31):** o herói entra em Eldória. O Téo conta que o ouro saiu de todo mundo, que o Bento voltou a ser gente e
-   foi enterrado com pão no bolso, e que o ouro "desceu a rua sozinho". Notícias do oeste (Cinzária embaixo da pedra, o povo
-   vivo) e do norte (em Invernália o sol não se pôs por três dias). A **Lira** está na banca do Bento, dividindo o pão dele.
-   Ela vê a marca e recua: "Eu sei que é você. Só não chega mais perto. Ainda não." O ouro volta a correr: "É o Gaspar."
-2. **O ouro na estrada (32):** um rastro de poças de ouro sai pela Rua da Entrada, atravessa a ponte e sobe a estrada até o
-   **Marco do Dízimo** (a **Nyra**, que perdeu as sacas na cobrança) e daí até o prado.
-3. **O prado (33):** o Gaspar espera onde o herói acordou: "Fui eu que te acertei pelas costas. Você voltou. Então deve."
-   Engole o selo e se transforma. Luta (abaixo). Ao cair: "E ninguém nunca me deu a metade de nada." / "A Lira dava." O ouro
-   tenta entrar na marca do herói e ele recusa: **"Não. Fica na terra."** O ouro afunda no prado.
-4. **A metade (34):** de volta à banca, a Lira guarda a metade maior do pão: "Come. Do outro lado da banca, tá?" O herói
-   pergunta ao guia: "O que sobrou de mim?" — "O bastante pra ela guardar a metade." A Galáxia 2 se liberta (35).
-
-**O dragão (modelo do criador, sem gastar créditos):** o GLB do Tripo foi mantido (13.821 vértices) com a textura 8K
-reduzida para 4K (PC) e 2K (celular). O esqueleto (35 ossos: coluna, pescoço, mandíbula, asas, cauda e patas) e os pesos
-foram feitos por código (`dragao-rig3d.js`), com voo, batida de asa, inclinação nas curvas e mergulho.
-
-**O kit (identidade própria: ouro, cobrança e tesouro; nada de fogo):**
-- **Sopro de ouro derretido** (`breath`): um jorro que cai no chão e vira **poça**: queima enquanto está líquida, depois
-  endurece em ouro e **prende** quem pisa (o dash solta). Quem está no ar não é preso.
-- **Rasante da cobrança** (`strafe`): ele marca uma faixa no chão e mergulha por ela.
-- **Asa** (`gust`): leque de vento que empurra para longe; **chicote da cauda** (`lash`), **pouso** com poeira,
-  **mordida** e **garra** quando está no chão.
-- **Asa ferida:** a cada 12% da vida tirada enquanto ele voa, ele cai no chão por 4 segundos.
-- **Núcleo do tesouro** (35% da vida): ele desce até o centro, abre o peito e **bebe todas as poças** da arena. Se o herói
-  quebrar o núcleo a tempo, ele tomba e leva dano maior (×1,6). Se não, derrama **anéis de ouro** pelo chão: pular escapa,
-  ficar parado prende.
-- Na queda final ele despenca do céu.
-
-**Mudança do Mod 449:** a **Bia** (irmã do Caetano, seção 7) volta para Eldória com a Lira. Na última cena ela pergunta do
-irmão e o herói conta que ele morreu no Coliseu e que lutou com ele: "Foi porque mentiram pra ele. Não foi por sua causa."
-Ela vai morar com eles, e a porta fica aberta à noite, como ele prometeu. Falas atuais em `act7-flow.js`.
+### Ato VII · A volta (como foi construído, Mod 510)
+- **31.0 · Eldória em chamas.** O Gaspar juntou no corpo o ouro que sobrou da Ganância e virou dragão. Ele ataca a vila onde tudo começou.
+- **31.1 · O resgate (parte sem luta).** Quatro famílias presas em quatro casas. O herói abre a porta e leva cada uma para a ferraria, que é de pedra. O dragão marca uma faixa no chão e cospe fogo nela: quem é pego perde a família, que corre de volta para casa. Sem se queimar: prêmio 50% maior.
+- **32.0 · Os que vieram.** Socorro (II), Zaira (VI), Vero (V) e Leif chegam para ajudar. O herói conta ao Leif que a Mira morreu, como prometeu. "É mentira. A Mira tinha medo de tudo. Ela só ia assim mesmo."
+- **32.1 a 32.3 · A defesa.** Três ondas com todos os tipos de demônio contra a porta da ferraria. O fogo do dragão queima os demônios também: vale levar todos para a faixa. Se a porta cai, a onda recomeça.
+- **32.4 · O plano.** O Vero trouxe as correntes do Coliseu: três guinchos no prado.
+- **33 · Gaspar, o dragão.** Quando ele passa perto de um guincho aceso, a corrente puxa ele para o chão e o golpe vale mais. Ele cai rico, sozinho e sem se arrepender.
+  Golpes dele (`dragao-boss3d.js`, modelo do criador): sopro que vira poça, queima e depois prende (o dash solta); rasante numa faixa marcada; vento da asa; cauda, mordida e garra no chão. Com 35% da vida ele abre o peito: quebrar o núcleo a tempo derruba, senão saem anéis pelo chão (pular escapa).
+- **34 · O dia seguinte.** Leif vai morar com a Lira. O céu se abre, e a **Inveja** copia a Lira na frente de todos: "Que vida boa você tem aqui. Eu quero uma igual." O herói já sabe para onde ir.
 
 ## 13. As memórias dos Bispos (Mod 465)
 

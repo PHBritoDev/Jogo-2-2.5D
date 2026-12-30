@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 509;
-export const BUILD = 'mod509-ganancia';
-export const DESCRIPTION = 'Mod 509: história nova no Ato VI. Atravesse o deserto voando com o Verme atrás, faça ele quebrar a porta da Ganância, vença os quatro Bispos de novo e lute ao lado da Mira e do anjo.';
+export const MOD = 510;
+export const BUILD = 'mod510-eldoria';
+export const DESCRIPTION = 'Mod 510: história nova no Ato VII. O Gaspar virou dragão e ataca Eldória: tire as famílias do fogo, segure a ferraria com quem você salvou, derrube ele com os guinchos e veja quem aparece no céu.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

@@ -56,7 +56,7 @@ test('mapa e abrigos: lugares do rio e um abrigo no chão do vale', () => {
 
 test('o jogo anda até o deserto: sem viagem rápida, Mira corre pelo vale e pelo gassi', () => {
   const src = read('mundo-3d-prototype.js');
-  for (const re of [/createRioWorld\(THREE/, /function updateRio\(/, /function rioLabel\(/, /rioInteract\(\)\)return;/, /act6Label\(\)\|\|rioLabel\(\)/, /RIO_WALK\.map/, /rioWorld\.gradeBlocks\(x,z\)/, /skipHorizon:\(x,z\)=>/, /function cutOldTerrainForRio\(/])
+  for (const re of [/createRioWorld\(THREE/, /function updateRio\(/, /function rioLabel\(/, /rioInteract\(\)\)return;/, /act7Label\(\)\|\|rioLabel\(\)/, /RIO_WALK\.map/, /rioWorld\.gradeBlocks\(x,z\)/, /skipHorizon:\(x,z\)=>/, /function cutOldTerrainForRio\(/])
     assert.match(src, re);
   assert.doesNotMatch(src, /function travelToDeepDesert\(|travelToDeepDesert\(\)/);
 });
