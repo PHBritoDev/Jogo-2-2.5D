@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 534;
-export const BUILD = 'mod534-demonio-do-ato';
-export const DESCRIPTION = 'Mod 534: cada ato usa só o seu demônio (I o 1, II o 2, III o 3, IV o 4) e do Ato V em diante aparecem todos.';
+export const MOD = 537;
+export const BUILD = 'mod537-estrada-rio-e-deserto';
+export const DESCRIPTION = 'Mod 537: estrada da torre, rio seco e deserto da Ganância modelados de verdade, com pinheiros, acácia e palmeiras.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

@@ -10517,7 +10517,7 @@ const deepTravel=false;
 let deepDesert=null,deepSeen=null,deepWeatherAt=0;
 function updateDeepDesert(dt,now,P){
  const near=!voidMode&&inDeep(P.x,P.z,450);
- if(!deepDesert){if(!near&&!(questStep>=26&&questStep<=29))return;deepDesert=createDeepDesert(THREE,{low:terrainLowSpec,skipHorizon:(x,z)=>{const r=rioQuery(x,z);return !!r&&r.d<r.hw+150;}});scene.add(deepDesert.root);window.SevenSinsDeepDesert=deepDesert.stats();}
+ if(!deepDesert){if(!near&&!(questStep>=26&&questStep<=29))return;deepDesert=createDeepDesert(THREE,{low:terrainLowSpec,skipHorizon:(x,z)=>{const r=rioQuery(x,z);return !!r&&r.d<r.hw+150;}});scene.add(deepDesert.root);{const w=deepDesert;new GLTFLoader().load('./DesertoKit.glb?v=mod537',q=>w.vesteKit(abreKit(THREE,q)),undefined,e=>console.warn('DesertoKit.glb não carregou.',e));}window.SevenSinsDeepDesert=deepDesert.stats();}
  deepDesert.update(dt,now*.001,P,near);updateSandworm(dt,now,P);if(near&&!tr6On())updateSandPhysics(dt);if(!near||cineActive||tr6On())return;
  if(eldoriaWeather&&now>deepWeatherAt&&(typeof act6Chaos==='undefined'||act6Chaos<.5)&&inDeep(P.x,P.z)){deepWeatherAt=now+5000;eldoriaWeather.setState('limpo',600);} // chuva comum não cai no deserto (o caos do ritual continua)
  if(!deepSeen){deepSeen=new Set();try{for(const e of DEEP_EVENTS)if(localStorage.getItem('seven-sins-3d-deserto-'+e.id)==='1')deepSeen.add(e.id);}catch(_){}}
@@ -10544,9 +10544,9 @@ function updateCartas(dt,now,P){
  const q=voidMode?null:cartasQuery(P.x,P.z),inRegion=!!q&&q.W>0;
  if(!cartasWorld){if(now<cartasCheckAt)return;cartasCheckAt=now+1000;
   if(!(questStep>=ACT3N.next||inRegion||(q&&q.d<q.hw+260)))return;
-  cartasWorld=createCartasWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,softDot,near:{x:P.x,z:P.z},apron:cartasApron(),skipTile:(x,z)=>viaOwnsCell(x,z),pesoVizinho:(x,z)=>Math.max(viaQuery(x,z)?.W||0,rioQuery(x,z)?.W||0)});
+  cartasWorld=createCartasWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,softDot,near:{x:P.x,z:P.z},apron:cartasApron(),skipTile:(x,z)=>viaOwnsCell(x,z),pesoVizinho:(x,z)=>Math.max(viaQuery(x,z)?.W||0,rioQuery(x,z)?.W||0)});{const w=cartasWorld;new GLTFLoader().load('./CartasKit.glb?v=mod535',q=>w.vesteKit(abreKit(THREE,q)),undefined,e=>console.warn('CartasKit.glb não carregou.',e));}
   scene.add(cartasWorld.root);loadCartasState();for(const id of cartasState.let)cartasWorld.setLetterTaken(id,true);}
- if(!cartasWorld.built&&cartasWorld.buildStep(inRegion?12:5)){cartasWorld.built=true;abreArvores(cartasWorld.root,/^estrada-pinheiros$/);cutOldTerrainForCartas();window.SevenSinsCartas=cartasWorld.stats();}
+ if(!cartasWorld.built&&cartasWorld.buildStep(inRegion?12:5)){cartasWorld.built=true;abreArvores(cartasWorld.root,/^estrada-pinheiro$/);cutOldTerrainForCartas();window.SevenSinsCartas=cartasWorld.stats();}
  const vis=!voidMode;cartasWorld.root.visible=vis;
  const fell=!!(act4World&&(act4World.falling||act4World.fell))||questStep>ACT4N.after,live=questStep>=ACT4N.road&&questStep<=ACT4N.boss&&!fell;
  cartasWorld.update(dt,now*.001,P,{camera,showFar:vis&&live&&!inTower,cicloneDePerto:!!act4World?.vortex?.root.visible,fogColor:scene.fog&&scene.fog.color,roadWeight:inRegion&&q.d<q.hw+4?q.W:0});
@@ -10662,7 +10662,7 @@ function updateRio(dt,now,P){
  const q=voidMode?null:rioQuery(P.x,P.z),inRegion=!!q;
  if(!rioWorld){if(now<rioCheckAt)return;rioCheckAt=now+1000;
   if(!(questStep>=ACT5N.step||inRegion||viaWorld?.built&&!voidMode&&P.x>150&&P.z>600))return;/* Mod 529: quem chega ao Coliseu já vê a serra do rio; sem ela a montanha aparecia rasgada */
-  rioWorld=createRioWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,near:{x:P.x,z:P.z},skipTile:(x,z)=>!rioOwnsCell(x,z)});
+  rioWorld=createRioWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,near:{x:P.x,z:P.z},skipTile:(x,z)=>!rioOwnsCell(x,z)});{const w=rioWorld;new GLTFLoader().load('./RioKit.glb?v=mod536',q=>w.vesteKit(abreKit(THREE,q)),undefined,e=>console.warn('RioKit.glb não carregou.',e));}
   scene.add(rioWorld.root);rioWorld.setGradeOpen(questStep>=ACT6N.desert,true);}
  if(!rioWorld.built&&rioWorld.buildStep(inRegion?12:4)){rioWorld.built=true;cutOldTerrainForRio();window.SevenSinsRio=rioWorld.stats();}
  const vis=!voidMode;rioWorld.root.visible=vis;rioWorld.setGradeOpen(questStep>=ACT6N.desert);rioWorld.update(dt,now*.001,P);

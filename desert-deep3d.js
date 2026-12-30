@@ -12,6 +12,7 @@
  * Este arquivo: dados + relevo (puro, testado em node) + construtor das malhas (recebe THREE).
  */
 
+import { geoArvore, materialArvore } from './arvores-via3d.js';
 import { pontoRedondo } from './ponto-redondo3d.js';
 import { assentaPedra } from './assenta-pedra.js';
 export const DEEP = Object.freeze({ x0: 1000, x1: 4000, z0: -1000, z1: 2000, base: 8, wall: 26 });
@@ -120,16 +121,6 @@ export function deepHeight(x, z) {
 export function deepBoundary(x, z) { const b = 70 - edgeIn(x, z); if (b <= 44 || x > DEEP_ARRIVAL.x + 40) return b; const g = gassiQuery(x, z); return g.d < GASSI_HW + 8 ? Math.min(b, 30 + g.d * .3) : b; }
 
 /* ===================== MALHAS ===================== */
-function mergeGeos(THREE, parts) {
-  const pos = [], nor = [];
-  for (const { g, m } of parts) {
-    const gg = g.index ? g.toNonIndexed() : g; gg.applyMatrix4(m);
-    pos.push(...gg.attributes.position.array); nor.push(...gg.attributes.normal.array);
-  }
-  const out = new THREE.BufferGeometry();
-  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  return out;
-}
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 const SAND_LO = [.58, .33, .16], SAND_HI = [.93, .66, .38], SAND_PATH = [.74, .53, .34];
@@ -200,62 +191,41 @@ export function createDeepDesert(THREE, { low = false, skipHorizon = null } = {}
   rocks.forEach((r, i) => { assentaPedra(THREE, d, deepHeight, r.x, r.z, r.s, r.yaw, r.s * .25); d.scale.set(r.s * 1.3, r.s, r.s); d.updateMatrix(); rockIM.setMatrixAt(i, d.matrix); });
   rockIM.castShadow = true; rockIM.receiveShadow = true; rockIM.name = 'deserto-rochas'; root.add(rockIM);
   /* --- árvores secas --- */
-  const M = (x, y, z, rx, rz, sy = 1, sx = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(sx, sy, sx));
-  const tw = (r0, r1, h) => { const c = new THREE.CylinderGeometry(r1, r0, h, 6, 1); c.translate(0, h / 2, 0); return c; };
-  const deadGeo = mergeGeos(THREE, [{ g: tw(.28, .16, 3.4), m: M(0, 0, 0, 0, .08) }, { g: tw(.14, .05, 2.2), m: M(.2, 2.4, 0, .2, -.9) }, { g: tw(.13, .04, 1.9), m: M(-.15, 2.9, 0, -.3, .8) }, { g: tw(.1, .03, 1.4), m: M(0, 3.2, .1, .9, .1) }]);
-  const deadMat = new THREE.MeshStandardMaterial({ color: 0x5c4535, roughness: 1 });
+  /* Mod 537: ossada, cidade, caravana, obeliscos, árvores e rochas vêm do DesertoKit.glb (tools/blender/m537_kit_deserto.py). */
+  const pecas = [], peca = (g, nome) => { pecas.push([g, nome]); }, lugar = (nome, rotulo, x, y, z, yaw) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = yaw; g.name = rotulo; peca(g, nome); root.add(g); return g; };
   const deads = []; for (let i = 0; i < 1200 && deads.length < 50; i++) { const x = DEEP.x0 + 90 + R() * (DEEP.x1 - DEEP.x0 - 180), z = DEEP.z0 + 90 + R() * (DEEP.z1 - DEEP.z0 - 180), q = pathQuery(x, z); if (q.d < 9 || q.d > 70 || Math.hypot(x - S.x, z - S.z) < 80) continue; deads.push({ x, z }); }
-  const deadIM = new THREE.InstancedMesh(deadGeo, deadMat, deads.length);
+  const deadIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(.16, .28, 3.4, 6).translate(0, 1.7, 0), rockMat, deads.length);
   deads.forEach((t, i) => { d.position.set(t.x, deepHeight(t.x, t.z) - .2, t.z); d.rotation.set(0, R() * 6.28, 0); d.scale.setScalar(.8 + R() * .7); d.updateMatrix(); deadIM.setMatrixAt(i, d.matrix); });
   deadIM.castShadow = true; deadIM.name = 'deserto-arvores-secas'; root.add(deadIM);
-  /* --- ossada do colosso --- */
-  const bone = new THREE.MeshStandardMaterial({ color: 0xe8dcc4, roughness: .8 });
-  { const grp = new THREE.Group(); grp.position.set(COLOSSUS.x, deepHeight(COLOSSUS.x, COLOSSUS.z) - .8, COLOSSUS.z); grp.rotation.y = COLOSSUS.yaw; const parts = [];
-    for (let i = 0; i < 16; i++) { const t = i / 15, z = -COLOSSUS.len / 2 + t * COLOSSUS.len, y = 2.2 + 3.5 * Math.sin(t * Math.PI) - (i > 12 ? (i - 12) * .9 : 0); parts.push({ g: new THREE.SphereGeometry(1.1 - t * .45, 7, 5), m: M(0, y, z, 0, 0, .8, 1) }); }
-    for (let i = 0; i < 9; i++) { const z = -18 + i * 4.4, span = 9 - Math.abs(i - 3.5) * .8, h = 11 - Math.abs(i - 3.5) * 1.1;
-      for (const sd of [-1, 1]) { const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 5, z), new THREE.Vector3(sd * span * 1.2, h + 3, z + 1), new THREE.Vector3(sd * span, -.5, z + 2.5)); parts.push({ g: new THREE.TubeGeometry(curve, 10, .38, 5), m: new THREE.Matrix4() }); } }
-    parts.push({ g: new THREE.SphereGeometry(4.2, 9, 7), m: M(0, 2.6, COLOSSUS.len / 2 + 4, 0, 0, .7, 1.2) });
-    const m = new THREE.Mesh(mergeGeos(THREE, parts), bone); m.castShadow = true; m.receiveShadow = true; grp.add(m); grp.name = 'deserto-ossada'; root.add(grp); }
-  /* --- cidade engolida: colunas, arco e blocos --- */
-  const stone = new THREE.MeshStandardMaterial({ color: 0xc89a6a, roughness: .9 });
-  { const parts = [], y0 = deepHeight(RUINS.x, RUINS.z) - .6;
-    for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 1.6 - .4, r = 13 + (i % 3) * 2.5, h = 3 + (i * 7 % 5) * 1.6; const x = Math.cos(a) * r, z = Math.sin(a) * r;
-      parts.push({ g: new THREE.CylinderGeometry(.75, .85, h, 10), m: M(x, h / 2 - .4, z, (i % 2 ? .08 : -.05), (i % 3 - 1) * .07) }); parts.push({ g: new THREE.BoxGeometry(2, .5, 2), m: M(x, -.2, z, 0, 0) }); }
-    parts.push({ g: new THREE.BoxGeometry(1.6, 8, 1.6), m: M(-4.5, 3.6, -14, 0, 0) }, { g: new THREE.BoxGeometry(1.6, 6.2, 1.6), m: M(4.5, 2.7, -14, 0, .12) });
-    const arch = new THREE.TorusGeometry(4.5, .8, 6, 14, Math.PI * .72); parts.push({ g: arch, m: M(0, 7.2, -14, 0, .25) });
-    for (let i = 0; i < 12; i++) parts.push({ g: new THREE.BoxGeometry(1.2 + (i % 3) * .5, .7 + (i % 2) * .4, 1 + (i % 4) * .3), m: M(Math.sin(i * 2.3) * 11, .1, Math.cos(i * 1.7) * 9 - 4, 0, (i % 5) * .2) });
-    const m = new THREE.Mesh(mergeGeos(THREE, parts), stone); m.position.set(RUINS.x, y0, RUINS.z); m.rotation.y = .3; m.castShadow = true; m.receiveShadow = true; m.name = 'deserto-cidade-engolida'; root.add(m); }
-  /* --- caravana perdida --- */
-  const wood = new THREE.MeshStandardMaterial({ color: 0x6d4b33, roughness: .95 }), cloth = new THREE.MeshStandardMaterial({ color: 0xb8a27e, roughness: 1, side: THREE.DoubleSide });
-  { const grp = new THREE.Group(), y0 = deepHeight(WRECK.x, WRECK.z); grp.position.set(WRECK.x, y0 - .55, WRECK.z); grp.rotation.set(.06, WRECK.yaw, -.13);
-    const parts = [{ g: new THREE.BoxGeometry(2.4, .9, 4.4), m: M(0, 1.1, 0, 0, 0) }, { g: new THREE.TorusGeometry(.75, .1, 5, 14), m: M(1.3, .75, 1.4, 0, Math.PI / 2) }, { g: new THREE.TorusGeometry(.75, .1, 5, 14), m: M(-1.25, .55, -1.4, 0, Math.PI / 2 + .3) }, { g: new THREE.BoxGeometry(.12, .12, 3.2), m: M(0, .85, 3.6, .25, 0) }];
-    for (let i = 0; i < 4; i++) parts.push({ g: new THREE.BoxGeometry(.7, .6, .7), m: M(2.4 + (i % 2) * .8, .3, -1 + i * .7, 0, i * .3) });
-    const wm = new THREE.Mesh(mergeGeos(THREE, parts), wood); wm.castShadow = true; grp.add(wm);
-    const tarp = new THREE.PlaneGeometry(2.8, 4, 6, 6); { const p = tarp.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 1.2) * .5 + (p.getY(i) < -1 ? -.8 : 0)); tarp.computeVertexNormals(); }
-    const tm = new THREE.Mesh(tarp, cloth); tm.position.set(0, 2.3, 0); tm.rotation.x = -Math.PI / 2; grp.add(tm); grp.name = 'deserto-caravana'; root.add(grp); }
+  lugar('Ossada', 'deserto-ossada', COLOSSUS.x, deepHeight(COLOSSUS.x, COLOSSUS.z) - .8, COLOSSUS.z, COLOSSUS.yaw);
+  lugar('Ruinas', 'deserto-cidade-engolida', RUINS.x, deepHeight(RUINS.x, RUINS.z) - .6, RUINS.z, .3);
+  { const g = lugar('Caravana', 'deserto-caravana', WRECK.x, deepHeight(WRECK.x, WRECK.z) - .55, WRECK.z, WRECK.yaw); g.rotation.set(.06, WRECK.yaw, -.13); }
   /* --- obeliscos (runas acendem com a passagem) --- */
-  const obeliskGeo = new THREE.CylinderGeometry(.55, 1.1, 9, 4, 1); obeliskGeo.translate(0, 4.5, 0);
-  const runeGeo = new THREE.BoxGeometry(.18, 5.5, .18); runeGeo.translate(0, 4.4, 0);
+  const runeGeo = new THREE.BoxGeometry(.18, 5.5, .18); runeGeo.translate(0, 4.4, .7).rotateX(-.0367); // deitada na face do obelisco
   const runeMat = new THREE.MeshBasicMaterial({ color: 0xffb060, toneMapped: false, transparent: true, opacity: .15 });
   const obelisks = [];
   for (let i = 0; i < 6; i++) for (const sd of [-1, 1]) {
     const [ax, az] = DEEP_PATH[8], [bx, bz] = DEEP_PATH[11], t = (i + .5) / 6, x0 = ax + (bx - ax) * t, z0 = az + (bz - az) * t, L = Math.hypot(bx - ax, bz - az), nxp = -(bz - az) / L, nzp = (bx - ax) / L;
-    const x = x0 + nxp * 9 * sd, z = z0 + nzp * 9 * sd, y = deepHeight(x, z) - .3, o = new THREE.Mesh(obeliskGeo, stone); o.position.set(x, y, z); o.rotation.y = Math.PI / 4; o.castShadow = true; root.add(o);
-    const rune = new THREE.Mesh(runeGeo, runeMat.clone()); rune.position.set(x - nxp * .62 * sd, y, z - nzp * .62 * sd); root.add(rune); obelisks.push({ x, z, rune, lit: 0 });
+    const x = x0 + nxp * 9 * sd, z = z0 + nzp * 9 * sd, y = deepHeight(x, z) - .3, yaw = Math.atan2(-nxp * sd, -nzp * sd); lugar('Obelisco', 'deserto-obelisco', x, y, z, yaw);
+    const rune = new THREE.Mesh(runeGeo, runeMat.clone()); rune.position.set(x, y, z); rune.rotation.y = yaw; root.add(rune); obelisks.push({ x, z, rune, lit: 0 });
   }
   /* --- miragem: lago e palmeiras que somem ao chegar perto --- */
   const mirage = new THREE.Group(); mirage.name = 'deserto-miragem';
-  { const wm = new THREE.MeshBasicMaterial({ color: 0x8fc4d8, transparent: true, opacity: .7, depthWrite: false, fog: true });
+  { const palmGeo = geoArvore(THREE, 'palmeira', low), wm = new THREE.MeshBasicMaterial({ color: 0x8fc4d8, transparent: true, opacity: .7, depthWrite: false, fog: true });
     const w = new THREE.Mesh(new THREE.CircleGeometry(1, 40), wm); w.rotation.x = -Math.PI / 2; w.scale.set(MIRAGE.r, MIRAGE.r * .55, 1); w.position.set(MIRAGE.x, deepHeight(MIRAGE.x, MIRAGE.z) + .15, MIRAGE.z); mirage.add(w);
-    const palmMat = new THREE.MeshBasicMaterial({ color: 0x3b4a2a, transparent: true, opacity: .8, depthWrite: false });
-    for (const [ox, oz, h] of [[-20, -8, 9], [-14, -12, 7.5], [18, -6, 8.5]]) { const x = MIRAGE.x + ox, z = MIRAGE.z + oz, y = deepHeight(x, z);
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.18, .3, h, 5), palmMat); trunk.position.set(x, y + h / 2, z); trunk.rotation.z = .12; mirage.add(trunk);
-      for (let k = 0; k < 6; k++) { const leaf = new THREE.Mesh(new THREE.PlaneGeometry(4.2, .9), palmMat); leaf.position.set(x + Math.cos(k) * 1.6, y + h - .3, z + Math.sin(k) * 1.6); leaf.rotation.set(-.4, k * 1.05, .3); mirage.add(leaf); } }
+    const palmMat = materialArvore(THREE, { value: 0 }); palmMat.transparent = true; palmMat.alphaTest = .02; palmMat.depthWrite = true;
+    for (const [ox, oz, h] of [[-20, -8, 9], [-14, -12, 7.5], [-24, -3, 6.5], [18, -6, 8.5], [23, -2, 7]]) { const x = MIRAGE.x + ox, z = MIRAGE.z + oz, p = new THREE.Mesh(palmGeo, palmMat); p.position.set(x, deepHeight(x, z) - .1, z); p.rotation.y = ox; p.scale.setScalar(h / 6.2); mirage.add(p); }
     mirage.userData.mats = [wm, palmMat]; root.add(mirage); }
   /* --- areia soprada (em volta do herói) --- */
   const N = low ? 220 : 420, sp = new Float32Array(N * 3); for (let i = 0; i < N; i++) { sp[i * 3] = (R() - .5) * 70; sp[i * 3 + 1] = R() * 5; sp[i * 3 + 2] = (R() - .5) * 70; }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
   const sand = new THREE.Points(sg, new THREE.PointsMaterial({ map: pontoRedondo(THREE), color: 0xf0d6a4, size: .12, transparent: true, opacity: .65, depthWrite: false })); sand.frustumCulled = false; root.add(sand);
+
+  /** Chamado quando o DesertoKit.glb chega. */
+  function vesteKit(kit) {
+    for (const [g, nome] of pecas.splice(0)) { const p = kit[nome]?.clone(true); if (!p) continue; p.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (/^Pano/.test(o.material.name)) o.material.side = THREE.DoubleSide; } }); g.add(p); }
+    for (const [im, nome] of [[rockIM, 'Rocha'], [deadIM, 'Seca']]) { let m = null; kit[nome]?.updateMatrixWorld(true); kit[nome]?.traverse(o => { if (o.isMesh) m = o; }); if (!m) continue; im.geometry = m.geometry.clone().applyMatrix4(m.matrixWorld); im.material = m.material; im.computeBoundingSphere(); }
+  }
 
   /** Colisão: rochas grandes, ossada (costelas por fora), colunas e obeliscos. */
   const solids = [];
@@ -266,7 +236,7 @@ export function createDeepDesert(THREE, { low = false, skipHorizon = null } = {}
   { const c = Math.cos(COLOSSUS.yaw), s = Math.sin(COLOSSUS.yaw); for (let i = 0; i < 9; i++) for (const sd of [-1, 1]) { const lx = sd * 8.6, lz = -18 + i * 4.4 + 2.5; solids.push({ x: COLOSSUS.x + lx * c + lz * s, z: COLOSSUS.z - lx * s + lz * c, r: .7 }); } }
   for (const [x, z] of [[WRECK.x, WRECK.z]]) solids.push({ x, z, r: 2.4 });
   { const c = Math.cos(.3), s2 = Math.sin(.3); for (const [lx, lz, r] of [[-4.5, -14, 1.2], [4.5, -14, 1.2]]) solids.push({ x: RUINS.x + lx * c + lz * s2, z: RUINS.z - lx * s2 + lz * c, r }); } // pilares do arco
-  { const c = Math.cos(COLOSSUS.yaw), s2 = Math.sin(COLOSSUS.yaw), lz = COLOSSUS.len / 2 + 4; solids.push({ x: COLOSSUS.x + lz * s2, z: COLOSSUS.z + lz * c, r: 4.4 }); } // crânio
+  { const c = Math.cos(COLOSSUS.yaw), s2 = Math.sin(COLOSSUS.yaw), lz = COLOSSUS.len / 2 + 4; solids.push({ x: COLOSSUS.x + lz * s2, z: COLOSSUS.z + lz * c, r: 4.4 }); for (const [q, r] of [[5, 2.8], [7.6, 2]]) solids.push({ x: COLOSSUS.x + (lz + q) * s2, z: COLOSSUS.z + (lz + q) * c, r }); } // crânio e focinho
   const solidAt = (x, z) => { for (const o of solids) { const dx = x - o.x, dz = z - o.z; if (dx * dx + dz * dz < o.r * o.r) return true; } return false; };
 
   function update(dt, t, P, visible) {
@@ -281,5 +251,5 @@ export function createDeepDesert(THREE, { low = false, skipHorizon = null } = {}
     // runas acendem quando o herói passa e ficam acesas
     for (const o of obelisks) { if (Math.hypot(P.x - o.x, P.z - o.z) < 16) o.lit = Math.min(1, o.lit + dt * 1.2); o.rune.material.opacity = .15 + .85 * o.lit * (.8 + .2 * Math.sin(t * 2 + o.x)); }
   }
-  return { root, update, solidAt, stats: () => ({ cells: nx * nz, rocks: rocks.length, dead: deads.length, obelisks: obelisks.length }) };
+  return { root, update, vesteKit, solidAt, stats: () => ({ cells: nx * nz, rocks: rocks.length, dead: deads.length, obelisks: obelisks.length }) };
 }
