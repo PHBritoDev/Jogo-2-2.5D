@@ -1,7 +1,6 @@
 # MOD 207 — Marco 5: a torre de VÉRAXION (Ato IV) e peças do interior.
 # Gera TorreKit.glb com objetos nomeados:
-#   Torre (sete pisos de pedra negra, cada um mais estreito, com janelas de luz fria, sacadas, contrafortes, a porta
-#   em arco e a coroa com o anel branco do Quarto Bispo; ~70 m), Banheira (sala de descanso do 5º piso),
+#   (a Torre por fora agora vem de m538_torre.py) Banheira (sala de descanso do 5º piso),
 #   Pergaminho (o presente da pessoa misteriosa) e Braseiro (luz fria dos pisos).
 # Uso: python m5_torre.py <saída.glb>
 import bpy, bmesh, math, random, sys
@@ -50,42 +49,6 @@ def join(name):
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True); parts = []; return o
 
 BLACK = (.09, .09, .11); DARK = (.14, .14, .17); TRIM = (.32, .32, .36); WIN = (.8, .86, 1.0); WHITE = (.95, .96, 1.0)
-
-# ---------- Torre ----------
-z = 0; R = 9.0
-cyl(R + 2.6, 1.2, (0, 0, .6), DARK, verts=8)                               # plataforma
-for i in range(5): box(5 - i * .4, 1.2, .3, (0, -(R + 3.2) - i * .6, .15 + i * .0), TRIM)  # degraus da frente
-floors = []
-for f in range(7):
-    H = 8.5 if f < 6 else 9.5
-    cyl(R, H, (0, 0, z + H / 2 + 1.2), BLACK if f % 2 == 0 else DARK, verts=8, r2=R * .97)
-    cyl(R + .5, .6, (0, 0, z + 1.2 + H), TRIM, verts=8)                    # cornija
-    for k in range(8):                                                     # contrafortes e janelas
-        a = k / 8 * 2 * math.pi + math.pi / 8
-        box(1.0, 1.4, H * .9, (math.cos(a) * (R + .2), math.sin(a) * (R + .2), z + 1.2 + H * .45), TRIM, rot=(0, 0, a))
-        b = k / 8 * 2 * math.pi
-        if f == 0 and k == 6: continue                                     # lugar da porta
-        wx, wy = math.cos(b) * (R * .93), math.sin(b) * (R * .93)
-        box(1.1, .3, 2.6, (wx, wy, z + 1.2 + H * .55), WIN, rot=(0, 0, b + math.pi / 2), dirt=.05, m=GLOW)
-        cyl(.55, .3, (wx, wy, z + 1.2 + H * .55 + 1.3), WIN, verts=10, rot=(math.pi / 2, 0, b + math.pi / 2), dirt=.05, m=GLOW)
-    if f in (1, 3, 5):                                                     # sacada
-        cyl(R + 1.6, .4, (0, 0, z + 1.2 + H * .15), TRIM, verts=8)
-    floors.append(z + 1.2); z += H + .6; R *= .9
-# Porta em arco.
-box(3.4, .6, 5.0, (0, -9.15, 3.7), (.05, .05, .07), dirt=.05)
-torus(1.7, .35, (0, -9.3, 6.2), TRIM, rot=(math.pi / 2, 0, 0), seg=24)
-box(.5, .7, 5.4, (-1.95, -9.3, 3.9), TRIM); box(.5, .7, 5.4, (1.95, -9.3, 3.9), TRIM)
-# Coroa: agulha, anel branco e o "olho" negro do Quarto Bispo.
-top = z + 1.2
-cyl(R + .6, 2.0, (0, 0, top + 1.0), TRIM, verts=8, r2=R * .7)
-cyl(R * .6, 14, (0, 0, top + 9), BLACK, verts=8, r2=.2)
-for k in range(8):
-    a = k / 8 * 2 * math.pi
-    cyl(.35, 5, (math.cos(a) * R * .75, math.sin(a) * R * .75, top + 4), DARK, verts=6, r2=.05)
-torus(6.5, .25, (0, 0, top + 12), WHITE, rot=(math.pi / 2, 0, 0), m=GLOW, seg=60)
-cyl(2.2, .3, (0, -.3, top + 12), (.01, .01, .02), verts=24, rot=(math.pi / 2, 0, 0), dirt=0)
-torre = join('Torre')
-print('altura da torre', round(top + 18.5, 1))
 
 # ---------- Banheira (sala de descanso) ----------
 bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=1, depth=.8, location=(0, 0, .4)); o = bpy.context.object

@@ -6,6 +6,7 @@
  * grossa com a cor do lugar de onde saiu, e a fileira de baixo fica de pé, quebrada. A pedra grande fica no meio e a pequena na beira.
  * Referência: fratura por células com tempo próprio e gravidade no vertex shader (GPU Gems 3, cap. 5 e 18; "voronoi shatter" de Houdini).
  */
+const FINO = /^(OuroVelho|Contrato|Bronze|Couro|Madeira|Ferro)/;
 export function criaDesabamento(T, obj, { bloco = 2.6, chao = .5, espalha = 5, monte = 1.1, corredor = null, morro = 0, semente = 508 } = {}) {
   obj.updateMatrixWorld(true); const inv = new T.Matrix4().copy(obj.matrixWorld).invert(), porMat = new Map(), M = new T.Matrix4(), MI = new T.Matrix4(), N = new T.Matrix3(), v = new T.Vector3(), n = new T.Vector3(), inteiros = [];
   const pedra = []; obj.traverse(o => { if (o.isMesh && !o.isInstancedMesh) pedra.push(o.material); });
@@ -27,17 +28,17 @@ float dbT0=dbS*.7+.9*(1.-exp(-dbY*.06))+.55*fract(dbS*13.7);float dbTT=max(0.,uC
   // o que fica de pé termina em degraus de pedra arrancada, e não em pontas de triângulo
   const alto = chao + bloco * (morro ? 1.5 : .9), QUEBRA = `if(dbV.w>.5){vec2 q=floor(dbV.xz/.8);float a=fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453),l=sin(dbV.x*.31+dbV.z*.17)*.5+sin(dbV.z*.43-dbV.x*.23)*.5;if(floor(dbV.y/.42)*.42>${f(alto)}+l*${f(bloco * .75)}+(a-.5)*1.1)discard;}`;
   const brilha = m => m.transparent || m.isMeshBasicMaterial || m.emissive && m.emissiveIntensity * Math.max(m.emissive.r, m.emissive.g, m.emissive.b) > .3;
-  for (const [mat, L] of porMat) { const geo = new T.BufferGeometry(), conta = brilha(mat) ? CONTA.replace('(1.-dbPe)', '1.') : CONTA; for (const [k, a, s] of [['position', L.p, 3], ['normal', L.n, 3], ['uv', L.u, 2], ['color', L.c, 3], ['aBloco', L.b, 4]]) geo.setAttribute(k, new T.Float32BufferAttribute(a, s));
+  for (const [mat, L] of porMat) { const geo = new T.BufferGeometry(), conta = brilha(mat) && !FINO.test(mat.name) ? CONTA.replace('(1.-dbPe)', '1.') : CONTA; for (const [k, a, s] of [['position', L.p, 3], ['normal', L.n, 3], ['uv', L.u, 2], ['color', L.c, 3], ['aBloco', L.b, 4]]) geo.setAttribute(k, new T.Float32BufferAttribute(a, s));
     const m = mat.clone(), antes = mat.onBeforeCompile, chave = mat.customProgramCacheKey ? mat.customProgramCacheKey() : ''; m.side = T.DoubleSide; m.onBeforeCompile = (s, r) => { antes && antes.call(mat, s, r); s.uniforms.uCai = uT;
       s.vertexShader = DECL + s.vertexShader.replace('#include <beginnormal_vertex>', conta + '\n#include <beginnormal_vertex>\nobjectNormal=dbM*objectNormal;')
-        .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed=aBloco.xyz+dbM*(transformed-aBloco.xyz)*(1.-smoothstep(0.,.02,dbK));transformed.y-=dbK*dbQ;transformed.xz+=dbF*dbK*(dbS-.25)*${f(espalha)};dbV=vec4(position,dbPe*step(.02,uCai));`);
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed=aBloco.xyz+dbM*(transformed-aBloco.xyz)${FINO.test(mat.name) ? '' : '*(1.-smoothstep(0.,.02,dbK))'};transformed.y-=dbK*dbQ;transformed.xz+=dbF*dbK*(dbS-.25)*${f(espalha)};dbV=vec4(position,dbPe*step(.02,uCai));`);
       s.vertexShader = 'varying vec4 dbV;\n' + s.vertexShader; s.fragmentShader = 'varying vec4 dbV;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
 ${QUEBRA}`); };
-    m.customProgramCacheKey = () => 'desaba508' + brilha(mat) + chave + bloco + espalha + monte + (corredor ? 'c' : ''); const e = new T.Mesh(geo, m); e.frustumCulled = false; e.receiveShadow = true; g.add(e); novos.push(e); }
+    m.customProgramCacheKey = () => 'desaba538' + brilha(mat) + FINO.test(mat.name) + chave + bloco + espalha + monte + (corredor ? 'c' : ''); const e = new T.Mesh(geo, m); e.frustumCulled = false; e.receiveShadow = true; g.add(e); novos.push(e); }
   // as pedras: uma por bloco, com a mesma conta de queda
   const lasca = pedraQuebrada(T, h), pedras = [];
   for (const [mat, L] of porMat) {
-    if (!L.d.size || brilha(mat)) continue; // vidro e luz só apagam
+    if (!L.d.size || brilha(mat) || FINO.test(mat.name)) continue; // vidro e luz só apagam; ouro, papel e madeira caem como são
     const lista = [...L.d.values()].flatMap(d => [d, ...[1, 2].map(k => { const s = h(Math.round(d[0] * 7) + k, Math.round(d[1] * 5), Math.round(d[2] * 3)); return [d[0] + (s - .5) * bloco * 1.6, d[1], d[2] + (h(k, Math.round(d[0]), Math.round(d[2])) - .5) * bloco * 1.6, s, ...d.slice(4), 1]; })]), geo = new T.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'uv', 'color']) geo.setAttribute(k, lasca.getAttribute(k)); geo.instanceCount = lista.length;
     geo.setAttribute('aBloco', new T.InstancedBufferAttribute(new Float32Array(lista.flatMap(d => d.slice(0, 4))), 4)); geo.setAttribute('aFoto', new T.InstancedBufferAttribute(new Float32Array(lista.flatMap(d => d.slice(4, 6))), 2)); geo.setAttribute('aCor', new T.InstancedBufferAttribute(new Float32Array(lista.flatMap(d => d.slice(6, 9))), 3)); geo.setAttribute('aLasca', new T.InstancedBufferAttribute(new Float32Array(lista.map(d => d[9] || 0)), 1));
     const m = mat.clone(), antes = mat.onBeforeCompile, chave = mat.customProgramCacheKey ? mat.customProgramCacheKey() : ''; m.vertexColors = true; m.side = T.FrontSide;

@@ -9353,10 +9353,11 @@ function buildAct4World(){
  if(act4World)return act4World;const W=act4World={kit:null};
  // MOD 305: o observatório/abrigo/pastor da antiga Serra sem Ecos não existem mais (removidos com o evento).
  clearSerraTowerSite();new GLTFLoader().load('./TribunalKit.glb?v=mod507',g=>{W.pecas=abreKit(THREE,g);},undefined,e=>{W.semPecas=true;console.warn('TribunalKit.glb não carregou.',e);});
- new GLTFLoader().load('./TorreKit.glb?v=mod207',gltf=>{const kit={};for(const c of gltf.scene.children)kit[c.name]=c;W.kit=kit;
-  const B=TOWER.base,t=kit.Torre.clone();t.position.set(B.x,groundHeightAt(B.x,B.z)-.6,B.z);t.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});scene.add(t);W.tower=t;W.towerY=t.position.y;
+ new GLTFLoader().load('./TorreKit.glb?v=mod538',gltf=>{const kit={};for(const c of gltf.scene.children)kit[c.name]=c;W.kit=kit;},undefined,e=>console.warn('TorreKit.glb não carregou.',e));
+ new GLTFLoader().load('./TorreFora.glb?v=mod538',gltf=>{const kit=abreKit(THREE,gltf);kit.Memorial.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true;});W.memorial.root.add(kit.Memorial);
+  const B=TOWER.base,t=kit.Torre.clone();t.position.set(B.x,groundHeightAt(B.x,B.z)-.3,B.z);t.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});scene.add(t);W.tower=t;W.towerY=t.position.y;
   W.towerBlock={x:B.x,z:B.z,shape:'circle',radius:TOWER.radius,height:60};marketObstacles.push(W.towerBlock);syncAct4World();
- },undefined,e=>console.warn('TorreKit.glb não carregou.',e));
+ },undefined,e=>console.warn('TorreFora.glb não carregou.',e));
  // MOD 394: vórtice sobre a coroa (visto de longe) e memorial na estrada da serra.
  {const B=TOWER.base;W.vortex=createTowerCyclone(THREE,{x:B.x,z:B.z,y:groundHeightAt(B.x,B.z)+74,baixo:terrainLowSpec});scene.add(W.vortex.root);W.vortex.aquece(renderer,camera);W.memorial=createMemorial(THREE,groundHeightAt);scene.add(W.memorial.root);marketObstacles.push({x:MEMORIAL.x,z:MEMORIAL.z,shape:'circle',radius:.75,height:1.6});}
  // Poeira da queda da torre.
@@ -9585,6 +9586,7 @@ function act4Victory(){
  act1Advance(ACT4N.after,0);setGameHour(17);showRewardPop((r.coinsGained?'+'+num(r.coinsGained)+' MOEDAS · ':'')+(r.xpGained?'+'+r.xpGained+' XP':''));act1Toast('VÉRAXION CAIU · SELOS 4/4');
  act1Lock=true;faceTo(player,TOWER.base);
  act4World.resumed=true;const revela=()=>{act4Fim();};
+ if(act4World&&act4World.tower)ruinaTorre(act4World);// monta os blocos antes da cena (0,2 s de trabalho): na hora da queda não engasga
  playStory('torre-cai',towerFallScene(loadCartasState().celeste>0),{focus:'hero',two:true,done:revela});
 }
 /** Mod 507: a Mira ao lado e o anjo descendo para responder pela ordem que escondeu. Quem reabre o jogo aqui também passa por ela. */

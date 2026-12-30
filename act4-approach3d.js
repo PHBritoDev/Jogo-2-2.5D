@@ -22,16 +22,10 @@ export function towerProximity(x, z, near = 40, far = 260) {
 /** Memorial de pedras com velas. Devolve { root, update(t, heroDist) }. */
 export function createMemorial(THREE, heightAt) {
   const M = MEMORIAL, root = new THREE.Group(); root.name = 'memorial-torre'; root.position.set(M.x, heightAt(M.x, M.z), M.z);
-  const stone = new THREE.MeshStandardMaterial({ color: 0x7c7a80, roughness: .96, flatShading: true });
-  const wax = new THREE.MeshStandardMaterial({ color: 0xeee2c8, roughness: .7 });
   const flameMat = new THREE.MeshBasicMaterial({ color: 0xffc070, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false });
-  const rock = new THREE.DodecahedronGeometry(.42, 0), cand = new THREE.CylinderGeometry(.05, .06, .26, 6), fl = new THREE.ConeGeometry(.045, .14, 5);
-  const flames = [];
-  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, rr = 1.6 + (i % 2) * .4;
-    let hy = 0; for (let k = 0; k < 2 + (i % 3); k++) { const s = new THREE.Mesh(rock, stone); const sc = .9 - k * .22; s.scale.set(sc, sc * .75, sc); s.position.set(Math.cos(a) * rr, hy + .26 * sc, Math.sin(a) * rr); s.rotation.set(i, k * 2.1, i * .4); s.castShadow = true; root.add(s); hy += .56 * sc; }
-    const c = new THREE.Mesh(cand, wax); c.position.set(Math.cos(a) * (rr - .55), .13, Math.sin(a) * (rr - .55)); root.add(c);
-    const f = new THREE.Mesh(fl, flameMat); f.position.set(c.position.x, .33, c.position.z); root.add(f); flames.push(f); }
-  const big = new THREE.Mesh(new THREE.BoxGeometry(.9, 1.6, .3), stone); big.position.set(0, .8, 0); big.rotation.y = .3; big.castShadow = true; root.add(big);
+  const fl = new THREE.LatheGeometry([[0, 0], [.02, .015], [.028, .045], [.018, .09], [0, .15]].map(([x, y]) => new THREE.Vector2(x, y)), 7), flames = [];
+  // Mod 538: montes de pedra, laje com nomes, velas e flores vêm de TorreFora.glb (tools/blender/m538_torre.py); aqui ficam as chamas.
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, r = 1.05 + (i % 2) * .4, f = new THREE.Mesh(fl, flameMat); f.position.set(Math.cos(a) * r, .2 + .06 * (i % 3), Math.sin(a) * r); root.add(f); flames.push(f); }
   const light = new THREE.PointLight(0xffb060, 0, 9, 2); light.position.y = .8; root.add(light);
   function update(t, d) {
     root.visible = d < 200; if (!root.visible) return;
