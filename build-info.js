@@ -1,8 +1,8 @@
 // ÚNICO lugar para atualizar identidade/cache da build publicada.
 // NÃO editar HTML, loader ou mundo 3D apenas para trocar número de versão.
-export const MOD = 518;
-export const BUILD = 'mod518-barra';
-export const DESCRIPTION = 'Mod 518: barra de vida dos chefes com emblema e cor de cada um; na metade da vida ela racha e a luz do poder vaza.';
+export const MOD = 519;
+export const BUILD = 'mod519-portal';
+export const DESCRIPTION = 'Mod 519: portal do VORGAZHEK refeito pela foto do criador: anel de máquina, letreiro de luz e turbilhão azul e violeta.';
 export function syncBuildMarker(marker) {
   if (!marker) return;
   marker.textContent = String(MOD);

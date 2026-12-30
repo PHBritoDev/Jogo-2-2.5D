@@ -302,6 +302,7 @@ export const MODULOS = [
 'polilinha3d.js?v=@BUILD@',
 'ponto-redondo3d.js',
 'ponto-redondo3d.js?v=@BUILD@',
+'portal-bispo2-3d.js',
 'portrait-camera-fit.js?v=@BUILD@',
 'powers3d.js',
 'powers3d.js?v=@BUILD@',
