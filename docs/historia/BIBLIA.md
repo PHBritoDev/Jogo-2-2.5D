@@ -130,8 +130,8 @@ paga os soldados com ouro, e quem pega o ouro vira demônio.
 viver para sempre, e o preço são os anos dos outros. Ele mandou a cidade subir a escadaria do castelo e tocou um por um: quem
 ele toca congela, e os anos que a pessoa ainda ia viver ficam com ele, guardados em cristais. Faz três invernos.
 
-- **A estrada:** a **Ragna** e o filho **Bo** fugiram da vila; o marido, **Bjørn**, ficou. Demônios derrubaram árvores para fechar
-  a passagem (luta). Dois potes de óleo pelo caminho servem para a noite.
+- **A estrada:** os demônios derrubaram árvores para fechar a passagem de quem foge (sem luta). A mulher do **Bjørn** já fugiu com o
+  filho **Bo**; ele ficou. (Mod 512: a conversa com a Ragna e a luta depois dela saíram.) Dois potes de óleo pelo caminho servem para a noite.
 - **A Mestra do dojo** conta como ZAR'KHAEL luta. O **Eskil** dá óleo. Um **trenó** com moradores presos (luta). O **Haldor** no posto.
 - **A escadaria:** a cidade de joelhos, congelada. A Mira mostra o **Leif**, o irmão, que a empurrou para fora da fila e ficou no
   lugar dela. Foi por ele que ela aceitou o trato da Ganância. A porta do castelo está fechada com gelo.

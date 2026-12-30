@@ -86,16 +86,14 @@ export function snowArrivalScene() {
       { with: [act('titulo', { kicker: 'A VILA AO PÉ DO CASTELO', title: SNOW_CITY.name + ' Baixa' }), act('som-descoberta')] })
   ];
 }
-/** O Bjørn, no balcão. ragna = o herói encontrou a mulher e o filho dele na estrada. */
-export function innScene({ ragna = true, oleo = 3 } = {}) {
+/** O Bjørn, no balcão. */
+export function innScene({ oleo = 3 } = {}) {
   return [
     say(S.keeper, 'Fecha a porta! Já está escurecendo. Quem é você?', { actor: 'keeper' }),
     say(S.hero, "Vim matar o ZAR'KHAEL. Mas o castelo está fechado."),
-    ...(ragna ? [say(S.hero, 'E encontrei a Ragna e o Bo na estrada. Os dois passaram. Estão bem.'),
-      say(S.keeper, 'Passaram? …Obrigado. Eu não dormia sem saber disso.', { actor: 'keeper' })] : []),
     say(S.keeper, 'Todo mundo que sobrou está aqui dentro. Os demônios vêm hoje à noite, e a porta não aguenta sozinha.', { actor: 'keeper' }),
-    say(S.hero, 'Por que você não foi embora com eles?'),
-    say(S.keeper, 'Minha filha, a Elin, está congelada na escadaria. Eu não saio daqui sem ela.', { actor: 'keeper' }),
+    say(S.hero, 'E a sua família?'),
+    say(S.keeper, 'Minha mulher fugiu com o Bo. Minha filha, a Elin, está congelada na escadaria. Sem ela eu não saio.', { actor: 'keeper' }),
     say(S.hero, 'Então eu seguro a porta. Do que esses demônios têm medo?'),
     say(S.keeper, oleo > 3 ? 'Fogo. Tem três braseiros na praça. O óleo do Eskil vai ajudar muito. Junta com o meu.'
       : 'Fogo. Tem três braseiros na praça. Toma o óleo que eu tenho. Acende os três.', { actor: 'keeper' }),

@@ -3,9 +3,9 @@
  * Mod 500 — história nova: ZAR'KHAEL, o carrasco, tocou a cidade alta inteira na escadaria há três invernos e ficou com os
  * anos de todos. Os demônios dele descem de noite para pegar quem sobrou na vila de baixo.
  *
- * A estrada tem no máximo duas emboscadas, e cada parada muda alguma coisa para a noite do cerco:
- *  Mira (quem é o irmão) → Ragna e Bo (fugiram; o Bjørn quer notícia) → AS CEREJEIRAS DERRUBADAS (luta 1) → óleo → a Mestra
- *  (como ZAR'KHAEL luta) → Eskil (óleo) → óleo → O TRENÓ (luta 2: soltar o Haldor) → o posto da vigia (quantos já levaram) →
+ * Mod 512: saíram a conversa com a família que fugia e a luta das cerejeiras (pedido do criador). A estrada tem uma emboscada só, e cada parada muda alguma coisa para a noite do cerco:
+ *  Mira (quem é o irmão) → as cerejeiras derrubadas (sem luta) → óleo → a Mestra
+ *  (como ZAR'KHAEL luta) → Eskil (óleo) → óleo → O TRENÓ (a luta: soltar o Haldor) → o posto da vigia (quantos já levaram) →
  *  três fugitivos congelados → a escadaria.
  * Os modelos (cerejeira, trenó, posto, gelo da porta, braseiros) são do Blender: CercoKit.glb (tools/blender/m500_kit_cerco.py).
  */
@@ -22,13 +22,12 @@ export function along(i, t, side = 0, d = 0) {
 }
 
 /* ===================== LUGARES ===================== */
-/** Índices do eixo da rota: Mira 1 · Ragna 5 · cerejeiras 8 · óleo 13 · dojo 22 · Eskil 30 · óleo 35 · trenó 41 · posto 47 ·
+/** Índices do eixo da rota: Mira 1 · cerejeiras 8 · óleo 13 · dojo 22 · Eskil 30 · óleo 35 · trenó 41 · posto 47 ·
  *  fugitivos 51 · escadaria 57–60. */
 export const MIRA3 = fz({ ...along(1, .55, 1, 4.5) });
-export const RAGNA = fz({ ...along(5, .3, -1, 5), ragna: fz(along(5, .3, -1, 5.2)), bo: fz(along(5, .31, -1, 3.8)) });
 /** Tronco derrubado: a base (−3,1 m) aponta para o meio da estrada e a copa para fora. Sobra uma passagem de três metros. */
 const tronco = (i, t, side) => { const c = along(i, t, side, 4.9), o = along(i, t, side, 6); return fz({ ...c, yaw: Math.atan2(-(o.z - c.z), o.x - c.x) }); };
-export const CEREJEIRAS = fz({ ...along(8, .72), foes: Object.freeze([along(8, .8, 1, 3), along(8, .83, -1, 3.4), along(8, .87, 1, .5)].map(fz)),
+export const CEREJEIRAS = fz({ ...along(8, .72),
   troncos: Object.freeze([tronco(8, .9, 1), tronco(8, .94, -1)]) });
 /** Óleo largado por quem fugiu: vale fogo na noite do cerco. */
 export const OLEOS = Object.freeze([fz({ id: 'oleo1', ...along(13, .5, 1, 4.6) }), fz({ id: 'oleo2', ...along(35, .5, -1, 4.6) })]);
@@ -103,7 +102,7 @@ export const SUNNIVA = fz({ x: TOWN_STORY.villager.x, z: TOWN_STORY.villager.z, 
 
 /** Eventos únicos (chegar perto). */
 export const GELO_EVENTS = Object.freeze([
-  { id: 'cerejeiras', x: CEREJEIRAS.x, z: CEREJEIRAS.z, r: 34, title: 'A ESTRADA FECHADA', line: 'Derrubaram as cerejeiras no meio da estrada. Quem foge de Invernália tem que parar aqui.' },
+  { id: 'cerejeiras', x: CEREJEIRAS.x, z: CEREJEIRAS.z, r: 34, title: 'A ESTRADA FECHADA', line: 'Derrubaram as cerejeiras no meio da estrada. Quem fugia de Invernália era pego aqui.' },
   { id: 'treno', x: TRENO.x, z: TRENO.z, r: 36, title: 'O TRENÓ', line: 'Um trenó parado na beira do lago. Tem alguém acorrentado em cima dele.' },
   { id: 'posto', x: POSTO.x, z: POSTO.z, r: 26, title: 'O POSTO DA VIGIA', line: 'O posto está vazio. Alguém deixou uma conta riscada na parede.' },
   { id: 'fugitivos', x: FUGITIVOS[0].x, z: FUGITIVOS[0].z, r: 24, title: 'QUEM TENTOU FUGIR', line: 'Três pessoas congeladas no meio da corrida. O gelo pegou todas pelas costas.' }
@@ -132,17 +131,6 @@ export const MIRA3_LINES = Object.freeze([
   L('heroi', 'A gente vai tirar ele de lá.'),
   L('Mira', 'Eu corto pela serra e te espero na escadaria do castelo. Passa no dojo: a Mestra Chiyo já lutou com ele.')
 ]);
-export const RAGNA_LINES = Object.freeze([
-  L('Bo', 'Mãe, ele tem espada! Ele pode ajudar o pai!'),
-  L('Ragna', 'Calma, Bo. Moço, você está indo para Invernália? Quase ninguém faz esse caminho. A gente está fugindo de lá.'),
-  L('heroi', 'Estou. O que aconteceu na vila?'),
-  L('Ragna', 'Toda noite descem demônios do morro e levam gente. Meu marido, o Bjørn, juntou quem sobrou na estalagem dele.'),
-  L('heroi', 'E ele não veio com vocês?'),
-  L('Ragna', 'Nossa filha está congelada na escadaria do castelo. Ele não sai de lá sem ela.'),
-  L('Ragna', 'Se encontrar o Bjørn, diz que a gente passou. Ele deve estar sem dormir.')
-]);
-export const RAGNA_REWARD = fz({ xp: 40 });
-export function cerejeirasBarkLines() { return [L('Demônio', 'Ninguém foge de Invernália.'), L('Demônio', 'Esse está entrando. Melhor ainda!')]; }
 export function trenoBarkLines() { return [L('Haldor', 'Ei! Você aí na estrada! Me tira daqui!'), L('Demônio', 'Cala a boca. Esse vai pro Bispo.')]; }
 /** O Haldor, solto do trenó. */
 export const HALDOR_LINES = Object.freeze([

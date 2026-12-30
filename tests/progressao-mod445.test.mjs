@@ -9,7 +9,7 @@ import { unlockedItems, freshUnlocks, levelGains, nextGoal, shopBadge, HOWTO, ho
 import { migrateProgress, ACT1 } from '../act1-flow.js';
 import { ACT2 } from '../act2-flow.js';
 import { ACT3N } from '../act3-flow.js';
-import { CEREJEIRAS, TRENO } from '../gelo3d.js';
+import { TRENO } from '../gelo3d.js';
 import { ONDAS } from '../cerco3.js';
 import { ESPECIES } from '../demonios-estrada.js';
 import { ACT4N } from '../act4-flow.js';
@@ -25,7 +25,7 @@ const JOURNEY = [
   [2, { bandit1: 5 }, 0, ACT1.purse - ACT1.bribe], [3, { captor: 3 }, 0, 0], [4, { captor: 2 }, 0, ACT1.rescueReward],
   [5, { demon2: 3 }, 0, 0], [6, { captor: 5 }, 0, 0], [7, { warden: 1 }, 0, ACT1.wardenReward + ACT1.portalReward], [8, {}, XP_REWARDS.vhazrael, ACT1.vhazraelReward],
   [12, { demon2: ACT2.gateEnemies }, 0, 0], [13, { demon2: ACT2.labEnemies + ACT2.deepEnemies, miniboss2: 1 }, 0, 0], [14, {}, ACT2.xp, ACT2.reward],
-  [16, { demon3: CEREJEIRAS.foes.length + TRENO.foes.length }, XP_REWARDS.rescue * 3, CENA[2] * 2], [18, CERCO_FOES, XP_REWARDS.rescue * 4 + XP_REWARDS.ruin, CENA[2] * 4 + 180], [19, { demon3: ACT3N.hallFoes + ACT3N.vaultFoes }, XP_REWARDS.ruin, 180], [21, {}, ACT3N.xp, ACT3N.reward],
+  [16, { demon3: TRENO.foes.length }, XP_REWARDS.rescue * 3, CENA[2] * 2], [18, CERCO_FOES, XP_REWARDS.rescue * 4 + XP_REWARDS.ruin, CENA[2] * 4 + 180], [19, { demon3: ACT3N.hallFoes + ACT3N.vaultFoes }, XP_REWARDS.ruin, 180], [21, {}, ACT3N.xp, ACT3N.reward],
   [22, { bandit4: ACT4N.bandits }, 0, 0], [23, { demon4: 12, miniboss4: 1, leader4: 1 }, 0, 0], [25, {}, ACT4N.xp, ACT4N.reward]
 ];
 function walk() {

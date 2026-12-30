@@ -240,7 +240,7 @@ import { createProposito3D } from './proposito3d.js';
 import { createTowerCyclone } from './ciclone3d.js'; // Mod 468 (E5)
 import { MEMORIAL, towerProximity, createMemorial } from './act4-approach3d.js';
 import { ACT3N, SPEAKERS3, act3Presentation, isAct3Step, afterZarkhael, stairsScene, snowArrivalScene, innScene, nightStartScene, morningScene, hallScene as salaoScene, hallClearedScene, vaultScene, vaultDoneScene, zarkhaelIntroScene, zarkhaelDefeatScene, thawScene } from './act3-flow.js';
-import { createGeloProps, GELO_EVENTS, GELO_READABLES, MIRA3, RAGNA, CEREJEIRAS, OLEOS, TRENO, FUGITIVOS, ESCADA, AJOELHADOS, LEIF, ARNE, ELIN, PORTA_GELO, SUNNIVA, stairY, stairWalkY, kneelPose, MIRA3_LINES, RAGNA_LINES, RAGNA_REWARD, cerejeirasBarkLines, trenoBarkLines, HALDOR_LINES, GELO_FIGHT_REWARD, mestraLines, ESKIL_LINES, SUNNIVA_LINES, LUVAS_LINE, LUVAS_REWARD } from './gelo3d.js';
+import { createGeloProps, GELO_EVENTS, GELO_READABLES, MIRA3, OLEOS, TRENO, FUGITIVOS, ESCADA, AJOELHADOS, LEIF, ARNE, ELIN, PORTA_GELO, SUNNIVA, stairY, stairWalkY, kneelPose, MIRA3_LINES, trenoBarkLines, HALDOR_LINES, GELO_FIGHT_REWARD, mestraLines, ESKIL_LINES, SUNNIVA_LINES, LUVAS_LINE, LUVAS_REWARD } from './gelo3d.js';
 import { CERCO, ONDAS, leCerco, criaCerco, escolheBatedores, objetivoCerco } from './cerco3.js'; // Mod 500: a noite na estalagem
 import { createCerco3D, createCercoHud } from './cerco3d.js';
 import { townAt } from './invernalia-town3d.js';
@@ -8696,8 +8696,8 @@ Object.assign(STORY_EYE,{seller:1.5,fisher:1.3,villager:1.5,keeper:1.5,snowcity:
 const SC=SNOW_CITY;
 function act3Local(key,p){const c=DIMENSIONS[key].center;return{x:p.x+c.x,z:p.z+c.z};}
 /* ---------- A cidade de neve: casas, estalagem, lago congelado, guilhotina, caverna e neve caindo ---------- */
-/* A estrada e a escadaria (gelo3d.js): Mira, Ragna e Bo, as cerejeiras derrubadas, o Haldor no trenó, o óleo, os ajoelhados. */
-const GELO_STORE='seven-sins-3d-gelo-v2',GELO_CAMPOS=['mira','ragna','cerejeiras','treno','haldor','sunniva','luvas'];var geloWorld=null,geloSt=null,geloMira=null,geloNight=0,geloStairsAt=0,geloCpAt=0,horaPresa=null,cercoKit=null;const geloNpc={},geloLoading={};
+/* A estrada e a escadaria (gelo3d.js): Mira, as cerejeiras derrubadas, o Haldor no trenó, o óleo, os ajoelhados. */
+const GELO_STORE='seven-sins-3d-gelo-v2',GELO_CAMPOS=['mira','treno','haldor','sunniva','luvas'];var geloWorld=null,geloSt=null,geloMira=null,geloNight=0,geloStairsAt=0,geloCpAt=0,horaPresa=null,cercoKit=null;const geloNpc={},geloLoading={};
 function loadGeloState(){if(geloSt)return geloSt;geloSt={ev:[],read:[],oleos:[],cerco:leCerco(null)};for(const k of GELO_CAMPOS)geloSt[k]=0;
  try{const v=JSON.parse(localStorage.getItem(GELO_STORE)||'null');if(v&&typeof v==='object'){for(const k of ['ev','read','oleos'])if(Array.isArray(v[k]))geloSt[k]=v[k].filter(x=>typeof x==='string').slice(0,40);for(const k of GELO_CAMPOS)geloSt[k]=Math.max(0,Math.min(3,v[k]|0));geloSt.cerco=leCerco(v.cerco);}}catch(_){}
  return geloSt;}
@@ -8757,9 +8757,6 @@ function updateGelo(dt,now){
  geloKneelSync(P);
  // quem está na estrada e na vila
  const longe=(p,d)=>Math.hypot(P.x-p.x,P.z-p.z)>d;
- const wantR=q===ACT3N.road&&!longe(RAGNA,st.ragna?40:140);
- if(wantR){geloSpawn('ragna',{sex:'woman',role:'idle',look:{hair:'long',hairColor:'loiro'},x:RAGNA.ragna.x,z:RAGNA.ragna.z,yaw:Math.atan2(RAGNA.bo.x-RAGNA.ragna.x,RAGNA.bo.z-RAGNA.ragna.z)});geloSpawn('bo',{sex:'boy',role:'idle',x:RAGNA.bo.x,z:RAGNA.bo.z,yaw:Math.atan2(RAGNA.ragna.x-RAGNA.bo.x,RAGNA.ragna.z-RAGNA.bo.z)});}
- for(const k of ['ragna','bo'])if(geloNpc[k])geloNpc[k].holder.visible=wantR;
  const wantH=q===ACT3N.road&&!longe(TRENO,st.haldor>=2?30:140);
  if(wantH)geloSpawn('haldor',{sex:'man',role:'idle',kneel:'colo',look:{variant:'Homem-Lavrador'},x:TRENO.sled.x,z:TRENO.sled.z,yaw:Math.atan2(TRENO.x-TRENO.sled.x,TRENO.z-TRENO.sled.z),y:groundHeightAt(TRENO.sled.x,TRENO.sled.z)+.52});
  if(geloNpc.haldor)geloNpc.haldor.holder.visible=wantH&&!geloNpc.haldor.solto;if(wantH&&geloNpc.haldor&&!geloNpc.haldor.preso){const c=geloNpc.haldor;c.preso=true;if(c.mixer){c.mixer.update(.4);c.mixer.timeScale=0;}c.holder.position.y+=.05-kneelPose(THREE,c.holder,'colo');}
@@ -8768,7 +8765,7 @@ function updateGelo(dt,now){
  const wantS=(q===ACT3N.road&&s>=2||q===ACT3N.city||q>=ACT3N.cave&&q<=ACT3N.boss)&&!longe(SUNNIVA,130);
  if(wantS)geloSpawn('sunniva',{sex:'woman',age:'elder',role:'sit',look:{hair:'long',hairColor:'branco'},x:SUNNIVA.x,z:SUNNIVA.z,yaw:SUNNIVA.yaw});
  if(geloNpc.sunniva)geloNpc.sunniva.holder.visible=wantS;
- for(const k of ['ragna','bo','sunniva','arne-up','arne-walk','leif-up','elin-up']){const c=geloNpc[k];if(c&&c.holder.visible&&c.mixer&&Math.hypot(c.holder.position.x-P.x,c.holder.position.z-P.z)<60)c.mixer.update(dt*(k==='sunniva'?.4:1));}
+ for(const k of ['sunniva','arne-up','arne-walk','leif-up','elin-up']){const c=geloNpc[k];if(c&&c.holder.visible&&c.mixer&&Math.hypot(c.holder.position.x-P.x,c.holder.position.z-P.z)<60)c.mixer.update(dt*(k==='sunniva'?.4:1));}
  if(geloThawAt)for(const k of AJOELHADOS){const c=geloNpc['k-'+k.id];if(!c||c.holder.userData.gone)continue;if(now>geloThawAt+6500&&!['leif','arne','elin'].includes(k.id))geloThaw(c);if(c.levantou&&c.holder.visible)c.mixer.update(dt);}
  // a Mira, no começo da estrada (uma vez)
  const wantM=q===ACT3N.road&&s===0&&!st.mira&&!longe(MIRA3,110);
@@ -8776,13 +8773,12 @@ function updateGelo(dt,now){
  if(!wantM&&geloMira&&geloMira.tag==='estrada'&&!geloMira.leaving&&!geloMira.falando)geloMiraClear();
  if(geloMira){if(geloMira.mixer)geloMira.mixer.update(dt);if(geloMira.leaving){geloMira.leaving-=dt;const h=geloMira.holder,a=h.rotation.y;h.position.x+=Math.sin(a)*dt*5;h.position.z+=Math.cos(a)*dt*5;h.position.y=geloMira.tag==='escada'?stairWalkY(h.position.z):groundHeightAt(h.position.x,h.position.z);if(geloMira.leaving<=0)geloMiraClear();}}
  if(playerHP<=0||!geloActive()||cineActive||dialogueOpen||act1Busy())return;
- if(grounded&&now>geloCpAt){geloCpAt=now+500;for(const c of [CEREJEIRAS,TRENO])if(Math.hypot(P.x-c.x,P.z-c.z)<10&&(checkpointX!==c.x||checkpointZ!==c.z)){checkpointX=c.x;checkpointZ=c.z;}}
+ if(grounded&&now>geloCpAt){geloCpAt=now+500;for(const c of [TRENO])if(Math.hypot(P.x-c.x,P.z-c.z)<10&&(checkpointX!==c.x||checkpointZ!==c.z)){checkpointX=c.x;checkpointZ=c.z;}}
  if(wantM&&geloMira&&!geloMira.leaving&&Math.hypot(P.x-geloMira.holder.position.x,P.z-geloMira.holder.position.z)<10){st.mira=1;geloMira.falando=true;saveGeloState();faceTo(player,geloMira.holder.position);faceTo(geloMira.holder,P);showDialogue(cartasPages(MIRA3_LINES),()=>{if(geloMira){geloMira.leaving=3;geloMira.holder.rotation.y=Math.atan2(SAKURA_ROAD[3].x-geloMira.holder.position.x,SAKURA_ROAD[3].z-geloMira.holder.position.z)+.9;}status.textContent='A Mira foi pela serra. Siga a estrada das cerejeiras até o dojo.';});return;}
- if(wantR&&!st.ragna&&geloNear('ragna',8)){st.ragna=1;saveGeloState();faceTo(player,geloNpc.ragna.holder.position);faceTo(geloNpc.ragna.holder,P);showDialogue(cartasPages(RAGNA_LINES),()=>{gainXp(RAGNA_REWARD.xp);save3DProgress();status.textContent='Conte ao Bjørn que a Ragna e o Bo passaram.';});return;}
- // as duas emboscadas da estrada
- if(q===ACT3N.road)for(const [key,spot,bark,intro] of [['cerejeiras',CEREJEIRAS,cerejeirasBarkLines,'Os demônios fecharam a estrada.'],['treno',TRENO,trenoBarkLines,'Os demônios estão levando alguém no trenó.']]){
+ // a emboscada da estrada
+ if(q===ACT3N.road)for(const [key,spot,bark,intro] of [['treno',TRENO,trenoBarkLines,'Os demônios estão levando alguém no trenó.']]){
   if(st[key]===0&&!pack&&Math.hypot(P.x-spot.x,P.z-spot.z)<30&&!rigLoads.demonio3)loadRig('demonio3').catch(()=>{});
-  if(st[key]===0&&!pack&&!packFinishing&&rigs.demonio3&&Math.hypot(P.x-spot.x,P.z-spot.z)<22){st[key]=1;saveGeloState();lutaComFala(bark(),{rig:'demonio3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:spot.foes,intro,onDone:()=>{st[key]=2;saveGeloState();coins+=GELO_FIGHT_REWARD.coins;gainXp(XP_REWARDS.rescue);save3DProgress();updateQuestHud();showRewardPop('+'+num(GELO_FIGHT_REWARD.coins)+' MOEDAS');status.textContent=key==='treno'?'Solte o homem que está preso no trenó.':'A estrada está livre de novo.';}});return;}
+  if(st[key]===0&&!pack&&!packFinishing&&rigs.demonio3&&Math.hypot(P.x-spot.x,P.z-spot.z)<22){st[key]=1;saveGeloState();lutaComFala(bark(),{rig:'demonio3',profile:'demon3',hp:ACT3N.enemy3Hp,spots:spot.foes,intro,onDone:()=>{st[key]=2;saveGeloState();coins+=GELO_FIGHT_REWARD.coins*2;gainXp(XP_REWARDS.rescue*2);save3DProgress();updateQuestHud();showRewardPop('+'+num(GELO_FIGHT_REWARD.coins*2)+' MOEDAS');status.textContent='Solte o homem que está preso no trenó.';}});return;}
   if(st[key]===1&&!pack&&!packFinishing&&!squadOn&&!enemy.visible){st[key]=0;saveGeloState();}
   if(st[key]===1&&pack&&Math.hypot(P.x-spot.x,P.z-spot.z)>80){clearPack();enemy.visible=false;st[key]=0;saveGeloState();status.textContent='Os demônios ficaram para trás.';}
  }
@@ -9004,7 +9000,7 @@ function updateAct3(dt,now){updateCaveWalk(dt);
  if(q===ACT3N.city){
   if(act3Void==='estalagem'){
    const K=act3Local('estalagem',INN.keeper);storyAnchors.keeper={...K,y:voidSpec.y,yaw:0};
-   if(s===0){mark(K);if(near(K,3.6)&&!act1Busy()&&act3Npcs.keeperHall){act1Lock=true;const st=loadGeloState(),tem=st.cerco.oleo;playStory('estalagem',innScene({ragna:!!st.ragna,oleo:CERCO.oleoBjorn+tem}),{focus:'keeper',face:'keeper',two:true,done:()=>{act1Lock=false;const c=loadGeloState().cerco;c.bjorn=1;c.oleo=Math.min(12,c.oleo+CERCO.oleoBjorn);cerco=null;saveGeloState();showRewardPop('+'+CERCO.oleoBjorn+' ÓLEO');act1Advance(ACT3N.city,1);status.textContent='Tem mais óleo no quarto de cima. Depois saia e acenda os três braseiros.';}});}}
+   if(s===0){mark(K);if(near(K,3.6)&&!act1Busy()&&act3Npcs.keeperHall){act1Lock=true;const st=loadGeloState(),tem=st.cerco.oleo;playStory('estalagem',innScene({oleo:CERCO.oleoBjorn+tem}),{focus:'keeper',face:'keeper',two:true,done:()=>{act1Lock=false;const c=loadGeloState().cerco;c.bjorn=1;c.oleo=Math.min(12,c.oleo+CERCO.oleoBjorn);cerco=null;saveGeloState();showRewardPop('+'+CERCO.oleoBjorn+' ÓLEO');act1Advance(ACT3N.city,1);status.textContent='Tem mais óleo no quarto de cima. Depois saia e acenda os três braseiros.';}});}}
    else mark(act3Local('estalagem',INN.door));
   }else if(s===0)mark(SC.inn.door);
   return;

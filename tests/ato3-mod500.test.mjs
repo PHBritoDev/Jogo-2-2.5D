@@ -16,10 +16,10 @@ for (const dir of [process.env.COMBAT_THREE_DIR, process.env.AERIAL_THREE_DIR, n
 const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
 
 test('estrada: tudo perto do caminho, em chão livre, em ordem e sem trecho longo vazio', () => {
-  for (const p of [G.MIRA3, G.RAGNA.ragna, G.RAGNA.bo, ...G.CEREJEIRAS.foes, ...G.OLEOS, ...G.TRENO.foes, G.TRENO.sled, G.POSTO, ...G.FUGITIVOS]) {
+  for (const p of [G.MIRA3, G.CEREJEIRAS, ...G.OLEOS, ...G.TRENO.foes, G.TRENO.sled, G.POSTO, ...G.FUGITIVOS]) {
     const r = sampleRoad(p.x, p.z); assert.ok(r && r.d < 9, 'longe: ' + JSON.stringify(p).slice(0, 70)); assert.ok(!roadBlocked(p.x, p.z, r), 'bloqueado: ' + JSON.stringify(p).slice(0, 70));
   }
-  const i = [G.MIRA3, G.RAGNA, G.CEREJEIRAS, G.OLEOS[0], G.OLEOS[1], G.TRENO, G.POSTO, G.FUGITIVOS[0]].map(p => sampleRoad(p.x, p.z).i).concat(57);
+  const i = [G.MIRA3, G.CEREJEIRAS, G.OLEOS[0], G.OLEOS[1], G.TRENO, G.POSTO, G.FUGITIVOS[0]].map(p => sampleRoad(p.x, p.z).i).concat(57);
   // entre o primeiro e o segundo óleo ficam o dojo (nó 22) e o Eskil (nó 30)
   const paradas = [...i, 22, 30].sort((a, b) => a - b);
   for (let k = 1; k < i.length; k++) assert.ok(i[k] > i[k - 1], 'fora de ordem ' + k);
@@ -33,7 +33,7 @@ test('escadaria: vinte pessoas nos degraus, corredor livre no meio, Elin e Arne 
 });
 
 test('falas da estrada: curtas e sem a história antiga', () => {
-  const l = [...G.MIRA3_LINES, ...G.RAGNA_LINES, ...G.cerejeirasBarkLines(), ...G.trenoBarkLines(), ...G.HALDOR_LINES, ...G.mestraLines(false), ...G.mestraLines(true), ...Object.values(G.ESKIL_LINES).flat(), ...Object.values(G.SUNNIVA_LINES).flat()];
+  const l = [...G.MIRA3_LINES, ...G.trenoBarkLines(), ...G.HALDOR_LINES, ...G.mestraLines(false), ...G.mestraLines(true), ...Object.values(G.ESKIL_LINES).flat(), ...Object.values(G.SUNNIVA_LINES).flat()];
   for (const x of l) assert.ok(x.who && x.text && x.text.length <= 170, x.text);
   assert.doesNotMatch(l.map(x => x.text).join(' '), /Halvard|trompa|peste|pão de sol|cento e|espelho|romeiro/i);
 });

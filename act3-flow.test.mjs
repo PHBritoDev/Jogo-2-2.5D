@@ -6,7 +6,7 @@ import { PROPOSITOS } from './proposito-flow.js';
 import { SNOW_CITY, inSnowCity, INN, innWalkable, ICE_CAVE, iceCaveWalkable, DISTORTED, distortedWalkable, invertAxes, climate } from './snow3d.js';
 const { ACT3N, act3Presentation, afterZarkhael } = A;
 const SCENES = ['stairsScene', 'snowArrivalScene', 'innScene', 'nightStartScene', 'morningScene', 'hallScene', 'hallClearedScene', 'vaultScene', 'vaultDoneScene', 'zarkhaelIntroScene', 'zarkhaelDefeatScene', 'thawScene'];
-const all = () => [...SCENES.flatMap(n => A[n]()), ...A.innScene({ ragna: true, oleo: 6 }), ...A.thawScene(true)];
+const all = () => [...SCENES.flatMap(n => A[n]()), ...A.innScene({ oleo: 6 }), ...A.thawScene(true)];
 const text = () => all().filter(s => s.type === 'say').map(s => s.text).join(' \n ');
 
 test('cada passo e sub-etapa do Ato III tem objetivo', () => {
@@ -29,7 +29,6 @@ test('Mod 500: o roteiro do Ato III (BIBLIA): o carrasco, a noite na estalagem, 
 test('Mod 500: quem ajudou no caminho aparece nas cenas', () => {
   const said = l => l.filter(s => s.type === 'say').map(s => s.text).join(' ');
   assert.match(said(A.thawScene(true)), /ponto da minha mãe/); assert.doesNotMatch(said(A.thawScene(false)), /ponto da minha mãe/);
-  assert.notEqual(said(A.innScene({ ragna: true })), said(A.innScene({ ragna: false })), 'o Bjørn sabe da Ragna e do Bo');
 });
 
 test('cada ação das cenas do ato existe no jogo', () => {
