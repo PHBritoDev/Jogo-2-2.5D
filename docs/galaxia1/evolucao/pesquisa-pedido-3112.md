@@ -47,3 +47,11 @@
 - **Devil May Cry 5** (gamewith.net, samurai-gamers.com, svg.com): o "enemy step" usa o inimigo de degrau e devolve os golpes do ar; esperar no meio do combo muda o golpe seguinte (o Roulette Spin do Nero sobe os dois). Aqui: pisão e roda.
 - **Giro até o inimigo**: sem fonte escrita boa; a broca foi ajustada olhando quadro a quadro no jogo. Três voltas em 0,7 s, corpo deitado, sai por cima para o combo continuar.
 - **Sem botão novo**: distância, pausa e pulo escolhem o golpe. No celular não cabe outro botão.
+
+## Loja, encomendas e plantas (D2, C5, C7)
+- A busca por texto sobre lojas de jogo trouxe pouco: só o geral (um ponto que chama o olho, luz antes de enfeite, loja com a cara do lugar). O resto foi decidido olhando as fotos do próprio jogo.
+- **Cenário**: as prateleiras de blocos viraram uma pintura com janela de luar; quem atende fica na frente da janela, que é o ponto mais claro.
+- **Tela**: quem atende à esquerda, figuras grandes no meio, ficha do item à direita. A mesma tela serve para todas as abas. No celular em pé a loja fica embaixo.
+- **Encomendas**: três por vez, sempre possíveis no ato em que aparecem, pagam 1,75 vez o valor de venda. Recusar troca a proposta na hora.
+- **Plantas**: nove, cada região com as suas, no mesmo lugar sempre; voltam dez minutos depois. Colhe quem passa perto a pé.
+- **Medido no jogo**: aceitar, entregar, recusar, vender, coletar tudo e comprar, no monitor e no celular em pé, com as moedas batendo em cada passo.

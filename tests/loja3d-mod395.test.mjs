@@ -36,8 +36,8 @@ test('Relicário: dimensão própria, herói dentro do raio, tema registrado', (
 test('integração: TESTAR em cada carta, salvamento bloqueado durante a demonstração, painel adaptado ao celular', () => {
   const w = read('mundo-3d-prototype.js');
   assert.match(w, /function save3DProgress\(\)\{if\(relicDemo\)return;/);
-  assert.match(w, /acts\.push\(relicTestButton\(item\)\)/); assert.match(w, /relicEnter\(\);const panel=document\.getElementById\('shop-panel'\)/);
+  assert.match(w, /acts\.push\(testa\(item\)\)/); assert.match(w, /relicEnter\(\);const panel=document\.getElementById\('shop-panel'\)/);
   assert.match(w, /function closeShop\(\)\{if\(relicDemo\)return;/); assert.match(w, /updateRelic\(dt\)/);
-  const css = read('hud3d.css'); assert.match(css, /body\.shop-3d #shop-sheet\{width:100%;height:58vh/);
+  const css = read('loja.css'); assert.match(css, /@media \(orientation:portrait\)\{[^\n]*#shop-panel\{/); assert.match(css, /max-height:430px/);
   assert.match(read('mundo-3d-prototype.html'), /id="relic-skip"/);
 });

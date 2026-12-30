@@ -57,12 +57,17 @@ begin
   -- Mod 545: o que os inimigos largam e o que se melhora com isso.
   if jsonb_typeof(p->'forja') = 'object' then
     v_out := v_out || jsonb_build_object(
-      'materiais', (select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) from (select id, jogo.inteiro(p->'materiais'->id, 0, 999) n from unnest(array['garra1','garra2','garra3','couro1','couro2','couro3','cristal1','cristal2','cristal3']) id) z where n > 0),
+      'materiais', (select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) from (select id, jogo.inteiro(p->'materiais'->id, 0, 999) n from unnest(array['garra1','garra2','garra3','couro1','couro2','couro3','cristal1','cristal2','cristal3','campanula','cogumelo','favo','rosabrasa','cerejeira','liriogelo','amora','cacto','raizouro']) id) z where n > 0),
       'azar', jsonb_build_object('garra', jogo.inteiro(p->'azar'->'garra', 0, 9), 'couro', jogo.inteiro(p->'azar'->'couro', 0, 9), 'cristal', jogo.inteiro(p->'azar'->'cristal', 0, 9)),
       'forja', jsonb_build_object('cavalo', jogo.inteiro(p->'forja'->'cavalo', 0, 10),
         'nivel', (select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) from (select e.id, jogo.inteiro(p->'forja'->'nivel'->e.id, 0, 10) n from (values ('prota', 0), ('aurora', 1), ('vigilia', 2), ('quantum', 3), ('sakura', 4), ('celeste', 5)) e(id, ordem) where (e.id = 'prota' or v_out->'owned' ? e.id)) z where n > 0),
         'fundidas', (select coalesce(jsonb_agg(e.id order by e.ordem), '[]'::jsonb) from (values ('prota', 0), ('aurora', 1), ('vigilia', 2), ('quantum', 3), ('sakura', 4), ('celeste', 5)) e(id, ordem) where jsonb_typeof(p->'forja'->'fundidas') = 'array' and p->'forja'->'fundidas' ? e.id and (e.id = 'prota' or v_out->'owned' ? e.id)
           and exists (select 1 from (values ('prota', 0), ('aurora', 1), ('vigilia', 2), ('quantum', 3), ('sakura', 4), ('celeste', 5)) d(id, ordem) where d.ordem > e.ordem and v_out->'owned' ? d.id))));
+  end if;
+  if jsonb_typeof(p->'encomendas') = 'object' then
+    v_out := v_out || jsonb_build_object('encomendas', jsonb_build_object('n', jogo.inteiro(p->'encomendas'->'n', 0, 99999),
+      'l', (select coalesce(jsonb_agg(jsonb_build_object('k', jogo.inteiro(q.v->'k', 0, 99999), 'a', jogo.inteiro(q.v->'a', 1, 7), 'e', jogo.inteiro(q.v->'e', 0, 1), 'p', jogo.inteiro(q.v->'p', 0, 9)) order by q.o), '[]'::jsonb)
+        from jsonb_array_elements(case when jsonb_typeof(p->'encomendas'->'l') = 'array' then p->'encomendas'->'l' else '[]'::jsonb end) with ordinality q(v, o) where q.o <= 3 and jsonb_typeof(q.v) = 'object')));
   end if;
   return v_out;
 end $$;

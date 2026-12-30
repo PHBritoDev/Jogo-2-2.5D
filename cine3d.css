@@ -74,8 +74,6 @@ body.cinematic #hint,body.cinematic #objective-arrow,body.cinematic #enemy-hud,b
 #choice-yes{border:1px solid #9ed0ff;background:#9ed0ff;color:#06121e}
 #choice-no{border:1px solid #9ed0ff66;background:transparent;color:#cfe0ee}
 @keyframes coldPulse{50%{box-shadow:0 0 18px #9ed0ff66}}
-.shop-card.is-new{animation:shopUnlock 1.4s ease-out 2}
-@keyframes shopUnlock{0%{box-shadow:0 0 0 #9ed0ff00;transform:scale(.96)}40%{box-shadow:0 0 30px #9ed0ffcc;transform:scale(1.02)}100%{box-shadow:0 0 0 #9ed0ff00;transform:scale(1)}}
 
 /* MOD 208 — inventário (espadas, roupa, encantamentos e poderes; equipar melhor). */
 

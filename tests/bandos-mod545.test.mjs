@@ -38,7 +38,7 @@ test('fusão: a antiga some, o nível passa para a nova e no fim há uma espada 
 test('save: nada inventado entra, e a espada fundida não volta', () => {
   assert.deepEqual(F.leForja({ nivel: { prota: 99, celeste: 4 }, fundidas: ['prota', 'celeste'], cavalo: 'x' }), { nivel: { prota: 10 }, fundidas: [], cavalo: 0 });
   const s = migrateProgress({ version: 6, act1Rev: 2, questStep: 20, owned: ['aurora'], sword: 'aurora', forja: { nivel: { aurora: 3 }, fundidas: ['prota'], cavalo: 2 }, materiais: { garra1: 4 }, azar: { garra: 2 } }); assert.deepEqual(s.forja, { nivel: { aurora: 3 }, fundidas: ['prota'], cavalo: 2 }); assert.deepEqual(s.materiais, { garra1: 4 }); assert.equal(s.azar.garra, 2);
-  assert.equal(readFileSync(FORJA, 'utf8').replace(/\r\n/g, '\n'), forja()); assert.match(src, /materiais:bolsa,azar:azarPeca,forja:/);
+  assert.equal(readFileSync(FORJA, 'utf8').replace(/\r\n/g, '\n'), forja()); assert.match(src, /materiais:bolsa,encomendas:pedidos,azar:azarPeca,forja:/);
 });
 test('cavalo tem vida: treino e história aumentam, ele cai e volta em um minuto', () => {
   assert.ok(F.vidaDoCavalo(1000, 3, 0) > F.vidaDoCavalo(1000, 1, 0) && F.vidaDoCavalo(1000, 1, 5) > F.vidaDoCavalo(1000, 1, 0)); assert.equal(F.VOLTA_DO_CAVALO, 60); assert.ok(F.passoDoCavalo(10) <= 1.2);

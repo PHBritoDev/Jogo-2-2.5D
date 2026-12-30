@@ -12,12 +12,17 @@ const m = (id, familia, q, nome, vende) => fz({ id, familia, q, nome, vende });
 export const FAMILIAS = fz({
   garra: fz({ para: 'espada', texto: 'Melhora a sua espada.', cor: '#ff8a5a' }),
   couro: fz({ para: 'cavalo', texto: 'Treina o seu cavalo.', cor: '#e2b56a' }),
-  cristal: fz({ para: 'poderes', texto: 'Dá pontos para um poder à sua escolha.', cor: '#b58aff' })
+  cristal: fz({ para: 'poderes', texto: 'Dá pontos para um poder à sua escolha.', cor: '#b58aff' }),
+  planta: fz({ para: 'vender', texto: 'Serve para vender e para as encomendas.', cor: '#5fd0a0' })
 });
 export const MATERIAIS = fz([
   m('garra1', 'garra', 1, 'Garra Rachada', 12), m('garra2', 'garra', 2, 'Garra Afiada', 55), m('garra3', 'garra', 3, 'Garra Negra', 210),
   m('couro1', 'couro', 1, 'Couro Cru', 10), m('couro2', 'couro', 2, 'Couro Duro', 45), m('couro3', 'couro', 3, 'Couro de Fera', 180),
-  m('cristal1', 'cristal', 1, 'Cristal Fosco', 16), m('cristal2', 'cristal', 2, 'Cristal Vivo', 70), m('cristal3', 'cristal', 3, 'Cristal Puro', 260)
+  m('cristal1', 'cristal', 1, 'Cristal Fosco', 16), m('cristal2', 'cristal', 2, 'Cristal Vivo', 70), m('cristal3', 'cristal', 3, 'Cristal Puro', 260),
+  // Mod 550 (C5): o que se colhe andando pelo mapa (plantas.js); só serve para vender e para as encomendas da loja
+  m('campanula', 'planta', 1, 'Campânula Azul', 14), m('cogumelo', 'planta', 1, 'Cogumelo Vermelho', 18), m('favo', 'planta', 2, 'Favo de Mel', 60),
+  m('rosabrasa', 'planta', 1, 'Rosa de Brasa', 38), m('cerejeira', 'planta', 1, 'Ramo de Cerejeira', 46), m('liriogelo', 'planta', 2, 'Lírio do Gelo', 64),
+  m('amora', 'planta', 1, 'Amora da Noite', 78), m('cacto', 'planta', 2, 'Flor de Cacto', 105), m('raizouro', 'planta', 3, 'Raiz Dourada', 420)
 ]);
 const POR = new Map(MATERIAIS.map(x => [x.id, x]));
 export const material = id => POR.get(id) || null;

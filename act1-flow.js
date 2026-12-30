@@ -90,6 +90,7 @@ import { CONTADORES } from './conquistas.js';
 import { leEvolucao, pisoDeXp } from './evolucao.js';
 import { leMateriais } from './materiais.js';
 import { leForja } from './forja.js';
+import { leEncomendas } from './encomendas.js';
 import { leMaestria, gravaMaestria } from './maestria.js';
 import { normalizeLoadout } from './skills3d.js';
 /** Mod 188: XP, compras, espada equipada, estatísticas, conquistas e catálogo. */
@@ -115,7 +116,7 @@ export function progressionFields(raw, questStep) {
     ...evolucao,
     ...gravaMaestria(leMaestria(r, questStep, owned, clampInt(r.bishopsDefeated, 0, 4, 0))), // Mod 503 (E4): pontos e caminhos das magias, poder do Bispo
     // Mod 545: peças, níveis das espadas, fusões e treino do cavalo. Os degraus da Forja antiga viram nível e saem da lista de compras.
-    materiais: leMateriais(r.materiais), azar, forja: leForja(r.forja, { tem: new Set(owned), espada: r.sword }),
+    materiais: leMateriais(r.materiais), encomendas: leEncomendas(r.encomendas), azar, forja: leForja(r.forja, { tem: new Set(owned), espada: r.sword }),
     loadout: Array.isArray(r.loadout) ? normalizeLoadout(r.loadout) : undefined, // Mod 501: os poderes escolhidos voltavam ao padrão ao recarregar
     owned: [...new Set(owned)].filter(id => !/^forja/.test(id)),
     sword: ['aurora', 'vigilia', 'quantum', 'sakura', 'celeste'].includes(r.sword) && owned.includes(r.sword) ? r.sword : 'prota',

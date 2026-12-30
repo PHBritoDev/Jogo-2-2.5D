@@ -24,15 +24,15 @@
 - [x] **C2 Fusão:** as espadas antigas alimentam a atual; no fim, todas viram uma só para a Ganância.
 - [ ] **C3 Poderes** sobem de nível pelo uso e pelas mortes que causam.
 - [x] **C4 Ritmo da loja:** hoje dá para trocar de espada em 5 a 10 minutos sem aproveitar a anterior.
-- [ ] **C5 Moedas:** plantas e itens raros para catar e vender; pedidos da loja que se pode aceitar ou recusar; missões extras.
+- [x] **C5 Moedas:** plantas e itens raros para catar e vender; pedidos da loja que se pode aceitar ou recusar; missões extras.
 - [x] **C6 Inimigos pelo mapa, sem obrigação:** bandidos e demônios; pagam moeda e item da espada.
-- [ ] **C7 Conquistas:** botão "coletar tudo".
+- [x] **C7 Conquistas:** botão "coletar tudo".
 - [ ] **C8 Cavalo:** nível dá vida e velocidade; inimigo acerta; se morre, volta em 1 minuto; demônios que perseguem rápido.
 - [ ] **C9 Missões de cavalo:** a do cavalo solto está fácil demais; cavalos raros em missões secundárias muito difíceis.
 
 ## D · Aparência
 - [ ] **D1 Moradores:** mulheres com maquiagem e bonitas, homens bonitos, menos deformados, cabelo encaixado; referência de jogos e de gente de verdade.
-- [ ] **D2 Loja inteira:** "não pedi pra mudar só os ícones, pra mudar tudo". O cenário em volta da Mira e a loja normal, que está pequena.
+- [x] **D2 Loja inteira:** "não pedi pra mudar só os ícones, pra mudar tudo". O cenário em volta da Mira e a loja normal, que está pequena.
 
 ## E · Momentos grandes
 - [x] **E1 Duelo da Mestra (dojo):** ela recebe uma espada grande de sakura com brilho; só esgrima, poderes bloqueados; chefe de verdade, com muita vida, dano, defesa e dash. Vence: ganha a espada. Perde: não ganha nunca mais.

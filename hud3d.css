@@ -150,43 +150,8 @@
 #reward-pop{position:fixed;left:50%;top:44%;z-index:6;transform:translate(-50%,-50%);opacity:0;pointer-events:none;white-space:nowrap;font:900 clamp(12px,3.4vh,18px)/1 var(--hud-font);color:#ffe7a0;text-shadow:0 2px 4px #000,0 0 10px rgba(255,190,80,.5)}
 #reward-pop.show{animation:rewardRise 1.6s ease-out}
 @keyframes rewardRise{0%{opacity:0;transform:translate(-50%,-30%)}15%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%)}}
-#shop-panel{position:fixed;inset:0;z-index:11;display:flex;align-items:center;justify-content:center;padding:10px;background:#05060ad0;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-#shop-panel[hidden]{display:none}
-#shop-sheet{display:flex;flex-direction:column;width:min(760px,100%);max-height:100%;border:1px solid #d9bd79;border-radius:16px 4px 16px 4px;background:linear-gradient(160deg,#1a1626f7,#0a0810fa);box-shadow:0 16px 40px #000c;overflow:hidden}
-#shop-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid #c9a24d55;background:linear-gradient(90deg,#2a1e0c,#120c06)}
-#shop-head h2{margin:2px 0 0;font:800 clamp(16px,4vh,22px)/1 var(--hud-serif);letter-spacing:.16em;background:linear-gradient(180deg,#fff6cf,#f3c25a 55%,#b57a22);-webkit-background-clip:text;background-clip:text;color:transparent}
-.shop-kicker{font:800 8px/1 var(--hud-font);letter-spacing:.2em;color:#c9b07a}
-.shop-wallet{display:flex;align-items:center;gap:7px;margin-left:auto;padding:4px 12px;border:1.5px solid #c9a24d;border-radius:999px;background:#0a0810;color:#fff;font:800 13px/1 var(--hud-font)}
-.shop-wallet #shop-level{color:#ffe6a0;font-size:10px;letter-spacing:.08em;margin-right:4px}
-.shop-wallet .coin-ic{width:16px;height:16px;background:url("./assets/ui/botoes/moeda.webp") center/contain no-repeat}
-#shop-close{width:36px;height:34px;padding:0;border-radius:9px;font-size:15px}
-#shop-tabs{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;border-bottom:1px solid #ffffff14}
-#shop-tabs button{flex:0 0 auto;width:auto;height:32px;padding:0 12px;border:1px solid #c9a24d77;border-radius:999px;background:#120e1c;color:#e8dcc0;font:800 10px/1 var(--hud-font);letter-spacing:.05em}
-#shop-tabs button.on{background:linear-gradient(180deg,#7a5a1e,#3a2608);border-color:#f0d07b;color:#fff3cf}
-#shop-tabs button.locked{opacity:.55}
-#shop-body{padding:10px 12px 14px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px;align-content:start}
-.shop-blurb{grid-column:1/-1;margin:0 0 2px;color:#cbbf9f;font:italic 500 12px/1.35 Georgia,serif}
-.shop-card{position:relative;padding:10px 11px 9px;border:1px solid #c9a24d55;border-radius:10px;background:linear-gradient(160deg,#1f1830,#0e0b16);color:#efe6cf}
-.shop-card.state-buyable{border-color:#f0d07b;box-shadow:0 0 12px rgba(255,200,90,.18)}
-.shop-card.state-owned{border-color:#6fae7a88}
-.shop-card.state-locked,.shop-card.state-level{opacity:.72}
-.shop-card-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.shop-card-head strong{font:800 13px/1.2 var(--hud-font);color:#fff3cf}
-.shop-price{font:900 11px/1 var(--hud-font);color:#ffd36a;white-space:nowrap}
-.shop-card p{margin:6px 0 0;font:500 11.5px/1.35 var(--hud-font);color:#d9d0bb}
-.shop-card .shop-req{font-size:10.5px;color:#c9b07a}
-.shop-card.state-locked .shop-req::before{content:"🔒 "}
-.shop-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.shop-actions button,.beast button{width:auto;height:32px;padding:0 12px;border:1px solid #c9a24d;border-radius:8px;background:#141020;color:#fff0c8;font:800 10px/1 var(--hud-font);letter-spacing:.06em}
-.shop-actions button.buy,.beast button.buy{background:linear-gradient(180deg,#7a5a1e,#3a2608);border-color:#f0d07b}
-.shop-actions button:disabled{opacity:.5}
-.ach-bar{height:6px;margin-top:7px;border-radius:4px;background:#0a0810;border:1px solid #c9a24d55;overflow:hidden}.ach-bar i{display:block;height:100%;background:linear-gradient(90deg,#b5801f,#ffe08a)}
-.shop-sealed{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 12px;border:1px dashed #c9a24d66;border-radius:12px;color:#d9d0bb;font:500 12px/1.4 var(--hud-font);text-align:center}.shop-sealed strong{font:800 15px/1 var(--hud-serif);letter-spacing:.14em;color:#f3d58a}
+
 .bestiary{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
-.beast{display:flex;flex-direction:column;gap:3px;padding:8px;border:1px solid #c9a24d44;border-radius:10px;background:#0e0b16;color:#efe6cf;font:500 11px/1.3 var(--hud-font)}
-.beast strong{font:800 12px/1.2 var(--hud-font);color:#fff3cf}.beast span{color:#c9b07a;font-size:10px}.beast p{margin:2px 0 4px;color:#cfc6b0}
-.beast-img{height:110px;border-radius:8px;background:#05040a center/cover no-repeat;filter:brightness(0) drop-shadow(0 0 4px #7a5bd0);opacity:.9}
-.beast.known .beast-img{filter:none}
 
 /* ---------- MOD 189: tela das sete galáxias e prólogo ---------- */
 #galaxy-screen{position:fixed;inset:0;z-index:40;overflow:hidden;background:radial-gradient(ellipse at 60% 8%,#2a1650 0%,#0b0718 42%,#020106 100%);color:#efe6cf;font-family:var(--hud-font);transition:opacity .65s ease;--nav-w:clamp(64px,13vw,150px)}
@@ -309,49 +274,7 @@ body.no-hints #top{display:none!important}
 #crosshair.hit::before{content:'';position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;background:linear-gradient(45deg,transparent 46%,#fff 46%,#fff 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,#fff 46%,#fff 54%,transparent 54%)}
 
 /* MOD 202 — Loja redesenhada: barra lateral de categorias, cartões com arte própria (sem "experimentar"). */
-#shop-sheet{width:min(1040px,100%);height:min(640px,100%);border-radius:10px;background:radial-gradient(120% 70% at 50% 0,#1b1730f5,#07060cfa 70%);}
-#shop-head{padding:8px 14px;background:linear-gradient(180deg,#0e0a14e6,#08060cf0);border-bottom:1px solid #c9a24d66}
-.shop-brand{display:flex;align-items:center;gap:10px}
-.shop-sigil{width:34px;height:34px;flex:0 0 auto;background:radial-gradient(circle,#ffe6a0 0 14%,transparent 15%),conic-gradient(from 0deg,#c9a24d,#fff3cf,#c9a24d,#7a5a1e,#c9a24d);clip-path:polygon(50% 0,60% 38%,100% 50%,60% 62%,50% 100%,40% 62%,0 50%,40% 38%)}
-#shop-head h2{margin:0;font-size:clamp(20px,5vh,28px);letter-spacing:.22em}
-.shop-kicker{display:block;margin-top:3px;font-size:9px;letter-spacing:.22em}
-#shop-main{display:flex;flex:1 1 auto;min-height:0}
-#shop-tabs{flex:0 0 150px;flex-direction:column;gap:5px;padding:10px 8px;overflow-y:auto;border-bottom:0;border-right:1px solid #c9a24d44;background:#07050bcc}
-#shop-tabs button{display:flex;align-items:center;gap:9px;width:100%;height:auto;min-height:44px;padding:5px 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:#e8dcc0;font:700 11px/1.1 var(--hud-font);letter-spacing:.08em;text-transform:uppercase;text-align:left}
-#shop-tabs button.on{background:linear-gradient(90deg,#4a3410cc,#1a1208cc);border-color:#f0d07b;color:#fff3cf;box-shadow:0 0 14px #f3c25a33 inset}
-#shop-tabs .tab-ic{flex:0 0 30px;width:30px;height:30px}.tab-ic .art-svg{width:30px;height:30px;display:block}
-#shop-body{flex:1 1 auto;min-width:0;padding:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.shop-card{display:flex;gap:11px;padding:8px;border:1px solid #c9a24d77;border-radius:6px;background:linear-gradient(150deg,#12101cf0,#08070dfa);min-height:118px}
-.shop-card.state-locked,.shop-card.state-level{opacity:.9}
-.shop-art{position:relative;flex:0 0 96px;width:96px;height:96px;align-self:center;border-radius:4px;overflow:hidden;background:#05060c;border:1px solid #c9a24d44}
-.shop-art .art-svg{display:block;width:100%;height:100%}
-.shop-art.is-locked .art-svg:not(.lock){filter:grayscale(1) brightness(.35)}
-.shop-lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0006}
-.shop-lock .art-svg{width:34px;height:34px}
-.shop-info{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
-.shop-info h3{margin:0;font:800 14px/1.15 var(--hud-serif);letter-spacing:.06em;color:#fff3cf;text-transform:uppercase}
-.shop-tag{margin-top:3px;font:800 9px/1 var(--hud-font);letter-spacing:.14em;color:#c9a24d}
-.shop-card .shop-desc{margin:5px 0 0;font:500 11px/1.35 var(--hud-font);color:#d9d0bb}
-.shop-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px}
-.shop-lv{padding:3px 7px;border:1px solid #c9a24d77;border-radius:3px;font:800 10px/1 var(--hud-font);color:#e8dcc0}
-.shop-foot .shop-price{flex:1;text-align:right;padding:3px 8px;border:1px solid #c9a24d66;border-radius:3px;background:#0b0912}
-.shop-card .shop-req{margin:4px 0 0;font-size:10px;color:#b9a77a}
-.shop-card.state-locked .shop-req::before{content:"🔒 "}
-.shop-actions{margin-top:5px}.shop-actions:empty{display:none}
-.shop-actions button{flex:1;border-radius:3px}
-.shop-sealed .shop-art{width:90px;height:90px;flex:none}
-#shop-foot-note{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 14px;border-top:1px solid #c9a24d44;background:#07050bf0;color:#a99d82;font:500 10px/1.2 var(--hud-font)}
-.shop-gx{padding:3px 14px;border:1px solid #c9a24d77;color:#e8dcc0;letter-spacing:.2em;font-weight:800}
-@media(max-width:700px),(max-height:430px){
- #shop-panel{padding:0}
- #shop-sheet{width:100%;height:100%;border-radius:0}
- #shop-tabs{flex-basis:56px;padding:6px 4px}
- #shop-tabs button{justify-content:center;padding:4px}#shop-tabs .tab-tx{display:none}
- #shop-body{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));padding:8px}
- .shop-art{flex-basis:78px;width:78px;height:78px}
- .shop-card{min-height:96px}
- #shop-foot-note span:first-child{display:none}
-}
+
 #actions .btn-icon.skill-art{background:none!important;width:62%;height:62%;top:7%;border-radius:50%;overflow:hidden;filter:drop-shadow(0 0 4px var(--glow))}
 #actions .btn-icon.skill-art .art-svg{display:block;width:100%;height:100%}
 
@@ -403,7 +326,6 @@ body.no-hints #top{display:none!important}
 #actions #shield.on .btn-icon{animation:hudUltGlow .6s ease-in-out infinite alternate}
 #actions #shield .skill-cost,#actions #dash .skill-cost{border-color:#bfe9ff}
 #actions #dash.skill-cooling .skill-cost{font-size:10px!important}
-
 
 /* A1 A4-001 — VORGAZHEK: retrato 393×852, HUD nas bordas e corredor central livre. */
 @media (orientation:portrait) and (max-width:388px){
@@ -525,19 +447,13 @@ body.no-hints #top{display:none!important}
  #vs-line{max-width:94vw}
 }
 /* Mod 395 — Loja Central em 3D (Relicário): o painel deixa o estrado à vista; TESTAR esconde o painel e mostra a barra da demonstração */
-body.shop-3d #shop-panel{background:linear-gradient(90deg,transparent 0,transparent 40%,#05060a99 62%);-webkit-backdrop-filter:none;backdrop-filter:none;justify-content:flex-end;pointer-events:none}
-body.shop-3d #shop-sheet{pointer-events:auto;width:min(560px,58vw);height:100%;max-height:100%;border-radius:14px 0 0 14px;background:linear-gradient(160deg,#17121fee,#08060ced)}
+
 body.shop-3d #stick,body.shop-3d #actions,body.shop-3d #enemy-hud,body.shop-3d #talk-button{visibility:hidden}
-.shop-actions button.relic-test{border-color:#ff6b8a;color:#ffd9e2;background:linear-gradient(180deg,#3a0f1c,#1a0610)}
+
 #relic-demo{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;border:1px solid #d9bd79;border-radius:999px;background:#0b0810d9;color:#f6e7c4;font:700 12px/1.2 var(--hud-font,Georgia,serif);letter-spacing:.06em}
 #relic-demo[hidden]{display:none}
 #relic-demo b{color:#ffc463}
 #relic-demo button{height:30px;padding:0 14px;border:1px solid #ff6b8a;border-radius:999px;background:#2a0a14;color:#ffe;font:800 11px/1 var(--hud-font,Georgia,serif)}
-@media (orientation:portrait),(max-width:700px){
- body.shop-3d #shop-panel{background:linear-gradient(180deg,transparent 0,transparent 36%,#05060a99 48%);align-items:flex-end;justify-content:center;padding:0}
- body.shop-3d #shop-sheet{width:100%;height:58vh;border-radius:14px 14px 0 0}
-}
-@media (orientation:landscape) and (max-height:430px){ body.shop-3d #shop-sheet{width:min(470px,56vw)} }
 
 /* ---------- Mod 442 (C9): barra de chefe — emblema, rastro de dano, marcas e fúria ---------- */
 #enemy-hp-track{position:relative}
@@ -618,11 +534,8 @@ body.shop-3d #stick,body.shop-3d #actions,body.shop-3d #enemy-hud,body.shop-3d #
 @media (max-width:1080px) and (orientation:portrait){#unlock-card{top:26%}#level-up{top:27%}}
 @media (pointer:coarse){#shop-arrow kbd{display:none}#shop-arrow{height:42px}#unlock-card .uc-b button{height:40px}}
 body.cinematic #level-up,body.cinematic #unlock-card,body.cinematic #shop-arrow,body.shop-3d #level-up,body.shop-3d #unlock-card,body.shop-3d #shop-arrow{display:none!important}
-.shop-how{margin:6px 0 0;padding:6px 8px;border-left:2px solid #c9a24d;background:#1b142899;font:500 11px/1.4 var(--hud-font);color:#efe4c8}.shop-how b{display:block;margin-bottom:2px;font:800 9px/1 var(--hud-font);letter-spacing:.14em;color:#f0cf7c}
+
 @media (prefers-reduced-motion:reduce){#level-up.in,#shop-arrow .ua-go{animation:none}#unlock-card{transition:none}}
-#shop-body{grid-auto-rows:max-content}
-#shop-tabs{overflow-x:hidden}#shop-tabs .tab-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em;font-size:10px}
-.shop-card.is-new .shop-info h3::after{content:"NOVO";margin-left:8px;padding:2px 6px;border-radius:2px;background:#f0cf7c;color:#1a1208;font:900 9px/1 var(--hud-font);letter-spacing:.1em;vertical-align:middle}
 
 /* Mod 453 (G21) — mapa em tela cheia: o desenho ocupa tudo, o painel das regiões fica à direita (embaixo, no celular em pé). */
 #world-map{position:fixed;inset:0;z-index:30;display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,25vw,320px);grid-template-rows:minmax(0,1fr);background:#171a22;color:#f4ead0;font-family:var(--hud-font,system-ui)}
@@ -673,25 +586,12 @@ body.cinematic #level-up,body.cinematic #unlock-card,body.cinematic #shop-arrow,
 body.shop-3d:not(.shop-demo) #status{visibility:hidden}
 /* Mod 470 — Relicário: quem atende fala embaixo, à esquerda da folha; o resto da tela fica limpo para a cena */
 body.shop-3d:not(.shop-demo) :is(#hud-hero,#quest-box,#objective-arrow,#top-right,#coin-pill,#marker,#fps-badge,#quest-toast){visibility:hidden}
-#shop-voz{position:fixed;left:calc(22px + var(--safe-l,0px));bottom:calc(22px + var(--safe-b,0px));width:calc(100vw - min(560px,58vw) - 48px);max-width:640px;box-sizing:border-box;z-index:12;padding:11px 18px 12px;background:linear-gradient(90deg,#14080df2,#1c0b12e0 70%,#1c0b1200);border-left:3px solid #d2253a;color:#fbefd8;cursor:pointer;animation:vozEntra .45s cubic-bezier(.2,.9,.3,1) both}
-#shop-voz[hidden]{display:none}
-.voz-topo{display:flex;align-items:center;gap:10px}.voz-topo b{font:800 15px/1.1 var(--hud-serif);letter-spacing:.08em;color:#ff8f86}.voz-topo i{flex:1;height:1px;background:linear-gradient(90deg,#d2253a99,transparent)}
-#voz-texto{margin:6px 0 9px;min-height:2.8em;font:500 15px/1.4 var(--hud-font);text-wrap:pretty}
-#voz-mais{position:relative;width:auto;height:30px;padding:0 14px;border:1px solid #d9a54899;border-radius:2px;background:#2a0f16;color:#ffe2ad;font:800 10px/1 var(--hud-font);letter-spacing:.1em}
-#voz-mais.novo::after{content:"";position:absolute;top:-4px;right:-4px;width:8px;height:8px;border-radius:50%;background:#ffb43a;box-shadow:0 0 8px #ff8a2a}
-#voz-mais:hover,#voz-mais:focus-visible{background:#4a1722;border-color:#ffd27a}
-@keyframes vozEntra{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
-#shop-head .shop-brand{min-width:0;flex:1 1 auto}#shop-head .shop-brand>div{min-width:0}#shop-quem{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#shop-head .shop-wallet,#shop-close{flex:none}#shop-level{white-space:nowrap}
-@media (max-width:480px){#shop-head{padding:7px 9px;gap:7px}#shop-head h2{font-size:18px;letter-spacing:.12em}.shop-sigil{width:26px;height:26px}#shop-quem{font-size:8px;letter-spacing:.1em}#shop-head .shop-wallet{padding:4px 8px;font-size:12px}#relic-demo{top:calc(var(--safe-t,0px) + 236px);white-space:nowrap}}
-.shop-card.na-vitrine{border-color:#ff8f5a;box-shadow:inset 3px 0 0 #d2253a,0 0 16px #ff6a3a2e}
-.shop-actions button.falta{border-color:#8a7a5a88;color:#cbbf9f;background:#15111c}
-@media (orientation:portrait){#shop-voz{left:8px;right:8px;bottom:calc(58vh + 8px);width:auto;max-width:none;padding:8px 12px 9px;background:linear-gradient(90deg,#14080df5,#1c0b12e6)}#voz-texto{font-size:13.5px;margin:4px 0 6px}#voz-mais{height:32px}}
-@media (orientation:landscape) and (max-height:430px){#shop-voz{left:calc(8px + var(--safe-l,0px));bottom:calc(8px + var(--safe-b,0px));width:calc(100vw - min(470px,56vw) - 20px);padding:7px 11px 8px}#voz-texto{font-size:12.5px;line-height:1.3;margin:3px 0 5px;min-height:2.6em}.voz-topo b{font-size:12.5px}#voz-mais{height:28px;padding:0 10px}}
-@media (prefers-reduced-motion:reduce){#shop-voz{animation:none}}
-#shop-tabs button{padding-right:4px}#shop-tabs .tab-tx{letter-spacing:0}
+
+@media (max-width:480px){#relic-demo{top:calc(var(--safe-t,0px) + 236px);white-space:nowrap}}
+
 /* na pausa só ficam o menu e o botão de voltar */
 body.whitehole-paused :is(#actions,#stick,#status,#quest-box,#hud-hero,#player-hud,#enemy-hud,#shop-arrow,#fps-badge),body.whitehole-paused #top-right>button:not(#pause-button){visibility:hidden}
-.beast-img{height:128px;background-position:center 12%}
+
 body.whitehole-paused :is(#talk-button,#objective-arrow){visibility:hidden}
 /* Mod 475 — configurações com a mesma cara do menu, e a parte da conta */
 #graphics-panel-3d{box-sizing:border-box;width:min(400px,calc(100vw - 24px))!important;padding:20px 22px 16px!important;border:1px solid #a9895270!important;border-radius:2px!important;background:linear-gradient(180deg,#171015fa,#0b080cfa)!important;box-shadow:0 24px 70px #000c,inset 0 0 0 4px #0a0709,inset 0 0 0 5px #a9895233!important;backdrop-filter:none!important;color:#e9d6b2;font-family:Georgia,serif;touch-action:pan-y}
@@ -855,6 +755,6 @@ body.nos-planetas #inv-panel{z-index:46}
 #cavalo-vida[hidden]{display:none}#cavalo-vida i{display:block;width:calc(var(--k,1)*100%);height:100%;border-radius:inherit;background:linear-gradient(180deg,#f3c878,#a8641f);transition:width .18s}
 #cavalo-vida::before{content:"";position:absolute;left:-26px;top:-8px;width:22px;height:22px;border-radius:50%;background:url(./assets/ui/botoes/cavalo.webp) center/cover;box-shadow:0 0 0 1px #e8c98a}
 #horse[data-volta]{filter:grayscale(1) brightness(.62)}#horse[data-volta]::after{content:attr(data-volta);position:absolute;inset:0;display:grid;place-items:center;font:800 17px var(--hud-font,system-ui);color:#fff;text-shadow:0 1px 4px #000;z-index:3}
-.shop-card.peca h3 em{font-style:normal;color:#b4501a}.shop-card.peca .ach-foto img{object-fit:contain}.shop-tabs .tab-ic img,#shop-tabs .tab-ic img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+
 /* Mod 549: no duelo da Mestra só vale a espada */
 body.so-espada #actions :is(#magic,#magic2,#ultimate,#bispo,#sword-skill,#horse){opacity:.3!important;filter:grayscale(1)}

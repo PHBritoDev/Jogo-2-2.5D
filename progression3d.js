@@ -74,7 +74,8 @@ export const STEP_NAMES = {
 export const SHOP_SECTORS = [
   { id: 'escrituras', name: 'Câmara das Escrituras', blurb: 'Poderes novos, liberados conforme você avança na história.' },
   { id: 'arsenal', name: 'Arsenal das Lâminas', blurb: 'Cada espada tem um peso, um alcance e um jeito de lutar.' },
-  { id: 'bolsa', name: 'Compra de Peças', blurb: 'Tudo o que os demônios deixam cair tem preço. O que você não usar, vire moeda.' },
+  { id: 'encomendas', name: 'Encomendas', blurb: 'Trabalhos que pagam bem. Você aceita se quiser.' },
+  { id: 'bolsa', name: 'Compra de Peças', blurb: 'Peças de demônio e plantas do caminho: a loja compra tudo.' },
   { id: 'conquistas', name: 'Salão das Conquistas', blurb: 'Cumpra os desafios e pegue a recompensa.' },
   { id: 'arquivo', name: 'Arquivo dos Inimigos', blurb: 'O que você já enfrentou e o que ainda falta encontrar.' },
   { id: 'fragmentos', name: 'Câmara dos Fragmentos', blurb: 'Selada até a Galáxia 4.', lockedUntilGalaxy: 4 }
