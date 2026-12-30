@@ -26,3 +26,14 @@
 - 80.lv (explosão estilizada inspirada em LoL, UE5; efeitos no estilo Zelda), jettelly (explosão em Godot), realtimevfx.com (Brais, Water Ball Explosion), fórum do three.js "Explosion Shockwave VFX" (54742).
 - Ordem das camadas: clarão curto, corpo com borda nítida que se rasga por ruído (não desbota), casca de pressão por cima, parede de choque no chão, marca quente que esfria devagar, faíscas e pedras.
 - Lições medidas aqui: somar luz em muitas camadas vira branco, então cada camada também cobre o que está atrás; a bola nunca passa de 43% da distância até a câmera; o desenho do chão muda por poder (5 pontas, X, espiral), para dar para reconhecer sem ver o nome.
+
+## Inimigos espertos (B2)
+- DOOM 2016 (fichas de ataque, strayspark.studio): poucos atacam por vez, o resto cerca. Já valia no diretor dos demônios.
+- gamedeveloper ("Enemy attacks and telegraphing", "Anatomy of an enemy attack in Dark Souls 3") e Elden Ring (gamesradar, pcgamer): o inimigo reage ao golpe que saiu, não ao botão; gamedev.net 708540: espera e erro para ele não desviar de tudo.
+- Aplicado: chance por espécie, teto de 68%, espera de 4,5 a 7 s, no máximo metade do bando foge do mesmo poder.
+- Medido no jogo: fugas vistas no Olho da Tempestade e no Dragão; nos outros poderes o aviso chega, mas quem está atacando não consegue sair.
+
+## Cortes gigantes (B3, B4)
+- Lição: a fita que segue a arma recebe poucas amostras por golpe e sai com cara de pano. O que lê como corte de jogo de ação é um arco pronto no plano do golpe, com fio branco fino, corpo na cor da arma e pontas afiadas.
+- De quina o arco vira um risco: o plano deita até mostrar a face para a câmera.
+- O dano acompanha o desenho: herói +1,9 m além da ponta, demônios 30% a mais, Bispos +1,1 m.

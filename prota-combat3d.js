@@ -122,8 +122,8 @@ export const PROTA_MOVES = Object.freeze({
     energy: { kind: 'sector', at: .30, span: Math.PI * 2, roll: 0, r0: .8, r1: 3.6, speed: 16, band: 1, half: .5, life: .35 }, ref: '0240a0f0 0:03 impacto no chão com estouro · acf4e763 0:22' },
 });
 export function protaMove(mode = 'ground', step = 0) { const m = PROTA_MOVES[mode] || PROTA_MOVES.ground; return Array.isArray(m) ? m[step % m.length] : m; }
-/** CLAUDE combate (P4): alcance do rastro visível além da ponta da espada (m). */
-export const BASIC_TRAIL = .3;
+/** Alcance do golpe além da ponta da espada (m). Mod 548: o corte de energia é gigante e o dano vai até perto da borda dele. */
+export const BASIC_TRAIL = 1.9;
 /** Definição usada pelo SwordRites (api.moveset): janelas startup/ativo/follow-through/recuperação e buffer. */
 export function protaMoveDef(mode = 'ground', step = 0) {
   const list = PROTA_MOVES[mode] || PROTA_MOVES.ground, count = Array.isArray(list) ? list.length : 1, i = step % count, m = Array.isArray(list) ? list[i] : list;

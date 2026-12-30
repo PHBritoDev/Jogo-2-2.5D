@@ -70,11 +70,11 @@ test('P4: golpe básico não projeta energia — alvo longe da lâmina não toma
  assert.equal(x.hits.length,0);assert.equal(x.r.energies.length,0);assert.ok(!x.events.some(([k])=>k==='energy'));
 });
 test('P4: o rastro visível colado à lâmina dá dano (até BASIC_TRAIL além da ponta), um acerto por golpe',()=>{
- // lâmina de 0,8 m varrendo de um lado ao outro; ponta em z=1,1. Alvo a 1,8 m: fora da lâmina (1,1+0,6), dentro do rastro (+0,3).
- for(const [z,want] of [[1.8,1],[2.4,0]]){let k=0;
+ // lâmina de 0,8 m varrendo de um lado ao outro; ponta em z=1,1. Alvo a 1,8 m: fora da lâmina (1,1+0,6), dentro do corte de energia (Mod 548: +1,9).
+ for(const [z,want] of [[1.8,1],[3.2,1],[4.6,0]]){let k=0;
   const x=rig({pose:()=>{k++;const sx=-1.4+((k*.05)%2.8);return{base:{x:sx*.4,y:1,z:.3},tip:{x:sx,y:1,z:1.1}};}});x.t.z=z;
   x.r.attack('prota',{target:x.t,mode:'ground'});x.step(1.2);assert.ok(x.hits.length<=1,'nunca dobra');assert.equal(x.hits.length,want,'z='+z);}
- assert.ok(BASIC_TRAIL>0&&BASIC_TRAIL<=.4,'rastro curto (não é projétil)');
+ assert.ok(BASIC_TRAIL>0&&BASIC_TRAIL<=2,'corte gigante, mas não é projétil');
 });
 test('Mod 302: parede bloqueia a onda de energia',()=>{
  const x=rig({blocked:p=>p.z>2&&p.z<2.2});x.t.z=6;x.r.attack('prota',{target:x.t,mode:'dash'});x.step(1.6);assert.equal(x.hits.length,0,JSON.stringify(x.events.filter(([k])=>k!=='blade').map(([k,e])=>[k,e.by,e.p])));assert.equal(x.r.energies.length,0);

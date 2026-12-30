@@ -90,7 +90,7 @@ export function createDarkPowersVFX(T, scene, { ground = () => 0 } = {}) {
   { const p = clawGeo.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setZ(i, p.getZ(i) + y * y * .55); } clawGeo.computeVertexNormals(); } // ponta curva
   const claws = mkInst(clawGeo, limbMat, 120);
   const ringGeo = new T.TorusGeometry(1, .032, 6, 56);
-  const ringMat = new T.ShaderMaterial({ vertexShader: LIMB_VERT, fragmentShader: LIMB_FRAG, uniforms: { time: uTime, rim: { value: new T.Color(.7, .3, 1) }, vein: { value: new T.Color(.9, .5, 1) } } });
+  const ringMat = new T.ShaderMaterial({ vertexShader: LIMB_VERT, fragmentShader: LIMB_FRAG.replace(/void\s+main\s*\(\s*\)\s*\{/, 'void main(){ float olho = 1. / gl_FragCoord.w; if (olho < 4. && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))) > smoothstep(1.6, 4., olho)) discard; ') /* Mod 548: some ao encostar na câmera */, uniforms: { time: uTime, rim: { value: new T.Color(.7, .3, 1) }, vein: { value: new T.Color(.9, .5, 1) } } });
   const rings = mkInst(ringGeo, ringMat, 40);
   // rochas (iluminadas pela cena)
   const rockGeo = new T.DodecahedronGeometry(1, 0), rockMat = new T.MeshStandardMaterial({ color: 0x241f2a, roughness: .92, metalness: 0, flatShading: true, emissive: 0x12051e, emissiveIntensity: .6 });

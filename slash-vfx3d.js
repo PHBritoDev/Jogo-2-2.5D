@@ -12,11 +12,17 @@
  * Estilos: 'prota' (branco intenso, prata, toques de ouro pálido/ciano) e 'demon' (núcleo escuro, borda violeta
  * elétrica, três riscos paralelos de garra). Um golpe comum nunca usa o tamanho/brilho de ultimate.
  */
+import { criaLuas, criaLeitor } from './lua-corte3d.js';
 const STYLES = {
   /* Combate de referência (7cd9ab51): crescente larga de núcleo branco com borda carmesim e esteira escura — lê em
      cenário claro, dura o bastante para o arco inteiro ficar na tela, e passa bem da ponta da lâmina. */
-  prota: { core: 0xffffff, body: 0xfff1f4, rim: 0xff2346, accent: 0xffd6de, dark: 0x16030a, blend: 'add', rakes: 1, width: 1.3, ext: 1.7, inner: .06, life: .36, sparks: 0xfff4f6, spark2: 0xff3a5a, star: 0xffffff },
+  prota: { core: 0xffffff, body: 0xff3a58, lua: 0xff2a4c, rim: 0xc00a2c, accent: 0xffd6de, dark: 0x16030a, blend: 'add', rakes: 1, width: 1.3, ext: 1.7, inner: .06, life: .36, sparks: 0xfff4f6, spark2: 0xff3a5a, star: 0xffffff },
   /* Esteira do dash: fita carmesim rente ao corpo, do ponto de partida ao de chegada (risco vermelho longo da referência) */
+  // Mod 548 — espadas da loja: cada uma com a sua lua (o rastro fino delas continua em espadas-vfx3d.js)
+  aurora: { core: 0xfff6dc, body: 0xff6a1a, rim: 0x9a1400, accent: 0xffc04a, dark: 0x140300, rakes: 1, width: 1.25, ext: 1.7, inner: .06, life: .36, sparks: 0xffb050, spark2: 0xff4a10, star: 0xffffff },
+  vigilia: { core: 0xffd8dc, body: 0xc0102c, rim: 0x1c0008, accent: 0xff5a6a, dark: 0x050002, rakes: 3, width: 1.25, ext: 1.8, inner: .06, life: .36, sparks: 0xff4a5a, spark2: 0x3a0008, star: 0xffffff },
+  quantum: { core: 0xffffff, body: 0xe6ecf8, rim: 0xd0142c, accent: 0xffffff, dark: 0x0a0204, rakes: 1, width: 1.3, ext: 1.8, inner: .06, life: .36, sparks: 0xffffff, spark2: 0xff3048, star: 0xffffff },
+  celeste: { core: 0xffffff, body: 0xffb21e, rim: 0xb84a00, accent: 0xfff0a0, dark: 0x140800, rakes: 1, width: 1.35, ext: 1.9, inner: .06, life: .4, sparks: 0xffe08a, spark2: 0xff9a20, star: 0xffffff },
   dash: { core: 0xffe8ec, body: 0xff1b3d, rim: 0x6a0016, accent: 0xffffff, dark: 0x1a0008, blend: 'normal', rakes: 1, width: 1, ext: .25, inner: 0, life: .42, sparks: 0xff4d6a, spark2: 0xffffff, star: 0xffe0e6 },
   // Mod 320: VHAZRAEL — crescente grossa de núcleo branco-amarelo, corpo carmesim e borda violeta escura (referência: rastros largos dos vídeos do criador, identidade própria)
   vhazrael: { core: 0xfff3dc, body: 0xd8142e, rim: 0x5c0b86, accent: 0xffc46a, dark: 0x2a0208, blend: 'normal', rakes: 1, width: 1.15, ext: .8, inner: .12, life: .4, sparks: 0xff5a4a, spark2: 0x8a1cff, star: 0xffe2c8 },
@@ -54,29 +60,33 @@ const STYLES = {
 const byStyle = f => Object.fromEntries(Object.keys(STYLES).map(k => [k, f(STYLES[k])]));
 const NOISE = 'float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}';
 
-export function createSlashVFX(T, scene, { segments = 72, slashes = 6, waves = 8, sparks = 220, stars = 6 } = {}) {
+export function createSlashVFX(T, scene, { segments = 72, slashes = 6, waves = 8, sparks = 220, stars = 6, porte = 1 } = {}) {
   const root = new T.Group(); root.name = 'CortesCinematicos314'; scene.add(root);
+  const luas = porte > 1 ? criaLuas(T, root, STYLES, { vagas: 12 }) : null, leLua = criaLeitor(T);
   let time = 0, quality = 'high';
   // ---------------- crescente varrido (faixa com nascimento por amostra) ----------------
-  const slashMat = st => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, blending: st.blend === 'normal' ? T.NormalBlending : T.AdditiveBlending, /* Mod 320: 'normal' = faixa carmesim legível sobre cenário claro */
-    uniforms: { uTime: { value: 0 }, uLife: { value: st.life }, uCore: { value: new T.Color(st.core) }, uBody: { value: new T.Color(st.body) }, uRim: { value: new T.Color(st.rim) }, uAccent: { value: new T.Color(st.accent) }, uRakes: { value: st.rakes }, uGain: { value: 1 }, uSeed: { value: 0 }, uHead: { value: 0 }, uLength: { value: 1 } },
+  const slashMat = st => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation,
+    uniforms: { uTime: { value: 0 }, uLife: { value: st.life * (porte > 1 ? 1.3 : 1) }, uCore: { value: new T.Color(st.core) }, uBody: { value: new T.Color(st.body) }, uRim: { value: new T.Color(st.rim) }, uAccent: { value: new T.Color(st.accent) }, uRakes: { value: st.rakes }, uGain: { value: 1 }, uSeed: { value: 0 }, uHead: { value: 0 }, uLength: { value: 1 } },
     vertexShader: 'attribute float aBirth;uniform float uLength;varying vec2 vUv;varying float vBirth;varying float vNear;void main(){vUv=vec2(uv.x/max(uLength,.0001),uv.y);vBirth=aBirth;vec4 mv=modelViewMatrix*vec4(position,1.);vNear=smoothstep(.7,2.4,-mv.z);gl_Position=projectionMatrix*mv;}',
+    /* Mod 548 — corte de energia: fio branco quente na borda que corta, corpo de plasma puxado em fios no sentido do golpe,
+       que se rasga em tiras (não desbota), e um segundo arco fino atrás. Cor da lâmina em três tons; cobre o fundo, então
+       aparece igual de dia e de noite. */
     fragmentShader: `precision highp float;varying vec2 vUv;varying float vBirth;varying float vNear;uniform float uTime,uLife,uRakes,uGain,uSeed,uHead;uniform vec3 uCore,uBody,uRim,uAccent;${NOISE}
-      void main(){float age=(uTime-vBirth)/uLife;if(age>1.)discard;float u=vUv.x,v=vUv.y;
-        float lead=smoothstep(uHead-.35,uHead,u);
-        float n=vn(vec2(u*14.+uSeed,v*3.-uTime*6.)),n2=vn(vec2(u*38.+uSeed*2.,v*9.+uTime*3.));
-        // Mod 525: lua crescente — larga no meio, some em ponta fina na cauda; a borda de fora é a que corta
-        float w=smoothstep(0.,.5,u)*(1.-.7*smoothstep(.88,1.,u));float q=1.-(1.-v)/max(w,.04);if(q<0.)discard;
-        float brasa=1.-smoothstep(.06,.62,age);float edgeV,core,halo;
-        if(uRakes>1.5){ // garras: cada risco nasce e morre em ponta, um atrás do outro
-          float k=floor(min(v*3.,2.99)),r=fract(v*3.)+(n-.5)*.1,uu=clamp((u-.07*(2.-k))/(1.-.07*(2.-k)),0.,1.);
-          float th=.4*smoothstep(0.,.55,uu)*(1.-.8*smoothstep(.86,1.,uu))*(k==1.?1.12:.85);if(th<.012)discard;
-          float d=abs(r-.5)/th;edgeV=1.-smoothstep(.45,1.,d);core=exp(-d*d*9.)*(.25+.75*brasa);halo=edgeV*.55;
-        }else{float qq=q+(n-.5)*.1;edgeV=smoothstep(.2,.92,qq)*(1.-smoothstep(.95,1.,v));core=exp(-pow((v-.88)*9./(.35+w),2.))*(.2+.8*brasa);halo=smoothstep(0.,.6,qq)*(1.-smoothstep(.9,1.,v));}
-        float erode=smoothstep(age*1.05,age*1.05+.25,n*.75+n2*.25+(1.-v)*.15);
-        float a=(halo*.7+edgeV*1.1+core*2.6)*(.6+.4*lead)*erode*(1.-smoothstep(.6,1.,age))*uGain;
-        vec3 c=mix(uRim,uBody,uRakes>1.5?smoothstep(.1,.8,edgeV):smoothstep(.15,.7,q));c=mix(c,uCore,clamp(core*(.7+.3*lead),0.,1.));c+=uAccent*step(.82,n2)*smoothstep(.45,.9,edgeV)*.8;
-        a*=vNear;if(a<.012)discard;gl_FragColor=vec4(c*(1.2+core*.8),min(1.,a));}` });
+      float fios(vec2 p){float a=vn(p),b=vn(p*vec2(1.7,2.3)+9.);return 1.-abs(a*.65+b*.35-.5)*2.;}
+      void main(){float age=(uTime-vBirth)/uLife;if(age>1.)discard;float u=vUv.x,v=vUv.y,nasce=smoothstep(0.,.04,age);
+        float w=smoothstep(0.,.55,u)*(1.-.6*smoothstep(.9,1.,u)),q,nucleo,corpo,borda;
+        float f=fios(vec2(u*3.2-uTime*2.6+uSeed,v*15.+uSeed)),g=fios(vec2(u*7.-uTime*5.+uSeed,v*34.));
+        if(uRakes>1.5){float k=floor(min(v*3.,2.99)),r=fract(v*3.)+(f-.5)*.12,uu=clamp((u-.07*(2.-k))/(1.-.07*(2.-k)),0.,1.);
+          float th=.46*smoothstep(0.,.55,uu)*(1.-.75*smoothstep(.88,1.,uu))*(k==1.?1.15:.88);if(th<.012)discard;
+          float d=abs(r-.5)/th;if(d>1.)discard;q=1.-d;nucleo=smoothstep(.55,.85,q+(f-.5)*.35);corpo=smoothstep(.05,.45,q);borda=1.-smoothstep(.0,.35,q);
+        }else{q=1.-(1.-v)/max(w,.04);if(q<0.)discard;float qq=clamp(q+(f-.5)*.16,0.,1.);
+          nucleo=smoothstep(.80,.92,q)*(1.-smoothstep(.975,1.,q));
+          corpo=smoothstep(.02,.55,qq)*(.45+.55*smoothstep(.25,.8,f));borda=1.-smoothstep(0.,.45,qq);}
+        float rasga=smoothstep(.12,1.,age)*1.15-(uRakes>1.5?q*.3:smoothstep(.7,.95,q)*.35),corte=f*.55+g*.25+.2*q-rasga;if(corte<0.)discard;
+        float fim=1.-smoothstep(0.,.08,corte);nucleo=clamp(nucleo*(1.-smoothstep(.25,.75,age)),0.,1.);
+        vec3 c=mix(uRim,uBody,smoothstep(.05,.6,corpo));c=mix(c,uAccent,smoothstep(.62,.9,f)*corpo*.45);c=mix(c,uCore,nucleo);
+        float a=clamp((corpo*.85+nucleo)*(1.-smoothstep(.75,1.,age))*nasce*min(1.,uGain+.1),0.,1.)*vNear;if(a<.012)discard;
+        gl_FragColor=vec4(c*(1.05+nucleo*.55)*a,a*.92);}` });
   /* Sombra/fumaça sob o corte (mistura normal): dá contraste em cenário claro como nas referências — núcleo claro sobre
      uma esteira escura que se esgarça, em vez de só somar luz (que some sobre grama ensolarada). */
   const smokeMat = st => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false,
@@ -105,7 +115,7 @@ export function createSlashVFX(T, scene, { segments = 72, slashes = 6, waves = 8
   }
   const slashPool = Array.from({ length: slashes }, makeSlash), byKey = new Map();
   let slashCursor = 0;
-  const _a = new T.Vector3(), _b = new T.Vector3(), _d = new T.Vector3();
+  const _v0 = new T.Vector3(), _v1 = new T.Vector3(), _a = new T.Vector3(), _b = new T.Vector3(), _d = new T.Vector3();
   // Three.js r160 update ranges are component offsets; reuse one pending range per ribbon attribute.
   function publishSlashRange(attribute, reusableRange, start, count, full = false) {
     if (typeof attribute.addUpdateRange === 'function' && typeof attribute.clearUpdateRanges === 'function' && Array.isArray(attribute.updateRanges)) {
@@ -138,13 +148,15 @@ export function createSlashVFX(T, scene, { segments = 72, slashes = 6, waves = 8
    * Amostra da arma: key identifica o golpe (serial); base/tip no mundo; style; gain (0,7 comum … 1,15 finalizador).
    * extend: quanto o halo passa da ponta (m); inner: fração da lâmina onde a faixa começa.
    */
-  function sample(key, base, tip, { style = 'prota', gain = 1, extend, inner } = {}) {
+  function sample(key, base, tip, { style = 'prota', gain = 1, extend, inner, soLua = false } = {}) {
     let s = byKey.get(key);
-    if (!s) { s = slashPool[slashCursor++ % slashPool.length]; if (s.key !== null) byKey.delete(s.key); s.key = key; s.n = 0; s.style = style; s.m.material = s.mats[style] || s.mats.prota; s.sm.material = s.smokes[style] || s.smokes.prota; s.sm.material.uniforms.uSeed.value = Math.random() * 50; s.m.material.uniforms.uSeed.value = Math.random() * 50; s.m.material.uniforms.uGain.value = gain; s.m.visible = true; byKey.set(key, s); s.lastP = null; }
-    const st = STYLES[s.style] || STYLES.prota, ext = extend ?? st.ext, inn = inner ?? st.inner;
+    if (!s) { s = slashPool[slashCursor++ % slashPool.length]; if (s.key !== null) byKey.delete(s.key); s.key = key; s.n = 0; if (s.lua) s.lua.zera = true; s.style = style; s.m.material = s.mats[style] || s.mats.prota; s.sm.material = s.smokes[style] || s.smokes.prota; s.sm.material.uniforms.uSeed.value = Math.random() * 50; s.m.material.uniforms.uSeed.value = Math.random() * 50; s.m.material.uniforms.uGain.value = gain; s.m.visible = true; byKey.set(key, s); s.lastP = null; }
+    const st = STYLES[s.style] || STYLES.prota, ext = (extend ?? st.ext) * (s.style === 'dash' || porte === 1 ? 1 : .15), inn = s.style === 'dash' || porte === 1 ? inner ?? st.inner : Math.max(.72, inner ?? st.inner);
     _d.set(tip.x - base.x, tip.y - base.y, tip.z - base.z); const L = _d.length() || 1; _d.multiplyScalar(1 / L);
     _a.set(base.x + _d.x * L * inn, base.y + _d.y * L * inn, base.z + _d.z * L * inn);
     _b.set(tip.x + _d.x * ext * st.width, tip.y + _d.y * ext * st.width, tip.z + _d.z * ext * st.width);
+    if (luas && s.style !== 'dash') { const l = leLua(s, _v0.copy(base), _v1.copy(tip), (extend ?? st.ext) * porte * Math.min(1.1, gain)); if (l) luas.abre(l.centro, l.ini, l.gira, l.raio, { estilo: s.style, ganho: gain, vida: .38 + st.life * .5 }); }
+    if (soLua) { s.last = time; return; }
     if (s.lastP && s.lastP.distanceToSquared(_b) < .0009) return; // parado: não acumula amostras inúteis
     s.lastP = (s.lastP || new T.Vector3()).copy(_b);
     curva(s, _a, _b);
@@ -349,7 +361,7 @@ export function createSlashVFX(T, scene, { segments = 72, slashes = 6, waves = 8
   // ---------------- atualização ----------------
   const camQ = new T.Quaternion();
   function update(dt, camera, level = 'high') {
-    time += dt; quality = level; camera.getWorldQuaternion(camQ);
+    time += dt; quality = level; luas?.tick(dt, camera); camera.getWorldQuaternion(camQ);
     for (const s of slashPool) { if (!s.m.visible) continue; s.m.material.uniforms.uTime.value = time; s.sm.material.uniforms.uTime.value = time; if (time - s.last > (STYLES[s.style] || STYLES.prota).life + .05) { s.m.visible = false; if (s.key !== null) { byKey.delete(s.key); s.key = null; } s.n = 0; s.g.setDrawRange(0, 0); } }
     for (const w of wavePool) syncWave(w, dt);
     let live = 0; const P = aPos.array, V = aVel.array, K = aK.array;
@@ -395,7 +407,7 @@ export function createSlashVFX(T, scene, { segments = 72, slashes = 6, waves = 8
     for (const s of splashPool) { if (!s.m.visible) continue; s.age += dt; const k = s.age / s.life; if (k >= 1) { s.m.visible = false; continue; } s.m.quaternion.copy(camQ); s.m.scale.setScalar(s.size); s.m.material.uniforms.k.value = k; }
     for (const s of starPool) { if (!s.m.visible) continue; s.age += dt; const k = s.age / s.life; if (k >= 1) { s.m.visible = false; continue; } s.m.quaternion.copy(camQ); s.m.scale.setScalar(s.size * (.7 + .5 * k)); s.m.material.uniforms.k.value = k; }
   }
-  function clear() { for (const s of slashPool) { s.m.visible = false; s.key = null; s.n = 0; s.g.setDrawRange(0, 0); } byKey.clear(); for (const w of wavePool) { w.g.visible = false; w.e = null; } sp.age.fill(1); activeSparkCount = 0; activeSparkPositions.fill(-1); sparkColorStart = Infinity; sparkColorEnd = 0; sparkGeo.instanceCount = 0; for (const s of starPool) s.m.visible = false; for (const s of splashPool) s.m.visible = false; }
+  function clear() { luas?.limpa(); for (const s of slashPool) { s.m.visible = false; s.key = null; s.n = 0; s.g.setDrawRange(0, 0); } byKey.clear(); for (const w of wavePool) { w.g.visible = false; w.e = null; } sp.age.fill(1); activeSparkCount = 0; activeSparkPositions.fill(-1); sparkColorStart = Infinity; sparkColorEnd = 0; sparkGeo.instanceCount = 0; for (const s of starPool) s.m.visible = false; for (const s of splashPool) s.m.visible = false; }
   function stats() { return { slashes: slashPool.filter(s => s.m.visible).length, waves: wavePool.filter(w => w.g.visible).length, sparks: sparkGeo.instanceCount, stars: starPool.filter(s => s.m.visible).length, splashes: splashPool.filter(s => s.m.visible).length, capacity: { slashes, waves, sparks, stars } }; }
   return { sample, end, wave, impact, splash, spark, update, clear, stats, root };
 }

@@ -13,9 +13,9 @@
 
 ## B · Combate e equilíbrio
 - [ ] **B1 Dificuldade:** "4 inimigos e eu mato todo mundo com um único hit… com os 3 poderes". Mais vida, mais dano; luta épica, em que se morre várias vezes, mas possível. Medir.
-- [ ] **B2 Inimigos espertos:** vários combos diferentes; desviam dos poderes com dash e pulo; avançam, batem, recuam, usam poder.
-- [ ] **B3 Golpes gigantes:** VFX e alcance de ataque muito maiores para todos, herói incluído.
-- [ ] **B4 VFX das espadas** do herói refeitos, com qualidade melhor.
+- [x] **B2 Inimigos espertos:** vários combos diferentes; desviam dos poderes com dash e pulo; avançam, batem, recuam, usam poder.
+- [x] **B3 Golpes gigantes:** VFX e alcance de ataque muito maiores para todos, herói incluído.
+- [x] **B4 VFX das espadas** do herói refeitos, com qualidade melhor.
 - [x] **B5 Níveis:** cada nível dá vida e dano grandes; muitos níveis por ato (não 2).
 - [ ] **B6 Combos no ar:** giro em direção ao inimigo e combos especiais pulando.
 

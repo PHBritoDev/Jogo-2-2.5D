@@ -147,7 +147,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { EXTRA_SKILLS, SLOT_SKILLS, SLOT_IDS, normalizeLoadout, equipSlot, ownedSlotSkills, autoSlotFor, habilidadeAtual, equipaHabilidade, BOTAO_DA_HABILIDADE, SKILLS, SKILL_ORDER, MANA, unlockedSkills, newlyUnlocked, canCast, regenMana, manaFromHit, cooldownFraction } from './skills3d.js';
 import { createWorldAudio, combatantKey } from './audio3d.js';
 import { showGalaxyScreen } from './galaxies3d.js';
-import { quemFala, moradorDaConversa, criaFotografo } from './retrato-fala.js';import { espelha, contadorDoPerfil, GRUPOS } from './conquistas.js';import { iconSvg } from './shop-icons3d.js';import { criaEnergia } from './energia3d.js';import { criaBussola } from './bussola3d.js';import { ganhaPontos, nivelDosPontos, leMaestria, gravaMaestria, MAGIAS, ROMANO, PODERES, EFEITO, GOLPE_DO_PODER, nivelDaMagia, forcaDaMagia, recargaDaMagia, progresso as progressoDaMagia, temCaminho, marca as marcaMagia, paga as pagaMaestria, compra as compraMaestria, escolheCaminho, escolhePoder, porEscolher as caminhosPorEscolher, poderesGanhos, tetoDosPontos } from './maestria.js';import { criaMagiasVivas } from './magias3d.js';import { criaPoderesDosBispos } from './poderes-bispos3d.js';import { createSupernova, ligaEnergia } from './supernova3d.js';import { desenhaInventario } from './inventario3d.js';import { vestePausa, vidaDoMenu, fotoDoPoder, COR_ITEM , fotoDaEspada } from './menus-vivos3d.js';
+import { quemFala, moradorDaConversa, criaFotografo } from './retrato-fala.js';import { espelha, contadorDoPerfil, GRUPOS } from './conquistas.js';import { iconSvg } from './shop-icons3d.js';import { criaEnergia } from './energia3d.js';import { perigoDe, AVISOS } from './leitura-inimigos.js';import { criaBussola } from './bussola3d.js';import { ganhaPontos, nivelDosPontos, leMaestria, gravaMaestria, MAGIAS, ROMANO, PODERES, EFEITO, GOLPE_DO_PODER, nivelDaMagia, forcaDaMagia, recargaDaMagia, progresso as progressoDaMagia, temCaminho, marca as marcaMagia, paga as pagaMaestria, compra as compraMaestria, escolheCaminho, escolhePoder, porEscolher as caminhosPorEscolher, poderesGanhos, tetoDosPontos } from './maestria.js';import { criaMagiasVivas } from './magias3d.js';import { criaPoderesDosBispos } from './poderes-bispos3d.js';import { createSupernova, ligaEnergia } from './supernova3d.js';import { desenhaInventario } from './inventario3d.js';import { vestePausa, vidaDoMenu, fotoDoPoder, COR_ITEM , fotoDaEspada } from './menus-vivos3d.js';
 import { DIMENSIONS, dimensionForProfile, arenaSpec, vsCard, arenaSpots } from './dimensions3d.js';
 import { buildDimensionArena, buildDimensionPortal } from './dimension-arenas3d.js';
 import { arenaWalk } from './arena-veil3d.js';
@@ -287,6 +287,9 @@ const camera=new THREE.PerspectiveCamera(56,innerWidth/innerHeight,.1,760);
 camera.position.set(0,3.2,10);
 /* Mod 431 (W2): MSAA ligado. Sem antisserrilhado nenhum, bordas, folhas e cercas "chiavam" em qualquer nível — em GPU de celular (tile) o MSAA sai quase de graça, e no PC o automático baixa a resolução se faltar FPS. */
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+/* Mod 548: a versão do three estoura num temporizador ("isReady") se um material é descartado enquanto compila, e a espera
+   nunca termina. Aqui a espera olha os programas vivos e tem prazo. */
+renderer.compileAsync=(cena,camera,alvo=null)=>{renderer.compile(cena,camera,alvo);return new Promise(ok=>{const fim=performance.now()+6000;const olha=()=>{let falta=false;try{falta=(renderer.info.programs||[]).some(p=>p&&p.isReady&&!p.isReady());}catch{}if(falta&&performance.now()<fim)setTimeout(olha,16);else ok(cena);};setTimeout(olha,16);});};
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
 renderer.setSize(innerWidth,innerHeight,false); /* CLAUDE combate/câmera: o CSS (#scene 100%) manda no tamanho na tela; antes o estilo ficava preso nos px iniciais */
 renderer.shadowMap.enabled=true;
@@ -2414,7 +2417,7 @@ function loadPlayerSword(modelRoot){
 let heroShadows=null,protaRoots={},protaClipSet=null;const protaVFX=createProtaVFX(THREE,scene);
 /* MOD 315 — combate cinematográfico: relógio de combate (avança com o passo do jogo, inclusive no combatStep), mobilidade
    única (dash 0,50 s desde a ativação, 2 saltos), escudo hexagonal com resolução de dano única e cortes cinematográficos. */
-let combatClock=0;const heroMob=new Mobility2(),heroShield=new EnergyShield(SHIELD_SPECS.hero),slashVFX=createSlashVFX(THREE,scene),heroDashFx=createDashStreaks(THREE,scene)/* Mod 389: linha de luz do dash novo */,shieldVFX=createShieldVFX(THREE,scene,{ground:(x,z)=>terrainHeightAt(x,z)});if(new URLSearchParams(location.search).has('debug3d'))window.__combat315={slashVFX,shieldVFX,heroShield,heroMob};
+let combatClock=0;const heroMob=new Mobility2(),heroShield=new EnergyShield(SHIELD_SPECS.hero),slashVFX=createSlashVFX(THREE,scene,{porte:1.4,sparks:320,slashes:9})/* Mod 548: golpes gigantes */,heroDashFx=createDashStreaks(THREE,scene)/* Mod 389: linha de luz do dash novo */,shieldVFX=createShieldVFX(THREE,scene,{ground:(x,z)=>terrainHeightAt(x,z)});if(new URLSearchParams(location.search).has('debug3d'))window.__combat315={slashVFX,shieldVFX,heroShield,heroMob};
 new GLTFLoader().load(heroURL,gltf=>{
  if(newHero)heroMolde={scene:cloneSkinned(gltf.scene),animations:gltf.animations.filter(c=>/^(Weapon_Combo|Weapon_Combo_1|_360_Power_Spin_Jump)$/.test(c.name))};// Mod 524: a Mira usa estes golpes
   prepareWorldHero(gltf);
@@ -2729,7 +2732,7 @@ if(SAKUGA){
 for(const [id,sys] of [['magic',siege],['magic2',starfall],['magic3',phoenix],['ultimate',whiteHole],...Object.entries(EXTRA_RUN)]){
  const bate=sys.hit,avisa=sys.event;
  sys.hit=(d,alvo,...resto)=>comMagia(id,()=>{if(alvo!==ZK_BEAST_ID){const a=squadOn?alvo===siegeEpoch?squadFocus:squadSq()?.actor(alvo):null;marcaAlvo(a,id);if(id==='ultimate'){const vida=a?a.hp/Math.max(1,a.maxHp):enemyHP/Math.max(1,enemyMaxHP);d=magiasLigadas().juizo(d,{id:alvo,x:a?a.x:enemy.position.x,z:a?a.z:enemy.position.z,vida});}}return bate(d,alvo,...resto);});
- sys.event=(t,b)=>{avisa(t,b);if(!SAKUGA||id==='magic'||id==='magic2'||id==='magic3')magiasLigadas().evento(id,t,b,sys);};
+ sys.event=(t,b)=>{avisa(t,b);if(squadOn&&AVISOS[id+':'+t]){const q=squadSq(),p=q&&perigoDe(id,t,b,sys,siegeTarget(false,sys));if(p)(q.perigos||=[]).push(p);}if(!SAKUGA||id==='magic'||id==='magic2'||id==='magic3')magiasLigadas().evento(id,t,b,sys);};
 }
 function extraSkillBusy(kind){return !!EXTRA_RUN[kind]?.active;}
 function ensureExtraVFX(compile=false){
@@ -7308,6 +7311,7 @@ function squadEvent(type,d){
   case 'blocked':worldAudio.block();if(a&&a.T?.boss&&newHero){const dx=player.position.x-a.x,dz=player.position.z-a.z,l=Math.hypot(dx,dz)||1,p={x:a.x+dx/l*.9,y:a.y+1.45,z:a.z+dz/l*.9};slashVFX.impact(p,{x:dx/l,y:.3,z:dz/l},{style:'vhazrael',power:.6});for(let i=0;i<10;i++){const ang=Math.random()*Math.PI*2,v=4+Math.random()*5;slashVFX.spark(p,{x:Math.cos(ang)*v,y:1+Math.random()*3,z:Math.sin(ang)*v},'vhazrael',.3,1.2);}hitStop(45);}/* referência 25b05adf: aparar = faíscas douradas no cruzamento */break;
   case 'guardBreak':showCombatCallout('GUARDA DO INIMIGO QUEBRADA');worldAudio.parry();break;
   case 'dodge':if(!dashSoundJust(a))worldAudio.whoosh();break;
+  case 'leu':worldAudio.whoosh();break;
   case 'dashStart':if(a){a.dashSndAt=performance.now();if(!combatCue('dash',a))worldAudio.whoosh();}break; // Mod 378: dash de chefe (Ganância/Bispos) com som próprio, inclusive os caminhos de dash que eram mudos
   case 'reap':showCombatCallout('CEIFA DO ABISMO');break;
   case 'phase2':if(a&&a.kind==='vhazrael'){showCombatCallout('VHAZRAEL NÃO RECUA');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='Ele ficou mais rápido e vai chamar mais gente.';break;}if(a&&a.kind==='e4boss'){showCombatCallout('A MANDÍBULA DESPERTA');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='Ele ficou furioso: vai usar os poderes mais vezes.';break;}if(a&&a.kind==='e3boss'){showCombatCallout('FÚRIA DO DRAGÃO CARMIM');worldAudio.roar();if(!userSettings.reduceShake)cameraShake(.3);status.textContent='Ele ficou furioso: vai usar os poderes mais vezes.';break;}showCombatCallout('O GUARDIÃO DESPERTA');worldAudio.roar();cameraShake(.3);status.textContent='Ele ficou furioso: está mais rápido e alcança mais longe.';break;
@@ -12421,7 +12425,7 @@ let saltoVisual=0,giroResto=0;// giroResto: quanto o corpo ainda está virado em
 function golpesNativos(sword){return (sword==='prota'?!!riteClips.Prota302_ground_0:ESPADAS_NOVAS.includes(sword)&&!!riteClips['Esp467_'+sword+'_ground_0']);}
 function espadaEvento(sword,type,e){
  const F=espadasFX();
- if(type==='blade'){const a=e.a,d=a.def||{};F.lamina(a.kind==='basic'?a.serial:a.serial+'r'+(a.rito?.corta?a.rito.corta.findIndex(([x,y])=>a.t>=x&&a.t<=y):a.events),sword,e.blade.base,e.blade.tip,{ganho:d.finisher?1.15:1,escala:d.finisher?1.35:d.launcher||a.mode==='plunge'||a.rito?1.15:1});}
+ if(type==='blade'){const a=e.a,d=a.def||{};F.lamina(a.kind==='basic'?a.serial:a.serial+'r'+(a.rito?.corta?a.rito.corta.findIndex(([x,y])=>a.t>=x&&a.t<=y):a.events),sword,e.blade.base,e.blade.tip,{ganho:d.finisher?1.15:1,escala:d.finisher?1.35:d.launcher||a.mode==='plunge'||a.rito?1.15:1});if(a.kind==='basic')slashVFX.sample(a.serial,e.blade.base,e.blade.tip,{style:sword,gain:d.finisher?1.2:1,extend:d.finisher?1.65:1.25,soLua:true});}
  else if(type==='impact'){const p=e.p||e.target,y=Math.atan2(e.target.x-player.position.x,e.target.z-player.position.z),f=e.by==='rito'?(e.final?.6:.25):e.secondary?.3:e.final?1:e.mode==='dash'||e.mode==='run'||e.mode==='plunge'?.7:.42;
   F.impacto(sword,p,{x:Math.sin(y),y:.2,z:Math.cos(y)},f);if(sword==='quantum'&&e.final&&e.by==='blade')F.soltaDragoes({x:e.target.x,y:e.target.y-1,z:e.target.z},{raio:1.45,vida:1.1});}
  else if(type==='eco'){F.eco(e.p,e.final?1:.42);if(e.applied){enemyHitFlash=.07;hitStop(e.final?60:30);worldAudio.cue?.('hit','prota',{gain:.65,rate:1.12})||worldAudio.hit();if(!userSettings.reduceShake)cameraShake(e.final?.06:.02);}}
@@ -12722,6 +12726,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  /** QA (Mod 467): espadas da loja já carregadas, efeitos vivos e o rito da espada em uso. */
  espadas(){return{prontas:Object.keys(swordHands),efeitos:espVFX?.stats()||null,recargas:{...rites.cooldowns},aura:+auraForca.toFixed(2)};},
  /** QA (Mod 468): solta um poder sem custo nem recarga. */
+ espadaQA(id){ownedItems.add(id);equipSword(id);return equippedSword;}, // Mod 548
  poder467(id){ownedItems.add(id);refreshSkillUnlocks();playerMana=manaMax();return castHolyMagic(id);},
  rito467(){playerMana=manaMax();rites.cooldowns[equippedSword]=0;castSwordRite();return status.textContent;},
  riteEquip(id){if(testAllSkills)ownedItems.add(id);equipSword(id);return this.riteState();},

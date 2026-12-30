@@ -1,3 +1,4 @@
+import { lePerigos, andaPerigos, LEITURA } from './leitura-inimigos.js'; // Mod 548: desvia dos poderes do herói
 import { directDemon, DIRECTED_DEMONS } from './demon-director3d.js';
 import { TEMP_MELEE_ONLY_TEST } from './combat-melee-test-mode.js?v=mod329-export-bishop-duel';
 import {BOSS_MOVES,bossTravel,bossLift} from './boss-choreography3d.js';
@@ -154,7 +155,7 @@ export class Enemy1Squad {
     this.time += dt;
     for (const t of this.targets) if (t.alive) { let near = Infinity; for (const a of this.actors) if (a.alive) near = Math.min(near, Math.hypot(a.x - t.x, a.z - t.z)); this.study(t.id).tick(dt, near); }
     if ((this.roleT -= dt) <= 0) this.assignRoles(false);
-    for (const a of this.actors) this.stepActor(a, dt);
+    andaPerigos(this, dt); for (const a of this.actors) this.stepActor(a, dt);
     for (let i = this.spells.length - 1; i >= 0; i--) { const s = this.spells[i]; this.stepSpell(s, dt); if (s.dead) this.spells.splice(i, 1); }
     for (const [id, until] of this.ccImmune) if (until <= this.time) this.ccImmune.delete(id);
   }
@@ -198,6 +199,7 @@ export class Enemy1Squad {
     if (a.T.brain) a.T.brain(this, a, dt, tgt); // MOD 247: cérebro adaptativo opcional por espécie
     if (!a.T.boss && DIRECTED_DEMONS[a.kind]) directDemon(this, a, dt, tgt, null, SKILLS); // Mod 437 (C2): diretor dos Demônios 1–4
     // reações rápidas (defesa, esquiva, contra-selo) agendadas com tempo de reação humano
+    { const f = lePerigos(this, a); if (f) { a.react = f; if (a.act) a.act = null, a.guard = false; } }
     if (!a.react && !a.act && tgt) this.perceive(a, tgt);
     if (a.react && (a.react.t -= dt) <= 0) { const r = a.react; a.react = null; if (!a.act || a.act.type === 'move') this.startReaction(a, r, tgt); }
     if (a.act) { this.stepAction(a, dt, tgt); if (!a.alive) return; }
@@ -254,6 +256,7 @@ export class Enemy1Squad {
   }
   startReaction(a, r, tgt) {
     if (r.type === 'shield') { if (a.shield && a.shield.activate(this.time)) { this.event('shield', { actor: a }); if (a.intent) { a.intent.mode = 'strafe'; a.intent.side = this.rand() < .5 ? -1 : 1; } } return; } // não imobiliza: segue se reposicionando
+    if (r.type === 'foge') { this.begin(a, { type: 'dodge', dur: LEITURA.tempo, speed: LEITURA.dash, anim: 'dash', dx: r.dx, dz: r.dz, iframes: true, face: false, tid: tgt && tgt.id }); if (r.pula) a.airV = LEITURA.impulso; a.lastDash = this.time; this.event('dashStart', { actor: a, tactic: 'foge' }); this.event('leu', { actor: a }); return; }
     if (r.type === 'block') { const gp = a.T.guardPose; this.begin(a, { type: 'block', dur: a.T.block.dur, anim: gp ? gp.role : 'block', animSpeed: gp && gp.speed, animFrom: gp && gp.from, guard: true, tid: tgt && tgt.id }); a.cds.guard = a.T.block.cd; this.event('guard', { actor: a }); }
     else if (r.type === 'dodge') {
       const src = r.from || tgt; if (!src) return; let dx = a.x - src.x, dz = a.z - src.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
@@ -773,7 +776,7 @@ export class Enemy1Squad {
   }
   /** Estado resumido (laboratório, testes e HUD). */
   snapshot() {
-    return { time: +this.time.toFixed(3), actors: this.actors.map(a => ({ id: a.id, kind: a.kind, role: a.role, hp: a.hp, alive: a.alive, x: +a.x.toFixed(2), z: +a.z.toFixed(2), act: a.act && (a.act.skill || a.act.type), intent: a.intent.mode, target: a.targetId, phase2: a.phase2 })),
+    return { time: +this.time.toFixed(3), perigos: (this.perigos || []).map(p => ({ poder: p.poder, em: +p.em.toFixed(2), viram: p.viram.size, fogem: p.fogem })), actors: this.actors.map(a => ({ id: a.id, kind: a.kind, role: a.role, hp: a.hp, alive: a.alive, react: a.react && a.react.type, x: +a.x.toFixed(2), z: +a.z.toFixed(2), act: a.act && (a.act.skill || a.act.type), intent: a.intent.mode, target: a.targetId, phase2: a.phase2 })),
       spells: this.spells.map(s => ({ id: s.id, type: s.type, phase: s.phase, owner: s.owner, held: s.held ? s.held.id : null, age: s.age !== undefined ? +s.age.toFixed(2) : undefined, t: +(s.t || 0).toFixed(2) })) };
   }
 }

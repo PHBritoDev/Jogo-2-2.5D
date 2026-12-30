@@ -46,11 +46,13 @@ export function nativePhase(m, t) {
   const first = m.hits[0].t, last = m.hits[m.hits.length - 1].t;
   return t < first - .1 ? 'windup' : t <= last + .12 ? 'active' : 'recovery';
 }
+/** Mod 548: o corte de energia passa da garra; o dano vai junto. */
+export const ALCANCE_INIMIGO = 1.3;
 /** Acerto de garra: distância real até a borda do alvo, arco (arc<0 = qualquer direção), altura (golpe baixo só no chão). */
 export function clawReaches(a, t, hit, reach) {
   const dx = t.x - a.x, dz = t.z - a.z, d = Math.hypot(dx, dz), fx = Math.sin(a.yaw), fz = Math.cos(a.yaw);
   const dot = d > 1e-4 ? (dx * fx + dz * fz) / d : 1, dy = (t.y || 0) - (a.y || 0);
-  if (d - (t.radius || .45) > reach) return false;
+  if (d - (t.radius || .45) > reach * ALCANCE_INIMIGO) return false;
   if (hit.arc > -1 && dot < hit.arc) return false;
   if (hit.low ? dy > .55 : Math.abs(dy) > 1.35) return false;
   return true;
