@@ -81,8 +81,8 @@ export function criaEscudo() {
 }
 
 /* ---------- 5 · o eco ---------- */
-/** vida: a sombra aguenta duas vezes a vida do herói; com uma só, a última luta acabava em 12 s. */
-export const ECO = fz({ vida: 2, espera: 1.25, raio: 2.6, dano: .08 });
+/** vida: a sombra aguenta três vezes a vida do herói; com uma só, a última luta acabava em 12 s. */
+export const ECO = fz({ vida: 3, espera: 1.25, raio: 2.6, dano: .08 });
 export function criaEco() {
   const L = { ecos: [], pegou: 0, devolvidos: 0, lanca(x, z) { L.ecos.push({ x, z, t: ECO.espera }); },
     tick(dt, x, z) { const r = []; for (let i = L.ecos.length - 1; i >= 0; i--) { const e = L.ecos[i]; e.t -= dt; if (e.t <= 0) { L.ecos.splice(i, 1); L.devolvidos++; const pegou = dist(x, z, e.x, e.z) < ECO.raio; if (pegou) L.pegou++; r.push({ x: e.x, z: e.z, pegou }); } } return r; } };

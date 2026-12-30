@@ -8,7 +8,7 @@
  * Cada fragmento é ganho quando a história PASSA do ponto (etapa, sub). Assim ninguém perde um fragmento, ninguém trava e
  * um jogo salvo antigo recebe os que já mereceu.
  */
-export const TETOS = Object.freeze([5, 9, 13, 17, 20, 23, 25, 25]);
+export const TETOS = Object.freeze([11, 21, 31, 40, 48, 55, 60, 60]);
 export const DESPERTAR = Object.freeze({ vida: 1.1, dano: 1.15, moedas: .1 });
 
 const f = (id, dono, lugar, etapa, sub, luta = 0) => Object.freeze({ id, dono, lugar, etapa, sub, luta });

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import * as A from './act5-flow.js';
 import { SWORDS, SHOP_ITEMS } from './progression3d.js';
 import { COLOSSEUM, colosseumColliders, inArena, COLOSSEUM_REGION } from './coliseum3d.js';
-const { ACT5N, ROUNDS, roundForSub, subForRound, act5Presentation, bestSword } = A;
+const { ACT5N, ROUNDS, roundForSub, subForRound, act5Presentation } = A;
 const CENAS = ['viaStartScene', 'chamadoScene', 'asasVoltamScene', 'muroLines', 'desertorBarkLines', 'desertorLines', 'veteranLines', 'jantarScene', 'gateScene', 'prizeScene', 'takePrizeScene', 'recusaScene'];
 const all = () => CENAS.flatMap(n => A[n]()).concat(ROUNDS.flatMap(r => A.roundIntroScene(r.n).concat(A.roundOutroScene(r.n))), Object.values(A.NICO_LINES).flat());
 const falas = () => all().filter(s => s.text), text = () => falas().map(s => s.text).join(' \n ');
@@ -33,10 +33,7 @@ test('falas: curtas, sem símbolo nem personagem que saiu da história', () => {
   assert.doesNotMatch(text(), /porta do leste|contrato|bilhete|Editor|Paulo|página/i);
 });
 
-test('inventário: "equipar melhor" escolhe a espada de maior dano que o jogador tem', () => {
-  assert.equal(bestSword(SWORDS, new Set()), 'prota');
-  assert.equal(bestSword(SWORDS, new Set(['aurora'])), 'aurora');
-  assert.equal(bestSword(SWORDS, new Set(['aurora', 'vigilia', 'celeste'])), 'celeste');
+test('a Espada do Sol sai do Coliseu', () => {
   const c = SHOP_ITEMS.find(i => i.id === 'celeste');
   assert.ok(c && c.step === ACT5N.next, 'a Espada Celestial só aparece na loja depois do coliseu');
 });

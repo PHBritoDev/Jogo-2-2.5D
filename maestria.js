@@ -55,7 +55,7 @@ export function valorDoInimigo(perfil) {
 /** Com quantos pontos uma magia comprada nesta etapa começa. */
 export const comeca = etapa => etapa >= 21 ? 12 : 2;
 /** Teto honesto de pontos somados em cada etapa: o servidor usa a mesma conta para cortar valores inventados. */
-export const TETO_DOS_PONTOS = Object.freeze([[1, 40], [7, 200], [14, 450], [20, 800], [24, 1100], [26, 1200], [30, 1700], [35, 9999]]);
+export const TETO_DOS_PONTOS = Object.freeze([[1, 40], [7, 60], [14, 109], [20, 200], [24, 249], [26, 400], [30, 900], [35, 9999]]);
 export function tetoDosPontos(etapa) { return TETO_DOS_PONTOS.find(([ate]) => etapa <= ate)?.[1] ?? 9999; }
 
 /** Lê o que está salvo. Jogo de antes do Mod 503 recebe pontos pelas magias que já tinha, conforme o ato. */
@@ -72,6 +72,8 @@ export function leMaestria(raw, etapa = 0, tem = [], bispos = 0) {
 /** Para gravar: só o que tem valor. */
 export const gravaMaestria = ms => ({ magias: { ...ms.pontos }, caminhos: { ...ms.caminhos }, poderBispo: ms.poder });
 export function compra(ms, id, etapa) { if (!MAGIAS[id] || ms.pontos[id]) return false; ms.pontos[id] = comeca(etapa); return true; }
+/** Mod 545: pontos de um cristal. Devolve quanto entrou de verdade; 0 se a magia não é sua ou já bateu no teto da etapa. */
+export function ganhaPontos(ms, id, n, teto = 9999) { const p = ms.pontos[id]; if (!MAGIAS[id] || !p || p >= teto) return 0; ms.pontos[id] = Math.min(teto, p + n); return ms.pontos[id] - p; }
 export function escolheCaminho(ms, id, caminho) { if (nivelDaMagia(ms, id) < 3 || !MAGIAS[id].caminhos.some(x => x.id === caminho)) return false; ms.caminhos[id] = caminho; return true; }
 /** Magias no nível III ou mais que ainda não têm caminho escolhido. */
 export const porEscolher = ms => IDS.filter(id => nivelDaMagia(ms, id) >= 3 && !ms.caminhos[id]);

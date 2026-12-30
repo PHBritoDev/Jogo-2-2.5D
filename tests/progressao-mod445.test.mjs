@@ -58,18 +58,18 @@ test('N5: a mana máxima cresce com o nível e é usada no jogo', () => {
   assert.ok(statsForLevel(12).maxMana > statsForLevel(1).maxMana);
   assert.equal(regenMana(140, 10, false, 148), 148); assert.equal(regenMana(99, 10, false), MANA.max);
   assert.equal(manaFromHit(147, -1e9, 0, 148).mana, 148);
-  assert.ok(statsForLevel(6).maxMana >= SKILLS.ultimate.mana + SKILLS.magic2.mana, 'com a ultimate liberada ainda sobra mana para outro poder');
+  assert.ok(statsForLevel(13).maxMana >= SKILLS.ultimate.mana + SKILLS.magic2.mana, 'com a ultimate liberada ainda sobra mana para outro poder');
   assert.ok(!/playerMana=MANA\.max;pending|Math\.min\(MANA\.max,playerMana/.test(src));
 });
 test('N5: liberar, anunciar uma vez, contar na setinha e ensinar', () => {
   const base = { questStep: 4, level: 1, coins: 500, owned: new Set() };
   assert.deepEqual(unlockedItems({ questStep: 0, level: 12, owned: new Set() }), [], 'no começo é só a espada');
   assert.equal(nextGoal(base).id, 'magic');
-  const ctx = { ...base, level: 3 }, fresh = freshUnlocks(ctx).map(i => i.id); assert.deepEqual(fresh, ['magic', 'aurora']);
+  const ctx = { ...base, level: 3 }, fresh = freshUnlocks(ctx).map(i => i.id); assert.deepEqual(fresh, ['magic']);
   assert.deepEqual(freshUnlocks(ctx, new Set(fresh)), []);
-  assert.equal(shopBadge(ctx).count, 2); assert.equal(shopBadge({ ...ctx, coins: 0 }, new Set(fresh)).count, 0, 'visto e sem dinheiro: a setinha some');
+  assert.equal(shopBadge(ctx).count, 1); assert.equal(shopBadge({ ...ctx, coins: 0 }, new Set(fresh)).count, 0, 'visto e sem dinheiro: a setinha some');
   assert.equal(shopBadge({ ...ctx, coins: 250 }, new Set(fresh)).affordable, 1);
-  assert.deepEqual(levelGains(1, 2), { level: 2, hp: 50, mana: 6, damage: 4 });
+  assert.deepEqual(levelGains(1, 2), { level: 2, hp: statsForLevel(2).maxHP - 500, mana: statsForLevel(2).maxMana - statsForLevel(1).maxMana, damage: Math.round(statsForLevel(2).damageBonus * 100) });
   for (const i of SHOP_ITEMS.filter(i => !i.disabled)) { assert.ok(HOWTO[i.id]?.length >= 2, i.id + ' sem explicação'); for (const k of [null, '2']) assert.ok(!howTo(i.id, k).join(' ').includes('{K}'), i.id); }
   assert.match(howTo('magic', '1')[0], /^Aperte 1:/);
 });

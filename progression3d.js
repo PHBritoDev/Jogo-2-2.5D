@@ -4,9 +4,10 @@
  * O ouro sozinho nunca libera um item: cada oferta declara etapa da campanha e nível mínimos.
  */
 import { teto, DESPERTAR } from './evolucao.js';
-import { COMUM, FORTE, daEtapa, DEGRAUS, num } from './moedas3d.js';
-/** Mod 501 (E2): 25 níveis, com limite por Despertar (evolucao.js). Nenhum XP já ganho vale menos do que valia com 15 níveis. */
-export const LEVELS = [0, 60, 150, 280, 450, 680, 980, 1350, 1800, 2250, 2700, 3200, 3700, 4000, 4350, 4700, 5050, 5500, 6000, 6600, 7250, 7950, 8650, 9300, 10000];
+import { COMUM, FORTE, daEtapa, num } from './moedas3d.js';
+/** Mod 544 (B5): 60 níveis, uns dez por ato, com limite por Despertar (evolucao.js). A curva de XP é a mesma do Mod 501, cortada em pedaços
+ *  menores: quem já tinha XP fica com nível maior, nunca menor. */
+export const LEVELS = [0, 25, 50, 80, 115, 155, 205, 260, 325, 390, 465, 560, 655, 765, 890, 1020, 1170, 1320, 1495, 1680, 1860, 2045, 2225, 2410, 2595, 2785, 2990, 3190, 3395, 3600, 3760, 3885, 4005, 4150, 4290, 4435, 4575, 4720, 4860, 5005, 5170, 5355, 5540, 5745, 5950, 6185, 6425, 6675, 6940, 7205, 7485, 7770, 8055, 8340, 8625, 8890, 9155, 9430, 9715, 10000];
 export const XP_REWARDS = { captor: 22, demon2: 40, sentry: 32, warden: 70, rescue: 50, ruin: 15, revanche: 300, vhazrael: 160, zealot: 45, hollow: 55 };
 
 /** Mod 445 (N5) — recompensa por inimigo vencido na jornada. beast = registro do Arquivo (null: gente comum não entra nele).
@@ -50,7 +51,9 @@ export function levelProgress(xp, despertar = 7) {
   const cur = LEVELS[lvl - 1], next = LEVELS[lvl];
   return { level: lvl, into: next === undefined ? 0 : value - cur, need: next === undefined ? 0 : next - cur, max: next === undefined };
 }
-/** Bônus por nível: vida e mana máximas crescem pouco, para o combate não ficar trivial. */
+/** Mod 544 (B5): "cada nível deve subir uma quantidade absurda de vida e de dano". Cada nível multiplica (juros sobre juros); a força do lugar
+ *  (equilibrio3d.js) cresce junto, então a luta continua difícil e voltar a um lugar antigo mostra o quanto o herói cresceu. */
+export const NIVEL = Object.freeze({ vida: 1.055, dano: 1.045 });
 /** Mod 320 — vida máxima do herói ×5 (pedido do criador para a luta longa com o VHAZRAEL). Só a vida máxima/base:
     corações, dano recebido e cura proporcional não mudam; a vida atual não é salva (recarrega cheia). */
 export const HERO_HP_MULT = 5;
@@ -60,7 +63,7 @@ export function statsForLevel(level, despertar = 0) {
   const safeLevel = Number.isFinite(raw) && raw >= 1
     ? Math.min(LEVELS.length, Math.floor(raw)) : 1;
   const d = Math.max(0, Math.min(7, Math.floor(Number(despertar)) || 0));
-  return { maxHP: Math.round((100 + (safeLevel - 1) * 10) * HERO_HP_MULT * DESPERTAR.vida ** d / 10) * 10, maxMana: 100 + (safeLevel - 1) * 6, damageBonus: Math.round(((1 + (safeLevel - 1) * .04) * DESPERTAR.dano ** d - 1) * 1e4) / 1e4 };
+  return { maxHP: Math.round(100 * HERO_HP_MULT * NIVEL.vida ** (safeLevel - 1) * DESPERTAR.vida ** d / 10) * 10, maxMana: Math.round(100 + (safeLevel - 1) * 2.45), damageBonus: Math.round((NIVEL.dano ** (safeLevel - 1) * DESPERTAR.dano ** d - 1) * 1e4) / 1e4 };
 }
 
 /** Etapas da campanha usadas como requisito (questStep do Ato I). */
@@ -71,51 +74,48 @@ export const STEP_NAMES = {
 export const SHOP_SECTORS = [
   { id: 'escrituras', name: 'Câmara das Escrituras', blurb: 'Poderes novos, liberados conforme você avança na história.' },
   { id: 'arsenal', name: 'Arsenal das Lâminas', blurb: 'Cada espada tem um peso, um alcance e um jeito de lutar.' },
+  { id: 'bolsa', name: 'Compra de Peças', blurb: 'Tudo o que os demônios deixam cair tem preço. O que você não usar, vire moeda.' },
   { id: 'conquistas', name: 'Salão das Conquistas', blurb: 'Cumpra os desafios e pegue a recompensa.' },
   { id: 'arquivo', name: 'Arquivo dos Inimigos', blurb: 'O que você já enfrentou e o que ainda falta encontrar.' },
   { id: 'fragmentos', name: 'Câmara dos Fragmentos', blurb: 'Selada até a Galáxia 4.', lockedUntilGalaxy: 4 }
 ];
 
-const FORJA_ONDE = ['libertar as crianças das gaiolas', 'entrar no vulcão de Cinzária (Ato II)', 'preparar a estalagem (Ato III)', 'entrar na Torre (Ato IV)', 'pegar as asas no Coliseu (Ato V)', 'entrar na casa da Ganância (Ato VI)', 'derrubar o Gaspar no prado (Ato VII)'];
 export const SHOP_ITEMS = [
-  { id: 'magic', sector: 'escrituras', kind: 'skill', name: 'Cerco das Cinco Lâminas Celestiais', cost: 200, level: 2, step: 4,
+  { id: 'magic', sector: 'escrituras', kind: 'skill', name: 'Cerco das Cinco Lâminas Celestiais', cost: 200, level: 3, step: 4,
     desc: 'Um toque: cinco espadas descem em volta do inimigo, partem todas juntas e o lugar explode. 24 de mana; 8 s de recarga.' },
-  { id: 'magic2', sector: 'escrituras', kind: 'skill', name: 'Chuva de Estrelas Celestiais', cost: 350, level: 3, step: 5,
+  { id: 'magic2', sector: 'escrituras', kind: 'skill', name: 'Chuva de Estrelas Celestiais', cost: 350, level: 6, step: 5,
     desc: 'Lance luz ao céu para abrir um círculo e chover 90 estrelas em ondas durante 10 s. 42 de mana; recarga de 10 s.' },
-  { id: 'magic3', sector: 'escrituras', kind: 'skill', name: 'Tornado da Fênix Celestial', cost: 700, level: 4, step: 8,
+  { id: 'magic3', sector: 'escrituras', kind: 'skill', name: 'Tornado da Fênix Celestial', cost: 700, level: 8, step: 8,
     desc: 'O tornado prende o inimigo por 3 s e explode. Depois uma fênix cai em cima dele e o deixa queimando por 3 s. 45 de mana; 12 s de recarga.' },
-  { id: 'ultimate', sector: 'escrituras', kind: 'skill', name: 'Julgamento Divino — Colapso da Luz Eterna', cost: 2400, level: 6, step: 11,
+  { id: 'ultimate', sector: 'escrituras', kind: 'skill', name: 'Julgamento Divino — Colapso da Luz Eterna', cost: 2400, level: 13, step: 11,
     desc: 'O golpe mais forte: um buraco negro cai no alvo e a onda pega quem estiver perto. 80 de mana, 30 s de recarga.', stepText: 'ouvir a família Arruda no Ato II — A Dívida dos Vivos' },
-  { id: 'magic_plus', sector: 'escrituras', kind: 'upgrade', name: 'Cerco Celestial II', cost: 1400, level: 7, step: 16, stepText: 'chegar a Invernália (Ato III)',
+  { id: 'magic_plus', sector: 'escrituras', kind: 'upgrade', name: 'Cerco Celestial II', cost: 1400, level: 16, step: 16, stepText: 'chegar a Invernália (Ato III)',
     desc: 'Aprimora o dano de cada lâmina de 14 para 16. Requer Cerco das Cinco Lâminas Celestiais.', requires: 'magic' },
-  { id: 'magic2_plus', sector: 'escrituras', kind: 'upgrade', name: 'Chuva de Estrelas II', cost: 1800, level: 8, step: 16, stepText: 'chegar a Invernália (Ato III)',
+  { id: 'magic2_plus', sector: 'escrituras', kind: 'upgrade', name: 'Chuva de Estrelas II', cost: 1800, level: 18, step: 16, stepText: 'chegar a Invernália (Ato III)',
     desc: 'Aumenta o dano de cada estrela de 4 para 5. Requer Chuva de Estrelas Celestiais.', requires: 'magic2' },
-  { id: 'magic3_plus', sector: 'escrituras', kind: 'upgrade', name: 'Espada do Círculo', cost: 4500, level: 9, step: 21, stepText: 'chegar à Torre (Ato IV)',
+  { id: 'magic3_plus', sector: 'escrituras', kind: 'upgrade', name: 'Espada do Círculo', cost: 4500, level: 21, step: 21, stepText: 'chegar à Torre (Ato IV)',
     desc: 'Aprimora a Fênix: quando ela cai, uma espada gigante sobe do chão no mesmo lugar e tira mais 60 de vida. Requer Tornado da Fênix Celestial.', requires: 'magic3' },
   // MOD 233 — Palavras novas: compráveis e equipáveis em qualquer um dos três espaços normais (Inventário → PALAVRAS).
-  { id: 'skill_x_rupture', sector: 'escrituras', kind: 'skill', name: 'Ruptura em X', cost: 550, level: 4, step: 8,
+  { id: 'skill_x_rupture', sector: 'escrituras', kind: 'skill', name: 'Ruptura em X', cost: 550, level: 8, step: 8,
     desc: 'Dois cortes vermelhos em X que vão reto até o alvo e acertam duas vezes. 26 de mana; 6,5 s de recarga.' },
-  { id: 'skill_twin_portals', sector: 'escrituras', kind: 'skill', name: 'Portais da Perseguição', cost: 1500, level: 6, step: 12, stepText: 'entrar no vulcão de Cinzária (Ato II)',
+  { id: 'skill_twin_portals', sector: 'escrituras', kind: 'skill', name: 'Portais da Perseguição', cost: 1500, level: 13, step: 12, stepText: 'entrar no vulcão de Cinzária (Ato II)',
     desc: 'Dois portais disparam em linha reta, seguram o inimigo e explodem juntos. 40 de mana; 11 s de recarga.' },
-  { id: 'skill_judgment_dragon', sector: 'escrituras', kind: 'skill', name: 'Dragão do Julgamento', cost: 2600, level: 7, step: 16, stepText: 'chegar a Invernália (Ato III)',
+  { id: 'skill_judgment_dragon', sector: 'escrituras', kind: 'skill', name: 'Dragão do Julgamento', cost: 2600, level: 16, step: 16, stepText: 'chegar a Invernália (Ato III)',
     desc: 'Um dragão de fogo dourado avança, engole o alvo e explode. 55 de mana; 18 s de recarga.' },
   // Mod 468 — a Palavra que junta inimigos; nasce do ciclone da torre, que o herói vê no Ato IV
-  { id: 'skill_storm_eye', sector: 'escrituras', kind: 'skill', name: 'Olho da Tempestade', cost: 5500, level: 9, step: 23, stepText: 'ouvir Tomé na serra (Ato IV)',
+  { id: 'skill_storm_eye', sector: 'escrituras', kind: 'skill', name: 'Olho da Tempestade', cost: 5500, level: 21, step: 23, stepText: 'ouvir Tomé na serra (Ato IV)',
     desc: 'Um ciclone nasce no alvo, puxa quem estiver em volta, aperta e chama um raio no centro. Fere todos que estão dentro; chefes não são arrastados. 42 de mana; 14 s de recarga.' },
-  { id: 'aurora', sector: 'arsenal', kind: 'sword', name: 'Dívida de Sangue', cost: 300, level: 3, step: 4,
+  { id: 'aurora', sector: 'arsenal', kind: 'sword', name: 'Dívida de Sangue', cost: 900, level: 10, step: 8, stepText: 'vencer VHAZRAEL (Ato I)',
     desc: 'Espada pesada, com uma caveira na guarda. Golpes lentos e largos que deixam fogo no caminho. +20% de dano. Rito Quatro Dívidas: quatro cortes de fogo que vão longe.' },
-  { id: 'vigilia', sector: 'arsenal', kind: 'sword', name: 'Asa da Noite', cost: 2000, level: 7, step: 16, stepText: 'chegar a Invernália (Ato III)',
+  { id: 'vigilia', sector: 'arsenal', kind: 'sword', name: 'Asa da Noite', cost: 2600, level: 16, step: 16, stepText: 'chegar a Invernália (Ato III)',
     desc: 'A guarda tem forma de asa de morcego. É a mais rápida: acerta muitas vezes em pouco tempo. +44% de dano. Rito Noite de Caça: um giro que corta tudo em volta.' },
   // MOD 233 — Presa do Dragão (id 'quantum', para o salvamento antigo continuar valendo): à venda somente a partir da METADE do Ato III (etapa 17, a armadilha de Invernália, depois da
   // cidade e da estalagem). O ouro e o nível sozinhos nunca liberam a compra.
-  { id: 'quantum', sector: 'arsenal', kind: 'sword', name: 'Presa do Dragão', cost: 3200, level: 8, step: 17, stepText: 'preparar a estalagem (Ato III)',
+  { id: 'quantum', sector: 'arsenal', kind: 'sword', name: 'Presa do Dragão', cost: 6000, level: 24, step: 21, stepText: 'chegar à Torre (Ato IV)',
     desc: 'Lâmina curva com escamas de dragão. O corte fica aberto e fere o alvo outra vez, logo depois. +60% de dano. Rito Dragões Gêmeos: dois dragões de aço sobem em volta do inimigo.' },
   // MOD 208 — a relíquia do torneio do coliseu (Ato V): aparece na loja depois das cinco lutas.
-  { id: 'celeste', sector: 'arsenal', kind: 'sword', name: 'Espada do Sol', cost: 12000, level: 6, step: 27, stepText: 'vencer as cinco lutas do Coliseu (Ato V)', unlock: 'celeste',
+  { id: 'celeste', sector: 'arsenal', kind: 'sword', name: 'Espada do Sol', cost: 14000, level: 30, step: 27, stepText: 'vencer as cinco lutas do Coliseu (Ato V)', unlock: 'celeste',
     desc: 'Veio da arena do Coliseu. É a mais forte: +92% de dano e o maior alcance, com golpes que pedem calma. Rito Coroa do Meio-Dia: o sol desce em cima do alvo.' },
-  // Mod 502 (E3) — a Forja: um degrau por ato, vale para todas as espadas
-  ...DEGRAUS.map((f, i) => ({ id: f.id, sector: 'arsenal', kind: 'forja', name: 'Forja da Espada ' + (i + 1), cost: f.custo, level: f.nivel, step: f.etapa, stepText: FORJA_ONDE[i], ...(i ? { requires: DEGRAUS[i - 1].id } : {}),
-    desc: 'A lâmina volta para o fogo e sai mais forte. +3% de dano em todas as suas espadas, somando com os degraus que você já fez.' }))
 ];
 
 export const SWORDS = {

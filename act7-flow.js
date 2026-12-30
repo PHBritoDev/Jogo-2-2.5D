@@ -15,7 +15,7 @@
  *  35 Galáxia 1 libertada
  */
 export const ACT7N = { volta: 31, defesa: 32, prado: 33, dia: 34, done: 35, reward: 30000, xp: 900 };
-export const GASPAR = { name: 'GASPAR · O DRAGÃO', hp: 5200 };
+export const GASPAR = { name: 'GASPAR · O DRAGÃO', hp: 8200 };
 export const SPEAKERS7 = { hero: 'heroi', guide: 'Aethraziel', lira: 'Lira', leif: 'Leif', vero: 'Vero', zaira: 'Zaira', socorro: 'Socorro', gaspar: 'Gaspar', inveja: 'Voz no céu' };
 
 export function isAct7Step(step) { return step >= ACT7N.volta && step <= ACT7N.dia; }

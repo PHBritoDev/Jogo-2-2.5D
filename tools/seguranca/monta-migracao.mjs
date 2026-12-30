@@ -12,6 +12,8 @@ import { TROCA, ECONOMIA } from '../../moedas3d.js';
 import { IDS, MAGIAS as TABELA_MAGIAS, PODERES, NIVEIS, TETO_DOS_PONTOS } from '../../maestria.js';
 import { EXTRA_RE } from '../../conta-nuvem.js';
 import { CONTADORES } from '../../conquistas.js';
+import { MATERIAIS, MAX_PILHA } from '../../materiais.js';
+import { ORDEM, MAX as MAX_FORJA } from '../../forja.js';
 const PASTA = '../../supabase/migrations/';
 export const DESTINO = new URL(PASTA + '20261225030000_contas_e_save.sql', import.meta.url);
 const ANTITRAPACA = new URL(PASTA + '20261225180000_antitrapaca.sql', import.meta.url);
@@ -58,12 +60,12 @@ export function moedas() {
   if jogo.inteiro(p->'economia', 0, 99) < ${ECONOMIA} then
     v_e := (v_out->>'questStep')::int; v_c := least(1000000, (v_out->>'coins')::bigint);
     v_out := v_out || jsonb_build_object('coins', greatest(v_c * 10, least(v_c * ${fator},
-      (select coalesce(sum(i.custo), 0) from jogo.item i where i.etapa <= v_e and i.id !~ '^forja' and not v_out->'owned' ? i.id))));
+      (select coalesce(sum(i.custo), 0) from jogo.item i where i.etapa <= v_e and not v_out->'owned' ? i.id))));
   end if;
   v_out := v_out || jsonb_build_object('economia', ${ECONOMIA});
   -- Mod 501:`]);
-  const S = muda(pega(DESTINO, 'public.salvar_save', 'jogo.salvar_base'), ['moedas + 2 * (v_ativo / 60) + 70 * (v_fim / 60)', 'moedas + 40 * (v_ativo / 60) + 5000 * (v_fim / 60)'], ['then 25 else 0 end into v_gasto', 'then 0 else 0 end into v_gasto']);
-  const V = muda(pega(ANTITRAPACA, 'jogo.vigia', 'jogo.vigia'), ["(r->>'moedas')::bigint + 5000", "(r->>'moedas')::bigint + 60000"], ['moedas + 2 * (a.tempo_ativo + 600) / 60 + 70 * (a.tempo_fim + 600) / 60', 'moedas + 40 * (a.tempo_ativo + 600) / 60 + 5000 * (a.tempo_fim + 600) / 60'], ['3 * v_teto + 300', '3 * v_teto + 3000']);
+  const S = muda(pega(DESTINO, 'public.salvar_save', 'jogo.salvar_base'), ['moedas + 2 * (v_ativo / 60) + 70 * (v_fim / 60)', 'moedas + (case when v_etapa <= 14 then 260 when v_etapa <= 24 then 900 else 2600 end) * (v_ativo / 60) + 5000 * (v_fim / 60)'], ['xp + 8 * (v_ativo / 60)', 'xp + 60 * (v_ativo / 60)'], ['then 25 else 0 end into v_gasto', 'then 0 else 0 end into v_gasto']);
+  const V = muda(pega(ANTITRAPACA, 'jogo.vigia', 'jogo.vigia'), ["(r->>'moedas')::bigint + 5000", "(r->>'moedas')::bigint + 60000"], ['moedas + 2 * (a.tempo_ativo + 600) / 60 + 70 * (a.tempo_fim + 600) / 60', 'moedas + (case when a.etapa <= 14 then 260 when a.etapa <= 24 then 900 else 2600 end) * (a.tempo_ativo + 600) / 60 + 5000 * (a.tempo_fim + 600) / 60'], ['3 * v_teto + 300', '3 * v_teto + 3000']);
   return '-- Mod 502 — moedas na escala nova (gerado por tools/seguranca/monta-migracao.mjs). Aplicar junto com as duas anteriores, antes de publicar.\n' + [L, S, V].join('\n\n') + '\n';
 }
 export const MAGIAS = new URL(PASTA + '20261229180000_magias.sql', import.meta.url);
@@ -91,4 +93,22 @@ export function conquistas() {
   return '-- Mod 530 — contadores das conquistas novas (gerado por tools/seguranca/monta-migracao.mjs). Aplicar junto com as quatro anteriores, antes de publicar.\n' +
     f.replace(velho, () => "foreach k in array array['" + CONTADORES.join("','") + "'] loop") + '\n';
 }
-if (process.argv[1] && /monta-migracao\.mjs$/.test(process.argv[1])) { fs.writeFileSync(TETOS, tetos()); fs.writeFileSync(EVOLUCAO, evolucao()); fs.writeFileSync(MOEDAS, moedas()); fs.writeFileSync(MAGIAS, magias()); fs.writeFileSync(CONQUISTAS, conquistas()); console.log('ok'); }
+export const FORJA = new URL(PASTA + '20261230130000_forja.sql', import.meta.url);
+/** Mod 545: peças, nível das espadas, fusões e treino do cavalo no save. Só id conhecido; nível só de espada comprada; fundida só se houver uma mais nova. */
+export function forja() {
+  const c = conquistas(), a = c.indexOf('create or replace function jogo.limpa('), f = c.slice(a, c.indexOf('\nend $$;', a) + 8), q = s => "'" + s + "'", i = f.lastIndexOf('  return v_out;\n'); if (i < 0) throw new Error('jogo.limpa mudou de forma');
+  const ids = ORDEM.map((id, n) => '(' + q(id) + ', ' + n + ')').join(', '), meu = x => `(${x} = 'prota' or v_out->'owned' ? ${x})`;
+  const novo = `  -- Mod 545: o que os inimigos largam e o que se melhora com isso.
+  if jsonb_typeof(p->'forja') = 'object' then
+    v_out := v_out || jsonb_build_object(
+      'materiais', (select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) from (select id, jogo.inteiro(p->'materiais'->id, 0, ${MAX_PILHA}) n from unnest(array[${MATERIAIS.map(m => q(m.id)).join(',')}]) id) z where n > 0),
+      'azar', jsonb_build_object('garra', jogo.inteiro(p->'azar'->'garra', 0, 9), 'couro', jogo.inteiro(p->'azar'->'couro', 0, 9), 'cristal', jogo.inteiro(p->'azar'->'cristal', 0, 9)),
+      'forja', jsonb_build_object('cavalo', jogo.inteiro(p->'forja'->'cavalo', 0, ${MAX_FORJA}),
+        'nivel', (select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) from (select e.id, jogo.inteiro(p->'forja'->'nivel'->e.id, 0, ${MAX_FORJA}) n from (values ${ids}) e(id, ordem) where ${meu('e.id')}) z where n > 0),
+        'fundidas', (select coalesce(jsonb_agg(e.id order by e.ordem), '[]'::jsonb) from (values ${ids}) e(id, ordem) where jsonb_typeof(p->'forja'->'fundidas') = 'array' and p->'forja'->'fundidas' ? e.id and ${meu('e.id')}
+          and exists (select 1 from (values ${ids}) d(id, ordem) where d.ordem > e.ordem and v_out->'owned' ? d.id))));
+  end if;
+`;
+  return '-- Mod 545 — peças, forja, fusão e treino do cavalo (gerado por tools/seguranca/monta-migracao.mjs). Aplicar junto com as cinco anteriores, antes de publicar.\n' + f.slice(0, i) + novo + f.slice(i) + '\n';
+}
+if (process.argv[1] && /monta-migracao\.mjs$/.test(process.argv[1])) { fs.writeFileSync(TETOS, tetos()); fs.writeFileSync(EVOLUCAO, evolucao()); fs.writeFileSync(MOEDAS, moedas()); fs.writeFileSync(MAGIAS, magias()); fs.writeFileSync(CONQUISTAS, conquistas()); fs.writeFileSync(FORJA, forja()); console.log('ok'); }

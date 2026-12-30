@@ -16,16 +16,16 @@
 - [ ] **B2 Inimigos espertos:** vários combos diferentes; desviam dos poderes com dash e pulo; avançam, batem, recuam, usam poder.
 - [ ] **B3 Golpes gigantes:** VFX e alcance de ataque muito maiores para todos, herói incluído.
 - [ ] **B4 VFX das espadas** do herói refeitos, com qualidade melhor.
-- [ ] **B5 Níveis:** cada nível dá vida e dano grandes; muitos níveis por ato (não 2).
+- [x] **B5 Níveis:** cada nível dá vida e dano grandes; muitos níveis por ato (não 2).
 - [ ] **B6 Combos no ar:** giro em direção ao inimigo e combos especiais pulando.
 
 ## C · Evolução e economia
-- [ ] **C1 Espada:** evolui com item + um pouco de moeda.
-- [ ] **C2 Fusão:** as espadas antigas alimentam a atual; no fim, todas viram uma só para a Ganância.
+- [x] **C1 Espada:** evolui com item + um pouco de moeda.
+- [x] **C2 Fusão:** as espadas antigas alimentam a atual; no fim, todas viram uma só para a Ganância.
 - [ ] **C3 Poderes** sobem de nível pelo uso e pelas mortes que causam.
-- [ ] **C4 Ritmo da loja:** hoje dá para trocar de espada em 5 a 10 minutos sem aproveitar a anterior.
+- [x] **C4 Ritmo da loja:** hoje dá para trocar de espada em 5 a 10 minutos sem aproveitar a anterior.
 - [ ] **C5 Moedas:** plantas e itens raros para catar e vender; pedidos da loja que se pode aceitar ou recusar; missões extras.
-- [ ] **C6 Inimigos pelo mapa, sem obrigação:** bandidos e demônios; pagam moeda e item da espada.
+- [x] **C6 Inimigos pelo mapa, sem obrigação:** bandidos e demônios; pagam moeda e item da espada.
 - [ ] **C7 Conquistas:** botão "coletar tudo".
 - [ ] **C8 Cavalo:** nível dá vida e velocidade; inimigo acerta; se morre, volta em 1 minuto; demônios que perseguem rápido.
 - [ ] **C9 Missões de cavalo:** a do cavalo solto está fácil demais; cavalos raros em missões secundárias muito difíceis.
@@ -51,4 +51,4 @@ Autorizado: Leonardo, ChatGPT no Chrome dele, Tripo e Meshy (modelo e esqueleto)
 - [x] **G1 Tela de carregamento em vídeo:** espada encaixada de verdade na mão; ninguém bate no ar; todos parados em pose de combate, só respirando.
 - [x] **G2 Tela principal (com conta ou sem conta):** tirar os dois Bispos; só a Ganância voando na frente do herói, em pose de ataque, só respirando, sem golpe. "Aceito melhorias na minha ideia também."
 - [ ] **G3 Habilidades das skills:** "muito genéricas, bem fraquinhas"; melhorar 1000 vezes, com muitas referências. Gosto dele: energia bem grande, impacto de onda de energia muito forte, explosão bem massa. Nada genérico.
-- [ ] **G4 Inimigos espalhados pelo mapa (amplia C5, C6, C3, C8):** demônios em todo o mapa, em todos os mapas; morrem e renascem depois de um tempo; servem para juntar moedas quando faltar, e largam itens que valem de três jeitos: vender na loja, evoluir o cavalo, evoluir a espada (e os poderes). Balancear bem a renda por minuto contra os preços. "Adapta completamente e melhora"; pesquisar muito antes, nada do próprio entendimento.
+- [x] **G4 Inimigos espalhados pelo mapa (amplia C5, C6, C3, C8):** demônios em todo o mapa, em todos os mapas; morrem e renascem depois de um tempo; servem para juntar moedas quando faltar, e largam itens que valem de três jeitos: vender na loja, evoluir o cavalo, evoluir a espada (e os poderes). Balancear bem a renda por minuto contra os preços. "Adapta completamente e melhora"; pesquisar muito antes, nada do próprio entendimento.

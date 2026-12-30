@@ -18,12 +18,12 @@ function evolucaoDoCavalo({ n, todas }) {
   if (prox) { const q = el('p', 'inv-prox'); q.append(el('b', '', 'Próxima etapa: '), prox.como); w.append(q); } return w;
 }
 export function cartas(d, aba) {
-  if (aba === 'espadas') return d.espadas.map(s => ({ id: s.id, nome: s.nome, img: fotoDaEspada(s.id), cor: COR_ITEM[s.id], selo: s.equipada ? 'EM USO' : s.melhor ? 'MAIS FORTE' : '', on: s.equipada, texto: s.texto, dados: [['Dano', num(s.dano)], ['Alcance', s.alcance.toFixed(1).replace('.', ',')]], acao: s.equipada ? null : { txt: 'EQUIPAR', tipo: 'espada' } }));
+  if (aba === 'espadas') return d.espadas.map(s => ({ id: s.id, nome: s.nome, img: fotoDaEspada(s.id), cor: COR_ITEM[s.id], selo: s.equipada ? 'EM USO' : s.melhor ? 'MAIS FORTE' : '', on: s.equipada, texto: s.texto, forja: s, dados: [['Nível', s.nivel + ' de ' + s.max], ['Dano', num(s.dano)], ['Alcance', s.alcance.toFixed(1).replace('.', ',')]], acao: s.equipada ? null : { txt: 'EQUIPAR', tipo: 'espada' } }));
   if (aba === 'poderes') return [...d.poderes.map(p => { const i = d.espacos.indexOf(p.id); return { id: p.id, nome: p.nome, img: fotoDoPoder(p.id), cor: COR_ITEM[p.id], selo: i >= 0 ? 'ESPAÇO ' + (i + 1) : p.id === 'ultimate' ? 'TECLA 4' : '', on: i >= 0, texto: p.texto, dados: [['Dano', p.dano], ['Mana', p.mana || '—'], ['Recarga', p.recarga ? p.recarga.toFixed(1).replace('.', ',') + ' s' : '—'], ...(p.nivel ? [['Nível', p.nivel]] : [])], evolui: p.evolui || null, espaco: p.cabe ? i : null }; }),
     ...(d.bispos || []).map(b => ({ id: b.id, nome: b.nome, img: b.img, cor: b.cor, selo: b.usa ? 'TECLA B' : 'BISPO', on: b.usa, texto: b.texto + ' A força ficou na sua marca quando ' + b.de + ' caiu.', dados: [['Dano', b.dano], ['Mana', 'não gasta'], ['Recarga', b.recarga + ' s']], acao: b.usa || d.travado ? null : { txt: 'USAR ESTE', tipo: 'bispo' } }))];
   if (aba === 'dons') { const E = d.evolucao; if (!E) return []; return E.atos.slice(0, Math.min(7, E.despertar + 1)).flatMap((a, i) => a.dons.map(x => { const tem = i < E.despertar, on = E.dons[i] === x.id; return { id: x.id, nome: x.nome, img: imagemDoDom(x.id, a.cor, tem), cor: '#' + a.cor.toString(16).padStart(6, '0'), selo: on ? 'EM USO' : tem && !E.dons[i] ? 'ESCOLHA' : '', on, sombra: !tem, texto: tem ? x.texto : 'Junte os três fragmentos deste ato para escolher um destes dons.', dados: tem ? [['Despertar', (i + 1) + 'º'], ['Vale', '1 dos 3']] : [['Fragmentos', a.frag.filter(q => E.fragmentos.includes(q.id)).length + ' de 3']], acao: !tem || on || d.travado ? null : { txt: 'USAR ESTE DOM', tipo: 'dom' } }; })); }
   if (aba === 'cavalos') return (d.cavalos || []).map(c => ({ id: c.id, nome: c.nome, img: './assets/ui/cavalos/' + c.id + '.webp', cor: c.cor, selo: c.usa ? 'EM USO' : c.tem ? '' : 'FALTA', on: c.usa, sombra: !c.tem, texto: c.tem ? c.texto : c.missao?.como || '', dados: c.missao ? [[c.tem ? 'Bônus para sempre' : 'Bônus da missão', c.missao.bonus + '. ' + c.missao.efeito]] : [], acao: c.tem && !c.usa ? { txt: 'MONTAR ESTE', tipo: 'cavalo' } : null }));
-  return [...d.itens.map(t => ({ ...t, dados: t.dados || [], cor: t.cor || '#c9823a' })), ...d.pactos.map(p => ({ id: 'pacto-' + p.nome, nome: p.tem ? p.nome : 'Selo inteiro', img: p.img, cor: p.cor, selo: p.tem ? 'SELO' : '', on: p.tem, sombra: !p.tem, texto: p.tem ? 'Ficou com você quando ' + p.nome + ' caiu. Sem os quatro selos, nada mais protege a Ganância.' : 'Este selo ainda está com o Bispo.', dados: [] }))];
+  return [...(d.pecas || []).map(p => ({ id: p.id, nome: p.nome, img: './assets/ui/materiais/' + p.id + '.webp', cor: COR_PECA[p.q], selo: '×' + num(p.n), on: false, texto: p.texto, dados: [['Você tem', num(p.n)], ['Vale na loja', num(p.vende) + ' cada']] })), ...d.itens.map(t => ({ ...t, dados: t.dados || [], cor: t.cor || '#c9823a' })), ...d.pactos.map(p => ({ id: 'pacto-' + p.nome, nome: p.tem ? p.nome : 'Selo inteiro', img: p.img, cor: p.cor, selo: p.tem ? 'SELO' : '', on: p.tem, sombra: !p.tem, texto: p.tem ? 'Ficou com você quando ' + p.nome + ' caiu. Sem os quatro selos, nada mais protege a Ganância.' : 'Este selo ainda está com o Bispo.', dados: [] }))];
 }
 
 /** Mod 503: barra de pontos, o que vem a seguir e os dois caminhos. */
@@ -32,7 +32,36 @@ function evolucaoDaMagia(c, d, faz) {
   if (v.caminhos.length) { const g = el('div', 'inv-caminhos'); for (const x of v.caminhos) { const b = el('button', x.on ? 'on' : ''); b.type = 'button'; b.disabled = !v.livre || d.travado || x.on; b.setAttribute('aria-pressed', String(x.on)); const im = el('img'); im.src = imagemDoDom(x.id, v.cor, true); im.alt = ''; b.append(im, el('b', '', x.nome), el('span', '', x.texto)); b.addEventListener('click', () => { st.sel = c.id; faz.caminho(c.id, x.id); }); g.append(b); } w.append(g); }
   return w;
 }
-const st = { aba: 'espadas', sel: '' }; let vida = null;
+const COR_PECA = ['', '#8d97a6', '#3f7fd6', '#d9921f'];
+/** O que a melhoria pede: cada peça com quanto há na bolsa, e as moedas. O botão só acende quando dá. */
+function preco(c, txt, aoTocar) {
+  const w = el('div', 'inv-preco'), l = el('ul');
+  for (const p of c.pecas) { const li = el('li', p.tem >= p.n ? 'tem' : 'falta'), im = el('img'); im.src = p.img; im.alt = p.nome; li.title = p.nome; li.append(im, el('span', '', num(p.tem) + '/' + num(p.n))); l.append(li); }
+  const m = el('li', c.falta ? 'falta' : 'tem'), im = el('img'); im.src = './assets/ui/botoes/moeda.webp'; im.alt = 'Moedas'; m.append(im, el('span', '', num(c.moedas))); l.append(m);
+  const b = el('button', 'inv-acao', txt); b.type = 'button'; b.disabled = !c.pode; b.addEventListener('click', aoTocar); w.append(l, b); return w;
+}
+const degraus = (n, max) => { const o = el('ol', 'inv-degraus'); o.setAttribute('aria-label', 'Nível ' + n + ' de ' + max); for (let i = 1; i <= max; i++) o.append(el('li', i <= n ? 'on' : '')); return o; };
+/** Mod 545 (C1, C2): subir a espada e fundir as antigas na que está em uso. */
+function forjaDaEspada(c, d, faz) {
+  const s = c.forja, w = el('div', 'inv-forja'); w.append(degraus(s.nivel, s.max));
+  if (s.custo) w.append(preco(s.custo, 'SUBIR PARA O NÍVEL ' + (s.nivel + 1), () => { st.sel = c.id; faz.sobeEspada(c.id); }), el('p', '', 'Cada nível dá 6% mais dano. Uma peça melhor vale por três da mais simples.')); else w.append(el('p', '', 'Esta espada está no nível máximo.'));
+  if (s.fundidas.length) w.append(el('p', 'inv-feita', s.unica ? 'As cinco espadas são uma só.' : 'Já tem dentro dela: ' + s.fundidas.join(', ') + '.'));
+  if (s.fundir.length) { w.append(el('h4', '', 'Fundir uma espada antiga nesta'), el('p', '', 'A antiga some para sempre. Esta ganha 8% de dano e fica com o maior nível das duas.'));
+    for (const f of s.fundir) { const certeza = st.funde === f.id, b = el('button', 'inv-funde' + (certeza ? ' certeza' : '')); b.type = 'button'; b.disabled = !f.pode || d.travado; const im = el('img'); im.src = fotoDaEspada(f.id); im.alt = ''; b.append(im, el('b', '', certeza ? 'Toque de novo para fundir' : f.nome + (f.nivel ? ' · nível ' + f.nivel : '')), el('span', '', num(f.moedas) + ' moedas')); b.addEventListener('click', () => { st.sel = c.id; if (certeza) { st.funde = ''; faz.fundeEspada(f.id); } else { st.funde = f.id; desenhaInventario(document.getElementById('inv-panel'), d, faz); } }); w.append(b); } }
+  return w;
+}
+function treinoDoCavalo(t, faz) {
+  const w = el('div', 'inv-forja'), dl = el('dl', 'inv-dados'); w.append(el('h4', '', 'Treino · nível ' + t.nivel + ' de ' + t.max), degraus(t.nivel, t.max));
+  for (const [k, v] of [['Vida do cavalo', num(t.vida)], ['Velocidade', '+' + Math.round((t.passo - 1) * 100) + '%']]) { const q = el('div'); q.append(el('dt', '', k), el('dd', '', v)); dl.append(q); }
+  w.append(dl); if (t.custo) w.append(preco(t.custo, 'TREINAR', faz.sobeCavalo)); else w.append(el('p', '', 'Seu cavalo está no nível máximo.')); return w;
+}
+function cristaisDaMagia(c, d, faz) {
+  const w = el('div', 'inv-forja'); w.append(el('h4', '', 'Dar cristais a este poder'));
+  if (!d.cristais.length) { w.append(el('p', '', 'Os demônios do mapa largam cristais. Usar o poder em luta também dá pontos.')); return w; }
+  const g = el('div', 'inv-cristais'); for (const x of d.cristais) { const b = el('button'); b.type = 'button'; b.disabled = !c.evolui.podeCristal; b.title = x.nome; const im = el('img'); im.src = x.img; im.alt = x.nome; b.append(im, el('b', '', '×' + num(x.n)), el('span', '', '+' + x.pontos + ' pontos')); b.addEventListener('click', () => { st.sel = c.id; faz.usaCristal(c.id, x.id); }); g.append(b); }
+  w.append(g); if (!c.evolui.podeCristal) w.append(el('p', '', 'Este poder já chegou ao limite desta parte da história.')); return w;
+}
+const st = { aba: 'espadas', sel: '', funde: '' }; let vida = null;
 export function desenhaInventario(painel, d, faz) {
   const q = s => painel.querySelector(s), heroi = q('#inv-heroi'), abas = q('#inv-abas'), corpo = q('#inv-body'); if (!heroi || !abas || !corpo) return;
   if (!vida) vida = vidaDoMenu(painel, 'brasa', 30);
@@ -48,7 +77,9 @@ export function desenhaInventario(painel, d, faz) {
   ficha.style.setProperty('--c', atual.cor); ficha.append(el('h3', '', atual.nome)); const dentro = el('div', 'inv-dentro'); ficha.append(dentro); dentro.append(el('p', 'inv-texto', atual.texto));
   if (atual.dados.length) { const dl = el('dl', 'inv-dados'); for (const [k, v] of atual.dados) { const b = el('div'); b.append(el('dt', '', k), el('dd', '', String(v))); dl.append(b); } dentro.append(dl); }
   if (atual.acao) { const b = el('button', 'inv-acao', atual.acao.txt); b.type = 'button'; b.addEventListener('click', () => { st.sel = atual.id; faz[atual.acao.tipo](atual.id); }); /* Mod 493: a ficha fica no item tocado */ dentro.append(b); }
-  if (atual.evolui) dentro.append(evolucaoDaMagia(atual, d, faz));
+  if (atual.forja) dentro.append(forjaDaEspada(atual, d, faz));
+  if (atual.evolui) { dentro.append(evolucaoDaMagia(atual, d, faz)); if (d.cristais && atual.evolui.nivel < 5) dentro.append(cristaisDaMagia(atual, d, faz)); }
+  if (st.aba === 'cavalos' && d.treino) dentro.append(treinoDoCavalo(d.treino, faz));
   if (st.aba === 'cavalos' && d.cavaloEtapas) dentro.append(evolucaoDoCavalo(d.cavaloEtapas));
   if (Number.isInteger(atual.espaco)) { const w = el('div', 'inv-espacos'); w.append(el('span', '', d.travado ? 'Troque os poderes fora de combate.' : 'Colocar no espaço')); d.espacos.forEach((id, i) => { const b = el('button', id === atual.id ? 'on' : ''); b.type = 'button'; b.disabled = d.travado || id === atual.id; b.setAttribute('aria-label', 'Espaço ' + (i + 1)); const im = el('img'); im.src = fotoDoPoder(id); im.alt = ''; b.append(im, el('b', '', String(i + 1))); b.addEventListener('click', () => faz.espaco(i, atual.id)); w.append(b); }); dentro.append(w); }
 }

@@ -16,7 +16,6 @@ export function demoScript(item) {
     steps.push({ t: 3.1, act: 'rite' });
     return { label: item.name, grant: { own: id === 'prota' ? [] : [id], sword: id }, steps, dur: 7 };
   }
-  if (item.kind === 'forja') return { label: item.name, grant: { own: [item.id] }, steps: [.4, .85, 1.3, 1.8].map(t => ({ t, act: 'attack' })).concat({ t: 3, act: 'rite' }), dur: 6.5 };
   if (item.kind === 'skill' || item.kind === 'upgrade') {
     const skill = UPGRADE_BASE[item.id] || item.id, own = item.kind === 'upgrade' ? [item.id, skill] : [item.id];
     const steps = [{ t: .5, act: 'cast', arg: skill }];

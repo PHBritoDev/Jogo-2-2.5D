@@ -76,6 +76,7 @@ export function createBirdFlocks(THREE, { ground = () => 0, random = Math.random
   function update(dt, t, focus, daylight = 1) {
     uniforms.uTime.value = t; clock += dt;
     if (daylight > .45 && clock > nextAt) { const f = flocks.find(q => !q.active); if (f) spawn(f, focus); nextAt = clock + BIRDS.minGap + random() * (BIRDS.maxGap - BIRDS.minGap); }
+    if (!daylight) { for (const f of flocks) f.active = false; mesh.count = 0; mesh.visible = false; return; }
     let k = 0;
     for (const f of flocks) {
       if (!f.active) continue;

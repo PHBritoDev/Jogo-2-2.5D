@@ -32,8 +32,8 @@ begin
   -- Mod 502: moeda da escala antiga vira a nova uma vez só. Rende de 10 vezes para cima, até pagar o que falta comprar.
   if jogo.inteiro(p->'economia', 0, 99) < 2 then
     v_e := (v_out->>'questStep')::int; v_c := least(1000000, (v_out->>'coins')::bigint);
-    v_out := v_out || jsonb_build_object('coins', greatest(v_c * 10, least(v_c * case when v_e <= 10 then 10 when v_e <= 11 then 15 when v_e <= 15 then 16 when v_e <= 16 then 19 when v_e <= 20 then 20 when v_e <= 22 then 29 when v_e <= 26 then 37 else 55 end,
-      (select coalesce(sum(i.custo), 0) from jogo.item i where i.etapa <= v_e and i.id !~ '^forja' and not v_out->'owned' ? i.id))));
+    v_out := v_out || jsonb_build_object('coins', greatest(v_c * 10, least(v_c * case when v_e <= 7 then 10 when v_e <= 20 then 30 when v_e <= 26 then 37 else 64 end,
+      (select coalesce(sum(i.custo), 0) from jogo.item i where i.etapa <= v_e and not v_out->'owned' ? i.id))));
   end if;
   v_out := v_out || jsonb_build_object('economia', 2);
   -- Mod 501: quem salvou antes da evolução continua sem o campo, e o jogo entrega o que a história já deu.
@@ -48,7 +48,7 @@ begin
   end if;
   -- Mod 503: magias que evoluem. Só id conhecido, com o teto da etapa; caminho só do nível III em diante; poder só de Bispo vencido.
   if jsonb_typeof(p->'magias') = 'object' then
-    v_e := (v_out->>'questStep')::int; v_t := case when v_e <= 1 then 40 when v_e <= 7 then 200 when v_e <= 14 then 450 when v_e <= 20 then 800 when v_e <= 24 then 1100 when v_e <= 26 then 1200 when v_e <= 30 then 1700 when v_e <= 35 then 9999 else 9999 end;
+    v_e := (v_out->>'questStep')::int; v_t := case when v_e <= 1 then 40 when v_e <= 7 then 60 when v_e <= 14 then 109 when v_e <= 20 then 200 when v_e <= 24 then 249 when v_e <= 26 then 400 when v_e <= 30 then 900 when v_e <= 35 then 9999 else 9999 end;
     select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) into v_m from (select id, least(v_t, jogo.inteiro(p->'magias'->id, 0, 9999)) n from unnest(array['magic','magic2','magic3','skill_x_rupture','skill_twin_portals','skill_judgment_dragon','skill_storm_eye','ultimate']) id) z where n > 0;
     v_out := v_out || jsonb_build_object('magias', v_m,
       'caminhos', (select coalesce(jsonb_object_agg(c.id, c.via), '{}'::jsonb) from (values ('magic', 'laminas'), ('magic', 'guarda'), ('magic2', 'concentrada'), ('magic2', 'ampla'), ('magic3', 'ninho'), ('magic3', 'brasa'), ('skill_x_rupture', 'perfura'), ('skill_x_rupture', 'volta'), ('skill_twin_portals', 'larga'), ('skill_twin_portals', 'prisao'), ('skill_judgment_dragon', 'rugido'), ('skill_judgment_dragon', 'fornalha'), ('skill_storm_eye', 'largo'), ('skill_storm_eye', 'raios'), ('ultimate', 'sentenca'), ('ultimate', 'clemencia')) c(id, via) where jsonb_typeof(p->'caminhos') = 'object' and p->'caminhos'->>c.id = c.via and coalesce((v_m->>c.id)::int, 0) >= 45),

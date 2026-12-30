@@ -37,5 +37,5 @@ test('falas claras: sem nada da história antiga', () => {
 });
 test('o mundo usa as duas corridas e não guarda sobra da história antiga', () => {
   for (const x of ['tickComboio(dt,P)', 'tickFuga(dt,now,P)', 'comboioSolido(x,z)', "'PARAR A CARROÇA'", "'ABRIR A JAULA'", 'fimDoAto2()']) assert.ok(mundo.includes(x), x);
-  for (const x of ['ESTATUAS', 'FORJA', 'PEGAR O SACO', 'velas-acendem', 'visao-inicio', "'badalo'"]) assert.ok(!mundo.includes(x), x);
+  for (const x of ['ESTATUAS', 'PEGAR O SACO', 'velas-acendem', 'visao-inicio', "'badalo'"]) assert.ok(!mundo.includes(x), x);
 });

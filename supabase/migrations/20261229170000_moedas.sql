@@ -32,8 +32,8 @@ begin
   -- Mod 502: moeda da escala antiga vira a nova uma vez só. Rende de 10 vezes para cima, até pagar o que falta comprar.
   if jogo.inteiro(p->'economia', 0, 99) < 2 then
     v_e := (v_out->>'questStep')::int; v_c := least(1000000, (v_out->>'coins')::bigint);
-    v_out := v_out || jsonb_build_object('coins', greatest(v_c * 10, least(v_c * case when v_e <= 10 then 10 when v_e <= 11 then 15 when v_e <= 15 then 16 when v_e <= 16 then 19 when v_e <= 20 then 20 when v_e <= 22 then 29 when v_e <= 26 then 37 else 55 end,
-      (select coalesce(sum(i.custo), 0) from jogo.item i where i.etapa <= v_e and i.id !~ '^forja' and not v_out->'owned' ? i.id))));
+    v_out := v_out || jsonb_build_object('coins', greatest(v_c * 10, least(v_c * case when v_e <= 7 then 10 when v_e <= 20 then 30 when v_e <= 26 then 37 else 64 end,
+      (select coalesce(sum(i.custo), 0) from jogo.item i where i.etapa <= v_e and not v_out->'owned' ? i.id))));
   end if;
   v_out := v_out || jsonb_build_object('economia', 2);
   -- Mod 501: quem salvou antes da evolução continua sem o campo, e o jogo entrega o que a história já deu.
@@ -95,7 +95,7 @@ begin
   if (d->>'coatOwned')::boolean and v_etapa < 14 then return jogo.recusar(v_id, 'item_proibido', 'casaco'); end if;
 
   -- tetos: passou, é cortado
-  select moedas + 40 * (v_ativo / 60) + 5000 * (v_fim / 60), xp + 8 * (v_ativo / 60) + 170 * (v_fim / 60) into v_teto_m, v_teto_x from jogo.etapa where etapa = v_etapa;
+  select moedas + (case when v_etapa <= 14 then 260 when v_etapa <= 24 then 900 else 2600 end) * (v_ativo / 60) + 5000 * (v_fim / 60), xp + 60 * (v_ativo / 60) + 170 * (v_fim / 60) into v_teto_m, v_teto_x from jogo.etapa where etapa = v_etapa;
   if v_xp > v_teto_x then v_xp := greatest(v_teto_x, case when tem then a.xp else 0 end); v_cortes := v_cortes + 1; end if;
   select max(nivel) into v_nivel from jogo.nivel where xp <= v_xp;
   select string_agg(i.id, ',') into v_ruim from jogo.item i where d->'owned' ? i.id and i.nivel > v_nivel and not (tem and a.dados->'owned' ? i.id);
@@ -139,7 +139,7 @@ begin
     if v_x is not null then perform jogo.aponta(p_user, 'compras', v_x, v_x || ' no nível ' || v_nivel); end if;
   elsif r->>'motivo' = 'gastou_demais' then
     select coalesce(sum(custo), 0), coalesce(string_agg(id, ',' order by id), '') into v_n, v_x from jogo.item where d->'owned' ? id;
-    select moedas + 40 * (a.tempo_ativo + 600) / 60 + 5000 * (a.tempo_fim + 600) / 60 into v_teto from jogo.etapa where etapa = v_etapa;
+    select moedas + (case when a.etapa <= 14 then 260 when a.etapa <= 24 then 900 else 2600 end) * (a.tempo_ativo + 600) / 60 + 5000 * (a.tempo_fim + 600) / 60 into v_teto from jogo.etapa where etapa = v_etapa;
     if v_n > 3 * v_teto + 3000 then perform jogo.aponta(p_user, 'compras', v_x, v_n || ' gastos, teto ' || v_teto); end if;
   elsif r->>'motivo' = 'bispo_falso' then
     v_n := (v_etapa >= 7)::int + (v_etapa >= 13)::int + (v_etapa >= 19)::int + (v_etapa >= 23)::int;

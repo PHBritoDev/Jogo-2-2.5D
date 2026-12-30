@@ -1,0 +1,23 @@
+# Pesquisa do pedido de 30/12 (peças, economia, evolução, ícones)
+
+## Inimigos no mapa, renascimento e peças (G4, C5, C6)
+- **Genshin Impact, Respawn** (genshin-impact.fandom.com/wiki/Respawn): comum volta sozinho depois de um tempo, elite volta com o grupo dele. Aqui: comum 4 min, chefe de bando 12 min, e só com o jogador longe (55 m).
+- **Espaço entre conteúdos** (gamedeveloper.com, "The importance of content spacing in open world design"): perto de 60 s entre uma coisa e outra; luta e calma se alternam. Os 142 bandos foram postos com distância mínima.
+- **Coleira** (en.uesp.net, Leashing): conta a partir da casa do bando, com raio maior que o de ataque; desistiu, ele volta inteiro. Aqui 13 m ataca, 62 m desiste.
+- **Azar tem limite** (OSRS wiki, Bad luck mitigation): depois de N tentativas a peça vem de qualquer jeito. Garra 4, couro 6, cristal 9.
+- **Entrada e saída de moeda** (dev.to "game economy", unity.com, cs.cornell.edu "Balance"): toda fonte sem fim precisa de um gasto sem fim. Fonte: bandos e venda. Gasto: níveis da espada, do cavalo e fusão, que ficam mais caros.
+- **The Witcher 3**: o que o monstro larga serve para o próprio combate. Aqui a garra é da espada, o couro do cavalo e o cristal dos poderes.
+
+## Evoluir sem jogar fora o que já foi gasto (C1, C2, C3, C4, C8)
+- **Genshin, armas**: a arma velha vira experiência da nova e devolve quase tudo. Aqui a fusão passa o nível inteiro.
+- **Peça melhor vale três da de baixo**, com troco: quem está no Ato VI não volta ao Ato I para caçar garra fraca.
+- **Hits-to-kill**: comum em 3 a 6 golpes; Bispo entre 80 e 200 s. O simulador `tools/balanco/jornada.mjs` agora também melhora e funde a espada com as peças da história.
+- **Loja**: as quatro espadas ficaram a pelo menos cinco etapas uma da outra, com preço que dobra.
+
+## Ícones (A6)
+- pixune.com "How to design game icons", artstation (Mackey), gamedeveloper "Icon design rules": uma figura só, fundo escuro, luz forte de um lado e silhueta que se lê a 40 px.
+- Ferramenta: folha 3×3 no Meshy (texto para imagem), pintura a óleo digital, recortada em nove.
+
+## HUD e bússola (A4, A5)
+- Epic, "Designing for mobile": o polegar alcança o canto; o que se usa toda hora fica maior e mais perto.
+- gamedeveloper "Sense of direction: Insurgency compass": faixa por rumo, com marca e distância; não aponta o caminho como uma seta.

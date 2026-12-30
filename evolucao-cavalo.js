@@ -32,8 +32,6 @@ export const GOLPES = fz({
   chamado: fz({ vel: 23, corre: 30, espera: 40, largura: 2.3, dano: n => 60 + 10 * n, joga: 3, tonto: 1.6, passadas: n => n >= 8 ? 3 : 1 }),
   mergulho: fz({ cai: -30, espera: 3, raio: 6.4, dano: n => 70 + 10 * n, joga: 3, tonto: 1.8 })
 });
-/** Quantos golpes dos inimigos ele aguenta antes de derrubar o herói. */
-export const aguenta = n => n < 2 ? 1 : n < 4 ? 2 : 3;
 /** Do Ato III em diante, 2% mais rápido por etapa. */
 export const maisRapido = n => 1 + .02 * Math.max(0, n - 3);
 

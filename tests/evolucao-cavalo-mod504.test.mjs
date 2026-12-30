@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { ETAPAS, etapaDoCavalo, etapa, GOLPES, aguenta, maisRapido, VOO_CAVALO, planaCavalo, naPassada, BARRICADA, PAREDE_FOGO } from '../evolucao-cavalo.js';
+import { ETAPAS, etapaDoCavalo, etapa, GOLPES, maisRapido, VOO_CAVALO, planaCavalo, naPassada, BARRICADA, PAREDE_FOGO } from '../evolucao-cavalo.js';
 import { velNuvem, velNuvemCavalo } from '../comboio2.js';
 const mundo = fs.readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
 
@@ -13,7 +13,7 @@ test('a etapa sai da história e nunca volta para trás', () => {
   assert.equal(etapaDoCavalo(16, 1), 3); assert.equal(etapaDoCavalo(16, 2), 4); assert.equal(etapaDoCavalo(21, 1), 5); assert.equal(etapaDoCavalo(25, 0, false), 5); assert.equal(etapaDoCavalo(25, 0, true), 6);
 });
 test('cada etapa deixa o cavalo maior e mais forte, com um poder novo', () => {
-  for (let i = 1; i < ETAPAS.length; i++) { const a = ETAPAS[i - 1], b = ETAPAS[i]; assert.ok(b.altura > a.altura && b.forca > a.forca, b.id); assert.ok(b.poder && b.texto && b.como, b.id); assert.ok(aguenta(b.n) >= aguenta(a.n) && maisRapido(b.n) >= maisRapido(a.n)); }
+  for (let i = 1; i < ETAPAS.length; i++) { const a = ETAPAS[i - 1], b = ETAPAS[i]; assert.ok(b.altura > a.altura && b.forca > a.forca, b.id); assert.ok(b.poder && b.texto && b.como, b.id); assert.ok(maisRapido(b.n) >= maisRapido(a.n)); }
   assert.equal(new Set(ETAPAS.slice(1).map(e => e.poder)).size, 7); assert.equal(etapa(99).n, 8); assert.equal(etapa(0).n, 1);
   for (const g of Object.values(GOLPES)) assert.ok(g.dano(8) > g.dano(2));
 });

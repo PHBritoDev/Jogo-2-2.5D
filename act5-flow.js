@@ -31,13 +31,6 @@ export function act5Presentation(sub = 0) {
   return r ? { title: 'ATO V · LUTA ' + r.n + ' DE ' + ROUNDS.length, objective: FAZ[r.id] } : null;
 }
 
-/** Inventário: a melhor espada que o jogador tem (maior dano). */
-export function bestSword(swords, owned) {
-  let best = 'prota';
-  for (const id of Object.keys(swords)) if ((id === 'prota' || owned.has(id)) && swords[id].damage > swords[best].damage) best = id;
-  return best;
-}
-
 export const SPEAKERS5 = { hero: 'heroi', mira: 'Mira', greed: 'Ganância', vero: 'Vero', fausto: 'Fausto', nico: 'Nico', mae: 'Mãe do Nico', preso: 'Preso da jaula', davi: 'Davi', sombra: 'A sua sombra' };
 const S = SPEAKERS5;
 const say = (who, text, extra) => Object.assign({ type: 'say', who, text }, extra || {});

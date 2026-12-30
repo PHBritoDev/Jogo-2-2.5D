@@ -1,7 +1,7 @@
 // Mod 501 (E2) — fragmentos da luz, Despertar, dons, níveis com limite e a força fixa de cada ato.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import * as E from '../evolucao.js'; import { temIcone } from '../evolucao3d.js'; import { cartas } from '../inventario3d.js';
-import { LEVELS, levelFromXp, levelProgress, statsForLevel } from '../progression3d.js'; import { FORCA_DO_ATO, forcaDoAto, vidaDoInimigo, pesoDoGolpe } from '../equilibrio3d.js';
+import { LEVELS, levelFromXp, levelProgress, statsForLevel } from '../progression3d.js'; import { FORCA_VIDA, FORCA_GOLPE, forcaDoAto, vidaDoInimigo, pesoDoGolpe } from '../equilibrio3d.js';
 import { migrateProgress } from '../act1-flow.js'; import { levelGains } from '../unlock3d.js'; import { EXTRA_RE } from '../conta-nuvem.js'; import { ONDAS } from '../cerco3.js'; import { CARROCAS } from '../comboio2.js'; import { FLOORS } from '../act4-flow.js'; import { ROUNDS } from '../act5-flow.js';
 const src = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8'), novo = () => E.leEvolucao({ despertar: 0 }, 0, 0);
 
@@ -33,15 +33,15 @@ test('save antigo recebe o que mereceu, sem escolher dom por ninguém; save fals
   const m = migrateProgress({ version: 6, act1Rev: 2, questStep: 25, xp: 10, stats: {} }); assert.equal(m.despertar, 4); assert.equal(m.xp, E.pisoDeXp(25)); assert.deepEqual(migrateProgress(m), m);
   assert.equal(migrateProgress({ version: 6, act1Rev: 2, questStep: 25, xp: 10, despertar: 4, stats: {} }).xp, 10, 'só o save de antes do Mod 501 ganha o mínimo');
 });
-test('nível: limite por Despertar, XP guardado e 25 no fim', () => {
-  assert.deepEqual([...E.TETOS], [5, 9, 13, 17, 20, 23, 25, 25]); assert.equal(LEVELS.length, 25);
-  assert.equal(levelFromXp(9e9, 0), 5); const p = levelProgress(9e9, 0); assert.ok(p.preso && p.max); assert.equal(levelFromXp(9e9, 1), 9); assert.equal(levelFromXp(9e9, 7), 25); assert.ok(!levelProgress(9e9, 7).preso);
+test('nível: limite por Despertar, XP guardado e 60 no fim', () => {
+  assert.deepEqual([...E.TETOS], [11, 21, 31, 40, 48, 55, 60, 60]); assert.equal(LEVELS.length, 60);
+  assert.equal(levelFromXp(9e9, 0), 11); const p = levelProgress(9e9, 0); assert.ok(p.preso && p.max); assert.equal(levelFromXp(9e9, 1), 21); assert.equal(levelFromXp(9e9, 7), 60); assert.ok(!levelProgress(9e9, 7).preso);
   const g = levelGains(5, 9, 1, 0); assert.ok(g.hp > 200 && g.damage > 15); for (let d = 1; d <= 7; d++) assert.ok(statsForLevel(5, d).maxHP > statsForLevel(5, d - 1).maxHP);
 });
 test('a força do inimigo é do lugar, nunca do nível do jogador', () => {
-  for (let i = 1; i < 7; i++) assert.ok(FORCA_DO_ATO[i].vida > FORCA_DO_ATO[i - 1].vida && FORCA_DO_ATO[i].golpe > FORCA_DO_ATO[i - 1].golpe);
-  assert.equal(forcaDoAto(NaN).vida, 1); assert.equal(vidaDoInimigo('common', 100, 1, 3), vidaDoInimigo('common', 100, 1)); assert.ok(pesoDoGolpe(22) > pesoDoGolpe(16));
-  assert.match(src, /s\.forca=forcaDoAto\(questStep\)\.vida/); assert.doesNotMatch(src, /statsForLevel\(playerLevel\(\)\)/, 'toda conta passa por heroStats');
+  assert.equal(FORCA_VIDA.length, 36); assert.equal(FORCA_GOLPE.length, 36); for (let i = 1; i < 36; i++) assert.ok(FORCA_VIDA[i] >= FORCA_VIDA[i - 1] && FORCA_GOLPE[i] >= FORCA_GOLPE[i - 1], 'etapa ' + i);
+  assert.equal(forcaDoAto(NaN).vida, 1); assert.equal(vidaDoInimigo('common', 100, 1, 1), vidaDoInimigo('common', 100, 1)); assert.ok(pesoDoGolpe(22) > pesoDoGolpe(16));
+  assert.match(src, /s\.forca=forcaDoAto\(etapaLuta\(\)\)\.vida/); assert.doesNotMatch(src, /statsForLevel\(playerLevel\(\)\)/, 'toda conta passa por heroStats');
 });
 test('dons: cada um só age na hora dele', () => {
   const com = id => { const ev = novo(); ev.dons[0] = id; return ev; }, f = (id, c) => E.forcaDosDons(com(id), c);

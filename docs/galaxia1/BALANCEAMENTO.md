@@ -9,68 +9,68 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 
 “Tempo” é a conta com o jogador batendo 45% do tempo, só com a espada. Poder encurta; desviar muito alonga.
 
-| Ato | Luta | Quantos | Vida de cada | Herói (nível · Despertar · vida) | Espada | Tempo | Peso do golpe |
+| Ato | Luta | Quantos | Vida de cada | Herói (nível · Despertar · vida) | Espada (nível) | Tempo | Peso do golpe |
 |---|---|---|---|---|---|---|---|
-| 1 | Trilha | 1 | 240 | 1 · 0 · 500 | Espada do Chamado | 8 s | ×1,3 |
-| 1 | Trilha (dois) | 2 | 240 | 1 · 0 · 500 | Espada do Chamado | 16 s | ×1,3 |
-| 1 | Gaiolas | 2 | 264 | 2 · 0 · 550 | Espada do Chamado | 17 s | ×1,3 |
-| 1 | Celeiro | 5 | 232 | 2 · 0 · 550 | Espada do Chamado | 38 s | ×1,3 |
-| 1 | Cobradores do Dízimo | 5 | 210 | 3 · 0 · 600 | Dívida de Sangue | 27 s | ×1,3 |
-| 1 | A chacina | 3 | 296 | 4 · 0 · 650 | Dívida de Sangue | 21 s | ×1,3 |
-| 1 | Guardião do Portal | 1 | 900 | 5 · 1 · 770 | Dívida de Sangue | 18 s | ×1 |
-| 1 | **VHAZRAEL** | 1 | 4200 | 5 · 1 · 770 | Dívida de Sangue | 84 s | ×1,12 |
-| 2 | Família Arruda | 3 | 241 | 6 · 1 · 830 | Dívida de Sangue | 14 s | ×1,6 |
-| 2 | Portão do vulcão | 2 | 319 | 6 · 1 · 830 | Dívida de Sangue | 12 s | ×1,6 |
-| 2 | Laboratório | 3 | 271 | 6 · 1 · 830 | Dívida de Sangue | 16 s | ×1,6 |
-| 2 | Salão dos cinco | 5 | 271 | 7 · 1 · 880 | Dívida de Sangue | 25 s | ×1,6 |
-| 2 | Guardião do Trono | 1 | 1711 | 7 · 1 · 880 | Dívida de Sangue | 32 s | ×1,1 |
-| 2 | **VORGAZHEK** | 1 | 5382 | 7 · 2 · 970 | Dívida de Sangue | 87 s | ×1,49 |
-| 3 | O trenó | 3 | 384 | 8 · 2 · 1030 | Dívida de Sangue | 18 s | ×2,18 |
-| 3 | Estalagem, onda 1 | 3 | 384 | 9 · 2 · 1090 | Dívida de Sangue | 18 s | ×2,18 |
-| 3 | Estalagem, onda 2 | 4 | 384 | 9 · 2 · 1090 | Dívida de Sangue | 23 s | ×2,18 |
-| 3 | Estalagem, onda 3 | 3 | 384 | 10 · 2 · 1150 | Asa da Noite | 16 s | ×2,18 |
-| 3 | Estalagem, onda 4 | 1 | 2154 | 10 · 2 · 1150 | Asa da Noite | 31 s | ×1,45 |
-| 3 | Estalagem, onda 4 | 2 | 384 | 10 · 2 · 1150 | Asa da Noite | 11 s | ×2,18 |
-| 3 | Guarda do trono | 3 | 384 | 11 · 2 · 1210 | Asa da Noite | 16 s | ×2,18 |
-| 3 | Cofre dos Anos | 3 | 384 | 11 · 2 · 1210 | Asa da Noite | 16 s | ×2,18 |
-| 3 | **ZAR'KHAEL** | 1 | 7603 | 11 · 3 · 1330 | Asa da Noite | 89 s | ×2,12 |
-| 4 | Posto da Muda | 3 | 437 | 12 · 3 · 1400 | Asa da Noite | 15 s | ×2,66 |
-| 4 | 3º piso | 3 | 480 | 12 · 3 · 1400 | Asa da Noite | 16 s | ×2,66 |
-| 4 | 7º piso | 2 | 534 | 12 · 3 · 1400 | Asa da Noite | 12 s | ×2,66 |
-| 4 | Líder dos Guardiões | 1 | 3694 | 13 · 3 · 1460 | Asa da Noite | 41 s | ×1,89 |
-| 4 | **VÉRAXION** | 1 | 10670 | 15 · 4 · 1760 | Presa do Dragão | 84 s | ×2,24 |
-| 5 | O desertor | 3 | 900 | 16 · 4 · 1830 | Presa do Dragão | 21 s | ×3,15 |
-| 5 | Coliseu 1 · AS JAULAS | 3 | 399 | 16 · 4 · 1830 | Presa do Dragão | 9 s | ×3,15 |
-| 5 | Coliseu 2 · O CHÃO DE FOGO | 3 | 446 | 17 · 4 · 1900 | Presa do Dragão | 10 s | ×3,15 |
-| 5 | Coliseu 3 · O FRIO | 3 | 549 | 17 · 4 · 1900 | Presa do Dragão | 12 s | ×3,15 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 399 | 18 · 4 · 1980 | Presa do Dragão | 3 s | ×3,15 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 446 | 18 · 4 · 1980 | Presa do Dragão | 3 s | ×3,15 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 549 | 18 · 4 · 1980 | Presa do Dragão | 4 s | ×3,15 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 582 | 18 · 4 · 1980 | Presa do Dragão | 4 s | ×3,15 |
-| 5 | A sua sombra | 1 | 3960 | 18 · 4 · 1980 | Presa do Dragão | 28 s | ×2,49 |
-| 6 | Cobradores da Água | 3 | 1501 | 19 · 5 · 2250 | Presa do Dragão | 26 s | ×3,86 |
-| 6 | **Revanche · VHAZRAEL** | 1 | 2796 | 19 · 5 · 2250 | Presa do Dragão | 16 s | ×3,25 |
-| 6 | **Revanche · VORGAZHEK** | 1 | 3607 | 20 · 5 · 2340 | Presa do Dragão | 21 s | ×3,25 |
-| 6 | **Revanche · ZAR'KHAEL** | 1 | 4026 | 20 · 5 · 2340 | Presa do Dragão | 23 s | ×3,25 |
-| 6 | **Revanche · VÉRAXION** | 1 | 4530 | 21 · 5 · 2420 | Espada do Sol | 20 s | ×3,25 |
-| 6 | **GANÂNCIA (três formas)** | 1 | 22820 | 21 · 6 · 2660 | Espada do Sol | 86 s | ×3,25 |
-| 7 | GASPAR · O DRAGÃO | 1 | 14560 | 22 · 7 · 3020 | Espada do Sol | 46 s | ×3,82 |
+| 1 | Trilha | 1 | 504 | 1 · 0 · 500 | Espada do Chamado (0) | 17 s | ×2,7 |
+| 1 | Trilha (dois) | 2 | 504 | 1 · 0 · 500 | Espada do Chamado (0) | 34 s | ×2,7 |
+| 1 | Gaiolas | 2 | 582 | 3 · 0 · 560 | Espada do Chamado (1) | 34 s | ×2,75 |
+| 1 | Celeiro | 5 | 537 | 4 · 0 · 590 | Espada do Chamado (1) | 75 s | ×2,89 |
+| 1 | Cobradores do Dízimo | 5 | 556 | 8 · 0 · 730 | Espada do Chamado (1) | 65 s | ×3,29 |
+| 1 | A chacina | 3 | 789 | 9 · 0 · 770 | Espada do Chamado (1) | 53 s | ×3,29 |
+| 1 | Guardião do Portal | 1 | 1930 | 11 · 1 · 940 | Espada do Chamado (1) | 34 s | ×2,68 |
+| 1 | **VHAZRAEL** | 1 | 8723 | 11 · 1 · 940 | Espada do Chamado (2) | 2,4 min | ×1,4 |
+| 2 | Família Arruda | 3 | 719 | 13 · 1 · 1050 | Espada do Chamado (2) | 33 s | ×4,17 |
+| 2 | Portão do vulcão | 2 | 991 | 14 · 1 · 1100 | Espada do Chamado (2) | 29 s | ×4,38 |
+| 2 | Laboratório | 3 | 887 | 15 · 1 · 1160 | Espada do Chamado (2) | 38 s | ×4,62 |
+| 2 | Salão dos cinco | 5 | 887 | 15 · 1 · 1160 | Espada do Chamado (2) | 63 s | ×4,62 |
+| 2 | Guardião do Trono | 1 | 4262 | 17 · 1 · 1300 | Dívida de Sangue (1) | 47 s | ×3,54 |
+| 2 | **VORGAZHEK** | 1 | 13638 | 17 · 2 · 1420 | Dívida de Sangue (3) | 1,8 min | ×2,25 |
+| 3 | O trenó | 3 | 1392 | 19 · 2 · 1590 | Dívida de Sangue (3) | 31 s | ×6,55 |
+| 3 | Estalagem, onda 1 | 3 | 1557 | 20 · 2 · 1670 | Dívida de Sangue (3) | 33 s | ×7,24 |
+| 3 | Estalagem, onda 2 | 4 | 1557 | 21 · 2 · 1770 | Dívida de Sangue (3) | 42 s | ×7,24 |
+| 3 | Estalagem, onda 3 | 3 | 1557 | 23 · 2 · 1960 | Dívida de Sangue (4) | 27 s | ×7,24 |
+| 3 | Estalagem, onda 4 | 1 | 6659 | 24 · 2 · 2070 | Dívida de Sangue (4) | 37 s | ×5,38 |
+| 3 | Estalagem, onda 4 | 2 | 1557 | 25 · 2 · 2190 | Asa da Noite (0) | 20 s | ×7,24 |
+| 3 | Guarda do trono | 3 | 1691 | 25 · 2 · 2190 | Asa da Noite (3) | 28 s | ×7,88 |
+| 3 | Cofre dos Anos | 3 | 1691 | 26 · 2 · 2310 | Asa da Noite (4) | 23 s | ×7,88 |
+| 3 | **ZAR'KHAEL** | 1 | 26427 | 27 · 3 · 2680 | Asa da Noite (4) | 1,7 min | ×4,27 |
+| 4 | Posto da Muda | 3 | 2093 | 28 · 3 · 2820 | Asa da Noite (4) | 23 s | ×10,15 |
+| 4 | 3º piso | 3 | 2450 | 29 · 3 · 2980 | Asa da Noite (4) | 26 s | ×10,94 |
+| 4 | 7º piso | 2 | 2722 | 30 · 3 · 3140 | Asa da Noite (4) | 18 s | ×10,94 |
+| 4 | Líder dos Guardiões | 1 | 14360 | 30 · 3 · 3140 | Asa da Noite (5) | 46 s | ×8,21 |
+| 4 | **VÉRAXION** | 1 | 49511 | 36 · 4 · 4770 | Asa da Noite (5) | 1,8 min | ×6,63 |
+| 5 | O desertor | 3 | 8617 | 39 · 4 · 5600 | Asa da Noite (5) | 49 s | ×20,2 |
+| 5 | Coliseu 1 · AS JAULAS | 3 | 3823 | 39 · 4 · 5600 | Asa da Noite (5) | 22 s | ×20,2 |
+| 5 | Coliseu 2 · O CHÃO DE FOGO | 3 | 4270 | 40 · 4 · 5910 | Asa da Noite (6) | 22 s | ×20,2 |
+| 5 | Coliseu 3 · O FRIO | 3 | 5262 | 41 · 4 · 6230 | Asa da Noite (6) | 26 s | ×20,2 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 3823 | 43 · 4 · 6940 | Presa do Dragão (1) | 6 s | ×20,2 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 4270 | 43 · 4 · 6940 | Presa do Dragão (3) | 6 s | ×20,2 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 5262 | 43 · 4 · 6940 | Presa do Dragão (4) | 7 s | ×20,2 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 5572 | 44 · 4 · 7320 | Presa do Dragão (4) | 8 s | ×20,2 |
+| 5 | A sua sombra | 1 | 21960 | 44 · 4 · 7320 | Presa do Dragão (4) | 30 s | ×15,15 |
+| 6 | Cobradores da Água | 3 | 16607 | 46 · 5 · 8960 | Presa do Dragão (4) | 54 s | ×29,09 |
+| 6 | **Revanche · VHAZRAEL** | 1 | 39463 | 47 · 5 · 9450 | Presa do Dragão (5) | 39 s | ×15,58 |
+| 6 | **Revanche · VORGAZHEK** | 1 | 50845 | 48 · 5 · 9970 | Presa do Dragão (6) | 43 s | ×15,58 |
+| 6 | **Revanche · ZAR'KHAEL** | 1 | 56827 | 49 · 5 · 10520 | Presa do Dragão (6) | 46 s | ×15,58 |
+| 6 | **Revanche · VÉRAXION** | 1 | 63556 | 50 · 5 · 11100 | Presa do Dragão (6) | 49 s | ×15,58 |
+| 6 | **GANÂNCIA (três formas)** | 1 | 221786 | 51 · 6 · 12880 | Presa do Dragão (6) | 2,4 min | ×17,2 |
+| 7 | GASPAR · O DRAGÃO | 1 | 249243 | 54 · 7 · 16640 | Espada do Sol (6) | 74 s | ×36,88 |
 
-No fim da história, sem nenhuma missão paralela: nível 24 de 25, 21 de 22 itens da loja e 10100 moedas na bolsa.
+No fim da história, sem nenhuma missão paralela: nível 57 de 60, 15 de 15 itens da loja e 30890 moedas na bolsa.
 
 ## O golpe do inimigo por ato
 
-O herói vai de 500 a 3310 de vida. Sem peso, o fim do jogo seria a parte mais fácil.
+O herói vai de 500 a 22940 de vida. Sem peso, o fim do jogo seria a parte mais fácil.
 
 | Ato | Bando | Mini-chefe, rival e bicho grande | Chefe |
 |---|---|---|---|
-| I | ×1,3 | ×1 | ×1,12 |
-| II | ×1,45 | ×1 | ×1,35 |
-| III | ×1,8 | ×1,2 | ×1,75 |
-| IV | ×1,9 | ×1,35 | ×1,6 |
-| V | ×1,9 | ×1,5 | ×1,6 |
-| VI | ×1,9 | ×1,6 | ×1,6 |
-| VII | ×1,9 | ×1,6 | ×1,6 |
+| I | ×2,7 | ×2,2 | ×1,15 |
+| II | ×3 | ×2,3 | ×1,4 |
+| III | ×3,5 | ×2,6 | ×1,75 |
+| IV | ×3,6 | ×2,7 | ×1,75 |
+| V | ×3,6 | ×2,7 | ×1,75 |
+| VI | ×3,6 | ×2,8 | ×1,75 |
+| VII | ×3,6 | ×2,8 | ×1,75 |
 
 Quem cai para o mesmo chefe passa a receber menos dano dele: 15%, 30%, 45% na 1ª, 2ª e 3ª queda. Lava e queimadura não mudam. Quem cai sai da dimensão, volta para a frente do portal e o Bispo recupera a vida toda (Mod 513). A Ganância segue a luta.
 
@@ -79,60 +79,88 @@ Quem cai para o mesmo chefe passa a receber menos dano dele: 15%, 30%, 45% na 1�
 | Nível | XP somado | Vida | Mana | Dano |
 |---|---|---|---|---|
 | 1 | 0 | 500 | 100 | +0% |
-| 2 | 60 | 550 | 106 | +4% |
-| 3 | 150 | 600 | 112 | +8% |
-| 4 | 280 | 650 | 118 | +12% |
-| 5 | 450 | 700 | 124 | +16% |
-| 6 | 680 | 750 | 130 | +20% |
-| 7 | 980 | 800 | 136 | +24% |
-| 8 | 1350 | 850 | 142 | +28% |
-| 9 | 1800 | 900 | 148 | +32% |
-| 10 | 2250 | 950 | 154 | +36% |
-| 11 | 2700 | 1000 | 160 | +40% |
-| 12 | 3200 | 1050 | 166 | +44% |
-| 13 | 3700 | 1100 | 172 | +48% |
-| 14 | 4000 | 1150 | 178 | +52% |
-| 15 | 4350 | 1200 | 184 | +56% |
-| 16 | 4700 | 1250 | 190 | +60% |
-| 17 | 5050 | 1300 | 196 | +64% |
-| 18 | 5500 | 1350 | 202 | +68% |
-| 19 | 6000 | 1400 | 208 | +72% |
-| 20 | 6600 | 1450 | 214 | +76% |
-| 21 | 7250 | 1500 | 220 | +80% |
-| 22 | 7950 | 1550 | 226 | +84% |
-| 23 | 8650 | 1600 | 232 | +88% |
-| 24 | 9300 | 1650 | 238 | +92% |
-| 25 | 10000 | 1700 | 244 | +96% |
+| 2 | 25 | 530 | 102 | +5% |
+| 3 | 50 | 560 | 105 | +9% |
+| 4 | 80 | 590 | 107 | +14% |
+| 5 | 115 | 620 | 110 | +19% |
+| 6 | 155 | 650 | 112 | +25% |
+| 7 | 205 | 690 | 115 | +30% |
+| 8 | 260 | 730 | 117 | +36% |
+| 9 | 325 | 770 | 120 | +42% |
+| 10 | 390 | 810 | 122 | +49% |
+| 11 | 465 | 850 | 125 | +55% |
+| 12 | 560 | 900 | 127 | +62% |
+| 13 | 655 | 950 | 129 | +70% |
+| 14 | 765 | 1000 | 132 | +77% |
+| 15 | 890 | 1060 | 134 | +85% |
+| 16 | 1020 | 1120 | 137 | +94% |
+| 17 | 1170 | 1180 | 139 | +102% |
+| 18 | 1320 | 1240 | 142 | +111% |
+| 19 | 1495 | 1310 | 144 | +121% |
+| 20 | 1680 | 1380 | 147 | +131% |
+| 21 | 1860 | 1460 | 149 | +141% |
+| 22 | 2045 | 1540 | 151 | +152% |
+| 23 | 2225 | 1620 | 154 | +163% |
+| 24 | 2410 | 1710 | 156 | +175% |
+| 25 | 2595 | 1810 | 159 | +188% |
+| 26 | 2785 | 1910 | 161 | +201% |
+| 27 | 2990 | 2010 | 164 | +214% |
+| 28 | 3190 | 2120 | 166 | +228% |
+| 29 | 3395 | 2240 | 169 | +243% |
+| 30 | 3600 | 2360 | 171 | +258% |
+| 31 | 3760 | 2490 | 174 | +275% |
+| 32 | 3885 | 2630 | 176 | +291% |
+| 33 | 4005 | 2770 | 178 | +309% |
+| 34 | 4150 | 2930 | 181 | +327% |
+| 35 | 4290 | 3090 | 183 | +347% |
+| 36 | 4435 | 3260 | 186 | +367% |
+| 37 | 4575 | 3440 | 188 | +388% |
+| 38 | 4720 | 3630 | 191 | +410% |
+| 39 | 4860 | 3820 | 193 | +433% |
+| 40 | 5005 | 4030 | 196 | +457% |
+| 41 | 5170 | 4260 | 198 | +482% |
+| 42 | 5355 | 4490 | 200 | +508% |
+| 43 | 5540 | 4740 | 203 | +535% |
+| 44 | 5745 | 5000 | 205 | +564% |
+| 45 | 5950 | 5270 | 208 | +594% |
+| 46 | 6185 | 5560 | 210 | +625% |
+| 47 | 6425 | 5870 | 213 | +657% |
+| 48 | 6675 | 6190 | 215 | +692% |
+| 49 | 6940 | 6530 | 218 | +727% |
+| 50 | 7205 | 6890 | 220 | +764% |
+| 51 | 7485 | 7270 | 223 | +803% |
+| 52 | 7770 | 7670 | 225 | +844% |
+| 53 | 8055 | 8090 | 227 | +886% |
+| 54 | 8340 | 8540 | 230 | +931% |
+| 55 | 8625 | 9010 | 232 | +977% |
+| 56 | 8890 | 9500 | 235 | +1026% |
+| 57 | 9155 | 10030 | 237 | +1076% |
+| 58 | 9430 | 10580 | 240 | +1129% |
+| 59 | 9715 | 11160 | 242 | +1185% |
+| 60 | 10000 | 11770 | 245 | +1242% |
 
-Cada Despertar multiplica a vida por 1,10 e o dano por 1,15, e sobe o limite de nível: 5, 9, 13, 17, 20, 23 e 25. A tabela acima é sem nenhum Despertar.
+Cada Despertar multiplica a vida por 1,10 e o dano por 1,15, e sobe o limite de nível: 11, 21, 31, 40, 48, 55 e 60. A tabela acima é sem nenhum Despertar.
 
 ## Espadas e poderes
 
 | Item | Preço | Nível | Dano por golpe | Dano por segundo |
 |---|---|---|---|---|
 | Espada do Chamado | a primeira | 1 | 25 | 66 |
-| Dívida de Sangue | 300 | 3 | 30 | 81 |
-| Asa da Noite | 2000 | 7 | 36 | 84 |
-| Presa do Dragão | 3200 | 8 | 40 | 98 |
-| Espada do Sol | 12000 | 6 | 48 | 126 |
-| Cerco das Cinco Lâminas Celestiais | 200 | 2 | — | — |
-| Chuva de Estrelas Celestiais | 350 | 3 | — | — |
-| Tornado da Fênix Celestial | 700 | 4 | — | — |
-| Julgamento Divino — Colapso da Luz Eterna | 2400 | 6 | — | — |
-| Cerco Celestial II | 1400 | 7 | — | — |
-| Chuva de Estrelas II | 1800 | 8 | — | — |
-| Espada do Círculo | 4500 | 9 | — | — |
-| Ruptura em X | 550 | 4 | — | — |
-| Portais da Perseguição | 1500 | 6 | — | — |
-| Dragão do Julgamento | 2600 | 7 | — | — |
-| Olho da Tempestade | 5500 | 9 | — | — |
-| Forja da Espada 1 | 300 | 4 | — | — |
-| Forja da Espada 2 | 1200 | 7 | — | — |
-| Forja da Espada 3 | 2500 | 9 | — | — |
-| Forja da Espada 4 | 5500 | 12 | — | — |
-| Forja da Espada 5 | 11000 | 14 | — | — |
-| Forja da Espada 6 | 22000 | 17 | — | — |
-| Forja da Espada 7 | 34000 | 20 | — | — |
+| Dívida de Sangue | 900 | 10 | 30 | 81 |
+| Asa da Noite | 2600 | 16 | 36 | 84 |
+| Presa do Dragão | 6000 | 24 | 40 | 98 |
+| Espada do Sol | 14000 | 30 | 48 | 126 |
+| Cerco das Cinco Lâminas Celestiais | 200 | 3 | — | — |
+| Chuva de Estrelas Celestiais | 350 | 6 | — | — |
+| Tornado da Fênix Celestial | 700 | 8 | — | — |
+| Julgamento Divino — Colapso da Luz Eterna | 2400 | 13 | — | — |
+| Cerco Celestial II | 1400 | 16 | — | — |
+| Chuva de Estrelas II | 1800 | 18 | — | — |
+| Espada do Círculo | 4500 | 21 | — | — |
+| Ruptura em X | 550 | 8 | — | — |
+| Portais da Perseguição | 1500 | 13 | — | — |
+| Dragão do Julgamento | 2600 | 16 | — | — |
+| Olho da Tempestade | 5500 | 21 | — | — |
 
 ## O que cada um paga
 

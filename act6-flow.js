@@ -14,10 +14,10 @@
  */
 export const ACT6N = { desert: 27, rematch: 28, greed: 29, done: 30, reward: 10000, revanche: 3000, xp: 800 };
 export const REMATCH = [
-  { key: 'bishop1', name: 'VHAZRAEL', hp: 480 },
-  { key: 'bishop2', name: 'VORGAZHEK', hp: 430 },
-  { key: 'bishop3', name: "ZAR'KHAEL", hp: 480 },
-  { key: 'bishop4', name: 'VÉRAXION', hp: 540 }
+  { key: 'bishop1', name: 'VHAZRAEL', hp: 760 },
+  { key: 'bishop2', name: 'VORGAZHEK', hp: 680 },
+  { key: 'bishop3', name: "ZAR'KHAEL", hp: 760 },
+  { key: 'bishop4', name: 'VÉRAXION', hp: 850 }
 ];
 export const GREED_FORMS = [
   { rig: 'greed1', profile: 'greed1', name: 'GANÂNCIA · PRIMEIRA FORMA', hp: 700 },

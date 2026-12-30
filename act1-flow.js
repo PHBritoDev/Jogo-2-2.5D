@@ -85,15 +85,17 @@ function baseProgress() {
 const STAT_KEYS = CONTADORES; // Mod 530: os contadores das conquistas moram em conquistas.js
 const SKILL_IDS = ['magic', 'magic2', 'magic3', 'ultimate'];
 // Mod 445: Quantum, as três Palavras novas e a Espada do Círculo ficavam de fora e a compra sumia ao recarregar
-const ITEM_IDS = SKILL_IDS.concat(['aurora', 'vigilia', 'quantum', 'celeste', 'magic_plus', 'magic2_plus', 'magic3_plus', 'skill_x_rupture', 'skill_twin_portals', 'skill_judgment_dragon', 'skill_storm_eye', 'asas', ...DEGRAUS.map(f => f.id)]); // Mod 474: sem 'asas' e 'worms' aqui, as asas e as vitórias nas dunas sumiam ao recarregar
+const ITEM_IDS = SKILL_IDS.concat(['aurora', 'vigilia', 'quantum', 'celeste', 'magic_plus', 'magic2_plus', 'magic3_plus', 'skill_x_rupture', 'skill_twin_portals', 'skill_judgment_dragon', 'skill_storm_eye', 'asas', 'forja1', 'forja2', 'forja3', 'forja4', 'forja5', 'forja6', 'forja7']); // Mod 474: sem 'asas' e 'worms' aqui, as asas e as vitórias nas dunas sumiam ao recarregar
 import { CONTADORES } from './conquistas.js';
 import { leEvolucao, pisoDeXp } from './evolucao.js';
-import { DEGRAUS } from './moedas3d.js';
+import { leMateriais } from './materiais.js';
+import { leForja } from './forja.js';
 import { leMaestria, gravaMaestria } from './maestria.js';
 import { normalizeLoadout } from './skills3d.js';
 /** Mod 188: XP, compras, espada equipada, estatísticas, conquistas e catálogo. */
 export function progressionFields(raw, questStep) {
   const r = raw && typeof raw === 'object' ? raw : {};
+  const azar = {}; for (const f of ['garra', 'couro', 'cristal']) azar[f] = clampInt(r.azar && r.azar[f], 0, 9, 0);
   let owned = Array.isArray(r.owned) ? r.owned.filter(id => ITEM_IDS.includes(id)) : null;
   if (!owned) {
     // Progresso do Mod 186/187: as Palavras vinham por etapa; quem já as tinha não perde.
@@ -112,8 +114,10 @@ export function progressionFields(raw, questStep) {
     xp: Math.max(antigo ? pisoDeXp(questStep) : 0, clampInt(r.xp, 0, Number.MAX_SAFE_INTEGER, 0)),
     ...evolucao,
     ...gravaMaestria(leMaestria(r, questStep, owned, clampInt(r.bishopsDefeated, 0, 4, 0))), // Mod 503 (E4): pontos e caminhos das magias, poder do Bispo
+    // Mod 545: peças, níveis das espadas, fusões e treino do cavalo. Os degraus da Forja antiga viram nível e saem da lista de compras.
+    materiais: leMateriais(r.materiais), azar, forja: leForja(r.forja, { tem: new Set(owned), espada: r.sword }),
     loadout: Array.isArray(r.loadout) ? normalizeLoadout(r.loadout) : undefined, // Mod 501: os poderes escolhidos voltavam ao padrão ao recarregar
-    owned: [...new Set(owned)],
+    owned: [...new Set(owned)].filter(id => !/^forja/.test(id)),
     sword: ['aurora', 'vigilia', 'quantum', 'celeste'].includes(r.sword) && owned.includes(r.sword) ? r.sword : 'prota',
     stats,
     achievementsClaimed: list(r.achievementsClaimed),

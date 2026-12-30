@@ -850,3 +850,18 @@ body.nos-planetas #inv-panel{z-index:46}
 #actions #dash{--foto:url("./assets/ui/botoes/dash.webp")}
 #actions #run{--foto:url("./assets/ui/botoes/correr.webp")}
 #actions #horse{--foto:url("./assets/ui/botoes/cavalo.webp")}
+
+/* Mod 545 — peça que acabou de entrar na bolsa. */
+#peca-lista{position:fixed;z-index:46;left:max(14px,env(safe-area-inset-left));top:52%;margin:0;padding:0;list-style:none;pointer-events:none;display:grid;gap:5px}
+#peca-lista li{display:flex;align-items:center;gap:8px;padding:3px 14px 3px 4px;border-radius:4px;border-left:3px solid var(--q);background:linear-gradient(90deg,#0d0b12e0,#0d0b1200);color:#f6ecd8;font:600 clamp(11px,2.4vh,15px)/1.2 var(--hud-font,system-ui);text-shadow:0 1px 3px #000;animation:pecaEntra .34s cubic-bezier(.2,.9,.3,1)}
+#peca-lista li.q1{--q:#cfd6de}#peca-lista li.q2{--q:#4aa8ff}#peca-lista li.q3{--q:#ffb02e}
+#peca-lista img{width:clamp(26px,6.4vh,38px);aspect-ratio:1;object-fit:contain}
+#peca-lista span{color:#ffd98a}
+#peca-lista li.vai{opacity:0;transform:translateX(-14px);transition:.4s}
+@keyframes pecaEntra{from{opacity:0;transform:translateX(-26px)}}
+@media (prefers-reduced-motion:reduce){#peca-lista li{animation:none}}
+#cavalo-vida{position:relative;flex:none;width:clamp(64px,13vh,96px);height:7px;margin:0 0 0 24px;border-radius:2px 7px 2px 7px;background:#140d08d9;box-shadow:0 0 0 1px #e8c98a80}
+#cavalo-vida[hidden]{display:none}#cavalo-vida i{display:block;width:calc(var(--k,1)*100%);height:100%;border-radius:inherit;background:linear-gradient(180deg,#f3c878,#a8641f);transition:width .18s}
+#cavalo-vida::before{content:"";position:absolute;left:-26px;top:-8px;width:22px;height:22px;border-radius:50%;background:url(./assets/ui/botoes/cavalo.webp) center/cover;box-shadow:0 0 0 1px #e8c98a}
+#horse[data-volta]{filter:grayscale(1) brightness(.62)}#horse[data-volta]::after{content:attr(data-volta);position:absolute;inset:0;display:grid;place-items:center;font:800 17px var(--hud-font,system-ui);color:#fff;text-shadow:0 1px 4px #000;z-index:3}
+.shop-card.peca h3 em{font-style:normal;color:#b4501a}.shop-card.peca .ach-foto img{object-fit:contain}.shop-tabs .tab-ic img,#shop-tabs .tab-ic img{width:30px;height:30px;border-radius:50%;object-fit:cover}

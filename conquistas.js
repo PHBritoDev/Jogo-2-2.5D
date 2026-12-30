@@ -47,9 +47,9 @@ export const ACHIEVEMENTS = fz([
   c('na-sela', 'mundo', 2, 'Na Sela', 'Ande 3 km a cavalo.', 200, 3, 'kmCavalo', 'cavalos/baio.webp'),
   c('dono-da-estrada', 'mundo', 5, 'Dono da Estrada', 'Ande 12 km a cavalo.', 700, 12, 'kmCavalo', 'cavalos/preto.webp'),
 
-  c('nivel-5', 'forca', 1, 'Ficando Forte', 'Chegue ao nível 5.', 100, 5, 'nivel', 'atos/heroi.webp'),
-  c('nivel-13', 'forca', 3, 'Outro Nível', 'Chegue ao nível 13.', 300, 13, 'nivel', 'atos/heroi.webp'),
-  c('nivel-20', 'forca', 5, 'Luz Inteira', 'Chegue ao nível 20.', 700, 20, 'nivel', 'atos/heroi.webp'),
+  c('nivel-5', 'forca', 1, 'Ficando Forte', 'Chegue ao nível 10.', 100, 10, 'nivel', 'atos/heroi.webp'),
+  c('nivel-13', 'forca', 3, 'Outro Nível', 'Chegue ao nível 30.', 300, 30, 'nivel', 'atos/heroi.webp'),
+  c('nivel-20', 'forca', 5, 'Luz Inteira', 'Chegue ao nível 48.', 700, 48, 'nivel', 'atos/heroi.webp'),
   c('despertar-3', 'forca', 3, 'Três Despertares', 'Desperte três vezes.', 300, 3, 'despertares', 'poderes/fenix.webp'),
   c('despertar-7', 'forca', 7, 'Desperto', 'Desperte sete vezes.', 1500, 7, 'despertares', 'poderes/fenix-2.webp'),
   c('tres-poderes', 'forca', 1, 'Três Poderes', 'Aprenda 3 poderes.', 100, 3, 'poderes', 'poderes/chuva-estrelas.webp'),
@@ -57,7 +57,7 @@ export const ACHIEVEMENTS = fz([
   c('magia-maxima', 'forca', 5, 'Magia Máxima', 'Leve um poder ao nível V.', 800, 5, 'magia', 'poderes/dragao.webp'),
   c('duas-laminas', 'forca', 2, 'Mão de Ferreiro', 'Tenha 3 espadas.', 200, 3, 'espadas', 'espadas/caveira.webp'),
   c('arsenal-cheio', 'forca', 6, 'Arsenal Cheio', 'Tenha as 5 espadas.', 1000, 5, 'espadas', 'espadas/sol.webp'),
-  c('forja-3', 'forca', 3, 'Aço Bom', 'Faça 3 degraus da Forja.', 300, 3, 'forja', 'poderes/espada-chamado.webp')
+  c('forja-3', 'forca', 3, 'Aço Bom', 'Suba uma espada até o nível 3.', 300, 3, 'forja', 'poderes/espada-chamado.webp')
 ]);
 
 /** Contadores do save, na ordem. O servidor guarda exatamente estes (tools/seguranca/monta-migracao.mjs). */

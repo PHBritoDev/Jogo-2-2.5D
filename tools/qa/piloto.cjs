@@ -13,7 +13,7 @@ const NIVEL = [0, 0, 1, 1, 2, 3, 4, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10
   const p = await b.newPage(process.argv.includes('--celular') ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true } : { viewport: { width: 960, height: 540 } }), erros = []; p.on('pageerror', e => erros.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/404|Failed to load/.test(m.text())) erros.push(m.text().slice(0, 200)); });
   await p.addInitScript(() => { if (!sessionStorage.p) { sessionStorage.p = 1; localStorage.setItem('seven-sins-3d-prologo-ceu', '1'); localStorage.setItem('seven-sins-3d-graphics', 'low'); localStorage.setItem('seven-sins-3d-abertura-vista', '1'); } });
   if (de >= 0) { // chega ao ato com o nível e as compras de quem jogou até ali
-    const { LEVELS, SHOP_ITEMS } = await import('../../progression3d.js'), nv = NIVEL[de] + 1, tem = SHOP_ITEMS.filter(i => i.step < de && i.level <= nv && i.cost > 0).map(i => i.id);
+    const { LEVELS, SHOP_ITEMS } = await import('../../progression3d.js'), nv = Math.min(LEVELS.length, Math.round(NIVEL[de] * 59 / 24) + 1), tem = SHOP_ITEMS.filter(i => i.step < de && i.level <= nv && i.cost > 0).map(i => i.id);
     await p.addInitScript(v => { if (!sessionStorage.q) { sessionStorage.q = 1; localStorage.setItem('sevenSins3DCampaignV6', JSON.stringify(v)); } }, { version: 6, act1Rev: 2, questStep: de, act1Sub: 0, bishopsDefeated: (de > 7) + (de > 13) + (de > 19) + (de > 23), coins: 40, xp: LEVELS[nv - 1], playerName: 'Davi', owned: tem, awakeningSeen: true, stats: {}, announced: [] });
   }
   await p.goto(base + '/mundo-3d-prototype.html?debug3d=1', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.SevenSinsDebug3D, null, { timeout: 120000 });

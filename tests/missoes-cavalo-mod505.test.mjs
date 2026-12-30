@@ -10,9 +10,9 @@ test('cada cavalo tem a sua missão, no ato certo, e nenhum se ganha antes da ho
   assert.equal(ganhou('alazao', 9, 2, []), false); assert.equal(ganhou('alazao', 9, 2, ['cavalo-alazao']), true);
   assert.equal(ganhou('preto', 9, 0, ['cavalo-preto']), false, 'marca forjada em outra etapa não vale'); assert.equal(ganhou('unicornio', 35), false);
 });
-test('bônus existem, são pequenos e não passam de 10%', () => {
-  const b = bonusDosCavalos(cavalosGanhos(35, 0, [])); for (const k of ['moedas', 'galope', 'investida']) assert.ok(b[k] > 1 && b[k] <= 1.1, k); assert.equal(b.aguenta, 1);
-  assert.deepEqual(bonusDosCavalos([]), { aguenta: 0, moedas: 1, terreno: 0, galope: 1, investida: 1 }); assert.equal(freioDoChao(.6, .5), .8); assert.equal(freioDoChao(.6, 0), .6);
+test('bônus existem, são pequenos e não passam de 20%', () => {
+  const b = bonusDosCavalos(cavalosGanhos(35, 0, [])); for (const k of ['moedas', 'galope', 'investida']) assert.ok(b[k] > 1 && b[k] <= 1.1, k); assert.equal(b.vida, .2);
+  assert.deepEqual(bonusDosCavalos([]), { vida: 0, moedas: 1, terreno: 0, galope: 1, investida: 1 }); assert.equal(freioDoChao(.6, .5), .8); assert.equal(freioDoChao(.6, 0), .6);
 });
 test('levar a Nyra: reta acalma, curva fechada no galope derruba, e parado o bandido alcança', () => {
   const L = criaCarga(); for (let i = 0; i < 600; i++) assert.equal(L.tick(D, { vel: 13, giro: .4 }), ''); assert.equal(L.calma, 1);

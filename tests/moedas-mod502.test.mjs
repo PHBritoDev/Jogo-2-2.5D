@@ -12,11 +12,9 @@ test('cada ato paga mais que o anterior, e o último paga pelo menos 15 vezes o 
   for (const t of [M.COMUM, M.FORTE, M.CENA]) { assert.equal(t.length, 7); for (let i = 1; i < 7; i++) assert.ok(t[i] > t[i - 1]); }
   assert.equal(killReward('captor', 3).gold, 40); assert.equal(killReward('captor', 33).gold, 1000); assert.equal(typeof killReward('nada', NaN).gold, 'number');
 });
-test('todo ato tem o que comprar, e um degrau da Forja pede o anterior', () => {
-  for (let a = 1; a <= 7; a++) assert.ok(SHOP_ITEMS.some(i => M.atoDaEtapa(i.step) === a), 'ato ' + a);
-  assert.match(shopStatus(item('forja2'), { questStep: 35, level: 25, coins: 1e6, owned: new Set() }).reason, /Forja da Espada 1/);
-  assert.equal(M.degrausDaForja(new Set(['forja1', 'forja3'])), 1); assert.equal(M.forcaDaForja(new Set()), 1); assert.ok(M.forcaDaForja(new Set(M.DEGRAUS.map(f => f.id))) < 1.25);
-  assert.ok(migrateProgress({ version: 6, act1Rev: 2, questStep: 30, owned: ['forja1', 'forja2'] }).owned.includes('forja2')); assert.match(src, /espada\?forcaDaForja\(ownedItems\)/);
+test('todo ato tem no que gastar: loja até o Ato VI e melhorias até o fim', () => {
+  for (const a of [1, 2, 3, 4, 6]) assert.ok(SHOP_ITEMS.some(i => M.atoDaEtapa(i.step) === a), 'ato ' + a);
+  assert.deepEqual(migrateProgress({ version: 6, act1Rev: 2, questStep: 30, owned: ['aurora', 'forja1', 'forja2'], sword: 'aurora' }).forja, { nivel: { aurora: 2 }, fundidas: [], cavalo: 0 }, 'os degraus da Forja antiga viram nível');
 });
 test('save antigo: compra tudo que já comprava, e converte uma vez só', () => {
   const antes = { magic: 20, magic2: 35, magic3: 70, ultimate: 160, magic_plus: 90, magic2_plus: 120, magic3_plus: 160, skill_x_rupture: 55, skill_twin_portals: 95, skill_judgment_dragon: 140, skill_storm_eye: 150, aurora: 30, vigilia: 110, quantum: 165, celeste: 220 };

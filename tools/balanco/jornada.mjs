@@ -18,7 +18,9 @@ import { DIMENSIONS } from '../../dimensions3d.js';
 import { ROAD } from '../../prologue-road-flow.js';
 import { XP_REWARDS, KILL_REWARDS, killReward, levelFromXp, statsForLevel, SHOP_ITEMS, SWORDS, LEVELS } from '../../progression3d.js';
 import { leEvolucao } from '../../evolucao.js';
-import { CENA, DEGRAUS, COMUM, FORTE, num, forcaDaForja } from '../../moedas3d.js';
+import { CENA, COMUM, FORTE, num } from '../../moedas3d.js';
+import { larga } from '../../materiais.js';
+import * as FORJA from '../../forja.js';
 import { forcaDoAto, vidaDoInimigo, pesoDoGolpe, PESO, alivio, lutaSolo } from '../../equilibrio3d.js';
 
 /** Dano por segundo medido no jogo com golpe contínuo, sem poderes, no nível 1 (Mod 467). */
@@ -61,25 +63,26 @@ export function lutas() {
   for (const r of REMATCH) L.push(luta(6, 'Revanche · ' + r.name, RV[r.key], 1, r.hp, null, 28, { chefe: true, xp: XP_REWARDS.revanche, ouro: ACT6N.revanche }));
   const g = vidaDoInimigo('greedA', GREED_FORMS[0].hp, 1, 29);
   L.push({ ato: 6, nome: 'GANÂNCIA (três formas)', kind: 'greedA', n: 1, vida: g + Math.round(g * 1.15) + Math.round(Math.round(g * 1.15) * 1.25), perfil: null, step: 29, chefe: true, xp: ACT6N.xp, ouro: ACT6N.reward });
-  L.push({ ato: 7, nome: GASPAR.name, kind: 'dragao', n: 1, vida: Math.round(GASPAR.hp * forcaDoAto(33).vida), perfil: null, step: 33, xp: ACT7N.xp, ouro: ACT7N.reward });
+  L.push({ ato: 7, nome: GASPAR.name, kind: 'dragao', n: 1, vida: Math.round(GASPAR.hp * 1.55 * forcaDoAto(33).vida), perfil: null, step: 33, xp: ACT7N.xp, ouro: ACT7N.reward });
   return L;
 }
 
 /** Ordem em que um jogador comum gasta: primeiro a espada do momento, depois os poderes. */
-const COMPRAS = ['aurora', 'magic', 'magic2', 'magic3', 'vigilia', 'quantum', 'celeste', 'ultimate', 'skill_twin_portals', 'skill_judgment_dragon', 'magic_plus', 'magic2_plus', 'magic3_plus', 'skill_storm_eye', 'skill_x_rupture', ...DEGRAUS.map(f => f.id)];
+const COMPRAS = ['aurora', 'magic', 'magic2', 'magic3', 'vigilia', 'quantum', 'celeste', 'ultimate', 'skill_twin_portals', 'skill_judgment_dragon', 'magic_plus', 'magic2_plus', 'magic3_plus', 'skill_storm_eye', 'skill_x_rupture'];
 /** Só as lutas da história, sem missão paralela, conquista nem arquivo: o caso mais pobre. */
 export function simula() {
-  let xp = 0, ouro = ACT1.purse, espada = 'prota'; const tem = new Set(), linhas = [];
+  let xp = 0, ouro = ACT1.purse, espada = 'prota'; const tem = new Set(), linhas = [], bolsa = {}, azar = {}, F = FORJA.leForja(null); let semente = 7; const sorte = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
   const luz = step => leEvolucao({}, step, 0).despertar, grau = step => levelFromXp(xp, luz(step)); let passo = 0;
   const compra = step => { for (const id of COMPRAS) { const i = SHOP_ITEMS.find(q => q.id === id); if (!i) throw Error('poder sem ficha: ' + id); if (tem.has(id) || step < i.step || grau(step) < i.level || ouro < i.cost || (i.requires && !tem.has(i.requires))) continue; tem.add(id); ouro -= i.cost; if (i.kind === 'sword') espada = id; } };
   for (const l of lutas()) {
-    compra(l.step); passo = l.step; const nivel = grau(passo), s = statsForLevel(nivel, luz(passo)), dps = DPS_ESPADA[espada] * (1 + s.damageBonus) * forcaDaForja(tem);
+    compra(l.step); for (const v of FORJA.fundiveis(F, espada, tem)) ouro -= FORJA.funde(F, v, espada, ouro, tem); for (let g; (g = FORJA.melhoraEspada(F, espada, ouro, bolsa)); ) ouro -= g; passo = l.step; const nivel = grau(passo), s = statsForLevel(nivel, luz(passo)), dps = DPS_ESPADA[espada] * (1 + s.damageBonus) * FORJA.forca(F, espada);
     const vida = l.vida === 'a do herói' ? s.maxHP * ECO.vida : l.vida, total = vida * l.n;
-    linhas.push({ ...l, vida, total, nivel, despertar: luz(passo), heroi: s.maxHP, espada, ouroAntes: ouro, segundos: total / (dps * TEMPO_BATENDO), peso: pesoDoGolpe(l.step, !!l.chefe, l.kind === 'dragao' || lutaSolo(l.perfil)) });
+    linhas.push({ ...l, vida, total, nivel, despertar: luz(passo), heroi: s.maxHP, espada, ouroAntes: ouro, lamina: FORJA.nivelDa(F, espada), segundos: total / (dps * TEMPO_BATENDO), peso: pesoDoGolpe(l.step, !!l.chefe, l.kind === 'dragao' || lutaSolo(l.perfil)) });
     const r = l.perfil ? killReward(l.perfil, l.step) : { xp: 0, gold: 0 }; xp += r.xp * l.n + (l.xp || 0); ouro += r.gold * l.n + (l.ouro || 0);
+    if (l.perfil) for (let i = 0; i < l.n; i++) for (const d of larga({ ato: l.ato, chefe: /^(warden|miniboss|leader)/.test(l.perfil), azar, sorte })) bolsa[d.id] = (bolsa[d.id] || 0) + d.n;
   }
   compra(99);
-  return { linhas, fim: { xp, ouro, nivel: grau(35), tem } };
+  return { linhas, fim: { xp, ouro, nivel: grau(35), tem, forja: F, bolsa } };
 }
 
 const min = s => s < 90 ? Math.round(s) + ' s' : (s / 60).toFixed(1).replace('.', ',') + ' min';
@@ -88,15 +91,15 @@ export function documento() {
   o.push('# Balanceamento da Galáxia 1 (N7)', '', '> Gerado por `node tools/balanco/jornada.mjs --grava` a partir das tabelas do jogo. Não edite à mão: o teste', '> `tests/equilibrio-mod472.test.mjs` compara este arquivo com o código.', '',
     'Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossível demais.', '',
     '## As lutas, na ordem', '', '“Tempo” é a conta com o jogador batendo ' + Math.round(TEMPO_BATENDO * 100) + '% do tempo, só com a espada. Poder encurta; desviar muito alonga.', '',
-    '| Ato | Luta | Quantos | Vida de cada | Herói (nível · Despertar · vida) | Espada | Tempo | Peso do golpe |', '|---|---|---|---|---|---|---|---|');
-  for (const l of linhas) o.push(`| ${l.ato} | ${l.chefe ? '**' + l.nome + '**' : l.nome} | ${l.n} | ${l.vida} | ${l.nivel} · ${l.despertar} · ${l.heroi} | ${SWORDS[l.espada].name} | ${min(l.segundos)} | ×${String(l.peso).replace('.', ',')} |`);
+    '| Ato | Luta | Quantos | Vida de cada | Herói (nível · Despertar · vida) | Espada (nível) | Tempo | Peso do golpe |', '|---|---|---|---|---|---|---|---|');
+  for (const l of linhas) o.push(`| ${l.ato} | ${l.chefe ? '**' + l.nome + '**' : l.nome} | ${l.n} | ${l.vida} | ${l.nivel} · ${l.despertar} · ${l.heroi} | ${SWORDS[l.espada].name} (${l.lamina}) | ${min(l.segundos)} | ×${String(l.peso).replace('.', ',')} |`);
   o.push('', `No fim da história, sem nenhuma missão paralela: nível ${fim.nivel} de ${LEVELS.length}, ${fim.tem.size} de ${SHOP_ITEMS.length} itens da loja e ${fim.ouro} moedas na bolsa.`, '',
     '## O golpe do inimigo por ato', '', 'O herói vai de ' + statsForLevel(1).maxHP + ' a ' + statsForLevel(LEVELS.length, 7).maxHP + ' de vida. Sem peso, o fim do jogo seria a parte mais fácil.', '', '| Ato | Bando | Mini-chefe, rival e bicho grande | Chefe |', '|---|---|---|---|');
   for (const p of PESO) o.push(`| ${p.ato} | ×${String(p.tropa).replace('.', ',')} | ×${String(p.solo).replace('.', ',')} | ×${String(p.chefe).replace('.', ',')} |`);
   o.push('', 'Quem cai para o mesmo chefe passa a receber menos dano dele: ' + [1, 2, 3].map(q => Math.round((1 - alivio(q)) * 100) + '%').join(', ') + ' na 1ª, 2ª e 3ª queda. Lava e queimadura não mudam. Quem cai sai da dimensão, volta para a frente do portal e o Bispo recupera a vida toda (Mod 513). A Ganância segue a luta.', '',
     '## O herói', '', '| Nível | XP somado | Vida | Mana | Dano |', '|---|---|---|---|---|');
   LEVELS.forEach((x, i) => { const s = statsForLevel(i + 1); o.push(`| ${i + 1} | ${x} | ${s.maxHP} | ${s.maxMana} | +${Math.round(s.damageBonus * 100)}% |`); });
-  o.push('', 'Cada Despertar multiplica a vida por 1,10 e o dano por 1,15, e sobe o limite de nível: 5, 9, 13, 17, 20, 23 e 25. A tabela acima é sem nenhum Despertar.');
+  o.push('', 'Cada Despertar multiplica a vida por 1,10 e o dano por 1,15, e sobe o limite de nível: 11, 21, 31, 40, 48, 55 e 60. A tabela acima é sem nenhum Despertar.');
   o.push('', '## Espadas e poderes', '', '| Item | Preço | Nível | Dano por golpe | Dano por segundo |', '|---|---|---|---|---|');
   for (const [id, s] of Object.entries(SWORDS)) { const i = SHOP_ITEMS.find(q => q.id === id); o.push(`| ${s.name} | ${i ? i.cost : 'a primeira'} | ${i ? i.level : 1} | ${s.damage} | ${DPS_ESPADA[id]} |`); }
   for (const i of SHOP_ITEMS.filter(q => q.kind !== 'sword')) o.push(`| ${i.name} | ${i.cost} | ${i.level} | — | — |`);

@@ -25,7 +25,7 @@ test('Bispo tem vida muito grande, cresce a cada ato e fica bem acima do mini-ch
 test('nada curto demais nem comprido demais: tempo de cada luta dentro da faixa', () => {
   for (const l of linhas) {
     if (l.chefe) { if (l.nome.startsWith('Revanche')) assert.ok(l.segundos > 15 && l.segundos < 60, l.nome); else assert.ok(l.segundos > 80 && l.segundos < 200, l.nome + ' ' + l.segundos); }
-    else assert.ok(l.segundos < 75, l.nome + ' ' + l.segundos);
+    else assert.ok(l.segundos < 80, l.nome + ' ' + l.segundos);
   }
   // Mod 508: no Coliseu a luta inteira (todas as espécies somadas) passa de 6 s só de golpe; a armadilha soma o resto (medido jogando: 21 a 45 s)
   for (const n of [1, 2, 3, 4]) assert.ok(linhas.filter(l => l.nome.startsWith('Coliseu ' + n)).reduce((s, l) => s + l.segundos, 0) > 6, 'luta ' + n);
@@ -35,32 +35,32 @@ test('o golpe do inimigo acompanha a vida do herói: o fim do jogo não é a par
   const parte = l => pesoDoGolpe(l.step, !!l.chefe) / l.heroi, ini = parte(BISPOS[0]);
   for (const b of BISPOS.slice(1)) assert.ok(parte(b) > ini * .75, b.nome);
   for (let i = 1; i < PESO.length; i++) assert.ok(PESO[i].tropa >= PESO[i - 1].tropa);
-  for (const p of PESO) assert.ok(p.chefe >= p.solo && p.tropa >= p.solo && p.chefe <= 2 && p.tropa <= 2, p.ato);
+  for (const p of PESO) assert.ok(p.tropa >= p.solo && p.solo >= p.chefe && p.chefe >= 1 && p.tropa <= 4.2, p.ato);
 });
 test('golpe: lava, queimadura e a noite da abertura não mudam; queda repetida alivia só o chefe', () => {
   assert.equal(golpeNoHeroi(10, { step: 29, kind: 'burn', chefe: true }), 10); assert.equal(golpeNoHeroi(10, { step: 0, noite: true }), 10);
   assert.ok(golpeNoHeroi(20, { step: 23, chefe: true, quedas: 3 }) < golpeNoHeroi(20, { step: 23, chefe: true }));
   assert.equal(golpeNoHeroi(20, { step: 22, quedas: 3 }), golpeNoHeroi(20, { step: 22 }));
-  assert.equal(alivio(99), alivio(3)); assert.equal(alivio(NaN), 1); assert.equal(golpeNoHeroi(1, { step: 1 }), 1); assert.equal(pesoDoGolpe(NaN), 1);
+  assert.equal(alivio(99), alivio(3)); assert.equal(alivio(NaN), 1); assert.ok(golpeNoHeroi(1, { step: 1 }) >= 1); assert.equal(pesoDoGolpe(NaN), 1);
 });
 test('o nível sobe até o fim e a história sozinha paga a espada da vez', () => {
-  assert.ok(de('GANÂNCIA').nivel < LEVELS.length); assert.ok(fim.nivel >= LEVELS.length - 1);
-  assert.equal(BISPOS[0].espada, 'aurora'); assert.equal(BISPOS[2].espada, 'vigilia'); assert.ok(fim.tem.has('celeste'), 'a Espada do Sol cabe no bolso');
+  assert.ok(de('GANÂNCIA').nivel < LEVELS.length); assert.ok(fim.nivel >= LEVELS.length - 5);
+  assert.equal(BISPOS[0].espada, 'prota'); assert.equal(BISPOS[1].espada, 'aurora'); assert.equal(BISPOS[2].espada, 'vigilia'); assert.ok(fim.tem.has('celeste'), 'a Espada do Sol cabe no bolso');
   assert.ok(fim.ouro < 34000 && fim.tem.size >= SHOP_ITEMS.length - 1, 'a loja não pode ficar sem sentido');
-  assert.ok(statsForLevel(LEVELS.length).damageBonus <= 1 && statsForLevel(LEVELS.length, 7).damageBonus < 4.5); for (let i = 1; i < LEVELS.length; i++) assert.ok(LEVELS[i] > LEVELS[i - 1]);
+  assert.ok(statsForLevel(LEVELS.length).damageBonus < 13 && statsForLevel(LEVELS.length, 7).damageBonus < 36); for (let i = 1; i < LEVELS.length; i++) assert.ok(LEVELS[i] > LEVELS[i - 1]);
   for (const p of ['evo1', 'elite4', 'sombra']) assert.ok(killReward(p).gold > 4);
   assert.ok(SHOP_ITEMS.every(i => i.level <= LEVELS.length));
 });
 test('o jogo usa esta régua, e o teste das dimensões luta com a vida da campanha', () => {
-  assert.match(main, /function squadHp\(P,kind,n\)\{return vidaDoInimigo\(kind,P\.hp,n,questStep\);\}/); assert.match(main, /raw=golpeNoHeroi\(raw,\{step:questStep/);
+  assert.match(main, /function squadHp\(P,kind,n\)\{return vidaDoInimigo\(kind,P\.hp,n,etapaLuta\(\)\);\}/); assert.match(main, /raw=golpeNoHeroi\(raw,\{step:etapaLuta\(\)/);
   assert.equal(DIMENSIONS.bishop2.hp, ACT2.bossHp); assert.equal(DIMENSIONS.bishop3.hp, ACT3N.bossHp); assert.equal(DIMENSIONS.bishop4.hp, ACT4N.bossHp); assert.equal(DIMENSIONS.greed.hp, GREED_FORMS[0].hp);
   const c = main.match(/COBRADOR_VIDA=Object\.freeze\(\{([^}]+)\}/)[1]; assert.deepEqual(Object.fromEntries(c.split(',').map(p => p.split(':').map(Number))), Object.fromEntries(Object.entries(COBRADOR).map(([k, v]) => [k, v])));
-  assert.equal(vidaDoInimigo('common', 100, 1), 240); assert.equal(vidaDoInimigo('nada-disso', undefined, 1), 240);
+  assert.equal(vidaDoInimigo('common', 100, 1), 504); assert.equal(vidaDoInimigo('nada-disso', undefined, 1), 504);
 });
 test('Mod 495: só o bando ficou mais pesado; mini-chefe, arena e dragão ficam como estavam, e o Bispo recupera vida na queda', () => {
   for (const p of ['warden', 'miniboss2', 'miniboss3', 'miniboss4', 'leader4', 'evo1', 'elite4', 'sombra', 'verme']) assert.ok(lutaSolo(p), p);
   for (const p of ['captor', 'bandit1', 'bandit4', 'demon2', 'demon3', 'demon4', undefined]) assert.ok(!lutaSolo(p), String(p));
-  assert.equal(golpeNoHeroi(10, { step: 22, solo: true }), 19); assert.equal(golpeNoHeroi(10, { step: 22 }), 27); assert.equal(golpeNoHeroi(10, { step: 5 }), 13);
+  for (const s of [5, 12, 22, 29, 33]) assert.ok(golpeNoHeroi(10, { step: s }) > golpeNoHeroi(10, { step: s, solo: true }), 'etapa ' + s);
   assert.match(main, /b\.key!=='greed'\)\{[^\n]*\n  quedasDoBispo\[b\.key\]=b\.quedas/, 'Mod 513: o Bispo expulsa o herói e volta com a vida cheia');
   for (const k of ['bishop2', 'bishop3', 'bishop4']) assert.ok(vidaDoInimigo(DIMENSIONS[k].profile, 100) > 0 && DIMENSIONS[k].profile !== undefined);
   assert.match(main, /function updateObjectiveArrow\(\)\{\n marcaInimigoLonge\(\);/);

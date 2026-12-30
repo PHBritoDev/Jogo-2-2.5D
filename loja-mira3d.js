@@ -111,7 +111,6 @@ export const SOBRE = fz({
   vigilia: fz(['Rápida. Gruda no inimigo e não para. É a minha preferida, não conta pras outras.', 'A Mira falava que essa era a preferida dela. Trata bem.']),
   quantum: fz(['O corte fica aberto e machuca de novo. Quem forjou tinha muita raiva e muito tempo.', 'Tem uns dragões aí dentro. De noite eles roncam.']),
   celeste: fz(['Era o prêmio do Coliseu. Caiu tudo em volta e ela ficou em pé. Eu só busquei.', 'Quente, né? Pão em cima dela assa. Eu não devia ter testado.']),
-  forja: fz(['Me dá aqui. O fogo faz o resto. Volta com a mesma espada, só que mais brava.', 'Eu esquento, você segura firme. Fica mais forte e continua sendo sua.']),
   coat: fz(['Combina com você. Mentira, mas compra vida.', 'Leva, que dá mais saúde.'])
 });
 
@@ -160,7 +159,7 @@ export function conversa(quem, mem) {
   return Array.isArray(x) ? [...x] : [x];
 }
 export const temConversaNova = (quem, mem) => (mem.conversas[quem.fase] || 0) < CONVERSA[quem.fase].length;
-export function sobre(quem, id) { const s = SOBRE[/^forja/.test(id) ? 'forja' : id]; if (!s || quem.id === 'bilhete') return ''; return quem.id === 'mira' ? s[0] : s[1]; }
+export function sobre(quem, id) { const s = SOBRE[id]; if (!s || quem.id === 'bilhete') return ''; return quem.id === 'mira' ? s[0] : s[1]; }
 export function reage(quem, tipo, mem) {
   const L = REACAO[quem.id]?.[tipo]; if (!L) return ''; const n = mem.reacoes++; let t = vez(L, n);
   if (tipo === 'compra') t = t.replace('{pagina}', pagina(mem.compras++)); return t;

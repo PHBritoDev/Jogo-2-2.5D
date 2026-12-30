@@ -92,7 +92,7 @@ export function criaCavalo(T, gltf, clona, { sombra = true, aoPisar = null } = {
   /** Primeiro osso de um par que alcança `alvo`; s = para que lado a junta dobra (-1 = para trás). */
   function junta(b, filho, a, c, s) { a *= est.escala; c *= est.escala; b.updateWorldMatrix(true, false); A.setFromMatrixPosition(b.matrixWorld); D.copy(alvo).sub(A); const d = Math.max(Math.abs(a - c) + .02, Math.min(D.length(), a + c - .008)); D.normalize(); const co = Math.max(-1, Math.min(1, (a * a + d * d - c * c) / (2 * a * d)));
     X.crossVectors(lado, D).normalize(); if ((X.dot(frente) > 0) !== (s > 0)) X.negate(); X.multiplyScalar(Math.sqrt(1 - co * co)).addScaledVector(D, co).normalize(); aponta(b, filho, X); }
-  const D2 = new T.Vector3(), lado = new T.Vector3(), cima = new T.Vector3(), frente = new T.Vector3(), alvo = new T.Vector3(), est = { t: 0, fase: 0, vel: 0, salto: 0, assentoY: CAVALO.assento, assentoP: 0, visivel: 0, cauda: 0, rot: 0, escala: 1, empina: 0, asas: 0, arco: 0, queda: 0, pousoT: 9, pousoF: 0, noAr: false };
+  const D2 = new T.Vector3(), lado = new T.Vector3(), cima = new T.Vector3(), frente = new T.Vector3(), alvo = new T.Vector3(), est = { t: 0, fase: 0, vel: 0, salto: 0, assentoY: CAVALO.assento, assentoP: 0, visivel: 0, cauda: 0, rot: 0, escala: 1, empina: 0, asas: 0, arco: 0, queda: 0, pousoT: 9, pousoF: 0, noAr: false, cai: 0 };
 
   /** e: { dt, vel, curva (-1..1), ar (0..1 no salto), sobe (vel. vertical), inclinacao (rad, + = descendo) } */
   function quadro(e) {
@@ -106,7 +106,7 @@ export function criaCavalo(T, gltf, clona, { sombra = true, aoPisar = null } = {
     const sal = est.salto, chao = 1 - sal, f = est.fase * Math.PI * 2, galopa = Math.max(0, Math.min(1, (vel - 5.2) / 4)), respira = Math.sin(t * 1.7) * (1 - anda);
     // trote sobe duas vezes por ciclo; galope, uma
     const sobe = (Math.sin(f * 2 + .6) * (1 - galopa) + Math.sin(f + 2.5) * galopa) * p.balanco * anda * chao + respira * .004 - amorte * .17, incl = amorte * .13 + Math.sin(f + 1.1) * p.inclina * galopa * anda * chao - est.empina * chao - Math.max(-.32, Math.min(.32, (e.sobe || 0) * .045)) * sal;
-    raiz.rotation.set(est.rot * chao, raiz.rotation.y, -(e.curva || 0) * Math.min(.17, vel * .016) * chao, 'YXZ');
+    raiz.rotation.set(est.rot * chao, raiz.rotation.y, -(e.curva || 0) * Math.min(.17, vel * .016) * chao + est.cai * 1.42, 'YXZ');
     H.position.y = hp.y; raiz.updateMatrixWorld(true); lado.setFromMatrixColumn(raiz.matrixWorld, 0).normalize(); cima.setFromMatrixColumn(raiz.matrixWorld, 1).normalize(); frente.setFromMatrixColumn(raiz.matrixWorld, 2).normalize();
     // o tronco sobe e desce no eixo vertical do cavalo, seja qual for o eixo do esqueleto
     H.getWorldPosition(A).addScaledVector(cima, (sobe - .03 * anda) * est.escala); H.position.copy(H.parent.worldToLocal(A)); vira(H, lado, incl);

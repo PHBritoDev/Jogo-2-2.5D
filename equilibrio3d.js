@@ -24,29 +24,31 @@ export const VIDA = Object.freeze({
 /** Mod 501 (E2): os inimigos de cada ato crescem junto com o herói que chega nele. A força é fixa por lugar: nunca segue o nível
  *  do jogador. Assim o Despertar, que vem no fim do ato, deixa a luta com o Bispo e os inimigos antigos mais fáceis de verdade.
  *  `vida` = dano esperado do herói na chegada ÷ o que ele tinha antes da evolução; `golpe` = o mesmo para a vida dele. */
-export const FORCA_DO_ATO = Object.freeze([
-  { ate: 8, vida: 1, golpe: 1 }, { ate: 14, vida: 1.15, golpe: 1.1 }, { ate: 20, vida: 1.32, golpe: 1.21 }, { ate: 24, vida: 1.56, golpe: 1.4 },
-  { ate: 26, vida: 1.89, golpe: 1.66 }, { ate: 30, vida: 2.33, golpe: 2.03 }, { ate: Infinity, vida: 2.8, golpe: 2.39 }
-].map(Object.freeze));
-export function forcaDoAto(step) { const s = Number(step); return Number.isFinite(s) ? FORCA_DO_ATO.find(q => s <= q.ate) : FORCA_DO_ATO[0]; }
+/** Mod 544: um número por etapa da história (0 a 35), feito com o nível em que o herói chega nela (tools/balanco/jornada.mjs). Com 60 níveis a
+ *  conta por ato deixava o começo do ato impossível e o fim dele fácil. */
+export const FORCA_VIDA = Object.freeze([1, 1, 1.05, 1.1, 1.26, 1.27, 1.34, 1.34, 1.48, 1.63, 1.66, 1.7, 1.79, 1.88, 2.08, 2.28, 2.41, 2.55, 2.77, 2.96, 3.26, 3.56, 3.79, 4.67, 6.47, 8.62, 10.45, 12.28, 13.4, 14.61, 15.86, 17.11, 18.36, 19.61, 19.61, 19.61]);
+export const FORCA_GOLPE = Object.freeze([1, 1, 1.02, 1.07, 1.22, 1.22, 1.22, 1.22, 1.31, 1.39, 1.42, 1.46, 1.54, 1.61, 1.74, 1.87, 1.97, 2.07, 2.25, 2.44, 2.63, 2.82, 3.04, 3.79, 4.7, 5.61, 6.85, 8.08, 8.9, 9.83, 10.66, 11.5, 12.33, 13.17, 13.17, 13.17]);
+export function forcaDoAto(step) { const s = Number(step), i = Number.isFinite(s) ? Math.max(0, Math.min(35, Math.floor(s))) : 0; return { vida: FORCA_VIDA[i], golpe: FORCA_GOLPE[i] }; }
+/** Mod 544 (B1): "mato todo mundo com um único hit". Tropa aguenta o dobro; mini-chefe e Bispo, metade a mais. */
+export const DURO = Object.freeze({ tropa: 2.1, mini: 1.6, chefe: 1.55 });
 export function vidaDoInimigo(kind, ficha, n = 1, step = 0) {
   const F = forcaDoAto(step).vida;
-  if (isMini(kind)) return Math.round(miniHp(kind, ficha || 480) * F);
+  if (isMini(kind)) return Math.round(miniHp(kind, ficha || 480) * DURO.mini * F);
   const V = VIDA[kind] || VIDA.common;
-  return Math.round((ficha || V.ficha) * V.mult * (n >= 3 ? V.grupo : 1) * F);
+  return Math.round((ficha || V.ficha) * V.mult * (n >= 3 ? V.grupo : 1) * (/^(common|bandit|e[234])$/.test(VIDA[kind] ? kind : 'common') ? DURO.tropa : DURO.chefe) * F);
 }
 
 /** Peso dos golpes inimigos por etapa da campanha (questStep). `solo` = mini-chefe, luta de um contra um e bicho grande.
  *  Mod 495 (H1): na partida do zero ao fim o bando dos Atos III a V tirava só 1 a 8% da vida por luta; mini-chefes e Bispos estavam
  *  certos. Só a tropa subiu. O golpe dela é pequeno (8 a 10), então mesmo com peso maior dói menos que o do chefe. */
 export const PESO = Object.freeze([
-  { ate: 8, ato: 'I', tropa: 1.3, solo: 1, chefe: 1.12 },
-  { ate: 14, ato: 'II', tropa: 1.45, solo: 1, chefe: 1.35 },
-  { ate: 20, ato: 'III', tropa: 1.8, solo: 1.2, chefe: 1.75 },
-  { ate: 24, ato: 'IV', tropa: 1.9, solo: 1.35, chefe: 1.6 },
-  { ate: 26, ato: 'V', tropa: 1.9, solo: 1.5, chefe: 1.6 },
-  { ate: 30, ato: 'VI', tropa: 1.9, solo: 1.6, chefe: 1.6 },
-  { ate: Infinity, ato: 'VII', tropa: 1.9, solo: 1.6, chefe: 1.6 }
+  { ate: 8, ato: 'I', tropa: 2.7, solo: 2.2, chefe: 1.15 },
+  { ate: 14, ato: 'II', tropa: 3, solo: 2.3, chefe: 1.4 },
+  { ate: 20, ato: 'III', tropa: 3.5, solo: 2.6, chefe: 1.75 },
+  { ate: 24, ato: 'IV', tropa: 3.6, solo: 2.7, chefe: 1.75 },
+  { ate: 26, ato: 'V', tropa: 3.6, solo: 2.7, chefe: 1.75 },
+  { ate: 30, ato: 'VI', tropa: 3.6, solo: 2.8, chefe: 1.75 },
+  { ate: Infinity, ato: 'VII', tropa: 3.6, solo: 2.8, chefe: 1.75 }
 ].map(Object.freeze));
 /** Dano do ambiente (lava, queimadura contínua) e golpe roteirizado não mudam com o ato. `medido` (Mod 542) já vem como parte da vida:
  *  com o peso do ato por cima, a faixa de fogo do Ato VII tirava 54% em vez de 12% e matava em dois toques. */

@@ -9,7 +9,7 @@
  * fica enquanto houver algo liberado que o jogador ainda não viu na loja ou que já dá para pagar.
  * A primeira metade é pura (testes em tests/progressao-mod445.test.mjs); a segunda só mexe no DOM.
  */
-import { DEGRAUS, num } from './moedas3d.js';
+import { num } from './moedas3d.js';
 import { SHOP_ITEMS, shopStatus, statsForLevel } from './progression3d.js';
 
 /** Liberado = etapa, nível e pré-requisito cumpridos (o dinheiro é outra história). */
@@ -46,7 +46,6 @@ export const HOWTO = Object.freeze({
   magic_plus: ['Não tem tecla nova: melhora o Cerco que você já usa.', 'Cada lâmina passa de 14 para 16 de dano.'],
   magic2_plus: ['Não tem tecla nova: melhora a Chuva de Estrelas.', 'Cada estrela passa de 4 para 5 de dano.'],
   magic3_plus: ['Não tem tecla nova: melhora a Fênix.', 'Quando ela cai, uma espada gigante sobe do chão no mesmo lugar.', 'São mais 60 de dano em quem estiver ali.'],
-  ...Object.fromEntries(DEGRAUS.map(f => [f.id, ['Não tem tecla nova: vale para todas as suas espadas.', 'Cada degrau soma mais 3% de dano. O próximo aparece aqui no ato seguinte.']])),
   aurora: ['Equipe na loja ou no inventário (I).', 'Os golpes são lentos e pegam vários inimigos de uma vez. Comece um pouco antes de chegar perto.', 'O botão do rito solta quatro cortes de fogo que atravessam a luta.'],
   vigilia: ['Equipe na loja ou no inventário (I).', 'Alguns golpes acertam duas ou três vezes. Fique colado no inimigo e não pare de bater.', 'O botão do rito corta em volta de você: use quando estiver cercado.'],
   quantum: ['Equipe na loja ou no inventário (I).', 'Cada corte fere de novo um instante depois. Dá para bater e já sair de perto.', 'O botão do rito chama dois dragões em volta do alvo.'],
@@ -77,7 +76,7 @@ export function createUnlockHud(hooks, doc = globalThis.document) {
   }
   function unlock(items) { for (const i of items) if (!queue.includes(i) && shown !== i) queue.push(i); }
   function show(item) {
-    shown = item; left = 11; const have = hooks.coins(), ok = have >= item.cost, what = item.kind === 'forja' ? 'FORJA NA LOJA' : item.kind === 'sword' ? 'NOVA ESPADA NA LOJA' : item.kind === 'upgrade' ? 'MELHORIA NA LOJA' : 'NOVO PODER NA LOJA';
+    shown = item; left = 11; const have = hooks.coins(), ok = have >= item.cost, what = item.kind === 'sword' ? 'NOVA ESPADA NA LOJA' : item.kind === 'upgrade' ? 'MELHORIA NA LOJA' : 'NOVO PODER NA LOJA';
     card.innerHTML = '<div class="uc-art">' + hooks.icon(item.id) + '</div><div class="uc-body"><span class="uc-k">' + what + '</span><strong>' + item.name + '</strong><span class="uc-c">' + num(item.cost) + ' moedas · ' + (ok ? 'você já pode comprar' : 'faltam ' + (item.cost - have)) + '</span><div class="uc-b"><button type="button" class="go">IR PARA A LOJA</button><button type="button" class="later">DEPOIS</button></div></div><i class="uc-t"></i>';
     card.querySelector('.go').addEventListener('click', () => go(item.sector)); card.querySelector('.later').addEventListener('click', close);
     card.hidden = false; void card.offsetWidth; card.classList.add('in');
