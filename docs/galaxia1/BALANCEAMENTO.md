@@ -18,7 +18,7 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 1 | Cobradores do Dízimo | 5 | 210 | 3 · 0 · 600 | Dívida de Sangue | 27 s | ×1,3 |
 | 1 | A chacina | 3 | 296 | 4 · 0 · 650 | Dívida de Sangue | 21 s | ×1,3 |
 | 1 | Guardião do Portal | 1 | 900 | 5 · 1 · 770 | Dívida de Sangue | 18 s | ×1 |
-| 1 | **VHAZRAEL** | 1 | 4200 | 5 · 1 · 770 | Dívida de Sangue | 84 s | ×1,3 |
+| 1 | **VHAZRAEL** | 1 | 4200 | 5 · 1 · 770 | Dívida de Sangue | 84 s | ×1,12 |
 | 2 | Família Arruda | 3 | 241 | 6 · 1 · 830 | Dívida de Sangue | 14 s | ×1,6 |
 | 2 | Portão do vulcão | 2 | 319 | 6 · 1 · 830 | Dívida de Sangue | 12 s | ×1,6 |
 | 2 | Laboratório | 3 | 271 | 6 · 1 · 830 | Dívida de Sangue | 16 s | ×1,6 |
@@ -64,7 +64,7 @@ O herói vai de 500 a 3310 de vida. Sem peso, o fim do jogo seria a parte mais f
 
 | Ato | Bando | Mini-chefe, rival e bicho grande | Chefe |
 |---|---|---|---|
-| I | ×1,3 | ×1 | ×1,3 |
+| I | ×1,3 | ×1 | ×1,12 |
 | II | ×1,45 | ×1 | ×1,35 |
 | III | ×1,8 | ×1,2 | ×1,75 |
 | IV | ×1,9 | ×1,35 | ×1,6 |
@@ -72,7 +72,7 @@ O herói vai de 500 a 3310 de vida. Sem peso, o fim do jogo seria a parte mais f
 | VI | ×1,9 | ×1,6 | ×1,6 |
 | VII | ×1,9 | ×1,6 | ×1,6 |
 
-Quem cai para o mesmo chefe passa a receber menos dano dele: 10%, 20%, 30% na 1ª, 2ª e 3ª queda. Lava e queimadura não mudam. Quem cai sai da dimensão, volta para a frente do portal e o Bispo recupera a vida toda (Mod 513). A Ganância segue a luta.
+Quem cai para o mesmo chefe passa a receber menos dano dele: 15%, 30%, 45% na 1ª, 2ª e 3ª queda. Lava e queimadura não mudam. Quem cai sai da dimensão, volta para a frente do portal e o Bispo recupera a vida toda (Mod 513). A Ganância segue a luta.
 
 ## O herói
 
