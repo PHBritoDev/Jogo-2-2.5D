@@ -183,7 +183,7 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
  }
  const lightHall=hallDetails(T,{root,feature,landmarks});
  const animateBasins=dressBasins(T,{feature,ground,lib,root,landmarks,register});
- const water=lakes(T),snow=weather(T,low),sky=skyVeil(T);root.add(water.group,snow.mesh,sky.mesh);
+ const water=lakes(T,(x,z)=>landscape(x,z)),snow=weather(T,low),sky=skyVeil(T);root.add(water.group,snow.mesh,sky.mesh);
  const relative=(x,z)=>[x-CASTLE.x,z-CASTLE.z];
  function reserve(x,z){const [dx,dz]=relative(x,z);
   return Math.abs(dx)<81&&dz>=-110&&dz<92||near(x,z,TOWN,TOWN.flat+4)||Math.abs(dx)<25&&dz>=-190&&dz<-110||Math.abs(x-DOJO.x)<22&&z>=-1686&&z<DOJO.z+25||SHELTERS.some(s=>near(x,z,s,6))||clearings.some(s=>near(x,z,s,5))||landmarkSolids.some(s=>near(x,z,s,s.r+3));}
@@ -227,7 +227,7 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
    c.lerp(tone.set(0xd7b7c2),flower*(.50+.23*ns)).lerp(tone.set(0xe3dedc),cold*.31*(1-rock));
    // Rocha estratificada (faixas horizontais) com neve presa nas saliências das camadas frias.
    const strata=Math.sin(y*.42+ns*4);
-   c.lerp(rockTone.set(cold>.5?0x5e6875:0x675b55).multiplyScalar((.82+.36*ns)*(.86+.14*strata)),rock*.88);
+   c.lerp(rockTone.set(cold>.5?0x5e6875:0x84726a).multiplyScalar((.82+.36*ns)*(.86+.14*strata)),rock*.88);
    if(cold>.5)c.lerp(tone.set(0xe4ebf2),rock*cold*smooth(.55,.95,strata)*.6);
    mix.push(flower*(.50+.5*ns),cold*(1-rock*.85),road);c.multiplyScalar(.91+.23*n2);h.push(x,y-.12,z);colors.push(c.r,c.g,c.b);uv.push(x*.15,z*.15);
    if(i&&j){const a=j*n+i-n-1,b=a+1,d=a+n,e=d+1;

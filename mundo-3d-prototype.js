@@ -3846,7 +3846,7 @@ function travFx(){return waterFx||(waterFx=createWaterFx(THREE,scene));}
 function heroWaterAt(x,z,floor){
  if(voidMode||caveWalk||inJourney(x,z))return null;
  const p=sampleRoad(x,z);
- if(regionWeight(x,z,p)>.12)return lakeEllipse(x,z,SPRING_LAKE)<1?waterAt(SPRING_LAKE.y+.08,floor):null;
+ if(regionWeight(x,z,p)>.12)return lakeEllipse(x,z,SPRING_LAKE)<1.14?waterAt(SPRING_LAKE.y+.08,floor):null;
  const w=terrain3D.waterDepth(x,z);return w>.05?waterAt(terrain3D.height(x,z)+w,floor):null;
 }
 function heroSwimOk(x,z){return !voidMode&&lakeEllipse(x,z,SPRING_LAKE)<1;}
