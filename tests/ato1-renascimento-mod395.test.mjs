@@ -46,9 +46,9 @@ test('relevo: musgo sem octógonos (decalque macio) e serras distantes com rocha
 
 test('moradores homens vestidos (túnica, calça, cinto e botas) sem trocar o modelo', () => {
   const s = fs.readFileSync(new URL('../eldoria-meshy-npcs.js', import.meta.url), 'utf8');
-  assert.match(s, /if\(sex==='man'&&!V\)dressVillager\(src,/ /* Mod 440: variações já vêm vestidas na textura */);
-  assert.match(s, /vRest = position;/, 'regiões pela pose de repouso: a roupa não escorrega com a animação');
-  assert.match(s, /float boots = /); assert.match(s, /float tunic = /);
+  const r = fs.readFileSync(new URL('../roupa-aldeao3d.js', import.meta.url), 'utf8');
+  assert.match(s, /vesteHomem\(THREE,corpo,armarioDe\(roupas\)/); assert.doesNotMatch(s, /dressVillager/); // Mod 532: roupa de pano no lugar da pintura no corpo
+  for (const p of ['Tunica', 'Calca', 'Bota', 'Cinto']) assert.ok(r.includes("'" + p + "'"), p);
 });
 
 test('combate aéreo: toda espada faz 3 cortes no ar e só então a descida; pousar zera a contagem', () => {

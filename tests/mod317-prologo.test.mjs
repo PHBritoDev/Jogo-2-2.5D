@@ -18,7 +18,7 @@ const read = f => fs.readFileSync(new URL(f, root), 'utf8');
 const world = read('mundo-3d-prototype.js');
 
 test('Gate 1 — assets reais com caminho exato (nenhum substituto)', () => {
-  for (const f of ['Anjos.glb', 'BracoDireitoEsquerdo.glb', 'Asas.glb', 'AnjoGuiador-otimizado.glb', 'NPC_Masculino_Animado_Otimizado_1K.glb', 'Cabelo-otimizado.glb', 'Cavalo.glb', 'ArreiosCavalo.glb', 'Carroça.glb', 'Npc-lod2.glb'])
+  for (const f of ['Anjos.glb', 'BracoDireitoEsquerdo.glb', 'Asas.glb', 'AnjoGuiador-otimizado.glb', 'NPC_Masculino_Animado_Otimizado_1K.glb', 'Cabelos.glb', 'RoupaHomem.glb', 'Cavalo.glb', 'ArreiosCavalo.glb', 'Carroça.glb', 'Npc-lod2.glb'])
     assert.ok(fs.existsSync(new URL(f, root)), f);
   assert.match(world, /opt\('\.\/Anjos\.glb\?v=mod317'\),opt\('\.\/BracoDireitoEsquerdo\.glb\?v=mod317'\)/);
 });

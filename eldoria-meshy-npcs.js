@@ -1,11 +1,13 @@
 /** Eldória — NPCs Meshy recentes, sem Npc.glb, NpcEspecial ou personagens procedurais. */
+import {vesteHomem,armarioDe,conjuntoDe,corteDe,COR_DO_ROSTO,CONJUNTOS} from './roupa-aldeao3d.js';
 export const ELDORIA_NPC_MODELS=Object.freeze({
  man:'NPC_Masculino_Animado_Otimizado_1K.glb',
  woman:'MulherNpc-otimizado.glb',
  boy:'CriancaNpc-otimizado.glb',
  girl:'MeninaNpc-otimizado.glb',
- maleHair:'Cabelo-otimizado.glb',
- femaleHair:'CabeloMulher-otimizado.glb'
+ hair:'Cabelos.glb',
+ clothes:'RoupaHomem.glb',
+ boyShoes:'SapatoMenino.glb'
 });
 /** Mod 440 — variações repintadas no Meshy: a MESMA malha e o mesmo esqueleto da base, com roupa, rosto e cabelo pintados
  *  próprios (tools/npc/montar-npcs.mjs). Os pacotes NpcClipes-* trazem os clipes da biblioteca do Meshy redirecionados para cada
@@ -120,14 +122,14 @@ export function meshyHeadFrame(THREE,model,headPts){
  let chinV=1e9;for(let i=0;i<n;i++)if(W[i]>wMax*.35&&Math.abs(U[i])<.03)chinV=Math.min(chinV,V[i]);
  return {c,f,r,U,V,W,n,ru,rv:(y1-y0)/2,rw,crownV:y1-c.y,noseV,chinV:chinV<1e8?chinV:-(y1-y0)/2,wMax,head,front};
 }
-/** Encaixes de cabelo PRÉ-CALCULADOS (fitMeshyHair completo, medido no próprio GLB; chave corpo|cabelo|estilo).
+/** Encaixes de cabelo PRÉ-CALCULADOS (fitMeshyHair completo, medido no próprio GLB; chave = tipo de corpo; todo corte divide o mesmo topo).
  *  A busca completa custa 1,5–5 s de CPU por combinação (≈6 mil passos) e travava o celular ao chegar à vila; em jogo
  *  só se lê esta tabela. Combinação nova cai na busca grossa (≈100× mais barata) e avisa no console para medir aqui. */
 export const ELDORIA_HAIR_FITS=Object.freeze({
- 'NPC_Masculino_Animado_Otimizado_1K.glb|Cabelo-otimizado.glb|short':{S:.2558,dy:.05,dw:-.03,tilt:0,hcx:0,hcz:0,hy1:.8276},
- 'MulherNpc-otimizado.glb|CabeloMulher-otimizado.glb|long':{S:.3204,dy:.05,dw:-.035,tilt:0,hcx:.0053,hcz:.001,hy1:.9438},
- 'CriancaNpc-otimizado.glb|Cabelo-otimizado.glb|short':{S:.2508,dy:.05,dw:-.03,tilt:0,hcx:0,hcz:0,hy1:.8276},
- 'MeninaNpc-otimizado.glb|CabeloMulher-otimizado.glb|long':{S:.2968,dy:.05,dw:-.035,tilt:0,hcx:.0053,hcz:.001,hy1:.9438}
+ man:{S:.2558,dy:.05,dw:-.03,tilt:0,hcx:0,hcz:0,hy1:.8276},
+ woman:{S:.324,dy:.02,dw:-.018,tilt:0,hcx:.0053,hcz:.001,hy1:.9438},
+ boy:{S:.2508,dy:.05,dw:-.03,tilt:0,hcx:0,hcz:0,hy1:.8276},
+ girl:{S:.302,dy:.018,dw:-.018,tilt:0,hcx:.0053,hcz:.001,hy1:.9438}
 });
 /** Busca o encaixe do cabelo no crânio: escala, altura e recuo que cobrem o couro cabeludo sem entrar na cabeça nem
  *  cobrir os olhos. hair: pontos locais (x,y,z) do GLB de cabelo; devolve {S,dy,dw,score,coverage,penetration}. */
@@ -161,10 +163,10 @@ export function fitMeshyHair(F,hair,{female=false,coarse=false}={}){
 /** Cabelo com cor própria: material clonado por NPC, mapa de gradiente sobre a luminância da textura (mantém fios). */
 export function tintMeshyHair(THREE,root,color){
  const pal=ELDORIA_HAIR_COLORS[color];if(!pal)return;
- root.traverse(o=>{if(!o.isMesh)return;const m=o.material.clone();const dark=new THREE.Color(pal[0]),light=new THREE.Color(pal[1]);
+ root.traverse(o=>{if(!o.isMesh)return;const m=o.material.clone();m.roughness=.82;m.metalness=0;m.roughnessMap=m.metalnessMap=null;const dark=new THREE.Color(pal[0]),light=new THREE.Color(pal[1]);
   m.onBeforeCompile=sh=>{sh.uniforms.uHairDark={value:dark};sh.uniforms.uHairLight={value:light};
    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uHairDark;uniform vec3 uHairLight;')
-    .replace('#include <map_fragment>','#include <map_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.299,.587,.114));diffuseColor.rgb=mix(uHairDark,uHairLight,smoothstep(.0,.32,l));}');};
+    .replace('#include <map_fragment>','#include <map_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.299,.587,.114));diffuseColor.rgb=mix(uHairDark,uHairLight,smoothstep(.0,.1,l));}');};
   m.customProgramCacheKey=()=>'cabelo-gradiente';o.material=m;});
 }
 const smoothstep=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
@@ -243,34 +245,13 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
   for(const re of tests){const found=clips.find(c=>re.test(c.name)&&!/(attack|combat|sword)/i.test(c.name));if(found)return found;}
   return null;
  };
-/** Mod 395: o modelo masculino base veste só segunda-pele preta, short e pés descalços (parecia NPC sem roupa).
-  *  Sem trocar o modelo: o próprio material é "vestido" por região do corpo em REPOUSO (posição de bind, não segue a
-  *  animação): túnica de linho/lã no tronco e mangas, calça de pano por cima da pele das pernas, cinto e botas. */
- const OUTFITS=[[0x6b4a2e,0x4a3d30],[0x55613d,0x463a2b],[0x7c6c4c,0x4b4032],[0x6a3c36,0x3d4535],[0x435465,0x52432f],[0x8a7a5a,0x463729]];
- function dressVillager(root,seed){const [tun,leg]=OUTFITS[seed%OUTFITS.length];
-  root.traverse(o=>{if(!o.isSkinnedMesh||!o.material||!o.material.map)return;o.geometry.computeBoundingBox();const H=o.geometry.boundingBox.max.y||1.7,m=o.material.clone();
-   m.onBeforeCompile=sh=>{sh.uniforms.uTun={value:new THREE.Color(tun)};sh.uniforms.uLeg={value:new THREE.Color(leg)};sh.uniforms.uH={value:H};
-    sh.vertexShader=sh.vertexShader.replace('void main() {','varying vec3 vRest;\nvoid main() {').replace('#include <begin_vertex>','#include <begin_vertex>\nvRest = position;');
-    sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform vec3 uTun, uLeg; uniform float uH; varying vec3 vRest;\nvoid main() {').replace('#include <map_fragment>',`#include <map_fragment>
-     { float h = vRest.y / uH; vec3 c = diffuseColor.rgb; float lum = dot(c, vec3(.299, .587, .114));
-       float skin = step(.2, c.r) * step(c.g + .03, c.r) * step(c.b, c.g + .02);
-       float dark = 1. - smoothstep(.1, .2, lum);
-       float weave = .9 + .2 * fract(sin(dot(floor(vRest.xy * 260.), vec2(12.9898, 78.233))) * 43758.5453);
-       float legs = (1. - step(.5, h)) * max(skin, dark);                     // short e pele das pernas viram calça
-       float tunic = step(.5, h) * step(h, .86) * dark;                        // segunda-pele preta vira túnica (tronco e mangas)
-       float belt = step(.545, h) * step(h, .565) * step(abs(vRest.x), .2);
-       float boots = 1. - step(.1, h);
-       vec3 shade = vec3(.55 + 1.6 * lum);
-       c = mix(c, uLeg * shade * weave, legs);
-       c = mix(c, uTun * shade * weave, tunic);
-       c = mix(c, vec3(.16, .1, .06) * shade, max(belt * step(.3, dark + skin), boots));
-       diffuseColor.rgb = c; }`);};
-   m.customProgramCacheKey=()=>'aldeao-vestido';o.material=m;});}
+ /** Quem tem nome (o chamador pediu um visual) é sempre igual em qualquer lugar; quem é só morador varia com o ponto. */
+ const sementeDe=(look,pos)=>{if(look.variant===undefined&&!look.hair)return pos;const s=[look.variant,look.hair,look.hairColor,look.beard,look.outfit].join();let h=7;for(let i=0;i<s.length;i++)h=Math.imul(h,31)+s.charCodeAt(i)|0;return Math.abs(h);};
  async function create({sex,age='adult',role='idle',x,z,yaw=0,hair=true,hairToHead=true,look={}}){
-  const variant=pickNpcVariant(rotation,sex,age,look),V=variant?ELDORIA_NPC_VARIANTS[variant]:null;
-  if(V){if(V.age&&age==='adult')age=V.age;if(!look.keepHair)hair=false;if(V.beard&&look.beard===undefined)look={...look,beard:V.beard,beardColor:V.beardColor};}
+  const semente=sementeDe(look,Math.abs(Math.round(x*7.3+z*3.1))),variant=pickNpcVariant(rotation,sex,age,look),V=variant?ELDORIA_NPC_VARIANTS[variant]:null;
+  if(V){if(V.age&&age==='adult')age=V.age;look={hairColor:COR_DO_ROSTO[variant],...look};if(V.age==='elder'&&sex==='man'&&semente%2)hair=false;if(V.beard&&look.beard===undefined)look={...look,beard:V.beard,beardColor:V.beardColor};}
   const file=V?V.file:ELDORIA_NPC_MODELS[sex];if(!file)throw Error('NPC Meshy desconhecido: '+sex);
-  const [gltf,pack]=await Promise.all([load(file),ELDORIA_NPC_CLIP_PACKS[sex]?load(ELDORIA_NPC_CLIP_PACKS[sex]).catch(()=>null):null]);
+  const [gltf,roupas,pack]=await Promise.all([load(file),sex==='man'||sex==='boy'?load(sex==='boy'?ELDORIA_NPC_MODELS.boyShoes:ELDORIA_NPC_MODELS.clothes).catch(e=>{console.warn('Roupa não carregou',e);return null;}):null,ELDORIA_NPC_CLIP_PACKS[sex]?load(ELDORIA_NPC_CLIP_PACKS[sex]).catch(()=>null):null]);
   const src=cloneSkinned(gltf.scene),box=measureMeshyNpcBounds(THREE,src);
   const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
   if(size.y<.01||!Number.isFinite(size.y))throw Error('Altura NPC invalida: '+file);
@@ -297,7 +278,10 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
    body.position.y+=groundHeightAt(x,z)-sitting.min.y+.025;
   }
   src.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;}});
-  if(sex==='man'&&!V)dressVillager(src,look.outfit??seed);
+  if(roupas){ // Mod 532: roupa de pano por cima; o corpo coberto sai do desenho
+   const conj=sex==='boy'?'menino':look.conjunto||conjuntoDe(variant,age==='elder',semente,role),chapeu=!!CONJUNTOS[conj].chapeu&&(look.chapeu??semente%5<2)&&role!=='down'&&role!=='sit';if(chapeu)hair=false;
+   src.updateMatrixWorld(true);let corpo=null;src.traverse(o=>{if(!corpo&&o.isSkinnedMesh)corpo=o;});if(corpo)vesteHomem(THREE,corpo,armarioDe(roupas),{conjunto:conj,paleta:look.outfit??semente,chapeu});
+  }
   const nativeClips=allClips;
   // Em alguns GLBs só há Walking/Running: evitar a pose rígida em T.
   const clip=roleClip||clipFor(nativeClips,role)||nativeClips.find(c=>/walking/i.test(c.name))||null;
@@ -327,14 +311,14 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
   const bodyRot=body.rotation.clone(),saved=[];
   const neutral=()=>{src.traverse(o=>{if(o.isBone)saved.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]);});body.rotation.set(0,0,0);src.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.pose();});holder.updateMatrixWorld(true);};
   const restorePose=()=>{body.rotation.copy(bodyRot);for(const [b,p,q,sc] of saved){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(sc);}holder.updateMatrixWorld(true);};
-  if(role!=='down'&&hair)neutral();
-  if(hair&&role!=='down'&&(style==='short'||style==='long')){
-   const hairFile=style==='long'?ELDORIA_NPC_MODELS.femaleHair:ELDORIA_NPC_MODELS.maleHair;
+  if(hair)neutral();
+  if(hair&&(style==='short'||style==='long')){
+   const hairFile=ELDORIA_NPC_MODELS.hair,corte=look.corte||corteDe(sex,age,semente);
    try{
     holder.updateMatrixWorld(true);
     headFrame=meshyHeadFrame(THREE,src,meshyHeadVertices(THREE,src));
-    const hairGltf=await load(hairFile),hairScene=hairGltf.scene.clone(true);
-    const key=file+'|'+hairFile+'|'+style;let fit=fitCache.get(key)||ELDORIA_HAIR_FITS[key]||null;
+    const hairGltf=await load(hairFile),hairScene=new THREE.Group();hairScene.add(hairGltf.scene.getObjectByName(corte).clone(true));
+    const key=sex;let fit=fitCache.get(key)||ELDORIA_HAIR_FITS[key]||null;
     if(!fit){const pts=[],v=new THREE.Vector3();hairScene.updateMatrixWorld(true);
      hairScene.traverse(o=>{if(!o.isMesh)return;const P=o.geometry.attributes.position,st=Math.max(1,Math.floor(P.count/2500));for(let i=0;i<P.count;i+=st){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);pts.push(v.x,v.y,v.z);}});
      console.warn('Encaixe de cabelo sem tabela (busca grossa em tempo de jogo):',key);
@@ -342,7 +326,7 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
     if(fit&&headFrame){
      const accessory=new THREE.Group();accessory.name='CabeloMeshy';accessory.userData.fit=fit;
      hairScene.position.set(-fit.hcx,-fit.hy1,-fit.hcz);accessory.add(hairScene);
-     if(look.hairColor)tintMeshyHair(THREE,hairScene,look.hairColor);
+     tintMeshyHair(THREE,hairScene,look.hairColor||'castanho');
      const F=headFrame,pos=F.c.clone().addScaledVector(F.f,fit.dw);pos.y+=F.crownV+fit.dy;
      accessory.position.copy(pos);accessory.rotation.set(fit.tilt||0,Math.atan2(F.f.x,F.f.z),0,'YXZ');accessory.scale.setScalar(fit.S);accessory.updateMatrixWorld(true);
      if(F.head)F.head.attach(accessory);else holder.attach(accessory);
@@ -350,14 +334,14 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
    }catch(e){console.warn('Cabelo não foi aplicado:',hairFile,e);}
   }
   // base de cabelo no couro cabeludo: sob o cabelo curto (fecha as falhas entre mechas) e nos estilos raspado/calvo
-  if(role!=='down'&&hair&&(style==='short'||style==='buzz'||style==='balding')){
+  if(!V&&hair&&(style==='short'||style==='buzz'||style==='balding')){
    try{holder.updateMatrixWorld(true);headFrame=headFrame||meshyHeadFrame(THREE,src,meshyHeadVertices(THREE,src));makeMeshyScalp(THREE,src,headFrame,style==='short'?'base':style,look.hairColor||'preto');}catch(e){console.warn('Couro cabeludo não aplicado',e);}
   }
   // barba por casca da própria malha do rosto (só homens adultos/idosos)
-  if(look.beard&&look.beard!=='none'&&sex==='man'&&role!=='down'){
+  if(look.beard&&look.beard!=='none'&&sex==='man'){
    try{holder.updateMatrixWorld(true);const F=headFrame||meshyHeadFrame(THREE,src,meshyHeadVertices(THREE,src));makeMeshyBeard(THREE,src,F,look.beard,look.beardColor||look.hairColor||'castanho');}catch(e){console.warn('Barba não aplicada',e);}
   }
-  if(role!=='down'&&hair)restorePose();
+  if(hair)restorePose();
   // O corpo já foi normalizado antes do cabelo. Nunca redimensionar o CORPO
   // para compensar a altura de um acessório: foi a causa da regressão anterior.
   holder.updateMatrixWorld(true);
@@ -373,7 +357,7 @@ export function createMeshyNpcFactory({THREE,GLTFLoader,cloneSkinned,groundHeigh
   holder.position.x+=x-pivot.x;holder.position.z+=z-pivot.z;
   holder.updateMatrixWorld(true);
   finalBox=measureMeshyNpcBounds(THREE,holder);
-  return {holder,mixer,action,role,file,animations:nativeClips,model:src,actualHeight:finalBox.getSize(new THREE.Vector3()).y,hair:hair&&(style==='short'||style==='long')?(style==='long'?ELDORIA_NPC_MODELS.femaleHair:ELDORIA_NPC_MODELS.maleHair):null,look,variant,idleName:NPC_IDLE_CLIPS[sex]?NPC_IDLE_CLIPS[sex][seed%NPC_IDLE_CLIPS[sex].length]:null,clips:nativeClips.map(c=>c.name)};
+  return {holder,mixer,action,role,file,animations:nativeClips,model:src,actualHeight:finalBox.getSize(new THREE.Vector3()).y,hair:hair&&(style==='short'||style==='long')?ELDORIA_NPC_MODELS.hair:null,look,variant,idleName:NPC_IDLE_CLIPS[sex]?NPC_IDLE_CLIPS[sex][seed%NPC_IDLE_CLIPS[sex].length]:null,clips:nativeClips.map(c=>c.name)};
  }
  return {create};
 }

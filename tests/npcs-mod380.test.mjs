@@ -8,7 +8,7 @@ const fac = fs.readFileSync(new URL('eldoria-meshy-npcs.js', R), 'utf8'), life =
 const { createVillagerBrain, VILLAGER_PROFILES } = await import(new URL('eldoria-npc-life.js', R));
 
 test('cabelo: mede na pose neutra (skeleton.pose, corpo sem inclinação), prende ao Head e devolve a pose do clipe', () => {
-  const iNeutral = fac.indexOf('if(role!==\'down\'&&hair)neutral();'), iHair = fac.indexOf('F.head.attach(accessory)'), iRestore = fac.indexOf('if(role!==\'down\'&&hair)restorePose();');
+  const iNeutral = fac.indexOf('if(hair)neutral();'), iHair = fac.indexOf('F.head.attach(accessory)'), iRestore = fac.indexOf('if(hair)restorePose();');
   assert.ok(iNeutral > 0 && iHair > iNeutral && iRestore > iHair, 'ordem: neutra → encaixe/attach → restaura');
   assert.match(fac, /o\.skeleton\.pose\(\)/); assert.match(fac, /saved\.push\(\[o,o\.position\.clone\(\),o\.quaternion\.clone\(\),o\.scale\.clone\(\)\]\)/);
   assert.match(fac, /body\.rotation\.copy\(bodyRot\)/);

@@ -344,6 +344,7 @@ export const MODULOS = [
 'rio-vendido3d.js',
 'rio-vendido3d.js?v=@BUILD@',
 'ritos-espadas3d.js?v=@BUILD@',
+'roupa-aldeao3d.js',
 'saia-chao.js',
 'sakuga-impact3d.js',
 'sakuga-skills-vfx3d.js?v=@BUILD@',

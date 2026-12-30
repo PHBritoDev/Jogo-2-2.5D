@@ -41,7 +41,8 @@ test('encaixe do cabelo (sintético): cobre o couro cabeludo de uma cabeça elip
 test('desempenho: em jogo o cabelo usa encaixe PRÉ-CALCULADO (a busca completa travava o celular por dezenas de segundos)', () => {
   const src = fs.readFileSync(new URL('../eldoria-meshy-npcs.js', import.meta.url), 'utf8');
   const M = ELDORIA_NPC_MODELS;
-  for (const k of [`${M.man}|${M.maleHair}|short`, `${M.woman}|${M.femaleHair}|long`, `${M.boy}|${M.maleHair}|short`, `${M.girl}|${M.femaleHair}|long`]) {
+  assert.equal(M.hair, 'Cabelos.glb');
+  for (const k of ['man', 'woman', 'boy', 'girl']) {
     const f = ELDORIA_HAIR_FITS[k]; assert.ok(f, 'sem encaixe pré-calculado: ' + k);
     for (const n of ['S', 'dy', 'dw', 'tilt', 'hcx', 'hcz', 'hy1']) assert.ok(Number.isFinite(f[n]), k + ' ' + n);
     assert.ok(f.S > .15 && f.S < .5, k + ' escala plausível');

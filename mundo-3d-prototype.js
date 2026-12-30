@@ -7862,7 +7862,7 @@ function ensureRoadProps(){
  const L=new GLTFLoader();L.load('./Carroça.glb',gltf=>{const m=gltf.scene,b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),k=4.4/Math.max(.01,s.x);
   m.scale.setScalar(k);m.position.set(-c.x*k,-b.min.y*k,-c.z*k);const wrap=new THREE.Group();wrap.rotation.y=Math.PI/2;wrap.add(m);road.cart.add(wrap);road.cartModel=wrap;
   m.traverse(o=>{if(o.isMesh){o.castShadow=!terrainLowSpec;o.receiveShadow=true;}});},undefined,e=>console.warn('Carroça.glb não carregou para a estrada.',e));
- /* MOD 317 — Teren é o morador masculino Meshy (NPC_Masculino_Animado_Otimizado_1K.glb + Cabelo-otimizado.glb preso ao
+ /* MOD 317 — Teren é o morador masculino Meshy (NPC_Masculino_Animado_Otimizado_1K.glb + Cabelos.glb preso ao
     osso da cabeça), nunca o Npc.glb. Fica SENTADO no banco do cocheiro (socket medido no modelo da carroça), segurando
     as rédeas; o clipe Alert segue no tronco/cabeça (respira e olha a estrada) e a pose sentada é aplicada por cima. */
  npcFactory.create({sex:'man',role:'idle',x:0,z:0,hairToHead:true}).then(n=>{if(road.teren)return;const alert=(n.animations||[]).find(c=>/^alert$/i.test(c.name));
