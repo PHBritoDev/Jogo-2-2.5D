@@ -85,7 +85,8 @@ export function createUnlockHud(hooks, doc = globalThis.document) {
   function tick(dt) {
     if (lvT > 0 && (lvT -= dt) <= 0) { lv.hidden = true; lv.classList.remove('in'); }
     if ((polled -= dt) > 0) return; const step = .25; polled = step; const calm = hooks.calm();
-    if (shown) { if (!calm) { queue.unshift(shown); close(); } else if ((left -= step) <= 0) close(); else card.style.setProperty('--left', (left / 11).toFixed(3)); }
+    while (queue.length && hooks.tem && hooks.tem(queue[0].id)) queue.shift(); if (shown && hooks.tem && hooks.tem(shown.id)) close(); // Mod 561: não anuncia o que já foi comprado
+    if (shown) { if (!calm) { if (left > 7) queue.unshift(shown); close(); } else if ((left -= step) <= 0) close(); else card.style.setProperty('--left', (left / 11).toFixed(3)); }
     else if (calm && queue.length && lvT <= 0) show(queue.shift());
     const b = hooks.badge(), on = calm && b.count > 0 && !shown, k = on + ':' + b.count + ':' + (b.affordable > 0); if (k !== key) { key = k; arrow.hidden = !on; arrow.querySelector('.ua-n').textContent = String(b.count); arrow.classList.toggle('pay', b.affordable > 0); }
   }

@@ -7,7 +7,7 @@ import { MINI, MINI_PROFILE_KIND,miniHp,isMiniProfile,MINI_NAMES} from './minibo
 import { ECONOMIA, converteEconomia, daEtapa, CENA, FORTE, num, curto } from './moedas3d.js';import { ATOS as ATOS_LUZ, leEvolucao, colhe, ganha, despertarLiberado, desperta as despertaLuz, trocaDom, temDom, donsPorEscolher, proximoFragmento, donoNaLuta, escolheDono, forcaDosDons, FORMA_FINAL, comFormaFinal, fragmentosDosBispos, podeFormaFinal } from './evolucao.js';import { criaFormaFinal } from './forma-final3d.js';import { createEvolucaoVFX, createEvolucaoHud } from './evolucao3d.js';
 import { ruinaGeo } from './pedra-lavrada3d.js';
 import { LUTA_NO_TRIGO } from './bishop1-golden-meadow3d.js';
-import { vidaDoInimigo, golpeNoHeroi, lutaSolo, forcaDoAto } from './equilibrio3d.js';
+import { folegoFora, vidaDoInimigo, golpeNoHeroi, lutaSolo, forcaDoAto } from './equilibrio3d.js';
 import { createMiniLook } from './miniboss-look3d.js';
 import {createSeatPose} from './seated-pose3d.js';
 import {buildShelter} from './eldoria-shelter3d.js';
@@ -319,14 +319,19 @@ function addInstancedWind(material,amplitude,heightExpression,speed,cacheKey){
  material.customProgramCacheKey=()=>cacheKey;material.needsUpdate=true;return uniform;
 }
 /* MOD 186 — árvores perto da câmera ficam "tracejadas" (dither) em vez de taparem o herói ou deixarem a tela preta. */
+/* Mod 561 — e a copa que fica entre a câmera e o herói abre um cone, mesmo longe da câmera: um pinheiro inteiro tapava a luta na estrada. */
+const focoVista={value:new THREE.Vector4()};
+scene.onBeforeRender=(r,s,cam)=>{const f=focoVista.value;if(!cam.isPerspectiveCamera||cineActive||!player){f.w=0;return;}f.set(player.position.x,player.position.y+1.15,player.position.z,1).applyMatrix4(cam.matrixWorldInverse);f.w=f.z<-1?1:0;};
 function addNearCameraFade(material,near=3.2){
  const previous=material.onBeforeCompile,previousKey=material.customProgramCacheKey;
  material.onBeforeCompile=(shader,renderer)=>{
   if(previous)previous(shader,renderer);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{float camFade=clamp((length(vViewPosition)-0.6)/'+near.toFixed(2)+',0.0,1.0);float dither=fract(dot(floor(gl_FragCoord.xy),vec2(0.5,0.25))+fract(floor(gl_FragCoord.y)*0.5)*0.5);if(camFade<0.999&&dither>camFade)discard;}');
+  shader.uniforms.uFoco=focoVista;shader.fragmentShader='uniform vec4 uFoco;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{float camFade=clamp((length(vViewPosition)-0.6)/'+near.toFixed(2)+',0.0,1.0);if(uFoco.w>.5){vec3 fp=-vViewPosition;float ft=dot(fp,uFoco.xyz)/dot(uFoco.xyz,uFoco.xyz),fr=mix(1.,2.6,clamp(ft,0.,1.));if(ft>0.&&ft<.96)camFade=min(camFade,smoothstep(fr*.62,fr,distance(fp,uFoco.xyz*ft)));}float dither=fract(dot(floor(gl_FragCoord.xy),vec2(0.5,0.25))+fract(floor(gl_FragCoord.y)*0.5)*0.5);if(camFade<0.999&&dither>camFade)discard;}');
  };
  const key=previousKey?previousKey.call(material):'';material.customProgramCacheKey=()=>key+'|near-fade';material.needsUpdate=true;
 }
+/** Mod 561: telhado e parede das peças da estrada também abrem quando ficam entre a câmera e o herói. */
+function kitDaVista(q){const vistos=new Set();q.scene.traverse(o=>{if(o.isMesh)for(const m of [o.material].flat())if(m&&!vistos.has(m)){vistos.add(m);addNearCameraFade(m,2.6);}});return abreKit(THREE,q);}
 /** Mod 487: o mesmo para as árvores das estradas dos Atos IV e V (feitas em blocos, prontas de uma vez). */
 function abreArvores(raiz,nomes){const vistos=new Set();raiz.traverse(o=>{if(o.isInstancedMesh&&nomes.test(o.name)&&!vistos.has(o.material)){vistos.add(o.material);addNearCameraFade(o.material,4.4);}});}
 const sunPosition=new THREE.Vector3(-18,58,-170);
@@ -2096,7 +2101,7 @@ function formaNoInventario(emLuta){
 /** Roda todo quadro: entrega o que a história já passou, abre o Despertar quando tudo está calmo e cuida do fogo no chão. */
 function tickEvolucao(dt,now){
  if(evoVfx)evoVfx.tick(dt);tickForma(dt);if(relicDemo||questStep<1)return;
- const emLuta=squadOn||enemy.visible&&enemyAlive&&combatStepNow();don.paz=emLuta?0:don.paz+dt;if(don.paz>3||playerHP<=0){don.segunda=playerHP<=0?false:don.paz>3?false:don.segunda;}
+ const emLuta=squadOn||enemy.visible&&enemyAlive&&combatStepNow();don.paz=emLuta?0:don.paz+dt;tomaFolego(dt,emLuta);if(don.paz>3||playerHP<=0){don.segunda=playerHP<=0?false:don.paz>3?false:don.segunda;}
  if(donoVivo&&don.paz>2){donoVivo=null;evoVfx?.solta();}
  if(donoVivo&&donoVivo.a&&squadFocus!==donoVivo.foco){donoVivo.foco=squadFocus;syncEnemyLabel();const v=squadAlive().length,el=document.getElementById('enemy-name');if(el&&v>1&&squadFocus!==donoVivo.a)el.textContent+=quantosNaBarra();}
  if(don.fogo.length&&(don.fogoT-=dt)<=0){don.fogoT=.45;don.fogo=don.fogo.filter(f=>f.ate>now);const L=don.fogo;if(L.length&&emLuta){const m=Math.round(9*(1+heroStats().damageBonus)),pisa=(x,z)=>L.some(f=>Math.hypot(f.x-x,f.z-z)<1.35);if(squadOn){const sq=squadSq();if(sq)for(const a of [...squadAlive()])if(pisa(a.x,a.z)){const d=sq.damageActor(a,m,{x:a.x,z:a.z,kind:'area',by:'hero',knock:0});if(a===squadFocus){enemyHP=a.hp;squadProxy.hp=a.hp;}squadHitFx(a,d);}}else if(pisa(enemy.position.x,enemy.position.z))hurtEnemy(m,false,true);}}
@@ -2109,7 +2114,7 @@ function tickEvolucao(dt,now){
  if(A&&!evoCena&&!evoVfx?.voando&&unlockCalm()&&!act1Lock&&!duelo.on&&!act1Busy()&&grounded&&!trav.swimming&&!voo.on&&!gamePaused&&!emLuta&&dashRemaining<=0){evoFx().pede();if((evoCalma+=dt)>1.6&&evoVfx.pronto){evoCalma=0;abreDespertar(A);}}else evoCalma=0;
  if(evoAviso>0&&(evoAviso-=dt)<=0){const n=donsPorEscolher(evolucao).length;if(n){if(unlockCalm())act1Toast(n===1?'VOCÊ TEM 1 DOM PARA ESCOLHER NO INVENTÁRIO':'VOCÊ TEM '+n+' DONS PARA ESCOLHER NO INVENTÁRIO');else evoAviso=4;}}
 }
-function unlockHud(){return unlockUi||(unlockUi=createUnlockHud({calm:unlockCalm,icon:id=>iconSvg(SHOP_ART[id]||'magic',{size:72}),coins:()=>coins,badge:()=>shopBadge(shopCtx(),shopSeen),open:goToShop}));}
+function unlockHud(){return unlockUi||(unlockUi=createUnlockHud({tem:id=>ownedItems.has(id),calm:unlockCalm,icon:id=>iconSvg(SHOP_ART[id]||'magic',{size:72}),coins:()=>coins,badge:()=>shopBadge(shopCtx(),shopSeen),open:goToShop}));}
 function announceShopNews(){
  const list=freshUnlocks(shopCtx(),announcedShop);if(!list.length)return;for(const i of list)announcedShop.add(i.id);if(questStep>0)unlockHud().unlock(list);
 }
@@ -3258,7 +3263,7 @@ if(firstPerson){
   return limit;};
   let limit=bracoFora(camOffset);
   /* Mod 511: encostado em barraca, casa ou fonte o braço encolhia até a nuca do herói. Agora a câmera procura o ombro mais livre (±31°) e, se ainda ficar curta, sobe. */
-  if(!voidMode&&!cineActive){const len0=camOffset.length()||1;if((foraVez-=dt)<=0){foraVez=.12;let lado=0,best=limit*len0;if(best<3.6)for(const sg of foraLado<0?[-1,1]:[1,-1]){const l=bracoFora(_caveShoulder.copy(camOffset).applyAxisAngle(_caveYAxis,sg*.55))*len0;if(l>best+(lado||foraLado===sg?.3:.8)){best=l;lado=sg;}}foraLado=lado;}
+  if(!voidMode&&!cineActive){const len0=camOffset.length()||1;if((foraVez-=dt)<=0){foraVez=.12;let lado=0,best=limit*len0;if(best<3.6)for(const sg of foraLado<0?[-1,1]:[1,-1]){const l=bracoFora(_caveShoulder.copy(camOffset).applyAxisAngle(_caveYAxis,sg*.55))*len0;if(l>best+(lado||foraLado===sg?.3:.8)){best=l;lado=sg;}}/* Mod 561: de costas para a porta os dois ombros batem na parede; aí vale olhar de lado */if(best<(Math.abs(foraLado)>1?2.8:2.1))for(const sg of foraLado<0?[-2,2,-3,3]:[2,-2,3,-3]){const l=bracoFora(_caveShoulder.copy(camOffset).applyAxisAngle(_caveYAxis,sg*.55))*len0;if(l>best+(foraLado===sg?-.2:.6)){best=l;lado=sg;}}foraLado=lado;}
    foraSide+=(foraLado-foraSide)*(1-Math.exp(-4*dt));if(Math.abs(foraSide)>.01){camOffset.applyAxisAngle(_caveYAxis,foraSide*.55);desired.copy(target).add(camOffset);limit=bracoFora(camOffset);}}
   else foraSide=0;
   // MOD 217 — interiores (estalagem, vulcão, caverna): a câmera para antes da parede, sem mostrar o que há fora do cômodo.
@@ -3272,7 +3277,7 @@ if(firstPerson){
   else if(voidMode&&voidSpec.walk){const cs=voidSpec.camSolid;for(let i=1;i<=22;i++){const f=i/22*limit,cx=target.x+camOffset.x*f,cz=target.z+camOffset.z*f;if(cs?cs(cx-voidSpec.x,target.y+camOffset.y*f-voidSpec.y,cz-voidSpec.z):blockedAt(cx,cz)){limit=Math.max(.035,(i-1.7)/22*limit);break;}}} // MOD 311: zonas com volume (caverna/escadaria) testam o sólido em 3D
   if(limit<1)desired.copy(target).addScaledVector(camOffset,limit);
   if(voidMode&&voidSpec.walk===innWalkable){const curto=2.6-Math.hypot(desired.x-target.x,desired.z-target.z);if(curto>0)desired.y+=curto*.75;}/* Mod 487: de costas para a parede da estalagem a câmera sobe e olha de cima, em vez de encostar na nuca */
-  if(!voidMode&&!cineActive){const curto=Math.min(2.7,camDistUse*.8)-Math.hypot(desired.x-target.x,desired.z-target.z);if(curto>0&&limit<1)desired.y+=curto*.85;}
+  if(!voidMode&&!cineActive){const curto=Math.min(2.7,camDistUse*.8)-Math.hypot(desired.x-target.x,desired.z-target.z);if(curto>0&&limit<1){const y0=desired.y;desired.y+=curto*.85;if(camCaminho(target,desired)<1)desired.y=y0;/* Mod 561: subir não pode enfiar a câmera no beiral */}}
   if(inTower){const curto=3-Math.hypot(desired.x-target.x,desired.z-target.z);if(curto>0)desired.y+=curto*.8;}/* Mod 507: na torre redonda, de costas para a parede, a câmera também sobe */
   if(voidMode&&voidSpec.ceil&&(voidSpec.walk===innWalkable||voidSpec.solid)){const top=voidSpec.y+voidSpec.ceil(desired.x-voidSpec.x,desired.z-voidSpec.z)-.35;if(desired.y>top)desired.y=top;}
   shelterCameraLimit=limit;
@@ -3292,6 +3297,9 @@ camera.position.copy(target).addScaledVector(camOffset,caveArmLen/len);
   // A1: desired já foi limitado pelos raycasts; o lerp em linha reta entre dois lados do abrigo atravessaria o pilar.
   if(shelterNearPillar)camera.position.copy(desired);else camera.position.lerp(desired,1-Math.exp(-8*dt));if(monta.w>.01&&!shelterNearPillar)camera.position.lerp(desired,1-Math.exp(-8*monta.w*dt));/* Mod 485: no galope a câmera não fica para trás */
   camera.position.y=followCameraY(camera.position.y,desired.y,verticalVelocity,grounded||trav.swimming,dt);
+ /* Mod 561: o lerp corta caminho por dentro da casa quando o herói gira ou a câmera do golpe muda; a tela ficava toda preta na luta da vila */
+ if(!voidMode&&!cineActive&&!shelterNearPillar){const f=camCaminho(target,camera.position);if(f<1){if(camCaminho(target,desired)>=1&&target.distanceTo(desired)>target.distanceTo(camera.position)*f)camera.position.copy(desired);else camera.position.sub(target).multiplyScalar(f).add(target);}
+  /* a mira fica entre o herói e o inimigo: o caminho até o herói também precisa estar livre, senão a quina da casa tapa ele */quadroPeito.set(player.position.x,player.position.y+1.3+montaAlto(),player.position.z);const h=camCaminho(quadroPeito,camera.position);if(h<1)camera.position.sub(quadroPeito).multiplyScalar(Math.max(h,.3)).add(quadroPeito);}
  // MOD 392 — o lerp do giro podia enfiar a câmera dentro da encosta (tela preta nas subidas do Ato III): nunca abaixo do chão.
  if(!voidMode){const gy=groundHeightAt(camera.position.x,camera.position.z)+.6;if(camera.position.y<gy)camera.position.y=gy;}
  // O lerp pode atravessar a rocha ao girar rápido; nunca deixar a câmera permanecer DENTRO de um sólido.
@@ -3318,6 +3326,7 @@ camera.position.copy(target).addScaledVector(camOffset,caveArmLen/len);
  if(wormViewW<.01&&wormHeldW<.01&&gasparViewW<.01){/* Mod 487: a mira só sobe para o poder o quanto o braço da câmera permite; no porão, no beco ou contra a parede ela mostrava o teto e o herói sumia */const P=player.position,hd=Math.hypot(camera.position.x-P.x,camera.position.z-P.z),teto=P.y+1.15+montaAlto()+Math.max(.15,.5*hd-1);if(target.y>teto)target.y=teto;const tx=target.x-P.x,tz=target.z-P.z,l=Math.hypot(tx,tz),m=Math.max(1,.7*hd);if(l>m){target.x=P.x+tx/l*m;target.z=P.z+tz/l*m;}if(hd<2.4){const k=hd/2.4;target.x=P.x+(target.x-P.x)*k;target.z=P.z+(target.z-P.z)*k;}/* braço curto: o herói no meio, sem ombro */if(inTower&&hd<3.5){const k=Math.max(0,(hd-1)/2.5);target.x=P.x+(target.x-P.x)*k;target.z=P.z+(target.z-P.z)*k;target.y=Math.min(target.y,P.y+1+k*.4);}}
  if(starfallCameraWeight+dk+phoenixViewWeight>.03&&cameraDistance>=1.05)target.y=miraComHeroi(target.y,camera.position,target,player.position,camera.fov);/* Mod 491 */
  camera.lookAt(target);applyUltCam(dt,target);
+ if(model&&!cineActive&&cameraDistance>=1.05&&player.position.y<camera.position.y&&camera.position.distanceTo(quadroPeito.set(player.position.x,player.position.y+1.1+montaAlto(),player.position.z))<.95)model.visible=false;/* Mod 561: encostada demais, a câmera mostrava só as costas pretas do herói */
  if(!cineActive&&!riteCinematicView&&cameraDistance>=1.05&&!ultCam.at&&!riteCamFov&&dragonViewWeight<.01&&wormViewW<.01&&wormHeldW<.01&&gasparViewW<.01)quadroGirou=quadroDoHeroi(camera,quadroPeito.set(player.position.x,player.position.y+1+montaAlto(),player.position.z));/* Mod 508: o herói nunca sai do quadro jogando */
 }
 }
@@ -5512,6 +5521,13 @@ function disposeHeaven(){
 /** Mod 560: rede de segurança. Sem cena, sem conversa e sem trava, a tela nunca fica tampada: o jogador já está no controle. */
 var fadeAlvo=0,fadeEm=0;
 function vigiaTela(now){if(fadeAlvo<1)return;if(cineActive||act1Lock||dialogueOpen||prologueActive||awakeningActive||nightFight||memoria.on||memoria.indo||menuGate){fadeEm=now;return;}if(now-fadeEm>(questStep<1?9000:2500))setCineFade(0,.5);}
+/** Mod 561: fora da luta a vida volta aos poucos (equilibrio3d.js). A fuga da nuvem, o Coliseu e as dimensões contam como perigo. */
+const folego={paz:0,hp:0,sobra:0};
+function tomaFolego(dt,emLuta){
+ const perigo=emLuta||dimBattle||nightFight||voidMode||fuga||playerHP<folego.hp;folego.hp=playerHP;folego.paz=perigo||playerHP<=0?0:folego.paz+dt;
+ const n=folegoFora(playerHP,playerMaxHP,folego.paz,dt);if(!n){folego.sobra=0;return;}
+ folego.sobra+=n;const k=Math.floor(folego.sobra);if(k<1)return;folego.sobra-=k;playerHP=Math.min(playerMaxHP,playerHP+k);folego.hp=playerHP;updatePlayerHud();
+}
 function setCineFade(to,dur,white){fadeAlvo=to;fadeEm=performance.now();const el=cineEl('cine-fade');if(!el)return;el.classList.toggle('white',!!white);el.style.transition='opacity '+dur+'s ease';el.style.opacity=String(to);}
 /** Mod 446: a cena começa num corte — quem já caiu na luta sai aqui, senão o corpo congela em pé no meio da cena (o esquadrão não anda durante as cenas). */
 function clearFallenSquad(){if(dimBattle&&dimBattle.outro){/* Mod 447: o Bispo caído fica na tela enquanto fala; some quando a dimensão fecha */squadStopAt=0;return;}if(!squadOn&&squadStopAt&&squadRT){squadStopAt=0;squadRT.stop();}}
@@ -6665,6 +6681,17 @@ function endStory(skipped){luzDaConversaSai();
 }
 function storyTitle(kicker,title,baixo=false){const el=cineEl('cine-title');el.classList.toggle('baixo',baixo);el.querySelector('span').textContent=kicker||'';el.querySelector('strong').textContent=title||'';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),4200);}
 function storyFlash(color,ms){if(cineSkipping)return;const el=cineEl('cine-fade');el.classList.toggle('white',color==='white');el.style.background=color&&color!=='white'?color:'';el.style.transition='opacity .08s';el.style.opacity='.85';setTimeout(()=>{el.style.transition='opacity '+(ms/1000)+'s ease';el.style.opacity='0';setTimeout(()=>{el.style.background='';},ms+50);},90);}
+/** Mod 561: parede, casa e telhado do mundo aberto, para a câmera. */
+function camNaParede(x,y,z,casas){
+ if(journeyWorld&&journeyWorld.camBlocked(x,y,z)||eldoriaWalk.blocked(x,z,y-.9,groundHeightAt))return true;
+ if(sakuraWorld&&sakuraWorld.root.visible&&sakuraWorld.solidAt(x,z,y-.15,0,.3,1.7))return true;
+ return casas.some(o=>Math.abs(x-o.x)<o.halfX+.25&&Math.abs(z-o.z)<o.halfZ+.25&&y<groundHeightAt(o.x,o.z)+(o.height||3)+1.8);
+}
+/** Quanto do caminho alvo → ponto está livre (0 a 1). */
+function camCaminho(a,b){
+ const casas=marketObstacles.filter(o=>o.shape==='box'&&Math.abs(o.x-a.x)<16&&Math.abs(o.z-a.z)<16),n=16;
+ for(let i=2;i<=n;i++){const f=i/n;if(camNaParede(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f,a.z+(b.z-a.z)*f,casas))return Math.max(.12,(i-1.3)/n);}return 1;
+}
 /** Puxa a câmera para perto do alvo se houver parede/casa/banca no caminho (colisão 2D do mundo ou do interior). */
 /* Mod 414: na vila, lona, postes e paredes tampavam as câmeras das conversas (cena do Téo). Antes de cada fala ou plano,
    um raio do alvo até a câmera contra as malhas da vila por perto (uma vez por passo, com cache) aproxima a câmera para
@@ -9773,7 +9800,7 @@ function provaCena(id){const P=player.position;
 function provaQA(){const a=pv.a;return{prova:a&&{id:a.id,on:a.on,fim:a.fim,erros:a.L.erros,pegou:a.L.pegou,soma:a.L.soma,mao:a.L.mao,p:a.L.p,i:a.L.i,mostra:a.L.mostra,lei:a.L.lei&&a.L.lei.id,vem:a.L.vem&&a.L.vem.id,fase:a.L.fase,mx:a.L.x,mz:a.L.z,mt:a.L.t,onda:a.L.onda,quebradas:a.L.quebradas},eu:provaP(),feito:!!(act4World&&act4World.floorDone),portal:!!(towerPortal&&towerPortal.visible),card:choiceMode,rotulo:act4Label()};}
 /* ---------- Etapas do Ato IV ---------- */
 /** Mod 487: do castelo de Invernália até a bifurcação a seta desce pela estrada; antes apontava 340 m em linha reta, por dentro da muralha. */
-var act4Descida=null;
+var act4Descida=null,act4Parado=0;
 function act4Guia(x,z){const q=cartasQuery(x,z);if(q&&q.s>12&&q.d<=q.hw+40)return cartasGuide(x,z);
  act4Descida=act4Descida||GLACIAL_ROAD.slice(0,11).map(p=>({x:p.x,z:p.z})).concat(CARTAS_ROUTE.slice(0,2).map(p=>({x:p.x,z:p.z})));
  let perto=1e9;for(let i=1;i<act4Descida.length;i++){const a=act4Descida[i-1],b=act4Descida[i],dx=b.x-a.x,dz=b.z-a.z,t=THREE.MathUtils.clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1);perto=Math.min(perto,Math.hypot(x-a.x-dx*t,z-a.z-dz*t));}
@@ -9790,6 +9817,7 @@ function updateAct4(dt,now){
   if(questStep===ACT4N.after&&!act1Busy()){act1Lock=true;act4World.fell=true;syncAct4World();act4Fim();return;}
  }
  const q=questStep,s=act1Sub;
+ if(q===ACT4N.after){if(act1Busy()||cineActive||voidMode||act4World.falling)act4Parado=0;else if((act4Parado+=dt)>2.5){act4Parado=0;act1Lock=true;act4World.fell=true;syncAct4World();act4Fim();}return;} // Mod 561: a conversa do Anjo nunca fica para trás
  if(q===ACT4N.road){
   if(s===0){const B=TOWER.bandits[0];mark(near(B,70)?B:act4Guia(px,pz));if(!rigLoads.bandit)loadRig('bandit').catch(()=>{});if(near(B,10)&&rigs.bandit&&!act1Busy()&&!pack){act1Lock=true;startPack({rig:'bandit',profile:'bandit4',hp:ACT4N.banditHp,spots:TOWER.bandits,hold:true,onDone:()=>{act1Advance(ACT4N.road,1);status.textContent='Siga a estrada até o Mirante da Serra. A Mira vai te encontrar lá.';}});
     storyAnchors.bandit={...TOWER.bandits[0],yaw:0};playStory('bandidos4',banditScene4(),{focus:'bandit',done:()=>{act1Lock=false;releasePack();if(cavalo&&cavalo.armado)setTimeout(()=>{if(pack&&!monta.on&&!cineActive&&playerHP>0){cav.chamou=true;cavLanca(1);status.textContent='ontouchstart' in window?'O cavalo entrou na luta! Toque em CAVALO para chamar de novo depois.':'O cavalo entrou na luta! Aperte Z para chamar de novo depois.';}},1500);}});}}
@@ -10810,7 +10838,7 @@ const deepTravel=false;
 let deepDesert=null,deepSeen=null,deepWeatherAt=0;
 function updateDeepDesert(dt,now,P){
  const near=!voidMode&&inDeep(P.x,P.z,450);
- if(!deepDesert){if(!near&&!(questStep>=26&&questStep<=34))return;deepDesert=createDeepDesert(THREE,{low:terrainLowSpec,skipHorizon:(x,z)=>{const r=rioQuery(x,z);return !!r&&r.d<r.hw+150;}});scene.add(deepDesert.root);{const w=deepDesert;new GLTFLoader().load('./DesertoKit.glb?v=mod537',q=>w.vesteKit(abreKit(THREE,q)),undefined,e=>console.warn('DesertoKit.glb não carregou.',e));}window.SevenSinsDeepDesert=deepDesert.stats();}
+ if(!deepDesert){if(!near&&!(questStep>=26&&questStep<=34))return;deepDesert=createDeepDesert(THREE,{low:terrainLowSpec,skipHorizon:(x,z)=>{const r=rioQuery(x,z);return !!r&&r.d<r.hw+150;}});scene.add(deepDesert.root);{const w=deepDesert;new GLTFLoader().load('./DesertoKit.glb?v=mod537',q=>w.vesteKit(kitDaVista(q)),undefined,e=>console.warn('DesertoKit.glb não carregou.',e));}window.SevenSinsDeepDesert=deepDesert.stats();}
  deepDesert.update(dt,now*.001,P,near);updateSandworm(dt,now,P);if(near&&!tr6On())updateSandPhysics(dt);if(!near||cineActive||tr6On())return;
  if(eldoriaWeather&&now>deepWeatherAt&&(typeof act6Chaos==='undefined'||act6Chaos<.5)&&inDeep(P.x,P.z)){deepWeatherAt=now+5000;eldoriaWeather.setState('limpo',600);} // chuva comum não cai no deserto (o caos do ritual continua)
  if(!deepSeen){deepSeen=new Set();try{for(const e of DEEP_EVENTS)if(localStorage.getItem('seven-sins-3d-deserto-'+e.id)==='1')deepSeen.add(e.id);}catch(_){}}
@@ -10837,7 +10865,7 @@ function updateCartas(dt,now,P){
  const q=voidMode?null:cartasQuery(P.x,P.z),inRegion=!!q&&q.W>0;
  if(!cartasWorld){if(now<cartasCheckAt)return;cartasCheckAt=now+1000;
   if(!(questStep>=ACT3N.next||inRegion||(q&&q.d<q.hw+260)))return;
-  cartasWorld=createCartasWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,softDot,near:{x:P.x,z:P.z},apron:cartasApron(),skipTile:(x,z)=>viaOwnsCell(x,z),pesoVizinho:(x,z)=>Math.max(viaQuery(x,z)?.W||0,rioQuery(x,z)?.W||0)});{const w=cartasWorld;new GLTFLoader().load('./CartasKit.glb?v=mod535',q=>w.vesteKit(abreKit(THREE,q)),undefined,e=>console.warn('CartasKit.glb não carregou.',e));}
+  cartasWorld=createCartasWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,softDot,near:{x:P.x,z:P.z},apron:cartasApron(),skipTile:(x,z)=>viaOwnsCell(x,z),pesoVizinho:(x,z)=>Math.max(viaQuery(x,z)?.W||0,rioQuery(x,z)?.W||0)});{const w=cartasWorld;new GLTFLoader().load('./CartasKit.glb?v=mod535',q=>w.vesteKit(kitDaVista(q)),undefined,e=>console.warn('CartasKit.glb não carregou.',e));}
   scene.add(cartasWorld.root);loadCartasState();for(const id of cartasState.let)cartasWorld.setLetterTaken(id,true);}
  if(!cartasWorld.built&&cartasWorld.buildStep(inRegion?12:5)){cartasWorld.built=true;abreArvores(cartasWorld.root,/^estrada-pinheiro$/);cutOldTerrainForCartas();window.SevenSinsCartas=cartasWorld.stats();}
  const vis=!voidMode;cartasWorld.root.visible=vis;
@@ -10884,7 +10912,7 @@ function updateVia(dt,now,P){
  const q=voidMode?null:viaQuery(P.x,P.z),inRegion=!!q;
  if(!viaWorld){if(now<viaCheckAt)return;viaCheckAt=now+1000;
   if(!(questStep>=ACT4N.road||inRegion))return;
-  viaWorld=createViaWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,softDot,near:{x:P.x,z:P.z},skipTile:(x,z)=>{const c=cartasQuery(x,z);if(c&&c.W>0&&!viaOwnsCell(x,z))return true;return rioOwnsCell(x,z);}});{const w=viaWorld;new GLTFLoader().load('./ViaKit.glb?v=mod533',q=>w.vesteKit(abreKit(THREE,q)),undefined,e=>console.warn('ViaKit.glb não carregou.',e));}
+  viaWorld=createViaWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,softDot,near:{x:P.x,z:P.z},skipTile:(x,z)=>{const c=cartasQuery(x,z);if(c&&c.W>0&&!viaOwnsCell(x,z))return true;return rioOwnsCell(x,z);}});{const w=viaWorld;new GLTFLoader().load('./ViaKit.glb?v=mod533',q=>w.vesteKit(kitDaVista(q)),undefined,e=>console.warn('ViaKit.glb não carregou.',e));}
   scene.add(viaWorld.root);const st=loadViaState();viaWorld.token.visible=!st.nico;}
  if(!viaWorld.built&&viaWorld.buildStep(inRegion?12:5)){viaWorld.built=true;abreArvores(viaWorld.root,/^via-(cypress|umbrella|olive)$/);cutOldTerrainForVia();window.SevenSinsVia=viaWorld.stats();}
  const vis=!voidMode;viaWorld.root.visible=vis;viaWorld.update(dt,now*.001,P,{night:viaNight()});
@@ -10955,7 +10983,7 @@ function updateRio(dt,now,P){
  const q=voidMode?null:rioQuery(P.x,P.z),inRegion=!!q;
  if(!rioWorld){if(now<rioCheckAt)return;rioCheckAt=now+1000;
   if(!(questStep>=ACT5N.step||inRegion||viaWorld?.built&&!voidMode&&P.x>150&&P.z>600))return;/* Mod 529: quem chega ao Coliseu já vê a serra do rio; sem ela a montanha aparecia rasgada */
-  rioWorld=createRioWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,near:{x:P.x,z:P.z},skipTile:(x,z)=>!rioOwnsCell(x,z)});{const w=rioWorld;new GLTFLoader().load('./RioKit.glb?v=mod536',q=>w.vesteKit(abreKit(THREE,q)),undefined,e=>console.warn('RioKit.glb não carregou.',e));}
+  rioWorld=createRioWorld(THREE,{heightAt:(x,z)=>terrain3D.height(x,z),low:terrainLowSpec,detail:terrainMesh.material.map,near:{x:P.x,z:P.z},skipTile:(x,z)=>!rioOwnsCell(x,z)});{const w=rioWorld;new GLTFLoader().load('./RioKit.glb?v=mod536',q=>w.vesteKit(kitDaVista(q)),undefined,e=>console.warn('RioKit.glb não carregou.',e));}
   scene.add(rioWorld.root);rioWorld.setGradeOpen(questStep>=ACT6N.desert,true);}
  if(!rioWorld.built&&rioWorld.buildStep(inRegion?12:4)){rioWorld.built=true;cutOldTerrainForRio();window.SevenSinsRio=rioWorld.stats();}
  const vis=!voidMode;rioWorld.root.visible=vis;rioWorld.setGradeOpen(questStep>=ACT6N.desert);rioWorld.update(dt,now*.001,P);

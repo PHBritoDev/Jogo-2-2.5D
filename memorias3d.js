@@ -47,10 +47,15 @@ export function criaLote(THREE) {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('viva', new THREE.Float32BufferAttribute(viva, 1));
       g.setAttribute('normal', new THREE.BufferAttribute(normaisVincadas(pos), 3)); const o = new THREE.Mesh(g, mat); o.frustumCulled = false; return o;
     },
-    /** Morro com vincos (raio r, altura h). */
+    /** Trecho de serra (meia largura r, altura h), de lado para o centro. Mod 561: era um cone de ponta única, igual a uma tenda. */
     morro(x, y, z, r, h, t, seed = 1) {
-      const n = 26, k = 6, P = (i, j) => { const a = (i % n) / n * 6.283, q = j / k, c = 1 + .16 * Math.sin(a * 3 + seed) + .11 * Math.sin(a * 7 + seed * 2.3 + q * 2) + .06 * Math.sin(a * 13 + seed), R = r * (1 - q) ** 1.25 * c; return [x + Math.cos(a) * R, y + h * q * (1 + .06 * Math.sin(a * 5 + seed)), z + Math.sin(a) * R]; };
-      for (let j = 0; j < k; j++) for (let i = 0; i < n; i++) m.quad(P(i, j), P(i, j + 1), P(i + 1, j + 1), P(i + 1, j), t, .82 + .3 * j / k + .1 * Math.sin(i * 2.7));
+      const nu = 22, nv = 12, L = Math.hypot(x, z) || 1, fx = x / L, fz = z / L, vinco = (a, b) => 1 - Math.abs(Math.sin(a + 1.3 * Math.sin(b)));
+      const P = (i, j) => {
+        const u = i / nu * 2 - 1, w = j / nv * 2 - 1, crista = w - .22 * Math.sin(u * 2.6 + seed), env = Math.max(0, 1 - u * u) ** .7 * Math.max(0, 1 - Math.abs(crista) / 1.22);
+        const alto = env * (.5 + .3 * vinco(u * 2.9 + seed, w * 1.4 + seed) + .16 * vinco(u * 6.3 + seed * 2.1, w * 3.6) + .1 * vinco(w * 7.1 + u * 3 + seed, u * 5)), U = u * r * 1.35, W = w * r * .8;
+        return [x - fz * U + fx * W, y + h * 1.12 * alto, z + fx * U + fz * W, alto];
+      };
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const A = P(i, j), B = P(i, j + 1), C = P(i + 1, j + 1), D = P(i + 1, j); m.quad(A.slice(0, 3), B.slice(0, 3), C.slice(0, 3), D.slice(0, 3), t, .84 + .34 * (A[3] + C[3]) / 2 + .05 * Math.sin(i * 2.7 + j * 1.9)); }
     },
     get tris() { return pos.length / 9; }
   };

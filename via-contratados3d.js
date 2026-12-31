@@ -22,6 +22,8 @@
  *
  * Este arquivo: dados + relevo (puro, testado em node) + construtor das malhas (recebe THREE).
  */
+import { geoMarco, geoPedra, matPedra } from './pedra-estrada3d.js';
+import { criaRelva } from './relva-estrada3d.js';
 import { plantaArvores } from './arvores-via3d.js';
 import { BORDA_VALE } from './passo-heroi.js';
 import { assentaPedra } from './assenta-pedra.js';
@@ -238,7 +240,7 @@ export function createViaWorld(THREE, { heightAt, low = false, detail = null, so
   tiles.sort((a, b) => a.d - b.d);
   let tileCursor = 0, cellsBuilt = 0, trisBuilt = 0;
   // Paleta do sul: capim seco, terra ocre, tufo amarelado, basalto do calçamento romano, areia batida perto do Coliseu.
-  const C = { grass: [.36, .38, .2], dry: [.5, .45, .27], ochre: [.52, .4, .26], tuff: [.56, .5, .4], tuff2: [.46, .41, .33], basalt: [.3, .3, .31], joint: [.2, .2, .2], curb: [.5, .48, .44], sand: [.62, .52, .38], scrub: [.27, .31, .17], far: [.34, .33, .26] };
+  const C = { grass: [.22, .3, .1], dry: [.46, .38, .16], ochre: [.52, .4, .26], tuff: [.56, .5, .4], tuff2: [.46, .41, .33], basalt: [.3, .3, .31], joint: [.2, .2, .2], curb: [.5, .48, .44], sand: [.62, .52, .38], scrub: [.27, .31, .17], far: [.34, .33, .26] };
   const mix = (a, b, t, o, k) => { for (let c = 0; c < 3; c++) o[k + c] = a[c] + (b[c] - a[c]) * t; };
   const colX = COLOSSEUM.center.x, colZ = COLOSSEUM.center.z;
   function buildTile(t) {
@@ -279,7 +281,6 @@ export function createViaWorld(THREE, { heightAt, low = false, detail = null, so
 
   /* --- materiais --- */
   const tuff = new THREE.MeshStandardMaterial({ color: 0xb9a888, roughness: .95, flatShading: true });
-  const marble = new THREE.MeshStandardMaterial({ color: 0xd9d2c2, roughness: .8 });
   const M = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
   const solids = [], d = new THREE.Object3D();
   const place = (obj, x, z, yaw = 0, dy = 0) => { obj.position.set(x, heightAt(x, z) + dy, z); obj.rotation.y = yaw; root.add(obj); return obj; };
@@ -336,22 +337,18 @@ export function createViaWorld(THREE, { heightAt, low = false, detail = null, so
   plantaArvores(THREE, root, { ...trees, moita: moitas }, { altura: heightAt, giro: t => hash2(t.x, t.z, 1) * 6.28, cor: (t, c) => c.setRGB(.84 + .26 * hash2(t.x, t.z, 3), .86 + .22 * hash2(t.x, t.z, 5), .82 + .2 * hash2(t.x, t.z, 7)), time: vento, leve: low });
   for (const k of Object.keys(trees)) for (const t of trees[k]) { const q = viaQuery(t.x, t.z); if (q && q.d < q.hw + 6) solids.push({ x: t.x, z: t.z, r: k === 'umbrella' ? .5 : .4 }); }
   /* Rochas de tufo e touceiras de capim seco. */
-  const rockGeo = new THREE.IcosahedronGeometry(1, 1); { const p = rockGeo.attributes.position; for (let i = 0; i < p.count; i++) { const v = 1 + .2 * Math.sin(p.getX(i) * 5.1 + p.getZ(i) * 3.7); p.setXYZ(i, p.getX(i) * v, p.getY(i) * .6 * v, p.getZ(i) * v); } rockGeo.computeVertexNormals(); }
+  const rockGeo = geoPedra(THREE, { leve: low, semente: 11, alto: 0.66 });
   const rocks = []; for (let i = 0; i < 4000 && rocks.length < (low ? 110 : 200); i++) { const s = 60 + R() * (VIA_GATE_S - 120), off = (R() < .5 ? -1 : 1) * (viaHalfWidth(s) * (.55 + R() * .9)), p = viaPoint(s, off), q = viaQuery(p.x, p.z); if (!q || q.W < .9 || q.d < 6 || !okSpot(p.x, p.z, 10)) continue; rocks.push({ x: p.x, z: p.z, s: .5 + R() * 1.5, yaw: R() * 6.28 }); }
-  const rockIM = new THREE.InstancedMesh(rockGeo, tuff, Math.max(1, rocks.length)); rockIM.count = rocks.length;
+  const rockIM = new THREE.InstancedMesh(rockGeo, matPedra(THREE, { cor: 0xb3a488, cima: 0x8d8a4c, quanto: .45 }), Math.max(1, rocks.length)); rockIM.count = rocks.length;
   rocks.forEach((r, i) => { assentaPedra(THREE, d, heightAt, r.x, r.z, r.s, r.yaw, r.s * .22); d.scale.set(r.s * 1.3, r.s, r.s); d.updateMatrix(); rockIM.setMatrixAt(i, d.matrix); if (r.s > .65) for (const l of [-.4, .4]) solids.push({ x: r.x + Math.cos(r.yaw) * r.s * l, z: r.z - Math.sin(r.yaw) * r.s * l, r: r.s }); /* Mod 482: a pedra é comprida (dois círculos) e as médias também seguram o herói */ });
   rockIM.castShadow = true; rockIM.receiveShadow = true; rockIM.name = 'via-rochas'; root.add(rockIM);
-  const tuft = (() => { const P = [], Nn = []; for (let k = 0; k < 7; k++) { const a = k * 2.399, r = .05 + .12 * (k % 3), lean = .2 + .1 * (k % 2), h = .4 + .1 * ((k * 5) % 4), cx = Math.cos(a) * r, cz = Math.sin(a) * r, px = -Math.sin(a) * .045, pz = Math.cos(a) * .045, tx = cx + Math.cos(a) * lean, tz = cz + Math.sin(a) * lean;
-      P.push(cx - px, 0, cz - pz, cx + px, 0, cz + pz, tx, h, tz); for (let v = 0; v < 3; v++) Nn.push(Math.cos(a) * .3, .95, Math.sin(a) * .3); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); return g; })();
-  const tufts = []; for (let i = 0; i < 20000 && tufts.length < (low ? 800 : 2000); i++) { const s = 30 + R() * (VIA_TOTAL - 30), hw = viaHalfWidth(s), off = (R() < .5 ? -1 : 1) * (4 + R() * (hw + 6)), p = viaPoint(s, off), q = viaQuery(p.x, p.z); if (!q || q.W < .6 || q.d < 4 || q.d > q.hw + 6 || Math.hypot(p.x - colX, p.z - colZ) < 50) continue; tufts.push({ x: p.x, z: p.z, s: .7 + R() * .8, yaw: R() * 6.28 }); }
-  const capimMat = new THREE.MeshLambertMaterial({ color: 0xa8994e, side: THREE.DoubleSide }); capimMat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); }; /* o verso da folha ficava preto */
-  const tuftIM = new THREE.InstancedMesh(tuft, capimMat, Math.max(1, tufts.length)); tuftIM.count = tufts.length;
-  { const tc = new THREE.Color(); tufts.forEach((t, i) => { d.position.set(t.x, heightAt(t.x, t.z) - .05, t.z); d.rotation.set(0, t.yaw, 0); d.scale.set(t.s, t.s * (.8 + .5 * hash2(t.x, t.z, 2)), t.s); d.updateMatrix(); tuftIM.setMatrixAt(i, d.matrix); const k = hash2(t.x, t.z, 4); tc.setRGB(.8 + .3 * k, .78 + .22 * k, .55 + .3 * (1 - k)); tuftIM.setColorAt(i, tc); }); }
-  tuftIM.name = 'via-capim'; root.add(tuftIM);
+  /* Mod 561: capim macio e papoulas de beira de estrada, em volta do herói. */
+  const relva = criaRelva(THREE, root, { altura: heightAt, leve: low, time: vento, nome: 'via', flores: [0xd8301f, 0xe2452c, 0xc92a2a, 0x9a7fd0, 0xf3e6b8], chao: (x, z) => {
+    const q = viaQuery(x, z); if (!q || q.W < .6 || q.d < 3.9 || Math.hypot(x - colX, z - colZ) < 56) return null; const n = fbm(x * .03, z * .03, 3, 4), k = smooth(.3, .72, n + .15 * smooth(600, 1300, q.s)), y = Math.hypot(heightAt(x + 1, z) - heightAt(x - 1, z), heightAt(x, z + 1) - heightAt(x, z - 1)) / 2; if (y > .75) return null;
+    return { d: (.55 + .45 * smooth(.35, .6, fbm(x * .06, z * .06, 2, 9))) * smooth(3.7, 6, q.d), r: C.grass[0] + (C.dry[0] - C.grass[0]) * k, g: C.grass[1] + (C.dry[1] - C.grass[1]) * k, b: C.grass[2] + (C.dry[2] - C.grass[2]) * k }; } });
   /* Marcos miliários a cada 200 m (coluna curta com o número), como na Via Appia. */
   const miles = []; for (let s = 200; s < VIA_GATE_S - 80; s += 200) { const side = miles.length % 2 ? 1 : -1, p = viaPoint(s, side * 4.6); if (!okSpot(p.x, p.z, 5)) continue; miles.push({ x: p.x, z: p.z }); }
-  const mileIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(.3, .34, 1.5, 10), marble, Math.max(1, miles.length)); mileIM.count = miles.length;
+  const mileIM = new THREE.InstancedMesh(geoMarco(THREE), matPedra(THREE, { cor: 0xd2cab8, cima: 0x8d8a5c, quanto: .4 }), Math.max(1, miles.length)); mileIM.count = miles.length;
   miles.forEach((t, i) => { d.position.set(t.x, heightAt(t.x, t.z) + .7, t.z); d.rotation.set(0, 0, .03); d.scale.setScalar(1); d.updateMatrix(); mileIM.setMatrixAt(i, d.matrix); solids.push({ x: t.x, z: t.z, r: .4 }); });
   mileIM.name = 'via-miliarios'; mileIM.castShadow = true; root.add(mileIM);
 
@@ -381,9 +378,9 @@ export function createViaWorld(THREE, { heightAt, low = false, detail = null, so
   function buildStep(budgetMs = 9) { const t0 = performance.now(); while (tileCursor < tiles.length && performance.now() - t0 < budgetMs) buildTile(tiles[tileCursor++]); return tileCursor >= tiles.length; }
   /** opts: { night (0..1) } */
   function update(dt, t, P, opts = {}) {
-    vento.value = t % 3600; const n = clamp(opts.night || 0, 0, 1); if (lampMat) lampMat.opacity = n * (.75 + .1 * Math.sin(t * 7));
+    vento.value = t % 3600; if (P && root.visible) relva.tick(P); const n = clamp(opts.night || 0, 0, 1); if (lampMat) lampMat.opacity = n * (.75 + .1 * Math.sin(t * 7));
     lampCore.material.color.setRGB(.35 + .65 * n, .25 + .5 * n, .15 + .3 * n);
     if (token.visible && token.userData.glow) token.userData.glow.material.opacity = .45 + Math.sin(t * 3) * .25;
   }
-  return { root, ground, update, buildStep, vesteKit, solidAt, token, stats: () => ({ tiles: tiles.length, built: tileCursor, cells: cellsBuilt, tris: trisBuilt, trees: trees.cypress.length + trees.umbrella.length + trees.olive.length, rocks: rocks.length, tufts: tufts.length, miles: miles.length, solids: solids.length }) };
+  return { root, ground, update, buildStep, vesteKit, solidAt, token, stats: () => ({ tiles: tiles.length, built: tileCursor, cells: cellsBuilt, tris: trisBuilt, trees: trees.cypress.length + trees.umbrella.length + trees.olive.length, rocks: rocks.length, miles: miles.length, solids: solids.length }) };
 }

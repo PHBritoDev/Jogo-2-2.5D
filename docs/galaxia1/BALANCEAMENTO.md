@@ -34,21 +34,21 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 3 | Guarda do trono | 3 | 1933 | 25 · 2 · 2190 | Asa da Noite (3) | 32 s | ×9 |
 | 3 | Cofre dos Anos | 3 | 1933 | 26 · 2 · 2310 | Asa da Noite (4) | 27 s | ×9 |
 | 3 | **ZAR'KHAEL** | 1 | 26427 | 27 · 3 · 2680 | Asa da Noite (4) | 1,7 min | ×4,27 |
-| 4 | Posto da Muda | 3 | 2392 | 28 · 3 · 2820 | Asa da Noite (4) | 26 s | ×11,56 |
-| 4 | 3º piso | 3 | 2800 | 29 · 3 · 2980 | Asa da Noite (4) | 30 s | ×12,46 |
-| 4 | 7º piso | 2 | 3111 | 30 · 3 · 3140 | Asa da Noite (4) | 21 s | ×12,46 |
+| 4 | Posto da Muda | 3 | 3289 | 28 · 3 · 2820 | Asa da Noite (4) | 36 s | ×12,97 |
+| 4 | 3º piso | 3 | 3850 | 29 · 3 · 2980 | Asa da Noite (4) | 41 s | ×13,98 |
+| 4 | 7º piso | 2 | 4277 | 30 · 3 · 3140 | Asa da Noite (4) | 29 s | ×13,98 |
 | 4 | Líder dos Guardiões | 1 | 14360 | 30 · 3 · 3140 | Asa da Noite (5) | 46 s | ×8,21 |
 | 4 | **VÉRAXION** | 1 | 49511 | 36 · 4 · 4770 | Asa da Noite (5) | 1,8 min | ×6,63 |
-| 5 | O desertor | 3 | 10668 | 39 · 4 · 5600 | Asa da Noite (5) | 60 s | ×23,56 |
-| 5 | Coliseu 1 · AS JAULAS | 3 | 4733 | 39 · 4 · 5600 | Asa da Noite (5) | 27 s | ×23,56 |
-| 5 | Coliseu 2 · O CHÃO DE FOGO | 3 | 5286 | 40 · 4 · 5910 | Asa da Noite (6) | 27 s | ×23,56 |
-| 5 | Coliseu 3 · O FRIO | 3 | 6515 | 41 · 4 · 6230 | Asa da Noite (6) | 32 s | ×23,56 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 4733 | 43 · 4 · 6940 | Presa do Dragão (1) | 8 s | ×23,56 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 5286 | 43 · 4 · 6940 | Presa do Dragão (3) | 8 s | ×23,56 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 6515 | 43 · 4 · 6940 | Presa do Dragão (4) | 9 s | ×23,56 |
-| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 6898 | 44 · 4 · 7320 | Presa do Dragão (4) | 9 s | ×23,56 |
+| 5 | O desertor | 3 | 11284 | 39 · 4 · 5600 | Asa da Noite (5) | 64 s | ×25,81 |
+| 5 | Coliseu 1 · AS JAULAS | 3 | 5006 | 39 · 4 · 5600 | Asa da Noite (5) | 28 s | ×25,81 |
+| 5 | Coliseu 2 · O CHÃO DE FOGO | 3 | 5591 | 40 · 4 · 5910 | Asa da Noite (6) | 29 s | ×25,81 |
+| 5 | Coliseu 3 · O FRIO | 3 | 6891 | 41 · 4 · 6230 | Asa da Noite (6) | 34 s | ×25,81 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 5006 | 43 · 4 · 6940 | Presa do Dragão (1) | 8 s | ×25,81 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 5591 | 43 · 4 · 6940 | Presa do Dragão (3) | 8 s | ×25,81 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 6891 | 43 · 4 · 6940 | Presa do Dragão (4) | 10 s | ×25,81 |
+| 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 7296 | 44 · 4 · 7320 | Presa do Dragão (4) | 10 s | ×25,81 |
 | 5 | Campeão de ouro | 1 | 52242 | 44 · 4 · 7320 | Presa do Dragão (4) | 71 s | ×15,15 |
-| 6 | Cobradores da Água | 3 | 20562 | 46 · 5 · 8960 | Presa do Dragão (4) | 67 s | ×33,94 |
+| 6 | Cobradores da Água | 3 | 21748 | 46 · 5 · 8960 | Presa do Dragão (4) | 71 s | ×37,98 |
 | 6 | **Revanche · VHAZRAEL** | 1 | 39463 | 47 · 5 · 9450 | Presa do Dragão (5) | 39 s | ×15,58 |
 | 6 | **Revanche · VORGAZHEK** | 1 | 50845 | 48 · 5 · 9970 | Presa do Dragão (6) | 43 s | ×15,58 |
 | 6 | **Revanche · ZAR'KHAEL** | 1 | 56827 | 49 · 5 · 10520 | Presa do Dragão (6) | 46 s | ×15,58 |
@@ -67,10 +67,10 @@ O herói vai de 500 a 22940 de vida. Sem peso, o fim do jogo seria a parte mais 
 | I | ×2,7 | ×2,2 | ×1,15 |
 | II | ×3,4 | ×2,3 | ×1,4 |
 | III | ×4 | ×2,6 | ×1,75 |
-| IV | ×4,1 | ×2,7 | ×1,75 |
-| V | ×4,2 | ×2,7 | ×1,75 |
-| VI | ×4,2 | ×2,8 | ×1,75 |
-| VII | ×4,2 | ×2,8 | ×1,75 |
+| IV | ×4,6 | ×2,7 | ×1,75 |
+| V | ×4,6 | ×2,7 | ×1,75 |
+| VI | ×4,7 | ×2,8 | ×1,75 |
+| VII | ×4,7 | ×2,8 | ×1,75 |
 
 Quem cai para o mesmo chefe passa a receber menos dano dele: 15%, 30%, 45% na 1ª, 2ª e 3ª queda. Lava e queimadura não mudam. Quem cai sai da dimensão, volta para a frente do portal e o Bispo recupera a vida toda (Mod 513). A Ganância segue a luta.
 

@@ -120,3 +120,14 @@
 - **Tela preta**: ao PULAR a cena do amanhecer, o escurecer atrasado chegava depois do clarear e a luta seguia no escuro. Corrigido na origem e com uma vigia que abre a tela se o jogador já está no controle.
 - **Arena do 2º Bispo** (cgworld.jp, CEDEC 2025, FromSoftware sobre fundo que guia o olhar; creativebloq.com, Arkheron, sobre silhueta): era preto sobre preto. A guerra que ele perdeu queima no horizonte e a silhueta dele aparece contra o fogo.
 - **Pedra dos golpes**: cinco efeitos usavam um sólido regular quase preto. Todos usam a mesma lasca irregular com veio e brasa (`lasca3d.js`).
+
+## Mod 561 — jogando do Ato III ao V (F1/F2)
+Fontes: gamedeveloper.com, "In defense of non-regenerating health" (Ninja Gaiden Sigma 2 devolve a vida só fora da luta); giantbomb.com, "Regenerating Health".
+- A vida volta 4% por segundo, só fora do combate e depois de 5 s sem apanhar. Não volta na dimensão dos Bispos, na noite da abertura nem na fuga do vulcão.
+- Porta da taverna (onda 4): golpe 1,5 e, a cada nova tentativa, 25% mais fraca (mínimo de 50%).
+- Câmera: não entra mais em casa nem em beiral; copa de árvore, telhado e parede das peças da estrada abrem quando ficam entre a câmera e o herói.
+- Estradas dos Atos IV e V: tapete de capim e flores em volta do herói (`relva-estrada3d.js`), pedra talhada com musgo e marco romano (`pedra-estrada3d.js`). Medido no PC: 57 a 61 quadros por segundo.
+- Ato IV: os bandos caíam em 8 a 16 s, com 0 a 25% da vida perdida. Com a vida nova (3,3), a primeira luta leva 40 s e tira 57%; as outras cinco ainda levam 15 a 19 s e tiram 11 a 19%.
+- Ato V: com 2,9 de vida e golpe 5, a primeira luta matou o piloto e as outras tiraram até 98%. Ficou em 2,75 e 4,6; falta medir de novo.
+- Bispos 3 e 4: 133 s com 96% da vida perdida e 134 s com 84%, sem queda. Ficam como estão.
+- Magia só passa a fazer estrago cheio num inimigo antigo quando o golpe vale mais de três vidas dele.

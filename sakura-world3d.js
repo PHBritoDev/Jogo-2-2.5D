@@ -415,10 +415,11 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
   snow.update(P,now*.001,cold,inside?0:Math.max(blossom*.78,cold*.92)*w,innerHeight);
   townGlow.color.setScalar(.5+.55*nightK);smoke.mesh.visible=near(P.x,P.z,TOWN,520);if(smoke.mesh.visible)smoke.update(now*.001,innerHeight,nightK);
  }
- function solidAt(x,z,y,step,head){
+ /** `fino` (Mod 561): ignora poste, braseiro, poço e tronco mais finos que isso; a câmera passa por eles sem encolher. */
+ function solidAt(x,z,y,step,head,fino=0){
   if(!active)return false;
   if(Number.isFinite(y)&&contacts.blocked(x,z,y,step,head))return true;
-  const hits=p=>(p.x-x)**2+(p.z-z)**2<(p.r+.18)**2;
+  const hits=p=>p.r>=fino&&(p.x-x)**2+(p.z-z)**2<(p.r+.18)**2;
   if(landmarkSolids.some(hits))return true;
   for(let ix=Math.floor((x-2)/TILE);ix<=Math.floor((x+2)/TILE);ix++)
    for(let iz=Math.floor((z-2)/TILE);iz<=Math.floor((z+2)/TILE);iz++)

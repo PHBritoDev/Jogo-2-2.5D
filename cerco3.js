@@ -11,7 +11,7 @@
  *  - Porta quebrada ou herói caído: a onda recomeça como estava quando começou.
  */
 export const CERCO = Object.freeze({
-  porta: 100, folga: 40, tabua: 20, tabuaTempo: 1.1, golpe: 2, alcance: 2.6,
+  porta: 100, folga: 40, tabua: 20, tabuaTempo: 1.1, golpe: 1.5 /* Mod 561: a tropa do Ato III dobrou de vida no 559 e a porta caía em 50 s */, alivio: .25, alcance: 2.6,
   fogoRaio: 5.2, fogoDano: .035, fogoPasso: 1, oleoBjorn: 3, oleoEskil: 3, oleoCama: 2, custo: 1
 });
 
@@ -40,7 +40,7 @@ export function leCerco(v) {
 
 /** Estado da noite. fase: 'antes' (acendendo o fogo) · 'luta' · 'folga' · 'fim'. */
 export function criaCerco(salvo) {
-  const s = leCerco(salvo), c = { ...s, onda: 0, fase: 'antes', resta: 0, porta0: s.porta, oleo0: s.oleo, fogo0: s.fogo.slice(), passo: 0 };
+  const s = leCerco(salvo), c = { ...s, onda: 0, fase: 'antes', resta: 0, porta0: s.porta, oleo0: s.oleo, fogo0: s.fogo.slice(), passo: 0, falhas: 0 };
   Object.defineProperty(c, 'acesos', { get: () => c.fogo.filter(Boolean).length });
   return Object.assign(c, {
     ganhaOleo(n) { c.oleo = Math.min(12, c.oleo + n); return c.oleo; },
@@ -48,9 +48,10 @@ export function criaCerco(salvo) {
     prega() { if (c.fase !== 'folga' || c.porta >= CERCO.porta) return false; c.porta = Math.min(CERCO.porta, c.porta + CERCO.tabua); return true; },
     /** Guarda como a onda começou, para recomeçar dela. */
     comeca(onda) { c.onda = onda; c.fase = 'luta'; c.passo = 0; c.porta0 = c.porta; c.oleo0 = c.oleo; c.fogo0 = c.fogo.slice(); },
-    recomeca() { c.fase = 'folga'; c.resta = CERCO.folga; c.porta = Math.max(60, c.porta0); c.oleo = c.oleo0; c.fogo = c.fogo0.slice(); },
-    bate(dano = CERCO.golpe) { if (c.fase !== 'luta') return c.porta; c.porta = Math.max(0, c.porta - dano); return c.porta; },
-    vence() { c.fogo = [0, 0, 0]; if (c.onda >= ONDAS.length - 1) { c.fase = 'fim'; return 'fim'; } c.onda++; c.fase = 'folga'; c.resta = CERCO.folga; return 'folga'; },
+    /** Quem perde a mesma onda volta com a porta inteira, e cada queda deixa a batida 25% mais fraca (até metade). */
+    recomeca() { c.falhas++; c.fase = 'folga'; c.resta = CERCO.folga; c.porta = CERCO.porta; c.oleo = c.oleo0; c.fogo = c.fogo0.slice(); },
+    bate(dano = CERCO.golpe) { if (c.fase !== 'luta') return c.porta; c.porta = Math.max(0, c.porta - dano * Math.max(.5, 1 - c.falhas * CERCO.alivio)); return c.porta; },
+    vence() { c.falhas = 0; c.fogo = [0, 0, 0]; if (c.onda >= ONDAS.length - 1) { c.fase = 'fim'; return 'fim'; } c.onda++; c.fase = 'folga'; c.resta = CERCO.folga; return 'folga'; },
     /** Devolve true quando a folga acaba. */
     tick(dt) { if (c.fase !== 'folga') return false; c.resta = Math.max(0, c.resta - dt); return c.resta === 0; },
     /** Marca o próximo segundo de queimadura do fogo. */

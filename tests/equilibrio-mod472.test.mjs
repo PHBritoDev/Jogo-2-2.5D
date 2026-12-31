@@ -36,7 +36,7 @@ test('o golpe do inimigo acompanha a vida do herói: o fim do jogo não é a par
   const parte = l => pesoDoGolpe(l.step, !!l.chefe) / l.heroi, ini = parte(BISPOS[0]);
   for (const b of BISPOS.slice(1)) assert.ok(parte(b) > ini * .75, b.nome);
   for (let i = 1; i < PESO.length; i++) assert.ok(PESO[i].tropa >= PESO[i - 1].tropa);
-  for (const p of PESO) assert.ok(p.tropa >= p.solo && p.solo >= p.chefe && p.chefe >= 1 && p.tropa <= 4.2, p.ato);
+  for (const p of PESO) assert.ok(p.tropa >= p.solo && p.solo >= p.chefe && p.chefe >= 1 && p.tropa <= 5.5, p.ato); // Mod 561: medido no jogo, o bando do Ato IV tirava só 7 a 16%
 });
 test('golpe: lava, queimadura e a noite da abertura não mudam; queda repetida alivia só o chefe', () => {
   assert.equal(golpeNoHeroi(10, { step: 29, kind: 'burn', chefe: true }), 10); assert.equal(golpeNoHeroi(10, { step: 0, noite: true }), 10);

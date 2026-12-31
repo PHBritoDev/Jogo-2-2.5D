@@ -34,7 +34,7 @@ export function forcaDoAto(step) { const s = Number(step), i = Number.isFinite(s
 /** Mod 544 (B1): "mato todo mundo com um único hit". Tropa aguenta o dobro; mini-chefe e Bispo, metade a mais. */
 /** Mod 559 (B1), medido no jogo com o herói no teto de nível: no Coliseu o bando caía em 11 s e tirava 9% da vida. No Castelo de Gelo três elites caíam em 19 s.
  *  Do Ato III em diante a tropa aguenta e bate mais. */
-export const DURO = Object.freeze({ tropa: 2.1, tropaMeio: 2.4, tropaFim: 2.6, mini: 1.6, chefe: 1.55 });
+export const DURO = Object.freeze({ tropa: 2.1, tropaMeio: 2.4, tropaTorre: 3.3, tropaFim: 2.75 /* Mod 561: no Ato IV o bando vem menor e o herói já tem dois poderes grandes: caía em 14 s */, mini: 1.6, chefe: 1.55 });
 /** Mod 560: a primeira luta do jogo (cinco bandidos, herói no nível 1 com um poder só) matou o piloto quatro vezes e durou 275 s. Ela ensina: metade da
  *  vida e golpe mais leve. O aperto de verdade começa na etapa seguinte. */
 export const PRIMEIRA_LUTA = Object.freeze({ step: 1, vida: .5, golpe: .62 });
@@ -43,7 +43,7 @@ export function vidaDoInimigo(kind, ficha, n = 1, step = 0) {
   const F = forcaDoAto(step).vida;
   if (isMini(kind)) return Math.round(miniHp(kind, ficha || 480) * DURO.mini * F);
   const V = VIDA[kind] || VIDA.common;
-  return Math.round((ficha || V.ficha) * V.mult * (n >= 3 ? V.grupo : 1) * (/^(common|bandit|e[234])$/.test(VIDA[kind] ? kind : 'common') ? (Number(step) >= 25 ? DURO.tropaFim : Number(step) >= 15 ? DURO.tropaMeio : DURO.tropa) : DURO.chefe) * F * (kind === 'bandit' && naPrimeira(step) ? PRIMEIRA_LUTA.vida : 1));
+  return Math.round((ficha || V.ficha) * V.mult * (n >= 3 ? V.grupo : 1) * (/^(common|bandit|e[234])$/.test(VIDA[kind] ? kind : 'common') ? (Number(step) >= 25 ? DURO.tropaFim : Number(step) >= 21 ? DURO.tropaTorre : Number(step) >= 15 ? DURO.tropaMeio : DURO.tropa) : DURO.chefe) * F * (kind === 'bandit' && naPrimeira(step) ? PRIMEIRA_LUTA.vida : 1));
 }
 
 /** Peso dos golpes inimigos por etapa da campanha (questStep). `solo` = mini-chefe, luta de um contra um e bicho grande.
@@ -53,10 +53,10 @@ export const PESO = Object.freeze([
   { ate: 8, ato: 'I', tropa: 2.7, solo: 2.2, chefe: 1.15 },
   { ate: 14, ato: 'II', tropa: 3.4, solo: 2.3, chefe: 1.4 },
   { ate: 20, ato: 'III', tropa: 4, solo: 2.6, chefe: 1.75 },
-  { ate: 24, ato: 'IV', tropa: 4.1, solo: 2.7, chefe: 1.75 },
-  { ate: 26, ato: 'V', tropa: 4.2, solo: 2.7, chefe: 1.75 },
-  { ate: 30, ato: 'VI', tropa: 4.2, solo: 2.8, chefe: 1.75 },
-  { ate: Infinity, ato: 'VII', tropa: 4.2, solo: 2.8, chefe: 1.75 }
+  { ate: 24, ato: 'IV', tropa: 4.6, solo: 2.7, chefe: 1.75 },
+  { ate: 26, ato: 'V', tropa: 4.6, solo: 2.7, chefe: 1.75 },
+  { ate: 30, ato: 'VI', tropa: 4.7, solo: 2.8, chefe: 1.75 },
+  { ate: Infinity, ato: 'VII', tropa: 4.7, solo: 2.8, chefe: 1.75 }
 ].map(Object.freeze));
 /** Dano do ambiente (lava, queimadura contínua) e golpe roteirizado não mudam com o ato. `medido` (Mod 542) já vem como parte da vida:
  *  com o peso do ato por cima, a faixa de fogo do Ato VII tirava 54% em vez de 12% e matava em dois toques. */
@@ -75,4 +75,15 @@ export const alivio = quedas => 1 - .15 * Math.min(3, Math.max(0, Math.floor(Num
 export function golpeNoHeroi(dano, { step = 0, chefe = false, solo = false, kind = '', noite = false, quedas = 0 } = {}) {
   if (noite || FIXO.has(kind)) return dano;
   return Math.max(1, Math.round(dano * pesoDoGolpe(step, chefe, solo) * (chefe ? alivio(quedas) : 1)));
+}
+
+/**
+ * Mod 561 — fôlego fora da luta. O herói nunca recuperava vida andando: chegava a uma luta de cinco com 88 de 1.600 e caía em
+ * cinco segundos. Em luta nada muda (Ninja Gaiden Sigma 2: só recupera quando a luta acaba); apanhar zera a espera.
+ */
+export const FOLEGO = Object.freeze({ espera: 5, porSegundo: .04 });
+/** Quanto de vida volta neste quadro. `paz` = segundos sem luta e sem levar dano. */
+export function folegoFora(hp, max, paz, dt) {
+  if (!(hp > 0) || hp >= max || paz < FOLEGO.espera) return 0;
+  return Math.min(max - hp, max * FOLEGO.porSegundo * Math.min(dt, .25));
 }

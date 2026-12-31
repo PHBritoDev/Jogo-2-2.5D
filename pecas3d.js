@@ -43,6 +43,8 @@ export function criaListaPeca(doc = document) {
   return { poe(id, n) {
     const m = material(id); if (!m) return; let l = linhas.get(id);
     if (!l) { const li = doc.createElement('li'), im = doc.createElement('img'), b = doc.createElement('b'), s = doc.createElement('span'); li.className = 'q' + m.q; im.src = './assets/ui/materiais/' + id + '.webp'; im.alt = ''; b.textContent = m.nome; li.append(im, b, s); ul.append(li); l = { li, s, n: 0, fim: 0 }; linhas.set(id, l); }
+    const caixa = doc.getElementById('quest-box')?.getBoundingClientRect(), H = doc.defaultView?.innerHeight || 0; // Mod 561: a lista desce quando o painel da missão está comprido
+    if (caixa && H) ul.style.top = Math.round(Math.min(H - 150, Math.max(H * .52, caixa.bottom + 10))) + 'px';
     l.n += n; l.s.textContent = '×' + l.n; clearTimeout(l.fim); l.fim = setTimeout(() => { l.li.classList.add('vai'); linhas.delete(id); setTimeout(() => l.li.remove(), 420); }, 3200);
   } };
 }

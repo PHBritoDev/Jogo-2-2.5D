@@ -16,7 +16,7 @@ test('o desenho entra no material sem apagar o que já havia', () => {
 });
 test('o piloto entra em cada etapa com o herói que a história dá ali', () => { const L = simula().linhas; for (const l of L) assert.ok(l.estado.xp >= 0 && Array.isArray(l.estado.owned) && l.estado.forja.nivel); assert.ok(L.at(-1).estado.xp > L[0].estado.xp); });
 test('uma magia só não limpa mais o bando, e inimigo fraco ainda cai com ela', () => {
-  const M = {}; let tirou = 0; for (let i = 0; i < 6; i++) tirou += freiaMagia(M, 'skill_x_rupture', 120, 1000, i * 200); assert.ok(tirou > 300 && tirou < 400, 'era 720 de 1000: ' + tirou);
+  const M = {}; let tirou = 0; for (let i = 0; i < 6; i++) tirou += freiaMagia(M, 'skill_x_rupture', 120, 1000, i * 200); assert.ok(tirou > 300 && tirou < 360, 'era 720 de 1000: ' + tirou);
   assert.equal(freiaMagia(M, 'skill_x_rupture', 120, 1000, 9000), 120, 'o lançamento seguinte volta a bater cheio'); assert.equal(freiaMagia({}, 'espada', 900, 1000, 0), 900); assert.ok(freiaMagia({}, 'magic', 4000, 1000, 0) >= 1000);
   assert.ok(freiaMagia({}, 'ultimate', 700, 1000, 0) > freiaMagia({}, 'magic', 700, 1000, 0)); assert.ok(!FREIO.quem.test('vhazrael') && !FREIO.quem.test('greedA') && FREIO.quem.test('e3'));
 });

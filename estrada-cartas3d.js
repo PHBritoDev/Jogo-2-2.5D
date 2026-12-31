@@ -20,6 +20,8 @@
  *
  * Este arquivo: dados + relevo (puro, testado em node) + construtor das malhas (recebe THREE). Todo procedural e leve.
  */
+import { geoPedra, matPedra } from './pedra-estrada3d.js';
+import { criaRelva } from './relva-estrada3d.js';
 import { BORDA_VALE } from './passo-heroi.js';
 import { assentaPedra } from './assenta-pedra.js';
 import { saiaDoChao } from './saia-chao.js';
@@ -360,20 +362,15 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
     if (Math.hypot(p.x - TOWER.base.x, p.z - TOWER.base.z) < TOWER.radius + 14) continue; if ([POSTO, ARVORE, CAIXA, ESPERA.bench, MIRANTE, ...CARTAS_SHELTERS, ...CARTAS_LETTERS].some(o => Math.hypot(o.x - p.x, o.z - p.z) < 10)) continue;
     rocks.push({ x: p.x, z: p.z, s: .5 + R() * 1.6, yaw: R() * 6.28 }); }
   plantaArvores(THREE, root, { pinheiro: trees }, { altura: (x, z) => heightAt(x, z) - .1, giro: t => t.yaw, time: vento, leve: low, nome: 'estrada-', cor: (t, c) => c.setRGB(.78 + .4 * hash2(t.x, t.z, 3), .85 + .3 * hash2(t.x, t.z, 5), .78 + .3 * hash2(t.x, t.z, 7)) });
-  const rockGeo = new THREE.IcosahedronGeometry(1, 1); { const p = rockGeo.attributes.position; for (let i = 0; i < p.count; i++) { const v = 1 + .2 * Math.sin(p.getX(i) * 5.1 + p.getZ(i) * 3.7); p.setXYZ(i, p.getX(i) * v, p.getY(i) * .6 * v, p.getZ(i) * v); } rockGeo.computeVertexNormals(); }
-  const rockIM = new THREE.InstancedMesh(rockGeo, stone, Math.max(1, rocks.length)); rockIM.count = rocks.length;
+  const rockGeo = geoPedra(THREE, { leve: low, semente: 7, alto: 0.66 });
+  const rockIM = new THREE.InstancedMesh(rockGeo, matPedra(THREE, { cor: 0x8f8a8a, cima: 0x66753c, quanto: .7 }), Math.max(1, rocks.length)); rockIM.count = rocks.length;
   rocks.forEach((r, i) => { assentaPedra(THREE, d, heightAt, r.x, r.z, r.s, r.yaw, r.s * .22); d.scale.set(r.s * 1.3, r.s, r.s); d.updateMatrix(); rockIM.setMatrixAt(i, d.matrix); if (r.s > .65) for (const l of [-.4, .4]) solids.push({ x: r.x + Math.cos(r.yaw) * r.s * l, z: r.z - Math.sin(r.yaw) * r.s * l, r: r.s }); /* Mod 482: a pedra é comprida (dois círculos) e as médias também seguram o herói */ });
   rockIM.castShadow = true; rockIM.receiveShadow = true; rockIM.name = 'estrada-rochas'; root.add(rockIM);
   for (const t of trees) if (cartasQuery(t.x, t.z).d < cartasQuery(t.x, t.z).hw + 6) solids.push({ x: t.x, z: t.z, r: .4 });
-  /* Capim em touceiras no chão da estrada (fora do leito batido) — quebra o chão liso. Duas lâminas cruzadas. */
-  const tuft = (() => { const P = [], Nn = []; for (let k = 0; k < 7; k++) { const a = k * 2.399, r = .05 + .12 * (k % 3), lean = .18 + .1 * (k % 2), h = .45 + .1 * ((k * 5) % 4), cx = Math.cos(a) * r, cz = Math.sin(a) * r, px = -Math.sin(a) * .045, pz = Math.cos(a) * .045, tx = cx + Math.cos(a) * lean, tz = cz + Math.sin(a) * lean;
-      P.push(cx - px, 0, cz - pz, cx + px, 0, cz + pz, tx, h, tz); for (let v = 0; v < 3; v++) Nn.push(Math.cos(a) * .3, .95, Math.sin(a) * .3); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); return g; })();
-  const tuftMat = new THREE.MeshLambertMaterial({ color: 0x7f8c48, side: THREE.DoubleSide }); tuftMat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); }; tuftMat.customProgramCacheKey = () => 'capim-cartas535'; // a parte de trás da lâmina não fica preta
-  const tufts = []; for (let i = 0; i < 20000 && tufts.length < (low ? 900 : 2200); i++) { const s = 40 + R() * (CARTAS_TOTAL - 40), hw = halfWidth(s), off = (R() < .5 ? -1 : 1) * (3.6 + R() * (hw + 6)), p = pointAt(s, off), q = cartasQuery(p.x, p.z); if (!q || q.W < .6 || q.d < 3.6 || q.d > q.hw + 6) continue; if (Math.hypot(p.x - TOWER.base.x, p.z - TOWER.base.z) < TOWER.radius + 4) continue; tufts.push({ x: p.x, z: p.z, s: .55 + R() * .8, yaw: R() * 3.14 }); }
-  const tuftIM = new THREE.InstancedMesh(tuft, tuftMat, Math.max(1, tufts.length)); tuftIM.count = tufts.length;
-  { const tc = new THREE.Color(); tufts.forEach((t, i) => { d.position.set(t.x, heightAt(t.x, t.z) - .05, t.z); d.rotation.set(0, t.yaw, 0); d.scale.set(t.s, t.s * (.8 + .5 * hash2(t.x, t.z, 2)), t.s); d.updateMatrix(); tuftIM.setMatrixAt(i, d.matrix); const k = hash2(t.x, t.z, 4); tc.setRGB(.75 + .35 * k, .8 + .25 * k, .55 + .3 * (1 - k)); tuftIM.setColorAt(i, tc); }); }
-  tuftIM.name = 'estrada-capim'; root.add(tuftIM);
+  /* Mod 561: capim macio e flores do campo, em volta do herói (fora do leito batido e fora da neve). */
+  const relva = criaRelva(THREE, root, { altura: heightAt, leve: low, time: vento, nome: 'estrada', flores: [0xf4f1ff, 0x8fa8f0, 0xf2d45c, 0xb98ae0], chao: (x, z) => {
+    const q = cartasQuery(x, z); if (!q || q.W < .6 || q.d < 3.1 || q.s < 90 || Math.hypot(x - TOWER.base.x, z - TOWER.base.z) < TOWER.radius + 4) return null; const k = smooth(.35, .7, fbm(x * .03, z * .03, 3, 3)), y = Math.hypot(heightAt(x + 1, z) - heightAt(x - 1, z), heightAt(x, z + 1) - heightAt(x, z - 1)) / 2; if (y > .75) return null;
+    return { d: (.6 + .4 * smooth(.35, .6, fbm(x * .06, z * .06, 2, 9))) * smooth(3, 5, q.d) * smooth(90, 240, q.s), r: C.grass[0] + (C.straw[0] - C.grass[0]) * k, g: C.grass[1] + (C.straw[1] - C.grass[1]) * k, b: C.grass[2] + (C.straw[2] - C.grass[2]) * k }; } });
   /* Marcos de pedra a cada ~150 m, topo caiado: no correio colonial o condutor contava os marcos para saber a légua;
      aqui são a trilha de migalhas entre um marco visível e o próximo (regra do triângulo). */
   const postGeo = new THREE.BoxGeometry(.42, 1.35, .3);
@@ -384,7 +381,7 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
   /** Chamado quando o CartasKit.glb chega. */
   function vesteKit(kit) {
     for (const [g, nome, x, z] of pecas.splice(0)) { const p = kit[nome]?.clone(true); if (!p) continue; p.position.set(x, 0, z); p.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (/^Pano/.test(o.material.name)) o.material.side = THREE.DoubleSide; } }); g.add(p); }
-    for (const [im, nome] of [[rockIM, 'Rocha'], [postIM, 'Quilometro']]) { let m = null; kit[nome]?.updateMatrixWorld(true); kit[nome]?.traverse(o => { if (o.isMesh) m = o; }); if (!m) continue; im.geometry = m.geometry.clone().applyMatrix4(m.matrixWorld); im.material = m.material; im.computeBoundingSphere(); }
+    for (const [im, nome] of [[postIM, 'Quilometro']]) { let m = null; kit[nome]?.updateMatrixWorld(true); kit[nome]?.traverse(o => { if (o.isMesh) m = o; }); if (!m) continue; im.geometry = m.geometry.clone().applyMatrix4(m.matrixWorld); im.material = m.material; im.computeBoundingSphere(); }
   }
 
   /* Cartas coletáveis: envelope com brilho fraco. */
@@ -429,7 +426,7 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
    * opts: { camera, showFar (impostor), fogColor, roadWeight (0..1 o herói está na estrada) }
    */
   function update(dt, t, P, opts = {}) {
-    vento.value = t;
+    vento.value = t; if (P && root.visible) relva.tick(P);
     const cam = opts.camera;
     // impostor: homotetia a partir da câmera — mesma projeção, sempre dentro do plano de corte
     if (opts.showFar && cam) { const D = cam.position.distanceTo(towerTop); const k = Math.min(1, 520 / Math.max(1, D)), fade = smooth(260, 420, D);
@@ -446,5 +443,5 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
     for (const L of letterItems) if (L.glow && L.group.visible) L.glow.material.opacity = .45 + Math.sin(t * 3 + L.x) * .25;
   }
   function setLetterTaken(id, taken = true) { const L = letterItems.find(l => l.id === id); if (L) { L.taken = taken; L.group.visible = !taken; } }
-  return { root, ground, update, buildStep, vesteKit, solidAt, letterItems, setLetterTaken, towerY, stats: () => ({ tiles: tiles.length, built: tileCursor, cells: cellsBuilt, tris: trisBuilt, horizonTris, trees: trees.length, rocks: rocks.length, tufts: tufts.length, posts: posts.length, solids: solids.length }) };
+  return { root, ground, update, buildStep, vesteKit, solidAt, letterItems, setLetterTaken, towerY, stats: () => ({ tiles: tiles.length, built: tileCursor, cells: cellsBuilt, tris: trisBuilt, horizonTris, trees: trees.length, rocks: rocks.length, posts: posts.length, solids: solids.length }) };
 }
