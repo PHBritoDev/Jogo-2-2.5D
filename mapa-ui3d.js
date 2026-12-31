@@ -168,7 +168,7 @@ export function createMapaUI(fonte) {
     const L = [];
     for (const p of fonte.lugares) if (estado.pois.has(p.id)) L.push({ id: p.id, tipo: p.kind, nome: p.name, x: p.x, z: p.z, aceso: true });
     for (const w of fonte.abrigos) if (PEDRAS_DA_NARA.includes(w.id) && estado.waystones.has(w.id)) L.push({ id: w.id, tipo: 'abrigo', nome: w.name, x: w.x, z: w.z, aceso: true });
-    return L;
+    return [...(fonte.extras?.() || []), ...L];
   }
   function desenhaHeroi(p) {
     const [x, y] = tela(p.x, p.z), luz = g.createRadialGradient(0, 0, 4, 0, 0, 46); luz.addColorStop(0, '#ffffff66'); luz.addColorStop(1, '#ffffff00');
@@ -240,11 +240,12 @@ export function createMapaUI(fonte) {
     if (m) {
       const p = fonte.heroi(), d = p ? Math.round(Math.hypot(p.x - m.x, p.z - m.z)) : 0;
       box.append(el('span', 'map-tipo', TIPOS[m.tipo] || 'Lugar'), el('h3', '', m.nome), el('p', 'map-note', regiaoDe(m.x, m.z).nome + (d > 12 ? ' · a ' + (d < 1000 ? d + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km') + ' daqui' : ' · você está aqui')));
-      const b = botao('map-viajar', 'VIAJAR PARA CÁ', () => fonte.viajar({ id: m.id, name: m.nome, x: m.x, z: m.z })); b.disabled = !c.ok; box.append(b); if (!c.ok) box.append(el('p', 'map-note', c.reason));
+      const b = botao('map-viajar', m.botao || 'VIAJAR PARA CÁ', () => fonte.viajar({ id: m.id, name: m.nome, x: m.x, z: m.z })); b.disabled = !c.ok; box.append(b); if (!c.ok) box.append(el('p', 'map-note', c.reason));
       return;
     }
     const perto = (a, b) => { const p = fonte.heroi() || { x: 0, z: 0 }; return Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z); };
-    const reg = M.filter(q => !regAtual || regiaoDe(q.x, q.z) === regAtual).sort(perto); box.append(el('span', 'map-tipo', 'Lugares que você conhece'));
+    const reg = M.filter(q => !regAtual || regiaoDe(q.x, q.z) === regAtual).filter(q => !q.botao).sort(perto); box.append(el('span', 'map-tipo', 'Lugares que você conhece'));
+    for (const q of M) if (q.botao) { const b = botao('map-viajar map-volta', q.botao, () => fonte.viajar({ id: q.id, name: q.nome, x: q.x, z: q.z })); b.disabled = !c.ok; box.prepend(el('h3', '', q.nome), b); }
     if (!reg.length) box.append(el('p', 'map-note', 'Você ainda não conhece nenhum lugar daqui. Chegue perto de um e ele aparece no mapa.'));
     for (const q of reg) box.append(botao('map-abrigo', q.nome, () => escolhe(q.id)));
   }

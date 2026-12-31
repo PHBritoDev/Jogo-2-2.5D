@@ -3,11 +3,12 @@
  * Projeto e fontes: docs/galaxia1/evolucao/PROJETO.md e pesquisa-economia.md, parte B.
  *
  * O que o jogador precisa saber: magia que derrota inimigo ganha pontos e sobe de nível. No nível III ele escolhe um de dois
- * caminhos. Lançar no vazio não dá nada. Cada Bispo vencido deixa um poder na marca da mão; um deles fica no botão B.
+ * caminhos. Lançar no vazio não dá nada. Cada Bispo vencido deixa um dos poderes dele (legado.js), que evolui do mesmo jeito.
  */
+import { LEGADO_ID, doBispo, leLegado, meusPoderes, VAZIO } from './legado.js';
 export const NIVEIS = Object.freeze([0, 12, 45, 110, 250]);
 export const ROMANO = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V']);
-export const MAESTRIA = Object.freeze({ dano: .1, recarga: .85, ajuda: .5, janela: 8000, atraso: 2, fim: 2 });
+export const MAESTRIA = Object.freeze({ dano: .1, recarga: .85, ajuda: .5, janela: 8000, atraso: 2, fim: 2, bispo: 3, suprema: 5 });
 
 const c = (id, nome, texto) => Object.freeze({ id, nome, texto });
 const m = (nome, cor, caminhos, final) => Object.freeze({ nome, cor, caminhos: Object.freeze(caminhos), final });
@@ -23,6 +24,9 @@ export const MAGIAS = Object.freeze({
   ultimate: m('Julgamento Divino', 0xd8c4ff, [c('sentenca', 'Sentença', 'Inimigo com menos de 30% da vida recebe 50% mais dano.'), c('clemencia', 'Clemência', 'Cada inimigo atingido devolve 5% da sua vida.')], 'Quando você volta ao chão, o golpe estoura de novo.')
 });
 export const IDS = Object.freeze(Object.keys(MAGIAS));
+/** Mod 565: os poderes ganhos dos Bispos evoluem com as mesmas regras das magias da loja. */
+export const TUDO = Object.freeze({ ...MAGIAS, ...LEGADO_ID });
+export const TODOS = Object.freeze(Object.keys(TUDO));
 /** Medidas dos efeitos. O dano está na escala da magia no nível I e cresce com o herói. Um final vale perto de 20% da magia inteira. */
 export const EFEITO = Object.freeze({
   cerco: { raio: 4, dano: 48 }, laminas: { n: 7, dano: .8, raio: 5.4 }, guarda: { n: 2, espera: 900 }, concentrada: { abre: .42 }, ampla: { raio: 4.5, dano: 9 }, ninho: { mais: 1.5, ticks: 3 }, brasa: { dura: 5, raio: 2.6, dano: 7 },
@@ -33,7 +37,7 @@ export const FINAL = Object.freeze({ magic: { raio: 6, dano: 26 }, magic2: { rai
 
 const inteiro = (v, max) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : 0; };
 export const nivelDosPontos = p => { let n = 1; for (let i = 1; i < 5; i++) if (p >= NIVEIS[i]) n = i + 1; return n; };
-export const nivelDaMagia = (ms, id) => MAGIAS[id] ? nivelDosPontos(ms.pontos[id] || 0) : 1;
+export const nivelDaMagia = (ms, id) => TUDO[id] ? nivelDosPontos(ms.pontos[id] || 0) : 1;
 /** O caminho só vale do nível III em diante. */
 export const caminhoDaMagia = (ms, id) => nivelDaMagia(ms, id) >= 3 ? ms.caminhos[id] || '' : '';
 export const temCaminho = (ms, id, caminho) => caminhoDaMagia(ms, id) === caminho;
@@ -61,60 +65,58 @@ export function tetoDosPontos(etapa) { return TETO_DOS_PONTOS.find(([ate]) => et
 /** Lê o que está salvo. Jogo de antes do Mod 503 recebe pontos pelas magias que já tinha, conforme o ato. */
 export function leMaestria(raw, etapa = 0, tem = [], bispos = 0) {
   const r = raw && typeof raw === 'object' ? raw : {}, antigo = !r.magias || typeof r.magias !== 'object' || Array.isArray(r.magias), dono = new Set(tem), pontos = {}, caminhos = {};
+  const legado = leLegado(r.legado, bispos, r.poderBispo); for (const id of legado) if (id) dono.add(id);
   const base = etapa >= 25 ? 60 : etapa >= 15 ? 45 : 12, C = r.caminhos && typeof r.caminhos === 'object' ? r.caminhos : {};
-  for (const id of IDS) {
-    if (antigo) { if (dono.has(id)) pontos[id] = base; } else if (inteiro(r.magias[id], 9999)) pontos[id] = Math.min(inteiro(r.magias[id], 9999), tetoDosPontos(etapa));
-    if (MAGIAS[id].caminhos.some(x => x.id === C[id]) && nivelDosPontos(pontos[id] || 0) >= 3) caminhos[id] = C[id];
+  for (const id of TODOS) {
+    if (LEGADO_ID[id] && !dono.has(id)) continue;
+    if (antigo) { if (dono.has(id)) pontos[id] = LEGADO_ID[id] ? comeca(etapa) : base; } else if (inteiro(r.magias[id], 9999)) pontos[id] = Math.min(inteiro(r.magias[id], 9999), tetoDosPontos(etapa));
+    if (LEGADO_ID[id] && !pontos[id]) pontos[id] = comeca(etapa);
+    if (TUDO[id].caminhos.some(x => x.id === C[id]) && nivelDosPontos(pontos[id] || 0) >= 3) caminhos[id] = C[id];
   }
-  const p = PODERES.find(x => x.id === r.poderBispo && x.bispo <= bispos);
-  return { pontos, caminhos, poder: p ? p.id : bispos >= 1 ? PODERES[Math.min(4, bispos) - 1].id : '' };
+  return { pontos, caminhos, legado, poder: legado.includes(r.poderBispo) ? r.poderBispo : legado.findLast(id => id) || '' };
 }
 /** Para gravar: só o que tem valor. */
-export const gravaMaestria = ms => ({ magias: { ...ms.pontos }, caminhos: { ...ms.caminhos }, poderBispo: ms.poder });
+export const gravaMaestria = ms => ({ magias: { ...ms.pontos }, caminhos: { ...ms.caminhos }, poderBispo: ms.poder, legado: [...(ms.legado || VAZIO)] });
 export function compra(ms, id, etapa) { if (!MAGIAS[id] || ms.pontos[id]) return false; ms.pontos[id] = comeca(etapa); return true; }
 /** Mod 545: pontos de um cristal. Devolve quanto entrou de verdade; 0 se a magia não é sua ou já bateu no teto da etapa. */
-export function ganhaPontos(ms, id, n, teto = 9999) { const p = ms.pontos[id]; if (!MAGIAS[id] || !p || p >= teto) return 0; ms.pontos[id] = Math.min(teto, p + n); return ms.pontos[id] - p; }
-export function escolheCaminho(ms, id, caminho) { if (nivelDaMagia(ms, id) < 3 || !MAGIAS[id].caminhos.some(x => x.id === caminho)) return false; ms.caminhos[id] = caminho; return true; }
+export function ganhaPontos(ms, id, n, teto = 9999) { const p = ms.pontos[id]; if (!TUDO[id] || !p || p >= teto) return 0; ms.pontos[id] = Math.min(teto, p + n); return ms.pontos[id] - p; }
+export function escolheCaminho(ms, id, caminho) { if (nivelDaMagia(ms, id) < 3 || !TUDO[id].caminhos.some(x => x.id === caminho)) return false; ms.caminhos[id] = caminho; return true; }
 /** Magias no nível III ou mais que ainda não têm caminho escolhido. */
-export const porEscolher = ms => IDS.filter(id => nivelDaMagia(ms, id) >= 3 && !ms.caminhos[id]);
+export const porEscolher = ms => TODOS.filter(id => nivelDaMagia(ms, id) >= 3 && !ms.caminhos[id]);
 
 /** Mod 559 (B1): "mato todo mundo com um único hit". Num bando amontoado, uma magia só tirava 62% da vida de três elites. Cada lançamento bate cheio até
  *  uma parte da vida de cada inimigo comum; o que passa disso entra com 30%. Bispo e mini-chefe ficam de fora. Inimigo fraco de ato antigo cai do mesmo jeito. */
-export const FREIO = Object.freeze({ parte: .25, final: .45, sobra: .18, janela: 3500, quem: /^(common|bandit|e[234])$/ });
+export const FREIO = Object.freeze({ parte: .25, final: .45, suprema: .8, sobra: .18, janela: 3500, quem: /^(common|bandit|e[234])$/ });
 export function freiaMagia(M, quem, dano, vidaMax, agora) {
-  if (!MAGIAS[quem] || !(dano > 0) || !(vidaMax > 0)) return dano;
+  if (!TUDO[quem] || !(dano > 0) || !(vidaMax > 0)) return dano;
   const C = M.golpe || (M.golpe = {}); let g = C[quem]; if (!g || agora - g.em > FREIO.janela) g = C[quem] = { em: agora, soma: 0 };
-  const livre = Math.max(0, vidaMax * (quem === 'ultimate' ? FREIO.final : FREIO.parte) - g.soma); g.soma += dano;
+  const livre = Math.max(0, vidaMax * (LEGADO_ID[quem]?.suprema ? FREIO.suprema : quem === 'ultimate' || LEGADO_ID[quem] ? FREIO.final : FREIO.parte) - g.soma); g.soma += dano;
   if (g.soma > vidaMax * 3) return dano; // Mod 561: quem ficou muito mais forte varre inimigo antigo com uma magia
   return dano <= livre ? dano : Math.max(1, Math.round(livre + (dano - livre) * FREIO.sobra));
 }
 /** Quem ajudou a derrubar: marca de cada golpe num inimigo. `quem` é o id da magia, ou outra coisa (espada, dom, fogo). */
-export function marca(M, quem, agora) { M.ultimo = quem; if (MAGIAS[quem]) (M.t || (M.t = {}))[quem] = agora; return M; }
+export function marca(M, quem, agora) { M.ultimo = quem; if (TUDO[quem]) (M.t || (M.t = {}))[quem] = agora; return M; }
 /**
  * Divide os pontos de um inimigo derrotado. Quem deu o golpe final leva tudo; magia que acertou nos últimos 8 segundos leva metade.
  * Magia dois níveis atrás da melhor ganha em dobro, e o Julgamento também (usa pouco). `peso` = 0,25 em luta repetida.
  * Devolve [{ id, pontos, de, para }], com `para` > `de` quando subiu de nível.
  */
 export function paga(ms, M, perfil, agora, { peso = 1, tem = null, teto = 9999 } = {}) {
-  if (!M) return []; const vale = valorDoInimigo(perfil) * peso, melhor = Math.max(1, ...IDS.map(id => ms.pontos[id] ? nivelDaMagia(ms, id) : 1)), sai = [];
-  for (const id of IDS) {
-    const final = M.ultimo === id; if (!final && !(M.t && agora - M.t[id] <= MAESTRIA.janela)) continue; if (tem && !tem.has(id)) continue;
-    const de = nivelDaMagia(ms, id); let n = vale * (final ? 1 : MAESTRIA.ajuda); if (melhor - de >= MAESTRIA.atraso) n *= 2; if (id === 'ultimate') n *= MAESTRIA.fim;
+  if (!M) return []; const vale = valorDoInimigo(perfil) * peso, melhor = Math.max(1, ...TODOS.map(id => ms.pontos[id] ? nivelDaMagia(ms, id) : 1)), sai = [];
+  for (const id of TODOS) {
+    const final = M.ultimo === id; if (!final && !(M.t && agora - M.t[id] <= MAESTRIA.janela)) continue; if (LEGADO_ID[id] ? !ms.legado?.includes(id) : tem && !tem.has(id)) continue;
+    const de = nivelDaMagia(ms, id); let n = vale * (final ? 1 : MAESTRIA.ajuda); if (melhor - de >= MAESTRIA.atraso) n *= 2; if (id === 'ultimate') n *= MAESTRIA.fim; if (LEGADO_ID[id]) n *= LEGADO_ID[id].suprema ? MAESTRIA.suprema : MAESTRIA.bispo;
     const soma = (ms.resto?.[id] || 0) + n, cheio = Math.floor(soma + 1e-9); (ms.resto || (ms.resto = {}))[id] = soma - cheio; if (!cheio) continue;
     ms.pontos[id] = Math.max(ms.pontos[id] || 0, Math.min(teto, (ms.pontos[id] || 0) + cheio)); sai.push({ id, pontos: cheio, de, para: nivelDaMagia(ms, id) });
   }
   return sai;
 }
 
-/* ---------- Poder de cada Bispo ---------- */
-const b = (id, bispo, de, nome, cor, recarga, texto) => Object.freeze({ id, bispo, de, nome, cor, recarga, texto });
-/** Não gastam mana: a recarga longa é o preço. O dano está em `GOLPE_DO_PODER` e cresce com o herói. */
-export const PODERES = Object.freeze([
-  b('espinhos', 1, 'VHAZRAEL', 'Floresta de Espinhos', 0xe0308a, 32000, 'Espinhos saem do chão em três ondas em volta do inimigo.'),
-  b('vortices', 2, 'VORGAZHEK', 'Vórtices de Fogo', 0xff3a2a, 38000, 'Cinco redemoinhos de fogo cercam o inimigo, puxam e queimam.'),
-  b('fera', 3, "ZAR'KHAEL", 'Fera dos Mil Olhos', 0x9a6bff, 36000, 'A fera corre até o inimigo e morde. Depois, explode.'),
-  b('sentencas', 4, 'VÉRAXION', 'Quatro Sentenças', 0x5ab8ff, 42000, 'Quatro espadas gigantes caem do alto e explodem no chão.')
-]);
-export const GOLPE_DO_PODER = Object.freeze({ espinhos: { onda: 62, ondas: 3 }, vortices: { tique: 28, raio: 1.7 }, fera: { mordida: 150, estouro: 70, raio: 3.4 }, sentencas: { queda: 20, estouro: 40, raio: 3.6 } });
-export const poderesGanhos = bispos => PODERES.filter(p => p.bispo <= bispos);
-export function escolhePoder(ms, id, bispos) { const p = PODERES.find(x => x.id === id && x.bispo <= bispos); if (!p) return false; ms.poder = id; return true; }
+/* ---------- Poder de cada Bispo (tabela e sorteio em legado.js) ---------- */
+export const poderesGanhos = (ms, bispos) => meusPoderes(ms.legado || VAZIO, bispos);
+export function escolhePoder(ms, id, bispos) { if (!poderesGanhos(ms, bispos).some(p => p.id === id)) return false; ms.poder = id; return true; }
+/** Guarda o poder sorteado. Um por Bispo, sem troca. */
+export function recebePoder(ms, id, bispos, etapa = 0) {
+  const p = LEGADO_ID[id]; if (!p || p.bispo > bispos || ms.legado[p.bispo - 1] || !doBispo(p.bispo).includes(p)) return false;
+  ms.legado[p.bispo - 1] = id; ms.pontos[id] = Math.max(ms.pontos[id] || 0, comeca(etapa)); if (!ms.poder) ms.poder = id; return true;
+}

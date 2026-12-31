@@ -34,7 +34,7 @@ export function forcaDoAto(step) { const s = Number(step), i = Number.isFinite(s
 /** Mod 544 (B1): "mato todo mundo com um único hit". Tropa aguenta o dobro; mini-chefe e Bispo, metade a mais. */
 /** Mod 559 (B1), medido no jogo com o herói no teto de nível: no Coliseu o bando caía em 11 s e tirava 9% da vida. No Castelo de Gelo três elites caíam em 19 s.
  *  Do Ato III em diante a tropa aguenta e bate mais. */
-export const DURO = Object.freeze({ tropa: 2.1, tropaMeio: 2.4, tropaTorre: 3.3, tropaFim: 2.75 /* Mod 561: no Ato IV o bando vem menor e o herói já tem dois poderes grandes: caía em 14 s */, mini: 1.6, chefe: 1.55 });
+export const DURO = Object.freeze({ tropa: 2.1, tropaMeio: 2.4, tropaTorre: 3.3, tropaFim: 2.75 /* Mod 561: no Ato IV o bando vem menor e o herói já tem dois poderes grandes: caía em 14 s */, mini: 1.6, chefe: 1.7 /* Mod 564 */ });
 /** Mod 560: a primeira luta do jogo (cinco bandidos, herói no nível 1 com um poder só) matou o piloto quatro vezes e durou 275 s. Ela ensina: metade da
  *  vida e golpe mais leve. O aperto de verdade começa na etapa seguinte. */
 export const PRIMEIRA_LUTA = Object.freeze({ step: 1, vida: .5, golpe: .62 });
@@ -48,12 +48,13 @@ export function vidaDoInimigo(kind, ficha, n = 1, step = 0) {
 
 /** Peso dos golpes inimigos por etapa da campanha (questStep). `solo` = mini-chefe, luta de um contra um e bicho grande.
  *  Mod 495 (H1): na partida do zero ao fim o bando dos Atos III a V tirava só 1 a 8% da vida por luta; mini-chefes e Bispos estavam
- *  certos. Só a tropa subiu. O golpe dela é pequeno (8 a 10), então mesmo com peso maior dói menos que o do chefe. */
+ *  certos. Só a tropa subiu. Mod 564 (H4): os quatro Bispos batem um terço mais. O criador viu o robô vencer com vida sobrando; quem chega com o
+ *  equipamento do ato cai na primeira, e quem sai, sobe a espada e volta, vence apertado. O alívio por queda acabou: quem ajuda agora é o mapa. O golpe dela é pequeno (8 a 10), então mesmo com peso maior dói menos que o do chefe. */
 export const PESO = Object.freeze([
-  { ate: 8, ato: 'I', tropa: 2.7, solo: 2.2, chefe: 1.15 },
-  { ate: 14, ato: 'II', tropa: 3.4, solo: 2.3, chefe: 1.4 },
-  { ate: 20, ato: 'III', tropa: 4, solo: 2.6, chefe: 1.75 },
-  { ate: 24, ato: 'IV', tropa: 4.6, solo: 2.7, chefe: 1.75 },
+  { ate: 8, ato: 'I', tropa: 2.7, solo: 2.2, chefe: 1.42 },
+  { ate: 14, ato: 'II', tropa: 3.4, solo: 2.3, chefe: 1.85 },
+  { ate: 20, ato: 'III', tropa: 4, solo: 2.6, chefe: 2.35 },
+  { ate: 24, ato: 'IV', tropa: 4.6, solo: 2.7, chefe: 2.15 },
   { ate: 26, ato: 'V', tropa: 4.6, solo: 2.7, chefe: 1.75 },
   { ate: 30, ato: 'VI', tropa: 4.7, solo: 2.8, chefe: 1.75 },
   { ate: Infinity, ato: 'VII', tropa: 4.7, solo: 2.8, chefe: 1.75 }
@@ -69,16 +70,13 @@ export function pesoDoGolpe(step, chefe = false, solo = false) {
   const p = PESO.find(q => s <= q.ate);
   return Math.round((chefe ? p.chefe : solo ? p.solo : p.tropa) * forcaDoAto(s).golpe * (naPrimeira(s) ? PRIMEIRA_LUTA.golpe : 1) * 100) / 100;
 }
-/** Mod 541: desde o Mod 513 o Bispo recupera a vida toda quando o herói cai; na partida inteira o piloto caiu cinco vezes para VHAZRAEL, o primeiro.
- *  Quem cai para o mesmo chefe recebe 15% menos dano por queda, até 45%. O jogo não avisa: só deixa de ser muro. */
-export const alivio = quedas => 1 - .15 * Math.min(3, Math.max(0, Math.floor(Number(quedas) || 0)));
 /** Mod 562: medido no jogo, o Campeão de Ouro tirava 188 a 239% da vida e derrubava duas vezes; os Bispos ficam em 85 a 95%. */
 export const SUAVE = Object.freeze({ campeao: .5 });
 /** Mod 562: na revanche o herói tem 175% de vida para quatro Bispos; com o golpe cheio cada um tirava de 50 a 80%. */
-export const REVANCHE_GOLPE = Object.freeze({ step: 28, golpe: .8 });
-export function golpeNoHeroi(dano, { step = 0, chefe = false, solo = false, kind = '', noite = false, quedas = 0, perfil = '' } = {}) {
+export const REVANCHE_GOLPE = Object.freeze({ step: 28, golpe: 1.3 });
+export function golpeNoHeroi(dano, { step = 0, chefe = false, solo = false, kind = '', noite = false, perfil = '' } = {}) {
   if (noite || FIXO.has(kind)) return dano;
-  return Math.max(1, Math.round(dano * pesoDoGolpe(step, chefe, solo) * (chefe ? alivio(quedas) : 1) * (SUAVE[perfil] || 1) * (chefe && Math.floor(Number(step)) === REVANCHE_GOLPE.step ? REVANCHE_GOLPE.golpe : 1)));
+  return Math.max(1, Math.round(dano * pesoDoGolpe(step, chefe, solo) * (SUAVE[perfil] || 1) * (chefe && Math.floor(Number(step)) === REVANCHE_GOLPE.step ? REVANCHE_GOLPE.golpe : 1)));
 }
 
 /**

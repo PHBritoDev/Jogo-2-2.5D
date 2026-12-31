@@ -33,25 +33,11 @@ body.cinematic #atividade-hud,body.na-memoria #atividade-hud,body.shop-3d #ativi
 body.hud-teclado #enemy-hud.boss{top:calc(24px + var(--safe-t))!important;bottom:auto!important;width:clamp(240px,34vw,460px)!important}
 #enemy-hud.boss #enemy-name{background:none!important;-webkit-text-fill-color:#ffe3a0;color:#ffe3a0!important;text-shadow:0 1px 2px #000,0 0 6px #000c}
 
-/* ---------- Golpes no celular: três arcos ---------- */
+/* ---------- Botões de golpe (no toque, o lugar de cada um está em hud-celular.css) ---------- */
 #actions{width:calc(var(--u)*5.2)!important;height:calc(var(--u)*4.4)!important}
 #actions button .btn-label{display:none}
 #actions button .btn-icon{top:50%!important;left:50%;width:58%;height:58%;transform:translate(-50%,-50%)!important}#actions #bispo .btn-icon{inset:9%!important;width:auto;height:auto;transform:none!important}
 #actions .btn-icon.skill-art{width:74%!important;height:74%!important}
-body:not(.hud-teclado) #actions #attack{width:calc(var(--u)*1.62)!important;height:calc(var(--u)*1.62)!important;right:calc(var(--u)*0.19)!important;bottom:calc(var(--u)*0.24)!important}
-body:not(.hud-teclado) #actions #jump{width:calc(var(--u)*1.00)!important;height:calc(var(--u)*1.00)!important;right:calc(var(--u)*3.12)!important;bottom:calc(var(--u)*0.06)!important}
-body:not(.hud-teclado) #actions #dash{width:calc(var(--u)*1.00)!important;height:calc(var(--u)*1.00)!important;right:calc(var(--u)*2.05)!important;bottom:calc(var(--u)*0.06)!important}
-body:not(.hud-teclado) #actions #shield{width:calc(var(--u)*0.92)!important;height:calc(var(--u)*0.92)!important;right:calc(var(--u)*3.26)!important;bottom:calc(var(--u)*1.19)!important}
-body:not(.hud-teclado) #actions #ultimate{width:calc(var(--u)*1.14)!important;height:calc(var(--u)*1.14)!important;right:calc(var(--u)*0.28)!important;bottom:calc(var(--u)*2.03)!important}
-body:not(.hud-teclado) #actions #run{width:calc(var(--u)*0.80)!important;height:calc(var(--u)*0.80)!important;right:calc(var(--u)*4.20)!important;bottom:calc(var(--u)*0.10)!important}
-body:not(.hud-teclado) #actions #sword-skill{width:calc(var(--u)*1.14)!important;height:calc(var(--u)*1.14)!important;right:calc(var(--u)*0.28)!important;bottom:calc(var(--u)*2.03)!important}
-body:not(.hud-teclado) #actions #magic{width:calc(var(--u)*1.00)!important;height:calc(var(--u)*1.00)!important;right:calc(var(--u)*2.12)!important;bottom:calc(var(--u)*1.18)!important}
-body:not(.hud-teclado) #actions #magic2{width:calc(var(--u)*1.00)!important;height:calc(var(--u)*1.00)!important;right:calc(var(--u)*1.50)!important;bottom:calc(var(--u)*2.10)!important}
-body:not(.hud-teclado) #actions #horse{width:calc(var(--u)*0.84)!important;height:calc(var(--u)*0.84)!important;right:calc(var(--u)*2.68)!important;bottom:calc(var(--u)*2.20)!important}
-body:not(.hud-teclado) #actions #bispo{width:calc(var(--u)*1.14)!important;height:calc(var(--u)*1.14)!important;right:calc(var(--u)*0.28)!important;bottom:calc(var(--u)*2.03)!important}
-body:not(.hud-teclado) #actions #aim{width:calc(var(--u)*0.84)!important;height:calc(var(--u)*0.84)!important;right:calc(var(--u)*3.78)!important;bottom:calc(var(--u)*2.13)!important}
-body:not(.hud-teclado) #actions #defend{width:calc(var(--u)*0.84)!important;height:calc(var(--u)*0.84)!important;right:calc(var(--u)*4.33)!important;bottom:calc(var(--u)*1.03)!important}
-@media (orientation:landscape) and (max-height:480px){:root{--u:clamp(40px,12.4vh,54px)}}
 
 /* ---------- PC: sem joystick; uma fileira de poderes com a tecla embaixo ---------- */
 body.hud-teclado{--u:clamp(44px,7.4vh,64px)}

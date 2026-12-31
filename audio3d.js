@@ -360,6 +360,8 @@ export function createWorldAudio() {
     },
     /** MOD 245 — Enemy3: carga gravitacional grave, rasgo espacial, disparo de espada, aviso elétrico, trovão e impacto.
      *  gain (0..1) vem da distância até o herói; cada chamada varia o tom um pouco para não soar repetido. */
+    /** Mod 565 — a lâmina batendo num entalhe da roda do Bispo: osso seco, mais agudo quando corre. */
+    entalhe(k = .5) { if (!ready) return; const v = .94 + Math.random() * .12; tone('triangle', (520 + 420 * k) * v, 210, .045 + .03 * (1 - k), .07); burst('bandpass', (2100 + 1500 * k) * v, 3, .05, .05); },
     abyss3(kind, gain = 1) {
       if (!ready) return; const g = Math.max(.05, Math.min(1, gain)), v = .9 + Math.random() * .2;
       if (kind === 'gravity') { tone('sine', 34 * v, 82 * v, .26 * g, 2.1); tone('sawtooth', 52 * v, 30, .05 * g, 1.9); burst('bandpass', 160, 1.3, .12 * g, 1.9, sfxBus, 900); }

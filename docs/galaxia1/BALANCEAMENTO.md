@@ -18,13 +18,13 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 1 | Cobradores do Dízimo | 5 | 556 | 8 · 0 · 730 | Espada do Chamado (1) | 65 s | ×3,29 |
 | 1 | A chacina | 3 | 789 | 9 · 0 · 770 | Espada do Chamado (1) | 53 s | ×3,29 |
 | 1 | Guardião do Portal | 1 | 1930 | 11 · 1 · 940 | Espada do Chamado (1) | 34 s | ×2,68 |
-| 1 | **VHAZRAEL** | 1 | 8723 | 11 · 1 · 940 | Espada do Chamado (2) | 2,4 min | ×1,4 |
+| 1 | **VHAZRAEL** | 1 | 9568 | 11 · 1 · 940 | Espada do Chamado (2) | 2,7 min | ×1,73 |
 | 2 | Família Arruda | 3 | 719 | 13 · 1 · 1050 | Espada do Chamado (2) | 33 s | ×4,73 |
 | 2 | Portão do vulcão | 2 | 991 | 14 · 1 · 1100 | Espada do Chamado (2) | 29 s | ×4,96 |
 | 2 | Laboratório | 3 | 887 | 15 · 1 · 1160 | Espada do Chamado (2) | 38 s | ×5,24 |
 | 2 | Salão dos cinco | 5 | 887 | 15 · 1 · 1160 | Espada do Chamado (2) | 63 s | ×5,24 |
 | 2 | Guardião do Trono | 1 | 4262 | 17 · 1 · 1300 | Dívida de Sangue (1) | 47 s | ×3,54 |
-| 2 | **VORGAZHEK** | 1 | 13638 | 17 · 2 · 1420 | Dívida de Sangue (3) | 1,8 min | ×2,25 |
+| 2 | **VORGAZHEK** | 1 | 14957 | 17 · 2 · 1420 | Dívida de Sangue (3) | 2,0 min | ×2,98 |
 | 3 | O trenó | 3 | 1591 | 19 · 2 · 1590 | Dívida de Sangue (3) | 35 s | ×7,48 |
 | 3 | Estalagem, onda 1 | 3 | 1779 | 20 · 2 · 1670 | Dívida de Sangue (3) | 38 s | ×8,28 |
 | 3 | Estalagem, onda 2 | 4 | 1779 | 21 · 2 · 1770 | Dívida de Sangue (3) | 48 s | ×8,28 |
@@ -33,12 +33,12 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 3 | Estalagem, onda 4 | 2 | 1779 | 25 · 2 · 2190 | Asa da Noite (0) | 23 s | ×8,28 |
 | 3 | Guarda do trono | 3 | 1933 | 25 · 2 · 2190 | Asa da Noite (3) | 32 s | ×9 |
 | 3 | Cofre dos Anos | 3 | 1933 | 26 · 2 · 2310 | Asa da Noite (4) | 27 s | ×9 |
-| 3 | **ZAR'KHAEL** | 1 | 26427 | 27 · 3 · 2680 | Asa da Noite (4) | 1,7 min | ×4,27 |
+| 3 | **ZAR'KHAEL** | 1 | 28984 | 27 · 3 · 2680 | Asa da Noite (4) | 1,9 min | ×5,73 |
 | 4 | Posto da Muda | 3 | 3289 | 28 · 3 · 2820 | Asa da Noite (4) | 36 s | ×12,97 |
 | 4 | 3º piso | 3 | 3850 | 29 · 3 · 2980 | Asa da Noite (4) | 41 s | ×13,98 |
 | 4 | 7º piso | 2 | 4277 | 30 · 3 · 3140 | Asa da Noite (4) | 29 s | ×13,98 |
 | 4 | Líder dos Guardiões | 1 | 14360 | 30 · 3 · 3140 | Asa da Noite (5) | 46 s | ×8,21 |
-| 4 | **VÉRAXION** | 1 | 49511 | 36 · 4 · 4770 | Asa da Noite (5) | 1,8 min | ×6,63 |
+| 4 | **VÉRAXION** | 1 | 54303 | 36 · 4 · 4770 | Asa da Noite (5) | 1,9 min | ×8,15 |
 | 5 | O desertor | 3 | 11284 | 39 · 4 · 5600 | Asa da Noite (5) | 64 s | ×25,81 |
 | 5 | Coliseu 1 · AS JAULAS | 3 | 5006 | 39 · 4 · 5600 | Asa da Noite (5) | 28 s | ×25,81 |
 | 5 | Coliseu 2 · O CHÃO DE FOGO | 3 | 5591 | 40 · 4 · 5910 | Asa da Noite (6) | 29 s | ×25,81 |
@@ -47,14 +47,14 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 5591 | 43 · 4 · 6940 | Presa do Dragão (3) | 8 s | ×25,81 |
 | 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 6891 | 43 · 4 · 6940 | Presa do Dragão (4) | 10 s | ×25,81 |
 | 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 7296 | 44 · 4 · 7320 | Presa do Dragão (4) | 10 s | ×25,81 |
-| 5 | Campeão de ouro | 1 | 43022 | 44 · 4 · 7320 | Presa do Dragão (4) | 58 s | ×15,15 |
+| 5 | Campeão de ouro | 1 | 47186 | 44 · 4 · 7320 | Presa do Dragão (4) | 64 s | ×15,15 |
 | 6 | Cobradores da Água | 3 | 17020 | 46 · 5 · 8960 | Presa do Dragão (4) | 55 s | ×37,98 |
-| 6 | **Revanche · VHAZRAEL** | 1 | 29078 | 47 · 5 · 9450 | Presa do Dragão (5) | 29 s | ×15,58 |
-| 6 | **Revanche · VORGAZHEK** | 1 | 28413 | 48 · 5 · 9970 | Presa do Dragão (6) | 24 s | ×15,58 |
-| 6 | **Revanche · ZAR'KHAEL** | 1 | 31404 | 49 · 5 · 10520 | Presa do Dragão (6) | 25 s | ×15,58 |
-| 6 | **Revanche · VÉRAXION** | 1 | 34395 | 50 · 5 · 11100 | Presa do Dragão (6) | 27 s | ×15,58 |
+| 6 | **Revanche · VHAZRAEL** | 1 | 31892 | 47 · 5 · 9450 | Presa do Dragão (5) | 31 s | ×15,58 |
+| 6 | **Revanche · VORGAZHEK** | 1 | 31163 | 48 · 5 · 9970 | Presa do Dragão (6) | 26 s | ×15,58 |
+| 6 | **Revanche · ZAR'KHAEL** | 1 | 34443 | 49 · 5 · 10520 | Presa do Dragão (6) | 28 s | ×15,58 |
+| 6 | **Revanche · VÉRAXION** | 1 | 37724 | 50 · 5 · 11100 | Presa do Dragão (6) | 29 s | ×15,58 |
 | 7 | GASPAR · O DRAGÃO | 1 | 212769 | 51 · 7 · 14170 | Espada do Sol (3) | 1,8 min | ×36,88 |
-| 7 | **GANÂNCIA (três formas)** | 1 | 637908 | 54 · 7 · 16640 | Espada do Sol (6) | 3,2 min | ×23,05 |
+| 7 | **GANÂNCIA (três formas)** | 1 | 699638 | 54 · 7 · 16640 | Espada do Sol (6) | 3,5 min | ×23,05 |
 
 No fim da história, sem nenhuma missão paralela: nível 57 de 60, 15 de 16 itens da loja e 30440 moedas na bolsa.
 
@@ -64,15 +64,15 @@ O herói vai de 500 a 22940 de vida. Sem peso, o fim do jogo seria a parte mais 
 
 | Ato | Bando | Mini-chefe, rival e bicho grande | Chefe |
 |---|---|---|---|
-| I | ×2,7 | ×2,2 | ×1,15 |
-| II | ×3,4 | ×2,3 | ×1,4 |
-| III | ×4 | ×2,6 | ×1,75 |
-| IV | ×4,6 | ×2,7 | ×1,75 |
+| I | ×2,7 | ×2,2 | ×1,42 |
+| II | ×3,4 | ×2,3 | ×1,85 |
+| III | ×4 | ×2,6 | ×2,35 |
+| IV | ×4,6 | ×2,7 | ×2,15 |
 | V | ×4,6 | ×2,7 | ×1,75 |
 | VI | ×4,7 | ×2,8 | ×1,75 |
 | VII | ×4,7 | ×2,8 | ×1,75 |
 
-Quem cai para o mesmo chefe passa a receber menos dano dele: 15%, 30%, 45% na 1ª, 2ª e 3ª queda. Lava e queimadura não mudam. Quem cai sai da dimensão, volta para a frente do portal e o Bispo recupera a vida toda (Mod 513). A Ganância segue a luta.
+Quem cai para um Bispo sai da dimensão, volta para a frente do portal e o Bispo recupera a vida toda. Ele não fica mais fraco (Mod 564): o herói sai pelo mapa, sobe o nível e a espada e volta quando quiser. Lava e queimadura não mudam. A Ganância segue a luta.
 
 ## O herói
 

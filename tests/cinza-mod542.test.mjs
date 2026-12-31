@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { golpeNoHeroi, alivio } from '../equilibrio3d.js';
+import { golpeNoHeroi } from '../equilibrio3d.js';
 import { RASANTE } from '../cerco7.js';
 import { placaDaCrosta, raioDaRocha } from '../cinza-rochas3d.js';
 import { fiadas } from '../pedra-lavrada3d.js';
@@ -13,9 +13,6 @@ test('dano que já vem como parte da vida não leva o peso do ato por cima', () 
   assert.ok(golpeNoHeroi(faixa, { step: 31, solo: true, kind: 'outro' }) > faixa * 3, 'sem a marca, o ato multiplica');
   for (const m of jogo.matchAll(/damagePlayerFromEnemyAttack\(Math\.max\(0,Math\.min\(playerHP-1,[^;]+;/g)) assert.match(m[0], /kind:'medido'/);
   assert.match(jogo, /RASANTE\.dano\)\);if\(dano>0\)damagePlayerFromEnemyAttack\(dano,\{[^}]*kind:'medido'\}/);
-});
-test('quem cai para o Bispo volta com alívio que se sente, sem virar passeio', () => {
-  assert.equal(alivio(0), 1); assert.ok(alivio(1) <= .85); assert.ok(alivio(9) >= .5);
 });
 test('save aberto depois da erupção esconde as casas de Cinzária', () => {
   assert.match(jogo, /act2Abyss=questStep>=15;if\(act2Abyss\)journeyWorld\.setCityGone\(true\)/);

@@ -14,7 +14,7 @@ test('cada ato paga mais que o anterior, e o último paga pelo menos 15 vezes o 
 });
 test('todo ato tem no que gastar: loja até o Ato VI e melhorias até o fim', () => {
   for (const a of [1, 2, 3, 4, 6]) assert.ok(SHOP_ITEMS.some(i => M.atoDaEtapa(i.step) === a), 'ato ' + a);
-  assert.deepEqual(migrateProgress({ version: 6, act1Rev: 2, questStep: 30, owned: ['aurora', 'forja1', 'forja2'], sword: 'aurora' }).forja, { nivel: { aurora: 2 }, fundidas: [], cavalo: 0 }, 'os degraus da Forja antiga viram nível');
+  assert.deepEqual(migrateProgress({ version: 6, act1Rev: 2, questStep: 30, owned: ['aurora', 'forja1', 'forja2'], sword: 'aurora' }).forja, { nivel: { aurora: 2 }, fundidas: [], cavalo: 0, marcas: {} }, 'os degraus da Forja antiga viram nível');
 });
 test('save antigo: compra tudo que já comprava, e converte uma vez só', () => {
   const antes = { magic: 20, magic2: 35, magic3: 70, ultimate: 160, magic_plus: 90, magic2_plus: 120, magic3_plus: 160, skill_x_rupture: 55, skill_twin_portals: 95, skill_judgment_dragon: 140, skill_storm_eye: 150, aurora: 30, vigilia: 110, quantum: 165, celeste: 220 };

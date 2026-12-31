@@ -141,7 +141,8 @@ void main(){vec2 p=vUv;float x=(p.x-.5)*2.;x+=(fb(vec2(p.x*3.,p.y*2.5-uT*1.8))-.
 /* ------------------------------------------------------------------ ícones dos dons */
 const hex = c => '#' + (c >>> 0).toString(16).padStart(6, '0');
 /** Mod 546 (A6): cada dom e cada caminho de magia tem a sua pintura em assets/ui/dons. */
-export const imagemDoDom = id => './assets/ui/dons/' + id + '.webp';
+/** Caminho de poder de Bispo tem id 'poder-tipo' e usa a pintura do tipo (Mod 565). */
+export const imagemDoDom = id => './assets/ui/dons/' + String(id).replace(/^\w+-/, 'tipo-') + '.webp';
 export const iconeDoDom = (id, cor) => '<img class="dom-ico" alt="" src="' + imagemDoDom(id) + '" style="--d:' + (typeof cor === 'number' ? hex(cor) : cor) + '">';
 
 /* ------------------------------------------------------------------ tela */

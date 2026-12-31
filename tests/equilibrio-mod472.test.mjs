@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { simula, documento, COBRADOR } from '../tools/balanco/jornada.mjs';
-import { vidaDoInimigo, golpeNoHeroi, pesoDoGolpe, alivio, PESO, lutaSolo } from '../equilibrio3d.js';
+import { vidaDoInimigo, golpeNoHeroi, pesoDoGolpe, PESO, lutaSolo } from '../equilibrio3d.js';
 import { LEVELS, SHOP_ITEMS, statsForLevel, killReward } from '../progression3d.js';
 import { DIMENSIONS } from '../dimensions3d.js';
 import { ACT2 } from '../act2-flow.js';
@@ -24,7 +24,7 @@ test('Bispo tem vida muito grande, cresce a cada ato e fica bem acima do mini-ch
 });
 test('nada curto demais nem comprido demais: tempo de cada luta dentro da faixa', () => {
   for (const l of linhas) {
-    if (l.chefe) { if (l.nome.startsWith('Revanche')) assert.ok(l.segundos > 15 && l.segundos < 60, l.nome); else assert.ok(l.segundos > 80 && l.segundos < 200, l.nome + ' ' + l.segundos); }
+    if (l.chefe) { if (l.nome.startsWith('Revanche')) assert.ok(l.segundos > 15 && l.segundos < 60, l.nome); else assert.ok(l.segundos > 80 && l.segundos < (/três formas/.test(l.nome) ? 215 : 200), l.nome + ' ' + l.segundos); }
     else if (l.kind === 'dragao') assert.ok(l.segundos > 80 && l.segundos < 130, l.nome + ' ' + l.segundos); // Mod 556: o penúltimo chefe
     else assert.ok(l.segundos < 80, l.nome + ' ' + l.segundos);
   }
@@ -38,11 +38,11 @@ test('o golpe do inimigo acompanha a vida do herói: o fim do jogo não é a par
   for (let i = 1; i < PESO.length; i++) assert.ok(PESO[i].tropa >= PESO[i - 1].tropa);
   for (const p of PESO) assert.ok(p.tropa >= p.solo && p.solo >= p.chefe && p.chefe >= 1 && p.tropa <= 5.5, p.ato); // Mod 561: medido no jogo, o bando do Ato IV tirava só 7 a 16%
 });
-test('golpe: lava, queimadura e a noite da abertura não mudam; queda repetida alivia só o chefe', () => {
+test('golpe: lava, queimadura e a noite da abertura não mudam; Mod 564: cair não deixa o Bispo mais fraco', () => {
   assert.equal(golpeNoHeroi(10, { step: 29, kind: 'burn', chefe: true }), 10); assert.equal(golpeNoHeroi(10, { step: 0, noite: true }), 10);
-  assert.ok(golpeNoHeroi(20, { step: 23, chefe: true, quedas: 3 }) < golpeNoHeroi(20, { step: 23, chefe: true }));
+  assert.equal(golpeNoHeroi(20, { step: 23, chefe: true, quedas: 3 }), golpeNoHeroi(20, { step: 23, chefe: true }));
   assert.equal(golpeNoHeroi(20, { step: 22, quedas: 3 }), golpeNoHeroi(20, { step: 22 }));
-  assert.equal(alivio(99), alivio(3)); assert.equal(alivio(NaN), 1); assert.ok(golpeNoHeroi(1, { step: 1 }) >= 1); assert.equal(pesoDoGolpe(NaN), 1);
+  assert.ok(golpeNoHeroi(1, { step: 1 }) >= 1); assert.equal(pesoDoGolpe(NaN), 1);
 });
 test('o nível sobe até o fim e a história sozinha paga a espada da vez', () => {
   assert.ok(de('GANÂNCIA').nivel < LEVELS.length); assert.ok(fim.nivel >= LEVELS.length - 5);
@@ -62,7 +62,7 @@ test('Mod 495: só o bando ficou mais pesado; mini-chefe, arena e dragão ficam 
   for (const p of ['warden', 'miniboss2', 'miniboss3', 'miniboss4', 'leader4', 'evo1', 'elite4', 'campeao', 'verme']) assert.ok(lutaSolo(p), p);
   for (const p of ['captor', 'bandit1', 'bandit4', 'demon2', 'demon3', 'demon4', undefined]) assert.ok(!lutaSolo(p), String(p));
   for (const s of [5, 12, 22, 29, 33]) assert.ok(golpeNoHeroi(10, { step: s }) > golpeNoHeroi(10, { step: s, solo: true }), 'etapa ' + s);
-  assert.match(main, /b\.key!=='greed'\)\{[^\n]*\n  quedasDoBispo\[b\.key\]=b\.quedas/, 'Mod 513: o Bispo expulsa o herói e volta com a vida cheia');
+  assert.match(main, /quedasDoBispo\[b\.key\]=b\.quedas;b\.expulso=true;[^\n]*enemyHP=enemyMaxHP/, 'Mod 513: o Bispo expulsa o herói e volta com a vida cheia');
   for (const k of ['bishop2', 'bishop3', 'bishop4']) assert.ok(vidaDoInimigo(DIMENSIONS[k].profile, 100) > 0 && DIMENSIONS[k].profile !== undefined);
   assert.match(main, /function updateObjectiveArrow\(\)\{\n marcaInimigoLonge\(\);/);
   assert.match(main, /solo:dragonActive\(\)\|\|lutaSolo\(encounterProfile\)/);
