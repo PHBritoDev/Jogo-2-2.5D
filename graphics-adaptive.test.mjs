@@ -76,5 +76,5 @@ test('Mod 431 (W2): carregamento do começo não derruba a qualidade; MSAA ligad
  for(let i=0;i<60;i++)api.updateAutoGraphics3D(.11,1000+i*110); // 9 FPS nos primeiros segundos (streaming)
  assert.equal(api.get().tier,2);
  assert.match(source,/WebGLRenderer\(\{canvas,antialias:true/);
- assert.match(source,/graphics3DAutoTier=graphics3DStrongGPU\?3:/);
+ assert.match(source,/graphics3DAutoTier=graphics3DStrongGPU\?\(terrainLowSpec\?2:3\):/);
 });

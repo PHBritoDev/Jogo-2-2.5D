@@ -1,4 +1,5 @@
 import { lePerigos, andaPerigos, LEITURA } from './leitura-inimigos.js'; // Mod 548: desvia dos poderes do herói
+import { guia, foraDaParede } from './contorna-parede3d.js'; // Mod 573
 import { directDemon, DIRECTED_DEMONS } from './demon-director3d.js';
 import { TEMP_MELEE_ONLY_TEST } from './combat-melee-test-mode.js?v=mod329-export-bishop-duel';
 import {BOSS_MOVES,bossTravel,bossLift} from './boss-choreography3d.js';
@@ -109,7 +110,7 @@ export class Enemy1Squad {
    */
   constructor({ ground = () => 0, blocked = () => false, wallBlocked = null, los = () => true, seed = 237, damageTarget = () => 'hit', event = () => {}, meleeTrace = () => false } = {}) {
     Object.assign(this, { ground, blocked, los, damageTarget, event, meleeTrace });
-    this.wallBlocked = wallBlocked || blocked;
+    this.wallBlocked = wallBlocked || blocked; this.vezRota = { livre: 1 }; // Mod 573: no máximo uma busca de caminho por passo
     this.rand = rng(seed); this.actors = []; this.spells = []; this.targets = []; this.foreign = []; this.studies = new Map();
     this.time = 0; this.acc = 0; this.nextId = 1; this.lastAttackAt = -9; this.judgmentUntil = -9; this.ccImmune = new Map(); this.roleT = 0; this.paused = false; this.seen = new Set();
   }
@@ -155,7 +156,7 @@ export class Enemy1Squad {
     this.time += dt;
     for (const t of this.targets) if (t.alive) { let near = Infinity; for (const a of this.actors) if (a.alive) near = Math.min(near, Math.hypot(a.x - t.x, a.z - t.z)); this.study(t.id).tick(dt, near); }
     if ((this.roleT -= dt) <= 0) this.assignRoles(false);
-    andaPerigos(this, dt); for (const a of this.actors) this.stepActor(a, dt);
+    this.vezRota.livre = 1; andaPerigos(this, dt); for (const a of this.actors) this.stepActor(a, dt);
     for (let i = this.spells.length - 1; i >= 0; i--) { const s = this.spells[i]; this.stepSpell(s, dt); if (s.dead) this.spells.splice(i, 1); }
     for (const [id, until] of this.ccImmune) if (until <= this.time) this.ccImmune.delete(id);
   }
@@ -514,6 +515,14 @@ export class Enemy1Squad {
       } else if ((m === 'investigate' && a.lastSeen) || (m === 'patrol' && a.patrol)) { const p = m === 'patrol' ? a.patrol : a.lastSeen, dx = p.x - a.x, dz = p.z - a.z, d = Math.hypot(dx, dz); if (d > .7) { wx = dx / d; wz = dz / d; speed = S.walk * (m === 'patrol' ? .6 : 1); this.face(a, p.x, p.z, dt); } else if (m === 'patrol') a.patrol = null; else a.lastSeen = null; }
       else if (m === 'home') { const dx = a.home.x - a.x, dz = a.home.z - a.z, d = Math.hypot(dx, dz); if (d > .8) { wx = dx / d; wz = dz / d; speed = S.walk; this.face(a, a.home.x, a.home.z, dt); } else a.intent.mode = 'hold'; }
     }
+    // Mod 573: parede no meio → dá a volta por um caminho de verdade, em vez de correr contra ela
+    let volta = null;
+    if ((!act || act.type === 'block') && a.alert <= 0 && !(a.airY > 0)) {
+      const m = a.intent.mode, p = m === 'home' ? a.home : t && m !== 'retreat' ? t : !t && m === 'investigate' ? a.lastSeen : !t && m === 'patrol' ? a.patrol : null;
+      if (p) { volta = guia(a, p.x, p.z, p === t ? t.radius + a.T.radius + .3 : .6, dt, this.blocked, this.vezRota, speed > .3);
+        if (volta) { wx = volta.x; wz = volta.z; speed = Math.max(speed, t ? (Math.hypot(p.x - a.x, p.z - a.z) > 4 || volta.d > 2 ? a.T.speed.run : a.T.speed.walk) : a.T.speed.walk * .8); if (a.recover > 0) speed *= .35; this.face(a, volta.px, volta.pz, dt); } }
+    }
+    if (!act && a.airY <= 0 && this.blocked(a.x, a.z)) { const s = foraDaParede(a, this.blocked); if (s) { const k = Math.min(1, 3 * dt / (s.d || 1)); a.x += (s.x - a.x) * k; a.z += (s.z - a.z) * k; a.y = this.feet(a); if (a.rota) a.rota.L = null; } } // empurrado para dentro de uma casa ou cerca: sai pelo lado mais perto
     // separação: ninguém empilha
     let sx = 0, sz = 0;
     if (a.T.espera && t && (!act || act.type === 'block')) { // Mod 481: a roda se abre — cada um procura o seu lado do alvo
@@ -527,7 +536,7 @@ export class Enemy1Squad {
     // desvio: se o caminho à frente está bloqueado, tenta ângulos alternados
     const sp = Math.hypot(vx, vz);
     if (sp > .05) {
-      const look = Math.min(1.1, .35 + sp * .25); let ang = Math.atan2(vx, vz), ok = !this.blocked(a.x + Math.sin(ang) * look, a.z + Math.cos(ang) * look);
+      const look = volta ? .3 : Math.min(1.1, .35 + sp * .25); let ang = Math.atan2(vx, vz), ok = !this.blocked(a.x + Math.sin(ang) * look, a.z + Math.cos(ang) * look);
       for (let i = 1; !ok && i <= 4; i++) for (const sg of [a.intent.side, -a.intent.side]) { const t2 = ang + sg * i * .45; if (!this.blocked(a.x + Math.sin(t2) * look, a.z + Math.cos(t2) * look)) { ang = t2; ok = true; break; } }
       if (ok) { vx = Math.sin(ang) * sp; vz = Math.cos(ang) * sp; } else { vx = vz = 0; a.intent.side = -a.intent.side; }
     }

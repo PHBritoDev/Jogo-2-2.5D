@@ -82,7 +82,7 @@ export function mountEldoriaLiveVillage({ THREE, GLTFLoader, group, groundHeight
   const promises = [], root = new THREE.Group();
   root.name = 'EldoriaCity1Live';
   group.add(root);
-  const specs = eldoriaSpecs(), lodDistance = lowSpec ? 17 : 26, grounding = [];
+  const specs = eldoriaSpecs(), lodDistance = lowSpec ? 11 : 26, grounding = [];
   const sources = new Map(), lods = new Map(), failures = [];
   function fetchModel(file) {
     if (!sources.has(file)) sources.set(file, new Promise(resolve => {

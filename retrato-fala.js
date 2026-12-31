@@ -15,6 +15,9 @@ export function quemFala(who, heroi = '') {
   if (ESCRITO.test(n)) return { tipo: 'foto', src: 'assets/ui/artes/pergaminho.webp' };
   const f = FIXOS.find(([re]) => re.test(n)); return f ? { tipo: 'foto', src: f[1] } : { tipo: 'vivo' };
 }
+/** Mod 570: quem tem nome na história. O rosto destes nunca é adivinhado por quem está mais perto. */
+export const ELENCO = Object.freeze(['Gaspar', 'Lira', 'Leif', 'Vero', 'Zaira', 'Socorro', 'Edrik', 'Nyra', 'Fausto', 'Nico', 'Abel', 'Celeste', 'Joaquim', 'Mestra Chiyo']);
+export const doElenco = nome => ELENCO.includes(limpo(nome));
 /** Só fotografa quando há certeza de quem é: um único morador falando nesta conversa. */
 export const moradorDaConversa = (paginas, heroi) => { const s = new Set(paginas.map(p => limpo(p.who)).filter(n => quemFala(n, heroi).tipo === 'vivo')); return s.size === 1 ? [...s][0] : ''; };
 

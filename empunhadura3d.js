@@ -48,6 +48,37 @@ export function fechaMao(T, modelo, osso, [palma, polegar], { raio = .03, meio =
   return { osso, centro: new T.Vector3().addScaledVector(U, uc).addScaledVector(N, p0 + raio).addScaledVector(G, meioG).multiplyScalar(1 / esc), cabo: G.clone(), nos: U.clone(), palma: N.clone(), comprimento: L };
 }
 /**
+ * Mod 569 — fecha a mão pelos OSSOS dos dedos, sem tocar na malha. Cada junta gira só o bastante para o osso encostar no cabo,
+ * da base para a ponta (a mão "embrulha" o cabo, como no estudo de pega de força da Universidade de Michigan), e o polegar passa
+ * por cima dos outros dedos. O cabo cruza a palma um pouco na diagonal, como numa mão de verdade.
+ * Devolve o mesmo punho de fechaMao, ou null se o modelo não tem ossos nos dedos.
+ */
+const DEDOS = ['Index', 'Middle', 'Ring', 'Little'], JUNTAS = ['Proximal', 'Intermediate', 'Distal', 'DistalEnd'];
+export const temDedos = (ossos, lado) => DEDOS.every(d => JUNTAS.every(j => ossos[lado + d + j])) && JUNTAS.every(j => ossos[lado + 'Thumb' + j]);
+export function fechaDedos(T, modelo, ossos, lado, { raio = .02, carne = .3, diagonal = 12, fundo = .7, dedao = 1 } = {}) {
+  if (!temDedos(ossos, lado)) return null; modelo.updateMatrixWorld(true);
+  const V = () => new T.Vector3(), P = o => o.getWorldPosition(V()), mao = ossos[lado + 'Hand'], q = new T.Quaternion(), qi = new T.Quaternion(), base = DEDOS.map(d => P(ossos[lado + d + 'Proximal'])), ponta = DEDOS.map(d => P(ossos[lado + d + 'DistalEnd']));
+  const K = base.reduce((s, p) => s.add(p), V()).multiplyScalar(.25), A = base[0].clone().sub(base[3]).normalize(), pulso = P(mao), F = K.clone().sub(pulso); F.addScaledVector(A, -F.dot(A)).normalize();
+  const N = V().crossVectors(A, F).normalize(), tp = P(ossos[lado + 'ThumbDistalEnd']); { const c = ponta.reduce((s, p) => s.add(p), V()).multiplyScalar(.25).sub(K).normalize(), d = c.dot(N) + tp.clone().sub(K).normalize().dot(N); if (d < 0) N.negate(); }
+  const largo = base[0].distanceTo(base[3]) / 3, t = largo * carne, R = raio + t, eixo = A.clone().applyAxisAngle(N, diagonal * Math.PI / 180 * (V().crossVectors(A, F).dot(N) > 0 ? -1 : 1)).normalize();
+  const U = F.clone().addScaledVector(eixo, -F.dot(eixo)).normalize(), M = V().crossVectors(eixo, U); if (M.dot(N) < 0) M.negate(); // no corte do cabo: U = dos nós para as pontas, M = para fora da palma
+  const C = K.clone().addScaledVector(M, R * 1.02).addScaledVector(U, -R * fundo), gira = (o, de, para, max) => { const a = Math.min(max, de.angleTo(para)); if (a < 1e-4) return; const e = V().crossVectors(de, para).normalize(); q.setFromAxisAngle(e, a); o.parent.getWorldQuaternion(qi); o.quaternion.premultiply(qi.clone().invert().multiply(q).multiply(qi)); o.updateMatrixWorld(true); };
+  const MAX = [95, 115, 80];
+  for (const d of DEDOS) for (let k = 0; k < 3; k++) {
+    const o = ossos[lado + d + JUNTAS[k]], p = P(o), dir = P(ossos[lado + d + JUNTAS[k + 1]]).sub(p), l = dir.length(); dir.normalize();
+    const r = p.clone().sub(C), ru = r.dot(U), rm = r.dot(M), D = Math.hypot(ru, rm), fi = Math.atan2(ru, -rm); // ângulo da junta em volta do cabo; 0 = na palma, cresce passando pelas pontas
+    // quanto o osso precisa dobrar para sair encostado no cabo: tangente; se a junta está longe, mira a tangente
+    const alfa = D > R ? Math.acos(Math.min(1, R / D)) : 0, passo = Math.atan2(l / 2, R), ang = fi + (D > R * 1.05 ? alfa * 0 + passo * .5 : passo * .5), alvo = V().addScaledVector(U, Math.cos(ang)).addScaledVector(M, Math.sin(ang));
+    if (D > R * 1.05) { const m = V().addScaledVector(U, -ru).addScaledVector(M, -rm).normalize(), s = Math.asin(Math.min(1, R / D)), lado2 = V().crossVectors(eixo, m); if (lado2.dot(alvo) < 0) lado2.negate(); alvo.copy(m).multiplyScalar(Math.cos(s)).addScaledVector(lado2, Math.sin(s)); }
+    const aoLongo = Math.max(-.35, Math.min(.35, dir.dot(eixo))) * (k ? .4 : .75); alvo.normalize().multiplyScalar(Math.sqrt(1 - aoLongo * aoLongo)).addScaledVector(eixo, aoLongo); gira(o, dir, alvo, MAX[k] * Math.PI / 180);
+  }
+  // polegar: por cima do indicador e do médio, do outro lado do cabo
+  { const cadeia = JUNTAS.map(j => ossos[lado + 'Thumb' + j]), alvo = C.clone().addScaledVector(M, (R + t * 1.5) * 1.02).addScaledVector(U, R * dedao).addScaledVector(eixo, base[0].clone().sub(C).dot(eixo) - largo * .55);
+    for (let i = 0; i < 26; i++) for (let k = 2; k >= 0; k--) { const p = P(cadeia[k]), a = P(cadeia[3]).sub(p).normalize(), b = alvo.clone().sub(p).normalize(); gira(cadeia[k], a, b, (k ? .09 : .13)); } }
+  modelo.updateMatrixWorld(true); mao.getWorldQuaternion(qi).invert(); const esc = mao.getWorldScale(V()).x, loc = v => v.clone().applyQuaternion(qi);
+  return { osso: mao, centro: loc(C.clone().sub(pulso)).multiplyScalar(1 / esc), cabo: loc(eixo), nos: loc(U), palma: loc(M), comprimento: largo * 4, dedos: true };
+}
+/**
  * Giro da arma no referencial da mão: o cabo (+Y da arma; `invertida` = a lâmina sai por −Y) corre no sentido do polegar e o
  * gume (+X) aponta para os nós dos dedos, `giro` graus em volta do cabo.
  */
