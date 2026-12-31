@@ -17,9 +17,10 @@ function vesteMaterial(THREE, m, U) {
     antes && antes.call(m, sh, r); Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBind;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBind=position;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vBind;uniform float uVeia,uRasgo,uOlho,uFT;uniform vec3 uCorF;${RUIDO}
+varying vec3 vBind;uniform float uFogo,uSome,uVeia,uRasgo,uOlho,uFT;uniform vec3 uCorF;${RUIDO}
 ${RACHA}`).replace('#include <map_fragment>', `#include <map_fragment>
-float fLuz=dot(diffuseColor.rgb,vec3(.3,.59,.11)),fMax=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),fMin=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));
+float fBrasaS=0.;float fLuz=dot(diffuseColor.rgb,vec3(.3,.59,.11)),fMax=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),fMin=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));
+if(uSome>.001){float fs=length((vBind-vec3(0.,1.2,.05))*vec3(1.,.85,1.))+(fbm(vBind.xy*9.+vBind.zz*7.)-.5)*.34-uSome*1.55;if(fs<0.)discard;fBrasaS=smoothstep(.1,0.,fs);}
 float fPano=smoothstep(.14,.3,fLuz)*(1.-smoothstep(.3,.55,(fMax-fMin)/max(fMax,.02)));float fAng=atan(vBind.x,vBind.z);float fBrasa=0.;
 if(uRasgo>.001&&vBind.y<1.2){vec2 tira=vec2(fAng*3.4,vBind.y*1.3);float barra=.2+.62*pow(fbm(tira+3.),1.25)+.16*(fn(vec2(fAng*15.,vBind.y*3.))-.5);float furo=fbm(vec2(fAng*5.+9.,vBind.y*4.2));
 float some=max(barra*uRasgo-vBind.y,(furo-.7)*.8*uRasgo*smoothstep(1.15,.85,vBind.y));if(fPano>.35&&some>0.)discard;fBrasa=fPano*smoothstep(-.045,0.,some);diffuseColor.rgb*=1.-.8*fPano*smoothstep(-.09,0.,some);}`)
@@ -27,7 +28,7 @@ float some=max(barra*uRasgo-vBind.y,(furo-.7)*.8*uRasgo*smoothstep(1.15,.85,vBin
 {float dist=length((vBind-vec3(0.,1.15,.05))*vec3(1.,.8,1.));float cresce=smoothstep(0.,.22,uVeia*1.5-dist);vec2 q=vec2(vBind.x*8.+vBind.z*5.,vBind.y*7.+vBind.z*4.);q+=(vec2(fn(q*1.7),fn(q*1.7+11.))-.5)*.75;
 float r=racha(q),galho=smoothstep(.47,.64,fbm(q*.55+4.));float fino=smoothstep(.045,.008,r)*galho,halo=smoothstep(.2,0.,r)*galho;float pulso=.78+.22*sin(uFT*2.6-dist*7.);float corpo=(1.-fPano)*cresce*pulso*(1.-smoothstep(1.34,1.4,vBind.y));
 totalEmissiveRadiance+=(uCorF*(fino*2.2+halo*.13)+vec3(1.,.72,.5)*fino*fino*.5)*corpo;
-float beira=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),3.2);totalEmissiveRadiance+=uCorF*beira*.2*uVeia;totalEmissiveRadiance+=uCorF*fBrasa*uFogo;}`).replace('uniform float uVeia', 'uniform float uFogo,uVeia');
+float beira=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),3.2);totalEmissiveRadiance+=uCorF*beira*.2*uVeia;totalEmissiveRadiance+=uCorF*fBrasa*uFogo;totalEmissiveRadiance+=(uCorF*2.2+vec3(1.,.5,.2))*fBrasaS*fBrasaS;}`);
   };
   c.customProgramCacheKey = () => chave + '|forma557'; return c;
 }
@@ -82,7 +83,7 @@ export const OLHO = { x: .031, y: 1.545, z: .128 };
  * liga(k) deixa pronta de uma vez; veias/rasga/olhos/solta(…) contam a transformação aos poucos; tick(dt, {x,y,z}).
  */
 export function criaFormaFinal(THREE, { malhas, cena, leve = false }) {
-  const U = { uVeia: { value: 0 }, uRasgo: { value: 0 }, uOlho: { value: 0 }, uFogo: { value: 0 }, uFT: { value: 0 }, uAura: { value: 0 }, uSolta: { value: 0 }, uCorF: { value: new THREE.Color(FORMA.cor) } }, alvo = { veia: 0, rasgo: 0, olho: 0, aura: 0 }, vel = { veia: 1.4, rasgo: .75, olho: 3, aura: 1.2 };
+  const U = { uVeia: { value: 0 }, uRasgo: { value: 0 }, uOlho: { value: 0 }, uFogo: { value: 0 }, uSome: { value: 0 }, uFT: { value: 0 }, uAura: { value: 0 }, uSolta: { value: 0 }, uCorF: { value: new THREE.Color(FORMA.cor) } }, alvo = { veia: 0, rasgo: 0, olho: 0, aura: 0 }, vel = { veia: 1.4, rasgo: .75, olho: 3, aura: 1.2 };
   const antes = new Map(); malhas.traverse(o => { if (o.isSkinnedMesh && !o.userData.semForma) { antes.set(o, o.material); o.material = Array.isArray(o.material) ? o.material.map(m => vesteMaterial(THREE, m, U)) : vesteMaterial(THREE, o.material, U); } });
   const malha = [...antes.keys()][0], olhos = malha ? criaOlhos(THREE, malha, U) : null, fitas = criaFitas(THREE, leve ? 3 : FORMA.fitas, U); fitas.visible = false; cena.add(fitas); let trapos = null;
   const passa = (nome, u, dt) => { const d = alvo[nome] - u.value, p = vel[nome] * dt; u.value = Math.abs(d) <= p ? alvo[nome] : u.value + Math.sign(d) * p; };
@@ -90,6 +91,7 @@ export function criaFormaFinal(THREE, { malhas, cena, leve = false }) {
     U, fitas, liga(k = 1) { alvo.veia = alvo.rasgo = alvo.olho = alvo.aura = k; U.uVeia.value = U.uRasgo.value = U.uOlho.value = U.uAura.value = k; },
     veias(k) { alvo.veia = k; }, olhos(k) { alvo.olho = k; }, aura(k) { alvo.aura = k; },
     rasga() { alvo.rasgo = 1; U.uFogo.value = 2.2; if (trapos) return; trapos = criaTrapos(THREE, leve ? 14 : 30, U); cena.add(trapos.m); },
+    /** o corpo novo já está no lugar: daqui em diante só as fitas (veias e olhos são da pintura dele) */ soFitas() { if (olhos) olhos.visible = false; alvo.rasgo = U.uRasgo.value = 0; },
     solta() { U.uSolta.value = 1; alvo.aura = 1; U.uAura.value = 1; },
     tick(dt, p, visivel = true) {
       U.uFT.value += dt; passa('veia', U.uVeia, dt); passa('rasgo', U.uRasgo, dt); passa('olho', U.uOlho, dt); passa('aura', U.uAura, dt); U.uFogo.value *= Math.exp(-dt * .7); U.uSolta.value *= Math.exp(-dt * 1.6);

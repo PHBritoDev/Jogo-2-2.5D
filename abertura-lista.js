@@ -247,6 +247,8 @@ export const MODULOS = [
 'follow-camera-clearance3d.js?v=@BUILD@',
 'forja.js',
 'forja.js?v=@BUILD@',
+'forma-cena3d.js?v=@BUILD@',
+'forma-corpo3d.js?v=@BUILD@',
 'forma-final3d.js',
 'forma-final3d.js?v=@BUILD@',
 'frontier3d.js?v=@BUILD@',

@@ -16,7 +16,7 @@ import { DUELO, PROIBIDO, CARTAO, podeDuelar, ofertaScene, aceitaScene, recusaDu
 import { createFlorada } from './florada-vista3d.js';
 import { passaGanancia, vesteCorpoGanancia, OURO_DA_FORMA } from './ganancia-visual3d.js'; // Mod 559
 import { COBRADORES, BANDO, ehCobrador, escalaCobradores, montaCobrador, armaCobrador } from './cobradores3d.js'; // Mod 481
-import {newHero,heroURL,moveWorldHero,prepareWorldHero,nativeWorldCombos,retargetWorldRites,retargetWorldClips,worldSwordLayers,worldHeroShadows,protaClips,MESHY_RIG_NAMES} from './protagonist-aerial3d.js';
+import {trocaCorpo,CORPO} from './forma-corpo3d.js';import {criaCenaEvolucao,corpoEm,ritmo,CENA as EVOLUI} from './forma-cena3d.js';import {newHero,heroURL,moveWorldHero,prepareWorldHero,nativeWorldCombos,retargetWorldRites,retargetWorldClips,worldSwordLayers,worldHeroShadows,protaClips,MESHY_RIG_NAMES} from './protagonist-aerial3d.js';
 import { bpAirStart, BP_KINDS } from './bishop-aerial3d.js'; // Mod 389: QA da investida aérea dos Bispos
 import { createDashStreaks, DASH_COLORS } from './dash-streak3d.js'; // Mod 389: dash novo (linha fina e brilhante)
 import {criaMarcaPerigo} from './marca-perigo3d.js';import {AR,novoAr,golpeNoAr,degrau,ESPECIAIS,especialSegments,especialDef,corpoNoAr,subidaDaBroca} from './combate-aereo3d.js';import {PROTA_LOCO,PROTA_JUMP,PROTA_DASH,protaMoveDef,protaSegments,pickTarget,warpStep,dashSettle,dashApproach,dashStepLen,chooseAttackTarget,attackStrafe,ATTACK_AIM} from './prota-combat3d.js';
@@ -1921,7 +1921,7 @@ let playSeconds=Number(saved3DProgress.playSeconds)||0,playSaveAt=0;
 /* Mod 501 (E2): fragmentos, Despertar e dons (evolucao.js). A força do herói sai só daqui: espada e poder crescem juntos. */
 const evolucao=leEvolucao(saved3DProgress,questStep,saved3DProgress.act1Sub||0);
 function playerLevel(){return levelFromXp(playerXp,evolucao.despertar);}
-var formaFinal=!!saved3DProgress.formaFinal,formaFx=null,formaAviso=0,formaLascas=null;
+var formaFinal=!!saved3DProgress.formaFinal,formaFx=null,formaAviso=0;
 function heroStats(){const s=statsForLevel(playerLevel(),evolucao.despertar);return formaFinal?comFormaFinal(s):s;}
 function forcaHeroi(espada=false){return(1+heroStats().damageBonus)*(espada?FORJA.forca(forjado,equippedSword):donsNoGolpe(false));} // a espada soma os dons golpe a golpe, no acerto (rites.hit)
 function applyLevelStats(heal){const st=heroStats();const was=playerMaxHP;playerMaxHP=st.maxHP+coatHpBonus();if(heal)playerHP=playerMaxHP;else playerHP=Math.min(playerMaxHP,playerHP+(playerMaxHP-was));updatePlayerHud();updateLevelHud();}
@@ -2082,17 +2082,49 @@ function despertaAgora(dom){
 function evoGanhos(A,s){const t=statsForLevel(levelFromXp(playerXp,evolucao.despertar+1),evolucao.despertar+1),n=levelFromXp(playerXp,evolucao.despertar+1);return 'Vida '+s.vida+' → '+t.maxHP+' · Dano +'+Math.round(s.dano*100)+'% → +'+Math.round(t.damageBonus*100)+'%'+(n>s.nivel?' · Nível '+s.nivel+' → '+n:'');}
 /* ---------- Mod 557 (E2): a forma final (desenho em forma-final3d.js, cena em act6-flow.js) ---------- */
 const _formaP=new THREE.Vector3();
+/* Mod 563 (H1): o corpo novo da forma final entra nos ossos do herói (forma-corpo3d.js). Carrega antes da hora, para a cena não esperar. */
+let formaCorpo=null,formaPede=null;const _panoAnt=new THREE.Vector3(),_panoE={vento:0,dir:{x:0,z:1},rajada:0,dureza:1,chao:undefined};
+let formaCena=null,formaElo=null;
+function pedeCorpo(){if(formaPede||!model)return formaPede;const L=new GLTFLoader();
+ L.loadAsync(EVOLUI.arquivo).then(g=>{if(!mixer)return;for(const c of g.animations){if(c.name==='FF_Evolucao')actions.evolucao=mixer.clipAction(c);if(c.name==='FF_Parado')actions.formaParado=mixer.clipAction(c);}if(formaFinal)posturaNova();}).catch(e=>console.warn('forma final: sem os clipes próprios',e));
+ if(!formaFinal)L.loadAsync('./GuinchoKit.glb?v=mod510').then(g=>{g.scene.traverse(o=>{if(!formaElo&&o.isMesh&&(/elo/i.test(o.name)||o.parent&&/elo/i.test(o.parent.name)))formaElo=o;});}).catch(()=>{});
+ return formaPede=L.loadAsync(CORPO.arquivo).then(g=>{formaCorpo=trocaCorpo(THREE,model,g);if(formaCorpo){if(renderer.compileAsync){formaCorpo.malha.visible=true;renderer.compileAsync(formaCorpo.malha,camera,scene).catch(()=>{});}formaCorpo.esconde();if(formaFinal&&!cineActive)corpoNovo();}return formaCorpo;}).catch(e=>{console.warn('forma final: fica o corpo de sempre',e);formaPede=null;return null;});}
+/** Parado, ele agora fica largo e pesado (clipe próprio). */
+function posturaNova(){if(!actions.formaParado||actions.calmo===actions.formaParado)return;const era=activeAction===actions.calmo;actions.calmo=actions.formaParado;if(era){activeAction=null;play('calmo',.4);}}
+/** A cena inteira segue o relógio do clipe: corrente que quebra, som, tremor, corpo que nasce e capa. */
+function comecaEvolucao(){
+ const F=vesteForma(),A=actions.evolucao;if(!F||!formaCorpo||!A||!formaElo)return false;const P=player.position,y0=playerYaw,osso={},H=n=>osso[n]||(osso[n]=cineBone(new RegExp('^'+n+'$')));let t=0;if(swordMount)swordMount.visible=false;
+ playOnce('evolucao',.22);formaCorpo.junto(0);
+ const C=criaCenaEvolucao(THREE,{scene,elo:formaElo,osso:(n,v)=>H(n).getWorldPosition(v),chao:(x,z)=>groundHeightAt(x,z),pe:{x:P.x,z:P.z},yaw:y0,leve:terrainLowSpec,avisa(tipo,i,p){
+  const cor=EVOLUI.correntes[i].cor;if(tipo==='pega'){worldAudio.hit&&worldAudio.hit();if(!userSettings.reduceShake)cameraShake(.12);vibrate(50);return;}
+  if(!userSettings.reduceShake)cameraShake(i===3?.5:.24+i*.05);vibrate(i===3?[120,40,220]:110);worldAudio.reveal();worldAudio.hit&&worldAudio.hit();evoFx().onda(P.x,P.z,i===3?13:4.5+i*1.5,cor,{alto:i===3?1.5:1,dura:i===3?1.2:.65});_panoE.rajada=i===3?5:i===2?6:2.5;
+  if(i===2){F.rasga();F.aura(.6);worldAudio.whoosh&&worldAudio.whoosh();}if(i===3){F.solta();worldAudio.thunder&&worldAudio.thunder();}}});
+ formaCena={fim:false,tick(dt){
+  if(this.fim)return;t=A.time;A.setEffectiveTimeScale(userSettings.reduceShake?1:ritmo(t));C.tick(t,dt);const k=corpoEm(t);formaCorpo.junto(Math.max(.001,k));F.U.uSome.value=k*1.12;formaCorpo.U.uVeia.value=.4+1.1*k;F.veias(Math.min(1,t/2.4));
+  formaCorpo.U.uOlho.value=t<8.75?0:Math.min(1.9,(t-8.75)*3.4);if(F.olhosCena)F.olhosCena(0);
+  if(t>11.56&&swordMount&&!this.espada){this.espada=true;swordMount.visible=true;worldAudio.whoosh&&worldAudio.whoosh();}/* a espada nasce no golpe para baixo */
+  /* luz de rosto: acompanha a cena e deixa o corpo legível à noite */const a=y0+(t<5.6||t>8?.55:Math.PI-.5);dimLight.position.set(P.x+Math.sin(a)*2.6,P.y+2.1,P.z+Math.cos(a)*2.6);dimLight.color.setHex(0xffc4a4);dimLight.distance=16;dimLight.intensity=9+(t>8&&t<10?-4:0)+EVOLUI.correntes.reduce((s,c)=>s+(t>=c.quebra?15*Math.exp(-(t-c.quebra)*5):0),0);},
+  acaba(){if(this.fim)return;this.fim=true;A.setEffectiveTimeScale(1);C.desfaz();F.U.uSome.value=0;if(swordMount)swordMount.visible=true;luzDaConversaSai();}};
+ luzDaConversa(P.x,P.y+2,P.z,true);return true;
+}
+function corpoNovo(){if(!formaCorpo)return;formaCorpo.U.uMostra.value=1;formaCorpo.so(true);formaCorpo.U.uOlho.value=1;formaCorpo.U.uVeia.value=1;formaFx?.soFitas?.();posturaNova();heroShadows=worldHeroShadows(scene,model);heroPortraitDone=false;setTimeout(renderHeroPortrait,500);}
+/** Depois do corpo pronto neste quadro (golpe, pose e mira): a capa e a saia respondem ao que ele fez. */
+function tickPano(dt){
+ if(!formaCorpo||!formaCorpo.malha.visible||!model.visible)return;const p=player.position,vx=(p.x-_panoAnt.x)/Math.max(.004,dt),vz=(p.z-_panoAnt.z)/Math.max(.004,dt),v=Math.min(9,Math.hypot(vx,vz));_panoAnt.copy(p);
+ const E=_panoE;if(v>.4&&v<9){E.dir.x=-vx/v;E.dir.z=-vz/v;}else{const a=player.rotation.y+Math.PI+.35;E.dir.x=Math.sin(a);E.dir.z=Math.cos(a);}E.vento=.35+v*.16;E.rajada*=Math.exp(-dt*1.5);E.chao=grounded?p.y:undefined;formaCorpo.tick(Math.min(dt,.066),E);
+}
 function vesteForma(){if(!formaFx&&model){formaFx=criaFormaFinal(THREE,{malhas:model,cena:scene,leve:terrainLowSpec});if(coatMesh)coatMesh.visible=false;}return formaFx;}
 function tickForma(dt){
- if(formaFinal&&!formaFx&&model&&!relicDemo)vesteForma().liga(1);
+ if(!relicDemo&&model&&(formaFinal||questStep===ACT6N.rematch))pedeCorpo();
+ if(formaFinal&&!formaFx&&model&&!relicDemo){vesteForma().liga(1);corpoNovo();}
  if(formaFx){model.getWorldPosition(_formaP);if(coatMesh&&coatMesh.visible)coatMesh.visible=false;formaFx.tick(dt,_formaP,model.visible&&player.visible&&playerHP>0&&(cineActive||cameraDistance>=1.05));}
  if(!cineActive&&!dimBattle&&podeFormaFinal(formaFinal,questStep,act1Sub)&&Math.hypot(player.position.x-PORTAO_POS.x,player.position.z-PORTAO_POS.z)<40&&formaAviso>=0&&(formaAviso+=dt)>2){formaAviso=-1;vzTalk.line.show('AETHRAZIEL','Os quatro Bispos deixaram um fragmento com você. Abra o inventário e junte todos.',7);}
 }
 function abreForma(){abaDoInventario('forma');openInventory();}
 function juntaForma(){
- if(!podeFormaFinal(formaFinal,questStep,act1Sub)||cineActive)return;closeInventory();act1Lock=true;const antes={vida:playerMaxHP};faceTo(player,{x:PORTAO_POS.x,z:PORTAO_POS.z+60});player.rotation.y=playerYaw;
+ if(!podeFormaFinal(formaFinal,questStep,act1Sub)||cineActive||evoVfx&&evoVfx.voando)return;closeInventory();act1Lock=true;const antes={vida:playerMaxHP};faceTo(player,{x:PORTAO_POS.x,z:PORTAO_POS.z+60});player.rotation.y=playerYaw;
  playStory('forma-final',formaScene(),{focus:'hero',noFace:true,done:()=>{
-  act1Lock=false;formaFinal=true;if(formaLascas){formaLascas.fim=true;formaLascas=null;}vesteForma().liga(1);applyLevelStats(true);playerHP=playerMaxHP;playerMana=manaMax();updatePlayerHud();save3DProgress();updateQuestHud();
+  act1Lock=false;formaFinal=true;if(formaCena)formaCena.acaba();vesteForma().liga(1);corpoNovo();applyLevelStats(true);playerHP=playerMaxHP;playerMana=manaMax();updatePlayerHud();save3DProgress();updateQuestHud();
   showRewardPop('FORMA FINAL · VIDA '+num(antes.vida)+' → '+num(playerMaxHP)+' · DANO +50%');status.textContent='A forma final está com você. Entre no portão.';}});
 }
 function formaNoInventario(emLuta){
@@ -2103,7 +2135,7 @@ function formaNoInventario(emLuta){
 }
 /** Roda todo quadro: entrega o que a história já passou, abre o Despertar quando tudo está calmo e cuida do fogo no chão. */
 function tickEvolucao(dt,now){
- if(evoVfx)evoVfx.tick(dt);tickForma(dt);if(relicDemo||questStep<1)return;
+ if(evoVfx)evoVfx.tick(dt);tickForma(dt);if(formaCena&&!formaCena.fim)formaCena.tick(dt);if(relicDemo||questStep<1)return;
  const emLuta=squadOn||enemy.visible&&enemyAlive&&combatStepNow();don.paz=emLuta?0:don.paz+dt;tomaFolego(dt,emLuta);if(don.paz>3||playerHP<=0){don.segunda=playerHP<=0?false:don.paz>3?false:don.segunda;}
  if(donoVivo&&don.paz>2){donoVivo=null;evoVfx?.solta();}
  if(donoVivo&&donoVivo.a&&squadFocus!==donoVivo.foco){donoVivo.foco=squadFocus;syncEnemyLabel();const v=squadAlive().length,el=document.getElementById('enemy-name');if(el&&v>1&&squadFocus!==donoVivo.a)el.textContent+=quantosNaBarra();}
@@ -4336,7 +4368,7 @@ updateAutoGraphics3D(frameDelta,now);
  updateCages();updateAct1(dt,now);
  updateFpsBadge(now);ordemHud().quadro(rawDt,{emLuta:!!(pack&&pack.active)||siege.atacando||!!(dimBattle&&dimBattle.active)||!!r5.a||enemy.visible&&enemyAlive&&combatStepNow()&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<24,emCena:cineActive||dialogueOpen,espera:!!document.querySelector('#unlock-card:not([hidden])')});autoRecenterCamera(dt,now);updateFovKick(rawDt);updateFpExtras(dt);updateWarnRing(dt);updateHazards(dt);updateBlackHole(dt,now);updateBossUltimates(dt,now);updateFoeKit(dt);updateHydra(dt);updateMoonFlames(dt);updateVeraxionSwords(dt);updateVeraxionCyclone(dt);updateZarkhaelSword(dt);updateTornadoRitual(dt);updatePortalSwords(dt);updateEclipseSword(dt);tickCosmicSwords(dt);updateAct2(dt,now);updateJourney(dt,now);if(act3Ready){updateAct3(dt,now);updateAct4(dt,now);updateAct5(dt,now);updateAct6(dt,now);updateAct7(dt,now);}updateMissaoCavalo(dt);updateAtividade(dt);if(lateSystemsReady)updateLate(dt,now);if(finaleReady)updateFinale(dt,now);updateAscension(dt,now);updateObjectiveArrow();updateCombatJuice(rawDt);updateSideItems(dt,now);updateNightFight(dt);tickPlayTime(dt,now);if(!heroPortraitDone&&model)renderHeroPortrait();updateSlashTrail(dt);updateUltimateFx(rawDt);updateDefense(dt);updateLockOn(dt);updatePrologue(dt);updateAmbientLife(dt,now);updateWorldAudio(dt);keepCameraAboveTerrain();if(debugCameraOverride){camera.position.copy(debugCameraOverride.from);camera.lookAt(debugCameraOverride.to);}updateSkyAndShadows();applyCameraShake(rawDt);updateCine(dt,now);
  // Recalcular culling DEPOIS da câmera definitiva deste quadro (antes havia 1 frame de atraso).
- mcDepois(frameDelta);provaCamera(frameDelta);if(road.group)applySeating(frameDelta);if(nightFight&&nightFight.seated)applyNightSeats();if(inSewer||barnEdrik)tickBarnEdrik(frameDelta);lightBudget.update(camera,frameDelta);updateInstanceCulling();if(!voidMode)syncFogTone(scene,renderer);vzTalkUpdate(frameDelta);if(vzCinematic()){vzCamRestore();return;}const forestRenderStart=forestPerfEnabled?performance.now():0;renderer.render(scene,camera);if(forestPerfEnabled)forestPerfUpdate(forestFrameStart,forestRenderStart,performance.now());vzCamRestore();}
+ mcDepois(frameDelta);provaCamera(frameDelta);if(road.group)applySeating(frameDelta);if(nightFight&&nightFight.seated)applyNightSeats();if(inSewer||barnEdrik)tickBarnEdrik(frameDelta);lightBudget.update(camera,frameDelta);updateInstanceCulling();if(!voidMode)syncFogTone(scene,renderer);vzTalkUpdate(frameDelta);tickPano(frameDelta);if(vzCinematic()){vzCamRestore();return;}const forestRenderStart=forestPerfEnabled?performance.now():0;renderer.render(scene,camera);if(forestPerfEnabled)forestPerfUpdate(forestFrameStart,forestRenderStart,performance.now());vzCamRestore();}
 /* MOD 186 — céu, sol e lua acompanham a câmera (o mundo agora vai até o horizonte); sombra acompanha o jogador. */
 /* MOD 316 — serras distantes em camadas (perspectiva atmosférica), cores da hora atual. */
 const farRidges=buildFarRidges(THREE,{lowSpec:terrainLowSpec});scene.add(farRidges.mesh);
@@ -4961,7 +4993,7 @@ function updateFirstPerson(dt,now){
  montaEspada(equippedSword);
  const fp=cameraDistance<1.05&&!riteCinematicView&&!dragonExternalView()&&!awakeningActive;
  if(fp!==fpWasActive){rites.prevBlade=null;fpWasActive=fp;camera.fov=fp?FP_FOV:56;camera.updateProjectionMatrix();const cross=document.getElementById('crosshair');if(cross)cross.hidden=!fp;}
- if(swordMount)swordMount.visible=!fp&&!prota302.hidden;
+ if(swordMount)swordMount.visible=!fp&&!prota302.hidden&&!(formaCena&&!formaCena.fim&&actions.evolucao.time<11.5);
  if(!fp){if(swordView)swordView.root.visible=false;return;}
  ensureSwordView();if(!swordView)return;
  const source=equippedSword==='prota'?swordRoot:swordHands[equippedSword];if(source)swordView.equip(equippedSword,source,atlasEspadas);
@@ -5735,7 +5767,7 @@ function updateAwakeningCine(dt,now){
 function updateCine(dt,now){
  if(!cineActive)return;
  cineDirector.update(dt);if(!cineActive)return;
- if(swordMount)swordMount.visible=false;if(swordView)swordView.root.visible=false;
+ if(swordMount)swordMount.visible=!!(formaCena&&!formaCena.fim&&formaCena.espada);if(swordView)swordView.root.visible=false;
  if(cineBlurT>=0){cineBlurT+=dt;const b=Math.max(0,7*(1-cineBlurT/5.5)),r=Math.round(b*4)/4;if(r!==cineBlurLast){cineBlurLast=r;canvas.style.filter=r>0?'blur('+r+'px)':'';}if(b<=0)cineBlurT=-1;}
  if(cineDirector.scene==='ceu')updateHeavenCine(dt,now);else if(cineDirector.scene==='despertar')updateAwakeningCine(dt,now);else updateStoryCine(dt,now);
 }
@@ -6777,7 +6809,7 @@ function updateStoryCine(dt,now){if(actions.idle&&(activeAction===actions.idle||
  if(a.cam==='crane'){const o=actorPos(a.anchor,_sc),f=a.from,to=a.to,lf=a.lookFrom,lt=a.lookTo;cineCam(o.x+L3(f[0],to[0],e),o.y+L3(f[1],to[1],e),o.z+L3(f[2],to[2],e),o.x+L3(lf[0],lt[0],e),o.y+L3(lf[1],lt[1],e),o.z+L3(lf[2],lt[2],e),0,dt);return;}
  if(a.cam==='two'){const p=actorPos(a.a,_sa),q=actorPos(a.b,_sb);let dx=q.x-p.x,dz=q.z-p.z;const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;const mx=(p.x+q.x)/2,mz=(p.z+q.z)/2,my=(p.y+q.y)/2;const side=a.side||1,dist=(a.dist||4)+e*.4;storyCam(mx+dz*side*dist,my+1.6,mz-dx*side*dist,mx,my+1.15,mz,0,dt);return;}
  if(a.cam==='look'||a.cam==='follow'){const p=actorLocal(a.on,a.off,_sa),q=actorLocal(a.on,a.at||[0,1,0],_sb);storyCam(p.x,p.y,p.z,q.x,q.y,q.z,a.cam==='follow'?5:0,dt,a.off[1]>4);return;}
- if(a.cam==='orbit'){const c=actorPos(a.on,_sa),yaw=actorYaw(a.on)+L3(a.from||0,a.to||1,e);storyCam(c.x+Math.sin(yaw)*a.r,c.y+a.h,c.z+Math.cos(yaw)*a.r,c.x,c.y+(a.y??.6),c.z,0,dt);return;}
+ if(a.cam==='orbit'){const c=actorPos(a.on,_sa),yaw=actorYaw(a.on)+L3(a.from||0,a.to||1,e),r=L3(a.r,a.r2??a.r,e),h=L3(a.h,a.h2??a.h,e),y=a.y??.6,cx=c.x+Math.sin(yaw)*r,cz=c.z+Math.cos(yaw)*r;(a.chao?cineCam:storyCam)(cx,a.chao?Math.max(c.y+h,groundHeightAt(cx,cz)+.3):c.y+h,cz,c.x,c.y+L3(y,a.y2??y,e),c.z,0,dt);return;}
  cineCam(cinePos.x,cinePos.y,cinePos.z,cineLook.x,cineLook.y,cineLook.z,0,dt);
 }
 /* ---------- Inimigos em grupo: um luta, os outros esperam visíveis ---------- */
@@ -11112,10 +11144,7 @@ function storyDo6(id,args){
   case 'portal-toma-tela':if(W&&W.lugar){W.lugar.tomar();worldAudio.abyss3&&worldAudio.abyss3('gravity',1);vibrate(220);}return true;
   case 'caos-forte':cameraShake(.8);storyFlash('white',300);return true;
   case 'puxar-misteriosa':{const c=act6Sandra;if(c){const h=c.holder,from=h.position.clone(),to=W.vortex.position.clone();act6Fx.push({t:0,tick(t){const k=Math.min(1,t/1.8);h.position.lerpVectors(from,to,k*k);h.rotation.y+=.3;h.scale.setScalar(Math.max(.01,1-k**5*.9));if(k>=1){h.visible=false;return false;}}});}worldAudio.portalEnter();return true;}
-  case 'forma-fragmentos':{setGameHour(20.6);if(cineSkipping)return true;worldAudio.celestial&&worldAudio.celestial();const F=vesteForma();if(F)formaLascas=evoFx().quatro([0xff4a3a,0xff9a3c,0xa07cff,0x58b4ff],donPeito,i=>{if(formaFinal)return;F.veias((i+1)/4);playPose(model,'dor',i===3?2.2:.95,()=>playerYaw);if(!userSettings.reduceShake)cameraShake(.16+i*.05);vibrate(70+i*30);worldAudio.hit&&worldAudio.hit();evoFx().onda(P.x,P.z,3+i,0xff5a3c,{alto:.8,dura:.5});});return true;}
-  case 'forma-rasga':{if(cineSkipping)return true;const F=vesteForma();if(F){F.veias(1);F.rasga();F.aura(.55);}playPose(model,'abre',4.4,()=>playerYaw);worldAudio.whoosh&&worldAudio.whoosh();worldAudio.corrupt&&worldAudio.corrupt();if(!userSettings.reduceShake)cameraShake(.3);vibrate(200);evoFx().onda(P.x,P.z,8,0xff4030,{alto:1.6,dura:1});return true;}
-  case 'forma-olhos':{if(cineSkipping)return true;formaFx?.olhos(1);worldAudio.reveal();return true;}
-  case 'forma-abre':{if(cineSkipping)return true;formaFx?.solta();playPose(model,'abre',1.6,()=>playerYaw);worldAudio.thunder&&worldAudio.thunder();worldAudio.reveal();if(!userSettings.reduceShake)cameraShake(.4);vibrate([160,40,220]);evoFx().onda(P.x,P.z,12,0xff4030,{alto:2.4,dura:1.2});return true;}
+  case 'forma-evolui':{setGameHour(20.6);if(!cineSkipping&&!comecaEvolucao())vesteForma()?.liga(1);return true;}
   case 'puxar-heroi':{const to=PORTAO_POS;worldAudio.abyss3&&worldAudio.abyss3('gravity',1);storyMove={from:{x:P.x,z:P.z},to:{x:to.x,z:to.z},t:0,dur:1.6,done:()=>{}};storyFlash('#300000',900);worldAudio.portalEnter();return true;}
   case 'ganancia-aparece':{const g=storyAnchors.greed;loadRig('greed1').then(()=>{const c=makeFoeClone('greed1',{x:g.x,z:g.z},{role:'idle',scale:1.4});if(c){faceTo(c.holder,P);W.greedClone=c;act6Fx.push({t:0,tick(){c.mixer.update(.016);if(!W.greedClone)return false;}});}},()=>{});storyFlash('#400000',700);worldAudio.corrupt();return true;}
   case 'ganancia-some':{const c=W.greedClone;W.greedClone=null;if(c)act6Fx.push({t:0,tick(t){c.holder.scale.setScalar(Math.max(.01,1.4*(1-t)));if(t>1){disposeClone(c);return false;}}});storyFlash('#200000',500);return true;}
@@ -13272,6 +13301,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
   jumpAct5(sub);
   return this.storyState();
  },
+ forma563:{rosto(k){this.r=k;const v=new THREE.Vector3(),f=()=>{if(!this.r)return;const h=cineBone(/^Head$/);h.getWorldPosition(v);const y=playerYaw;camera.position.set(v.x+Math.sin(y)*.9,v.y+.1,v.z+Math.cos(y)*.9);camera.lookAt(v.x,v.y+.05,v.z);renderer.render(scene,camera);requestAnimationFrame(f);};f();},pede:()=>pedeCorpo()&&formaPede.then(q=>!!q),junta(){juntaForma();},desperto(){evolucao.despertar=7;evolucao.dons=['critico','folego','partilha','critico','critico','critico','critico'].slice(0,7);},ja(){formaFinal=true;},cam(y,p,d){cameraYaw=y;cameraPitch=p;cameraDistance=d;},estado:()=>({cena:!!formaCena&&!formaCena.fim,t:actions.evolucao?+actions.evolucao.time.toFixed(2):0,corpo:!!formaCorpo,visivel:!!formaCorpo&&formaCorpo.malha.visible,juntas:formaCorpo?formaCorpo.pano.juntas.length:0,ms:formaCorpo?formaCorpo.ms:0})},
  act6(step,sub=0){
   jumpAct6(step,sub);
   return this.storyState();

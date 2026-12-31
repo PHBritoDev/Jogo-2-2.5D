@@ -148,15 +148,18 @@ export function returnStatueScene() {
   ];
 }
 
-/** Mod 557: os quatro fragmentos entram no herói, a capa rasga e a forma final acende (forma-final3d.js). */
+/** Mod 563: os quatro fragmentos viram correntes. Ele cai, arrebenta uma por vez e o corpo novo sai de cada uma (forma-cena3d.js). */
 export function formaScene() {
   return [
-    act('forma-fragmentos'),
-    shot('forma-gira', 3.2, { cam: 'orbit', on: 'hero', from: .75, to: -.25, r: 5.4, h: 1.5, y: 1.05 }),
-    shot('forma-entra', 3.5, { cam: 'orbit', on: 'hero', from: .5, to: .1, r: 3.1, h: 1.25, y: 1.1 }),
-    shot('forma-rasga', 3.2, { cam: 'orbit', on: 'hero', from: 2.5, to: 3.5, r: 4.8, h: .9, y: 1 }, { with: [act('forma-rasga')] }),
-    shot('forma-olhos', 1.5, { cam: 'look', on: 'hero', off: [.2, 1.42, 1.05], at: [0, 1.52, 0] }, { with: [act('forma-olhos')] }),
-    shot('forma-abre', 2.6, { cam: 'orbit', on: 'hero', from: -.5, to: .15, r: 5.8, h: .8, y: 1.25 }, { with: [act('forma-abre')] }),
+    act('forma-evolui'),
+    shot('forma-prende', 1.75, { cam: 'orbit', on: 'hero', from: .5, to: .2, r: 4.3, r2: 3.5, h: .75, h2: .55, y: .95 }),
+    shot('forma-cai', 1.15, { cam: 'orbit', on: 'hero', from: 1.25, to: 1.05, r: 2.6, r2: 2.3, h: .42, y: .85, chao: true }),
+    shot('forma-bracos', 1.75, { cam: 'orbit', on: 'hero', from: -.5, to: .35, r: 2.8, r2: 3, h: .7, h2: .85, y: .85 }),
+    shot('forma-levanta', 1.2, { cam: 'orbit', on: 'hero', from: .3, to: .1, r: 2.4, r2: 2.9, h: .35, y: 1.15, chao: true }),
+    shot('forma-capa', 2.35, { cam: 'orbit', on: 'hero', from: 2.45, to: 3.35, r: 3.1, r2: 4, h: .6, h2: 1.25, y: 1.15 }),
+    shot('forma-olhos', 2, { cam: 'orbit', on: 'hero', from: .34, to: .16, r: 1.5, r2: 1.15, h: 1.36, h2: 1.5, y: 1.52, y2: 1.6 }),
+    shot('forma-ultima', 1.45, { cam: 'orbit', on: 'hero', from: -.75, to: -.4, r: 3.2, r2: 2.8, h: .5, y: 1.15, chao: true }),
+    shot('forma-pronta', 2.1, { cam: 'orbit', on: 'hero', from: .35, to: .05, r: 2.5, r2: 3.7, h: .45, h2: .75, y: 1.1 }),
     HP('Agora sim. Aguenta aí, Mira.')
   ];
 }
