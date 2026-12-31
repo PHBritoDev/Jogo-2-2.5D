@@ -10,7 +10,10 @@
  */
 const PEDIU = Symbol('api'), SUJO = Symbol('sujo'), VIVOS = Symbol('vivos'), CAMADA = Symbol('camada'), DONO = Symbol('dono'), MOTIVO = Symbol('motivo'), FOTO = Symbol('foto');
 
-/** Tira a peça do desenho (e do envio à placa) sem mexer no `visible`, que é dos efeitos. Dois motivos: 1 série a zero, 2 contagem zero. */
+/** Tira a peça do desenho (e do envio à placa) sem mexer no `visible`, que é dos efeitos. Dois motivos: 1 série a zero, 2 contagem zero ou lista ainda em branco. */
+const BRANCA = new WeakMap(), zerado = a => { for (let i = 0; i < a.length; i++) if (a[i] !== 0) return false; return true; };
+/** Mod 574: rastro de chefe que nunca lutou é uma lista toda em zeros — 15 delas (22 mil triângulos) iam para a placa em todo quadro. */
+export function emBranco(g) { let b = BRANCA.get(g), p = g.attributes.position; if (!p) return false; if (b && (!b.sim || b.v === p.version && b.a === p)) return b.sim; b = { sim: p.usage !== 35044 && zerado(p.array), v: p.version, a: p }; BRANCA.set(g, b); return b.sim; }
 function fora(m, bit, sim) { const antes = m[MOTIVO] | 0, d = sim ? antes | bit : antes & ~bit; if (d === antes) return; m[MOTIVO] = d; if (!antes) { m[CAMADA] = m.layers.mask; m.layers.mask = 0; } else if (!d) m.layers.mask = m[CAMADA]; }
 
 export function guardaMedidas(win = window) {
@@ -21,6 +24,21 @@ export function guardaMedidas(win = window) {
   win.visualViewport?.addEventListener('resize', rele); win.document?.addEventListener('fullscreenchange', rele, true);
   for (const k in L) Object.defineProperty(win, k, { configurable: true, enumerable: true, get: () => L[k].v, set(v) { L[k].v = v; } });
   return win.__medidasGuardadas = true;
+}
+
+/**
+ * Mod 574 — a interface parada não é repintada. Escrever num botão o texto que ele já tem troca o nó de texto, e o navegador
+ * refaz layout e pintura em alta resolução. Eram quatro textos por quadro: medido, a repintura custava à placa mais do que o
+ * mundo 3D. Escrever o que já está escrito passa a não fazer nada. `sempre(el)` mantém o aviso que precisa repetir.
+ */
+const SEMPRE = Symbol('sempre'); export const sempre = el => { if (el) el[SEMPRE] = true; return el; };
+export function telaQuieta(win = window) {
+  if (win.__telaQuieta) return false; const N = win.Node.prototype, E = win.Element.prototype, d = Object.getOwnPropertyDescriptor(N, 'textContent'), poe = E.setAttribute;
+  Object.defineProperty(N, 'textContent', { ...d, set(v) {
+    if (this.nodeType === 1 && !this[SEMPRE]) { const f = this.firstChild, s = v === null || v === undefined ? '' : String(v); if (f ? f.nodeType === 3 && f === this.lastChild && f.data === s && s !== '' : s === '') return; }
+    d.set.call(this, v); } });
+  E.setAttribute = function (k, v) { if (/^(aria-|data-|title$)/.test(k) && this.getAttribute(k) === String(v)) return; return poe.call(this, k, v); };
+  return win.__telaQuieta = true;
 }
 
 /** Peças em série: escrever "zero" onde já é zero não conta como mudança; série inteira a zero sai do desenho. */
@@ -57,6 +75,17 @@ export function luzBarata(T, { leve = false } = {}) {
   return feito;
 }
 
+/**
+ * Mod 574 — ordem de desenho. O motor desenhava o sólido na ordem dos materiais: chão e serras primeiro, tudo por cima depois,
+ * e a placa pintava o mesmo ponto várias vezes. Agora vai do perto para o longe, em faixas de distância (dentro da faixa segue
+ * por material, para não trocar de material à toa), e o chão por último. A imagem final é a mesma.
+ */
+const CHAO = Symbol('chao');
+export const ordemPerto = chao => {
+  const eChao = o => o[CHAO] ??= chao.test(o.name) ? 1 : 0, faixa = z => 31 - Math.clz32(1 / (1.000001 - z));
+  return (a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || eChao(a.object) - eChao(b.object) || faixa(a.z) - faixa(b.z) || a.material.id - b.material.id || a.z - b.z || a.id - b.id;
+};
+
 /** Troca a varredura de posições da cena: só refaz o que mudou. `cada` = de quantos em quantos quadros o escondido é revisto. */
 export function soOQueMexeu(T, cena, { cada = 24 } = {}) {
   const O = T.Object3D.prototype, inteira = O.updateMatrixWorld, matriz = O.updateMatrix, pele = T.SkinnedMesh.prototype.updateMatrixWorld; let quadro = 0;
@@ -64,7 +93,7 @@ export function soOQueMexeu(T, cena, { cada = 24 } = {}) {
   // quem pede a matriz por fora com outra pose (pose de prova, foto, mira) desfaz a anotação: o próximo quadro refaz
   if (!O[FOTO]) { Object.defineProperty(O, FOTO, { value: null, writable: true, enumerable: false }); O.updateMatrix = function () { const f = this[FOTO]; if (f && mudou(f, this)) f.pai = undefined; return matriz.call(this); }; }
   const anda = (o, forca) => {
-    if (o.isMesh && !o.frustumCulled) fora(o, 2, o.count === 0 || o.geometry.drawRange.count === 0); // rastro e faísca sem uso: eram ~100 listas enviadas por quadro à toa
+    if (o.isMesh && !o.frustumCulled) fora(o, 2, o.count === 0 || o.geometry.drawRange.count === 0 || !o.isInstancedMesh && emBranco(o.geometry)); // rastro e faísca sem uso: eram ~100 listas enviadas por quadro à toa
     if (o.matrixAutoUpdate) {
       const p = o.position, q = o.quaternion, s = o.scale; let f = o[FOTO];
       if (!f) { f = { pai: undefined, a: 0, b: 0, c: 0, x: 0, y: 0, z: 0, w: 0, i: 0, j: 0, k: 0 }; o[FOTO] = f; }

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {criaFolego} from './folego3d.js';
 const source=readFileSync(new URL('./mundo-3d-prototype.js',import.meta.url),'utf8');
 const head=source.indexOf('/* MOD 304 — perfis gráficos reais');
 const tail=source.indexOf('(function initAudioSettings()',head);
@@ -17,7 +18,7 @@ function build(dpr=3){
  grassGroup:{visible:true},mossInstancesA:{visible:true},mossInstancesB:{visible:true},
  movingClouds:[{group:{visible:true}}],tropicalBelt:{setProfile(x){calls.push(['lod',x])}},
  tropicalProfile(){return vm.runInContext('graphics3DAutoTier<=1?"low":graphics3DAutoTier===2?"auto":"high"',context)},
- refreshInstanceCulling(){},document:{getElementById(){return {textContent:''}}}
+ criaFolego,raioX(){},refreshInstanceCulling(){},document:{getElementById(){return {textContent:''}}}
  };
  const context=vm.createContext(ctx);
  const api=vm.runInContext(source.slice(head,tail)+`

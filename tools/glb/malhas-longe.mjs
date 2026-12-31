@@ -1,0 +1,40 @@
+/**
+ * Mod 576 — malhas para ver de longe. Para cada modelo do jogo grava duas listas de triângulos simplificadas (~22% e ~6%, ou uma de ~45% quando elas não servem)
+ * e o ERRO medido de cada uma. A pintura também é conferida: se a cor de algum pedaço muda, a lista não é gravada. O jogo só usa a lista quando esse erro cabe em menos de um ponto da tela (longe3d.js):
+ * por isso a troca não aparece. Os pontos continuam os do modelo; o arquivo só tem os triângulos.
+ * Uso: node tools/glb/malhas-longe.mjs        (ferramentas em Projetos/_ferramentas-jogo)
+ */
+import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url'; import { execSync } from 'node:child_process';
+const F = process.env.FERRAMENTAS || path.resolve('..', '_ferramentas-jogo'), pega = async (p, a) => { for (const x of a) try { return await import(pathToFileURL(path.join(F, 'node_modules', p, x)).href); } catch (_) {} throw Error('falta ' + p); };
+const { NodeIO } = await pega('@gltf-transform/core', ['dist/index.modern.js', 'dist/index.js']), { ALL_EXTENSIONS } = await pega('@gltf-transform/extensions', ['dist/index.modern.js', 'dist/index.js']), { MeshoptSimplifier: S, MeshoptDecoder } = await pega('meshoptimizer', ['index.js']);
+await S.ready; await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+const sharp = (await pega('sharp', ['dist/index.mjs', 'lib/index.js'])).default;
+/** O herói fica sempre inteiro: a câmera vive nele. */
+const FORA = /Prota|AsasHeroi|assets\/(entrada|loading|ui)|^(work|tools|tests)\//i, MIN = 2500, SAI = 'assets/longe', ALVOS = [.45, .22, .06]; fs.rmSync(SAI, { recursive: true, force: true }); fs.mkdirSync(SAI, { recursive: true });
+let BV = 0, BW = 0; const lista = {}, linhas = []; let bytes = 0;
+for (const f of execSync('git -c core.quotepath=off ls-files "*.glb"', { encoding: 'utf8' }).split('\n').filter(f => f && !FORA.test(f))) { let d; try { d = await io.read(f); } catch (e) { linhas.push(f + ' PULOU ' + e.message.slice(0, 60)); continue; }
+  for (const m of d.getRoot().listMeshes()) for (const p of m.listPrimitives()) { const I = p.getIndices(), P = p.getAttribute('POSITION'); if (!I || !P || p.getMode() !== 4 || p.listTargets().length) continue; const n = I.getCount() / 3, chave = P.getCount() + '_' + I.getCount(); if (n < MIN || lista[chave]) continue;
+    const cores = await tinta(p); const nv = P.getCount(), pos = new Float32Array(nv * 3), at = new Float32Array(nv * 5), U = p.getAttribute('TEXCOORD_0'), N = p.getAttribute('NORMAL'), e = [];
+    for (let i = 0; i < nv; i++) { P.getElement(i, e); pos.set(e.slice(0, 3), i * 3); if (U) { U.getElement(i, e); at[i * 5] = e[0]; at[i * 5 + 1] = e[1]; } if (N) { N.getElement(i, e); at.set(e.slice(0, 3), i * 5 + 2); } }
+    let idx = new Uint32Array(I.getArray()), antes = n; const niveis = [], partes = [];
+    for (const a of ALVOS) { const alvo = Math.floor(n * a) * 3; let r, q; for (const op of [[], ['Permissive', 'Prune']]) { [r, q] = S.simplifyWithAttributes(idx, pos, 3, at, 5, [.5, .5, .04, .04, .04], null, alvo, .05, op); if (r.length < alvo * 1.4) break; } // pintura picotada em ilhas: na segunda tentativa a junção pode passar entre elas (o erro de pintura entra em q)
+      if (r.length / 3 > antes * .7 || !r.length) continue; const [forma, mancha] = desvio(pos, idx, r, U && cores && at, cores); if (mancha > .04) { linhas.push(`${f} ${r.length / 3} recusada: ${(mancha * 100).toFixed(1)}% da pintura muda`); continue; } const erro = Math.max(forma, q * .5); niveis.push([r.length, +erro.toFixed(5)]); partes.push(r); antes = r.length / 3; }
+    if (niveis.length > 1 && niveis[0][0] / 3 > n * .3) { niveis.shift(); partes.shift(); } // a do meio só fica quando as mais simples foram recusadas
+    if (!niveis.length) { linhas.push(`${f} ${n} não cede`); continue; }
+    const tudo = new (nv < 65536 ? Uint16Array : Uint32Array)(partes.reduce((s, r) => s + r.length, 0)); let o = 0; for (const r of partes) { tudo.set(r, o); o += r.length; }
+    fs.writeFileSync(path.join(SAI, chave + '.bin'), Buffer.from(tudo.buffer)); bytes += tudo.byteLength; lista[chave] = niveis; linhas.push(`${f} ${m.getName()} ${n | 0} -> ` + niveis.map(([q, x]) => `${q / 3} (erro ${x})`).join(' / ')); } }
+/** Quanto a superfície saiu do lugar, relativo ao diâmetro da peça: distância de cada ponto original à malha simplificada (percentil 99). */
+async function tinta(p) { const im = p.getMaterial()?.getBaseColorTexture()?.getImage(); if (!im) return null; try { const { data, info } = await sharp(Buffer.from(im)).resize(256, 256, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true }); return { data, c: info.channels }; } catch (_) { return null; } }
+function cor(T, u, v) { const x = Math.min(255, Math.floor((u - Math.floor(u)) * 256)), y = Math.min(255, Math.floor((v - Math.floor(v)) * 256)), o = (y * 256 + x) * T.c; return [T.data[o], T.data[o + 1], T.data[o + 2]]; }
+function desvio(pos, idx, r, at, cores) {
+  let a = [Infinity, Infinity, Infinity], b = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < pos.length; i++) { const k = i % 3; if (pos[i] < a[k]) a[k] = pos[i]; if (pos[i] > b[k]) b[k] = pos[i]; } const diam = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1, cel = diam / 40, G = new Map(), K = (x, y, z) => x * 73856093 ^ y * 19349663 ^ z * 83492791;
+  const c = v => Math.floor(v / cel); for (let t = 0; t < r.length; t += 3) { const T = [r[t], r[t + 1], r[t + 2]].map(i => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], i]), lo = [0, 1, 2].map(k => c(Math.min(T[0][k], T[1][k], T[2][k]))), hi = [0, 1, 2].map(k => c(Math.max(T[0][k], T[1][k], T[2][k]))); for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const q = K(x, y, z); let L = G.get(q); if (!L) G.set(q, L = []); L.push(T); } }
+  const us = [...new Set(idx)], passo = Math.max(1, Math.floor(us.length / 3000)), D = []; let manchas = 0, provas = 0; for (let i = 0; i < us.length; i += passo) { const p = [pos[us[i] * 3], pos[us[i] * 3 + 1], pos[us[i] * 3 + 2]], x = c(p[0]), y = c(p[1]), z = c(p[2]); let m = Infinity, de = null; for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) for (let dz = -1; dz < 2; dz++) for (const T of G.get(K(x + dx, y + dy, z + dz)) || []) { const q = perto(p, T); if (q < m) { m = q; de = [T, BV, BW]; } } D.push(Math.min(Math.sqrt(m), cel * 2));
+    if (at && de) { const [T, v, w] = de, uv = k => at[T[0][3] * 5 + k] * (1 - v - w) + at[T[1][3] * 5 + k] * v + at[T[2][3] * 5 + k] * w, a1 = cor(cores, at[us[i] * 5], at[us[i] * 5 + 1]), b1 = cor(cores, uv(0), uv(1)); provas++; if (Math.max(Math.abs(a1[0] - b1[0]), Math.abs(a1[1] - b1[1]), Math.abs(a1[2] - b1[2])) > 70) manchas++; } }
+  D.sort((x, y) => x - y); return [D[Math.floor(D.length * .99)] / diam, provas ? manchas / provas : 0];
+}
+
+function perto(p, [a, b, c]) { const s = (u, v) => [u[0] - v[0], u[1] - v[1], u[2] - v[2]], d = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2], ab = s(b, a), ac = s(c, a), ap = s(p, a), q = (v, w) => { BV = v; BW = w; const x = [ap[0] - ab[0] * v - ac[0] * w, ap[1] - ab[1] * v - ac[1] * w, ap[2] - ab[2] * v - ac[2] * w]; return d(x, x); };
+  const d1 = d(ab, ap), d2 = d(ac, ap); if (d1 <= 0 && d2 <= 0) return q(0, 0); const bp = s(p, b), d3 = d(ab, bp), d4 = d(ac, bp); if (d3 >= 0 && d4 <= d3) return q(1, 0); const vc = d1 * d4 - d3 * d2; if (vc <= 0 && d1 >= 0 && d3 <= 0) return q(d1 / (d1 - d3), 0);
+  const cp = s(p, c), d5 = d(ab, cp), d6 = d(ac, cp); if (d6 >= 0 && d5 <= d6) return q(0, 1); const vb = d5 * d2 - d1 * d6; if (vb <= 0 && d2 >= 0 && d6 <= 0) return q(0, d2 / (d2 - d6)); const va = d3 * d6 - d5 * d4; if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { const w = (d4 - d3) / (d4 - d3 + d5 - d6); return q(1 - w, w); } const k = 1 / (va + vb + vc); return q(vb * k, vc * k); }
+fs.writeFileSync(path.join(SAI, 'lista.json'), JSON.stringify(lista)); console.log(linhas.join('\n')); console.log(Object.keys(lista).length, 'malhas,', (bytes / 1048576).toFixed(2), 'MB');
