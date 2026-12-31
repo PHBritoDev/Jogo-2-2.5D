@@ -26,7 +26,7 @@ button:active{transform:scale(.96);background:#31583d}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:26px;background:linear-gradient(#10251bdc,#08110feF);z-index:5;font-size:14px;line-height:1.6}
 
 #quest-box{position:fixed;left:10px;top:66px;z-index:3;max-width:min(260px,66vw);padding:10px 12px;border:1px solid #f0d78b55;border-radius:12px;background:#10190fd9;box-shadow:0 4px 16px #0004;pointer-events:none}#quest-title{font-size:10px;font-weight:900;letter-spacing:.08em;color:#ffe19a;margin-bottom:5px}#quest-objective{font-size:12px;line-height:1.35;color:#f4f4e8}#seal-count{display:flex;align-items:center;gap:7px;margin-top:8px;padding-top:7px;border-top:1px solid #f0d78b2e;font-size:10px;font-weight:800;letter-spacing:.1em;color:#d9c690}#seal-count[hidden]{display:none}#seal-count i{width:9px;height:9px;transform:rotate(45deg);border:1px solid #d9b25a;background:#d9b25a22}#seal-count i.on{background:linear-gradient(135deg,#fff0b4,#e0962c);box-shadow:0 0 8px #ffbe4acc}.quest-coins{margin-top:7px;font-size:10px;color:#e8d7a2;letter-spacing:.08em}.quest-coins strong{font-size:13px;color:#fff;margin-left:6px}#talk-button{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);z-index:4;width:auto;min-width:100px;height:44px;padding:0 22px;border-color:#f4d16c;background:#644b13ed;color:#fff1bc}#dialog-panel{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;width:min(540px,calc(100vw - 24px));padding:16px;border:1px solid #d6bc72aa;border-radius:16px;background:linear-gradient(145deg,#1a211beF,#0a110ef5);box-shadow:0 8px 28px #0009}#dialog-who{font-size:13px;font-weight:900;color:#ffdc83;margin-bottom:8px}#dialog-text{font-size:14px;line-height:1.5;color:#fff;margin-bottom:13px}#dialog-continue{display:block;margin-left:auto;width:auto;min-width:112px;height:42px;padding:0 15px;color:#fff0b5;border-color:#f0d07b;background:#55421b}#quest-toast{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:5;padding:12px 18px;border:1px solid #e9d17c;border-radius:12px;background:#172217ed;color:#ffeb9d;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 6px 22px #0007}.hidden{display:none!important}
-#enemy-hud{position:fixed;z-index:3;display:none;transform:translate(-50%,-50%);width:132px;text-align:center;pointer-events:none;text-shadow:0 1px 4px #000}
+#enemy-hud{will-change:transform;position:fixed;z-index:3;display:none;transform:translate(-50%,-50%);width:132px;text-align:center;pointer-events:none;text-shadow:0 1px 4px #000}
 #enemy-name{font-size:10px;font-weight:900;letter-spacing:.1em;color:#ffe7d9;margin-bottom:4px}
 #enemy-hp-track{height:7px;border:1px solid #e9d5c6aa;border-radius:8px;background:#171312d9;overflow:hidden;box-shadow:0 2px 7px #0008}
 #enemy-hp-fill{height:100%;width:100%;background:linear-gradient(90deg,#8d211c,#ef6546);transition:width .12s linear}
@@ -70,7 +70,8 @@ button:active{transform:scale(.96);background:#31583d}
 #graphics-panel-3d h2{margin:0 0 9px;font-size:13px;color:#fff0bd}
 #graphics-panel-3d label{display:block;margin-bottom:5px;font-size:10px;color:#d7e4d5}
 #graphics-profile-3d{width:100%;height:38px;padding:0 9px;border:1px solid #ffffff45;border-radius:8px;background:#0a130f;color:#fff;font-size:12px}
-#graphics-status-3d{margin:9px 0 0;font-size:10px;line-height:1.4;color:#bcd0bd}
+#graphics-status-3d,#graphics-raiox-3d{margin:9px 0 0;font-size:10px;line-height:1.4;color:#bcd0bd}
+#graphics-raiox-3d{margin:4px 0 0;opacity:.7;user-select:text}
 @media(max-width:560px){#graphics-toggle-3d{top:54px;right:8px;height:32px;font-size:9px}#graphics-panel-3d{top:132px;right:8px}}
 
 
@@ -134,9 +135,10 @@ button:active{transform:scale(.96);background:#31583d}
 #travel-veil.on{opacity:1}
 
 /* MOD 187 — travessia do portal e dimensão aberta na mesma página. */
-#portal-veil{position:fixed;inset:0;z-index:29;pointer-events:none;opacity:0;transition:opacity .45s ease;background:radial-gradient(circle at 50% 50%,#f4e6ff 0%,#9a52ff 18%,#2a0a5c 46%,#05020c 78%)}
-#portal-veil::before{content:'';position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,#b77dff22 0 12deg,transparent 12deg 30deg);animation:portalSpin 1.6s linear infinite}
-#portal-veil.on{opacity:1;pointer-events:auto}
+#portal-veil{position:fixed;inset:0;z-index:29;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s;background:radial-gradient(circle at 50% 50%,#f4e6ff 0%,#9a52ff 18%,#2a0a5c 46%,#05020c 78%)}
+#portal-veil::before{content:'';position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,#b77dff22 0 12deg,transparent 12deg 30deg)}
+#portal-veil.on::before{animation:portalSpin 1.6s linear infinite}
+#portal-veil.on{opacity:1;visibility:visible;transition-delay:0s;pointer-events:auto}
 @keyframes portalSpin{to{transform:rotate(360deg)}}
 #vhazrael-frame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:30;background:#05020c;opacity:0;transition:opacity .6s ease}
 #vhazrael-frame.ready{opacity:1}
