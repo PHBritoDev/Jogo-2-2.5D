@@ -97,7 +97,7 @@ let tmp = null; const _v = T => tmp || (tmp = new T.Vector3());
 /* ---------- 5 · o eco ---------- */
 export function criaEco3D(T, kit, pai) {
   const g = new T.Group(); pai.add(g); const ms = Array.from({ length: 6 }, () => { const a = mancha(T, ECO.raio, 0xffb83a, 1), b = mancha(T, ECO.raio, 0x7a4a08); a.m.visible = b.m.visible = false; g.add(a.m, b.m); return { a, b }; });
-  return { g, solta: () => limpa(g), quadro(dt, L, t) { ms.forEach((q, i) => { const e = L.ecos[i]; q.a.m.visible = q.b.m.visible = !!e; if (!e) return; const k = 1 - e.t / ECO.espera; for (const o of [q.a, q.b]) { o.m.position.x = e.x; o.m.position.z = e.z; o.u.t.value = t * 3; } q.a.u.k.value = 1.2; q.b.u.k.value = .3 + k * 1.3; q.b.m.scale.setScalar(.15 + .85 * suave(k)); }); } };
+  return { g, solta: () => limpa(g), quadro(dt, L, t) { ms.forEach((q, i) => { const e = L.ecos[i]; q.a.m.visible = q.b.m.visible = !!e; if (!e) return; const k = 1 - e.t / ECO.espera; for (const o of [q.a, q.b]) { o.m.position.x = e.x; o.m.position.z = e.z; o.u.t.value = t * 3; } q.a.u.k.value = .55; q.b.u.k.value = .25 + k * .75; q.b.m.scale.setScalar(.15 + .85 * suave(k)); }); } };
 }
 
 /* ---------- as asas presas em cima da arena ---------- */

@@ -13,7 +13,7 @@ export const VIDA = Object.freeze({
   common: { mult: 2.4, grupo: .88, ficha: 100 },
   bandit: { mult: 2, grupo: 1, ficha: 70 },
   mestra: { mult: 1.7, grupo: 1, ficha: 2900 },
-  campeao: { mult: 1.7, grupo: 1, ficha: 2300 }, // Mod 558: última luta do Coliseu
+  campeao: { mult: 1.4, grupo: 1, ficha: 2300 }, // Mod 558: última luta do Coliseu
   e2: { mult: 1.85, grupo: .85, ficha: 150 },
   e3: { mult: 1.9, grupo: .9, ficha: 170 },
   e4: { mult: 1.8, grupo: .9, ficha: 190 },
@@ -72,9 +72,13 @@ export function pesoDoGolpe(step, chefe = false, solo = false) {
 /** Mod 541: desde o Mod 513 o Bispo recupera a vida toda quando o herói cai; na partida inteira o piloto caiu cinco vezes para VHAZRAEL, o primeiro.
  *  Quem cai para o mesmo chefe recebe 15% menos dano por queda, até 45%. O jogo não avisa: só deixa de ser muro. */
 export const alivio = quedas => 1 - .15 * Math.min(3, Math.max(0, Math.floor(Number(quedas) || 0)));
-export function golpeNoHeroi(dano, { step = 0, chefe = false, solo = false, kind = '', noite = false, quedas = 0 } = {}) {
+/** Mod 562: medido no jogo, o Campeão de Ouro tirava 188 a 239% da vida e derrubava duas vezes; os Bispos ficam em 85 a 95%. */
+export const SUAVE = Object.freeze({ campeao: .5 });
+/** Mod 562: na revanche o herói tem 175% de vida para quatro Bispos; com o golpe cheio cada um tirava de 50 a 80%. */
+export const REVANCHE_GOLPE = Object.freeze({ step: 28, golpe: .8 });
+export function golpeNoHeroi(dano, { step = 0, chefe = false, solo = false, kind = '', noite = false, quedas = 0, perfil = '' } = {}) {
   if (noite || FIXO.has(kind)) return dano;
-  return Math.max(1, Math.round(dano * pesoDoGolpe(step, chefe, solo) * (chefe ? alivio(quedas) : 1)));
+  return Math.max(1, Math.round(dano * pesoDoGolpe(step, chefe, solo) * (chefe ? alivio(quedas) : 1) * (SUAVE[perfil] || 1) * (chefe && Math.floor(Number(step)) === REVANCHE_GOLPE.step ? REVANCHE_GOLPE.golpe : 1)));
 }
 
 /**

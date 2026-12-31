@@ -47,12 +47,12 @@ Regra do criador: Bispo com vida muito grande; nada fácil demais, nada impossí
 | 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 5591 | 43 · 4 · 6940 | Presa do Dragão (3) | 8 s | ×25,81 |
 | 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 6891 | 43 · 4 · 6940 | Presa do Dragão (4) | 10 s | ×25,81 |
 | 5 | Coliseu 4 · O ESCUDO DE OURO | 1 | 7296 | 44 · 4 · 7320 | Presa do Dragão (4) | 10 s | ×25,81 |
-| 5 | Campeão de ouro | 1 | 52242 | 44 · 4 · 7320 | Presa do Dragão (4) | 71 s | ×15,15 |
-| 6 | Cobradores da Água | 3 | 21748 | 46 · 5 · 8960 | Presa do Dragão (4) | 71 s | ×37,98 |
-| 6 | **Revanche · VHAZRAEL** | 1 | 39463 | 47 · 5 · 9450 | Presa do Dragão (5) | 39 s | ×15,58 |
-| 6 | **Revanche · VORGAZHEK** | 1 | 50845 | 48 · 5 · 9970 | Presa do Dragão (6) | 43 s | ×15,58 |
-| 6 | **Revanche · ZAR'KHAEL** | 1 | 56827 | 49 · 5 · 10520 | Presa do Dragão (6) | 46 s | ×15,58 |
-| 6 | **Revanche · VÉRAXION** | 1 | 63556 | 50 · 5 · 11100 | Presa do Dragão (6) | 49 s | ×15,58 |
+| 5 | Campeão de ouro | 1 | 43022 | 44 · 4 · 7320 | Presa do Dragão (4) | 58 s | ×15,15 |
+| 6 | Cobradores da Água | 3 | 17020 | 46 · 5 · 8960 | Presa do Dragão (4) | 55 s | ×37,98 |
+| 6 | **Revanche · VHAZRAEL** | 1 | 29078 | 47 · 5 · 9450 | Presa do Dragão (5) | 29 s | ×15,58 |
+| 6 | **Revanche · VORGAZHEK** | 1 | 28413 | 48 · 5 · 9970 | Presa do Dragão (6) | 24 s | ×15,58 |
+| 6 | **Revanche · ZAR'KHAEL** | 1 | 31404 | 49 · 5 · 10520 | Presa do Dragão (6) | 25 s | ×15,58 |
+| 6 | **Revanche · VÉRAXION** | 1 | 34395 | 50 · 5 · 11100 | Presa do Dragão (6) | 27 s | ×15,58 |
 | 7 | GASPAR · O DRAGÃO | 1 | 212769 | 51 · 7 · 14170 | Espada do Sol (3) | 1,8 min | ×36,88 |
 | 7 | **GANÂNCIA (três formas)** | 1 | 637908 | 54 · 7 · 16640 | Espada do Sol (6) | 3,2 min | ×23,05 |
 

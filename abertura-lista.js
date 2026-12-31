@@ -47,6 +47,7 @@ export const MODULOS = [
 'bandit-squad3d.js?v=@BUILD@',
 'bandos-mapa.js',
 'bandos-mapa.js?v=@BUILD@',
+'barro-rachado3d.js',
 'bishop-aerial3d.js',
 'bishop-aerial3d.js?v=@BUILD@',
 'bishop1-golden-meadow3d.js',

@@ -21,6 +21,8 @@
  *
  * Este arquivo: dados + relevo (puro, testado em node) + construtor das malhas (recebe THREE) + falas.
  */
+import { rachaBarro } from './barro-rachado3d.js';
+import { criaRelva } from './relva-estrada3d.js';
 import { BORDA_VALE } from './passo-heroi.js';
 import { plantaArvores } from './arvores-via3d.js';
 import { assentaPedra } from './assenta-pedra.js';
@@ -277,7 +279,7 @@ export function createRioWorld(THREE, { heightAt, low = false, detail = null, ne
   // grade alinhada com a da Via dos Contratados (X0 = -1130, Z0 = -20): as malhas se encontram sem fresta
   const R = rng(1419), cell = low ? 7 : 5, X0 = -1130 + Math.floor((BOX.x0 + 1130) / cell) * cell, Z0 = -20 + Math.floor((BOX.z0 + 20) / cell) * cell;
   const NX = Math.ceil((BOX.x1 - X0) / cell) + 1, NZ = Math.ceil((BOX.z1 - Z0) / cell) + 1, TILE = 40;
-  const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0, map: detail || null, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, emissive: 0x1c160e, emissiveIntensity: 1 }); vestirDeAreia(groundMat, SEAM1 - 70, SEAM1 - 8);
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0, map: detail || null, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, emissive: 0x1c160e, emissiveIntensity: 1 }); vestirDeAreia(groundMat, SEAM1 - 70, SEAM1 - 8); { const p = rioPoint(0); rachaBarro(groundMat, { origem: { x: p.x, z: p.z }, x1: SEAM1 }); }
   // Mod 482: na emenda, o chão do rio encosta na mesma linha reta da malha do deserto (15 m), sem degrau nem fio de luz
   const cd = celulaDoDeserto(low), naEmenda = z => { const j = Math.floor((z - DEEP.z0) / cd), t = (z - DEEP.z0) / cd - j, a = DEEP.z0 + j * cd; return heightAt(SEAM1, a) * (1 - t) + heightAt(SEAM1, a + cd) * t; }, areia = [0, 0, 0];
   const ground = new THREE.Group(); ground.name = 'rio-chao'; root.add(ground);
@@ -418,6 +420,10 @@ export function createRioWorld(THREE, { heightAt, low = false, detail = null, ne
     rim.castShadow = true; rim.receiveShadow = true; rim.name = 'rio-pedras'; root.add(rim);
     for (const r of rocks) if (r.s > 1.3) { const q = rioQuery(r.x, r.z); if (q && q.d < q.hw + BORDA_VALE + 2) solids.push({ x: r.x, z: r.z, r: r.s * 1.05 }); } }
 
+  /* Mod 562: capim seco, farto na saída do Coliseu e ralo no barro. */
+  const relva = criaRelva(THREE, root, { altura: heightAt, leve: low, time: vento, nome: 'rio', alto: 1.25, chao: (x, z) => {
+    const q = rioQuery(x, z); if (!q || q.W < .6 || x > SEAM1 - 60 || Math.hypot(x - COLOSSEUM.center.x, z - COLOSSEUM.center.z) < COLOSSEUM.wall + 5) return null; /* nunca dentro do Coliseu */ const y = Math.hypot(heightAt(x + 1, z) - heightAt(x - 1, z), heightAt(x, z + 1) - heightAt(x, z - 1)) / 2; if (y > .7) return null;
+    const seco = smooth(40, 260, q.s), tufo = smooth(.5, .66, fbm(x * .07, z * .07, 2, 9)); return { d: (1 - seco) * .8 + seco * tufo * .5, r: .5 - .04 * seco, g: .42 - .07 * seco, b: .19 }; } });
   plantaArvores(THREE, root, verdes, { altura: heightAt, giro: t => t.yaw, time: vento, leve: low, nome: 'rio-', cor: (t, c) => { const k = hash2(t.x, t.z, 3); return c.setRGB(1 + .15 * k, .92 + .12 * k, .8 + .15 * k); } });
   /** Chamado quando o RioKit.glb chega. */
   function vesteKit(kit) {
@@ -440,7 +446,7 @@ export function createRioWorld(THREE, { heightAt, low = false, detail = null, ne
     solidAt, gradeBlocks, vesteKit,
     setGradeOpen(v, instant = false) { gradeOpen = !!v; if (instant) { gradeT = gradeOpen ? 1 : 0; grade.position.y = heightAt(GRADE.x, GRADE.z) - gradeT * 7.2; grade.visible = gradeT < 1; } },
     update(dt, t, P) {
-      vento.value = t;
+      vento.value = t; if (P && root.visible) relva.tick(P);
       // a grade afunda no chão quando o Coliseu cai
       const want = gradeOpen ? 1 : 0; if (gradeT !== want) { gradeT += Math.sign(want - gradeT) * Math.min(Math.abs(want - gradeT), dt * .35); grade.position.y = heightAt(GRADE.x, GRADE.z) - gradeT * 7.2; grade.visible = gradeT < .999; }
       const q = rioQuery(P.x, P.z); dust.visible = !!q && q.s > 200;

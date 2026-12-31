@@ -42,7 +42,7 @@ export const BANDOS = fz(Object.entries(LUGARES).flatMap(([r, l]) => l.map(([x, 
   return fz({ id: r + i, regiao: r, ato: R.ato, x, z, n, chefe, bandidos: band, especies: Array.isArray(f) ? fz([...f]) : null, ...(chefe ? { rig: CHEFE[R.ato][0], perfil: CHEFE[R.ato][1], ficha: CHEFE[R.ato][2] } : {}),
     /** ronda = andam em volta do lugar; parado = guardam o lugar */ ronda: !chefe && i % 2 === 0 });
 })));
-export const RAIO = fz({ carrega: 95, mostra: 70, solta: 105, ataca: 13, desiste: 62 });
+export const RAIO = fz({ carrega: 95, mostra: 70, solta: 105, ataca: 10 /* Mod 562: com 13 quem seguia pelo meio da estrada entrava na luta sem querer (o bando mais perto fica a 12,4 m) */, desiste: 62 });
 /** Segundos até voltar. Só volta com o herói longe, para ninguém nascer na cara dele. */
 export const VOLTA = fz({ comum: 240, chefe: 720, longe: 55 });
 /** O demônio do mapa paga menos que o da história: a renda vem de repetir, não de um golpe de sorte. */

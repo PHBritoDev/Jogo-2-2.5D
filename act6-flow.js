@@ -14,11 +14,12 @@
  *  34 a Ganância, a última luta (Mod 556): 0 o portão e as três formas · 1 a volta para Eldória · 2 o dia seguinte (act7-flow.js)
  */
 export const ACT6N = { desert: 27, rematch: 28, greed: 34, done: 30, reward: 25000, revanche: 5000, xp: 800 };
+/** Mod 562: quatro seguidos com 25% de vida entre um e outro só cabem se cada um for mais curto que a luta original. Cada um levava de 40 a 134 s. */
 export const REMATCH = [
-  { key: 'bishop1', name: 'VHAZRAEL', hp: 760 },
-  { key: 'bishop2', name: 'VORGAZHEK', hp: 680 },
-  { key: 'bishop3', name: "ZAR'KHAEL", hp: 760 },
-  { key: 'bishop4', name: 'VÉRAXION', hp: 850 }
+  { key: 'bishop1', name: 'VHAZRAEL', hp: 560 },
+  { key: 'bishop2', name: 'VORGAZHEK', hp: 380 },
+  { key: 'bishop3', name: "ZAR'KHAEL", hp: 420 },
+  { key: 'bishop4', name: 'VÉRAXION', hp: 460 }
 ];
 export const GREED_FORMS = [
   { rig: 'greed1', profile: 'greed1', name: 'GANÂNCIA · PRIMEIRA FORMA', hp: 1500 },

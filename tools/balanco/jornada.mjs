@@ -27,7 +27,7 @@ import { forcaDoAto, vidaDoInimigo, pesoDoGolpe, PESO, alivio, lutaSolo } from '
 export const DPS_ESPADA = Object.freeze({ prota: 66, aurora: 81, vigilia: 84, quantum: 98, sakura: 104, celeste: 126 });
 /** Parte do tempo em que quem joga está de fato batendo: o resto é desviar, correr e esperar a brecha. */
 export const TEMPO_BATENDO = .45;
-const COBRADOR = { 2: 1.5, 3: 2.8, 5: 3.4, 6: 4.6 }; // COBRADOR_VIDA em mundo-3d-prototype.js (o teste confere)
+const COBRADOR = { 2: 1.5, 3: 2.8, 5: 3.4, 6: 3.6 }; // COBRADOR_VIDA em mundo-3d-prototype.js (o teste confere)
 export { COBRADOR };
 
 const luta = (ato, nome, kind, n, ficha, perfil, step, mais = {}) => ({ ato, nome, kind, n, vida: vidaDoInimigo(kind, ficha, n, step), perfil, step, ...mais });
