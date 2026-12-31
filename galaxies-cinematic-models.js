@@ -161,7 +161,7 @@ export function attachCinematicModels({root,environment,planets,detail,screenWid
   root.dataset.gxLustModel=path.split('/').pop();
  };
  const loadHero=async()=>{
-  const {gltf,path}=await loadFirst(loader,['./assets/ui/menu/hero-menu.glb','./Protagonista.glb']);
+  const {gltf,path}=await loadFirst(loader,['./assets/ui/menu/hero-menu.glb','./Prota_otimizado_2K.glb']);
   if(!alive()){disposeModel(gltf.scene);return;}
   const model=gltf.scene;model.traverse(o=>{if(o.isMesh){o.material.color.set('#8d7c75');o.material.roughness=.76;o.material.metalness=.24;o.material.envMapIntensity=.25;}});
   fitModel(model,screenHeight*.22);model.rotation.y=Math.PI;model.position.y-=screenHeight*.04;

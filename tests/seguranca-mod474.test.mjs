@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { PARAM_ADM, EXTRA_RE, criaConta, criaSincronia, guardaParametros, senhaBoa, ehLocal, PROGRESSO_KEY, REV_KEY, ZERA_KEY } from '../conta-nuvem.js';
 import { SUPABASE_CHAVE_PUBLICA } from '../conta-config.js';
-import { monta, DESTINO } from '../tools/seguranca/monta-migracao.mjs';
+import { tetos, TETOS, evolucao, EVOLUCAO, partesDoModelo, DESTINO } from '../tools/seguranca/monta-migracao.mjs';
 import { aplica, PAGINAS } from '../tools/seguranca/csp.mjs';
 import { migrateProgress } from '../act1-flow.js';
 const le = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), lf = s => s.replace(/\r\n/g, '\n');
@@ -9,11 +9,13 @@ const loja = (o = {}) => { const m = new Map(Object.entries(o)); return { getIte
 const resp = (s, j) => ({ ok: s < 400, status: s, json: async () => j });
 const sessao = (fim = 9e15) => ({ setePecadosConta: JSON.stringify({ at: 'a', rt: 'r', fim, id: 'u1', email: 'x@y.test' }) });
 
-test('preços, tetos e níveis do servidor são os do jogo (mudou a regra? faça uma migração nova)', () => assert.equal(lf(fs.readFileSync(DESTINO, 'utf8')), monta()));
+test('preços, tetos e níveis do servidor são os do jogo (mudou a regra? faça uma migração nova)', () => assert.equal(lf(fs.readFileSync(TETOS, 'utf8')), tetos()));
+test('evolução: a migração é a gerada pelo jogo de hoje', () => assert.equal(lf(fs.readFileSync(EVOLUCAO, 'utf8')), evolucao()));
+test('a migração que já está no servidor não foi mexida', () => { const s = lf(fs.readFileSync(DESTINO, 'utf8')); for (const p of partesDoModelo()) assert.ok(s.includes(p), p.slice(0, 80)); });
 test('a trava de conteúdo cobre todos os scripts embutidos (rode tools/seguranca/csp.mjs)', () => { for (const p of PAGINAS) { const s = lf(le(p)); assert.equal(s, lf(aplica(s)), p); assert.doesNotMatch(s, /<[a-z][^>]*\son[a-z]+=/i, p + ' tem evento embutido'); } });
 test('nenhuma chave secreta no projeto; só a pública', () => { assert.match(SUPABASE_CHAVE_PUBLICA, /^sb_publishable_/); for (const f of fs.readdirSync(new URL('..', import.meta.url)).filter(f => /\.(js|html|mjs)$/.test(f))) assert.doesNotMatch(le(f), /sb_secret_[A-Za-z0-9]|service_role|xi-api-key/, f); });
 test('a tela da conta nunca monta HTML com texto', () => assert.doesNotMatch(le('conta-painel.js'), /innerHTML|insertAdjacentHTML|outerHTML|document\.write/));
-test('lista de lembranças igual à do servidor', () => assert.ok(lf(fs.readFileSync(DESTINO, 'utf8')).includes("key ~ '" + EXTRA_RE.source + "'")));
+test('lista de lembranças igual à do servidor', () => assert.ok(lf(fs.readFileSync(EVOLUCAO, 'utf8')).includes("key ~ '" + EXTRA_RE.source + "'")));
 test('todo parâmetro de teste do mundo é fechado ao público', () => {
   const usados = new Set([...le('mundo-3d-prototype.js').matchAll(/URLSearchParams\(location\.search\)\.(?:get|has)\('([A-Za-z0-9_]+)'\)/g)].map(m => m[1])); assert.ok(usados.size > 20);
   for (const k of usados) assert.ok(PARAM_ADM.test(k), k); for (const k of ['build', 'refresh', 'resetGalaxy1', 'loadingcine', 'noloadingcine']) assert.ok(!PARAM_ADM.test(k), k);

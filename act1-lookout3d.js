@@ -1,14 +1,13 @@
 /**
- * Mod 413 — Posto dos Cobradores no Mirante do Planalto (BIBLIA.md, regra 6: nenhuma área sem objetivo).
- * Do alto se vê a vila inteira. Os Cobradores contam daqui as chaminés acesas: chaminé acesa é pão assando, e pão
- * assando é dívida. Achado único (luneta + tábua de riscos), com uma fala do herói e moedas.
+ * Mod 413 — posto de vigia no Mirante do Planalto. Mod 498: é dos bandidos do Gaspar, que escolhem daqui quem levar.
+ * Achado único (luneta + tábua de riscos), com uma fala do herói e moedas.
  */
 export const LOOKOUT_KEY = 'seven-sins-3d-mirante-posto';
-export const LOOKOUT = Object.freeze({ x: 31.2, z: -126.2, yaw: -1.9, radius: 2.1, coins: 5 });
+export const LOOKOUT = Object.freeze({ x: 31.2, z: -126.2, yaw: -1.9, radius: 2.1, coins: 50 });
 export const LOOKOUT_LINES = Object.freeze([
-  'Uma luneta apontada para a vila. E uma tábua cheia de riscos de giz, cada fileira com o nome de uma casa.',
-  'Eles contam daqui as chaminés acesas. Chaminé acesa é pão assando. Pão assando é dívida.',
-  'É por isso que ninguém acende o forno na noite de cobrança.'
+  'Uma luneta apontada pra vila. E uma tábua com o nome de cada casa.',
+  'Os bandidos do Gaspar vigiam daqui quem mora em cada lugar.',
+  'É assim que eles escolhem quem levar pro Bispo.'
 ]);
 
 export function loadLookout(storage) { try { return storage?.getItem(LOOKOUT_KEY) === '1'; } catch (_) { return false; } }

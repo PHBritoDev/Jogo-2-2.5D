@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { GUARDADOR, devedoresSpots } from '../guardador3d.js';
 import { DEEP_SITES, DEEP_PATH, inDeep } from '../desert-deep3d.js';
-import { statueScene, returnStatueScene } from '../act6-flow.js';
+import { statueScene } from '../act6-flow.js';
 
 const main = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
 const d = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -31,8 +31,8 @@ test('Mod 452: a esfera fica entre as mãos da estátua', () => {
   assert(y > 0 && y < .16, 'altura ' + y); assert(z > .36 && z < .5, 'frente ' + z);
 });
 
-test('Mod 452: o portal toma a tela antes do caos, nas duas vezes, e o portal do fim só aparece no fim', () => {
-  for (const c of [statueScene(), returnStatueScene()]) {
+test('Mod 452: o portal toma a tela antes do caos, e o portal do fim só aparece no fim', () => {
+  for (const c of [statueScene()]) {
     const i = c.findIndex(s => s.id === 'portal-toma-tela'), j = c.findIndex(s => s.id === 'caos' && s.type === 'do'); assert(i > 0 && j > i);
   }
   assert(main.includes("case 'portal-toma-tela':")); assert(main.includes('act1Sub>=1||!!W.angelsOn'));

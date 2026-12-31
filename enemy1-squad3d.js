@@ -1,3 +1,4 @@
+import { lePerigos, andaPerigos, LEITURA } from './leitura-inimigos.js'; // Mod 548: desvia dos poderes do herói
 import { directDemon, DIRECTED_DEMONS } from './demon-director3d.js';
 import { TEMP_MELEE_ONLY_TEST } from './combat-melee-test-mode.js?v=mod329-export-bishop-duel';
 import {BOSS_MOVES,bossTravel,bossLift} from './boss-choreography3d.js';
@@ -83,7 +84,7 @@ export const KINDS = { common: DEMON1, warden: WARDEN };
 export const SKILLS = {};
 /** Mod 389: quem usa o DASH NOVO (arranque explosivo + linha de luz). Os Demônios ficam com o antigo. */
 /** Mod 481: inclinação do corpo e risco de luz também na investida dos Cobradores (a curva de velocidade é a mesma). */
-export const NEW_DASH = Object.freeze({ bandit: 1, banditR: 1, banditP: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 });
+export const NEW_DASH = Object.freeze({ bandit: 1, banditR: 1, banditP: 1, mestra: 1, campeao: 1, vhazrael: 1, vorgazhek: 1, zarkhael: 1, veraxion: 1, greedA: 1, greedB: 1 });
 export function registerKind(name, T) { KINDS[name] = T; return T; }
 export function registerSkill(id, def) { SKILLS[id] = def; return def; }
 
@@ -154,7 +155,7 @@ export class Enemy1Squad {
     this.time += dt;
     for (const t of this.targets) if (t.alive) { let near = Infinity; for (const a of this.actors) if (a.alive) near = Math.min(near, Math.hypot(a.x - t.x, a.z - t.z)); this.study(t.id).tick(dt, near); }
     if ((this.roleT -= dt) <= 0) this.assignRoles(false);
-    for (const a of this.actors) this.stepActor(a, dt);
+    andaPerigos(this, dt); for (const a of this.actors) this.stepActor(a, dt);
     for (let i = this.spells.length - 1; i >= 0; i--) { const s = this.spells[i]; this.stepSpell(s, dt); if (s.dead) this.spells.splice(i, 1); }
     for (const [id, until] of this.ccImmune) if (until <= this.time) this.ccImmune.delete(id);
   }
@@ -198,6 +199,7 @@ export class Enemy1Squad {
     if (a.T.brain) a.T.brain(this, a, dt, tgt); // MOD 247: cérebro adaptativo opcional por espécie
     if (!a.T.boss && DIRECTED_DEMONS[a.kind]) directDemon(this, a, dt, tgt, null, SKILLS); // Mod 437 (C2): diretor dos Demônios 1–4
     // reações rápidas (defesa, esquiva, contra-selo) agendadas com tempo de reação humano
+    { const f = lePerigos(this, a); if (f) { a.react = f; if (a.act) a.act = null, a.guard = false; } }
     if (!a.react && !a.act && tgt) this.perceive(a, tgt);
     if (a.react && (a.react.t -= dt) <= 0) { const r = a.react; a.react = null; if (!a.act || a.act.type === 'move') this.startReaction(a, r, tgt); }
     if (a.act) { this.stepAction(a, dt, tgt); if (!a.alive) return; }
@@ -205,11 +207,12 @@ export class Enemy1Squad {
     this.locomote(a, dt, tgt);
   }
   pickTarget(a, dt) {
+    if (a.alvo) { const o = this.target(a.alvo); if (o && o.alive) { if (a.targetId !== o.id) { a.targetId = o.id; a.targetT = .6; } return o; } } // Mod 500: mandado para um alvo (a porta da estalagem)
     a.targetT -= dt; let cur = a.targetId && this.target(a.targetId);
     if (cur && a.targetT > 0) return cur;
     let best = null, bs = -Infinity;
     for (const t of this.targets) {
-      if (!t.alive) continue; const d = Math.hypot(t.x - a.x, t.z - a.z); if (d > a.T.sight * (t === cur ? 1.5 : 1)) continue;
+      if (!t.alive || t.so) continue; const d = Math.hypot(t.x - a.x, t.z - a.z); if (d > a.T.sight * (t === cur ? 1.5 : 1)) continue;
       let s = (t.priority || 1) - d * .04 + (a.hitBy === t.id ? .35 : 0);
       if (t === cur) s += .25; // histerese: só troca se o outro alvo for claramente melhor
       for (const o of this.actors) if (o !== a && o.alive && o.targetId === t.id) s -= .06;
@@ -253,6 +256,7 @@ export class Enemy1Squad {
   }
   startReaction(a, r, tgt) {
     if (r.type === 'shield') { if (a.shield && a.shield.activate(this.time)) { this.event('shield', { actor: a }); if (a.intent) { a.intent.mode = 'strafe'; a.intent.side = this.rand() < .5 ? -1 : 1; } } return; } // não imobiliza: segue se reposicionando
+    if (r.type === 'foge') { this.begin(a, { type: 'dodge', dur: LEITURA.tempo, speed: LEITURA.dash, anim: 'dash', dx: r.dx, dz: r.dz, iframes: true, face: false, tid: tgt && tgt.id }); if (r.pula) a.airV = LEITURA.impulso; a.lastDash = this.time; this.event('dashStart', { actor: a, tactic: 'foge' }); this.event('leu', { actor: a }); return; }
     if (r.type === 'block') { const gp = a.T.guardPose; this.begin(a, { type: 'block', dur: a.T.block.dur, anim: gp ? gp.role : 'block', animSpeed: gp && gp.speed, animFrom: gp && gp.from, guard: true, tid: tgt && tgt.id }); a.cds.guard = a.T.block.cd; this.event('guard', { actor: a }); }
     else if (r.type === 'dodge') {
       const src = r.from || tgt; if (!src) return; let dx = a.x - src.x, dz = a.z - src.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
@@ -552,33 +556,34 @@ export class Enemy1Squad {
   damageActor(id, amount, opts = {}) {
     const a = typeof id === 'string' ? this.actor(id) : id; if (!a || !a.alive || !(amount > 0)) return 0;
     if (opts.by === 'hero' && this.heroDebuff && this.heroDebuff.hero && this.time < this.heroDebuff.hero.until) amount = Math.max(1, Math.round(amount * this.heroDebuff.hero.mul)); // 21/11: mordida da Fera (Bispo 3) — dano do herói ×0,8, uma vez por acerto
+    if (this.imune && this.imune(a, opts)) { this.aoBarrar && this.aoBarrar(a); return 0; } // Mod 508: escudo da Ganância na 4ª luta do Coliseu
     if (a.pendingDeath) return 0; // Mod 320: HP já em 0 aguardando a resolução da ultimate
     if (a.act && a.act.iframes) { this.event('evade', { actor: a }); return 0; }
     // Mod 315: escudo hexagonal do Demônio1 — mesma regra do herói (área por tiques, limiar de ruptura com dano integral)
     if (a.shield && a.shield.active) { const ox = (opts.x ?? a.x) - a.x, oz = (opts.z ?? a.z) - a.z, ol = Math.hypot(ox, oz) || 1;
-      const r = a.shield.absorb({ dmg: amount, kind: opts.kind || 'melee', source: opts.source ?? opts.by ?? opts.kind, area: opts.kind === 'area', dir: { x: ox / ol, y: .15, z: oz / ol } }, this.time);
+      const r = a.shield.absorb({ dmg: amount / (this.forca || 1), kind: opts.kind || 'melee', source: opts.source ?? opts.by ?? opts.kind, area: opts.kind === 'area', dir: { x: ox / ol, y: .15, z: oz / ol } }, this.time);
       this.event(r.broke ? 'shieldBreak' : 'shieldHit', { actor: a, result: r });
-      if (r.passed <= 0) return 0; amount = r.passed; }
+      if (r.passed <= 0) return 0; amount = r.passed * (this.forca || 1); }
     let dmg = amount*(a.act?.move&&a.act.phase==='recovery'?1.15:1);dmg=Math.round(dmg); const fx = Math.sin(a.yaw), fz = Math.cos(a.yaw), ox = (opts.x ?? a.x) - a.x, oz = (opts.z ?? a.z) - a.z, ol = Math.hypot(ox, oz) || 1, front = (ox * fx + oz * fz) / ol > .25;
     if (a.guard && front && opts.kind !== 'area') {
-      dmg = Math.max(1, Math.round(amount * (1 - a.T.block.reduce))); a.stamina -= a.T.block.cost * Math.max(.5, amount / 15);
+      dmg = Math.max(1, Math.round(amount * (1 - a.T.block.reduce))); a.stamina -= a.T.block.cost * Math.max(.5, amount / (this.forca || 1) / 15);
       if (a.stamina <= 0) { a.stamina = 0; this.stagger(a, .9, true); this.event('guardBreak', { actor: a }); } else { if (a.T.riposte && a.act && a.act.type === 'block' && !a.act.parried) { a.act.parried = true; a.act.dur = Math.min(a.act.dur, a.act.t + .2); } this.event('blocked', { actor: a, dmg }); } // Mod 444: aparou → contra-golpe
     }
     a.hp = Math.max(0, a.hp - dmg); if (opts.by) a.hitBy = opts.by;
+    if (a.hp === 0 && a.T.rende) { a.hp = 1; if (!a.rendeu) { a.rendeu = true; a.act = null; this.paused = true; this.event('rendeu', { actor: a }); } return dmg; } // Mod 549: duelo não mata, a Mestra se rende
     const unstoppable = !!(a.act && a.act.unstoppable);
     if (opts.knock && !a.T.boss && !unstoppable) { a.kx -= ox / ol * opts.knock * 4; a.kz -= oz / ol * opts.knock * 4; }
     // Mod 320: vida zerada com a ULTIMATE do próprio chefe em curso → morte pendente (barra em 0, sem recompensa, sem novos ataques)
     if (a.hp === 0 && a.T.holdDeath && a.T.holdDeath(this, a)) { a.pendingDeath = true; a.deathDue = false; a.guard = false; this.event('deathPending', { actor: a }); return dmg; }
     // vida zerada durante um ato incancelável: o golpe termina primeiro, a morte vem no fim do ato (uma vez só)
     if (a.hp === 0 && unstoppable) { a.hp = 1; if (!a.deathDue) { a.deathDue = true; this.event('deathDeferred', { actor: a }); } return dmg; }
-    // Mod 466 (N4): enquanto a vela do trato queima, o demônio cai de joelhos e levanta (a queda do modo ADM passa direto)
-    if (a.hp === 0 && a.vela && !String(opts.by || '').startsWith('adm')) { a.hp = Math.max(1, Math.round(a.maxHp * a.vela)); a.act = null; this.stagger(a, 1.5, true); this.event('velaSegura', { actor: a }); return dmg; }
+
     if (a.hp === 0) { this.kill(a); return dmg; }
     if (a.T.boss && !a.phase2 && a.hp <= a.maxHp * a.T.phase2 && unstoppable) { a.phase2Due = true; return dmg; }
     if (a.T.boss && !a.phase2 && a.hp <= a.maxHp * a.T.phase2) { a.phase2 = true; a.cdMul = a.T.furyCd || .75; a.act = null; this.begin(a, { type: 'phase2', dur: 1.15, anim: 'block', armor: true }); this.event('phase2', { actor: a }); return dmg; }
-    a.poise -= dmg; a.poiseT = 3;
+    const peso = dmg / (this.forca || 1); a.poise -= peso; a.poiseT = 3; // Mod 501: postura, escudo e guarda contam na força do ato; sem isso o fim do jogo viraria só cambaleio
     const armored = a.act && (a.act.armor || (a.T.boss && a.act.type === 'melee' && (a.act.move?a.act.phase==='active':a.act.done>0)));
-    if (!armored && !a.guard && (a.poise <= 0 || (!a.T.boss && dmg >= (a.T.flinch || 8)))) { if (a.poise <= 0) a.poise = a.T.poise; this.stagger(a, a.T.boss ? .22 : .3, false); }
+    if (!armored && !a.guard && (a.poise <= 0 || (!a.T.boss && peso >= (a.T.flinch || 8)))) { if (a.poise <= 0) a.poise = a.T.poise; this.stagger(a, a.T.boss ? .22 : .3, false); }
     return dmg;
   }
   /** MOD 249 — fim de um ato incancelável: a morte adiada acontece agora (uma vez); a transição de fúria adiada também. */
@@ -772,7 +777,7 @@ export class Enemy1Squad {
   }
   /** Estado resumido (laboratório, testes e HUD). */
   snapshot() {
-    return { time: +this.time.toFixed(3), actors: this.actors.map(a => ({ id: a.id, kind: a.kind, role: a.role, hp: a.hp, alive: a.alive, x: +a.x.toFixed(2), z: +a.z.toFixed(2), act: a.act && (a.act.skill || a.act.type), intent: a.intent.mode, target: a.targetId, phase2: a.phase2 })),
+    return { time: +this.time.toFixed(3), perigos: (this.perigos || []).map(p => ({ poder: p.poder, em: +p.em.toFixed(2), viram: p.viram.size, fogem: p.fogem })), actors: this.actors.map(a => ({ id: a.id, kind: a.kind, role: a.role, hp: a.hp, alive: a.alive, react: a.react && a.react.type, x: +a.x.toFixed(2), z: +a.z.toFixed(2), act: a.act && (a.act.skill || a.act.type), intent: a.intent.mode, target: a.targetId, phase2: a.phase2 })),
       spells: this.spells.map(s => ({ id: s.id, type: s.type, phase: s.phase, owner: s.owner, held: s.held ? s.held.id : null, age: s.age !== undefined ? +s.age.toFixed(2) : undefined, t: +(s.t || 0).toFixed(2) })) };
   }
 }

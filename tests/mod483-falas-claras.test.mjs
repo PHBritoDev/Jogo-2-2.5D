@@ -4,14 +4,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { GALAXIES } from '../galaxies3d.js';
 import { SHOP_ITEMS, SHOP_SECTORS, BESTIARY } from '../progression3d.js';
-import { MEMORIAL, FLOOR_ECHOES } from '../act4-approach3d.js';
+import { MEMORIAL } from '../act4-approach3d.js';
 import { MARKET_STALLS } from '../coliseum-build3d.js';
 
 const PESADAS = /\b(carmesim|rubr[oa]s?|singularidade|cataclismo|omnidirecional|convergem|conjurador|lacaios?|jamais|outrora|vós|tu|teus?|tuas?|contigo|chamar-te)\b/i;
 const textos = [
   ...GALAXIES.flatMap(g => [g.lore, g.hint, g.quote, g.subtitle]),
   ...SHOP_ITEMS.map(i => i.desc), ...SHOP_SECTORS.map(s => s.blurb), ...BESTIARY.map(b => b.lore),
-  MEMORIAL.line, ...Object.values(FLOOR_ECHOES).map(e => e.text), ...MARKET_STALLS.map(m => m.line)
+  MEMORIAL.line, ...MARKET_STALLS.map(m => m.line)
 ].filter(Boolean);
 
 test('descrições da loja, do bestiário, das galáxias e dos lugares sem palavra pomposa', () => {

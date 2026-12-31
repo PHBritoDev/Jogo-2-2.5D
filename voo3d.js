@@ -52,6 +52,6 @@ export function passoVoo(v, e) {
 /** Lugares em que a história precisa do herói no chão. x,z em metros do mapa; passo = questStep. */
 export function zonaSemVoo(x, z, { passo = 0, coliseu = null, deserto = false, passos }) {
   if (coliseu && passo <= passos.ato5 && Math.hypot(x - coliseu.x, z - coliseu.z) < 105) return 'Perto do Coliseu as asas não abrem. Entre pelo portão.';
-  if (deserto && passo < passos.ato7) return 'O vento de areia daqui rasgaria as asas.';
+  if (deserto && passo < passos.ato7) return 'O Verme caça tudo que voa aqui. Espere ele se acalmar.';
   return '';
 }

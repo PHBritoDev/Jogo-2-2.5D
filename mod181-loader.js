@@ -106,6 +106,9 @@ try {
   if (loadingPanel) loadingPanel.dataset.state = 'loading';
   if (loadingCopy) loadingCopy.textContent = 'Organizando os módulos e recursos necessários para abrir este mundo.';
   setLoadingProgress(0, 0, 'PREPARANDO O MUNDO');
+  // Mod 494: a lista só acelera; sem ela o carregamento segue descobrindo os arquivos como antes.
+  let sementes = [];
+  try { const L = await import('./abertura-lista.js' + new URL(import.meta.url).search); sementes = L.MODULOS.map(u => u.replace(L.MARCA, BUILD)); } catch (e) { console.warn('[Mod 494] sem a lista da abertura:', e && e.message); }
   let code = await loadText(new URL('./mundo-3d-prototype.js?v=' + BUILD, import.meta.url).href);
   code = await applyMod181(code);
   // Módulos locais importados pelo mundo (o código roda a partir de um blob, então os caminhos precisam ser absolutos).
@@ -121,7 +124,7 @@ try {
   // sem dizer qual arquivo, e guarda a falha). O import abaixo encontra tudo no cache HTTP.
   if (statusEl) statusEl.textContent = 'Baixando os módulos do mundo 3D…';
   warm = await warmModuleGraph(code, new URL('./mundo-3d-prototype.js?v=' + BUILD, import.meta.url).href, {
-    importMap: pageImportMap(),
+    importMap: pageImportMap(), sementes,
     onProgress: (d, t) => {
       setLoadingProgress(d, t, 'CARREGANDO MÓDULOS DO PLANETA');
       if (statusEl && (d % 5 === 0 || d === t)) statusEl.textContent = 'Baixando os módulos do mundo 3D… ' + d + '/' + t;

@@ -11,10 +11,11 @@ test('todo item da loja tem demonstração com o item real', () => {
   for (const it of SHOP_ITEMS.filter(i => !i.disabled)) {
     const s = demoScript(it); assert.ok(s, it.id); assert.ok(s.dur >= 4 && s.dur <= 12, `${it.id} ${s.dur}`);
     if (it.kind === 'sword') { assert.ok(s.steps.some(x => x.act === 'equip' && x.arg === it.id)); assert.ok(s.steps.filter(x => x.act === 'attack').length >= 3); }
+    else if (it.kind === 'forja') assert.ok(s.steps.filter(x => x.act === 'attack').length >= 3 && s.grant.own.includes(it.id), it.id);
     else assert.ok(s.steps.some(x => x.act === 'cast'), it.id);
   }
   assert.deepEqual(demoScript({ id: 'magic3_plus', kind: 'upgrade', name: 'x' }).grant.own.sort(), ['magic3', 'magic3_plus']);
-  assert.ok(demoScript({ id: 'magic', kind: 'skill', name: 'x' }).steps.filter(x => x.act === 'attack').length === 5, 'o Cerco dispara as 5 lâminas');
+  assert.ok(demoScript({ id: 'magic', kind: 'skill', name: 'x' }).steps.length === 1, 'o Cerco sai inteiro com um toque');
   assert.ok(demoScript({ id: 'coat', kind: 'coat', name: 'Casaco' }).steps.some(x => x.act === 'coat'));
 });
 test('linha do tempo dispara cada passo uma única vez', () => {
@@ -35,8 +36,8 @@ test('Relicário: dimensão própria, herói dentro do raio, tema registrado', (
 test('integração: TESTAR em cada carta, salvamento bloqueado durante a demonstração, painel adaptado ao celular', () => {
   const w = read('mundo-3d-prototype.js');
   assert.match(w, /function save3DProgress\(\)\{if\(relicDemo\)return;/);
-  assert.match(w, /acts\.push\(relicTestButton\(item\)\)/); assert.match(w, /relicEnter\(\);const panel=document\.getElementById\('shop-panel'\)/);
+  assert.match(w, /acts\.push\(testa\(item\)\)/); assert.match(w, /relicEnter\(\);const panel=document\.getElementById\('shop-panel'\)/);
   assert.match(w, /function closeShop\(\)\{if\(relicDemo\)return;/); assert.match(w, /updateRelic\(dt\)/);
-  const css = read('hud3d.css'); assert.match(css, /body\.shop-3d #shop-sheet\{width:100%;height:58vh/);
+  const css = read('loja.css'); assert.match(css, /@media \(orientation:portrait\)\{[^\n]*#shop-panel\{/); assert.match(css, /max-height:430px/);
   assert.match(read('mundo-3d-prototype.html'), /id="relic-skip"/);
 });

@@ -33,7 +33,7 @@ body:has(#pause-panel:not([hidden])) #pause-button{visibility:hidden}
 #inv-panel{position:fixed;inset:0;z-index:11;overflow:hidden;background:radial-gradient(60vw 90vh at 16% 46%,#ffd98ae6,#ff9a4a80 38%,transparent 70%),linear-gradient(112deg,#f08a35 0,#c63b3f 34%,#7b2168 66%,#3c2280 100%)}
 #inv-panel[hidden]{display:none}
 #inv-panel::before{content:"";position:absolute;inset:0;background:radial-gradient(46vw 96vh at 15% 40%,#ffb45ed9,#ff7a3a8c 42%,transparent 76%),linear-gradient(90deg,transparent 45%,#a3265a40 72%,#5a2aa059),url(./assets/ui/artes/fundo.webp) 0 50%/cover;filter:saturate(1.3) brightness(1.18)}/* Mod 493: o canto onde o herói descansa */
-#inv-sheet{position:relative;z-index:1;box-sizing:border-box;display:grid;grid-template:auto auto minmax(0,1fr)/minmax(210px,31%) minmax(0,1fr);column-gap:22px;height:100%;padding:calc(12px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));color:#fff8e6;font-family:var(--hud-font,system-ui)}
+#inv-sheet{position:relative;z-index:1;box-sizing:border-box;display:grid;grid-template:auto auto minmax(0,1fr)/minmax(196px,26%) minmax(0,1fr);column-gap:22px;height:100%;padding:calc(12px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));color:#fff8e6;font-family:var(--hud-font,system-ui)}
 #inv-heroi{grid-row:1/4;position:relative;display:flex;align-items:flex-end;min-height:0}
 .inv-retrato{position:absolute;left:50%;bottom:6%;height:100%;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 0 26px #fff0b8cc) drop-shadow(0 14px 14px #5a10208c);animation:mvSobe .5s cubic-bezier(.2,.8,.2,1) backwards}
 .inv-placa{position:relative;width:100%;padding:10px 14px 11px;border-radius:4px 18px 4px 18px;background:var(--mv-creme);color:var(--mv-tinta);text-align:left;box-shadow:0 6px 0 #0000002b}
@@ -47,7 +47,7 @@ body:has(#pause-panel:not([hidden])) #pause-button{visibility:hidden}
 #inv-abas{display:flex;gap:6px;margin:12px 0 0}
 #inv-abas button{position:static;flex:none;width:auto;height:40px;margin:0;padding:0 22px;border:0;border-radius:12px 12px 0 0;background:#2d1247a6;color:#ffe9c4;font:700 14px var(--hud-font,system-ui);letter-spacing:0;transition:background .15s}
 #inv-abas button.on{background:#fff6e252;color:#fff;box-shadow:inset 0 4px 0 var(--mv-ouro)}
-#inv-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,36%);gap:14px;min-height:0;padding:14px;border-radius:0 14px 14px 14px;background:#ffe2b22b;box-shadow:inset 0 0 0 1px #ffe2b259}
+#inv-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,43%);gap:14px;min-height:0;padding:14px;border-radius:0 14px 14px 14px;background:#ffe2b22b;box-shadow:inset 0 0 0 1px #ffe2b259}
 .inv-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(112px,11vw,156px),1fr));gap:14px;grid-auto-rows:max-content;align-content:start;overflow-y:auto;min-height:0;padding:4px 4px 8px;scrollbar-width:thin;scrollbar-color:#ffe9c4 transparent}
 .inv-carta{position:relative;display:flex;flex-direction:column;width:100%;height:auto;margin:0;padding:0;border:0;border-radius:4px 16px 4px 4px;background:var(--mv-creme);color:var(--mv-tinta);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 70%,#3a1020);overflow:hidden;letter-spacing:0;transition:transform .16s,box-shadow .16s;animation:mvSobe .3s backwards}
 .inv-foto{position:relative;flex:none;display:block;width:100%;aspect-ratio:1;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 60%,#2a0a30));overflow:hidden}
@@ -109,27 +109,9 @@ body:has(#pause-panel:not([hidden])) #pause-button{visibility:hidden}
 #graphics-panel-3d input[type=range]{accent-color:#ffce5c}#graphics-panel-3d input[type=checkbox]{accent-color:#f2a52a}
 
 /* ---------- LOJA: veludo e ouro, carta clara com a cor do item ---------- */
-#shop-sheet{border:0;background:linear-gradient(170deg,#a3203a,#701a52 60%,#46206e);box-shadow:0 0 0 3px #ffce5c}
-#shop-head{border-bottom:0;background:linear-gradient(90deg,#c43a34,#8f2350)}#shop-head h2{background:none;-webkit-text-fill-color:#fff3cf;color:#fff3cf;letter-spacing:.04em;font-family:var(--mv-serif)}#shop-head .shop-kicker{color:#ffe0a8}
-#shop-close{border:0!important;background:var(--mv-creme)!important;color:#a52f2f!important;border-radius:12px 3px!important}
-body.shop-3d #shop-sheet{background:linear-gradient(170deg,#a3203a,#701a52 60%,#46206e)}#shop-body{background:none}#shop-tabs{border-right:0;background:#3a0f3d80}#shop-tabs button{color:#ffe9cf}#shop-tabs button.on{border-color:transparent;background:linear-gradient(90deg,#f2a52a,#e2662e);color:#fff;box-shadow:0 3px 0 #0003}
-#shop-body .shop-blurb{color:#ffe9cf}
-.shop-card{--c:#d99a3a;border:0;border-radius:4px 18px 4px 18px;background:var(--mv-creme);color:var(--mv-tinta);box-shadow:0 5px 0 color-mix(in srgb,var(--c) 72%,#3a0f28);transition:transform .16s}
-.shop-card.state-locked,.shop-card.state-level{opacity:1;background:#e7d8c6}.shop-card.na-vitrine{box-shadow:0 0 0 3px #ffd76e,0 6px 0 3px color-mix(in srgb,var(--c) 72%,#3a0f28)}
-.shop-art{border:0;border-radius:3px 14px 3px 14px;background:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 70%,#fff)}.shop-art.is-locked .art-svg:not(.lock){filter:grayscale(.75) brightness(.7)}
-#shop-body .shop-card h3{color:var(--mv-tinta);font-family:var(--mv-serif);letter-spacing:0}#shop-body .shop-card .shop-tag{color:color-mix(in srgb,var(--c) 72%,#3a0f14)}
-#shop-body .shop-card :is(p,.shop-desc,.shop-how){color:#4d3323}#shop-body .shop-card .shop-how{border-left-color:var(--c);background:color-mix(in srgb,var(--c) 16%,#fff3da)}#shop-body .shop-card .shop-how b{color:color-mix(in srgb,var(--c) 72%,#3a0f14)}
-#shop-body .shop-card .shop-req{color:#8a4a24}#shop-body .shop-card .shop-lv{border-color:#c9a878;color:#5b3a22;background:#fff8e8}#shop-body .shop-card .shop-price{border-color:#e0a93a;background:linear-gradient(180deg,#ffe49a,#f6bb46);color:#4a2408}
-#shop-body .shop-card .shop-actions button{border:0;border-radius:3px 12px;background:#7a2a5c;color:#fff;box-shadow:0 3px 0 #0003}#shop-body .shop-card .shop-actions button.buy{background:linear-gradient(180deg,#ffd873,#f0a024);color:#48230a;box-shadow:0 3px 0 #a9611a}
+
 /* Mod 493: artes próprias na loja */
-#shop-body .shop-sealed{position:relative;justify-content:flex-end;box-sizing:border-box;min-height:clamp(230px,72vh,560px);padding:0;border:0;border-radius:4px 20px 4px 20px;overflow:hidden;background:#2a0d22 url(./assets/ui/artes/selada.webp) 50% 60%/cover;box-shadow:0 0 0 2px #ffce5c80}
-@media (orientation:portrait){#shop-body .shop-sealed{min-height:43vh}}
-#shop-body .shop-sealed::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(transparent,#24081ef2 72%)}#shop-body .shop-sealed>*{position:relative;z-index:1}
-#shop-body .shop-sealed strong{font-size:20px;letter-spacing:.04em}#shop-body .shop-sealed span{padding:0 16px 16px;font-size:14px;color:#fff0d8}
-#shop-body .ach .shop-art.is-locked .art-svg:not(.lock){filter:grayscale(.75) brightness(1.7)}#shop-body .ach .shop-lock{background:none;filter:drop-shadow(0 2px 4px #000)}
-#shop-body .beast{border:0;border-radius:4px 18px 4px 18px;background:var(--mv-creme);color:var(--mv-tinta);box-shadow:0 5px 0 #4a2a78}#shop-body .beast strong{color:var(--mv-tinta)}#shop-body .beast span{color:#7a4a2a;font-size:12px}#shop-body .beast p{color:#4d3323;font-size:12px}
-#shop-body .beast-img{border-radius:3px 14px 3px 14px;background-color:#46306e}#shop-body .beast:not(.known) .beast-img{filter:none;opacity:1;background-position:50% 45%}
-#shop-foot-note{border-top:0;background:#3a0f3db3;color:#ffe9cf}
+
 @media (prefers-reduced-motion:reduce){.mi-lugar,.mi-chefe,.inv-retrato,.inv-carta,#pause-sheet .mv-placa,#pause-sheet #pause-resume::after{animation:none!important}}
 
 /* telas baixas ou em pé: números lado a lado, para os espaços dos poderes caberem sem rolar */
@@ -137,3 +119,43 @@ body.shop-3d #shop-sheet{background:linear-gradient(170deg,#a3203a,#701a52 60%,#
 @media (max-height:430px){.inv-ficha h3{font-size:14px;padding:7px 12px}.inv-espacos button{max-width:50px}#world-map #world-map-head span{font-size:15px;letter-spacing:.02em}}
 @media (orientation:portrait){.inv-ficha h3{font-size:16px;padding:9px 14px}.inv-dentro{padding:9px 14px 13px}#missoes-panel .mi-quadro{height:17vh}#world-map #world-map-head span{color:#4a2c14;text-shadow:none}#world-map-sheet{border-left:0!important;border-top:3px solid #ffce5c!important}}
 #graphics-panel-3d :is(div,label,legend,small){color:#fff!important;opacity:1!important}#graphics-panel-3d input[type=range]{filter:saturate(1.3) brightness(1.1)}
+
+/* Mod 503 — evolução da magia na ficha do inventário */
+.inv-magia{margin-top:12px}.inv-magia strong{display:block;font-size:13px;color:var(--mv-tinta,#3a1d10)}.inv-magia>i{display:block;height:8px;margin:5px 0 6px;border-radius:2px 6px;background:#0003;overflow:hidden}
+.inv-magia>i::after{content:"";display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--k));background:linear-gradient(90deg,#d9822a,#ffcf5a)}.inv-magia p{margin:0;font-size:13px;line-height:1.35;color:var(--mv-tinta2)}
+.inv-caminhos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.inv-caminhos button{display:grid;grid-template-columns:38px 1fr;column-gap:8px;align-items:center;width:auto;height:auto;margin:0;padding:7px 9px;border:0;border-radius:4px 14px;background:#f1dfb8;color:#3a1d10;text-align:left;letter-spacing:0;font-family:inherit;cursor:pointer}
+.inv-caminhos img{width:38px;height:38px;border-radius:3px 10px;object-fit:cover}.inv-caminhos b{font-size:14px;line-height:1.15}.inv-caminhos span{grid-column:1/3;margin-top:4px;font-size:12.5px;line-height:1.3;font-weight:500}
+.inv-caminhos button.on{box-shadow:0 0 0 3px #e0902a}.inv-caminhos button:disabled:not(.on){opacity:.6}
+@media (max-width:560px){.inv-caminhos{grid-template-columns:1fr}}
+
+/* Mod 504: trilha do cavalo no inventário */
+.inv-trilha{margin-top:14px;padding-top:12px;border-top:1px solid #d9c39b}.inv-trilha h4{margin:0 0 9px;font:700 15px/1.2 var(--mv-serif)}
+.inv-trilha ol{display:flex;gap:4px;margin:0 0 10px;padding:0;list-style:none}.inv-trilha li{flex:1;height:22px;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--mv-tinta2);background:#e3cd9d;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,0 100%,6px 50%)}
+.inv-trilha li.foi{background:#c65a1c;color:#fff}.inv-trilha li.agora{background:linear-gradient(100deg,#e2761e,#ffc04a);color:#3a1503}
+.inv-trilha dl{margin:0}.inv-trilha dl div{padding:6px 0;border-top:1px solid #e3d2ae}.inv-trilha dt{font-size:13px;font-weight:800;color:#a3430f}.inv-trilha dd{margin:1px 0 0;font-size:13px;line-height:1.4}
+.inv-prox{margin:9px 0 0;padding:8px 10px;font-size:13px;line-height:1.4;background:#f1dfb8;border-radius:3px 10px}
+
+/* Mod 530 — conquistas com foto e grupo; arquivo com a foto grande */
+
+/* ---------- Mod 545: melhorar espada, cavalo e poder ---------- */
+.inv-forja{margin-top:14px;padding-top:12px;border-top:1px solid #d9c39b}.inv-forja h4{margin:12px 0 4px;font:700 14px/1.25 var(--mv-serif)}.inv-forja h4:first-child{margin-top:0}.inv-forja p{margin:6px 0 0;font-size:12.5px;line-height:1.4;color:var(--mv-tinta2)}.inv-forja .inv-feita{color:#8a4a10;font-weight:700}
+.inv-degraus{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:0;padding:0;list-style:none}.inv-degraus li{height:9px;border-radius:1px 5px 1px 5px;background:#dfcba6}.inv-degraus li.on{background:linear-gradient(180deg,#ffd257,#e2762e);box-shadow:0 0 6px #ffae3aa0}
+.inv-preco ul{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}.inv-preco li{display:grid;justify-items:center;width:58px;border-radius:4px 12px;background:#3a1c4a;color:#fff3d6;overflow:hidden}.inv-preco li img{width:46px;height:46px;object-fit:contain}.inv-preco li span{width:100%;padding:3px 0;background:#2a1240;font:700 12px/1 var(--hud-font,system-ui);text-align:center}.inv-preco li.falta span{background:#8f2430}.inv-preco li.tem span{color:#ffe08a}
+.inv-acao:disabled{background:#cbb994;color:#7a6848;cursor:default}
+.inv-funde{position:static;display:grid;grid-template-columns:46px 1fr;column-gap:10px;align-items:center;width:100%;height:auto;margin:8px 0 0;padding:5px 10px 5px 5px;border:0;border-radius:4px 14px;background:#f0dcb0;color:var(--mv-tinta);text-align:left}.inv-funde img{grid-row:1/3;width:46px;height:46px;border-radius:3px 10px;object-fit:cover}.inv-funde b{align-self:end;font-size:13px}.inv-funde span{align-self:start;font-size:12px;color:var(--mv-tinta2)}.inv-funde.certeza{background:#c23b34;color:#fff}.inv-funde.certeza span{color:#ffe3c0}.inv-funde:disabled{opacity:.55}
+.inv-cristais{display:flex;gap:8px;margin-top:8px}.inv-cristais button{position:static;display:grid;justify-items:center;flex:1;max-width:92px;width:auto;height:auto;margin:0;padding:4px 4px 6px;border:0;border-radius:4px 14px;background:#3a1c4a;color:#ffe08a}.inv-cristais img{width:46px;height:46px;object-fit:contain}.inv-cristais b{font-size:13px}.inv-cristais span{font-size:11px;color:#f3e4ff}.inv-cristais button:disabled{opacity:.5}
+.inv-carta.sombra .inv-foto img:is([src*="/cavalos/"],[src*="/dons/"]){filter:grayscale(1) brightness(.5) contrast(.9);opacity:.8}
+.inv-forja .inv-acao{margin-top:10px}
+/* Mod 557: os quatro fragmentos dos Bispos. Cada pedaço é um quarto da pedra, com o corte torto de quem quebrou. */
+.inv-forma{--g:5%;position:relative;align-self:center;justify-self:center;width:min(100%,58vh);aspect-ratio:1;filter:drop-shadow(0 8px 14px #2a0a1880)}
+.inv-pedaco{position:absolute;inset:0;transition:transform .8s cubic-bezier(.6,-.3,.3,1),filter .6s}.inv-pedaco img{position:absolute;width:52%;height:52%;object-fit:cover;object-position:50% 6%;background:radial-gradient(circle at 50% 40%,var(--c),color-mix(in srgb,var(--c) 35%,#160818) 78%)}
+.inv-pedaco::after{content:'';position:absolute;inset:0;background:linear-gradient(150deg,#ffffff59,transparent 38%,color-mix(in srgb,var(--c) 45%,transparent) 88%);mix-blend-mode:screen}
+.inv-pedaco.p0{clip-path:polygon(50% 1%,54% 22%,47% 35%,50% 50%,31% 47%,18% 52%,4% 45%,14% 17%);transform:translate(-5%,-5%) rotate(-3deg)}.inv-pedaco.p0 img{left:0;top:0}
+.inv-pedaco.p1{clip-path:polygon(50% 1%,84% 14%,97% 44%,80% 48%,66% 53%,50% 50%,47% 35%,54% 22%);transform:translate(5%,-5%) rotate(3deg)}.inv-pedaco.p1 img{right:0;top:0}
+.inv-pedaco.p2{clip-path:polygon(4% 45%,18% 52%,31% 47%,50% 50%,53% 66%,46% 80%,50% 99%,17% 84%);transform:translate(-5%,5%) rotate(3deg)}.inv-pedaco.p2 img{left:2%;top:46%;height:54%}
+.inv-pedaco.p3{clip-path:polygon(97% 44%,85% 83%,50% 99%,46% 80%,53% 66%,50% 50%,66% 53%,80% 48%);transform:translate(5%,5%) rotate(-3deg)}.inv-pedaco.p3 img{right:2%;top:44%;height:55%}
+.inv-pedaco.falta img{filter:brightness(0) opacity(.5)}.inv-pedaco.falta::after{opacity:.25}
+.inv-forma.junta .inv-pedaco,.inv-forma.pronta .inv-pedaco{transform:none}.inv-forma.junta{animation:formaLuz 1.25s forwards}.inv-forma.pronta{filter:drop-shadow(0 0 16px #ff5a3c)}
+@keyframes formaLuz{0%,55%{filter:drop-shadow(0 8px 14px #2a0a1880)}68%{filter:brightness(1.5) drop-shadow(0 0 18px #ff6a48)}100%{filter:brightness(4) drop-shadow(0 0 46px #ff3a24)}}
+@media (orientation:portrait){.inv-forma{width:min(72%,30vh)}#inv-abas button{font-size:12px}}

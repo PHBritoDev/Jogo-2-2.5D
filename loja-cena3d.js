@@ -2,8 +2,8 @@
  * Mod 470 (R4 / N6) — O RELICÁRIO por dentro (balcão, varal de páginas, vitrine) e por fora (a capela na mata).
  *
  * Assinatura visual: o VARAL. A Mira rouba páginas do livro da Ganância e pendura em cordas vermelhas até devolver ao dono;
- * a cada compra uma página se solta, queima por cima do balcão e sobe como luz. Lanternas de vidro colorido (carmim, âmbar,
- * verde-mar, violeta) dão as cores. Tudo procedural e instanciado: nenhum modelo novo e nenhuma luz nova (luz nova obrigaria
+ * a cada compra uma página se solta, queima por cima do balcão e sobe como luz. O fundo é uma pintura (janela com lua, estantes, espadas); a luz das lanternas dela treme.
+ * O balcão e o que está em cima dele são de verdade. Nenhum modelo novo e nenhuma luz nova (luz nova obrigaria
  * todos os materiais do jogo a recompilar).
  */
 const TAU = Math.PI * 2;
@@ -35,8 +35,8 @@ const texMosaico = T => tela(T, 256, 128, (g, w, h) => {
 });
 /** Pano bordado: carmim com barra de ouro, losangos e franja. */
 const texPano = T => tela(T, 512, 512, (g, w, h) => {
-  const r = sorte(21); g.fillStyle = '#7d1420'; g.fillRect(0, 0, w, h);
-  for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,120,110'},${.03 + r() * .06})`; g.fillRect(0, y, w, 1.6); }
+  const r = sorte(21); g.fillStyle = '#123f47'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '120,220,210'},${.03 + r() * .06})`; g.fillRect(0, y, w, 1.6); }
   const ouro = '#d9a848'; g.strokeStyle = ouro; g.lineWidth = 7; g.strokeRect(22, 22, w - 44, h - 44); g.lineWidth = 2.5; g.strokeRect(38, 38, w - 76, h - 76);
   for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const x = 76 + i * 45, y = 76 + j * 45, d = (i + j) % 2; g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.lineWidth = 2; g.strokeStyle = d ? '#e8bf6a' : '#1f6d78'; g.strokeRect(-11, -11, 22, 22); g.fillStyle = d ? '#1c5a68' : '#d9a848'; g.fillRect(-4.5, -4.5, 9, 9); g.restore(); }
 });
@@ -109,7 +109,7 @@ function brilhos(T, lista) {
 }
 
 /* ================= POR DENTRO ================= */
-export const BALCAO = Object.freeze({ z: 11.9, quem: Object.freeze([.42, .30, 12.82]), vitrine: Object.freeze([-.72, 1.66, 11.95]), camera: Object.freeze([-.42, 1.72, 9.0]), alvo: Object.freeze([-.12, 1.50, 12.6]), luz: Object.freeze([-1.3, 2.7, 10.4]) });
+export const BALCAO = Object.freeze({ z: 11.9, quem: Object.freeze([.42, .30, 12.82]), vitrine: Object.freeze([-.02, 1.56, 12.05]), camera: Object.freeze([.38, 1.80, 10.0]), alvo: Object.freeze([.40, 1.70, 12.6]), luz: Object.freeze([-.7, 2.5, 10.9]), /** onde a Mira fica na tela, de 0 a 1 */ tela: .205 });
 const VIDROS = [0xff4a3a, 0xffa02e, 0x2fd0c0, 0x9a62ff, 0xffc85a, 0xff5a8c, 0x4aa8ff];
 
 export function criaBalcao(T, { leve = false } = {}) {
@@ -121,56 +121,38 @@ export function criaBalcao(T, { leve = false } = {}) {
   // chão de tábua, tapete e fundo
   const chao = M(new T.PlaneGeometry(9.4, 8.2), S({ map: (() => { const t = mad.clone(); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(3, 3); t.needsUpdate = true; return t; })(), color: 0x9a7a62, roughness: .8 }), 0, .016, 12.6); chao.rotation.x = -Math.PI / 2;
   const tapete = M(new T.PlaneGeometry(5.6, 3.2), S({ map: texTapete(T), roughness: .95 }), -.2, .03, 9.7); tapete.rotation.x = -Math.PI / 2;
-  M(caixa(9.6, 5.6, .3), escuro, 0, 2.8, 15.75);
-  // estante: três corpos, prateleiras e o que está guardado nelas
-  const tab = []; for (const x of [-4.1, -1.4, 1.4, 4.1]) tab.push({ x, y: 1.9, z: 15.3, sx: .14, sy: 3.8, sz: .7 }); for (const y of [.12, .95, 1.75, 2.55, 3.35, 3.85]) tab.push({ x: 0, y, z: 15.3, sx: 8.34, sy: .08, sz: .72 });
-  g.add(inst(T, caixa(1, 1, 1), escuro, tab));
-  const livros = [], rolos = [], potes = [], tampas = [], LC = [0x7a1f26, 0x1d4c5e, 0x6b4a1c, 0x38522c, 0x4b2a5e, 0xa37a34, 0x23324f];
-  for (const y0 of [.99, 1.79, 2.59, 3.39]) for (const [a, b] of [[-3.95, -1.55], [-1.25, 1.25], [1.55, 3.95]]) {
-    let x = a + .05; while (x < b - .12) {
-      const q = r(); if (q < .66) { const n = 2 + (r() * 6 | 0); for (let i = 0; i < n && x < b - .1; i++) { const w = .05 + r() * .06, h = .3 + r() * .24; livros.push({ x: x + w / 2, y: y0 + h / 2, z: 15.12 + r() * .06, sx: w, sy: h, sz: .34, rz: r() < .1 ? .16 : 0, c: new T.Color(LC[r() * LC.length | 0]).multiplyScalar(.62) }); x += w + .006; } x += .06; }
-      else if (q < .82) { for (let k = 0; k < 3; k++) rolos.push({ x: x + .09 + (k % 2) * .13 - (k > 1 ? .06 : 0), y: y0 + .06 + (k > 1 ? .11 : 0), z: 15.08, rx: Math.PI / 2, c: 0xe2cd9a }); x += .36; }
-      else { const c = VIDROS[r() * VIDROS.length | 0]; potes.push({ x: x + .13, y: y0 + .15, z: 15.06, s: .11 + r() * .03, c }); tampas.push({ x: x + .13, y: y0 + .3, z: 15.06 }); x += .32; }
-    }
-  }
-  g.add(inst(T, caixa(1, 1, 1), S({ roughness: .75 }), livros), inst(T, new T.CylinderGeometry(.055, .055, .42, 8), S({ roughness: .9 }), rolos));
-  g.add(inst(T, new T.SphereGeometry(1, 12, 9), new T.MeshBasicMaterial({ toneMapped: false }), potes.map(p => ({ ...p, c: new T.Color(p.c).multiplyScalar(.4) }))), inst(T, new T.CylinderGeometry(.05, .06, .07, 8), latao, tampas));
+  // o fundo é uma pintura: janela com lua, estantes, ervas e espadas (assets/ui/loja/fundo.webp)
+  const fundoM = new T.MeshBasicMaterial({ color: 0x0b1a20, toneMapped: false, fog: false }), FW = 10.75, FH = 6, FY = -.7;
+  new T.TextureLoader().load('./assets/ui/loja/fundo.webp', t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; fundoM.map = t; fundoM.color.set(0xffffff); fundoM.needsUpdate = true; });
+  M(new T.PlaneGeometry(FW, FH), fundoM, BALCAO.quem[0], FY + FH / 2, 15.3, Math.PI);
+  M(caixa(12.4, 6.4, .3), escuro, 0, 2.9, 15.75);
   M(caixa(1.5, .3, .95), escuro, BALCAO.quem[0], .15, BALCAO.quem[2] + .1); // degrau atrás do balcão
-  // rosácea de vidro atrás de quem atende: recorta o rosto contra a luz
-  const uv = { uT: { value: 0 } }; { const d = M(new T.CircleGeometry(.98, 64), new T.ShaderMaterial({ toneMapped: false, uniforms: uv, vertexShader: 'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float uT;varying vec2 v;float h(float n){return fract(sin(n*127.1)*43758.5453);}void main(){float r=length(v),an=(atan(v.y,v.x)+3.14159)/6.28318;float an2=r<.38?6.:r<.7?12.:24.,q=an*an2+(r<.7?0.:.5),id=floor(q)+an2*3.,f=fract(q),L=(.018/r)*an2/6.;float l=smoothstep(0.,L+.02,f)*smoothstep(1.,1.-L-.02,f)*smoothstep(.0,.02,abs(r-.38))*smoothstep(.0,.02,abs(r-.7));float k=h(id);vec3 c=k<.34?vec3(1.,.50,.12):k<.6?vec3(1.,.74,.30):k<.82?vec3(.10,.55,.52):vec3(.85,.14,.12);c*=.62+.25*h(id+3.)+.07*sin(uT*1.1+id);c=mix(c,vec3(1.,.86,.55),exp(-r*r*5.)*.55);gl_FragColor=vec4(c*mix(.05,.95,l)*(1.-.35*r),1.);}' }), .42, 2.12, 14.9, Math.PI); M(new T.TorusGeometry(1.01, .06, 8, 64), latao, .42, 2.12, 14.88); void d; }
-  // moldura: dois postes entalhados, viga e sanefa de veludo; cortinas abertas dos lados
-  for (const x of [-3.35, 3.35]) { M(new T.CylinderGeometry(.15, .19, 3.7, 10), claro, x, 1.85, Z + .25); for (const y of [.32, 1.3, 2.5, 3.5]) M(new T.TorusGeometry(.19, .035, 6, 18), latao, x, y, Z + .25).rotation.x = Math.PI / 2; }
-  M(caixa(7.4, .26, .34), claro, 0, 3.76, Z + .25); M(caixa(7.5, .05, .38), latao, 0, 3.61, Z + .25);
-  for (const [x, l] of [[-2.55, 1], [2.55, -1]]) { const c = M(geoCortina(T, 1.75, 3.5, leve ? 5 : 7, .075, 1, l), veludo, x, 1.86, Z + .42); c.rotation.y = 0; M(new T.TorusGeometry(.17, .03, 6, 16), latao, x - l * .55, 1.35, Z + .42).rotation.x = Math.PI / 2.2; }
-  for (const [x, m] of [[-2.2, veludo], [0, anil], [2.2, veludo]]) { const s = new T.PlaneGeometry(2.3, .62, 26, 4), p = s.attributes.position; for (let i = 0; i < p.count; i++) { const k = (p.getY(i) + .31) / .62, u = p.getX(i) / 1.15; p.setY(i, p.getY(i) - (1 - k) * .42 * (1 - u * u) + .1); p.setZ(i, Math.sin(k * 9 + u * u * 3) * .045 * (1 - u * u) + .06); } s.computeVertexNormals(); M(s, m, x, 3.36, Z + .05); }
   // balcão: painéis com sol de latão, tampo claro e a toalha bordada caindo na frente
   M(caixa(5.2, .96, .82), escuro, 0, .48, Z); M(caixa(5.5, .09, 1.02), claro, 0, 1.0, Z); M(caixa(5.4, .1, .92), claro, 0, .06, Z); M(caixa(5.52, .03, 1.04), latao, 0, .945, Z);
   const raios = []; for (const x of [-2.0, 2.0]) { M(new T.TorusGeometry(.2, .025, 6, 24), latao, x, .5, Z - .43); M(new T.CircleGeometry(.09, 18), latao, x, .5, Z - .425, Math.PI); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; raios.push({ x: x + Math.cos(a) * .29, y: .5 + Math.sin(a) * .29, z: Z - .425, rz: a, sx: i % 2 ? .13 : .09, sy: .018, sz: .02 }); } }
   g.add(inst(T, caixa(1, 1, 1), latao, raios));
   const pano = texPano(T), toalha = S({ map: pano, roughness: .9, side: T.DoubleSide }); { const c = M(new T.PlaneGeometry(1.7, 1.02, 1, 1), toalha, -.35, 1.05, Z); c.rotation.x = -Math.PI / 2; const f = M(new T.PlaneGeometry(1.7, .62, 24, 4), toalha, -.35, .735, Z - .525, Math.PI), p = f.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 13) * .016 * (1 - (p.getY(i) + .31) / .62)); f.geometry.computeVertexNormals(); }
   // em cima do balcão: balança, livro aberto, moedas, tinteiro, velas, xícara e o pote de mel
-  const bx = 1.55; M(new T.CylinderGeometry(.13, .17, .05, 16), latao, bx, 1.07, Z + .1); M(new T.CylinderGeometry(.018, .026, .62, 8), latao, bx, 1.38, Z + .1); const braco = new T.Group(); braco.position.set(bx, 1.68, Z + .1); g.add(braco);
+  const bx = 1.12; M(new T.CylinderGeometry(.13, .17, .05, 16), latao, bx, 1.07, Z + .1); M(new T.CylinderGeometry(.018, .026, .62, 8), latao, bx, 1.38, Z + .1); const braco = new T.Group(); braco.position.set(bx, 1.68, Z + .1); g.add(braco);
   { const h = new T.Mesh(caixa(.62, .022, .022), latao); braco.add(h); for (const l of [-1, 1]) { const f = new T.Mesh(new T.ConeGeometry(.115, .25, 4, 1, true), new T.MeshBasicMaterial({ color: 0x8a6424, wireframe: true })); f.position.set(l * .3, -.14, 0); const p = new T.Mesh(new T.SphereGeometry(.12, 14, 6, 0, TAU, Math.PI / 2, Math.PI / 2), latao); p.scale.y = .4; p.position.set(l * .3, -.25, 0); braco.add(f, p); } }
-  const moedas = []; for (const [x, z, n] of [[1.2, -.2, 9], [1.31, -.28, 5], [1.42, -.2, 7], [1.27, -.1, 3], [1.93, -.18, 6]]) for (let i = 0; i < n; i++) moedas.push({ x: x + (r() - .5) * .014, y: 1.053 + i * .015, z: Z + z + (r() - .5) * .014 }); for (let i = 0; i < 9; i++) moedas.push({ x: 1.1 + r() * .95, y: 1.052, z: Z - .08 - r() * .3 });
+  const moedas = []; for (const [x, z, n] of [[.86, -.3, 9], [.97, -.36, 5], [1.08, -.3, 7], [.93, -.2, 3], [1.3, -.3, 6]]) for (let i = 0; i < n; i++) moedas.push({ x: x + (r() - .5) * .014, y: 1.053 + i * .015, z: Z + z + (r() - .5) * .014 }); for (let i = 0; i < 9; i++) moedas.push({ x: .8 + r() * .5, y: 1.052, z: Z - .2 - r() * .24 });
   g.add(inst(T, new T.CylinderGeometry(.045, .045, .013, 14), S({ color: 0xffc64a, metalness: .85, roughness: .25, emissive: 0x7a4a06, emissiveIntensity: .8 }), moedas));
   const papel = texPaginas(T), folha = S({ map: papel, roughness: .95 }); for (const l of [-1, 1]) { const f = M(new T.PlaneGeometry(.3, .4, 6, 1), folha, .62 + l * .15, 1.075, Z + .02), p = f.geometry.attributes.position; f.rotation.set(-Math.PI / 2, 0, Math.PI); for (let i = 0; i < p.count; i++) p.setZ(i, .035 * Math.sin((p.getX(i) / .3 + .5) * Math.PI)); f.geometry.computeVertexNormals(); }
   M(caixa(.66, .025, .44), veludo, .62, 1.056, Z + .02);
-  const cera = S({ color: 0xf2e2c0, roughness: .6, emissive: 0xb06a28, emissiveIntensity: .5 }), velas = [[-2.25, .1, .26], [-2.1, -.08, .17], [-2.38, -.1, .12], [2.3, .12, .22], [2.44, -.06, .13]];
+  const cera = S({ color: 0xf2e2c0, roughness: .6, emissive: 0xb06a28, emissiveIntensity: .5 }), velas = [[-.72, .3, .2], [-.86, .22, .13], [1.5, .12, .22], [1.62, -.06, .13]];
   g.add(inst(T, new T.CylinderGeometry(.045, .052, 1, 10), cera, velas.map(v => ({ x: v[0], y: 1.045 + v[2] / 2, z: Z + v[1], sy: v[2] }))));
-  const mel = new T.Group(); mel.position.set(1.02, 1.045, Z + .24); g.add(mel); { const p = new T.Mesh(new T.CylinderGeometry(.085, .075, .17, 14), S({ color: 0xffa21e, roughness: .15, emissive: 0xc05a00, emissiveIntensity: .75 })); p.position.y = .085; const t = new T.Mesh(new T.CylinderGeometry(.095, .095, .03, 14), veludo); t.position.y = .185; mel.add(p, t); }
+  const mel = new T.Group(); mel.position.set(.98, 1.045, Z + .3); mel.scale.setScalar(.8); g.add(mel); { const p = new T.Mesh(new T.CylinderGeometry(.085, .075, .17, 14), S({ color: 0xffa21e, roughness: .15, emissive: 0xc05a00, emissiveIntensity: .75 })); p.position.y = .085; const t = new T.Mesh(new T.CylinderGeometry(.095, .095, .03, 14), veludo); t.position.y = .185; mel.add(p, t); }
   // a capa vermelha no gancho e a vela dela (só quando a Mira não volta mais)
   const saudade = new T.Group(); g.add(saudade); { const c = new T.Mesh(geoCortina(T, .8, 1.35, 4, .05, .8, 1), veludo); c.position.set(1.86, 1.72, Z + 1.55); c.rotation.y = Math.PI; const k = new T.Mesh(new T.TorusGeometry(.06, .015, 6, 14), latao); k.position.set(1.86, 2.44, Z + 1.5); saudade.add(c, k); }
 
-  // lanternas de mosaico, correntes, halos e chamas
-  const lant = [], corr = [], bri = [], VX = leve ? 7 : 11;
-  for (let i = 0; i < VX; i++) { const x = -3.6 + 7.2 * (i + .5) / VX + (r() - .5) * .25, z = Z + (i % 2 ? .9 : -.55) + (r() - .5) * .5, y = 2.72 + r() * .55 + (Math.abs(x) < 1.1 ? .25 : 0), s = (i % 2 ? .15 : .105) + r() * .05, c = VIDROS[(i * 3 + 1) % VIDROS.length]; lant.push({ x, y, z, sx: s, sy: s * 1.25, sz: s, c: new T.Color(c).multiplyScalar(1.15) }); corr.push({ x, y: (y + 5.2) / 2, z, sy: 5.2 - y - s }); bri.push({ x, y, z, c: new T.Color(c).multiplyScalar(.34), t: s * 8 }); }
-  g.add(inst(T, new T.SphereGeometry(1, 16, 12), new T.MeshBasicMaterial({ map: texMosaico(T), toneMapped: false }), lant), inst(T, new T.CylinderGeometry(.008, .008, 1, 4), new T.MeshBasicMaterial({ color: 0x3a2814 }), corr), inst(T, new T.ConeGeometry(.13, .1, 8), latao, lant.map(l => ({ x: l.x, y: l.y + l.sy + .02, z: l.z, s: l.sx / .16 }))));
-  bri.push({ x: .42, y: 2.1, z: 14.6, c: 0x4a2408, t: 4.2 });
+  // as três lanternas da pintura acendem de verdade: um halo que treme em cima de cada uma, e poeira de luz perto da janela
+  const bri = [], naTela = (u, v) => [BALCAO.quem[0] + FW * (.5 - u / 1376), FY + FH * (1 - v / 768)];
+  for (const [u, v] of [[106, 140], [438, 168], [929, 165]]) { const [x, y] = naTela(u, v); bri.push({ x, y, z: 15.1, c: 0x6a3a12, t: 2.6 }, { x, y, z: 15.05, c: 0x5a3a18, t: .9 }); }
+  for (let i = 0; i < (leve ? 12 : 26); i++) bri.push({ x: BALCAO.quem[0] + (r() - .5) * 4.6, y: 1.2 + r() * 2.4, z: 12.9 + r() * 2, c: r() < .6 ? 0x3a5a70 : 0x5a4220, t: .05 + r() * .05 });
   for (const v of velas) { bri.push({ x: v[0], y: 1.045 + v[2] + .07, z: Z + v[1], c: 0xffb060, t: .3, f: 1 }); bri.push({ x: v[0], y: 1.2 + v[2], z: Z + v[1], c: 0x5a2c0c, t: 1.5 }); }
-  for (const p of potes) if (r() < .7) bri.push({ x: p.x, y: p.y, z: p.z - .1, c: new T.Color(p.c).multiplyScalar(.2), t: .55 });
   const bp = brilhos(T, bri); g.add(bp);
   // o varal: cordas vermelhas e páginas
-  const cordas = [[[-3.5, 3.5, Z + 1.0], [3.5, 3.35, Z + 1.2], .22], [[-3.4, 3.1, Z + 1.9], [3.4, 3.2, Z + 1.7], .2], [[-4.3, 4.0, Z - 1.3], [4.3, 3.9, Z - .9], .26], [[-4.5, 3.3, Z + 2.4], [4.5, 3.4, Z + 2.5], .16]], pag = [], fio = [];
+  const cordas = [[[-3.6, 3.5, Z + 1.3], [4.4, 3.42, Z + 1.5], .16], [[-4.4, 4.0, Z - .2], [4.6, 4.05, Z + .1], .2], [[-4.5, 3.9, Z + 2.4], [4.9, 3.95, Z + 2.5], .16], [[-6, 4.4, Z + .9], [6, 4.4, Z + 1.1], .2]], pag = [], fio = [];
   cordas.forEach(([a, b, f], q) => { const n = leve ? 9 : 14, P = corda(a, b, f, n); for (let i = 0; i < n; i++) { const [x0, y0, z0] = P[i], [x1, y1, z1] = P[i + 1], L = Math.hypot(x1 - x0, y1 - y0, z1 - z0); fio.push({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2, rz: Math.atan2(y1 - y0, x1 - x0), ry: -Math.atan2(z1 - z0, x1 - x0), sx: L, sy: .014, sz: .014 }); if (i && !(q === 0 && Math.abs(x0) < .75) && r() < .9) { const s = .36 + r() * .14; pag.push({ x: x0, y: y0 - .01, z: z0, s, ry: Math.PI + (r() - .5) * .7, rz: (r() - .5) * .12 }); } } });
   for (let i = pag.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [pag[i], pag[j]] = [pag[j], pag[i]]; }
   const mp = matPagina(T, papel), paginas = inst(T, geoPagina(T), mp, pag); paginas.frustumCulled = false; g.add(paginas, inst(T, caixa(1, 1, 1), new T.MeshBasicMaterial({ color: 0xa01826 }), fio));
@@ -217,7 +199,7 @@ export function criaBalcao(T, { leve = false } = {}) {
     faisca(cor) { uf.uC.value.set(cor); uf.uModo.value = 1; fagulhas.position.set(...V); fagulhas.visible = true; st.brinde = 0; },
     vitrineVisivel(v) { vit.visible = anel.visible = v; },
     tick(dt, altura = 720) {
-      st.t += dt; const t = st.t; mp.userData.u.uT.value = uv.uT.value = t; bp.material.uniforms.uT.value = t; bp.material.uniforms.uEsc.value = alma.material.uniforms.uEsc.value = uf.uEsc.value = altura; anelU.uT.value = t;
+      st.t += dt; const t = st.t; mp.userData.u.uT.value = t; bp.material.uniforms.uT.value = t; bp.material.uniforms.uEsc.value = alma.material.uniforms.uEsc.value = uf.uEsc.value = altura; anelU.uT.value = t;
       st.balanco *= Math.exp(-dt * 1.1); braco.rotation.z = Math.sin(t * .7) * .03 + Math.sin(t * 5.2) * st.balanco;
       // vitrine
       if (st.trocando) { fase += dt / .16; vit.scale.setScalar(Math.max(.001, 1 - fase)); if (fase >= 1) { if (atual && atual.modelo) vit.remove(atual.modelo); atual = prox; st.trocando = false; fase = 0; st.cresce = 0; emblema.visible = !!atual.svg; if (atual.modelo) vit.add(atual.modelo); else if (atual.svg) poeIcone(atual); aroM.color.set(atual.cor); anelU.uC.value.set(atual.cor); api.faisca(atual.cor); } }

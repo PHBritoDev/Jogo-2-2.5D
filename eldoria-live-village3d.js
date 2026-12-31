@@ -75,7 +75,8 @@ export function footprintSamples(cx, cz, hx, hz, rot) {
   return pts;
 }
 
-export function mountEldoriaLiveVillage({ THREE, GLTFLoader, group, groundHeightAt, center, obstacles, lowSpec = false, mergeStatic = null }) {
+export function mountEldoriaLiveVillage({ THREE, GLTFLoader, group, groundHeightAt, center, obstacles, lowSpec = false, mergeStatic = null, abre = null }) {
+  const abertos = new Set(); // Mod 562: barraca e casa abrem quando ficam entre a câmera e o herói
   if (!THREE || !GLTFLoader || !group || !groundHeightAt || !center || !obstacles) throw new Error('Eldoria: integration dependencies missing');
   const loader = new GLTFLoader();
   const promises = [], root = new THREE.Group();
@@ -179,7 +180,7 @@ export function mountEldoriaLiveVillage({ THREE, GLTFLoader, group, groundHeight
       const rootSink = treeRootSink(spec);
       const y = spec.kind === 'tree' ? lo - spec.size * rootSink : lo - .03;
       obj.position.set(cx, y, cz); obj.rotation.y = spec.rotation; obj.name = 'Eldoria_' + spec.kind + '_' + spec.file;
-      obj.traverse(child => { if (child.isMesh) { child.receiveShadow = true; child.castShadow = !lowSpec && spec.kind === 'house'; if (spec.kind === 'market') child.frustumCulled = false; } });
+      obj.traverse(child => { if (child.isMesh) { for (const m of [child.material].flat()) if (abre && m && !abertos.has(m)) { abertos.add(m); abre(m); } child.receiveShadow = true; child.castShadow = !lowSpec && spec.kind === 'house'; if (spec.kind === 'market') child.frustumCulled = false; } });
       root.add(obj);
       if (spec.file === 'PocoEldoria.glb') {
         // Pingos parados ao fundo do poço, não um volume de água: simbolizam escassez.

@@ -27,10 +27,10 @@ const lerp = (a, b, k) => a + (b - a) * k;
 export function buildExecutionerScythe(T, { quality = 1 } = {}) {
   const A = EXEC_SCYTHE, root = new T.Group(); root.name = 'ZarkhaelFoice';
   const metal = new T.MeshStandardMaterial({ color: 0x2a2233, metalness: .82, roughness: .32, emissive: 0x1a0626, emissiveIntensity: .5 });
-  const dark = new T.MeshStandardMaterial({ color: 0x120d18, metalness: .6, roughness: .55, emissive: 0x08020c, emissiveIntensity: .4 });
+  const dark = new T.MeshStandardMaterial({ color: 0x120d18, metalness: .6, roughness: .55, emissive: 0x08020c, emissiveIntensity: .4, side: T.DoubleSide });
   const lava = new T.MeshBasicMaterial({ color: 0xff5a1e, toneMapped: false });
-  const violet = new T.MeshBasicMaterial({ color: 0xc64dff, toneMapped: false });
-  const edgeM = new T.MeshBasicMaterial({ color: 0xffb8f2, toneMapped: false });
+  const violet = new T.MeshBasicMaterial({ color: 0xc64dff, toneMapped: false, side: T.DoubleSide });
+  const edgeM = new T.MeshStandardMaterial({ color: 0xcfc3dc, metalness: .95, roughness: .2, emissive: 0x9a5fc0, emissiveIntensity: .8 }); // Mod 528: gume de aço afiado (era uma linha rosa chapada)
   const flameM = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, toneMapped: false, uniforms: { time: { value: 0 }, k: { value: .35 } },
     vertexShader: 'varying vec2 vUv;uniform float time;void main(){vUv=uv;vec3 p=position;p.x+=sin(uv.y*9.+time*5.+position.y*3.)*.025*uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
     fragmentShader: `uniform float time,k;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -60,11 +60,11 @@ export function buildExecutionerScythe(T, { quality = 1 } = {}) {
   edge.forEach(([x, y]) => blade.lineTo(x, y)); blade.closePath();
   const bodyBlade = add(new T.ExtrudeGeometry(blade, { depth: .03, bevelEnabled: true, bevelThickness: .012, bevelSize: .012, bevelSegments: 1, curveSegments: 6 }), metal, 0, 0, -.015, 'LaminaFoice');
   // gume interno (faixa clara-magenta à frente do corpo)
-  { const s = new T.Shape(), inner = edge.map(([x, y]) => [x, y + .05]); s.moveTo(edge[0][0], edge[0][1] - .012); edge.forEach(([x, y]) => s.lineTo(x, y - .012)); s.lineTo(R + .1, A.head - .69); for (let i = inner.length - 1; i >= 0; i--) s.lineTo(...inner[i]); s.closePath();
+  { const s = new T.Shape(), inner = edge.map(([x, y], i) => [x, y + .05 + (i % 2 ? .012 : 0)]); s.moveTo(edge[0][0], edge[0][1] - .012); edge.forEach(([x, y]) => s.lineTo(x, y - .012)); s.lineTo(R + .1, A.head - .69); for (let i = inner.length - 1; i >= 0; i--) s.lineTo(...inner[i]); s.closePath();
     add(new T.ExtrudeGeometry(s, { depth: .01, bevelEnabled: false }), edgeM, 0, 0, -.005, 'GumeFoice'); }
   // aberturas violeta (ovais) ao longo da lâmina, nas duas faces
-  for (let i = 0; i < 4; i++) { const k = .18 + i * .19, x = .04 + R * k, y = lerp(spine[Math.round(k * 14)][1], edge[14 - Math.round(k * 14)][1], .5), e = new T.CircleGeometry(.055 - i * .006, 12); e.scale(1.7, .8, 1);
-    for (const z of [.032, -.032]) { const m = add(e.clone(), violet, x, y, z); m.rotation.z = -.25 - k * .5; if (z < 0) m.rotation.y = Math.PI; } e.dispose(); }
+  for (let i = 0; i < 4; i++) { const k = .18 + i * .19, x = .04 + R * k, y = lerp(spine[Math.round(k * 14)][1], edge[14 - Math.round(k * 14)][1], .5), L = .15 - i * .018, H = .034 - i * .004, corte = q => { const s = new T.Shape(); s.moveTo(-L * q, .01); s.quadraticCurveTo(-L * .2, H * 1.5 * q, L * q, -.012); s.quadraticCurveTo(L * .1, -H * q, -L * q, .01); const g = new T.ShapeGeometry(s, 8); return g; }, e = corte(1), borda = corte(1.22); // Mod 528: rasgos no metal com borda escura (eram bolinhas chapadas)
+    for (const z of [.032, -.032]) { const m = add(e.clone(), violet, x, y, z); m.rotation.z = -.25 - k * .5; const f = add(borda.clone(), dark, x, y, z * .97); f.rotation.z = m.rotation.z; if (z < 0) { m.scale.z = f.scale.z = -1; } } e.dispose(); borda.dispose(); }
   // fissuras laranja (linhas finas em zigue-zague na face)
   for (const [k0, k1, off] of [[.1, .55, .03], [.4, .85, -.02], [.25, .7, .06]]) { const pts = []; for (let i = 0; i <= 8; i++) { const k = lerp(k0, k1, i / 8), x = .04 + R * k, y = lerp(spine[Math.round(k * 14)][1], edge[14 - Math.round(k * 14)][1], .35 + off + (i % 2 ? .05 : -.05)); pts.push(new T.Vector3(x, y, 0)); }
     for (const z of [.031, -.031]) add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 16, .005, 3, false), lava, 0, 0, z); }

@@ -5,11 +5,12 @@ import { atlasEspadas } from './espadas3d.js';
  *  vigilia (gótica) → corte com o contorno recortado de asa de morcego, nervuras prateadas; bando de morcegos sai do ferimento.
  *  quantum (dragão) → risco finíssimo que fica parado no ar com runas e só depois se abre em preto e branco (o eco); dois dragões.
  *  celeste (sol)    → faixa larga de luz gravada com raios, borda em dentes de sol; disco solar no impacto e coroa no alto.
- * Tudo com reservas fixas: 6 rastros, 15 estampas, 6 marcas no chão, 320 partículas calculadas na placa.
+ *  sakura (Mestra)  → fita de seda rosa que se desfaz em pétalas; flor de cinco pétalas no impacto e no chão; as pétalas cortam de novo.
+ * Tudo com reservas fixas: 6 rastros, 18 estampas, 6 marcas no chão, 320 partículas calculadas na placa.
  */
-const TIPO = Object.freeze({ aurora: 0, vigilia: 1, quantum: 2, celeste: 3 });
+const TIPO = Object.freeze({ aurora: 0, vigilia: 1, quantum: 2, celeste: 3, sakura: 4 });
 /* vida do rastro (s), onde começa na lâmina (0 = guarda) e quanto passa da ponta (m) */
-const VIDA = [.5, .34, .5, .6], DENTRO = [.12, .3, .1, .22], FORA = [.62, .5, .34, .7];
+const VIDA = [.5, .34, .5, .6, .72], DENTRO = [.12, .3, .1, .22, .16], FORA = [.62, .5, .34, .7, .6];
 const RUIDO = 'float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}float fbm(vec2 p){return vn(p)*.55+vn(p*2.03+7.)*.3+vn(p*4.1+3.)*.15;}';
 const PRE = T => ({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor });
 const FIM = 'if(max(a,max(c.r,c.b))<.012)discard;gl_FragColor=vec4(c,clamp(a,0.,1.));';
@@ -39,6 +40,11 @@ const RASTRO = [
    float agulha=smoothstep(.34*(1.-smoothstep(.45,alcance,v)),.0,x)*smoothstep(.22,.7,v)*step(v,alcance)*(.35+.65*h);float aro=exp(-pow((w-.985)*52.,2.))*1.25+exp(-pow((w-.80)*70.,2.))*.6+exp(-pow((w-.74)*90.,2.))*.4;
    float seda=.72+.28*sin(w*26.+fbm(vec2(s*1.4,w*2.)+semente)*7.);float cai=1.-smoothstep(.2,1.,idade+(1.-min(w,1.))*.45);float quente=exp(-pow((w-.88)*7.,2.))*(1.-smoothstep(0.,.45,idade))*frente;
    c=mix(vec3(.85,.30,.02),vec3(1.,.66,.18),w)*corpo*seda*.85+vec3(1.,.82,.42)*(agulha*.7+aro*.75)+vec3(1.,.96,.84)*quente*1.2;c*=cai;a=(corpo*.45+agulha*.22+aro*.3+quente*.4)*cai;`,
+  /* seda: faixa rosa com dobras; depois do corte ela se parte em pétalas inteiras, que giram e somem uma a uma */
+  `float n=fbm(vec2(s*1.3+semente,v*3.)),dobra=.7+.3*sin(v*16.+n*9.+s*1.2);float corpo=pow(v,1.6)*(1.-smoothstep(.965,1.,v)),inteira=1.-smoothstep(.10,.42,idade+(1.-v)*.12),fio=exp(-pow((v-.95)*30.,2.))*(1.-smoothstep(.3,.75,idade));
+   float fila=floor(v*3.4+semente);vec2 g=vec2(s/(.30+.10*h1(vec2(fila,2.)))+h1(vec2(fila,7.))*9.,v*3.4+semente),id=vec2(floor(g.x),fila);float h=h1(id),h2=h1(id+17.),an=h*6.28+idade*(3.+h2*5.);vec2 q=fract(g)-.5-(vec2(h,h2)-.5)*.46;q*=1.15+.7*h1(id+5.);q=vec2(q.x*cos(an)+q.y*sin(an),-q.x*sin(an)+q.y*cos(an));float larga=.30*smoothstep(-.42,.05,q.y)*(1.-smoothstep(.10,.44,q.y)),corte=smoothstep(.05,.0,abs(q.x))*smoothstep(.20,.36,q.y);
+   float pt=smoothstep(larga,larga-.07,abs(q.x))*step(-.42,q.y)*(1.-corte)*smoothstep(.10,.30,idade)*(1.-smoothstep(.45+h*.4,.62+h*.4,idade))*step(.38,h2)*smoothstep(.10,.3,v);
+   vec3 rosa=mix(vec3(.86,.12,.42),vec3(1.,.56,.76),v);c=rosa*corpo*dobra*inteira*1.05+vec3(1.,.93,.96)*fio*1.25+mix(vec3(1.,.42,.66),vec3(1.,.86,.92),h)*pt*1.05+vec3(1.,.95,.97)*exp(-pow((v-.86)*8.,2.))*frente*inteira*.9;a=corpo*inteira*.55+pt*.85+fio*.4;`,
 ];
 /* como a faixa se move depois de nascer: fogo sobe, asa abre e cai, risco não sai do lugar, luz se expande */
 const MOVE = [
@@ -46,6 +52,7 @@ const MOVE = [
   'p+=aDir*idade*.16*aInfo.z;p.y-=idade*.05;',
   '',
   'p+=aDir*idade*.26*(.4+.6*aInfo.z);',
+  'p+=aDir*idade*.20*aInfo.z;p.y+=(sin(aInfo.y*5.+idade*4.)*.10-idade*.16)*idade*aInfo.z;',
 ];
 
 /* ---------- estampas (figuras viradas para a câmera) ---------- k = 0→1 na vida; p = −1..1 */
@@ -69,6 +76,10 @@ const ESTAMPA = {
   vazio: `float cs=cos(giro),sn=sin(giro);p=vec2(p.x*cs+p.y*sn,-p.x*sn+p.y*cs);float ab=smoothstep(0.,.30,k),fim=1.-smoothstep(.45,1.,k);float fina=pow(max(0.,1.-abs(p.x)),.6);float n=h1(vec2(floor(p.x*17.+semente),step(0.,p.y)));float n2=abs(fract(p.x*17.+semente)-.5)*2.;float borda=.155*ab*fina*fim*(.35+.95*n*(1.-n2*.75));
    float cima=step(0.,p.y)*smoothstep(borda,borda-.03,p.y),baixo=step(p.y,0.)*smoothstep(borda,borda-.03,-p.y);float linha=exp(-pow(p.y/(.012+.02*fina),2.))*fina;float aro=exp(-pow((abs(p.y)-borda)*40.,2.))*fina*fim;
    c=vec3(1.)*cima*.95+vec3(1.,.03,.10)*aro*.8+vec3(1.)*linha*(1.4-k);a=max(max(cima,baixo*.96),max(linha,aro*.5));a*=min(1.,fim+linha*(1.-k)*.5);c*=fim;`,
+  /* flor de cerejeira: cinco pétalas com a ponta partida que abrem girando; miolo aceso e estames */
+  flor: `float ab=1.-pow(1.-k,3.),an=atan(p.x,p.y)+giro+(1.-ab)*1.6+semente,r=length(p),st=6.2832/5.,u=(fract(an/st)-.5)*2.;float R=(.30+.58*ab)*(.62+.38*pow(cos(u*1.25),1.4))-.12*ab*exp(-pow(u*7.,2.));float w=r/R,n=fbm(vec2(an*3.,r*4.)+semente);
+   float pet=smoothstep(1.,.94,w)*smoothstep(1.02,.86,abs(u)+.12*(1.-w)),veia=exp(-pow(sin(u*9.)*3.4,2.))*w*.35,borda=exp(-pow((w-.95)*22.,2.));float some=smoothstep(k*1.5-.62,k*1.5-.36,1.-w*.7+n*.25);
+   float miolo=exp(-r*r*46.),est=pow(max(0.,cos(an*7.5)),18.)*smoothstep(.30,.10,r)*smoothstep(.04,.08,r);c=(mix(vec3(.96,.24,.52),vec3(1.,.80,.89),w)*(.7+.3*n+veia)+vec3(1.,.95,.97)*borda*.7)*pet*some+(vec3(1.,.9,.7)*miolo+vec3(1.,.82,.5)*est)*(1.-k);a=pet*some*.85+miolo*.5*(1.-k);`,
 };
 /* ---------- marcas no chão ---------- */
 const CHAO = [
@@ -84,9 +95,12 @@ const CHAO = [
   /* roda do sol gravada no chão */
   `float ab=1.-pow(1.-k,3.);float R=.9*ab+.001;float r8=pow(abs(cos(an*4.)),8.)*smoothstep(R,R*.35,r)*step(R*.3,r);float r16=pow(abs(cos(an*8.+.39)),26.)*smoothstep(R,R*.55,r)*step(R*.55,r);float aro=exp(-pow((r-R)*40.,2.))+exp(-pow((r-R*.55)*46.,2.))*.8+exp(-pow((r-R*.30)*50.,2.))*.8;
    float f=1.-smoothstep(.5,1.,k);c=(vec3(1.,.66,.18)*(r8*.8+r16*.7)+vec3(1.,.86,.5)*aro)*f;a=(r8*.35+aro*.3)*f;`,
+  /* flor de cinco pétalas desenhada no chão, com um anel de vento */
+  `float ab=1.-pow(1.-k,3.),st=6.2832/5.,g=an+semente+(1.-ab)*1.2,u=(fract(g/st)-.5)*2.;float R=ab*.86*(.60+.40*pow(cos(u*1.25),1.4))-.10*ab*exp(-pow(u*7.,2.))+.001,w=r/R,n=fbm(p*5.+semente);float pet=smoothstep(1.,.93,w)*smoothstep(1.02,.86,abs(u)+.12*(1.-w)),borda=exp(-pow((w-.95)*20.,2.));float anel=exp(-pow((r-ab*.95)*(26.+n*10.),2.))*(1.-k),f=1.-smoothstep(.45,1.,k+n*.15);
+   c=(mix(vec3(.80,.10,.36),vec3(1.,.55,.74),w)*pet*(.45+.35*n)+vec3(1.,.88,.93)*borda*.85*step(abs(u),1.))*f+vec3(1.,.62,.80)*anel;a=pet*f*.55+borda*f*.3+anel*.35;`,
 ];
 
-export function createEspadasVFX(T, scene, { rastros = 6, seg = 168, estampas = 15, marcas = 6, parts = 320, chao = () => 0 } = {}) {
+export function createEspadasVFX(T, scene, { rastros = 6, seg = 168, estampas = 18, marcas = 6, parts = 320, chao = () => 0 } = {}) {
   const root = new T.Group(); root.name = 'EspadasVFX467'; scene.add(root);
   const mapa = atlasEspadas(T), v3 = () => new T.Vector3();
   let tempo = 0, quality = 'high';
@@ -137,7 +151,7 @@ export function createEspadasVFX(T, scene, { rastros = 6, seg = 168, estampas = 
     r.m.material.uniforms.total.value = Math.max(.05, r.s);
     for (const k in r.a) r.g.attributes[k].needsUpdate = true;
     r.g.setDrawRange(0, Math.max(0, r.n - 1) * 6);
-    if (quality !== 'low' && Math.random() < [.7, .16, .1, .5][r.tipo]) faisca(r.tipo, tip, E);
+    if (quality !== 'low' && Math.random() < [.7, .16, .1, .5, .55][r.tipo]) faisca(r.tipo, tip, E);
   }
 
   /* ---- estampas ---- */
@@ -173,7 +187,7 @@ export function createEspadasVFX(T, scene, { rastros = 6, seg = 168, estampas = 
     c.idade = 0; c.vida = vida; c.m.material.uniforms.semente.value = Math.random() * 9; c.m.material.uniforms.k.value = 0; c.m.visible = true;
   }
 
-  /* ---- partículas (contas na placa; só o nascimento é enviado) ---- tipo 0 brasa · 1 morcego · 2 estilhaço · 3 pó de luz · 4 gota */
+  /* ---- partículas (contas na placa; só o nascimento é enviado) ---- tipo 0 brasa · 1 morcego · 2 estilhaço · 3 pó de luz · 4 gota · 5 pétala */
   const quad = new T.PlaneGeometry(1, 1), pg = new T.InstancedBufferGeometry(); pg.index = quad.index; pg.setAttribute('position', quad.attributes.position); pg.setAttribute('uv', quad.attributes.uv);
   const P = { aP: new Float32Array(parts * 3), aV: new Float32Array(parts * 3), aK: new Float32Array(parts * 4) };
   for (let i = 0; i < parts; i++) { P.aK[i * 4] = -99; P.aK[i * 4 + 1] = .1; }
@@ -183,16 +197,17 @@ export function createEspadasVFX(T, scene, { rastros = 6, seg = 168, estampas = 
     ...PRE(T), uniforms: { t: { value: 0 }, mapa: { value: mapa } },
     vertexShader: `attribute vec3 aP,aV;attribute vec4 aK;uniform float t;varying vec2 q;varying float k,tipo,sem;
       void main(){k=(t-aK.x)/aK.y;tipo=aK.w;sem=fract(aK.x*37.13+aP.x*3.1+aV.x*7.7);q=uv;if(k<0.||k>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}
-      float s=k*aK.y;vec3 p=aP;float freio=tipo<.5?2.2:tipo<1.5?.9:tipo<2.5?2.6:tipo<3.5?1.8:.4;p+=aV*(1.-exp(-freio*s))/freio;
-      if(tipo<.5)p.y+=s*s*.9;else if(tipo<1.5){p+=vec3(sin(s*7.+sem*20.),cos(s*5.+sem*11.)*.6,cos(s*6.+sem*31.))*.22*s;p.y+=s*.7;}else if(tipo<2.5)p.y-=s*s*3.;else if(tipo<3.5)p.y+=s*.35;else p.y-=s*s*5.;
+      float s=k*aK.y;vec3 p=aP;float freio=tipo<.5?2.2:tipo<1.5?.9:tipo<2.5?2.6:tipo<3.5?1.8:tipo<4.5?.4:1.7;p+=aV*(1.-exp(-freio*s))/freio;
+      if(tipo<.5)p.y+=s*s*.9;else if(tipo<1.5){p+=vec3(sin(s*7.+sem*20.),cos(s*5.+sem*11.)*.6,cos(s*6.+sem*31.))*.22*s;p.y+=s*.7;}else if(tipo<2.5)p.y-=s*s*3.;else if(tipo<3.5)p.y+=s*.35;else if(tipo<4.5)p.y-=s*s*5.;else{p+=vec3(sin(s*3.1+sem*20.),0.,cos(s*2.7+sem*31.))*.30*s;p.y-=s*(.35+.3*sem);}
       vec4 c=viewMatrix*vec4(p,1.);vec3 w=(viewMatrix*vec4(aV+vec3(0.,tipo>3.5?-9.*s:0.,0.),0.)).xyz;vec2 d=length(w.xy)>.01?normalize(w.xy):vec2(0.,1.);vec2 l=vec2(-d.y,d.x);vec2 z=position.xy*aK.z;
       if(tipo<.5)c.xy+=l*z.x*.35*(1.-k)+d*z.y*(1.-k*.5);else if(tipo<1.5){float bate=sin(t*26.+sem*40.);z.y*=.35+.65*abs(bate);z.x*=.82+.18*bate;c.xy+=z*(1.-k*.35);}
-      else if(tipo<2.5){float g=sem*6.+s*9.;c.xy+=vec2(z.x*cos(g)-z.y*sin(g),z.x*sin(g)+z.y*cos(g))*(1.-k*.6);}else if(tipo<3.5)c.xy+=z*(.6+.4*sin(t*18.+sem*30.))*(1.-k);else c.xy+=l*z.x*.3+d*z.y*.9;gl_Position=projectionMatrix*c;}`,
+      else if(tipo<2.5){float g=sem*6.+s*9.;c.xy+=vec2(z.x*cos(g)-z.y*sin(g),z.x*sin(g)+z.y*cos(g))*(1.-k*.6);}else if(tipo<3.5)c.xy+=z*(.6+.4*sin(t*18.+sem*30.))*(1.-k);else if(tipo<4.5)c.xy+=l*z.x*.3+d*z.y*.9;else{float g=sem*6.28+s*(2.+sem*4.);z.x*=.35+.65*abs(cos(s*(4.+sem*5.)+sem*9.));c.xy+=vec2(z.x*cos(g)-z.y*sin(g),z.x*sin(g)+z.y*cos(g));}gl_Position=projectionMatrix*c;}`,
     fragmentShader: `precision highp float;varying vec2 q;varying float k,tipo,sem;uniform sampler2D mapa;void main(){vec2 p=q*2.-1.;vec3 c;float a;
       if(tipo<.5){float f=(1.-p.x*p.x)*(1.-p.y*p.y);c=mix(vec3(1.,.75,.35),vec3(.9,.05,.02),smoothstep(0.,.6,k))*f*(1.-k)*1.6;a=f*.35*(1.-k);}
       else if(tipo<1.5){float m=texture2D(mapa,vec2((321.+q.x*126.)/448.,(1.+q.y*126.)/256.)).g;a=m*(1.-smoothstep(.6,1.,k))*.95;c=vec3(.16,.0,.03)*a+vec3(.8,.08,.14)*m*(1.-smoothstep(.0,.35,k))*.8;}
       else if(tipo<2.5){float e=abs(p.x)*1.7+abs(p.y+.25*p.x*(sem-.5))*1.05,m=step(e,.92),b=step(.5,fract(sem*7.));a=m*(1.-smoothstep(.55,1.,k));c=vec3(mix(.02,1.,b))*a+vec3(1.,.03,.1)*m*(1.-b)*smoothstep(.55,.9,e)*(1.-k);}
       else if(tipo<3.5){float e=max(exp(-abs(p.x)*16.)*exp(-abs(p.y)*2.6),exp(-abs(p.y)*16.)*exp(-abs(p.x)*2.6))+exp(-dot(p,p)*16.);e*=1.-smoothstep(.7,1.,max(abs(p.x),abs(p.y)));c=vec3(1.,.80,.40)*e*(1.-k)*1.5;a=e*.2*(1.-k);}
+      else if(tipo>4.5){float y=p.y,L=.62*smoothstep(-1.,.1,y)*(1.-smoothstep(.2,1.02,y));float m=smoothstep(L,L-.12,abs(p.x))*step(-.98,y)*(1.-smoothstep(.10,.0,abs(p.x))*smoothstep(.45,.75,y));a=m*(1.-smoothstep(.65,1.,k))*.95;c=mix(vec3(.98,.34,.60),vec3(1.,.86,.92),clamp(.5+.5*y+.25*(sem-.5),0.,1.))*a;}
       else{a=smoothstep(1.,.55,length(p))*.92*(1.-k*k);c=vec3(.52,.0,.04)*a+vec3(1.,.5,.5)*pow(max(0.,1.-length(p-vec2(-.25,.3))*2.4),2.)*.5*(1.-k);}
       ${FIM}}`,
   });
@@ -202,7 +217,7 @@ export function createEspadasVFX(T, scene, { rastros = 6, seg = 168, estampas = 
     const i = pc++ % parts; P.aP.set([x, y, z], i * 3); P.aV.set([vx, vy, vz], i * 3); P.aK.set([tempo + atraso, vida, tam, tipo], i * 4); sujo = true; ate = Math.max(ate, tempo + atraso + vida);
   }
   const R = (a, b) => a + Math.random() * (b - a);
-  function faisca(tipo, p, d) { part([0, 4, 2, 3][tipo], p.x, p.y, p.z, d.x * 1.6 + R(-1, 1), d.y * 1.6 + R(-.4, 1), d.z * 1.6 + R(-1, 1), [.14, .07, .06, .16][tipo], R(.3, .65)); }
+  function faisca(tipo, p, d) { part([0, 4, 2, 3, 5][tipo], p.x, p.y, p.z, d.x * 1.6 + R(-1, 1), d.y * 1.6 + R(-.4, 1), d.z * 1.6 + R(-1, 1), [.14, .07, .06, .16, .13][tipo], tipo === 4 ? R(.7, 1.3) : R(.3, .65)); }
   function rajada(tipo, p, n, v, tam, vida, dir = null, k = .5) {
     if (quality === 'low') n = Math.ceil(n * .45); else if (quality === 'medium') n = Math.ceil(n * .75);
     for (let i = 0; i < n; i++) {
@@ -266,6 +281,7 @@ export function createEspadasVFX(T, scene, { rastros = 6, seg = 168, estampas = 
     vigilia(p, dir, f) { estampa('asa', p, { tam: .6 + .7 * f, vida: .28 + .12 * f, gira: R(-2.6, 2.6) }); rajada(4, p, 5 + 8 * f, 3.4, .075, .5, dir, .7); rajada(1, p, Math.round(2 + 9 * f), 2.6 + 2 * f, .34 + .16 * f, .95, dir, .4); if (f > .8) marca('vigilia', p.x, p.z, 2.5, 1); },
     quantum(p, dir, f) { giroEco += 2.1; estampa('vazio', p, { tam: .8 + .5 * f, vida: .22, giro: giroEco }); },
     celeste(p, dir, f) { estampa('sol', p, { tam: .65 + 1.0 * f, vida: .38 + .22 * f }); rajada(3, p, 8 + 16 * f, 2.6 + 2.4 * f, .2, .75, dir, .3); if (f > .8) marca('celeste', p.x, p.z, 3, 1.1); },
+    sakura(p, dir, f) { estampa('flor', p, { tam: .55 + .85 * f, vida: .42 + .22 * f, giro: R(0, 1.2) }); rajada(5, p, 7 + 18 * f, 2.6 + 2.6 * f, .15 + .05 * f, 1.25, dir, .5); if (f > .8) marca('sakura', p.x, p.z, 2.8, 1.2); },
   };
   /** Contato da lâmina. f = força 0..1 (finalizador = 1). */
   const batidas = []; // fim de cada impacto desenhado: é o que o laboratório visual confere
@@ -275,10 +291,17 @@ export function createEspadasVFX(T, scene, { rastros = 6, seg = 168, estampas = 
     const q = Math.round(n * (quality === 'low' ? .45 : quality === 'medium' ? .75 : 1));
     for (let i = 0; i < q; i++) { const a = Math.random() * 6.283, d = R(1.2, r), v = R(5, 10); part(1, p.x + Math.cos(a) * d, p.y + R(-.7, 2.2), p.z + Math.sin(a) * d, -Math.sin(a) * v + Math.cos(a) * v * .35, R(.2, 3.4), Math.cos(a) * v + Math.sin(a) * v * .35, R(.4, .95), R(.7, 1.35), R(0, .12)); }
   }
+  /** Pétalas que rodam em volta do ponto (habilidade da Florada). */
+  function petalas(p, n, r = 4, v = 6) {
+    const q = Math.round(n * (quality === 'low' ? .45 : quality === 'medium' ? .75 : 1));
+    for (let i = 0; i < q; i++) { const a = Math.random() * 6.283, d = R(.4, r), w = R(.5, 1) * v; part(5, p.x + Math.cos(a) * d, p.y + R(-.5, 2.6), p.z + Math.sin(a) * d, -Math.sin(a) * w + Math.cos(a) * w * .5, R(.3, 3), Math.cos(a) * w + Math.sin(a) * w * .5, R(.14, .30), R(1, 2), R(0, .15)); }
+  }
   /** Lascas pretas e brancas do ar que se quebra (Presa do Dragão). */
   const estilhacos = (p, n) => rajada(2, p, n, 13, .55, 1.15);
   /** Eco da espada do dragão: o corte antigo se abre e o alvo é atingido de novo. */
-  function eco(p, f = .4) { estampa('vazio', p, { tam: 1.15 + 1.1 * f, vida: .42 + .2 * f, giro: giroEco + R(-.3, .3) }); rajada(2, p, 8 + 18 * f, 3.6 + 4 * f, .13 + .06 * f, .6); if (f > .8) marca('quantum', p.x, p.z, 2.6, 1); }
+  function eco(p, f = .4, sword = 'quantum') {
+    if (sword === 'sakura') { estampa('flor', p, { tam: 1 + 1.1 * f, vida: .55 + .2 * f, giro: R(0, 1.2) }); rajada(5, p, 12 + 26 * f, 4 + 3 * f, .19, 1.4); if (f > .8) marca('sakura', p.x, p.z, 3, 1.3); return; }
+    estampa('vazio', p, { tam: 1.15 + 1.1 * f, vida: .42 + .2 * f, giro: giroEco + R(-.3, .3) }); rajada(2, p, 8 + 18 * f, 3.6 + 4 * f, .13 + .06 * f, .6); if (f > .8) marca('quantum', p.x, p.z, 2.6, 1); }
 
   const camP = new T.Vector3(), camQ = new T.Quaternion(), rz = new T.Quaternion(), eixoZ = new T.Vector3(0, 0, 1);
   function update(dt, camera, level = 'high') {
@@ -315,5 +338,5 @@ export function createEspadasVFX(T, scene, { rastros = 6, seg = 168, estampas = 
     try { renderer.compile(g, camera, scene); } catch (e) { console.warn('aquecer espadas', e); }
   }
   const stats = () => ({ rastros: pool.filter(r => r.m.visible).length, estampas: ests.filter(e => e.m.visible).length, ondas: ondas.filter(o => o.m.visible).length, marcas: chs.filter(c => c.m.visible).length, particulas: pMesh.visible, impactos: batidas.filter(f => f > tempo).length, dragoes: !!dragoes?.m.some(m => m.visible) });
-  return { root, lamina, impacto, eco, bando, estilhacos, onda, fimDaOnda, estampa, marca, rajada, part, soltaDragoes, preparaDragoes, update, clear, aquece, stats };
+  return { root, lamina, impacto, eco, bando, petalas, estilhacos, onda, fimDaOnda, estampa, marca, rajada, part, soltaDragoes, preparaDragoes, update, clear, aquece, stats };
 }

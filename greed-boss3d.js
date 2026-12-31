@@ -14,6 +14,7 @@
  *  • mini-sol: impacto direto OU explosão (nunca os dois do mesmo sol no mesmo alvo); cada sol é independente;
  *  • esfera do abismo: idem (impacto direto OU explosão), primeira aos ~34 s da fase III, depois 36 → 22 s com a vida.
  */
+import { paradoVivo } from './parado-vivo.js';
 import { registerKind, E1, SKILLS } from './enemy1-squad3d.js';
 import { withDirector, registerBossPowers } from './boss-director3d.js';
 import { SHIELD_SPECS } from './combat-defense3d.js';
@@ -59,8 +60,9 @@ export function gkSynthB(T, clips) {
   // o movimento do corpo no ar vem do runtime.
   // asas: sem trilhas (ficam 100 % procedurais — nenhum clipe do GLB as move; o runtime as anima por ossos)
   for (const c of clips) c.tracks = c.tracks.filter(t => !/^Bone_0(4[89]|5[0-9]|8[0-9]|9[0-2]|3[01])\./.test(t.name));
-  return synth(T, clips, [['GK_idle', 'Arise', 48, 55], ['GK_guard', 'Weapon_Combo', 0, 6], ['GK_hit', 'Double_Combo_Attack', 52, 62], ['GK_cast', 'Arise', 40, 55], ['GK_pitch', 'Right_Hand_Sword_Slash', 0, 45],
+  const out = synth(T, clips, [['GK_guard', 'Weapon_Combo', 0, 6], ['GK_hit', 'Double_Combo_Attack', 52, 62], ['GK_cast', 'Arise', 40, 55], ['GK_pitch', 'Right_Hand_Sword_Slash', 0, 45],
     ['GK_fly', 'Basic_Jump', 46, 48, 'flat'], ['GK_dive', 'Dive_Down_and_Land_2', 18, 30, 'flat'], ['GK_land', 'Weapon_Combo_1', 76, 102, 'shift'], ['GK_jump', 'Basic_Jump', 40, 60, 'flat'], ['GK_perch', 'Basic_Jump', 22, 26, 'flat']], 'Walking'); /* MOD 390: GK_perch = agachamento do salto (pés na parede, mola armada) */
+  const p = paradoVivo(T, clips.find(c => c.name === 'Arise'), 'GK_idle', 50, { volta: 6.8 }); if (p) { ROOTED.add(p); out.push(p); } return out;
 }
 /** Fase II: MOD 390 — as asas têm rig próprio (WingR_/WingL_*, filhos de UpperChest, pesos refeitos no Blender); nada a reparentar. */
 export function gkPrepareB(T, model) {

@@ -8,7 +8,7 @@ import { DETOURS, TRAIL_SITES, sampleRoad, roadBlocked } from '../sakura-route3d
 test('um relicário por desvio, com moedas e fragmento de história', () => {
   assert.equal(SAKURA_RELICS.length, DETOURS.length);
   for (const r of SAKURA_RELICS) {
-    assert.ok(r.coins >= 8 && r.coins <= 12, r.name);
+    assert.ok(r.coins >= 160 && r.coins <= 240, r.name);
     assert.ok(r.line.length > 40, r.name);
     assert.ok(Number.isFinite(r.x) && Number.isFinite(r.z));
   }

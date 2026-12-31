@@ -12,6 +12,7 @@
  * Nenhum clipe tem 3–5 voltas: a Espiral do Carrasco usa o trecho de UMA volta exata do quadril do Skill_02 (quadros
  * 4→23) em laço com ritmo crescente, mais a entrada e a saída do mesmo clipe → ~3,9 voltas reais com as duas mãos.
  */
+import { paradoVivo } from './parado-vivo.js';
 import { withAerial, bpAirStart } from './bishop-aerial3d.js';
 import { withDirector, registerBossPowers } from './boss-director3d.js';
 import { SHIELD_SPECS } from './combat-defense3d.js';
@@ -39,7 +40,7 @@ export function zkSynthClips(T, clips) {
   const sub = (src, name, a, b) => { const s = by(src); if (!s) return; const c = T.AnimationUtils.subclip(s, name, a, b, 30);
     if (ref) for (const tr of c.tracks) if (/hips[^.]*\.position$/i.test(tr.name)) { const v = tr.values; for (let i = 0; i < v.length; i += 3) { v[i] = ref[0]; v[i + 2] = ref[2]; } }
     out.push(c); };
-  sub('Attack', 'ZK_idle', 0, 8); sub('Attack', 'ZK_guard', 8, 14); sub('Double_Combo_Attack', 'ZK_hit', 52, 62);
+  { const p = paradoVivo(T, by('Attack'), 'ZK_idle', 0, { volta: 6.4, forca: 1.4 }); if (p) out.push(p); } sub('Attack', 'ZK_guard', 8, 14); sub('Double_Combo_Attack', 'ZK_hit', 52, 62);
   sub('Skill_02', 'ZK_spin_in', 0, 4); sub('Skill_02', 'ZK_spin_loop', 4, 23); sub('Skill_02', 'ZK_spin_out', 23, 39);
   return out;
 }

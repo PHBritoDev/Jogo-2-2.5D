@@ -15,26 +15,25 @@ test('nenhum texto da história antiga sobra nas cenas do prólogo, da estrada, 
   for (const s of scenes) assert.doesNotMatch(JSON.stringify(s), OLD);
   assert.doesNotMatch(JSON.stringify(T.VILLAGE_TALK), OLD);
   assert.doesNotMatch(JSON.stringify(B.VHAZRAEL_TAUNTS), /céu mandou sozinho|Ajoelhe\. Ou corra/);
-  assert.match(JSON.stringify(B.VHAZRAEL_TAUNTS), /dívida|cobro/);
-  assert.equal(T.VILLAGE_TALK.teo.name, 'Téo · Penhorista'); assert.equal(T.VILLAGE_TALK.lia.name, 'Maren · Frutas');
+  const falas = JSON.stringify([scenes, T.VILLAGE_TALK, B.VHAZRAEL_TAUNTS]);
+  assert.doesNotMatch(falas, /Cobrador|d[íi]zimo|penhor|garantia|juros|sua irmã|Irmão\?|Vaelthar|seu enterro|dívida do pão/i, 'Mod 498: a história das dívidas e da irmã levada saiu inteira');
+  assert.equal(T.VILLAGE_TALK.teo.name, 'Téo · Comerciante'); assert.equal(T.VILLAGE_TALK.lia.name, 'Maren · Frutas');
 });
 
-test('arco (Mod 407 "O Pão"): Edrik cobrado → marca que não é selo → Téo lê a garantia da Lira e trai → gaiola → página rasgada → VHAZRAEL e a fome', async () => {
-  const A = await import('../act1-flow.js'), R = await import('../prologue-road-flow.js');
+test('arco (Mod 498): morte → missão → Edrik vira ouro → Téo vende e trai → gaiola-armadilha → prisão de propósito → VHAZRAEL → 1º selo', async () => {
+  const A = await import('../act1-flow.js'), R = await import('../prologue-road-flow.js'), P = await import('../prologue-flow.js');
   const say = s => s.filter(x => x.type === 'say').map(x => x.text).join('\n');
-  assert.match(say(R.titheScene()), /Três sacas de trigo no inverno/);
-  assert.match(say(R.titheChoiceScene(true)), /Isso é o selo deles\?/);
-  assert.match(say(A.vendorScene()), /Garantia: Lira/);
-  assert.match(say(A.massacreScene()), /Eu contei do morto/);
-  assert.match(say(A.clueScene()), /A caverna da encosta desce até lá embaixo/);
-  assert.match(say(A.holeScene()), /Repassada ao oeste/);
-  assert.match(say(A.wardenDefeatScene()), /O Bispo… também deve/);
-  assert.match(say(A.vhazraelIntroScene()), /comprei cada colheita/);
-  assert.match(say(A.vhazraelDefeatScene()), /Eu só queria que ninguém passasse fome/);
-  assert.match(say(A.afterVhazraelScene()), /Então eu vou pro oeste/);
+  assert.match(say(P.heavenScene()), /VHAZRAEL matou você/); assert.match(say(P.heavenScene()), /Quatro selos protegem ela/);
+  assert.match(say(P.awakeningScene()), /Foi Deus/);
+  assert.match(say(R.titheChoiceScene(true)), /Se VHAZRAEL morrer, ele volta/); assert.match(say(R.titheChoiceScene(false)), /O Téo\./);
+  assert.match(say(A.vendorScene()), /gaiola/); assert.match(say(A.massacreScene()), /Eu entreguei o anjo/);
+  assert.match(say(A.clueScene()), /caverna da encosta/); assert.match(say(A.holeScene()), /eu deixo me prenderem/);
+  assert.match(say(A.vhazraelIntroScene()), /só o meu celeiro estava cheio/); assert.match(say(A.vhazraelDefeatScene()), /Eu faria tudo de novo/);
+  assert.match(say(A.afterVhazraelScene()), /O Edrik já está em casa/); assert.match(say(A.afterVhazraelScene()), /Faltam três/);
+  assert.equal(A.sealsLabel(0), 'SELOS 0/4'); assert.equal(A.sealsLabel(1), 'SELOS 1/4'); assert.equal(A.sealsLabel(9), 'SELOS 4/4');
 });
 
-test('Marco do Dízimo substitui a carroça: obelisco com sino, devedores ajoelhados, Cobradores e escolha', () => {
+test('a cena da estrada substitui a carroça: pedra, moradores, bandidos e escolha', () => {
   assert.match(world, /function ensureTitheMarker\(\)/);
   assert.match(world, /function spawnDebtors\(\)/);
   assert.match(world, /function titheDown\(\)/);

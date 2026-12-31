@@ -17,49 +17,49 @@ const V = 'VHAZRAEL', O = 'VORGAZHEK', Z = "ZAR'KHAEL", X = 'VÉRAXION', G = 'Ga
 
 export const MEMORIAS = Object.freeze({
   vhazrael: {
-    titulo: 'A GRANDE FOME', lugar: 'ELDORIA · TREZENTOS ANOS ATRÁS', virada: 'ouro',
+    titulo: 'O CELEIRO FECHADO', lugar: 'ELDÓRIA · O ANO DA GRANDE FOME', virada: 'ouro',
     momentos: [
-      { falas: [f('Mãe', 'É casca de árvore. Ferve bastante, que o gosto sai.'), f('Menino', 'Mãe, hoje é dia de comer?'), f(V, 'Eu ouvi isso de porta em porta. Naquela noite eu não dormi.')] },
-      { falas: [f('Lavrador', 'O senhor vendeu a casa pra comprar tudo isso?'), f(V, 'A casa, os bois e a aliança. Leva a saca. Não é pra pagar.'), f(V, 'Naquele inverno ninguém morreu.')] },
-      { falas: [f(V, 'Mas eu contei o que sobrou. Não dava pra outro inverno.'), f(G, 'Dá, se ninguém mexer. Anota quem pegou. Só pra não esquecer.'), f(V, 'Só anotar?'), f(G, 'Só anotar. O resto eu guardo pra você.')] }
+      { falas: [f('Menino', 'Mãe, hoje tem comida?'), f('Mãe', 'Hoje não. Só tem casca de árvore.'), f(V, 'Eu ouvia isso da minha janela. Toda noite.')] },
+      { falas: [f('Lavrador', 'Uma saca, senhor. Só uma. A minha filha está morrendo.'), f(V, 'O trigo é meu. Compre ou vá embora.'), f('Lavrador', 'O senhor tem trigo pra dez anos!'), f(V, 'E vou continuar tendo.')] },
+      { falas: [f(G, 'Você não deu nem um grão. Gostei de você.'), f(V, 'Quem está aí?'), f(G, 'Me dê esta vila, e ninguém nunca mais vai tirar nada de você.'), f(V, 'Só a vila? Pode levar.')] }
     ],
-    fim: [f(V, 'Na primavera a fila ainda estava lá. De ouro.')]
+    fim: [f(V, 'No dia seguinte a fila ainda estava na minha porta. Toda de ouro.')]
   },
   vorgazhek: {
-    titulo: 'A VEZ DA ISAURA', lugar: 'CINZÁRIA · TRINTA ANOS ATRÁS', virada: 'cinza',
+    titulo: 'A GUERRA PERDIDA', lugar: 'CINZÁRIA · TRINTA ANOS ATRÁS', virada: 'cinza',
     momentos: [
-      { falas: [f(O, 'Eu andava por esta rua com a sineta e dizia o nome de quem tinha ido. A cidade parava pra se despedir.'), f('Moradora', 'O senhor falou o nome do meu pai tão bonito. Obrigada.')] },
-      { falas: [f('Isaura', 'Deixa a sineta lá fora hoje. Senta aqui comigo.'), f(O, 'Amanhã você melhora.'), f('Isaura', 'Não melhoro, meu bem. Quando chegar a hora, você toca pra mim?'), f(O, 'Eu mudei de assunto.')] },
-      { falas: [f(O, 'Foi numa madrugada. Eu subi até aqui, segurei a corda, e a mão não desceu.'), f(G, 'Então não toca. Se ninguém disser o nome dela, ninguém leva.'), f(O, 'E os outros? Os que estão esperando?'), f(G, 'Cala o sino pra todos. Assim fica justo.')] }
+      { falas: [f(O, 'Eu era o comandante. Nesta rua, todo mundo abria caminho para mim.'), f('Moradora', 'Comandante, o meu filho foi com o senhor. Ele volta?')] },
+      { falas: [f('Isaura', 'Você voltou sozinho. Onde estão os outros?'), f(O, 'Perdemos. Eu corri.'), f('Isaura', 'Então conta a verdade para as mães deles.'), f(O, 'Ninguém vai saber que eu corri. Ninguém.')] },
+      { falas: [f(O, 'Do alto da torre eu ouvi a cidade inteira rir de mim.'), f(G, 'Quer uma força que ninguém vença?'), f(O, 'Quero. O que você cobra?'), f(G, 'Gente. Joga no fogo, e cada um vira força sua.')] }
     ],
-    fim: [f(O, 'De manhã ela estava sentada na janela. Olhando pra rua, e não pra mim.')]
+    fim: [f(O, 'Comecei por quem sabia que eu tinha fugido.')]
   },
   zarkhael: {
-    titulo: 'A FESTA DO SOL', lugar: 'INVERNÁLIA · CEM ANOS ATRÁS', virada: 'gelo',
+    titulo: 'O CARRASCO', lugar: 'INVERNÁLIA · ANTES DO GELO', virada: 'gelo',
     momentos: [
-      { falas: [f('Ragnhild', 'Prova, Halvard. Acho que exagerei no creme.'), f(Z, 'Ela tinha farinha até no cabelo.'), f('Menina', 'O sol já tá vindo?')] },
-      { falas: [f('Leif', 'Quando a luz bater no primeiro degrau, eu toco. Treinei o ano inteiro.'), f(Z, 'A cidade toda estava ajoelhada nesta escada. Eu sabia o nome de cada um.')] },
-      { falas: [f(Z, 'Daqui eu vi. Dezessete carroças de bandeira preta. A peste vinha pela estrada, e eles lá atrás, rindo.'), f(G, 'Quer mais tempo?'), f(Z, 'Só um pouco. Só até a festa acabar.'), f(G, 'Então ela não acaba. Eu guardo a noite inteira pra você.')] }
+      { falas: [f('Moradora', 'Vem para cá, filha. Não chega perto dele.'), f(Z, 'Eu era o carrasco do rei. Ninguém nesta rua me dava bom-dia.')] },
+      { falas: [f('Condenado', 'Eu só peguei um pão, moço.'), f(Z, 'Aquele dia o machado pesou. Eu olhei para ele e me vi no lugar.'), f(Z, 'Dali em diante eu só pensava no dia em que ia morrer.')] },
+      { falas: [f(Z, 'Está vendo aquelas pedras? Eu enchi esse cemitério sozinho.'), f(G, 'Quer ficar fora dele para sempre?'), f(Z, 'Quero. O que você cobra?'), f(G, 'Anos. Pode ser os dos outros.')] }
     ],
-    fim: [f(Z, 'O menino já tinha enchido o peito. A trompa nunca tocou.')]
+    fim: [f(Z, 'Voltei para a escada. Eles ainda estavam de joelhos.')]
   },
   veraxion: {
-    titulo: 'HOJE NÃO VEIO NADA', lugar: 'ESTRADA DO SUL · O ANO DA PESTE', virada: 'papel',
+    titulo: 'A LEI DE UM HOMEM SÓ', lugar: 'ESTRADA DO SUL · CEM ANOS ATRÁS', virada: 'papel',
     momentos: [
-      { falas: [f('Dona Firmina', 'Bom dia! Chegou alguma coisa do meu menino?'), f(X, 'Todo dia, no mesmo portão, a mesma pergunta. Eu gostava de ver ela perguntar.')] },
-      { falas: [f(X, 'Naquele dia tinha carta. Mas a letra não era do filho. Era do coveiro.'), f(X, 'Eu li aqui mesmo, sentado na pedra. Depois dobrei de novo, bem dobradinho.')] },
-      { falas: [f('Dona Firmina', 'E então?'), f(X, 'Hoje não veio nada, dona Firmina.'), f('Dona Firmina', 'Então amanhã.'), f(G, 'Viu? Ela sorriu. Me dá as outras também. Eu guardo, e ninguém mais chora.')] }
+      { falas: [f('Dona Firmina', 'Meu filho não roubou nada, doutor. O senhor sabe.'), f(X, 'Eu sabia. Naquele dia ele estava consertando o meu telhado.')] },
+      { falas: [f(X, 'O dono da terra me pagou bem. Eu escrevi "culpado" aqui mesmo, sentado nesta pedra.'), f(X, 'O rapaz morreu na prisão. Eu comprei uma casa nova.')] },
+      { falas: [f('Dona Firmina', 'Juiz sem palavra não é nada. Ninguém mais acredita no senhor.'), f(X, 'E era verdade. Ninguém me obedecia mais. Isso doeu mais do que o rapaz.'), f(G, 'Eu faço a sua palavra valer. Toda ela. Você só guarda uns contratos para mim.')] }
     ],
-    fim: [f(X, 'Depois eu guardei a do vizinho. Depois a da rua. Depois todas, porque carta boa também dá saudade.')]
+    fim: [f(X, 'Naquela noite eu mandei ela calar a boca. Ela nunca mais falou. Nem a vila.')]
   },
   greedB: {
-    titulo: 'TUDO O QUE ELA GUARDOU', lugar: 'O MUNDO DA GANÂNCIA', virada: 'solta',
+    titulo: 'O PRIMEIRO PÃO', lugar: 'O MUNDO DA GANÂNCIA', virada: 'solta',
     momentos: [
-      { falas: [f(G, 'Isto aqui é o meu mundo. O trigo, o sino, o sol, as cartas. Tudo o que me pediram pra guardar.'), f(G, 'Não perdi nada. Nem um grão.')] },
-      { falas: [f(G, 'Estes brinquedos são das crianças que ficaram de garantia. Eu limpo todos os dias.'), f('heroi', 'Ninguém brinca com eles.'), f(G, 'Se brincar, quebra.')] },
-      { falas: [f('Mãe', 'Este pão fica escondido. Amanhã pode não ter.'), f(G, 'Foi aqui que eu nasci. Ela estava com tanto medo que eu fiquei.'), f('Menino', 'Mãe? Você também tá com fome?'), f('Mãe', '…Tô. Vem cá. A gente parte no meio.'), f(G, 'Dessa parte eu tinha esquecido.')] }
+      { falas: [f(G, 'Este é o meu mundo. Tudo o que eu comprei está aqui.'), f(G, 'Eu nunca usei nada. Eu só gosto de ter.')] },
+      { falas: [f(G, 'Estes brinquedos eram das crianças que viraram ouro.'), f('heroi', 'Ninguém brinca com eles.'), f(G, 'Claro que não. São meus.')] },
+      { falas: [f('Mãe', 'Vou esconder este pão. Amanhã pode faltar.'), f(G, 'Foi nesta casa que eu nasci. Do medo de faltar.'), f('Menino', 'Mãe, você também está com fome?'), f('Mãe', 'Estou. Vem cá. A gente divide.'), f(G, 'Dividir. Que desperdício.')] }
     ],
-    fim: [f(G, 'Ela tirou o pão do pano. Ela… repartiu.')]
+    fim: [f(G, 'Eu saí dali e fui para a casa do vizinho. Lá ninguém dividia.')]
   }
 });
 

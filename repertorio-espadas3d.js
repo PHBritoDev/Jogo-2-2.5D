@@ -6,6 +6,7 @@ import { BASIC_TRAIL } from './prota-combat3d.js';
  *  - aurora   → caveira: pesada. Quatro golpes de corpo inteiro, preparo lento, recuperação longa, dano alto por golpe.
  *  - vigilia  → gótica: rápida. Cinco golpes que giram; dois deles cortam duas vezes. Dano baixo por corte.
  *  - quantum  → dragão: iaidō. Parada curta e corte instantâneo; o corte fica no ar e detona depois (eco).
+ *  - sakura   → nodachi da Mestra: cortes longos e encadeados; no fim e na esquiva as pétalas cortam de novo.
  *  - celeste  → sol: arcos largos que emendam um no outro, com um golpe que varre em volta do herói.
  *
  * Campos: clip/start/end = trecho do Prota_otimizado_2K.glb · rev = tocado ao contrário · spin = voltas inteiras do corpo
@@ -86,6 +87,24 @@ export const REPERTORIO = {
     ],
     plunge: G('Pôr do sol', 'Weapon_Combo_1', 1.96, 2.62, 1.3, 1.56, { warp: { max: 1.8 }, hitstop: .075, shake: .07 }),
   },
+  sakura: {
+    recover: .07,
+    ground: [
+      G('Botão', 'Triple_Combo_Attack', .14, .90, 1.4, 0.68, { rehits: 1, warp: { max: 3.4, speed: 20 }, hitstop: .045 }),
+      G('Vento leste', 'Weapon_Combo', 1.10, 1.66, 1.4, 0.72, { rehits: 1, warp: { max: 2.6, speed: 18 }, hitstop: .045 }),
+      G('Galho novo', 'Weapon_Combo_2', 1.20, 1.80, 1.4, 0.76, { launcher: true, warp: { max: 2.4 }, hitstop: .05 }),
+      G('Chuva rosa', 'Weapon_Combo_2', 1.84, 2.46, 1.4, 0.64, { rehits: 1, spin: 1, warp: { max: 2.4 }, hitstop: .045 }),
+      G('Florada', 'Weapon_Combo', 1.90, 2.75, 1.3, 1.06, { hop: .45, finisher: true, eco: { at: .38, k: .6 }, warp: { max: 3, speed: 18 }, hitstop: .09, shake: .07 }),
+    ],
+    run: G('Vento do norte', 'Triple_Combo_Attack', 1.28, 1.80, 1.5, 0.87, { spin: 1, warp: { max: 4.6, speed: 28 }, hitstop: .055 }),
+    dash: G('Pétala solta', 'Skill_03', .92, 1.42, 1.4, 0.76, { eco: { at: .3, k: .4 }, warp: { max: 2.4 }, hitstop: .05 }),
+    air: [
+      G('Brisa', 'Triple_Combo_Attack', .22, .62, 1.6, 0.68, { spin: -1, warp: { max: 2.8, speed: 22 }, hitstop: .045, glide: 2.2 }),
+      G('Redemoinho', 'Weapon_Combo', 1.10, 1.66, 1.6, 0.64, { rehits: 1, spin: 1, warp: { max: 2.6, speed: 22 }, hitstop: .045, glide: 2, lift: 2.8 }),
+      G('Flor que cai', 'Weapon_Combo_2', 1.84, 2.46, 1.5, 0.87, { spin: -1, warp: { max: 2.8, speed: 22 }, hitstop: .055, glide: 2, lift: 2.4 }),
+    ],
+    plunge: G('Raiz', 'Weapon_Combo', 1.98, 2.66, 1.3, 1.21, { warp: { max: 1.8 }, hitstop: .08, shake: .07 }),
+  },
 };
 /* Medido (não escrever à mão): [open, close, aim.r, aim.ang, rehit…] por golpe, em segundos do trecho. */
 export const MEDIDO = {
@@ -132,6 +151,17 @@ export const MEDIDO = {
   Esp467_celeste_air_1: [0.098, 0.297, 1.49, 1.56],
   Esp467_celeste_air_2: [0.132, 0.505, 0.83, 0.06],
   Esp467_celeste_plunge_0: [0.215, 0.53, 1.19, -0.29],
+  Esp467_sakura_ground_0: [0.075, 0.667, 1.39, -1.53, 0.542],
+  Esp467_sakura_ground_1: [0.075, 0.467, 1.31, -1.1, 0.308],
+  Esp467_sakura_ground_2: [0.108, 0.467, 1.48, 0.2],
+  Esp467_sakura_ground_3: [0.158, 0.3, 1.18, -0.02, 0.217],
+  Esp467_sakura_ground_4: [0.408, 0.567, 1.31, 1.38],
+  Esp467_sakura_run_0: [0.067, 0.267, 1.6, 0.04],
+  Esp467_sakura_dash_0: [0.075, 0.3, 1.39, -1.28],
+  Esp467_sakura_air_0: [0.042, 0.192, 1.41, -2.03],
+  Esp467_sakura_air_1: [0.075, 0.475, 1.47, 0.1, 0.175],
+  Esp467_sakura_air_2: [0.092, 0.467, 1.1, 0],
+  Esp467_sakura_plunge_0: [0.375, 0.533, 1.36, 1.37],
 };
 export const ESPADAS_NOVAS = Object.freeze(Object.keys(REPERTORIO));
 const MODOS = ['ground', 'run', 'dash', 'air', 'plunge'];
@@ -162,6 +192,7 @@ export const RITO_CLIPES = {
   vigilia: [{ clip: '_360_Power_Spin_Jump', start: .04, end: 2.50 }],
   quantum: [{ clip: 'Skill_03', start: 0, end: 1.62 }],
   celeste: [{ clip: 'Weapon_Combo', start: .55, end: 1.50 }],
+  sakura: [{ clip: 'Weapon_Combo_1', start: .10, end: 2.80 }],
 };
 /** Dano por segundo (multiplicador) da sequência de chão sem parar, contando cortes repetidos e ecos: base do balanceamento. */
 export function ritmo(sword, def = espadaMoveDef) { let d = 0, t = 0; const n = def(sword, 'ground', 0).count; for (let i = 0; i < n; i++) { const m = def(sword, 'ground', i); d += m.multiplier * (1 + (m.rehit?.length || 0) + (m.eco?.k || 0)); t += m.cancelAt / m.speed + (m.hitstop || .04) * (1 + (m.rehit?.length || 0)); /* a pausa do impacto também gasta tempo */ } return d / t; }

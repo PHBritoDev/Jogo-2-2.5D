@@ -8,22 +8,24 @@
  *  vigilia  → lua de sangue, redemoinho e bando; no fim cinco garras rasgam a tela e duas espadas góticas se cruzam.
  *  quantum  → o mundo perde a cor; quatro rasgos se abrem no ar e deles saem lâminas; os dois dragões fecham o golpe.
  *  celeste  → doze espadas do sol formam uma coroa; o sol pequeno cresce no alto, cai no centro e a coroa responde.
+ *  sakura   → cinco espadas da Mestra caem em volta do alvo e formam uma flor de lâminas; no golpe final a flor de energia se abre.
  *
  * Ordem de leitura de todo golpe: preparação (o cenário escurece) → golpe (clarão curto) → força (coluna, onda, pedras) → sumiço.
  * Tudo sai de reservas fixas do poder-abissal3d.js; nenhuma luz nova. No gráfico baixo há menos peças, a ideia continua igual.
  */
+import { CORES } from './energia3d.js';
 import { createPoderAbissal } from './poder-abissal3d.js';
 import { ruidoFogo, RAMPA, FOGOS } from './chamas3d.js';
 
-const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const F_SAKURA = 1.72, TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const ss = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 const solta = k => 1 - (1 - k) ** 3, cai = k => k * k * k, vai = (t, a, b, c, d) => ss(a, b, t) * (1 - ss(c, d, t));
 /** Quanto cada cena dura na tela (s). O golpe do herói termina antes; o resto é a energia se desfazendo. */
-export const CENAS = Object.freeze({ prota: 3.1, aurora: 4.6, vigilia: 2.9, quantum: 3.1, celeste: 3.3 });
+export const CENAS = Object.freeze({ prota: 3.1, aurora: 4.6, vigilia: 2.9, quantum: 3.1, celeste: 3.3, sakura: 3.4 });
 /** Quanto a câmera recua e sobe em cada cena (m) e quanto abre (graus): o herói continua sempre no quadro. */
-export const OLHAR = Object.freeze({ prota: [5.5, 2.3, 7], aurora: [4.6, 1.9, 6], vigilia: [4.4, 1.7, 6], quantum: [4.6, 1.5, 6], celeste: [5.6, 2.2, 7] });
+export const OLHAR = Object.freeze({ prota: [5.5, 2.3, 7], aurora: [4.6, 1.9, 6], vigilia: [4.4, 1.7, 6], quantum: [4.6, 1.5, 6], celeste: [5.6, 2.2, 7], sakura: [5.2, 2.4, 7] });
 /** Instante do golpe final de cada uma, o mesmo da simulação (sword-rites3d.js). Na caveira ele depende da distância. */
-export const FINAL = Object.freeze({ prota: 1.60, vigilia: 1.32, quantum: 1.80, celeste: 1.22 });
+export const FINAL = Object.freeze({ prota: 1.60, vigilia: 1.32, quantum: 1.80, celeste: 1.22, sakura: 1.72 });
 /** Onde as quatro espadas da dívida nascem em volta do alvo. */
 export const canto = (n, yaw, r = 2.7) => { const a = yaw + Math.PI / 4 + n * Math.PI / 2; return { x: Math.sin(a) * r, z: Math.cos(a) * r }; };
 
@@ -101,7 +103,7 @@ export function createRitosEspadas(T, scene, api = {}) {
 
   /* ---- peças repetidas ---- */
   function impacto(p, g, { cor, nova, raio, treme = .16, quadro = 80, pedras = 26, chamas = 34 }) {
-    if (nova) P.nova.explode({ x: p.x, y: g + 1.6, z: p.z, gy: g, raio, paleta: nova, dura: 1.55 }); P.quebra(p.x, g + .1, p.z, qtd(pedras), raio * .85, .34);
+    P.nova.explode({ x: p.x, y: g + 1.6, z: p.z, gy: g, raio, paleta: nova || 'abismo', energia: 'rito', cor: CORES[cor] ? cor : 'gelo', dura: 1.55 }); P.quebra(p.x, g + .1, p.z, qtd(pedras), raio * .85, .34);
     P.faiscas(p.x, g + 1, p.z, qtd(130), raio * 1.5, cor, .15, 1); P.estouro(p.x, g + .4, p.z, qtd(chamas), raio * .95, { cor, de: .8, ate: 2.6, vida: .85, sobe: 2.4, chao: g });
     diz('quadro', quadro); diz('treme', treme); diz('som', 'boom', 1); diz('som', 'heavy', .8);
   }
@@ -172,6 +174,24 @@ export function createRitosEspadas(T, scene, api = {}) {
     },
   };
 
+  /** Uma metade de pétala: da nervura do meio até a borda. ab 0 = botão fechado (em pé), 1 = aberta (deitada). */
+  const petala = (c, a, L, larg, ab, lado) => (w, o) => {
+    const s = clamp(w, .001, .999), sobe = 1.35 - 1.02 * ab, curva = sobe - .55 * ab * s, d = L * s, h = d * Math.cos(curva), y = d * Math.sin(curva), m = larg * Math.pow(Math.sin(Math.PI * Math.pow(s, .8)), .75) * lado, x = Math.cos(a), z = Math.sin(a);
+    o[0] = c.x + x * h; o[1] = c.y + y; o[2] = c.z + z * h; o[3] = c.x + x * h - z * m; o[4] = c.y + y + Math.abs(m) * .22; o[5] = c.z + z * h + x * m;
+  };
+  CENA.sakura = (c, t) => {
+    const A = c.a, g = c.g, F = FINAL.sakura, d = t - F, V = c.yaw + .3; P.veu.poe(.6 * vai(t, .02, .35, F + .2, F + 1)); if (t < .5) junta(c.h, c.hg, 'flor', 4.5);
+    P.clarao(A.x, g + 1.2, A.z, 1 + 2.2 * ss(.4, F, t), .5 * vai(t, .4, 1.4, F, F + .2), 'flor', .2);
+    /* cinco lâminas caem uma a uma, inclinadas para fora: de cima é uma flor */
+    for (const b of c.laminas) { const e = t - b.t; if (e < -.2) continue; const q = cai(clamp(1 + e / .2, 0, 1)), x = Math.cos(V + b.n * TAU / 5), z = Math.sin(V + b.n * TAU / 5), r = 1.5, alto = 15 * (1 - q), ix = x * .62, iz = z * .62, f = ss(-.2, -.08, e) * (d > 0 ? 1 - ss(.03, .4, d) : 1);
+      gig.poe('sakura', A.x + x * r + ix * alto, g - .55 + alto, A.z + z * r + iz * alto, -ix, -1, -iz, 7.6, f, 1.15 + 1.5 * Math.exp(-Math.max(0, e) * 6) + (d > -.2 ? .8 : 0)); if (e < 0) P.feixe(A.x + x * r + ix * alto, g + alto, A.z + z * r + iz * alto, A.x + x * r + ix * (alto + 14), g + alto + 14, A.z + z * r + iz * (alto + 14), .3, .9, { forca: q, cor: 'flor', sem: b.n * .2, pb: .6, vel: 5 });
+      if (e >= 0 && d < .4) P.trinca(A.x + x * r, g, A.z + z * r, 2.4, 2.4, { forca: d > 0 ? 1 - ss(0, .4, d) : 1, cor: 'flor', sem: b.n * .3, abre: solta(Math.min(1, e / .15)) });
+      const k = e / .5; if (k > 0 && k < 1) { const a = V + b.n * 2.4, L = 3 + 5 * solta(Math.min(1, k * 4)); P.feixe(A.x - Math.cos(a) * L, g + 1.4 - L * .3, A.z - Math.sin(a) * L, A.x + Math.cos(a) * L, g + 1.4 + L * .3, A.z + Math.sin(a) * L, .5 * (1 - k), .5 * (1 - k), { forca: 1.2 * (1 - k), cor: 'flor', sem: b.n * .17, pa: .28, pb: .28, vel: 3, duro: .9 }); } }
+    /* a flor de energia: nasce fechada em volta das lâminas e se abre inteira no golpe final */
+    const nasce = ss(F - .42, F - .04, t), ab = d < 0 ? 0 : solta(Math.min(1, d / .42)), f = nasce * (1 - ss(.75, 1.45, d)); if (f > .01) for (let i = 0; i < 5; i++) for (const l of [-1, 1]) { P.cortes.poe(petala({ x: A.x, y: g + .25, z: A.z }, V + (i + .5) * TAU / 5 + Math.max(0, d) * .22, 5.2 * nasce + 4.6 * ab, 1.5 * nasce + 1.9 * ab, ab, l), { forca: (d < 0 ? .75 : 1.15) * f, cor: 'flor', sem: i * .21 + l * .07, rasgo: ss(.45, 1.4, d) * .85, crescente: true }); }
+    if (d > 0) { coluna(A, g, d / 1.2, 44, 2.6, 'flor'); choque(A, g, d / .8, 14, 'flor', 3.4); choque(A, g, (d - .14) / .8, 10, 'prata', 1.6); P.trinca(A.x, g, A.z, 9.5, 9.5, { forca: 1 - ss(.7, 1.5, d), calor: 1 - ss(.1, 1.3, d), cor: 'flor', sem: .4, abre: solta(Math.min(1, d / .16)) }); }
+  };
+
   function quando(t, f) { cena.fila.push({ t, f }); cena.fila.sort((a, b) => a.t - b.t); }
   /** Começa a cena. heroi e alvo = {x,y,z}; alvo pode faltar. */
   function comeca(espada, { heroi, alvo = null, yaw = 0 } = {}) {
@@ -186,6 +206,11 @@ export function createRitosEspadas(T, scene, api = {}) {
       quando(FINAL.quantum, () => { impacto(c.a, c.g, { cor: 'prata', raio: 9, quadro: 100, treme: .2, pedras: 34, chamas: 20 }); diz('estilhacos', { x: c.a.x, y: c.g + 1.8, z: c.a.z }, 90); for (const g of [.8, 2.3]) diz('estampa', 'vazio', { x: c.a.x, y: c.g + 1.8, z: c.a.z }, { tam: 7, vida: .6, giro: g }); });
     }
     if (espada === 'celeste') { quando(1.0, () => diz('som', 'launch', .9)); quando(FINAL.celeste, () => { impacto(c.h, c.hg, { cor: 'ouro', nova: 'solar', raio: 9.5, treme: .22, quadro: 70, chamas: 44 }); diz('estampa', 'sol', { x: c.h.x, y: c.hg + 2.5, z: c.h.z }, { tam: 7, vida: .9 }); }); }
+    if (espada === 'sakura') {
+      [.50, .70, .90, 1.10, 1.30].forEach((t, n) => { c.laminas.push({ n, t }); quando(t, () => { const a = yaw + .3 + n * TAU / 5, x = c.a.x + Math.cos(a) * 1.5, z = c.a.z + Math.sin(a) * 1.5; diz('som', 'blade', .8); diz('som', 'heavy', .5); diz('treme', .06); P.quebra(x, c.g, z, qtd(7), 4, .22); P.faiscas(x, c.g + .6, z, qtd(22), 7, 'flor', .12, .8); diz('petalas', { x: c.a.x, y: c.g + 1, z: c.a.z }, 22, 3.4, 5); }); });
+      quando(F_SAKURA - .3, () => diz('som', 'launch', .9));
+      quando(F_SAKURA, () => { impacto(c.a, c.g, { cor: 'flor', raio: 8.5, quadro: 90, treme: .2, chamas: 30, pedras: 26 }); diz('estampa', 'flor', { x: c.a.x, y: c.g + 2.6, z: c.a.z }, { tam: 6, vida: .8 }); diz('petalas', { x: c.a.x, y: c.g + 1.4, z: c.a.z }, 120, 5, 11); });
+    }
     return true;
   }
   /** Corte n da Passagem do Julgamento (0 a 15): vira uma linha enorme parada no ar. */

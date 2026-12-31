@@ -52,19 +52,6 @@ export function createZarkhaelCircularSword(opts={}){
  return api;
 }
 
-// Silhueta vertical do selo: anéis entrelaçados, oito lanças e olho-núcleo.
-function makeSigil(THREE){
- const group=new THREE.Group(),red=new THREE.MeshBasicMaterial({color:0xff153c,transparent:true,opacity:.92,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),
- dark=new THREE.MeshBasicMaterial({color:0x230014,transparent:true,opacity:.87,depthWrite:false,side:THREE.DoubleSide}),
- white=new THREE.MeshBasicMaterial({color:0xffc7e0,transparent:true,opacity:.93,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
- for(const [r,w,mat] of [[1.65,.055,red],[1.88,.065,dark],[2.04,.045,red],[.93,.035,red],[.73,.04,dark]])group.add(new THREE.Mesh(new THREE.RingGeometry(r-w,r+w,80),mat));
- const spikeShape=new THREE.Shape();spikeShape.moveTo(-.17,1.81);spikeShape.lineTo(0,2.68);spikeShape.lineTo(.17,1.81);spikeShape.lineTo(0,1.97);spikeShape.closePath();
- const spikeGeo=new THREE.ShapeGeometry(spikeShape);
- for(let i=0;i<8;i++){const s=new THREE.Mesh(spikeGeo,i%2?red:dark);s.rotation.z=i*Math.PI/4;group.add(s);}
- const eye=new THREE.Mesh(new THREE.RingGeometry(.2,.32,4),white);eye.rotation.z=Math.PI/4;group.add(eye);
- for(let i=0;i<12;i++){const a=i*Math.PI/6,t=new THREE.Mesh(new THREE.PlaneGeometry(.16,.045),red);t.position.set(Math.cos(a)*1.46,Math.sin(a)*1.46,0);t.rotation.z=a;group.add(t);}
- group.userData.materials=[red,dark,white];return group;
-}
 /**
  * Desenho da sentença (refeito na Mod 459: a onda era um anel com parede, a carga três recortes de papel e o fim, 32 cones).
  *  carga  — a lâmina de luz cresce da ponta da espada para o lado, com cometas e brasas correndo para ela;
@@ -73,8 +60,8 @@ function makeSigil(THREE){
  *  fim    — a crista se parte em labaredas, lascas e brasas no raio do choque.
  */
 export function createZarkhaelCircularSwordVFX(THREE,scene){
- const root=new THREE.Group();root.name='ZarkhaelSentenca278';scene.add(root);
- const sigil=makeSigil(THREE);root.add(sigil);
+ const root=new THREE.Group();root.name='ZarkhaelSentenca278';scene.add(root); // Mod 528: sem o selo de anéis chapados atrás dele — a carga já se lê pela lâmina de luz
+
  const luz=new THREE.Group();scene.add(luz);const N=18,pts=new Float32Array(N*3),QUARTO=Math.PI/2;
  const K=createPoderAbissal(THREE,luz,{feixes:4,cortes:9,segsCorte:30,trincas:3,claroes:6,pontos:640,lascas:30,chamas:520,faixas:6,segs:16,novas:0}),{al}=K;
  let weapon=null,energy=null,tip=null,seconds=0,conta=0,de=null,bateu=false,ligado=false;const sourceP=new THREE.Vector3();
@@ -107,13 +94,8 @@ export function createZarkhaelCircularSwordVFX(THREE,scene){
    if(de!==s){K.clear();de=s;bateu=false;}ligado=true;
    const b=ctx.boss||s.boss,low=!!ctx.low,ground=ctx.ground||(()=>b.y),yaw=b.yaw||0,O=s.boss;
    root.position.set(b.x,0,b.z);K.comeca(ctx.camera,dt,low);
-   const f=Math.sin(yaw),z=Math.cos(yaw);
-   sigil.visible=s.phase==='aura'||s.phase==='charge'||s.phase==='spin';
+
    const rise=s.phase==='aura'?ease(s.t/.6):s.phase==='charge'||s.phase==='spin'?1:0;
-   sigil.position.set(-f*.8,b.y+2.35,-z*.8);sigil.quaternion.copy(ctx.camera.quaternion);
-   sigil.rotation.z=Math.sin(seconds*.7)*.045;
-   sigil.scale.setScalar((.5+.5*rise)*(1+.03*Math.sin(seconds*7)));
-   sigil.userData.materials[0].opacity=.12+.8*rise;
    const T=sword.T,charge=s.phase==='aura'?ease(s.t/Math.max(.001,T.aura))*.18:s.phase==='charge'?.18+.82*s.charge:s.phase==='spin'?1:s.phase==='wave'?Math.max(.1,1-s.radius/T.range):s.phase==='detonate'?.4:0;
    if(energy)for(const [i,m] of energy.entries())m.opacity=Math.min(1,.12+(i===0?.6:.34)*charge*(.78+.22*Math.sin(seconds*17)));
    if(rise>0){const p=carga(b,yaw,charge,s.phase==='spin',low);
@@ -132,7 +114,7 @@ export function createZarkhaelCircularSwordVFX(THREE,scene){
     const gy=ground(O.x,O.z),m=Math.min(9,r*1.05);K.trinca(O.x,gy,O.z,m,m,{forca:.45*(1-k),calor:.2*(1-k),sem:.35});}
    K.termina();
  }
- function clear(){ligado=false;de=null;bateu=false;sigil.visible=false;K.clear();if(energy)for(const m of energy)m.opacity=.18;}
+ function clear(){ligado=false;de=null;bateu=false;K.clear();if(energy)for(const m of energy)m.opacity=.18;}
  function dispose(){K.dispose();scene.remove(luz);scene.remove(root);const geometries=new Set(),materials=new Set();root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of [].concat(o.material))materials.add(m);});for(const g of geometries)g.dispose();for(const m of materials)m.dispose();}
  clear();return{root,update,clear,dispose,setWeapon,get weaponReady(){return !!weapon;},get bladeTip(){if(!tip)return null;return tip.getWorldPosition(new THREE.Vector3());}};
 }

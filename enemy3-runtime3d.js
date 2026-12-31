@@ -1,5 +1,5 @@
 import { buildAbyssAxe } from './vorgazhek-axe3d.js?v=mod331';
-import { buildExecutionerScythe } from './zarkhael-scythe3d.js?v=mod332';
+import { buildExecutionerScythe } from './zarkhael-scythe3d.js?v=mod528';
 import { buildRosarySword, buildAbyssJawSword } from './veraxion-swords3d.js?v=mod333';
 import { buildCrimsonKatana } from './crimson-katana3d.js';
 import { buildThroneBlade } from './vhazrael-vfx3d.js';
@@ -45,7 +45,7 @@ export function attachKatana(T, scene, b, kind = 'e3boss') {
 export function poseKatana(T, b, a, dt, time, low) {
   const root = b.weaponRoot, h = b.hand, w = b.weapon; if (!root || !h) return;
   const V = b._kv || (b._kv = { p: new T.Vector3(), d: new T.Vector3(), f: new T.Vector3(), x: new T.Vector3(), m: new T.Matrix4() });
-  h.updateWorldMatrix(true, false); h.getWorldPosition(root.position);
+  h.updateWorldMatrix(true, false); if (b.cabo) root.position.copy(b.cabo).applyMatrix4(h.matrixWorld); else h.getWorldPosition(root.position); // Mod 528: a arma sai da palma, não do pulso
   if (a.kind === 'vorgazhek') return poseAxe(T, b, a, dt, time, low, V);
   if (a.kind === 'zarkhael') return poseExecScythe(T, b, a, dt, time, low, V);
   if (a.kind === 'veraxion') return poseDualSwords(T, b, a, dt, time, low, V);
@@ -95,7 +95,7 @@ function poseDualSwords(T, b, a, dt, time, low, V) {
   b.weapon.userData.charge(b.vxCharge); R.visible = b.holder.visible; b.weapon.userData.updateFx(time, a.phase2 ? 1 : 0, low, R.visible);
   const L = b.weaponRoot2, s = a.vxThrown; if (!L) return;
   if (s && s.alive) { L.position.set(s.x, s.y, s.z); V.d.set(s.dx, 0, s.dz); V.q.setFromAxisAngle(V.h.set(0, 1, 0), Math.atan2(s.dx, s.dz)); L.quaternion.setFromAxisAngle(V.h.set(1, 0, 0), Math.PI / 2).premultiply(V.q); L.rotateOnAxis(V.h.set(0, 0, 1), s.spin || 0); b.vxThrowVis = true; }
-  else if (b.lhand) { b.lhand.updateWorldMatrix(true, false); b.lhand.getWorldPosition(L.position); b.lhand.getWorldQuaternion(L.quaternion); if (b.grip) L.quaternion.multiply(b.grip); clearFloor(T, V, L, a, 1.1); b.vxThrowVis = false; }
+  else if (b.lhand) { b.lhand.updateWorldMatrix(true, false); if (b.cabo) L.position.set(-b.cabo.x, b.cabo.y, b.cabo.z).applyMatrix4(b.lhand.matrixWorld); else b.lhand.getWorldPosition(L.position); b.lhand.getWorldQuaternion(L.quaternion); if (b.grip) L.quaternion.multiply(b.grip); clearFloor(T, V, L, a, 1.1); b.vxThrowVis = false; }
   b.weapon2.userData.charge(b.vxCharge); L.visible = b.holder.visible && !(a.act && a.act.type === 'vxThrow' && a.act.phase === 'beat'); b.weapon2.userData.updateFx(time, a.phase2 ? 1 : 0, low, L.visible);
 }
 /** Missão 20/11 — Foice do Carrasco do ZAR'KHAEL: presa ao osso RightHand com a empunhadura medida; quando o clipe junta as

@@ -526,21 +526,21 @@ test('recompensa soma ao saldo atual e claim atômico evita perda, retry duplo e
   runInNewContext(recovery + '\nthis.__settle = settlePendingSideReward;', context);
 
   assert.equal(context.__settle(), 'pending', 'falha do primeiro save mantém o recibo');
-  assert.equal(context.coins, 122, 'recompensa soma +10 ao saldo aumentado por combate');
+  assert.equal(context.coins, 212, 'recompensa soma +100 ao saldo aumentado por combate');
   assert.equal(context.playerXp, 190, 'recompensa soma +30 ao XP aumentado por combate');
   assert.ok(context.sideRewardClaims.includes(pending.claimId));
   assert.ok(state.pendingReward);
 
   context.allowSave = true;
   assert.equal(context.__settle(), 'applied', 'retry persiste o mesmo saldo e o claim');
-  assert.equal(context.coins, 122, 'retry não duplica moedas');
+  assert.equal(context.coins, 212, 'retry não duplica moedas');
   assert.equal(context.playerXp, 190, 'retry não duplica XP');
   assert.equal(context.saveCount, 2);
   assert.equal(context.sideSaveCount, 1);
   assert.equal(state.pendingReward, null);
   const committed = JSON.parse(storage.get(context.PROGRESS_KEY));
   assert.deepEqual(committed.sideRewardClaims, [pending.claimId]);
-  assert.equal(committed.coins, 122);
+  assert.equal(committed.coins, 212);
   assert.equal(committed.xp, 190);
 
   // Crash depois do snapshot V6 e antes de limpar o recibo do save da vila.
@@ -557,7 +557,7 @@ test('recompensa soma ao saldo atual e claim atômico evita perda, retry duplo e
   runInNewContext(recovery + '\nthis.__settle = settlePendingSideReward;', recoveryAfterCrash);
   assert.equal(recoveryAfterCrash.__settle(), 'already-applied');
   assert.equal(reloaded.pendingReward, null);
-  assert.equal(recoveryAfterCrash.coins, 122);
+  assert.equal(recoveryAfterCrash.coins, 212);
   assert.equal(recoveryAfterCrash.playerXp, 190);
   assert.equal(recoveryAfterCrash.saveCount, 0, 'crash recovery não grava/credita novamente a campanha');
 });
@@ -746,7 +746,7 @@ test('falha ao salvar a entrega da vila restaura ready sem pagar', () => {
       }
     },
     refreshSideQuests() {},
-    questForGiver,
+    questForGiver, questStep: 0, falaDoPedido: (q, qual) => q[qual],
     showDialogue(_lines, onComplete) { calls.dialogue = onComplete; },
     turnInSide,
     mapState: { waystones: eldoriaWaystones(3) },

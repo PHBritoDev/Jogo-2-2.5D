@@ -12,11 +12,18 @@
  * Estilos: 'prota' (branco intenso, prata, toques de ouro pálido/ciano) e 'demon' (núcleo escuro, borda violeta
  * elétrica, três riscos paralelos de garra). Um golpe comum nunca usa o tamanho/brilho de ultimate.
  */
+import { criaLuas, criaLeitor } from './lua-corte3d.js';
 const STYLES = {
   /* Combate de referência (7cd9ab51): crescente larga de núcleo branco com borda carmesim e esteira escura — lê em
      cenário claro, dura o bastante para o arco inteiro ficar na tela, e passa bem da ponta da lâmina. */
-  prota: { core: 0xffffff, body: 0xfff1f4, rim: 0xff2346, accent: 0xffd6de, dark: 0x16030a, blend: 'add', rakes: 1, width: 1.3, ext: 1.7, inner: .06, life: .36, sparks: 0xfff4f6, spark2: 0xff3a5a, star: 0xffffff },
+  prota: { core: 0xffffff, body: 0xff3a58, lua: 0xff2a4c, rim: 0xc00a2c, accent: 0xffd6de, dark: 0x16030a, blend: 'add', rakes: 1, width: 1.3, ext: 1.7, inner: .06, life: .36, sparks: 0xfff4f6, spark2: 0xff3a5a, star: 0xffffff },
   /* Esteira do dash: fita carmesim rente ao corpo, do ponto de partida ao de chegada (risco vermelho longo da referência) */
+  // Mod 548 — espadas da loja: cada uma com a sua lua (o rastro fino delas continua em espadas-vfx3d.js)
+  aurora: { core: 0xfff6dc, body: 0xff6a1a, rim: 0x9a1400, accent: 0xffc04a, dark: 0x140300, rakes: 1, width: 1.25, ext: 1.7, inner: .06, life: .36, sparks: 0xffb050, spark2: 0xff4a10, star: 0xffffff },
+  vigilia: { core: 0xffd8dc, body: 0xc0102c, rim: 0x1c0008, accent: 0xff5a6a, dark: 0x050002, rakes: 3, width: 1.25, ext: 1.8, inner: .06, life: .36, sparks: 0xff4a5a, spark2: 0x3a0008, star: 0xffffff },
+  quantum: { core: 0xffffff, body: 0xe6ecf8, rim: 0xd0142c, accent: 0xffffff, dark: 0x0a0204, rakes: 1, width: 1.3, ext: 1.8, inner: .06, life: .36, sparks: 0xffffff, spark2: 0xff3048, star: 0xffffff },
+  sakura: { core: 0xffffff, body: 0xff6ea6, rim: 0xb01458, accent: 0xffd0e2, dark: 0x16020a, rakes: 1, width: 1.3, ext: 1.85, inner: .06, life: .4, sparks: 0xffc2da, spark2: 0xff5c98, star: 0xffffff },
+  celeste: { core: 0xffffff, body: 0xffb21e, rim: 0xb84a00, accent: 0xfff0a0, dark: 0x140800, rakes: 1, width: 1.35, ext: 1.9, inner: .06, life: .4, sparks: 0xffe08a, spark2: 0xff9a20, star: 0xffffff },
   dash: { core: 0xffe8ec, body: 0xff1b3d, rim: 0x6a0016, accent: 0xffffff, dark: 0x1a0008, blend: 'normal', rakes: 1, width: 1, ext: .25, inner: 0, life: .42, sparks: 0xff4d6a, spark2: 0xffffff, star: 0xffe0e6 },
   // Mod 320: VHAZRAEL — crescente grossa de núcleo branco-amarelo, corpo carmesim e borda violeta escura (referência: rastros largos dos vídeos do criador, identidade própria)
   vhazrael: { core: 0xfff3dc, body: 0xd8142e, rim: 0x5c0b86, accent: 0xffc46a, dark: 0x2a0208, blend: 'normal', rakes: 1, width: 1.15, ext: .8, inner: .12, life: .4, sparks: 0xff5a4a, spark2: 0x8a1cff, star: 0xffe2c8 },
@@ -30,6 +37,9 @@ const STYLES = {
   greedSolar: { core: 0xffffff, body: 0xffc23a, rim: 0xff7a10, accent: 0xfff0a8, dark: 0x2a1200, blend: 'add', rakes: 1, width: .7, ext: 1.1, inner: .08, life: .26, sparks: 0xffe08a, spark2: 0xff8a20, star: 0xffffff },
   greedHybrid: { core: 0xfff0d0, body: 0x3a1018, rim: 0xd8a040, accent: 0xb04aff, dark: 0x0a0204, blend: 'normal', rakes: 4, width: .85, ext: .9, inner: .14, life: .28, sparks: 0xffc860, spark2: 0x8a2aff, star: 0xfff0c0 },
   zarkhael: { core: 0xffe1fb, body: 0x7a16e8, rim: 0xff4a1e, accent: 0xff4fb4, dark: 0x0c0210, blend: 'add', rakes: 1, width: 1.05, ext: 1, inner: .12, life: .34, sparks: 0xff6a3a, spark2: 0xb44dff, star: 0xffd6f6 }, // missão 20/11: foice do Carrasco (violeta com borda rubra)
+  // Mod 524 — Mira: fita de sangue fina (corte) e a larga do golpe que fecha a sequência
+  mira: { core: 0xffd9d2, body: 0xb3081a, rim: 0x2c0006, accent: 0xff4636, dark: 0x0e0002, blend: 'normal', rakes: 2, width: .7, ext: .4, inner: .05, life: .3, sparks: 0xff3a2a, spark2: 0x4a0008, star: 0xffd8d0 },
+  miraF: { core: 0xffffff, body: 0xe00f22, rim: 0x3a0008, accent: 0xff8a70, dark: 0x120002, blend: 'normal', rakes: 1, width: 1.1, ext: .7, inner: .05, life: .4, sparks: 0xff4a34, spark2: 0x5a000a, star: 0xffe6e0 },
   // Demonio2: faixa de caos magenta com borda negra (2 lâminas) e o arco largo dos giros — ver demonio2-combat3d.js
   demonio2: { core: 0xffe6fb, body: 0xd61f9e, rim: 0x1a0014, accent: 0xff4a7a, dark: 0x050004, blend: 'normal', rakes: 2, width: .8, ext: 1, inner: .1, life: .26, sparks: 0xff4ad0, spark2: 0x2a0024, star: 0xffd6f4 },
   demonio2G: { core: 0xfff0fc, body: 0xb0107e, rim: 0x080006, accent: 0xff7ab8, dark: 0x030002, blend: 'normal', rakes: 1, width: 1.2, ext: 1.2, inner: .14, life: .34, sparks: 0xff6ad8, spark2: 0x200018, star: 0xffffff },
@@ -46,37 +56,50 @@ const STYLES = {
   cobradorRF: { core: 0xffffff, body: 0x9ad0ff, rim: 0x1b3d70, accent: 0xffffff, dark: 0x04090f, blend: 'normal', rakes: 1, width: .8, ext: .8, inner: .06, life: .3, sparks: 0xd8eeff, spark2: 0x2a5490, star: 0xffffff },
   cobradorP: { core: 0xffe9c8, body: 0xe0561a, rim: 0x2a0a02, accent: 0xffb050, dark: 0x0c0301, blend: 'normal', rakes: 1, width: 1.1, ext: .6, inner: .1, life: .34, sparks: 0xffa040, spark2: 0x5a1a04, star: 0xffe2b0 },
   cobradorPF: { core: 0xffffff, body: 0xff7a1e, rim: 0x4a1202, accent: 0xffd890, dark: 0x140501, blend: 'normal', rakes: 1, width: 1.45, ext: .9, inner: .1, life: .44, sparks: 0xffc060, spark2: 0x8a2a06, star: 0xfff2d0 },
+  campeao: { core: 0xfffdf0, body: 0xffb52e, rim: 0x6a3204, accent: 0xffe9a8, dark: 0x1c0d02, blend: 'normal', rakes: 1, width: 1.3, ext: .9, inner: .08, life: .34, sparks: 0xffd46a, spark2: 0x7a4408, star: 0xfff4cc },
+  campeaoF: { core: 0xffffff, body: 0xff9a14, rim: 0x7a3000, accent: 0xfff0b8, dark: 0x201002, blend: 'normal', rakes: 1, width: 1.75, ext: 1.2, inner: .08, life: .46, sparks: 0xffc040, spark2: 0x9a4a06, star: 0xffffff },
+  mestra: { core: 0xffffff, body: 0xff8cc6, rim: 0x7a1848, accent: 0xffe0f0, dark: 0x1a040e, blend: 'normal', rakes: 1, width: 1.1, ext: .8, inner: .06, life: .34, sparks: 0xffb8dc, spark2: 0x8a2456, star: 0xfff0f8 },
+  mestraF: { core: 0xffffff, body: 0xff5cae, rim: 0x8a1450, accent: 0xffd0e8, dark: 0x22040f, blend: 'normal', rakes: 1, width: 1.5, ext: 1.1, inner: .06, life: .44, sparks: 0xffa0d2, spark2: 0xa02a66, star: 0xffffff },
   demon: { core: 0xf3d9ff, body: 0x8b2cff, rim: 0x4a0f8f, accent: 0x1a0626, dark: 0x07010d, blend: 'add', rakes: 3, width: .55, ext: .9, inner: .1, life: .22, sparks: 0xc57cff, spark2: 0x2b0a40, star: 0xe7c2ff },
 };
 const byStyle = f => Object.fromEntries(Object.keys(STYLES).map(k => [k, f(STYLES[k])]));
 const NOISE = 'float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}';
 
-export function createSlashVFX(T, scene, { segments = 40, slashes = 6, waves = 8, sparks = 220, stars = 6 } = {}) {
+export function createSlashVFX(T, scene, { segments = 72, slashes = 6, waves = 8, sparks = 220, stars = 6, porte = 1 } = {}) {
   const root = new T.Group(); root.name = 'CortesCinematicos314'; scene.add(root);
+  const luas = porte > 1 ? criaLuas(T, root, STYLES, { vagas: 12 }) : null, leLua = criaLeitor(T);
   let time = 0, quality = 'high';
   // ---------------- crescente varrido (faixa com nascimento por amostra) ----------------
-  const slashMat = st => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, blending: st.blend === 'normal' ? T.NormalBlending : T.AdditiveBlending, /* Mod 320: 'normal' = faixa carmesim legível sobre cenário claro */
-    uniforms: { uTime: { value: 0 }, uLife: { value: st.life }, uCore: { value: new T.Color(st.core) }, uBody: { value: new T.Color(st.body) }, uRim: { value: new T.Color(st.rim) }, uAccent: { value: new T.Color(st.accent) }, uRakes: { value: st.rakes }, uGain: { value: 1 }, uSeed: { value: 0 }, uHead: { value: 0 }, uLength: { value: 1 } },
+  const slashMat = st => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation,
+    uniforms: { uTime: { value: 0 }, uLife: { value: st.life * (porte > 1 ? 1.3 : 1) }, uCore: { value: new T.Color(st.core) }, uBody: { value: new T.Color(st.body) }, uRim: { value: new T.Color(st.rim) }, uAccent: { value: new T.Color(st.accent) }, uRakes: { value: st.rakes }, uGain: { value: 1 }, uSeed: { value: 0 }, uHead: { value: 0 }, uLength: { value: 1 } },
     vertexShader: 'attribute float aBirth;uniform float uLength;varying vec2 vUv;varying float vBirth;varying float vNear;void main(){vUv=vec2(uv.x/max(uLength,.0001),uv.y);vBirth=aBirth;vec4 mv=modelViewMatrix*vec4(position,1.);vNear=smoothstep(.7,2.4,-mv.z);gl_Position=projectionMatrix*mv;}',
+    /* Mod 548 — corte de energia: fio branco quente na borda que corta, corpo de plasma puxado em fios no sentido do golpe,
+       que se rasga em tiras (não desbota), e um segundo arco fino atrás. Cor da lâmina em três tons; cobre o fundo, então
+       aparece igual de dia e de noite. */
     fragmentShader: `precision highp float;varying vec2 vUv;varying float vBirth;varying float vNear;uniform float uTime,uLife,uRakes,uGain,uSeed,uHead;uniform vec3 uCore,uBody,uRim,uAccent;${NOISE}
-      void main(){float age=(uTime-vBirth)/uLife;if(age>1.)discard;float u=vUv.x,v=vUv.y;
-        float lead=smoothstep(uHead-.35,uHead,u);float tail=smoothstep(0.,.22,u);
-        float n=vn(vec2(u*14.+uSeed,v*3.-uTime*6.)),n2=vn(vec2(u*38.+uSeed*2.,v*9.+uTime*3.));
-        float edgeV=smoothstep(.2,.92,v)*(1.-smoothstep(.96,1.,v));float core=exp(-pow((v-.86)*7.,2.));
-        float rake=1.;if(uRakes>1.5){float r=fract(v*3.);rake=smoothstep(.0,.18,r)*(1.-smoothstep(.42,.62,r));core=exp(-pow((r-.3)*9.,2.));edgeV=rake;}
-        float erode=smoothstep(age*1.05,age*1.05+.25,n*.75+n2*.25+(1.-v)*.15);
-        float halo=smoothstep(0.,.55,v)*(1.-smoothstep(.9,1.,v));
-        float a=(halo*.7+edgeV*1.1+core*2.6)*tail*(.6+.4*lead)*erode*(1.-smoothstep(.6,1.,age))*uGain;
-        vec3 c=mix(uRim,uBody,smoothstep(.2,.7,v));c=mix(c,uCore,clamp(core*(.7+.3*lead),0.,1.));c+=uAccent*step(.82,n2)*smoothstep(.45,.9,v)*.8;
-        a*=vNear;if(a<.012)discard;gl_FragColor=vec4(c*(1.2+core*.8),min(1.,a));}` });
+      float fios(vec2 p){float a=vn(p),b=vn(p*vec2(1.7,2.3)+9.);return 1.-abs(a*.65+b*.35-.5)*2.;}
+      void main(){float age=(uTime-vBirth)/uLife;if(age>1.)discard;float u=vUv.x,v=vUv.y,nasce=smoothstep(0.,.04,age);
+        float w=smoothstep(0.,.55,u)*(1.-.6*smoothstep(.9,1.,u)),q,nucleo,corpo,borda;
+        float f=fios(vec2(u*3.2-uTime*2.6+uSeed,v*15.+uSeed)),g=fios(vec2(u*7.-uTime*5.+uSeed,v*34.));
+        if(uRakes>1.5){float k=floor(min(v*3.,2.99)),r=fract(v*3.)+(f-.5)*.12,uu=clamp((u-.07*(2.-k))/(1.-.07*(2.-k)),0.,1.);
+          float th=.46*smoothstep(0.,.55,uu)*(1.-.75*smoothstep(.88,1.,uu))*(k==1.?1.15:.88);if(th<.012)discard;
+          float d=abs(r-.5)/th;if(d>1.)discard;q=1.-d;nucleo=smoothstep(.55,.85,q+(f-.5)*.35);corpo=smoothstep(.05,.45,q);borda=1.-smoothstep(.0,.35,q);
+        }else{q=1.-(1.-v)/max(w,.04);if(q<0.)discard;float qq=clamp(q+(f-.5)*.16,0.,1.);
+          nucleo=smoothstep(.80,.92,q)*(1.-smoothstep(.975,1.,q));
+          corpo=smoothstep(.02,.55,qq)*(.45+.55*smoothstep(.25,.8,f));borda=1.-smoothstep(0.,.45,qq);}
+        float rasga=smoothstep(.12,1.,age)*1.15-(uRakes>1.5?q*.3:smoothstep(.7,.95,q)*.35),corte=f*.55+g*.25+.2*q-rasga;if(corte<0.)discard;
+        float fim=1.-smoothstep(0.,.08,corte);nucleo=clamp(nucleo*(1.-smoothstep(.25,.75,age)),0.,1.);
+        vec3 c=mix(uRim,uBody,smoothstep(.05,.6,corpo));c=mix(c,uAccent,smoothstep(.62,.9,f)*corpo*.45);c=mix(c,uCore,nucleo);
+        float a=clamp((corpo*.85+nucleo)*(1.-smoothstep(.75,1.,age))*nasce*min(1.,uGain+.1),0.,1.)*vNear;if(a<.012)discard;
+        gl_FragColor=vec4(c*(1.05+nucleo*.55)*a,a*.92);}` });
   /* Sombra/fumaça sob o corte (mistura normal): dá contraste em cenário claro como nas referências — núcleo claro sobre
      uma esteira escura que se esgarça, em vez de só somar luz (que some sobre grama ensolarada). */
   const smokeMat = st => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false,
     uniforms: { uTime: { value: 0 }, uLife: { value: st.life * 1.25 }, uDark: { value: new T.Color(st.dark || 0x05070d) }, uGain: { value: 1 }, uSeed: { value: 0 }, uRakes: { value: st.rakes }, uLength: { value: 1 } },
     vertexShader: 'attribute float aBirth;uniform float uLength;varying vec2 vUv;varying float vBirth;varying float vNear;void main(){vUv=vec2(uv.x/max(uLength,.0001),uv.y);vBirth=aBirth;vec4 mv=modelViewMatrix*vec4(position,1.);vNear=smoothstep(.7,2.4,-mv.z);gl_Position=projectionMatrix*mv;}',
     fragmentShader: `precision highp float;varying vec2 vUv;varying float vBirth;varying float vNear;uniform float uTime,uLife,uGain,uSeed,uRakes;uniform vec3 uDark;${NOISE}
-      void main(){float age=(uTime-vBirth)/uLife;if(age>1.)discard;float u=vUv.x,v=vUv.y;float n=vn(vec2(u*9.+uSeed,v*4.-uTime*3.));
-        float band=uRakes>1.5?smoothstep(.0,.3,fract(v*3.))*(1.-smoothstep(.5,.8,fract(v*3.))):smoothstep(.05,.45,v)*(1.-smoothstep(.7,.92,v));
+      void main(){float age=(uTime-vBirth)/uLife;if(age>1.)discard;float u=vUv.x,v=vUv.y;float n=vn(vec2(u*9.+uSeed,v*4.-uTime*3.));float w=smoothstep(0.,.5,u)*(1.-.7*smoothstep(.88,1.,u));if(uRakes<1.5){v=1.-(1.-v)/max(w,.04);if(v<0.)discard;}
+        float band=(uRakes>1.5?w:1.)*(uRakes>1.5?smoothstep(.0,.3,fract(v*3.))*(1.-smoothstep(.5,.8,fract(v*3.))):smoothstep(.05,.45,v)*(1.-smoothstep(.7,.92,v)));
         float a=band*smoothstep(0.,.25,u)*smoothstep(age,age+.35,n)*(1.-smoothstep(.4,1.,age))*.5*uGain;a*=vNear;if(a<.02)discard;gl_FragColor=vec4(uDark,a);}` });
   function makeSlash() {
     const N = segments, pos = new Float32Array(N * 2 * 3), uv = new Float32Array(N * 2 * 2), birth = new Float32Array(N * 2), idx = [];
@@ -97,7 +120,7 @@ export function createSlashVFX(T, scene, { segments = 40, slashes = 6, waves = 8
   }
   const slashPool = Array.from({ length: slashes }, makeSlash), byKey = new Map();
   let slashCursor = 0;
-  const _a = new T.Vector3(), _b = new T.Vector3(), _d = new T.Vector3();
+  const _v0 = new T.Vector3(), _v1 = new T.Vector3(), _a = new T.Vector3(), _b = new T.Vector3(), _d = new T.Vector3();
   // Three.js r160 update ranges are component offsets; reuse one pending range per ribbon attribute.
   function publishSlashRange(attribute, reusableRange, start, count, full = false) {
     if (typeof attribute.addUpdateRange === 'function' && typeof attribute.clearUpdateRanges === 'function' && Array.isArray(attribute.updateRanges)) {
@@ -130,21 +153,54 @@ export function createSlashVFX(T, scene, { segments = 40, slashes = 6, waves = 8
    * Amostra da arma: key identifica o golpe (serial); base/tip no mundo; style; gain (0,7 comum … 1,15 finalizador).
    * extend: quanto o halo passa da ponta (m); inner: fração da lâmina onde a faixa começa.
    */
-  function sample(key, base, tip, { style = 'prota', gain = 1, extend, inner } = {}) {
+  function sample(key, base, tip, { style = 'prota', gain = 1, extend, inner, soLua = false } = {}) {
     let s = byKey.get(key);
-    if (!s) { s = slashPool[slashCursor++ % slashPool.length]; if (s.key !== null) byKey.delete(s.key); s.key = key; s.n = 0; s.style = style; s.m.material = s.mats[style] || s.mats.prota; s.sm.material = s.smokes[style] || s.smokes.prota; s.sm.material.uniforms.uSeed.value = Math.random() * 50; s.m.material.uniforms.uSeed.value = Math.random() * 50; s.m.material.uniforms.uGain.value = gain; s.m.visible = true; byKey.set(key, s); s.lastP = null; }
-    const st = STYLES[s.style] || STYLES.prota, ext = extend ?? st.ext, inn = inner ?? st.inner;
+    if (!s) { s = slashPool[slashCursor++ % slashPool.length]; if (s.key !== null) byKey.delete(s.key); s.key = key; s.n = 0; if (s.lua) s.lua.zera = true; s.style = style; s.m.material = s.mats[style] || s.mats.prota; s.sm.material = s.smokes[style] || s.smokes.prota; s.sm.material.uniforms.uSeed.value = Math.random() * 50; s.m.material.uniforms.uSeed.value = Math.random() * 50; s.m.material.uniforms.uGain.value = gain; s.m.visible = true; byKey.set(key, s); s.lastP = null; }
+    const st = STYLES[s.style] || STYLES.prota, ext = (extend ?? st.ext) * (s.style === 'dash' || porte === 1 ? 1 : .15), inn = s.style === 'dash' || porte === 1 ? inner ?? st.inner : Math.max(.72, inner ?? st.inner);
     _d.set(tip.x - base.x, tip.y - base.y, tip.z - base.z); const L = _d.length() || 1; _d.multiplyScalar(1 / L);
     _a.set(base.x + _d.x * L * inn, base.y + _d.y * L * inn, base.z + _d.z * L * inn);
     _b.set(tip.x + _d.x * ext * st.width, tip.y + _d.y * ext * st.width, tip.z + _d.z * ext * st.width);
+    if (luas && s.style !== 'dash') { const l = leLua(s, _v0.copy(base), _v1.copy(tip), (extend ?? st.ext) * porte * Math.min(1.1, gain)); if (l) luas.abre(l.centro, l.ini, l.gira, l.raio, { estilo: s.style, ganho: gain, vida: .38 + st.life * .5 }); }
+    if (soLua) { s.last = time; return; }
     if (s.lastP && s.lastP.distanceToSquared(_b) < .0009) return; // parado: não acumula amostras inúteis
     s.lastP = (s.lastP || new T.Vector3()).copy(_b);
+    curva(s, _a, _b);
+  }
+  /* Mod 525 — a arma anda em arco, mas chega em poucas amostras por golpe (ainda menos no celular) e o corte saía em
+     pedaços retos. Cada trecho vira um arco que sai na direção em que o anterior chegou; trecho reto não ganha ponto. */
+  const _T = new T.Vector3(), _E = new T.Vector3(), _C = new T.Vector3(), _P = new T.Vector3(), _Q = new T.Vector3(), PASSO = .14;
+  function arco(s, a0, b0, t0, a1, b1, t1, dir, fim) { // dir: direção na saída (muda para a da chegada)
+    _C.copy(b1).sub(b0); const L = _C.length(); if (L < 1e-5) return; _C.multiplyScalar(1 / L);
+    let c = dir.dot(_C); if (c < .35) { dir.addScaledVector(_C, .9 - c).normalize(); c = dir.dot(_C); } // volta seca: não faz laço
+    const ang = Math.acos(Math.min(1, Math.max(-1, c))) * 2, n = ang < PASSO ? 0 : Math.min(7, Math.floor(ang / PASSO)), M = L * (1 + ang * ang / 24);
+    _E.copy(_C).multiplyScalar(2 * c).sub(dir).normalize();
+    for (let i = 1; i <= n; i++) { const k = i / (n + 1), k2 = k * k, k3 = k2 * k;
+      _Q.copy(b0).multiplyScalar(2 * k3 - 3 * k2 + 1).addScaledVector(dir, (k3 - 2 * k2 + k) * M).addScaledVector(b1, 3 * k2 - 2 * k3).addScaledVector(_E, (k3 - k2) * M);
+      _P.copy(a0).lerp(a1, k); ponto(s, _P, _Q, t0 + (t1 - t0) * k); }
+    if (fim) ponto(s, a1, b1, t1); dir.copy(_E);
+  }
+  function curva(s, a, b) {
+    const c = s.c || (s.c = { n: 0, a: new T.Vector3(), b: new T.Vector3(), t: 0, dir: new T.Vector3(), a0: new T.Vector3(), b0: new T.Vector3(), t0: 0 });
+    if (s.n === 0) c.n = 0;
+    if (c.n === 0) ponto(s, a, b, time);
+    else if (c.n === 1) { ponto(s, a, b, time); c.dir.copy(b).sub(c.b).normalize(); c.a0.copy(c.a); c.b0.copy(c.b); c.t0 = c.t; }
+    else {
+      if (c.n === 2) { // com três amostras já se conhece a curva: o primeiro trecho é refeito
+        _T.copy(b).sub(c.b).normalize(); const vira = c.dir.dot(_T);
+        if (vira < .985 && vira > -.2) { const d = c.dir.clone(), meio = d.clone().add(_T).normalize(); d.multiplyScalar(2 * d.dot(meio)).sub(meio).normalize(); s.n = 1; arco(s, c.a0, c.b0, c.t0, c.a, c.b, c.t, d, true); c.dir.copy(d); }
+      }
+      arco(s, c.a, c.b, c.t, a, b, time, c.dir, true);
+    }
+    c.a.copy(a); c.b.copy(b); c.t = time; c.n++;
+    if (quality !== 'low' && Math.random() < .55 * s.m.material.uniforms.uGain.value) spark(b, { x: _d.x * 2 + (Math.random() - .5) * 3, y: _d.y * 2 + Math.random() * 1.5, z: _d.z * 2 + (Math.random() - .5) * 3 }, s.style, .22);
+  }
+  function ponto(s, _a, _b, quando) {
     const full = s.n === segments;
     if (full) { s.pos.copyWithin(0, 6); s.birth.copyWithin(0, 2); s.n--; }
     const i = s.n++, offset = i * 6, birthOffset = i * 2;
     s.pos[offset] = _a.x; s.pos[offset + 1] = _a.y; s.pos[offset + 2] = _a.z;
     s.pos[offset + 3] = _b.x; s.pos[offset + 4] = _b.y; s.pos[offset + 5] = _b.z;
-    s.birth[birthOffset] = s.birth[birthOffset + 1] = time; s.last = time;
+    s.birth[birthOffset] = s.birth[birthOffset + 1] = quando; s.last = time;
     s.g.setDrawRange(0, Math.max(0, (s.n - 1) * 6));
     const position = s.g.attributes.position, aBirth = s.g.attributes.aBirth;
     publishSlashRange(position, s.positionRange, full ? 0 : offset, full ? position.array.length : 6, full);
@@ -153,8 +209,6 @@ export function createSlashVFX(T, scene, { segments = 40, slashes = 6, waves = 8
     s.m.material.uniforms.uLength.value = uLength;
     s.sm.material.uniforms.uLength.value = uLength;
     s.m.material.uniforms.uHead.value = 1;
-    // faíscas soltas na borda de ataque (poucas por amostra, mais nos golpes grandes)
-    if (quality !== 'low' && Math.random() < .55 * gain) spark(_b, { x: _d.x * 2 + (Math.random() - .5) * 3, y: _d.y * 2 + Math.random() * 1.5, z: _d.z * 2 + (Math.random() - .5) * 3 }, s.style, .22);
   }
   function end(key) { byKey.delete(key); }
   // ---------------- onda destacada (volume de dano visível) ----------------
@@ -312,7 +366,7 @@ export function createSlashVFX(T, scene, { segments = 40, slashes = 6, waves = 8
   // ---------------- atualização ----------------
   const camQ = new T.Quaternion();
   function update(dt, camera, level = 'high') {
-    time += dt; quality = level; camera.getWorldQuaternion(camQ);
+    time += dt; quality = level; luas?.tick(dt, camera); camera.getWorldQuaternion(camQ);
     for (const s of slashPool) { if (!s.m.visible) continue; s.m.material.uniforms.uTime.value = time; s.sm.material.uniforms.uTime.value = time; if (time - s.last > (STYLES[s.style] || STYLES.prota).life + .05) { s.m.visible = false; if (s.key !== null) { byKey.delete(s.key); s.key = null; } s.n = 0; s.g.setDrawRange(0, 0); } }
     for (const w of wavePool) syncWave(w, dt);
     let live = 0; const P = aPos.array, V = aVel.array, K = aK.array;
@@ -358,7 +412,7 @@ export function createSlashVFX(T, scene, { segments = 40, slashes = 6, waves = 8
     for (const s of splashPool) { if (!s.m.visible) continue; s.age += dt; const k = s.age / s.life; if (k >= 1) { s.m.visible = false; continue; } s.m.quaternion.copy(camQ); s.m.scale.setScalar(s.size); s.m.material.uniforms.k.value = k; }
     for (const s of starPool) { if (!s.m.visible) continue; s.age += dt; const k = s.age / s.life; if (k >= 1) { s.m.visible = false; continue; } s.m.quaternion.copy(camQ); s.m.scale.setScalar(s.size * (.7 + .5 * k)); s.m.material.uniforms.k.value = k; }
   }
-  function clear() { for (const s of slashPool) { s.m.visible = false; s.key = null; s.n = 0; s.g.setDrawRange(0, 0); } byKey.clear(); for (const w of wavePool) { w.g.visible = false; w.e = null; } sp.age.fill(1); activeSparkCount = 0; activeSparkPositions.fill(-1); sparkColorStart = Infinity; sparkColorEnd = 0; sparkGeo.instanceCount = 0; for (const s of starPool) s.m.visible = false; for (const s of splashPool) s.m.visible = false; }
+  function clear() { luas?.limpa(); for (const s of slashPool) { s.m.visible = false; s.key = null; s.n = 0; s.g.setDrawRange(0, 0); } byKey.clear(); for (const w of wavePool) { w.g.visible = false; w.e = null; } sp.age.fill(1); activeSparkCount = 0; activeSparkPositions.fill(-1); sparkColorStart = Infinity; sparkColorEnd = 0; sparkGeo.instanceCount = 0; for (const s of starPool) s.m.visible = false; for (const s of splashPool) s.m.visible = false; }
   function stats() { return { slashes: slashPool.filter(s => s.m.visible).length, waves: wavePool.filter(w => w.g.visible).length, sparks: sparkGeo.instanceCount, stars: starPool.filter(s => s.m.visible).length, splashes: splashPool.filter(s => s.m.visible).length, capacity: { slashes, waves, sparks, stars } }; }
   return { sample, end, wave, impact, splash, spark, update, clear, stats, root };
 }

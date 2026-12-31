@@ -15,7 +15,7 @@
  *
  * Modelos do Meshy (80 créditos): GuardadorEstatua.glb, BocaDaRaiz.glb, DevedorDePedra.glb.
  */
-export const GUARDADOR = Object.freeze({ escala: 16.5, meia: .952, bocaEscala: 5.6, bocaEnterra: 1.7, devedorAltura: 2.7, avenida: 5.2, papeis: 420 });
+export const GUARDADOR = Object.freeze({ escala: 16.5, meia: .952, bocaEscala: 5.6, bocaEnterra: 1.7, devedorAltura: 2.7, avenida: 9.4, papeis: 420 });
 
 function rng(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
@@ -26,7 +26,8 @@ export function devedoresSpots(sites, low = false) {
   const n = low ? 6 : 8;
   for (let i = 0; i < n; i++) for (const l of [-1, 1]) put(o.x + l * (GUARDADOR.avenida + i * .22 + (R() - .5) * .5), o.z - 3 - i * 4.6 + (R() - .5) * .8);
   for (let i = 0; i < (low ? 6 : 10); i++) { const a = (i + .5) / (low ? 6 : 10) * 2 - 1; put(s.x + Math.sign(a) * (15 + Math.abs(a) * 7), s.z - 9 + Math.abs(a) * 22, 1.05); }
-  return out.filter(p => Math.hypot(p.x - sites.sandraStop.x, p.z - sites.sandraStop.z) > 3.2);
+  /* Mod 555: o portão da Ganância sobe no meio da avenida (portao-ganancia3d.js, 28 m à frente da chegada). */
+  return out.filter(p => Math.hypot(p.x - sites.sandraStop.x, p.z - sites.sandraStop.z) > 3.2 && !(Math.abs(p.z - o.z + 28) < 4.5 && Math.abs(p.x - o.x) < 16));
 }
 
 const RUIDO = `float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}

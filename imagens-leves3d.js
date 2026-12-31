@@ -41,7 +41,7 @@ function lePlaca() {
 }
 let nivel = null;
 export function nivelAtual() {
-  if (nivel) return nivel;
+  if (nivel) return nivel; if (TETOS[globalThis.__nivelDeImagem]) return nivel = globalThis.__nivelDeImagem; // fora da página (worker) quem abriu já decidiu
   let ajuste = 'auto', pedido = '', caiu = false; try { ajuste = localStorage.getItem('seven-sins-3d-graphics') || 'auto'; pedido = new URLSearchParams(location.search).get('imagens') || ''; caiu = !!localStorage.getItem('seven-sins-caiu'); } catch { }
   return nivel = TETOS[pedido] ? pedido : nivelDeImagem({ ajuste, caiu, toque: matchMedia('(pointer: coarse)').matches, memoria: navigator.deviceMemory || 8, largura: innerWidth, placa: lePlaca() });
 }
@@ -83,6 +83,7 @@ let abrindo = 0; const espera = [];
 const vez = async f => { const max = nivelAtual() === 'leve' ? 3 : 6; if (abrindo >= max) await new Promise(r => espera.push(r)); abrindo++; try { return await f(); } finally { abrindo--; espera.shift()?.(); } };
 
 function comImg(blob) {
+  if (typeof document === 'undefined') return Promise.reject(new Error('sem página')); // no worker a cópia aberta fica
   return new Promise((ok, erro) => { const url = URL.createObjectURL(blob), im = new Image(); im.onload = () => { URL.revokeObjectURL(url); ok(im); }; im.onerror = () => { URL.revokeObjectURL(url); erro(new Error('imagem inválida')); }; im.src = url; });
 }
 async function abre(blob, r, usaBitmap) {

@@ -1,5 +1,5 @@
 /**
- * Mod 423 — GASPAR, O QUE FICOU (o dragão do Ato VII). LÓGICA pura, determinística por dt e sem Three.js: o jogo passa o
+ * Mod 423 — GASPAR, O DRAGÃO (o dragão do Ato VII). LÓGICA pura, determinística por dt e sem Three.js: o jogo passa o
  * herói a cada quadro, aplica os eventos (dano, empurrão, prisão no ouro) e desenha o estado (dragao-vfx3d.js).
  *
  * Quem é: o Cobrador do Dízimo (o chefe que arrastou a Lira na noite da cobrança) ficou com o livro de garantias quando a
@@ -386,7 +386,7 @@ export function createDragonFight(opts = {}) {
     if (s.dead || !(n > 0)) return 0;
     const A = s.act;
     if (A.type === 'intro') return 0;
-    const mult = A.type === 'downed' && A.core ? DG.core.mult : 1, dmg = Math.round(n * mult);
+    const mult = A.type !== 'downed' ? 1 : A.core ? DG.core.mult : A.corrente ? 1.25 : 1, dmg = Math.round(n * mult);
     s.hp = Math.max(0, s.hp - dmg);
     if (s.coreOpen) s.coreDmg += dmg;
     if (s.airborne && A.type !== 'downed' && !A.type.startsWith('core')) { s.wingDmg += dmg; if (s.wingDmg >= s.maxHp * DG.wing.frac) { s.wingDmg = 0; s.stats.wingDowns++; emit('wingDown', {}); begin('downed', { dur: DG.wing.down }); } }
@@ -409,5 +409,7 @@ export function createDragonFight(opts = {}) {
       tail: () => { s.airborne = false; s.alt = 0; s.landedAt = s.t; s.groundStay = 9; begin('tail', { dur: DG.tail.windup + DG.tail.dur + .55, side: 1 }); } };
     if (map[name]) { map[name](); return true; } return false;
   }
-  return { s, step, hurt, target, capsule, forceAct, addPool, get state() { return s; } };
+  /** Mod 510: a corrente do guincho puxa ele para o chão e segura; preso, o dano é maior. */
+  function prende(dur) { if (s.dead || /^core|downed|intro/.test(s.act.type)) return false; s.wingDmg = 0; s.mark = null; s.stats.presas = (s.stats.presas || 0) + 1; begin('downed', { dur, corrente: true }); emit('corrente', {}); return true; }
+  return { s, step, hurt, target, capsule, forceAct, prende, addPool, get state() { return s; } };
 }

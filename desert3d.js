@@ -21,11 +21,3 @@ export const DESERT = {
   dunes: 0, rocks: 0, cacti: 40, bones: 14 // as dunas agora são o próprio relevo (desert-deep3d.js)
 };
 export function inDesert(x, z) { return inDeep(x, z); }
-/** Quantos fragmentos espaciais o herói carrega em cada ponto do Ato VI. */
-export function fragmentsHeld(step, sub) {
-  if (step < 27) return 4;
-  if (step === 27) return sub <= 1 ? 4 : 0;
-  if (step === 28) return Math.max(0, Math.min(4, sub));
-  if (step === 29) return sub === 0 ? 4 : 0;
-  return 0;
-}

@@ -17,48 +17,44 @@ function junta(THREE, partes) {
 }
 
 /* ---------- Plateia ---------- */
-const PERFIL = [[.27, 0], [.23, .3], [.19, .75], [.2, 1.0], [.235, 1.2], [.2, 1.33], [.07, 1.4]];
-/** Uma pessoa de túnica (altura 1,7). tipo: 0 cabelo curto, 1 cabelo comprido, 2 capuz. */
-export function geoPessoa(THREE, tipo = 0) {
-  const V = a => new THREE.Vector2(...a), pele = 0xe6bd78, P = [];
-  P.push([new THREE.LatheGeometry(PERFIL.map(V), 8).scale(1, 1, .72), 0xffffff, 0, 1], [new THREE.SphereGeometry(.125, 8, 6).scale(.88, 1.12, .95).translate(0, 1.54, .01), pele]);
-  P.push([new THREE.CylinderGeometry(.2, .215, .07, 8, 1, true).scale(1, 1, .74).translate(0, .93, 0), 0x8a5a24]);
-  for (const s of [-1, 1]) P.push([new THREE.BoxGeometry(.034, .013, .02).translate(s * .045, 1.555, .112), 0x2c1608]); P.push([new THREE.BoxGeometry(.02, .045, .03).translate(0, 1.525, .118), 0xd2a460], [new THREE.BoxGeometry(.045, .01, .02).translate(0, 1.478, .104), 0x7a4420]);
-  if (tipo === 0) P.push([new THREE.SphereGeometry(.137, 8, 5, 0, Math.PI * 2, 0, 1.45).scale(.92, 1.1, 1).rotateX(-.35).translate(0, 1.56, -.01), 0x6a4318]);
-  if (tipo === 1) P.push([new THREE.SphereGeometry(.142, 8, 5, 0, Math.PI * 2, 0, 1.5).scale(.95, 1.12, 1).rotateX(-.4).translate(0, 1.56, -.015), 0x7a4a1a], [new THREE.BoxGeometry(.2, .34, .07).translate(0, 1.4, -.12), 0x7a4a1a]);
-  if (tipo === 2) P.push([new THREE.SphereGeometry(.185, 9, 6, Math.PI / 2 + .8, Math.PI * 2 - 1.6, 0, 2.3).scale(.95, 1.14, 1.05).translate(0, 1.55, -.02), 0xd0d0d0, 0, 1], [new THREE.ConeGeometry(.27, .24, 9, 1, true).scale(1, 1, .8).translate(0, 1.34, 0), 0xdedede, 0, 1]);
-  for (const s of [-1, 1]) P.push([new THREE.CylinderGeometry(.06, .075, .36, 5).translate(s * .235, 1.12, 0), 0xe6e6e6, s, 1], [new THREE.CylinderGeometry(.034, .042, .3, 5).translate(s * .235, .82, 0), pele, s], [new THREE.SphereGeometry(.045, 5, 4).translate(s * .235, .65, 0), pele, s]);
-  return junta(THREE, P);
+/** Mod 531: a plateia são os próprios moradores do jogo, enxutos em ~640 triângulos (PlateiaGente.glb). Antes era boneco de cilindro.
+ *  No arquivo, uv.x guarda o quanto o vértice é braço (esquerdo ou direito) e uv.y o quanto é pele. */
+export function genteDaPlateia(THREE, cena) {
+  const L = []; cena.updateMatrixWorld(true); cena.traverse(o => { if (!o.isMesh) return; const g = o.geometry.clone().applyMatrix4(o.matrixWorld.clone().setPosition(0, 0, 0)), u = g.attributes.uv, p = new Float32Array(u.count * 2);
+    for (let i = 0; i < u.count; i++) { p[i * 2] = (u.getX(i) - .5) * 2; p[i * 2 + 1] = u.getY(i); } g.setAttribute('aPeca', new THREE.BufferAttribute(p, 2)); g.deleteAttribute('uv'); L.push(g); });
+  return L;
 }
 export const ROUPAS = Object.freeze([0xb9924e, 0xa67c3c, 0xcdb37c, 0x8f6a35, 0x86593c, 0x6b362c, 0x4a5364, 0x7f735c]);
 /**
- * lugares: [{a, r, h}] (ângulo, raio, altura do degrau). time e excite são uniforms do jogo ({value}); excite 0..1 põe de pé quem torce.
- * Devolve as malhas (3 tipos × 4 setores: o setor fora da tela não é desenhado).
+ * lugares: [{a, r, h}] (ângulo, raio, altura do degrau). time e excite são uniforms do jogo ({value}); excite 0..1 põe de pé quem torce;
+ * ouro 1 = estátuas paradas (a Ganância manda no Coliseu), 0 = gente viva de novo.
+ * Devolve as malhas (cada pessoa × 4 setores: o setor fora da tela não é desenhado).
  */
-export function buildPlateia(THREE, { centro, y, lugares, time, excite, semente = 455 }) {
-  const r = rng(semente), geos = [0, 1, 2].map(t => geoPessoa(THREE, t)), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+export function buildPlateia(THREE, { gente, centro, y, lugares, time, excite, ouro = { value: 0 }, semente = 455 }) {
+  const r = rng(semente), T = gente.length, mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   mat.onBeforeCompile = s => {
-    s.uniforms.uTime = time; s.uniforms.uExcite = excite;
-    s.vertexShader = ('attribute vec2 aPeca;uniform float uTime,uExcite;varying vec3 vTom;varying float vAlt;\n' + s.vertexShader)
+    s.uniforms.uTime = time; s.uniforms.uExcite = excite; s.uniforms.uOuro = ouro;
+    s.vertexShader = ('attribute vec2 aPeca;uniform float uTime,uExcite,uOuro;varying vec3 vTom;varying float vAlt;\n' + s.vertexShader)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
 float sd=fract(float(gl_InstanceID)*.61803+instanceMatrix[3].x*.137);float an0=atan(instanceMatrix[3].z,instanceMatrix[3].x);
 float ola=pow(max(0.,sin(an0-uTime*1.1)),10.);float anima=step(sd,.12+uExcite*.78);
-float bate=sin(uTime*(5.+sd*3.5)+sd*40.);float ergue=clamp(anima*uExcite*(1.15+.35*bate)+ola*uExcite*.9,0.,1.5);
-float gira=aPeca.x*(.1+ergue*1.75+.05*sin(uTime*1.3+sd*30.))*step(.5,abs(aPeca.x));float cg=cos(gira),sg=sin(gira);mat2 RB=mat2(cg,sg,-sg,cg);
+float bate=sin(uTime*(5.+sd*3.5)+sd*40.);float ergue=clamp(anima*uExcite*(1.15+.35*bate)+ola*uExcite*.9,0.,1.5);float vivo=1.-uOuro;ergue=mix(step(.8,sd)*(.35+sd*.9),ergue,vivo);
+float gira=aPeca.x*(.1+ergue*1.75+.05*vivo*sin(uTime*1.3+sd*30.))*sign(aPeca.x)*aPeca.x;float cg=cos(gira),sg=sin(gira);mat2 RB=mat2(cg,sg,-sg,cg);
 objectNormal.xy=RB*objectNormal.xy;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-if(abs(aPeca.x)>.5){vec2 q=transformed.xy-vec2(aPeca.x*.21,1.27);transformed.xy=RB*q+vec2(aPeca.x*.21,1.27);}
-transformed.y+=abs(bate)*ergue*.11;transformed.x+=sin(uTime*(.7+sd)+sd*20.)*.035*transformed.y;transformed.z+=sin(uTime*.5+sd*50.)*.03*transformed.y+ergue*.04;
-vTom=vec3(atan(position.x,position.z),aPeca.y*step(abs(aPeca.x),.5),sd);vAlt=position.y;`)
-      .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.xyz=mix(color,color*instanceColor,aPeca.y);');
-    s.fragmentShader = ('varying vec3 vTom;varying float vAlt;\n' + s.fragmentShader).replace('#include <opaque_fragment>', `float beira=pow(1.-abs(normalize(vNormal).z),2.2);float dobra=.5+.5*sin(vTom.x*(8.+floor(vTom.z*4.))+vAlt*1.3+vTom.z*20.);outgoingLight*=mix(1.,.66+.46*dobra,vTom.y*smoothstep(1.3,.55,vAlt));outgoingLight*=mix(.55,1.1,smoothstep(0.,1.3,vAlt));outgoingLight+=diffuseColor.rgb*vec3(1.,.74,.34)*(beira*.34+.07);
+if(abs(aPeca.x)>.02){vec2 om=vec2(sign(aPeca.x)*.165,1.37),q=transformed.xy-om;transformed.xy=RB*q+om;}
+transformed.y+=abs(bate)*ergue*.11*vivo;transformed.x+=sin(uTime*(.7+sd)*vivo+sd*20.)*.035*transformed.y;transformed.z+=sin(uTime*.5*vivo+sd*50.)*.03*transformed.y+ergue*.04;
+vTom=vec3(atan(position.x,position.z),aPeca.y,sd);vAlt=position.y;`)
+      .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.xyz=mix(color.xyz,color.xyz*instanceColor*2.2,aPeca.y);');
+    s.fragmentShader = ('uniform float uOuro;varying vec3 vTom;varying float vAlt;\n' + s.fragmentShader).replace('#include <opaque_fragment>', `float beira=pow(1.-abs(normalize(vNormal).z),2.2);float dobra=.5+.5*sin(vTom.x*(8.+floor(vTom.z*4.))+vAlt*1.3+vTom.z*20.);outgoingLight*=mix(1.,.66+.46*dobra,vTom.y*smoothstep(1.3,.55,vAlt));outgoingLight*=mix(.55,1.1,smoothstep(0.,1.3,vAlt));outgoingLight+=diffuseColor.rgb*vec3(1.,.74,.34)*(beira*.34+.07);
+{vec3 N=normalize(vNormal);float lum=dot(outgoingLight,vec3(.3,.59,.11));float brilho=pow(max(0.,N.y*.55+N.x*.35+.45),9.);float faixa=smoothstep(-.55,.75,N.y+.35*sin(N.x*5.))*.8+.2;vec3 metal=mix(vec3(.2,.085,.015),vec3(.86,.53,.13),faixa)*(.45+min(lum,.8)*.8)+vec3(1.,.82,.45)*brilho*.7;outgoingLight=mix(outgoingLight,metal,uOuro);}
 #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'mod455-plateia';
-  const grupos = Array.from({ length: 12 }, () => []), d = new THREE.Object3D(), cor = new THREE.Color();
-  for (const l of lugares) { const setor = Math.floor((((l.a % 6.2832) + 6.2832) % 6.2832) / 1.5708) % 4; grupos[setor * 3 + Math.floor(r() * 3)].push(l); }
+  mat.customProgramCacheKey = () => 'mod531b-plateia';
+  const grupos = Array.from({ length: T * 4 }, () => []), d = new THREE.Object3D(), cor = new THREE.Color();
+  for (const l of lugares) { const setor = Math.floor((((l.a % 6.2832) + 6.2832) % 6.2832) / 1.5708) % 4; grupos[setor * T + Math.floor(r() * T)].push(l); }
   return grupos.map((L, k) => {
-    const m = new THREE.InstancedMesh(geos[k % 3], mat, Math.max(1, L.length)); m.count = L.length; m.name = 'plateia-mod455';
+    const m = new THREE.InstancedMesh(gente[k % T], mat, Math.max(1, L.length)); m.count = L.length; m.name = 'plateia-mod455';
     L.forEach((l, i) => { d.position.set(Math.cos(l.a) * l.r, l.h, Math.sin(l.a) * l.r); d.rotation.set(0, Math.atan2(-Math.cos(l.a), -Math.sin(l.a)) + (r() - .5) * .5, 0); const s = .98 + r() * .24; d.scale.set(s * (.94 + r() * .16), s, s); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, cor.setHex(ROUPAS[Math.floor(r() ** 1.5 * ROUPAS.length)]).multiplyScalar(.8 + r() * .35)); });
     m.position.set(centro.x, y, centro.z); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); return m;
   });

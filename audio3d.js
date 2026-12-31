@@ -200,6 +200,10 @@ export function createWorldAudio() {
   }
   /** Assobio curto para chamar o cavalo: sobe e desce, com um pouco de ar. */
   function assobio() { if (!ready) return; tone('sine', 1250, 2050, .03, .2); burst('bandpass', 1700, 9, .02, .2, sfxBus, 2100); tone('sine', 2050, 1500, .026, .24, sfxBus, .2); }
+  /** Mod 505 — relincho: guincho trêmulo que desce, com sopro no fim. */
+  function relincho(perto = 1, pan = 0) { if (!ready || perto <= 0) return; const g = .05 * perto; for (let i = 0; i < 9; i++) { const f = 1150 - i * 72 + (i % 2 ? 130 : -60); tone('sawtooth', f, f * .92, g * (.35 + .65 * Math.sin(Math.PI * (i + 1) / 10)) * .55, .1, sfxBus, i * .075); tone('triangle', f * .5, f * .47, g * .6, .1, sfxBus, i * .075); } burst('bandpass', 900, 1.2, g * .8, .32, sfxBus, 420, .66); }
+  /** O cavalo solta o ar pelo nariz, calmo. */
+  function sopro() { if (!ready) return; burst('bandpass', 520, .9, .05, .42, sfxBus, 260); burst('lowpass', 300, 1, .03, .3, sfxBus, 160, .12); }
   /** Mod 378: som do evento real de um combatente (swing/heavy/hit/dash). false = sem amostra pronta (o chamador usa o procedural). */
   function cue(kind, who, { when = 0, gain = 1, pan = 0, rate } = {}) {
     if (!ready || !bank) return false; const ev = 'cb:' + kind + ':' + who; if (!bank.has(ev)) return false;
@@ -207,18 +211,19 @@ export function createWorldAudio() {
     if (!bank.play(ev, sfxBus, { gain: (COMBAT_GAIN[kind] || .85) * gain, when, pan, ...(rate ? { rate } : {}) })) return false; cueAt.set(ev, now); return true;
   }
   /* Mod 467: o mesmo corte com o tom e a assinatura de cada espada da loja (fogo, bater de asas, corte que volta, metal claro). */
-  const TOM_ESPADA = { aurora: .82, vigilia: 1.2, quantum: 1.05, celeste: .93 };
+  const TOM_ESPADA = { aurora: .82, vigilia: 1.2, quantum: 1.05, sakura: 1.12, celeste: .93 };
   const VOZ_ESPADA = {
     aurora: (n, f) => burst('lowpass', f ? 520 : 760, .6, f ? .2 : .11, f ? .5 : .3, sfxBus, 180),
     vigilia: () => { for (let i = 0; i < 3; i++) burst('bandpass', 1500 - i * 260, 1.6, .045, .05, sfxBus, 700, i * .045); },
     quantum: (n, f) => burst('bandpass', 3400, 3, f ? .09 : .055, .16, sfxBus, 900, .2),
+    sakura: (n, f) => { const b = [880, 988, 1175, 1319, 1568][Math.abs(n) % 5]; tone('sine', b, b * .998, f ? .05 : .024, f ? 1 : .5); burst('highpass', 5200, .7, f ? .05 : .028, f ? .5 : .28, sfxBus, 2600, .06); },
     celeste: (n, f) => { const b = [659, 784, 988][Math.abs(n) % 3]; tone('sine', b, b, f ? .07 : .035, f ? 1.1 : .55); tone('sine', b * 2.76, b * 2.74, .014, .35); },
   };
   return {
     unlock,
     cue,
     casco,
-    assobio,
+    assobio, relincho, sopro,
 
     usura(phase){if(ready){usuraScore??=createUsuraScore(ctx,sfxBus);usuraScore.beat(phase);}},
     setCinematicGain(value){cinematicGain=Math.max(0,Math.min(1,value));applyVolumes();},
@@ -293,6 +298,10 @@ export function createWorldAudio() {
     pause(on) { pausedByGame=!!on; if (!ctx) return; if (pausedByGame || document.hidden) ctx.suspend(); else ctx.resume(); },
     portalEnter() { if (!ready) return; tone('sine', 220, 55, .2, 1.4); burst('bandpass', 300, .6, .18, 1.3, sfxBus, 3000); },
     shieldUp() { if (!ready) return; tone('sine', 660, 990, .05, .18); },
+    /** Mod 506: volante com corrente, comporta de ferro caindo e fechadura. */
+    corrente() { if (!ready) return; for (let i = 0; i < 6; i++) { burst('bandpass', 1500 + (i % 3) * 420, 5, .12, .06, sfxBus, 0, i * .085); tone('triangle', 520 - i * 22, 410 - i * 20, .05, .07, sfxBus, i * .085); } },
+    comporta() { if (!ready) return; burst('lowpass', 420, .9, .34, .5, sfxBus, 90); tone('sine', 92, 38, .3, .6); [212, 318, 531].forEach((f, i) => tone('triangle', f, f * .985, .07, .8 - i * .15, sfxBus, .03)); burst('highpass', 3200, .6, .06, 1.1, sfxBus, 900, .15); },
+    cadeado(k = 1) { if (!ready) return; burst('bandpass', 2600, 6, .16 * k, .05); burst('bandpass', 1700, 6, .2 * k, .07, sfxBus, 0, .13); tone('triangle', 640, 480, .08 * k, .12, sfxBus, .13); },
     block() { if (!ready) return; if (bank && bank.play('block', sfxBus)) return; tone('triangle', 320, 180, .2, .16); burst('bandpass', 2400, 2, .14, .1); },
     parry() { if (!ready) return; if (bank && bank.play('parry', sfxBus)) return; [1318, 1760, 2637].forEach((f, i) => tone('sine', f, f * 1.02, .11, .5, sfxBus, i * .03)); burst('highpass', 5000, .7, .12, .25); },
     lockOn() { if (!ready) return; if (bank && bank.play('lockOn', sfxBus, { gain: .35 })) return; tone('sine', 880, 1320, .06, .12); },
@@ -326,9 +335,6 @@ export function createWorldAudio() {
     chapter() { if (!ready) return; tone('sine', 110, 42, .5, 1.6); burst('lowpass', 180, .8, .35, 1.4); [146.8, 220, 293.7, 440].forEach((f, i) => pad(f, .06, 1.1, 1.2, 1.6, .15 + i * .05, i % 2 ? 'triangle' : 'sine')); [1174.7, 1568, 2349].forEach((f, i) => tone('sine', f, 0, .04, 1.2, sfxBus, 1.3 + i * .08)); },
     /** MOD 204 — som de descoberta/conquista (chegada a uma cidade, algo novo): fanfarra curta de metais e sino. */
     discovery() { if (!ready) return; [[392, 0], [523.3, .18], [659.3, .36], [784, .54]].forEach(([f, d]) => { tone('sawtooth', f, f * 1.002, .035, .55, sfxBus, d); tone('sine', f * 2, 0, .03, .7, sfxBus, d); }); pad(523.3, .05, .5, .9, 1.4, .7); pad(659.3, .04, .5, .9, 1.4, .72, 'triangle'); pad(784, .035, .5, .9, 1.4, .74); tone('sine', 1568, 0, .05, 1.8, sfxBus, 1.1); },
-    /** Mod 421 — sino de bronze batido (sino da torre de Cinzária; também o sino do Marco no Ato I): parciais
-     *  inarmônicas de sino de igreja (hum, prime, terça menor, quinta, nominal), cada uma morrendo no seu tempo. k = força. */
-    bell(k = 1) { if (!ready) return; const g = Math.max(.15, Math.min(1, k)), f = 196; [[.5, .07, 6.5], [1, .09, 5], [1.2, .05, 3.6], [1.5, .04, 3], [2, .05, 2.4], [2.66, .025, 1.6], [3.01, .02, 1.2]].forEach(([m, p, d]) => tone('sine', f * m, 0, p * g, d, sfxBus)); burst('bandpass', 2400, 3, .05 * g, .12); },
     /** Saco de moedas trocando de mão. */
     coins() { if (!ready) return; if (bank && bank.play('coins', sfxBus, { gain: .7 })) return; for (let i = 0; i < 7; i++) tone('triangle', 2600 + Math.random() * 1400, 0, .03, .12, sfxBus, i * .06 + Math.random() * .03); burst('bandpass', 3400, 2, .05, .25); },
     /** Choro de criança ao longe (soluços em glissando, abafados). */

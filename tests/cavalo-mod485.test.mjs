@@ -45,10 +45,10 @@ test('conversa e cena tiram o herói do cavalo, e lutar desce já golpeando', ()
   assert.match(mundo, /if\(monta\.on&&montaAcao\(kind\)\)return;/);
 });
 
-test('Mod 486: cinco pelagens; cada Bispo vencido traz uma e a trancada não pode ser usada', () => {
-  assert.equal(PELAGENS.length, 5); assert.deepEqual(PELAGENS.map(p => p.bispos), [0, 1, 2, 3, 4]);
-  for (const p of PELAGENS) { assert.ok(existsSync(new URL('../assets/ui/cavalos/' + p.id + '.webp', import.meta.url)), p.id); assert.equal(pelagem(p.id, p.bispos).id, p.id); if (p.bispos) assert.equal(pelagem(p.id, p.bispos - 1).id, 'baio'); }
-  assert.equal(pelagem('qualquer coisa', 4).id, 'baio');
-  const c = cartas({ cavalos: PELAGENS.map(p => ({ ...p, tem: p.bispos <= 1, usa: p.id === 'baio' })) }, 'cavalos');
+test('Mod 486: cinco pelagens; cada missão traz uma e a trancada não pode ser usada', () => {
+  assert.equal(PELAGENS.length, 8);
+  for (const p of PELAGENS) { assert.ok(existsSync(new URL('../assets/ui/cavalos/' + p.id + '.webp', import.meta.url)), p.id); assert.equal(pelagem(p.id, [p.id]).id, p.id); assert.equal(pelagem(p.id, []).id, 'baio'); }
+  assert.equal(pelagem('qualquer coisa').id, 'baio');
+  const c = cartas({ cavalos: PELAGENS.map((p, i) => ({ ...p, tem: i <= 1, usa: p.id === 'baio' })) }, 'cavalos');
   assert.equal(c[0].acao, null); assert.equal(c[1].acao.tipo, 'cavalo'); assert.equal(c[2].acao, null); assert.ok(c[2].sombra);
 });

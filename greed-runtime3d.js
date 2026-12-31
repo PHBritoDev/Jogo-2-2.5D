@@ -11,6 +11,7 @@ import { buildGreedArsenal } from './greed-weapons3d.js?v=mod342';
 import { GK_BONES, GK_WINGS } from './greed-boss3d.js?v=mod342';
 import { createGreedVFX } from './greed-vfx3d.js?v=mod342';
 import { EYE_SOCKETS, attachEyeGlow } from './eye-sockets3d.js?v=mod377';
+import { vesteGanancia, OURO_DA_FORMA } from './ganancia-visual3d.js';
 import { createEyeRite } from './greed-eye-rite3d.js?v=mod377';
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -101,11 +102,11 @@ export function createGreedRuntime(T, scene, ctx = {}) {
         G.wingChain = [['Hand', 1, .55], ['FrontA', 1, .25], ['BackA', 1, .3], ['FrontB', 2, .5], ['BackB', 2, .5]].map(([n, d, K]) => ({ n, d, K }));
         G.horns = GK_BONES.horns.map(n => bones[n]).filter(Boolean).map(bn => ({ bn, s0: bn.scale.clone() }));
         loadWings(); }
-      aura(b.mats, phase2 ? 0x8a1020 : 0x6a0a14);
+      aura(b.mats, phase2 ? 0x8a1020 : 0x6a0a14); G.ouro = b.mats.map(m => vesteGanancia(T, m, OURO_DA_FORMA[phase2 ? 2 : 1])).filter(Boolean); // Mod 559
     },
     /** Pose por quadro (depois do mixer). */
     pose(b, a, dt, low, camera, slash) {
-      const G = b.gk, g = a.gk; if (!G) return; poseNoAr(b, a, dt); G.tick = (G.tick || 0) + dt; const vis = b.holder.visible, phase = g?.phase || 1;
+      const G = b.gk, g = a.gk; if (!G) return; poseNoAr(b, a, dt); G.tick = (G.tick || 0) + dt; const vis = b.holder.visible, phase = g?.phase || 1; if (G.ouro) for (const u of G.ouro) u.value += (OURO_DA_FORMA[phase] - u.value) * Math.min(1, dt * 1.2);
       const placeHand = (root, hand) => { hand.updateWorldMatrix(true, false); hand.getWorldPosition(root.position); hand.getWorldQuaternion(root.quaternion).multiply(grip);
         const L = 1.2, ax = _v.set(0, L, 0).applyQuaternion(root.quaternion), floor = (a.y || 0) + .1 - root.position.y; if (ax.y < floor) { const want = Math.asin(clamp(floor / L, -1, 1)), cur = Math.asin(clamp(ax.y / L, -1, 1)); _v2.set(-ax.z, 0, ax.x); if (_v2.lengthSq() < 1e-4) _v2.set(Math.cos(a.yaw), 0, -Math.sin(a.yaw)); _q.setFromAxisAngle(_v2.normalize(), want - cur); root.quaternion.premultiply(_q); } };
       const ents = g ? g.ents : [], held = { [g?.hands?.R]: 'R', [g?.hands?.L]: 'L' };

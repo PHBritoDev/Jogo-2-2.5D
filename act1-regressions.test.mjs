@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {createDirector} from './cutscenes3d.js';
-import {distortedScene,guillotineScene,villagerScene} from './act3-flow.js';
+import {vaultScene,vaultDoneScene,nightStartScene,morningScene,thawScene} from './act3-flow.js';
 import {cageScene,holeScene} from './act1-flow.js';
 import {MASSACRE_SPOT,SEWER_DOOR,SEWER_TRAIL,JOURNEY_ENEMIES} from './act1-world-layout.js';
 import {createTerrain} from './world3d-terrain.js';
@@ -18,8 +18,8 @@ test('ação do guardião do Ato I não inicia o grupo nem a dimensão do Ato II
 });
 test('Ato III conserva suas ações próprias sem colidir com despertar/guardião do Ato I',()=>{
  const ids=scenes=>scenes.flatMap(list=>list.flatMap(s=>s.type==='do'?[s.id]:(s.with||[]).map(x=>x.id)));
- const third=ids([distortedScene(),guillotineScene(),villagerScene()]);
- assert.ok(third.includes('ato3-surgir-guardiao'));assert.ok(third.includes('ato3-piscar'));assert.ok(third.includes('ato3-anoitecer'));
+ const third=ids([vaultScene(),vaultDoneScene(),nightStartScene(),morningScene(),thawScene(true)]);
+ assert.ok(third.includes('ato3-manha'));assert.ok(third.includes('ato3-piscar'));assert.ok(third.includes('ato3-degelo-comeca'));
  assert.ok(!third.includes('surgir-guardiao'));assert.ok(!third.includes('piscar'));
  assert.ok(ids([holeScene()]).includes('piscar'));
 });
@@ -29,11 +29,11 @@ test('despertar obrigatório recusa skip mas permite concluir pela sequência no
  assert.equal(d.skip(),false);d.tap();assert.equal(d.index,0);d.update(3);d.tap();assert.deepEqual(done,[false]);
  d.play('outra',[{type:'wait',dur:30}]);assert.equal(d.skip(),true);assert.deepEqual(done,[false,true]);
 });
-test('Nyra tenta impedir antes da cobrança e o protagonista reage depois',()=>{
+test('Nyra avisa antes da armadilha e o protagonista reage depois',()=>{
  const s=cageScene(),transform=s.findIndex(x=>x.id==='transformacao');
- assert.ok(s.slice(0,transform).some(x=>x.text?.includes('Não abre sem pagar')));
- assert.ok(s.slice(transform+1).some(x=>x.text?.startsWith('Devolve elas!')));
- assert.ok(s.slice(transform+1).some(x=>x.text?.includes('cobro agora')));
+ assert.ok(s.slice(0,transform).some(x=>x.text?.includes('O chão tá mexendo')));
+ assert.ok(s.slice(transform+1).some(x=>x.text?.startsWith('Devolve elas')));
+ assert.ok(s.slice(transform+1).some(x=>x.text?.includes('Matem ele de novo')));
  assert.ok(s[transform].dur>=6);
 });
 test('trilha distante continua transitável e os seguidores nascem fora do lago',()=>{

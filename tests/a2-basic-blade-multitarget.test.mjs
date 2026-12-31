@@ -448,7 +448,7 @@ test('squadHitFx shows a dodge label without a false hit flash',async()=>{
  const helper=source.slice(start,end).replace('function squadHitFx','globalThis.squadHitFx=function squadHitFx');
  const calls={flashes:[],numbers:[],sparks:0,audio:0};
  const sandbox={
-  squadRT:{flash:id=>calls.flashes.push(id)},
+  squadRT:{flash:id=>calls.flashes.push(id)},imune5:()=>false,
   THREE:{Vector3:class{constructor(x,y,z){Object.assign(this,{x,y,z});}}},
   damageNumber:(p,label,style)=>calls.numbers.push({x:p.x,y:p.y,z:p.z,label,style}),
   burstSparks:()=>calls.sparks++,
@@ -628,7 +628,8 @@ test('boss hit bridge rejects zero damage but still finalizes a pending death',a
   damageNumber:()=>{},hitStop:()=>{},cameraShake:()=>{},onEnemyDamaged:()=>calls.damage++,
   playEnemyAnimation:(kind)=>{calls.animations.push(kind);return true;},
   setTimeout:(fn,ms)=>calls.timers.push(ms),advanceAfterEnemyDefeat:()=>calls.advance++,
-  zarkSword:null,zarkUlt:null,vxSwords:null,cySkill:null
+  zarkSword:null,zarkUlt:null,vxSwords:null,cySkill:null,
+  magiaDona:null,golpeFoco:null,squadOn:false,squadFocus:null,marcaAlvo:()=>{}
  };
  runInNewContext(fn,sandbox);
  assert.equal(sandbox.hurtEnemy(0,false,false,false),false,'zero damage must not be reported as a successful hit');

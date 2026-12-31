@@ -2,7 +2,7 @@ import test from'node:test';import assert from'node:assert/strict';import{Celest
 const source={x:0,y:0,z:0},target=()=>({id:1,x:0,y:0,z:8,alive:true});
 test('sweep e onda independem da frequência do renderer',()=>{
  for(const dt of [1/120,1/60,1/30,.1,3,17]){
-  const t=target(),actors=[{...t,hostile:true},{...t,id:2,x:3,hostile:true},{...t,id:3,x:12,hostile:true},{...t,id:4,hostile:false}];
+  const t=target(),actors=[{...t,hostile:true},{...t,id:2,x:3,hostile:true},{...t,id:3,x:19,hostile:true},{...t,id:4,hostile:false}];
   const hits=[],s=new CelestialWhiteHole({actors:()=>actors,hit:(...e)=>hits.push(e)});
   assert(s.start(source,t));while(s.active)s.update(dt,t);
   assert.deepEqual(hits.map(h=>h.slice(1)),[[1,'contact'],[1,'wave'],[2,'wave']]);

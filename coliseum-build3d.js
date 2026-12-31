@@ -122,30 +122,24 @@ export function buildColiseum(THREE, { low = false } = {}) {
   return root;
 }
 
-/** Barraca de feira (local: frente para +Z). */
-export function buildStall(THREE, s) {
-  const g = new THREE.Group(); g.name = 'barraca-' + s.id;
-  const wood = new THREE.MeshStandardMaterial({ color: 0x6b4a31, roughness: .92 }), cloth = new THREE.MeshStandardMaterial({ color: s.cloth, roughness: .95, side: THREE.DoubleSide });
-  const metal = new THREE.MeshStandardMaterial({ color: 0xb8bcc4, roughness: .35, metalness: .8 }), gold = new THREE.MeshStandardMaterial({ color: 0xc8a050, roughness: .4, metalness: .6 });
-  const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
-  add(new THREE.BoxGeometry(4.2, 1, 1.1), wood, 0, .5, .8);                         // balcão
-  add(new THREE.BoxGeometry(4.4, .08, 1.3), wood, 0, 1.04, .8);
-  for (const [x, z] of [[-2.1, 1.4], [2.1, 1.4], [-2.1, -1.2], [2.1, -1.2]]) add(new THREE.CylinderGeometry(.08, .1, z > 0 ? 2.8 : 3.3, 6), wood, x, z > 0 ? 1.4 : 1.65, z);
-  const roof = new THREE.PlaneGeometry(4.8, 3.2, 8, 4); { const p = roof.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, -Math.sin((p.getX(i) / 4.8 + .5) * Math.PI * 4) * .05 - (p.getY(i) + 1.6) * .0); roof.computeVertexNormals(); }
-  add(roof, cloth, 0, 3.05, .1, -Math.PI / 2 + .18);
-  for (let i = 0; i < 6; i++) add(new THREE.PlaneGeometry(.74, .45), cloth, -1.95 + i * .78, 2.68, 1.68, 0, 0, 0).rotation.z = (i % 2 ? .04 : -.04); // franja
-  add(new THREE.BoxGeometry(4, 2.2, .06), wood, 0, 1.4, -1.25);                     // fundo
-  const G = s.goods;
-  if (G === 'swords') { for (let i = 0; i < 5; i++) { add(new THREE.BoxGeometry(.07, 1.5, .02), metal, -1.4 + i * .6, 1.8, -1.18, 0, 0, .05); add(new THREE.BoxGeometry(.32, .06, .06), gold, -1.4 + i * .6, 1.08, -1.16); } for (let i = 0; i < 3; i++) add(new THREE.BoxGeometry(.06, .04, .9), metal, -1 + i * .9, 1.1, .8, 0, .4, 0); }
-  if (G === 'shields' || G === 'armor') for (let i = 0; i < 4; i++) { const sh = G === 'shields' ? new THREE.CylinderGeometry(.42, .42, .08, 14) : new THREE.BoxGeometry(.6, .75, .25); add(sh, i % 2 ? metal : cloth, -1.35 + i * .9, 1.7, -1.12, G === 'shields' ? Math.PI / 2 : 0); }
-  if (G === 'potions' || G === 'relics') { const glass = new THREE.MeshStandardMaterial({ color: G === 'potions' ? 0x4ec08a : 0x9a6ad8, roughness: .1, transparent: true, opacity: .8, emissive: G === 'potions' ? 0x0e3a24 : 0x2a1450 });
-    for (let i = 0; i < 9; i++) add(new THREE.CylinderGeometry(.08, .12, .3 + (i % 3) * .08, 8), glass, -1.6 + i * .4, 1.24, .6 + (i % 2) * .3);
-    for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(.5, .06, .3), wood, -1.25 + i * .5, 1.7 + (i % 2) * .5, -1.15); }
-  if (G === 'bows') for (let i = 0; i < 4; i++) { const bow = new THREE.TorusGeometry(.6, .03, 4, 12, Math.PI); add(bow, wood, -1.3 + i * .85, 1.9, -1.15, 0, 0, Math.PI / 2); add(new THREE.CylinderGeometry(.05, .05, .9, 6), wood, -1.1 + i * .7, 1.25, .8, Math.PI / 2, 0, .3); }
-  for (const x of [-2.6, 2.6]) add(new THREE.BoxGeometry(.7, .7, .7), wood, x, .35, -.4, 0, .3, 0);   // caixotes
-  // tabuleta com o nome (sem texto renderizado: placa colorida da casa)
-  add(new THREE.BoxGeometry(1.8, .45, .06), cloth, 0, 3.45, 1.55);
-  return g;
+/** Barraca de feira (local: frente para +Z). Mod 533: madeira, toldo e mercadoria vêm do FeiraKit.glb; aqui entram a cor da casa e a placa. */
+export function buildStall(THREE, s, kit) {
+  const g = new THREE.Group(); g.name = 'barraca-' + s.id; if (!kit?.Barraca || !kit[s.goods]) return g;
+  const cor = new THREE.Color(s.cloth), panos = new Map();
+  for (const nome of ['Barraca', s.goods]) { const p = kit[nome].clone(true); p.traverse(o => { if (!o.isMesh) return; o.castShadow = nome === 'Barraca'; o.receiveShadow = true;
+    if (o.material.name === 'Pano') { if (!panos.has(o.material)) { const m = o.material.clone(); m.color.copy(cor); panos.set(o.material, m); } o.material = panos.get(o.material); } if (/^Pano/.test(o.material.name)) o.material.side = THREE.DoubleSide; }); g.add(p); }
+  const c = document.createElement('canvas'); c.width = 640; c.height = 176; const x = c.getContext('2d'), esc = '#' + cor.clone().multiplyScalar(.55).getHexString();
+  x.fillStyle = esc; x.fillRect(0, 0, 640, 176); for (let i = 0; i < 900; i++) { x.fillStyle = i % 2 ? 'rgba(0,0,0,.05)' : 'rgba(255,240,210,.035)'; x.fillRect((i * 97) % 640, (i * 53) % 176, 26, 1.5); }
+  x.strokeStyle = '#d8b066'; x.lineWidth = 4; x.strokeRect(12, 12, 616, 152); x.lineWidth = 1.5; x.strokeRect(20, 20, 600, 136);
+  x.fillStyle = '#f0dcb0'; x.textAlign = 'center'; x.textBaseline = 'middle'; let px = 58; do x.font = `600 ${px--}px Cinzel, Georgia, serif`; while (x.measureText(s.name).width > 560); x.fillText(s.name, 320, 90);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.46, .4), new THREE.MeshStandardMaterial({ map: tx, roughness: .85 })); pl.position.set(0, .52, 1.358); g.add(pl); return g;
+}
+
+/** Bandeira de poste: pano comprido com ponta em V, preso em cima e na vareta, já com o vento desenhado. */
+export function bandeiraDePoste(THREE) {
+  const g = new THREE.PlaneGeometry(1.1, 2.1, 8, 14), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 1.1 + .5, v = .5 - p.getY(i) / 2.1; let y = p.getY(i); if (v > .8) y += (1 - Math.abs(u * 2 - 1)) * .38 * (v - .8) / .2; p.setXYZ(i, p.getX(i) * (1 - .05 * v), y - .04 * Math.sin(u * 6.28) * (1 - v), Math.sin(u * 5.2 + v * 4.1) * .11 * (.15 + v)); }
+  g.computeVertexNormals(); return g;
 }
 
 /** Bandeirolas e postes ao longo da estrada da feira (atmosfera de torneio). */

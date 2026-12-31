@@ -38,9 +38,9 @@ test('arquivos: existem, começam a tocar sem baixar tudo, têm a mesma volta da
   assert.equal(MUSICA.volta, VOLTA); assert.ok(statSync(arq(MUSICA.arquivo)).size < 700e3); assert.ok(statSync(arq(CAPA)).size < 300e3);
 });
 
-test('todos os cinco chefes se mexem: repouso próprio, gesto próprio e número inteiro de ciclos por volta', () => {
+test('os cinco chefes ficam em guarda e só respiram, num número inteiro de fôlegos por volta', () => {
   const cena = readFileSync(new URL('../tools/abertura/chefes-vivos.mjs', import.meta.url), 'utf8');
-  for (const id of ['bispo1', 'bispo2', 'bispo3', 'bispo4']) assert.ok((cena.match(new RegExp(id + ':', 'g')) || []).length >= 5, id);
+  for (const id of ['bispo1', 'bispo2', 'bispo3', 'bispo4']) assert.ok((cena.match(new RegExp(id + ':', 'g')) || []).length >= 3, id);
   const ciclos = cena.match(/CICLOS = \{([^}]+)\}/)[1].match(/\d+(\.\d+)?(?=,| |$)/g).map(Number); assert.ok(ciclos.every(Number.isInteger));
 });
 

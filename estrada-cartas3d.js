@@ -20,11 +20,14 @@
  *
  * Este arquivo: dados + relevo (puro, testado em node) + construtor das malhas (recebe THREE). Todo procedural e leve.
  */
+import { geoPedra, matPedra } from './pedra-estrada3d.js';
+import { criaRelva } from './relva-estrada3d.js';
 import { BORDA_VALE } from './passo-heroi.js';
 import { assentaPedra } from './assenta-pedra.js';
 import { saiaDoChao } from './saia-chao.js';
 import { createTowerCyclone } from './ciclone3d.js';
 import { TOWER } from './tower3d.js';
+import { plantaArvores } from './arvores-via3d.js';
 import { vestirMontanha } from './montanha-viva3d.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -144,49 +147,53 @@ export const TOWER_SITE = TOWER;
 
 /** Eventos de descoberta (uma vez por aparelho). r = raio. */
 export const CARTAS_EVENTS = Object.freeze([
-  { id: 'marco', ...MARCO_CORREIO, r: 14, title: 'A ESTRADA DAS CARTAS', line: 'Um marco de pedra com uma corneta de correio entalhada. Embaixo, riscado à faca: "Daqui pra frente, nenhuma carta volta." Ao sul, depois da serra, uma torre escura gira o céu.' },
-  { id: 'garganta', ...GARGANTA, r: 12, title: 'GARGANTA DO ESTAFETA', line: 'Ferraduras pregadas na rocha, uma para cada estafeta que passou. Na mais nova alguém riscou: "J. — volto antes da festa." Faz trinta anos que ninguém prega outra.' },
-  { id: 'livro', x: POSTO.x, z: POSTO.z, r: 7, title: 'LIVRO DA MUDA', after: 'posto', line: 'Na página velha, borrada: "Mala 1.204 seguiu para a torre com o estafeta Joaquim." Na de agora, tinta fresca: "Uma menina de trança, com quatro Cobradores. Para a torre. Pediu papel e lápis."' },
-  { id: 'arvore', ...ARVORE, r: 16, title: 'A ÁRVORE DAS CARTAS', line: 'O vento da serra corre todo para a torre. O que escapa fica preso aqui: centenas de cartas nos galhos, molhadas, secas, molhadas de novo. Nenhuma foi aberta.' },
-  { id: 'caixa', ...CAIXA, r: 7, title: 'A CAIXA DO VENTO', line: 'Uma caixa de correio sem endereço. Na tábua: "Escreva para quem não pode mais responder. O vento entrega." Ao lado, um caderno com a capa inchada de chuva.' },
-  { id: 'torre', x: TOWER.view.x, z: TOWER.view.z, r: 26, title: 'A TORRE DE CARTAS', line: 'De perto, as pedras da torre são maços de envelopes, amarrados e empilhados. O vento traz mais a cada minuto. Nenhum sai.' }
+  { id: 'marco', ...MARCO_CORREIO, r: 14, title: 'A ESTRADA DO TRIBUNAL', line: 'Um marco de pedra com uma balança riscada. Embaixo: "Quem deve, segue. Quem quer ajuda, segue também." Ao sul, depois da serra, dá para ver a torre do juiz.' },
+  { id: 'garganta', ...GARGANTA, r: 12, title: 'GARGANTA DAS FERRADURAS', line: 'Ferraduras pregadas na rocha. Quem ia pedir ajuda ao juiz deixava uma aqui e pegava de volta quando descesse. A parede está cheia.' },
+  { id: 'livro', x: POSTO.x, z: POSTO.z, r: 7, title: 'LIVRO DO POSTO', after: 'posto', line: 'O livro de quem passou para a torre. São dezenas de páginas. Na coluna da volta não tem nenhum nome.' },
+  { id: 'arvore', ...ARVORE, r: 16, title: 'A ÁRVORE DOS AVISOS', line: 'Centenas de avisos presos nos galhos: "Procuro meu pai." "Procuro minha irmã." Todos foram vistos pela última vez a caminho da torre.' },
+  { id: 'caixa', ...CAIXA, r: 7, title: 'A CAIXA DOS PEDIDOS', line: 'Uma caixa cheia de pedidos para o juiz. Está transbordando. Ninguém abriu nenhum.' },
+  { id: 'torre', x: TOWER.view.x, z: TOWER.view.z, r: 26, title: 'A TORRE DO JUIZ', line: 'De perto dá para ver o que tem nas paredes da torre: contratos. São milhares, amarrados e empilhados. Cada um é uma pessoa.' }
 ]);
-/** Caderno da Caixa do Vento (falas curtas, como nos cadernos reais de Ōtsuchi) e a fala do herói. */
+/** Os pedidos que o juiz nunca abriu e a fala do herói. */
 export const CAIXA_NOTEBOOK = Object.freeze([
-  { who: 'Caderno', text: '"Pai, a roça deu este ano. Eu plantei do jeito que o senhor mandava e que eu falava que era errado."' },
-  { who: 'Caderno', text: '"Não sei se a torre pega estas também. Se pegar, devolve. Não é pra você."' },
-  { who: 'Caderno', text: '"Mãe, eu casei. Ele ronca igual ao vô. A senhora ia rir."' },
-  { who: 'heroi', text: 'Se eu fosse escrever, era pra Lira. Mas ela ainda pode me responder. Então não é aqui que eu escrevo.' }
+  { who: 'Caderno', text: '"Senhor juiz, meu marido assinou bêbado. Ele não sabia o que estava assinando."' },
+  { who: 'Caderno', text: '"Senhor juiz, eu já paguei. Paguei duas vezes. Por favor, olhe de novo."' },
+  { who: 'Caderno', text: '"Senhor juiz, meu filho tem seis anos. Seis. Ele não pode dever nada."' },
+  { who: 'heroi', text: 'Ninguém leu nenhum. Eu vou levar esses pedidos na mão.' }
 ]);
-/** As seis cartas da estrada (coletáveis; +3 moedas cada). `holder` = quem a entrega no jogo. */
+/** Os seis contratos perdidos da estrada (coletáveis; +80 moedas cada). `holder` = quem a entrega no jogo. */
 export const CARTAS_LETTERS = Object.freeze([
-  { id: 'ana', ...at(128, -9), env: 'Para Ana, na padaria de Eldória.', line: '"Ana, escondi o que sobrou do soldo dentro do pão, então morde devagar. E não conta pra tua mãe. — Rui."' },
-  { id: 'joaquim', x: POSTO.x, z: POSTO.z, inside: true, env: 'Lacrada. "Para Celeste, no marco da légua nove." A letra é apressada.', line: 'Alguém leu o endereço e não teve coragem de abrir. É para entregar, não para ler.' },
-  { id: 'menina', ...at(S_('arvore') + 6, 15), env: 'Para a menina do vestido amarelo que me deu água no poço de Cinzária.', line: '"Eu não sei o seu nome. Eu tava com febre e você me deu água na sua caneca. Eu fiquei bom. Queria que você soubesse."' },
-  { id: 'hilda', ...at(1062, -10), env: 'Para Hilda, Invernália, casa da porta verde.', line: 'O papel é muito velho. "Hilda, vou te pedir em casamento na festa do sol. Se eu perder a coragem na hora, já fica pedido aqui."' },
-  { id: 'pipoca', ...at(S_('caixa') + 24, 11), env: 'Para o céu.', line: 'Letra de criança: "Céu, devolve o Pipoca. Ele é preto com uma orelha branca. Ele tem medo de trovão e não sabe voltar sozinho."' },
-  { id: 'lira', ...at(1600, -8), env: 'O seu nome, na letra redonda da Lira.', line: 'O lacre é de ouro e não abre, nem com a faca, nem com a marca. Mas é a letra dela. Se ela escreveu, ela tá viva.' }
+  { id: 'ana', ...at(128, -9), env: 'Contrato. Ana, padeira.', line: '"Dou trinta anos de trabalho. Recebo farinha para um inverno." Ela assinou com um X. Não sabia ler.' },
+  { id: 'joaquim', x: POSTO.x, z: POSTO.z, inside: true, env: 'Contrato. Joaquim, escrivão. Casado com Celeste.', line: '"Recebo o remédio do meu filho Tomé. Dou o meu trabalho até o juiz mandar parar." É a cópia dele.' },
+  { id: 'menina', ...at(S_('arvore') + 6, 15), env: 'Contrato. Nina do Poço, nove anos.', line: '"Dou dez anos de serviço. Recebo água para a rua inteira." A letra é de criança.' },
+  { id: 'hilda', ...at(1062, -10), env: 'Contrato. Hilda, de Invernália.', line: '"Dou a minha casa. Recebo mais um mês com o meu marido doente." O mês passou. A casa ficou com o juiz.' },
+  { id: 'pipoca', ...at(S_('caixa') + 24, 11), env: 'Contrato. Tito, oito anos.', line: '"Dou tudo o que eu tenho. Recebo o Pipoca de volta." Do lado, ele desenhou um cachorro.' },
+  { id: 'lira', ...at(1600, -8), env: 'Um papel queimado, com um selo de asa.', line: 'Só dá para ler um pedaço: "…não conte a ele." Isso não é contrato. E esse selo não é do juiz.' }
 ]);
 export const CELESTE_LINES = Object.freeze({
   first: [
-    { who: 'Celeste', text: 'Ô moço, você vem lá de cima, da muda? Viu um estafeta de chapéu de couro? Joaquim, o nome dele.' },
-    { who: 'heroi', text: 'Não vi ninguém, dona. Faz tempo que ele passou?' },
-    { who: 'Celeste', text: 'Trinta anos. Não precisa fazer essa cara, eu sei. Eu venho na hora da mala, sento um pouco e volto. Já virou costume.' },
-    { who: 'Celeste', text: 'Ele levou uma mala pra torre e disse que me escrevia de lá. A gente tinha um menino de seis anos, o Tomé.' },
-    { who: 'Celeste', text: 'Eu não espero mais ele voltar. Só queria saber se ele escreveu. Se escreveu, ele não largou a gente. É isso que eu queria saber.' }
+    { who: 'Celeste', text: 'Moço, você vem do posto? Viu um homem de barba, com tinta nos dedos? É o Joaquim, meu marido.' },
+    { who: 'heroi', text: 'Não vi, dona. Faz tempo que ele passou?' },
+    { who: 'Celeste', text: 'Três anos. O nosso filho, o Tomé, ficou doente. O Joaquim foi pedir ajuda ao juiz da torre.' },
+    { who: 'Celeste', text: 'No outro dia o remédio apareceu na nossa porta. O Joaquim, não.' },
+    { who: 'Celeste', text: 'O povo fala que ele fugiu da gente. Eu só queria saber se é verdade.' }
   ],
-  remind: [{ who: 'Celeste', text: 'Se você passar no Posto da Muda, olha nas malas pra mim? Celeste, légua nove. A letra dele é corrida, parece que tá sempre atrasado.' }],
+  remind: [
+    { who: 'Celeste', text: 'Se você passar no Posto da Muda, olha os papéis para mim? Procura o nome Joaquim.' }
+  ],
   deliver: [
-    { who: 'heroi', text: 'Dona Celeste, isso tava no Posto da Muda. Tem o seu nome.' },
-    { who: 'Celeste', text: 'É a letra dele. Olha esse C, todo torto… Espera, deixa eu sentar. Ah. Eu já tô sentada.' },
-    { who: 'Celeste', text: '"Celeste, a torre é mais longe do que falaram. Volto antes da festa. Diz pro Tomé que o cavalinho tá pronto, escondi atrás do paiol."' },
-    { who: 'Celeste', text: 'Atrás do paiol. O Tomé tem trinta e seis anos, e até hoje acha que o pai foi embora porque quis.' },
-    { who: 'Celeste', text: 'Toma, era dele. Ele dizia que apito de estafeta abre qualquer porteira. Obrigada, moço. Eu já sei o que eu queria saber.' }
+    { who: 'heroi', text: 'Dona Celeste, eu achei isto no Posto da Muda. É um contrato do Joaquim.' },
+    { who: 'Celeste', text: '"Recebo o remédio do meu filho. Dou o meu trabalho até o juiz mandar parar."' },
+    { who: 'Celeste', text: 'Ele não fugiu. Ele está preso lá dentro há três anos, por causa do Tomé.' },
+    { who: 'heroi', text: 'Eu estou indo para a torre. Se ele estiver vivo, ele volta para casa.' },
+    { who: 'Celeste', text: 'Toma. É o que eu tinha guardado para pagar a dívida dele. Usa para tirar ele de lá.' }
   ],
-  done: [{ who: 'Celeste', text: 'Vou contar pro Tomé hoje, antes de escurecer. E vou olhar atrás daquele paiol.' }]
+  done: [
+    { who: 'Celeste', text: 'Eu vou esperar aqui mais um pouco. Hoje eu acho que ele vem.' }
+  ]
 });
-export const CELESTE_REWARD = Object.freeze({ coins: 25, xp: 80 });
-export const LETTER_COINS = 3;
+export const CELESTE_REWARD = Object.freeze({ coins: 700, xp: 80 });
+export const LETTER_COINS = 80;
 
 /** Abrigos (viagem rápida) da estrada: fora da linha de caminhada, no chão plano do vale. */
 export const CARTAS_SHELTERS = Object.freeze([
@@ -195,13 +202,13 @@ export const CARTAS_SHELTERS = Object.freeze([
 ].map(({ yaw, ...w }) => Object.freeze(w)));
 /** Pontos do mapa. */
 export const CARTAS_POIS = Object.freeze([
-  { id: 'cartas-marco', name: 'Marco do Correio', ...at(150), kind: 'camp', revealRadius: 30 },
-  { id: 'cartas-garganta', name: 'Garganta do Estafeta', ...at(S_('garganta')), kind: 'danger', revealRadius: 26 },
+  { id: 'cartas-marco', name: 'Marco da Lei', ...at(150), kind: 'camp', revealRadius: 30 },
+  { id: 'cartas-garganta', name: 'Garganta das Ferraduras', ...at(S_('garganta')), kind: 'danger', revealRadius: 26 },
   { id: 'cartas-muda', name: 'Posto da Muda', ...at(S_('posto')), kind: 'village', revealRadius: 34 },
-  { id: 'cartas-mirante', name: 'Mirante do Correio', ...at(S_('mirante')), kind: 'clearing', revealRadius: 34 },
-  { id: 'cartas-arvore', name: 'Árvore das Cartas', ...at(S_('arvore')), kind: 'clearing', revealRadius: 28 },
+  { id: 'cartas-mirante', name: 'Mirante da Serra', ...at(S_('mirante')), kind: 'clearing', revealRadius: 34 },
+  { id: 'cartas-arvore', name: 'Árvore dos Avisos', ...at(S_('arvore')), kind: 'clearing', revealRadius: 28 },
   { id: 'cartas-espera', name: 'Marco da Espera', ...at(S_('espera')), kind: 'camp', revealRadius: 28 },
-  { id: 'cartas-caixa', name: 'Caixa do Vento', ...at(S_('caixa')), kind: 'clearing', revealRadius: 28 }
+  { id: 'cartas-caixa', name: 'Caixa dos Pedidos', ...at(S_('caixa')), kind: 'clearing', revealRadius: 28 }
 ].map(({ yaw, ...p }) => Object.freeze(p)));
 /** Checkpoints de queda/morte ao longo da estrada (comprimentos). */
 export const CARTAS_CHECKPOINTS = Object.freeze([150, S_('garganta') + 40, S_('posto') + 20, S_('mirante') - 10, S_('arvore') - 20, S_('espera') - 18, S_('caixa') - 20, S_('memorial') - 20, CARTAS_TOTAL - 4].map((s, i) => Object.freeze({ id: 'cartas-cp' + i, ...at(s) })));
@@ -213,13 +220,12 @@ function mergeGeos(THREE, parts) {
   const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return out;
 }
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-function textTexture(THREE, lines, { w = 512, h = 256, bg = '#6b5a45', fg = '#2a1e12', font = 'bold 44px serif', horn = false } = {}) {
+function textTexture(THREE, lines, { w = 512, h = 256, bg = '#6b5a45', fg = '#2a1e12', font = 'bold 44px serif' } = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
   g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.18)'; for (let i = 0; i < 60; i++) g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 40, 1);
   g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font;
-  const top = horn ? .62 : .5, step = h / (lines.length + 1);
-  if (horn) { g.strokeStyle = fg; g.lineWidth = 9; g.beginPath(); g.arc(w / 2, h * .24, 34, Math.PI * .15, Math.PI * 1.85); g.stroke(); g.beginPath(); g.moveTo(w / 2 + 30, h * .24 - 18); g.lineTo(w / 2 + 92, h * .24 - 34); g.lineTo(w / 2 + 92, h * .24 + 2); g.closePath(); g.fill(); }
-  lines.forEach((l, i) => g.fillText(l, w / 2, horn ? h * top + (i - (lines.length - 1) / 2) * 46 : step * (i + 1)));
+  const step = h / (lines.length + 1);
+  lines.forEach((l, i) => g.fillText(l, w / 2, step * (i + 1)));
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
 }
 
@@ -297,54 +303,30 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
 
   /* --- materiais compartilhados --- */
   const stone = new THREE.MeshStandardMaterial({ color: 0x8d8790, roughness: .95, flatShading: true });
-  const wood = new THREE.MeshStandardMaterial({ color: 0x6b4d34, roughness: .95 });
-  const darkWood = new THREE.MeshStandardMaterial({ color: 0x3f2d20, roughness: 1 });
   const paper = new THREE.MeshStandardMaterial({ color: 0xece2c8, roughness: .9, side: THREE.DoubleSide });
-  const leather = new THREE.MeshStandardMaterial({ color: 0x5a3b26, roughness: .85 });
-  const iron = new THREE.MeshStandardMaterial({ color: 0x4a4744, roughness: .6, metalness: .5 });
   const M = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
   const solids = [];
   const place = (obj, x, z, yaw = 0, dy = 0) => { obj.position.set(x, heightAt(x, z) + dy, z); obj.rotation.y = yaw; root.add(obj); return obj; };
   const sign = (lines, opts, wdt = 1.7, hgt = .85) => new THREE.Mesh(new THREE.PlaneGeometry(wdt, hgt), new THREE.MeshStandardMaterial({ map: textTexture(THREE, lines, opts), roughness: .95, side: THREE.DoubleSide }));
 
+  /* Mod 535: as peças vêm do CartasKit.glb (tools/blender/m535_kit_cartas.py); aqui ficam só o lugar, as letras e o que segura o herói. */
+  const pecas = []; const peca = (g, nome, x = 0, z = 0) => { pecas.push([g, nome, x, z]); };
+
   /* Marco do Correio (bifurcação): pilar de pedra com a corneta entalhada e uma tabuleta de madeira. */
-  { const g = new THREE.Group(); const pil = new THREE.Mesh(new THREE.BoxGeometry(.7, 1.9, .5), stone); pil.position.y = .95; pil.castShadow = true; g.add(pil);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .5, 10, 1, false, 0, Math.PI), stone); top.rotation.set(Math.PI / 2, 0, Math.PI / 2); top.position.y = 1.9; g.add(top);
-    const plate = sign(['CORREIO DO SUL', 'PARA A TORRE'], { bg: '#8a8590', fg: '#2c2830', font: 'bold 50px serif', horn: true }, .62, .62); plate.position.set(0, 1.25, .26); g.add(plate);
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(.08, .1, 2.6, 6), darkWood); post.position.set(1.6, 1.3, 0); g.add(post);
-    const board = sign(['TORRE ↓', 'ÚLTIMA MUDA'], { bg: '#7a5a3c', fg: '#22160c' }, 1.4, .6); board.position.set(1.6, 2.2, .1); board.rotation.z = -.08; g.add(board);
+  { const g = new THREE.Group(); peca(g, 'Marco');
+    const plate = sign(['TRIBUNAL', 'PARA A TORRE'], { bg: '#8a8590', fg: '#2c2830', font: 'bold 50px serif' }, .62, .62); plate.position.set(0, 1.2, .262); g.add(plate);
+    const board = sign(['TORRE ↓', 'ÚLTIMA MUDA'], { bg: '#7a5a3c', fg: '#22160c' }, 1.4, .6); board.position.set(1.6, 2.2, .092); board.rotation.z = -.08; g.add(board);
     const m = MARCO_CORREIO; place(g, m.x, m.z, m.yaw + Math.PI); solids.push({ x: m.x, z: m.z, r: .7 });
     const p2 = { x: m.x + Math.cos(m.yaw + Math.PI) * 1.6, z: m.z - Math.sin(m.yaw + Math.PI) * 1.6 }; solids.push({ x: p2.x, z: p2.z, r: .25 }); }
 
   /* Garganta do Estafeta: rocha à beira da estrada com ferraduras pregadas. */
-  { const g = new THREE.Group(), G = GARGANTA; const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(2.2, 0), stone); rock.scale.set(1.3, 1.2, .8); rock.position.y = 1.4; rock.castShadow = true; g.add(rock);
-    const parts = []; for (let i = 0; i < 23; i++) { const row = i % 6, col = Math.floor(i / 6); parts.push({ g: new THREE.TorusGeometry(.13, .03, 4, 10, Math.PI * 1.4), m: M(-1.2 + row * .45, .9 + col * .42, -1.65, 0, 0, Math.PI * .8) }); }
-    const shoes = new THREE.Mesh(mergeGeos(THREE, parts), iron); shoes.rotation.y = Math.PI; g.add(shoes);
+  { const g = new THREE.Group(), G = GARGANTA; peca(g, 'Ferraduras');
     place(g, G.x, G.z, G.yaw + Math.PI / 2); solids.push({ x: G.x, z: G.z, r: 2.6 }); }
 
   /* Posto da Muda: casa de pedra sem telhado, curral quebrado, varão de amarrar, malas rasgadas e cartas no chão. */
   const postoGroup = new THREE.Group(); postoGroup.name = 'posto-da-muda';
-  { const P = POSTO, w = P.w, h = P.h, t = .55, parts = [], wallH = (k) => 2.6 + .9 * Math.sin(k * 1.7) - (k % 3 === 0 ? 1.1 : 0);
-    // paredes (porta voltada para a estrada, lado -x local)
-    const wallSeg = (x0, z0, x1, z1, n) => { for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n, cx = x0 + (x1 - x0) * (a + b) / 2, cz = z0 + (z1 - z0) * (a + b) / 2, L = Math.hypot(x1 - x0, z1 - z0) / n, hh = wallH(k + x0 * .3 + z0 * .7);
-      parts.push({ g: new THREE.BoxGeometry(L + .02, hh, t), m: M(cx, hh / 2, cz, 0, -Math.atan2(z1 - z0, x1 - x0), 0) }); } };
-    wallSeg(-w / 2, -h / 2, w / 2, -h / 2, 5); wallSeg(-w / 2, h / 2, w / 2, h / 2, 5); wallSeg(w / 2, -h / 2, w / 2, h / 2, 4);
-    wallSeg(-w / 2, -h / 2, -w / 2, -1.1, 2); wallSeg(-w / 2, 1.1, -w / 2, h / 2, 2);
-    const house = new THREE.Mesh(mergeGeos(THREE, parts), stone); house.castShadow = true; house.receiveShadow = true; postoGroup.add(house);
-    // vigas caídas e balcão com o livro
-    const beams = mergeGeos(THREE, [{ g: new THREE.BoxGeometry(w * .9, .22, .26), m: M(0, 1.2, -.6, .25, .1, .3) }, { g: new THREE.BoxGeometry(w * .7, .22, .26), m: M(.8, .4, 1.4, 0, -.4, .06) }, { g: new THREE.BoxGeometry(3, 1, .7), m: M(2.6, .5, 1.6, 0, 0, 0) }]);
-    const bm = new THREE.Mesh(beams, darkWood); bm.castShadow = true; postoGroup.add(bm);
-    const book = new THREE.Mesh(new THREE.BoxGeometry(.5, .07, .36), leather); book.position.set(2.6, 1.04, 1.5); book.rotation.y = .3; postoGroup.add(book);
-    // malas de couro rasgadas e cartas espalhadas (dentro e diante da porta)
-    const bagParts = []; for (let i = 0; i < 6; i++) bagParts.push({ g: new THREE.SphereGeometry(.42, 7, 5), m: M(-w / 2 - 2.5 - R() * 4, .22, -2 + R() * 4, 0, R() * 3, 0, 1.3, .55, .8) });
-    postoGroup.add(new THREE.Mesh(mergeGeos(THREE, bagParts), leather));
-    const papers = []; for (let i = 0; i < 46; i++) papers.push({ g: new THREE.PlaneGeometry(.26, .18), m: M(-w / 2 - 6 + R() * 9, .03 + R() * .02, -3.4 + R() * 6.8, -Math.PI / 2, R() * 6, 0) });
-    postoGroup.add(new THREE.Mesh(mergeGeos(THREE, papers), paper));
-    // curral e varão
-    const fence = []; for (let i = 0; i < 9; i++) { const a = i / 8 * Math.PI, x = w / 2 + 4 + Math.cos(a) * 4.5, z = Math.sin(a) * 4.5 - 1; fence.push({ g: new THREE.CylinderGeometry(.08, .1, 1.3, 5), m: M(x, .65, z, 0, 0, (i % 3 === 1 ? .35 : 0)) }); if (i < 8 && i !== 3) fence.push({ g: new THREE.BoxGeometry(1.8, .1, .08), m: M(x + Math.cos(a + .35) * .8, 1, z + Math.sin(a + .35) * .8, 0, -(a + Math.PI / 2 + .18), 0) }); }
-    fence.push({ g: new THREE.BoxGeometry(2.4, .1, .1), m: M(-w / 2 - 3.2, 1.05, 3.4, 0, 0, 0) }, { g: new THREE.CylinderGeometry(.07, .08, 1.1, 5), m: M(-w / 2 - 4.3, .55, 3.4) }, { g: new THREE.CylinderGeometry(.07, .08, 1.1, 5), m: M(-w / 2 - 2.1, .55, 3.4) });
-    postoGroup.add(new THREE.Mesh(mergeGeos(THREE, fence), wood));
-    const plaque = sign(['POSTO DA MUDA', 'TROCA DE ANIMAIS · MALAS'], { bg: '#77583a', fg: '#1d1209', font: 'bold 40px serif' }, 1.9, .7); plaque.position.set(-w / 2 - .32, 2.35, 1.8); plaque.rotation.y = -Math.PI / 2; postoGroup.add(plaque);
+  { const P = POSTO, w = P.w, h = P.h; peca(postoGroup, 'Posto');
+    const plaque = sign(['POSTO DA MUDA', 'CAVALOS · ÁGUA · CAMA'], { bg: '#77583a', fg: '#1d1209', font: 'bold 40px serif' }, 1.9, .7); plaque.position.set(-w / 2 - .342, 2.35, 1.8); plaque.rotation.y = -Math.PI / 2; postoGroup.add(plaque);
     place(postoGroup, P.x, P.z, P.yaw + Math.PI / 2, -.15);
     // sólidos das paredes (em mundo)
     const c = Math.cos(postoGroup.rotation.y), s = Math.sin(postoGroup.rotation.y), toW = (lx, lz) => ({ x: P.x + lx * c + lz * s, z: P.z - lx * s + lz * c });
@@ -354,71 +336,53 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
   }
 
   /* Mirante do Correio: mureta baixa na beirada, com um vão. */
-  { const g = new THREE.Group(), parts = []; for (let i = 0; i < 11; i++) { if (i === 5) continue; const a = (i - 5) * .16; parts.push({ g: new THREE.BoxGeometry(1.25, .7 + (i % 2) * .15, .55), m: M(Math.sin(a) * 7.5, .35, Math.cos(a) * 7.5 - 7.5, 0, a, 0) }); }
-    const wall = new THREE.Mesh(mergeGeos(THREE, parts), stone); wall.castShadow = true; g.add(wall);
+  { const g = new THREE.Group(); peca(g, 'Mirante');
     const m = MIRANTE, side = pointAt(S_('mirante') + 26), ny = Math.atan2(m.x - side.x, m.z - side.z); place(g, m.x, m.z, ny + Math.PI, -.1);
     g.updateMatrixWorld(true); for (let i = 0; i < 11; i++) { if (i === 5) continue; const a = (i - 5) * .16, v = new THREE.Vector3(Math.sin(a) * 7.5, 0, Math.cos(a) * 7.5 - 7.5).applyMatrix4(g.matrixWorld); solids.push({ x: v.x, z: v.z, r: .62 }); } }
 
   /* Árvore das Cartas: tronco seco enorme com centenas de cartas presas nos galhos. */
-  { const g = new THREE.Group(), A = ARVORE, parts = [], tips = [];
-    parts.push({ g: new THREE.CylinderGeometry(.55, 1.05, 7.5, 8), m: M(0, 3.7, 0) });
-    for (let i = 0; i < 9; i++) { const a = i * 2.39, tilt = .7 + (i % 3) * .18, L = 3.6 + (i % 4) * .9, y = 4.6 + (i % 3) * 1.4, q = new THREE.Euler(Math.sin(a) * tilt, 0, Math.cos(a) * tilt);
-      const m = new THREE.Matrix4().compose(new THREE.Vector3(0, y, 0), new THREE.Quaternion().setFromEuler(q), new THREE.Vector3(1, 1, 1)); const cg = new THREE.CylinderGeometry(.08, .26, L, 5); cg.translate(0, L / 2, 0); parts.push({ g: cg, m });
-      const tip = new THREE.Vector3(0, L, 0).applyMatrix4(m); tips.push({ base: new THREE.Vector3(0, y, 0), tip }); }
-    const trunk = new THREE.Mesh(mergeGeos(THREE, parts), darkWood); trunk.castShadow = true; g.add(trunk);
-    const pc = []; for (let i = 0; i < 170; i++) { const b = tips[i % tips.length], t = .25 + R() * .75, p = b.base.clone().lerp(b.tip, t); pc.push({ g: new THREE.PlaneGeometry(.3, .21), m: M(p.x + (R() - .5) * .4, p.y - .12 - R() * .2, p.z + (R() - .5) * .4, (R() - .5) * 1.2, R() * 6, (R() - .5) * 1.2) }); }
-    for (let i = 0; i < 40; i++) { const a = R() * 6.28, r = 1.4 + R() * 4; pc.push({ g: new THREE.PlaneGeometry(.28, .2), m: M(Math.cos(a) * r, .03, Math.sin(a) * r, -Math.PI / 2, R() * 6, 0) }); }
-    g.add(new THREE.Mesh(mergeGeos(THREE, pc), paper)); place(g, A.x, A.z, 0, -.2); solids.push({ x: A.x, z: A.z, r: 1.2 }); }
+  { const g = new THREE.Group(), A = ARVORE; peca(g, 'Arvore'); place(g, A.x, A.z, 0, -.2); solids.push({ x: A.x, z: A.z, r: 1.2 }); }
 
   /* Marco da Espera: pedra "LÉGUA 9" e o banco da Celeste. */
-  { const E = ESPERA, st = new THREE.Group(); const stoneM = new THREE.Mesh(new THREE.BoxGeometry(.55, 1.3, .32), stone); stoneM.position.y = .65; stoneM.castShadow = true; st.add(stoneM);
-    const pl = sign(['LÉGUA', '9'], { bg: '#8a8590', fg: '#2c2830', font: 'bold 70px serif' }, .48, .62); pl.position.set(0, .82, .17); st.add(pl); place(st, E.stone.x, E.stone.z, E.stone.yaw - Math.PI / 2); solids.push({ x: E.stone.x, z: E.stone.z, r: .45 });
-    const b = new THREE.Group(); b.add(new THREE.Mesh(mergeGeos(THREE, [{ g: new THREE.BoxGeometry(1.8, .1, .5), m: M(0, .46, 0) }, { g: new THREE.BoxGeometry(.12, .46, .42), m: M(-.75, .23, 0) }, { g: new THREE.BoxGeometry(.12, .46, .42), m: M(.75, .23, 0) }]), wood));
+  { const E = ESPERA, st = new THREE.Group(); peca(st, 'Pedra9');
+    const pl = sign(['TORRE', '9 KM'], { bg: '#8a8590', fg: '#2c2830', font: 'bold 70px serif' }, .48, .62); pl.position.set(0, .68, .158); st.add(pl); place(st, E.stone.x, E.stone.z, E.stone.yaw - Math.PI / 2); solids.push({ x: E.stone.x, z: E.stone.z, r: .45 });
+    const b = new THREE.Group(); peca(b, 'Banco');
     place(b, E.bench.x, E.bench.z, E.bench.yaw - Math.PI / 2); solids.push({ x: E.bench.x, z: E.bench.z, r: .55 }); }
 
   /* Caixa do Vento: poste com caixa de correio sem endereço, telhadinho, tábua e caderno. */
-  { const K = CAIXA, g = new THREE.Group();
-    g.add(new THREE.Mesh(mergeGeos(THREE, [{ g: new THREE.CylinderGeometry(.09, .11, 1.25, 6), m: M(0, .62, 0) }, { g: new THREE.BoxGeometry(1.1, .07, .8), m: M(0, 1.78, 0, 0, 0, .0) }, { g: new THREE.CylinderGeometry(.05, .06, .95, 5), m: M(.9, .48, .2) }, { g: new THREE.BoxGeometry(.5, .05, .38), m: M(.9, .96, .2, -.35, 0, 0) }]), wood));
-    const box = new THREE.Mesh(new THREE.BoxGeometry(.62, .52, .46), new THREE.MeshStandardMaterial({ color: 0x7a2f2a, roughness: .7 })); box.position.y = 1.5; box.castShadow = true; g.add(box);
-    const slot = new THREE.Mesh(new THREE.BoxGeometry(.36, .04, .02), iron); slot.position.set(0, 1.62, .24); g.add(slot);
-    const nb = new THREE.Mesh(new THREE.BoxGeometry(.32, .05, .24), paper); nb.position.set(.9, 1.0, .2); nb.rotation.x = -.35; g.add(nb);
-    const plate = sign(['SEM ENDEREÇO', 'O VENTO ENTREGA'], { bg: '#6e573f', fg: '#1d1209', font: 'bold 46px serif' }, .9, .4); plate.position.set(0, 1.05, .14); g.add(plate);
+  { const K = CAIXA, g = new THREE.Group(); peca(g, 'Caixa');
+    const plate = sign(['PEDIDOS', 'AO JUIZ'], { bg: '#6e573f', fg: '#1d1209', font: 'bold 46px serif' }, .9, .4); plate.position.set(0, 1.05, .14); g.add(plate);
     place(g, K.x, K.z, K.yaw + Math.PI / 2); solids.push({ x: K.x, z: K.z, r: .5 }); }
 
   /* Pinheiros e rochas nas encostas (instâncias). */
-  const pine = mergeGeos(THREE, [{ g: new THREE.CylinderGeometry(.18, .28, 2.2, 5), m: M(0, 1.1, 0) }, { g: new THREE.ConeGeometry(1.7, 3.4, 7), m: M(0, 3.2, 0) }, { g: new THREE.ConeGeometry(1.35, 2.8, 7), m: M(0, 4.7, 0) }, { g: new THREE.ConeGeometry(.9, 2.2, 7), m: M(0, 6, 0) }]);
-  const pineMat = new THREE.MeshStandardMaterial({ color: 0x3d5236, roughness: .95, flatShading: true });
-  const trees = [], rocks = [], d = new THREE.Object3D();
+  const vento = { value: 0 }, trees = [], rocks = [], d = new THREE.Object3D();
   for (let i = 0; i < 14000 && trees.length < (low ? 360 : 720); i++) { const s = R() * CARTAS_TOTAL, side = R() < .5 ? -1 : 1, hw = halfWidth(s), off = side * (hw + 3 + (R() < .62 ? R() * 34 : R() * 95)), p = pointAt(s, off); if (s < 120) continue; const q = cartasQuery(p.x, p.z); if (!q || q.W < .9 || q.d < q.hw + 2) continue;
     const y = heightAt(p.x, p.z), rel = y - floorAt(q.s), slope = Math.hypot(heightAt(p.x + 2, p.z) - heightAt(p.x - 2, p.z), heightAt(p.x, p.z + 2) - heightAt(p.x, p.z - 2)) / 4; if (rel > 95 || slope > 1.25) continue; trees.push({ x: p.x, z: p.z, y, s: .75 + R() * .8, yaw: R() * 6.28 }); }
   for (let i = 0; i < 4000 && rocks.length < (low ? 120 : 220); i++) { const s = 120 + R() * (CARTAS_TOTAL - 120), off = (R() < .5 ? -1 : 1) * (halfWidth(s) * (.55 + R() * .9)), p = pointAt(s, off), q = cartasQuery(p.x, p.z); if (!q || q.W < .9 || q.d < 6) continue;
     if (Math.hypot(p.x - TOWER.base.x, p.z - TOWER.base.z) < TOWER.radius + 14) continue; if ([POSTO, ARVORE, CAIXA, ESPERA.bench, MIRANTE, ...CARTAS_SHELTERS, ...CARTAS_LETTERS].some(o => Math.hypot(o.x - p.x, o.z - p.z) < 10)) continue;
     rocks.push({ x: p.x, z: p.z, s: .5 + R() * 1.6, yaw: R() * 6.28 }); }
-  const pineIM = new THREE.InstancedMesh(pine, pineMat, Math.max(1, trees.length)); pineIM.count = trees.length;
-  trees.forEach((t, i) => { d.position.set(t.x, t.y - .2, t.z); d.rotation.set(0, t.yaw, 0); d.scale.setScalar(t.s); d.updateMatrix(); pineIM.setMatrixAt(i, d.matrix); }); pineIM.castShadow = true; pineIM.name = 'estrada-pinheiros'; root.add(pineIM);
-  const rockGeo = new THREE.IcosahedronGeometry(1, 1); { const p = rockGeo.attributes.position; for (let i = 0; i < p.count; i++) { const v = 1 + .2 * Math.sin(p.getX(i) * 5.1 + p.getZ(i) * 3.7); p.setXYZ(i, p.getX(i) * v, p.getY(i) * .6 * v, p.getZ(i) * v); } rockGeo.computeVertexNormals(); }
-  const rockIM = new THREE.InstancedMesh(rockGeo, stone, Math.max(1, rocks.length)); rockIM.count = rocks.length;
+  plantaArvores(THREE, root, { pinheiro: trees }, { altura: (x, z) => heightAt(x, z) - .1, giro: t => t.yaw, time: vento, leve: low, nome: 'estrada-', cor: (t, c) => c.setRGB(.78 + .4 * hash2(t.x, t.z, 3), .85 + .3 * hash2(t.x, t.z, 5), .78 + .3 * hash2(t.x, t.z, 7)) });
+  const rockGeo = geoPedra(THREE, { leve: low, semente: 7, alto: 0.66 });
+  const rockIM = new THREE.InstancedMesh(rockGeo, matPedra(THREE, { cor: 0x8f8a8a, cima: 0x66753c, quanto: .7 }), Math.max(1, rocks.length)); rockIM.count = rocks.length;
   rocks.forEach((r, i) => { assentaPedra(THREE, d, heightAt, r.x, r.z, r.s, r.yaw, r.s * .22); d.scale.set(r.s * 1.3, r.s, r.s); d.updateMatrix(); rockIM.setMatrixAt(i, d.matrix); if (r.s > .65) for (const l of [-.4, .4]) solids.push({ x: r.x + Math.cos(r.yaw) * r.s * l, z: r.z - Math.sin(r.yaw) * r.s * l, r: r.s }); /* Mod 482: a pedra é comprida (dois círculos) e as médias também seguram o herói */ });
   rockIM.castShadow = true; rockIM.receiveShadow = true; rockIM.name = 'estrada-rochas'; root.add(rockIM);
   for (const t of trees) if (cartasQuery(t.x, t.z).d < cartasQuery(t.x, t.z).hw + 6) solids.push({ x: t.x, z: t.z, r: .4 });
-  { const tc = new THREE.Color(); trees.forEach((t, i) => { tc.setRGB(.78 + .4 * hash2(t.x, t.z, 3), .85 + .3 * hash2(t.x, t.z, 5), .78 + .3 * hash2(t.x, t.z, 7)); pineIM.setColorAt(i, tc); }); if (pineIM.instanceColor) pineIM.instanceColor.needsUpdate = true; }
-  /* Capim em touceiras no chão da estrada (fora do leito batido) — quebra o chão liso. Duas lâminas cruzadas. */
-  const tuft = (() => { const P = [], Nn = []; for (let k = 0; k < 7; k++) { const a = k * 2.399, r = .05 + .12 * (k % 3), lean = .18 + .1 * (k % 2), h = .45 + .1 * ((k * 5) % 4), cx = Math.cos(a) * r, cz = Math.sin(a) * r, px = -Math.sin(a) * .045, pz = Math.cos(a) * .045, tx = cx + Math.cos(a) * lean, tz = cz + Math.sin(a) * lean;
-      P.push(cx - px, 0, cz - pz, cx + px, 0, cz + pz, tx, h, tz); for (let v = 0; v < 3; v++) Nn.push(Math.cos(a) * .3, .95, Math.sin(a) * .3); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); return g; })();
-  const tuftMat = new THREE.MeshLambertMaterial({ color: 0x7f8c48, side: THREE.DoubleSide });
-  const tufts = []; for (let i = 0; i < 20000 && tufts.length < (low ? 900 : 2200); i++) { const s = 40 + R() * (CARTAS_TOTAL - 40), hw = halfWidth(s), off = (R() < .5 ? -1 : 1) * (3.6 + R() * (hw + 6)), p = pointAt(s, off), q = cartasQuery(p.x, p.z); if (!q || q.W < .6 || q.d < 3.6 || q.d > q.hw + 6) continue; if (Math.hypot(p.x - TOWER.base.x, p.z - TOWER.base.z) < TOWER.radius + 4) continue; tufts.push({ x: p.x, z: p.z, s: .55 + R() * .8, yaw: R() * 3.14 }); }
-  const tuftIM = new THREE.InstancedMesh(tuft, tuftMat, Math.max(1, tufts.length)); tuftIM.count = tufts.length;
-  { const tc = new THREE.Color(); tufts.forEach((t, i) => { d.position.set(t.x, heightAt(t.x, t.z) - .05, t.z); d.rotation.set(0, t.yaw, 0); d.scale.set(t.s, t.s * (.8 + .5 * hash2(t.x, t.z, 2)), t.s); d.updateMatrix(); tuftIM.setMatrixAt(i, d.matrix); const k = hash2(t.x, t.z, 4); tc.setRGB(.75 + .35 * k, .8 + .25 * k, .55 + .3 * (1 - k)); tuftIM.setColorAt(i, tc); }); }
-  tuftIM.name = 'estrada-capim'; root.add(tuftIM);
+  /* Mod 561: capim macio e flores do campo, em volta do herói (fora do leito batido e fora da neve). */
+  const relva = criaRelva(THREE, root, { altura: heightAt, leve: low, time: vento, nome: 'estrada', flores: [0xf4f1ff, 0x8fa8f0, 0xf2d45c, 0xb98ae0], chao: (x, z) => {
+    const q = cartasQuery(x, z); if (!q || q.W < .6 || q.d < 3.1 || q.s < 90 || Math.hypot(x - TOWER.base.x, z - TOWER.base.z) < TOWER.radius + 4) return null; const k = smooth(.35, .7, fbm(x * .03, z * .03, 3, 3)), y = Math.hypot(heightAt(x + 1, z) - heightAt(x - 1, z), heightAt(x, z + 1) - heightAt(x, z - 1)) / 2; if (y > .75) return null;
+    return { d: (.6 + .4 * smooth(.35, .6, fbm(x * .06, z * .06, 2, 9))) * smooth(3, 5, q.d) * smooth(90, 240, q.s), r: C.grass[0] + (C.straw[0] - C.grass[0]) * k, g: C.grass[1] + (C.straw[1] - C.grass[1]) * k, b: C.grass[2] + (C.straw[2] - C.grass[2]) * k }; } });
   /* Marcos de pedra a cada ~150 m, topo caiado: no correio colonial o condutor contava os marcos para saber a légua;
      aqui são a trilha de migalhas entre um marco visível e o próximo (regra do triângulo). */
-  const postGeo = mergeGeos(THREE, [{ g: new THREE.BoxGeometry(.42, 1.25, .3), m: M(0, .6, 0) }]), capGeo = new THREE.BoxGeometry(.44, .22, .32);
-  const capMat = new THREE.MeshStandardMaterial({ color: 0xe9e4d6, roughness: .9 });
+  const postGeo = new THREE.BoxGeometry(.42, 1.35, .3);
   const posts = []; for (let s = 220; s < CARTAS_TOTAL - 60; s += 150) { const side = (posts.length % 2 ? 1 : -1), p = pointAt(s, side * 4.4); if ([POSTO, ARVORE, CAIXA, ESPERA.bench, MIRANTE, ...CARTAS_SHELTERS].some(o => Math.hypot(o.x - p.x, o.z - p.z) < 6)) continue; posts.push({ x: p.x, z: p.z, yaw: p.yaw }); }
-  const postIM = new THREE.InstancedMesh(postGeo, stone, Math.max(1, posts.length)), capIM = new THREE.InstancedMesh(capGeo, capMat, Math.max(1, posts.length)); postIM.count = capIM.count = posts.length;
-  posts.forEach((t, i) => { const y = heightAt(t.x, t.z) - .1; d.position.set(t.x, y, t.z); d.rotation.set(0, t.yaw, .04); d.scale.setScalar(1); d.updateMatrix(); postIM.setMatrixAt(i, d.matrix); d.position.y = y + 1.3; d.updateMatrix(); capIM.setMatrixAt(i, d.matrix); solids.push({ x: t.x, z: t.z, r: .35 }); });
-  postIM.name = 'estrada-marcos'; capIM.name = 'estrada-marcos-cal'; postIM.castShadow = true; root.add(postIM, capIM);
+  const postIM = new THREE.InstancedMesh(postGeo, stone, Math.max(1, posts.length)); postIM.count = posts.length;
+  posts.forEach((t, i) => { const y = heightAt(t.x, t.z) - .1; d.position.set(t.x, y, t.z); d.rotation.set(0, t.yaw, .04); d.scale.setScalar(1); d.updateMatrix(); postIM.setMatrixAt(i, d.matrix); solids.push({ x: t.x, z: t.z, r: .35 }); });
+  postIM.name = 'estrada-marcos'; postIM.castShadow = true; root.add(postIM);
+  /** Chamado quando o CartasKit.glb chega. */
+  function vesteKit(kit) {
+    for (const [g, nome, x, z] of pecas.splice(0)) { const p = kit[nome]?.clone(true); if (!p) continue; p.position.set(x, 0, z); p.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (/^Pano/.test(o.material.name)) o.material.side = THREE.DoubleSide; } }); g.add(p); }
+    for (const [im, nome] of [[postIM, 'Quilometro']]) { let m = null; kit[nome]?.updateMatrixWorld(true); kit[nome]?.traverse(o => { if (o.isMesh) m = o; }); if (!m) continue; im.geometry = m.geometry.clone().applyMatrix4(m.matrixWorld); im.material = m.material; im.computeBoundingSphere(); }
+  }
 
   /* Cartas coletáveis: envelope com brilho fraco. */
   const letterItems = CARTAS_LETTERS.map(L => {
@@ -435,8 +399,7 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
   const fly = []; for (let i = 0; i < flyN; i++) fly.push({ x: (R() - .5) * 60, y: .5 + R() * 6, z: (R() - .5) * 60, sp: 3 + R() * 4, ph: R() * 6.28, rx: R() * 6, rz: R() * 6 });
   const towerY = heightAt(TOWER.base.x, TOWER.base.z);
   /* Montes de cartas na base da torre. */
-  { const heaps = []; for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + .3; if (Math.abs(Math.sin(a / 2)) < .2) continue; const r = TOWER.radius + 1.6; heaps.push({ g: new THREE.SphereGeometry(1.4 + (i % 3) * .5, 8, 5), m: M(TOWER.base.x + Math.sin(a) * r, towerY - .35, TOWER.base.z + Math.cos(a) * r, 0, a, 0, 1.3, .38, 1) }); }
-    const hm = new THREE.Mesh(mergeGeos(THREE, heaps), paper); hm.receiveShadow = true; hm.name = 'torre-montes-de-cartas'; root.add(hm); }
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + .3; if (Math.abs(Math.sin(a / 2)) < .2) continue; const r = TOWER.radius + 1.6, g = new THREE.Group(), x = TOWER.base.x + Math.sin(a) * r, z = TOWER.base.z + Math.cos(a) * r; g.position.set(x, towerY, z); g.rotation.y = a; g.scale.setScalar(1.3 + (i % 3) * .45); g.name = 'torre-montes-de-cartas'; peca(g, 'Monte'); root.add(g); }
 
   /* A torre no horizonte (impostor): mesma silhueta vista a qualquer distância, sem névoa, escalada pela câmera. */
   const far = new THREE.Group(); far.name = 'torre-no-horizonte';
@@ -463,6 +426,7 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
    * opts: { camera, showFar (impostor), fogColor, roadWeight (0..1 o herói está na estrada) }
    */
   function update(dt, t, P, opts = {}) {
+    vento.value = t; if (P && root.visible) relva.tick(P);
     const cam = opts.camera;
     // impostor: homotetia a partir da câmera — mesma projeção, sempre dentro do plano de corte
     if (opts.showFar && cam) { const D = cam.position.distanceTo(towerTop); const k = Math.min(1, 520 / Math.max(1, D)), fade = smooth(260, 420, D);
@@ -479,5 +443,5 @@ export function createCartasWorld(THREE, { heightAt, low = false, detail = null,
     for (const L of letterItems) if (L.glow && L.group.visible) L.glow.material.opacity = .45 + Math.sin(t * 3 + L.x) * .25;
   }
   function setLetterTaken(id, taken = true) { const L = letterItems.find(l => l.id === id); if (L) { L.taken = taken; L.group.visible = !taken; } }
-  return { root, ground, update, buildStep, solidAt, letterItems, setLetterTaken, towerY, stats: () => ({ tiles: tiles.length, built: tileCursor, cells: cellsBuilt, tris: trisBuilt, horizonTris, trees: trees.length, rocks: rocks.length, tufts: tufts.length, posts: posts.length, solids: solids.length }) };
+  return { root, ground, update, buildStep, vesteKit, solidAt, letterItems, setLetterTaken, towerY, stats: () => ({ tiles: tiles.length, built: tileCursor, cells: cellsBuilt, tris: trisBuilt, horizonTris, trees: trees.length, rocks: rocks.length, posts: posts.length, solids: solids.length }) };
 }

@@ -56,7 +56,7 @@ test('dá para andar da entrada até cada luz sem ficar preso', () => {
 
 test('o jogo toca a memória no meio da queda e devolve o herói à luta', () => {
   const s = readFileSync(new URL('../mundo-3d-prototype.js', import.meta.url), 'utf8');
-  assert.match(s, /contaAQueda\(kind,id,cena\)/); assert.match(s, /contaAQueda\('vhazrael','vhazrael-cai',vhazraelDefeatScene\(\)\)/);
+  assert.match(s, /contaAQueda\(kind,id,cena\)/); assert.match(s, /quedaDoBispo\('vhazrael','vhazrael-cai',vhazraelDefeatScene\(\)\)/);
   assert.match(s, /if\(pulou\)\{soltaMemoria\(\);resto\(\);cineDirector\.skip\(\);return;\}/, 'pular a conversa ainda entrega o fim');
   assert.match(s, /voidSpec=b\.spec;dimKey=b\.key;voidMode=b\.voidMode/); assert.match(s, /whiteLease\.locked\|\|memoria\.on/, 'não ataca dentro da memória');
 });

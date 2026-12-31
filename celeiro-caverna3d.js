@@ -95,24 +95,27 @@ export function buildCeleiro(T, { GLTFLoader, prepareBaked, lowSpec = false } = 
   });
 
   // ---------- muro de luz: onde o Aethraziel segura a horda ----------
-  const M = CELEIRO.muro, dir = Math.atan2(C.x - M.x, C.z - M.z), ab = 2.5, mg = new T.CylinderGeometry(M.r, M.r, 5.4, 72, 1, true, dir - ab / 2, ab), mu = { uT: { value: 0 }, uK: { value: 0 } };
+  const M = CELEIRO.muro, dir = Math.atan2(C.x - M.x, C.z - M.z), ab = 2.5, mg = new T.CylinderGeometry(M.r, M.r, 5.4, 72, 1, true, dir - ab / 2, ab), mu = { uT: { value: 0 }, uK: { value: 0 }, uB: { value: Array.from({ length: 6 }, () => new T.Vector3(0, 0, 9)) } };
+  let qual = 0; // Mod 526: a luz acende em anel onde o golpe bate
   const muro = new T.Mesh(mg, new T.ShaderMaterial({ uniforms: mu, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false, toneMapped: false,
     vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform float uT,uK;varying vec2 vU;float h(float n){return fract(sin(n*91.7)*43758.5);}
+    fragmentShader: `uniform float uT,uK;uniform vec3 uB[6];varying vec2 vU;float h(float n){return fract(sin(n*91.7)*43758.5);}
       float raio(float x,float s){float i=floor(x),f=fract(x),a=h(i+s);return smoothstep(.5,.0,abs(f-.5)/(.35+.65*a))*(.35+.65*a)*(.75+.25*sin(uT*(1.+2.*a)+a*40.));}
       void main(){float y=vU.y,a=raio(vU.x*46.,1.)*.75+raio(vU.x*17.+.3,7.)*.9;float lado=smoothstep(0.,.08,vU.x)*smoothstep(1.,.92,vU.x);
         float alto=1.-smoothstep(.15,1.,y/(.35+.75*h(floor(vU.x*46.)+3.)*uK+.001)*.9);float onda=.6+.4*sin(y*26.-uT*5.);
-        float base=exp(-y*9.);float k=(a*alto*(.45+.25*onda)+base*1.1)*lado*smoothstep(0.,.25,uK);
+        float base=exp(-y*9.);float hit=0.;for(int i=0;i<6;i++){vec2 d=vec2((vU.x-uB[i].x)*13.,(vU.y-uB[i].y)*5.4);float r=length(d),q=uB[i].z,v=exp(-q*4.);float cel=abs(sin(d.x*5.+d.y*2.9))*abs(sin(d.y*5.8));hit+=v*(smoothstep(.22,0.,abs(r-q*4.2))*1.05+exp(-r*2.6)*1.05+smoothstep(1.9,.2,r)*smoothstep(.55,.95,1.-cel)*.7);}
+        float k=(a*alto*(.45+.25*onda)+base*1.1+hit)*lado*smoothstep(0.,.25,uK);
         gl_FragColor=vec4(mix(vec3(1.,.66,.2),vec3(1.,.93,.7),clamp(a*alto+base,0.,1.))*k*.85,1.);}` }));
   muro.position.set(M.x, caveFloor(M.x, M.z) + 2.6, M.z); muro.visible = false; muro.frustumCulled = false; muro.renderOrder = 6; muro.name = 'muro-de-luz'; group.add(muro);
-  const luzP = new T.PointLight(0xffb676, 5.5, 22, 1.2); luzP.position.set(C.x - 3.4, yC + 4.4, C.z - 1.2); luzP.layers.set(31); luzP.name = 'prisao-luz-tocha'; group.add(luzP);
+  const luzP = new T.PointLight(0xffb676, 12, 26, 1.1); luzP.position.set(C.x - 3.4, yC + 4.4, C.z - 1.2); luzP.layers.set(31); luzP.name = 'prisao-luz-tocha'; group.add(luzP);
   let t = 0, alvo = 0;
   return {
     group, ready, trigo(on) { trigo.visible = !!on; }, // os Cobradores e o Edrik são personagens: o jogo cuida deles
     jaula({ visivel = true, sobe = 0 } = {}) { jaula.visible = visivel; jaula.position.y = yC + sobe; }, get jaulaVisivel() { return jaula.visible; },
     muro(on, ja = false) { alvo = on ? 1 : 0; if (ja) mu.uK.value = alvo; },
+    bateNoMuro(ang, alt) { mu.uB.value[qual++ % 6].set(.5 + ang / ab, alt / 5.4, 0); },
     get muroAtivo() { return alvo > 0; },
-    update(dt) { t += dt; if (trigo.visible) poeira.update(t); mu.uT.value = t; mu.uK.value += (alvo - mu.uK.value) * (1 - Math.exp(-dt * (alvo ? 4 : 2.2))); muro.visible = mu.uK.value > .01; luz.intensity = 3.2 + .25 * Math.sin(t * 1.3); luzP.intensity = 5.5 + .35 * Math.sin(t * 7.1) * Math.sin(t * 2.7); }
+    update(dt) { t += dt; if (trigo.visible) poeira.update(t); mu.uT.value = t; for (const b of mu.uB.value) b.z += dt; mu.uK.value += (alvo - mu.uK.value) * (1 - Math.exp(-dt * (alvo ? 4 : 2.2))); muro.visible = mu.uK.value > .01; luz.intensity = 3.2 + .25 * Math.sin(t * 1.3); luzP.intensity = 12 + .35 * Math.sin(t * 7.1) * Math.sin(t * 2.7); }
   };
 }
 

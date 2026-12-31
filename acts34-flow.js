@@ -35,7 +35,7 @@ export const ACT3 = {
       intro: name => [say("ZAR'KHAEL", 'Sobreviveste aos meus irmãos e confundiste isso com força. Ajoelha-te… para que tua última visão seja a mão que apagará tua existência.'), say("ZAR'KHAEL", 'VHAZRAEL contava moedas. Vorgazhek contava dívidas. Eu conto joelhos — e todos neste vale já me pagaram.'), say(name || 'Protagonista', '“Ao Senhor teu Deus adorarás, e só a ele servirás.” Os teus joelhos de pedra acabam hoje.')],
       rage: 'O juízo não tem pressa — mas agora tem fome.',
       defeat: name => [say("ZAR'KHAEL", 'Eles… estão se levantando. Sem ninguém mandar.'), say("ZAR'KHAEL", 'O Quarto não quer joelhos, ' + (name || 'viajante') + '. Ele quer que ninguém se lembre por que se levantaria. Ao sul, onde a serra não devolve o eco.'), say('Irmã Celeste', 'Ninguém mais precisa pagar para rezar.'), say('Anjo-Guia', 'Três selos. Agora o torneio do vale também está aberto, se quiser provar a lâmina.')],
-      reward: { coins: 80, xp: 320 } }
+      reward: { coins: 1700, xp: 320 } }
   ]
 };
 
@@ -55,7 +55,7 @@ export const ACT4 = {
       intro: name => [say('VÉRAXION', 'Tu lês cartas como se fossem promessas. Eu as guardo como provas: o amor também tem preço, e todos aqui pagaram.'), say('VÉRAXION', 'Meus irmãos cobravam. Eu apenas tranco. Sem mim, aquilo que dorme abaixo de nós acordaria com fome de tudo.'), say(name || 'Protagonista', '“O amor não procura os seus interesses.” Não vim tirar teu selo por cobiça. Vim devolver os nomes.')],
       rage: 'Se não posso guardar, ninguém guardará.',
       defeat: name => [say('VÉRAXION', 'Os ecos… voltaram. Estão chamando os próprios nomes.'), say('VÉRAXION', 'Agora escuta, ' + (name || 'viajante') + ': nós quatro não servíamos a Ganância. Nós a prendíamos. E o preço de prendê-la… éramos nós.'), say('Tomé', 'A serra está respondendo. Pela primeira vez em anos, alguém gritou e o vale gritou de volta.'), say('Anjo-Guia', 'Quatro selos. O caminho até o Pecado está aberto — e eu não sei se estamos prontos. Ainda não.')],
-      reward: { coins: 100, xp: 400 } },
+      reward: { coins: 2500, xp: 400 } },
     { step: 26, type: 'end', title: 'ATO IV · CONCLUÍDO', objective: 'Os quatro selos caíram. O Pecado da Ganância aguarda' }
   ]
 };
@@ -90,8 +90,8 @@ export const COLISEUM = {
   unlockStep: 20, rounds: 10, spot: { x: 168, z: -52 },
   enemyFor(round) { return round < 5 ? 'demonio3' : 'enemy4'; },
   hpFor(round) { return 100 + round * 22; },
-  rewardFor(round) { return 6 + round * 3; },
-  dailyCap: 120
+  rewardFor(round) { return 120 + round * 60; },
+  dailyCap: 2400
 };
 export function coliseumPayout(round, paidToday) {
   const want = COLISEUM.rewardFor(round);

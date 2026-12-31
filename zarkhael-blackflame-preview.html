@@ -11,7 +11,7 @@ scene.add(new T.HemisphereLight(0xd8d0e0,0x201018,1.0));const sun=new T.Directio
 const tex=new T.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=(x+y)%2?'#151515':'#c8c8c8';g.fillRect(x*32,y*32,32,32);}return c;})());tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(8,8);
 const fl=new T.Mesh(new T.CircleGeometry(33,72),new T.MeshStandardMaterial({map:tex,roughness:.6}));fl.rotation.x=-Math.PI/2;scene.add(fl);
 const hero=new T.Mesh(new T.CapsuleGeometry(.32,1.1,6,12),new T.MeshStandardMaterial({color:0xe8e2d0}));scene.add(hero);
-const bg=await new GLTFLoader().loadAsync('./Bispo3-lod.glb');const boss=new T.Group();scene.add(boss);const m=bg.scene;const box=new T.Box3().setFromObject(m);const sc=(1.7*1.5)/(box.max.y-box.min.y);m.scale.setScalar(sc);m.position.y=-box.min.y*sc;boss.add(m);boss.position.set(0,0,-6);
+const bg=await new GLTFLoader().loadAsync('./NewBispo3.glb');const boss=new T.Group();scene.add(boss);const m=bg.scene;const box=new T.Box3().setFromObject(m);const sc=(1.7*1.5)/(box.max.y-box.min.y);m.scale.setScalar(sc);m.position.y=-box.min.y*sc;boss.add(m);boss.position.set(0,0,-6);
 const mixer=new T.AnimationMixer(m);mixer.clipAction(bg.animations.find(c=>c.name==='Swim Idle')).play();
 const H={x:0,z:8,y:0,vx:0,vz:0,iframes:false};const hz=createFlameHazards({});let seq=createBlackMoonFlames({hazards:hz}).start(),vfx=createBlackFlameVFX(T,scene);let time=0,hits=0,last='',hp=100;
 const hand={x:.6,y:1.9,z:-5.2};

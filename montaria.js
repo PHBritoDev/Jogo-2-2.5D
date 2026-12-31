@@ -11,7 +11,7 @@
  * Passadas: passo em 4 tempos, trote em 2 (diagonais juntas), galope em 4 com um instante no ar (Horse gait; vanat.ahc.umn.edu).
  */
 export const CAVALO = Object.freeze({
-  passo: 2.4, trote: 7.6, galope: 13.6, re: 1.2,
+  passo: 2.4, trote: 7.6, galope: 13.6, estrada: 16.2 /* Mod 496: galope embalado na estrada batida; abaixo das asas (16.5) */, re: 1.2,
   acel: 1.9, freio: 2.6, giroParado: 5.4, giroGalope: 1.9, pulo: 7.4,
   assento: 1.6, focinho: 1.35, vem: 9, chega: 1.05, monta: .42, desce: .34, espera: .9, some: 2.6, perigo: 13
 });
@@ -34,7 +34,7 @@ const lerp = (a, b, k) => a + (b - a) * k, prende = (v, a, b) => Math.max(a, Mat
 export function novoCavalo() { return { vel: 0, yaw: 0, curva: 0, fase: 0 }; }
 
 /**
- * Um quadro. e: { dt, dx, dz (rumo pedido no mundo, 0..1), corre, lento (0..1: água, areia) }.
+ * Um quadro. e: { dt, dx, dz (rumo pedido no mundo, 0..1), corre, lento (0..1: água, areia), estrada (0..1: embalo na estrada batida) }.
  * O cavalo anda para onde o focinho aponta: primeiro vira, depois embala.
  */
 export function passoCavalo(c, e) {
@@ -45,7 +45,7 @@ export function passoCavalo(c, e) {
     c.yaw = curto(c.yaw + (Math.abs(passo) > Math.abs(falta) ? falta : passo)); c.curva += (prende(falta, -1, 1) - c.curva) * (1 - Math.exp(-6 * dt));
     const frente = prende((Math.cos(falta) + .15) / 1.05, 0, 1); // de costas para o rumo ele não avança: gira
     if (Math.abs(falta) > 1.9) freia = 6; // meia-volta: finca as patas e gira
-    alvo = (e.corre ? CAVALO.galope : quer < .55 ? CAVALO.passo : CAVALO.trote) * (e.corre ? Math.max(.6, quer) : quer < .55 ? quer / .55 : 1) * frente * (e.lento ?? 1);
+    alvo = (e.corre ? CAVALO.galope + (CAVALO.estrada - CAVALO.galope) * prende(e.estrada || 0, 0, 1) : quer < .55 ? CAVALO.passo : CAVALO.trote) * (e.corre ? Math.max(.6, quer) : quer < .55 ? quer / .55 : 1) * frente * (e.lento ?? 1);
   } else c.curva *= Math.exp(-6 * dt);
   c.vel += (alvo - c.vel) * (1 - Math.exp(-(alvo > c.vel ? CAVALO.acel : freia) * dt)); if (alvo === 0 && c.vel < .12) c.vel = 0;
   return { x: Math.sin(c.yaw) * c.vel, z: Math.cos(c.yaw) * c.vel, falta };
@@ -80,13 +80,17 @@ export function casco(p, n, fase, v, anda = 1) {
 
 /**
  * Pelagens do cavalo (pedido do criador, 27/12/2026). É sempre o mesmo modelo dele: muda a cor do pelo e da crina, mais as marcas brancas.
- * A primeira já é do herói; cada Bispo vencido traz outra. `meias` = quantas patas brancas (trás-esq., trás-dir., frente-esq., frente-dir.).
+ * Cada uma vem de uma missão da história (Mod 505). `meias` = quantas patas brancas (trás-esq., trás-dir., frente-esq., frente-dir.).
  */
 export const PELAGENS = Object.freeze([
-  { id: 'baio', nome: 'Baio', cor: '#8a5a3a', bispos: 0, texto: 'O cavalo que o Teren deixou com você. Pelo castanho, crina e patas pretas.' },
-  { id: 'alazao', nome: 'Alazão', cor: '#b5622c', bispos: 1, texto: 'Pelo cor de cobre, crina clara, uma faixa branca na cara e duas patas brancas.', pelo: '#6f4029', crina: '#8a6242', meias: [1, 1, 0, 0], faixa: 1 },
-  { id: 'tordilho', nome: 'Tordilho', cor: '#a9adb8', bispos: 2, texto: 'Cinza-claro com manchas redondas e a crina escura.', pelo: '#a8a8ab', crina: '#4d4d54', rodado: 1 },
-  { id: 'palomino', nome: 'Palomino', cor: '#d9a64f', bispos: 3, texto: 'Pelo dourado e crina quase branca.', pelo: '#a07c50', crina: '#cfc4b0', faixa: 1, meias: [1, 0, 0, 0] },
-  { id: 'preto', nome: 'Preto', cor: '#4a4a5c', bispos: 4, texto: 'Preto por inteiro, com uma pata branca. O mais raro.', pelo: '#211f24', crina: '#121115', meias: [0, 0, 1, 0] },
+  { id: 'baio', nome: 'Baio', cor: '#8a5a3a', texto: 'O cavalo do Bento, que levou a Nyra até Eldória. Pelo castanho, crina e patas pretas.' },
+  { id: 'alazao', nome: 'Alazão', cor: '#b5622c', texto: 'Puxava uma carroça de presos. Pelo cor de cobre, crina clara e duas patas brancas.', pelo: '#6f4029', crina: '#8a6242', meias: [1, 1, 0, 0], faixa: 1 },
+  { id: 'tordilho', nome: 'Tordilho', cor: '#a9adb8', texto: 'Esperou o dono na nevasca. Cinza-claro com manchas redondas e a crina escura.', pelo: '#a8a8ab', crina: '#4d4d54', rodado: 1 },
+  { id: 'palomino', nome: 'Palomino', cor: '#d9a64f', texto: 'O cavalo do escrivão que fugiu da torre. Pelo dourado e crina quase branca.', pelo: '#a07c50', crina: '#cfc4b0', faixa: 1, meias: [1, 0, 0, 0] },
+  { id: 'preto', nome: 'Preto', cor: '#4a4a5c', texto: 'Guardava o túmulo do dono. Preto por inteiro, com uma pata branca.', pelo: '#211f24', crina: '#121115', meias: [0, 0, 1, 0] },
+  { id: 'rubi', raro: true, nome: 'Rubi', cor: '#c0202a', texto: 'Vivia solto perto do vulcão. Pelo vermelho-escuro e crina preta.', pelo: '#4c1216', crina: '#16090b' },
+  { id: 'fantasma', raro: true, nome: 'Fantasma', cor: '#dfe8f5', texto: 'Ninguém em Invernália acreditava que ele existia. Branco da crina aos cascos.', pelo: '#d4dbe6', crina: '#f1f5fb', meias: [1, 1, 1, 1] },
+  { id: 'meianoite', raro: true, nome: 'Meia-noite', cor: '#6a6cd8', texto: 'O mais rápido do deserto. Pelo azul de noite e crina clara.', pelo: '#0d1028', crina: '#4a50a0', faixa: 1 },
 ]);
-export function pelagem(id, bispos = 99) { const p = PELAGENS.find(x => x.id === id); return p && p.bispos <= bispos ? p : PELAGENS[0]; }
+/** Mod 505: cada cavalo vem de uma missão da história (missoes-cavalo.js). ganhos = ids que já são do jogador; sem a lista, todos. */
+export function pelagem(id, ganhos = null) { const p = PELAGENS.find(x => x.id === id); return p && (!ganhos || ganhos.includes(id)) ? p : PELAGENS[0]; }

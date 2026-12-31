@@ -7,9 +7,9 @@ test('cinco rastros distintos, com fala própria e sem texto genérico', () => {
   assert.equal(LIRA_CLUES.length, 5);
   assert.equal(new Set(LIRA_CLUES.map(c => c.id)).size, 5);
   for (const c of LIRA_CLUES) { assert.ok(c.line.length > 30); assert.ok(Number.isFinite(c.x) && Number.isFinite(c.z)); }
-  assert.match(LIRA_CLUES.at(-1).line, /oeste/);
+  assert.match(LIRA_CLUES.at(-1).line, /caverna da encosta/);
 });
-test('só aparecem no Ato I depois de saber da Lira', () => {
+test('só aparecem no Ato I a partir do caminho para a vila', () => {
   assert.equal(liraTrailActive(0), false); assert.equal(liraTrailActive(1), true);
   assert.equal(liraTrailActive(8), true); assert.equal(liraTrailActive(9), false);
 });

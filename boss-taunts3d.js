@@ -4,75 +4,84 @@
  * O texto aparece como legenda discreta acima dos botões; nenhuma fala trava controle, câmera ou tempo.
  */
 export const VHAZRAEL_TAUNTS = Object.freeze({
-  start: ['Última chance de ir embora.', 'Você também cresceu comendo do meu pão.'],
-  dodge: ['Correr não diminui a dívida.', 'Pode correr. Eu espero.', 'Uma hora você cansa.'],
-  heroHit: ['Esse doeu. Vou anotar.', 'Faz tempo que ninguém me acerta.', 'Você bate como quem tem fome.'],
-  block: ['Esse eu vi chegando.', 'De novo pelo mesmo lado?', 'Não foi dessa vez.'],
-  hurtHero: ['Fica no chão. É melhor pra você.', 'Eu não queria ter que fazer isso.'],
-  heroLow: ['Cadê o seu anjo agora?', 'Desiste. Sua irmã já tá longe.'],
+  volta: ['Voltou? Deus tem quantos de você?', 'Já te matei antes. Eu não canso.', 'Outra vez? Traz as asas da próxima.'],
+  start: ['Eu te matei com um golpe. Quer ver de novo?', 'Sem asas você não é nada.'],
+  dodge: ['Correr só adia.', 'Pode fugir. A porta está trancada.', 'Uma hora você cansa.'],
+  heroHit: ['Você acertou. Não vai se repetir.', 'Isso foi sorte.', 'Vai pagar por esse.'],
+  block: ['Fraco.', 'Eu vi esse chegando.', 'É só isso?'],
+  hurtHero: ['Fica no chão.', 'Dói, não é? Anjo também sangra.'],
+  heroLow: ['Cadê o seu Deus agora?', 'Você vai morrer aqui. Outra vez.'],
   repeat: ['Você só sabe esse?', 'Já decorei esse golpe.'],
-  fury: ['Chega! Eu não volto a passar fome!', 'Agora eu cobro tudo. De todo mundo.'],
-  nearDeath: ['Não… se eu cair, quem dá comida pra eles?', 'Espera. Eu ainda não terminei de pagar…']
+  fury: ['Chega! Ninguém tira nada de mim!', 'Agora eu vou te partir no meio!'],
+  nearDeath: ['Não… é meu! Tudo aqui é meu!', 'Ganância! Me dá mais poder!']
 });
 
-/** Mod 447 (N3): o Arauto sabe o nome de quem devia ter morrido; fala baixo, cansado, e só perde a calma pela Isaura. */
+/** Mod 499: o comandante que perdeu uma guerra. Provoca e não aceita apanhar; nunca se arrepende. */
 export const VORGAZHEK_TAUNTS = Object.freeze({
-  start: ['O seu nome tá no meu livro, rapaz.', 'Ninguém vai embora daqui. Nem você.'],
-  dodge: ['Você corre igual a quem quer viver.', 'Fugir cansa. Eu sei bem.', 'Ainda escuto o seu coração.'],
-  heroHit: ['Doeu. Fazia trinta anos que nada doía.', 'Bate. Eu já passei por pior.', 'Era pra eu cair com isso?'],
-  block: ['Não. Ainda não.', 'Esse eu ouvi chegando.', 'Para com isso. Por favor.'],
-  hurtHero: ['Fica sentado. Todo mundo aqui fica.', 'Eu paro se você for embora.'],
-  heroLow: ['O seu coração tá devagar. Eu conheço esse som.', 'Se você cair, quem busca a menina?'],
-  repeat: ['De novo isso?', 'Você bate sempre no mesmo compasso.'],
-  fury: ['Deixa ela em paz! Deixa ela na janela!', 'Você não vai tocar aquele sino!'],
-  nearDeath: ['O fogo… eu não tô conseguindo segurar o fogo.', 'Isaura… me perdoa.']
+  volta: ['Voltou para morrer de novo? Gostei.', 'Perdeu duas batalhas. Eu perdi uma só.', 'Você de novo. A lava já te conhece.'],
+  start: ['Ajoelha. Eu só peço uma vez.', 'O fogo está com fome. Serve você.'],
+  dodge: ['Foge, covarde!', 'Correr não ganha guerra.', 'Para quieto!'],
+  heroHit: ['Só isso?', 'Já apanhei de exército inteiro.', 'Você me arranhou. Parabéns.'],
+  block: ['Que golpe fraco.', 'Eu li esse golpe antes de você.', 'Tenta outra vez.'],
+  hurtHero: ['Sentiu? Isso é força.', 'É assim que se luta!'],
+  heroLow: ['Já está caindo? Que pena.', 'Vou jogar você no fogo eu mesmo.'],
+  repeat: ['De novo isso?', 'Só sabe esse golpe?'],
+  fury: ['Eu não perco de novo!', 'Ninguém vai rir de mim outra vez!'],
+  nearDeath: ['Não… de novo não!', 'Ganância! Me dá mais força!']
 });
-/** Mod 447 (N3): o vigia do sol trata o herói como visita; acredita que está protegendo todo mundo. */
+/** Mod 500: o carrasco. Calmo, conta o que os outros ainda têm para viver; só perde a calma quando a morte chega nele. */
 export const ZARKHAEL_TAUNTS = Object.freeze({
-  start: ['Fala baixo. Você vai acordar eles.', 'Ainda dá tempo de ajoelhar com os outros.'],
-  dodge: ['Cuidado, tá escorregando.', 'Você tem pressa. Eu tenho a noite toda.', 'Corre. Aqui a manhã não chega.'],
-  heroHit: ['Você bate quente. Isso derrete.', 'Essa mão… tira ela de perto do gelo.', 'Eu também já fui teimoso assim.'],
-  block: ['Frio segura qualquer coisa.', 'Não passa, rapaz.', 'Esse gelo tem cem anos.'],
-  hurtHero: ['Para de lutar. Lá na escada não dói.', 'Viu? É o dia que machuca.'],
-  heroLow: ['Você tá tremendo. Deixa a noite te cobrir.', 'Dorme. A sua irmã ia querer que você descansasse.'],
-  repeat: ['Cem anos olhando a mesma estrada. Eu reparo em repetição.', 'Esse golpe de novo?'],
-  fury: ['Não vira esse espelho! Você não viu o que eu vi!', 'Eram crianças! Eu não ia deixar chegar nelas!'],
-  nearDeath: ['Tá clareando… não, não, ainda não.', 'Ragnhild… segura a minha mão.']
+  volta: ['De volta. A guilhotina ainda está quente.', 'Pouca gente eu executo duas vezes.', 'Ainda sobrou ano em você? Me dá.'],
+  start: ['Quantos anos você ainda tem? Vou descobrir.', 'Ajoelha. É mais rápido.'],
+  dodge: ['Todo condenado corre.', 'Correr só cansa.', 'Eu tenho tempo. Tenho o de todo mundo.'],
+  heroHit: ['Isso me custou um ano. Eu tenho milhares.', 'Essa mão… quem te deu isso?', 'Você acertou. E daí?'],
+  block: ['O gelo segura.', 'Já pararam golpe melhor que esse.', 'Nem rachou.'],
+  hurtHero: ['Menos dez anos para você.', 'Esfria primeiro na ponta dos dedos.'],
+  heroLow: ['Está no fim. Eu reconheço essa cara.', 'Falta pouco. Fica parado.'],
+  repeat: ['Eu matei gente a vida toda. Sei ver repetição.', 'Mesmo golpe, mesmo erro.'],
+  fury: ['Para! Esses anos são meus!', 'Eu não vou para aquele cemitério!'],
+  nearDeath: ['Não… eu ainda tenho tempo. Eu tenho tempo!', 'Espera. Me dá só mais um dia.']
 });
-/** VÉRAXION, o carteiro-mor (Mod 448, N3): educado como quem atende no balcão; perde a calma quando mexem nas cartas. */
+/** VÉRAXION, o juiz (Mod 507): fala dando ordem, como quem lê sentença; perde a calma quando a palavra dele não vale. */
 export const VERAXION_TAUNTS = Object.freeze({
-  start: ['Cuidado com as pilhas. Isso aí é a vida dos outros.', 'Eu não queria fazer isto, menino.'],
-  dodge: ['Você corre feito estafeta novo.', 'Todo mundo tem tanta pressa de sofrer.', 'Fugir da notícia não muda a notícia.'],
-  heroHit: ['Ai. Você está zangado com quem, menino?', 'Olhe o que você fez com o maço da letra F.', 'Sua irmã também não tinha paciência.'],
-  block: ['Balcão fechado. Volte amanhã.', 'Nada passa por aqui sem selo.', 'Destinatário ausente.'],
-  hurtHero: ['Viu? Saber das coisas dói assim, todo dia.', 'Sente um pouco. Eu busco água depois.'],
-  heroLow: ['Fique. Eu guardo você junto da carta dela.', 'Não precisa ler mais nada, menino. Descanse.'],
-  repeat: ['Esse golpe eu já li.', 'Você está se repetindo.'],
-  fury: ['Larga isso! Você não sabe o que está escrito aí!', 'Eu carreguei tudo sozinho! Para ninguém chorar!'],
-  nearDeath: ['Dona Firmina… hoje veio. Hoje veio carta.', 'A mala está tão pesada…']
+  volta: ['Réu que volta recebe pena dobrada.', 'Você já foi condenado. Veio recorrer?', 'O mesmo réu. A mesma sentença.'],
+  start: ['Eu declaro aberta a sessão.', 'A sentença já está escrita.'],
+  dodge: ['Eu mandei ficar parado!', 'Fugir também é crime.', 'Réu que corre é réu culpado.'],
+  heroHit: ['Isso vai para o seu processo.', 'Bater no juiz dobra a pena.', 'Você me cortou? A mim?'],
+  block: ['Negado.', 'Recurso recusado.', 'Isso não vale aqui.'],
+  hurtHero: ['Culpado.', 'Eu falei que ia doer. Doeu.'],
+  heroLow: ['Ajoelhe. É uma ordem.', 'Assine, e eu paro agora.'],
+  repeat: ['Esse golpe eu já julguei.', 'De novo? Você não tem outra defesa?'],
+  fury: ['Eu sou a lei! Eu!', 'Ninguém sai daqui sem a minha palavra!'],
+  nearDeath: ['Pare. Eu mandei parar! Por que você não para?', 'A minha palavra… ainda vale…']
 });
 /** A Ganância (Mod 449, N3): fala com carinho, como quem cuida. O que assusta é que ela acredita no que diz. Forma 1 e formas 2–3. */
 export const GREED_TAUNTS = Object.freeze({
-  start: ['Vem cá. Eu guardo você também.', 'Ninguém passa frio aqui dentro.'],
-  dodge: ['Fica. Todo mundo acaba ficando.', 'Correr pra onde? Lá fora falta tudo.', 'Você vai se cansar, e eu não.'],
-  heroHit: ['Isso era meu!', 'Cada gota sua eu também guardo.', 'Você quebra as coisas. Eu conserto.'],
-  block: ['O que é meu ninguém tira.', 'Não. Isso fica comigo.', 'Solta essa espada, rapaz.'],
-  hurtHero: ['Viu como lá fora machuca?', 'Eu não queria. Você me obriga.'],
-  heroLow: ['Descansa. Eu cuido da Lira por você.', 'Me dá a mão. Acaba agora.'],
-  repeat: ['De novo? Eu já guardei esse golpe.', 'Você também não sabe largar as coisas.'],
-  fury: ['Ninguém vai levar nada daqui!', 'São minhas! As duas são minhas!'],
-  nearDeath: ['Não leva. Por favor. Não leva.', 'Se vocês forem embora eu fico sem nada.']
+  start: ['Quanto você acha que vale? Eu já fiz a conta.', 'Tudo aqui dentro é meu. Você também.'],
+  dodge: ['Corre, corre. A sala é minha.', 'Ficar fugindo também custa.', 'Você cansa. Eu não.'],
+  heroHit: ['Isso era meu!', 'Você vai pagar por esse golpe.', 'Quem te ensinou a mexer no que é dos outros?'],
+  block: ['O que é meu ninguém tira.', 'Bate mais forte. Assim não vale nada.', 'Não. Isso fica comigo.'],
+  hurtHero: ['Primeira parcela.', 'Dói? Tem mais.'],
+  heroLow: ['Desiste. Eu deixo a menina viver mais um pouco.', 'Já está acabando. O que sobrar de você eu guardo.'],
+  repeat: ['De novo o mesmo golpe?', 'Esse eu já conheço. Traz outro.'],
+  fury: ['Ninguém leva nada daqui!', 'Chega! Você já me custou demais!'],
+  nearDeath: ['Não! Eu ainda não terminei de juntar!', 'Espera. Vamos conversar. Eu pago!']
 });
 export const GREED2_TAUNTS = Object.freeze({
-  start: ['Eu tenho mais braços agora. Cabe todo mundo.', 'Você me fez levantar. Que pena.'],
+  start: ['Olha quanta coisa eu tenho para gastar em você.', 'Agora eu pego com mais mãos.'],
   dodge: GREED_TAUNTS.dodge, heroHit: GREED_TAUNTS.heroHit, block: GREED_TAUNTS.block, hurtHero: GREED_TAUNTS.hurtHero,
-  heroLow: ['Ela já te viu morrer uma vez. Quer mostrar de novo?', 'Me dá a mão. Acaba agora.'],
+  heroLow: ['Quando você cair, eu pego o mundo de volta.', 'Já está acabando. O que sobrar de você eu guardo.'],
   repeat: GREED_TAUNTS.repeat,
-  fury: ['Eu dei casa pra todo mundo! E vocês querem ir embora!', 'Se eu não seguro, some tudo!'],
-  nearDeath: ['Não deixa eu ficar sem ninguém…', 'Tá escorregando. Tá tudo escorregando da minha mão.']
+  fury: ['Este mundo inteiro é meu! Eu paguei por ele!', 'Devolve! Devolve tudo!'],
+  nearDeath: ['Se eu cair, ela cai junto! Você ouviu?', 'Não pode acabar. Eu ainda quero mais!']
 });
-/** Mod 449: o que a Mira diz lutando na última forma (começo, meio e fim da vida da Ganância). */
-export const MIRA_BARKS = Object.freeze(['Eu abro, você bate!', 'Não fica olhando pra mim. Olha pra ela!', 'Tá quase. Não para por minha causa!']);
+/** Mod 509: o que a Mira diz lutando na última forma (começo, meio e fim da vida da Ganância). */
+export const MIRA_BARKS = Object.freeze(['Eu abro, você bate!', 'Não olha para mim. Olha para ela!', 'Está quase! Não para por minha causa!']);
+/** Mod 558: depois do Coliseu o herói tem as asas de volta; a provocação sobre a falta delas sai. */
+export function falasDaHora(lines, temAsas) {
+  if (!temAsas) return lines;
+  return Object.fromEntries(Object.entries(lines).map(([k, L]) => { const s = L.filter(t => !/\basas\b/i.test(t)); return [k, s.length ? s : L]; }));
+}
 /** Nome e falas de cada chefe que conversa durante a luta. */
 export const BOSS_TALK = Object.freeze({
   vhazrael: Object.freeze({ name: 'VHAZRAEL', lines: VHAZRAEL_TAUNTS }),
@@ -84,19 +93,19 @@ export const BOSS_TALK = Object.freeze({
 });
 
 export function createTauntLine(doc = globalThis.document) {
-  let el = null, hideAt = 0;
+  let el = null, hideAt = 0, relogio = 0; const marca = on => { const b = doc && doc.body; if (b && b.classList) b.classList.toggle('fala-chefe', on); }; // Mod 559: a frase de ajuda espera a fala dele acabar
   const ensure = () => {
     if (el || !doc) return el; el = doc.createElement('div'); el.id = 'boss-taunt-mod395'; el.setAttribute('aria-live', 'polite');
-    el.style.cssText = 'position:fixed;left:50%;bottom:22%;transform:translateX(-50%);max-width:min(78vw,560px);padding:6px 14px;' +
+    el.style.cssText = 'position:fixed;left:50%;bottom:28%;transform:translateX(-50%);max-width:min(78vw,560px);padding:6px 14px;' +
       'font:600 clamp(13px,2.1vw,17px)/1.35 Georgia,serif;color:#f6e6ff;text-align:center;letter-spacing:.01em;pointer-events:none;z-index:60;' +
       'background:linear-gradient(90deg,transparent,rgba(26,4,18,.72) 18%,rgba(26,4,18,.72) 82%,transparent);text-shadow:0 1px 2px #000,0 0 10px rgba(200,40,90,.55);' +
       'opacity:0;transition:opacity .18s ease';
     doc.body.appendChild(el); return el;
   };
   return {
-    show(name, text, sec = 2.4, alto = false) { const e = ensure(); if (!e) return; e.style.bottom = alto ? '37%' : '22%'; /* Mod 466: acima do botão de interagir */ e.innerHTML = '<b style="color:#ff6b8a;font-size:.82em;letter-spacing:.12em">' + name + '</b><br>' + text; e.style.opacity = '1'; hideAt = performance.now() + sec * 1000; },
-    tick() { if (el && hideAt && performance.now() > hideAt) { el.style.opacity = '0'; hideAt = 0; } },
-    hide() { if (el) el.style.opacity = '0'; hideAt = 0; }
+    show(name, text, sec = 2.4, alto = false) { const e = ensure(); if (!e) return; e.style.bottom = alto ? '37%' : '28%'; /* Mod 466: acima do botão de interagir */ e.innerHTML = '<b style="color:#ff6b8a;font-size:.82em;letter-spacing:.12em">' + name + '</b><br>' + text; e.style.opacity = '1'; marca(true); hideAt = performance.now() + sec * 1000; clearTimeout(relogio); relogio = setTimeout(() => this.tick(), sec * 1000 + 40); /* Mod 561: na cena do poder o jogo não chama tick e a frase ficava presa */ },
+    tick() { if (el && hideAt && performance.now() > hideAt) { el.style.opacity = '0'; hideAt = 0; marca(false); } },
+    hide() { if (el) el.style.opacity = '0'; hideAt = 0; marca(false); }
   };
 }
 

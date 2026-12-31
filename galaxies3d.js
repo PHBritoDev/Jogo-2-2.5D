@@ -9,7 +9,7 @@ import { infernalBackdrop, infernalPlanetSvg } from './galaxies-infernal-art.js'
 
 export const GALAXIES = [
   { id: 1, name: 'Ganância', tag: 'Nada é suficiente. Sempre mais.', subtitle: 'Onde vidas viraram moeda', hue: 42, color: '#f3c25a', glow: '#ffcf6a',
-    lore: 'Aqui tudo tem preço, até as pessoas. Quem deve e não paga perde a casa, depois a família. Foi aqui que levaram a sua irmã.',
+    lore: 'Aqui tudo tem preço, até as pessoas. Quem deve e não paga perde a casa, depois a família. Quatro Bispos cobram por ela.',
     quote: 'Ninguém aqui acha que já tem o bastante.', quoteBy: 'O Anjo Caído', access: ['Nível mínimo: 1', 'Conclua a missão inicial'] },
   { id: 2, name: 'Inveja', tag: 'O que é do outro, também me pertence.', hint: 'Onde todo mundo quer o que é do vizinho', hue: 140, color: '#4f9a62', glow: '#7fe09a',
     lore: 'Uma floresta onde todos se vigiam. Ninguém gosta do que tem, só do que é do vizinho.', access: ['Liberte a Galáxia 1', 'Quebre a corrente da Ganância'] },
@@ -63,7 +63,7 @@ export function loadMenuArt(load = loadImage) {
 
 export function galaxyProgress(galaxyId, { questStep = 0, bishopsDefeated = 0 } = {}) {
   if (galaxyId !== 1) return 0;
-  if (questStep >= 30) return 1;
+  if (questStep >= 35) return 1;
   const actI = Math.min(1, Math.max(0, questStep) / 8);
   // O Ato I vale um quarto da galáxia (quatro Bispos + o Pecado no fim).
   return Math.min(1, actI * .22 + Math.max(0, bishopsDefeated - 1) * .2);

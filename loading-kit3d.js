@@ -146,7 +146,7 @@ export function weaponQuat(T, H, B, out, tx, tz, m) { tx.copy(B).addScaledVector
 export function weaponBuilders(T, base) {
   const imp = (f, fn) => () => import(new URL(f, base).href).then(m => m[fn](T));
   return { greedA: imp('./greed-weapons3d.js?v=mod342', 'buildCosmicScythe'), greedB: imp('./greed-weapons3d.js?v=mod342', 'buildBloodScythe'), throne: imp('./vhazrael-vfx3d.js', 'buildThroneBlade'),
-    axe: imp('./vorgazhek-axe3d.js?v=mod331', 'buildAbyssAxe'), scythe: imp('./zarkhael-scythe3d.js?v=mod332', 'buildExecutionerScythe') };
+    axe: imp('./vorgazhek-axe3d.js?v=mod331', 'buildAbyssAxe'), scythe: imp('./zarkhael-scythe3d.js?v=mod528', 'buildExecutionerScythe') };
 }
 /* empunhaduras medidas no jogo (zarkhael-squad3d.js zkGrip, vorgazhek3d.js vgGrip e greed-runtime3d.js) */
 export function grips(T) {

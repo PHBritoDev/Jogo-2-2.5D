@@ -44,14 +44,17 @@ export function underfoot(T){
  const stone=make(0),petals=make(1),snow=make(2),m=new T.MeshLambertMaterial({map:stone,vertexColors:true,side:T.DoubleSide});
  m.onBeforeCompile=sh=>{
   sh.uniforms.petalFloor={value:petals};sh.uniforms.snowFloor={value:snow};
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 groundMix; varying vec3 vMix;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMix=groundMix;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D petalFloor,snowFloor; varying vec3 vMix;').replace('#include <map_fragment>',`
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 groundMix; varying vec3 vMix,vLugar,vChao;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMix=groundMix;vLugar=position;vChao=normal;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D petalFloor,snowFloor; varying vec3 vMix,vLugar,vChao;').replace('#include <map_fragment>',`
   vec4 base=texture2D(map,vMapUv);vec4 petals=texture2D(petalFloor,vMapUv*.59);vec4 snow=texture2D(snowFloor,vMapUv*.36);
+  /* Mod 540: na encosta íngreme a textura vista de cima esticava em riscos; de lado ela entra pela parede */
+  vec3 rumo=abs(normalize(vChao));float ladeira=smoothstep(.84,.55,rumo.y);if(ladeira>.01){vec2 e=vec2(rumo.x>rumo.z?vLugar.z:vLugar.x,vLugar.y)*.15;base=mix(base,texture2D(map,e),ladeira);petals=mix(petals,texture2D(petalFloor,e*.59),ladeira);snow=mix(snow,texture2D(snowFloor,e*.36),ladeira);}
   diffuseColor*=mix(mix(base,petals,vMix.x),snow,vMix.y);
   float shade=sin(vMapUv.x*.91+sin(vMapUv.y*2.3))*cos(vMapUv.y*.84+sin(vMapUv.x*1.6));
   float dapples=smoothstep(.32,.73,shade+.21*sin(vMapUv.x*4.3-vMapUv.y*2.7));
   diffuseColor.rgb*=1.-vMix.x*.25*smoothstep(-.4,.84,shade);
-  diffuseColor.rgb+=vec3(.064,.030,.041)*dapples*vMix.x;diffuseColor.rgb+=vec3(.015,.012,.016)*vMix.z;`);
+  diffuseColor.rgb+=vec3(.064,.030,.041)*dapples*vMix.x;diffuseColor.rgb+=vec3(.015,.012,.016)*vMix.z;`).replace('#include <aomap_fragment>',`#include <aomap_fragment>
+  reflectedLight.indirectDiffuse*=1.+1.7*smoothstep(.84,.5,normalize(vChao).y);/* luz do céu e do vale batendo na encosta em sombra: sem ela a serra atrás do lago ficava preta */`);
  };
  return m;
 }

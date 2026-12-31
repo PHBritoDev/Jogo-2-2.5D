@@ -21,7 +21,10 @@
  *
  * Este arquivo: dados + relevo (puro, testado em node) + construtor das malhas (recebe THREE) + falas.
  */
+import { rachaBarro } from './barro-rachado3d.js';
+import { criaRelva } from './relva-estrada3d.js';
 import { BORDA_VALE } from './passo-heroi.js';
+import { plantaArvores } from './arvores-via3d.js';
 import { assentaPedra } from './assenta-pedra.js';
 import { saiaDoChao } from './saia-chao.js';
 import { pontoRedondo } from './ponto-redondo3d.js';
@@ -142,31 +145,31 @@ export const GASSI_MOUTH = Object.freeze({ ...at(RIO_TOTAL - 22, 14) });
 
 /** Descobertas no caminho (uma vez por aparelho). */
 export const RIO_EVENTS = Object.freeze([
-  { id: 'porta', ...at(10), r: 16, title: 'O RIO VENDIDO', line: 'Atrás do Coliseu, o vale desce para o leste. O rio secou: sobrou o chão, rachado como pão velho. O caminho para o deserto é por dentro dele.' },
-  { id: 'acude', ...ACUDE, r: 20, title: 'O AÇUDE DO CEIFADOR', line: 'Um muro de pedra fecha o rio. A comporta está trancada, e o canal sobe para o norte, para os campos de VHAZRAEL. Ele regou o trigo dele, e este vale ficou sem água.' },
-  { id: 'kasria', ...at(S_('kasria'), 6), r: 26, title: 'A KASRIA', line: 'Aqui a água saía da encosta e era dividida num pente de pedra, um dente para cada família. Está tudo seco. Um velho continua sentado ao lado, com uma placa de cobre no colo.' },
-  { id: 'arvore', ...ARVORE, r: 20, title: 'A ÁRVORE SOZINHA', line: 'Uma acácia viva no meio do leito seco. Alguém cavou um poço ao lado, e a corda tem trinta e cinco metros. As raízes já estavam lá embaixo.' },
-  { id: 'barcos', ...BARCOS.center, r: 36, title: 'O CEMITÉRIO DOS BARCOS', line: 'Aqui era a margem do mar. A água foi embora e os barcos ficaram onde estavam, todos virados para o leste.' },
-  { id: 'gassi', ...GASSI_MOUTH, r: 24, title: 'O GASSI', line: 'O rio morto entra entre duas serras de areia. O chão é duro e dá para andar. Os caravaneiros chamam isso de gassi: é o único caminho firme no meio das dunas.' }
+  { id: 'porta', ...at(10), r: 16, title: 'O RIO SECO', line: 'A Ganância comprou a água deste vale inteiro. Siga o leito vazio: ele acaba no deserto.' },
+  { id: 'acude', ...ACUDE, r: 20, title: 'O AÇUDE', line: 'Este muro prendia o rio. VHAZRAEL levava a água para os campos dele.' },
+  { id: 'kasria', ...at(S_('kasria'), 6), r: 26, title: 'A FONTE DO ABEL', line: 'Daqui saía a água das casas do vale. Tem um velho sentado ao lado da fonte seca.' },
+  { id: 'arvore', ...ARVORE, r: 20, title: 'A ÁRVORE SOZINHA', line: 'A única sombra do caminho. A Mira parou aqui para te esperar.' },
+  { id: 'barcos', ...BARCOS.center, r: 36, title: 'O CEMITÉRIO DOS BARCOS', line: 'A água foi embora e os barcos ficaram. Tem gente armada morando neles.' },
+  { id: 'gassi', ...GASSI_MOUTH, r: 24, title: 'A PASSAGEM DO DESERTO', line: 'Chão duro entre duas serras de areia. Do outro lado é o território do Verme.' }
 ].map(o => Object.freeze(o)));
 /** Textos curtos para ler de perto (botão LER). */
 export const RIO_READABLES = Object.freeze([
-  { id: 'placa-acude', ...ACUDE.plaque, r: 4.2, who: 'Placa do açude', text: '"Por ordem do Bispo VHAZRAEL, o Ceifador: toda água deste vale corre para os campos dele. Quem abrir a comporta paga com a colheita." Riscado à faca, embaixo: "pagamos com o mar".' },
-  { id: 'zemmam', ...KASRIA.zemmam, r: 4.4, who: 'Tábua da água', text: 'O nome de cada família e quanta água era dela. Ao lado de todos, a mesma palavra, com a mesma letra: "vendida". Na última linha: "Zaira, neta de Abel. Vendida por Abel, no ano da seca."' },
-  { id: 'poste-arvore', ...ARVORE.post, r: 4, who: 'Poste dos caravaneiros', text: 'Marcas de muitas caravanas, umas por cima das outras. A mais funda, repetida em várias mãos: "QUEM PASSA NÃO CORTA."' },
-  { id: 'marcas-pier', ...BARCOS.marks, r: 4.2, who: 'Postes do píer', text: 'Riscos de faca, de um poste a outro: "Ano 1 — a água batia aqui." "Ano 4 — no terceiro poste." "Ano 7 — no último." "Ano 9 — cavamos atrás dela." "Ano 12 — não se vê mais."' },
-  { id: 'barco-volta', ...BARCOS.hulls[0], r: 5, who: 'Nome no casco', text: '"VOLTA LOGO". Embaixo, menor, pintado por cima da ferrugem: "voltou não".' }
+  { id: 'placa-acude', ...ACUDE.plaque, r: 4.2, who: 'Placa do açude', text: '"Água do Bispo VHAZRAEL. Quem abrir a comporta perde a mão." Embaixo, riscado à faca: "ele já morreu, abre logo".' },
+  { id: 'zemmam', ...KASRIA.zemmam, r: 4.4, who: 'Tábua da água', text: 'O nome de cada família do vale. Do lado de todos está escrito "vendida". O último nome é o do Abel.' },
+  { id: 'poste-arvore', ...ARVORE.post, r: 4, who: 'Poste dos viajantes', text: 'Muitos recados, um por cima do outro. O mais novo: "Não vá pela areia. O Verme pegou os três que foram na frente."' },
+  { id: 'marcas-pier', ...BARCOS.marks, r: 4.2, who: 'Postes do píer', text: 'Alguém marcou a altura da água, ano por ano. A última marca está quase no chão.' },
+  { id: 'barco-volta', ...BARCOS.hulls[0], r: 5, who: 'Nome no casco', text: 'O barco se chama "VOLTO LOGO". A rede de pesca ainda está dentro.' }
 ].map(({ yaw, s, rot, name, ...o }) => Object.freeze(o)));
 /** Abrigos (viagem rápida) e pontos do mapa. */
 export const RIO_SHELTERS = Object.freeze([
-  { id: 'abrigo-rio-kasria', name: 'Abrigo da Kasria', ...at(S_('kasria') - 26, -14) }
+  { id: 'abrigo-rio-kasria', name: 'Abrigo da Fonte', ...at(S_('kasria') - 26, -14) }
 ].map(({ yaw, s, ...w }) => Object.freeze(w)));
 export const RIO_POIS = Object.freeze([
-  { id: 'rio-acude', name: 'Açude do Ceifador', ...ACUDE, kind: 'danger', revealRadius: 28 },
-  { id: 'rio-kasria', name: 'Kasria do Abel', ...KASRIA, kind: 'village', revealRadius: 30 },
+  { id: 'rio-acude', name: 'Açude do Vale', ...ACUDE, kind: 'danger', revealRadius: 28 },
+  { id: 'rio-kasria', name: 'Fonte do Abel', ...KASRIA, kind: 'village', revealRadius: 30 },
   { id: 'rio-arvore', name: 'Árvore Sozinha', ...ARVORE, kind: 'secret', revealRadius: 26 },
   { id: 'rio-barcos', name: 'Cemitério dos Barcos', ...BARCOS.center, kind: 'camp', revealRadius: 40 },
-  { id: 'rio-gassi', name: 'Boca do Gassi', ...GASSI_MOUTH, kind: 'clearing', revealRadius: 30 }
+  { id: 'rio-gassi', name: 'Passagem do Deserto', ...GASSI_MOUTH, kind: 'clearing', revealRadius: 30 }
 ].map(({ yaw, s, plaque, canal, mouth, abel, zemmam, well, post, mira, ...p }) => Object.freeze(p)));
 export const RIO_CHECKPOINTS = Object.freeze([40, 170, 300, 420, 500, 600].map((s, i) => Object.freeze({ id: 'rio-cp' + i, ...at(s) })));
 /** Ponto da rota uns metros adiante de quem está em (x, z): a bússola faz as curvas do caminho em vez de apontar através do morro. Mod 450.
@@ -200,39 +203,51 @@ export function pontoDaMira(rota, x, z, adiante, lado = 0) {
   return { x: g.x - dz / L * lado, z: g.z + dx / L * lado, falta: g.falta };
 }
 
-/* ===================== FALAS (Mod 449) ===================== */
-/** Abel, o medidor da kasria. who: 'heroi' vira o nome do jogador. */
+/* ===================== FALAS (Mod 509) ===================== */
+/** Abel, o velho da fonte seca. who: 'heroi' vira o nome do jogador. */
 export const ABEL_LINES = Object.freeze({
   ask: [
-    { who: 'Abel', text: 'Opa. Gente a pé, vindo do Coliseu? Fazia tempo. Senta, que pelo menos sombra ainda tem.' },
-    { who: 'Abel', text: 'Eu era o medidor daqui. Quarenta anos com esta placa na mão. Cada furinho é a água de uma família, e eu nunca errei uma conta.' },
-    { who: 'heroi', text: 'E pra onde foi a água?' },
-    { who: 'Abel', text: 'Venderam. Uma família de cada vez. Tá tudo marcado na tábua, do outro lado do pente, mas o sol comeu os meus olhos e eu não enxergo mais.' },
-    { who: 'Abel', text: 'Lê pra mim a parte da Zaira? É a minha neta. Eu só queria ouvir que ainda tá no nome dela.' },
-    { who: 'heroi', text: 'Eu leio. Já volto.' }
+    { who: 'Abel', text: 'Você veio do Coliseu? Então a Ganância não te pegou. Que bom.' },
+    { who: 'heroi', text: 'O que aconteceu com a água daqui?' },
+    { who: 'Abel', text: 'Ela comprou. Pagou em ouro, uma família de cada vez. Eu também vendi. Ouro não mata a sede de ninguém.' },
+    { who: 'Abel', text: 'A minha neta, a Zaira, foi buscar água com os homens dos barcos. Faz dois dias e ela não voltou.' },
+    { who: 'heroi', text: 'Eu vou passar por lá. Eu procuro por ela.' }
   ],
-  remind: [{ who: 'Abel', text: 'A tábua fica do outro lado do pente de pedra. A Zaira é a última linha. Ela sempre chegava por último em tudo.' }],
+  remind: [{ who: 'Abel', text: 'Os homens dos barcos ficam no fim do rio seco, antes do deserto. A Zaira tem o cabelo preto, bem comprido.' }],
   tell: [
-    { who: 'heroi', text: 'Seu Abel… Tá escrito "vendida". No ano da seca. E quem vendeu foi o senhor.' },
-    { who: 'Abel', text: 'Eu sei. Eu sei, filho. Todo mês eu peço pra alguém ler, vai que um dia tá escrito outra coisa.' },
-    { who: 'Abel', text: 'Eu vendi pra guardar ouro pra ela. Pensei: água seca, ouro não seca. Parecia tão certo.' },
-    { who: 'Abel', text: 'Aí ela teve sede. Eu botei o ouro na mão dela, e ela ficou me olhando. No outro dia foi embora procurar água.' },
-    { who: 'heroi', text: 'O senhor quis fazer o certo.' },
-    { who: 'Abel', text: 'Quis. Olha em volta e vê no que deu. Leva a minha placa. Se um dia essa água voltar, mede direito pra todo mundo. E não vende.' }
+    { who: 'Abel', text: 'A Zaira voltou! Ela contou o que você fez pelos dois.' },
+    { who: 'heroi', text: 'Quando a Ganância cair, a água volta.' },
+    { who: 'Abel', text: 'Então eu vou limpar a fonte hoje mesmo. Toma, isto é o ouro que ela me pagou. Para mim não serve.' }
   ],
-  after: [{ who: 'Abel', text: 'Se você cruzar com a Zaira por aí, fala que o avô dela parou de medir ouro. Ela vai entender.' }]
+  after: [{ who: 'Abel', text: 'A fonte já está limpa. Só falta a água.' }]
 });
-export const ABEL_REWARD = Object.freeze({ coins: 6, xp: 60 });
-/** A Mira na árvore sozinha: o que é cuidar e o que é guardar. */
+export const ABEL_REWARD = Object.freeze({ coins: 600, xp: 60 });
+/** A neta do Abel, presa no barco dos ladrões de água. */
+export const ZAIRA_LINES = Object.freeze({
+  solta: [
+    { who: 'Zaira', text: 'Obrigada! Eles vendem um gole de água por um anel de ouro. Quem não tem ouro fica trabalhando para eles.' },
+    { who: 'heroi', text: 'Você é a Zaira? O Abel está te esperando na fonte.' },
+    { who: 'Zaira', text: 'O meu avô mandou você? Eu vou levar estes jarros para ele agora mesmo.' },
+    { who: 'Zaira', text: 'Se você vai para o deserto, não encosta o pé na areia. O Verme sente cada passo.' }
+  ],
+  soltaSemAbel: [
+    { who: 'Zaira', text: 'Obrigada! Eles vendem um gole de água por um anel de ouro. Quem não tem ouro fica trabalhando para eles.' },
+    { who: 'heroi', text: 'Tem alguém te esperando?' },
+    { who: 'Zaira', text: 'O meu avô, o Abel, lá na fonte. Eu vou levar estes jarros para ele agora mesmo.' },
+    { who: 'Zaira', text: 'Se você vai para o deserto, não encosta o pé na areia. O Verme sente cada passo.' }
+  ]
+});
+/** A Mira na última sombra: onde fica a casa da Ganância e de onde vem o poder dela. */
 export function miraTreeLines() {
   return [
-    { who: 'Mira', text: 'Para um pouquinho. Olha essa árvore. Não tem outra num dia inteiro de caminhada, e ninguém nunca cortou ela. Nem no frio.' },
-    { who: 'heroi', text: 'Como é que ela vive aqui?' },
-    { who: 'Mira', text: 'A raiz desceu trinta e cinco metros atrás da água. Sozinha. Se alguém tivesse feito um muro em volta pra proteger, ela tinha morrido.' },
-    { who: 'heroi', text: 'Eu fico pensando nos Bispos. Um queria que ninguém passasse fome. O outro não queria perder a mulher. Não eram monstros no começo.' },
-    { who: 'Mira', text: 'Não. Começa sempre com alguém que você ama. …E você? Quando achar a menina, vai fazer o quê? Trancar em casa pra sempre?' },
-    { who: 'heroi', text: 'Eu pensei nisso, sim. Pensei em guardar a Lira num lugar onde ninguém encontrasse.' },
-    { who: 'Mira', text: 'Pelo menos você fala. Eu fiquei cem anos do lado do Leif achando que aquilo era amor. Era medo. Vamos, que ainda tem chão.' }
+    { who: 'Mira', text: 'Descansa um pouco. Esta é a última sombra até a casa dela.' },
+    { who: 'heroi', text: 'Você sabe onde é?' },
+    { who: 'Mira', text: 'No meio do deserto tem uma estátua enorme. Ela mora embaixo. Eu estive lá uma vez, no dia do trato.' },
+    { who: 'Mira', text: 'Eu pedi para salvar o Leif. Ela pôs um pedaço dela no meu sangue. O meu poder vem daí.' },
+    { who: 'heroi', text: 'Mas o contrato já rasgou.' },
+    { who: 'Mira', text: 'O contrato, sim. O sangue continua aqui dentro.' },
+    { who: 'heroi', text: 'E o Leif?' },
+    { who: 'Mira', text: 'Em casa, reclamando da minha comida. Eu prometi que volto para o jantar. Então vamos.' }
   ];
 }
 /** A mesma conversa como cena: primeiro a árvore, depois os dois. */
@@ -240,22 +255,17 @@ export function miraTreeScene() {
   const L = miraTreeLines().map(l => ({ type: 'say', ...l }));
   return [{ type: 'shot', id: 'arvore-sozinha', dur: 3, args: { cam: 'look', on: 'arvore', off: [11, 2.6, 11], at: [0, 4, 0] } }, { ...L[0], actor: 'plano' }, ...L.slice(1)];
 }
-/** Os Cobradores da Água, na boca do gassi: quem entra no deserto paga a água que vai beber. */
+/** Os ladrões de água, na saída para o deserto. */
 export function aguaBarkLines() {
   return [
-    { who: 'Cobrador da Água', text: 'Alto lá. Pra entrar no deserto paga a água antes. Um gole, um anel de ouro.' },
-    { who: 'Mira', text: 'Engraçado. Esses jarros têm a marca da kasria do velho Abel. Vocês tão vendendo a água que era dele.' },
-    { who: 'Cobrador da Água', text: 'Era. Ele vendeu. Agora é nossa, e vocês dois também vão ficar com sede.' }
+    { who: 'Ladrão de água', text: 'Parado. Quem passa por aqui paga. Um gole, um anel de ouro.' },
+    { who: 'Mira', text: 'Essa água é do povo do vale. Vocês pegaram o que sobrou.' },
+    { who: 'Ladrão de água', text: 'Pegamos. E agora vamos pegar o ouro de vocês dois.' }
   ];
 }
-export function aguaAfterLine() { return 'Na cisterna dos Cobradores, cada jarro tem o nome de uma família. No menor deles está escrito "Zaira". Ainda tem um dedo de água.'; }
+export function aguaAfterLine() { return 'Tem uma moça presa no barco. Fale com ela.'; }
 
 /* ===================== MALHAS ===================== */
-function mergeGeos(THREE, parts) {
-  const pos = [], nor = [];
-  for (const { g, m } of parts) { const gg = g.index ? g.toNonIndexed() : g; gg.applyMatrix4(m); pos.push(...gg.attributes.position.array); nor.push(...gg.attributes.normal.array); }
-  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return out;
-}
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 function paintTexture(THREE, lines, { w = 512, h = 256, bg = '#cdb48a', fg = '#3b2414', font = 'bold 40px serif', grime = .25 } = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
@@ -269,7 +279,7 @@ export function createRioWorld(THREE, { heightAt, low = false, detail = null, ne
   // grade alinhada com a da Via dos Contratados (X0 = -1130, Z0 = -20): as malhas se encontram sem fresta
   const R = rng(1419), cell = low ? 7 : 5, X0 = -1130 + Math.floor((BOX.x0 + 1130) / cell) * cell, Z0 = -20 + Math.floor((BOX.z0 + 20) / cell) * cell;
   const NX = Math.ceil((BOX.x1 - X0) / cell) + 1, NZ = Math.ceil((BOX.z1 - Z0) / cell) + 1, TILE = 40;
-  const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0, map: detail || null, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, emissive: 0x1c160e, emissiveIntensity: 1 }); vestirDeAreia(groundMat, SEAM1 - 70, SEAM1 - 8);
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0, map: detail || null, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, emissive: 0x1c160e, emissiveIntensity: 1 }); vestirDeAreia(groundMat, SEAM1 - 70, SEAM1 - 8); { const p = rioPoint(0); rachaBarro(groundMat, { origem: { x: p.x, z: p.z }, x1: SEAM1 }); }
   // Mod 482: na emenda, o chão do rio encosta na mesma linha reta da malha do deserto (15 m), sem degrau nem fio de luz
   const cd = celulaDoDeserto(low), naEmenda = z => { const j = Math.floor((z - DEEP.z0) / cd), t = (z - DEEP.z0) / cd - j, a = DEEP.z0 + j * cd; return heightAt(SEAM1, a) * (1 - t) + heightAt(SEAM1, a + cd) * t; }, areia = [0, 0, 0];
   const ground = new THREE.Group(); ground.name = 'rio-chao'; root.add(ground);
@@ -321,17 +331,6 @@ export function createRioWorld(THREE, { heightAt, low = false, detail = null, ne
 
   /* --- materiais --- */
   const stone = new THREE.MeshStandardMaterial({ color: 0xa88a68, roughness: .95, flatShading: true });
-  const tuff = new THREE.MeshStandardMaterial({ color: 0xb9a888, roughness: .95, flatShading: true });
-  const wood = new THREE.MeshStandardMaterial({ color: 0x6b4d34, roughness: .95 });
-  const grey = new THREE.MeshStandardMaterial({ color: 0x8a7d6c, roughness: 1 });
-  const mud = new THREE.MeshStandardMaterial({ color: 0x9a7552, roughness: 1, flatShading: true });
-  const gold = new THREE.MeshStandardMaterial({ color: 0xd9a63a, metalness: .85, roughness: .3, emissive: 0x3a2604, emissiveIntensity: .8 });
-  const copper = new THREE.MeshStandardMaterial({ color: 0xb86a3c, metalness: .7, roughness: .4, side: THREE.DoubleSide });
-  const rust = new THREE.MeshStandardMaterial({ color: 0x7a4027, roughness: .9, metalness: .25, flatShading: true, side: THREE.DoubleSide });
-  const paint = new THREE.MeshStandardMaterial({ color: 0x4f7a86, roughness: .95, flatShading: true, side: THREE.DoubleSide });
-  const bark = new THREE.MeshStandardMaterial({ color: 0x4e3a2a, roughness: 1 });
-  const leaf = new THREE.MeshStandardMaterial({ color: 0x5e6e34, roughness: 1, flatShading: true });
-  const clay = new THREE.MeshStandardMaterial({ color: 0x9a5a3a, roughness: .9 });
   const M = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
   const solids = [];
   const place = (obj, x, z, yaw = 0, dy = 0) => { obj.position.set(x, heightAt(x, z) + dy, z); obj.rotation.y = yaw; root.add(obj); return obj; };
@@ -341,128 +340,96 @@ export function createRioWorld(THREE, { heightAt, low = false, detail = null, ne
   /** yaw de um objeto atravessado no vale (o eixo local X fica de margem a margem). */
   const across = (s) => rioPoint(s).yaw;
 
+  /* Mod 536: as peças vêm do RioKit.glb (tools/blender/m536_kit_rio.py); aqui ficam só o lugar, as letras e o que segura o herói. */
+  const pecas = [], vento = { value: 0 }, verdes = { acacia: [], palmeiraSeca: [], moita: [] }, peca = (g, nome, x = 0, z = 0, giro = 0, esc = null) => { pecas.push([g, nome, x, z, giro, esc]); };
+
   /* A porta leste do Coliseu caído: blocos de arcada espalhados pelas margens. */
-  { const parts = []; for (let i = 0; i < 26; i++) { const s = 4 + R() * 40, side = R() < .5 ? -1 : 1, off = side * (14 + R() * 22), p = rioPoint(s, off), sz = .8 + R() * 1.8;
-      parts.push({ g: new THREE.BoxGeometry(sz * 1.6, sz, sz * 1.1), m: M(p.x, heightAt(p.x, p.z) + sz * .3, p.z, R() * .5, R() * 3, R() * .5) }); if (sz > 1.4) solids.push({ x: p.x, z: p.z, r: sz * .9 }); }
-    const rub = new THREE.Mesh(mergeGeos(THREE, parts), tuff); rub.castShadow = true; rub.name = 'porta-leste-entulho'; root.add(rub); }
+  const entulho = []; { for (let i = 0; i < 26; i++) { const s = 4 + R() * 40, side = R() < .5 ? -1 : 1, off = side * (14 + R() * 22), p = rioPoint(s, off), sz = .8 + R() * 1.8;
+      if (i % 4 === 1 && sz > 1.2) { const c = new THREE.Group(); c.name = 'porta-leste-entulho'; peca(c, 'Coluna'); place(c, p.x, p.z, R() * 6); c.scale.setScalar(.7 + sz * .25); } else entulho.push({ g: new THREE.BoxGeometry(1.6, 1, 1.1), m: M(p.x, heightAt(p.x, p.z) + sz * .3, p.z, R() * .5, R() * 3, R() * .5, sz, sz, sz) }); if (sz > 1.4) solids.push({ x: p.x, z: p.z, r: sz * .9 }); } }
+  const blocos = new THREE.InstancedMesh(new THREE.BoxGeometry(1.6, 1, 1.1), stone, entulho.length); entulho.forEach((e, i) => blocos.setMatrixAt(i, e.m)); blocos.castShadow = blocos.receiveShadow = true; blocos.name = 'porta-leste-entulho'; root.add(blocos);
 
   /* A grade do leste: fechada enquanto o Coliseu está de pé. */
-  const grade = new THREE.Group(); { const W = GRADE.w, bars = [];
-    for (let i = 0; i <= 34; i++) { const lx = -W / 2 + i * W / 34; bars.push({ g: new THREE.BoxGeometry(.16, 6.2, .16), m: M(lx, 3.1, 0) }); }
-    for (const y of [1.2, 3.4, 5.8]) bars.push({ g: new THREE.BoxGeometry(W, .2, .2), m: M(0, y, 0) });
-    bars.push({ g: new THREE.BoxGeometry(1.6, 7.4, 1.6), m: M(-W / 2 - .8, 3.7, 0) }, { g: new THREE.BoxGeometry(1.6, 7.4, 1.6), m: M(W / 2 + .8, 3.7, 0) });
-    const gm = new THREE.Mesh(mergeGeos(THREE, bars), rust); gm.castShadow = true; grade.add(gm);
+  const grade = new THREE.Group(); { peca(grade, 'Grade');
     const sign = panel(paintTexture(THREE, ['SÓ SAI PELO LESTE', 'QUEM GANHA'], { bg: '#e8e0cc', fg: '#a3261c', font: 'bold 44px serif' }), 4.4, 2.2); sign.position.set(0, 4.4, .25); grade.add(sign);
     grade.name = 'grade-do-leste'; place(grade, GRADE.x, GRADE.z, across(GRADE.s)); }
 
   /* O Açude do Ceifador: muro de pedra de margem a margem, com a comporta (vão) trancada por uma barra de ouro em cima;
      o canal de pedra sobe pela margem esquerda (norte). */
-  { const g = new THREE.Group(), W = rioHalfWidth(ACUDE.s) * 2 + 16, parts = [], gap = 7;
-    for (const sd of [-1, 1]) { const len = (W - gap) / 2, cx = sd * (gap / 2 + len / 2); parts.push({ g: new THREE.BoxGeometry(len, 4.2, 3.2), m: M(cx, 1.4, 0) }); for (let k = 0; k < 6; k++) parts.push({ g: new THREE.BoxGeometry(1.1, .5, 3.4), m: M(cx - len / 2 + .6 + k * (len - 1.2) / 5, 3.55, 0) }); }
-    parts.push({ g: new THREE.BoxGeometry(.9, 6, 3.4), m: M(-gap / 2 - .1, 2.4, 0) }, { g: new THREE.BoxGeometry(.9, 6, 3.4), m: M(gap / 2 + .1, 2.4, 0) }, { g: new THREE.BoxGeometry(gap + 1.6, .9, 3.4), m: M(0, 5.6, 0) });
-    const wall = new THREE.Mesh(mergeGeos(THREE, parts), stone); wall.castShadow = true; wall.receiveShadow = true; g.add(wall);
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(gap + 1.2, .35, .35), gold); bar.position.set(0, 4.9, 1.75); g.add(bar);
-    const plate = new THREE.Mesh(new THREE.BoxGeometry(gap - .4, 2.6, .18), rust); plate.position.set(0, 4.3, -.2); g.add(plate); // a comporta, erguida e presa
+  { const g = new THREE.Group(), W = rioHalfWidth(ACUDE.s) * 2 + 16, gap = 7; peca(g, 'Acude');
     g.name = 'acude-do-ceifador'; place(g, ACUDE.x, ACUDE.z, across(ACUDE.s), -1.2); g.updateMatrixWorld(true);
     for (let lx = -W / 2; lx <= W / 2; lx += 1.4) if (Math.abs(lx) > gap / 2 + .3) solids.push({ ...toW(g, lx, 0), r: 1.6 });
     solids.push({ ...toW(g, -gap / 2 - .1, 0), r: .8 }, { ...toW(g, gap / 2 + .1, 0), r: .8 });
     // canal de pedra: sai do açude pela margem norte e sobe a encosta
-    const can = []; for (let i = 0; i < 16; i++) { const p = rioPoint(ACUDE.s + 4 + i * 3.6, 18 + i * 2.6), y = heightAt(p.x, p.z), yaw = across(ACUDE.s);
-      can.push({ g: new THREE.BoxGeometry(3.4, .5, 3.8), m: M(p.x, y + .1, p.z, 0, yaw, 0) }, { g: new THREE.BoxGeometry(.4, 1.1, 3.8), m: M(p.x + Math.cos(yaw) * 1.5, y + .55, p.z - Math.sin(yaw) * 1.5, 0, yaw, 0) }, { g: new THREE.BoxGeometry(.4, 1.1, 3.8), m: M(p.x - Math.cos(yaw) * 1.5, y + .55, p.z + Math.sin(yaw) * 1.5, 0, yaw, 0) }); }
-    const canal = new THREE.Mesh(mergeGeos(THREE, can), stone); canal.castShadow = true; canal.name = 'canal-do-ceifador'; root.add(canal);
-    const pg = new THREE.Group(), post = new THREE.Mesh(new THREE.BoxGeometry(.25, 2, .25), wood); post.position.y = 1; pg.add(post);
+    for (let i = 0; i < 16; i++) { const p = rioPoint(ACUDE.s + 4 + i * 3.6, 18 + i * 2.6), c = new THREE.Group(); c.name = 'canal-do-ceifador'; peca(c, 'Canal'); place(c, p.x, p.z, across(ACUDE.s)); }
+    const pg = new THREE.Group(); peca(pg, 'Placa');
     const pl = panel(paintTexture(THREE, ['POR ORDEM DO CEIFADOR', 'TODA ÁGUA DESTE VALE', 'É DOS CAMPOS DELE'], { font: 'bold 34px serif', bg: '#d8c49a', fg: '#4a2410' }), 2.2, 1.1); pl.position.set(0, 1.75, .14); pg.add(pl);
     pg.name = 'placa-do-acude'; place(pg, ACUDE.plaque.x, ACUDE.plaque.z, faceRoad(ACUDE.plaque)); solids.push({ x: ACUDE.plaque.x, z: ACUDE.plaque.z, r: .4 }); }
 
   /* A Kasria do Abel: a boca da foggara (arco na encosta), a fila de poços de respiro subindo a encosta, o pente de pedra
      com sete dentes, as sete regas secas até as hortas mortas (muretas de barro e palmeiras secas), o zemmam e o louh. */
-  { const g = new THREE.Group(), parts = [], teeth = [];
-    // pente (kasria): base de pedra com 8 dentes → 7 vãos
-    parts.push({ g: new THREE.BoxGeometry(7.6, .5, 1.4), m: M(0, .25, 0) });
-    for (let i = 0; i < 8; i++) teeth.push({ g: new THREE.BoxGeometry(.32, 1, 1.4), m: M(-3.5 + i * 1, .9, 0) });
-    const comb = new THREE.Mesh(mergeGeos(THREE, [...parts, ...teeth]), stone); comb.castShadow = true; g.add(comb);
-    // as sete regas (seguias): canaletas rasas que se abrem em leque
-    const seg = []; for (let i = 0; i < 7; i++) { const a = (-3 + i) * .26, L = 8 + (i % 3) * 1.5; seg.push({ g: new THREE.BoxGeometry(.7, .14, L), m: M(-3 + i - Math.sin(a) * L / 2, .07, -.7 - Math.cos(a) * L / 2, 0, a, 0) }); }
-    g.add(new THREE.Mesh(mergeGeos(THREE, seg), mud));
-    // canal de chegada (da boca da foggara até o pente)
-    g.add(new THREE.Mesh(new THREE.BoxGeometry(1.1, .2, 16.5), mud).translateZ(8.9).translateY(.1));
+  { const g = new THREE.Group(); peca(g, 'Kasria');
     // o louh: placa de cobre com furos, encostada no pente
     { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#b86a3c'; x.fillRect(0, 0, 256, 96); x.fillStyle = '#1a0d06';
       [3, 4, 5, 6, 8, 10, 12, 14].forEach((r, i) => { x.beginPath(); x.arc(18 + i * 30, 48, r * .9, 0, 7); x.fill(); }); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-      const louh = new THREE.Mesh(new THREE.PlaneGeometry(.57 * 2.2, .18 * 2.2), new THREE.MeshStandardMaterial({ map: t, metalness: .6, roughness: .45, side: THREE.DoubleSide })); louh.position.set(2.2, .75, .75); louh.rotation.set(-.35, 0, 0); g.add(louh); }
+      const louh = new THREE.Mesh(new THREE.PlaneGeometry(.57 * 2.2, .18 * 2.2), new THREE.MeshStandardMaterial({ map: t, metalness: .6, roughness: .45, side: THREE.DoubleSide })); louh.position.set(2.2, .82, .92); louh.rotation.set(-.35, 0, 0); g.add(louh); }
     g.name = 'kasria-do-abel'; place(g, KASRIA.x, KASRIA.z, faceRoad(KASRIA) + Math.PI, -.05); g.updateMatrixWorld(true);
     for (let k = -3.5; k <= 3.5; k += 1) solids.push({ ...toW(g, k, 0), r: .55 });
     // hortas mortas: muretas de barro e palmeiras secas atrás do pente
-    const walls = [], trunks = []; for (let i = 0; i < 6; i++) { const lx = -12 + i * 4.6, lz = -10.5 - (i % 2) * 2.5, a = toW(g, lx, lz), b = toW(g, lx - 2, lz + 1.6), ya = g.rotation.y;
-      walls.push({ g: new THREE.BoxGeometry(4, .7, .35), m: M(a.x, heightAt(a.x, a.z) + .3, a.z, 0, ya, 0) }, { g: new THREE.BoxGeometry(.35, .7, 3.2), m: M(b.x, heightAt(b.x, b.z) + .3, b.z, 0, ya, 0) });
-      const p = toW(g, lx + .8, lz + 1.2), hh = 5 + (i % 3); trunks.push({ g: new THREE.CylinderGeometry(.18, .26, hh, 6), m: M(p.x, heightAt(p.x, p.z) + hh / 2 - .1, p.z, (i % 2 ? .1 : -.08), 0, (i % 3 - 1) * .1) }); solids.push({ x: p.x, z: p.z, r: .35 }); }
-    const hw = new THREE.Mesh(mergeGeos(THREE, walls), mud); hw.castShadow = true; hw.name = 'hortas-mortas'; root.add(hw);
-    const palms = new THREE.Mesh(mergeGeos(THREE, trunks), bark); palms.castShadow = true; palms.name = 'palmeiras-secas'; root.add(palms);
+    for (let i = 0; i < 6; i++) { const lx = -12 + i * 4.6, lz = -10.5 - (i % 2) * 2.5, a = toW(g, lx, lz), h = new THREE.Group(); h.name = 'hortas-mortas'; peca(h, 'Horta'); place(h, a.x, a.z, g.rotation.y);
+      const p = toW(g, lx + .8, lz + 1.2); verdes.palmeiraSeca.push({ x: p.x, z: p.z, s: .8 + .16 * (i % 3), yaw: i * 1.9 }); solids.push({ x: p.x, z: p.z, r: .35 }); }
     // boca da foggara: arco de pedra na encosta e a fila de respiros (anéis de terra com o furo escuro)
-    const mg = new THREE.Group(), arch = mergeGeos(THREE, [{ g: new THREE.BoxGeometry(.8, 2.6, 1.2), m: M(-1.3, 1.3, 0) }, { g: new THREE.BoxGeometry(.8, 2.6, 1.2), m: M(1.3, 1.3, 0) }, { g: new THREE.BoxGeometry(3.4, .8, 1.2), m: M(0, 2.9, 0) }]);
-    mg.add(new THREE.Mesh(arch, stone)); const hole = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 2.4), new THREE.MeshBasicMaterial({ color: 0x0b0704 })); hole.position.set(0, 1.2, -.3); mg.add(hole);
+    const mg = new THREE.Group(); peca(mg, 'Boca');
     mg.name = 'boca-da-foggara'; place(mg, KASRIA.mouth.x, KASRIA.mouth.z, faceRoad(KASRIA.mouth), -.3); solids.push({ x: KASRIA.mouth.x, z: KASRIA.mouth.z, r: 2 });
-    const shafts = []; const ry = faceRoad(KASRIA.mouth) + Math.PI; for (let i = 1; i <= 12; i++) { const lz = i * 11, x = KASRIA.mouth.x + Math.sin(ry) * lz, z = KASRIA.mouth.z + Math.cos(ry) * lz, y = heightAt(x, z);
-      shafts.push({ g: new THREE.TorusGeometry(1.5, .65, 5, 10), m: M(x, y + .15, z, Math.PI / 2, 0, 0, 1, 1, .7) }); }
-    const sm = new THREE.Mesh(mergeGeos(THREE, shafts), mud); sm.name = 'respiros-da-foggara'; root.add(sm);
+    const ry = faceRoad(KASRIA.mouth) + Math.PI; for (let i = 1; i <= 12; i++) { const lz = i * 11, r = new THREE.Group(); r.name = 'respiros-da-foggara'; peca(r, 'Respiro'); place(r, KASRIA.mouth.x + Math.sin(ry) * lz, KASRIA.mouth.z + Math.cos(ry) * lz, i * 1.7); }
     // o zemmam: tábua grande em dois postes
-    const zg = new THREE.Group(); zg.add(new THREE.Mesh(mergeGeos(THREE, [{ g: new THREE.BoxGeometry(.25, 2.4, .25), m: M(-1.4, 1.2, 0) }, { g: new THREE.BoxGeometry(.25, 2.4, .25), m: M(1.4, 1.2, 0) }]), wood));
+    const zg = new THREE.Group(); peca(zg, 'Zemmam');
     const zt = panel(paintTexture(THREE, ['ZEMMAM', 'Lázaro ........ 4 — vendida', 'Rute .......... 2 — vendida', 'Ismael ....... 6 — vendida', 'Zaira .......... 3 — vendida'], { w: 512, h: 320, bg: '#8a6a44', fg: '#1d1209', font: 'bold 30px serif' }), 3, 1.8);
     zt.position.set(0, 1.55, .14); zg.add(zt); zg.name = 'zemmam'; place(zg, KASRIA.zemmam.x, KASRIA.zemmam.z, faceRoad(KASRIA.zemmam)); solids.push({ ...toW(zg, -1.4, 0), r: .3 }, { ...toW(zg, 1.4, 0), r: .3 }); }
 
   /* A Árvore Sozinha: acácia de copa chata, o poço (anel de pedra, forquilha e a corda enrolada de 35 m) e o poste. */
-  { const g = new THREE.Group(), trunk = [], crown = [];
-    trunk.push({ g: new THREE.CylinderGeometry(.42, .62, 3.4, 7), m: M(0, 1.7, 0, 0, 0, .06) }, { g: new THREE.CylinderGeometry(.25, .38, 3.6, 6), m: M(.9, 4.2, .2, .1, 0, -.55) }, { g: new THREE.CylinderGeometry(.22, .34, 3.4, 6), m: M(-1, 4.1, -.3, -.15, 0, .6) }, { g: new THREE.CylinderGeometry(.16, .24, 2.6, 5), m: M(.2, 4.6, -1, -.6, 0, 0) });
-    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28, r = i ? 2.6 + (i % 3) * .7 : 0; crown.push({ g: new THREE.SphereGeometry(2.2 - (i % 2) * .4, 7, 4), m: M(Math.cos(a) * r, 6 + (i % 3) * .3, Math.sin(a) * r, 0, 0, 0, 1.25, .32, 1.25) }); }
-    const tm = new THREE.Mesh(mergeGeos(THREE, trunk), bark); tm.castShadow = true; g.add(tm); const cm = new THREE.Mesh(mergeGeos(THREE, crown), leaf); cm.castShadow = true; g.add(cm);
-    g.name = 'arvore-sozinha'; place(g, ARVORE.x, ARVORE.z, 1.1, -.1); solids.push({ x: ARVORE.x, z: ARVORE.z, r: .8 });
-    const w = new THREE.Group(); w.add(new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.5, .9, 12, 1, true), stone).translateY(.45)); w.add(new THREE.Mesh(new THREE.TorusGeometry(1.45, .2, 5, 14), stone).rotateX(Math.PI / 2).translateZ(-.9));
-    const hole = new THREE.Mesh(new THREE.CircleGeometry(1.35, 14), new THREE.MeshBasicMaterial({ color: 0x050302 })); hole.rotation.x = -Math.PI / 2; hole.position.y = .05; w.add(hole);
-    w.add(new THREE.Mesh(mergeGeos(THREE, [{ g: new THREE.CylinderGeometry(.09, .11, 2.6, 5), m: M(-1.5, 1.3, 0, 0, 0, .12) }, { g: new THREE.CylinderGeometry(.09, .11, 2.6, 5), m: M(1.5, 1.3, 0, 0, 0, -.12) }, { g: new THREE.CylinderGeometry(.07, .07, 3.2, 5), m: M(0, 2.45, 0, 0, 0, Math.PI / 2) }]), wood));
-    const rope = []; for (let i = 0; i < 6; i++) rope.push({ g: new THREE.TorusGeometry(.42 - i * .015, .05, 4, 12), m: M(2.2, .06 + i * .09, .4, Math.PI / 2, 0, 0) }); w.add(new THREE.Mesh(mergeGeos(THREE, rope), new THREE.MeshStandardMaterial({ color: 0xa08a60, roughness: 1 })));
-    w.name = 'poco-de-35-metros'; place(w, ARVORE.well.x, ARVORE.well.z, 0); solids.push({ x: ARVORE.well.x, z: ARVORE.well.z, r: 1.7 });
-    const pg = new THREE.Group(), post = new THREE.Mesh(new THREE.CylinderGeometry(.18, .22, 2.4, 6), wood); post.position.y = 1.2; pg.add(post);
-    const marks = panel(paintTexture(THREE, ['QUEM PASSA', 'NÃO CORTA'], { w: 256, h: 192, bg: '#6b4d34', fg: '#e8d8b8', font: 'bold 34px serif', grime: .5 }), .55, .42); marks.position.set(0, 1.6, .21); pg.add(marks);
+  { const g = { x: ARVORE.x, z: ARVORE.z }; verdes.acacia.push({ x: g.x, z: g.z, s: 1.05, yaw: 1.1 }); solids.push({ x: ARVORE.x, z: ARVORE.z, r: .8 });
+    const w = new THREE.Group(); peca(w, 'Poco'); w.name = 'poco-de-35-metros'; place(w, ARVORE.well.x, ARVORE.well.z, 0); solids.push({ x: ARVORE.well.x, z: ARVORE.well.z, r: 1.7 });
+    const pg = new THREE.Group(); peca(pg, 'Poste');
+    const marks = panel(paintTexture(THREE, ['QUEM PASSA', 'NÃO CORTA'], { w: 256, h: 192, bg: '#6b4d34', fg: '#e8d8b8', font: 'bold 34px serif', grime: .5 }), .55, .42); marks.position.set(0, 1.6, .232); pg.add(marks);
     pg.name = 'poste-dos-caravaneiros'; place(pg, ARVORE.post.x, ARVORE.post.z, faceRoad(ARVORE.post)); solids.push({ x: ARVORE.post.x, z: ARVORE.post.z, r: .35 }); }
 
   /* O Cemitério dos Barcos: cascos de ferro e madeira deitados no sal, o píer que acaba na areia, a cisterna dos Cobradores. */
-  { /* casco: meia esfera (bojo) esticada, proa afinando; aberto em cima, com borda de tábua */
-    const hullGeo = (L, B, H) => { const g = new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), bow = x > 0 ? 1 - .75 * x * x : 1 - .25 * x * x; p.setXYZ(i, x * L / 2, y * H, z * B / 2 * bow); }
-      g.computeVertexNormals(); return g; };
+  {
     for (const hb of BARCOS.hulls) { const g = new THREE.Group(), L = 12 + hash2(hb.x, hb.z, 3) * 8, B = 3.4 + hash2(hb.x, hb.z, 5) * 1.6, H = 2.4;
-      const hull = new THREE.Mesh(hullGeo(L, B, H), hb.name ? paint : rust); hull.position.y = H * .85; hull.castShadow = true; g.add(hull);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(1, .06, 4, 24), wood); rim.rotation.x = Math.PI / 2; rim.scale.set(L / 2, B / 2 * .92, 1); rim.position.y = H * .85; g.add(rim);
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.2, 2.2), rust); cab.position.set(-L * .2, H * .85 + .4, 0); g.add(cab);
-      const mast = new THREE.Mesh(new THREE.CylinderGeometry(.09, .12, 5.5, 5), rust); mast.position.set(L * .12, H * .85 + 2.2, 0); mast.rotation.z = .15; g.add(mast);
-      if (hb.name) { const nm = panel(paintTexture(THREE, [hb.name], { w: 512, h: 96, bg: '#4f7a86', fg: '#ece3d0', font: 'bold 50px serif', grime: .45 }), Math.min(5, L * .35), .7); nm.position.set(L * .2, H * .55, B / 2 * .97 + .05); nm.rotation.y = -.08; g.add(nm); }
+      peca(g, hb.name ? 'BarcoMadeira' : 'BarcoFerro', 0, 0, 0, [L / 16, 1, B / 4.2]);
+      if (hb.name) { const nm = panel(paintTexture(THREE, [hb.name], { w: 512, h: 96, bg: '#4f7a86', fg: '#ece3d0', font: 'bold 50px serif', grime: .45 }), Math.min(5, L * .35), .7); nm.position.set(L * .16, H * .6, B * .47); nm.rotation.set(.24, .07, 0); g.add(nm); }
+      { const du = new THREE.Group(); du.name = 'duna-do-barco'; peca(du, 'Duna'); place(du, hb.x, hb.z, hb.rot); }
       g.name = 'casco-' + hb.id; place(g, hb.x, hb.z, hb.rot, -.5); g.rotation.z = (hash2(hb.x, hb.z, 9) - .5) * .5; g.rotation.x = (hash2(hb.x, hb.z, 13) - .5) * .2; g.updateMatrixWorld(true);
       for (let lx = -L / 2 + 1.5; lx <= L / 2 - 1; lx += 2) solids.push({ ...toW(g, lx, 0), r: B * .48 }); }
     // o píer: postes e tábuas, apontando para onde era a água (leste), terminando no nada
-    const pg = new THREE.Group(), pp = [], yawP = faceRoad(BARCOS.pier) + Math.PI / 2;
-    for (let i = 0; i < 9; i++) { pp.push({ g: new THREE.CylinderGeometry(.16, .2, 3.2, 6), m: M(i * 3, 1.1, -1.3) }, { g: new THREE.CylinderGeometry(.16, .2, 3.2, 6), m: M(i * 3, 1.1, 1.3) }); }
-    for (let i = 0; i < 24; i++) if (i % 7 !== 5) pp.push({ g: new THREE.BoxGeometry(.9, .1, 2.9), m: M(i, 2.55, 0, 0, 0, (hash2(i, 2, 7) - .5) * .06) });
-    const pier = new THREE.Mesh(mergeGeos(THREE, pp), wood); pier.castShadow = true; pg.add(pier); pg.name = 'pier-na-areia'; place(pg, BARCOS.pier.x, BARCOS.pier.z, yawP); pg.updateMatrixWorld(true);
+    const pg = new THREE.Group(), yawP = faceRoad(BARCOS.pier) + Math.PI / 2; peca(pg, 'Pier'); pg.name = 'pier-na-areia'; place(pg, BARCOS.pier.x, BARCOS.pier.z, yawP); pg.updateMatrixWorld(true);
     for (let i = 0; i < 9; i++) solids.push({ ...toW(pg, i * 3, -1.3), r: .3 }, { ...toW(pg, i * 3, 1.3), r: .3 });
     // cisterna dos Cobradores: jarros grandes de barro e um toldo
-    const cg = new THREE.Group(), jars = []; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; jars.push({ g: new THREE.SphereGeometry(.7, 9, 7), m: M(Math.cos(a) * 2.6, .7, Math.sin(a) * 2.6, 0, 0, 0, 1, 1.35, 1) }); }
-    cg.add(new THREE.Mesh(mergeGeos(THREE, jars), clay)); const aw = new THREE.Mesh(new THREE.PlaneGeometry(7, 5), new THREE.MeshStandardMaterial({ color: 0x8a2a20, roughness: .9, side: THREE.DoubleSide })); aw.rotation.x = -Math.PI / 2 + .12; aw.position.y = 3.1; cg.add(aw);
-    cg.add(new THREE.Mesh(mergeGeos(THREE, [[-3.3, -2.3], [3.3, -2.3], [-3.3, 2.3], [3.3, 2.3]].map(([x, z]) => ({ g: new THREE.CylinderGeometry(.08, .08, 3.2, 5), m: M(x, 1.6, z) }))), wood));
+    const cg = new THREE.Group(); peca(cg, 'Cisterna');
     cg.name = 'cisterna-dos-cobradores'; place(cg, BARCOS.cistern.x, BARCOS.cistern.z, 0); solids.push({ x: BARCOS.cistern.x, z: BARCOS.cistern.z, r: 3.4 }); }
 
   /* Boca do gassi: um marco de pedras empilhadas (quem passa põe uma). */
-  { const parts = []; for (let i = 0; i < 9; i++) { const r = 1 - i * .09; parts.push({ g: new THREE.DodecahedronGeometry(r, 0), m: M((R() - .5) * .3, .5 + i * .62 * (1.05 - i * .03), (R() - .5) * .3, R(), R(), R(), 1.2, .7, 1) }); }
-    const cm = new THREE.Mesh(mergeGeos(THREE, parts), grey); cm.castShadow = true; cm.name = 'marco-do-gassi'; place(cm, GASSI_MOUTH.x, GASSI_MOUTH.z, 0); solids.push({ x: GASSI_MOUTH.x, z: GASSI_MOUTH.z, r: 1.3 }); }
+  { const cm = new THREE.Group(); peca(cm, 'Marco'); cm.name = 'marco-do-gassi'; place(cm, GASSI_MOUTH.x, GASSI_MOUTH.z, 0); solids.push({ x: GASSI_MOUTH.x, z: GASSI_MOUTH.z, r: 1.3 }); }
 
   /* Pedras e arbustos secos nas margens (o vale nunca fica liso). */
-  { const rockGeo = new THREE.IcosahedronGeometry(1, 0), shrubGeo = new THREE.IcosahedronGeometry(.6, 0), rocks = [], shrubs = [];
+  let pedras; { const rockGeo = new THREE.IcosahedronGeometry(1, 0), rocks = [], shrubs = verdes.moita;
     for (let i = 0; i < 900 && rocks.length < (low ? 70 : 130); i++) { const s = R() * RIO_TOTAL, side = R() < .5 ? -1 : 1, off = side * (rioHalfWidth(s) + 2 + R() * 26), p = rioPoint(s, off); if (p.x > SEAM1 - 10) continue; rocks.push({ x: p.x, z: p.z, s: .6 + R() * 2.2, y: R() * 6 }); }
-    for (let i = 0; i < 900 && shrubs.length < (low ? 60 : 120); i++) { const s = R() * 520, off = (R() - .5) * 2 * (rioHalfWidth(s) + 18), p = rioPoint(s, off); if (Math.abs(off) < 5) continue; shrubs.push({ x: p.x, z: p.z, s: .5 + R() * .7 }); }
-    const d = new THREE.Object3D(), rim = new THREE.InstancedMesh(rockGeo, stone, rocks.length), sim = new THREE.InstancedMesh(shrubGeo, new THREE.MeshStandardMaterial({ color: 0x6b5a36, roughness: 1, flatShading: true }), shrubs.length);
+    for (let i = 0; i < 900 && shrubs.length < (low ? 60 : 120); i++) { const s = R() * 520, off = (R() - .5) * 2 * (rioHalfWidth(s) + 18), p = rioPoint(s, off); if (Math.abs(off) < 5) continue; shrubs.push({ x: p.x, z: p.z, s: .7 + R() * .9, yaw: R() * 6 }); }
+    const d = new THREE.Object3D(), rim = pedras = new THREE.InstancedMesh(rockGeo, stone, rocks.length);
     rocks.forEach((r, i) => { assentaPedra(THREE, d, heightAt, r.x, r.z, r.s, r.y, r.s * .3); d.scale.set(r.s * 1.3, r.s * .8, r.s); d.updateMatrix(); rim.setMatrixAt(i, d.matrix); });
-    shrubs.forEach((r, i) => { d.position.set(r.x, heightAt(r.x, r.z) + r.s * .2, r.z); d.rotation.set(0, i, 0); d.scale.set(r.s * 1.4, r.s * .7, r.s * 1.4); d.updateMatrix(); sim.setMatrixAt(i, d.matrix); });
-    rim.castShadow = true; rim.receiveShadow = true; rim.name = 'rio-pedras'; sim.name = 'rio-arbustos-secos'; root.add(rim, sim);
+    rim.castShadow = true; rim.receiveShadow = true; rim.name = 'rio-pedras'; root.add(rim);
     for (const r of rocks) if (r.s > 1.3) { const q = rioQuery(r.x, r.z); if (q && q.d < q.hw + BORDA_VALE + 2) solids.push({ x: r.x, z: r.z, r: r.s * 1.05 }); } }
+
+  /* Mod 562: capim seco, farto na saída do Coliseu e ralo no barro. */
+  const relva = criaRelva(THREE, root, { altura: heightAt, leve: low, time: vento, nome: 'rio', alto: 1.25, chao: (x, z) => {
+    const q = rioQuery(x, z); if (!q || q.W < .6 || x > SEAM1 - 60 || Math.hypot(x - COLOSSEUM.center.x, z - COLOSSEUM.center.z) < COLOSSEUM.wall + 5) return null; /* nunca dentro do Coliseu */ const y = Math.hypot(heightAt(x + 1, z) - heightAt(x - 1, z), heightAt(x, z + 1) - heightAt(x, z - 1)) / 2; if (y > .7) return null;
+    const seco = smooth(40, 260, q.s), tufo = smooth(.5, .66, fbm(x * .07, z * .07, 2, 9)); return { d: (1 - seco) * .8 + seco * tufo * .5, r: .5 - .04 * seco, g: .42 - .07 * seco, b: .19 }; } });
+  plantaArvores(THREE, root, verdes, { altura: heightAt, giro: t => t.yaw, time: vento, leve: low, nome: 'rio-', cor: (t, c) => { const k = hash2(t.x, t.z, 3); return c.setRGB(1 + .15 * k, .92 + .12 * k, .8 + .15 * k); } });
+  /** Chamado quando o RioKit.glb chega. */
+  function vesteKit(kit) {
+    for (const [g, nome, x, z, giro, esc] of pecas.splice(0)) { const p = kit[nome]?.clone(true); if (!p) continue; p.position.set(x, 0, z); p.rotation.y = giro; if (esc) p.scale.set(...esc); p.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (/^(Pano|Tecido|Madeira|Ferrugem)/.test(o.material.name)) o.material.side = THREE.DoubleSide; } }); g.add(p); }
+    for (const [im, nome] of [[pedras, 'Rocha'], [blocos, 'Bloco']]) { let m = null; kit[nome]?.updateMatrixWorld(true); kit[nome]?.traverse(o => { if (o.isMesh) m = o; }); if (!m) continue; im.geometry = m.geometry.clone().applyMatrix4(m.matrixWorld); im.material = m.material; im.computeBoundingSphere(); }
+  }
 
   /* Poeira de sal soprando no leito (pontos baratos, perto do herói). */
   const dustN = low ? 160 : 320, dustPos = new Float32Array(dustN * 3), dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
@@ -476,9 +443,10 @@ export function createRioWorld(THREE, { heightAt, low = false, detail = null, ne
     root, solids, grade,
     get built() { return root.userData.built === true; }, set built(v) { root.userData.built = v; },
     buildStep(n = 6) { for (let k = 0; k < n && tileCursor < tiles.length; k++) buildTile(tiles[tileCursor++]); return tileCursor >= tiles.length; },
-    solidAt, gradeBlocks,
+    solidAt, gradeBlocks, vesteKit,
     setGradeOpen(v, instant = false) { gradeOpen = !!v; if (instant) { gradeT = gradeOpen ? 1 : 0; grade.position.y = heightAt(GRADE.x, GRADE.z) - gradeT * 7.2; grade.visible = gradeT < 1; } },
     update(dt, t, P) {
+      vento.value = t; if (P && root.visible) relva.tick(P);
       // a grade afunda no chão quando o Coliseu cai
       const want = gradeOpen ? 1 : 0; if (gradeT !== want) { gradeT += Math.sign(want - gradeT) * Math.min(Math.abs(want - gradeT), dt * .35); grade.position.y = heightAt(GRADE.x, GRADE.z) - gradeT * 7.2; grade.visible = gradeT < .999; }
       const q = rioQuery(P.x, P.z); dust.visible = !!q && q.s > 200;

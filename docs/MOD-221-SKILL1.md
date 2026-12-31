@@ -29,7 +29,6 @@ Cinco clones compartilham geometria/texturas; materiais próprios não alteram a
 - `hud3d.css`, `skills3d.js`, `progression3d.js`: contador, nome e descrições coerentes.
 - HTML/loader/index: marcador e cache Mod 221.
 - `celestial-siege3d.test.mjs`, `tools/qa/skill1_*.py`: regressões e reprodução.
-- `skill1-preview.html`: estudo visual independente, com o mesmo asset e os mesmos módulos, sem alterar saves.
 
 ## Evidências reais
 
@@ -49,5 +48,3 @@ Estudo visual separado em Chromium 1100×720, inspecionado antes/depois do polim
 - [Log navegador](evidencias/mod221/browser.txt), [suíte](evidencias/mod221/node-tests.txt), [pool](evidencias/mod221/preview.txt).
 
 **Android: NÃO TESTADO.** Não houve teste físico de multitouch, desempenho térmico, escuta/calibração de áudio, campanha integral ou todos os chefes. Os testes visuais locais cobrem espada/alvo/Skill 1; os GLBs de Anjo e Vítima atualizados na main não foram rebaixados nem publicados por este trabalho. Renderização por software não estabelece desempenho mobile. A referência orientou as faixas/paleta, mas o modelo é obrigatoriamente a EspadaProta existente, não a espada ornamental distinta da prancha.
-
-Reproduzir: servir a raiz por HTTP; `node --test`; com Chromium e Playwright instalados, executar os scripts em `tools/qa` (GAME_URL/QA_OUTPUT configuráveis). Preview: abrir `skill1-preview.html`. No jogo, comprar a Skill 1, aproximar-se do inimigo, tocar MAGIA e então GOLPE para cada lâmina.

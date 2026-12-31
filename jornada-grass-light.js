@@ -66,3 +66,12 @@ export function journeyGrassLift(night = 0) {
   const n = Math.max(0, Math.min(1, night));
   return 0.07 + 0.06 * n;
 }
+
+/** Mod 504: clareira de cena. O capim baixa em volta de (x, z) para não tapar quem está sendo filmado. */
+// O mundo carrega este arquivo com ?v= e o vale sem: são duas cópias do módulo, então o valor precisa ser um só na página.
+export const clareiraCapim = globalThis.__clareiraCapim ||= { value: [0, 0, 0, 0] }; // x, z, raio, força
+export function abreCapim(sh) {
+  sh.uniforms.uClareira = clareiraCapim;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uClareira;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nif(uClareira.w>0.){vec4 cBase=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);transformed*=mix(1.,smoothstep(uClareira.z*.72,uClareira.z,distance(cBase.xz,uClareira.xy))*.86+.14,uClareira.w);}\n#endif');
+}

@@ -1,9 +1,9 @@
 /**
  * Mod 411 — Pedidos dos moradores de Eldória (BIBLIA.md, regras 6 e 7).
  * Cada pedido sai de uma pessoa da vila e leva o herói a um canto da mata que estava vazio:
- *  - Moradora com balde → Recanto do Remanso (água que não está no livro de ninguém);
- *  - Carregador → Reserva Oeste e Trilha das Samambaias (o trigo do Edrik, para a dívida não passar à Nyra);
- *  - Morador da praça → Círculo de Pedras (escrever o nome que o Téo riscou do livro).
+ *  - Moradora com balde → Recanto do Remanso (água pura que segura a maldição do ouro);
+ *  - Carregador → Reserva Oeste e Trilha das Samambaias (o trigo do Edrik, comida da Nyra);
+ *  - Morador da praça → Círculo de Pedras (escrever o nome do Edrik, que virou ouro).
  * Só cenário e coleta: as regras de estado ficam em sidequests3d.js.
  */
 export const REQUEST_GIVERS = Object.freeze({
@@ -22,13 +22,14 @@ export const FLOWER_NOTES = Object.freeze([
   'Tem um laço de pano amarrado no caule. Alguém plantou essa flor aqui de propósito.',
   'Essa também tem um laço. E um nome bordado, bem pequeno: Caio.',
   'Rosa. É nome de criança. Os laços são todos nomes de criança.',
-  'Lira. Essa é a da Lira.'
+  'Nyra. Essa é nova. Acabaram de amarrar.'
 ]);
 /** Fala do herói ao pegar cada item (o nome aparece na pedra do Círculo). */
-export function requestPickupLine(item, heroName, progress = 0) {
+export function requestPickupLine(item, heroName, progress = 0, passo = 0) {
   if (item === 'flor') return FLOWER_NOTES[progress - 1] || null;
-  if (item === 'agua') return 'Essa água ninguém anotou em livro nenhum. Cheguei primeiro.';
-  if (item === 'nome') return 'Pronto: EDRIK. Espera… tem outro nome aqui embaixo, escrito faz pouco tempo: ' + (heroName || 'o seu') + '.';
+  if (item === 'agua') return 'Água limpa, sem nenhum brilho de ouro. É esta.';
+  if (item === 'nome' && passo >= 8) return 'Pronto. O meu nome fica do lado do nome do Edrik.';
+  if (item === 'nome') return 'Pronto: EDRIK. Eu volto pra apagar esse nome.';
   return null;
 }
 

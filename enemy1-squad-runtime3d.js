@@ -1,4 +1,5 @@
 import {makeJudgmentSeal} from './vhazrael-judgment-vfx3d.js';
+import { fechaPunhos, centroDoCabo } from './punho3d.js'; // Mod 528: os dedos fecham no cabo
 import {bakeCombatClips} from './combat-rig3d.js';
 import {BOSS_MOVES,bossPose,bossTraceContact,traceWindows} from './boss-choreography3d.js';
 import { Enemy1Squad } from './enemy1-squad3d.js';
@@ -83,12 +84,13 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
   const miniLook = createMiniLook(T);
   function makeBody(a) {
     const src = ctx.source(a.kind); if (!src || !src.model) return null;
-    const m = measureSource(src), model = ctx.clone(src.model); model.visible = true; model.position.set(0, 0, 0); model.rotation.set(0, 0, 0);
+    fechaPunhos(T, src.model, a.kind, a.kind === 'veraxion' ? ['Right', 'Left'] : ['Right']); const m = measureSource(src), model = ctx.clone(src.model); model.visible = true; model.position.set(0, 0, 0); model.rotation.set(0, 0, 0);
     const k = heightFor(a.kind) / m.h; model.scale.copy(src.model.scale).multiplyScalar(k); model.position.y = -m.minY * k;
     const mats = [];
     model.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
       o.material = [].concat(o.material).map(mt => { const c = mt.clone(); if (mt.userData.cobrador) { c.onBeforeCompile = mt.onBeforeCompile; c.customProgramCacheKey = mt.customProgramCacheKey; } /* Mod 481: a cópia do material perde o tingimento */ if (a.kind === 'veraxion' && c.emissive) { c.emissive.setHex(0x2a0a24); c.emissiveIntensity = .5; if (c.map && !c.emissiveMap) c.emissiveMap = c.map; } if (a.kind === 'zarkhael' && c.emissive) { c.emissive.setHex(0x2a0a3a); c.emissiveIntensity = .55; if (c.map && !c.emissiveMap) c.emissiveMap = c.map; } /* missão 20/11: silhueta legível na Dimensão III */ if (a.kind === 'vorgazhek' && c.emissive) { c.emissive.setHex(0x1c1650); c.emissiveIntensity = .7; if (c.map && !c.emissiveMap) c.emissiveMap = c.map; } /* missão 19/11: o corpo novo é escuro e a Dimensão II também — brilho próprio contido (índigo) para a silhueta ler */ if (a.kind === 'e2boss') { if (c.color) c.color.multiplyScalar(.62); if (c.emissive) { c.emissive.setHex(0x2a0a02); c.emissiveIntensity = .5; } } if (a.kind === 'warden') { if (c.color) c.color.multiplyScalar(.5); if (c.emissive) { c.emissive.setHex(0x2a0306); c.emissiveIntensity = .55; } } if (a.kind === 'e3boss') { if (c.color) c.color.multiplyScalar(.7); if (c.emissive) { c.emissive.setHex(0x2a0208); c.emissiveIntensity = .45; } } if (a.kind === 'e4boss') { if (c.color) c.color.multiplyScalar(.68); if (c.emissive) { c.emissive.setHex(0x22041e); c.emissiveIntensity = .5; } } mats.push(c); return c; });
       if (o.material.length === 1) o.material = o.material[0]; });
+    if (CONTORNO[a.kind]) for (const mt of mats) contorno(mt, a.kind); // Mod 525: pele legível e borda acesa — à sombra eles viravam uma mancha preta
     if (a.kind === 'common') for (const mt of mats) demonAura(mt); // Mod 315: aura violeta (contorno elétrico, não mancha preta)
     for (const mt of mats) if (mt.emissive) { mt.userData.e0 = mt.emissive.getHex(); mt.userData.i0 = mt.emissiveIntensity || 0; }
     const holder = new T.Group(); holder.add(model); holder.position.set(a.x, a.y, a.z); holder.rotation.y = a.yaw; scene.add(holder);
@@ -99,7 +101,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     const scales = []; model.traverse(o => scales.push([o, o.scale.clone()]));
     const mixer = new T.AnimationMixer(model), acts = {};
     for (const [role, act] of Object.entries(src.actions || {})) { const clip = act && act.getClip && act.getClip(); if (clip) acts[role] = mixer.clipAction(clip); }
-    const b = { timeScales: src.timeScales || null, hasDeath: !!src.nativeDeath, /* só rigs que pedem (Demonio1); Enemy2 etc. mantêm a queda procedural */ height:heightFor(a.kind), holder, model, mixer, acts, mats, scales, cur: null, rev: -1, flash: 0, dead: 0, hand: null, lhand: null, head: null, weapon: null, fall: 0, k };
+    const b = { timeScales: src.timeScales || null, hasDeath: !!src.nativeDeath, /* só rigs que pedem (Demonio1); Enemy2 etc. mantêm a queda procedural */ height:heightFor(a.kind), holder, model, mixer, acts, mats, scales, cur: null, rev: -1, flash: 0, dead: 0, hand: null, lhand: null, head: null, weapon: null, fall: 0, k, cabo: centroDoCabo(T, a.kind) };
     model.traverse(o => { if (!b.hand && /^(mixamorig)?RightHand$/i.test(o.name)) b.hand = o; if (!b.lhand && /^(mixamorig)?LeftHand$/i.test(o.name)) b.lhand = o; if (!b.head && /^(mixamorig)?Head$/i.test(o.name)) b.head = o; });
     if (COBRADORES[a.kind]) { b.fio = { base: model.getObjectByName('fio-base'), ponta: model.getObjectByName('fio-ponta'), rastro: COBRADORES[a.kind].rastro }; const v = 1 + ((parseInt(String(a.id).slice(1), 10) * 37) % 7 - 3) * .012; holder.scale.set(COBRADORES[a.kind].largura * v, v, COBRADORES[a.kind].largura * v); }
     if(a.kind==='common')attachDemonClaws(b);
@@ -154,8 +156,19 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     play(b, 'idle', false, 1, 0);
     return b;
   }
-  /* ---------- Mod 315: garras do Demônio1 (ancoradas nos ossos dos dedos, sem deformar mão/rig) e aura ---------- */
+  /* ---------- Mod 315: pontos das garras do Demônio1 (nos ossos dos dedos) e aura ---------- */
   const auraU = { value: 0 };
+  const CONTORNO = { e4: { cor: '1.,.24,.05', pele: .55, forca: 1.15 }, e2: { cor: '.8,.08,.34', pele: .22, forca: .4 }, e3: { cor: '1.,.12,.06', pele: .4, forca: .75 } };
+  function contorno(m, kind) {
+    if (!m || !m.isMeshStandardMaterial || m.userData.contorno) return; const C = CONTORNO[kind]; m.userData.contorno = true; if (m.metalness > .35) m.metalness = .35;
+    m.onBeforeCompile = sh => { sh.uniforms.uAuraT = auraU;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uAuraT;')
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          { float fr = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 3.0);
+            float fl = .8 + .2 * sin(uAuraT * 5.0 + vViewPosition.y * 11.0);
+            totalEmissiveRadiance += diffuseColor.rgb * ${C.pele.toFixed(2)} + vec3(${C.cor}) * fr * ${C.forca.toFixed(2)} * fl; }`); };
+    m.customProgramCacheKey = () => 'contorno525-' + kind; m.needsUpdate = true;
+  }
   function demonAura(m) {
     if (!m || !m.isMeshStandardMaterial || m.userData.aura314) return; m.userData.aura314 = true;
     m.onBeforeCompile = sh => { sh.uniforms.uAuraT = auraU;
@@ -166,34 +179,15 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
             totalEmissiveRadiance += vec3(.42, .12, 1.0) * fr * 1.05 * fl; }`); };
     m.customProgramCacheKey = () => 'demonio1-aura314'; m.needsUpdate = true;
   }
-  let clawGeo = null;
-  function talonGeometry() {
-    if (clawGeo) return clawGeo;
-    // garra curva afinando até a ponta, em +Y, curvando para +Z; cor de vértice: base escura → ponta violeta incandescente
-    const curve = new T.QuadraticBezierCurve3(new T.Vector3(0, 0, 0), new T.Vector3(0, .2, .02), new T.Vector3(0, .36, .11)), g = new T.TubeGeometry(curve, 10, .028, 6, false), P = g.attributes.position, col = new Float32Array(P.count * 3);
-    for (let n = 0; n <= 10; n++) { const c = curve.getPointAt(n / 10), k = n / 10; for (let j = 0; j <= 6; j++) { const i = n * 7 + j; _b.fromBufferAttribute(P, i).sub(c).multiplyScalar(Math.pow(1 - k, .8) * 1 + .04).add(c); P.setXYZ(i, _b.x, _b.y, _b.z); const e = Math.pow(k, 2.2); col[i * 3] = .07 + .55 * e; col[i * 3 + 1] = .03 + .16 * e; col[i * 3 + 2] = .12 + .95 * e; } }
-    g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); clawGeo = g; return g;
-  }
-  let fanGeo = null;
-  function talonFan() {
-    if (fanGeo) return fanGeo; const base = talonGeometry(), parts = [], m = new T.Matrix4(), e = new T.Euler();
-    for (const [ox, rz, sc] of [[-.045, .22, 1.0], [0, 0, 1.18], [.045, -.22, 1.0]]) { const g = base.clone(); m.compose(new T.Vector3(ox, 0, 0), new T.Quaternion().setFromEuler(e.set(0, 0, rz)), new T.Vector3(sc, sc, sc)); g.applyMatrix4(m); parts.push(g.index ? g.toNonIndexed() : g); }
-    const n = parts.reduce((k, g) => k + g.attributes.position.count, 0), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3); let o = 0;
-    for (const g of parts) { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); col.set(g.attributes.color.array, o * 3); o += g.attributes.position.count; g.dispose(); }
-    fanGeo = new T.BufferGeometry(); fanGeo.setAttribute('position', new T.BufferAttribute(pos, 3)); fanGeo.setAttribute('normal', new T.BufferAttribute(nor, 3)); fanGeo.setAttribute('color', new T.BufferAttribute(col, 3)); return fanGeo;
-  }
-  const talonMat = new T.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, metalness: .55, roughness: .28, emissive: 0x3a1078, emissiveIntensity: .55 });
   function attachDemonClaws(b) {
     b.dclaws = []; b.model.updateMatrixWorld(true);
     for (const side of ['Right', 'Left']) {
-      let mid = null, end = null, thumb = null; b.model.traverse(o => { if (o.name === side + 'MiddleDistal') mid = o; if (o.name === side + 'MiddleDistalEnd') end = o; if (o.name === side + 'ThumbDistal') thumb = o; });
+      let mid = null, end = null; b.model.traverse(o => { if (o.name === side + 'MiddleDistal') mid = o; if (o.name === side + 'MiddleDistalEnd') end = o; });
       if (!mid) continue;
       const ws = mid.getWorldScale(new T.Vector3()).x || 1, dir = (end ? end.position.clone() : new T.Vector3(0, 1, 0)).normalize(), q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), dir);
       const g = new T.Group(); g.quaternion.copy(q); g.scale.setScalar(1 / ws); mid.add(g);
-      // três garras longas saindo da luva do dedo médio (leque lateral) — ~0,4 m no mundo, proporcional ao corpo de 1,85 m
-      const fan = new T.Mesh(talonFan(), talonMat); fan.position.y = -.02; fan.castShadow = true; g.add(fan); // 1 draw por mão (3 garras fundidas)
-      if (thumb) { const ts = thumb.getWorldScale(new T.Vector3()).x || 1, tg = new T.Group(); tg.scale.setScalar(1 / ts); const tm = new T.Mesh(talonGeometry(), talonMat); tm.scale.setScalar(.72); tm.castShadow = false; tg.add(tm); thumb.add(tg); }
-      const tip = new T.Object3D(); tip.position.set(0, .44, .14); g.add(tip); const base = new T.Object3D(); base.position.set(0, -.1, 0); g.add(base);
+      // Mod 525: sem garra postiça por cima; o rasgo nasce da garra do próprio modelo
+      const tip = new T.Object3D(); tip.position.set(0, .2, .03); g.add(tip); const base = new T.Object3D(); base.position.set(0, -.1, 0); g.add(base);
       b.dclaws.push({ side: side[0], g, tip, base });
     }
     b.model.traverse(o => { if (o.name === 'RightFoot') b.rfoot = o; if (o.name === 'LeftFoot') b.lfoot = o; if (o.name === 'RightLeg') b.rleg = o; if (o.name === 'LeftLeg') b.lleg = o; });
@@ -204,8 +198,8 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     const act = a.act; if (!ctx.slash || !act || !act.nm || !b.dclaws) return;
     for (let n = 0; n < act.nm.hits.length; n++) { const h = act.nm.hits[n], dtw = act.t - h.t; if (dtw < -.13 || dtw > .08) continue;
       const key = a.id + ':' + (a.anim.rev) + ':' + n;
-      if (h.hand === 'F') { const f = b.rfoot, l = b.rleg; if (f && l) { f.getWorldPosition(_ct); l.getWorldPosition(_cb); ctx.slash.sample(key + 'f', _cb, _ct, { style: 'demon', gain: .8, extend: .45, inner: .2 }); } continue; }
-      for (const c of b.dclaws) { if (h.hand !== 'B' && h.hand !== c.side) continue; c.tip.getWorldPosition(_ct); c.base.getWorldPosition(_cb); ctx.slash.sample(key + c.side, _cb, _ct, { style: 'demon', gain: .9, extend: .55, inner: 0 }); } }
+      if (h.hand === 'F') { const f = b.rfoot, l = b.rleg; if (f && l) { f.getWorldPosition(_ct); l.getWorldPosition(_cb); ctx.slash.sample(key + 'f', _cb, _ct, { style: 'demon', gain: .95, extend: .9, inner: .1 }); } continue; }
+      for (const c of b.dclaws) { if (h.hand !== 'B' && h.hand !== c.side) continue; c.tip.getWorldPosition(_ct); c.base.getWorldPosition(_cb); ctx.slash.sample(key + c.side, _cb, _ct, { style: 'demon', gain: 1, extend: 1.35, inner: -.6 }); } }
   }
   /** Mod 481 — Cobradores: o rastro nasce do fio real da espada; o golpe que fecha a sequência brilha na ponta antes de sair. */
   function cobradorSlashes(b, a) {
@@ -301,7 +295,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
     act.reset(); act.enabled = true; act.setEffectiveWeight(1); act.setEffectiveTimeScale(ts); act.setLoop(once ? T.LoopOnce : T.LoopRepeat, once ? 1 : Infinity); act.clampWhenFinished = !!once;
     if (ts < 0) act.time = act.getClip().duration; else if (from > 0) act.time = Math.min(from, act.getClip().duration - .01); act.fadeIn(fade).play(); b.cur = act; // Mod 315: trecho do clipe (golpes de garra recortados)
   }
-  const AIR_STYLE = { e2: 'demonio2G', e3: 'demonio3F', e4: 'demonio4F', bandit: 'cobradorF', banditR: 'cobradorRF', banditP: 'cobradorPF' }; // Mod 444: combo aéreo e apara na cor de cada demônio
+  const AIR_STYLE = { e2: 'demonio2G', e3: 'demonio3F', e4: 'demonio4F', bandit: 'cobradorF', banditR: 'cobradorRF', banditP: 'cobradorPF', mestra: 'mestraF', campeao: 'campeaoF' }; // Mod 444: combo aéreo e apara na cor de cada demônio
   const POSE = { claws: 'slam', spiral: 'cast', judgment: 'channel', vortex: 'channel', trinity: 'slam', collapse: 'slam' };
   function onEvent(type, d) {
     if (type.startsWith('gk')) gkRT.event(type, d, bodies); // 21/11: Ganância — sóis, abismo, fases, armas
@@ -403,6 +397,7 @@ const _v = new T.Vector3(), _v2 = new T.Vector3(), _q = new T.Quaternion(), _m =
         if (!a.alive) {
           // rig sem clipe de morte: tomba para trás, fica no chão e afunda devagar. MOD 289: o Demonio1 tem 'Dead' real e usa o clipe.
           if (a.airY > 0) { const h = a.airY; a.airV = Math.min(0, a.airV || 0) - 17 * dt; a.airY = Math.max(0, h + a.airV * dt); a.y -= h - a.airY; b.holder.position.y = a.y; } /* Mod 457: quem morre no ar cai (antes o corpo ficava deitado no vazio) */
+          if (b.flash > 0 && (b.flash -= dt) <= 0) for (const m of b.mats) if (m.emissive) { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.i0; } /* Mod 509: o lampejo do último golpe ficava preso e o corpo caído ficava todo rosa */
           b.dead += dt; if (ctx.holdFallen && b.dead > 2.1 && ctx.holdFallen(a)) b.dead = 2.1; /* Mod 447: o Bispo caído só vira cinza quando termina de falar */ const nativeDeath = (E3K[a.kind] || b.hasDeath) && b.acts.death;
           if (nativeDeath) { if (!b.deathPlayed) { b.deathPlayed = true; play(b, 'death', true, 1, .12); } b.mixer.update(b.dead < 3 ? dt : 0); for (const [o, s] of b.scales) o.scale.copy(s); b.model.rotation.z = 0; }
           else { if (b.cur && b.dead < .05) b.cur.fadeOut(.2); b.model.rotation.x = -Math.min(1, (b.dead / .75) ** 2) * Math.PI / 2 * .92; }

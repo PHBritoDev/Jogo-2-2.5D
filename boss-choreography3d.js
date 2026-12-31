@@ -64,10 +64,13 @@ export function traceWindows(trace,hits){
    começava NO chefe e todo golpe dele "batia na parede" (Ganância colada no herói: 18 erros em 45 s). A parede só conta
    fora do corpo do chefe (raio .6 m em volta do centro). */
 function blockedPast(actor,a,b,blocked,skip=.6){const own=p=>Math.hypot(p.x-actor.x,p.z-actor.z)<=skip;return segmentBlocked(a,b,p=>!own(p)&&blocked(p));}
+/** Mod 548: o corte de energia dos chefes passa da ponta da arma (m); o dano acompanha. */
+export const CORTE_CHEFE=1.1;
+function pontaDoCorte(v){const x=v.tip.x-v.base.x,y=v.tip.y-v.base.y,z=v.tip.z-v.base.z,k=CORTE_CHEFE/(Math.hypot(x,y,z)||1);return{x:v.tip.x+x*k,y:v.tip.y+y*k,z:v.tip.z+z*k};}
 export function bossTraceContact(trace,t0,t1,actor,target,blocked=()=>false,fromPose=actor){
  const prev=sampleTrace(trace,t0,fromPose),next=sampleTrace(trace,t1,actor),capsule={...target,y:(target.y||0)+(target.height||1.7)*.5},r=(target.radius||.35)+.08;
  if(!next.length||blockedPast(actor,actor,capsule,blocked))return false;
- if(next.some((v,i)=>bladeContact(prev[i].base,prev[i].tip,v.base,v.tip,capsule,r)&&!blockedPast(actor,v.base,v.tip,blocked)))return true;
+ if(next.some((v,i)=>bladeContact(prev[i].base,pontaDoCorte(prev[i]),v.base,pontaDoCorte(v),capsule,r)&&!blockedPast(actor,v.base,v.tip,blocked)))return true;
  /* Mod 432 (B3): colado no herói a lâmina passa POR TRÁS dele (o arco é medido para 1,5–2 m) e o golpe "atravessava"
     sem dano. O braço que leva a arma (peito → mão) também acerta: no corpo a corpo de perto é ele que encosta. */
  const chest=(p,v)=>({x:p.x,y:p.y+Math.min(1.6,Math.max(.9,v.base.y-p.y)),z:p.z});

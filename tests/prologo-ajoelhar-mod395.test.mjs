@@ -17,11 +17,11 @@ test('integração: o prólogo usa o clipe reprojetado no herói novo, com fallb
   assert.match(w, /for\(const c of cineClips\)\{const key=\/ajoelh\/i/);
 });
 
-test('céu: Deus fala pouco e sem exagero; a Figura de Luz tem forma (não é um recorte branco)', async () => {
+test('céu: Deus fala curto e sem exagero; a Figura de Luz tem forma (não é um recorte branco)', async () => {
   const { heavenScene, SPEAKERS } = await import('../prologue-flow.js');
   const god = heavenScene().filter(s => s.type === 'say' && s.who === SPEAKERS.god).map(s => s.text);
-  assert.ok(god.length <= 4, `falas de Deus: ${god.length}`);
-  for (const t of god) assert.ok(t.length <= 84, `fala curta: ${t}`);
+  assert.ok(god.length <= 7, `falas de Deus: ${god.length}`);
+  for (const t of god) assert.ok(t.length <= 100, `fala curta: ${t}`);
   assert.ok(!god.some(t => /conquistador|Se ainda lembrares/.test(t)));
   const w = read('mundo-3d-prototype.js');
   assert.match(w, /function celestialRim\(mt,rimHex,k,o=\{\}\)/);

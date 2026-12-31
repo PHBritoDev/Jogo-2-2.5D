@@ -7,13 +7,13 @@ import {Enemy1Squad} from './enemy1-squad3d.js';
 import './enemy2-squad3d.js';
 const target={id:1,alive:true,x:0,y:1,z:1,radius:.4,height:1.8};
 function duel(extra={}){const hits=[],events=[];let distance=0;const s=new SwordRites({choreography:true,pose:()=>({base:{x:0,y:.4,z:.5},tip:{x:0,y:1.8,z:1.5}}),hit:(...h)=>hits.push(h),event:(...e)=>events.push(e),advance:(x,z)=>distance+=Math.hypot(x,z),...extra});const ctx={from:{x:0,y:0,z:0},target,grounded:true,yaw:0};return{s,hits,events,ctx,step:(seconds,fps=60)=>{for(let i=0;i<Math.round(seconds*fps);i++)s.update(1/fps,ctx);},distance:()=>distance};}
-test('five families: finite trajectories, ordered windows and distinct five-hit sequences',()=>{
- assert.equal(Object.keys(COMBAT_MOVES).length,45);assert.equal(new Set(Object.values(WEAPON_STYLES).map(s=>s.chain.join('/'))).size,5);
+test('six families: finite trajectories, ordered windows and distinct five-hit sequences',()=>{
+ assert.equal(Object.keys(COMBAT_MOVES).length,54);assert.equal(new Set(Object.values(WEAPON_STYLES).map(s=>s.chain.join('/'))).size,6);
  for(const m of Object.values(COMBAT_MOVES)){assert.ok(m.open>0&&m.close>m.open&&m.duration-m.close>.2);for(let t=0;t<m.duration;t+=1/120){const p=combatPose(m,t);assert.ok([...p.hand,...p.blade,...p.off,p.yaw,p.lean,p.dip].every(Number.isFinite));assert.ok(Math.hypot(...p.blade)>.1);}}
 });
 test('each sword hits once per move at 20/30/60/120 FPS; queue advances five moves without special cooldown',()=>{
  for(const sword of Object.keys(WEAPON_STYLES))for(const fps of [20,30,60,120]){const w=duel();w.s.attack(sword,{target});for(let n=0;n<5;n++){const a=w.s.active;assert.equal(a.step,n);while(w.s.active===a){if(a.t>=a.def.buffer)w.s.attack(sword,{target});w.s.update(1/fps,w.ctx);}}
-  assert.equal(w.hits.length,5);assert.deepEqual(w.s.cooldowns,{prota:0,aurora:0,vigilia:0,quantum:0,celeste:0});w.s.cancel();w.step(2);assert.equal(w.hits.length,5);
+  assert.equal(w.hits.length,5);assert.deepEqual(w.s.cooldowns,{prota:0,aurora:0,vigilia:0,quantum:0,celeste:0,sakura:0});w.s.cancel();w.step(2);assert.equal(w.hits.length,5);
  }
 });
 test('active frame cannot cancel, preparation/recovery can; queue never carries into a different weapon',()=>{

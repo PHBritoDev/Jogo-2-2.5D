@@ -12,6 +12,38 @@ export function getVorgazhekLighting(radius = 85) {
  };
 }
 
+/** Mod 560 — A guerra que VORGAZHEK perdeu queima no horizonte: muralha e torres quebradas de Cinzária na frente da
+ *  fumaça acesa por baixo. A arena era preto sobre preto; agora a silhueta dele e a do herói têm um fundo claro atrás.
+ *  O alto continua preto (o abismo é dele), o fogo é mais forte para o lado de onde ele chega. */
+const HORIZONTE_V='varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const HORIZONTE_F=`precision highp float;varying vec3 vP;uniform float uTime;
+float h1(float n){return fract(sin(n)*43758.5453);}
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+// uma fila de casas, torres e muralha: cada coluna tem largura e altura próprias, com ameias e pontas quebradas
+float cidade(float u,float passo,float alto,float sem){float k=u/passo,i=floor(k),f=fract(k),r=h1(i*17.3+sem),q=h1(i*5.7+sem+3.);
+ float H=alto*(.34+.5*r*r);if(q>.8)H+=alto*.55*step(abs(f-.5),.24);if(q<.32)H+=alto*.34*max(0.,1.-abs(f-.5)*2.6);
+ H+=alto*.055*step(.5,fract(f*5.))*step(.32,q);H-=alto*.3*step(.55,r)*smoothstep(.35,1.,f)*n2(vec2(u*1.7,sem));return H;}
+void main(){float a=atan(vP.x,-vP.z),u=a/6.2831853*380.,y=vP.y;vec2 c=vec2(cos(a),sin(a));
+ float lado=.3+.7*pow(.5+.5*cos(a),2.);
+ vec2 q=vec2(u*.03,y*.034);q.y-=uTime*.018;float borda=smoothstep(3.14159,2.7,abs(a));
+ float f1=fbm(q+vec2(fbm(q*1.7+uTime*.01)*1.5,0.)),f2=fbm(q*2.7+vec2(f1*2.,-uTime*.03));
+ float alto=exp(-y*.03),fumo=smoothstep(.28,.8,f1*.65+f2*.45);
+ float foco=.35+.65*smoothstep(.35,.75,n2(vec2(u*.055,uTime*.05)));
+ vec3 cor=mix(vec3(.05,.012,.012),vec3(.95,.27,.06),alto*foco)*alto*(.35+.9*fumo)*lado;
+ cor+=vec3(1.,.55,.16)*pow(max(0.,1.-y*.05),3.)*foco*.55*lado;
+ float H2=cidade(u+40.,9.,26.,8.),H1=cidade(u,6.2,17.,1.);
+ float longe=smoothstep(.5,-.3,y-H2),perto=smoothstep(.35,-.2,y-H1);
+ cor=mix(cor,vec3(.11,.026,.014)*lado*(.5+.7*alto),longe);
+ vec2 jan=vec2(fract(u*.9),fract(y*.42));float acesa=step(.8,h2(floor(vec2(u*.9,y*.42))))*step(abs(jan.x-.5),.2)*step(abs(jan.y-.5),.26)*step(y,H1-1.6)*step(2.5,y);
+ cor=mix(cor,vec3(.012,.006,.007),perto);cor+=vec3(1.,.38,.08)*acesa*.55*lado*(.7+.3*sin(uTime*5.+u));
+ vec2 b=vec2(u*1.3+sin(y*.3+uTime)*.6,y*.75-uTime*2.4);vec2 bi=floor(b),bf=fract(b)-.5;float fa=step(.965,h2(bi))*smoothstep(.16,.0,length(bf));
+ cor+=vec3(1.,.42,.1)*fa*exp(-y*.035)*lado;
+ cor*=1.3*mix(.55,1.,borda)*smoothstep(118.,55.,y);gl_FragColor=vec4(cor,1.);
+ #include <colorspace_fragment>
+}`;
+
 /** VORGAZHEK: midnight water and authored abyssal witnesses. Owns and disposes its resources. */
 export function buildVorgazhekAbyss(T,g,spec,ctx){
  const R=spec.radius,geo=[],mat=[],tex=[],watchers=[];
@@ -63,10 +95,17 @@ export function buildVorgazhekAbyss(T,g,spec,ctx){
    float horizonFade=1.0-smoothstep(uR*.28,uR*.98,r);
    vec3 base=mix(vec3(.0045,.006,.010),vec3(.014,.021,.030),horizonFade);
    vec3 silver=vec3(.86,.88,.90);
-   gl_FragColor=vec4(base+silver*shine,1.0);
+   // Mod 560: a cidade em chamas do horizonte risca a água só no ângulo rasante, na direção dela.
+   vec2 olhar=normalize(p-uCamera.xy+vec2(.0001));
+   float lado=.34+.66*pow(max(0.0,olhar.y*.5+.5),2.0);
+   float risco=.35+.65*pow(max(0.0,sin(p.y*.9+sin(p.x*.21+t*.4)*2.6+t*.7)*.5+.5),2.0);
+   vec3 brasa=vec3(.62,.15,.035)*fresnel*fresnel*lado*risco*.42;
+   gl_FragColor=vec4(base+silver*shine+brasa,1.0);
  }` }));
  const floor=new T.Mesh(own(geo,new T.CircleGeometry(R+25,128)),water);floor.rotation.x=-Math.PI/2;floor.position.y=.03;floor.name='VorgazhekMidnightWater';g.add(floor);
  const outer=new T.Mesh(own(geo,new T.RingGeometry(R+23,R+280,128)),own(mat,new T.MeshBasicMaterial({color:0x010102,side:T.DoubleSide,fog:false})));outer.rotation.x=-Math.PI/2;g.add(outer);
+ const horizonte=own(mat,new T.ShaderMaterial({fog:false,side:T.BackSide,depthWrite:false,uniforms:{uTime:{value:0}},vertexShader:HORIZONTE_V,fragmentShader:HORIZONTE_F}));
+ const guerra=new T.Mesh(own(geo,new T.CylinderGeometry(R+215,R+215,150,96,1,true).translate(0,74.9,0)),horizonte);guerra.name='VorgazhekGuerraPerdida';guerra.renderOrder=-5;g.add(guerra);
  const types=[
  {name:'ScarletGrin',color:'#c91d27',mouth:0,eyes:[[-.28,.24],[.3,.29]],skin:false},
  {name:'HollowWitness',color:'#e9b2ab',mouth:1,eyes:[[-.29,.21],[.30,.21]],skin:false},
@@ -146,7 +185,7 @@ export function buildVorgazhekAbyss(T,g,spec,ctx){
  const cameraPos=new T.Vector3(),focus=new T.Vector3(),localGaze=new T.Vector3(),inverseFace=new T.Quaternion();
  const sm=(a,b,x)=>{let v=T.MathUtils.clamp((x-a)/(b-a),0,1);return v*v*(3-2*v);};
  ctx.tick.push((t,dt,camera,options)=>{
-  water.uniforms.uTime.value=t;
+  water.uniforms.uTime.value=t;horizonte.uniforms.uTime.value=t;
   const p=options?.playerPosition||options?.player?.position||options?.player||null;
   // CircleGeometry rotated -90 degrees about X maps local +Y to world -Z.
   // Convert the player's world Z into the shader's local Y for aligned foot ripples.

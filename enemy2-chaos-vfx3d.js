@@ -100,8 +100,10 @@ void main(){ float u=vUv.x, e=vUv.y+u*1.15*frequency-time*.55+seed*.13;
   const discs = new T.InstancedMesh(discGeo, new T.ShaderMaterial({ vertexShader: DISC_VERT, fragmentShader: DISC_FRAG, uniforms: { time: uTime }, transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 8);
   discs.frustumCulled = false; discs.count = 0; discs.renderOrder = 2; root.add(discs); let dn = 0;
   // --- cristais/detritos (iluminados pela cena)
-  const shardGeo = new T.OctahedronGeometry(1, 0); shardGeo.scale(.45, 1.4, .45);
-  const shards = new T.InstancedMesh(shardGeo, new T.MeshStandardMaterial({ color: 0x14070f, roughness: .35, metalness: .3, emissive: 0x5a0428, emissiveIntensity: .9, flatShading: true }), 260);
+  const shardGeo = new T.OctahedronGeometry(1, 0); shardGeo.scale(.3, 1.6, .3);
+  const shards = new T.InstancedMesh(shardGeo, new T.MeshStandardMaterial({ color: 0x3a1430, roughness: .35, metalness: .3, emissive: 0x5a0428, emissiveIntensity: .55, flatShading: true }), 260);
+  shards.material.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    { if(length(vViewPosition)<2.4)discard; float fr=1.-abs(dot(normal,normalize(vViewPosition))); totalEmissiveRadiance=mix(vec3(.11,.012,.07),vec3(1.1,.06,.5),fr*fr)+vec3(1.,.5,.8)*pow(fr,9.); }`); }; // Mod 525: cristal escuro com aresta acesa (era uma cor só, chapada)
   shards.frustumCulled = false; shards.count = 0; root.add(shards); let sn = 0;
   const glow = softParticles(T, 700), rib = ribbons(T, 760, { flow: 16 }), decals = groundDecals(T, 16); // Demonio2: sem pool de fumaça (substituída por espirais de sucção e brasas)
   root.add(glow.mesh, rib.mesh, decals.mesh);
@@ -119,7 +121,7 @@ void main(){ float u=vUv.x, e=vUv.y+u*1.15*frequency-time*.55+seed*.13;
   const darkBolts = new T.Mesh(dGeo, new T.MeshBasicMaterial({ color: 0x030004, side: T.DoubleSide, toneMapped: false })); darkBolts.frustumCulled = false; root.add(darkBolts); let dq = 0; const dA = new T.Vector3(), dB = new T.Vector3();
   function dseg(ax, ay, az, bx, by, bz, w) { if (dq >= DR) return; dA.set(bx - ax, by - ay, bz - az); dB.set(ax - cam.x, ay - cam.y, az - cam.z); dA.cross(dB).normalize().multiplyScalar(w); dPos.set([ax - dA.x, ay - dA.y, az - dA.z, ax + dA.x, ay + dA.y, az + dA.z, bx - dA.x, by - dA.y, bz - dA.z, bx + dA.x, by + dA.y, bz + dA.z], dq * 12); dq++; }
   /** Raio negro: núcleo preto grosso e halo magenta mais largo (aditivo). */
-  function darkBolt(seed, ax, ay, az, bx, by, bz, w, a = 1, o = { depth: 1, jag: .45, branches: .4 }) { const n = lightningBolt(seed, ax, ay, az, bx, by, bz, bolt, o); for (let i = 0; i < n; i++) { const q = bolt[i]; dseg(q[0], q[1], q[2], q[3], q[4], q[5], w * q[6]); rib.seg(q[0], q[1], q[2], q[3], q[4], q[5], w * 2.8 * q[6], w * 2.2 * q[6], c4(MAG, .85 * a), c4(MAG, .6 * a)); } }
+  function darkBolt(seed, ax, ay, az, bx, by, bz, w, a = 1, o = { depth: 3, jag: .3, branches: .3 }) { const n = lightningBolt(seed, ax, ay, az, bx, by, bz, bolt, o); for (let i = 0; i < n; i++) { const q = bolt[i]; dseg(q[0], q[1], q[2], q[3], q[4], q[5], w * .3 * q[6]); /* Mod 525: fio negro fino; grosso parecia cano */ rib.seg(q[0], q[1], q[2], q[3], q[4], q[5], w * 1.9 * q[6], w * 1.5 * q[6], c4(MAG, .85 * a), c4(MAG, .6 * a)); } }
   function boltRib(seed, ax, ay, az, bx, by, bz, w, col, a, o) { const n = lightningBolt(seed, ax, ay, az, bx, by, bz, bolt, o); for (let i = 0; i < n; i++) { const s = bolt[i]; rib.seg(s[0], s[1], s[2], s[3], s[4], s[5], w * s[6], w * s[6] * .8, c4(col, a), c4(col, a * .8)); } }
   const take = pool => pool.find(t => !t.used);
 

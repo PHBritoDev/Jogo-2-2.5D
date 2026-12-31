@@ -1,9 +1,10 @@
 /**
- * MOD 398/407 — Prólogo "O sino do dízimo" (Mod 407: docs/historia/BIBLIA.md). Substitui a viagem de carroça.
+ * Prólogo na estrada de Eldória (Mod 498, história nova: docs/historia/BIBLIA.md, v3). O herói vê o que acontece com quem
+ * não entrega o que VHAZRAEL quer: Edrik vira ouro na frente da filha. O herói leva a Nyra para a vila.
  * Regras puras (sem Three.js): etapas da estrada, falas e migração de saves.
  *
  * Etapas (localStorage `seven-sins-3d-road`):
- *   0 — a pé no prado; o sino leva o herói ao Marco do Dízimo, na estrada (luta contra os Cobradores e a escolha com Edrik)
+ *   0 — a pé no prado; os gritos levam o herói até a estrada (luta contra os bandidos e a escolha com Edrik)
  *   3 — prólogo concluído (a missão da vila começa)
  * As etapas 1 e 2 eram da carroça (Mod 291) e não existem mais: um save parado nelas recomeça o Marco do Dízimo.
  * Saves antigos que já passaram do despertar começam em 3 (ninguém é obrigado a repetir o prólogo).
@@ -18,7 +19,7 @@ export const ROAD = {
   rideSpeed: 5.2, dawnSpeed: 9,
   meetRadius: 9, cartReach: 3.4
 };
-export const ROAD_SPEAKERS = { chief: 'Cobrador do Dízimo', collector: 'Cobrador', edrik: 'Edrik', nyra: 'Nyra' };
+export const ROAD_SPEAKERS = { chief: 'Bandido', collector: 'Bandido', edrik: 'Edrik', nyra: 'Nyra' };
 /** O Marco do Dízimo fica no trecho da estrada onde a carroça antiga era emboscada. */
 export const TITHE_SPOT = BANDIT_AMBUSH;
 
@@ -50,33 +51,32 @@ export function initialRoadStage(questStep, stored, sub = 0) {
 }
 
 export function roadPresentation(stage, fighting = false) {
-  if (stage !== ROAD.done && fighting) return { title: 'PRÓLOGO · O SINO DO DÍZIMO', objective: 'Derrube os Cobradores antes que o ouro tome o Edrik' };
-  if (stage !== ROAD.done) return { title: 'PRÓLOGO · O SINO DO DÍZIMO', objective: 'Siga o sino até a estrada: quem cobra ali levou a Lira' };
+  if (stage !== ROAD.done && fighting) return { title: 'PRÓLOGO · GRITOS NA ESTRADA', objective: 'Derrube os bandidos e salve as pessoas' };
+  if (stage !== ROAD.done) return { title: 'PRÓLOGO · GRITOS NA ESTRADA', objective: 'Siga os gritos até a estrada' };
   return null;
 }
 
-const S = { ...SPEAKERS, guide: 'Vaelthar' }, T = ROAD_SPEAKERS; // diante de humanos o guia usa o nome público
+const S = SPEAKERS, T = ROAD_SPEAKERS;
 const say = (who, text, extra) => Object.assign({ type: 'say', who, text }, extra || {});
 const shot = (id, dur, args, extra) => Object.assign({ type: 'shot', id, dur, args: args || {} }, extra || {});
 const act = (id, args) => ({ type: 'do', id, args: args || {} });
 
-/** O Marco do Dízimo (Mod 407, "O Pão"): a dívida do pão lida em voz alta, o selo de ouro no peito de Edrik, o grito de Nyra.
- *  Os Cobradores reconhecem o herói: viram ele morrer três dias antes. */
+/** Os bandidos cobram a parte do Bispo. Edrik se nega a entregar a filha e recebe a maldição do ouro. */
 export function titheScene() {
   return [
-    shot('marco-de-longe', 3.4, { cam: 'look', on: 'bandit', off: [7, 3.4, 8], at: [0, 1.2, 0] }, { with: [act('sino-perto')] }),
-    say(T.chief, 'Edrik. Três sacas de trigo no inverno. Aqui consta que você pagou uma.', { actor: 'bandit' }),
-    say(T.edrik, 'A geada levou metade da roça. Me dá até a lua cheia que eu junto o resto.', { actor: 'debtor' }),
-    say(T.chief, 'Todo mundo me pede até a lua cheia. A sua casa já tá no nome do Bispo. O que mais você tem?', { actor: 'bandit' }),
-    say(T.edrik, 'Eu trabalho de graça. Faço o que vocês quiserem. Deixa a minha filha fora disso.', { actor: 'debtor' }),
-    say(T.chief, 'Então vai no seu nome mesmo. Segura ele.', { actor: 'bandit' }),
-    shot('selo', 2.6, { cam: 'look', on: 'debtor', off: [2.2, 1.5, 2.6], at: [0, 1.1, 0] }, { with: [act('selo-no-peito')] }),
-    say(T.nyra, 'PAI! O que é isso no peito dele? Tira! Tira dele!', { actor: 'menina' }),
+    shot('marco-de-longe', 3.4, { cam: 'look', on: 'bandit', off: [7, 3.4, 8], at: [0, 1.2, 0] }, { with: [act('grito-perto')] }),
+    say(T.chief, 'Acabou o prazo, Edrik. Cadê o ouro do Bispo?', { actor: 'bandit' }),
+    say(T.edrik, 'Eu não tenho mais nada! Vocês já levaram tudo!', { actor: 'debtor' }),
+    say(T.chief, 'Sobrou a sua filha. O Bispo aceita criança.', { actor: 'bandit' }),
+    say(T.edrik, 'Nela você não toca!', { actor: 'debtor' }),
+    say(T.chief, 'Então você vira ouro. É a ordem dele.', { actor: 'bandit' }),
+    shot('selo', 2.6, { cam: 'look', on: 'debtor', off: [2.2, 1.5, 2.6], at: [0, 1.1, 0] }, { with: [act('ouro-no-peito')] }),
+    say(T.nyra, 'PAI! Tira isso dele! Tira!', { actor: 'menina' }),
     say(S.hero, 'Solta ele!'),
-    say(T.chief, 'Espera. Eu te conheço. Eu vi você cair, três noites atrás.', { actor: 'bandit' }),
-    say(S.hero, 'A menina que vocês levaram naquela noite. Pra onde ela foi?'),
-    say(T.chief, 'Eu não ganho pra conversar com defunto. Vocês aí, resolvam isso.', { actor: 'bandit' }),
-    act('cobradores-cercam')
+    say(T.chief, 'Você? O Bispo te matou na minha frente!', { actor: 'bandit' }),
+    say(S.hero, 'Matou. Onde ele se esconde?'),
+    say(T.chief, 'Acabem com ele! De novo!', { actor: 'bandit' }),
+    act('bandidos-cercam')
   ];
 }
 
@@ -84,28 +84,28 @@ export function titheScene() {
 export function titheAftermathScene() {
   return [
     shot('edrik-caido', 2.8, { cam: 'two', a: 'hero', b: 'debtor', side: 1, dist: 3.6 }, { with: [act('edrik-cai')] }),
-    say(T.edrik, 'Minha mão não fecha mais. Tá subindo pelo braço… é gelado.', { actor: 'debtor' }),
-    say(S.hero, 'Vaelthar, tira isso dele! Você me trouxe de volta, faz alguma coisa!'),
-    say(S.guide, 'Eu não consigo. O selo já foi posto. Queria poder dizer outra coisa.'),
-    say(T.edrik, 'Eu sei quem você é. O irmão da Lira. Eu levei flor no seu enterro.', { actor: 'debtor' }),
-    say(T.edrik, 'A Nyra tá logo ali. Não deixa ela ver isso. Por favor.', { actor: 'debtor' }),
+    say(T.edrik, 'Minha mão não fecha mais. Tá subindo pelo braço.', { actor: 'debtor' }),
+    say(S.hero, 'Aethraziel, tira isso dele!'),
+    say(S.guide, 'Eu não consigo. A maldição é de VHAZRAEL. Só a morte dele quebra.'),
+    say(T.edrik, 'Então mata ele. E leva a Nyra pra Eldória. Não deixa ela ver isso.', { actor: 'debtor' }),
     { type: 'ask', id: 'bandidos-escolha' }
   ];
 }
 
 export function titheChoiceScene(takeNyra) {
   const lines = takeNyra
-    ? [say(S.hero, 'Nyra, vem comigo. Olha pra mim, não pra lá.'), say(T.nyra, 'Mas ele vai ficar sozinho. Ele não gosta de ficar sozinho.', { actor: 'menina' }), say(S.hero, 'Ele sabe que você tá aqui. Me dá a mão.'), act('nyra-afastada')]
-    : [say(S.hero, 'Eu tô aqui, Edrik. Segura a minha mão.'), say(T.edrik, 'Ela só come o pão sem a casca. Eu reclamo, mas tiro.', { actor: 'debtor' }), say(T.edrik, 'Olha ela por mim, tá?', { actor: 'debtor' }), act('mao-segura')];
+    ? [say(S.hero, 'Nyra, vem comigo. Olha pra mim, não pra lá.'), say(T.nyra, 'Mas ele vai ficar sozinho!', { actor: 'menina' }), say(S.hero, 'Eu vou trazer ele de volta. Me dá a mão.'), act('nyra-afastada')]
+    : [say(S.hero, 'Eu tô aqui, Edrik. Segura a minha mão.'), say(T.edrik, 'Cuida da minha filha.', { actor: 'debtor' }), say(S.hero, 'Eu cuido. E volto pra te tirar daí.'), act('mao-segura')];
   return lines.concat([
     act('edrik-se-vai'),
-    say(S.guide, 'Acabou. No fim ele não sentiu mais nada.'),
     shot('marca-na-mao', 2.6, { cam: 'look', on: 'hero', off: [.9, 1.5, 1.1], at: [0, 1.05, 0] }, { with: [act('marca-acende')] }),
-    say(S.hero, 'Vaelthar, olha a minha mão. Isso é o selo deles?'),
-    say(S.guide, 'Não. O selo deles sobe pelo corpo. O seu está parado.'),
-    say(S.hero, 'Então o que é?'),
-    say(S.guide, 'Agora não, com a menina ouvindo. Vamos levá-la para Eldória. Alguém lá deve ter o livro com o nome da sua irmã.'),
-    say(S.hero, 'O Téo. O penhorista. Ele anota tudo.')
+    say(S.guide, 'Ele não morreu. Está preso no ouro. Se VHAZRAEL morrer, ele volta.'),
+    say(S.hero, 'E a marca? Ela acendeu.'),
+    say(S.guide, 'Ela sente o poder dos Bispos. Quanto mais perto de um, mais queima.'),
+    say(S.hero, 'Então vamos achar ele. Nyra, quem na vila conhece o Bispo?'),
+    say(T.nyra, 'O Téo. Ele compra as coisas que os bandidos roubam.', { actor: 'menina' }),
+    say(T.nyra, 'Mas eu torci o pé. O cavalo do Bento tá ali, o meu pai pegou emprestado.', { actor: 'menina' }),
+    say(S.hero, 'Então a gente vai nele. Segura firme em mim.')
   ]);
 }
 

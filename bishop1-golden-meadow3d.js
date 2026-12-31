@@ -4,6 +4,8 @@
  * pale sunset horizon and backlit feathery wild grass; NO tree or wheat crop. Isolated from combat.
  * The battle circle stays physically flat, while the visible distant approach rises into a long ridge.
  */
+/** Mod 559: quem está lutando (posição no mundo). O trigo entre a câmera e os dois deita, para a luta nunca sumir atrás dele. */
+export const LUTA_NO_TRIGO = { heroi: null, alvo: null };
 export function buildGoldenMeadow(THREE, group, spec, ctx) {
   const radius = spec.radius;
   // MOD 401: no celular o trigal tinha ~36 mil hastes + 17,5 mil folhas (~560 mil triângulos, o dobro de qualquer área do
@@ -130,7 +132,9 @@ export function buildGoldenMeadow(THREE, group, spec, ctx) {
     impactSlots[nextImpact].set(lx,lz,Math.min(35,Math.max(.5,radius)),wind.value);
     nextImpact=(nextImpact+1)%impactSlots.length;
   };
-  const impactGLSL=`uniform vec4 uMeadowImpacts[8];
+  const gente={value:new THREE.Vector4(1e5,1e5,1e5,1e5)},centro={value:new THREE.Vector2(spec.x,spec.z)};
+  const impactGLSL=`uniform vec4 uMeadowImpacts[8];uniform vec4 uMeadowGente;uniform vec2 uMeadowCentro;
+    float meadowVista(vec2 site,vec2 cam,vec2 quem){vec2 l=quem-cam;float c=dot(l,l),k=clamp(dot(site-cam,l)/max(c,.01),0.,1.);return 1.-(1.-smoothstep(1.,2.5,distance(site,cam+l*k)))*(1.-smoothstep(196.,324.,c));}
     uniform float uMeadowTime;
     float meadowSurvival(vec2 site) {
       float survival=1.0;
@@ -142,7 +146,8 @@ export function buildGoldenMeadow(THREE, group, spec, ctx) {
         float recovery=smoothstep(1.25,10.5,age);
         survival=min(survival,1.0-impactEnabled*within*(1.0-recovery));
       }
-      return survival;
+      vec2 cam=cameraPosition.xz-uMeadowCentro;
+      return min(survival,.2+.8*min(meadowVista(site,cam,uMeadowGente.xy),meadowVista(site,cam,uMeadowGente.zw)));
     }`;
   // Public event for gameplay VFX, also exposed via refs.goldenMeadow.impact().
   const onMeadowImpact=event=>{
@@ -153,7 +158,7 @@ export function buildGoldenMeadow(THREE, group, spec, ctx) {
   material.onBeforeCompile = shader => {
     shader.uniforms.uGoldenWind = wind;
     shader.uniforms.uMeadowTime=wind;
-    shader.uniforms.uMeadowImpacts=impactUniform;
+    shader.uniforms.uMeadowImpacts=impactUniform;shader.uniforms.uMeadowGente=gente;shader.uniforms.uMeadowCentro=centro;
     shader.vertexShader = shader.vertexShader.replace('#include <common>','#include <common>\nuniform float uGoldenWind;\nvarying float vMeadowTipGlow;\n'+impactGLSL);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>','#include <common>\nvarying float vMeadowTipGlow;');
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(.25,.16,.048)*vMeadowTipGlow;');
@@ -184,7 +189,7 @@ export function buildGoldenMeadow(THREE, group, spec, ctx) {
       transformed.y -= bend*bend*.29*flex;
       transformed.y *= meadowSurvival(worldXZ);`);
   };
-  material.customProgramCacheKey=()=>'golden-last-sun-wind-v13';
+  material.customProgramCacheKey=()=>'golden-last-sun-wind-v14';
 
 
   function plot(count,near,far){
@@ -232,7 +237,7 @@ export function buildGoldenMeadow(THREE, group, spec, ctx) {
   leafMat.onBeforeCompile=shader=>{
     shader.uniforms.uGoldenWind=wind;
     shader.uniforms.uMeadowTime=wind;
-    shader.uniforms.uMeadowImpacts=impactUniform;
+    shader.uniforms.uMeadowImpacts=impactUniform;shader.uniforms.uMeadowGente=gente;shader.uniforms.uMeadowCentro=centro;
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform float uGoldenWind;\n'+impactGLSL);
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       float tall=clamp(position.y/1.47,0.0,1.0);
@@ -252,7 +257,7 @@ export function buildGoldenMeadow(THREE, group, spec, ctx) {
       transformed.y-=bend*bend*.13*flex;
       transformed.y *= meadowSurvival(xy);`);
   };
-  leafMat.customProgramCacheKey=()=>'golden-ground-leaf-wind-v5';
+  leafMat.customProgramCacheKey=()=>'golden-ground-leaf-wind-v6';
 
   const leafCount=Math.round(17500*DENS),leafSectors=12,dummyLeaf=new THREE.Object3D(),colLeaf=new THREE.Color();
   for(let sector=0;sector<leafSectors;sector++){
@@ -349,7 +354,7 @@ export function buildGoldenMeadow(THREE, group, spec, ctx) {
     impact,
     dispose(){if(typeof window!=='undefined')window.removeEventListener('golden-meadow-impact',onMeadowImpact);group.remove(...owned);stalkGeo.dispose();liteGeo.dispose();geo.dispose();soil.dispose();earthTex.dispose();leafGeo.dispose();leafMat.dispose();material.dispose();foliageTex.dispose();skyGeo.dispose();skyMat.dispose();sunTexture.dispose();sun.material.dispose();sunCore.material.dispose();darkBark.dispose();darkFoliage.dispose();distantTree.traverse(o=>{if(o.isMesh)o.geometry.dispose();});}
   };
-  ctx.tick.push(t=>{wind.value=t;});
+  ctx.tick.push(t=>{wind.value=t;const {heroi:h,alvo:a}=LUTA_NO_TRIGO,g=gente.value;g.x=h?h.x-spec.x:1e5;g.y=h?h.z-spec.z:1e5;g.z=a?a.x-spec.x:g.x;g.w=a?a.z-spec.z:g.y;});
   // Stronger golden-hour light without lifting exposure until all hues clip to white.
   return {bg:0xffebcf,fog:0xf1dbab,fogNear:100,fogFar:252,
     hemi:[0xfff6d8,0xc18d36,2.35],sun:[0xffd35a,3.95],

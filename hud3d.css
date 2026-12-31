@@ -36,7 +36,7 @@
 #hud-wallet{position:absolute;left:calc(var(--P) + 4px);top:var(--hw-top);display:flex;align-items:center;gap:clamp(8px,2vh,14px);white-space:nowrap}
 #coin-pill{position:relative;display:flex;align-items:center;gap:6px;height:var(--hw-h);padding:0 14px 0 4px;background:linear-gradient(90deg,rgba(9,8,16,.82),rgba(9,8,16,.6) 60%,rgba(9,8,16,0));border-radius:999px 0 0 999px;font:800 clamp(11px,2.7vh,15px)/1 var(--hud-font);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 3px #000}
 #coin-pill::after{content:"";position:absolute;left:10px;right:0;bottom:0;height:1px;background:linear-gradient(90deg,#e2b653cc,#e2b65300)}
-#coin-pill .coin-ic{width:clamp(13px,3.4vh,18px);height:clamp(13px,3.4vh,18px);border-radius:50%;border:1.5px solid #7a5410;background:radial-gradient(circle at 35% 30%,#fffbe0,#f6c64a 55%,#b9801d);box-shadow:0 0 6px rgba(255,210,90,.55)}
+#coin-pill .coin-ic{width:clamp(13px,3.4vh,18px);height:clamp(13px,3.4vh,18px);background:url("./assets/ui/botoes/moeda.webp") center/contain no-repeat;box-shadow:0 0 6px rgba(255,210,90,.55)}
 #hero-name-tag{color:#f0dcaa;font:700 clamp(10px,2.3vh,13px)/1 var(--hud-serif);letter-spacing:.1em;text-shadow:0 1px 3px #000,0 0 6px #000a}
 #hero-name-tag:empty{display:none}
 
@@ -60,13 +60,10 @@
 /* ---------- Botões redondos do topo ---------- */
 #top-right{position:fixed;top:calc(10px + var(--safe-t));right:calc(10px + var(--safe-r));z-index:7;display:flex;gap:clamp(6px,1.4vh,10px)}
 #top-right>button{position:relative!important;inset:auto!important;width:clamp(38px,10.5vh,52px)!important;height:clamp(38px,10.5vh,52px)!important;padding:0!important;margin:0!important;border:2px solid #c19a4a!important;border-radius:50%!important;background:radial-gradient(circle at 50% 28%,rgba(52,46,78,.95),rgba(8,8,18,.95) 72%)!important;box-shadow:0 0 0 1px #000d,inset 0 -6px 10px #0008,0 3px 10px #0009!important;font-size:0!important;color:transparent!important;transform:none}
-#top-right>button::before{content:"";position:absolute;inset:22%;background:center/contain no-repeat;filter:drop-shadow(0 1px 1px #000)}
+#top-right>button::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--foto) center/cover no-repeat}
+#top-right #inventory-btn{--foto:url("./assets/ui/botoes/bolsa.webp")}#top-right #map-toggle-3d{--foto:url("./assets/ui/botoes/mapa.webp")}#top-right #camera-toggle-3d{--foto:url("./assets/ui/botoes/camera.webp")}#top-right #fullscreen{--foto:url("./assets/ui/botoes/tela.webp")}#top-right #pause-button{--foto:url("./assets/ui/botoes/pausa.webp")}
 #top-right>button:active{transform:scale(.92);filter:brightness(1.3)}
-#map-toggle-3d::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3c2'/%3E%3Cstop offset='.5' stop-color='%23f0b94a'/%3E%3Cstop offset='1' stop-color='%23a8701c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M8 14 L24 8 L40 14 L56 8 V50 L40 56 L24 50 L8 56 Z' fill='url(%23g)' stroke='%233a2208' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M24 8 V50 M40 14 V56' stroke='%235a3a12' stroke-width='2'/%3E%3Cpath d='M14 38 C20 30 28 40 34 30 S46 24 50 20' fill='none' stroke='%238a1e1e' stroke-width='2.4' stroke-dasharray='3 3'/%3E%3Cpath d='M46 16 l6 6 m0 -6 l-6 6' stroke='%238a1e1e' stroke-width='2.6'/%3E%3C/svg%3E")!important}
-#camera-toggle-3d::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3c2'/%3E%3Cstop offset='.5' stop-color='%23f0b94a'/%3E%3Cstop offset='1' stop-color='%23a8701c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4 32 C14 16 50 16 60 32 C50 48 14 48 4 32 Z' fill='url(%23g)' stroke='%233a2208' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%231b1426'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23fff3c2'/%3E%3C/svg%3E")!important}
 #camera-toggle-3d[aria-pressed="true"]{border-color:#ffe08a!important;box-shadow:0 0 0 1px #000d,0 0 12px rgba(255,214,110,.55)!important}
-#fullscreen::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23f4ecd6' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 24 V10 H24'/%3E%3Cpath d='M40 10 H54 V24'/%3E%3Cpath d='M54 40 V54 H40'/%3E%3Cpath d='M24 54 H10 V40'/%3E%3C/g%3E%3C/svg%3E")!important}
-#pause-button::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='17' y='12' width='11' height='40' rx='3' fill='%23f4ecd6'/%3E%3Crect x='36' y='12' width='11' height='40' rx='3' fill='%23f4ecd6'/%3E%3C/svg%3E")!important}
 
 /* ---------- Joystick ---------- */
 #stick{left:calc(clamp(16px,3vw,36px) + var(--safe-l))!important;bottom:calc(clamp(14px,4vh,30px) + var(--safe-b))!important;width:calc(var(--u)*2.35)!important;height:calc(var(--u)*2.35)!important;border:2px solid rgba(214,200,160,.55)!important;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23d8d2c0' stroke-opacity='.75' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M42 13 L50 6 L58 13'/%3E%3Cpath d='M42 87 L50 94 L58 87'/%3E%3Cpath d='M13 42 L6 50 L13 58'/%3E%3Cpath d='M87 42 L94 50 L87 58'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat,radial-gradient(circle,rgba(255,255,255,.04) 52%,rgba(8,10,16,.55) 100%)!important;box-shadow:inset 0 0 0 6px rgba(0,0,0,.22),inset 0 0 24px rgba(0,0,0,.5),0 0 14px rgba(0,0,0,.45),0 0 0 3px rgba(201,162,77,.35)!important}
@@ -94,9 +91,7 @@
 #actions #ultimate .btn-icon{animation:hudUltGlow 2.2s ease-in-out infinite alternate}
 @keyframes hudUltGlow{from{filter:drop-shadow(0 0 3px rgba(180,140,255,.7))}to{filter:drop-shadow(0 0 10px rgba(220,200,255,1))}}
 /* Atalho do teclado só no PC, dentro do rótulo (não cobre o ícone). */
-@media (hover:hover) and (pointer:fine){#actions button[data-key]::after{content:""!important}#actions button[data-key] .btn-label::after{content:" · " attr(data-key);color:#f3d58a}}
 /* O script legado mostra ⇧ no DASH, mas a tecla real é F (Shift serve para correr). */
-@media (hover:hover) and (pointer:fine){#actions #dash .btn-label::after{content:" · SHIFT"}}
 
 /* ---------- Interação ---------- */
 #talk-button{left:50%!important;bottom:calc(var(--u)*2.7 + var(--safe-b))!important;top:auto!important;transform:translateX(-50%)!important;width:auto!important;height:clamp(36px,9vh,46px)!important;padding:0 20px 0 46px!important;border:2px solid #e2b653!important;border-radius:999px!important;background:linear-gradient(180deg,#3a2a12f0,#140c04f2)!important;color:#fff0c8!important;font:900 clamp(10px,2.6vh,13px)/1 var(--hud-font)!important;letter-spacing:.08em;box-shadow:0 0 0 1px #000,0 0 14px rgba(255,200,90,.35),0 4px 10px #0009!important}
@@ -108,6 +103,7 @@
 #enemy-hp-track{height:8px!important;border:1.5px solid #d6a84d!important;border-radius:2px!important;background:linear-gradient(180deg,#180609,#0a0305)!important;box-shadow:0 0 0 1px #2a1606,0 3px 8px #000b!important}
 #enemy-hp-fill{background:linear-gradient(180deg,#ff6a64 0%,#dc2430 42%,#98101e 78%,#5e0812 100%)!important}
 #combat-callout{position:fixed;left:50%;top:36%;z-index:6;transform:translate(-50%,-50%);opacity:0;pointer-events:none;white-space:nowrap;font:900 clamp(18px,5.6vh,34px)/1 var(--hud-serif);letter-spacing:.12em;background:linear-gradient(180deg,#fff6cf,#f3c25a 52%,#b57a22);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px #000) drop-shadow(0 0 10px rgba(255,190,80,.5))}
+#combat-callout.longo{font-size:clamp(15px,3.8vh,24px);letter-spacing:.08em}/* Mod 501: aviso comprido não cobre a missão */
 #combat-callout.show{animation:calloutPop 1.1s ease-out}
 @keyframes calloutPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
 #quest-toast{border:1.5px solid #e2b653!important;background:linear-gradient(180deg,#221a0ef2,#0b0804f2)!important;color:#ffe6a0!important;font-family:var(--hud-serif)!important;letter-spacing:.1em!important;box-shadow:0 0 0 1px #000,0 0 18px rgba(255,200,90,.3)!important}
@@ -119,30 +115,24 @@
 
 @media (max-width:560px){#quest-box{width:min(70vw,310px)}:root{--hpw:clamp(130px,44vw,240px)}}
 @media (max-height:420px){:root{--P:clamp(44px,13vh,60px)}}
-#actions #attack{width:calc(var(--u)*1.62)!important;height:calc(var(--u)*1.62)!important;right:calc(var(--u)*0.33)!important;bottom:calc(var(--u)*1.33)!important;--c1:#a3283a;--c2:#3a0c16;--glow:rgba(255,80,70,.75)}
-#actions #attack .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bl' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.5' stop-color='%23b9c6dc'/%3E%3Cstop offset='1' stop-color='%236d7f9c'/%3E%3C/linearGradient%3E%3ClinearGradient id='gd' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe9a6'/%3E%3Cstop offset='.5' stop-color='%23e2ac45'/%3E%3Cstop offset='1' stop-color='%238a5a14'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(42 32 32)'%3E%3Cpolygon points='32,5 36.5,11 36.5,38 27.5,38 27.5,11' fill='url(%23bl)' stroke='%231b1020' stroke-width='1'/%3E%3Cline x1='32' y1='8' x2='32' y2='37' stroke='%23fff' stroke-opacity='.7' stroke-width='1.2'/%3E%3Crect x='20' y='38' width='24' height='4.5' rx='2.2' fill='url(%23gd)' stroke='%233a2208' stroke-width='1'/%3E%3Crect x='29.5' y='42.5' width='5' height='10' rx='1.5' fill='%235a2a1a' stroke='%23241008' stroke-width='1'/%3E%3Ccircle cx='32' cy='55' r='3.4' fill='url(%23gd)' stroke='%233a2208' stroke-width='1'/%3E%3C/g%3E%3Cg transform='rotate(-42 32 32)'%3E%3Cpolygon points='32,5 36.5,11 36.5,38 27.5,38 27.5,11' fill='url(%23bl)' stroke='%231b1020' stroke-width='1'/%3E%3Cline x1='32' y1='8' x2='32' y2='37' stroke='%23fff' stroke-opacity='.7' stroke-width='1.2'/%3E%3Crect x='20' y='38' width='24' height='4.5' rx='2.2' fill='url(%23gd)' stroke='%233a2208' stroke-width='1'/%3E%3Crect x='29.5' y='42.5' width='5' height='10' rx='1.5' fill='%235a2a1a' stroke='%23241008' stroke-width='1'/%3E%3Ccircle cx='32' cy='55' r='3.4' fill='url(%23gd)' stroke='%233a2208' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E")}
-#actions #defend{width:calc(var(--u)*1)!important;height:calc(var(--u)*1)!important;right:calc(var(--u)*0.57)!important;bottom:calc(var(--u)*0.22)!important;--c1:#2f68c4;--c2:#0e2352;--glow:rgba(90,170,255,.75)}
-#actions #defend .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='sh' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fd4ff'/%3E%3Cstop offset='.5' stop-color='%233d86e0'/%3E%3Cstop offset='1' stop-color='%23173f8c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 5 L53 13 V31 C53 44 44.5 54 32 60 C19.5 54 11 44 11 31 V13 Z' fill='url(%23sh)' stroke='%23e8f3ff' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M32 11 L47 17 V31 C47 41 41 48.5 32 53.5 Z' fill='%23ffffff' fill-opacity='.22'/%3E%3Cpath d='M32 14 V50 M16 27 H48' stroke='%23e8f3ff' stroke-opacity='.55' stroke-width='2.4' fill='none'/%3E%3Ccircle cx='32' cy='27' r='4.2' fill='%23fff' fill-opacity='.85'/%3E%3C/svg%3E")}
-#actions #jump{width:calc(var(--u)*1)!important;height:calc(var(--u)*1)!important;right:calc(var(--u)*1.74)!important;bottom:calc(var(--u)*0.22)!important;--c1:#b98a3a;--c2:#44290c;--glow:rgba(255,200,90,.75)}
-#actions #jump .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='ga' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3c2'/%3E%3Cstop offset='.5' stop-color='%23f0b94a'/%3E%3Cstop offset='1' stop-color='%23a8701c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='32,5 53,29 39,29 39,57 25,57 25,29 11,29' fill='url(%23ga)' stroke='%234a2f08' stroke-width='2' stroke-linejoin='round'/%3E%3Cpolygon points='32,11 45,26 36,26 36,52 32,52' fill='%23fff' fill-opacity='.28'/%3E%3C/svg%3E")}
-#actions #dash{width:calc(var(--u)*1)!important;height:calc(var(--u)*1)!important;right:calc(var(--u)*2.9)!important;bottom:calc(var(--u)*0.22)!important;--c1:#3f8a7a;--c2:#0f2f2a;--glow:rgba(110,240,210,.7)}
-#actions #run{width:calc(var(--u)*0.92)!important;height:calc(var(--u)*0.92)!important;right:calc(var(--u)*4.1)!important;bottom:calc(var(--u)*0.22)!important;--c1:#c4702a;--c2:#3a1a06;--glow:rgba(255,160,80,.75)}
-#actions #horse{width:calc(var(--u)*0.92)!important;height:calc(var(--u)*0.92)!important;right:calc(var(--u)*4.72)!important;bottom:calc(var(--u)*2.5)!important;--c1:#8a6136;--c2:#2b190a;--glow:rgba(255,205,130,.75)}
+#actions #attack{--c1:#a3283a;--c2:#3a0c16;--glow:rgba(255,80,70,.75)}
+#actions #defend{--c1:#2f68c4;--c2:#0e2352;--glow:rgba(90,170,255,.75)}
+#actions #jump{--c1:#b98a3a;--c2:#44290c;--glow:rgba(255,200,90,.75)}
+#actions #dash{--c1:#3f8a7a;--c2:#0f2f2a;--glow:rgba(110,240,210,.7)}
+#actions #run{--c1:#c4702a;--c2:#3a1a06;--glow:rgba(255,160,80,.75)}
+#actions #horse{--c1:#8a6136;--c2:#2b190a;--glow:rgba(255,205,130,.75)}
 #actions #horse[hidden]{display:none!important}
 #actions #horse.on{box-shadow:0 0 0 3px rgba(255,214,140,.9),0 0 18px rgba(255,190,100,.8)!important}
-#actions #horse .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M20 54h-8c-5-12-4-44 20-44s25 32 20 44h-8c3-13 3-33-12-33S17 41 20 54Z' fill='%23ffe3b0' stroke='%236d4315' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cg fill='%236d4315'%3E%3Ccircle cx='15' cy='38' r='2'/%3E%3Ccircle cx='18' cy='25' r='2'/%3E%3Ccircle cx='32' cy='15.500' r='2'/%3E%3Ccircle cx='46' cy='25' r='2'/%3E%3Ccircle cx='49' cy='38' r='2'/%3E%3C/g%3E%3C/svg%3E")}
 #actions #run.on{box-shadow:0 0 0 3px rgba(255,180,90,.9),0 0 18px rgba(255,150,60,.8)!important}
-#actions #run .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffd9a8' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='40' cy='12' r='5' fill='%23ffd9a8' stroke='none'/%3E%3Cpath d='M34 22 L26 36 L36 42 L32 56'/%3E%3Cpath d='M26 36 L16 44'/%3E%3Cpath d='M34 22 L46 30 L52 24'/%3E%3Cpath d='M30 26 L20 24'/%3E%3Cpath d='M6 30 H14 M4 38 H12 M8 46 H16' stroke-width='3' opacity='.7'/%3E%3C/g%3E%3C/svg%3E")!important}
-#actions #dash .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3c2'/%3E%3Cstop offset='.5' stop-color='%23f0b94a'/%3E%3Cstop offset='1' stop-color='%23a8701c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 14 L48 32 L30 50'/%3E%3Cpath d='M44 14 L60 32 L44 50' stroke-opacity='.65'/%3E%3C/g%3E%3Cg stroke='%23fff3c2' stroke-opacity='.75' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M4 24 H22'/%3E%3Cpath d='M8 32 H26'/%3E%3Cpath d='M4 40 H22'/%3E%3C/g%3E%3C/svg%3E")}
-#actions #magic{width:calc(var(--u)*1)!important;height:calc(var(--u)*1)!important;right:calc(var(--u)*2.33)!important;bottom:calc(var(--u)*1.42)!important;--c1:#6d44d2;--c2:#1e0f4a;--glow:rgba(170,130,255,.8)}
+#actions #magic{--c1:#6d44d2;--c2:#1e0f4a;--glow:rgba(170,130,255,.8)}
 #actions #magic .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='vg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e2ccff'/%3E%3Cstop offset='.5' stop-color='%239a62f0'/%3E%3Cstop offset='1' stop-color='%234b22a8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='32,4 38.5,25.5 60,32 38.5,38.5 32,60 25.5,38.5 4,32 25.5,25.5' fill='url(%23vg)' stroke='%23efe3ff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpolygon points='32,12 36,28 52,32 36,36 32,52 28,36 12,32 28,28' fill='%23fff' fill-opacity='.3'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23fff'/%3E%3Cpath d='M50 8 L52 13 L57 15 L52 17 L50 22 L48 17 L43 15 L48 13 Z' fill='%23e6d4ff'/%3E%3C/svg%3E")}
-#actions #magic2{width:calc(var(--u)*1)!important;height:calc(var(--u)*1)!important;right:calc(var(--u)*2.05)!important;bottom:calc(var(--u)*2.62)!important;--c1:#9a34c8;--c2:#2f0f54;--glow:rgba(230,120,255,.8)}
+#actions #magic2{--c1:#9a34c8;--c2:#2f0f54;--glow:rgba(230,120,255,.8)}
 #actions #magic2 .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='ob' cx='.5' cy='.4' r='.65'%3E%3Cstop offset='0' stop-color='%23ff9ae8'/%3E%3Cstop offset='1' stop-color='%235b1fb0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='17' fill='url(%23ob)' stroke='%23f3d8ff' stroke-width='1.6'/%3E%3Cellipse cx='32' cy='32' rx='28' ry='9' fill='none' stroke='%23e4b8ff' stroke-width='2.6' transform='rotate(-24 32 32)' stroke-opacity='.95'/%3E%3Ccircle cx='27' cy='26' r='5' fill='%23fff' fill-opacity='.55'/%3E%3Ccircle cx='50' cy='18' r='2.2' fill='%23fff'/%3E%3Ccircle cx='13' cy='46' r='1.8' fill='%23fff'/%3E%3C/svg%3E")}
-#actions #magic3{width:calc(var(--u)*1)!important;height:calc(var(--u)*1)!important;right:calc(var(--u)*1.7)!important;bottom:calc(var(--u)*3.75)!important;--c1:#c98a2a;--c2:#4a2c0a;--glow:rgba(255,190,70,.85)}
+#actions #magic3{--c1:#c98a2a;--c2:#4a2c0a;--glow:rgba(255,190,70,.85)}
 #actions #magic3 .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='sy' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3b0'/%3E%3Cstop offset='.5' stop-color='%23ffc74a'/%3E%3Cstop offset='1' stop-color='%23e08a1c'/%3E%3C/linearGradient%3E%3CradialGradient id='sc' cx='.5' cy='.4' r='.65'%3E%3Cstop offset='0' stop-color='%23fffbe0'/%3E%3Cstop offset='1' stop-color='%23f2a62a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg stroke='url(%23sy)' stroke-width='4' stroke-linecap='round'%3E%3Cline x1='49.0' y1='32.0' x2='59.0' y2='32.0'/%3E%3Cline x1='46.7' y1='40.5' x2='51.9' y2='43.5'/%3E%3Cline x1='40.5' y1='46.7' x2='45.5' y2='55.4'/%3E%3Cline x1='32.0' y1='49.0' x2='32.0' y2='55.0'/%3E%3Cline x1='23.5' y1='46.7' x2='18.5' y2='55.4'/%3E%3Cline x1='17.3' y1='40.5' x2='12.1' y2='43.5'/%3E%3Cline x1='15.0' y1='32.0' x2='5.0' y2='32.0'/%3E%3Cline x1='17.3' y1='23.5' x2='12.1' y2='20.5'/%3E%3Cline x1='23.5' y1='17.3' x2='18.5' y2='8.6'/%3E%3Cline x1='32.0' y1='15.0' x2='32.0' y2='9.0'/%3E%3Cline x1='40.5' y1='17.3' x2='45.5' y2='8.6'/%3E%3Cline x1='46.7' y1='23.5' x2='51.9' y2='20.5'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='13' fill='url(%23sc)' stroke='%23fff2c4' stroke-width='1.6'/%3E%3Ccircle cx='28' cy='28' r='4.5' fill='%23fff' fill-opacity='.75'/%3E%3C/svg%3E")}
-#actions #ultimate{width:calc(var(--u)*1.25)!important;height:calc(var(--u)*1.25)!important;right:calc(var(--u)*0.325)!important;bottom:calc(var(--u)*3.225)!important;--c1:#a77bff;--c2:#27105f;--glow:rgba(183,143,255,.85)}
+#actions #ultimate{--c1:#a77bff;--c2:#27105f;--glow:rgba(183,143,255,.85)}
 #actions #ultimate .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='ug' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.5' stop-color='%239ad0ff'/%3E%3Cstop offset='1' stop-color='%233d86ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='32.0,3.0 35.3,24.1 44.0,20.0 39.9,28.7 61.0,32.0 39.9,35.3 44.0,44.0 35.3,39.9 32.0,61.0 28.7,39.9 20.0,44.0 24.1,35.3 3.0,32.0 24.1,28.7 20.0,20.0 28.7,24.1' fill='url(%23ug)' stroke='%23ffffff' stroke-width='1.4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='10' fill='none' stroke='%23bfe0ff' stroke-opacity='.8' stroke-width='1.6'/%3E%3C/svg%3E")}
-#actions #aim{width:calc(var(--u)*0.92)!important;height:calc(var(--u)*0.92)!important;right:calc(var(--u)*3.49)!important;bottom:calc(var(--u)*1.39)!important;--c1:#7646cc;--c2:#25104f;--glow:rgba(170,120,255,.75)}
+#actions #aim{--c1:#7646cc;--c2:#25104f;--glow:rgba(170,120,255,.75)}
 #actions #aim .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='fg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.5' stop-color='%23c9b0ff'/%3E%3Cstop offset='1' stop-color='%238a62e8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23fg)' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M38 21 L31 36'/%3E%3Cpath d='M36 24 L22 27'/%3E%3Cpath d='M36 24 L48 31'/%3E%3Cpath d='M31 36 L42 44 L38 57'/%3E%3Cpath d='M31 36 L21 46 L9 47'/%3E%3C/g%3E%3Ccircle cx='41' cy='12' r='6' fill='url(%23fg)'/%3E%3Cg stroke='%23d9c4ff' stroke-opacity='.7' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M5 22 H16'/%3E%3Cpath d='M3 31 H12'/%3E%3Cpath d='M7 40 H14'/%3E%3C/g%3E%3C/svg%3E")}
 /* Retrato (tela em pé): botões do topo em coluna, ações e joystick menores, avisos abaixo da missão. */
 @media (max-width:560px){
@@ -160,43 +150,8 @@
 #reward-pop{position:fixed;left:50%;top:44%;z-index:6;transform:translate(-50%,-50%);opacity:0;pointer-events:none;white-space:nowrap;font:900 clamp(12px,3.4vh,18px)/1 var(--hud-font);color:#ffe7a0;text-shadow:0 2px 4px #000,0 0 10px rgba(255,190,80,.5)}
 #reward-pop.show{animation:rewardRise 1.6s ease-out}
 @keyframes rewardRise{0%{opacity:0;transform:translate(-50%,-30%)}15%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%)}}
-#shop-panel{position:fixed;inset:0;z-index:11;display:flex;align-items:center;justify-content:center;padding:10px;background:#05060ad0;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-#shop-panel[hidden]{display:none}
-#shop-sheet{display:flex;flex-direction:column;width:min(760px,100%);max-height:100%;border:1px solid #d9bd79;border-radius:16px 4px 16px 4px;background:linear-gradient(160deg,#1a1626f7,#0a0810fa);box-shadow:0 16px 40px #000c;overflow:hidden}
-#shop-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid #c9a24d55;background:linear-gradient(90deg,#2a1e0c,#120c06)}
-#shop-head h2{margin:2px 0 0;font:800 clamp(16px,4vh,22px)/1 var(--hud-serif);letter-spacing:.16em;background:linear-gradient(180deg,#fff6cf,#f3c25a 55%,#b57a22);-webkit-background-clip:text;background-clip:text;color:transparent}
-.shop-kicker{font:800 8px/1 var(--hud-font);letter-spacing:.2em;color:#c9b07a}
-.shop-wallet{display:flex;align-items:center;gap:7px;margin-left:auto;padding:4px 12px;border:1.5px solid #c9a24d;border-radius:999px;background:#0a0810;color:#fff;font:800 13px/1 var(--hud-font)}
-.shop-wallet #shop-level{color:#ffe6a0;font-size:10px;letter-spacing:.08em;margin-right:4px}
-.shop-wallet .coin-ic{width:16px;height:16px;border-radius:50%;border:1.5px solid #7a5410;background:radial-gradient(circle at 35% 30%,#fffbe0,#f6c64a 55%,#b9801d)}
-#shop-close{width:36px;height:34px;padding:0;border-radius:9px;font-size:15px}
-#shop-tabs{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;border-bottom:1px solid #ffffff14}
-#shop-tabs button{flex:0 0 auto;width:auto;height:32px;padding:0 12px;border:1px solid #c9a24d77;border-radius:999px;background:#120e1c;color:#e8dcc0;font:800 10px/1 var(--hud-font);letter-spacing:.05em}
-#shop-tabs button.on{background:linear-gradient(180deg,#7a5a1e,#3a2608);border-color:#f0d07b;color:#fff3cf}
-#shop-tabs button.locked{opacity:.55}
-#shop-body{padding:10px 12px 14px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px;align-content:start}
-.shop-blurb{grid-column:1/-1;margin:0 0 2px;color:#cbbf9f;font:italic 500 12px/1.35 Georgia,serif}
-.shop-card{position:relative;padding:10px 11px 9px;border:1px solid #c9a24d55;border-radius:10px;background:linear-gradient(160deg,#1f1830,#0e0b16);color:#efe6cf}
-.shop-card.state-buyable{border-color:#f0d07b;box-shadow:0 0 12px rgba(255,200,90,.18)}
-.shop-card.state-owned{border-color:#6fae7a88}
-.shop-card.state-locked,.shop-card.state-level{opacity:.72}
-.shop-card-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.shop-card-head strong{font:800 13px/1.2 var(--hud-font);color:#fff3cf}
-.shop-price{font:900 11px/1 var(--hud-font);color:#ffd36a;white-space:nowrap}
-.shop-card p{margin:6px 0 0;font:500 11.5px/1.35 var(--hud-font);color:#d9d0bb}
-.shop-card .shop-req{font-size:10.5px;color:#c9b07a}
-.shop-card.state-locked .shop-req::before{content:"🔒 "}
-.shop-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.shop-actions button,.beast button{width:auto;height:32px;padding:0 12px;border:1px solid #c9a24d;border-radius:8px;background:#141020;color:#fff0c8;font:800 10px/1 var(--hud-font);letter-spacing:.06em}
-.shop-actions button.buy,.beast button.buy{background:linear-gradient(180deg,#7a5a1e,#3a2608);border-color:#f0d07b}
-.shop-actions button:disabled{opacity:.5}
-.ach-bar{height:6px;margin-top:7px;border-radius:4px;background:#0a0810;border:1px solid #c9a24d55;overflow:hidden}.ach-bar i{display:block;height:100%;background:linear-gradient(90deg,#b5801f,#ffe08a)}
-.shop-sealed{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 12px;border:1px dashed #c9a24d66;border-radius:12px;color:#d9d0bb;font:500 12px/1.4 var(--hud-font);text-align:center}.shop-sealed strong{font:800 15px/1 var(--hud-serif);letter-spacing:.14em;color:#f3d58a}
+
 .bestiary{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
-.beast{display:flex;flex-direction:column;gap:3px;padding:8px;border:1px solid #c9a24d44;border-radius:10px;background:#0e0b16;color:#efe6cf;font:500 11px/1.3 var(--hud-font)}
-.beast strong{font:800 12px/1.2 var(--hud-font);color:#fff3cf}.beast span{color:#c9b07a;font-size:10px}.beast p{margin:2px 0 4px;color:#cfc6b0}
-.beast-img{height:110px;border-radius:8px;background:#05040a center/cover no-repeat;filter:brightness(0) drop-shadow(0 0 4px #7a5bd0);opacity:.9}
-.beast.known .beast-img{filter:none}
 
 /* ---------- MOD 189: tela das sete galáxias e prólogo ---------- */
 #galaxy-screen{position:fixed;inset:0;z-index:40;overflow:hidden;background:radial-gradient(ellipse at 60% 8%,#2a1650 0%,#0b0718 42%,#020106 100%);color:#efe6cf;font-family:var(--hud-font);transition:opacity .65s ease;--nav-w:clamp(64px,13vw,150px)}
@@ -210,7 +165,7 @@
 .gx-head h1{margin:4px 0 4px;font:800 clamp(18px,5.6vh,38px)/1 var(--hud-serif);letter-spacing:.14em;background:linear-gradient(180deg,#fff6cf,#f3c25a 52%,#b57a22);-webkit-background-clip:text;background-clip:text;color:transparent}
 .gx-head p{margin:0;font:600 clamp(7px,1.7vh,11px)/1.3 var(--hud-font);letter-spacing:.16em;color:#cbbf9f;text-transform:uppercase}
 .gx-wallet{position:absolute;right:calc(14px + var(--safe-r,0px));top:calc(12px + var(--safe-t));display:flex;align-items:center;gap:8px;padding:5px 14px;border:1.5px solid #c9a24d88;border-radius:8px;background:#07050bdd;font:800 clamp(11px,2.6vh,15px)/1 var(--hud-font);color:#fff}
-.gx-coin{width:1.3em;height:1.3em;border-radius:50%;border:1.5px solid #7a5410;background:radial-gradient(circle at 35% 30%,#fffbe0,#f6c64a 55%,#b9801d)}
+.gx-coin{width:1.3em;height:1.3em;background:url("./assets/ui/botoes/moeda.webp") center/contain no-repeat}
 .gx-nav{position:absolute;left:0;top:calc(19vh + var(--safe-t));width:var(--nav-w);display:flex;flex-direction:column;border-right:1px solid #c9a24d33;background:#05030acc}
 .gx-nav button{display:flex;align-items:center;gap:8px;width:100%;height:auto;min-height:clamp(30px,8.5vh,56px);padding:4px 8px 4px 10px;border:0;border-bottom:1px solid #ffffff10;border-radius:0;background:transparent;color:#d8ccb0;font:700 clamp(8px,1.9vh,11px)/1.1 var(--hud-font);letter-spacing:.1em;text-align:left}
 .gx-nav button i{flex:0 0 auto;width:clamp(14px,3.4vh,22px);height:clamp(14px,3.4vh,22px);border-radius:50%;border:1.5px solid #c9a24d;background:radial-gradient(circle,#c9a24d 0 24%,transparent 26%)}
@@ -300,11 +255,7 @@ body.cinematic #skip-awakening{top:calc(11vh + 10px)!important;bottom:auto!impor
 #stick{transform:scale(var(--ctrl-scale,1));transform-origin:0 100%;opacity:var(--ctrl-opacity,1)}
 body.no-hints #top{display:none!important}
 #graphics-panel-3d select#set-lang{width:58%;height:30px;border-radius:7px;background:#0a130f;color:#fff;border:1px solid #ffffff45}
-#objective-arrow{position:fixed;left:50%;top:calc(12px + var(--safe-t));z-index:4;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
 #objective-arrow[hidden]{display:none}
-#objective-arrow i{width:34px;height:34px;transform:rotate(var(--rot,0deg));background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 L52 44 L32 34 L12 44 Z' fill='%23ffd36a' stroke='%233a2208' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(255,200,90,.7)) drop-shadow(0 2px 2px #000)}
-#objective-arrow span{padding:1px 7px;border:1px solid #c9a24d88;border-radius:8px;background:#07060dcc;color:#ffe6a0;font:800 10px/1.3 var(--hud-font)}
-@media (max-width:560px){#objective-arrow{top:calc(var(--safe-t) + var(--P) + 74px);left:auto;right:56px;transform:none}}
 
 /* ---------- MOD 195: chefe do Ato II ---------- */
 #enemy-hud.boss{width:clamp(200px,34vw,420px)!important;left:50%!important;top:auto!important;bottom:calc(46px + var(--safe-b))!important;transform:translateX(-50%)!important}
@@ -323,49 +274,7 @@ body.no-hints #top{display:none!important}
 #crosshair.hit::before{content:'';position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;background:linear-gradient(45deg,transparent 46%,#fff 46%,#fff 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,#fff 46%,#fff 54%,transparent 54%)}
 
 /* MOD 202 — Loja redesenhada: barra lateral de categorias, cartões com arte própria (sem "experimentar"). */
-#shop-sheet{width:min(1040px,100%);height:min(640px,100%);border-radius:10px;background:radial-gradient(120% 70% at 50% 0,#1b1730f5,#07060cfa 70%);}
-#shop-head{padding:8px 14px;background:linear-gradient(180deg,#0e0a14e6,#08060cf0);border-bottom:1px solid #c9a24d66}
-.shop-brand{display:flex;align-items:center;gap:10px}
-.shop-sigil{width:34px;height:34px;flex:0 0 auto;background:radial-gradient(circle,#ffe6a0 0 14%,transparent 15%),conic-gradient(from 0deg,#c9a24d,#fff3cf,#c9a24d,#7a5a1e,#c9a24d);clip-path:polygon(50% 0,60% 38%,100% 50%,60% 62%,50% 100%,40% 62%,0 50%,40% 38%)}
-#shop-head h2{margin:0;font-size:clamp(20px,5vh,28px);letter-spacing:.22em}
-.shop-kicker{display:block;margin-top:3px;font-size:9px;letter-spacing:.22em}
-#shop-main{display:flex;flex:1 1 auto;min-height:0}
-#shop-tabs{flex:0 0 150px;flex-direction:column;gap:5px;padding:10px 8px;overflow-y:auto;border-bottom:0;border-right:1px solid #c9a24d44;background:#07050bcc}
-#shop-tabs button{display:flex;align-items:center;gap:9px;width:100%;height:auto;min-height:44px;padding:5px 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:#e8dcc0;font:700 11px/1.1 var(--hud-font);letter-spacing:.08em;text-transform:uppercase;text-align:left}
-#shop-tabs button.on{background:linear-gradient(90deg,#4a3410cc,#1a1208cc);border-color:#f0d07b;color:#fff3cf;box-shadow:0 0 14px #f3c25a33 inset}
-#shop-tabs .tab-ic{flex:0 0 30px;width:30px;height:30px}.tab-ic .art-svg{width:30px;height:30px;display:block}
-#shop-body{flex:1 1 auto;min-width:0;padding:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.shop-card{display:flex;gap:11px;padding:8px;border:1px solid #c9a24d77;border-radius:6px;background:linear-gradient(150deg,#12101cf0,#08070dfa);min-height:118px}
-.shop-card.state-locked,.shop-card.state-level{opacity:.9}
-.shop-art{position:relative;flex:0 0 96px;width:96px;height:96px;align-self:center;border-radius:4px;overflow:hidden;background:#05060c;border:1px solid #c9a24d44}
-.shop-art .art-svg{display:block;width:100%;height:100%}
-.shop-art.is-locked .art-svg:not(.lock){filter:grayscale(1) brightness(.35)}
-.shop-lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0006}
-.shop-lock .art-svg{width:34px;height:34px}
-.shop-info{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
-.shop-info h3{margin:0;font:800 14px/1.15 var(--hud-serif);letter-spacing:.06em;color:#fff3cf;text-transform:uppercase}
-.shop-tag{margin-top:3px;font:800 9px/1 var(--hud-font);letter-spacing:.14em;color:#c9a24d}
-.shop-card .shop-desc{margin:5px 0 0;font:500 11px/1.35 var(--hud-font);color:#d9d0bb}
-.shop-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px}
-.shop-lv{padding:3px 7px;border:1px solid #c9a24d77;border-radius:3px;font:800 10px/1 var(--hud-font);color:#e8dcc0}
-.shop-foot .shop-price{flex:1;text-align:right;padding:3px 8px;border:1px solid #c9a24d66;border-radius:3px;background:#0b0912}
-.shop-card .shop-req{margin:4px 0 0;font-size:10px;color:#b9a77a}
-.shop-card.state-locked .shop-req::before{content:"🔒 "}
-.shop-actions{margin-top:5px}.shop-actions:empty{display:none}
-.shop-actions button{flex:1;border-radius:3px}
-.shop-sealed .shop-art{width:90px;height:90px;flex:none}
-#shop-foot-note{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 14px;border-top:1px solid #c9a24d44;background:#07050bf0;color:#a99d82;font:500 10px/1.2 var(--hud-font)}
-.shop-gx{padding:3px 14px;border:1px solid #c9a24d77;color:#e8dcc0;letter-spacing:.2em;font-weight:800}
-@media(max-width:700px),(max-height:430px){
- #shop-panel{padding:0}
- #shop-sheet{width:100%;height:100%;border-radius:0}
- #shop-tabs{flex-basis:56px;padding:6px 4px}
- #shop-tabs button{justify-content:center;padding:4px}#shop-tabs .tab-tx{display:none}
- #shop-body{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));padding:8px}
- .shop-art{flex-basis:78px;width:78px;height:78px}
- .shop-card{min-height:96px}
- #shop-foot-note span:first-child{display:none}
-}
+
 #actions .btn-icon.skill-art{background:none!important;width:62%;height:62%;top:7%;border-radius:50%;overflow:hidden;filter:drop-shadow(0 0 4px var(--glow))}
 #actions .btn-icon.skill-art .art-svg{display:block;width:100%;height:100%}
 
@@ -397,23 +306,14 @@ body.no-hints #top{display:none!important}
 @media (max-height:420px){.vs-stage{max-height:58vh}#vs-go{height:38px}}
 
 /* Mod 221: preserve the attack button's children and handlers while the magazine is active. */
-#attack.celestial-siege{background:radial-gradient(ellipse at 50% 25%,#235f8c,#102c50 65%,#071529)!important;border-color:#e7cf8a!important;box-shadow:inset 0 0 13px #74caff55,0 0 12px #56baff55}
-#attack.celestial-siege>.btn-icon,#attack.celestial-siege>.btn-label{visibility:hidden}
-#attack .siege-hud{position:absolute;inset:12% 5%;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;color:#edfbff;text-shadow:0 0 6px #87d3ff}
-#attack .siege-hud[hidden]{display:none}
-.siege-blades{display:flex;gap:3px;line-height:1;font-size:23px;color:#ffe8a8}.siege-blades i{font-style:normal;transition:opacity .12s}.siege-blades .spent{opacity:.15}
-.siege-hud strong{font-size:18px;line-height:1.3}.siege-hud small{font-size:9px;letter-spacing:1px}
-.siege-blades i{display:inline-block;width:10px;height:26px}.siege-blades svg{display:block;width:100%;height:100%}
 /* Fits the existing 60–80 px mobile attack control without clipping the counter. */
-#attack .siege-blades{gap:2px}#attack .siege-blades i{width:8px;height:19px}
-#attack .siege-hud strong{font-size:16px;line-height:1.1}#attack .siege-hud small{font-size:7px;letter-spacing:.5px;line-height:1.3}
 
 #whitehole-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9999}.whitehole-cinematic #actions,.whitehole-cinematic #stick,.whitehole-cinematic #talk-button{opacity:.25;pointer-events:none}
 .whitehole-paused #whitehole-flash{visibility:hidden}
 .whitehole-cinematic #enemy-hud,.whitehole-cinematic #quest-box,.whitehole-cinematic #quest-toast{visibility:hidden}
 
 /* Mod 231: contextual sword skill, separate from the four Palavras. */
-#actions #sword-skill{width:calc(var(--u)*1.14)!important;height:calc(var(--u)*1.14)!important;right:calc(var(--u)*3.42)!important;bottom:calc(var(--u)*2.66)!important;--c1:#c28e35;--c2:#38230c}
+#actions #sword-skill{--c1:#c28e35;--c2:#38230c}
 #actions #sword-skill[data-sword="aurora"]{--c1:#b91b49;--c2:#250a32}
 #actions #sword-skill .btn-icon{font-size:calc(var(--u)*.7);line-height:1;color:#fff1c2;background:none!important}
 #actions #sword-skill[hidden],#sword-training[hidden]{display:none!important}
@@ -421,21 +321,19 @@ body.no-hints #top{display:none!important}
 #sword-training button,#sword-training a{font:9px sans-serif;color:#fff1cd;background:#29202f;border:1px solid #8e7648;border-radius:5px;padding:7px;width:auto;height:auto;text-decoration:none;white-space:nowrap}
 @media(max-width:560px){#sword-training{top:auto;bottom:calc(var(--u)*5.4);flex-wrap:wrap;justify-content:center;width:max-content}#sword-training span{width:100%;text-align:center}}
 /* MOD 315 — ESCUDO hexagonal: botão próprio (toque e tecla G), recarga e integridade discretas */
-#actions #shield{width:calc(var(--u)*0.92)!important;height:calc(var(--u)*0.92)!important;right:calc(var(--u)*4.52)!important;bottom:calc(var(--u)*1.39)!important;--c1:#3a8fd0;--c2:#0c2446;--glow:rgba(140,220,255,.8)}
-#actions #shield .btn-icon{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23dff6ff' stroke-width='3.2' stroke-linejoin='round'%3E%3Cpath d='M32 5 55 18v28L32 59 9 46V18Z' fill='%2366c4ff33'/%3E%3Cpath d='M32 20 42 26v12L32 44 22 38V26Z' fill='%23bfeaff55'/%3E%3Cpath d='M32 5v15M55 18l-13 8M55 46l-13-8M32 59V44M9 46l13-8M9 18l13 8'/%3E%3C/g%3E%3C/svg%3E")}
+#actions #shield{--c1:#3a8fd0;--c2:#0c2446;--glow:rgba(140,220,255,.8)}
 #actions #shield.on{box-shadow:0 0 0 calc(var(--u)*.05) rgba(160,230,255,calc(.35 + var(--hp,1)*.6)),0 0 18px rgba(110,200,255,.85)!important}
 #actions #shield.on .btn-icon{animation:hudUltGlow .6s ease-in-out infinite alternate}
 #actions #shield .skill-cost,#actions #dash .skill-cost{border-color:#bfe9ff}
 #actions #dash.skill-cooling .skill-cost{font-size:10px!important}
 
-
 /* A1 A4-001 — VORGAZHEK: retrato 393×852, HUD nas bordas e corredor central livre. */
 @media (orientation:portrait) and (max-width:388px){
  body.bishop2-battle #inventory-btn,
  body.bishop2-battle #map-toggle-3d{display:none!important}
- body.bishop2-battle #actions #shield{right:calc(var(--u)*3.8)!important}
- body.bishop2-battle #actions #run{right:calc(var(--u)*3.9)!important}
- body.bishop2-battle #actions #aim{right:calc(var(--u)*2.8)!important}
+ body.bishop2-battle #actions #shield{}
+ body.bishop2-battle #actions #run{}
+ body.bishop2-battle #actions #aim{}
 }
 @media (orientation:portrait) and (max-width:600px){
  body.bishop2-battle{--u:clamp(40px,12.5vw,44px);--P:46px;--hpw:clamp(112px,28.8vw,130px);--hph:14px;--ctrl-scale:.88}
@@ -549,68 +447,59 @@ body.no-hints #top{display:none!important}
  #vs-line{max-width:94vw}
 }
 /* Mod 395 — Loja Central em 3D (Relicário): o painel deixa o estrado à vista; TESTAR esconde o painel e mostra a barra da demonstração */
-body.shop-3d #shop-panel{background:linear-gradient(90deg,transparent 0,transparent 40%,#05060a99 62%);-webkit-backdrop-filter:none;backdrop-filter:none;justify-content:flex-end;pointer-events:none}
-body.shop-3d #shop-sheet{pointer-events:auto;width:min(560px,58vw);height:100%;max-height:100%;border-radius:14px 0 0 14px;background:linear-gradient(160deg,#17121fee,#08060ced)}
+
 body.shop-3d #stick,body.shop-3d #actions,body.shop-3d #enemy-hud,body.shop-3d #talk-button{visibility:hidden}
-.shop-actions button.relic-test{border-color:#ff6b8a;color:#ffd9e2;background:linear-gradient(180deg,#3a0f1c,#1a0610)}
+
 #relic-demo{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;border:1px solid #d9bd79;border-radius:999px;background:#0b0810d9;color:#f6e7c4;font:700 12px/1.2 var(--hud-font,Georgia,serif);letter-spacing:.06em}
 #relic-demo[hidden]{display:none}
 #relic-demo b{color:#ffc463}
 #relic-demo button{height:30px;padding:0 14px;border:1px solid #ff6b8a;border-radius:999px;background:#2a0a14;color:#ffe;font:800 11px/1 var(--hud-font,Georgia,serif)}
-@media (orientation:portrait),(max-width:700px){
- body.shop-3d #shop-panel{background:linear-gradient(180deg,transparent 0,transparent 36%,#05060a99 48%);align-items:flex-end;justify-content:center;padding:0}
- body.shop-3d #shop-sheet{width:100%;height:58vh;border-radius:14px 14px 0 0}
-}
-@media (orientation:landscape) and (max-height:430px){ body.shop-3d #shop-sheet{width:min(470px,56vw)} }
 
 /* ---------- Mod 442 (C9): barra de chefe — emblema, rastro de dano, marcas e fúria ---------- */
 #enemy-hp-track{position:relative}
 #enemy-hp-fill{position:relative;z-index:2}
 #enemy-hp-trail{position:absolute;left:0;top:0;bottom:0;width:100%;z-index:1;background:linear-gradient(180deg,#fff4d0,#f0b860 60%,#b9772a);transition:none}
 .bb-tick{position:absolute;top:0;bottom:0;width:1px;z-index:3;background:#00000080;box-shadow:1px 0 0 #ffe2a833;pointer-events:none}
-#boss-flames,#boss-skull,#boss-fury{display:none}
-#enemy-hud.boss{padding-left:30px}
-#enemy-hud.boss #enemy-hp-track{border-color:#e2b65a!important;box-shadow:0 0 0 1px #3a1f07,0 0 0 2px #e2b65a55,0 3px 10px #000c!important;overflow:visible}
-#enemy-hud.boss #enemy-hp-fill{overflow:hidden}
-#enemy-hud.boss #enemy-hp-track::before,#enemy-hud.boss #enemy-hp-track::after{content:'';position:absolute;top:50%;width:9px;height:9px;background:#e2b65a;transform:translateY(-50%) rotate(45deg);box-shadow:0 0 0 1.5px #3a1f07;z-index:4}
-#enemy-hud.boss #enemy-hp-track::before{left:-6px}#enemy-hud.boss #enemy-hp-track::after{right:-6px}
-#enemy-hud.boss #boss-skull{display:block;position:absolute;left:-6px;bottom:-12px;width:38px;height:38px;z-index:5;filter:drop-shadow(0 2px 3px #000c)}
-#boss-skull svg{width:100%;height:100%}
-#boss-skull .bb-bone{fill:url(#bbBone);stroke:#3a1f07;stroke-width:2}
-#boss-skull .bb-horn{fill:#6b2a12;stroke:#e2b65a;stroke-width:1.6}
-#boss-skull .bb-socket{fill:#1a0705}
-#boss-skull .bb-eye{fill:url(#bbEye);opacity:0;transform-origin:center;transform-box:fill-box}
-#enemy-hud.boss #boss-flames{display:block;position:absolute;left:0;bottom:30%;height:30px;z-index:3;pointer-events:none;overflow:visible;opacity:0;transition:opacity .4s}
-.bb-flame{position:absolute;bottom:0;width:18px;height:30px;margin-left:-9px;filter:blur(.4px);border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 80%,#fff3b0 0%,#ffb02e 30%,#ff4a12 60%,#ff2a0000 75%);transform-origin:50% 100%;mix-blend-mode:screen;animation:bbFlame 1.1s ease-in infinite;opacity:0}
-@keyframes bbFlame{0%{transform:translateY(6px) scale(calc(var(--s)*.7),calc(var(--s)*.35));opacity:0}20%{opacity:1}60%{opacity:.85}100%{transform:translateY(-14px) scale(calc(var(--s)*.3),calc(var(--s)*1.1));opacity:0}}
-#enemy-hud.boss #boss-fury{display:block;position:absolute;right:2px;top:calc(100% + 3px);font:900 clamp(9px,1.5vh,11px)/1 var(--hud-serif);letter-spacing:.22em;color:#ff6a2a;text-shadow:0 0 6px #ff3a0a,0 1px 2px #000;opacity:0;transition:opacity .3s}
+#boss-racha,#boss-veio,#boss-skull,#boss-fury{display:none}
+/* Mod 518: moldura de metal com pontas, emblema próprio e, da metade para baixo, rachaduras com a luz do poder do chefe */
+#enemy-hud.boss{padding-left:0;width:clamp(230px,38vw,520px)!important}
+#enemy-hud.boss #enemy-name{padding-left:clamp(40px,8.6vh,64px);text-align:left;margin-bottom:4px;background:none!important;color:#fff3dc!important;-webkit-text-fill-color:#fff3dc;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 12px #000c!important;letter-spacing:.16em!important}
+#enemy-hud.boss #enemy-hp-track{height:clamp(12px,2.4vh,17px)!important;margin-left:clamp(20px,4.4vh,34px);border:0!important;border-radius:0!important;overflow:visible;background:none!important;box-shadow:none!important;isolation:isolate}
+#enemy-hud.boss #enemy-hp-track::before{content:'';position:absolute;inset:-3px -9px -3px -6px;z-index:-2;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%);background:linear-gradient(180deg,#fff8 0,transparent 22%),linear-gradient(180deg,var(--b-metal),#2a1a10 88%)}
+#enemy-hud.boss #enemy-hp-track::after{content:'';position:absolute;inset:-1px -6px -1px -4px;z-index:-1;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%);background:linear-gradient(180deg,#050205,#1a0f14)}
+#enemy-hud.boss #enemy-hp-trail{background:linear-gradient(180deg,#fff,var(--b-claro) 60%,var(--b-cor));opacity:.85}
+#enemy-hud.boss #enemy-hp-fill{overflow:hidden;border-radius:0!important;background:linear-gradient(180deg,#ffffff70 0,transparent 26%,transparent 70%,#0007),linear-gradient(90deg,var(--b-escuro),var(--b-vivo) 55%,var(--b-cor))!important;box-shadow:inset -2px 0 0 var(--b-claro)}
+#enemy-hud.boss #boss-veio{display:block;position:absolute;inset:0;opacity:0;mix-blend-mode:screen;transition:opacity .6s;background:radial-gradient(ellipse 34px 5px at 30% 35%,var(--b-claro),transparent 70%),radial-gradient(ellipse 60px 4px at 70% 68%,var(--b-cor),transparent 70%),radial-gradient(ellipse 22px 3px at 90% 25%,var(--b-claro),transparent 70%);background-size:190px 100%,260px 100%,130px 100%;animation:bbVeio 3.4s linear infinite}
+#enemy-hud.boss .bb-tick{background:#000b;box-shadow:1px 0 0 #fff3}
+#enemy-hud.boss #boss-skull{display:block;position:absolute;left:0;bottom:calc(clamp(12px,2.4vh,17px)/2);transform:translateY(50%);width:clamp(34px,7.4vh,54px);height:clamp(34px,7.4vh,54px);z-index:5;filter:drop-shadow(0 0 2px #000) drop-shadow(0 2px 3px #000c)}
+#boss-skull svg{width:100%;height:100%;overflow:visible}
+#boss-skull .bb-metal{fill:var(--b-metal);stroke:#120a08;stroke-width:2;stroke-linejoin:round}
+#boss-skull .bb-corpo{fill:var(--b-escuro);stroke:var(--b-metal);stroke-width:2;stroke-linejoin:round}
+#boss-skull .bb-fenda{fill:none;stroke:var(--b-cor);stroke-width:2;opacity:.35;transition:opacity .5s}
+#boss-skull .bb-eye{fill:var(--b-claro);stroke:var(--b-cor);stroke-width:3;opacity:.25;transform-origin:center;transform-box:fill-box;transform:scale(.45);transition:opacity .5s,transform .5s}
+#boss-racha{position:absolute;inset:-4px 0;z-index:4;pointer-events:none}#enemy-hud.boss #boss-racha{display:block}
+#boss-racha svg{width:100%;height:100%;overflow:visible}
+.bb-racha path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:bevel;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s cubic-bezier(.2,.9,.3,1) calc(var(--i)*.09s)}
+.bb-racha .fora{stroke:#050103;stroke-width:4.5}.bb-racha .dentro{stroke:var(--b-claro);stroke-width:1.5;filter:drop-shadow(0 0 2px var(--b-cor)) drop-shadow(0 0 6px var(--b-cor))}
+#enemy-hud.boss #boss-fury{display:block;position:absolute;right:2px;top:0;font:900 clamp(9px,1.7vh,12px)/1.3 var(--hud-serif);letter-spacing:.2em;color:var(--b-claro);text-shadow:0 0 7px var(--b-cor),0 1px 3px #000,0 0 2px #000;opacity:0;transition:opacity .3s}
 /* fúria (≤ 50 %) */
-#enemy-hud.boss.fury #boss-flames{opacity:1}
-#enemy-hud.boss.fury #boss-fury{opacity:1;animation:bbPulseTxt 1.2s ease-in-out infinite}
-#enemy-hud.boss.fury #boss-skull .bb-eye{opacity:1;animation:bbEye 1.4s ease-in-out infinite}
-#enemy-hud.boss.fury #boss-skull{filter:drop-shadow(0 0 6px #ff4a12) drop-shadow(0 2px 3px #000c)}
-#enemy-hud.boss.fury #enemy-hp-track{border-color:#ff7a2a!important;animation:bbGlow 1.2s ease-in-out infinite}
-#enemy-hud.boss.fury #enemy-hp-fill{background:linear-gradient(90deg,#5e0812,#b8121e 30%,#ff3a1a 50%,#b8121e 70%,#5e0812)!important;background-size:200% 100%!important;animation:bbLava 2.4s linear infinite}
-#enemy-hud.boss.fury #enemy-name{filter:drop-shadow(0 0 5px #ff4a1299)}
-/* ódio (≤ 25 %): mais rápido e mais quente */
-#enemy-hud.boss.rage #enemy-hp-track{animation-duration:.6s}
-#enemy-hud.boss.rage .bb-flame{animation-duration:.7s}
-#enemy-hud.boss.rage #boss-skull .bb-eye{animation-duration:.6s}
-#enemy-hud.boss.rage #boss-skull{animation:bbShake .5s linear infinite}
-#enemy-hud.boss.rage #boss-fury{animation-duration:.6s}
-#enemy-hud.boss.bb-enter #enemy-hp-track{animation:bbEnter .5s ease-out,bbGlow 1.2s ease-in-out .5s infinite}
+#enemy-hud.boss.fury #boss-fury,#enemy-hud.boss.fury #boss-veio,#enemy-hud.boss.fury #boss-skull .bb-fenda{opacity:1}
+#enemy-hud.boss.fury .bb-racha:not(.fim) path,#enemy-hud.boss.rage .bb-racha path{stroke-dashoffset:0}
+#enemy-hud.boss.fury #boss-skull .bb-eye{opacity:1;transform:scale(.8);animation:bbEye 2.2s ease-in-out infinite}
+#enemy-hud.boss.fury #boss-skull{filter:drop-shadow(0 0 7px var(--b-cor)) drop-shadow(0 2px 3px #000c)}
+/* fim (≤ 25 %): racha inteira e a energia corre mais rápido */
+#enemy-hud.boss.rage #boss-veio{animation-duration:1.5s}
+#enemy-hud.boss.rage #boss-skull .bb-eye{animation-duration:.9s}
+#enemy-hud.boss.rage .bb-racha .dentro{animation:bbVaza 1.3s ease-in-out infinite}
+#enemy-hud.boss.bb-enter #enemy-hp-track{animation:bbEnter .5s ease-out}
 #enemy-hud.bb-hit #enemy-hp-track{transform:translateX(1.5px)}
 #enemy-hud.boss.bb-hit #enemy-hp-track{animation:bbHit .18s linear}
-@keyframes bbGlow{0%,100%{box-shadow:0 0 0 1px #3a1f07,0 0 6px 1px #ff3a0a88,0 3px 10px #000c}50%{box-shadow:0 0 0 1px #3a1f07,0 0 14px 4px #ff5a12cc,0 3px 10px #000c}}
-@keyframes bbLava{0%{background-position:0 0}100%{background-position:-200% 0}}
-@keyframes bbEye{0%,100%{transform:scale(.8);opacity:.75}50%{transform:scale(1.15);opacity:1}}
-@keyframes bbPulseTxt{0%,100%{opacity:.7}50%{opacity:1}}
-@keyframes bbShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-.8px,.4px)}50%{transform:translate(.6px,-.5px)}75%{transform:translate(-.4px,-.3px)}}
-@keyframes bbEnter{0%{box-shadow:0 0 0 1px #3a1f07,0 0 30px 12px #ff7a1aee}100%{box-shadow:0 0 0 1px #3a1f07,0 0 6px 1px #ff3a0a88}}
+@keyframes bbVeio{to{background-position:190px 0,-260px 0,260px 0}}
+@keyframes bbVaza{50%{stroke-width:2.6}}
+@keyframes bbEye{0%,100%{transform:scale(.7);opacity:.75}50%{transform:scale(1);opacity:1}}
+@keyframes bbEnter{0%{filter:brightness(3);transform:translate(-4px,1px)}25%{transform:translate(4px,-1px)}50%{transform:translate(-2px,1px)}100%{filter:none;transform:none}}
 @keyframes bbHit{0%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}100%{transform:translate(0,0)}}
-body.bishop2-battle #enemy-hud.boss{padding-left:26px}
-body.bishop2-battle #enemy-hud.boss #boss-skull{width:30px;height:30px;bottom:-10px}
-@media (prefers-reduced-motion:reduce){#enemy-hud.boss .bb-flame,#enemy-hud.boss #enemy-hp-track,#enemy-hud.boss #boss-skull{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#enemy-hud.boss #boss-veio,#enemy-hud.boss #enemy-hp-track,#enemy-hud.boss #boss-skull .bb-eye,.bb-racha .dentro{animation:none!important}}
 
 /* Mod 445 (N5) — subida de nível, cartão de poder novo e setinha da loja (unlock3d.js) */
 #level-up{position:fixed;left:50%;top:21%;z-index:46;transform:translateX(-50%);display:grid;grid-template-columns:auto auto;align-items:center;column-gap:12px;padding:8px 34px;pointer-events:none;color:#fff4d2;font-family:var(--hud-font);text-shadow:0 1px 5px #000,0 0 12px #000a;background:linear-gradient(90deg,#0000,#120d1ed0 22%,#120d1ed0 78%,#0000)}
@@ -645,11 +534,8 @@ body.bishop2-battle #enemy-hud.boss #boss-skull{width:30px;height:30px;bottom:-1
 @media (max-width:1080px) and (orientation:portrait){#unlock-card{top:26%}#level-up{top:27%}}
 @media (pointer:coarse){#shop-arrow kbd{display:none}#shop-arrow{height:42px}#unlock-card .uc-b button{height:40px}}
 body.cinematic #level-up,body.cinematic #unlock-card,body.cinematic #shop-arrow,body.shop-3d #level-up,body.shop-3d #unlock-card,body.shop-3d #shop-arrow{display:none!important}
-.shop-how{margin:6px 0 0;padding:6px 8px;border-left:2px solid #c9a24d;background:#1b142899;font:500 11px/1.4 var(--hud-font);color:#efe4c8}.shop-how b{display:block;margin-bottom:2px;font:800 9px/1 var(--hud-font);letter-spacing:.14em;color:#f0cf7c}
+
 @media (prefers-reduced-motion:reduce){#level-up.in,#shop-arrow .ua-go{animation:none}#unlock-card{transition:none}}
-#shop-body{grid-auto-rows:max-content}
-#shop-tabs{overflow-x:hidden}#shop-tabs .tab-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em;font-size:10px}
-.shop-card.is-new .shop-info h3::after{content:"NOVO";margin-left:8px;padding:2px 6px;border-radius:2px;background:#f0cf7c;color:#1a1208;font:900 9px/1 var(--hud-font);letter-spacing:.1em;vertical-align:middle}
 
 /* Mod 453 (G21) — mapa em tela cheia: o desenho ocupa tudo, o painel das regiões fica à direita (embaixo, no celular em pé). */
 #world-map{position:fixed;inset:0;z-index:30;display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,25vw,320px);grid-template-rows:minmax(0,1fr);background:#171a22;color:#f4ead0;font-family:var(--hud-font,system-ui)}
@@ -696,28 +582,16 @@ body.cinematic #level-up,body.cinematic #unlock-card,body.cinematic #shop-arrow,
 /* Mod 453 (G20) — pausa: uma coluna à esquerda, no mesmo desenho do mapa; o jogo continua à vista do lado direito. */
 @keyframes pausaEntra{from{transform:translateX(-24px);opacity:0}}
 /* a loja cobre metade da tela: a faixa de aviso do rodapé ficava cortada atrás dela */
+#status{transition:opacity .5s}#status.aviso-velho{opacity:0}
 body.shop-3d:not(.shop-demo) #status{visibility:hidden}
 /* Mod 470 — Relicário: quem atende fala embaixo, à esquerda da folha; o resto da tela fica limpo para a cena */
 body.shop-3d:not(.shop-demo) :is(#hud-hero,#quest-box,#objective-arrow,#top-right,#coin-pill,#marker,#fps-badge,#quest-toast){visibility:hidden}
-#shop-voz{position:fixed;left:calc(22px + var(--safe-l,0px));bottom:calc(22px + var(--safe-b,0px));width:calc(100vw - min(560px,58vw) - 48px);max-width:640px;box-sizing:border-box;z-index:12;padding:11px 18px 12px;background:linear-gradient(90deg,#14080df2,#1c0b12e0 70%,#1c0b1200);border-left:3px solid #d2253a;color:#fbefd8;cursor:pointer;animation:vozEntra .45s cubic-bezier(.2,.9,.3,1) both}
-#shop-voz[hidden]{display:none}
-.voz-topo{display:flex;align-items:center;gap:10px}.voz-topo b{font:800 15px/1.1 var(--hud-serif);letter-spacing:.08em;color:#ff8f86}.voz-topo i{flex:1;height:1px;background:linear-gradient(90deg,#d2253a99,transparent)}
-#voz-texto{margin:6px 0 9px;min-height:2.8em;font:500 15px/1.4 var(--hud-font);text-wrap:pretty}
-#voz-mais{position:relative;width:auto;height:30px;padding:0 14px;border:1px solid #d9a54899;border-radius:2px;background:#2a0f16;color:#ffe2ad;font:800 10px/1 var(--hud-font);letter-spacing:.1em}
-#voz-mais.novo::after{content:"";position:absolute;top:-4px;right:-4px;width:8px;height:8px;border-radius:50%;background:#ffb43a;box-shadow:0 0 8px #ff8a2a}
-#voz-mais:hover,#voz-mais:focus-visible{background:#4a1722;border-color:#ffd27a}
-@keyframes vozEntra{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
-#shop-head .shop-brand{min-width:0;flex:1 1 auto}#shop-head .shop-brand>div{min-width:0}#shop-quem{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#shop-head .shop-wallet,#shop-close{flex:none}#shop-level{white-space:nowrap}
-@media (max-width:480px){#shop-head{padding:7px 9px;gap:7px}#shop-head h2{font-size:18px;letter-spacing:.12em}.shop-sigil{width:26px;height:26px}#shop-quem{font-size:8px;letter-spacing:.1em}#shop-head .shop-wallet{padding:4px 8px;font-size:12px}#relic-demo{top:calc(var(--safe-t,0px) + 236px);white-space:nowrap}}
-.shop-card.na-vitrine{border-color:#ff8f5a;box-shadow:inset 3px 0 0 #d2253a,0 0 16px #ff6a3a2e}
-.shop-actions button.falta{border-color:#8a7a5a88;color:#cbbf9f;background:#15111c}
-@media (orientation:portrait){#shop-voz{left:8px;right:8px;bottom:calc(58vh + 8px);width:auto;max-width:none;padding:8px 12px 9px;background:linear-gradient(90deg,#14080df5,#1c0b12e6)}#voz-texto{font-size:13.5px;margin:4px 0 6px}#voz-mais{height:32px}}
-@media (orientation:landscape) and (max-height:430px){#shop-voz{left:calc(8px + var(--safe-l,0px));bottom:calc(8px + var(--safe-b,0px));width:calc(100vw - min(470px,56vw) - 20px);padding:7px 11px 8px}#voz-texto{font-size:12.5px;line-height:1.3;margin:3px 0 5px;min-height:2.6em}.voz-topo b{font-size:12.5px}#voz-mais{height:28px;padding:0 10px}}
-@media (prefers-reduced-motion:reduce){#shop-voz{animation:none}}
-#shop-tabs button{padding-right:4px}#shop-tabs .tab-tx{letter-spacing:0}
+
+@media (max-width:480px){#relic-demo{top:calc(var(--safe-t,0px) + 236px);white-space:nowrap}}
+
 /* na pausa só ficam o menu e o botão de voltar */
 body.whitehole-paused :is(#actions,#stick,#status,#quest-box,#hud-hero,#player-hud,#enemy-hud,#shop-arrow,#fps-badge),body.whitehole-paused #top-right>button:not(#pause-button){visibility:hidden}
-.beast-img{height:128px;background-position:center 12%}
+
 body.whitehole-paused :is(#talk-button,#objective-arrow){visibility:hidden}
 /* Mod 475 — configurações com a mesma cara do menu, e a parte da conta */
 #graphics-panel-3d{box-sizing:border-box;width:min(400px,calc(100vw - 24px))!important;padding:20px 22px 16px!important;border:1px solid #a9895270!important;border-radius:2px!important;background:linear-gradient(180deg,#171015fa,#0b080cfa)!important;box-shadow:0 24px 70px #000c,inset 0 0 0 4px #0a0709,inset 0 0 0 5px #a9895233!important;backdrop-filter:none!important;color:#e9d6b2;font-family:Georgia,serif;touch-action:pan-y}
@@ -763,3 +637,133 @@ body.nos-planetas #inv-panel{z-index:46}
  #map-regioes .map-regiao{flex:none;grid-template-columns:auto auto auto;border-left:0;border-bottom:2px solid transparent;padding:4px 10px}
  #map-regioes .map-regiao.ativa{border-bottom-color:#f1c765;background:linear-gradient(0deg,#f1c76530,transparent)}
  #world-map-travel{padding-top:4px;border-top:0}}
+
+/* Mod 500 — a noite na estalagem: ondas, porta e óleo, dentro do quadro do objetivo */
+#cerco-hud{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:9px;font:600 12px/1 var(--font-ui,inherit);letter-spacing:.08em;color:#f2e6c8}
+#quest-box #cerco-hud span,#quest-box #cerco-hud em{font:600 11px/1 inherit;font-size:11px;letter-spacing:.1em;color:#d8c79a}
+#cerco-hud[hidden],#cerco-hud [hidden]{display:none}
+#cerco-hud .cerco-ondas{display:flex;gap:6px}
+#cerco-hud .cerco-ondas i{width:9px;height:9px;transform:rotate(45deg);border:1px solid #d9a948;background:rgba(0,0,0,.35);transition:background .3s}
+#cerco-hud .cerco-ondas i.feita{background:#d9a948}
+#cerco-hud .cerco-ondas i.agora{background:#ff6a3a;border-color:#ffc09a;box-shadow:0 0 8px #ff6a3a}
+#cerco-hud .cerco-porta{display:flex;align-items:center;gap:7px;flex:1 1 110px}
+#cerco-hud .cerco-porta b{flex:1;height:7px;border:1px solid rgba(255,240,200,.45);background:rgba(0,0,0,.45);overflow:hidden}
+#cerco-hud .cerco-porta u{display:block;height:100%;background:linear-gradient(90deg,#c98a3c,#ffd98a);transform-origin:0 50%;transition:transform .25s}
+#cerco-hud.perigo .cerco-porta u{background:#ff4a32}
+#cerco-hud.perigo .cerco-porta span{color:#ff8a72}
+#cerco-hud .cerco-oleo em{font-style:normal;margin-left:6px;color:#ffc46a}
+#cerco-hud .cerco-folga{flex-basis:100%;font-weight:500;letter-spacing:.02em;color:#cfe0f5}
+
+/* Mod 505 — missão do cavalo */
+#cavalo-hud{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center;margin-top:9px;font:600 12px/1.25 var(--hud-font,inherit);color:#f2e6c8}#cavalo-hud[hidden],#cavalo-hud [hidden]{display:none}
+#cavalo-hud .ch-premio{display:contents}#cavalo-hud img{grid-row:1/3;width:44px;height:44px;object-fit:cover;border-radius:4px 14px 4px 14px;box-shadow:0 0 0 1px #d9a94888}#quest-box #cavalo-hud span{font:600 11px/1.2 var(--hud-font,inherit);letter-spacing:.04em;color:#e8d7a6}
+#cavalo-hud .ch-barra{display:flex;align-items:center;gap:8px}#quest-box #cavalo-hud .ch-barra span{white-space:nowrap;letter-spacing:.08em;font-size:10px}#cavalo-hud .ch-barra b{flex:1;min-width:52px;height:8px;border:1px solid #fff0c873;background:#00000073;overflow:hidden}#cavalo-hud u{display:block;height:100%;background:linear-gradient(90deg,#c98a3c,#ffd98a);transform-origin:0 50%;transition:transform .12s linear}
+#atividade-hud{margin-top:9px;font:600 12px/1.3 var(--hud-font,inherit);color:#fff1cf}#atividade-hud[hidden],#atividade-hud [hidden]{display:none}#atividade-hud .ah-barra{display:flex;align-items:center;gap:8px}#atividade-hud .ah-barra span{font:600 10px/1.2 var(--hud-font,inherit);letter-spacing:.08em;color:#e8d7a6;white-space:nowrap}#atividade-hud .ah-barra b{flex:1;min-width:60px;height:8px;border:1px solid #fff0c873;background:#00000073;overflow:hidden}#atividade-hud u{display:block;height:100%;background:#ffc45a;transform-origin:0 50%;transform:scaleX(0)}#atividade-hud.perigo u{background:#ff4a32}#atividade-hud .ah-conta{margin-top:5px}#atividade-hud .ah-fichas{display:flex;flex-wrap:wrap;gap:6px}#atividade-hud .ah-ficha{display:flex;align-items:baseline;gap:6px;padding:4px 9px;border-radius:3px 10px 3px 10px;background:#7a1d0ccc;box-shadow:inset 0 0 0 1px #ff8a4a}#atividade-hud .ah-ficha.on{background:#1d2a35cc;box-shadow:inset 0 0 0 1px #8fb4cc}#quest-box #atividade-hud .ah-ficha b{font:700 13px/1.2 var(--hud-font,inherit);color:#fff}#quest-box #atividade-hud .ah-ficha span{font:600 10px/1.2 var(--hud-font,inherit);letter-spacing:.06em;color:#ffd9c4}#quest-box #atividade-hud .ah-ficha.on span{color:#cfe2ee}
+#cavalo-hud.perigo u{background:#ff4a32}#cavalo-hud.perigo .ch-conta{color:#ffb29e}#cavalo-hud .ch-conta{grid-column:1/-1;font-weight:600;color:#fff1cf}
+
+/* Mod 501 — evolução: fragmentos na missão, escolha do dom e cura (evolucao3d.js) */
+.dmg-num.cura{color:#a8f7a0;text-shadow:0 2px 0 #14501c,0 0 8px #000}
+#frag-count{display:flex;align-items:flex-start;gap:8px;margin-top:7px;font:600 11px/1.35 var(--hud-font);color:#f3e6bd}#frag-count[hidden]{display:none}
+#frag-count span{display:flex;gap:3px;flex:none;padding-top:1px}#frag-count b{font-weight:600;min-width:0;white-space:normal}
+#frag-count i{width:7px;height:13px;clip-path:polygon(50% 0,100% 42%,50% 100%,0 42%);background:#ffffff2e}#frag-count i.on{background:linear-gradient(#fffbe6,#ffc45a)}
+#dom-escolha{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:14px;box-sizing:border-box;overflow-y:auto;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--d) 20%,#0a0614d9),#06030ceb 72%);opacity:0;transition:opacity .35s;color:#fff}
+#dom-escolha[hidden]{display:none}#dom-escolha.in{opacity:1}#dom-escolha.foi{opacity:0;transition-delay:.12s}
+.dom-caixa{width:min(1040px,100%);text-align:center}.dom-caixa h2{margin:2px 0 4px;font:700 clamp(22px,5vh,36px)/1.15 Cinzel,Georgia,serif}
+.dom-k{margin:0;font:800 13px/1.2 var(--hud-font);letter-spacing:.14em;color:var(--d)}.dom-g{margin:0 0 14px;font:700 14px/1.4 var(--hud-font);color:#ffe9b8}.dom-n{margin:12px 0 0;font:500 13px/1.3 var(--hud-font);color:#cfc3dc}
+.dom-linha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#dom-escolha .dom{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:auto;height:auto;margin:0;padding:18px 16px 20px;border:0;border-radius:4px 22px 4px 22px;background:linear-gradient(170deg,color-mix(in srgb,var(--d) 34%,#1b1030),#120a20 70%);color:#fff;letter-spacing:0;text-align:center;cursor:pointer;transform:translateY(18px);opacity:0;animation:domVem .45s ease-out forwards;transition:filter .15s,box-shadow .15s}
+#dom-escolha .dom:nth-child(2){animation-delay:.09s}#dom-escolha .dom:nth-child(3){animation-delay:.18s}@keyframes domVem{to{transform:none;opacity:1}}
+#dom-escolha .dom:hover,#dom-escolha .dom:focus-visible{filter:brightness(1.22);box-shadow:0 0 0 2px var(--d),0 10px 34px color-mix(in srgb,var(--d) 45%,#0000);outline:none}#dom-escolha .dom.sim{box-shadow:0 0 0 3px #fff,0 0 60px var(--d);filter:brightness(1.5)}
+.dom strong{font:800 21px/1.2 var(--hud-font)}.dom span{font:500 16px/1.42 var(--hud-font);color:#e9e1f2}.dom kbd{position:absolute;left:10px;top:8px;font:800 13px/1 var(--hud-font);color:var(--d)}
+.dom-ico{width:clamp(54px,17vh,128px);aspect-ratio:1;object-fit:cover;border-radius:6px 22px;box-shadow:0 0 0 1px var(--d),0 6px 22px #000a}
+@media (max-width:700px){.dom-linha{grid-template-columns:1fr;gap:9px}#dom-escolha .dom{display:grid;grid-template-columns:52px 1fr;column-gap:12px;row-gap:2px;padding:11px 14px;text-align:left;align-items:center}#dom-escolha .dom .dom-ico{width:52px;grid-row:1/3}}
+@media (max-height:430px){.dom-caixa h2{font-size:20px}.dom-g{margin-bottom:8px}#dom-escolha .dom{padding:9px 12px 11px;gap:3px}.dom span{font-size:12.5px;line-height:1.3}.dom strong{font-size:15px}.dom-n{margin-top:7px}}
+@media (pointer:coarse){.dom kbd{display:none}}@media (prefers-reduced-motion:reduce){#dom-escolha .dom{animation:none;opacity:1;transform:none}}
+
+/* Mod 503 — nível da magia no botão, poder do Bispo e a escolha do caminho */
+#actions .magia-nv{position:absolute;right:-3px;top:-4px;z-index:3;min-width:15px;padding:2px 4px;box-sizing:border-box;border-radius:3px 8px;background:#1b0f33;box-shadow:0 0 0 1px #e9c56b;color:#ffe9ae;font:800 9px/1 var(--hud-font);text-align:center;pointer-events:none}
+#actions button.magia-sobe{animation:skillReveal 1.3s ease-out}
+#actions button.magia-lenda{box-shadow:0 0 0 2px #ffd86a,0 0 0 4px #6d4310,0 0 20px rgba(255,214,110,.75)!important}
+#actions #bispo{--c1:#5a1030;--c2:#14040c;--glow:rgba(255,70,120,.8)}
+#actions #bispo[hidden]{display:none!important}
+#actions #bispo .btn-icon{inset:9%;width:auto;height:auto;top:9%;left:9%;border-radius:50%;background:var(--foto) 50% 12%/150% no-repeat}
+#dom-escolha .dom-linha.dois{grid-template-columns:repeat(2,minmax(0,1fr));width:min(700px,100%);margin:0 auto}
+@media (max-width:700px){#dom-escolha .dom-linha.dois{grid-template-columns:1fr}}
+/* Mod 526 — abertura de ato (abertura-ato.js) */
+#ato-abertura{position:fixed;inset:0;z-index:62}#ato-abertura.hidden{display:none}#ato-abertura.aa{display:block;overflow:hidden;font-family:"Cinzel Menu",var(--hud-serif);user-select:none;-webkit-user-select:none;animation:aaEntra .5s ease-out}
+#ato-abertura.aa>.aa-cena{position:absolute;inset:0;overflow:hidden;background:radial-gradient(90% 120% at 74% 58%,color-mix(in srgb,var(--ato) 34%,#050306) 0,#0a0507 46%,#030203 78%)}
+.aa-num{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 min(92vh,62vw)/.8 "Cinzel Menu",var(--hud-serif);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--ato) 90%,transparent);opacity:.75;white-space:nowrap;animation:aaNum 6s ease-out both}
+.aa-arte{position:absolute;right:max(-2vw,-20px);bottom:-3vh;height:104vh;width:62vw;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 0 34px color-mix(in srgb,var(--ato) 60%,transparent));-webkit-mask:linear-gradient(105deg,#000 0 45%,transparent 55%) 100% 0/260% 100%;mask:linear-gradient(105deg,#000 0 45%,transparent 55%) 100% 0/260% 100%;animation:aaArte 1.3s .45s cubic-bezier(.3,.7,.2,1) both,aaPerto 6.4s ease-out both}
+.aa-sombra{position:absolute;inset:0;background:linear-gradient(90deg,#030203 12%,#030203d0 34%,transparent 66%),linear-gradient(0deg,#030203 0,transparent 26%,transparent 80%,#030203)}
+.aa-texto{position:absolute;left:clamp(26px,8vw,140px);top:50%;transform:translateY(-50%);width:min(52vw,720px);text-align:left}
+.aa-ato{margin:0;color:var(--luz);font:700 clamp(12px,2.3vh,20px)/1 "Cinzel Menu",var(--hud-serif);letter-spacing:.52em;animation:aaSobe .7s .85s both}
+.aa-nome{margin:.18em 0 .12em -.04em;font:700 clamp(34px,min(11vh,6.6vw),92px)/.98 "Cinzel Menu",var(--hud-serif);letter-spacing:-.01em;color:#fff8ea;text-shadow:0 2px 24px #000}
+.aa-nome span{display:inline-block;animation:aaPalavra .8s cubic-bezier(.2,.8,.2,1) both}
+.aa-fio{display:block;height:2px;width:min(38vw,420px);background:linear-gradient(90deg,var(--luz),var(--ato) 60%,transparent);transform-origin:left;animation:aaFio .9s 1.5s cubic-bezier(.2,.8,.2,1) both}
+.aa-linha{margin:.9em 0 0;color:#e9ddcb;font:italic 500 clamp(15px,3.4vh,29px)/1.4 "Palatino Linotype",Georgia,serif;animation:aaSobe .9s 2s both}
+.aa-trilha{display:flex;gap:clamp(10px,1.8vw,26px);margin:clamp(16px,4.4vh,44px) 0 0;padding:0;list-style:none;color:#fff3;font:700 clamp(11px,1.9vh,15px)/1 "Cinzel Menu",var(--hud-serif);animation:aaSobe .9s 2.4s both}
+.aa-trilha .feito{color:color-mix(in srgb,var(--luz) 62%,#0000);text-decoration:line-through;text-decoration-color:var(--ato)}
+.aa-trilha .agora{color:#fff;text-shadow:0 0 14px var(--ato),0 0 4px var(--luz)}
+.aa-po{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.aa-passa,.aa-lamina{position:absolute;left:-30%;width:160%;height:5px;top:50%;pointer-events:none;background:linear-gradient(90deg,transparent,var(--luz) 30%,#fff 50%,var(--luz) 70%,transparent);filter:drop-shadow(0 0 14px var(--ato)) drop-shadow(0 0 4px #fff);transform:rotate(-75deg)}
+.aa-passa{animation:aaPassa 1.35s .4s cubic-bezier(.3,.7,.2,1) both}
+.aa-lamina{transform:rotate(-14deg) scaleX(0);animation:aaLamina .75s cubic-bezier(.2,.9,.2,1) both}
+.aa-pronta *{animation:none!important}.aa-pronta .aa-arte{-webkit-mask:none;mask:none}
+#ato-abertura.aa-corta .aa-po{display:none}
+.aa-a{clip-path:polygon(0 0,100% 0,100% 27.8%,0 72.2%);animation:aaCima .55s .2s cubic-bezier(.6,0,.9,.4) both}
+.aa-b{clip-path:polygon(0 72.2%,100% 27.8%,100% 100%,0 100%);animation:aaBaixo .55s .2s cubic-bezier(.6,0,.9,.4) both}
+@keyframes aaEntra{from{opacity:0}}
+@keyframes aaNum{from{opacity:0;letter-spacing:.16em}30%{opacity:.75}}
+@keyframes aaArte{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes aaPerto{from{transform:scale(1.09) translateX(2%)}to{transform:none}}
+@keyframes aaPalavra{from{opacity:0;transform:translateX(-.35em) skewX(-14deg);filter:blur(8px)}}
+@keyframes aaFio{from{transform:scaleX(0)}}
+@keyframes aaSobe{from{opacity:0;transform:translateY(12px)}}
+@keyframes aaPassa{from{translate:-70vw 0;opacity:0}15%{opacity:1}80%{opacity:1}to{translate:70vw 0;opacity:0}}
+@keyframes aaLamina{0%{transform:rotate(-14deg) scaleX(0)}30%{transform:rotate(-14deg) scaleX(1);opacity:1}to{transform:rotate(-14deg) scaleX(1);opacity:0}}
+@keyframes aaCima{to{transform:translate(-9%,-108%)}}
+@keyframes aaBaixo{to{transform:translate(9%,108%)}}
+@media (orientation:portrait){.aa-arte{width:100vw;height:62vh;bottom:auto;top:0;right:0;object-position:center top}.aa-sombra{background:linear-gradient(0deg,#030203 34%,#030203c0 50%,transparent 74%)}.aa-texto{top:auto;bottom:9vh;transform:none;width:86vw}}
+@media (prefers-reduced-motion:reduce){#ato-abertura.aa *{animation-duration:.01s!important;animation-delay:0s!important}}
+/* passagem de tempo: sem caixa, só o texto no escuro */
+#act-card{background:radial-gradient(70% 60% at 50% 50%,#0a0708ee,#030203 90%)!important}
+#act-sheet{width:auto!important;padding:0 6vw!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+#act-sheet h2{margin:.35em 0 .3em!important;font:700 clamp(28px,8vh,64px)/1.05 "Cinzel Menu",var(--hud-serif)!important;letter-spacing:.06em;color:#fff6e4!important}
+#act-kicker{font:700 clamp(10px,2vh,15px)/1 "Cinzel Menu",var(--hud-serif)!important;letter-spacing:.46em!important}
+#act-bishop{font:italic 500 clamp(13px,2.6vh,21px)/1.4 "Palatino Linotype",Georgia,serif!important;color:#d9ccb8!important}
+#act-bishop::before{content:'';display:block;width:min(38vw,260px);height:1px;margin:0 auto 1em;background:linear-gradient(90deg,transparent,#e0b45c,transparent)}
+/* Mod 531 — botões com foto do próprio herói (assets/ui/botoes), no mesmo encaixe da foto do Bispo. */
+#actions :is(#attack,#shield,#jump,#dash,#run,#horse,#sword-skill) .btn-icon{inset:9%!important;width:auto!important;height:auto!important;transform:none!important;border-radius:50%;background:var(--foto) center/cover no-repeat!important;filter:none}
+#actions #sword-skill .btn-icon svg{display:none}
+#actions #attack{--foto:url("./assets/ui/botoes/golpe.webp")}
+#actions #shield{--foto:url("./assets/ui/botoes/escudo.webp")}
+#actions #jump{--foto:url("./assets/ui/botoes/pulo.webp")}
+#actions #dash{--foto:url("./assets/ui/botoes/dash.webp")}
+#actions #run{--foto:url("./assets/ui/botoes/correr.webp")}
+#actions #horse{--foto:url("./assets/ui/botoes/cavalo.webp")}
+
+/* Mod 545 — peça que acabou de entrar na bolsa. */
+#peca-lista{position:fixed;z-index:46;left:max(14px,env(safe-area-inset-left));top:52%;margin:0;padding:0;list-style:none;pointer-events:none;display:grid;gap:5px}
+#peca-lista li{display:flex;align-items:center;gap:8px;padding:3px 14px 3px 4px;border-radius:4px;border-left:3px solid var(--q);background:linear-gradient(90deg,#0d0b12e0,#0d0b1200);color:#f6ecd8;font:600 clamp(11px,2.4vh,15px)/1.2 var(--hud-font,system-ui);text-shadow:0 1px 3px #000;animation:pecaEntra .34s cubic-bezier(.2,.9,.3,1)}
+#peca-lista li.q1{--q:#cfd6de}#peca-lista li.q2{--q:#4aa8ff}#peca-lista li.q3{--q:#ffb02e}
+#peca-lista img{width:clamp(26px,6.4vh,38px);aspect-ratio:1;object-fit:contain}
+#peca-lista span{color:#ffd98a}
+#peca-lista li.vai{opacity:0;transform:translateX(-14px);transition:.4s}
+@keyframes pecaEntra{from{opacity:0;transform:translateX(-26px)}}
+@media (prefers-reduced-motion:reduce){#peca-lista li{animation:none}}
+#cavalo-vida{position:relative;flex:none;width:clamp(64px,13vh,96px);height:7px;margin:0 0 0 24px;border-radius:2px 7px 2px 7px;background:#140d08d9;box-shadow:0 0 0 1px #e8c98a80}
+#cavalo-vida[hidden]{display:none}#cavalo-vida i{display:block;width:calc(var(--k,1)*100%);height:100%;border-radius:inherit;background:linear-gradient(180deg,#f3c878,#a8641f);transition:width .18s}
+#cavalo-vida::before{content:"";position:absolute;left:-26px;top:-8px;width:22px;height:22px;border-radius:50%;background:url(./assets/ui/botoes/cavalo.webp) center/cover;box-shadow:0 0 0 1px #e8c98a}
+#horse[data-volta]{filter:grayscale(1) brightness(.62)}#horse[data-volta]::after{content:attr(data-volta);position:absolute;inset:0;display:grid;place-items:center;font:800 17px var(--hud-font,system-ui);color:#fff;text-shadow:0 1px 4px #000;z-index:3}
+
+/* Mod 549: no duelo da Mestra só vale a espada */
+body.so-espada #actions :is(#magic,#magic2,#ultimate,#bispo,#sword-skill,#horse){opacity:.3!important;filter:grayscale(1)}
+/* Mod 552: a doma dos cavalos */
+#doma{position:fixed;left:50%;bottom:calc(22% + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;pointer-events:none;color:#f6e7bf;font:700 13px/1.25 var(--hud-font,inherit);text-shadow:0 1px 4px #000}#doma[hidden]{display:none}
+#doma .dm-lado{display:grid;justify-items:center;gap:2px;opacity:.28;color:#f6e7bf}#doma .dm-lado svg{width:46px;height:46px;filter:drop-shadow(0 0 6px #000a)}#doma .dm-d svg{transform:scaleX(-1)}#doma .dm-lado kbd:empty{display:none}#doma .dm-lado kbd{font:800 13px/1 var(--hud-font,inherit);padding:3px 8px;background:#efe2bf;color:#231a10;text-shadow:none}
+#doma .dm-lado.vem{opacity:.62}#doma .dm-lado.on{opacity:1;color:#ffcf5a}#doma .dm-meio{width:min(300px,46vw);text-align:center}#doma .dm-barra{position:relative;height:14px;margin:7px 0 6px;border:1px solid #fff0c899;background:linear-gradient(90deg,#c22a1c,#6b2a16cc 20%,#1b1710cc 38%,#1b1710cc 62%,#6b2a16cc 80%,#c22a1c)}
+#doma .dm-barra i{position:absolute;top:-5px;width:8px;height:22px;margin-left:-4px;background:#ffe9ad;box-shadow:0 0 8px #000}#doma.perigo .dm-barra i{background:#ff5a3c}#doma .dm-tempo{height:5px;background:#0009}#doma .dm-tempo u{display:block;height:100%;background:#ffcf5a;transform-origin:0 50%}
+body:has(#doma:not([hidden])) #status{opacity:0!important}
+body:has(#dialog-panel:not(.hidden)) #cine-title.baixo{opacity:0!important}
+body:has(#cine-title.baixo.show) #status{opacity:0!important}/* o nome do cavalo não cobre a conversa */
+body.luta-verme #objective-arrow{opacity:0!important}/* a bússola ficava por cima do nome do monstro */

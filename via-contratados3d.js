@@ -12,7 +12,7 @@
  *  - Ad digitum: o lutador vencido erguia o dedo para pedir a vida. Stans missus: os dois saíam de pé, sem vencedor
  *    (Marcial, Prisco e Vero: os dois ganharam a rudis). → a regra que o herói aprende e usa na última rodada.
  *  - Desenhos a carvão de crianças com lutas de gladiadores, achados em Pompeia em 2024, a um metro do chão.
- *    → o Muro das Crianças e a memória da Lira: "Eu não quero um herói. Quero meu irmão."
+ *    → o Muro das Crianças
  *  - Missilia: fichas jogadas à plateia, trocadas por pão. → os Dourados de Eldória pegando fichas na carroça.
  *  - Via Appia: os túmulos ficavam na estrada, fora da cidade. Epitáfio de Urbico (Milão): "lutou 13 vezes, viveu 22 anos;
  *    a mulher e as filhas puseram; quem vencer, que mate". → a Via dos Túmulos, com o túmulo vazio "PARA O PRÓXIMO".
@@ -22,6 +22,9 @@
  *
  * Este arquivo: dados + relevo (puro, testado em node) + construtor das malhas (recebe THREE).
  */
+import { geoMarco, geoPedra, matPedra } from './pedra-estrada3d.js';
+import { criaRelva } from './relva-estrada3d.js';
+import { plantaArvores } from './arvores-via3d.js';
 import { BORDA_VALE } from './passo-heroi.js';
 import { assentaPedra } from './assenta-pedra.js';
 import { saiaDoChao } from './saia-chao.js';
@@ -116,19 +119,19 @@ const at = (s, off = 0) => { const p = viaPoint(s, off); return { x: Math.round(
 export const S_ = id => VIA_SITES.find(o => o.id === id).s;
 /** Editos pintados (cal branca, letras vermelhas), na rocha da beira da estrada. */
 export const EDICTS = Object.freeze([
-  { id: 'edito-porta', ...at(S_('porta') - 4, 10.5), lines: ['O COLISEU DEVOLVE', 'O QUE VOCÊ PERDEU', '· SETE LUTAS ·', 'ASSINE NA PORTA'] },
-  { id: 'edito-toldo', ...at(560, -17), lines: ['HAVERÁ TOLDO', 'HAVERÁ PÃO', 'PARA QUEM ASSISTIR'] },
-  { id: 'edito-festa', ...at(1196, 15), lines: ['O EDITOR SAÚDA', 'OS CONTRATADOS', 'FESTA NA VÉSPERA'] }
+  { id: 'edito-porta', ...at(S_('porta') - 4, 10.5), lines: ['O COLISEU DEVOLVE', 'O QUE VOCÊ PERDEU', '· CINCO LUTAS ·', 'ENTRADA LIVRE'] },
+  { id: 'edito-toldo', ...at(560, -17), lines: ['HOJE TEM LUTA', 'UM PÃO DE GRAÇA', 'PARA QUEM ASSISTIR'] },
+  { id: 'edito-festa', ...at(1196, 15), lines: ['JANTAR HOJE.', 'CONVIDADO:', 'O ANJO SEM ASAS'] }
 ].map(o => Object.freeze(o)));
 export const LUDUS = Object.freeze({ ...at(S_('ludo'), -21), r: 11 });
 export const MURO = Object.freeze({ ...at(S_('muro'), 15) });
 export const MISSILIA = Object.freeze({ cart: at(S_('missilia'), 12), token: at(S_('missilia') + 9, 4), child: at(S_('missilia') - 6, 9), mother: at(S_('missilia') - 4, 13.5) });
 /** Via dos Túmulos: túmulos dos dois lados; quatro têm epitáfio legível. */
 export const TOMBS = Object.freeze([
-  { id: 'tacio', ...at(870, -12.5), kind: 'altar', text: ['TÁCIO · 13 LUTAS · 22 ANOS', 'A MULHER, LAURA, E A FILHA DE', 'CINCO MESES PUSERAM ESTA PEDRA.', 'QUEM VENCER, QUE MATE.'] },
-  { id: 'mae', ...at(935, 12.5), kind: 'round', text: ['AQUI JACI, PADEIRA DE ELDÓRIA.', 'QUERIA O FORNO DE VOLTA.', 'GANHOU SEIS LUTAS.'] },
-  { id: 'prisco', ...at(1016, -12.5), kind: 'house', text: ['PRISCO, DUAS VEZES CONTRATADO.', 'GANHOU A ESPADA DE PAU.', 'ASSINOU DE NOVO.'] },
-  { id: 'proximo', ...at(1100, 12.5), kind: 'empty', text: ['PARA O PRÓXIMO.'] }
+  { id: 'tacio', ...at(870, -12.5), kind: 'altar', text: ['TÁCIO, 22 ANOS.', 'QUERIA PAGAR A CASA DA MÃE.', 'PERDEU NA TERCEIRA LUTA.'] },
+  { id: 'mae', ...at(935, 12.5), kind: 'round', text: ['JACI, PADEIRA DE ELDÓRIA.', 'QUERIA O FORNO DE VOLTA.', 'PERDEU NA QUARTA LUTA.'] },
+  { id: 'prisco', ...at(1016, -12.5), kind: 'house', text: ['PRISCO, AMIGO DO VERO.', 'GANHOU AS CINCO E ACEITOU.', 'A TUMBA ESTÁ VAZIA.'] },
+  { id: 'proximo', ...at(1100, 12.5), kind: 'empty', text: ['RESERVADO.'] }
 ].map(o => Object.freeze(o)));
 export const TOMB_FILLERS = Object.freeze([840, 900, 960, 990, 1050, 1075, 1125].map((s, i) => Object.freeze({ ...at(s, (i % 2 ? 1 : -1) * (12.5 + (i % 3))), kind: ['round', 'altar', 'house', 'cippus'][i % 4] })));
 export const DESERTOR = Object.freeze({ spot: at(1060, 3), guards: [at(1046, -3), at(1052, 6), at(1040, 2)].map(o => ({ x: o.x, z: o.z })) });
@@ -144,11 +147,9 @@ export const FESTA = Object.freeze({
 });
 export const CONTRATADOS_SEATS = Object.freeze([0, 1, 2, 3, 4, 5].map(i => { const side = i % 2 ? 1 : -1, p = festaAt(-10 + i * 4, side * 4.15), talk = festaAt(-10 + i * 4, side * 5.7);
   return Object.freeze({ ...p, yaw: Math.atan2(-FN.x * side, -FN.z * side), talk: Object.freeze(talk) }); }));
-/** Mod 491: as duas mesas da festa têm 26 m e não se atravessam. A seta escolhe o convidado mais perto (antes ia de um lado
-    para o outro das mesas, na ordem da lista) e, se houver mesa no meio, aponta primeiro para a ponta dela. */
+/** Mod 491: as duas mesas têm 26 m e não se atravessam: se houver mesa no meio, a seta aponta primeiro para a ponta dela. */
 const festaLocal = p => { const dx = p.x - FB.x, dz = p.z - FB.z; return [dx * FU.x + dz * FU.z, dx * FN.x + dz * FN.z]; };
 const festaFaixa = v => v > 3.1 ? 1 : v < -3.1 ? -1 : 0, PONTA = 14.8;
-export function festaProximo(P, faltam) { return faltam.reduce((m, i) => { const t = CONTRATADOS_SEATS[i].talk, d = Math.hypot(t.x - P.x, t.z - P.z); return !m || d < m.d ? { i, d } : m; }, null)?.i ?? -1; }
 export function festaCaminho(P, alvo) {
   const [u, v] = festaLocal(P), [tu, tv] = festaLocal(alvo), a = festaFaixa(v), b = festaFaixa(tv);
   if (a === b || Math.abs(u) > 24 || Math.abs(u) > PONTA - 1 && Math.abs(tu) > PONTA - 1 && u * tu > 0) return alvo;
@@ -157,18 +158,18 @@ export function festaCaminho(P, alvo) {
 }
 /** Eventos de descoberta (uma vez por aparelho). r = raio. */
 export const VIA_EVENTS = Object.freeze([
-  { id: 'porta', ...at(S_('porta')), r: 16, title: 'A PORTA DO SUL', line: 'A serra se fecha numa fenda. Na rocha caiada, em letras vermelhas: "O COLISEU DEVOLVE O QUE VOCÊ PERDEU." Embaixo, à faca: "devolveu meu pai em ouro".' },
-  { id: 'ludo', ...LUDUS, r: 22, title: 'A ESCOLA VAZIA', line: 'Postes de treino rachados de tanto golpe, espadas de pau, tigelas de cevada. Na parede: "QUEM ERGUE O DEDO PEDE A VIDA." Ao lado, outra mão: "Celado, o suspiro das moças. 3 vitórias."' },
-  { id: 'toldo', ...EDICTS[1], r: 14, title: 'O EDITO DO TOLDO', line: 'Pintura nova sobre pintura velha. "Haverá toldo, haverá pão para quem assistir." Por baixo ainda se lê a de antes: "Haverá chuva de moedas."' },
-  { id: 'missilia', ...MISSILIA.cart, r: 18, title: 'AS FICHAS DO PÃO', line: 'Uma carroça joga fichas de madeira para gente dourada até a cintura. Cada ficha vale um pão. "Um pão por luta assistida", diz a tábua.' },
-  { id: 'tumbas', ...TOMBS[0], r: 18, title: 'A VIA DOS TÚMULOS', line: 'Dos dois lados, túmulos de quem perdeu. Em cada um, o que a pessoa queria de volta. Nenhum diz se conseguiu.' },
-  { id: 'coliseu', x: COLOSSEUM.gate.x - 30, z: COLOSSEUM.gate.z, r: 30, title: 'O COLISEU', line: 'Três andares de arcos. Lá dentro, uma multidão que não se mexe quando ninguém luta. Quem perdeu fica: o Coliseu guarda tudo.' }
+  { id: 'porta', ...at(S_('porta')), r: 16, title: 'A PORTA DO SUL', line: 'Na rocha, em letras vermelhas: "O Coliseu devolve o que você perdeu." Alguém riscou embaixo: "mentira".' },
+  { id: 'ludo', ...LUDUS, r: 22, title: 'A ESCOLA VAZIA', line: 'Aqui treinavam para a arena. Os postes estão rachados de tanto golpe, e tem uma dica escrita na parede.' },
+  { id: 'toldo', ...EDICTS[1], r: 14, title: 'O CARTAZ DO PÃO', line: 'Ela paga com pão quem senta e assiste. É assim que a arquibancada enche.' },
+  { id: 'missilia', ...MISSILIA.cart, r: 18, title: 'A CARROÇA DO PÃO', line: 'Gente dourada até a cintura faz fila por fichas de madeira. Cada ficha vale um pão.' },
+  { id: 'tumbas', ...TOMBS[0], r: 18, title: 'OS TÚMULOS DA ESTRADA', line: 'Aqui ficou quem perdeu na arena. Cada pedra diz o que a pessoa queria de volta.' },
+  { id: 'coliseu', x: COLOSSEUM.gate.x - 30, z: COLOSSEUM.gate.z, r: 30, title: 'O COLISEU', line: 'Três andares de arcos cheios de gente de ouro. Nenhum deles se mexe.' }
 ].map(o => Object.freeze(o)));
 /** Textos curtos para ler de perto (botão LER). */
 export const VIA_READABLES = Object.freeze([
-  ...EDICTS.map(e => ({ id: e.id, x: e.x, z: e.z, r: 4.2, who: 'Edito pintado', text: '"' + e.lines.join(' ') + '"' })),
-  ...TOMBS.map(t => ({ id: 'tumulo-' + t.id, x: t.x, z: t.z, r: 4, who: 'Epitáfio', text: t.text.join(' ') })),
-  { id: 'celado', x: LUDUS.x, z: LUDUS.z, r: 6, who: 'Parede da escola', text: '"Quem ergue o dedo pede a vida. Se o juiz deixar, os dois saem de pé." Embaixo, em letra de aluno: "Celado, o suspiro das moças."' }
+  ...EDICTS.map(e => ({ id: e.id, x: e.x, z: e.z, r: 4.2, who: 'Cartaz', text: '"' + e.lines.join(' ') + '"' })),
+  ...TOMBS.map(t => ({ id: 'tumulo-' + t.id, x: t.x, z: t.z, r: 4, who: 'Túmulo', text: t.text.join(' ') })),
+  { id: 'celado', x: LUDUS.x, z: LUDUS.z, r: 6, who: 'Parede da escola', text: '"Três dicas para sair vivo: olhe o chão, faça o demônio pisar primeiro e nunca aceite o prêmio."' }
 ].map(o => Object.freeze(o)));
 /** Abrigos (viagem rápida) e pontos do mapa. */
 export const VIA_SHELTERS = Object.freeze([
@@ -180,7 +181,7 @@ export const VIA_POIS = Object.freeze([
   { id: 'via-muro', name: 'Muro das Crianças', ...MURO, kind: 'secret', revealRadius: 20 },
   { id: 'via-fichas', name: 'Carroça das Fichas', ...MISSILIA.cart, kind: 'camp', revealRadius: 30 },
   { id: 'via-tumulos', name: 'Via dos Túmulos', ...at(985), kind: 'danger', revealRadius: 34 },
-  { id: 'via-festa', name: 'Festa da Véspera', ...FESTA.center, kind: 'village', revealRadius: 34 }
+  { id: 'via-festa', name: 'Mesa do Jantar', ...FESTA.center, kind: 'village', revealRadius: 34 }
 ].map(({ yaw, s, ...p }) => Object.freeze(p)));
 export const VIA_CHECKPOINTS = Object.freeze([60, 200, 400, 600, 800, 1000, 1180, 1320].map((s, i) => Object.freeze({ id: 'via-cp' + i, ...at(s) })));
 
@@ -217,10 +218,8 @@ function charcoalTexture(THREE) {
   // dois irmãos de mão dada (o maior com uma espada riscada por cima, com força)
   const kid = (x, y, s) => { g.beginPath(); g.lineWidth = 4; g.arc(x, y - 52 * s, 10 * s, 0, 6.3); g.stroke(); line([[x, y - 42 * s], [x, y - 14 * s]]); line([[x, y - 14 * s], [x - 10 * s, y]]); line([[x, y - 14 * s], [x + 10 * s, y]]); };
   kid(760, 320, 1.3); kid(830, 320, 1); line([[760, 290], [796, 296], [830, 300]], 3);
-  line([[742, 300], [700, 236]], 3); g.lineWidth = 7; g.strokeStyle = 'rgba(25,20,18,.9)'; line([[690, 226], [760, 290]], 7); line([[694, 292], [758, 228]], 7);
-  // Mod 448: o desenho novo da Lira, mais escuro que os outros: um pão partido, com uma metade maior
-  g.strokeStyle = 'rgba(12,9,8,1)'; g.lineWidth = 7; g.beginPath(); g.ellipse(915, 250, 44, 33, 0, Math.PI * .5, Math.PI * 1.5); g.stroke(); g.beginPath(); g.ellipse(940, 250, 23, 20, 0, -Math.PI * .5, Math.PI * .5); g.stroke();
-  line([[915, 217], [922, 230], [911, 242], [922, 256], [912, 270], [915, 283]], 6); line([[940, 230], [934, 241], [943, 252], [935, 262], [940, 270]], 6); line([[890, 236], [900, 250]], 5); line([[884, 254], [894, 266]], 5);
+  // Mod 508: o pai no alto da arquibancada, pintado de amarelo
+  line([[872, 330], [872, 268], [992, 268], [992, 330]], 5); line([[872, 300], [992, 300]], 3); g.fillStyle = '#d9a21c'; g.beginPath(); g.arc(932, 176, 21, 0, 6.3); g.fill(); g.fillRect(908, 198, 48, 66); g.lineWidth = 5; g.beginPath(); g.arc(932, 176, 21, 0, 6.3); g.stroke(); line([[908, 198], [956, 198], [956, 264], [908, 264], [908, 198]], 4); for (let i = 0; i < 7; i++) line([[916 + i * 5, 190], [914 + i * 6, 214]], 3);
   g.strokeStyle = 'rgba(25,20,18,.9)';
   g.beginPath(); g.lineWidth = 3; g.arc(930, 70, 26, 0, 6.3); g.stroke(); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; line([[930 + Math.cos(a) * 34, 70 + Math.sin(a) * 34], [930 + Math.cos(a) * 48, 70 + Math.sin(a) * 48]], 2.5); }
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
@@ -241,7 +240,7 @@ export function createViaWorld(THREE, { heightAt, low = false, detail = null, so
   tiles.sort((a, b) => a.d - b.d);
   let tileCursor = 0, cellsBuilt = 0, trisBuilt = 0;
   // Paleta do sul: capim seco, terra ocre, tufo amarelado, basalto do calçamento romano, areia batida perto do Coliseu.
-  const C = { grass: [.36, .38, .2], dry: [.5, .45, .27], ochre: [.52, .4, .26], tuff: [.56, .5, .4], tuff2: [.46, .41, .33], basalt: [.3, .3, .31], joint: [.2, .2, .2], curb: [.5, .48, .44], sand: [.62, .52, .38], scrub: [.27, .31, .17], far: [.34, .33, .26] };
+  const C = { grass: [.22, .3, .1], dry: [.46, .38, .16], ochre: [.52, .4, .26], tuff: [.56, .5, .4], tuff2: [.46, .41, .33], basalt: [.3, .3, .31], joint: [.2, .2, .2], curb: [.5, .48, .44], sand: [.62, .52, .38], scrub: [.27, .31, .17], far: [.34, .33, .26] };
   const mix = (a, b, t, o, k) => { for (let c = 0; c < 3; c++) o[k + c] = a[c] + (b[c] - a[c]) * t; };
   const colX = COLOSSEUM.center.x, colZ = COLOSSEUM.center.z;
   function buildTile(t) {
@@ -282,13 +281,6 @@ export function createViaWorld(THREE, { heightAt, low = false, detail = null, so
 
   /* --- materiais --- */
   const tuff = new THREE.MeshStandardMaterial({ color: 0xb9a888, roughness: .95, flatShading: true });
-  const marble = new THREE.MeshStandardMaterial({ color: 0xd9d2c2, roughness: .8 });
-  const wood = new THREE.MeshStandardMaterial({ color: 0x6b4d34, roughness: .95 });
-  const darkWood = new THREE.MeshStandardMaterial({ color: 0x3f2d20, roughness: 1 });
-  const cloth = new THREE.MeshStandardMaterial({ color: 0x8a2a20, roughness: .9, side: THREE.DoubleSide });
-  const linen = new THREE.MeshStandardMaterial({ color: 0xd8ccb0, roughness: .95, side: THREE.DoubleSide });
-  const clay = new THREE.MeshStandardMaterial({ color: 0x9a5a3a, roughness: .9 });
-  const gold = new THREE.MeshStandardMaterial({ color: 0xd9a63a, metalness: .85, roughness: .3, emissive: 0x3a2604, emissiveIntensity: .8 });
   const M = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
   const solids = [], d = new THREE.Object3D();
   const place = (obj, x, z, yaw = 0, dy = 0) => { obj.position.set(x, heightAt(x, z) + dy, z); obj.rotation.y = yaw; root.add(obj); return obj; };
@@ -297,25 +289,17 @@ export function createViaWorld(THREE, { heightAt, low = false, detail = null, so
   /** o rosto de uma placa olha para a estrada: yaw do grupo = direção de quem lê. */
   const faceRoad = (p) => { const a = viaPoint(p.s); return Math.atan2(a.x - p.x, a.z - p.z); };
 
+  /** Mod 533: as peças vêm modeladas do ViaKit.glb; até ele chegar, o lugar já tem o texto e a colisão certos. */
+  const pecas = []; const peca = (g, nome, x = 0, z = 0) => { pecas.push([g, nome, x, z]); };
+  function vesteKit(kit) { for (const [g, nome, x, z] of pecas.splice(0)) { const p = kit[nome]?.clone(true); if (!p) continue; p.position.set(x, 0, z); p.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (/^(Tecido|Pano)/.test(o.material.name)) o.material.side = THREE.DoubleSide; } }); g.add(p); } }
   /* Editos: placa de cal numa rocha de tufo. */
-  for (const e of EDICTS) { const g = new THREE.Group(); const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.9, 0), tuff); rock.scale.set(1.5, 1.25, .75); rock.position.y = 1.2; rock.castShadow = true; g.add(rock);
+  for (const e of EDICTS) { const g = new THREE.Group(); peca(g, 'Edito');
     const p = panel(paintTexture(THREE, e.lines), 2.6, 1.6); p.position.set(0, 1.55, .9); p.rotation.x = -.06; g.add(p); g.name = e.id; place(g, e.x, e.z, faceRoad(e)); solids.push({ x: e.x, z: e.z, r: 2.4 }); }
 
   /* A Escola Vazia (ludus): paliçada em anel com um vão, postes de treino rachados, a estante de espadas de pau,
      a mesa com tigelas de cevada e o muro com a regra pintada e o grafite do Celado. */
-  { const g = new THREE.Group(), r = LUDUS.r, parts = [], posts = [], openA = 0;
-    for (let i = 0; i < 44; i++) { const a = i / 44 * Math.PI * 2; if (Math.abs(Math.atan2(Math.sin(a - openA), Math.cos(a - openA))) < .32) continue; if (i % 7 === 3) continue;
-      const hh = 2.1 + .5 * hash2(i, 1, 2); parts.push({ g: new THREE.CylinderGeometry(.13, .16, hh, 5), m: M(Math.sin(a) * r, hh / 2, Math.cos(a) * r, 0, 0, (i % 9 === 0) ? .28 : 0) }); }
-    for (let i = 0; i < 5; i++) { const a = 2.2 + i * .55, pr = 5.2; posts.push({ g: new THREE.CylinderGeometry(.2, .24, 1.8, 7), m: M(Math.sin(a) * pr, .9, Math.cos(a) * pr, 0, 0, (i === 2 ? .12 : 0)) }); }
-    const pal = new THREE.Mesh(mergeGeos(THREE, parts), darkWood); pal.castShadow = true; g.add(pal); const pm = new THREE.Mesh(mergeGeos(THREE, posts), wood); pm.castShadow = true; g.add(pm);
-    const rack = []; rack.push({ g: new THREE.BoxGeometry(2.4, .1, .1), m: M(-4.2, 1.2, -6.4) }, { g: new THREE.BoxGeometry(2.4, .1, .1), m: M(-4.2, .5, -6.4) }, { g: new THREE.CylinderGeometry(.05, .05, 1.4, 4), m: M(-5.3, .7, -6.4) }, { g: new THREE.CylinderGeometry(.05, .05, 1.4, 4), m: M(-3.1, .7, -6.4) });
-    for (let i = 0; i < 6; i++) rack.push({ g: new THREE.BoxGeometry(.07, 1.15, .045), m: M(-5 + i * .34, .85, -6.32, 0, 0, .08) });
-    for (let i = 0; i < 5; i++) rack.push({ g: new THREE.BoxGeometry(.07, 1.15, .045), m: M(-1 + i * .9 + (i % 2) * .3, .05, -3 + i * 1.1, Math.PI / 2, i * 1.3, 0) });
-    g.add(new THREE.Mesh(mergeGeos(THREE, rack), wood));
-    const table = new THREE.Mesh(mergeGeos(THREE, [{ g: new THREE.BoxGeometry(2.6, .1, .9), m: M(3.6, .8, -5.6) }, { g: new THREE.BoxGeometry(.1, .8, .8), m: M(2.4, .4, -5.6) }, { g: new THREE.BoxGeometry(.1, .8, .8), m: M(4.8, .4, -5.6) }]), wood); g.add(table);
-    const bowls = []; for (let i = 0; i < 6; i++) bowls.push({ g: new THREE.SphereGeometry(.17, 8, 4, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), m: M(2.7 + (i % 3) * .75, .99, -5.85 + (i > 2 ? .45 : 0), Math.PI, 0, 0) }); g.add(new THREE.Mesh(mergeGeos(THREE, bowls), clay));
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(6.4, 2.8, .5), tuff); wall.position.set(0, 1.4, -8.6); wall.castShadow = true; g.add(wall);
-    const rule = panel(paintTexture(THREE, ['QUEM ERGUE O DEDO', 'PEDE A VIDA'], { w: 512, h: 220, font: 'bold 50px serif' }), 4.4, 1.5); rule.position.set(0, 1.75, -8.33); g.add(rule);
+  { const g = new THREE.Group(), r = LUDUS.r, openA = 0; peca(g, 'Escola');
+    const rule = panel(paintTexture(THREE, ['QUEM ERGUE O DEDO', 'PEDE A VIDA'], { w: 512, h: 220, font: 'bold 41px serif' }), 4.4, 1.5); rule.position.set(0, 1.75, -8.33); g.add(rule);
     const graf = panel(paintTexture(THREE, ['CELADO', 'O SUSPIRO DAS MOÇAS', 'III'], { w: 256, h: 192, bg: '#b9a888', fg: '#3a2c22', font: 'italic 28px serif', grime: .3 }), 1.3, .95); graf.position.set(2.65, .85, -8.33); g.add(graf);
     g.name = 'escola-vazia'; place(g, LUDUS.x, LUDUS.z, faceRoad(LUDUS), -.1); g.updateMatrixWorld(true);
     for (let i = 0; i < 44; i++) { const a = i / 44 * Math.PI * 2; if (Math.abs(Math.atan2(Math.sin(a - openA), Math.cos(a - openA))) < .32 || i % 7 === 3) continue; solids.push({ ...toW(g, Math.sin(a) * r, Math.cos(a) * r), r: .3 }); }
@@ -323,39 +307,22 @@ export function createViaWorld(THREE, { heightAt, low = false, detail = null, so
     for (let k = -3; k <= 3; k++) solids.push({ ...toW(g, k, -8.6), r: .45 }); solids.push({ ...toW(g, -4.2, -6.4), r: .7 }, { ...toW(g, 3.6, -5.6), r: .8 }); }
 
   /* O Muro das Crianças: um pedaço de casa caída; os desenhos ficam a um metro do chão, na altura de quem desenhou. */
-  { const g = new THREE.Group(); const wall = new THREE.Mesh(mergeGeos(THREE, [{ g: new THREE.BoxGeometry(7.2, 2.2, .55), m: M(0, 1.1, 0) }, { g: new THREE.BoxGeometry(2.4, .9, .55), m: M(-2.4, 2.6, 0) }, { g: new THREE.BoxGeometry(.55, 1.6, 3), m: M(3.4, .8, -1.4, 0, 0, .04) }]), tuff);
-    wall.castShadow = true; g.add(wall); const art = panel(charcoalTexture(THREE), 5.8, 2.1); art.position.set(-.2, 1.05, .29); g.add(art);
-    const rubble = []; for (let i = 0; i < 9; i++) rubble.push({ g: new THREE.BoxGeometry(.5 + R() * .5, .3 + R() * .3, .4 + R() * .4), m: M(-3 + R() * 6, .15, -1.2 - R() * 1.6, 0, R() * 3, 0) }); g.add(new THREE.Mesh(mergeGeos(THREE, rubble), tuff));
+  { const g = new THREE.Group(); peca(g, 'Muro'); const art = panel(charcoalTexture(THREE), 5.8, 2.1); art.position.set(-.2, 1.05, .29); g.add(art);
     g.name = 'muro-das-criancas'; place(g, MURO.x, MURO.z, faceRoad(MURO), -.05); g.updateMatrixWorld(true); for (let k = -3.5; k <= 3.5; k += .9) solids.push({ ...toW(g, k, 0), r: .42 }); for (let k = 0; k < 3; k++) solids.push({ ...toW(g, 3.4, -k), r: .42 }); }
 
   /* Carroça das fichas (missilia): carroça com cesto e a tábua "UM PÃO POR LUTA ASSISTIDA"; fichas de madeira no chão. */
   { const g = new THREE.Group(), C2 = MISSILIA.cart;
-    g.add(new THREE.Mesh(mergeGeos(THREE, [{ g: new THREE.BoxGeometry(3, .14, 1.7), m: M(0, 1, 0) }, { g: new THREE.BoxGeometry(3, .55, .08), m: M(0, 1.33, .82) }, { g: new THREE.BoxGeometry(3, .55, .08), m: M(0, 1.33, -.82) }, { g: new THREE.BoxGeometry(.08, .55, 1.7), m: M(1.5, 1.33, 0) }, { g: new THREE.BoxGeometry(2.4, .1, .1), m: M(2.6, .8, 0, 0, 0, -.2) }]), wood));
-    const wheels = mergeGeos(THREE, [{ g: new THREE.TorusGeometry(.55, .07, 5, 14), m: M(-.8, .58, .95) }, { g: new THREE.TorusGeometry(.55, .07, 5, 14), m: M(-.8, .58, -.95) }]); g.add(new THREE.Mesh(wheels, darkWood));
-    const basket = new THREE.Mesh(new THREE.CylinderGeometry(.55, .42, .6, 10), new THREE.MeshStandardMaterial({ color: 0x9a7a4a, roughness: 1 })); basket.position.set(-.4, 1.4, 0); g.add(basket);
-    const tk = []; for (let i = 0; i < 22; i++) tk.push({ g: new THREE.CylinderGeometry(.07, .07, .02, 8), m: M(-.4 + (R() - .5) * .7, 1.72, (R() - .5) * .7) }); for (let i = 0; i < 40; i++) { const a = R() * 6.28, rr = 2 + R() * 5; tk.push({ g: new THREE.CylinderGeometry(.07, .07, .02, 8), m: M(Math.cos(a) * rr, .02, Math.sin(a) * rr) }); }
-    g.add(new THREE.Mesh(mergeGeos(THREE, tk), new THREE.MeshStandardMaterial({ color: 0xc69a5a, roughness: .8 })));
+    peca(g, 'Carroca');
     const board = panel(paintTexture(THREE, ['UM PÃO', 'POR LUTA ASSISTIDA'], { w: 384, h: 192, bg: '#8a6a44', fg: '#1d1209', font: 'bold 34px serif' }), 1.6, .8); board.position.set(.4, 2.05, .85); g.add(board);
     g.name = 'carroca-das-fichas'; place(g, C2.x, C2.z, faceRoad(C2) + Math.PI / 2); solids.push({ x: C2.x, z: C2.z, r: 1.9 }); }
 
   /* Via dos Túmulos: altar (cipo), redondo (como os da Via Appia), casinha com frontão e o túmulo vazio. */
-  const tombGeo = {
-    altar: mergeGeos(THREE, [{ g: new THREE.BoxGeometry(1.6, .35, 1.6), m: M(0, .17, 0) }, { g: new THREE.BoxGeometry(1.2, 1.6, 1.2), m: M(0, 1.1, 0) }, { g: new THREE.BoxGeometry(1.5, .3, 1.5), m: M(0, 2.05, 0) }, { g: new THREE.CylinderGeometry(.2, .2, 1.5, 8), m: M(0, 2.3, 0, 0, 0, Math.PI / 2) }]),
-    round: mergeGeos(THREE, [{ g: new THREE.BoxGeometry(4.2, 1.4, 4.2), m: M(0, .7, 0) }, { g: new THREE.CylinderGeometry(1.9, 1.9, 2.4, 16), m: M(0, 2.6, 0) }, { g: new THREE.ConeGeometry(2, .9, 16), m: M(0, 4.25, 0) }]),
-    house: mergeGeos(THREE, [{ g: new THREE.BoxGeometry(2.6, 2.4, 2.2), m: M(0, 1.2, 0) }, { g: new THREE.CylinderGeometry(1.5, 1.5, 2.4, 3, 1), m: M(0, 2.75, 0, Math.PI / 2, 0, Math.PI / 2, .55, 1, .6) }]),
-    cippus: mergeGeos(THREE, [{ g: new THREE.BoxGeometry(.6, 1.3, .35), m: M(0, .65, 0) }, { g: new THREE.CylinderGeometry(.3, .3, .35, 10, 1, false, 0, Math.PI), m: M(0, 1.3, 0, Math.PI / 2, 0, Math.PI / 2) }]),
-    empty: mergeGeos(THREE, [{ g: new THREE.BoxGeometry(2.2, .25, 1.1), m: M(0, .12, -.9) }, { g: new THREE.BoxGeometry(2.2, .7, .12), m: M(0, .35, .0) }, { g: new THREE.BoxGeometry(2.2, .7, .12), m: M(0, .35, -1.8) }, { g: new THREE.BoxGeometry(.12, .7, 1.8), m: M(1.1, .35, -.9) }, { g: new THREE.BoxGeometry(.12, .7, 1.8), m: M(-1.1, .35, -.9) }])
-  };
   const tombR = { altar: 1, round: 2.4, house: 1.6, cippus: .45, empty: 1.3 };
-  for (const t of [...TOMBS, ...TOMB_FILLERS]) { const g = new THREE.Group(), m = new THREE.Mesh(tombGeo[t.kind], t.kind === 'round' || t.kind === 'cippus' ? marble : tuff); m.castShadow = true; m.receiveShadow = true; g.add(m);
+  for (const t of [...TOMBS, ...TOMB_FILLERS]) { const g = new THREE.Group(); peca(g, t.kind);
     if (t.text) { const pl = panel(paintTexture(THREE, t.text, { w: 512, h: 256, bg: '#d4ccb8', fg: '#3a332c', font: 'bold 30px serif', grime: .35 }), t.kind === 'empty' ? 1.6 : 1.5, t.kind === 'empty' ? .55 : .8);
       const dy = { altar: 1.15, round: .75, house: 1.25, empty: .4 }[t.kind], dz = { altar: .61, round: 2.12, house: 1.12, empty: .07 }[t.kind]; pl.position.set(0, dy, dz); g.add(pl); }
-    if (t.kind === 'empty') { const dirt = new THREE.Mesh(new THREE.BoxGeometry(2.4, .5, 1.3), new THREE.MeshStandardMaterial({ color: 0x5a4430, roughness: 1 })); dirt.position.set(2.1, .2, -.8); dirt.rotation.y = .3; g.add(dirt); }
     const yaw = faceRoad(t); place(g, t.x, t.z, yaw); const dz = t.kind === 'empty' ? -.9 : 0; solids.push({ ...toW(g, 0, dz), r: tombR[t.kind] }); }
   /* Ciprestes e pinheiros-mansos ao longo dos túmulos (a silhueta da Via Appia) e oliveiras/arbustos no resto. */
-  const cypress = mergeGeos(THREE, [{ g: new THREE.CylinderGeometry(.14, .2, 1.4, 5), m: M(0, .7, 0) }, { g: new THREE.ConeGeometry(.85, 5.4, 7), m: M(0, 3.6, 0) }, { g: new THREE.ConeGeometry(.62, 3.2, 7), m: M(0, 5.9, 0) }]);
-  const umbrella = mergeGeos(THREE, [{ g: new THREE.CylinderGeometry(.22, .34, 6.2, 6), m: M(0, 3.1, 0, 0, 0, .06) }, { g: new THREE.SphereGeometry(3.2, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2), m: M(.3, 6, 0, 0, 0, 0, 1, .42, 1) }, { g: new THREE.SphereGeometry(2.2, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), m: M(-1.6, 5.6, .9, 0, 0, 0, 1, .4, 1) }]);
-  const olive = mergeGeos(THREE, [{ g: new THREE.CylinderGeometry(.18, .3, 1.6, 5), m: M(0, .8, 0, .12, 0, .1) }, { g: new THREE.IcosahedronGeometry(1.5, 0), m: M(.2, 2.2, 0, 0, 0, 0, 1.2, .75, 1.1) }, { g: new THREE.IcosahedronGeometry(1.1, 0), m: M(-.8, 1.9, .5, 0, 0, 0, 1, .7, 1) }]);
   const trees = { cypress: [], umbrella: [], olive: [] };
   const avoid = [LUDUS, MURO, MISSILIA.cart, FESTA.center, FESTA.table, VETERANO, ...EDICTS, ...TOMBS, ...TOMB_FILLERS, ...VIA_SHELTERS];
   const okSpot = (x, z, r) => !avoid.some(o => Math.hypot(o.x - x, o.z - z) < r) && Math.hypot(x - colX, z - colZ) > 62;
@@ -365,50 +332,35 @@ export function createViaWorld(THREE, { heightAt, low = false, detail = null, so
     if (!q || q.W < .9 || q.d < q.hw + 1.5 || !okSpot(p.x, p.z, 9)) continue; const y = heightAt(p.x, p.z), rel = y - viaFloorAt(q.s); if (rel > 80) continue;
     const slope = Math.hypot(heightAt(p.x + 2, p.z) - heightAt(p.x - 2, p.z), heightAt(p.x, p.z + 2) - heightAt(p.x, p.z - 2)) / 4; if (slope > 1.1) continue;
     const k = R(); (k < .3 ? trees.umbrella : k < .45 ? trees.cypress : trees.olive).push({ x: p.x, z: p.z, s: .7 + R() * .7 }); }
-  const treeMats = { cypress: new THREE.MeshStandardMaterial({ color: 0x2c4026, roughness: .95, flatShading: true }), umbrella: new THREE.MeshStandardMaterial({ color: 0x3f5a2e, roughness: .95, flatShading: true }), olive: new THREE.MeshStandardMaterial({ color: 0x6f7a52, roughness: .95, flatShading: true }) };
-  const treeGeos = { cypress, umbrella, olive }, treeIMs = [];
-  for (const k of Object.keys(trees)) { const L = trees[k], im = new THREE.InstancedMesh(treeGeos[k], treeMats[k], Math.max(1, L.length)); im.count = L.length; const tc = new THREE.Color();
-    L.forEach((t, i) => { d.position.set(t.x, heightAt(t.x, t.z) - .15, t.z); d.rotation.set(0, hash2(t.x, t.z, 1) * 6.28, 0); d.scale.setScalar(t.s); d.updateMatrix(); im.setMatrixAt(i, d.matrix); tc.setRGB(.82 + .3 * hash2(t.x, t.z, 3), .85 + .25 * hash2(t.x, t.z, 5), .8 + .25 * hash2(t.x, t.z, 7)); im.setColorAt(i, tc);
-      const q = viaQuery(t.x, t.z); if (q && q.d < q.hw + 6) solids.push({ x: t.x, z: t.z, r: k === 'umbrella' ? .5 : .4 }); });
-    if (im.instanceColor) im.instanceColor.needsUpdate = true; im.castShadow = true; im.name = 'via-' + k; root.add(im); treeIMs.push(im); }
+  const moitas = []; for (let i = 0; i < 9000 && moitas.length < (low ? 260 : 620); i++) { const s = 34 + R() * (VIA_TOTAL - 40), hw = viaHalfWidth(s), p = viaPoint(s, (R() < .5 ? -1 : 1) * (5.5 + R() * (hw + 16))), q = viaQuery(p.x, p.z); if (!q || q.W < .8 || q.d < 5 || !okSpot(p.x, p.z, 7)) continue; for (let k = 0, n = 1 + Math.floor(R() * 3); k < n; k++) moitas.push({ x: p.x + (R() - .5) * 3.4, z: p.z + (R() - .5) * 3.4, s: .7 + R() * .9 }); }
+  const vento = { value: 0 }; /* Mod 533: folhagem de verdade em arvores-via3d.js */
+  plantaArvores(THREE, root, { ...trees, moita: moitas }, { altura: heightAt, giro: t => hash2(t.x, t.z, 1) * 6.28, cor: (t, c) => c.setRGB(.84 + .26 * hash2(t.x, t.z, 3), .86 + .22 * hash2(t.x, t.z, 5), .82 + .2 * hash2(t.x, t.z, 7)), time: vento, leve: low });
+  for (const k of Object.keys(trees)) for (const t of trees[k]) { const q = viaQuery(t.x, t.z); if (q && q.d < q.hw + 6) solids.push({ x: t.x, z: t.z, r: k === 'umbrella' ? .5 : .4 }); }
   /* Rochas de tufo e touceiras de capim seco. */
-  const rockGeo = new THREE.IcosahedronGeometry(1, 1); { const p = rockGeo.attributes.position; for (let i = 0; i < p.count; i++) { const v = 1 + .2 * Math.sin(p.getX(i) * 5.1 + p.getZ(i) * 3.7); p.setXYZ(i, p.getX(i) * v, p.getY(i) * .6 * v, p.getZ(i) * v); } rockGeo.computeVertexNormals(); }
+  const rockGeo = geoPedra(THREE, { leve: low, semente: 11, alto: 0.66 });
   const rocks = []; for (let i = 0; i < 4000 && rocks.length < (low ? 110 : 200); i++) { const s = 60 + R() * (VIA_GATE_S - 120), off = (R() < .5 ? -1 : 1) * (viaHalfWidth(s) * (.55 + R() * .9)), p = viaPoint(s, off), q = viaQuery(p.x, p.z); if (!q || q.W < .9 || q.d < 6 || !okSpot(p.x, p.z, 10)) continue; rocks.push({ x: p.x, z: p.z, s: .5 + R() * 1.5, yaw: R() * 6.28 }); }
-  const rockIM = new THREE.InstancedMesh(rockGeo, tuff, Math.max(1, rocks.length)); rockIM.count = rocks.length;
+  const rockIM = new THREE.InstancedMesh(rockGeo, matPedra(THREE, { cor: 0xb3a488, cima: 0x8d8a4c, quanto: .45 }), Math.max(1, rocks.length)); rockIM.count = rocks.length;
   rocks.forEach((r, i) => { assentaPedra(THREE, d, heightAt, r.x, r.z, r.s, r.yaw, r.s * .22); d.scale.set(r.s * 1.3, r.s, r.s); d.updateMatrix(); rockIM.setMatrixAt(i, d.matrix); if (r.s > .65) for (const l of [-.4, .4]) solids.push({ x: r.x + Math.cos(r.yaw) * r.s * l, z: r.z - Math.sin(r.yaw) * r.s * l, r: r.s }); /* Mod 482: a pedra é comprida (dois círculos) e as médias também seguram o herói */ });
   rockIM.castShadow = true; rockIM.receiveShadow = true; rockIM.name = 'via-rochas'; root.add(rockIM);
-  const tuft = (() => { const P = [], Nn = []; for (let k = 0; k < 7; k++) { const a = k * 2.399, r = .05 + .12 * (k % 3), lean = .2 + .1 * (k % 2), h = .4 + .1 * ((k * 5) % 4), cx = Math.cos(a) * r, cz = Math.sin(a) * r, px = -Math.sin(a) * .045, pz = Math.cos(a) * .045, tx = cx + Math.cos(a) * lean, tz = cz + Math.sin(a) * lean;
-      P.push(cx - px, 0, cz - pz, cx + px, 0, cz + pz, tx, h, tz); for (let v = 0; v < 3; v++) Nn.push(Math.cos(a) * .3, .95, Math.sin(a) * .3); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); return g; })();
-  const tufts = []; for (let i = 0; i < 20000 && tufts.length < (low ? 800 : 2000); i++) { const s = 30 + R() * (VIA_TOTAL - 30), hw = viaHalfWidth(s), off = (R() < .5 ? -1 : 1) * (4 + R() * (hw + 6)), p = viaPoint(s, off), q = viaQuery(p.x, p.z); if (!q || q.W < .6 || q.d < 4 || q.d > q.hw + 6 || Math.hypot(p.x - colX, p.z - colZ) < 50) continue; tufts.push({ x: p.x, z: p.z, s: .7 + R() * .8, yaw: R() * 6.28 }); }
-  const tuftIM = new THREE.InstancedMesh(tuft, new THREE.MeshLambertMaterial({ color: 0xa8994e, side: THREE.DoubleSide }), Math.max(1, tufts.length)); tuftIM.count = tufts.length;
-  { const tc = new THREE.Color(); tufts.forEach((t, i) => { d.position.set(t.x, heightAt(t.x, t.z) - .05, t.z); d.rotation.set(0, t.yaw, 0); d.scale.set(t.s, t.s * (.8 + .5 * hash2(t.x, t.z, 2)), t.s); d.updateMatrix(); tuftIM.setMatrixAt(i, d.matrix); const k = hash2(t.x, t.z, 4); tc.setRGB(.8 + .3 * k, .78 + .22 * k, .55 + .3 * (1 - k)); tuftIM.setColorAt(i, tc); }); }
-  tuftIM.name = 'via-capim'; root.add(tuftIM);
+  /* Mod 561: capim macio e papoulas de beira de estrada, em volta do herói. */
+  const relva = criaRelva(THREE, root, { altura: heightAt, leve: low, time: vento, nome: 'via', flores: [0xd8301f, 0xe2452c, 0xc92a2a, 0x9a7fd0, 0xf3e6b8], chao: (x, z) => {
+    const q = viaQuery(x, z); if (!q || q.W < .6 || q.d < 3.9 || Math.hypot(x - colX, z - colZ) < 56) return null; const n = fbm(x * .03, z * .03, 3, 4), k = smooth(.3, .72, n + .15 * smooth(600, 1300, q.s)), y = Math.hypot(heightAt(x + 1, z) - heightAt(x - 1, z), heightAt(x, z + 1) - heightAt(x, z - 1)) / 2; if (y > .75) return null;
+    return { d: (.55 + .45 * smooth(.35, .6, fbm(x * .06, z * .06, 2, 9))) * smooth(3.7, 6, q.d), r: C.grass[0] + (C.dry[0] - C.grass[0]) * k, g: C.grass[1] + (C.dry[1] - C.grass[1]) * k, b: C.grass[2] + (C.dry[2] - C.grass[2]) * k }; } });
   /* Marcos miliários a cada 200 m (coluna curta com o número), como na Via Appia. */
   const miles = []; for (let s = 200; s < VIA_GATE_S - 80; s += 200) { const side = miles.length % 2 ? 1 : -1, p = viaPoint(s, side * 4.6); if (!okSpot(p.x, p.z, 5)) continue; miles.push({ x: p.x, z: p.z }); }
-  const mileIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(.3, .34, 1.5, 10), marble, Math.max(1, miles.length)); mileIM.count = miles.length;
+  const mileIM = new THREE.InstancedMesh(geoMarco(THREE), matPedra(THREE, { cor: 0xd2cab8, cima: 0x8d8a5c, quanto: .4 }), Math.max(1, miles.length)); mileIM.count = miles.length;
   miles.forEach((t, i) => { d.position.set(t.x, heightAt(t.x, t.z) + .7, t.z); d.rotation.set(0, 0, .03); d.scale.setScalar(1); d.updateMatrix(); mileIM.setMatrixAt(i, d.matrix); solids.push({ x: t.x, z: t.z, r: .4 }); });
   mileIM.name = 'via-miliarios'; mileIM.castShadow = true; root.add(mileIM);
 
   /* A festa da véspera: três mesas compridas com bancos, pão, jarras e lanternas; a mesa do Editor na cabeceira, com o
      livro dos contratos aberto e o tinteiro; toldo vermelho sobre a cabeceira. */
   const lanterns = [];
-  { const F = FESTA.center, g = new THREE.Group(), parts = [], bread = [], jars = [];
-    for (const row of [-3.1, 3.1]) { parts.push({ g: new THREE.BoxGeometry(26, .12, 1.3), m: M(0, .82, row) }); for (let k = -12; k <= 12; k += 6) parts.push({ g: new THREE.BoxGeometry(.12, .82, 1.1), m: M(k, .41, row) });
-      for (const bs of [-1, 1]) parts.push({ g: new THREE.BoxGeometry(26, .09, .4), m: M(0, .46, row + bs * 1.05) });
-      for (let k = -12; k <= 12; k += 1.6) { if (R() < .4) bread.push({ g: new THREE.SphereGeometry(.16, 7, 4), m: M(k + (R() - .5) * .5, .93, row + (R() - .5) * .6, 0, 0, 0, 1.3, .6, 1) }); if (R() < .3) jars.push({ g: new THREE.CylinderGeometry(.09, .12, .3, 7), m: M(k + .4, 1.03, row + (R() - .5) * .5) }); } }
-    g.add(new THREE.Mesh(mergeGeos(THREE, parts), wood)); g.add(new THREE.Mesh(mergeGeos(THREE, bread), new THREE.MeshStandardMaterial({ color: 0xb98a4a, roughness: .9 }))); g.add(new THREE.Mesh(mergeGeos(THREE, jars), clay));
-    for (const lx of [-11, -3.6, 3.6, 11]) for (const row of [-3.1, 3.1]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .06, 2.6, 5), darkWood); pole.position.set(lx, 1.3, row * 1.55); g.add(pole); lanterns.push({ g, lx, ly: 2.7, lz: row * 1.55 }); }
+  { const F = FESTA.center, g = new THREE.Group(); peca(g, 'Mesa', 0, -3.1); peca(g, 'Mesa', 0, 3.1);
+    for (const lx of [-11, -3.6, 3.6, 11]) for (const row of [-3.1, 3.1]) { peca(g, 'Poste', lx, row * 1.55); lanterns.push({ g, lx, ly: 2.7, lz: row * 1.55 }); }
     g.name = 'festa-da-vespera'; place(g, F.x, F.z, FESTA.yaw, -.05); g.updateMatrixWorld(true);
     for (const row of [-3.1, 3.1]) for (let k = -13; k <= 13; k += 1.2) solids.push({ ...toW(g, k, row), r: .62 });
     for (const lt of lanterns) { const w = toW(g, lt.lx, lt.lz); lt.x = w.x; lt.z = w.z; solids.push({ x: w.x, z: w.z, r: .2 }); } }
-  { const E = FESTA.table, g = new THREE.Group();
-    g.add(new THREE.Mesh(mergeGeos(THREE, [{ g: new THREE.BoxGeometry(3.2, .12, 1.4), m: M(0, .9, 0) }, { g: new THREE.BoxGeometry(3.2, .9, .1), m: M(0, .45, -.65) }, { g: new THREE.BoxGeometry(.1, .9, 1.3), m: M(-1.55, .45, 0) }, { g: new THREE.BoxGeometry(.1, .9, 1.3), m: M(1.55, .45, 0) }]), darkWood));
-    const book = new THREE.Mesh(mergeGeos(THREE, [{ g: new THREE.BoxGeometry(.7, .09, .52), m: M(-.36, 1.01, .1, 0, 0, .05) }, { g: new THREE.BoxGeometry(.7, .09, .52), m: M(.36, 1.01, .1, 0, 0, -.05) }]), linen); g.add(book);
-    const cover = new THREE.Mesh(new THREE.BoxGeometry(1.48, .04, .58), new THREE.MeshStandardMaterial({ color: 0x5a1a14, roughness: .7 })); cover.position.set(0, .96, .1); g.add(cover);
-    const ink = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, .12, 8), gold); ink.position.set(1.05, 1.02, .3); g.add(ink);
-    const canopy = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.6, 4, 2), cloth); canopy.rotation.x = -Math.PI / 2 + .12; canopy.position.set(0, 3.3, .2); g.add(canopy);
-    const poles = mergeGeos(THREE, [[-2.5, -1.6], [2.5, -1.6], [-2.5, 1.8], [2.5, 1.8]].map(([x, z]) => ({ g: new THREE.CylinderGeometry(.07, .08, 3.4, 6), m: M(x, 1.7, z) }))); g.add(new THREE.Mesh(poles, darkWood));
+  { const E = FESTA.table, g = new THREE.Group(); peca(g, 'MesaEditor');
     g.name = 'mesa-do-editor'; place(g, E.x, E.z, FESTA.editorYaw); g.updateMatrixWorld(true);
     for (let k = -1.5; k <= 1.5; k += .75) solids.push({ ...toW(g, k, 0), r: .62 }); for (const [x, z] of [[-2.5, -1.6], [2.5, -1.6], [-2.5, 1.8], [2.5, 1.8]]) solids.push({ ...toW(g, x, z), r: .18 }); }
   /* Lanternas: um brilho por poste (sem luz real: barato no celular); acendem à noite. */
@@ -426,9 +378,9 @@ export function createViaWorld(THREE, { heightAt, low = false, detail = null, so
   function buildStep(budgetMs = 9) { const t0 = performance.now(); while (tileCursor < tiles.length && performance.now() - t0 < budgetMs) buildTile(tiles[tileCursor++]); return tileCursor >= tiles.length; }
   /** opts: { night (0..1) } */
   function update(dt, t, P, opts = {}) {
-    const n = clamp(opts.night || 0, 0, 1); if (lampMat) lampMat.opacity = n * (.75 + .1 * Math.sin(t * 7));
+    vento.value = t % 3600; if (P && root.visible) relva.tick(P); const n = clamp(opts.night || 0, 0, 1); if (lampMat) lampMat.opacity = n * (.75 + .1 * Math.sin(t * 7));
     lampCore.material.color.setRGB(.35 + .65 * n, .25 + .5 * n, .15 + .3 * n);
     if (token.visible && token.userData.glow) token.userData.glow.material.opacity = .45 + Math.sin(t * 3) * .25;
   }
-  return { root, ground, update, buildStep, solidAt, token, stats: () => ({ tiles: tiles.length, built: tileCursor, cells: cellsBuilt, tris: trisBuilt, trees: trees.cypress.length + trees.umbrella.length + trees.olive.length, rocks: rocks.length, tufts: tufts.length, miles: miles.length, solids: solids.length }) };
+  return { root, ground, update, buildStep, vesteKit, solidAt, token, stats: () => ({ tiles: tiles.length, built: tileCursor, cells: cellsBuilt, tris: trisBuilt, trees: trees.cypress.length + trees.umbrella.length + trees.olive.length, rocks: rocks.length, miles: miles.length, solids: solids.length }) };
 }

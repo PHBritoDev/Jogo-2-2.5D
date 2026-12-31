@@ -43,7 +43,7 @@ for (const [nome, make] of Object.entries(P)) test(`B7: ${nome} alcança alvo vo
     let hits = 0, a = 0; const s = make({ hit: () => hits++, ground: () => 0, blocked: () => false, event() {} }), T = { id: 1, alive: true, radius: 2, height: 3 }, feet = /Estrelas|Cerco/.test(nome) ? 1.15 : 0;
     const place = () => { T.x = Math.sin(a) * (v ? 4 : 0); T.z = 12 + (v ? Math.cos(a) * 2 : 0); T.y = 6.4 + feet; }; place();
     if (nome === 'Cerco') s.start(T, 14); else if (nome === 'Estrelas') s.start({ x: 0, y: 1.7, z: 0 }, T, 6); else if (nome === 'Juízo') s.start({ x: 0, y: 0, z: 0 }, T, 1); else s.start({ x: 0, y: nome === 'Ruptura em X' ? 1.3 : 0, z: 0 }, T, 0, 1);
-    for (let i = 0; i < 60 * 18 && s.active; i++) { a += v / 4 / 60; place(); if (nome === 'Cerco') s.fire(T); s.update(1 / 60, T, { valid: true }); }
+    for (let i = 0; i < 60 * 18 && s.active; i++) { a += v / 4 / 60; place(); s.update(1 / 60, T, { valid: true }); }
     assert.ok(hits > 0, nome + ' a ' + v + ' m/s');
   }
 });

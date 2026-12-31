@@ -19,7 +19,7 @@ import { WHITE_HOLE } from './celestial-whitehole3d.js';
 import { createSupernova } from './supernova3d.js';
 import { createAsasJuizo } from './asas-juizo3d.js';
 const TAU = Math.PI * 2;
-export const BLACKHOLE = Object.freeze({ above: 6.2, collapse: WHITE_HOLE.compression, boom: 15, damageRadius: WHITE_HOLE.radius });
+export const BLACKHOLE = Object.freeze({ above: 6.2, collapse: WHITE_HOLE.compression, boom: 26, damageRadius: WHITE_HOLE.radius });
 
 /* Disco de acreção do "olho": elipse (o mesh é achatado), nebulosa violeta/azul com cisalhamento diferencial e veios brancos. */
 const DISK_V = 'varying vec2 v;varying float wy;void main(){v=position.xy;wy=(modelMatrix*vec4(position,1.)).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
@@ -100,12 +100,12 @@ export function createBlackHoleVFX(T, scene, { ground = () => 0 } = {}) {
     }
     // ---- buraco negro: nasce ACIMA do herói, depois viaja pelo tiro
     const since = s.contact ? t - s.contact.time : -1, col = since >= 0 ? smooth(since / BLACKHOLE.collapse) : 0;
-    const birth = smooth((t - 3) / 1.6), grow = smooth((t - 5) / 5), since0 = s.contact ? s.contact.time : 12.35, voo = s.shot ? Math.min(1, Math.max(0, (t - 11) / Math.max(.2, since0 - 11))) : 0;
+    /* Mod 512: o Juízo ficou mais que o dobro. Em lugar com teto (porte .3) ele cresce menos para não atravessar a sala. */ const porte = hero?.porte ?? 1, birth = smooth((t - 3) / 1.6), grow = smooth((t - 5) / 5), since0 = s.contact ? s.contact.time : 12.35, voo = s.shot ? Math.min(1, Math.max(0, (t - 11) / Math.max(.2, since0 - 11))) : 0;
     /* arremesso com peso: recua um pouco, dispara e chega junto com o tiro de verdade */
-    if (hero) C.set(hero.pos.x, hero.pos.y + BLACKHOLE.above + 1.2 * grow, hero.pos.z); else C.set(o.x, o.y + BLACKHOLE.above, o.z);
+    if (hero) C.set(hero.pos.x, hero.pos.y + BLACKHOLE.above + (1.2 + 7.4 * porte) * grow, hero.pos.z); else C.set(o.x, o.y + BLACKHOLE.above, o.z);
     if (s.shot) { if (since < 0 || !voando) origem.copy(C); voando = true; alvo.set(g.x, g.y, g.z); /* bateu antes (parede): completa o resto sem pular */ if (s.contact) C.copy(ultimo).lerp(alvo, smooth(since / .12)); else ultimo.copy(caminho(voo, C)); rumo.copy(alvo).sub(origem); if (rumo.lengthSq() > .01) rumo.normalize(); } else voando = false;
     portal.position.copy(C); portal.visible = t >= 3 && col < 1;
-    const radius = (.15 + .6 * birth + 1.25 * grow) * (1 + .45 * smooth(voo)) * (1 - col) ** 1.6 * (1 + (s.shot ? .05 * Math.sin(t * 31) * smooth(voo) : 0)); /* cresce no caminho (antes encolhia pela metade) */
+    const radius = (.15 + .6 * birth + (1.25 + 3.1 * porte) * grow) * (1 + .45 * smooth(voo)) * (1 - col) ** 1.6 * (1 + (s.shot ? .05 * Math.sin(t * 31) * smooth(voo) : 0)); /* cresce no caminho (antes encolhia pela metade) */
     portal.scale.setScalar(Math.max(.001, radius)); portal.quaternion.copy(camera.quaternion); if (voo > 0) { /* o disco deita na direção do voo */ plano.setFromUnitVectors(eixoZ, Q.copy(rumo).multiplyScalar(-1)); giro.copy(camera.quaternion).slerp(plano, .45 * smooth(voo)); portal.quaternion.copy(giro); }
     disk.rotation.set(0, 0, -.32 + .05 * Math.sin(t * .4) - 1.5 * smooth(voo)); disk.scale.set(1.25, .46, 1); // elipse do "olho"
     nebula.rotation.z = -.32; U.time.value = t; U.k.value = 1; U.crush.value = col; U.chao.value = voo > 0 ? ground(C.x, C.z) : -1e4; portal.updateMatrixWorld(true);
@@ -147,16 +147,16 @@ export function createBlackHoleVFX(T, scene, { ground = () => 0 } = {}) {
     aim.set(g.x, g.y, g.z); const gy = ground(g.x, g.z), nrm = groundNormal(ground, g.x, g.z, [0, 1, 0]);
     if (t >= 10 && since < 0) marks.add(g.x, gy, g.z, BLACKHOLE.damageRadius / .86, .55, .25, 1, .28 + .12 * Math.sin(t * 6), 0, .2, 8, nrm); // zona de perigo real (raio de dano)
     if (since >= 0 && since < BLACKHOLE.collapse) { const k = since / BLACKHOLE.collapse;
-      for (let i = 0; i < (low ? 24 : 56); i++) { const a = i * 2.39996 + k * 4, r0 = (7 + hash(i) * 9) * (1 - k) ** 1.3, h = hash(i + 5) * 2.5 * (1 - k);
+      for (let i = 0; i < (low ? 24 : 56); i++) { const a = i * 2.39996 + k * 4, r0 = (9 + hash(i) * 15) * (1 - k) ** 1.3, h = hash(i + 5) * 2.5 * (1 - k);
         P.set(g.x + Math.cos(a) * r0, gy + .2 + h, g.z + Math.sin(a) * r0); Q.set(g.x + Math.cos(a + .3) * r0 * .7, gy + .4 + h * .7, g.z + Math.sin(a + .3) * r0 * .7);
         threads.seg(P.x, P.y, P.z, Q.x, Q.y, Q.z, .10, .02, i % 3 ? VIO : LAV, LAV, 0, .1); }
       glow.add(g.x, gy + 1, g.z, .5 + 2.4 * (1 - k), .5 + 2.4 * (1 - k), .55, .3, 1, .7, 0); glow.add(g.x, gy + 1.6, g.z, 1.2 + 2.6 * k, 1.2 + 2.6 * k, 1, .95, 1, .6 + .4 * k, 0); glow.add(g.x, gy + 1.6, g.z, 2 + 15 * k ** 3, .5 + .6 * k, .8, .6, 1, .9 * k * k, 0); /* ponto compacto que ganha brilho antes da expansão */ }
     const age = since - BLACKHOLE.collapse; debris.count = 0; qual = quality;
-    if (age >= 0 && !estourou) { estourou = true; nova.explode({ x: g.x, y: Math.max(g.y, gy + 1.6), z: g.z, gy, raio: BLACKHOLE.boom, paleta: 'juizo', dura: 3, pronta: true }); } if (since < 0) estourou = false;
+    if (age >= 0 && !estourou) { estourou = true; nova.explode({ x: g.x, y: Math.max(g.y, gy + 1.6), z: g.z, gy, raio: 14 + (BLACKHOLE.boom - 14) * porte, paleta: 'juizo', energia: 'ultimate', dura: 3, pronta: true }); } if (since < 0) estourou = false;
     nova.update(Math.max(0, Math.min(.05, t - antes)), camera, typeof innerHeight === 'number' ? innerHeight : 720); antes = t;
     if (age >= 0 && age < 2.2) { const k = age / 2.2, ex = easeOut(Math.min(1, age / .9)), fade = 1 - smooth((age - .7) / 1.5);
       marks.add(g.x, gy, g.z, BLACKHOLE.damageRadius * 1.6 * ex / .86, .45, .2, .95, .8 * fade, 0, k, 5, nrm);
-      debris.count = low ? 18 : 48; for (let i = 0; i < debris.count; i++) { const a = i * 2.4, r0 = (2 + hash(i + 2) * 16) * ex; pose.position.set(g.x + Math.cos(a) * r0, gy + .1 + Math.sin(Math.min(1, k * 1.6) * Math.PI) * (1 + hash(i) * 6), g.z + Math.sin(a) * r0);
+      debris.count = low ? 18 : 48; for (let i = 0; i < debris.count; i++) { const a = i * 2.4, r0 = (2 + hash(i + 2) * 26) * ex; pose.position.set(g.x + Math.cos(a) * r0, gy + .1 + Math.sin(Math.min(1, k * 1.6) * Math.PI) * (1 + hash(i) * 6), g.z + Math.sin(a) * r0);
         pose.rotation.set(k * 8 + i, a, k * 5); pose.scale.setScalar((1 - k) * (.6 + hash(i + 4))); pose.updateMatrix(); debris.setMatrixAt(i, pose.matrix); } debris.instanceMatrix.needsUpdate = true; }
     threads.end(); glow.end(); marks.end(t);
   }

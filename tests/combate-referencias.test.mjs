@@ -41,7 +41,7 @@ test('VFX: crescente branca de borda carmesim, esteira do dash, respingo de tint
   assert.equal(v.stats().splashes, 0, 'o respingo some sozinho');
   v.clear(); const c = v.stats(); assert.equal(c.slashes + c.waves + c.sparks + c.stars + c.splashes, 0);
   const src = fs.readFileSync(new URL('../slash-vfx3d.js', import.meta.url), 'utf8');
-  assert.ok(/prota: \{ core: 0xffffff, body: 0xfff1f4, rim: 0xff2346/.test(src) && /dash: \{ core: 0xffe8ec, body: 0xff1b3d/.test(src));
+  assert.ok(/prota: \{ core: 0xffffff, body: 0xff3a58, lua: 0xff2a4c, rim: 0xc00a2c/.test(src) && /dash: \{ core: 0xffe8ec, body: 0xff1b3d/.test(src));
   assert.ok(/slashVFX\.sample\(prota302\.dashKey,_dashA,_dashB,\{style:'dash'/.test(m), 'risco carmesim pelo trajeto do dash');
   assert.ok(/function speedLines\(/.test(m) && /speedLines\(\.55,\.28\)/.test(m) && /slashVFX\.splash\(p,\{power:big/.test(m));
 });

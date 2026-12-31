@@ -180,7 +180,7 @@ async function main() {
   await page.waitForFunction(() => {
     const toast = document.getElementById('quest-toast');
     return toast?.textContent?.includes('VILA DA CLAREIRA');
-  }, null, { timeout: 45000 });
+  }, null, { timeout: 180000 }); // Mod 562: os avisos entram em fila, um de cada vez; sem placa de vídeo o da vila demora a chegar
   // A interação exige estar sobre o piso superior do abrigo, não no terreno sob a plataforma.
   // teleport(x,z) posiciona os pés no terreno; a plataforma tem dois degraus caminháveis de 0,22 m.
   const platformPlacement = await page.evaluate(() => {

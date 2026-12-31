@@ -107,6 +107,23 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
    }
    m.rib(rail,.10,0xb49a77,5);m.rib(beam,.22,0x51433b,5);
   }
+  // Mod 529: a ponte flutuava, sem nada que a segurasse. Agora tem encontro de pedra em cada beira, dois mastros por lado,
+  // o cabo grosso que desce de um mastro ao outro com os pendurais, e escoras cravadas no paredão.
+  const L=end-start,yAt=z=>bridgeSection(Math.max(start,Math.min(end,start+z))).height-base,wAt=z=>bridgeSection(Math.max(start,Math.min(end,start+z))).width;
+  for(const [z0,d] of [[0,1],[L,-1]]){
+   const y0=yAt(z0),zp=z0+d*4.2,xp=wAt(zp)+.55;
+   for(let j=0;j<6;j++){const w=2*wAt(z0)+1.4+(j%2)*.7+j*.25,dep=5.2-j*.1;m.box(0,y0-1.05-j*1.5,z0-d*(1.1-(j%2)*.16),w,1.46,dep,j%2?0x6b625c:0x7d736a);}
+   for(const s of [-1,1]){
+    m.box(s*xp,yAt(zp)-1.1,zp,1.35,2.5,1.35,0x7d736a);m.tube([s*xp,yAt(zp),zp],[s*(xp-.12),yAt(zp)+6.1,zp],.34,.26,0x5a2f28);
+    m.tube([s*(xp-.12),yAt(zp)+6.1,zp],[s*(xp-.12),yAt(zp)+6.6,zp],.4,.12,0xb08a4a,6);
+    m.tube([s*(xp-.12),yAt(zp)+5.9,zp],[s*(xp+1.3),y0+.1,z0-d*5.5],.11,.11,0xb49a77,5);
+    for(const [u,q] of [[9,8],[14.5,11]])m.tube([s*(wAt(z0)-.6),y0-q,z0+d*.6],[s*(wAt(z0+d*u)*.86),yAt(z0+d*u)-.35,z0+d*u],.25,.19,0x51433b,6);
+   }
+   m.tube([-xp-.5,yAt(zp)+5.5,zp],[xp+.5,yAt(zp)+5.5,zp],.2,.2,0x5a2f28,6);
+  }
+  for(const s of [-1,1]){const za=4.2,zb=L-4.2,cabo=[],n=16,altura=u=>{const z=za+(zb-za)*u;return yAt(z)+1.75+4.2*(2*u-1)**2;};
+   for(let i=0;i<=n;i++){const u=i/n,z=za+(zb-za)*u,x=s*(wAt(z)+.32);cabo.push([x,altura(u),z]);if(i&&i<n)m.tube([x,altura(u),z],[s*wAt(z),yAt(z)-.2,z],.05,.05,0xb49a77,4);}
+   m.rib(cabo,.17,0xb49a77,6);}
  }
  for(const [i,s] of [[5,1.24],[9,.94],[18,1],[21,.68]])model('Torii dos peregrinos',i,m=>{torii(m,s);lantern(m,-4.5*s,0,-1,true,s);lantern(m,4.5*s,0,-1,true,s);});
  for(const [k,d] of DETOURS.entries()){const o=feature(d.name,TRAIL_SITES[k],m=>{
@@ -166,7 +183,7 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
  }
  const lightHall=hallDetails(T,{root,feature,landmarks});
  const animateBasins=dressBasins(T,{feature,ground,lib,root,landmarks,register});
- const water=lakes(T),snow=weather(T,low),sky=skyVeil(T);root.add(water.group,snow.mesh,sky.mesh);
+ const water=lakes(T,(x,z)=>landscape(x,z)),snow=weather(T,low),sky=skyVeil(T);root.add(water.group,snow.mesh,sky.mesh);
  const relative=(x,z)=>[x-CASTLE.x,z-CASTLE.z];
  function reserve(x,z){const [dx,dz]=relative(x,z);
   return Math.abs(dx)<81&&dz>=-110&&dz<92||near(x,z,TOWN,TOWN.flat+4)||Math.abs(dx)<25&&dz>=-190&&dz<-110||Math.abs(x-DOJO.x)<22&&z>=-1686&&z<DOJO.z+25||SHELTERS.some(s=>near(x,z,s,6))||clearings.some(s=>near(x,z,s,5))||landmarkSolids.some(s=>near(x,z,s,s.r+3));}
@@ -210,7 +227,7 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
    c.lerp(tone.set(0xd7b7c2),flower*(.50+.23*ns)).lerp(tone.set(0xe3dedc),cold*.31*(1-rock));
    // Rocha estratificada (faixas horizontais) com neve presa nas saliências das camadas frias.
    const strata=Math.sin(y*.42+ns*4);
-   c.lerp(rockTone.set(cold>.5?0x5e6875:0x675b55).multiplyScalar((.82+.36*ns)*(.86+.14*strata)),rock*.88);
+   c.lerp(rockTone.set(cold>.5?0x5e6875:0x84726a).multiplyScalar((.82+.36*ns)*(.86+.14*strata)),rock*.88);
    if(cold>.5)c.lerp(tone.set(0xe4ebf2),rock*cold*smooth(.55,.95,strata)*.6);
    mix.push(flower*(.50+.5*ns),cold*(1-rock*.85),road);c.multiplyScalar(.91+.23*n2);h.push(x,y-.12,z);colors.push(c.r,c.g,c.b);uv.push(x*.15,z*.15);
    if(i&&j){const a=j*n+i-n-1,b=a+1,d=a+n,e=d+1;
@@ -307,21 +324,22 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
    /* MOD 394 — a célula grossa (48–64 m) passava POR CIMA de ravinas estreitas (a ponte do dojo, a ravina da vigia):
       o maciço ficava 3–4 m acima do chão real e o herói que caía ali "andava dentro do chão". Perto dos caminhos a
       cota do vértice é o MÍNIMO do relevo no entorno da célula (o maciço nunca cobre o chão detalhado). */
-   if(q.d<260)for(const ox of [-S*.5,0,S*.5])for(const oz of [-S*.5,0,S*.5]){if(!ox&&!oz)continue;const qq=nearestPath(x+ox,z+oz);
+   if(q.d<188)for(const ox of [-S*.5,0,S*.5])for(const oz of [-S*.5,0,S*.5]){if(!ox&&!oz)continue;const qq=nearestPath(x+ox,z+oz);
     if(qq.d<260)y=Math.min(y,landscape(x+ox,z+oz,qq)-8*(1-smooth(195,235,qq.d))-1.5);}
-   pos[k*3]=x;pos[k*3+1]=y;pos[k*3+2]=z;meta.push(q);ok[k]=z<-420||(x>300&&z<-60)?1:0;}
+   const beira=z>=-420&&z<-368&&x<-300;if(beira)y=Math.min(y,ground(x,z)-3);/* Mod 529: a serra parava 50 m antes do vale do vulcão e sobrava uma chapa cinza no ar */
+   pos[k*3]=x;pos[k*3+1]=y;pos[k*3+2]=z;meta.push(q);ok[k]=beira||z<-420||(x>300&&z<-60)?1:0;}
   const Y=(i,j)=>pos[(Math.max(0,Math.min(nz,j))*W+Math.max(0,Math.min(nx,i)))*3+1];
   const forest=new T.Color(),cc=new T.Color();
   for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const k=j*W+i,q=meta[k],x=pos[k*3],y=pos[k*3+1],z=pos[k*3+2];
-   const slope=Math.hypot(Y(i+1,j)-Y(i-1,j),Y(i,j+1)-Y(i,j-1))/(2*S),rel=y-q.y,cold=Math.max(snowAt(q.i),smooth(70,150,rel));
-   const ns=noise(x*.021,z*.021),rock=smooth(.3,.72,slope),high=smooth(85,140,rel);
+   const slope=Math.hypot(Y(i+1,j)-Y(i-1,j),Y(i,j+1)-Y(i,j-1))/(2*S),rel=y-q.y,cold=Math.max(snowAt(q.i),smooth(150,250,rel));
+   const ns=noise(x*.021,z*.021),rock=smooth(.3,.72,slope),high=smooth(85,140,rel)*cold,terra=1-cold;/* Mod 529: a serra da Primavera tem a mesma terra do vale; antes virava uma chapa cinza de neve logo atrás dele */
    const gully=smooth(0,14,(Y(i+1,j)+Y(i-1,j)+Y(i,j+1)+Y(i,j-1))*.25-y),streak=noise(x*.09,z*.013);
    forest.set(cold>.5?0x2f4436:0x3f5442).multiplyScalar(.75+.4*ns);
    cc.set(cold>.5?0xd3dde7:0x8b7d77).multiplyScalar(.84+.2*ns+.08*high).lerp(forest,(1-high)*smooth(.25,.6,ns)*(1-rock)*.85);
    const band=Math.sin(y*.085+streak*3);
    cc.lerp(rockTone.set(0x4b5461).multiplyScalar((.75+.45*streak)*(.86+.14*band)),rock*.92);
    if(cold>.5)cc.lerp(tone.set(0xdfe7ef),rock*smooth(.5,.95,band)*.5);
-   cc.lerp(tone.set(0xeef3f8),high*(1-rock)*.8).lerp(tone.set(0x6f7f95),gully*.32);col.push(cc.r,cc.g,cc.b);
+   cc.lerp(tone.set(0xeef3f8),high*(1-rock)*.8).lerp(tone.set(0x6f7f95),gully*.32).lerp(tone.set(0x4a3a37).multiplyScalar(.6+.42*ns+.1*band),terra*.92);col.push(cc.r,cc.g,cc.b);
    if(i&&j&&ok[k]&&ok[k-1]&&ok[k-W]&&ok[k-W-1]){const a=k-W-1,b=k-W,d=k-1,e=k;idx.push(a,d,b,b,d,e);}
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
@@ -397,10 +415,11 @@ export function createSakuraWorld(T,scene,{ground,low,exclude,cut}){
   snow.update(P,now*.001,cold,inside?0:Math.max(blossom*.78,cold*.92)*w,innerHeight);
   townGlow.color.setScalar(.5+.55*nightK);smoke.mesh.visible=near(P.x,P.z,TOWN,520);if(smoke.mesh.visible)smoke.update(now*.001,innerHeight,nightK);
  }
- function solidAt(x,z,y,step,head){
+ /** `fino` (Mod 561): ignora poste, braseiro, poço e tronco mais finos que isso; a câmera passa por eles sem encolher. */
+ function solidAt(x,z,y,step,head,fino=0){
   if(!active)return false;
   if(Number.isFinite(y)&&contacts.blocked(x,z,y,step,head))return true;
-  const hits=p=>(p.x-x)**2+(p.z-z)**2<(p.r+.18)**2;
+  const hits=p=>p.r>=fino&&(p.x-x)**2+(p.z-z)**2<(p.r+.18)**2;
   if(landmarkSolids.some(hits))return true;
   for(let ix=Math.floor((x-2)/TILE);ix<=Math.floor((x+2)/TILE);ix++)
    for(let iz=Math.floor((z-2)/TILE);iz<=Math.floor((z+2)/TILE);iz++)

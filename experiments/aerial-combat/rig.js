@@ -16,7 +16,7 @@ export function measure(root){root.updateWorldMatrix(true,true);root.traverse(o=
 export function inPlace(clip,{vertical=false,reference=[0,1,0]}={}){const c=clip.clone();for(const t of c.tracks)if(/Hips\.position$/i.test(t.name)){for(let i=0;i<t.values.length;i+=3){t.values[i]=reference[0];t.values[i+2]=reference[2];if(vertical)t.values[i+1]=reference[1];}}return c;}
 
 export async function loadRig(kind='new'){
- const url=kind==='new'?'../../Prota_otimizado_2K.glb':'../../Protagonista.glb';
+ const url='../../Prota_otimizado_2K.glb'; // Mod 497: o corpo antigo foi excluído
  const gltf=await new GLTFLoader().loadAsync(new URL(url,import.meta.url).href),root=gltf.scene;
  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;}});
  const bounds=measure(root),h=bounds.max.y-bounds.min.y,scale=1.8/h;root.scale.setScalar(scale);root.position.y=-bounds.min.y*scale;

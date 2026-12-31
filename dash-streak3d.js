@@ -6,7 +6,7 @@ import { softParticles, ribbons, hash } from './celestial-fxkit3d.js';
  * Também desenha as PENAS das investidas aéreas dos Bispos (malha de pena instanciada, cor da asa, gira, cai e freia).
  * Buffers fixos: 1 fita + 1 partícula + 1 malha instanciada.
  */
-export const DASH_COLORS = Object.freeze({ hero: [1, .9, .55], vhazrael: [.85, .3, 1], vorgazhek: [.55, .7, 1], zarkhael: [1, .35, .25], veraxion: [.45, .75, 1], greedA: [1, .78, .3], greedB: [1, .35, .75], bandit: [.8, .16, .1], banditR: [.45, .7, 1], banditP: [.9, .3, .1] }); // Mod 481: Cobradores
+export const DASH_COLORS = Object.freeze({ hero: [1, .9, .55], vhazrael: [.85, .3, 1], vorgazhek: [.55, .7, 1], zarkhael: [1, .35, .25], veraxion: [.45, .75, 1], greedA: [1, .78, .3], greedB: [1, .35, .75], bandit: [.8, .16, .1], banditR: [.45, .7, 1], banditP: [.9, .3, .1], mestra: [1, .55, .8], campeao: [1, .74, .22] }); // Mod 481: Cobradores
 export const FEATHER_COLORS = Object.freeze({ vhazrael: 0x120a18, vorgazhek: 0x1b2238, zarkhael: 0x2a0c0c, veraxion: 0xd8dce8 });
 export function createDashStreaks(T, scene) {
   const root = new T.Group(); root.name = 'DashStreaks'; scene.add(root);

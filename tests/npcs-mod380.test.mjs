@@ -1,5 +1,4 @@
-// Mod 380 — NPCs das cidades: cabelo encaixado com a cabeça EM PÉ (pose de ligação) e preso ao osso Head; pose do papel
-// devolvida osso a osso; corpo acompanha o olhar para o herói; vendedor vigiando a estrada sem a pose de luta.
+// Mod 380 — NPCs das cidades: cabelo do Mod 553; corpo acompanha o olhar para o herói; vendedor vigiando a estrada sem a pose de luta.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,11 +6,9 @@ const R = new URL('../', import.meta.url);
 const fac = fs.readFileSync(new URL('eldoria-meshy-npcs.js', R), 'utf8'), life = fs.readFileSync(new URL('eldoria-npc-life.js', R), 'utf8');
 const { createVillagerBrain, VILLAGER_PROFILES } = await import(new URL('eldoria-npc-life.js', R));
 
-test('cabelo: mede na pose neutra (skeleton.pose, corpo sem inclinação), prende ao Head e devolve a pose do clipe', () => {
-  const iNeutral = fac.indexOf('if(role!==\'down\'&&hair)neutral();'), iHair = fac.indexOf('F.head.attach(accessory)'), iRestore = fac.indexOf('if(role!==\'down\'&&hair)restorePose();');
-  assert.ok(iNeutral > 0 && iHair > iNeutral && iRestore > iHair, 'ordem: neutra → encaixe/attach → restaura');
-  assert.match(fac, /o\.skeleton\.pose\(\)/); assert.match(fac, /saved\.push\(\[o,o\.position\.clone\(\),o\.quaternion\.clone\(\),o\.scale\.clone\(\)\]\)/);
-  assert.match(fac, /body\.rotation\.copy\(bodyRot\)/);
+test('cabelo: vem modelado para o corpo e segue os ossos, sem medir pose em jogo (Mod 553)', () => {
+  const hair = fs.readFileSync(new URL('cabelo-aldeao3d.js', R), 'utf8'); assert.match(fac, /vesteCabelo\(THREE,corpo,cena,/); assert.match(hair, /SkinnedMesh/);
+  assert.doesNotMatch(fac, /restorePose|F\.head\.attach/);
 });
 
 test('olhar: corpo gira junto (limitado) e vigiar a estrada não usa a pose de luta', () => {

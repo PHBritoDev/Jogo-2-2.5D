@@ -39,17 +39,14 @@ test('diretor: "ask" só continua quando o jogo responde; pular encerra na hora'
   d.skip(); assert.equal(fim, true); assert.equal(log.at(-1), 'end:pulou');
 });
 
-test('prólogo (Mod 407): a noite da morte no escuro, depois caminhada, ajoelhar, "Ainda não", asas retiradas', () => {
+test('prólogo (Mod 498): escuro, caminhada, ajoelhar; Deus conta a morte, a missão dos quatro selos e as asas', () => {
   const s = heavenScene(), texto = JSON.stringify(s);
   const ids = s.flatMap(x => [x.id, ...(x.with || []).map(w => w.id)]);
-  for (const id of ['noite-escura', 'golpe-no-escuro', 'abrir-luz', 'heroi-caminha', 'heroi-ajoelha', 'retirar-asas']) assert.ok(ids.includes(id), id);
-  assert.ok(ids.indexOf('noite-escura') < ids.indexOf('golpe-no-escuro') && ids.indexOf('golpe-no-escuro') < ids.indexOf('abrir-luz'));
-  assert.match(texto, /dívida do pão/);
-  assert.match(texto, /Corre, Lira/);
-  assert.match(texto, /"Ainda não\."/);
-  assert.match(texto, /Essas asas ficam aqui/);
-  assert.doesNotMatch(texto, /quarto mundo|traga-o|recipiente/i, 'o porquê da volta fica escondido');
-  assert.ok(s.filter(x => x.type === 'say').every(x => [SPEAKERS.god, 'heroi', 'Lira', 'Cobrador'].includes(x.who)));
+  for (const id of ['noite-escura', 'abrir-luz', 'heroi-caminha', 'heroi-ajoelha', 'retirar-asas', 'ceu-luz']) assert.ok(ids.includes(id), id);
+  assert.ok(ids.indexOf('noite-escura') < ids.indexOf('abrir-luz'));
+  for (const re of [/VHAZRAEL matou você/, /mandar você de volta/, /Quatro selos protegem ela/, /Cada Bispo carrega um/, /faltam seis/, /marca na mão/]) assert.match(texto, re);
+  assert.equal(SPEAKERS.god, 'Deus');
+  assert.ok(s.filter(x => x.type === 'say').every(x => [SPEAKERS.god, 'heroi'].includes(x.who) && x.text.length < 125));
   assert.ok(sceneDuration(s) > 20 && sceneDuration(s) < 60, 'ritmo do prólogo');
 });
 
@@ -63,11 +60,11 @@ test('despertar (Mod 317): deitado olhando o céu, piscadas, levanta, Aethraziel
   assert.ok(ordem.indexOf('aceitar-missao') < ordem.indexOf('prologo-card'));
   const falas = s.filter(x => x.type === 'say').map(x => personalize(x, 'Davi'));
   assert.ok(falas.some(f => f.who === GUIDE_NAME && /^Davi\. Consegue andar/.test(f.text)));
-  assert.ok(falas.some(f => /Por quê\?/.test(f.text)) && falas.some(f => f.who === GUIDE_NAME && /Não respondi/.test(f.text)), 'a pergunta fica sem resposta');
+  assert.ok(falas.some(f => /me trouxe de volta\?/.test(f.text)) && falas.some(f => f.who === GUIDE_NAME && /Foi Deus/.test(f.text)), 'quem trouxe o herói de volta foi Deus, não o anjo');
   assert.ok(falas.every(f => f.text.length < 125), 'falas curtas e humanas');
   assert.ok(!/Paulo/.test(JSON.stringify(s)), 'sem nome fixo');
   const ws = wingsScene(), w = ws.map(x => x.id || x.type), fold = ws.findIndex(x => (x.with || []).some(q => q.id === 'anjo-recolhe-asas'));
-  assert.ok(fold >= 0 && fold < w.indexOf('sino-ouvido'), 'asas recolhidas antes de ouvir o sino');
+  assert.ok(fold >= 0 && fold < w.indexOf('grito-ouvido'), 'asas recolhidas antes de ouvir os gritos');
 });
 
 test('cena completa roda do começo ao fim com respostas automáticas', async () => {

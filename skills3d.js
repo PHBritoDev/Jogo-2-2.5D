@@ -8,10 +8,10 @@
 export const MANA = { max: 100, regenCalm: 6, regenCombat: 2.4, hitGain: 5, hitGainInterval: 650 };
 
 export const SKILLS = {
-  magic: { id: 'magic', name: 'Cerco das Cinco Lâminas Celestiais', key: '1', mana: 18, cooldown: 1800, unlockStep: 4,
-    lockReason: 'Compre no Relicário depois de libertar as crianças.' },
+  magic: { id: 'magic', name: 'Cerco das Cinco Lâminas Celestiais', key: '1', mana: 24, cooldown: 8000, unlockStep: 4,
+    lockReason: 'Este poder ainda não é seu. Ele chega à loja depois de salvar as crianças.' },
   magic2: { id: 'magic2', name: 'Chuva de Estrelas Celestiais', key: '2', mana: 42, cooldown: 10000, unlockStep: 6,
-    lockReason: 'Compre no Relicário depois de vencer as sentinelas.' },
+    lockReason: 'Este poder ainda não é seu. Ele chega à loja dentro da mina.' },
   magic3: { id: 'magic3', name: 'Tornado da Fênix Celestial', key: '3', mana: 45, cooldown: 12000, unlockBishops: 1,
     lockReason: 'Compre no Relicário depois de vencer VHAZRAEL.' },
   ultimate: { id: 'ultimate', name: 'Julgamento Divino — Colapso da Luz Eterna', key: '4', mana: 80, cooldown: 30000, unlockBishops: 2,
@@ -33,10 +33,13 @@ Object.assign(SKILLS, {
     lockReason: 'Compre o Olho da Tempestade no Relicário.' }
 });
 export const EXTRA_SKILLS = ['skill_x_rupture', 'skill_twin_portals', 'skill_judgment_dragon', 'skill_storm_eye'];
-/** Palavras que podem ocupar os três espaços normais (botões 1, 2 e 3). */
+/** Palavras que podem ocupar os dois espaços de poder (botões 1 e 2). */
 export const SLOT_SKILLS = ['magic', 'magic2', 'magic3', ...EXTRA_SKILLS];
-export const SLOT_IDS = ['magic', 'magic2', 'magic3'];                 // ids dos botões/atalhos (posições fixas no HUD)
-export const DEFAULT_LOADOUT = Object.freeze(['magic', 'magic2', 'magic3']);
+/** Mod 546 (A4): dois poderes e uma habilidade, e só. O terceiro lugar do save guarda a habilidade: a da espada, a do Bispo ou a ultimate. */
+export const SLOT_IDS = ['magic', 'magic2'];
+export const HABILIDADES = ['espada', 'bispo', 'ultimate'];
+export const BOTAO_DA_HABILIDADE = Object.freeze({ espada: 'sword-skill', bispo: 'bispo', ultimate: 'ultimate' });
+export const DEFAULT_LOADOUT = Object.freeze(['magic', 'magic2', 'espada']);
 
 /** Palavras disponíveis para os espaços: compradas (ou todas no modo de teste). */
 export function ownedSlotSkills({ owned = [], testAll = false } = {}) {
@@ -45,25 +48,31 @@ export function ownedSlotSkills({ owned = [], testAll = false } = {}) {
 }
 /** Saves antigos não têm loadout: começa no padrão. IDs inválidos ou repetidos voltam ao padrão daquele espaço. */
 export function normalizeLoadout(loadout) {
-  const out = [0, 1, 2].map(i => { const id = Array.isArray(loadout) ? loadout[i] : null; return SLOT_SKILLS.includes(id) ? id : null; });
-  for (let i = 0; i < 3; i++) if (out[i] && out.indexOf(out[i]) !== i) out[i] = null;
-  for (let i = 0; i < 3; i++) if (!out[i]) out[i] = !out.includes(DEFAULT_LOADOUT[i]) ? DEFAULT_LOADOUT[i] : SLOT_SKILLS.find(id => !out.includes(id));
-  return out;
+  const L = Array.isArray(loadout) ? loadout : [], out = [0, 1].map(i => SLOT_SKILLS.includes(L[i]) ? L[i] : null);
+  if (out[1] && out[1] === out[0]) out[1] = null;
+  for (let i = 0; i < 2; i++) if (!out[i]) out[i] = !out.includes(DEFAULT_LOADOUT[i]) ? DEFAULT_LOADOUT[i] : SLOT_SKILLS.find(id => !out.includes(id));
+  return [...out, HABILIDADES.includes(L[2]) ? L[2] : 'espada'];
 }
+/** A habilidade que vale agora: a escolhida, se o jogador já a tem; senão a da espada, que todo mundo tem. */
+export function habilidadeAtual(loadout, { owned = [], bispos = 0, testAll = false } = {}) {
+  const have = owned instanceof Set ? owned : new Set(owned), h = normalizeLoadout(loadout)[2];
+  return h === 'ultimate' && (testAll || have.has('ultimate')) || h === 'bispo' && bispos > 0 ? h : 'espada';
+}
+export function equipaHabilidade(loadout, id) { const cur = normalizeLoadout(loadout); if (HABILIDADES.includes(id)) cur[2] = id; return cur; }
 /** Equipa uma Palavra num espaço. Fora de combate apenas, só Palavras compradas; se ela já estava em outro espaço, troca. */
 export function equipSlot(loadout, slot, id, { owned = [], testAll = false, inCombat = false, busy = false } = {}) {
   const cur = normalizeLoadout(loadout);
   if (inCombat) return { ok: false, reason: 'Troque os poderes fora de combate.', loadout: cur };
   if (busy) return { ok: false, reason: 'Espere o poder atual terminar.', loadout: cur };
-  if (!(slot >= 0 && slot < 3)) return { ok: false, reason: 'Espaço inválido.', loadout: cur };
+  if (!(slot >= 0 && slot < 2)) return { ok: false, reason: 'Espaço inválido.', loadout: cur };
   if (!ownedSlotSkills({ owned, testAll }).includes(id)) return { ok: false, reason: (SKILLS[id] || {}).lockReason || 'Palavra desconhecida.', loadout: cur };
-  const other = cur.indexOf(id); if (other >= 0) cur[other] = cur[slot];
+  const other = cur.slice(0, 2).indexOf(id); if (other >= 0) cur[other] = cur[slot];
   cur[slot] = id; return { ok: true, loadout: cur };
 }
 /** Primeiro espaço cuja Palavra ainda não foi comprada (para equipar automaticamente uma Palavra recém-comprada). */
 export function autoSlotFor(loadout, owned) {
   const have = owned instanceof Set ? owned : new Set(owned), cur = normalizeLoadout(loadout);
-  return cur.findIndex(id => !have.has(id));
+  return cur.slice(0, 2).findIndex(id => !have.has(id));
 }
 
 /** Conjunto de habilidades liberadas: as que o jogador comprou na Loja Central (Mod 188). */

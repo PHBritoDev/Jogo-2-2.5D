@@ -75,7 +75,7 @@ export function createProtaVFX(T, scene) {
     s.g.position.set(p.x + dir.x * .15, p.y + .95, p.z + dir.z * .15); s.g.rotation.set(0, Math.atan2(dir.x, dir.z) - Math.PI / 2, 0);
   }
   // ---------------- energia: setor/anel e onda ----------------
-  const palette = { prota: [0xffffff, 0xe6ecff, 0xff2a3a], aurora: [0xffe9ec, 0xff163a, 0xa52dff], vigilia: [0xe4fcff, 0x299bff, 0x7acfff], quantum: [0xffdf7a, 0x8f35ff, 0xff58cb], celeste: [0xffffff, 0xffd271, 0xfff1b0] };
+  const palette = { prota: [0xffffff, 0xe6ecff, 0xff2a3a], aurora: [0xffe9ec, 0xff163a, 0xa52dff], vigilia: [0xe4fcff, 0x299bff, 0x7acfff], quantum: [0xffdf7a, 0x8f35ff, 0xff58cb], sakura: [0xffffff, 0xff8ab8, 0xffd6e6], celeste: [0xffffff, 0xffd271, 0xfff1b0] };
   const energyFrag = `precision highp float;varying vec2 vUv;varying vec3 vP;uniform float radius,band,age,life,span,fade,wave,seed;uniform vec3 core,rim,fil;${noise}
     void main(){float a;float x;float t=clamp(age/life,0.,1.);
       if(wave>.5){x=vUv.y;float across=abs(vUv.x-.5)*2.;a=smoothstep(1.,.78,across)*smoothstep(0.,.35,x)*(1.-smoothstep(.75,1.,x));}

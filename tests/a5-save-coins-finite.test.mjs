@@ -67,8 +67,8 @@ test('A5: already claimed boss and portal rewards stay claimed through reload', 
 
 test('A5: quest objective after portal crossing points to the actual boss', () => {
   assert.match(questPresentation(6).objective, /Entre no portal/);
-  assert.match(questPresentation(7).objective, /Derrote VHAZRAEL/);
-  assert.match(questPresentation(7).objective, /Primeiro Bispo/);
+  assert.match(questPresentation(7).objective, /Mate VHAZRAEL/);
+  assert.match(questPresentation(7).objective, /primeiro selo/);
   assert.doesNotMatch(questPresentation(7).objective, /Atravesse o portal/);
 });
 
@@ -81,11 +81,12 @@ test('A5: corrupt XP, time, combat stats and narrative checkpoint counters canno
   assert.equal(restored.questStep, 7);
   assert.equal(restored.coins, 18);
   for (const value of [restored.xp, restored.playSeconds, restored.stats.kills,
-    restored.stats.rescues, restored.stats.bishops, restored.lateFoundStep,
+    restored.stats.bishops, restored.lateFoundStep,
     restored.lateFightIndex, restored.gauntletIndex]) {
     assert.ok(Number.isFinite(value));
     assert.equal(value, 0);
   }
+  assert.equal(restored.stats.rescues, 1); // Mod 501: quem passou da etapa 5 salvou as crianças
   assert.deepEqual(migrateProgress(restored), restored);
 });
 
@@ -132,7 +133,7 @@ test('A5: corrupted sewer objective substeps never crash HUD rendering', () => {
     assert.ok(objective.objective.length > 0);
   }
   assert.match(questPresentation(4, 0).objective, /trilha/);
-  assert.match(questPresentation(4, 3).objective, /ponte/);
+  assert.match(questPresentation(4, 3).objective, /buraco/);
 });
 
 test('A5: invalid Act I substep cannot poison checkpoint transitions', () => {

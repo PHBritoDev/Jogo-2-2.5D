@@ -79,20 +79,20 @@ test('Habilidades antigas intactas; novas são extras com IDs próprios', () => 
   assert.equal(SKILLS.ultimate.mana, 80); assert.equal(SKILLS.ultimate.cooldown, 30000);
 });
 test('Espaços: save antigo carrega o padrão; equipar só o que foi comprado, fora de combate; troca sem duplicar', () => {
-  assert.deepEqual(normalizeLoadout(undefined), ['magic', 'magic2', 'magic3']); assert.deepEqual(normalizeLoadout(['x', 'magic', 'magic']), ['magic3', 'magic', 'magic2'].length && normalizeLoadout(['x', 'magic', 'magic']).length === 3 ? normalizeLoadout(['x', 'magic', 'magic']) : null);
+  assert.deepEqual(normalizeLoadout(undefined), ['magic', 'magic2', 'espada']); assert.deepEqual(normalizeLoadout(['x', 'magic', 'magic']), ['magic3', 'magic', 'magic2'].length && normalizeLoadout(['x', 'magic', 'magic']).length === 3 ? normalizeLoadout(['x', 'magic', 'magic']) : null);
   assert.equal(new Set(normalizeLoadout(['x', 'magic', 'magic'])).size, 3);
   const owned = ['magic', 'skill_x_rupture'];
   assert(!equipSlot(undefined, 0, 'skill_twin_portals', { owned }).ok);
   assert(!equipSlot(undefined, 0, 'skill_x_rupture', { owned, inCombat: true }).ok);
-  const r = equipSlot(undefined, 1, 'skill_x_rupture', { owned }); assert(r.ok); assert.deepEqual(r.loadout, ['magic', 'skill_x_rupture', 'magic3']);
-  const swap = equipSlot(r.loadout, 0, 'skill_x_rupture', { owned }); assert.deepEqual(swap.loadout, ['skill_x_rupture', 'magic', 'magic3']);
+  const r = equipSlot(undefined, 1, 'skill_x_rupture', { owned }); assert(r.ok); assert.deepEqual(r.loadout, ['magic', 'skill_x_rupture', 'espada']);
+  const swap = equipSlot(r.loadout, 0, 'skill_x_rupture', { owned }); assert.deepEqual(swap.loadout, ['skill_x_rupture', 'magic', 'espada']);
   assert.deepEqual(ownedSlotSkills({ testAll: true }), SLOT_SKILLS); assert.equal(autoSlotFor(undefined, ['magic']), 1);
   const u = new Set(['skill_x_rupture']); assert(canCast('skill_x_rupture', { unlocked: u, mana: 26 }).ok); assert(!canCast('skill_x_rupture', { unlocked: u, mana: 25 }).ok); assert(!canCast('skill_x_rupture', { unlocked: u, mana: 99, now: 1, cooldownUntil: { skill_x_rupture: 5000 } }).ok);
 });
-test('Quantum: bloqueada antes da metade do Ato III mesmo com ouro e nível; liberada na etapa 17', () => {
-  const q = SHOP_ITEMS.find(i => i.id === 'quantum'); assert.equal(q.kind, 'sword'); assert.equal(q.step, 17);
-  for (const step of [15, 16]) { const st = shopStatus(q, { questStep: step, level: 99, coins: 9999 }); assert.equal(st.state, 'locked'); assert(/metade do Ato III/.test(st.reason)); assert(!buyItem(q, { questStep: step, level: 99, coins: 9999 }).ok); }
-  assert(buyItem(q, { questStep: 17, level: 8, coins: q.cost }).ok);
+test('Quantum: bloqueada antes do Ato IV mesmo com ouro e nível; liberada na etapa 21', () => {
+  const q = SHOP_ITEMS.find(i => i.id === 'quantum'); assert.equal(q.kind, 'sword'); assert.equal(q.step, 21);
+  for (const step of [17, 20]) { const st = shopStatus(q, { questStep: step, level: 99, coins: 9999 }); assert.equal(st.state, 'locked'); assert(/Torre \(Ato IV\)/.test(st.reason)); assert(!buyItem(q, { questStep: step, level: 99, coins: 9999 }).ok); }
+  assert(buyItem(q, { questStep: 21, level: 24, coins: q.cost }).ok);
   assert(SWORDS.quantum.damage > SWORDS.vigilia.damage && SWORDS.quantum.damage < SWORDS.celeste.damage);
   assert.equal(new Set(SHOP_ITEMS.map(i => i.id)).size, SHOP_ITEMS.length, 'nenhum id duplicado');
 });

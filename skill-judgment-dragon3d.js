@@ -16,7 +16,7 @@ export class JudgmentDragon{
   this.active=true;this.phase='channel';this.time=this.age=this.acc=0;this.mul=mul;this.mouth=0;this.bitten=false;this.bombed=false;
   this.id=target?.alive?target.id:null;this.resist=!!target?.resist;this.source=copy(source);
   this.yaw=target?.alive?Math.atan2(target.x-source.x,target.z-source.z):yaw;Object.assign(this.dir,{x:Math.sin(this.yaw),y:0,z:Math.cos(this.yaw)});
-  this.scale=3.8*Math.max(1,Math.min(1.5,(target?.radius||.6)/2));
+  this.scale=5.4*Math.max(1,Math.min(1.5,(target?.radius||.6)/2));
   Object.assign(this.head,{x:source.x,y:source.y+1.2,z:source.z});this.trailCount=this.trailHead=0;this.push();
   Object.assign(this.ball,{active:false,impactTime:-1});this.event('channel');return true;
  }

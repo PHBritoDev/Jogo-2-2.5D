@@ -3,10 +3,13 @@
  * `node tools/seguranca/tabelas.mjs` mostra o SQL; o teste tests/seguranca-mod474.test.mjs compara com a migração.
  * Teto por etapa = campanha até ali com folga + tudo o que é opcional. O que passa do teto é cortado, não vira punição.
  */
-import { SHOP_ITEMS, ACHIEVEMENTS, BESTIARY, killReward } from '../../progression3d.js';
+import { SHOP_ITEMS, ACHIEVEMENTS, killReward } from '../../progression3d.js';
 import { LAST_STEP } from '../../act1-flow.js';
 import { VOO } from '../../voo3d.js';
 import { simula } from '../balanco/jornada.mjs';
+import { atoDaEtapa } from '../../moedas3d.js';
+/** Mod 502: folga por ato para o que é opcional (missões da vila, achados, cartas, estradas, conquistas e arquivo). O teste confere que cabe. */
+export const OPCIONAL = [3500, 1500, 4000, 7500, 6000, 16000, 6000];
 
 export const ASAS_ETAPA = 25;
 export function itens() {
@@ -16,15 +19,14 @@ export function itens() {
 export function etapas() {
   const ouro = Array(LAST_STEP + 1).fill(0), xp = Array(LAST_STEP + 1).fill(0), seg = Array(LAST_STEP + 1).fill(0);
   for (const l of simula().linhas) {
-    const r = l.perfil ? killReward(l.perfil) : { xp: 0, gold: 0 };
+    const r = l.perfil ? killReward(l.perfil, l.step) : { xp: 0, gold: 0 };
     ouro[l.step] += r.gold * l.n + (l.ouro || 0); xp[l.step] += r.xp * l.n + (l.xp || 0); seg[l.step] += l.segundos;
   }
-  const opc = ACHIEVEMENTS.reduce((n, a) => n + a.reward, 0) + BESTIARY.reduce((n, b) => n + b.discoveryReward, 0);
   const out = []; let o = 0, x = 0;
   // a luta da etapa paga ANTES de a etapa virar: o teto da etapa já inclui o que se ganha nela
   for (let e = 0; e <= LAST_STEP; e++) {
     o += ouro[e]; x += xp[e];
-    out.push({ etapa: e, moedas: Math.round(o * 1.3 + 60 + Math.min(1, e / 20) * (opc + 260)), xp: Math.round(x * 1.35 + 150 + e * 60), segundos: Math.round(3 + (e ? seg[e - 1] * .25 : 0)) });
+    out.push({ etapa: e, moedas: Math.round(o * 1.3 + 600 + OPCIONAL.slice(0, atoDaEtapa(e)).reduce((n, v, i) => n + (i + 1 === atoDaEtapa(e) && e < 3 ? v * .4 : v), 0)), xp: Math.round(x * 1.35 + 150 + e * 60), segundos: Math.round(3 + (e ? seg[e - 1] * .25 : 0)) });
   }
   return out;
 }

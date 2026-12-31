@@ -1,5 +1,5 @@
 /**
- * Mod 423 — VFX de GASPAR, O QUE FICOU (só desenho; dragao-boss3d.js decide tempos, posições e acertos).
+ * Mod 423 — VFX de GASPAR, O DRAGÃO (só desenho; dragao-boss3d.js decide tempos, posições e acertos).
  * Identidade: OURO DERRETIDO, pesado, que escorre, esfria e prende. Nada é luz pura nem fogo:
  *  • SOPRO DE LASTRO: um jorro grosso de metal líquido que sai da boca num arco de queda (curva de Bézier no vertex
  *    shader, sem alocar), com crosta escura correndo no fluxo, respingos que caem com gravidade e coroa de gotas no chão.

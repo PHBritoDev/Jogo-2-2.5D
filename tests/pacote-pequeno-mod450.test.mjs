@@ -9,16 +9,10 @@ const game = src('mundo-3d-prototype.js'), css = src('hud3d.css'), html = src('m
 
 test('Mod 450 · D7: ninguém guia o herói correndo; quem ia na frente já está no destino', () => {
   for (const gone of ['stepGuideRun', 'stepRivalRun', 'stepSandra6', 'guideRun', 'rivalRun', 'act6SandraRun']) assert(!game.includes(gone), gone + ' saiu');
-  assert.match(game, /npcVaiNaFrente\(anjoNaGruta\)/);
-  assert.match(game, /npcVaiNaFrente\(anjoNoFundo\)/);
+  assert(game.includes('grutaGuia('), 'Mod 500: a trilha da gruta é marcada no chão, sem ninguém para seguir');
   assert.match(game, /act4World\.arrived=true;\}\);status\.textContent='A Mira está na beirada do mirante\.'/);
-  assert.match(game, /function act6Paradas\(\)\{[^}]*ARVORE\.mira[^\n]*DS\.sandraStop/);
+  assert.match(game, /function act6Paradas\(\)\{[^}]*ARVORE\.mira[^\n]*BEIRA6/);
   for (const f of ['mundo-3d-prototype.js', 'act3-flow.js', 'act4-flow.js', 'act6-flow.js']) assert(!/Siga (o Anjo|a Mira)/.test(src(f)), f);
-});
-
-test('Mod 450 · D7: a jornada salva no meio da caminhada também encontra o Anjo no lugar', () => {
-  assert.match(game, /if\(!act3World\.anjoGruta\)anjoNaGruta\(\)/);
-  assert.match(game, /!act3World\.anjoFundo\)anjoNoFundo\(\)/);
 });
 
 test('Mod 450 · a bússola segue as curvas da rota e termina no último ponto', () => {
@@ -48,7 +42,7 @@ test('Mod 450 · G16: a lâmina do Cerco tem desenho próprio e fecha em ponta',
   assert(bladeHalfWidth(1.2) > bladeHalfWidth(.92), 'alarga antes da ponta');
   const v = src('celestial-siege-vfx3d.js');
   assert(!v.includes('source.clone')); assert.match(v, /createCelestialBlade/);
-  assert.match(v, /\+\+hits===5\)sigil\.strike/);
+  assert.match(game, /type==='explode'\)\{ENERGIA\.estoura\(b\.p\.x,b\.p\.z,\{tipo:'magic'/); // Mod 547: o final é o estouro de energia
 });
 
 test('Mod 450 · a fera do ZAR\'KHAEL sai de cena antes da conversa da queda', () => {

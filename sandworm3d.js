@@ -1,3 +1,4 @@
+import { lascaGeo, lascaMat } from './lasca3d.js';
 /**
  * MOD 464 (C7) — O MONSTRO DE AREIA do deserto profundo (Ato VI): agora é uma luta.
  * Corpo e boca: verme-rig3d.js (o corpo segue uma curva e a boca redonda fecha por igual, sem rasgar).
@@ -30,7 +31,7 @@ export const WEAK_MODES = Object.freeze(['stuck', 'tired', 'stun']);
 /** Quantos vêm: 1 na primeira vez, 2 depois da primeira vitória, 3 daí em diante (2 no máximo em aparelho fraco). */
 export const wormPackSize = (wins, low = false) => Math.min(low ? 2 : 3, 1 + Math.max(0, wins | 0));
 /** Prêmio por luta vencida: cresce com o tamanho do bando. A primeira vitória paga em dobro. */
-export function wormReward(count, first) { const n = Math.max(1, count | 0), k = first ? 2 : 1; return { coins: (60 + (n - 1) * 35) * k, xp: (160 + (n - 1) * 80) * k }; }
+export function wormReward(count, first) { const n = Math.max(1, count | 0), k = first ? 2 : 1; return { coins: (1200 + (n - 1) * 700) * k, xp: (160 + (n - 1) * 80) * k }; }
 /** Altura da boca no SALTO, em escalas do verme. q = avanço na faixa (0 = onde está o herói). */
 export function leapHeight(q) { const k = (WORM.leapTop - WORM.leapHero) / (WORM.leapHalf * WORM.leapHalf); return WORM.leapTop - k * (q - WORM.leapHalf) ** 2; }
 const leapSlope = q => (leapHeight(q + .01) - leapHeight(q - .01)) / .02;
@@ -88,8 +89,8 @@ export function createSandworm(THREE, gltf, { heightAt, scale = WORM.scale, hp =
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
   const dot = paintTex(THREE, 32, 32, g => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.5, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); });
   const pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xd9ac74, map: dot, size: 1.9, transparent: true, opacity: .8, depthWrite: false })); pts.frustumCulled = false;
-  const NC = 18, chunkMat = new THREE.MeshStandardMaterial({ color: 0x9c6a42, roughness: 1, flatShading: true });
-  const chunks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), chunkMat, NC); chunks.castShadow = true; chunks.frustumCulled = false;
+  const NC = 18, chunkMat = lascaMat(THREE, { cor: 0xb07a4c, calor: 0 });
+  const chunks = new THREE.InstancedMesh(lascaGeo(THREE), chunkMat, NC); chunks.castShadow = true; chunks.frustumCulled = false;
   const ch = Array.from({ length: NC }, () => ({ p: V(), v: V(), s: 1, life: 0, r: new THREE.Euler() })), dummy = new THREE.Object3D();
   for (let i = 0; i < NC; i++) { dummy.position.set(0, -1e4, 0); dummy.updateMatrix(); chunks.setMatrixAt(i, dummy.matrix); }
   let pi = 0;
@@ -338,9 +339,9 @@ export function createSandworm(THREE, gltf, { heightAt, scale = WORM.scale, hp =
 
 const REST = () => WORM.cooldown[0] + Math.random() * (WORM.cooldown[1] - WORM.cooldown[0]);
 /** O bando: quem existe, de quem é a vez, foco da barra de vida e vitória. */
-export function createWormPack(THREE, gltf, { heightAt, wins = 0, low = false } = {}) {
+export function createWormPack(THREE, gltf, { heightAt, wins = 0, low = false, forca = 1 } = {}) {
   const holder = new THREE.Group(), fx = new THREE.Group(), worms = []; let cd = WORM.firstDelay, on = false, turn = null, focus = null, bag = [], gap = 0, n = 0;
-  const grow = q => { while (worms.length < q) { const i = worms.length, w = createSandworm(THREE, gltf, { heightAt, scale: WORM.scales[i], hp: WORM.hp[i], young: i > 0 }); worms.push(w); holder.add(w.holder); fx.add(w.fx); } };
+  const grow = q => { while (worms.length < q) { const i = worms.length, w = createSandworm(THREE, gltf, { heightAt, scale: WORM.scales[i], hp: Math.round(WORM.hp[i] * forca), young: i > 0 }); worms.push(w); holder.add(w.holder); fx.add(w.fx); } };
   grow(1); let team = [worms[0]];
   const alive = () => team.filter(w => !w.st.dead);
   function start(H, q, from) { grow(q); team = worms.slice(0, q); on = true; turn = null; gap = 0; bag = []; team.forEach((w, i) => w.spawn(H, from + i * 25)); focus = team[0]; }

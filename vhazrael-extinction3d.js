@@ -1,4 +1,6 @@
 import { smooth, easeOut, hash, groundNormal } from './celestial-fxkit3d.js';
+import { createSupernova } from './supernova3d.js';
+import { criaVeu } from './poder-abissal3d.js';
 import { orbitalPath, orbitalMeteorAt, orbitalBlastR } from './vhazrael-orbital-path.js';
 /**
  * MOD 253 — EXTINÇÃO ORBITAL do VHAZRAEL refeita como cutscene (só desenha o estado de vhazrael3d.js; dano é da lógica).
@@ -61,11 +63,11 @@ void main(){ float f=abs(dot(normalize(vN),normalize(vV))); float fil=n3(vO*vec3
  float lead=smoothstep(.25,.85,-vS); float a=(layer<.5?(pow(1.-f,3.)*1.2*lead+pow(f,2.)*.22*lead):pow(f,1.6))*(1.-smoothstep(.55,1.,along))*heat*(.65+.6*fil); if(layer>1.5) a=pow(f,1.2)*(1.-smoothstep(.3,1.,along))*smoothstep(.05,.3,along)*heat*.55;
  vec3 c=mix(c1,c2,clamp(along*1.4+fil*.3,0.,1.)); if(layer>1.5){ gl_FragColor=vec4(c,a); return; } gl_FragColor=vec4(c*a,a); }`;
 /* aura do despertar: fundo carmim estruturado (linhas verticais, cortes negros), recortado em volta da silhueta pela câmera */
-const AURA_F = `${NOISE} uniform float time, k; varying vec2 vU; void main(){ vec2 p=vU*2.-1.; float d=length(p*vec2(.8,1.));
+const AURA_F = `${NOISE} uniform float time, k; varying vec2 vU; void main(){ vec2 p=vU*2.-1.; float d=length(p);
  float lines=smoothstep(.55,.62,n2(vec2(p.x*38.,time*.4)))*smoothstep(.2,.9,n2(vec2(p.x*9.,p.y*2.-time*1.5)));
  float flame=f3(vec3(p.x*3.,p.y*2.2-time*1.1,time*.2)); float cut=smoothstep(.6,.64,f3(vec3(p.x*5.,p.y*1.4-time*.8,3.)));
  vec3 c=mix(vec3(.85,.02,.05),vec3(.25,0.,.02),smoothstep(.15,1.,d)); c=mix(c,vec3(1.,.35,.25),exp(-d*d*6.)*.55); c=mix(c,vec3(.03,0.,.005),lines*.8); c=mix(c,vec3(.01,0.,0.),cut*smoothstep(.1,.6,d));
- c=mix(c,vec3(.008,0.,0.),smoothstep(.62,.66,flame-p.y*.35)*step(p.y,.1)); float a=k*(1.-smoothstep(.85,1.,d)); gl_FragColor=vec4(c,a); }`;
+ c=mix(c,vec3(.008,0.,0.),smoothstep(.62,.66,flame-p.y*.35)*step(p.y,.1)); float a=k*(1.-smoothstep(.42,.94,d+(flame-.5)*.5)); gl_FragColor=vec4(c,a); }`;
 /* lâmina de energia (aura e choque): núcleo, corpo e casca negra recortada; aP=(calor, paleta, dissolução, semente) */
 const BLADE_V = `attribute vec4 aP; varying vec4 vP; varying vec2 vU; void main(){ vP=aP; vU=uv; gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.); }`;
 const BLADE_F = `${NOISE} uniform float time; varying vec4 vP; varying vec2 vU;
@@ -103,7 +105,7 @@ function bladeGeo(T) { const pos = [], uv = [], idx = [], N = 9;
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g; }
 
 export function createExtinctionVFX(T, kit) {
-  const { root, glow, rib, decals, shard, plate, ring, ground } = kit; const geos = [], mats = [], uTime = { value: 0 };
+  const { root, glow, rib, decals, shard, plate, ring, ground } = kit; const veu = criaVeu(T, root); const nova = createSupernova(T, root, { vagas: 1, leve: () => low }); let camRef = null, novaDe = -1; let noite = 0, querNoite = 0, noiteT = 0; /* Mod 514: a arena dourada anoitece durante a ultimate, senão a silhueta, a marca e o meteoro somem no claro */ const geos = [], mats = [], uTime = { value: 0 };
   const up = new T.Vector3(0, 1, 0), A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), D = new T.Vector3(), E = new T.Vector3(), Fv = new T.Vector3(), V = new T.Vector3(), Q = new T.Quaternion(), M = new T.Matrix4(), S = new T.Vector3(), X = new T.Vector3(), Z = new T.Vector3();
   const cam = new T.Vector3(), EU = new T.Euler(); let time = 0, low = false, shot = null, tint = 0, tintHex = 0x9a0618, info = null;
   const sm = (vs, fs, u, o = {}) => { const m = new T.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: { time: uTime, ...u }, toneMapped: false, fog: false, ...o }); mats.push(m); return m; };
@@ -200,7 +202,7 @@ export function createExtinctionVFX(T, kit) {
     if (ph === 'entry' || ph === 'fall') { shadow.visible = true; shadow.position.set(G.ex, G.ey + .08, G.ez); const sr = T0.blastR * (.35 + .75 * near); shadow.scale.set(sr, 1, sr); shadow.material.uniforms.k.value = .35 + .65 * near; // sombra CRESCENDO sobre o alvo travado
       ring(G.ex, G.ey + .25, G.ez, T0.blastR, .9 + .9 * near); ring(G.ex, G.ey + .3, G.ez, Rm, .6 + .6 * near); // anel externo = alcance da explosão; interno = onde o corpo cai
       for (let i = 0; i < (low ? 10 : 26); i++) { const a = hash(i) * 6.283, u = (time * (.6 + hash(i + 1)) + hash(i + 2)) % 1, rr = 4 + T0.blastR * u; glow.add(G.ex + Math.cos(a) * rr, G.ey + .3 + u * 3 * near, G.ez + Math.sin(a) * rr, .1, .5, 1, .55, .2, near * (1 - u), 3, a, i); } // brasas/vento empurrados
-      for (let i = 0; i < (low ? 4 : 12); i++) { const a = hash(i + 40) * 6.283, u = (time * .5 + hash(i + 41)) % 1, rr = 4 + (T0.blastR - 4) * hash(i + 42); shard(G.ex + Math.cos(a) * rr, G.ey + .2 + u * 2.5 * near, G.ez + Math.sin(a) * rr, .08 + .25 * hash(i + 43), u * 7, i, a); } }
+      for (let i = 0; i < (low ? 4 : 12); i++) { const a = hash(i + 40) * 6.283, u = (time * .5 + hash(i + 41)) % 1, rr = 4 + (T0.blastR - 4) * hash(i + 42); if (Math.hypot(G.ex + Math.cos(a) * rr - cam.x, G.ez + Math.sin(a) * rr - cam.z) > 5) shard(G.ex + Math.cos(a) * rr, G.ey + .2 + u * 2.5 * near, G.ez + Math.sin(a) * rr, .08 + .25 * hash(i + 43), u * 7, i, a); } }
     // Tomada C2: plano ABERTO da arena (2ª metade de entry), saída suave para a câmera do jogador ANTES da queda
     if (ph === 'entry' && s.t >= T0.entry * .5) { const u = (s.t - T0.entry * .5) / (T0.entry * .5), hy = ground(G.hx, G.hz);
       /* começa colada ao meteoro (de lado, ~9 raios) e recua num movimento só até o plano aberto da arena, ao lado do herói */
@@ -211,14 +213,15 @@ export function createExtinctionVFX(T, kit) {
     if (ph === 'impact' || ph === 'after') { const it = ph === 'impact' ? s.t : T0.impact + s.t, cx = G.ex, cz = G.ez, cy = G.ey, er = smooth((it - 1.1) / 1.9), duel = false, RB = orbitalBlastR(T0, it), HB = T0.blastH / T0.blastR;
       groundNormal(ground, cx, cz, nrm3);
       if (it < .25) glow.add(cx, cy + 6, cz, 40 * (1 - it * 2), 30 * (1 - it * 2), 1, .9, .7, .8 * (1 - it / .25), 0); // clarão contido (sem cegar)
-      if (!duel && er < .995) { const Rc = Math.max(.5, RB) * (1 - .25 * er); core.visible = true; core.position.set(cx, cy - .3, cz); core.scale.set(Rc, Rc * HB * 1.05, Rc); /* domo = volume REAL do dano (orbitalBlastR × blastH) */ core.material.uniforms.heat.value = 1.05 - .7 * smooth((it - .3) / 1.6); core.material.uniforms.erode.value = er; }
+      if (novaDe !== s.id) { novaDe = s.id; nova.explode({ x: cx, y: cy + 3, z: cz, gy: cy, raio: T0.blastR * 1.25, paleta: 'abismo', dura: 3, pronta: true }); } /* Mod 514: a cúpula lisa virou a explosão em volume, com a frente no mesmo raio do dano */
+      if (duel && er < .995) { const Rc = Math.max(.5, RB) * (1 - .25 * er); core.visible = true; core.position.set(cx, cy - .3, cz); core.scale.set(Rc, Rc * HB * 1.05, Rc); /* domo = volume REAL do dano (orbitalBlastR × blastH) */ core.material.uniforms.heat.value = 1.05 - .7 * smooth((it - .3) / 1.6); core.material.uniforms.erode.value = er; }
       const sk = Math.min(1, it / 1.3); if (sk < 1) { shock.visible = true; const sr = it < T0.blastGrow ? Math.max(.5, RB) : T0.blastR + 40 * easeOut((it - T0.blastGrow) / (1.3 - T0.blastGrow)); /* anel = frente do dano até blastGrow; depois só poeira */ shock.position.set(cx, cy + .2, cz); shock.scale.set(sr, 1.8 * (1 - sk) + .4, sr); shock.material.uniforms.k.value = sk; decals.add(cx, cy, cz, sr * 1.05, 1, .5, .15, (1 - sk) * .9, 0, sk, s.id + 3, nrm3); }
       for (let i = 0; i < 3; i++) { const k = (it - .05 - i * .12) / 1.1; if (k > 0 && k < 1) ring(cx, cy + .6 + i * 2.5, cz, 10 + 60 * easeOut(k), (1 - k) * 5 + 1); }
       const Rb = Math.max(.5, RB) * .85; for (let i = 0; i < (low ? 12 : 34); i++) { const k = it - hash(i + 60) * .3; if (k <= 0) continue; const a = hash(i + 61) * 6.283, el = .2 + hash(i + 62) * 1.1, g = easeOut(Math.min(1, k / .3)), L = (12 + 20 * hash(i + 63)) * g; // lâminas de fogo direcionais saindo da casca
         blade(cx + Math.cos(a) * Math.cos(el) * Rb, cy + .3 + Math.sin(el) * Rb * .9, cz + Math.sin(a) * Math.cos(el) * Rb, Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el), L, 3 + 3 * hash(i + 64), 1, 1, smooth((k - .9 - hash(i + 65) * .5) / .7), hash(i + 66)); }
       const cool = 1 - smooth((it - 1) / 3.2); for (let i = 0; i < (low ? 8 : 16); i++) { const a = i / 16 * 6.283 + hash(i + 70) * .3, L = (16 + 22 * hash(i + 71)) * easeOut(Math.min(1, it / .5)); crack(s.id * 7 + i * 31, cx + Math.cos(a) * 3, cz + Math.sin(a) * 3, cx + Math.cos(a) * L, cz + Math.sin(a) * L, .5 + .4 * hash(i + 72), cool, .95 * (1 - er * .6)); }
       for (let i = 0; i < (low ? 10 : 24); i++) { const an = hash(i + 80) * 6.283, u = easeOut(Math.min(1, it / .45)), r = 8 + 20 * hash(i + 81) * u; plate(cx + Math.cos(an) * r, cy - .3 + (1 - er) * (.6 + Math.sin(Math.min(1, it / .45) * 3.14) * 2.5), cz + Math.sin(an) * r, (1.2 + 1.4 * hash(i + 82)) * (1 - er * .5), (hash(i + 83) - .5) * 1.4, an, .4 + hash(i + 84) * .7); }
-      for (let i = 0; i < (low ? 10 : 30); i++) { const a = hash(i + 90) * 6.283, v = 12 + 18 * hash(i + 91), vy = 10 + 16 * hash(i + 92), k = it, y = vy * k - 4.9 * k * k; if (y < 0) continue; const x = cx + Math.cos(a) * v * k, z = cz + Math.sin(a) * v * k; shard(x, cy + 1 + y, z, .35 + .7 * hash(i + 93), k * 5 + i, k * 3, i, 1.2); if (!low && k < 1.4) glow.add(x, cy + 1 + y, z, 1.4, 1.4, 1, .45, .1, .8 * (1 - k / 1.4), 0); }
+      for (let i = 0; i < (low ? 10 : 30); i++) { const a = hash(i + 90) * 6.283, v = 12 + 18 * hash(i + 91), vy = 10 + 16 * hash(i + 92), k = it, y = vy * k - 4.9 * k * k; if (y < 0) continue; const x = cx + Math.cos(a) * v * k, z = cz + Math.sin(a) * v * k; if (Math.hypot(x - cam.x, cy + 1 + y - cam.y, z - cam.z) < 5) continue; shard(x, cy + 1 + y, z, .35 + .7 * hash(i + 93), k * 5 + i, k * 3, i, 1.2); if (!low && k < 1.4) glow.add(x, cy + 1 + y, z, 1.4, 1.4, 1, .45, .1, .8 * (1 - k / 1.4), 0); }
       decals.add(cx, cy, cz, 34, 1, .25, .05, .9 * cool, 1, Math.min(1, it), s.id + 5, nrm3); decals.add(cx, cy, cz, 20, 1, .45, .08, .85 * cool, 2, 0, s.id + 6, nrm3);
       if (duel && it < 1.2) for (let i = 0; i < (low ? 10 : 30); i++) { const a = hash(i) * 6.283, b = hash(i * 3), d = 80 * easeOut(it); glow.add(cx + Math.cos(a) * d, cy + 140 + b * 70, cz + Math.sin(a) * d, 8, 8, 1, .7, .9, 1 - it / 1.2, 2, a, i); } // duelo: o meteoro se parte no alto
     }
@@ -249,13 +252,13 @@ export function createExtinctionVFX(T, kit) {
   return {
     oScene, oCam, meteor: mArena.g,
     get shot() { return shot; }, get tint() { return tint; }, get tintHex() { return tintHex; }, get info() { return info; },
-    begin(camera, t, q) { time = t; uTime.value = t; low = q === 0; cam.copy(camera.position); shot = null; tint = 0; info = null; aura.visible = shadow.visible = core.visible = shock.visible = false; bn = 0; iq = 0; mArena.set(null, up, 1, 0, false); },
-    draw(s, boss, target, head) { const T0 = s.T, ph = s.phase; info = { phase: ph, t: s.t, s };
+    begin(camera, t, q) { time = t; uTime.value = t; low = q === 0; cam.copy(camera.position); querNoite = 0; camRef = camera; shot = null; tint = 0; info = null; aura.visible = shadow.visible = core.visible = shock.visible = false; bn = 0; iq = 0; mArena.set(null, up, 1, 0, false); },
+    draw(s, boss, target, head) { const T0 = s.T, ph = s.phase; info = { phase: ph, t: s.t, s }; querNoite = ph === 'awaken' ? .92 * smooth(s.t / .7) : ph === 'entry' || ph === 'fall' || ph === 'impact' ? .8 : ph === 'after' ? .8 * (1 - smooth(s.t / 1.4)) : 0;
       if (ph === 'awaken' && boss) drawAwaken(s, T0, boss, head, target);
       else if (ph === 'orbit' || (ph === 'entry' && s.t < T0.entry * .5)) shot = spaceShot(s, T0);
       else { if (ph !== 'entry') shot = null; /* fase jogável (queda/impacto): câmera 100% do jogador, sem resto de tomada */ drawArena(s, T0, target, boss, head); } },
-    end() { blades.count = bn; blades.instanceMatrix.needsUpdate = true; blades.geometry.attributes.aP.needsUpdate = true; inkG.setDrawRange(0, iq * 6); inkG.attributes.position.needsUpdate = inkG.attributes.aColor.needsUpdate = true; },
-    clear() { shot = null; tint = 0; info = null; aura.visible = shadow.visible = core.visible = shock.visible = false; blades.count = 0; inkG.setDrawRange(0, 0); mArena.set(null, up, 1, 0, false); },
-    dispose() { for (const g of geos) g.dispose(); for (const m of mats) m.dispose(); }
+    end() { const d = Math.max(0, Math.min(.05, time - noiteT)); noiteT = time; noite += Math.max(-d * 1.6, Math.min(d * 3, querNoite - noite)); veu.poe(noite); nova.update(d, camRef, typeof innerHeight === 'number' ? innerHeight : 720); blades.count = bn; blades.instanceMatrix.needsUpdate = true; blades.geometry.attributes.aP.needsUpdate = true; inkG.setDrawRange(0, iq * 6); inkG.attributes.position.needsUpdate = inkG.attributes.aColor.needsUpdate = true; },
+    clear() { noite = querNoite = 0; veu.clear(); nova.clear?.(); novaDe = -1; shot = null; tint = 0; info = null; aura.visible = shadow.visible = core.visible = shock.visible = false; blades.count = 0; inkG.setDrawRange(0, 0); mArena.set(null, up, 1, 0, false); },
+    dispose() { veu.dispose(); nova.dispose?.(); for (const g of geos) g.dispose(); for (const m of mats) m.dispose(); }
   };
 }

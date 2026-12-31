@@ -1,9 +1,10 @@
 import { abyssEdge, inJourney, inAbyss, journeyHeight, volcanoHeight, volcanoGully, craterFloor, journeyBoundary, polyProject, fbm2, ROUTE, RIVER2, BRIDGE, ABYSS, CITY2, VOLCANO2, GATE2, CAVE2, TRAIL2, trailDistance, WATERFALL, FALL_POOL, ABYSS_FALLS, CITY_PROPS, cinzariaLayout, cinzariaStyle, cinzariaLandmarks, riverDepth, JOURNEY_BOUNDS } from './jornada3d.js';
 import { auroraUniforms, patchAuroraGround } from './aurora-luz3d.js';
 import { vestirMontanha } from './montanha-viva3d.js';
+import { afloramentoGeo } from './cinza-rochas3d.js';
 import { createRippleSim, createWaterMaterial, riverGeometry, poolGeometry, createSpray, createFallMaterial, makeFall, createLava, lavaChannelPath } from './fluidos3d.js';
 import { diffInstanceBlocks, markInstanceUpload } from './instance-upload3d.js';
-import { journeyGrassLift, journeyGrassNormals, journeyGrassPositions, journeyGrassUVs } from './jornada-grass-light.js';
+import { abreCapim, journeyGrassLift, journeyGrassNormals, journeyGrassPositions, journeyGrassUVs } from './jornada-grass-light.js';
 /**
  * Mod 321/323 — o MUNDO VISÍVEL da jornada (o relevo e as regras vêm de jornada3d.js; a física usa a mesma função).
  *  • Terreno em BLOCOS com LOD e streaming: blocos finos de 64 m (célula 2 m, saia contra frestas) perto do herói e
@@ -81,7 +82,7 @@ export function createJourneyWorld(T, scene, opts = {}) {
   // sob o cone (malha própria) o chão afunda alguns decímetros: sem disputa de profundidade nem degrau na borda
   // fora das bordas oeste/norte/sul o bloco grosso continua a jornada (antes amostrava o relevo antigo do mundo e erguia uma "parede" de serra no horizonte)
   const JB = JOURNEY_BOUNDS, baseH = (x, z) => { if (inJourney(x, z) || x > JB.x1 || (x > -240 && z < -175)) return height(x, z); const cx = Math.min(JB.x1 - 1, Math.max(JB.x0 + 1, x)), cz = Math.min(JB.z1 - 1, Math.max(JB.z0 + 1, z)); return (journeyHeight(cx, cz) ?? CITY2.y) - Math.hypot(x - cx, z - cz) * .15; };
-  const renderH = (x, z) => { const vr = Math.hypot(x - V.x, z - V.z); return baseH(x, z) - volcanoHeight(x, z) - (vr < V.r * 1.17 ? .9 * smooth(V.r * 1.17, V.r * 1.05, vr) : 0); };
+  const renderH = (x, z) => { const vr = Math.hypot(x - V.x, z - V.z); return baseH(x, z) - volcanoHeight(x, z) - (vr < V.r * 1.17 ? .9 * smooth(V.r * 1.17, V.r * 1.05, vr) + 2.4 * smooth(V.r * 1.12, V.r * 1.02, vr) : 0); }; // Mod 542: 0,9 m não bastava na encosta curva e lascas pretas do terreno furavam o cone
   function* tileGeometryGen(x0, z0, S, cell, skirt) { // gerador: o bloco é montado aos pedaços, dentro de um orçamento de ms por quadro
     const n = Math.round(S / cell) + 1, verts = n * n, sk = skirt ? 4 * n : 0, pos = new Float32Array((verts + sk) * 3), col = new Float32Array((verts + sk) * 3), uv = new Float32Array((verts + sk) * 2);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, x = x0 + i * cell, z = z0 + j * cell; pos[k * 3] = x; pos[k * 3 + 1] = renderH(x, z); pos[k * 3 + 2] = z; uv[k * 2] = x * .12; uv[k * 2 + 1] = z * .12; if (i === n - 1) yield; }
@@ -191,7 +192,7 @@ export function createJourneyWorld(T, scene, opts = {}) {
     for (let i = 0; i < 30; i++) { const x = 6 + r() * (S - 12), w = 1.2 + r() * 2.6, h = S * (.35 + r() * .62), lean = (r() - .5) * 34, gr = g.createLinearGradient(0, S, 0, S - h); gr.addColorStop(0, '#9aa868'); gr.addColorStop(.55, `rgb(${215 + r() * 40 | 0},${222 + r() * 33 | 0},${170 + r() * 50 | 0})`); gr.addColorStop(1, '#fffbe6'); g.fillStyle = gr;
       g.beginPath(); g.moveTo(x - w, S); g.quadraticCurveTo(x + lean * .35, S - h * .6, x + lean, S - h); g.quadraticCurveTo(x + lean * .35 + .8, S - h * .6, x + w, S); g.fill();
       if (r() < .3) { g.fillStyle = '#f2e3a8'; g.beginPath(); g.ellipse(x + lean, S - h + 5, 1.8, 6, lean * .02, 0, 7); g.fill(); } } }, false);
-  const windShader = sh => { sh.uniforms.uWind = windU; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 wp=instanceMatrix*vec4(0.,0.,0.,1.);float gust=.6+.4*sin(uWind*.35+wp.x*.013);float sw=(sin(uWind*1.6+wp.x*.17+wp.z*.13)*.5+sin(uWind*2.7+wp.x*.41)*.25)*gust;transformed.x+=sw*.24*uv.y*uv.y;transformed.z+=sw*.13*uv.y*uv.y;'); };
+  const windShader = sh => { abreCapim(sh); sh.uniforms.uWind = windU; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 wp=instanceMatrix*vec4(0.,0.,0.,1.);float gust=.6+.4*sin(uWind*.35+wp.x*.013);float sw=(sin(uWind*1.6+wp.x*.17+wp.z*.13)*.5+sin(uWind*2.7+wp.x*.41)*.25)*gust;transformed.x+=sw*.24*uv.y*uv.y;transformed.z+=sw*.13*uv.y*uv.y;'); };
   const liftU = { value: journeyGrassLift(0) }, liftShader = sh => { windShader(sh); sh.uniforms.uLift = liftU; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLift;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse += diffuseColor.rgb * uLift;'); };
   const grassMat = new T.MeshLambertMaterial({ map: bladeTex, alphaTest: .42, side: T.DoubleSide }); grassMat.onBeforeCompile = liftShader; // DoubleSide inverte a normal; o sol baixo pega a face, o lift é só a sombra
   const GRASS_MAX = low ? 7000 : 18000, grass = new T.InstancedMesh(grassGeo, grassMat, GRASS_MAX); grass.count = 0; grass.frustumCulled = false; grass.name = 'jornada-capim'; root.add(grass);
@@ -214,7 +215,8 @@ export function createJourneyWorld(T, scene, opts = {}) {
       if (x < -935 || !inJourney(x, z) || Math.hypot(x - CITY2.x, z - CITY2.z) < CITY2.r) continue;
       const dens = .25 + .75 * smooth(.32, .62, fbm2(x * .03, z * .03, 2, 81)); if (hash(k, t.i + t.j, 82) > dens) continue;
       if (lerpG(gR, x, z) < 2.1 + hash(k, 3, 83) || lerpG(gW, x, z) < 4.6 || lerpG(gB, x, z) > 9) continue; if (k % 160 === 159) yield;
-      const h = hAt(x, z), tall = smooth(.45, .72, fbm2(x * .021 + 3, z * .021, 2, 84)), s = .55 + hash(k, t.i, 33) * .5, sy = s * (.7 + tall * 1.5 + hash(k, 1, 35) * .45);
+      const h = hAt(x, z), ing = Math.hypot(hAt(x + 1, z) - hAt(x - 1, z), hAt(x, z + 1) - hAt(x, z - 1)) / 2; if (ing > .5 + hash(k, 9, 88) * .35) continue; // Mod 529: nada de tufo brotando do paredão
+      const tall = smooth(.45, .72, fbm2(x * .021 + 3, z * .021, 2, 84)), s = .55 + hash(k, t.i, 33) * .5, sy = s * (.7 + tall * 1.5 + hash(k, 1, 35) * .45);
       tmpQ.setFromAxisAngle(UP, hash(k, t.j, 34) * 6.28); tmpM.compose(tmpP.set(x, h - .06, z), tmpQ, tmpS.set(s * 1.15, sy, s * 1.15)); tmpM.toArray(G, g * 16);
       const gold = smooth(.5, .76, fbm2(x * .011, z * .011, 2, 7)); C.setHSL(.2 - gold * .07 + hash(k, 2, 36) * .04, .42 + gold * .12, .45 + hash(k, 3, 37) * .14 + tall * .06); GC[g * 3] = C.r; GC[g * 3 + 1] = C.g; GC[g * 3 + 2] = C.b; g++; }
     const pf = low ? 50 : 120, F = new Float32Array(pf * 16), FC = new Float32Array(pf * 3); let f = 0;
@@ -405,8 +407,8 @@ float chan(vec2 q,float a0,float w){float r=length(q),a=atan(q.y,q.x);float ac=a
     patchAuroraGround(T, m, .6); const cone = new T.Mesh(g, m); cone.name = 'jornada-vulcao-cone'; cone.frustumCulled = false; cone.receiveShadow = true; volcano.add(cone); }
   // Mod 325 — afloramentos de basalto e escória nos flancos (quebram o "cone liso" e a silhueta de pirâmide), meio enterrados
   { const out = [], n = low ? 22 : 34; for (let k = 0; k < n * 4 && out.length < n; k++) { const a = hash(k, 1, 201) * 6.28, r = V.crater * 2.3 + hash(k, 2, 202) ** .7 * (V.r * .92 - V.crater * 2.3), x = V.x + Math.cos(a) * r, z = V.z + Math.sin(a) * r;
-      if (Math.hypot(x - GATE2.x, z - GATE2.z) < 30) continue; out.push({ x, z, a, r, s: (6 + hash(k, 3, 203) * 12) * (1.2 - r / V.r * .5) }); }
-    const om = new T.MeshStandardMaterial({ color: 0x2c2826, roughness: .9, map: detail, fog: false }); om.onBeforeCompile = coneHaze; const im = new T.InstancedMesh(rockGeo, om, out.length); out.forEach((o, i) => { const y = journeyHeight(o.x, o.z) ?? CITY2.y; mx.position.set(o.x, y - o.s * .5, o.z); mx.rotation.set((hash(i, 4, 204) - .5) * .8, o.a + hash(i, 5, 205), (hash(i, 6, 206) - .5) * .6); mx.scale.set(o.s * .8, o.s * .6, o.s * 1.15); mx.updateMatrix(); im.setMatrixAt(i, mx.matrix); });
+      if (Math.hypot(x - GATE2.x, z - GATE2.z) < 30 || onRoad(x, z, 24)) continue; out.push({ x, z, a, r, s: (6 + hash(k, 3, 203) * 12) * (1.2 - r / V.r * .5) }); }
+    /* Mod 542: rocha em camadas com cinza em cima, da cor do cone; deitada na encosta (antes era um dado preto de 80 faces) */ const om = new T.MeshStandardMaterial({ vertexColors: true, roughness: .95, map: detail, bumpMap: detail, bumpScale: 1.4, fog: false }), afl = afloramentoGeo(T, low ? 5 : 9), nEnc = new T.Vector3(), qEnc = new T.Quaternion(), qGira = new T.Quaternion(), cima = new T.Vector3(0, 1, 0); om.onBeforeCompile = coneHaze; const im = new T.InstancedMesh(afl, om, out.length), alt = (x, z) => journeyHeight(x, z) ?? CITY2.y; out.forEach((o, i) => { const y = alt(o.x, o.z), e = o.s * .5; nEnc.set((alt(o.x - e, o.z) - alt(o.x + e, o.z)) / (2 * e), 1, (alt(o.x, o.z - e) - alt(o.x, o.z + e)) / (2 * e)).normalize().lerp(cima, .45).normalize(); mx.position.set(o.x - nEnc.x * o.s * .12, y - o.s * .16, o.z - nEnc.z * o.s * .12); mx.quaternion.copy(qEnc.setFromUnitVectors(cima, nEnc)).multiply(qGira.setFromAxisAngle(cima, o.a + hash(i, 5, 205) * 6)); mx.scale.set(o.s * .8, o.s * (.5 + .3 * hash(i, 4, 204)), o.s * 1.1); mx.updateMatrix(); im.setMatrixAt(i, mx.matrix); });
     im.castShadow = false; im.receiveShadow = true; im.name = 'jornada-vulcao-afloramentos'; volcano.add(im); }
   const CF = craterFloor(), craterTop = new T.Vector3(V.x, journeyHeight(V.x + V.crater, V.z), V.z);
   const lavaSpec = { pools: [{ x: CF.x, z: CF.z, r: CF.r * .9, seed: 7.7, light: false }], channels: [] }; // lago da cratera: mesmo sistema de lava (contorno irregular)
@@ -563,7 +565,7 @@ float chan(vec2 q,float a0,float w){float r=length(q),a=atan(q.y,q.x);float ac=a
   return {
     root, volcano, city, craterTop, deckY, treePlan, rockColliders,
     /** px,pz: herói; camera; night 0..1; fog: cor da névoa do mundo; hidden: área interna (dimensão/vulcão). */
-    update(dt, { px, pz, camera, night = 0, fog = null, hidden = false, eruption = 0 }) {
+    update(dt, { px, pz, camera, night = 0, fog = null, hidden = false, eruption = 0, explodindo = false }) {
       t += dt; windU.value = t; lavaT.value = t; lavaSys.update(t, night); if (camera) horizonCam.value.copy(camera.position); fallT.value = t; for (const m of fogLayers) m.material.uniforms.uT.value = t;
       root.visible = !hidden; const near2 = px < -40 && px > JOURNEY_BOUNDS.x0 - 600; active = near2;
       if (hidden) return;
@@ -574,7 +576,7 @@ float chan(vec2 q,float a0,float w){float r=length(q),a=atan(q.y,q.x);float ac=a
       if (scene.fog) coneFog.value.set(scene.fog.near, scene.fog.far);
       if (fog) { for (const m of fogLayers) m.material.uniforms.uC.value.copy(fog).lerp(C.setRGB(.86, .9, .96), .18 * (1 - night)).multiplyScalar(m.userData.shade * (1 - night * .35)); hazeU.value.copy(fog); }
       glowU.value = .55 + .45 * night + eruption * 2; liftU.value = journeyGrassLift(night); // o sol (normais de face) faz o dourado; o lift só evita lâmina preta na sombra e de noite
-      { const lit = .35 + .65 * night; for (const s of smoke) { s.userData.t = (s.userData.t + dt * .011) % 1; const k = s.userData.t, o = s.userData.o, rise = k ** .75; // sobe rápido, abre e deriva com o vento no alto
+      { const lit = .35 + .65 * night; for (const s of smoke) { s.visible = !explodindo; s.userData.t = (s.userData.t + dt * .011) % 1; const k = s.userData.t, o = s.userData.o, rise = k ** .75; // sobe rápido, abre e deriva com o vento no alto
           s.position.set(CF.x + Math.sin(k * 5 + o * 9) * (6 + 30 * k) + k * k * 160, craterTop.y + 4 + rise * 260, CF.z + Math.cos(k * 4 + o * 7) * (5 + 22 * k) + k * k * 40);
           s.scale.setScalar(34 + 260 * k ** .8); s.material.opacity = (.62 - .25 * k) * Math.min(1, k * 7) * (1 - smooth(.75, 1, k)); s.material.rotation += dt * (.02 + o * .03);
           s.material.color.setRGB(.36 + (1 - k) * .5 * lit * (1 - smooth(0, .35, k)) * 1.4, .32 + (1 - k) * .18 * lit * (1 - smooth(0, .35, k)), .3).multiplyScalar(.75 + .25 * (1 - night)); } }

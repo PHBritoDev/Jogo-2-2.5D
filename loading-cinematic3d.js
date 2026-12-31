@@ -200,7 +200,7 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
   /* ---------- cenários da marcha: três atos de peças reais ---------- */
   const bMat = keep(silhouetteMaterial(T, 0xff4a14, [0, 1], .14)); bMat.color.setHex(0x050303);
   const kits = {};
-  const kitFiles = { vila: './VilaKit.glb', casa1: './CasaEldoria01-lod1.glb', casa2: './CasaEldoria02-lod1.glb', ferreiro: './FerreiroEldoria-lod1.glb', torre: './TorreKit.glb?v=mod207', coliseu: './Coliseu.glb?v=mod208', neve: './NeveKit.glb?v=mod206' };
+  const kitFiles = { vila: './VilaKit.glb', casa1: './CasaEldoria01-lod1.glb', casa2: './CasaEldoria02-lod1.glb', ferreiro: './FerreiroEldoria-lod1.glb', torre: './TorreKit.glb?v=mod538', vulto: './TorreVulto.glb?v=mod538', coliseu: './Coliseu.glb?v=mod208', neve: './NeveKit.glb?v=mod206' };
   const loadKit = k => kits[k] || (kits[k] = new Promise(res => new GLTFLoader().load(new URL(kitFiles[k], base).href, g => res(g.scene), undefined, () => res(null))));
   const pieceSrc = (kit, name) => { if (!kit) return null; if (!name) return kit; let f = null; kit.traverse(o => { if (!f && o.name === name) f = o; }); return f; };
   function makePiece(src, height, side) {
@@ -219,7 +219,7 @@ export function startLoadingCinematic({ host, base = new URL('./', import.meta.u
   }
   const ACT_LAYOUT = [
     [['vila', 'CasaB', 7.4, -10.5, 0], ['casa1', null, 8, 10.8, 1.2], ['vila', 'CasaA', 5.8, -12.5, 3], ['ferreiro', null, 6.5, 11.5, 4.2], ['vila', 'Poco', 2.6, -8.6, 5.4], ['casa2', null, 8.6, -11.4, 6.5], ['vila', 'CasaC', 3.6, 9.4, 7], ['vila', 'Barraca', 2.4, 8.2, 2.4], ['casa1', null, 9, -14, 8.5, 1], ['casa2', null, 9.5, 16, 6, 1]],
-    [['torre', 'Torre', 34, -22, 2, 1], ['coliseu', 'Coliseu', 22, 34, 2.6, 1], ['coliseu', 'Estandarte', 4.6, -9.2, 0.6], ['coliseu', 'Estandarte', 4.6, 9.4, 2.2], ['torre', 'Braseiro', 1.6, -8, 3.6], ['coliseu', 'Braseiro', 2.1, 8.2, 5], ['coliseu', 'Estandarte', 4.6, -10, 6.4], ['torre', 'Torre', 28, 20, 8, 1]],
+    [['vulto', null, 34, -22, 2, 1], ['coliseu', 'Coliseu', 22, 34, 2.6, 1], ['coliseu', 'Estandarte', 4.6, -9.2, 0.6], ['coliseu', 'Estandarte', 4.6, 9.4, 2.2], ['torre', 'Braseiro', 1.6, -8, 3.6], ['coliseu', 'Braseiro', 2.1, 8.2, 5], ['coliseu', 'Estandarte', 4.6, -10, 6.4], ['vulto', null, 28, 20, 8, 1]],
     [['neve', 'Estalagem', 9, -12.5, .3], ['neve', 'CasaNeve', 6.2, 11.2, 1.6], ['neve', 'Pinheiro', 6.5, -9.2, 3], ['neve', 'CasaNeveB', 7.6, 12, 4.4], ['neve', 'Guilhotina', 5.2, -8.8, 5.8], ['neve', 'Pinheiro', 7, 9.8, 7], ['neve', 'Lanterna', 2.6, 7.6, 2.2], ['neve', 'Estalagem', 10, 15, 6, 1]]
   ];
   const sets = ACT_LAYOUT.map(() => ({ group: new T.Group(), pieces: [], built: false }));

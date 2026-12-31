@@ -5,17 +5,15 @@ import {COMBAT_MOVES} from '../../combat-choreography3d.js';
 import {shadowPool} from './shadows.js';
 export {moveWithCollision as moveWorldHero} from './controller.js';
 
-export const newHero=new URLSearchParams(location.search).get('prota')!=='antigo';
-export const heroURL=newHero?'./Prota_otimizado_2K.glb':'./Protagonista.glb?mod172-grounding';
-const fallback=new URL(location.href);fallback.searchParams.set('prota','antigo');
-export const heroFallbackURL=fallback.href;
+export const newHero=true; // Mod 497: o herói antigo foi excluído do jogo
+export const heroURL='./Prota_otimizado_2K.glb';
 let sourceClips=null,reference=null,heroRaw=null;
 export function prepareWorldHero(gltf){
  if(!newHero)return gltf;
  sourceClips=new Map(gltf.animations.map(c=>[c.name,c]));reference=gltf.scene.getObjectByName('Hips').position.toArray();
  const normalized=(c,vertical=false)=>inPlace(c,{vertical,reference});
  const cut=(name,source,start,end)=>{const c=T.AnimationUtils.subclip(sourceClips.get(source),name,start*30,end*30,30);c.duration=end-start;return normalized(c,true);};
- const aliases=[['Idle','Combat_Stance'],['Walk','Walking'],['Run','Running'],['Death','Dead']].map(([name,source])=>{const c=normalized(sourceClips.get(source),name==='Death');c.name=name;return c;});
+ const aliases=[['Idle','Combat_Stance'],['Walk','Walking'],['Run','Running'],['Death','Dead'],['Calmo','_01a1b3e4_6f0c_705b_82f5_e9447d85cbef']].map(([name,source])=>{const c=normalized(sourceClips.get(source),name==='Death');c.name=name;return c;});
  aliases.push(cut('Jump','Jump_Over_Obstacle_2',0,.4),cut('Dash','Quick_Step_and_Spin_Dodge',0,.2),cut('HitReaction','_01a1b3e6_e46e_7367_9007_2e104dc2e6b7',.12,.55));
  const guard=aliases[0].clone();guard.name='Block';aliases.push(guard);
  for(const m of CLIP_CUTS)aliases.push(cut(m.id,m.clip,m.start,m.end));
@@ -90,11 +88,6 @@ export function worldSwordLayers(clips,locomotion){
  return{upper:Object.fromEntries(Object.entries(clips).map(([k,c])=>[k,split(c,false)])),lower:Object.fromEntries(Object.entries(locomotion).filter(([,c])=>c).map(([k,c])=>[k,split(c,true)]))};
 }
 export function worldHeroShadows(scene,root){return shadowPool(scene,root,3);}
-export function installHeroSelector(){
- const panel=document.getElementById('graphics-panel-3d');if(!panel||!new URLSearchParams(location.search).has('debug3d'))return; /* Mod 479: comparação é ferramenta de quem faz o jogo, não ajuste do jogador */
- const label=document.createElement('label');label.textContent='Protagonista · comparação';const select=document.createElement('select');select.setAttribute('aria-label','Modelo do protagonista');
- for(const[value,text]of [['novo','Novo'],['antigo','Antigo']])select.add(new Option(text,value));select.value=newHero?'novo':'antigo';select.onchange=()=>{const u=new URL(location.href);u.searchParams.set('prota',select.value);location.assign(u.href);};label.append(select);panel.append(label);
-}
 /* Mod 395 — retarget por DIREÇÃO de osso para clipes Mixamo de cinemática (ex.: o Ajoelhar do prólogo). O clipe mirava
    ossos "mixamorig*" que o herói atual não tem (só sobravam os braços abertos), e as poses de repouso dos dois esqueletos
    não coincidem. Aqui cada osso do herói gira para apontar o filho na MESMA direção de mundo do osso de origem (o quadril

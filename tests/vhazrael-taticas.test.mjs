@@ -16,7 +16,8 @@ const src = fs.readFileSync(new URL('../combat-melee-test-mode.js', import.meta.
 test('P0: o modo só físico é OPCIONAL — o padrão (sem parâmetro) mantém salto, escudo, magias e ultimate', () => {
   assert.equal(TEMP_MELEE_ONLY_TEST, false); assert.equal(meleeOnlyProfile('vhazrael'), false);
   assert.ok(/params\.has\('treinoFisico'\) \|\| params\.has\('somenteFisico'\)/.test(src) && !/!new URLSearchParams\(window\.location\.search\)\.has\('fullCombatQA'\);/.test(src));
-  assert.deepEqual(VZ.boss.kit, ['throne', 'thorns', 'bombard']); // Mod 395: sem a ultimate de 18 s no kit padrão assert.ok(VZ.boss.leap && VZ.boss.shield);
+  assert.deepEqual(VZ.boss.kit, ['throne', 'thorns', 'bombard', 'orbital']); // Mod 514: a ultimate voltou
+  assert.ok(VZ.boss.leap && VZ.boss.shield);
 });
 
 test('lê a conjuração do herói e responde com variedade (escudo, dash, salto, aguentar) — nunca esquiva de tudo', () => {

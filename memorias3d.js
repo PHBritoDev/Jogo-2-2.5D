@@ -47,10 +47,15 @@ export function criaLote(THREE) {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('viva', new THREE.Float32BufferAttribute(viva, 1));
       g.setAttribute('normal', new THREE.BufferAttribute(normaisVincadas(pos), 3)); const o = new THREE.Mesh(g, mat); o.frustumCulled = false; return o;
     },
-    /** Morro com vincos (raio r, altura h). */
+    /** Trecho de serra (meia largura r, altura h), de lado para o centro. Mod 561: era um cone de ponta única, igual a uma tenda. */
     morro(x, y, z, r, h, t, seed = 1) {
-      const n = 26, k = 6, P = (i, j) => { const a = (i % n) / n * 6.283, q = j / k, c = 1 + .16 * Math.sin(a * 3 + seed) + .11 * Math.sin(a * 7 + seed * 2.3 + q * 2) + .06 * Math.sin(a * 13 + seed), R = r * (1 - q) ** 1.25 * c; return [x + Math.cos(a) * R, y + h * q * (1 + .06 * Math.sin(a * 5 + seed)), z + Math.sin(a) * R]; };
-      for (let j = 0; j < k; j++) for (let i = 0; i < n; i++) m.quad(P(i, j), P(i, j + 1), P(i + 1, j + 1), P(i + 1, j), t, .82 + .3 * j / k + .1 * Math.sin(i * 2.7));
+      const nu = 22, nv = 12, L = Math.hypot(x, z) || 1, fx = x / L, fz = z / L, vinco = (a, b) => 1 - Math.abs(Math.sin(a + 1.3 * Math.sin(b)));
+      const P = (i, j) => {
+        const u = i / nu * 2 - 1, w = j / nv * 2 - 1, crista = w - .22 * Math.sin(u * 2.6 + seed), env = Math.max(0, 1 - u * u) ** .7 * Math.max(0, 1 - Math.abs(crista) / 1.22);
+        const alto = env * (.5 + .3 * vinco(u * 2.9 + seed, w * 1.4 + seed) + .16 * vinco(u * 6.3 + seed * 2.1, w * 3.6) + .1 * vinco(w * 7.1 + u * 3 + seed, u * 5)), U = u * r * 1.35, W = w * r * .8;
+        return [x - fz * U + fx * W, y + h * 1.12 * alto, z + fx * U + fz * W, alto];
+      };
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const A = P(i, j), B = P(i, j + 1), C = P(i + 1, j + 1), D = P(i + 1, j); m.quad(A.slice(0, 3), B.slice(0, 3), C.slice(0, 3), D.slice(0, 3), t, .84 + .34 * (A[3] + C[3]) / 2 + .05 * Math.sin(i * 2.7 + j * 1.9)); }
     },
     get tris() { return pos.length / 9; }
   };
@@ -158,7 +163,7 @@ const CENAS = {
     pontos: [{ x: 5.8, z: 8, r: 3.4 }, { x: -7.2, z: 1.2, r: 3.5 }, { x: 2.2, z: -9, r: 3.3 }],
     solidos: [[13, 9, 3], [13, 1.5, 3], [-13.5, 10, 3], [-10.3, .4, 2.1], [-12.6, .4, 2.4], [2.2, -13.6, 3], [10.5, -8, 2.7], [-6.5, -13, 2.8]],
     gente: [
-      p('man', 5, 5.7, .5, { clip: OLHA, quando: 0, look: { variant: 'Homem-Ferreiro' }, dono: true, sineta: true }), p('woman', 7.8, 6.6, -1.4, { clip: FALA, look: { variant: 'Mulher-Camponesa' } }), p('boy', 8.8, 7.8, -1.8, { look: { variant: 'Menino-Aprendiz' } }), p('man', 9, 5, -1.3, { look: { variant: 'Homem-Idoso' }, age: 'elder' }),
+      p('man', 5, 5.7, .5, { clip: OLHA, quando: 0, look: { variant: 'Homem-Ferreiro' }, dono: true }), p('woman', 7.8, 6.6, -1.4, { clip: FALA, look: { variant: 'Mulher-Camponesa' } }), p('boy', 8.8, 7.8, -1.8, { look: { variant: 'Menino-Aprendiz' } }), p('man', 9, 5, -1.3, { look: { variant: 'Homem-Idoso' }, age: 'elder' }),
       p('woman', -10.2, .2, 1.5, { role: 'sit', assento: .62, look: { variant: 'Mulher-Padeira', seat: true } }), p('man', -8.5, -.9, -1.1, { clip: OUVE, quando: 1, look: { variant: 'Homem-Ferreiro' }, dono: true }),
       p('man', 2.2, -10.75, Math.PI, { clip: OLHA, quando: 2, look: { variant: 'Homem-Ferreiro' }, dono: true })
     ],
@@ -178,10 +183,10 @@ const CENAS = {
         // cama com colcha de retalhos
         m.box(.1, .36, -.35, 1.35, .3, 2.2, MAD); m.box(.1, .56, -.35, 1.25, .16, 2.1, 0xd9cdb6); m.box(.1, .95, -1.45, 1.4, 1, .1, MAD2); m.vivo(.75, () => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) m.box(-.4 + i * .33, .655, -.1 + j * .28, .32, .03, .27, [0x9c4a3c, 0x5d7a68, 0xc79a4a, 0x6b5a86][(i * 3 + j) % 4]); });
         m.box(1.5, .4, -1.2, .6, .8, .5, MAD); vela(m, 1.45, .8, -1.2); m.tube([1.68, .8, -1.1], [1.68, .98, -1.1], .06, .07, 0xc9bfae, 7); m.box(-1.5, .28, .1, .5, .08, .5, MAD); for (const a of [-1, 1]) for (const b of [-1, 1]) m.box(-1.5 + a * .2, .14, .1 + b * .2, .06, .28, .06, MAD2); });
-      // 3 — a torre e a corda
+      // 3 — a torre
       m.em(2.2, 0, -13.6, 0, () => { const L = 2.05; for (let j = 0; j < 16; j++) for (const s of [-1, 1]) { const y = .35 + j * .7, l = .82 + .22 * ((j * 7 + (s > 0 ? 3 : 0)) % 5) / 5; m.box(s * (L - .3), y, 0, .7, .68, L * 2, 0x5f5557, l); m.box(0, y, -L + .3, L * 2 - 1.3, .68, .6, 0x5a5052, l); if (y > 3.2 && y < 9.6) m.box(0, y, L - .3, L * 2 - 1.3, .68, .6, 0x5f5557, l); }
         m.box(0, 3.1, L - .3, L * 2, .3, .8, 0x4a4244); m.box(0, 11.5, 0, L * 2 + .7, .35, L * 2 + .7, 0x4a4244); const T = 15.4, W = L + .5, C4 = [[-W, W], [W, W], [W, -W], [-W, -W]]; for (let i = 0; i < 4; i++) { const a = C4[i], b = C4[(i + 1) % 4]; m.tri([a[0], 11.65, a[1]], [b[0], 11.65, b[1]], [0, T, 0], 0x35292c, .85 + i * .06); }
-        m.tube([-1.7, 10.9, .4], [1.7, 10.9, .4], .1, .1, MAD2, 6); sino(m, 0, 9.35, L + .35, 1.25); m.tube([0, 10.8, L + .35], [0, 11.5, L + .35], .07, .07, MAD2, 5); m.vivo(.5, () => m.tube([0, 9.3, L + .35], [0, 1.25, L + .35], .035, .035, 0xb89a68, 5)); m.vivo(.5, () => m.bola(0, 1.2, L + .35, .07, .1, .07, 0xb89a68, 6, 4)); });
+        m.tube([-1.7, 10.9, .4], [1.7, 10.9, .4], .1, .1, MAD2, 6); });
       // o vulcão ao longe
       m.em(-26, -12, -44, 0, () => { const N = 18; for (let i = 0; i < N; i++) { const a = i / N * 6.283, b = (i + 1) / N * 6.283, q = 1 + .12 * Math.sin(i * 4.1), w = 1 + .12 * Math.sin((i + 1) * 4.1); m.quad([Math.cos(b) * 26 * w, 0, Math.sin(b) * 26 * w], [Math.cos(a) * 26 * q, 0, Math.sin(a) * 26 * q], [Math.cos(a) * 5, 27, Math.sin(a) * 5], [Math.cos(b) * 5, 27, Math.sin(b) * 5], 0x3a2c2d, .7 + .3 * ((i * 5) % 7) / 7); } m.vivo(1, () => { m.bola(0, 26.6, 0, 4.6, .8, 4.6, 0xff5a1e, 12, 3, 1.4); m.tube([1.5, 27, 4.8], [3.2, 16, 12], .5, .2, 0xff5a1e, 5); }); });
     }, brota: 'cinza'
@@ -194,7 +199,7 @@ const CENAS = {
     caixas: [[-6.6, 6.6, -18, -8.7], [16.4, 17.4, -4, 6.4]],
     gente: [
       p('woman', -8.6, 4, .2, { clip: FALA, look: { variant: 'Mulher-Padeira' } }), p('man', -6.6, 4.4, -.7, { clip: OUVE, quando: 0, look: { variant: null, hair: 'short', hairColor: 'loiro', beard: 'full', beardColor: 'loiro' }, dono: true, casaco: 0x34465e, gola: 0xd9d2c4 }), p('girl', -9.9, 6.6, 1.2, { clip: OLHA, look: { variant: 'Menina-Florzinha' } }), p('man', -10.6, 7.8, 1.4, { clip: CONTA, look: { variant: 'Homem-Lavrador' } }),
-      p('boy', -1.5, -8.2, 0, { ajoelha: 'trompa', look: { variant: 'Menino-Aprendiz' }, trompa: true }), p('woman', 1.6, -8.2, 0, { ajoelha: 'colo', look: { variant: 'Mulher-Camponesa' } }), p('man', 3.1, -9.6, 0, { ajoelha: 'colo', y: .36, look: { variant: 'Homem-Idoso' }, age: 'elder' }), p('woman', -3.2, -9.6, 0, { ajoelha: 'abertas', y: .36, look: { variant: 'Mulher-Pescadora' } }), p('man', -.6, -11, 0, { ajoelha: 'colo', y: .72, look: { variant: 'Homem-Ferreiro' } }), p('girl', 1, -11, 0, { ajoelha: 'colo', y: .72, look: { variant: null, hairColor: 'loiro' } }), p('woman', 4.2, -12.4, 0, { ajoelha: 'colo', y: 1.08, look: { variant: 'Mulher-Idosa' }, age: 'elder' }), p('man', -2.4, -12.4, 0, { ajoelha: 'abertas', y: 1.08, look: { variant: 'Homem-Mercador' } }),
+      p('boy', -1.5, -8.2, 0, { ajoelha: 'abertas', look: { variant: 'Menino-Aprendiz' } }), p('woman', 1.6, -8.2, 0, { ajoelha: 'colo', look: { variant: 'Mulher-Camponesa' } }), p('man', 3.1, -9.6, 0, { ajoelha: 'colo', y: .36, look: { variant: 'Homem-Idoso' }, age: 'elder' }), p('woman', -3.2, -9.6, 0, { ajoelha: 'abertas', y: .36, look: { variant: 'Mulher-Pescadora' } }), p('man', -.6, -11, 0, { ajoelha: 'colo', y: .72, look: { variant: 'Homem-Ferreiro' } }), p('girl', 1, -11, 0, { ajoelha: 'colo', y: .72, look: { variant: null, hairColor: 'loiro' } }), p('woman', 4.2, -12.4, 0, { ajoelha: 'colo', y: 1.08, look: { variant: 'Mulher-Idosa' }, age: 'elder' }), p('man', -2.4, -12.4, 0, { ajoelha: 'abertas', y: 1.08, look: { variant: 'Homem-Mercador' } }),
       p('man', 15.5, -.2, 1.5, { clip: OLHA, quando: 2, look: { variant: null, hair: 'short', hairColor: 'loiro', beard: 'full', beardColor: 'loiro' }, dono: true, casaco: 0x34465e, gola: 0xd9d2c4 })
     ],
     voz: { x: 15.4, y: 1.8, z: 3.2 },
@@ -202,18 +207,15 @@ const CENAS = {
       const rua = [[0, 21], [-2, 9], [0, -7]], rua2 = [[0, 0], [14, 1]];
       chao(m, (x, z) => { const t = Math.min(faixa(x, z, rua), faixa(x, z, rua2)), g = Math.sin(x * 1.7 + z) * Math.sin(z * 2.3 - x * .6); return t < 2 ? [0x9ba6b4, .86 + g * .05] : [0xe4ebf3, .9 + g * .06]; }, r);
       nordicHouse(placed(m, -14, 0, 9, 1.75), null, { w: 4.4, d: 3.8, style: 0, seed: 3 }); nordicHouse(placed(m, -13.5, 0, -3, 1.35), null, { w: 4.2, d: 3.8, style: 1, seed: 5 }); nordicHouse(placed(m, 11.5, 0, 11.5, -2.4), null, { w: 4.2, d: 3.6, style: 2, seed: 8 });
-      // 1 — a mesa dos pães de sol
-      mesa(m, -8, 5.2, 3.2, 1); m.vivo(.35, () => m.box(-8, .85, 5.2, 3.3, .02, 1.05, 0xcfd9e6)); for (let i = 0; i < 14; i++) { const x = -9.3 + (i % 7) * .43, z = 4.95 + Math.floor(i / 7) * .45; m.vivo(1, () => { m.bola(x, .93, z, .16, .09, .16, 0xdc9a48, 8, 4, 1.1); m.bola(x, 1.0, z, .08, .04, .08, 0xffe07a, 7, 3, 1.2); }); } vela(m, -6.6, .86, 5.1);
-      // lanternas da festa em fios
-      const fio = (a, b, n) => { let q = a; for (let i = 1; i <= n; i++) { const t = i / n, c = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * .9, a[2] + (b[2] - a[2]) * t]; m.tube(q, c, .015, .015, 0x39332f, 3); if (i < n) m.vivo(1, () => m.bola(c[0], c[1] - .2, c[2], .15, .19, .15, i % 2 ? 0xffb347 : 0xff7f50, 7, 4, 1.35)); q = c; } };
-      for (const [x, z] of [[-4, 14.5], [4, 13.5], [-5.6, -1.6], [6.6, -2.4]]) m.tube([x, 0, z], [x, 4.3, z], .09, .06, MAD2, 6); fio([-4, 4.2, 14.5], [4, 4.2, 13.5], 7); fio([-4, 4.2, 14.5], [-5.6, 4.2, -1.6], 11); fio([4, 4.2, 13.5], [6.6, 4.2, -2.4], 11); fio([-5.6, 4.2, -1.6], [6.6, 4.2, -2.4], 9);
-      // 2 — a Escada do Sol
+      // 1 — a mesa do carrasco: o machado e o pano
+      mesa(m, -8, 5.2, 3.2, 1); m.box(-8, .85, 5.2, 2.6, .02, .8, 0x6a1f24); m.tube([-9.1, .92, 5.2], [-7.2, .92, 5.2], .045, .045, MAD2, 7); m.box(-7.25, .93, 5.2, .5, .06, .62, 0xaab4c0); m.box(-6.98, .93, 5.2, .1, .035, .82, 0xe6eef6); vela(m, -6.6, .86, 5.6);
+      // 2 — a escadaria do castelo, onde ele cumpria as sentenças
       for (let i = 0; i < 9; i++) { const y = i * .36, z = -8.9 - i * 1.4; m.box(0, y / 2 + .18 - 1, z - .1, 12.6, y + .36 + 2 - .36, 1.42, 0xaab4c2, .86 + .05 * (i % 3)); m.box(0, y - .02, z + .55, 12.7, .08, .16, 0xe9f0f7); } for (const s of [-1, 1]) { m.box(s * 6.6, 1.4, -14.4, .7, 4.8, 12, 0x8894a6); m.box(s * 6.6, 3.85, -14.4, .9, .16, 12.1, 0xeaf0f6); m.tube([s * 6.6, 3.9, -8.7], [s * 6.6, 4.6, -8.7], .28, .4, 0x55606f, 8); m.vivo(1, () => m.tube([s * 6.6, 4.6, -8.7], [s * 6.6, 5.4, -8.7], .28, .01, 0xffa23c, 7)); }
       m.box(0, 6.4, -22, 13.8, 9, 1, 0x7b8799); m.box(0, 5.2, -21.45, 3.4, 5.6, .3, 0x4a5466); for (let i = -4; i <= 4; i++) m.box(i * 1.6, 11.4, -22, .9, 1.1, 1.1, 0x8894a6);
-      // 3 — o mirante e as dezessete carroças na estrada lá embaixo
+      // 3 — o mirante e o cemitério que ele encheu
       m.box(16.9, .5, 1.2, .5, 1, 10.6, 0x8894a6); m.box(16.9, 1.04, 1.2, .66, .1, 10.7, 0xeaf0f6); for (const z of [-4, 6.4]) { m.box(16.9, .8, z, .9, 1.6, .9, 0x7b8799); m.box(16.9, 1.65, z, 1.1, .14, 1.1, 0xeaf0f6); }
       const E = i => [50 + Math.sin(i * .45) * 3.5 + i * .25, -1.6 + i * .42, 33 - i * 3.5]; for (let i = -7; i < 26; i++) { const a = E(i), b = E(i + 1); m.quad([a[0] - 15, a[1] - 15, a[2]], [a[0] + 24, a[1] + 15, a[2]], [b[0] + 24, b[1] + 15, b[2]], [b[0] - 15, b[1] - 15, b[2]], 0xb4c2d6, .8 + .08 * (i % 3)); m.tube([a[0] + 15 + (i * 7 % 5), a[1] + 8, a[2]], [a[0] + 15 + (i * 7 % 5), a[1] + 14, a[2]], 1.5, .05, 0x2f4356, 9); } for (let i = -3; i < 20; i++) { const a = E(i), b = E(i + 1); m.quad([a[0] - 2.4, a[1], a[2]], [a[0] + 2.4, a[1], a[2]], [b[0] + 2.4, b[1], b[2]], [b[0] - 2.4, b[1], b[2]], 0x76808f, .9); m.quad([a[0] + 2.4, a[1], a[2]], [a[0] - 2.4, a[1], a[2]], [b[0] - 2.4, b[1], b[2]], [b[0] + 2.4, b[1], b[2]], 0x76808f, .9); }
-      for (let i = 0; i < 17; i++) { const a = E(i), b = E(i + 1), g = olha([a[0], a[2]], [b[0], b[2]]); m.em(a[0], a[1], a[2], g, () => { m.box(0, .95, 0, 1.3, .7, 2.1, 0x2e2622); for (const s of [-1, 1]) m.tube([s * .75, .45, 0], [s * .85, .45, 0], .45, .45, 0x1d1815, 8); m.tube([.5, 1.2, -.9], [.5, 3.6, -.9], .05, .04, 0x2e2622, 4); m.vivo(1, () => { m.quad([.5, 3.5, -.9], [.5, 2.4, -.9], [.5, 2.55, -2.3], [.5, 3.3, -2.3], 0x08080b, 1); m.quad([.5, 3.3, -2.3], [.5, 2.55, -2.3], [.5, 2.4, -.9], [.5, 3.5, -.9], 0x08080b, 1); m.bola(-.5, 2.1, 1, .34, .44, .34, 0xff9a30, 6, 4, 2); }); }); }
+      for (let i = -2; i < 20; i++) for (let k = 0; k < 7; k++) { const a = E(i), l = k % 2 ? -1 : 1, x = a[0] + l * (4 + k * 1.5) + r(), y = a[1] + l * (4 + k * 1.5) * .6 - (l < 0 ? .6 : 0); m.box(x, y + .5, a[2] + r(), .8, 1.5, .24, 0x5b6675, .85 + r() * .3); m.box(x, y + 1.3, a[2], .9, .12, .34, 0xeaf0f6); }
       for (let i = 0; i < 26; i++) { const a = -2.6 + i * .2, d = 40 + r() * 16, h = 8 + r() * 12; if (Math.sin(a) < .55) m.morro(Math.sin(a) * d * 1.2, -16, Math.cos(a) * d - 10, 20 + r() * 6, h + 12, 0x9db0ca, i * 2.1); }
     }, brota: 'gelo'
   },
@@ -224,9 +226,9 @@ const CENAS = {
     solidos: [[-9.4, -.4, .95], [-13, 8, 1], [12.2, 6.6, 3.2], [12.6, -8.4, 3.2], [-12, -10, 1], [9, 11.6, .8]],
     caixas: [[7.3, 7.8, 8.7, 14], [7.3, 7.8, -14, 5.2], [7.3, 7.8, -5, 5.2]],
     gente: [
-      p('woman', 8, 7, -1.57, { clip: FALA, quando: 0, look: { variant: 'Mulher-Camponesa' } }), p('man', 5, 5.3, 1, { clip: OUVE, quando: 0, look: { variant: null, hair: 'short', hairColor: 'grisalho', beard: 'short', beardColor: 'grisalho' }, dono: true, casaco: 0x4c3d5e, gola: 0xb08a4c, mala: true }),
-      p('man', -9.1, -.2, 1.5, { role: 'sit', assento: .52, quando: 1, look: { variant: null, hair: 'short', hairColor: 'grisalho', beard: 'short', beardColor: 'grisalho', seat: true }, dono: true, casaco: 0x4c3d5e, gola: 0xb08a4c, mala: true, carta: true }),
-      p('woman', 8, -6.7, -1.57, { clip: CONTA, quando: 2, look: { variant: 'Mulher-Camponesa' }, fica: true }), p('man', 5.4, -8.7, .9, { clip: CONTA, quando: 2, look: { variant: null, hair: 'short', hairColor: 'grisalho', beard: 'short', beardColor: 'grisalho' }, dono: true, casaco: 0x4c3d5e, gola: 0xb08a4c, mala: true })
+      p('woman', 8, 7, -1.57, { clip: FALA, quando: 0, look: { variant: 'Mulher-Camponesa' } }), p('man', 5, 5.3, 1, { clip: OUVE, quando: 0, look: { variant: null, hair: 'short', hairColor: 'grisalho', beard: 'short', beardColor: 'grisalho' }, dono: true, casaco: 0x4c3d5e, gola: 0xb08a4c }),
+      p('man', -9.1, -.2, 1.5, { role: 'sit', assento: .52, quando: 1, look: { variant: null, hair: 'short', hairColor: 'grisalho', beard: 'short', beardColor: 'grisalho', seat: true }, dono: true, casaco: 0x4c3d5e, gola: 0xb08a4c, carta: true }),
+      p('woman', 8, -6.7, -1.57, { clip: CONTA, quando: 2, look: { variant: 'Mulher-Camponesa' }, fica: true }), p('man', 5.4, -8.7, .9, { clip: CONTA, quando: 2, look: { variant: null, hair: 'short', hairColor: 'grisalho', beard: 'short', beardColor: 'grisalho' }, dono: true, casaco: 0x4c3d5e, gola: 0xb08a4c })
     ],
     voz: { x: 2, y: 1.8, z: -9.2 },
     monta(m, r) {
@@ -373,7 +375,7 @@ void main(){vec3 d=normalize(vD);float y=max(d.y,0.);vec2 q=d.xz/(y+.32);float c
   const pecas = (c, h) => {
     const [ox, oz] = centro(h);
     if (c.casaco) { botas(h); if (c.role !== 'sit') manto(h, /spine|hips/i, [[.36, .35], [.6, .3], [.86, .235], [1.0, .205], [1.12, .215], [1.24, .235]], c.casaco, .78); const t = c.role === 'sit' ? -.38 : 0; manto(h, /upperchest|chest|spine0?2|spine1/i, [[.98 + t, .375], [1.12 + t, .37], [1.26 + t, .345], [1.37 + t, .3], [1.44 + t, .22], [1.5 + t, .12]], c.casaco, .74, .35); manto(h, /upperchest|chest|spine0?2|spine1/i, [[1.42 + t, .255], [1.475 + t, .235], [1.525 + t, .15], [1.545 + t, .105]], c.gola, .8, .35); }
-    if (c.sineta) { const g = new THREE.Group(), a = new THREE.Mesh(new THREE.CylinderGeometry(.045, .1, .15, 12, 1, true), bronze), b = new THREE.Mesh(new THREE.CylinderGeometry(.016, .02, .14, 7), couro); bronze.side = THREE.DoubleSide; a.position.y = -.12; b.position.y = .02; g.add(a, b); naMao(h, g); meu.push(a.geometry, b.geometry); }
+
     if (c.carta) { const a = new THREE.Mesh(new THREE.PlaneGeometry(.2, .27), papel); a.rotation.x = -.9; naMao(h, a, undefined, [.06, .06, .08]); meu.push(a.geometry); }
     if (c.trompa) { const a = new THREE.Mesh(new THREE.CylinderGeometry(.075, .014, .62, 9, 1, true), osso); osso.side = THREE.DoubleSide; a.rotation.x = 1.25; naMao(h, a, undefined, [-.05, .1, .2]); meu.push(a.geometry); }
     if (c.saco) { const a = new THREE.Mesh(new THREE.SphereGeometry(.24, 9, 7), new THREE.MeshStandardMaterial({ color: PANO, roughness: .95 })); pinta(a.material, false); a.scale.set(1, 1.2, .8); a.position.set(ox + .05, 1.0, oz + .3); h.add(a); meu.push(a.geometry, a.material); }

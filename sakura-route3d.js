@@ -257,3 +257,13 @@ export function nextGuide(x,z,stage){
 function nearestIndex(points,x,z,start=0,end=points.length-1){
  let best=start,d=Infinity;for(let i=start;i<=end;i++){const p=points[i],dd=(p.x-x)**2+(p.z-z)**2;if(dd<d){d=dd;best=i;}}return best;
 }
+/** Mod 529 — fundo dos desfiladeiros das pontes do dojo e da Vigia. Devolve a beira mais próxima para voltar, ou null se o ponto não é uma queda. */
+export function quedaNoDesfiladeiro(x,y,z){
+ const D=DOJO_BRIDGE;
+ if(Math.abs(x-D.x)<47&&z>D.start&&z<D.end){const s=bridgeSection(z);if(y<s.height-22)return {x:D.x,z:z-D.start<D.end-z?D.start-5:D.end+7,ponte:'dojo'};return null;}
+ const B=GLACIER_BRIDGE;
+ if(Math.abs(x-B.x)>170||Math.abs(z-B.z)>170)return null;
+ const g=ravine(x,z);
+ if(g.cut>.45&&y<B.y+g.t*B.rise-20){const t=g.t<.5?-7/B.len:1+7/B.len;return {x:B.x+B.dx*B.len*t,z:B.z+B.dz*B.len*t,ponte:'vigia'};}
+ return null;
+}

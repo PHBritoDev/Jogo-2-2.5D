@@ -22,10 +22,10 @@
 import { createPoderAbissal, COMETA } from './poder-abissal3d.js';
 export const COSMIC_ULT_BUILD = '265-cosmic-judgment-refino';
 export const COSMIC_ULT = {
-  phases: [['boss_aura', 3.3], ['circle_build', 4.4], ['sword_emerge_and_fall', 4.0], ['impact_and_return', 3.2]],
+  phases: [['boss_aura', 3.3], ['circle_build', 4.4], ['sword_emerge_and_fall', 4.0], ['impact_and_return', 4.2]],
   circles: [{ r: 15, h: 15, spin: .14, from: .2, to: 3.2 }, { r: 7.5, h: 23, spin: -.24, from: .9, to: 3.8 }, { r: 3.75, h: 30, spin: .38, from: 1.5, to: 4.2 }],
   swordScale: 7, swordTip: 1.43, swordTotal: 1.95, embed: 1.4, impactR: 10, /* Mod 429: alcance maior (pedido do criador; antes 6,5) */ dmg: 40, release: 1.3, freeze: .11, slowMo: .45,
-  whiteAt: 2.3, whiteIn: .2, whiteHold: .08, whiteOut: .6, edge: 6, stages: { contact: .12, compress: .55, form: 1.05, deton: 1.8 }, rings: [1.05, 1.2, 1.38], wind: 1.4
+  whiteAt: 3.3, whiteIn: .2, whiteHold: .08, whiteOut: .6, edge: 6, stages: { contact: .12, compress: .55, form: 1.05, deton: 1.8 }, rings: [1.05, 1.2, 1.38], wind: 1.4
 };
 const clamp01 = x => Math.max(0, Math.min(1, x)), sm = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
 /** Ruído 1D suave (valor com interpolação suave) — nunca jitter aleatório por quadro. */
@@ -94,7 +94,7 @@ export function createCosmicUlt(opts = {}) {
         out.pos = [P.x + sx * 21 - hx / hl * 4, P.y + 2.6, P.z + sz * 21 - hz / hl * 4]; out.look = [P.x, Math.max(P.y + 6, st.tipY + 3), P.z]; out.fov = 14; }
       else if (st.pi === 3) { /* plano aberto de fora da explosão (nunca de dentro); troca de volta para a câmera de jogo por baixo do branco */
         const hx = B.x - P.x, hz = B.z - P.z, hl = Math.hypot(hx, hz) || 1, ux = hx / hl, uz = hz / hl, pk = U.whiteAt + U.whiteIn; out.w = p < pk ? sm(p / .12) : 0;
-        out.pos = [P.x - ux * 25 + uz * 6, P.y + 8.5, P.z - uz * 25 - ux * 6]; out.look = [P.x, P.y + 5, P.z]; out.fov = 12; }
+        /* Mod 515: a câmera é empurrada para trás e olha para cima junto com a coluna que sobe */ const rec = sm((p - U.stages.form) / 1.1), dd = 25 + 24 * rec; out.pos = [P.x - ux * dd + uz * 6, P.y + 8.5 - 3.5 * rec, P.z - uz * dd - ux * 6]; out.look = [P.x, P.y + 5 + 11 * rec, P.z]; out.fov = 12 + 6 * rec; }
       return out;
     }
   };
@@ -159,7 +159,7 @@ void main(){ vec2 p=vec2(vU.x*aspect,vU.y); vec2 F=vec2(0.,-.5); vec2 q=p-F; flo
  // espaço negativo: dois rasgos inclinados e a fenda curva (sorriso) — revelados pela energia
  float eyeRev=smoothstep(.32,.72,k), grinRev=smoothstep(.48,.95,k);
  float dE=min(slash(wp,vec2(-.13,.3),vec2(-.66,.86),.07,eyeRev),slash(wp,vec2(.13,.3),vec2(.66,.86),.07,eyeRev));
- float gx=wp.x/.98, gyc=.02-.34*(1.-gx*gx), gt=.13*pow(max(0.,1.-gx*gx),.75), dG=(abs(gx)>grinRev)?1.:abs(wp.y-gyc)-gt*(.6+.4*grinRev);
+ float gx=wp.x/.98, gR=max(grinRev,.001), cx=clamp(gx,-gR,gR), gyc=.02-.34*(1.-cx*cx), gt=.13*pow(max(0.,1.-cx*cx/(gR*gR)),.75), dG=grinRev<.01?1.:length(vec2((gx-cx)*.98,wp.y-gyc))-gt*(.6+.4*grinRev); /* Mod 518: o sorriso abre afinando nas pontas; antes o corte reto virava um bloco branco */
  dG+=(n2(vec2(wp.x*22.,time*2.))-.5)*.02*grinRev; dE+=(n2(vec2(wp.y*30.,time*2.5))-.5)*.012;
  float dW=min(dE,dG); float white=(1.-smoothstep(0.,.012,dW))*step(layer,.5), halo=exp(-max(dW,0.)*14.)*step(layer,.5)*max(eyeRev,grinRev);
  col=mix(col,vec3(1.,.66,.62),halo*.75); col=mix(col,vec3(1.,.95,.94),white);
@@ -178,7 +178,7 @@ const TELE_F = `uniform float time,k; varying vec3 vN; varying vec3 vW; varying 
  */
 export function createCosmicUltVFX(T, scene, { makeSword } = {}) {
   const root = new T.Group(); root.name = 'VorgazhekCosmicUlt'; root.visible = false; scene.add(root); const geos = [], mats = [], uTime = { value: 0 }, cam = new T.Vector3(), N = 20, pts = new Float32Array(N * 3);
-  const K = createPoderAbissal(T, root, { feixes: 8, cortes: 0, trincas: 3, claroes: 8, pontos: 900, lascas: 44, chamas: 620, faixas: 10, segs: 18, novas: 2, brasa: 0x1c0c33 }), { al } = K;
+  const K = createPoderAbissal(T, root, { feixes: 8, cortes: 0, trincas: 3, claroes: 8, pontos: 900, lascas: 44, chamas: 760, faixas: 10, segs: 18, novas: 4, brasa: 0x1c0c33 }), { al } = K;
   const mat = o => { const m = new T.ShaderMaterial({ toneMapped: false, fog: false, ...o, uniforms: { time: uTime, ...(o.uniforms || {}) } }); mats.push(m); return m; };
   const mesh = (g, m, ro = 0) => { geos.push(g); const x = new T.Mesh(g, m); x.frustumCulled = false; x.renderOrder = ro; root.add(x); return x; };
   /* fase 1: a presença (dois planos em profundidade, virados para a câmera cinematográfica só em yaw) */
@@ -230,8 +230,12 @@ export function createCosmicUltVFX(T, scene, { makeSword } = {}) {
         K.trinca(Pp.x, y, Pp.z, 2.5 + 5 * k + 4.5 * det, 2.5 + 5 * k + 4.5 * det, { forca: frio, calor: .6 + .6 * k * frio, cor: dt0 < 0 ? 'ouro' : 'carmim', sem: .7, abre: .45 + .55 * k });
         if (p >= S.contact && dt0 < 0) { /* compressão: a luz de toda a volta corre para o ponto */
           for (let c = vezes(150 + 150 * k, low); c > 0; c--) { const a = al() * 6.283, r = 6 + 9 * al(); K.fagulhas.puxa(Pp.x + Math.cos(a) * r, y + .1 + 5 * al() * al(), Pp.z + Math.sin(a) * r, Pp.x, y + 1.2 + k, Pp.z, .32 + .2 * al(), .22, al() < .4 ? 'ouro' : 'vazio'); } K.clarao(Pp.x, y + .8 + k, Pp.z, 1.4 + 2.2 * k + .2 * Math.sin(time * 40), .95, 'ouro', .3); }
-        if (dt0 >= 0 && !marca.estoura) { marca.estoura = true; K.nova.explode({ x: Pp.x, y: y + 3.4, z: Pp.z, gy: y, raio: U.impactR * 1.1, paleta: 'juizo', dura: 2, pronta: true }); K.estouro(Pp.x, y + .6, Pp.z, low ? 20 : 48, 26, { de: 1.1, ate: 3.4, vida: 1, alto: .22, chao: y }); K.estouro(Pp.x, y + .8, Pp.z, low ? 8 : 20, 11, { cor: 'ouro', de: 1, ate: 3, vida: 1.1, alto: 1.5, chao: y }); K.faiscas(Pp.x, y + 2, Pp.z, low ? 40 : 110, 27, 'ouro', .26, .9); K.quebra(Pp.x, y + .3, Pp.z, low ? 12 : 30, 13, .6); }
-        if (dt0 >= 0 && dt0 < 1.2) { const v = 1 - sm(dt0 / 1.2); K.feixe(Pp.x, y, Pp.z, Pp.x, y + 60 * det, Pp.z, 5.2 * v + .2, 4 * v + .2, { forca: .7 * v, cor: 'vazio', rasgo: .2 + .7 * (1 - v), vel: 2, duro: 0, pa: .01, pb: .25 }); K.feixe(Pp.x, y, Pp.z, Pp.x, y + 60 * det, Pp.z, 2.4 * v + .1, 1.7 * v + .1, { forca: v, cor: 'ouro', rasgo: .8 * (1 - v), vel: 2.8, duro: .3, pa: .01, pb: .2 }); } }
+        if (dt0 >= 0 && !marca.estoura) { marca.estoura = true; K.nova.explode({ x: Pp.x, y: y + 3.4, z: Pp.z, gy: y, raio: U.impactR * 1.9, paleta: 'juizo', dura: 2.4, pronta: true }); K.estouro(Pp.x, y + .6, Pp.z, low ? 20 : 48, 26, { de: 1.1, ate: 3.4, vida: 1, alto: .22, chao: y }); K.estouro(Pp.x, y + .8, Pp.z, low ? 8 : 20, 11, { cor: 'ouro', de: 1, ate: 3, vida: 1.1, alto: 1.5, chao: y }); K.faiscas(Pp.x, y + 2, Pp.z, low ? 40 : 110, 27, 'ouro', .26, .9); K.quebra(Pp.x, y + .3, Pp.z, low ? 12 : 30, 13, .6); }
+        /* Mod 515: a explosão cresce em três tempos — estoura no chão, sobe numa segunda bola maior no alto e uma parede de fogo corre pela arena */
+        if (dt0 >= .3 && !marca.alto) { marca.alto = true; K.nova.explode({ x: Pp.x, y: y + 13, z: Pp.z, gy: y - 40, raio: 11, paleta: 'eclipse', dura: 2.4, pronta: true }); K.faiscas(Pp.x, y + 14, Pp.z, low ? 40 : 120, 34, 'carmim', .34, 1.2); }
+        if (dt0 >= .5 && !marca.topo) { marca.topo = true; K.nova.explode({ x: Pp.x, y: y + 27, z: Pp.z, gy: y - 60, raio: 27, paleta: 'eclipse', dura: 2.4, pronta: true }); }
+        if (dt0 >= .1 && dt0 < 1.3) { const w = (dt0 - .1) / 1.2, r = 6 + 24 * (1 - (1 - w) * (1 - w)); for (let c = vezes(760 * (1 - w * .5), low); c > 0; c--) { const a = al() * 6.283; K.chamas.solta(Pp.x + Math.cos(a) * r, y + .2, Pp.z + Math.sin(a) * r, { vx: Math.cos(a) * 9, vz: Math.sin(a) * 9, vy: 3 + 5 * al(), vida: .4 + .3 * al(), de: 1.4, ate: 4.6, cor: al() < .4 ? 'ouro' : 'carmim', sobe: 3, estica: 1.8, chao: y }); } }
+        if (dt0 >= 0 && dt0 < 1.9) { const v = 1 - sm(dt0 / 1.9); K.feixe(Pp.x, y, Pp.z, Pp.x, y + 110 * det, Pp.z, 8 * v + .2, 11 * v + .2, { forca: .7 * v, cor: 'vazio', rasgo: .2 + .7 * (1 - v), vel: 2, duro: 0, pa: .01, pb: .25 }); K.feixe(Pp.x, y, Pp.z, Pp.x, y + 110 * det, Pp.z, 3.4 * v + .1, 4 * v + .1, { forca: v, cor: 'ouro', rasgo: .8 * (1 - v), vel: 2.8, duro: .3, pa: .01, pb: .2 }); } }
       K.termina();
     },
     clear() { limpa(); root.visible = false; if (giant) giant.visible = false; },

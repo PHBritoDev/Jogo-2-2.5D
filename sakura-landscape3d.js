@@ -3,8 +3,23 @@
 import {ROUTE,DETOURS,TRAIL_SITES,DOJO,CASTLE,SPRING_LAKE,GLACIER_BRIDGE,INLET_BRIDGE} from './sakura-route3d.js';
 import {lantern,arch} from './sakura-masonry3d.js';
 import {seeded} from './sakura-grove3d.js';
+import {createFallMaterial,makeFall} from './fluidos3d.js';
+/** Mod 540: água dos riachos das nascentes. Corre morro abaixo, mostra o chão na beira e pega a luz da cena (some a cor à noite). */
+function veioMaterial(T,tempo){
+ const m=new T.MeshLambertMaterial({color:0xffffff,transparent:true,depthWrite:false});
+ m.onBeforeCompile=sh=>{sh.uniforms.tempo=tempo;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float lado,anda;varying vec2 vR;').replace('#include <begin_vertex>','#include <begin_vertex>\nvR=vec2(lado,anda);');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+uniform float tempo;varying vec2 vR;
+float rh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rh(i),rh(i+vec2(1,0)),f.x),mix(rh(i+vec2(0,1)),rh(i+1.),f.x),f.y);}`).replace('#include <color_fragment>',`#include <color_fragment>
+{float b=1.-abs(vR.x);vec2 c=vec2(vR.x*2.2+sin(vR.y*.9)*.35,vR.y-tempo*1.9);float fio=rn(c*vec2(2.1,.75))*.6+rn(c*vec2(5.3,1.9)+4.)*.4;
+float borda=b+(rn(vec2(vR.x*3.,vR.y*1.7))-.5)*.34;float fundo=smoothstep(.05,.8,borda);float espuma=smoothstep(.60,.80,fio)*.7+smoothstep(.24,.08,borda)*smoothstep(.35,.7,fio);
+diffuseColor.rgb=mix(mix(vec3(.10,.27,.27),vec3(.018,.085,.11),fundo),vec3(.86,.93,.95),clamp(espuma,0.,1.));diffuseColor.a=smoothstep(.0,.14,borda)*clamp(.34+.52*fundo+espuma*.5,0.,.96);}`);};
+ m.customProgramCacheKey=()=>'veio540';return m;
+}
 export function dressBasins(T,{feature,ground,lib,root,landmarks,register}){
- const r=seeded(8771),mists=[],falls=[];
+ const r=seeded(8771),mists=[],tempo={value:0},veio=veioMaterial(T,tempo);
  function crag(m,x,y,z,rx,rz,h,layer,icy=false){
   const rings=[],n=9;for(let j=0;j<5;j++){const ring=[];for(let i=0;i<n;i++){const a=i/n*6.283+Math.sin(j*1.21)*.10,k=(.84+.18*Math.sin(i*8.7+layer))*(1.16-.12*j);
    ring.push([x+rx*k*Math.cos(a)+j*.25,y+h*(j/4)+h*.055*Math.sin(i*1.62+j*.38),z+rz*k*Math.sin(a)]);}rings.push(ring);}
@@ -16,24 +31,26 @@ export function dressBasins(T,{feature,ground,lib,root,landmarks,register}){
   const y=ground(x,z);feature('Cascata de basalto',{x,z,y},m=>{
    for(const s of [-1,1])for(let j=0;j<4;j++)crag(m,s*(width*.5+2+j*2),-2,-1-j,2.6+j,4,3+h*(.8-j*.13),j);
    crag(m,0,-1,-3,width*.8,3.7,h,5);});
-  const g=new T.PlaneGeometry(width,h,7,10),mat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,
-   uniforms:{t:{value:0}},vertexShader:`varying vec2 p;void main(){p=uv;vec3 v=position;v.z+=1.8*pow(1.-uv.y,3.);gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);}`,
-   fragmentShader:`uniform float t;varying vec2 p;void main(){float a=sin(p.x*71.+sin(p.y*15.+t*4.))*0.5+0.5;
-    float v=smoothstep(.04,.18,p.x)*(1.-smoothstep(.87,.99,p.x));gl_FragColor=vec4(mix(vec3(.52,.74,.79),vec3(.95,.96,.90),a),v*(.23+a*.51));}`});
-  const o=new T.Mesh(g,mat);o.position.set(x,y+h*.5,z+1.1);root.add(o);landmarks.push({o,reach:200});falls.push(mat);
+  // Mod 540 (W1): era um plano com listras; agora é a mesma queda d'água das cachoeiras da serra, em dois véus
+  const caminho=[];for(let i=0;i<=16;i++){const u=i/16;caminho.push({x:Math.sin(u*5)*.12,y:h*1.02*(1-u)-2.6*u,z:-.5+2.1*Math.pow(u,.6)});}
+  const o=makeFall(T,caminho,[1,0],u=>width*(.72+.34*u+.06*Math.sin(u*11)),width*.09,createFallMaterial(T,{time:tempo,tint:[.66,.82,.88],alpha:.95,speed:4.2,sway:.05}),7,[0,.4,1]);
+  o.name='Cascata';o.renderOrder=3;o.position.set(x,y,z);root.add(o);landmarks.push({o,reach:260});
  }
  cascade(-1684,-846,3.5,7);cascade(SPRING_LAKE.x+25,SPRING_LAKE.z-63,6,12);
  // Shallow watercourses and paired banks come down from the springs. A low
  // timber footbridge at the outlet leaves the original lake collision intact.
- for(const [x,z,len,dx] of [[-1574,-551,50,-.36],[-1684,-845,33,.50],[SPRING_LAKE.x+25,SPRING_LAKE.z-62,24,-.25]]){
+ for(const [x,z,len,dx] of [[-1574,-551,50,-.36],[-1684,-845,33,.50]]){/* Mod 540: o terceiro corria por dentro do lago, no fundo */
   const base=ground(x,z);feature('Veio de nascente',{x,z,y:base},m=>{
    const bank=(i,s)=>{const f=i/16,cz=f*len,cx=dx*cz+2.8*Math.sin(f*5.8),off=s*(.62+.28*Math.sin(f*3.14));
     return [cx+off,ground(x+cx+off,z+cz)-base+.08,cz];};
    for(let i=0;i<16;i++){const l=bank(i,-1),r=bank(i,1),nl=bank(i+1,-1),nr=bank(i+1,1);
-    m.quad(l,r,nr,nl,i%5?0x59878a:0x789d9c);
-    if(i%3===0){const [bx,by,bz]=i%2?l:r;m.tube([bx,by-.24,bz],[bx+.18,by+.17,bz],.72,.41,0x677575,7);}
+    if(i%3===0){const [bx,by,bz]=i%2?l:r;/* a água é a fita de baixo; aqui só as pedras */m.tube([bx,by-.24,bz],[bx+.18,by+.17,bz],.72,.41,0x677575,7);}
    }
   },210);
+  const pos=[],lado=[],anda=[],idx=[],N=48,K=6;for(let i=0;i<=N;i++){const f=i/N,cz=f*len,cx=dx*cz+2.8*Math.sin(f*5.8),meia=.95+.4*Math.sin(f*3.14)+.12*Math.sin(f*31);
+   for(let k=0;k<=K;k++){const q=k/K*2-1,X=cx+q*meia;pos.push(X,ground(x+X,z+cz)-base+.07-.03*q*q,cz);lado.push(q);anda.push(cz);if(i&&k){const d=i*(K+1)+k,c=d-1,b=d-K-1,a=b-1;idx.push(a,c,b,b,c,d);}}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('lado',new T.Float32BufferAttribute(lado,1));g.setAttribute('anda',new T.Float32BufferAttribute(anda,1));g.setIndex(idx);g.computeVertexNormals();
+  const fita=new T.Mesh(g,veio);fita.name='Água da nascente';fita.renderOrder=2;fita.position.set(x,base,z);root.add(fita);landmarks.push({o:fita,reach:210});
  }
  feature('Passarela da nascente',INLET_BRIDGE,m=>{
   for(let i=0;i<12;i++){const u=i/11-0.5,h=-.07+.34*(1-4*u*u);
@@ -102,5 +119,5 @@ export function dressBasins(T,{feature,ground,lib,root,landmarks,register}){
   for(let i=0;i<n;i++){const o=new T.Sprite(mat);o.position.set(p.x+(r()-.5)*134,(p.y??68)+(p===DOJO?-17:1.4)+r()*4,p.z+(r()-.5)*83);
    o.scale.set(31+r()*28,2+r()*4,1);o.renderOrder=2;root.add(o);mists.push({o,x:o.position.x,phase:r()*6.28});landmarks.push({o,reach});}
  }
- return (t)=>{for(const m of falls)m.uniforms.t.value=t;for(const e of mists)if(e.o.visible)e.o.position.x=e.x+Math.sin(t*.13+e.phase)*3;};
+ return (t)=>{tempo.value=t;for(const e of mists)if(e.o.visible)e.o.position.x=e.x+Math.sin(t*.13+e.phase)*3;};
 }
