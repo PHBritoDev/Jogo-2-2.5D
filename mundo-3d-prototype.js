@@ -145,14 +145,14 @@ import {ROAD,ROAD_STORE,ROAD_SPEAKERS,RIDE,initialRoadStage,roadPresentation,car
 import {prepareSandraMeshy} from './sandra-meshy3d.js';
 import {comRepousoCalmo,respiraDe,guardaFirme} from './parado-calmo3d.js'; // Mod 458 (D5): Anjo-guia e Mira param de virar a cabeça de um ombro ao outro
 import {demoScript,dueSteps,snapshotDemo} from './shop-demo3d.js?v=mod395';
-import * as THREE from 'three';
+import * as THREE from 'three';import { malhasLeves } from './malhas-leves3d.js';import { guardaMedidas, seriesVazias, soOQueMexeu, luzBarata } from './leveza3d.js';guardaMedidas();seriesVazias(THREE);luzBarata(THREE,{leve:matchMedia('(pointer: coarse)').matches}); /* Mod 571 */
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { faxina as faxinaImagens } from './imagens-leves3d.js'; // Mod 477: imagens no tamanho do aparelho, sem cópia na memória
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { EXTRA_SKILLS, SLOT_SKILLS, SLOT_IDS, normalizeLoadout, equipSlot, ownedSlotSkills, autoSlotFor, habilidadeAtual, equipaHabilidade, BOTAO_DA_HABILIDADE, SKILLS, SKILL_ORDER, MANA, unlockedSkills, newlyUnlocked, canCast, regenMana, manaFromHit, cooldownFraction } from './skills3d.js';
 import { createWorldAudio, combatantKey } from './audio3d.js';
 import { showGalaxyScreen } from './galaxies3d.js';
-import { quemFala, moradorDaConversa, criaFotografo } from './retrato-fala.js';import { espelha, contadorDoPerfil, GRUPOS } from './conquistas.js';import { iconSvg } from './shop-icons3d.js';import { criaEnergia } from './energia3d.js';import { perigoDe, AVISOS } from './leitura-inimigos.js';import { criaBussola } from './bussola3d.js';import { FREIO, freiaMagia, ganhaPontos, nivelDosPontos, leMaestria, gravaMaestria, MAGIAS, TUDO, ROMANO, EFEITO, recebePoder, caminhoDaMagia, temFinal, nivelDaMagia, forcaDaMagia, recargaDaMagia, progresso as progressoDaMagia, temCaminho, marca as marcaMagia, paga as pagaMaestria, compra as compraMaestria, escolheCaminho, escolhePoder, porEscolher as caminhosPorEscolher, poderesGanhos, tetoDosPontos } from './maestria.js';import { criaRoleta } from './roleta-bispo3d.js';import { LEGADO_ID, devendo, sorteia, danoEscrito, recargaDoPoder } from './legado.js';import { criaMagiasVivas } from './magias3d.js';import { criaPoderesDosBispos } from './poderes-bispos3d.js';import { createSupernova, ligaEnergia } from './supernova3d.js';import { desenhaInventario, abaDoInventario } from './inventario3d.js';import { vestePausa, vidaDoMenu, fotoDoPoder, COR_ITEM , fotoDaEspada } from './menus-vivos3d.js';
+import { quemFala, moradorDaConversa,doElenco, criaFotografo } from './retrato-fala.js';import { espelha, contadorDoPerfil, GRUPOS } from './conquistas.js';import { iconSvg } from './shop-icons3d.js';import { criaEnergia } from './energia3d.js';import { perigoDe, AVISOS } from './leitura-inimigos.js';import { criaBussola } from './bussola3d.js';import { FREIO, freiaMagia, ganhaPontos, nivelDosPontos, leMaestria, gravaMaestria, MAGIAS, TUDO, ROMANO, EFEITO, recebePoder, caminhoDaMagia, temFinal, nivelDaMagia, forcaDaMagia, recargaDaMagia, progresso as progressoDaMagia, temCaminho, marca as marcaMagia, paga as pagaMaestria, compra as compraMaestria, escolheCaminho, escolhePoder, porEscolher as caminhosPorEscolher, poderesGanhos, tetoDosPontos } from './maestria.js';import { criaRoleta } from './roleta-bispo3d.js';import { LEGADO_ID, devendo, sorteia, danoEscrito, recargaDoPoder } from './legado.js';import { criaMagiasVivas } from './magias3d.js';import { criaPoderesDosBispos } from './poderes-bispos3d.js';import { createSupernova, ligaEnergia } from './supernova3d.js';import { desenhaInventario, abaDoInventario } from './inventario3d.js';import { vestePausa, vidaDoMenu, fotoDoPoder, COR_ITEM , fotoDaEspada } from './menus-vivos3d.js';
 import { DIMENSIONS, dimensionForProfile, arenaSpec, vsCard, arenaSpots } from './dimensions3d.js';
 import { buildDimensionArena, buildDimensionPortal } from './dimension-arenas3d.js';
 import { arenaWalk } from './arena-veil3d.js';
@@ -290,7 +290,7 @@ for(const type of ['pointerdown','keydown','touchstart'])addEventListener(type,(
 const canvas=document.getElementById('scene'),status=document.getElementById('status'),loading=document.getElementById('loading');
 /* Mod 499: aviso velho some da tela sozinho; o que fazer agora fica sempre no quadro da missão */
 if(status&&typeof MutationObserver==='function'){let some=0;new MutationObserver(()=>{status.classList.remove('aviso-velho');clearTimeout(some);some=setTimeout(()=>status.classList.add('aviso-velho'),9000);}).observe(status,{childList:true,characterData:true,subtree:true});}
-const scene=new THREE.Scene();
+const scene=new THREE.Scene();soOQueMexeu(THREE,scene);
 scene.background=new THREE.Color(0xb8d4d7);
 scene.fog=new THREE.Fog(0xa6bfc4,46,340);const syncFogTone=createFogToneSync(THREE);perspectivaAerea(THREE);
 const camera=new THREE.PerspectiveCamera(56,innerWidth/innerHeight,.1,760);
@@ -484,6 +484,7 @@ const terrainLowSpec=(window.matchMedia&&window.matchMedia('(pointer: coarse)').
 /* MOD 401: no celular, toda textura de GLB acima de 1024² desce para 1024² ao carregar (céu: anjos e braços tinham 6 × 2048²,
    ~21 MB de GPU cada; o mundo tinha mais 30+). Corta a memória de vídeo e os travões de envio à GPU; na tela do celular não
    se vê diferença. No computador nada muda. */
+if(terrainLowSpec)malhasLeves(THREE,GLTFLoader); /* Mod 571 */
 if(terrainLowSpec&&!GLTFLoader.prototype.__cap401){const parse0=GLTFLoader.prototype.parse;GLTFLoader.prototype.parse=function(data,path,onLoad,onError){return parse0.call(this,data,path,g=>{try{if(g&&g.scene)capGltfTextures(g.scene,1024);}catch(_){}onLoad&&onLoad(g);},onError);};GLTFLoader.prototype.__cap401=true;}
 // MOD 291 — o retalho começa exatamente na última linha da grade fina (z = cz + passos·célula) para dividir os vértices.
 const terrainCell=terrainLowSpec?2.5:2,terrainPatchRect={...ROAD_TERRAIN_PATCH,z0:-126+Math.round(166/terrainCell)*terrainCell};
@@ -2361,10 +2362,12 @@ function talkFacePartner(maxD=3.6){
 }
 /* Mod 530: a foto de quem fala. O morador é fotografado uma vez, no lugar dele, antes da primeira página. */
 let fotoDaFala=null,fotografo=null;
-function rostoPerto(alvo){if(alvo&&Math.hypot(alvo.x-player.position.x,alvo.z-player.position.z)>7)alvo=null;let best=null,bd=alvo?2.4:4.2;const c=alvo||player.position,v=new THREE.Vector3(),fora=[player,cavalo&&cavalo.raiz,enemyModelRoot,guide].filter(Boolean);
+function rostoPerto(alvo){if(alvo&&Math.hypot(alvo.x-player.position.x,alvo.z-player.position.z)>7)alvo=null;let best=null,bd=alvo?2.4:4.2,vistos=new Set();const c=alvo||player.position,v=new THREE.Vector3(),fora=[player,cavalo&&cavalo.raiz,enemyModelRoot,guide].filter(Boolean);
  scene.traverse(o=>{if(!o.isBone||!/head$/i.test(o.name))return;let p=o;while(p){if(!p.visible||fora.includes(p))return;p=p.parent;}
-  o.getWorldPosition(v);const d=Math.hypot(v.x-c.x,v.z-c.z);if(d<bd&&Math.abs(v.y-player.position.y-1.4)<2){let m=o;while(m.parent&&m.parent.isBone)m=m.parent;bd=d;best=m.parent||m;}});return best;}
-function fotografaFala(pages,alvo){fotoDaFala=null;const nome=moradorDaConversa(pages,playerName);if(!nome)return;try{const p=rostoPerto(alvo)||rostoPerto(null);if(!p)return;fotografo=fotografo||criaFotografo(THREE,renderer,scene);const src=fotografo.clica(p,[player]);if(src)fotoDaFala={nome,src};}catch(e){console.warn('Foto da fala:',e);}}
+  o.getWorldPosition(v);const d=Math.hypot(v.x-c.x,v.z-c.z);if(d<(alvo?bd:4.2)&&Math.abs(v.y-player.position.y-1.4)<2){let m=o;while(m.parent&&m.parent.isBone)m=m.parent;m=m.parent||m;vistos.add(m);if(d<bd){bd=d;best=m;}}});return alvo||vistos.size===1?best:null;}
+/** Mod 570: gente com nome na história só aparece com o próprio rosto. Sem alvo certo e com mais de uma pessoa por perto, fica a letra: o Gaspar falava com a foto da Lira. */
+function rostoDoElenco(nome){const N=nightFight,p={Gaspar:N&&N.chief,Lira:N&&(N.lira||N.sister)}[nome];return p?p.holder:null;}
+function fotografaFala(pages,alvo){fotoDaFala=null;const nome=moradorDaConversa(pages,playerName);if(!nome)return;try{const p=doElenco(nome)?rostoDoElenco(nome)||(alvo&&nome!=='Gaspar'?rostoPerto(alvo):null):alvo?rostoPerto(alvo):rostoPerto(null);if(!p)return;fotografo=fotografo||criaFotografo(THREE,renderer,scene);const src=fotografo.clica(p,[player]);if(src)fotoDaFala={nome,src};}catch(e){console.warn('Foto da fala:',e);}}
 let parceiro=null;
 function showDialogue(pages,onFinish){vooPousaJa();
  if(!cineActive&&!storyScene)try{const alvo=performance.now()-talkLook.at<80?{x:talkLook.x,z:talkLook.z}:null,quem=talkFacePartner();if(quem)parceiro=quem.position;storyTalkCam(quem?quem.position:alvo);if(alvo)faceTo(player,alvo);}catch(e){console.warn('talkFacePartner',e);}
@@ -2998,8 +3001,10 @@ lookArea.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'){
   mouseLookStart=null;
   if(menuGate||gamePaused||cineActive||dialogueOpen||namePromptOpen||awakeningActive)return;
-  action('attack');
-  if(!mouseLocked&&lookArea.requestPointerLock){try{const lock=lookArea.requestPointerLock({unadjustedMovement:true});if(lock&&lock.catch)lock.catch(()=>lookArea.requestPointerLock());}catch(_){}}
+  /* Mod 572: segurar o botão esquerdo e arrastar gira a câmera sempre, mesmo quando o navegador nega prender o mouse */
+  if(!mouseLocked){lookPointers.clear();lookPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{lookArea.setPointerCapture(e.pointerId);}catch(_){}}
+  if(combatStepNow())action('attack');else cliqueCalmo={id:e.pointerId,t:performance.now(),andou:0};/* sem luta, segurar só gira a câmera; o clique curto continua dando o golpe */
+  if(!mouseLocked&&lookArea.requestPointerLock){try{const lock=lookArea.requestPointerLock({unadjustedMovement:true});if(lock&&lock.catch)lock.catch(()=>lookArea.requestPointerLock()?.catch?.(()=>{}));}catch(_){}}
   return;
  }
  if(e.pointerType==='touch'&&!joyActive&&!menuGate&&!gamePaused&&!cineActive&&!dialogueOpen&&naZona(e.clientX,e.clientY,innerWidth,innerHeight)&&stick.getClientRects().length&&pegaJoy(e,e.clientX,e.clientY))return;// Mod 566: o direcional nasce no dedo
@@ -3014,22 +3019,23 @@ lookDelta(dx,dy);});
 /* CLAUDE combate/câmera — PC: antes o olhar era "arrastar" e parava na borda da janela (yaw limitado pela tela).
    Clicar no mundo trava o ponteiro (Pointer Lock): yaw 360° contínuo pelo movementX, pitch limitado só para não
    inverter (±1,32 rad), mesma sensibilidade em 1ª/3ª pessoa. Esc solta; diálogo/cena/pausa soltam sozinhos. */
-function lookDelta(dx,dy){const s=.004*userSettings.sensitivity;lastLookInputAt=performance.now();cameraYaw-=dx*s;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*s,-1.32,1.32);}
+let cliqueCalmo=null;const mouseEm={x:null,y:null};
+function lookDelta(dx,dy){const s=.004*userSettings.sensitivity;lastLookInputAt=performance.now();cameraYaw-=dx*s;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*s,-1.32,1.32);if(cliqueCalmo)cliqueCalmo.andou+=Math.abs(dx)+Math.abs(dy);}
 let mouseLocked=false;
 
 /* MOD 391 — mapa de controles do PC (H / F1) e dica única na primeira captura do mouse. Padrão de ação em 3ª pessoa:
    mouse = câmera/golpe/escudo, Shift = esquiva (segurar = correr), Espaço = pulo; nada de tecla escondida. */
-const PC_CONTROLS=[['Mover','W A S D · setas'],['Câmera','Mouse (clique no mundo para capturar · Esc solta)'],['Golpe','Clique esquerdo · X'],['Escudo de energia','Clique direito · G'],['Esquiva (dash)','Q · Shift · botões laterais do mouse'],['Correr','Segurar Shift · Ctrl/C liga/desliga'],['Pulo / pulo duplo','Espaço'],['Cavalo','Z chama e desce · Q galopa · Espaço salta'],['Asas (depois do Ato IV)','Espaço 3 vezes · Shift mergulha'],['Habilidade da espada','R'],['Magias','1 · 2 · 3'],['Ultimate','4 · V'],['Poder do Bispo (depois do Ato I)','B'],['Travar alvo','T · botão do meio · Tab troca'],['Interagir','E · F'],['Mapa · Pausa','M · Esc/P'],['Controles','H · F1']];
+const PC_CONTROLS=[['Mover','W A S D · setas'],['Câmera','Mouse · ou segure o botão esquerdo e arraste'],['Golpe','Clique esquerdo · X'],['Escudo de energia','Clique direito · G'],['Esquiva (dash)','Q · Shift · botões laterais do mouse'],['Correr','Segurar Shift · Ctrl/C liga/desliga'],['Pulo / pulo duplo','Espaço'],['Cavalo','Z chama e desce · Q galopa · Espaço salta'],['Asas (depois do Ato IV)','Espaço 3 vezes · Shift mergulha'],['Habilidade da espada','R'],['Magias','1 · 2 · 3'],['Ultimate','4 · V'],['Poder do Bispo (depois do Ato I)','B'],['Travar alvo','T · botão do meio · Tab troca'],['Interagir','E · F'],['Mapa · Pausa','M · Esc/P'],['Controles','H · F1']];
 let controlsHelpEl=null,controlsHintShown=false;
 function toggleControlsHelp(force){if(!controlsHelpEl){controlsHelpEl=document.createElement('div');controlsHelpEl.id='pc-controls';controlsHelpEl.setAttribute('role','dialog');controlsHelpEl.setAttribute('aria-label','Controles do PC');
   controlsHelpEl.style.cssText='position:fixed;right:16px;top:64px;z-index:60;background:rgba(10,8,14,.88);border:1px solid rgba(231,207,140,.45);border-radius:10px;padding:10px 14px;color:#efe6cf;font:600 12px/1.5 system-ui,sans-serif;max-width:min(360px,calc(100vw - 32px));pointer-events:none;display:none';
   controlsHelpEl.innerHTML='<div style="color:#e7cf8c;font-weight:900;letter-spacing:.08em;margin-bottom:4px">CONTROLES · PC</div>'+PC_CONTROLS.map(([a,b])=>'<div style="display:flex;gap:10px;justify-content:space-between"><span>'+a+'</span><span style="color:#f3d58a;text-align:right">'+b+'</span></div>').join('');document.body.appendChild(controlsHelpEl);}
  const on=force??controlsHelpEl.style.display==='none';controlsHelpEl.style.display=on?'block':'none';return on;}
 document.addEventListener('pointerlockchange',()=>{if(controlsHintShown||document.pointerLockElement!==lookArea)return;controlsHintShown=true;try{if(localStorage.getItem('pcControlsSeen391'))return;localStorage.setItem('pcControlsSeen391','1');}catch(e){}toggleControlsHelp(true);setTimeout(()=>toggleControlsHelp(false),6500);});
-document.addEventListener('pointerlockchange',()=>{mouseLocked=document.pointerLockElement===lookArea;document.body.classList.toggle('mouse-locked',mouseLocked);});
-document.addEventListener('mousemove',e=>{if(!mouseLocked)return;if(cineActive||dialogueOpen||namePromptOpen||gamePaused||menuGate){try{document.exitPointerLock();}catch(_){}return;}const dx=Math.max(-240,Math.min(240,e.movementX||0)),dy=Math.max(-240,Math.min(240,e.movementY||0));lookDelta(dx,dy);});
+document.addEventListener('pointerlockchange',()=>{mouseEm.x=mouseEm.y=null;mouseLocked=document.pointerLockElement===lookArea;document.body.classList.toggle('mouse-locked',mouseLocked);});
+document.addEventListener('mousemove',e=>{if(!mouseLocked)return;if(cineActive||dialogueOpen||namePromptOpen||gamePaused||menuGate){try{document.exitPointerLock();}catch(_){}return;}const px=mouseEm.x,py=mouseEm.y;mouseEm.x=e.clientX;mouseEm.y=e.clientY;const dx=Math.max(-240,Math.min(240,e.movementX||(px===null?0:e.clientX-px))),dy=Math.max(-240,Math.min(240,e.movementY||(py===null?0:e.clientY-py)));/* Mod 572: há navegador que prende o mouse mas não informa o quanto ele andou */lookDelta(dx,dy);});
 function endLook(e){const tap=touchTapStart.get(e.pointerId);touchTapStart.delete(e.pointerId);if(tap&&e.type==='pointerup'&&lookPointers.size<=1&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<14&&e.timeStamp-tap.t<320)tapLock(e.clientX,e.clientY);mouseLookStart=null;lookPointers.delete(e.pointerId);lastPinchDistance=pinchDistance();}
-lookArea.addEventListener('pointerup',endLook);lookArea.addEventListener('pointercancel',endLook);lookArea.addEventListener('lostpointercapture',endLook);
+lookArea.addEventListener('pointerup',e=>{const c=cliqueCalmo;if(e.pointerType!=='mouse'||e.button!==0||!c)return;cliqueCalmo=null;if(c.andou<12&&performance.now()-c.t<260&&!menuGate&&!gamePaused&&!cineActive&&!dialogueOpen)action('attack');});lookArea.addEventListener('pointerup',endLook);lookArea.addEventListener('pointercancel',endLook);lookArea.addEventListener('lostpointercapture',endLook);
 lookArea.addEventListener('wheel',e=>{const next=THREE.MathUtils.clamp(cameraDistance+e.deltaY*.008,CAMERA_MIN_DIST,15);if(next!==cameraDistance){cameraDistance=next;if(newHero&&dimBattle?.active&&combatStepNow()&&dimKey==='bishop2'&&camera.aspect<.78)portraitZoomOverride=true;}lastLookInputAt=performance.now();syncCameraToggle3D();},{passive:true});
 function resetInterruptedControls(){lookPointers.clear();mouseLookStart=null;lastPinchDistance=0;for(const key of Object.keys(keys))keys[key]=false;endJoy();moveVX=moveVZ=0;setDefending(false);}
 addEventListener('blur',resetInterruptedControls);
@@ -4341,7 +4347,7 @@ function protaDrive(a,dt,target){
 // It never changes visual quality or progression and is invisible to normal players.
 /* MOD 305 — orçamento fixo de luzes pontuais: as tochas/braseiros/efeitos continuam animados, mas só as mais relevantes
    para a câmera entram no shader (número constante, sem recompilar). Ver light-budget3d.js. */
-const lightBudget=new URLSearchParams(location.search).has('luzesTodas')?{update(){},stats:()=>({desligado:true})}:createLightBudget(THREE,scene,{slots:4});// ?luzesTodas=1 = comparação A/B
+const lightBudget=new URLSearchParams(location.search).has('luzesTodas')?{update(){},stats:()=>({desligado:true})}:createLightBudget(THREE,scene,{slots:terrainLowSpec?2:4/* Mod 571: no celular cada tocha a mais custa a tela inteira */});// ?luzesTodas=1 = comparação A/B
 const forestPerfEnabled=new URLSearchParams(location.search).has('perfFloresta');
 const forestPerf={sumUpdate:0,sumRender:0,frames:0,last:0};
 const forestPerfPanel=forestPerfEnabled?document.createElement('pre'):null;
@@ -4461,13 +4467,13 @@ const AUTO_GRAPHICS_STEPS=[
  {scale:1.08,foliage:true,clouds:true}
 ];
 /* MOD 305 — anti-hunting: um nível que caiu logo depois de subir fica bloqueado por 150 s (sem ciclo sobe/desce/pisca). */
-let graphics3DLastUp=-1e9;const graphics3DTierBlock=[0,0,0,0];
+let graphics3DLastUp=-1e9;const graphics3DTierBlock=[0,0,0,0];let graphics3DPiso=0;
 let graphics3DMode='auto',graphics3DAutoTier=2,graphics3DScale=.88,graphics3DFps=0,graphics3DSampleTime=0,graphics3DSampleFrames=0,graphics3DLowTime=0,graphics3DHighTime=0,graphics3DLastChange=0;
-let graphics3DLongFrameCount=0;
+let graphics3DLongFrameCount=0,graphics3DQueda=null;/* Mod 571: {fps,tier,at} da última descida; se baixar a imagem não deu quadro nenhum, o gargalo não é a placa e a imagem volta */
 /* Mod 431 (W2): "scale" era proporção de pixel ABSOLUTA — num celular DPR 3 o "Alto" (1.10) desenhava 37% da tela nativa e o
    Baixo (.56) 19%: imagem esticada e chiada. Agora a escala multiplica a densidade da tela até 1,6 (teto de custo). Num
    notebook DPR 1 nada muda; DPR 1,25/1,5 deixa de ficar abaixo do nativo. */
-const graphics3DDensity=Math.min(Math.max(devicePixelRatio||1,1),1.6);
+const graphics3DDensity=Math.min(Math.max(devicePixelRatio||1,1),terrainLowSpec?1.35:1.6); // Mod 571: no celular, metade dos pontos de tela da versão antiga no nível alto; em tela de 6" a diferença não aparece
 /* GPU dedicada / Apple M / Adreno 7xx+ começa no topo do automático; antes todo PC começava no nível 3 (88%) e só subia
    depois de 16 s acima de 49 FPS — com vsync ou um tropeço de streaming, ficava borrado para sempre. */
 const graphics3DStrongGPU=(()=>{try{const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');const n=String(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)||'');return /RTX|GTX|Quadro|Radeon\s*(RX|Pro)|Arc\s*A|Apple\s*M\d|Adreno[^0-9]*[7-9]\d\d|Mali-G7[1-9]|Mali-G[7-9]\d\d|Immortalis/i.test(n)&&!/SwiftShader|llvmpipe|Basic Render/i.test(n);}catch(e){return false;}})();
@@ -4525,8 +4531,9 @@ function updateAutoGraphics3D(dt,now){
  graphics3DFps=graphics3DSampleFrames/graphics3DSampleTime;
  const elapsed=graphics3DSampleTime,stalls=graphics3DLongFrameCount;
  graphics3DSampleTime=0;graphics3DSampleFrames=0;graphics3DLongFrameCount=0;
- if(graphics3DFps<28||stalls>=5){graphics3DLowTime+=elapsed;graphics3DHighTime=0;}
- else if(graphics3DFps>49&&stalls<=1){graphics3DHighTime+=elapsed;graphics3DLowTime=0;}
+ if(graphics3DQueda&&now-graphics3DQueda.at>5000){const q=graphics3DQueda;graphics3DQueda=null;if(graphics3DFps<q.fps*1.08&&graphics3DAutoTier<q.tier&&graphics3DAutoTier>=1){graphics3DAutoTier=q.tier;graphics3DPiso=q.tier;graphics3DLastChange=now;applyGraphics3D('auto',AUTO_GRAPHICS_STEPS[graphics3DAutoTier].scale);return;}}
+ if(graphics3DFps<(terrainLowSpec?36:28)||stalls>=5){graphics3DLowTime+=elapsed;graphics3DHighTime=0;}
+ else if(graphics3DFps>(terrainLowSpec?54:49)&&stalls<=1){graphics3DHighTime+=elapsed;graphics3DLowTime=0;}
  else{graphics3DHighTime=0;graphics3DLowTime=0;}
  if(now<graphics3DGraceUntil){graphics3DLowTime=0;graphics3DHighTime=0;return;}
  // Performance emergency: rapidly recover from 9 FPS with a large resolution/LOD step.
@@ -4535,7 +4542,8 @@ function updateAutoGraphics3D(dt,now){
   graphics3DAutoTier=Math.max(0,graphics3DAutoTier-2);
   graphics3DLastChange=now;graphics3DLowTime=0;
   applyGraphics3D('auto',AUTO_GRAPHICS_STEPS[graphics3DAutoTier].scale);
- }else if(graphics3DLowTime>=4&&now-graphics3DLastChange>4200&&graphics3DAutoTier>0){
+ }else if(graphics3DLowTime>=4&&now-graphics3DLastChange>4200&&graphics3DAutoTier>(graphics3DFps<24?0:graphics3DPiso)){
+  graphics3DQueda={fps:graphics3DFps,tier:graphics3DAutoTier,at:now};
   if(now-graphics3DLastUp<40000)graphics3DTierBlock[graphics3DAutoTier]=now+150000;
   graphics3DAutoTier--;graphics3DLastChange=now;graphics3DLowTime=0;
   applyGraphics3D('auto',AUTO_GRAPHICS_STEPS[graphics3DAutoTier].scale);
@@ -4557,8 +4565,8 @@ function updateAutoGraphics3D(dt,now){
  const toggle=document.getElementById('graphics-toggle-3d'),panel=document.getElementById('graphics-panel-3d'),select=document.getElementById('graphics-profile-3d');
  if(toggle&&panel){bindInstantTap(toggle,()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));});}
  let saved='auto';try{const value=localStorage.getItem('seven-sins-3d-graphics');if(['auto','low','medium','high','max'].includes(value))saved=value;}catch(e){}
- if(select){select.value=saved;select.addEventListener('change',()=>{const mode=select.value;try{localStorage.setItem('seven-sins-3d-graphics',mode);localStorage.removeItem('seven-sins-caiu');/* Mod 479: escolheu o gráfico: o jogo volta a respeitar a escolha */}catch(e){};if(mode==='auto'){graphics3DAutoTier=graphics3DStrongGPU?3:2;graphics3DGraceUntil=performance.now()+8000;}const initial=mode==='auto'?AUTO_GRAPHICS_STEPS[graphics3DAutoTier].scale:(graphics3DProfiles[mode]||graphics3DProfiles.high).scale;applyGraphics3D(mode,initial);});}
- graphics3DAutoTier=graphics3DStrongGPU?3:((navigator.deviceMemory&&navigator.deviceMemory<=4)||((navigator.hardwareConcurrency||8)<=4))?1:2;
+ if(select){select.value=saved;select.addEventListener('change',()=>{const mode=select.value;try{localStorage.setItem('seven-sins-3d-graphics',mode);localStorage.removeItem('seven-sins-caiu');/* Mod 479: escolheu o gráfico: o jogo volta a respeitar a escolha */}catch(e){};if(mode==='auto'){graphics3DAutoTier=graphics3DStrongGPU&&!terrainLowSpec?3:2;graphics3DGraceUntil=performance.now()+8000;}const initial=mode==='auto'?AUTO_GRAPHICS_STEPS[graphics3DAutoTier].scale:(graphics3DProfiles[mode]||graphics3DProfiles.high).scale;applyGraphics3D(mode,initial);});}
+ graphics3DAutoTier=graphics3DStrongGPU?(terrainLowSpec?2:3):((navigator.deviceMemory&&navigator.deviceMemory<=4)||((navigator.hardwareConcurrency||8)<=4))?1:2;
  const initial=saved==='auto'?AUTO_GRAPHICS_STEPS[graphics3DAutoTier].scale:graphics3DProfiles[saved].scale;
  applyGraphics3D(saved,initial);
  syncCameraToggle3D();
@@ -13207,7 +13215,7 @@ vxTech(n){/* QA (teste isolado): força uma técnica do VÉRAXION — 'throw' ou
  voidTest(){enterVoid();},
  killPlayer(){playerInvulnerableUntil=0;playerHP=1;defending=false;damagePlayerFromEnemyAttack(999);},
  oratoryQA(){/* Mod 415 */return{miner:hillMiner?{vis:hillMiner.holder.visible,x:+hillMiner.holder.position.x.toFixed(1),z:+hillMiner.holder.position.z.toFixed(1)}:null,cleared:oratoryCleared,fight:!!oratoryFight,item:{vis:oratory.item.group.visible,taken:!!oratory.item.taken,x:+oratory.item.group.position.x.toFixed(2),z:+oratory.item.group.position.z.toFixed(2)},santo:sideState.santo,pack:!!pack,squad:!!squadOn,coins,dlg:dialogueOpen,first:dialogueOpen?String(dialoguePages[0]&&(dialoguePages[0].text||dialoguePages[0])).slice(0,60):"",page:dialogueOpen?(dialogueIndex+1)+"/"+dialoguePages.length:""};},
- nightFightQA(){const N=nightFight;return N?{phase:N.phase,t:+N.t.toFixed(1),chief:!!N.chief,lira:!!N.lira,hp:playerHP,squad:squadOn,hidden:N.hidden.length,cine:cineActive}:null;},nightFightEnd(){nightFightDown();},nightStart(){startNightFight();},
+ nightFightQA(){const N=nightFight;return N?{phase:N.phase,t:+N.t.toFixed(1),chief:!!N.chief,lira:!!N.lira,hp:playerHP,squad:squadOn,hidden:N.hidden.length,cine:cineActive}:null;},nightFightEnd(){nightFightDown();},nightStart(){startNightFight();},noiteLuta(){if(nightFight){nightFight.phase='bread';nightKnock();}},
  cullInfo(){return instanceCullers.map(c=>({n:c.n,count:c.mesh.count,verts:c.mesh.geometry.attributes.position.count,min:Math.sqrt(c.min2),max:Math.sqrt(c.r2)}));},
  villageMeshes(){const agg={};villageGroup.traverse(o=>{if(!o.isMesh)return;let path=[],q=o.parent;while(q&&q!==villageGroup){path.push(q.name||q.type);q=q.parent;}const k=path.slice(-2).join('<')+'|'+(o.geometry.type)+'|'+(o.material&&o.material.map?'tex':'col');agg[k]=(agg[k]||0)+1;});return Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,30);},
  /** QA: objetos de cena perto de um ponto (nome e caminho), para mapear eventos antes de mover/remover. */

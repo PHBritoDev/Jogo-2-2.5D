@@ -21,7 +21,7 @@ test('P1: canvas acompanha resize/zoom/rotação (sem faixa de fundo); estilo co
 });
 test('P1: mouse no PC — pointer lock, yaw 360° contínuo, pitch só sem inverter, mesma sensibilidade 1ª/3ª pessoa', () => {
   assert.ok(/requestPointerLock/.test(m) && /document\.addEventListener\('mousemove',e=>\{if\(!mouseLocked\)return;/.test(m));
-  assert.ok(/function lookDelta\(dx,dy\)\{const s=\.004\*userSettings\.sensitivity;[^}]*cameraYaw-=dx\*s;cameraPitch=THREE\.MathUtils\.clamp\(cameraPitch\+dy\*s,-1\.32,1\.32\);\}/.test(m));
+  assert.ok(/function lookDelta\(dx,dy\)\{const s=\.004\*userSettings\.sensitivity;[^}]*cameraYaw-=dx\*s;cameraPitch=THREE\.MathUtils\.clamp\(cameraPitch\+dy\*s,-1\.32,1\.32\);/.test(m));
   assert.ok(!/cameraYaw=THREE\.MathUtils\.clamp/.test(m), 'yaw nunca é limitado');
   assert.ok(/if\(cineActive\|\|dialogueOpen\|\|namePromptOpen\|\|gamePaused\|\|menuGate\)\{try\{document\.exitPointerLock\(\);/.test(m), 'cena/diálogo/pausa soltam o ponteiro');
 });

@@ -4,9 +4,9 @@ const le = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), ce
 const loja = (o = {}) => { const m = new Map(Object.entries(o)); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; };
 const resp = (s, j) => ({ ok: s < 400, status: s, json: async () => j });
 
-test('a cena só usa modelos que já existem no jogo; em código, só o plano da pintura e as brasas', () => {
+test('a cena só usa modelos que já existem no jogo; em código, só planos (pintura, névoa e sombra) e as brasas', () => {
   const glbs = [...cena.matchAll(/'\.\/([^']+\.(?:glb|webp))'/g)].map(m => m[1]); assert.ok(glbs.length >= 8); for (const g of glbs) assert.ok(fs.existsSync(new URL('../' + g, import.meta.url)), g);
-  assert.deepEqual([...new Set([...cena.matchAll(/THREE\.(\w*Geometry)\b/g)].map(m => m[1]))].sort(), ['BufferGeometry', 'PlaneGeometry']); assert.equal(cena.match(/PlaneGeometry/g).length, 1);
+  assert.deepEqual([...new Set([...cena.matchAll(/THREE\.(\w*Geometry)\b/g)].map(m => m[1]))].sort(), ['BufferGeometry', 'PlaneGeometry']); assert.ok(cena.match(/PlaneGeometry/g).length <= 3);
 });
 test('a cena muda com o progresso', () => {
   const f = cena.match(/export function retrato[\s\S]*?\n}/)[0].replace('export ', ''), retrato = new Function('ESPADAS', f + ';return retrato')({ prota: 1, aurora: 1, vigilia: 1, quantum: 1, celeste: 1 });

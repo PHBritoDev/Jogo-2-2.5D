@@ -20,7 +20,7 @@ test('ADM e campanha carregam o mesmo modelo, animações e espada do Bispo 2',(
 
 test('clique esquerdo ataca uma vez no jogo, sem propagação ou clique involuntário na interface',()=>{
  assert.match(game,/lookArea\.addEventListener\('pointerdown',e=>\{[\s\S]{0,180}target\.closest\('button,a,input,select,textarea/);
- assert.match(game,/menuGate\|\|gamePaused\|\|cineActive\|\|dialogueOpen\|\|namePromptOpen\|\|awakeningActive\)return;\s*action\('attack'\)/);
+ assert.match(game,/menuGate\|\|gamePaused\|\|cineActive\|\|dialogueOpen\|\|namePromptOpen\|\|awakeningActive\)return;[\s\S]{0,420}if\(combatStepNow\(\)\)action\('attack'\);else cliqueCalmo=/);/* Mod 572: na luta, golpe no aperto; fora dela, segurar só gira a câmera e o clique curto golpeia */
  assert.doesNotMatch(game,/if\(start&&e\.pointerType==='mouse'.{0,180}action\('attack'\)/);
  assert.match(game,/if\(e\.button===2\)\{e\.preventDefault\(\);action\('shield'\)/);
  assert.doesNotMatch(game,/e\.code==='KeyJ'/);
