@@ -1,6 +1,6 @@
 // Encolhe um kit de peças (junta vértices iguais e quantiza). Uso: node tools/glb/quantizar-kit.mjs entrada.glb saida.glb
 import path from 'path';
-import { createRequire } from 'module'; 
+import { createRequire } from 'module';
 const F = path.resolve(process.env.FERRAMENTAS || '../_ferramentas-jogo', 'node_modules/@gltf-transform') + '/';
 const { NodeIO } = createRequire(F)(F + 'core');
 const X = createRequire(F)(F + 'extensions'), Fn = createRequire(F)(F + 'functions');

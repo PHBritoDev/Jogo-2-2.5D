@@ -29,7 +29,7 @@ def telhas(x0, x1, y, z, prof, queda, nx=None):  # telha de barro: canal e capa
 def anfora(x, y, z, k=1, c=BAR): torno([(0, 0), (.05 * k, .01 * k), (.16 * k, .22 * k), (.18 * k, .38 * k), (.12 * k, .52 * k), (.05 * k, .6 * k), (.05 * k, .7 * k), (.075 * k, .73 * k), (.05 * k, .73 * k)], (x, y, z), BRA, c, lados=14, var=.35); [corda([(x + s * .05 * k, y, z + .68 * k), (x + s * .13 * k, y, z + .64 * k), (x + s * .13 * k, y, z + .5 * k)], .013 * k, BRA, c, 5) for s in (-1, 1)]
 def vela3(x, y, z):  # candelabro de três braços
     torno([(0, 0), (.1, 0), (.09, .02), (.025, .04), (.02, .2), (.035, .22), (.018, .24), (.018, .34), (0, .34)], (x, y, z), OUR, OU, lados=14)
-    for k in (-1, 0, 1): 
+    for k in (-1, 0, 1):
         if k: corda([(x, y, z + .24), (x + k * .08, y, z + .22), (x + k * .15, y, z + .27), (x + k * .15, y, z + .33)], .011, OUR, OU, 5)
         torno([(0, 0), (.035, 0), (.04, .02), (.018, .02), (.018, .16), (0, .16)], (x + k * .15, y, z + .33), PAC, (.9, .84, .68), lados=10); pedra(.014, (x + k * .15, y, z + .51), (1, 1, 2.4), FOG, (1, .8, .4), sub=1, torto=0)
 def pao(x, y, z, a=0): pedra(.12, (x, y, z + .055), (1.5, .9, .62), BRA, (.70, .45, .20), sub=2, torto=.06); R(0, 0, a); [caixa((.012, .13, .01), (x + (k * .07) * cos(a), y + (k * .07) * seno(a), z + .125), BRA, (.86, .66, .38), rot=(0, 0, a + .4), bev=0) for k in (-1, 0, 1)]
@@ -131,7 +131,7 @@ caixa((1.86, .05, .98), (.4, -.815, 2.05), MAD, M1, bev=.015, cortes=2, torto=.0
 junta('Carroca')
 
 # ============ Mesa do jantar: 26 m, tampo a 0,88 ============
-for k in range(4): 
+for k in range(4):
     for q in range(6): tabua((4.31, .31, .06), (-10.83 + q * 4.333, -.48 + k * .32, .85), k + q)
 for k in range(9):
     x = -12.4 + k * 3.1

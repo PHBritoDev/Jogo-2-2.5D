@@ -44,7 +44,7 @@ def face(k, R, z0, z1, furos=(), hb=.98, lb=1.75):
     i = len(vs); vs += [L(k, *p) for p in ((-W, R - .42, z0), (W, R - .42, z0), (W, R - .42, z1), (-W, R - .42, z1))]; fs.append((i, i + 1, i + 2, i + 3)); cs.append((.05, .05, .06))
     abre(vs, fs, PED, lambda i: cs[i], var=.32, esc=.9)
 def cinta(R, z, h, sai, cor=CLA, m=PED):  # friso em volta dos oito lados
-    vs = []; 
+    vs = [];
     for r, zz in ((R - .1, z), (R + sai * .55, z + h * .12), (R + sai, z + h * .45), (R + sai, z + h * .8), (R - .1, z + h)): vs += [(cos(-pi / 2 + pi / 8 + k * pi / 4) * r / cos(pi / 8), seno(-pi / 2 + pi / 8 + k * pi / 4) * r / cos(pi / 8), zz) for k in range(8)]
     abre(vs, [(j * 8 + k, j * 8 + (k + 1) % 8, (j + 1) * 8 + (k + 1) % 8, (j + 1) * 8 + k) for j in range(4) for k in range(8)], m, lambda i: cor if (i + i // 8) % 3 else tuple(v * .88 for v in cor), var=.34, esc=1.2)
 def poligono(k, pts, d, m, cor, var=.2): abre([L(k, u, d, z) for u, z in pts], [tuple(range(len(pts)))], m, lambda i: cor, var=var)
@@ -78,7 +78,7 @@ for e in range(5):
             caixa((w + .3, w + .25, .22), (cos(a) * (rq + sai - w / 2 - .05), seno(a) * (rq + sai - w / 2 - .05), h1 + .06), PED, CLA, rot=(0, .32, a), bev=.05)
         lote()
         if e < 4 and (e + k) % 2 == 0 or e in (1, 3): pinaculo(cos(a) * (rq + .45), seno(a) * (rq + .45), zb - .2, .72 if e < 3 else .62, a)
-    cinta(r if e == 4 else r, zb - .7, 1.0, .75); 
+    cinta(r if e == 4 else r, zb - .7, 1.0, .75);
     if e: cinta(r, za + .3, .5, .35, CLA2)
 cinta(R8[0], 0, 1.5, .5, CLA2); caixa((5.4, 3.2, .3), (0, -11.6, .5), PED, CLA2, bev=.05, cortes=2, torto=.03); caixa((6.4, 4.4, .3), (0, -11.8, .3), PED, T2, bev=.05, cortes=2, torto=.03)
 lote()

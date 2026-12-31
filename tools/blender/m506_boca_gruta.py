@@ -56,7 +56,7 @@ def folha(nome, s):
     W = 2.72; alto = lambda x: 4.05 * math.sqrt(max(.02, 1 - ((W - x) / 3.15) ** 2)) - .12  # segue o arco da boca
     for i in range(8):
         x = .14 + i * (W - .2) / 7; h = alto(x); tubo((s * x, 0, .06), (s * x, 0, h), .042, FER, FE, lados=7); tubo((s * x, 0, h - .02), (s * x, 0, h + .2), .06, FER, FE2, r2=.004, lados=4)
-    for z in (.32, 1.55, 2.5): 
+    for z in (.32, 1.55, 2.5):
         x0 = .06 if alto(.14) > z else next(k * .02 for k in range(200) if alto(k * .02) > z + .05); caixa((W - x0 + .02, .07, .13), (s * (x0 + W) / 2, 0, z), FER, FE2, bev=.012)
         for i in range(8):
             x = .14 + i * (W - .2) / 7

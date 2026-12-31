@@ -21,7 +21,7 @@ def mod(o,t,**k):
 base=copia(corpo,'base'); base.vertex_groups.clear(); base.data.materials.clear()
 mod(base,'WELD',merge_threshold=.0006); mod(base,'REMESH',mode='VOXEL',voxel_size=.0125)
 def liso(o,inf,it):
-    mod(o,'SMOOTH',factor=.5,iterations=it); 
+    mod(o,'SMOOTH',factor=.5,iterations=it);
     me=o.data; ns=[v.normal.copy() for v in me.vertices]
     for v,n in zip(me.vertices,ns): v.co+=n*(inf(v.co) if callable(inf) else inf)
     mod(o,'SMOOTH',factor=.5,iterations=4)
@@ -75,7 +75,7 @@ def cai(o,pino,quadros=36,massa=.25,encolhe=0,flex=.6):
     for f in range(1,quadros+1): S.frame_set(f)
     dep=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(o.evaluated_get(dep)); o.modifiers.clear(); o.data=me; o.vertex_groups.clear(); S.frame_set(1)
 def poupa(o,n):
-    t=sum(len(p.vertices)-2 for p in o.data.polygons); mod(o,'TRIANGULATE') 
+    t=sum(len(p.vertices)-2 for p in o.data.polygons); mod(o,'TRIANGULATE')
     if t>n: mod(o,'DECIMATE',ratio=n/t)
 P={}
 # ---------- túnica ----------
@@ -89,17 +89,17 @@ P['Tunica']=tunica('Tunica',.62,.016,1.86)
 P['TunicaCurta']=tunica('TunicaCurta',.76,.014,1.12)
 P['Robe']=tunica('Robe',.24,.02,1.92)
 # ---------- calça ----------
-o=copia(base,'Calca'); liso(o,lambda c:.004+.024*max(0,min(1,(.62-c.z)/.2)),12); corta(o,lambda c:.2<c.z<1.03 and braco(c)==0 and abs(c.x)<.3); 
+o=copia(base,'Calca'); liso(o,lambda c:.004+.024*max(0,min(1,(.62-c.z)/.2)),12); corta(o,lambda c:.2<c.z<1.03 and braco(c)==0 and abs(c.x)<.3);
 for v in o.data.vertices:
     k=max(0,1-abs(v.co.z-.27)/.1); n=noise.noise(Vector((v.co.x*18,v.co.y*18,v.co.z*46))); v.co+=v.normal*(.007*n*(.35+k)+.014*k)
 mod(o,'SMOOTH',factor=.4,iterations=2); poupa(o,2200); P['Calca']=o
 # ---------- bota ----------
-o=copia(base,'Bota'); bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.z>.4],context='VERTS'); 
+o=copia(base,'Bota'); bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.z>.4],context='VERTS');
 bmesh.ops.holes_fill(bm,edges=[e for e in bm.edges if e.is_boundary])
 for s in (-1,1):
     pe=[v for v in bm.verts if v.co.z<.1 and v.co.x*s>0]; b2=bmesh.new()
     for v in pe:
-        q=v.co.copy(); q.z=max(q.z,.0); b2.verts.new(q); 
+        q=v.co.copy(); q.z=max(q.z,.0); b2.verts.new(q);
         if q.z<.05: r=q.copy(); r.z=0; b2.verts.new(r)
     h=bmesh.ops.convex_hull(b2,input=b2.verts); bmesh.ops.delete(b2,geom=[g for g in h['geom_interior'] if isinstance(g,bmesh.types.BMVert)],context='VERTS'); me=bpy.data.meshes.new('t'); b2.to_mesh(me); bm.from_mesh(me)
 bm.to_mesh(o.data); bm.free(); mod(o,'REMESH',mode='VOXEL',voxel_size=.0085); liso(o,lambda c:.009+.006*(c.z>.24),5)
@@ -120,7 +120,7 @@ if sum(f.normal.z for f in bm.faces if f.calc_center_median().z<.0)>0: bmesh.ops
 bm.to_mesh(o.data); bm.free(); poupa(o,2000); P['Bota']=o
 # ---------- por cima da túnica ----------
 def sobre(nome,ref,inf,fica,n,barra=None):
-    o=copia(ref,nome); 
+    o=copia(ref,nome);
     for v in o.data.vertices: pass
     ns=[v.normal.copy() for v in o.data.vertices]
     for v,k in zip(o.data.vertices,ns): v.co+=k*inf
@@ -138,7 +138,7 @@ def anel(z,h,inf,nome,N=56):
         A=[sum(A[(i+k)%N] for k in range(-3,4))/7 for i in range(N)]; L.append([bm.verts.new((math.cos(i/N*math.tau)*A[i],math.sin(i/N*math.tau)*A[i],zz)) for i in range(N)])
     for i in range(N): bm.faces.new((L[0][i],L[0][(i+1)%N],L[1][(i+1)%N],L[1][i]))
     me=bpy.data.meshes.new(nome); bm.to_mesh(me); o=bpy.data.objects.new(nome,me); S.collection.objects.link(o); return o
-o=anel(1.0,.045,.008,'Cinto'); mod(o,'SOLIDIFY',thickness=.008,offset=1); mod(o,'BEVEL',width=.0025,segments=1); 
+o=anel(1.0,.045,.008,'Cinto'); mod(o,'SOLIDIFY',thickness=.008,offset=1); mod(o,'BEVEL',width=.0025,segments=1);
 hit=ray.ray_cast(Vector((0,-.6,1.0)),Vector((0,1,0)))[0]; bpy.ops.mesh.primitive_torus_add(major_radius=.027,minor_radius=.0045,major_segments=20,minor_segments=6,location=(0,hit.y-.02,1.0),rotation=(math.pi/2,0,0)); fv=bpy.context.object; fv.scale=(1,1,1); bpy.ops.object.transform_apply(location=True,rotation=True,scale=True); fv.name='Fivela'
 poupa(o,700); P['Cinto']=o; P['Fivela']=fv
 # ---------- chapéus ----------

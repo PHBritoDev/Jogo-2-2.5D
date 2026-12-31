@@ -32,7 +32,7 @@ def rocha(nome, bolas, voxel, sem, alvo, eixo):
         c = camada(co.z + .5 * noise.noise(co * .11 + S), sem); racha = abs(noise.noise(Vector((co.x * .33, co.y * .33, co.z * .05)) + S)); grao = noise.noise(co * .9 + S)
         d = c * .3 + noise.noise(co * .14 + S) * 1.7 - max(0, .09 - racha) * 9 + grao * .34 + noise.noise(co * 2.1 + S) * .16
         v.co += fora * d; v.co.z += noise.noise(co * .5 + S * 2) * .3; val.append((c, racha, grao))
-    dc = o.modifiers.new('d', 'DECIMATE'); 
+    dc = o.modifiers.new('d', 'DECIMATE');
     if 'Col' not in me.color_attributes: me.color_attributes.new('Col', 'BYTE_COLOR', 'POINT')
     col = me.color_attributes['Col']; me.calc_loop_triangles(); nor = [v.normal.copy() for v in me.vertices]
     for i, v in enumerate(me.vertices):

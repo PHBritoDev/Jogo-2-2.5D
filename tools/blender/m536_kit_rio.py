@@ -39,7 +39,7 @@ G = 7; LM = 34.5
 for sd in (-1, 1):
     cx = sd * (G / 2 + LM / 2)
     for j in range(5):
-        n = 21; 
+        n = 21;
         for i in range(n):
             q = LM / n; x = cx - LM / 2 + (i + .5) * q + (q * .5 if j % 2 else 0)
             if abs(x - cx) > LM / 2 - .3: continue
@@ -68,9 +68,9 @@ tabua((2.3, .06, .38), (0, -.09, 1.38), 0); tabua((2.3, .06, .38), (0, -.09, 1.7
 
 # ============ Kasria: o pente de pedra que dividia a água, regas e canal ============
 caixa((7.9, 1.7, .5), (0, 0, .22), PED, A2, bev=.05, cortes=4, torto=.03, var=.36)
-for i in range(8): caixa((.34, 1.5, 1.0), (-3.5 + i, 0, .92), PED, (A1, A3)[i % 2], bev=.07, cortes=2, torto=.04, var=.36); 
+for i in range(8): caixa((.34, 1.5, 1.0), (-3.5 + i, 0, .92), PED, (A1, A3)[i % 2], bev=.07, cortes=2, torto=.04, var=.36);
 for i in range(7): caixa((.62, .1, .02), (-3 + i, -.2, .48), PED, (.30, .27, .22), bev=0)
-def rega(L): 
+def rega(L):
     for s in (-1, 1): [caixa((.24, L / 5 + .05, .3), (s * .42, (k + .5) * L / 5, .12), BRA, (L1, L2)[(k + (s > 0)) % 2], bev=.06, cortes=1, torto=.07, var=.4, esc=3) for k in range(5)]
     caixa((.6, L, .05), (0, L / 2, .06), BRA, L3, bev=0, cortes=3, torto=.03, var=.5, esc=5)
 for i in range(7): grupo(lambda: rega(8 + (i % 3) * 1.5), (-3 + i, .75, 0), (0, 0, (3 - i) * .2))
@@ -88,7 +88,7 @@ for k in range(9): tubo((-1.6 + k * .4, -.42, 2.62), (-1.6 + k * .4, .45, 2.86),
 junta('Zemmam')
 
 # ============ Poco de 35 metros ============
-for j in range(3): 
+for j in range(3):
     for i in range(14): a = (i + .5 * (j % 2)) / 14 * TAU; caixa((.64, .34, .3), (cos(a) * 1.4, seno(a) * 1.4, .12 + j * .3), PED, (A1, A2, A3)[(i + j * 2) % 3], rot=(0, 0, a + pi / 2), bev=.05, cortes=1, torto=.04, var=.36)
 for i in range(12): a = i / 12 * TAU; caixa((.8, .5, .16), (cos(a) * 1.42, seno(a) * 1.42, .98), PED, (A2, A1)[i % 2], rot=(0, 0, a + pi / 2), bev=.04, cortes=1, torto=.02, var=.3)
 torno([(0, .16), (1.25, .16)], (0, 0, 0), ESC, (.02, .016, .012), lados=20)

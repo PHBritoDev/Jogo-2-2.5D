@@ -127,7 +127,7 @@ def redondo(c1, c2, r=.42):
             x = (i - 3) * r * .285; h = math.sqrt(max(.01, (r * .97) ** 2 - x * x)); caixa((r * .28, .03, h * 2), (x, 0, 0), PAN if c1 is None and i % 2 else MAD, (.9, .9, .9) if c1 is None and i % 2 else (c2 if i % 2 else M2), bev=.005, cortes=1, torto=.004, var=.35)
         anel(r, .026, (0, 0, 0), FER, FE, rot=(pi / 2, 0, 0), n=32)
         torno([(0, .12), (.05, .115), (.09, .08), (.105, .03), (.15, .02), (.15, 0)], (0, 0, 0), AC, ACO, lados=20); R(pi / 2)
-        for k in range(8): a = k / 8 * TAU; pedra(.016, (cos(a) * r * .93, -.024, seno(a) * r * .93), (1, 1, 1), AC, ACO, sub=1, torto=0); 
+        for k in range(8): a = k / 8 * TAU; pedra(.016, (cos(a) * r * .93, -.024, seno(a) * r * .93), (1, 1, 1), AC, ACO, sub=1, torto=0);
         for k in range(4): a = k / 4 * TAU + pi / 4; tubo((cos(a) * .14, -.02, seno(a) * .14), (cos(a) * r * .9, -.02, seno(a) * r * .9), .012, FER, FE, lados=5)
     return f
 def gota(m1, c1, c2):
@@ -165,7 +165,7 @@ def peitoral(m, c, borda):
         for z, r in ((-.3, .165), (-.17, .158)): anel(r, .011, (0, 0, z), borda, OU if borda is OUR else COR2, n=26, l=6); pecas[-1].scale = (1.22, .84, 1)
         for s in (-1, 1):
             torno([(0, .09), (.05, .085), (.09, .05), (.11, 0), (.1, -.03), (.09, -.03), (.09, 0), (0, .06)], (s * .25, 0, .2), m, c, lados=16); R(0, s * .5); torno([(.09, .02), (.125, -.03), (.12, -.07), (.105, -.07)], (s * .275, 0, .16), m, c, lados=16); R(0, s * .6)
-            caixa((.05, .3, .02), (s * .12, 0, .28), COU, COR, bev=.005); 
+            caixa((.05, .3, .02), (s * .12, 0, .28), COU, COR, bev=.005);
         for i in range(7): a = -.9 + i * .3; caixa((.075, .02, .2), (seno(a) * .2, -cos(a) * .14, -.4), COU, COR if i % 2 else COR2, rot=(.12, 0, a), bev=.006); pedra(.012, (seno(a) * .21, -cos(a) * .155, -.46), (1, 1, 1), borda, OU, sub=1, torto=0)
         for i in range(3): pedra(.014, (0, -.185, -.1 + i * .1), (1, .5, 1), borda, OU, sub=1, torto=0)
         tubo((0, 0, -.9), (0, 0, .4), .03, MAD, M3); torno([(0, .56), (.05, .55), (.07, .48), (.05, .4), (0, .38)], (0, 0, 0), MAD, M2, lados=12)

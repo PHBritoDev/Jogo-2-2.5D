@@ -48,4 +48,3 @@ Estudo visual separado em Chromium 1100×720, inspecionado antes/depois do polim
 - [Log navegador](evidencias/mod221/browser.txt), [suíte](evidencias/mod221/node-tests.txt), [pool](evidencias/mod221/preview.txt).
 
 **Android: NÃO TESTADO.** Não houve teste físico de multitouch, desempenho térmico, escuta/calibração de áudio, campanha integral ou todos os chefes. Os testes visuais locais cobrem espada/alvo/Skill 1; os GLBs de Anjo e Vítima atualizados na main não foram rebaixados nem publicados por este trabalho. Renderização por software não estabelece desempenho mobile. A referência orientou as faixas/paleta, mas o modelo é obrigatoriamente a EspadaProta existente, não a espada ornamental distinta da prancha.
-

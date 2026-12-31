@@ -11,7 +11,7 @@ def papel(p, rot, s=1, c=CL):
     a, b = .15 * s, .105 * s; me = bpy.data.meshes.new('p'); me.from_pydata([(-a, -b, 0), (0, -b, .02 * s), (a, -b, 0), (a, b, 0), (0, b, .02 * s), (-a, b, 0)], [], [(0, 1, 4, 5), (1, 2, 3, 4)]); o = bpy.data.objects.new('p', me); bpy.context.collection.objects.link(o); o.location = p; o.rotation_euler = rot
     bpy.context.view_layer.update(); tinta(o, PAC, c, var=.18, esc=9); pecas.append(o)
 def chao(n, x0, x1, y0, y1, z=.04): [papel((x0 + rnd() * (x1 - x0), y0 + rnd() * (y1 - y0), z + rnd() * .03), (rnd() * .3 - .15, rnd() * .3 - .15, rnd() * 6), .9 + rnd() * .3, (CL, CL2)[rnd() < .3]) for _ in range(n)]
-def galho(pts, r0, r1, cor, l=7): 
+def galho(pts, r0, r1, cor, l=7):
     n = len(pts) - 1
     for i, (a, b) in enumerate(zip(pts, pts[1:])): tubo(a, b, r0 + (r1 - r0) * i / n, MAD, cor, r2=r0 + (r1 - r0) * (i + 1) / n, lados=l, var=.55, esc=2.6, veio=(3, 3, .6))
 
@@ -59,7 +59,7 @@ for i, x in enumerate((1.6, 3.4, 5.1)): caixa((.2, H + .5, .22), (x, 0, 2.75 + .
 for y, z in ((.9, 4.05), (1.9, 3.6), (2.9, 3.15)): tubo((1.2, y, z), (5.6, y, z + .08), .07, MAD, M3, lados=6, var=.5)
 def agua():
     for i in range(16):
-        for j in range(5): 
+        for j in range(5):
             if noise.noise(Vector((i * .4, j * .6, 5))) + .25 * (i / 16) > -.05: tubo((2.0 + i * .23, 3.95 - j * .62, 2.92 + j * .29), (2.0 + i * .23, 3.2 - j * .62, 3.27 + j * .29), .1, BRA, TEL if (i * 5 + j) % 3 else TEL2, r2=.12, lados=6, var=.45)
 agua()
 for a, b, r in (((-4.2, -2.2, .1), (2.4, .6, 1.9), .13), ((-3.4, 2.6, .12), (.4, -1.2, .2), .12), ((-1.6, 3.2, .1), (1.2, 1.0, 1.3), .1)): tubo(a, b, r, MAD, M3, lados=8, var=.5, veio=(1, 1, 1))
@@ -101,7 +101,7 @@ for i in range(11):
     def trecho(i=i):
         for j in range(2):
             for k in range(2): bloco((.6 + .06 * rnd(), .52, .33), (-.31 + k * .62 + (.0 if j else .06), 0, .06 + j * .32), PC[(i + j + k) % 3])
-        if i % 3 != 1: bloco((1.3, .66, .14), (0, 0, .6), C2, (rnd() - .5) * .05); 
+        if i % 3 != 1: bloco((1.3, .66, .14), (0, 0, .6), C2, (rnd() - .5) * .05);
         if i in (4, 6): bloco((.6, .62, .5), (.3 if i == 4 else -.3, 0, .84), C1); bloco((.76, .76, .12), (.3 if i == 4 else -.3, 0, 1.13), C3); pedra(.2, (.3 if i == 4 else -.3, 0, 1.36), (1, 1, 1), PED, C2, sub=2, topo=MUSGO)
         bloco((1.3, .5, .6), (0, 0, -.35), C3)
     grupo(trecho, (x, y, 0), (0, 0, a))

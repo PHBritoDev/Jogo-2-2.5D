@@ -7,7 +7,7 @@ exec(compile(rio[:rio.index('# ============ Bloco e Coluna')], 'm536-ferramentas
 random.seed(5370); rnd = random.random
 OS, OS2, OS3 = (.76, .69, .55), (.64, .55, .41), (.48, .39, .28); OSS = mat('Osso', .8); AR = (.70, .46, .28); AREIA = AR
 V1, V2, V3 = (.66, .46, .29), (.74, .54, .35), (.52, .35, .22)   # pedra da cidade
-def osso(pts, r0, r1, cor=OS, l=9): 
+def osso(pts, r0, r1, cor=OS, l=9):
     n = len(pts) - 1
     for i, (a, b) in enumerate(zip(pts, pts[1:])): tubo(a, b, r0 + (r1 - r0) * i / n, OSS, cor, r2=r0 + (r1 - r0) * (i + 1) / n, lados=l, var=.4, esc=1.2)
 
@@ -55,7 +55,7 @@ for s, h in ((-1, 8), (1, 6.2)):
     caixa((2.2, 2.2, .4), (s * 4.5 + (.06 if s > 0 else 0), 14, .05 + int(h / .8) * .8), PED, V3, bev=.06, cortes=2, torto=.03)
 for k in range(9):
     a = pi - .1 - k * .24; caixa((1.6, 1.5, 1.06), (cos(a) * 4.5, 14, 8.0 + seno(a) * 4.0), PED, (V2, V1)[k % 2], rot=(0, pi - a, 0), bev=.06, cortes=2, torto=.05, var=.38)
-for i in range(4): caixa((1.4, .5, .5), (-4.5, 13.1, 2.0 + i * 1.3), PED, V3, bev=.05, cortes=2, torto=.05); 
+for i in range(4): caixa((1.4, .5, .5), (-4.5, 13.1, 2.0 + i * 1.3), PED, V3, bev=.05, cortes=2, torto=.05);
 def casa():
     parede(-3.6, 3.6, 0, .7, lambda x: 4.6 + .9 * seno(x * 1.3) if abs(x + .4) > .9 else 1.3, .55, 1.1, (V1, V2, V3)); caixa((2.3, .9, .4), (-.4, 0, 3.7), PED, V3, bev=.05, cortes=2, torto=.04)
     for s in (-1, 1): tubo((s * 2.4, -.2, 3.3), (s * 2.4, -1.5, 3.4), .13, MAD, M3, lados=8, var=.5)
@@ -107,7 +107,7 @@ CS = (.36, .27, .20); galho([(0, 0, -.5), (.06, 0, .5), (.24, .05, 1.5), (.14, .
 def r2(p, d, L, r, n):
     pts = [p]; v = Vector(d).normalized(); q = Vector(p)
     for k in range(3): v = (v + Vector((rnd() - .5, rnd() - .5, rnd() - .3)) * .6).normalized(); q = q + v * L / 3; pts.append(tuple(q))
-    galho(pts, r, r * .3, CS, (6, 4)[n]); 
+    galho(pts, r, r * .3, CS, (6, 4)[n]);
     if n < 1: [r2(pts[1 + k % 2], (v.x + (rnd() - .5) * 2.2, v.y + (rnd() - .5) * 2.2, .5), L * .55, r * .5, 1) for k in range(3)]
 for i, z in enumerate((1.9, 2.5, 3.0, 3.35)): a = i * 2.39996; r2((.22, .08, z), (cos(a), seno(a), .75), 2.1 - .15 * i, .13, 0)
 for i in range(4): a = i * 1.7; galho([(cos(a) * .2, seno(a) * .2, .3), (cos(a) * .9, seno(a) * .9, -.15)], .13, .03, CS, 5)

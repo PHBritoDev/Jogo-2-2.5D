@@ -10,7 +10,7 @@ export class CelestialStarfall {
  }
  start(source,target,damage=4,abre=1) {
   if(this.active)return false;this.abre=abre; // Mod 503: chuva concentrada fecha a roda de fora
- 
+
   this.targetId=target?.alive?target.id:null;this.seen=null;this.vel={x:0,y:0,z:0};this.damage=damage;this.time=0;this.accumulator=0;this.phase='cast';this.active=true;
   Object.assign(this.source,source);Object.assign(this.launch,source);Object.assign(this.center,source);this.center.y=this.ground(source.x,source.z)+STARFALL.height;
   for(const s of this.stars){s.phase='waiting';s.impactAt=-1;}

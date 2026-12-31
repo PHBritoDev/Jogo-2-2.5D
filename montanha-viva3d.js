@@ -65,7 +65,7 @@ const COR = `
 `;
 const RELEVO = `
   if (mvD < 480.) { // sulcos da pedra e tufos pegam luz
-    vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition); 
+    vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition);
     // Mod 530: mistura a INCLINAÇÃO da grama com a da pedra. Misturando a altura, a divisa entre as duas virava um degrau de 1 m
     // ao longe, que pegava sol e desenhava uma linha clara pontilhada na serra.
     float mvK = mvR * mvR, hx = mix(dFdx(mvAlt), dFdx(mvAltPedra), mvK), hy = mix(dFdy(mvAlt), dFdy(mvAltPedra), mvK);
