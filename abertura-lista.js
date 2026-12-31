@@ -344,6 +344,7 @@ export const MODULOS = [
 'passo-heroi.js?v=@BUILD@',
 'pecas3d.js?v=@BUILD@',
 'pedra-estrada3d.js',
+'pedra-estrada3d.js?v=@BUILD@',
 'pedra-lavrada3d.js',
 'pedra-lavrada3d.js?v=@BUILD@',
 'penas3d.js',

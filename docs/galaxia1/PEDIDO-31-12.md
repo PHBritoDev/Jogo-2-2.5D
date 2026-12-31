@@ -42,7 +42,7 @@
 - [x] **E5 Dragão depois da Ganância:** "era pra ser o dragão penúltimo, depois a Ganância e acabou". Ele deixou comigo. (Mod 556: portão, dragão, Ganância, dia seguinte; jogado até o fim.)
 
 ## F · No fim
-- [ ] **F1** Olhar o jogo com os próprios olhos: o que falta, o que está ruim ou desbalanceado perto dos outros jogos; corrigir.
+- [x] **F1** Olhar o jogo com os próprios olhos: o que falta, o que está ruim ou desbalanceado perto dos outros jogos; corrigir. (Mods 559 a 562: os sete atos vistos em foto e corrigidos; pedras, corrente do bloqueio, rio seco, estradas, câmera e força das lutas.)
 - [x] **F2** Jogar tudo e medir dificuldade. (Mods 559 a 562: os sete atos jogados pelo robô até o fim, em trechos; números em `evolucao/pesquisa-pedido-3112.md`.)
 
 Autorizado: Leonardo, ChatGPT no Chrome dele, Tripo e Meshy (modelo e esqueleto), Blender.

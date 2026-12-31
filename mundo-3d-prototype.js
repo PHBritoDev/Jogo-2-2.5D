@@ -234,6 +234,7 @@ import { ACT5N, ROUNDS, SPEAKERS5, roundForSub, subForRound, limitaSub5, act5Pre
 import { REGRAS as REGRAS5, CRIA as CRIA5, JAULA, FOGO, ESCUDO, ECO, FRIO, semErro5, PREMIO5, solido5 } from './arena5.js'; // Mod 508: as cinco lutas do Coliseu
 import { VISUAL5, criaPresas3D } from './arena5-3d.js';
 import { criaOrdem } from './hud-ordem3d.js'; // Mod 508: cada coisa do HUD no seu lugar
+import { geoPedra, matPedra } from './pedra-estrada3d.js';
 import { criaDesabamento } from './desaba3d.js'; // Mod 508: a torre e o Coliseu caem em blocos e deixam ruína
 import { RELICARIO, RELICARIO_TRILHA, quemAtende, chegada, conversa, temConversaNova, sobre, reage, novaMemoria, paginasNoVaral } from './loja-mira3d.js?v=mod470';
 import { BALCAO, criaEntrada } from './loja-cena3d.js?v=mod470';
@@ -1815,10 +1816,12 @@ function checkSecretRuin(){
 }
 
 // Clareira natural com tronco caído e pedras pequenas: sem runas e sem personagem freira.
+/** Mod 562: as pedras soltas da vila e da garganta usam a mesma pedra talhada das estradas. */
+let _pedraMundo=null;function pedraDoMundo(){return _pedraMundo||(_pedraMundo=matPedra(THREE,{cor:0x7f7b74,cima:0x5f7040,quanto:.55}));}
 const fallenLog=new THREE.Mesh(new THREE.CylinderGeometry(.17,.22,3.1,7),barkMat);fallenLog.position.set(-2.5,.14,CLEARING.z-.7);/* Mod 461: meio enterrado; pousado na altura do raio, a ponta fina ficava no ar */fallenLog.rotation.z=Math.PI/2;fallenLog.rotation.y=.25;fallenLog.castShadow=true;scene.add(fallenLog);
 walkableObstacles.push({type:'capsule',x:-2.5,z:CLEARING.z-.7,axisX:Math.cos(.25),axisZ:-Math.sin(.25),halfLength:1.55,radius:.22,height:.44});
 for(const p of [{x:2.4,z:CLEARING.z-1.4,s:.55},{x:1.7,z:CLEARING.z+1.8,s:.42},{x:-2.9,z:CLEARING.z+1.6,s:.38}]){
- const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(p.s,0),rockMat);stone.position.set(p.x,p.s*.45,p.z);stone.scale.y=.65;stone.castShadow=true;scene.add(stone);
+ const stone=new THREE.Mesh(geoPedra(THREE,{leve:terrainLowSpec,semente:Math.round(p.s*100)}),pedraDoMundo());stone.position.set(p.x,p.s*.3,p.z);stone.rotation.y=p.x*3;stone.scale.setScalar(p.s*1.08);stone.receiveShadow=true;stone.castShadow=true;scene.add(stone);
  walkableObstacles.push({type:'circle',x:p.x,z:p.z,radius:p.s*.95,height:p.s*1.1});
 }
 const portalGroup=new THREE.Group();scene.add(portalGroup);portalGroup.position.set(PORTAL.x,groundHeightAt(PORTAL.x,PORTAL.z),PORTAL.z);portalGroup.visible=false;
@@ -4331,7 +4334,7 @@ updatePoses(dt);updateTraversalPoses(dt);updatePlayerSwordMount();updateFirstPer
 updateAutoGraphics3D(frameDelta,now);
  if(awakeningActive){awakeningT=Math.min(1,awakeningT+dt/5.4);const yaw=Math.sin(awakeningT*Math.PI*1.6)*.85,pitch=.22+Math.sin(awakeningT*Math.PI)*.16,dist=8.2;const target=new THREE.Vector3(player.position.x,player.position.y+1.35,player.position.z);camera.position.set(target.x+Math.sin(yaw)*dist*Math.cos(pitch),target.y+dist*Math.sin(pitch)+.35,target.z+Math.cos(yaw)*dist*Math.cos(pitch));camera.lookAt(target);if(awakeningT>=1)finishAwakening();}
  updateCages();updateAct1(dt,now);
- updateFpsBadge(now);ordemHud().quadro(rawDt,{emLuta:!!(pack&&pack.active)||siege.atacando||!!(dimBattle&&dimBattle.active)||!!r5.a||enemy.visible&&enemyAlive&&combatStepNow()&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<24,emCena:cineActive||dialogueOpen,espera:!!document.querySelector('#unlock-card:not([hidden])')});updateFriendlyStrikes(dt);autoRecenterCamera(dt,now);updateFovKick(rawDt);updateFpExtras(dt);updateWarnRing(dt);updateHazards(dt);updateBlackHole(dt,now);updateBossUltimates(dt,now);updateFoeKit(dt);updateHydra(dt);updateMoonFlames(dt);updateVeraxionSwords(dt);updateVeraxionCyclone(dt);updateZarkhaelSword(dt);updateTornadoRitual(dt);updatePortalSwords(dt);updateEclipseSword(dt);tickCosmicSwords(dt);updateAct2(dt,now);updateJourney(dt,now);if(act3Ready){updateAct3(dt,now);updateAct4(dt,now);updateAct5(dt,now);updateAct6(dt,now);updateAct7(dt,now);}updateMissaoCavalo(dt);updateAtividade(dt);if(lateSystemsReady)updateLate(dt,now);if(finaleReady)updateFinale(dt,now);updateAscension(dt,now);updateObjectiveArrow();updateCombatJuice(rawDt);updateSideItems(dt,now);updateNightFight(dt);tickPlayTime(dt,now);if(!heroPortraitDone&&model)renderHeroPortrait();updateSlashTrail(dt);updateUltimateFx(rawDt);updateDefense(dt);updateLockOn(dt);updatePrologue(dt);updateAmbientLife(dt,now);updateWorldAudio(dt);keepCameraAboveTerrain();if(debugCameraOverride){camera.position.copy(debugCameraOverride.from);camera.lookAt(debugCameraOverride.to);}updateSkyAndShadows();applyCameraShake(rawDt);updateCine(dt,now);
+ updateFpsBadge(now);ordemHud().quadro(rawDt,{emLuta:!!(pack&&pack.active)||siege.atacando||!!(dimBattle&&dimBattle.active)||!!r5.a||enemy.visible&&enemyAlive&&combatStepNow()&&Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z)<24,emCena:cineActive||dialogueOpen,espera:!!document.querySelector('#unlock-card:not([hidden])')});autoRecenterCamera(dt,now);updateFovKick(rawDt);updateFpExtras(dt);updateWarnRing(dt);updateHazards(dt);updateBlackHole(dt,now);updateBossUltimates(dt,now);updateFoeKit(dt);updateHydra(dt);updateMoonFlames(dt);updateVeraxionSwords(dt);updateVeraxionCyclone(dt);updateZarkhaelSword(dt);updateTornadoRitual(dt);updatePortalSwords(dt);updateEclipseSword(dt);tickCosmicSwords(dt);updateAct2(dt,now);updateJourney(dt,now);if(act3Ready){updateAct3(dt,now);updateAct4(dt,now);updateAct5(dt,now);updateAct6(dt,now);updateAct7(dt,now);}updateMissaoCavalo(dt);updateAtividade(dt);if(lateSystemsReady)updateLate(dt,now);if(finaleReady)updateFinale(dt,now);updateAscension(dt,now);updateObjectiveArrow();updateCombatJuice(rawDt);updateSideItems(dt,now);updateNightFight(dt);tickPlayTime(dt,now);if(!heroPortraitDone&&model)renderHeroPortrait();updateSlashTrail(dt);updateUltimateFx(rawDt);updateDefense(dt);updateLockOn(dt);updatePrologue(dt);updateAmbientLife(dt,now);updateWorldAudio(dt);keepCameraAboveTerrain();if(debugCameraOverride){camera.position.copy(debugCameraOverride.from);camera.lookAt(debugCameraOverride.to);}updateSkyAndShadows();applyCameraShake(rawDt);updateCine(dt,now);
  // Recalcular culling DEPOIS da câmera definitiva deste quadro (antes havia 1 frame de atraso).
  mcDepois(frameDelta);provaCamera(frameDelta);if(road.group)applySeating(frameDelta);if(nightFight&&nightFight.seated)applyNightSeats();if(inSewer||barnEdrik)tickBarnEdrik(frameDelta);lightBudget.update(camera,frameDelta);updateInstanceCulling();if(!voidMode)syncFogTone(scene,renderer);vzTalkUpdate(frameDelta);if(vzCinematic()){vzCamRestore();return;}const forestRenderStart=forestPerfEnabled?performance.now():0;renderer.render(scene,camera);if(forestPerfEnabled)forestPerfUpdate(forestFrameStart,forestRenderStart,performance.now());vzCamRestore();}
 /* MOD 186 — céu, sol e lua acompanham a câmera (o mundo agora vai até o horizonte); sombra acompanha o jogador. */
@@ -6286,12 +6289,14 @@ const GUIDE_ACT2_SPOT={x:-21,z:-41.5};
 // ---------- Garganta: barreira de escombros e correntes até o Ato II começar ----------
 const gorgeGate=(()=>{
  const g=new THREE.Group(),gx=-70,gz=-59.5,y=groundHeightAt(gx,gz);g.position.set(gx,y,gz);g.rotation.y=Math.PI/2+.12;scene.add(g);
- const rock=mat(0x5d5a55),iron=new THREE.MeshStandardMaterial({color:0x3a3632,metalness:.6,roughness:.45});
+ const iron=new THREE.MeshStandardMaterial({color:0x3a3632,metalness:.6,roughness:.45});
  const boulders=[[-5,1.1,0,2.2],[-1.8,.9,.4,1.8],[1.6,1.2,-.3,2.4],[4.6,1,.2,2],[0,2.6,0,1.4],[-3.6,2.3,.2,1.2],[3.2,2.5,-.1,1.3]];
- for(const [x,yy,z,r] of boulders){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),rock);m.position.set(x,yy,z);m.rotation.set(x,z,yy);m.scale.y=.8;m.castShadow=true;m.receiveShadow=true;g.add(m);}
+ for(const [x,yy,z,r] of boulders){const m=new THREE.Mesh(geoPedra(THREE,{leve:terrainLowSpec,semente:Math.round(r*10),alto:.8}),pedraDoMundo());m.position.set(x,yy,z);m.rotation.set(x*.12,z*2+x,yy*.1);m.scale.setScalar(r*1.05);m.castShadow=true;m.receiveShadow=true;g.add(m);}
  for(const side of [-1,1]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,4.4,6),iron);post.position.set(side*6.6,2.2,1.4);g.add(post);}
- const links=[];for(let i=0;i<22;i++){const l=new THREE.Mesh(new THREE.TorusGeometry(.2,.05,5,10),iron);const t=i/21;l.position.set(-6.6+t*13.2,3.4-Math.sin(t*Math.PI)*1.1,1.4);l.rotation.y=i%2?Math.PI/2:0;g.add(l);links.push(l);}
- const sign=makeMarketSign('GARGANTA DA DÍVIDA','#ffb0a0');sign.position.set(0,4.4,1.5);sign.scale.multiplyScalar(1.1);g.add(sign);
+ /* Mod 562: elos que se encaixam, em duas voltas de corrente; a placa que flutuava no ar saiu (o mapa já diz o nome do lugar). */
+ {const elo=new THREE.TorusGeometry(.17,.045,8,14).scale(1.45,1,1),voltas=[[3.7,1.15,1.4],[2.5,.75,1.75]],N=38,C=new THREE.InstancedMesh(elo,iron,N*voltas.length),o=new THREE.Object3D(),de=new THREE.Vector3(),ate=new THREE.Vector3(),eixoX=new THREE.Vector3(1,0,0);let k=0;
+  for(const [alto,cai,z] of voltas){const em=(t,v)=>v.set(-6.6+t*13.2,alto-cai*(1-(2*t-1)**2),z);for(let n=0;n<N;n++){const t=n/(N-1);em(t,o.position);em(Math.max(0,t-.02),de);em(Math.min(1,t+.02),ate);o.quaternion.setFromUnitVectors(eixoX,ate.sub(de).normalize());if(n%2)o.rotateX(Math.PI/2);o.updateMatrix();C.setMatrixAt(k++,o.matrix);}}
+  C.castShadow=true;g.add(C);}
  const blockers=[];for(let i=-5;i<=5;i++)blockers.push({x:gx,z:gz+i*1.9,shape:'circle',radius:1.4,height:3});
  function sync(){const open=act2Started(questStep);g.visible=!open;for(const b of blockers){const idx=marketObstacles.indexOf(b);if(open&&idx>=0)marketObstacles.splice(idx,1);else if(!open&&idx<0)marketObstacles.push(b);}}
  return{group:g,sync,spot:{x:gx+2,z:gz}};
@@ -12631,15 +12636,6 @@ function updateFoeWeaponSkills(dt){
  spawnHazard({x:tx,z:tz,radius:1.7,delay:1,damage:encounterProfile==='hollow'?18:14,color:encounterProfile==='hollow'?0x7a8aff:0xff8a3a});
  status.textContent=encounterProfile==='hollow'?'Saia da marca no chão!':'Cinza quente vai cair na marca: afaste-se!';
 }
-// Espadas celestes do Julgamento Celestial II: caem com aviso dourado e ferem só o inimigo.
-const friendlyStrikes=[];
-function spawnHazardFriendly(x,z,delay){const g=new THREE.Group();g.position.set(x,groundHeightAt(x,z),z);scene.add(g);
- const marca=criaMarcaPerigo(THREE,{x,z,raio:1.1,cor:0xffc84a,chao:(a,b)=>groundHeightAt(a,b)});scene.add(marca.malha);
- const blade=new THREE.Mesh(new THREE.ConeGeometry(.16,1.8,4),new THREE.MeshStandardMaterial({color:0xfff6e0,emissive:0xffd56a,emissiveIntensity:2,toneMapped:false}));blade.rotation.x=Math.PI;blade.position.y=14;g.add(blade);
- friendlyStrikes.push({g,blade,marca,x,z,delay,t:0,hit:false});}
-function updateFriendlyStrikes(dt){for(let i=friendlyStrikes.length-1;i>=0;i--){const f=friendlyStrikes[i];f.t+=dt;const k=Math.min(1,f.t/f.delay);f.blade.position.y=14-13.1*k*k;f.marca.poe(k,Math.max(0,(f.t-f.delay)/.5),f.t);
- if(!f.hit&&k>=1){f.hit=true;burstSparks(new THREE.Vector3(f.x,groundHeightAt(f.x,f.z)+.5,f.z),0xfff0b8);if(combatStepNow()&&enemy.visible&&enemyAlive&&Math.hypot(enemy.position.x-f.x,enemy.position.z-f.z)<1.4){const n=Math.round(9*forcaHeroi());enemyHP=Math.max(0,enemyHP-n);onEnemyDamaged(n,false);if(enemyHP===0){enemyAlive=false;const hud=document.getElementById('enemy-hud');if(hud)hud.style.display='none';if(!playEnemyAnimation('death',.06,true))enemyHasDeathClip=false;setTimeout(()=>advanceAfterEnemyDefeat(),850);}}}
- if(f.t>f.delay+.5){f.marca.solta();scene.remove(f.g);f.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});friendlyStrikes.splice(i,1);}}}
 /* MOD 231 — bridge: original animation rig, authoritative combat and pooled VFX. */
 const riteAudit=[];
 let riteClips={},riteLayers=null,riteLower=null,riteAnimation=null,restoreRiteScales=()=>{},riteContext='';
