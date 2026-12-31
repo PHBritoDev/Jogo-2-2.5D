@@ -9,7 +9,7 @@
 > **Status:** `[ ]` a fazer · `[~]` em andamento · `[x]` feito (PR) · `[!]` bloqueado · `[?]` aguardando o criador.
 > **Tamanho:** P (horas) · M (1 dia) · G (vários dias). **Risco:** baixo / médio / alto.
 
-> **30/12/2026: a fila que vale agora é [PEDIDO-31-12.md](PEDIDO-31-12.md).**
+> **31/12/2026: a fila que vale agora é [PEDIDO-2026-12-31.md](PEDIDO-2026-12-31.md), toda feita (Mods 563 a 568).**
 
 ## Regras deste ciclo (do próprio prompt)
 - Régua visual: Genshin Impact, Arknights: Endfield, Wuthering Waves, Star Rail, Shadow Fight 2/3, Elden Ring, Black Myth:

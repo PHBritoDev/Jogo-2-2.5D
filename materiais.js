@@ -56,5 +56,11 @@ export function larga({ ato = 1, chefe = false, azar = {}, sorte = Math.random }
   if (chefe && q < 3) saem.push({ id: 'garra' + (q + 1), n: 1 });
   return saem;
 }
+/** Mod 568: o que este inimigo pode largar agora, com a sorte de verdade. A peça que já demorou o bastante aparece como certa. */
+export function chances({ ato = 1, chefe = false, azar = {} } = {}) {
+  const q = qualidadeDoAto(ato), L = Object.entries(SORTE).map(([f, S]) => ({ id: f + q, n: chefe ? f === 'garra' ? 3 : 2 : 1, chance: chefe || (azar[f] || 0) + 1 >= S.certo ? 1 : S.chance }));
+  if (chefe && q < 3) L.push({ id: 'garra' + (q + 1), n: 1, chance: 1 });
+  return L;
+}
 /** Quanto valem em média as peças de um inimigo comum deste ato, em moedas. */
 export function valorMedio(ato) { const q = qualidadeDoAto(ato); return Object.entries(SORTE).reduce((t, [f, S]) => { let p = 0, vivo = 1; for (let i = 1; i <= S.certo; i++) { p += vivo * i * (i === S.certo ? 1 : S.chance); vivo *= 1 - S.chance; } return t + POR.get(f + q).vende / p; }, 0); }

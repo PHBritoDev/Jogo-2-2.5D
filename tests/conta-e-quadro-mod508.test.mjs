@@ -7,7 +7,7 @@ import { dentroDoQuadro } from '../camera-heroi.js';
 const RAIZ = new URL('..', import.meta.url), le = f => fs.readFileSync(new URL(f, RAIZ), 'utf8');
 const loja = o => { const m = new Map(Object.entries(o)); return { get length() { return m.size; }, key: i => [...m.keys()][i] ?? null, getItem: k => m.get(k) ?? null, setItem: (k, v) => void m.set(k, String(v)), removeItem: k => void m.delete(k), tudo: () => Object.fromEntries(m) }; };
 /** O que é do aparelho, não da pessoa: som, imagem, tela, avisos já vistos. Chave nova que não esteja aqui TEM de ir para a conta. */
-const DO_APARELHO = /^(seven-sins-3d-(settings|graphics|fps|audio|daynight|cavalo|moedas-antigas|abertura-vista|map|map-v[2-5]|deserto-|revanche)|seven-sins-(tela-cheia-nao|vivo|caiu|voltas)|sevenSins3DCampaignV\d?)$/;
+const DO_APARELHO = /^(seven-sins-3d-(settings|graphics|fps|audio|daynight|cavalo|moedas-antigas|abertura-vista|map|map-v[2-5]|deserto-|revanche|portal-bispo)|seven-sins-(tela-cheia-nao|vivo|caiu|voltas)|sevenSins3DCampaignV\d?)$/;
 
 test('tudo o que o jogo guarda da história vai para a conta', () => {
   const vistas = new Set(); for (const f of fs.readdirSync(RAIZ).filter(f => /\.js$/.test(f))) for (const m of le(f).matchAll(/'(seven-sins-[a-z0-9-]+|sevenSins3D[A-Za-z0-9]+)'/g)) vistas.add(m[1]);

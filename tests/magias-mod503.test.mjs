@@ -21,7 +21,7 @@ test('o teto da etapa vale na hora e nunca tira o que já existe', () => {
 test('caminho só abre no nível III, pode ser trocado e o save volta igual', () => {
   const ms = M.leMaestria({ magias: { magic: 44 } }, 30, [], 2); assert.equal(M.escolheCaminho(ms, 'magic', 'guarda'), false); ms.pontos.magic = 45;
   assert.ok(M.escolheCaminho(ms, 'magic', 'guarda')); assert.ok(M.escolheCaminho(ms, 'magic', 'laminas')); assert.equal(M.escolheCaminho(ms, 'magic', 'ninho'), false);
-  assert.ok(M.escolhePoder(ms, 'espinhos', 2)); assert.equal(M.escolhePoder(ms, 'fera', 2), false);
+  assert.equal(M.escolhePoder(ms, 'espinhos', 2), false); assert.ok(M.recebePoder(ms, 'espinhos', 2)); assert.ok(M.escolhePoder(ms, 'espinhos', 2)); assert.equal(M.escolhePoder(ms, 'fera', 2), false);
   const g = M.gravaMaestria(ms), v = progressionFields({ ...g, bishopsDefeated: 2 }, 30); assert.deepEqual([v.magias, v.caminhos, v.poderBispo], [g.magias, g.caminhos, 'espinhos']);
 });
 test('todo caminho tem ícone, texto curto e efeito próprio; nada repete', () => {

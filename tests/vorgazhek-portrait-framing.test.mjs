@@ -94,7 +94,7 @@ test('QA inicia a apresentação uma vez e mantém a espera da batalha somente l
 
 test('controles do retrato compacto afastam escudo, corrida e mira do joystick', () => {
   assert.match(css, /body\.bishop2-battle #stick\{width:calc\(var\(--u\)\*2\.15\)!important;height:calc\(var\(--u\)\*2\.15\)!important\}/);
-  // Mod 508: o lugar dos botões mora em hud-ordem.css, e tests/hud-ordem-mod508 mede a distância até o joystick
+  // Mod 508: o lugar dos botões mora em hud-celular.css, e tests/hud-ordem-mod508 mede a distância até o joystick
   assert.match(qa, /actionButtons: Array\.from\(document\.querySelectorAll\('#actions button'\)\)/);
   assert.match(qa, /!overlaps\(visibleButtons\.shield, h\.stick\)/);
   assert.match(qa, /!overlaps\(visibleButtons\.run, h\.stick\)/);

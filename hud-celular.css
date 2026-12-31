@@ -1,0 +1,70 @@
+/* Mod 566 — o HUD do celular. Carregar por último. Vale só no toque (body sem .hud-teclado).
+   Regra: o dedão direito fica em volta do GOLPE, o esquerdo anda onde encostar, o meio da tela fica livre para o herói e
+   quem manda na luta (a vida do Bispo) mora em cima. Pesquisa: docs/galaxia1/evolucao/HUD-CELULAR.md. */
+
+/* ---------- Dedão direito: o GOLPE no canto e dois arcos em volta dele ---------- */
+body:not(.hud-teclado) #actions{width:calc(var(--u)*4.6)!important;height:calc(var(--u)*3.5)!important}
+body:not(.hud-teclado) #actions #attack{width:calc(var(--u)*1.72)!important;height:calc(var(--u)*1.72)!important;right:calc(var(--u)*0.14)!important;bottom:calc(var(--u)*0.12)!important}
+body:not(.hud-teclado) #actions #dash{width:calc(var(--u)*1.02)!important;height:calc(var(--u)*1.02)!important;right:calc(var(--u)*2.32)!important;bottom:calc(var(--u)*0.15)!important}
+body:not(.hud-teclado) #actions #magic{width:calc(var(--u)*1.02)!important;height:calc(var(--u)*1.02)!important;right:calc(var(--u)*2.15)!important;bottom:calc(var(--u)*1.31)!important}
+body:not(.hud-teclado) #actions #magic2{width:calc(var(--u)*1.02)!important;height:calc(var(--u)*1.02)!important;right:calc(var(--u)*1.31)!important;bottom:calc(var(--u)*2.14)!important}
+body:not(.hud-teclado) #actions #sword-skill{width:calc(var(--u)*1.12)!important;height:calc(var(--u)*1.12)!important;right:calc(var(--u)*0.09)!important;bottom:calc(var(--u)*2.25)!important}
+body:not(.hud-teclado) #actions #bispo{width:calc(var(--u)*1.12)!important;height:calc(var(--u)*1.12)!important;right:calc(var(--u)*0.09)!important;bottom:calc(var(--u)*2.25)!important}
+body:not(.hud-teclado) #actions #ultimate{width:calc(var(--u)*1.12)!important;height:calc(var(--u)*1.12)!important;right:calc(var(--u)*0.09)!important;bottom:calc(var(--u)*2.25)!important}
+body:not(.hud-teclado) #actions #jump{width:calc(var(--u)*0.92)!important;height:calc(var(--u)*0.92)!important;right:calc(var(--u)*3.58)!important;bottom:calc(var(--u)*0.15)!important}
+body:not(.hud-teclado) #actions #shield{width:calc(var(--u)*0.86)!important;height:calc(var(--u)*0.86)!important;right:calc(var(--u)*3.55)!important;bottom:calc(var(--u)*1.24)!important}
+body:not(.hud-teclado) #actions #horse{width:calc(var(--u)*0.86)!important;height:calc(var(--u)*0.86)!important;right:calc(var(--u)*3.17)!important;bottom:calc(var(--u)*2.17)!important}
+body:not(.hud-teclado) #actions #run{display:none!important}/* corre quem empurra o direcional até a borda */
+body:not(.hud-teclado) #actions .magia-nv{top:-4px}
+@media (orientation:landscape) and (max-height:480px){:root{--u:clamp(42px,13.4vh,58px)}}
+@media (orientation:portrait) and (max-width:700px){:root{--u:clamp(42px,12.4vw,56px);--P:clamp(48px,14vw,60px)}}
+
+/* ---------- Dedão esquerdo: o direcional nasce onde o dedo encosta ---------- */
+body:not(.hud-teclado) #stick{opacity:calc(var(--ctrl-opacity,1)*.62)!important;transition:opacity .2s}
+body:not(.hud-teclado) #stick.pego{opacity:var(--ctrl-opacity,1)!important}
+#stick::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid transparent;pointer-events:none;opacity:0;transition:opacity .16s}
+#stick.corre::after{opacity:1;border-color:#ffd77a;box-shadow:0 0 14px #ffb83a99,inset 0 0 10px #ffb83a66}
+#stick.corre #knob{box-shadow:0 0 0 2px #ffe6a0,0 0 16px #ffb83a!important}
+body:not(.hud-teclado) #fps-badge{left:calc(clamp(16px,3vw,36px) + var(--u)*2.35 + 4px)!important;bottom:calc(-100vh + var(--P) + 18px)!important}
+
+/* ---------- Em cima, no meio: a vida do Bispo; a regra da luta vem embaixo dela ---------- */
+body:not(.hud-teclado) #enemy-hud.boss{top:calc(8px + var(--safe-t))!important;bottom:auto!important;width:min(38vw,340px)!important}
+body:not(.hud-teclado) #enemy-hud.boss #enemy-name{font-size:clamp(11px,3.1vh,15px)!important;letter-spacing:.12em!important}
+body.em-luta:not(.hud-teclado):has(#enemy-hud.boss) #atividade-hud{top:calc(62px + var(--safe-t))}
+/* na luta ficam só a bolsa e a pausa */
+body.em-luta:not(.hud-teclado) #top-right>:is(#map-toggle-3d,#camera-toggle-3d,#fullscreen){display:none!important}
+body.em-luta:not(.hud-teclado) #quest-title{display:none!important}body.em-luta:not(.hud-teclado) #quest-objective{border-top:0!important;margin-top:0!important;padding-top:0!important}
+body:not(.hud-teclado) #quest-box #frag-count{display:none!important}/* os fragmentos moram na tela de missões */
+body:not(.hud-teclado) #boss-taunt-mod395{bottom:calc(34px + var(--safe-b))!important;max-width:min(44vw,380px)!important;padding:4px 18px!important;font-size:clamp(12px,3.4vh,15px)!important}
+body.em-luta:not(.hud-teclado) #quest-objective::before{display:none}
+body.em-luta:not(.hud-teclado) #quest-box{padding-top:5px!important;padding-bottom:5px!important;opacity:.86}
+body:not(.hud-teclado) #level-up{width:max-content;white-space:nowrap;padding:5px 22px;column-gap:9px;top:calc(64px + var(--safe-t))!important}
+body:not(.hud-teclado) #level-up .lu-n{font-size:27px}
+body.em-luta:not(.hud-teclado) #level-up .lu-s,body.em-luta:not(.hud-teclado) #level-up .lu-next{display:none}
+
+/* ---------- Direita, embaixo dos menus: loja e avisos ---------- */
+body:not(.hud-teclado) #shop-arrow{left:auto!important;right:calc(12px + var(--safe-r))!important;top:calc(20px + var(--safe-t) + clamp(38px,10.5vh,52px))!important}
+body:not(.hud-teclado):has(#shop-arrow:not([hidden])) #quest-toast{right:calc(126px + var(--safe-r))!important}
+@media (orientation:landscape) and (max-height:480px){
+ body:not(.hud-teclado) #top{max-width:32vw}
+ body:not(.hud-teclado) #quest-box{width:clamp(170px,23vw,220px)!important}
+ body:not(.hud-teclado) #unlock-card{left:auto!important;right:calc(12px + var(--safe-r))!important;top:calc(18px + var(--safe-t) + clamp(38px,10.5vh,52px))!important;width:min(270px,34vw)!important;transform:translate(14px,0)!important}
+ body:not(.hud-teclado) #unlock-card.in{transform:none!important}
+ body:not(.hud-teclado) #unlock-card .uc-body>strong{font-size:13px}
+}
+body:not(.hud-teclado):has(#unlock-card.in) #quest-toast{visibility:hidden}/* um aviso por vez */
+/* ---------- Celular em pé: uma coluna, cada linha com um assunto ---------- */
+@media (orientation:portrait) and (max-width:700px){
+ body:not(.hud-teclado) #quest-box{width:calc(100vw - 100px)!important}
+ body:not(.hud-teclado) #quest-box :is(#seal-count,#frag-count){display:none!important}
+ body:not(.hud-teclado) #quest-objective{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+ body:not(.hud-teclado) #objective-arrow{top:calc(var(--safe-t) + var(--P) + 136px)}
+ body:not(.hud-teclado) #enemy-hud.boss{top:calc(var(--safe-t) + var(--P) + 104px)!important;width:min(72vw,300px)!important}
+ body.em-luta:not(.hud-teclado):has(#enemy-hud.boss) #atividade-hud{top:calc(var(--safe-t) + var(--P) + 160px)}
+ body:not(.hud-teclado) :is(#level-up,#unlock-card){top:calc(var(--safe-t) + var(--P) + 196px)!important}
+ body:not(.hud-teclado) #unlock-card{padding:8px 12px!important}body:not(.hud-teclado) #unlock-card .uc-art,body:not(.hud-teclado) #unlock-card .uc-art :is(svg,img){width:54px;height:54px}
+ body:not(.hud-teclado) #shop-arrow{top:calc(28px + var(--safe-t) + (clamp(38px,10.5vh,52px) + 7px)*5)!important}
+ body:not(.hud-teclado) #quest-toast{top:calc(var(--safe-t) + var(--P) + 196px)!important}
+ body:not(.hud-teclado) #boss-taunt-mod395{bottom:calc(var(--u)*4.7 + var(--safe-b))!important;width:max-content;max-width:88vw!important}
+ body:not(.hud-teclado) #top{top:auto!important;bottom:calc(var(--u)*4.7 + var(--safe-b))!important;max-width:88vw}
+}

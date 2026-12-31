@@ -159,3 +159,80 @@ body:has(#pause-panel:not([hidden])) #pause-button{visibility:hidden}
 .inv-forma.junta .inv-pedaco,.inv-forma.pronta .inv-pedaco{transform:none}.inv-forma.junta{animation:formaLuz 1.25s forwards}.inv-forma.pronta{filter:drop-shadow(0 0 16px #ff5a3c)}
 @keyframes formaLuz{0%,55%{filter:drop-shadow(0 8px 14px #2a0a1880)}68%{filter:brightness(1.5) drop-shadow(0 0 18px #ff6a48)}100%{filter:brightness(4) drop-shadow(0 0 46px #ff3a24)}}
 @media (orientation:portrait){.inv-forma{width:min(72%,30vh)}#inv-abas button{font-size:12px}}
+
+/* ---------- Mod 564: depois da derrota para um Bispo ---------- */
+#retirada{position:fixed;inset:0;z-index:46;display:flex;justify-content:flex-end;align-items:center;overflow:hidden;background:linear-gradient(90deg,transparent 12%,color-mix(in srgb,var(--c) 40%,#120815e8) 52%,#120815f5 100%);font-family:var(--hud-font,system-ui);color:#fff6df;animation:rtVem .5s ease}
+#retirada.sai{opacity:0;transition:opacity .24s ease;pointer-events:none}
+@keyframes rtVem{from{opacity:0}}
+#retirada .rt-chefe{position:absolute;left:0;top:0;width:min(56vw,96vh);height:100%;object-fit:cover;object-position:50% 14%;-webkit-mask:linear-gradient(90deg,#000 55%,transparent);mask:linear-gradient(90deg,#000 55%,transparent);animation:rtChefe 9s ease-out both}
+@keyframes rtChefe{from{transform:scale(1.14) translateX(-3%);filter:brightness(1.7) saturate(1.3)}12%{filter:none}to{transform:none}}
+#retirada .rt-folha{position:relative;box-sizing:border-box;width:min(520px,54vw);max-height:100%;overflow-y:auto;scrollbar-width:none;margin-right:clamp(16px,6vw,96px);padding:calc(14px + env(safe-area-inset-top)) env(safe-area-inset-right) calc(14px + env(safe-area-inset-bottom)) 0}
+#retirada .rt-folha>*{animation:mvSobe .45s .12s backwards}
+#retirada h2{margin:0;font:700 clamp(28px,7.4vh,54px)/1.05 var(--mv-serif);color:#fff6dc}
+#retirada .rt-sub{margin:4px 0 10px;font:600 clamp(14px,2.6vh,17px)/1.4 inherit;font-family:inherit;color:#ffe3ad}
+#retirada .rt-vida{height:9px;background:#0007;transform:skewX(-24deg);overflow:hidden}#retirada .rt-vida i{display:block;height:100%;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 40%,#fff));transform-origin:left;animation:rtVida 1.1s .35s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes rtVida{from{transform:scaleX(2.2)}}
+#retirada .rt-dicas{display:grid;gap:8px;margin:clamp(10px,2.6vh,20px) 0;padding:0;list-style:none}
+#retirada .rt-dicas li{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 14px;border-radius:3px 16px 3px 16px;background:var(--mv-creme);color:var(--mv-tinta);text-align:left}
+#retirada .rt-dicas img{width:38px;height:38px;object-fit:contain;flex:none}#retirada .rt-dicas div{flex:1;min-width:0}
+#retirada .rt-dicas b{display:block;font-size:15px;line-height:1.25}#retirada .rt-dicas span{font-size:13.5px;line-height:1.35;color:var(--mv-tinta2)}
+#retirada button{position:static;transform:none;width:auto;height:auto;margin:0;border:0;font:800 14px/1.2 var(--hud-font,system-ui);cursor:pointer;touch-action:manipulation}
+#retirada .rt-abre{min-height:44px;padding:0 14px;border-radius:2px 11px;background:color-mix(in srgb,var(--c) 80%,#2a0a10);color:#fff}
+#retirada .rt-botoes{display:flex;flex-wrap:wrap;gap:10px}
+#retirada .rt-sair,#retirada .rt-lutar{flex:1 1 180px;min-height:50px;padding:10px 16px;border-radius:3px 16px 3px 16px;transition:transform .16s ease,filter .16s ease}
+#retirada .rt-sair{background:var(--mv-ouro);color:#3a1d05}#retirada .rt-lutar{background:#ffffff1f;color:#fff6df}
+#retirada button:hover{filter:brightness(1.1)}#retirada button:active{transform:scale(.97)}#retirada button:focus-visible{outline:3px solid #fff8dc;outline-offset:2px}
+#retirada .rt-nota{margin:10px 0 0;font-size:13px;color:#e9d6bd}
+#world-map-travel .map-volta{background:linear-gradient(180deg,#f7b7ff,#b04fd6);color:#2a0636}
+@media (orientation:portrait){#retirada{align-items:flex-end;justify-content:center;background:linear-gradient(0deg,#120815fa 46%,color-mix(in srgb,var(--c) 45%,#12081599) 66%,transparent)}#retirada .rt-chefe{width:100%;height:58%;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}#retirada .rt-folha{width:100%;margin:0;padding:0 18px calc(18px + env(safe-area-inset-bottom))}}
+@media (orientation:landscape) and (max-height:430px){#retirada .rt-folha{width:min(500px,60vw);margin-right:calc(14px + env(safe-area-inset-right))}#retirada .rt-dicas{gap:5px;margin:8px 0}#retirada .rt-dicas li{padding:4px 12px;min-height:40px}#retirada .rt-dicas img{width:30px;height:30px}#retirada .rt-nota{display:none}#retirada .rt-sair,#retirada .rt-lutar{min-height:44px;flex-basis:150px;font-size:13px}#retirada .rt-chefe{width:50vw}}
+@media (prefers-reduced-motion:reduce){#retirada,#retirada *{animation:none!important}}
+
+/* Mod 565 — a partilha: a roda honesta com os poderes do Bispo que caiu (roleta-bispo3d.js). */
+#partilha{position:fixed;inset:0;z-index:70;overflow:hidden;background:radial-gradient(ellipse at var(--x,36%) var(--y,55%),color-mix(in srgb,var(--b,#c23aff) 20%,#0a0510f2),#040208fc 74%);color:#f4e8d2;opacity:0;transition:opacity .35s;font-family:var(--hud-font,system-ui)}
+#partilha[hidden]{display:none}#partilha.in{opacity:1}
+#partilha canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#partilha header{position:absolute;right:max(4vw,env(safe-area-inset-right));top:max(5.5vh,env(safe-area-inset-top));width:min(40vw,520px);pointer-events:none}
+#partilha header small{display:block;color:color-mix(in srgb,var(--b) 62%,#fff);font-size:clamp(11px,1.7vh,15px);letter-spacing:.26em;font-weight:700}
+#partilha h2{margin:.25em 0 0;font:600 clamp(21px,4.4vh,40px)/1.08 var(--mv-serif);text-wrap:balance}
+#partilha ol{position:absolute;right:max(4vw,env(safe-area-inset-right));top:calc(5.5vh + clamp(74px,16vh,132px));width:min(40vw,520px);margin:0;padding:0;list-style:none;display:grid;gap:clamp(4px,1vh,9px)}
+#partilha li{position:relative;display:grid;grid-template-columns:clamp(36px,7.4vh,60px) 1fr auto;align-items:center;gap:clamp(9px,1.5vw,16px);padding:clamp(3px,.6vh,6px) 14px clamp(3px,.6vh,6px) clamp(3px,.6vh,6px);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 17%,#0b0711e6),#0b071100);border-radius:3px 14px 3px 14px;transition:background .12s,transform .12s,opacity .8s,filter .8s}
+#partilha li::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c);border-radius:3px}
+#partilha li img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px 11px 3px 11px}
+#partilha li span{font-size:clamp(13px,2.3vh,18px);line-height:1.15}
+#partilha li b{font:600 clamp(15px,2.8vh,23px)/1 var(--mv-serif);color:color-mix(in srgb,var(--c) 45%,#fff);font-variant-numeric:tabular-nums}
+#partilha li.on{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 58%,#0b0711),#0b071120);transform:translateX(-7px)}
+#partilha li.sup span::after{content:"SUPREMA";display:inline-block;margin-left:.7em;padding:.12em .5em;border:1px solid #ffd27a88;border-radius:2px 7px;color:#ffd27a;font-size:.6em;letter-spacing:.14em;vertical-align:middle}
+#partilha li.perdeu{opacity:.16;filter:grayscale(1) blur(1px)}#partilha li.ganhou{transform:translateX(-12px)}
+#partilha .pt-gira{position:absolute;border-radius:0;right:max(4vw,env(safe-area-inset-right));bottom:max(6vh,env(safe-area-inset-bottom));width:min(40vw,520px);height:clamp(46px,9vh,66px);margin:0;border:0;color:#1a0f08;background:linear-gradient(180deg,#ffe9b8,#d9a64a);clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));font:700 clamp(17px,2.9vh,23px)/1 var(--mv-serif);letter-spacing:.2em;cursor:pointer;transition:opacity .25s,filter .15s,transform .15s}
+#partilha .pt-gira:hover,#partilha .pt-gira:focus-visible{filter:brightness(1.12);outline:none}#partilha .pt-gira:active{transform:scale(.98)}#partilha .pt-gira:disabled{opacity:0;pointer-events:none}
+#partilha article{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,64px);padding:4vh max(5vw,env(safe-area-inset-left))}
+#partilha article[hidden]{display:none}#partilha[data-passo=premio] ol,#partilha[data-passo=premio] header{opacity:0;transition:opacity .25s}
+#partilha .pt-arte{position:relative;flex:none;width:min(58vh,36vw);aspect-ratio:1;border-radius:6px 30px 6px 30px;box-shadow:0 0 0 2px var(--c),0 0 90px color-mix(in srgb,var(--c) 45%,#0000)}
+#partilha .pt-arte img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+#partilha .pt-ficha{max-width:min(470px,44vw);animation:ptVem .5s .32s both cubic-bezier(.2,.8,.3,1)}@keyframes ptVem{from{opacity:0;transform:translateX(26px)}}
+#partilha .pt-ficha small{color:var(--c);font-weight:700;letter-spacing:.24em;font-size:clamp(11px,1.8vh,15px)}
+#partilha h3{margin:.2em 0 .35em;font:600 clamp(25px,5.8vh,50px)/1.04 var(--mv-serif);text-wrap:balance}
+#partilha .pt-ficha p{margin:0;font-size:clamp(14px,2.5vh,19px);line-height:1.42;color:#e6d9c4}
+#partilha dl{display:flex;flex-wrap:wrap;gap:6px clamp(16px,2.4vw,34px);margin:clamp(9px,2.6vh,24px) 0}#partilha dt{font-size:clamp(10px,1.45vh,12px);letter-spacing:.15em;color:#a8987e}#partilha dd{margin:2px 0 0;font-size:clamp(14px,2.5vh,20px);font-weight:700}
+#partilha .pt-escolha{display:flex;flex-wrap:wrap;gap:10px}#partilha .pt-escolha button{position:static;width:auto;height:auto;min-width:150px;border-radius:0;white-space:nowrap;min-height:46px;margin:0;padding:0 22px;border:0;font:700 clamp(13px,2.1vh,16px)/1.1 var(--hud-font,system-ui);letter-spacing:.06em;cursor:pointer;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,13px 100%,0 calc(100% - 13px))}
+#partilha .sim{color:#160d08;background:linear-gradient(180deg,#ffe9b8,#d9a64a)}#partilha .nao{color:#eadcc6;background:#2b2230}#partilha .nao[hidden]{display:none}#partilha .pt-escolha button:hover,#partilha .pt-escolha button:focus-visible{filter:brightness(1.18);outline:none}
+#partilha.pe header{left:0;right:0;width:auto;text-align:center;padding:0 6vw}#partilha.pe ol{left:5vw;right:5vw;width:auto;top:auto;bottom:calc(13vh + 12px);gap:4px}#partilha.pe li{grid-template-columns:clamp(34px,5vh,48px) 1fr auto;padding-block:3px}#partilha.pe .pt-gira{left:5vw;right:5vw;width:auto;bottom:max(3.5vh,env(safe-area-inset-bottom))}
+#partilha.pe article{flex-direction:column}#partilha.pe .pt-arte{width:min(64vw,40vh)}#partilha.pe .pt-ficha{max-width:88vw}
+@media (max-height:430px){#partilha li{grid-template-columns:34px 1fr auto}#partilha ol{gap:3px;top:calc(5vh + 58px)}#partilha header{top:max(4vh,env(safe-area-inset-top))}#partilha .pt-gira{height:42px;bottom:max(3.5vh,env(safe-area-inset-bottom))}#partilha .pt-escolha button{min-height:44px}}
+@media (prefers-reduced-motion:reduce){#partilha .pt-ficha{animation:none}#partilha li{transition:none}}
+
+/* Mod 567 — marcas da espada e do cavalo: mesma ficha dos caminhos, com o nível em cima de cada par */
+.inv-marca-nv{margin:9px 0 0!important;font-weight:700}.inv-marca-nv.fechada{opacity:.62}.inv-marca-nv.fechada+.inv-caminhos img{filter:grayscale(.9) brightness(.7)}
+.inv-marca-nv+.inv-caminhos{margin-top:4px;grid-template-columns:repeat(2,minmax(0,1fr))}.inv-marcas .inv-caminhos button{min-width:0}@media (max-width:560px){.inv-marca-nv+.inv-caminhos{grid-template-columns:1fr}}
+/* o cartão de novidade espera a pessoa sair do mapa ou do aviso de derrota */
+body:has(#retirada:not([hidden]),#world-map:not([hidden]),#partilha:not([hidden])) :is(#unlock-card,#level-up){visibility:hidden}
+
+/* Mod 568 — o que o alvo pode largar, embaixo da barra dele */
+#alvo-pecas{display:flex;justify-content:center;gap:5px;width:max-content;margin:5px 0 0;position:relative;left:50%;transform:translateX(-50%);animation:apEntra .35s ease-out;transition:opacity .5s}
+#alvo-pecas[hidden]{display:none}#alvo-pecas.sai{opacity:0}
+#alvo-pecas span{display:flex;align-items:center;gap:3px;padding:1px 7px 1px 1px;border-radius:12px;background:#07060dc9;box-shadow:0 0 0 1px #f4e6c433}
+#alvo-pecas img{width:21px;height:21px;border-radius:50%;object-fit:cover}#alvo-pecas b{font:800 11px/1 var(--hud-font);color:#f4e6c4}
+#alvo-pecas .falta{box-shadow:0 0 0 1.5px #ffd77a,0 0 10px #ffb83a80}#alvo-pecas .falta b{color:#ffd77a}
+@keyframes apEntra{from{opacity:0;margin-top:-4px}}
+@media (prefers-reduced-motion:reduce){#alvo-pecas{animation:none}}

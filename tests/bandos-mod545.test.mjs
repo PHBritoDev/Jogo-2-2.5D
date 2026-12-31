@@ -36,13 +36,13 @@ test('fusão: a antiga some, o nível passa para a nova e no fim há uma espada 
   for (let i = 1; i < F.ORDEM.length; i++) { const nova = F.ORDEM[i], velha = F.ORDEM[i - 1], q = F.leForja({ nivel: { [velha]: 5 } }, { tem }), dv = SWORDS[velha].damage * F.forca(q, velha); F.funde(q, velha, nova, 1e6, tem); assert.ok(SWORDS[nova].damage * F.forca(q, nova) > dv, 'trocar para ' + nova + ' nunca enfraquece'); }
 });
 test('save: nada inventado entra, e a espada fundida não volta', () => {
-  assert.deepEqual(F.leForja({ nivel: { prota: 99, celeste: 4 }, fundidas: ['prota', 'celeste'], cavalo: 'x' }), { nivel: { prota: 10 }, fundidas: [], cavalo: 0 });
-  const s = migrateProgress({ version: 6, act1Rev: 2, questStep: 20, owned: ['aurora'], sword: 'aurora', forja: { nivel: { aurora: 3 }, fundidas: ['prota'], cavalo: 2 }, materiais: { garra1: 4 }, azar: { garra: 2 } }); assert.deepEqual(s.forja, { nivel: { aurora: 3 }, fundidas: ['prota'], cavalo: 2 }); assert.deepEqual(s.materiais, { garra1: 4 }); assert.equal(s.azar.garra, 2);
+  assert.deepEqual(F.leForja({ nivel: { prota: 99, celeste: 4 }, fundidas: ['prota', 'celeste'], cavalo: 'x' }), { nivel: { prota: 10 }, fundidas: [], cavalo: 0, marcas: {} });
+  const s = migrateProgress({ version: 6, act1Rev: 2, questStep: 20, owned: ['aurora'], sword: 'aurora', forja: { nivel: { aurora: 3 }, fundidas: ['prota'], cavalo: 2 }, materiais: { garra1: 4 }, azar: { garra: 2 } }); assert.deepEqual(s.forja, { nivel: { aurora: 3 }, fundidas: ['prota'], cavalo: 2, marcas: {} }); assert.deepEqual(s.materiais, { garra1: 4 }); assert.equal(s.azar.garra, 2);
   assert.equal(readFileSync(FORJA, 'utf8').replace(/\r\n/g, '\n'), forja()); assert.match(src, /materiais:bolsa,encomendas:pedidos,raros:\[\.\.\.raro\.meus\],azar:azarPeca,forja:/);
 });
 test('cavalo tem vida: treino e história aumentam, ele cai e volta em um minuto', () => {
   assert.ok(F.vidaDoCavalo(1000, 3, 0) > F.vidaDoCavalo(1000, 1, 0) && F.vidaDoCavalo(1000, 1, 5) > F.vidaDoCavalo(1000, 1, 0)); assert.equal(F.VOLTA_DO_CAVALO, 60); assert.ok(F.passoDoCavalo(10) <= 1.2);
-  assert.match(src, /if\(monta\.on\)raw=cavRecebe\(raw\)/); assert.match(src, /cav\.volta=performance\.now\(\)\+FORJA\.VOLTA_DO_CAVALO\*1000/);
+  assert.match(src, /if\(monta\.on\)raw=cavRecebe\(raw\)/); assert.match(src, /cav\.volta=performance\.now\(\)\+\(marcaOn\('coracao'\)\?MARCA\.volta:FORJA\.VOLTA_DO_CAVALO\)\*1000/);
 });
 test('cristal dá pontos só para poder comprado e respeita o limite da história', () => {
   const m = leMaestria({ magias: { magic: 55 } }, 5, ['magic']); assert.equal(ganhaPontos(m, 'magic2', 8, 60), 0); assert.equal(ganhaPontos(m, 'magic', 8, tetoDosPontos(5)), 5); assert.equal(ganhaPontos(m, 'magic', 8, tetoDosPontos(5)), 0);

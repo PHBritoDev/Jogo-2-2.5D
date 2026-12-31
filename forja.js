@@ -8,6 +8,7 @@
  *
  * Substitui a Forja de sete degraus da loja (Mod 502), que só pedia moeda.
  */
+import { leMarcas } from './marcas.js';
 const fz = Object.freeze;
 /** Da mais antiga para a mais nova. Só dá para fundir uma mais antiga na que está na mão. */
 export const ORDEM = fz(['prota', 'aurora', 'vigilia', 'quantum', 'sakura', 'celeste']);
@@ -27,7 +28,7 @@ export function leForja(raw, { tem = new Set(), espada = 'prota' } = {}) {
   for (const id of ORDEM) { const n = meu(id) ? inteiro(r?.nivel?.[id]) : 0; if (n) nivel[id] = n; }
   const fundidas = ORDEM.slice(0, -1).filter(id => meu(id) && Array.isArray(r?.fundidas) && r.fundidas.includes(id) && ORDEM.slice(ORDEM.indexOf(id) + 1).some(meu));
   if (!r) { let d = 0; while (d < 7 && tem.has('forja' + (d + 1))) d++; if (d) nivel[meu(espada) ? espada : 'prota'] = d; }
-  return { nivel, fundidas, cavalo: inteiro(r?.cavalo) };
+  const cavalo = inteiro(r?.cavalo); return { nivel, fundidas, cavalo, marcas: leMarcas(r?.marcas, Math.max(0, ...Object.values(nivel)), cavalo) };
 }
 export const nivelDa = (f, id) => f.nivel[id] || 0;
 /** A Florada é prêmio que se pode perder para sempre: ela entra na fusão, mas a espada única não depende dela. */

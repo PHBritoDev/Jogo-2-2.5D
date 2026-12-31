@@ -9,7 +9,11 @@ import { sql } from './tabelas.mjs';
 import { LEVELS } from '../../progression3d.js';
 import { ATOS, FORMA_FINAL } from '../../evolucao.js';
 import { TROCA, ECONOMIA } from '../../moedas3d.js';
-import { IDS, MAGIAS as TABELA_MAGIAS, PODERES, NIVEIS, TETO_DOS_PONTOS } from '../../maestria.js';
+import { IDS, MAGIAS as TABELA_MAGIAS, NIVEIS, TETO_DOS_PONTOS } from '../../maestria.js';
+import { LEGADO } from '../../legado.js';
+import { MARCAS } from '../../marcas.js';
+/** Migração de 21/12: os quatro poderes de então, congelados. A lista nova entra em legado(). */
+const PODERES = ['espinhos', 'vortices', 'fera', 'sentencas'].map((id, i) => ({ id, bispo: i + 1 }));
 import { EXTRA_RE } from '../../conta-nuvem.js';
 import { CONTADORES } from '../../conquistas.js';
 import { MATERIAIS, MAX_PILHA } from '../../materiais.js';
@@ -19,7 +23,7 @@ import { RAROS } from '../../cavalos-raros.js';
 const PASTA = '../../supabase/migrations/';
 export const DESTINO = new URL(PASTA + '20261225030000_contas_e_save.sql', import.meta.url);
 const ANTITRAPACA = new URL(PASTA + '20261225180000_antitrapaca.sql', import.meta.url);
-export const TETOS = new URL(PASTA + '20261229150000_tetos_das_etapas.sql', import.meta.url);
+export const TETOS = new URL(PASTA + '20261231110000_tetos_das_etapas.sql', import.meta.url);
 /** A primeira migração sem as tabelas: os pedaços do modelo que têm de continuar iguais. */
 export const partesDoModelo = () => fs.readFileSync(new URL('./modelo.sql', import.meta.url), 'utf8').replace(/\r\n/g, '\n').split(/__NIVEIS__|__TABELAS__/);
 const troca = { item: ['id', 'custo', 'nivel', 'etapa', 'requer'], etapa: ['etapa', 'moedas', 'xp', 'segundos'], conquista: ['id', 'premio', 'meta', 'contador'] };
@@ -128,4 +132,27 @@ export function forja() {
 `;
   return '-- Mod 545 — peças, forja, fusão e treino do cavalo (gerado por tools/seguranca/monta-migracao.mjs). Aplicar junto com as cinco anteriores, antes de publicar.\n' + f.slice(0, i).replace("in ('aurora','vigilia','quantum','celeste')", `in (${ORDEM.filter(s => s !== 'prota').map(q).join(',')})`) + novo + ped + f.slice(i) + '\n';
 }
-if (process.argv[1] && /monta-migracao\.mjs$/.test(process.argv[1])) { fs.writeFileSync(TETOS, tetos()); fs.writeFileSync(EVOLUCAO, evolucao()); fs.writeFileSync(MOEDAS, moedas()); fs.writeFileSync(MAGIAS, magias()); fs.writeFileSync(CONQUISTAS, conquistas()); fs.writeFileSync(FORJA, forja()); console.log('ok'); }
+export const LEGADO_SQL = new URL(PASTA + '20261231120000_legado.sql', import.meta.url);
+/** Mod 565: um poder por Bispo vencido, com pontos e caminho como as magias. Só poder daquele Bispo, só de Bispo vencido; pontos só do que é seu. */
+export function legado() {
+  const c = forja(), a = c.indexOf('create or replace function jogo.limpa('), f = c.slice(a, c.indexOf('\nend $$;', a) + 8), q = s => "'" + s + "'", i = f.lastIndexOf('  return v_out;\n'); if (i < 0 || !f.includes(' v_m jsonb;')) throw new Error('jogo.limpa mudou de forma');
+  const teto = TETO_DOS_PONTOS.map(([ate, n]) => 'when v_e <= ' + ate + ' then ' + n).join(' '), pares = [...IDS.map(id => [id, TABELA_MAGIAS[id]]), ...LEGADO.map(x => [x.id, x])].flatMap(([id, m]) => m.caminhos.map(k => '(' + q(id) + ', ' + q(k.id) + ')')).join(', ');
+  const novo = `  -- Mod 565: poderes ganhos dos Bispos.
+  if jsonb_typeof(p->'legado') = 'array' then
+    v_e := (v_out->>'questStep')::int; v_t := case ${teto} else 9999 end;
+    v_out := v_out || jsonb_build_object('legado', (select jsonb_agg(coalesce((select b.id from (values ${LEGADO.map(x => '(' + q(x.id) + ', ' + x.bispo + ')').join(', ')}) b(id, bispo) where b.bispo = n and p->'legado'->>(n - 1) = b.id and n <= (v_out->>'bishopsDefeated')::int), '') order by n) from generate_series(1, 4) n));
+    select coalesce(jsonb_object_agg(id, n), '{}'::jsonb) into v_m from (select id, least(v_t, jogo.inteiro(case when jsonb_typeof(p->'magias') = 'object' then p->'magias'->id end, 0, 9999)) n from unnest(array[${IDS.map(q).join(',')}]) id
+      union all select id, least(v_t, jogo.inteiro(case when jsonb_typeof(p->'magias') = 'object' then p->'magias'->id end, 0, 9999)) from jsonb_array_elements_text(v_out->'legado') id where id <> '') z where n > 0;
+    v_out := v_out || jsonb_build_object('magias', v_m,
+      'caminhos', (select coalesce(jsonb_object_agg(c.id, c.via), '{}'::jsonb) from (values ${pares}) c(id, via) where jsonb_typeof(p->'caminhos') = 'object' and p->'caminhos'->>c.id = c.via and coalesce((v_m->>c.id)::int, 0) >= ${NIVEIS[2]}),
+      'poderBispo', case when jsonb_typeof(p->'poderBispo') = 'string' and v_out->'legado' ? (p->>'poderBispo') then p->>'poderBispo' else '' end);
+  end if;
+  -- Mod 567: marcas da espada e do cavalo, só a escolha que existe e que o nível já abriu.
+  if v_out ? 'forja' and jsonb_typeof(p->'forja'->'marcas') = 'object' then
+    v_out := jsonb_set(v_out, '{forja,marcas}', (select coalesce(jsonb_object_agg(m.vaga, m.id), '{}'::jsonb) from (values ${MARCAS.flatMap(x => x.ops.map(o => '(' + [q(x.vaga), q(o.id), q(x.de), x.nivel].join(', ') + ')')).join(', ')}) m(vaga, id, de, nivel)
+      where p->'forja'->'marcas'->>m.vaga = m.id and m.nivel <= case when m.de = 'cavalo' then (v_out->'forja'->>'cavalo')::int else coalesce((select max(n.value::int) from jsonb_each_text(v_out->'forja'->'nivel') n), 0) end));
+  end if;
+`;
+  return '-- Mods 565 e 567 — poder sorteado de cada Bispo e marcas da espada e do cavalo (gerado por tools/seguranca/monta-migracao.mjs). Aplicar junto com as seis anteriores, antes de publicar.\n' + f.slice(0, i) + novo + f.slice(i) + '\n';
+}
+if (process.argv[1] && /monta-migracao\.mjs$/.test(process.argv[1])) { fs.writeFileSync(TETOS, tetos()); fs.writeFileSync(EVOLUCAO, evolucao()); fs.writeFileSync(MOEDAS, moedas()); fs.writeFileSync(MAGIAS, magias()); fs.writeFileSync(CONQUISTAS, conquistas()); fs.writeFileSync(FORJA, forja()); fs.writeFileSync(LEGADO_SQL, legado()); console.log('ok'); }
