@@ -43,7 +43,7 @@
 
 ## F · No fim
 - [ ] **F1** Olhar o jogo com os próprios olhos: o que falta, o que está ruim ou desbalanceado perto dos outros jogos; corrigir.
-- [ ] **F2** Jogar tudo e medir dificuldade.
+- [x] **F2** Jogar tudo e medir dificuldade. (Mods 559 a 562: os sete atos jogados pelo robô até o fim, em trechos; números em `evolucao/pesquisa-pedido-3112.md`.)
 
 Autorizado: Leonardo, ChatGPT no Chrome dele, Tripo e Meshy (modelo e esqueleto), Blender.
 

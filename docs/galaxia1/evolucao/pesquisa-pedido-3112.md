@@ -134,7 +134,8 @@ Fontes: gamedeveloper.com, "In defense of non-regenerating health" (Ninja Gaiden
 
 ## Mod 562 — Atos V a VII jogados até o fim (F1 e F2)
 - Fontes: [How to design a boss rush mode](https://bugnet.io/blog/how-to-design-a-boss-rush-mode) e [Game Developer, boss rush](https://gamedeveloper.com/design/boss-rush-mode-boss-yes-not-so-much-rush): a vida que volta entre as lutas é o que decide se a sequência é justa. Os 25% são pedido do criador, então quem mudou foi o Bispo: mais curto e com golpe 20% menor só na revanche.
-- Medido com o robô: revanche antes, 40 a 134 s por Bispo e queda no segundo ou terceiro; depois, 33, 57, 36 e 79 s, os quatro vencidos sem cair (medido com golpe em 60%; ficou em 80%).
+- Medido com o robô: revanche antes, 40 a 134 s por Bispo e queda no segundo ou terceiro; depois, 33, 57, 36 e 79 s, os quatro vencidos sem cair (medido com golpe em 60%). Com os 80% que ficaram: 35, 49, 41 e 79 s, 17 a 49% da vida em cada, também sem cair.
 - Defesa da vila 41 a 77 s e 25 a 49% da vida; dragão 73 s; Ganância 208 s nas duas formas, 100% da vida somando as duas, sem queda. Jogo terminado.
 - Campeão de Ouro: antes 79 a 83 s, 188 a 239% da vida e 2 quedas; depois 70 s, 139% e 1 queda, com o equipamento fraco do atalho de teste e um robô que não sai do eco.
 - Rio seco: a rachadura era cor de vértice numa malha de 5 m. Placa de barro tem de ser desenhada no sombreador (Voronoi pela distância até a borda).
+- Resgate das quatro famílias: 71 s, um toque no fogo. O robô parava num canto entre a casa e uma floreira; agora segue `SevenSinsDebug3D.rota()`, que também prova que há caminho a pé até cada porta.
