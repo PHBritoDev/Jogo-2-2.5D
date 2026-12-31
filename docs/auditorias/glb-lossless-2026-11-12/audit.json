@@ -983,7 +983,8 @@
       "mundo-3d-prototype.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Mod 497: modelo antigo do ZAR'KHAEL excluído, trocado pelo atual"
   },
   {
     "file": "Bispo3.glb",
@@ -1253,7 +1254,8 @@
       "eldoria-meshy-npcs.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Mod 532: trocado pelos penteados de Cabelos.glb"
   },
   {
     "file": "CabeloMulher-otimizado.glb",
@@ -1299,7 +1301,8 @@
       "eldoria-meshy-npcs.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Mod 532: trocado pelos penteados de Cabelos.glb"
   },
   {
     "file": "Carroça.glb",
@@ -1662,7 +1665,9 @@
       "eldoria-meshy-npcs.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "replacedBy": "Mod 553: moradores de rosto novo",
+    "sha256Now": "3e1d498386b7fb0ce7be39a9ddacbfd554965062b7bc8f5d9547f33c61891d6c"
   },
   {
     "file": "CristalCaverna01.glb",
@@ -1853,7 +1858,9 @@
       "desert3d.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "replacedBy": "Mod 537: deserto remodelado",
+    "sha256Now": "0ae6675dfdd2f9abd4ea7882cf83dcc1e2925f54d01993b9bd20927a6b57d3ea"
   },
   {
     "file": "DevoradorLunar.glb",
@@ -3283,7 +3290,9 @@
       "eldoria-asset-plan.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "replacedBy": "Mod 529: jaulas novas",
+    "sha256Now": "11bcf1edc65400f8d7741f16e16e27e56a8c50b31753173119bf28d5fd4a6c9e"
   },
   {
     "file": "Lua.glb",
@@ -3399,7 +3408,9 @@
       "eldoria-meshy-npcs.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "replacedBy": "Mod 553: moradores de rosto novo",
+    "sha256Now": "cd04e5a78949ed8fff3c84591acd52754eebd85c98e4c4986f22d9275d904c7d"
   },
   {
     "file": "Misteriosa-rig.glb",
@@ -3758,7 +3769,9 @@
       "eldoria-meshy-npcs.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "replacedBy": "Mod 553: moradores de rosto novo",
+    "sha256Now": "2bae1585dfb7811c3d39d128d43e98aeed68113a93ff0748eb40a80139394c15"
   },
   {
     "file": "NPC_Masculino_Animado_Otimizado_1K.glb",
@@ -3849,7 +3862,9 @@
       "eldoria-meshy-npcs.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "replacedBy": "Mod 553: moradores de rosto novo",
+    "sha256Now": "2e8ce955355759d2485b722db7467f6fc54ea7a42e66c3e0ff40f9914560a81d"
   },
   {
     "file": "NeveKit.glb",
@@ -4794,7 +4809,8 @@
       "experiments/aerial-combat/rig.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "removedBy": "Mod 497: herói antigo excluído; o herói é o Prota_otimizado_2K"
   },
   {
     "file": "RochedoMusgoEldoria-lod1.glb",
@@ -5042,7 +5058,9 @@
       "mundo-3d-prototype.js"
     ],
     "structuralEquivalence": true,
-    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved."
+    "notes": "No new codec/extension; all accessor bytes, node/skin/animation/material definitions preserved.",
+    "replacedBy": "Mod 538: torre do Tribunal nova",
+    "sha256Now": "432d298701b070e03996c707310f6aa4447f0befc1222a39a90cc77d5d033d8f"
   },
   {
     "file": "TronoCeleste.glb",
